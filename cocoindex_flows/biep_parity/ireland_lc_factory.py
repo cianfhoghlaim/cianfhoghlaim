@@ -28,7 +28,7 @@ from cocoindex.ops.text import RecursiveSplitter
 from numpy.typing import NDArray
 
 from baml_client.baml_client import b  # BAML → CocoIndex wire-up (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
-from ..._shared._lifespan import (
+from cocoindex_flows._shared._lifespan import (
     EMBEDDER,
     LANCE_DB,
     shared_lifespan,
@@ -61,7 +61,8 @@ LC_SUBJECT_CONFIG: list[LCSubjectConfig] = [
     LCSubjectConfig("music",              "Music",              ("en", "ga")),
     LCSubjectConfig("applied_mathematics", "Applied Mathematics", ("en", "ga")),
     LCSubjectConfig("physics",            "Physics",            ("en", "ga")),
-]]
+    LCSubjectConfig("ukrainian",          "Ukrainian",          ("uk", "en", "ga")),
+]
 
 
 # ─── The factory ──────────────────────────────────────────────────────────
@@ -72,15 +73,25 @@ _splitter = RecursiveSplitter()
 
 def _build_subject_chunk_class(subject: LCSubjectConfig, language: str):
     """Build the per-subject chunk dataclass."""
-    subject_class_name = {
+    subject_class_map = {
         "mathematics": "Math",
         "chemistry": "Chem",
         "computer_science": "Comp",
         "gaeilge": "Gael",
         "english": "Engl",
         "geography": "Geog",
-    }[subject.slug]
-    language_suffix = "EnChunk" if language == "en" else "GaChunk"
+        "accounting": "Acct",
+        "business": "Bus",
+        "french": "Fren",
+        "history": "Hist",
+        "art": "Art",
+        "music": "Mus",
+        "applied_mathematics": "AppMath",
+        "physics": "Phys",
+        "ukrainian": "Ukr",
+    }
+    subject_class_name = subject_class_map.get(subject.slug, subject.slug.title().replace("_", ""))
+    language_suffix = f"{language.title()}Chunk"
 
     @dataclass
     class _Chunk:
@@ -91,6 +102,7 @@ def _build_subject_chunk_class(subject: LCSubjectConfig, language: str):
         embedding: Annotated[NDArray, EMBEDDER]
         source_url: str
         document_type: str
+        coursework_track: str = "written_exam"  # written_exam vs practical_investigation_2027
         extracted_at: str = "2026-08-15T00:00:00Z"
 
     _Chunk.__name__ = f"{subject_class_name}{language_suffix}"

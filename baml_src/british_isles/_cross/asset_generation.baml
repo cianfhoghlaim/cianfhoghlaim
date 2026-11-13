@@ -25,9 +25,9 @@ class CelticAssetRecord {
 }
 
 function GenerateIrishAsset(
-  prompt string @description("The English source prompt"),
-  subject string @description("The NCCA subject (e.g. 'chemistry')"),
-  role string @description("The image_gen role (default | fast | bilingual | legacy | diagrams)"),
+  prompt: string,
+  subject: string,
+  role: string
 ) -> CelticAssetRecord {
   client Primary
   prompt #"
@@ -36,13 +36,13 @@ function GenerateIrishAsset(
     (Gaeilge) and culturally adapt it (e.g. use Irish place names
     where appropriate, use Irish design motifs, preserve the Celtic
     art style). Generate the asset with bilingual EN + GA metadata.
-  "
+  "#
 }
 
 function GenerateWelshAsset(
-  prompt string @description("The English source prompt"),
-  subject string @description("The NCCA subject (e.g. 'chemistry')"),
-  role string @description("The image_gen role"),
+  prompt: string,
+  subject: string,
+  role: string
 ) -> CelticAssetRecord {
   client Primary
   prompt #"
@@ -51,13 +51,13 @@ function GenerateWelshAsset(
     (Cymraeg) and culturally adapt it (use Welsh place names where
     appropriate, use Welsh design motifs). Generate the asset with
     bilingual EN + CY metadata.
-  "
+  "#
 }
 
 function GenerateScottishGaelicAsset(
-  prompt string @description("The English source prompt"),
-  subject string @description("The NCCA subject"),
-  role string @description("The image_gen role"),
+  prompt: string,
+  subject: string,
+  role: string
 ) -> CelticAssetRecord {
   client Primary
   prompt #"
@@ -65,13 +65,13 @@ function GenerateScottishGaelicAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Scottish
     Gaelic (Gàidhlig) and culturally adapt it. Generate the asset with
     bilingual EN + GD metadata.
-  "
+  "#
 }
 
 function GenerateManxAsset(
-  prompt string @description("The English source prompt"),
-  subject string @description("The NCCA subject"),
-  role string @description("The image_gen role"),
+  prompt: string,
+  subject: string,
+  role: string
 ) -> CelticAssetRecord {
   client Primary
   prompt #"
@@ -79,13 +79,13 @@ function GenerateManxAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Manx
     (Gaelg) and culturally adapt it. Generate the asset with bilingual
     EN + GV metadata.
-  "
+  "#
 }
 
 function GenerateCornishAsset(
-  prompt string @description("The English source prompt"),
-  subject string @description("The NCCA subject"),
-  role string @description("The image_gen role"),
+  prompt: string,
+  subject: string,
+  role: string
 ) -> CelticAssetRecord {
   client Primary
   prompt #"
@@ -93,13 +93,13 @@ function GenerateCornishAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Cornish
     (Kernewek) and culturally adapt it. Generate the asset with
     bilingual EN + KW metadata.
-  "
+  "#
 }
 
 function GenerateBretonAsset(
-  prompt string @description("The English source prompt"),
-  subject string @description("The NCCA subject"),
-  role string @description("The image_gen role"),
+  prompt: string,
+  subject: string,
+  role: string
 ) -> CelticAssetRecord {
   client Primary
   prompt #"
@@ -107,5 +107,5 @@ function GenerateBretonAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Breton
     (Brezhoneg) and culturally adapt it. Generate the asset with
     bilingual EN + BR metadata.
-  "
+  "#
 }

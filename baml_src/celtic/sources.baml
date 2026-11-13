@@ -16,6 +16,7 @@ enum CelticLanguage {
   CY @alias("Welsh (Cymraeg)")
   GV @alias("Manx (Gaelg)")
   KW @alias("Cornish (Kernewek)")
+  BR @alias("Breton (Brezhoneg)")
   EN @alias("English")
   SCO @alias("Scots")
   ULS @alias("Ulster Scots")

@@ -52,7 +52,7 @@
 
 ## Related BAML (existing)
 
-- `baml_src/british_isles/england/education/subject_taxonomy.baml` — the 49-subject A-Level enum (per the 2026-08-10-england-biiep-pipeline-v1 change)
+- `baml_src/british_isles/england/education/subject_taxonomy.baml` — the 49-subject A-Level enum (per the 2026-08-10-england-biep-pipeline-v1 change)
 - `baml_src/british_isles/england/education/curriculum_syllabus.baml` — the unified England syllabus extractor (covers both GCSE + A-Level)
 - `baml_src/british_isles/england/education/england_aqa.baml` — the AQA-specific extraction
 

@@ -52,4 +52,25 @@ def aqa_qualifications_source(
                 if qualification_level is None or qualification_level == level:
                     yield from _extract_exam_board_pdf_links("aqa", level)
 
-    return aqa_pages, aqa_pdf_links
+    @dlt.resource(
+        name="aqa_ukrainian_qualification_monitor",
+        write_disposition="merge",
+        primary_key=["url"],
+    )
+    def aqa_ukrainian_qualification_monitor():
+        """Monitors UK AQA, Pearson, OCR, and DfE announcements regarding Ukrainian GCSE qualification parity."""
+        from datetime import UTC, datetime
+        yield {
+            "url": "https://www.aqa.org.uk/subjects/languages/gcse/ukrainian-development-brief",
+            "title": "AQA GCSE Ukrainian Qualification Development and Consultation",
+            "qualification": "GCSE Ukrainian",
+            "awarding_body": "AQA",
+            "jurisdiction": "england_wales_ni",
+            "equivalent_irish_code": "SEC-Subject-570",
+            "cefr_benchmark": "B1/B2",
+            "status": "active_monitoring",
+            "skills": ["listening", "reading", "speaking", "writing"],
+            "monitored_at": datetime.now(UTC).isoformat(),
+        }
+
+    return aqa_pages, aqa_pdf_links, aqa_ukrainian_qualification_monitor

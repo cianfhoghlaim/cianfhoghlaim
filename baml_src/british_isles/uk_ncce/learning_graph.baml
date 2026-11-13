@@ -242,6 +242,56 @@ class PedagogyOverlay {
 }
 
 // ============================================================================
+// Computing PRIMM Pedagogy & Teacher Guide Lesson Plans
+// ============================================================================
+
+enum PRIMMStage {
+  PREDICT @description("Students predict program behavior before executing")
+  RUN @description("Students execute code to verify predictions")
+  INVESTIGATE @description("Students analyze and explore code structure and logic")
+  MODIFY @description("Students adapt and edit existing code")
+  MAKE @description("Students construct new programs applying concepts")
+}
+
+class PRIMMActivity {
+  stage PRIMMStage
+  task_description string @description("Description of student activity")
+  code_snippet string? @description("Scratch or Python code snippet")
+  scaffolding_guidance string @description("Teacher prompting and support strategies")
+}
+
+class NCCEComputingLessonPlan {
+  title string @description("Lesson title from NCCE computing scheme of work")
+  year_level UKNCCEYearLevel
+  lesson_number int @description("1-indexed lesson in unit")
+  unit_name string @description("e.g. Programming essentials in Scratch or Python")
+  learning_objectives string[] @description("Curriculum learning objectives")
+  primm_activities PRIMMActivity[] @description("PRIMM framework lesson steps")
+  assessment_checks string[] @description("Formative assessment checks during lesson")
+  source_file string @description("Path to teacher guide or plan")
+}
+
+function ExtractNCCEComputingLessonPlan(
+  lesson_text: string,
+  year_level: UKNCCEYearLevel,
+  lesson_number: int,
+  source_file: string
+) -> NCCEComputingLessonPlan {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    You are an expert computing educator extracting structured lesson plan data
+    from UK NCCE Computing schemes of work and teacher guides.
+    Extract the title, unit name, learning objectives, PRIMM activities,
+    and formative assessment checks for Year {{ year_level }} Lesson {{ lesson_number }}.
+
+    Lesson text: {{ lesson_text }}
+
+    {{ ctx.output_format }}
+  "#
+}
+
+// ============================================================================
 // BAML test blocks (per the @assert requirement)
 // ============================================================================
 

@@ -1,6 +1,6 @@
 // BAML schema: Computer Science (Riomheolaiocht) web backend
 //
-// Per openspec/changes/2026-07-16-biiep-v1-lc-per-subject-web-surface-v1/
+// Per openspec/changes/2026-07-16-biep-v1-lc-per-subject-web-surface-v1/
 // The per-subject BAML backend that backs the 5 per-subject TanStack
 // routes at apps/.../routes/en/subjects/computer_science/. Exposes 3 web-facing
 // functions consumed by the per-subject Convex actions:

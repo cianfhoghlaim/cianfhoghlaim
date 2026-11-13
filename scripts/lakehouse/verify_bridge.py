@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from typing import Any
@@ -29,13 +30,16 @@ def verify() -> dict[str, Any]:
     """Run the verification checks."""
     results = {"checks": [], "ok": True, "stub": False}
 
+    pg_user = os.environ.get("POSTGRES_USER", "lakekeeper")
+    pg_password = os.environ.get("POSTGRES_PASSWORD", "devpassword")
+
     # Check 1: lakehouse-postgres is reachable
     print("\n  CHECK 1: lakehouse-postgres is reachable")
     try:
         import psycopg2
         conn = psycopg2.connect(
             host="localhost", port=5433, dbname="postgres",
-            user="lakekeeper", password="devpassword", connect_timeout=2,
+            user=pg_user, password=pg_password, connect_timeout=2,
         )
         _print_status("TCP+auth to lakehouse-postgres:5433", True)
         results["checks"].append({"name": "tcp_auth", "ok": True})
@@ -55,7 +59,7 @@ def verify() -> dict[str, Any]:
         # Check 2: namespace exists
         try:
             import psycopg2
-            conn = psycopg2.connect(host="localhost", port=5433, dbname="ducklake_cianfhoghlaim", user="lakekeeper", password="devpassword")
+            conn = psycopg2.connect(host="localhost", port=5433, dbname="ducklake_cianfhoghlaim", user=pg_user, password=pg_password)
             cur = conn.cursor()
             cur.execute("SELECT COUNT(*) FROM pg_namespace WHERE nspname = 'media'")
             count = cur.fetchone()[0]
@@ -71,7 +75,7 @@ def verify() -> dict[str, Any]:
         # Check 3-4: image_gen_chunks view
         try:
             import psycopg2
-            conn = psycopg2.connect(host="localhost", port=5433, dbname="ducklake_cianfhoghlaim", user="lakekeeper", password="devpassword")
+            conn = psycopg2.connect(host="localhost", port=5433, dbname="ducklake_cianfhoghlaim", user=pg_user, password=pg_password)
             cur = conn.cursor()
             for lang in ["ga", "cy", "gd", "gv", "kw", "br"]:
                 cur.execute(

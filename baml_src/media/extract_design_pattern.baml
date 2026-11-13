@@ -18,15 +18,15 @@ class RetroGameplayPattern {
   source_screenshot_path string @description("Path to the source screenshot")
   source_rom_sha256 string @description("The ROM SHA-256")
   extracted_at string @description("ISO 8601 timestamp of extraction")
-  stub boolean @description("True when running offline")
+  stub bool @description("True when running offline")
 }
 
 function ExtractDesignPattern(
-  screenshot_b64 string @description("Base64-encoded PNG"),
-  session_log string?      @description("Optional session log"),
-  game_id string @description("The canonical retro_library game_id"),
-  scene_id string @description("title | menu | gameplay | boss | minigame | end | custom"),
-  game_genre string @description("The known GameGenre"),
+  screenshot_b64: string,
+  session_log: string?,
+  game_id: string,
+  scene_id: string,
+  game_genre: string
 ) -> RetroGameplayPattern {
   client Primary
   prompt #"
@@ -34,6 +34,6 @@ function ExtractDesignPattern(
     screenshot for the Cianfhoghlaim British Isles MMO designers.
 
     Produce a RetroGameplayPattern record with the full schema.
-  "
+  "#
 }
 

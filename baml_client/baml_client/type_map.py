@@ -184,6 +184,9 @@ type_map = {
     "types.AssessmentComponent": types.AssessmentComponent,
     "stream_types.AssessmentComponent": stream_types.AssessmentComponent,
 
+    "types.AssessmentComponentRubric": types.AssessmentComponentRubric,
+    "stream_types.AssessmentComponentRubric": stream_types.AssessmentComponentRubric,
+
     "types.AssessmentComponentStrand": types.AssessmentComponentStrand,
     "stream_types.AssessmentComponentStrand": stream_types.AssessmentComponentStrand,
 
@@ -349,6 +352,9 @@ type_map = {
     "types.CanuintTranscription": types.CanuintTranscription,
     "stream_types.CanuintTranscription": stream_types.CanuintTranscription,
 
+    "types.CelticAssetRecord": types.CelticAssetRecord,
+    "stream_types.CelticAssetRecord": stream_types.CelticAssetRecord,
+
     "types.CelticContent": types.CelticContent,
     "stream_types.CelticContent": stream_types.CelticContent,
 
@@ -399,6 +405,9 @@ type_map = {
 
     "types.ChemistryGrade": types.ChemistryGrade,
     "stream_types.ChemistryGrade": stream_types.ChemistryGrade,
+
+    "types.ChemistryInvestigationReport": types.ChemistryInvestigationReport,
+    "stream_types.ChemistryInvestigationReport": stream_types.ChemistryInvestigationReport,
 
     "types.ChemistryKCWeight": types.ChemistryKCWeight,
     "stream_types.ChemistryKCWeight": stream_types.ChemistryKCWeight,
@@ -471,6 +480,9 @@ type_map = {
 
     "types.CommonwealthMemberState": types.CommonwealthMemberState,
     "stream_types.CommonwealthMemberState": stream_types.CommonwealthMemberState,
+
+    "types.ComparativeStudyLens": types.ComparativeStudyLens,
+    "stream_types.ComparativeStudyLens": stream_types.ComparativeStudyLens,
 
     "types.CompetencyLink": types.CompetencyLink,
     "stream_types.CompetencyLink": stream_types.CompetencyLink,
@@ -577,6 +589,9 @@ type_map = {
     "types.CrossNationLearningOutcomeIsles": types.CrossNationLearningOutcomeIsles,
     "stream_types.CrossNationLearningOutcomeIsles": stream_types.CrossNationLearningOutcomeIsles,
 
+    "types.CrossNationalUkrainianAssessment": types.CrossNationalUkrainianAssessment,
+    "stream_types.CrossNationalUkrainianAssessment": stream_types.CrossNationalUkrainianAssessment,
+
     "types.CsSubjectDiscriminator": types.CsSubjectDiscriminator,
     "stream_types.CsSubjectDiscriminator": stream_types.CsSubjectDiscriminator,
 
@@ -672,6 +687,9 @@ type_map = {
 
     "types.DialectSimilarity": types.DialectSimilarity,
     "stream_types.DialectSimilarity": stream_types.DialectSimilarity,
+
+    "types.DialectVariant": types.DialectVariant,
+    "stream_types.DialectVariant": stream_types.DialectVariant,
 
     "types.DialogueLine": types.DialogueLine,
     "stream_types.DialogueLine": stream_types.DialogueLine,
@@ -939,6 +957,9 @@ type_map = {
 
     "types.FIBOConfig": types.FIBOConfig,
     "stream_types.FIBOConfig": stream_types.FIBOConfig,
+
+    "types.FIBOSyllabusDiagram": types.FIBOSyllabusDiagram,
+    "stream_types.FIBOSyllabusDiagram": stream_types.FIBOSyllabusDiagram,
 
     "types.FadaError": types.FadaError,
     "stream_types.FadaError": stream_types.FadaError,
@@ -1323,6 +1344,9 @@ type_map = {
 
     "types.InitialMutation": types.InitialMutation,
     "stream_types.InitialMutation": stream_types.InitialMutation,
+
+    "types.InvestigationSectionMark": types.InvestigationSectionMark,
+    "stream_types.InvestigationSectionMark": stream_types.InvestigationSectionMark,
 
     "types.IrishAdjectiveGrammar": types.IrishAdjectiveGrammar,
     "stream_types.IrishAdjectiveGrammar": stream_types.IrishAdjectiveGrammar,
@@ -1732,6 +1756,15 @@ type_map = {
     "types.MediaDescriptor": types.MediaDescriptor,
     "stream_types.MediaDescriptor": stream_types.MediaDescriptor,
 
+    "types.MediaPowerDescriptor": types.MediaPowerDescriptor,
+    "stream_types.MediaPowerDescriptor": stream_types.MediaPowerDescriptor,
+
+    "types.MediaPowerProvenance": types.MediaPowerProvenance,
+    "stream_types.MediaPowerProvenance": stream_types.MediaPowerProvenance,
+
+    "types.MediaVisualGrammar": types.MediaVisualGrammar,
+    "stream_types.MediaVisualGrammar": stream_types.MediaVisualGrammar,
+
     "types.MedicalCaseProfile": types.MedicalCaseProfile,
     "stream_types.MedicalCaseProfile": stream_types.MedicalCaseProfile,
 
@@ -1824,6 +1857,9 @@ type_map = {
 
     "types.NCCAPolicyCriteria": types.NCCAPolicyCriteria,
     "stream_types.NCCAPolicyCriteria": stream_types.NCCAPolicyCriteria,
+
+    "types.NCCEComputingLessonPlan": types.NCCEComputingLessonPlan,
+    "stream_types.NCCEComputingLessonPlan": stream_types.NCCEComputingLessonPlan,
 
     "types.NISubjectSpec": types.NISubjectSpec,
     "stream_types.NISubjectSpec": stream_types.NISubjectSpec,
@@ -1993,6 +2029,9 @@ type_map = {
     "types.PIABPage": types.PIABPage,
     "stream_types.PIABPage": stream_types.PIABPage,
 
+    "types.PRIMMActivity": types.PRIMMActivity,
+    "stream_types.PRIMMActivity": stream_types.PRIMMActivity,
+
     "types.PackageRelease": types.PackageRelease,
     "stream_types.PackageRelease": stream_types.PackageRelease,
 
@@ -2001,6 +2040,9 @@ type_map = {
 
     "types.Palette": types.Palette,
     "stream_types.Palette": stream_types.Palette,
+
+    "types.PaletteSignature": types.PaletteSignature,
+    "stream_types.PaletteSignature": stream_types.PaletteSignature,
 
     "types.ParentPlace": types.ParentPlace,
     "stream_types.ParentPlace": stream_types.ParentPlace,
@@ -2094,6 +2136,9 @@ type_map = {
 
     "types.PowerEvent": types.PowerEvent,
     "stream_types.PowerEvent": stream_types.PowerEvent,
+
+    "types.PowerUseEvent": types.PowerUseEvent,
+    "stream_types.PowerUseEvent": stream_types.PowerUseEvent,
 
     "types.PracticeItem": types.PracticeItem,
     "stream_types.PracticeItem": stream_types.PracticeItem,
@@ -2223,6 +2268,9 @@ type_map = {
 
     "types.ResponseAnalysis": types.ResponseAnalysis,
     "stream_types.ResponseAnalysis": stream_types.ResponseAnalysis,
+
+    "types.RetroGameplayPattern": types.RetroGameplayPattern,
+    "stream_types.RetroGameplayPattern": stream_types.RetroGameplayPattern,
 
     "types.RomaniaHealthGuidance": types.RomaniaHealthGuidance,
     "stream_types.RomaniaHealthGuidance": stream_types.RomaniaHealthGuidance,
@@ -2379,6 +2427,15 @@ type_map = {
 
     "types.SpellingError": types.SpellingError,
     "stream_types.SpellingError": stream_types.SpellingError,
+
+    "types.StandardizationConfig": types.StandardizationConfig,
+    "stream_types.StandardizationConfig": stream_types.StandardizationConfig,
+
+    "types.StandardizationDiff": types.StandardizationDiff,
+    "stream_types.StandardizationDiff": stream_types.StandardizationDiff,
+
+    "types.StandardizationResult": types.StandardizationResult,
+    "stream_types.StandardizationResult": stream_types.StandardizationResult,
 
     "types.StatisticMetadata": types.StatisticMetadata,
     "stream_types.StatisticMetadata": stream_types.StatisticMetadata,
@@ -2815,6 +2872,15 @@ type_map = {
     "types.WorksheetQuestion": types.WorksheetQuestion,
     "stream_types.WorksheetQuestion": stream_types.WorksheetQuestion,
 
+    "types.WotChapterSchema": types.WotChapterSchema,
+    "stream_types.WotChapterSchema": stream_types.WotChapterSchema,
+
+    "types.WotCharacterMention": types.WotCharacterMention,
+    "stream_types.WotCharacterMention": stream_types.WotCharacterMention,
+
+    "types.WotPowerUseEvent": types.WotPowerUseEvent,
+    "stream_types.WotPowerUseEvent": stream_types.WotPowerUseEvent,
+
     "types.ZoteroPaper": types.ZoteroPaper,
     "stream_types.ZoteroPaper": stream_types.ZoteroPaper,
 
@@ -2907,6 +2973,8 @@ type_map = {
 
     "types.CCEASubject": types.CCEASubject,
 
+    "types.CEFRLevel": types.CEFRLevel,
+
     "types.CameraAngle": types.CameraAngle,
 
     "types.CaseCategory": types.CaseCategory,
@@ -2934,6 +3002,10 @@ type_map = {
     "types.ChemExperimentType": types.ChemExperimentType,
 
     "types.ChemQuestionType": types.ChemQuestionType,
+
+    "types.ChemistryInvestigationCriterion": types.ChemistryInvestigationCriterion,
+
+    "types.ChemistryInvestigationStrand": types.ChemistryInvestigationStrand,
 
     "types.ChemistryLanguage": types.ChemistryLanguage,
 
@@ -3014,6 +3086,8 @@ type_map = {
     "types.EiraicProvenance": types.EiraicProvenance,
 
     "types.EiraicSubject": types.EiraicSubject,
+
+    "types.ElementalAxis": types.ElementalAxis,
 
     "types.EmailClass": types.EmailClass,
 
@@ -3149,6 +3223,8 @@ type_map = {
 
     "types.IrishGender": types.IrishGender,
 
+    "types.IrishMutation": types.IrishMutation,
+
     "types.IrishOCRErrorType": types.IrishOCRErrorType,
 
     "types.IrishSpellingStandard": types.IrishSpellingStandard,
@@ -3187,6 +3263,8 @@ type_map = {
 
     "types.LCSubjectSlug": types.LCSubjectSlug,
 
+    "types.LanguageAssessmentSkill": types.LanguageAssessmentSkill,
+
     "types.LanguageCode": types.LanguageCode,
 
     "types.LanguageCodeOcr": types.LanguageCodeOcr,
@@ -3224,6 +3302,8 @@ type_map = {
     "types.MathematicsLanguage": types.MathematicsLanguage,
 
     "types.MathematicsLevel": types.MathematicsLevel,
+
+    "types.MediaMedium": types.MediaMedium,
 
     "types.MediaType": types.MediaType,
 
@@ -3283,6 +3363,8 @@ type_map = {
 
     "types.PIABPageKind": types.PIABPageKind,
 
+    "types.PRIMMStage": types.PRIMMStage,
+
     "types.Package": types.Package,
 
     "types.PaperKind": types.PaperKind,
@@ -3300,6 +3382,10 @@ type_map = {
     "types.PoliticalTopic": types.PoliticalTopic,
 
     "types.PortfolioSkillCategory": types.PortfolioSkillCategory,
+
+    "types.PowerScaleTier": types.PowerScaleTier,
+
+    "types.PowerSystemKind": types.PowerSystemKind,
 
     "types.PrimaryArea": types.PrimaryArea,
 
@@ -3379,6 +3465,8 @@ type_map = {
 
     "types.Specialism": types.Specialism,
 
+    "types.StandardizationMode": types.StandardizationMode,
+
     "types.StatisticsAgency": types.StatisticsAgency,
 
     "types.StudyMode": types.StudyMode,
@@ -3388,6 +3476,8 @@ type_map = {
     "types.StudyPlanIrishDialect": types.StudyPlanIrishDialect,
 
     "types.StudyPlanKeyCompetency": types.StudyPlanKeyCompetency,
+
+    "types.SubnationVernacularDiscriminator": types.SubnationVernacularDiscriminator,
 
     "types.SupernaturalType": types.SupernaturalType,
 
@@ -3414,6 +3504,8 @@ type_map = {
     "types.UKQuestionType": types.UKQuestionType,
 
     "types.UiType": types.UiType,
+
+    "types.UkrainianCurriculumSystem": types.UkrainianCurriculumSystem,
 
     "types.UniversityType": types.UniversityType,
 
@@ -3452,5 +3544,9 @@ type_map = {
     "types.WLKeyCompetency": types.WLKeyCompetency,
 
     "types.WLStage": types.WLStage,
+
+    "types.WotFlow": types.WotFlow,
+
+    "types.WotPowerSystem": types.WotPowerSystem,
 
 }

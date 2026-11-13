@@ -31,13 +31,13 @@ class FIBOSyllabusDiagram {
 }
 
 function ExtractFIBOSyllabusDiagram(
-  pdf_text string @description("The raw text content of the syllabus PDF (from pdfplumber or pypdf)"),
-  pdf_page_images string[]  @description("Optional list of base64-encoded page images (used for the VLM)"),
-  source_pdf_path string @description("The source PDF path"),
-  subject string @description("The NCCA subject (mathematics, chemistry, geography, etc.)"),
-  language string @description("en | ga"),
+  pdf_text: string,
+  pdf_page_images: string[],
+  source_pdf_path: string,
+  subject: string,
+  language: string
 ) -> FIBOSyllabusDiagram[] {
-  client "Primary"
+  client Primary
   prompt #"
     You are cataloguing diagrams in an NCCA syllabus PDF for the
     Cianfhoghlaim British Isles MMO asset pipeline.
@@ -54,16 +54,16 @@ function ExtractFIBOSyllabusDiagram(
 
     NEVER fabricate diagrams. NEVER invent captions. If you cannot
     find any figures, return an empty list.
-  "
+  "#
 }
 
 function GenerateFiboConfigsFromSyllabus(
-  diagrams FIBOSyllabusDiagram[],
-  subject_prompt string @description("The per-subject FIBO prompt template (from get_fibo_prompt)"),
-  subject string,
-  language string,
+  diagrams: FIBOSyllabusDiagram[],
+  subject_prompt: string,
+  subject: string,
+  language: string
 ) -> string[] {
-  client "Primary"
+  client Primary
   prompt #"
     You are generating FIBO 2D educational diagram configs from REAL
     NCCA syllabus diagrams (NOT from sample concepts).
@@ -74,6 +74,6 @@ function GenerateFiboConfigsFromSyllabus(
 
     NEVER invent diagrams. Use ONLY the captions + descriptions in the
     input list.
-  "
+  "#
 }
 

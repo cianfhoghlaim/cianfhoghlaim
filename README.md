@@ -18,6 +18,8 @@
 > [Pangolin](https://docs.pangolin.net/). These are useful external guides to
 > the key technologies and design choices represented in the repository.
 
+> **Latest Architecture Guide:** For the full breakdown of parallel curriculum indexing, 19,915-file local lakehouse hydration, 60/40 chemistry & NCCE computing pipelines, Ukrainian qualification cross-referencing, and OpenSpec alignment, see **[`BRITISH_ISLES_PARALLEL_CURRICULUM_INDEXING_AND_DEPLOYMENT.md`](BRITISH_ISLES_PARALLEL_CURRICULUM_INDEXING_AND_DEPLOYMENT.md)**.
+
 ---
 
 ## Mise Tasks (priority quick reference)
@@ -754,7 +756,7 @@ This is the canonical pattern that replaces the ~380-line hand-written asset fil
 
 ### §11.7 — The 3 canonical BAML clients
 
-Per `docs/baml/biiep-v3-client-canon.md` (the 2026-08-07-biep-v3-hardening-v1 change). The fragmented client setup (`ExtractEn` / `ExtractEnStrong` / `LlamaSwapClient` / `LocalVision`) is consolidated into **3 canonical clients**:
+Per `docs/baml/biep-v3-client-canon.md` (the 2026-08-07-biep-v3-hardening-v1 change). The fragmented client setup (`ExtractEn` / `ExtractEnStrong` / `LlamaSwapClient` / `LocalVision`) is consolidated into **3 canonical clients**:
 
 | Client | Model | Use case | Retries | Timeout | Max tokens |
 |---|---|---|--:|--:|--:|

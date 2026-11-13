@@ -37,7 +37,41 @@ def _crawl_examinations(
     content_type: str | None = None,
     max_pages: int = 100,
 ) -> Iterator[dict[str, Any]]:
-    """Crawl examinations.ie using Firecrawl."""
+    """Crawl examinations.ie reading from local bridged manifest with Firecrawl fallback."""
+    from pathlib import Path
+    manifest_path = Path("stedding/ingest_queue/unified_manifest.parquet")
+    local_count = 0
+
+    if manifest_path.exists():
+        try:
+            import pyarrow.parquet as pq
+            table = pq.read_table(manifest_path)
+            for row in table.to_pylist():
+                if row.get("authority") == "examinations.ie":
+                    if content_type and content_type != "exam_materials" and content_type not in row.get("relative_path", ""):
+                        continue
+                    local_count += 1
+                    yield {
+                        "url": f"file://{row['file_path']}",
+                        "title": row.get("file_name"),
+                        "description": f"{row.get('subject')} {row.get('level')} {row.get('document_type')}",
+                        "file_path": row.get("file_path"),
+                        "sha256": row.get("sha256"),
+                        "subject": row.get("subject"),
+                        "level": row.get("level"),
+                        "document_type": row.get("document_type"),
+                        "status": "local_corpus_hit",
+                        "source": "examinations_manifest",
+                        "crawled_at": datetime.now(UTC).isoformat(),
+                    }
+                    if local_count >= max_pages:
+                        return
+        except Exception:
+            pass
+
+    if local_count > 0:
+        return
+
     try:
         from firecrawl import FirecrawlApp
     except ImportError:

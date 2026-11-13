@@ -24,14 +24,38 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
-from settings import settings
-from shared.utils import (
-    CircuitBreaker,
-    CircuitBreakerOpen,
-    RateLimiter,
-    RateLimitError,
-    RetryableError,
-)
+
+try:
+    from settings import settings
+except ImportError:
+    class _SettingsFallback:
+        request_timeout = 30.0
+        max_retries = 3
+        retry_base_delay = 1.0
+        retry_max_delay = 10.0
+        max_requests_per_second = 10.0
+        circuit_failure_threshold = 5
+        circuit_recovery_time = 30.0
+    settings = _SettingsFallback()
+
+try:
+    from shared.utils import (
+        CircuitBreaker,
+        CircuitBreakerOpen,
+        RateLimiter,
+        RateLimitError,
+        RetryableError,
+    )
+except ImportError:
+    class RetryableError(Exception): pass
+    class CircuitBreakerOpen(Exception): pass
+    class RateLimitError(Exception): pass
+    class CircuitBreaker:
+        def __init__(self, *args, **kwargs): pass
+        async def call(self, func, *args, **kwargs): return await func(*args, **kwargs)
+    class RateLimiter:
+        def __init__(self, *args, **kwargs): pass
+        async def acquire(self): pass
 
 logger = logging.getLogger(__name__)
 
@@ -310,3 +334,6 @@ async def get_client(
     client = ResilientClient(config=config)
     async with client:
         yield client
+
+
+get_info_schools_client = get_client

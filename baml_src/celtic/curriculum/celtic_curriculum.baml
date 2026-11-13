@@ -10,6 +10,16 @@
 // British-Isles Education Pipeline (EN for English-medium education; SCO + ULS
 // for the Ulster-Scots overlay).
 
+enum SubnationVernacularDiscriminator {
+  CELTIC_GAEILGE_IE @description("Irish Gaeilge (Republic of Ireland)")
+  CELTIC_GAIDHLIG_SC @description("Scottish Gaelic (Scotland)")
+  CELTIC_CYMRAEG_WL @description("Welsh Cymraeg (Wales)")
+  CELTIC_GAELG_IM @description("Manx Gaelg (Isle of Man)")
+  CELTIC_KERNEWEK_KW @description("Cornish Kernewek (Cornwall)")
+  CELTIC_BREZHONEG_BR @description("Breton Brezhoneg (Brittany)")
+  VERNA_ULSTER_SCOTS @description("Ulster Scots (Northern Ireland & Border Counties)")
+}
+
 enum EducationLevelCeltic {
   PRIMARY
   SECONDARY
@@ -73,6 +83,7 @@ class CurriculumUnit {
   level EducationLevelCeltic @description("Education level")
   grade_year string? @description("Specific grade/year")
   nation string @description("Country of origin")
+  subnation SubnationVernacularDiscriminator? @description("Subnation vernacular language discriminator")
 
   learning_outcomes CelticLearningOutcome[] @description("Unit outcomes")
   grammar_topics GrammarTopic[] @description("Grammar covered")
@@ -89,7 +100,7 @@ function ExtractCurriculumUnit(
   language: CelticLanguage,
   nation: string
 ) -> CurriculumUnit {
-  client ExtractEn
+  client Primary
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
@@ -122,7 +133,7 @@ function ExtractGrammarTopic(
   content: string,
   language: CelticLanguage
 ) -> GrammarTopic {
-  client ExtractEn
+  client Primary
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
@@ -156,7 +167,7 @@ function ExtractVocabulary(
   language: CelticLanguage,
   theme: string?
 ) -> VocabularySet {
-  client ExtractEn
+  client Primary
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
@@ -207,7 +218,7 @@ function GenerateAssessment(
   language: CelticLanguage,
   question_count: int
 ) -> OutcomeAssessment {
-  client ExtractEn
+  client Primary
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
@@ -251,7 +262,7 @@ function CompareCelticCurricula(
   gaelic_content: string?,
   welsh_content: string?
 ) -> CurriculumComparison {
-  client ExtractEn
+  client Primary
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
@@ -310,7 +321,7 @@ function CompareCelticNations(
   topic_query: string,
   scope: string[]
 ) -> CelticCurriculumComparison {
-  client ExtractEn
+  client Primary
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
@@ -364,7 +375,7 @@ function ExtractCelticCurriculum(
   text: string,
   language: CelticLanguage
 ) -> CelticCurriculumSpec {
-  client ExtractEn
+  client Primary
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting Celtic-language curriculum data from a national curriculum document.

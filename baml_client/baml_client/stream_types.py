@@ -23,7 +23,7 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (934)
+# Generated classes (956)
 # #########################################################################
 
 class ALevelAreaTopic(BaseModel):
@@ -579,6 +579,12 @@ class AssessmentComponent(BaseModel):
     is_external: typing.Optional[bool] = Field(default=None, description='External vs school-based assessment')
     description: typing.Optional[str] = None
 
+class AssessmentComponentRubric(BaseModel):
+    skill: typing.Optional[types.LanguageAssessmentSkill] = None
+    max_marks: typing.Optional[int] = Field(default=None, description='Maximum marks available for this component')
+    cefr_target: typing.Optional[types.CEFRLevel] = Field(default=None, description='Target CEFR band for benchmark assessment')
+    assessment_criteria: typing.List[str] = Field(description='Specific rubrics (e.g. lexical range, syntactic complexity, register)')
+
 class AssessmentComponentStrand(BaseModel):
     model_config = ConfigDict(extra='allow')
     name: typing.Optional[str] = Field(default=None, description='Component name (Written Exam, Coursework, Oral)')
@@ -1095,6 +1101,22 @@ class CanuintTranscription(BaseModel):
     dialect_notes: typing.Optional[typing.List[str]] = Field(default=None, description='Notes on dialect features')
     vocabulary_notes: typing.Optional[typing.List["VocabularyNote"]] = Field(default=None, description='Notable vocabulary items')
 
+class CelticAssetRecord(BaseModel):
+    asset_id: typing.Optional[str] = Field(default=None, description='Deterministic: sha256(language + prompt + subject + role)[:16]')
+    subject: typing.Optional[str] = Field(default=None, description='The NCCA subject (e.g. \'chemistry\')')
+    language: typing.Optional[str] = Field(default=None, description='The Celtic language code (ga | cy | gd | gv | kw | br)')
+    language_label: typing.Optional[str] = Field(default=None, description='Human-readable label in the vernacular (e.g. \'Gaeilge\', \'Cymraeg\', \'Gàidhlig\')')
+    language_native_script: typing.Optional[str] = Field(default=None, description='The language name written in its native script')
+    title: typing.Optional[str] = Field(default=None, description='Human-readable title in the vernacular language')
+    title_en: typing.Optional[str] = Field(default=None, description='English translation of the title')
+    prompt: typing.Optional[str] = Field(default=None, description='The asset-generation prompt (translated + culturally adapted for the target language)')
+    prompt_en: typing.Optional[str] = Field(default=None, description='The English source prompt')
+    palette_hex: typing.List[str]
+    role: typing.Optional[str] = Field(default=None, description='The image_gen role (default | fast | bilingual | legacy | diagrams)')
+    source_briefing_id: typing.Optional[str] = Field(default=None, description='The LearningEpisode.episode_id this asset was generated from (per Plan 6)')
+    provenance_pdf: typing.Optional[str] = Field(default=None, description='The source PDF the prompt was extracted from (when available)')
+    generated_at: typing.Optional[str] = Field(default=None, description='ISO 8601 timestamp')
+
 class CelticContent(BaseModel):
     primary_text: typing.Optional[str] = Field(default=None, description='Celtic text to learn/use')
     translation: typing.Optional[str] = None
@@ -1130,7 +1152,7 @@ class CelticForm(BaseModel):
     form: typing.Optional[str] = Field(default=None, description='The inflected form')
     features: typing.List[str] = Field(description='Morphological features: case, number, person, tense, etc.')
     ipa_pronunciation: typing.Optional[str] = Field(default=None, description='IPA pronunciation guide')
-    mutation: typing.Optional[types.MutationType] = Field(default=None, description='Initial mutation if any')
+    mutation: typing.Optional[types.IrishMutation] = Field(default=None, description='Initial mutation if any')
     notes: typing.Optional[str] = Field(default=None, description='Notes about this specific form')
 
 class CelticGrammarPattern(BaseModel):
@@ -1233,6 +1255,20 @@ class ChemistryGrade(BaseModel):
     detector_mistakes: typing.List[str] = Field(description='e.g. \'unbalanced_equation\', \'state_symbol_missing\'')
     next_recommended_lo: typing.Optional[str] = None
     badge_earned: typing.Optional[bool] = None
+
+class ChemistryInvestigationReport(BaseModel):
+    candidate_id: typing.Optional[str] = Field(default=None, description='Anonymized candidate or sample script identifier')
+    examination_year: typing.Optional[int] = Field(default=None, description='Examination year (2027 onwards)')
+    level: typing.Optional[str] = Field(default=None, description='Higher Level (HL) or Ordinary Level (OL)')
+    investigation_title: typing.Optional[str] = Field(default=None, description='Title of candidate experimental coursework')
+    strand: typing.Optional[types.ChemistryInvestigationStrand] = None
+    hypothesis: typing.Optional[str] = Field(default=None, description='Candidate testable scientific hypothesis')
+    total_coursework_marks: typing.Optional[int] = Field(default=None, description='Total marks scored out of 160 (representing 40% of 400 total)')
+    written_component_weighting: typing.Optional[int] = Field(default=None, description='Percentage weighting of written terminal exam (60)')
+    coursework_component_weighting: typing.Optional[int] = Field(default=None, description='Percentage weighting of investigation report (40)')
+    criteria_marks: typing.List["InvestigationSectionMark"]
+    error_margin_percentage: typing.Optional[float] = Field(default=None, description='Reported experimental error or uncertainty percentage')
+    authentication_verified: typing.Optional[bool] = Field(default=None, description='Signed authentication by candidate and science teacher')
 
 class ChemistryKCWeight(BaseModel):
     slug: typing.Optional[str] = Field(default=None, description='Key competency slug (one of: communicating, information-processing, critical-creative-thinking, personal-effectiveness, working-with-others)')
@@ -1429,6 +1465,13 @@ class CommonwealthMemberState(BaseModel):
     ISO3: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase) — e.g. aus, can, nzl, ind, zaf')
     NAME: typing.Optional[str] = Field(default=None, description='The English-language country name')
     REGION: typing.Optional[str] = Field(default=None, description='Commonwealth region — africa | asia | caribbean | europe | pacific | americas')
+
+class ComparativeStudyLens(BaseModel):
+    theme_or_issue: typing.Optional[str] = Field(default=None, description='English comparative — e.g. \'power and responsibility\'')
+    cultural_context: typing.Optional[str] = Field(default=None, description='English comparative — e.g. \'Irish / global / diaspora\'')
+    literary_genre: typing.Optional[str] = Field(default=None, description='English comparative — e.g. \'fantasy quest\', \'superhero drama\'')
+    general_vision: typing.Optional[str] = Field(default=None, description='English comparative — the text\'s general vision / worldview')
+    art_comparative: typing.Optional[str] = Field(default=None, description='Art comparative study — how this work visualises power vs. a peer work')
 
 class CompetencyLink(BaseModel):
     competency_name: typing.Optional[str] = Field(default=None, description='e.g., \'Being a Digital Learner\'')
@@ -1782,6 +1825,21 @@ class CrossNationLearningOutcomeIsles(BaseModel):
     level: typing.Optional[types.EducationLevelIsles] = Field(default=None, description='Education level this applies to')
     keywords: typing.Optional[typing.List[str]] = Field(default=None, description='Key concepts covered')
 
+class CrossNationalUkrainianAssessment(BaseModel):
+    qualification_code: typing.Optional[str] = Field(default=None, description='e.g. SEC-570-HL, SEC-570-OL, or AQA-8688-GCSE')
+    system: typing.Optional[types.UkrainianCurriculumSystem] = None
+    level_name: typing.Optional[str] = Field(default=None, description='Higher Level, Ordinary Level, or GCSE Foundation/Higher')
+    title_uk: typing.Optional[str] = Field(default=None, description='Title in Ukrainian')
+    title_en: typing.Optional[str] = Field(default=None, description='Title in English')
+    title_ga: typing.Optional[str] = Field(default=None, description='Title in Irish Gaeilge')
+    cefr_alignment: typing.Optional[types.CEFRLevel] = None
+    components: typing.List["AssessmentComponentRubric"]
+    total_marks: typing.Optional[int] = None
+    oral_weighting_percentage: typing.Optional[int] = Field(default=None, description='Percentage assigned to oral examination (e.g. 20-25%)')
+    aural_weighting_percentage: typing.Optional[int] = Field(default=None, description='Percentage assigned to listening comprehension (e.g. 20-25%)')
+    written_weighting_percentage: typing.Optional[int] = Field(default=None, description='Percentage assigned to written/reading comprehension (e.g. 50-60%)')
+    cross_nation_equivalent_code: typing.Optional[str] = Field(default=None, description='Mapped counterpart qualification in UK or Ireland')
+
 class CsSubjectDiscriminator(BaseModel):
     primary_question_type: typing.Optional[types.CsQuestionType] = Field(default=None, description='Dominant question type in this paper')
     notation_mix: typing.Optional[types.CsNotationType] = Field(default=None, description='Notation used across the paper')
@@ -1904,6 +1962,7 @@ class CurriculumUnit(BaseModel):
     level: typing.Optional[types.EducationLevelCeltic] = Field(default=None, description='Education level')
     grade_year: typing.Optional[str] = Field(default=None, description='Specific grade/year')
     nation: typing.Optional[str] = Field(default=None, description='Country of origin')
+    subnation: typing.Optional[types.SubnationVernacularDiscriminator] = Field(default=None, description='Subnation vernacular language discriminator')
     learning_outcomes: typing.List["CelticLearningOutcome"] = Field(description='Unit outcomes')
     grammar_topics: typing.List["GrammarTopic"] = Field(description='Grammar covered')
     vocabulary: typing.List["VocabularySet"] = Field(description='Vocabulary themes')
@@ -2085,6 +2144,13 @@ class DialectSimilarity(BaseModel):
     similarity_score: typing.Optional[float] = Field(default=None, description='Similarity score 0-1')
     shared_features: typing.List[str] = Field(description='Shared dialect features')
     differing_features: typing.List[str] = Field(description='Differing features')
+
+class DialectVariant(BaseModel):
+    segment_id: typing.Optional[str] = Field(default=None, description='Identifier for the diff segment (e.g. \'paragraph_3_sentence_1\')')
+    original: typing.Optional[str] = Field(default=None, description='The text before standardisation (pre-1936 / dialectal form)')
+    standardised: typing.Optional[str] = Field(default=None, description='The text after standardisation (modern Caighdeán Oifigiúil form)')
+    changes: typing.Optional[int] = Field(default=None, description='Number of word-level changes applied in this segment')
+    confidence: typing.Optional[float] = Field(default=None, description='0.5-1.0 — inverse-proportional to changes/length')
 
 class DialogueLine(BaseModel):
     speaker: typing.Optional[str] = None
@@ -3014,6 +3080,17 @@ class FIBOConfig(BaseModel):
     composition: typing.Optional[str] = Field(default=None, description='Composition parameters (rule_of_thirds, depth_of_field)')
     output_format: typing.Optional[str] = Field(default=None, description='Output format (png, jpeg, webp)')
     metadata: typing.Optional[str] = Field(default=None, description='Free-form metadata (subject, outcome_id, syllabus_path)')
+
+class FIBOSyllabusDiagram(BaseModel):
+    diagram_id: typing.Optional[str] = Field(default=None, description='Deterministic: sha256(subject + page_number + caption)[:16]')
+    subject: typing.Optional[str] = Field(default=None, description='The NCCA subject (e.g. \'chemistry\')')
+    language: typing.Optional[str] = Field(default=None, description='en | ga')
+    page_number: typing.Optional[int] = Field(default=None, description='The page where the diagram was found in the syllabus PDF')
+    caption: typing.Optional[str] = Field(default=None, description='The figure caption text (verbatim from the syllabus)')
+    description: typing.Optional[str] = Field(default=None, description='A 1-2 sentence description of what the diagram depicts')
+    source_pdf: typing.Optional[str] = Field(default=None, description='The path to the source PDF (absolute or relative to stedding/)')
+    extraction_method: typing.Optional[str] = Field(default=None, description='fibo_pdf_extract | manual | other')
+    extracted_at: typing.Optional[str] = Field(default=None, description='ISO 8601 timestamp of extraction')
 
 class FadaError(BaseModel):
     word: typing.Optional[str] = Field(default=None, description='The word with the error')
@@ -4230,6 +4307,13 @@ class InitialMutation(BaseModel):
     trigger: typing.Optional[str] = Field(default=None, description='What triggered the mutation')
     language: typing.Optional[types.CelticLanguageArchive] = Field(default=None, description='Language context')
 
+class InvestigationSectionMark(BaseModel):
+    criterion: typing.Optional[types.ChemistryInvestigationCriterion] = None
+    marks_allocated: typing.Optional[int] = Field(default=None, description='Maximum marks available for section')
+    marks_awarded: typing.Optional[int] = Field(default=None, description='Candidate awarded marks')
+    marker_rationale: typing.Optional[str] = Field(default=None, description='SEC examiner feedback justifying the mark')
+    key_evidence_found: typing.List[str] = Field(description='Verified candidate experimental evidence points')
+
 class IrishAdjectiveGrammar(BaseModel):
     comparative: typing.Optional[str] = Field(default=None, description='Comparative form (breischéim)')
     superlative: typing.Optional[str] = Field(default=None, description='Superlative form (sárchéim)')
@@ -4401,6 +4485,8 @@ class JCSubjectSpecification(BaseModel):
     cba_descriptor: typing.Optional["JCCBADescriptor"] = Field(default=None, description='The Classroom-Based Assessment descriptor (for Sciences, CSPE, SPHE)')
     prescribed_texts: typing.Optional[typing.List["JCBilingualText"]] = Field(default=None, description='For English + Gaeilge')
     key_competencies: typing.List[str]
+    dialect_variants: typing.Optional[typing.List["DialectVariant"]] = Field(default=None, description='Phase 1.5 (2026-09-25 5-phase Celtic overhaul) — per-segment dialectal standardisation records from StandardizeIrish (see baml_src/celtic/standardize.baml). Records the original → standardised transformation for each segment.')
+    audio_links: typing.Optional[typing.List[str]] = Field(default=None, description='Phase 1.5 — Teanglann.ie audio links captured during wikitext extraction, attached for the operator-facing marimo notebook pronunciation panel')
 
 class JcCurriculumStrand(BaseModel):
     name: typing.Optional[str] = None
@@ -4799,6 +4885,8 @@ class LCSyllabusDocument(BaseModel):
     prescribed_texts: typing.Optional[typing.List["LCBilingualText"]] = Field(default=None, description='For English + Gaeilge')
     formulas: typing.Optional[typing.List[str]] = Field(default=None, description='Formula references (for Mathematics, Physics, Accounting)')
     lineage: typing.Optional["LineageTrace"] = None
+    dialect_variants: typing.Optional[typing.List["DialectVariant"]] = Field(default=None, description='Phase 1.4 (2026-09-25 5-phase Celtic overhaul) — per-segment dialectal standardisation records from StandardizeIrish (see baml_src/celtic/standardize.baml). Records the original → standardised transformation for each segment.')
+    audio_links: typing.Optional[typing.List[str]] = Field(default=None, description='Phase 1.4 — Teanglann.ie audio links captured during wikitext extraction, attached for the operator-facing marimo notebook pronunciation panel')
 
 class LCTopicExtraction(BaseModel):
     subject: typing.Optional[types.LCSubjectSlug] = None
@@ -5467,6 +5555,39 @@ class MediaDescriptor(BaseModel):
     transferability: typing.Optional["Transferability"] = None
     provenance: typing.Optional["Provenance"] = None
 
+class MediaPowerDescriptor(BaseModel):
+    descriptor_id: typing.Optional[str] = Field(default=None, description='Deterministic: sha256(work + scene_id + medium + extracted_at)[:16]')
+    work: typing.Optional[str] = Field(default=None, description='e.g. \'Hades\', \'Avatar: The Last Airbender\', \'X-Men\', \'The Wheel of Time\'')
+    medium: typing.Optional[types.MediaMedium] = None
+    scene_id: typing.Optional[str] = Field(default=None, description='The scene / episode / issue / chapter identifier')
+    language: typing.Optional[str] = Field(default=None, description='The canonical capture language (usually \'en\')')
+    power_event: typing.Optional["PowerUseEvent"] = None
+    palette: typing.Optional["PaletteSignature"] = None
+    visual_grammar: typing.Optional["MediaVisualGrammar"] = None
+    comparative_lens: typing.Optional["ComparativeStudyLens"] = None
+    design_notes: typing.Optional[str] = Field(default=None, description='1-2 sentences of design notes for the Tuatha MMO designers')
+    provenance: typing.Optional["MediaPowerProvenance"] = None
+    source_url: typing.Optional[str] = Field(default=None, description='The source reference URL (never carries the pixels)')
+    source_timestamp: typing.Optional[str] = None
+    extracted_at: typing.Optional[str] = Field(default=None, description='ISO 8601 timestamp')
+    stub: typing.Optional[bool] = Field(default=None, description='True when running offline')
+
+class MediaPowerProvenance(BaseModel):
+    rights_holder: typing.Optional[str] = Field(default=None, description='The original publisher, e.g. \'Supergiant Games\', \'Nickelodeon / Paramount\', \'Marvel Comics\', \'Tor Books\'')
+    licence: typing.Optional[str] = Field(default=None, description='The licence posture, e.g. \'fair-use-description\'')
+    derivation_class: typing.Optional[typing.Union[typing_extensions.Literal['description_only'], typing_extensions.Literal['derivative'], typing_extensions.Literal['fair_use_quote']]] = None
+    shippable: typing.Optional[typing_extensions.Literal[False]] = Field(default=None, description='ALWAYS false — description-only, never a source pixel/panel/frame')
+    shippable_art_path: typing.Optional[str] = Field(default=None, description='ALWAYS null for v1')
+
+class MediaVisualGrammar(BaseModel):
+    medium: typing.Optional[types.MediaMedium] = None
+    composition: typing.Optional[str] = Field(default=None, description='The compositional structure of the scene')
+    shot_type: typing.Optional[str] = Field(default=None, description='e.g. \'isometric\', \'third-person\', \'2D sprite\', \'wide establishing shot\', \'splash page\'')
+    motion_vocabulary: typing.Optional[str] = Field(default=None, description='The animation/line vocabulary of the power, e.g. \'arc burst\', \'flowing ribbon\', \'crackling web\'')
+    camera: typing.Optional[str] = Field(default=None, description='e.g. \'fixed camera\', \'follow camera\', \'dynamic Dutch angle\', \'panel gutter\'')
+    silhouette: typing.Optional[str] = Field(default=None, description='The silhouette/pose language of the power-user')
+    focal_hierarchy: typing.Optional[str] = Field(default=None, description='Where the eye is led, e.g. \'player-focal HUD hierarchy\', \'speaker-focal\', \'power-focal')
+
 class MedicalCaseProfile(BaseModel):
     case_id: typing.Optional[str] = None
     jurisdiction: typing.List[types.Jurisdiction]
@@ -5731,11 +5852,11 @@ class MusicTrack(BaseModel):
     isOriginal: typing.Optional[bool] = Field(default=None, description='Whether this is an original composition')
 
 class MutationTriggerPattern(BaseModel):
-    trigger: typing.Optional[str] = Field(default=None, description='What triggers the mutation')
-    mutation_type: typing.Optional[types.MutationType] = Field(default=None, description='Type of mutation caused')
-    affected_pos: typing.Optional[str] = Field(default=None, description='Part of speech affected')
-    example: typing.Optional[str] = Field(default=None, description='Example')
-    exceptions: typing.Optional[str] = Field(default=None, description='Any exceptions')
+    trigger: typing.Optional[str] = Field(default=None, description='What triggers the mutation (e.g. \'an\', \'do\', \'a\', \'sa\', \'de\')')
+    mutation_type: typing.Optional[types.IrishMutation] = Field(default=None, description='Type of mutation triggered (one of the 9 Irish mutations)')
+    affected_pos: typing.Optional[str] = Field(default=None, description='Part of speech affected (e.g. \'noun\', \'verb\', \'adjective\')')
+    example: typing.Optional[str] = Field(default=None, description='Example: input → output transformation')
+    exceptions: typing.Optional[str] = Field(default=None, description='Any exceptions to this rule')
 
 class MythologicalCharacter(BaseModel):
     name: typing.Optional[str] = Field(default=None, description='Primary name')
@@ -5794,6 +5915,16 @@ class NCCAPolicyCriteria(BaseModel):
     descriptor_vocabulary: typing.List[types.NCCAAwardDescriptor]
     key_competencies: typing.List[types.NCCAKeyCompetency]
     policy_citations: typing.List["CertificationCitation"]
+
+class NCCEComputingLessonPlan(BaseModel):
+    title: typing.Optional[str] = Field(default=None, description='Lesson title from NCCE computing scheme of work')
+    year_level: typing.Optional[types.UKNCCEYearLevel] = None
+    lesson_number: typing.Optional[int] = Field(default=None, description='1-indexed lesson in unit')
+    unit_name: typing.Optional[str] = Field(default=None, description='e.g. Programming essentials in Scratch or Python')
+    learning_objectives: typing.List[str] = Field(description='Curriculum learning objectives')
+    primm_activities: typing.List["PRIMMActivity"] = Field(description='PRIMM framework lesson steps')
+    assessment_checks: typing.List[str] = Field(description='Formative assessment checks during lesson')
+    source_file: typing.Optional[str] = Field(default=None, description='Path to teacher guide or plan')
 
 class NISubjectSpec(BaseModel):
     stage: typing.Optional[types.NIStage] = None
@@ -6364,6 +6495,12 @@ class PIABPage(BaseModel):
     summary: typing.Optional[str] = Field(default=None, description='2-3 sentence summary of the page')
     extraction_confidence: typing.Optional[float] = Field(default=None, description='0.0-1.0 — the model\'s confidence in the extraction')
 
+class PRIMMActivity(BaseModel):
+    stage: typing.Optional[types.PRIMMStage] = None
+    task_description: typing.Optional[str] = Field(default=None, description='Description of student activity')
+    code_snippet: typing.Optional[str] = Field(default=None, description='Scratch or Python code snippet')
+    scaffolding_guidance: typing.Optional[str] = Field(default=None, description='Teacher prompting and support strategies')
+
 class PackageRelease(BaseModel):
     pkg: typing.Optional[types.Package] = None
     version: typing.Optional[str] = None
@@ -6387,6 +6524,14 @@ class Palette(BaseModel):
     emissive_hex: typing.List[str]
     per_element_palette: typing.Dict[str, typing.List[str]]
     contrast_strategy: typing.Optional[str] = None
+
+class PaletteSignature(BaseModel):
+    dominant_hex: typing.List[str] = Field(description='The 3-6 dominant hex colours of the scene')
+    accent_hex: typing.List[str] = Field(description='The accent hex colours')
+    emissive_hex: typing.List[str] = Field(description='The emissive (glow / particle) hex colours')
+    per_element_palette: typing.Dict[str, typing.List[str]] = Field(description='Per-element palette keyed by ElementalAxis value')
+    contrast_strategy: typing.Optional[str] = Field(default=None, description='e.g. \'warm emissive on cool pigment\', \'high-key aerial perspective\'')
+    palette_art_note: typing.Optional[str] = Field(default=None, description='The Leaving Cert Art comparative-study note on the palette')
 
 class ParentPlace(BaseModel):
     id: typing.Optional[int] = Field(default=None, description='Logainm place ID')
@@ -6672,6 +6817,19 @@ class PowerEvent(BaseModel):
     cost: typing.Optional[str] = None
     consequence: typing.Optional[str] = None
     counter: typing.Optional[str] = None
+
+class PowerUseEvent(BaseModel):
+    actor: typing.Optional[str] = Field(default=None, description='Who wields the power, e.g. \'Zagreus\', \'Katara\', \'Jean Grey\', \'Rand al\'Thor\'')
+    power_name: typing.Optional[str] = Field(default=None, description='The canonical name of the power, e.g. \'Divine Strike\', \'Waterbending\', \'Telekinesis\', \'Balefire\'')
+    power_system: typing.Optional[types.PowerSystemKind] = None
+    element: typing.Optional[types.ElementalAxis] = None
+    source: typing.Optional[str] = Field(default=None, description='Where the power comes from, e.g. \'Olympian boon\', \'innate bending\', \'X-gene mutation\', \'the One Power\'')
+    trigger: typing.Optional[str] = Field(default=None, description='How it is invoked, e.g. \'skill-bar hotkey\', \'martial forms\', \'focus + concentration\', \'weaving flows\'')
+    scale_tier: typing.Optional[types.PowerScaleTier] = None
+    cost: typing.Optional[str] = Field(default=None, description='What it costs, e.g. \'boon slot\', \'stamina + breath\', \'mental strain\', \'saidin taint\'')
+    consequence: typing.Optional[str] = Field(default=None, description='The narrative/physical consequence of use')
+    counter: typing.Optional[str] = Field(default=None, description='What counters it, e.g. \'cooldown timer\', \'elemental counter-bending\', \'power-dampening collar\', \'a stronger channeler\'')
+    narrative_beat: typing.Optional[str] = Field(default=None, description='The story beat the use occurs in')
 
 class PracticeItem(BaseModel):
     id: typing.Optional[str] = None
@@ -7108,6 +7266,21 @@ class ResponseAnalysis(BaseModel):
     feedback: typing.Optional[str] = Field(default=None, description='Encouraging feedback message')
     celtic_feedback: typing.Optional[str] = Field(default=None, description='Feedback in target language')
     improvement_suggestion: typing.Optional[str] = None
+
+class RetroGameplayPattern(BaseModel):
+    pattern_id: typing.Optional[str] = Field(default=None, description='Deterministic: sha256(platform + game_id + scene_id + screenshot_sha256)[:16]')
+    game_id: typing.Optional[str] = Field(default=None, description='The canonical retro_library game_id (e.g. \'hades\')')
+    scene_id: typing.Optional[str] = Field(default=None, description='title | menu | gameplay | boss | minigame | end | custom')
+    title: typing.Optional[str] = Field(default=None, description='The human-readable title of the scene')
+    genre: typing.Optional[str] = Field(default=None, description='rogue_like | mmorpg | jrpg | monster_tamer | puzzle | language_learning | match_three | other')
+    power_events_json: typing.Optional[str] = Field(default=None, description='The GameplayPowerEvent list serialised as JSON')
+    visual_grammar_json: typing.Optional[str] = Field(default=None, description='The GameplayVisualGrammar serialised as JSON')
+    palette_json: typing.Optional[str] = Field(default=None, description='The GameplayPalette serialised as JSON')
+    design_notes: typing.Optional[str] = Field(default=None, description='Free-form design notes (1-2 sentences)')
+    source_screenshot_path: typing.Optional[str] = Field(default=None, description='Path to the source screenshot')
+    source_rom_sha256: typing.Optional[str] = Field(default=None, description='The ROM SHA-256')
+    extracted_at: typing.Optional[str] = Field(default=None, description='ISO 8601 timestamp of extraction')
+    stub: typing.Optional[bool] = Field(default=None, description='True when running offline')
 
 class RomaniaHealthGuidance(BaseModel):
     agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
@@ -7601,6 +7774,26 @@ class SpellingError(BaseModel):
     word_expected: typing.Optional[str] = None
     error_type: typing.Optional[str] = Field(default=None, description='accent, lenition, vowel, consonant')
     explanation: typing.Optional[str] = None
+
+class StandardizationConfig(BaseModel):
+    mode: typing.Optional[types.StandardizationMode] = Field(default=None, description='Which cleanup mode to apply')
+    preserve_audio_links: typing.Optional[bool] = Field(default=None, description='If true, keep Teanglann audio links instead of stripping them (default: false)')
+    language: typing.Optional[types.CelticLanguage] = Field(default=None, description='Which Celtic language to standardise (affects which word lists are loaded)')
+
+class StandardizationDiff(BaseModel):
+    segment_id: typing.Optional[str] = Field(default=None, description='Identifier for the diff segment (e.g. \'paragraph_3_sentence_1\')')
+    original: typing.Optional[str] = Field(default=None, description='The original text before standardisation')
+    standardised: typing.Optional[str] = Field(default=None, description='The text after standardisation')
+    changes: typing.Optional[int] = Field(default=None, description='Number of word-level changes applied')
+    audio_links: typing.List[str] = Field(description='Captured Teanglann audio links (only populated in TEANGLANN_AUDIO / FULL_CLEAN mode)')
+
+class StandardizationResult(BaseModel):
+    original_text: typing.Optional[str] = Field(default=None, description='The full input text')
+    standardised_text: typing.Optional[str] = Field(default=None, description='The full text after standardisation')
+    language: typing.Optional[types.CelticLanguage] = None
+    diffs: typing.List["StandardizationDiff"] = Field(description='Per-segment standardisation diffs')
+    total_changes: typing.Optional[int] = Field(default=None, description='Total word-level changes across all diffs')
+    confidence: typing.Optional[float] = Field(default=None, description='0.5-1.0 — inverse-proportional to total_changes/length(original)')
 
 class StatisticMetadata(BaseModel):
     source: typing.Optional[types.DataSource] = None
@@ -8411,13 +8604,14 @@ class UiIndicator(BaseModel):
 
 class UkraineEducationDocument(BaseModel):
     ministry_education_science_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Ukraine')
+    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase, e.g. ukr)')
+    language: typing.Optional[str] = Field(default=None, description='Language code (uk, en, ga)')
     title: typing.Optional[str] = None
     summary: typing.Optional[str] = None
     publication_date: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
     content_hash: typing.Optional[str] = None
+    cross_national_assessment: typing.Optional["CrossNationalUkrainianAssessment"] = None
 
 class UkraineLawDocument(BaseModel):
     zakon_rada_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
@@ -8777,7 +8971,7 @@ class VerbForm(BaseModel):
     person: typing.Optional[int] = Field(default=None, description='1, 2, or 3')
     number: typing.Optional[str] = Field(default=None, description='sing or plur')
     form: typing.Optional[str] = Field(default=None, description='The conjugated form')
-    mutation: typing.Optional[types.MutationType] = Field(default=None, description='Mutation on the form')
+    mutation: typing.Optional[types.IrishMutation] = Field(default=None, description='Mutation on the form')
     is_autonomous: typing.Optional[bool] = Field(default=None, description='Is this the autonomous form?')
 
 class VerificationSummary(BaseModel):
@@ -9047,6 +9241,42 @@ class WorksheetQuestion(BaseModel):
     mark_allocation: typing.Optional[int] = Field(default=None, description='Mark allocation for this question, as printed on the worksheet. Use 0 if not specified.')
     difficulty: typing.Optional[str] = Field(default=None, description='Bloom\'s taxonomy level: remember | understand | apply | analyse | evaluate | create')
 
+class WotChapterSchema(BaseModel):
+    chapter_id: typing.Optional[str] = Field(default=None, description='Deterministic: \'<book_slug>-ch<chapter_number>\'')
+    book: typing.Optional[str] = Field(default=None, description='The book title, e.g. \'The Eye of the World\'')
+    book_index: typing.Optional[int] = Field(default=None, description='1..14 (or 0 for New Spring)')
+    chapter_number: typing.Optional[int] = None
+    chapter_title: typing.Optional[str] = None
+    pov_character: typing.Optional[str] = Field(default=None, description='The point-of-view character of the chapter')
+    summary: typing.Optional[str] = Field(default=None, description='A 3-5 sentence neutral summary (description-only)')
+    power_events: typing.List["WotPowerUseEvent"]
+    characters: typing.List["WotCharacterMention"]
+    locations: typing.List[str] = Field(description='The locations the chapter visits')
+    themes: typing.List[str] = Field(description='The thematic motifs, e.g. [\'prophecy\', \'trust\', \'the taint\']')
+    comparative_lens: typing.Optional["ComparativeStudyLens"] = Field(default=None, description='Shared with media_power_system.baml — the LC English Comparative Study modes')
+    language: typing.Optional[str] = None
+    source_edition: typing.Optional[str] = Field(default=None, description='e.g. \'Tor paperback 1990\'')
+    source_isbn: typing.Optional[str] = None
+    provenance: typing.Optional["MediaPowerProvenance"] = Field(default=None, description='Shared with media_power_system.baml — always shippable = false')
+    extracted_at: typing.Optional[str] = None
+    stub: typing.Optional[bool] = None
+
+class WotCharacterMention(BaseModel):
+    name: typing.Optional[str] = None
+    role: typing.Optional[str] = Field(default=None, description='e.g. \'channeler\', \'Warder\', \'Aes Sedai\', \'ta\'veren\'')
+    affiliation: typing.Optional[str] = Field(default=None, description='e.g. \'Two Rivers\', \'White Tower\', \'Aiel\', \'Seanchan\'')
+    first_appearance: typing.Optional[bool] = Field(default=None, description='True if this chapter is the character\'s first appearance')
+
+class WotPowerUseEvent(BaseModel):
+    channeler: typing.Optional[str] = Field(default=None, description='Who channels, e.g. \'Rand al\'Thor\', \'Moiraine Damodred\', \'Nynaeve al\'Meara\'')
+    system: typing.Optional[types.WotPowerSystem] = None
+    flows: typing.List[types.WotFlow] = Field(description='The five flows woven, e.g. [air, fire, water]')
+    weave_name: typing.Optional[str] = Field(default=None, description='The named weave, e.g. \'Balefire\', \'Healing\', \'Gateway\', \'Calling Lightning\'')
+    effect: typing.Optional[str] = Field(default=None, description='What the weave does in the chapter')
+    consequence: typing.Optional[str] = Field(default=None, description='The cost / consequence, e.g. \'saidin taint\', \'weave-exhaustion\', \'burned channeler\'')
+    page_ref: typing.Optional[str] = Field(default=None, description='The chapter-relative reference (e.g. \'ch12-p3\') — never a verbatim passage')
+    scene_id: typing.Optional[str] = Field(default=None, description='The chapter + scene id, e.g. \'tEotW-ch12-fleeing-two-rivers\'')
+
 class ZoteroPaper(BaseModel):
     paper_kind: typing.Optional[types.PaperKind] = Field(default=None, description='What kind of academic artefact this is')
     arxiv_id: typing.Optional[str] = Field(default=None, description='arXiv identifier, e.g. \'2504.02890\', or \'2402\' for pre-DOI arXiv IDs')
@@ -9120,7 +9350,7 @@ TopicExtraction: typing_extensions.TypeAlias = typing.Optional["LCTopicExtractio
 
 
 # #########################################################################
-# Model rebuilds (928)
+# Model rebuilds (950)
 # #########################################################################
 # Resolve string forward references now that every model above is defined so
 # class declaration order never breaks Pydantic construction (issue #793).
@@ -9182,6 +9412,7 @@ ArtSubjectDiscriminator.model_rebuild()
 ArtworkAnalysis.model_rebuild()
 AssessmentBreakdown.model_rebuild()
 AssessmentComponent.model_rebuild()
+AssessmentComponentRubric.model_rebuild()
 AssessmentComponentStrand.model_rebuild()
 AssessmentCriteria.model_rebuild()
 AssessmentInfo.model_rebuild()
@@ -9237,6 +9468,7 @@ CanuintLocation.model_rebuild()
 CanuintRecording.model_rebuild()
 CanuintSpeaker.model_rebuild()
 CanuintTranscription.model_rebuild()
+CelticAssetRecord.model_rebuild()
 CelticContent.model_rebuild()
 CelticCurriculumComparison.model_rebuild()
 CelticCurriculumSpec.model_rebuild()
@@ -9254,6 +9486,7 @@ CharacterRelationship.model_rebuild()
 ChariotOfSidrach.model_rebuild()
 ChemSubjectDiscriminator.model_rebuild()
 ChemistryGrade.model_rebuild()
+ChemistryInvestigationReport.model_rebuild()
 ChemistryKCWeight.model_rebuild()
 ChemistryMarkingQuestion.model_rebuild()
 ChemistryMarkingRationale.model_rebuild()
@@ -9278,6 +9511,7 @@ ComicParticleFrame.model_rebuild()
 CommonIrishError.model_rebuild()
 CommonwealthJurisdictionMetadata.model_rebuild()
 CommonwealthMemberState.model_rebuild()
+ComparativeStudyLens.model_rebuild()
 CompetencyLink.model_rebuild()
 ComputerScienceGrade.model_rebuild()
 ComputerScienceKCWeight.model_rebuild()
@@ -9313,6 +9547,7 @@ CrossNationComparison.model_rebuild()
 CrossNationCurriculumSpec.model_rebuild()
 CrossNationLearningOutcome.model_rebuild()
 CrossNationLearningOutcomeIsles.model_rebuild()
+CrossNationalUkrainianAssessment.model_rebuild()
 CsSubjectDiscriminator.model_rebuild()
 CultureHeritageClaim.model_rebuild()
 CultureTopicProfile.model_rebuild()
@@ -9345,6 +9580,7 @@ DiagramPayload.model_rebuild()
 DialectAnalysis.model_rebuild()
 DialectIndicator.model_rebuild()
 DialectSimilarity.model_rebuild()
+DialectVariant.model_rebuild()
 DialogueLine.model_rebuild()
 DisagreementVariant.model_rebuild()
 DocSkillTag.model_rebuild()
@@ -9429,6 +9665,7 @@ ExtractedEntity.model_rebuild()
 ExtractedRelationship.model_rebuild()
 ExtractionBudget.model_rebuild()
 FIBOConfig.model_rebuild()
+FIBOSyllabusDiagram.model_rebuild()
 FadaError.model_rebuild()
 FalseFriend.model_rebuild()
 FeatherOfBirdOfCrannog.model_rebuild()
@@ -9557,6 +9794,7 @@ IndiaLawDocument.model_rebuild()
 IndiaMedicineDocument.model_rebuild()
 InformantDetails.model_rebuild()
 InitialMutation.model_rebuild()
+InvestigationSectionMark.model_rebuild()
 IrishAdjectiveGrammar.model_rebuild()
 IrishContentQuality.model_rebuild()
 IrishCopulaPattern.model_rebuild()
@@ -9693,6 +9931,9 @@ MathematicsWebStudyPlanResponse.model_rebuild()
 MatriculationAudit.model_rebuild()
 MatriculationRequirement.model_rebuild()
 MediaDescriptor.model_rebuild()
+MediaPowerDescriptor.model_rebuild()
+MediaPowerProvenance.model_rebuild()
+MediaVisualGrammar.model_rebuild()
 MedicalCaseProfile.model_rebuild()
 Metric.model_rebuild()
 MexicoEducationDocument.model_rebuild()
@@ -9724,6 +9965,7 @@ MythologicalLocation.model_rebuild()
 MythologicalStory.model_rebuild()
 NCCAKeyCompetencyRootPdf.model_rebuild()
 NCCAPolicyCriteria.model_rebuild()
+NCCEComputingLessonPlan.model_rebuild()
 NISubjectSpec.model_rebuild()
 NPC.model_rebuild()
 NPCDialogue.model_rebuild()
@@ -9780,9 +10022,11 @@ OutcomeAlignment.model_rebuild()
 OutcomeAssessment.model_rebuild()
 OutcomeQuestionMapping.model_rebuild()
 PIABPage.model_rebuild()
+PRIMMActivity.model_rebuild()
 PackageRelease.model_rebuild()
 PageDescription.model_rebuild()
 Palette.model_rebuild()
+PaletteSignature.model_rebuild()
 ParentPlace.model_rebuild()
 ParticleClass.model_rebuild()
 PastExamQuestion.model_rebuild()
@@ -9814,6 +10058,7 @@ PortugalStatute.model_rebuild()
 PortugalSubjectCurriculum.model_rebuild()
 PossessionPattern.model_rebuild()
 PowerEvent.model_rebuild()
+PowerUseEvent.model_rebuild()
 PracticeItem.model_rebuild()
 PrepositionalPronoun.model_rebuild()
 PrimaryAreaSpecStage.model_rebuild()
@@ -9857,6 +10102,7 @@ ResearchLink.model_rebuild()
 ResearchSiteMap.model_rebuild()
 ResourceSharingRecommendation.model_rebuild()
 ResponseAnalysis.model_rebuild()
+RetroGameplayPattern.model_rebuild()
 RomaniaHealthGuidance.model_rebuild()
 RomaniaStatute.model_rebuild()
 RomaniaSubjectCurriculum.model_rebuild()
@@ -9909,6 +10155,9 @@ SpeakerTurn.model_rebuild()
 SpearOfAssal.model_rebuild()
 SpecialismRubric.model_rebuild()
 SpellingError.model_rebuild()
+StandardizationConfig.model_rebuild()
+StandardizationDiff.model_rebuild()
+StandardizationResult.model_rebuild()
 StatisticMetadata.model_rebuild()
 StatisticRecord.model_rebuild()
 StatisticalProcedureRecord.model_rebuild()
@@ -10053,4 +10302,7 @@ WhelpOfIoruaidh.model_rebuild()
 WorkedSolution.model_rebuild()
 WorksheetAnswers.model_rebuild()
 WorksheetQuestion.model_rebuild()
+WotChapterSchema.model_rebuild()
+WotCharacterMention.model_rebuild()
+WotPowerUseEvent.model_rebuild()
 ZoteroPaper.model_rebuild()

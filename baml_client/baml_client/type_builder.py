@@ -20,13 +20,13 @@ from .globals import DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIM
 class TypeBuilder(type_builder.TypeBuilder):
     def __init__(self):
         super().__init__(classes=set(
-          ["ALevelAreaTopic","ALevelBilingualText","ALevelCrossSubjectTopics","ALevelExamPaper","ALevelGradeDescriptor","ALevelLearningOutcome","ALevelMarkAllocation","ALevelMarkingScheme","ALevelModule","ALevelQuestion","ALevelQuestionSection","ALevelSubjectPDFLink","ALevelSyllabusDiagram","ALevelSyllabusSpec","AQAExamPaper","AQAMarkingScheme","AQAQualSpec","AcademicHistorySnapshot","AcademicModuleDescriptor","AccountingMarkingScheme","AccountingSubjectDiscriminator","AdaptiveAssessment","AdaptiveQuestion","AdjectiveComparison","AimsExpectations","AistearDocument","AistearFramework","AistearLearningGoal","AistearLearningGoalSimple","AistearPrinciple","AistearPrincipleSimple","AlbaniaHealthGuidance","AlbaniaStatute","AlbaniaSubjectCurriculum","AmericasJurisdictionMetadata","AnamParticle","AnimationMediaDescriptor","AnimationNarrativeBeat","AnimationPalette","AnimationPowerEvent","AnimationProvenance","AnimationTransferability","AnimationVfxVocabulary","AnimationVisualGrammar","ApiChange","ApplicationTimeline","AppliedMathsMarkingScheme","AppliedMathsSubjectDiscriminator","Apprenticeship","AreaRanking","ArmourOfClochur","ArtMarkingScheme","ArtSubjectDiscriminator","ArtworkAnalysis","AssessmentBreakdown","AssessmentComponent","AssessmentComponentStrand","AssessmentCriteria","AssessmentInfo","AssessmentObjective","AssessmentQuestion","AssessmentStructure","AssignmentBrief","AustraliaEducationDocument","AustraliaLawDocument","AustraliaMedicineDocument","AustriaHealthGuidance","AustriaStatute","AustriaSubjectCurriculum","Author","AuthorArchiveBoundingBox","AvatarElement","Award","BelgiumHealthGuidance","BelgiumStatute","BelgiumSubjectCurriculum","BendingSubdiscipline","BilingualPlaceTerm","BilingualText","BilingualTextEnGa","BilingualTextIsles","BilingualTextQuebec","BilingualTextRootPdf","BlogPostMetadata","BosniaAndHerzegovinaHealthGuidance","BosniaAndHerzegovinaStatute","BosniaAndHerzegovinaSubjectCurriculum","BoundingBox","BrazilEducationDocument","BrazilLawDocument","BrazilMedicineDocument","Breakdown","BridgeEdge","BulgariaHealthGuidance","BulgariaStatute","BulgariaSubjectCurriculum","BusinessMarkingScheme","BusinessSubjectDiscriminator","CBATask","CaliforniaOChoice","CaliforniaOCourse","CaliforniaOGradeProfile","CanadaEducationDocument","CanadaLawDocument","CanadaMedicineDocument","CanadianProvinceDocument","CandidatePDF","CanuintLocation","CanuintRecording","CanuintSpeaker","CanuintTranscription","CelticContent","CelticCurriculumComparison","CelticCurriculumSpec","CelticExample","CelticForm","CelticGrammarPattern","CelticLearningOutcome","CelticMorphologySpec","CelticNamedEntity","CelticTerm","CelticWord","CertGuidance","CertificationCitation","CharacterRelationship","ChariotOfSidrach","ChemSubjectDiscriminator","ChemistryGrade","ChemistryKCWeight","ChemistryMarkingQuestion","ChemistryMarkingRationale","ChemistryMarkingScheme","ChemistryMarkingSection","ChemistryMarksBreakdown","ChemistryStepMark","ChemistryStudyMilestone","ChemistryStudyWeek","ChemistryWebExamPaperDiscussionResponse","ChemistryWebMarkingSchemeExplanationResponse","ChemistryWebStudyPlanResponse","CircularExtraction","CircularReference","CitedUrl","ClassifiedFolkloreRecord","Coefficient","CognatePair","CognateSet","ColorInfo","ComicParticleFrame","CommonIrishError","CommonwealthJurisdictionMetadata","CommonwealthMemberState","CompetencyLink","ComputerScienceGrade","ComputerScienceKCWeight","ComputerScienceMarkingQuestion","ComputerScienceMarkingRationale","ComputerScienceMarkingScheme","ComputerScienceMarkingSection","ComputerScienceMarksBreakdown","ComputerScienceStepMark","ComputerScienceStudyMilestone","ComputerScienceStudyWeek","ComputerScienceWebExamPaperDiscussionResponse","ComputerScienceWebMarkingSchemeExplanationResponse","ComputerScienceWebStudyPlanResponse","ConceptChain","CondensedPage","ContactInfo","CookingSpitOfInnisCera","CourseDescriptor","CoursePointsPrediction","CourseworkArtifactExtraction","CourtFee","CourtForm","CourtRule","CoverageCell","CoverageMatrix","CroatiaHealthGuidance","CroatiaStatute","CroatiaSubjectCurriculum","CrossJurisdictionBridge","CrossJurisdictionEquivalency","CrossNationComparison","CrossNationCurriculumSpec","CrossNationLearningOutcome","CrossNationLearningOutcomeIsles","CsSubjectDiscriminator","CultureHeritageClaim","CultureTopicProfile","CurriculumComparison","CurriculumDesigned","CurriculumExtraction","CurriculumMapping","CurriculumSection","CurriculumSpecIsles","CurriculumSpecStrand","CurriculumStrand","CurriculumTopic","CurriculumUnit","CyprusHealthGuidance","CyprusStatute","CyprusSubjectCurriculum","CzechiaHealthGuidance","CzechiaStatute","CzechiaSubjectCurriculum","DenmarkHealthGuidance","DenmarkStatute","DenmarkSubjectCurriculum","Density","DerivationClass","DeveloperProfile","DiagramCoordinate","DiagramEdge","DiagramNode","DiagramPayload","DialectAnalysis","DialectIndicator","DialectSimilarity","DialogueLine","DisagreementVariant","DocSkillTag","DocumentMetadata","DocumentStructure","DuchasBoundingBox","DuchasFolkloreReference","DuchasLocation","DuchasManuscriptItem","DuchasManuscriptRecord","DuchasManuscriptVolume","DuchasPerson","DuchasPersonName","DuchasPersonNameExtraction","DuchasPhotograph","DuchasSchool","DuchasSchoolsItem","DuchasSchoolsPart","DuchasSchoolsTopic","DuchasSchoolsVolume","DuchasTranscription","DuchasTranscriptionLine","DuchasXMLRecord","ECDCSurveillance","EMAMedicine","ENSubjectSpec","EUDocument","EUExtractableBilingualDocument","EUMultilingualText","EURLexDecision","EURLexDirective","EURLexRegulation","EURLexTreaty","EdexcelQualSpec","Education","EducationEntry","EducationalTerm","EiraicTitle","EiraicTreasures","Element","EmailClassificationResult","EmailThread","EngSubjectDiscriminator","EnglandEducationDocument","EnglandLawDocument","EnglandMedicineDocument","EnglishGrade","EnglishKCWeight","EnglishMarkingQuestion","EnglishMarkingRationale","EnglishMarkingScheme","EnglishMarkingSection","EnglishMarksBreakdown","EnglishStepMark","EnglishStudyMilestone","EnglishStudyWeek","EnglishWebExamPaperDiscussionResponse","EnglishWebMarkingSchemeExplanationResponse","EnglishWebStudyPlanResponse","EnhancedLearningOutcome","EnsembleConsensus","EnsemblePathOutput","EquivalencyCell","EquivalencyGraph","EstoniaHealthGuidance","EstoniaStatute","EstoniaSubjectCurriculum","EurostatDatasetMetadata","EurydiceNationalEducationStructure","EvidenceLink","ExamAssessmentComponent","ExamPaperIsles","ExamPaperStrand","ExamQuestion","ExamQuestionIsles","ExamQuestionStrand","ExamSectionIsles","ExamSectionStrand","ExamStatistics","ExaminerCommentary","ExaminerReport","ExitCardQuestion","ExitCardSet","Experience","ExtractedCurriculumDocument","ExtractedEntity","ExtractedRelationship","ExtractionBudget","FIBOConfig","FadaError","FalseFriend","FeatherOfBirdOfCrannog","FestivalEntity","FinlandHealthGuidance","FinlandStatute","FinlandSubjectCurriculum","FolkloreElement","FormulaRecord","Foundation","FranceEducationDocument","FranceLawDocument","FranceMedicineDocument","FrenchMarkingScheme","FrenchSubjectDiscriminator","GCSEAreaTopic","GCSEAssessmentObjective","GCSEBilingualText","GCSECrossSubjectTopics","GCSEExamPaper","GCSEMarkingScheme","GCSEPerQuestionScheme","GCSEQuestion","GCSEQuestionSection","GCSESubjectPDFLink","GCSESyllabusDiagram","GCSESyllabusSpec","GaeilgeGrade","GaeilgeKCWeight","GaeilgeMarkingQuestion","GaeilgeMarkingRationale","GaeilgeMarkingScheme","GaeilgeMarkingSection","GaeilgeMarksBreakdown","GaeilgeStepMark","GaeilgeStudyMilestone","GaeilgeStudyWeek","GaeilgeWebExamPaperDiscussionResponse","GaeilgeWebMarkingSchemeExplanationResponse","GaeilgeWebStudyPlanResponse","GaelSubjectDiscriminator","GaeltachtOverlay","GameGenre","GameItem","GameLocation","GameProject","GameTechnology","GameplayMediaDescriptor","GameplayNarrativeBeat","GameplayPalette","GameplayPowerEvent","GameplayProvenance","GameplayTransferability","GameplayVfxVocabulary","GameplayVisualGrammar","GardaVetting","GbaMagicSystem","GeminiDeepResearchReport","GenerationSpec","GeoDistribution","GeoLocation","GeoPoint","GeoSubjectDiscriminator","GeographicUnit","GeographyGrade","GeographyKCWeight","GeographyMarkingQuestion","GeographyMarkingRationale","GeographyMarkingScheme","GeographyMarkingSection","GeographyMarksBreakdown","GeographyStepMark","GeographyStudyMilestone","GeographyStudyWeek","GeographyWebExamPaperDiscussionResponse","GeographyWebMarkingSchemeExplanationResponse","GeographyWebStudyPlanResponse","GeorgiaHealthGuidance","GeorgiaStatute","GeorgiaSubjectCurriculum","GermanyEducationDocument","GermanyLawDocument","GermanyMedicineDocument","GlossaryEntry","GlossaryReference","GradeBoundary","GradeLevel","GradingScale","GrammarError","GrammarPattern","GrammarProgress","GrammarTopic","GreeceHealthGuidance","GreeceStatute","GreeceSubjectCurriculum","GroundedElement","GuernseyAssessmentObjective","GuernseyEducationDocument","GuernseyLawDocument","GuernseySyllabusSpec","GuernseyTopic","HHTLocation","HHTTranscription","HadesBoon","HandwritingExtraction","HandwrittenEquation","HeaderElement","HeiferSkinOfDobar","HiddenHeritagesTale","HistoryMarkingScheme","HistorySubjectDiscriminator","HungaryHealthGuidance","HungaryStatute","HungarySubjectCurriculum","HybridProfile","IMSubjectSpec","ITTerm","IcelandHealthGuidance","IcelandStatute","IcelandSubjectCurriculum","IdentityDocument","ImageAssetMetadata","ImagePromptSpec","IndiaEducationDocument","IndiaLawDocument","IndiaMedicineDocument","InformantDetails","InitialMutation","IrishAdjectiveGrammar","IrishContentQuality","IrishCopulaPattern","IrishGrammar","IrishNounGrammar","IrishVerbGrammar","IsleOfManAssessmentObjective","IsleOfManEducationDocument","IsleOfManLawDocument","IsleOfManSyllabusSpec","IsleOfManTopic","ItalyEducationDocument","ItalyLawDocument","ItalyMedicineDocument","IterationStep","JCBilingualText","JCCBADescriptor","JCStrandRecord","JCSubjectPDFLink","JCSubjectSpecification","JcCurriculumStrand","JcLearningOutcome","JcRubricDescriptor","JerseyAssessmentObjective","JerseyEducationDocument","JerseyLawDocument","JerseySyllabusSpec","JerseyTopic","JsonSchema","Judgement","JuniorCycleExamPaper","JuniorCycleLearningOutcome","JuniorCycleQuestion","JuniorCycleQuestionSection","JuniorCycleShortCourse","JuniorCycleSubjectSpec","JuniorCycleWellbeingStatement","JurisdictionOverride","KnowledgeTriple","KosovoHealthGuidance","KosovoStatute","KosovoSubjectCurriculum","L2LPOutcome","LCBilingualText","LCCircularDepartment","LCCircularToSyllabusLink","LCCrossLinguisticConcept","LCDiagramRegion","LCEducationCircular","LCEnglishEquivalent","LCExamPaper","LCGaelicTopic","LCGradeDescriptor","LCLearningOutcome","LCMarkAllocation","LCMarkingScheme","LCModule","LCModuleTopic","LCQuestion","LCQuestionSection","LCSubjectPDFLink","LCSyllabus","LCSyllabusDiagram","LCSyllabusDocument","LCTopicExtraction","LatviaHealthGuidance","LatviaStatute","LatviaSubjectCurriculum","LayoutFingerprint","LeabharlannDoc","LearningGraph","LearningGraphCell","LearningGraphColumn","LearningGraphPrerequisite","LearningGraphRow","LearningOutcome","LeavingCertSyllabus","LecturerInfo","LegalAidForm","LegalAidPage","LegalCaseProfile","LegalTerm","LiechtensteinHealthGuidance","LiechtensteinStatute","LiechtensteinSubjectCurriculum","LineageTrace","LinguisticToken","LinkedInEducation","LinkedInExperience","LinkedInProfile","LithuaniaHealthGuidance","LithuaniaStatute","LithuaniaSubjectCurriculum","LocationFeature","LogainmCoordinates","LogainmDuchasLink","LogainmPlace","LogainmSearchResult","LowConfidenceSection","LuxembourgHealthGuidance","LuxembourgStatute","LuxembourgSubjectCurriculum","MaltaHealthGuidance","MaltaStatute","MaltaSubjectCurriculum","ManxOverlay","MarkingAnnotation","MarkingBandDescriptor","MarkingCriteria","MarkingCriterion","MarkingLevel","MarkingPointSec","MarkingPointStrand","MarkingSchemeDiff","MarkingSchemeSec","MarkingSchemeShared","MarkingSchemeStrand","MarkingSchemeSummary","MarkingSection","MathSubjectDiscriminator","MathematicsGrade","MathematicsKCWeight","MathematicsMarkingQuestion","MathematicsMarkingRationale","MathematicsMarkingScheme","MathematicsMarkingSection","MathematicsMarksBreakdown","MathematicsStepMark","MathematicsStudyMilestone","MathematicsStudyWeek","MathematicsWebExamPaperDiscussionResponse","MathematicsWebMarkingSchemeExplanationResponse","MathematicsWebStudyPlanResponse","MatriculationAudit","MatriculationRequirement","MediaDescriptor","MedicalCaseProfile","Metric","MexicoEducationDocument","MexicoLawDocument","MexicoMedicineDocument","ModelComparisonResult","ModelResult","ModuleDescriptor","MoldovaHealthGuidance","MoldovaStatute","MoldovaSubjectCurriculum","MontenegroHealthGuidance","MontenegroStatute","MontenegroSubjectCurriculum","MontrealSchoolBoardRecord","MorphologicalFeature","MorphologicalFeatures","MotifAnalysis","MotifOccurrence","MusicMarkingScheme","MusicProducerProfile","MusicProfile","MusicRelease","MusicSubjectDiscriminator","MusicTrack","MutationTriggerPattern","MythologicalCharacter","MythologicalLocation","MythologicalStory","NCCAKeyCompetencyRootPdf","NCCAPolicyCriteria","NISubjectSpec","NPC","NPCDialogue","NPCGreeting","Naionra","NameVariant","NarrativeBeat","NationComparison","NationJurisdictionMetadata","NetherlandsHealthGuidance","NetherlandsStatute","NetherlandsSubjectCurriculum","NewZealandEducationDocument","NewZealandLawDocument","NewZealandMedicineDocument","NigeriaState","NigerianFederalCurriculumSpec","NigerianStateCurriculumSpec","NonlinearSystemRecord","NorthMacedoniaHealthGuidance","NorthMacedoniaStatute","NorthMacedoniaSubjectCurriculum","NorthernIrelandEducationDocument","NorthernIrelandExamPaper","NorthernIrelandLawDocument","NorthernIrelandMedicineDocument","NorthernIrelandQuestion","NorthernIrelandSection","NorwayHealthGuidance","NorwayStatute","NorwaySubjectCurriculum","Notebook","NounDeclension","NpcDialogue","NpcDialogueExchange","NumericalMethodRecord","OCRBackendV4","OCRModelV4","OCRQualSpec","OCRValidationResult","OfficialDocumentMediaDescriptor","OfficialDocumentType","OfficialMediaCategory","OfficialNarrativeBeat","OfficialPalette","OfficialPowerEvent","OfficialProvenance","OfficialTransferability","OfficialVfxVocabulary","OfficialVisualGrammar","OralStudyPlan","OralStudySegment","OutcomeAlignment","OutcomeAssessment","OutcomeQuestionMapping","PIABPage","PackageRelease","PageDescription","Palette","ParentPlace","ParticleClass","PastExamQuestion","PastPaper","PastPaperRef","PastPaperStorage","PedagogyOverlay","PedagogyPrincipleDetail","PedagogySet","PersonEntity","PhoneticFeature","PhysicsMarkingScheme","PhysicsSubjectDiscriminator","PigSkinBagOfHealingWell","PigSkinOfDobar","PlaceEntity","Placement","PlacementResponse","PlacementResult","PlacenameText","PlayerLanguageProfile","PolandEducationDocument","PolandLawDocument","PolandMedicineDocument","PoliticalTopicProfile","PortfolioSkill","PortugalHealthGuidance","PortugalStatute","PortugalSubjectCurriculum","PossessionPattern","PowerEvent","PracticeItem","PrepositionalPronoun","PrimaryAreaSpecStage","PrimaryCurriculumArea","PrimaryLearningOutcome","PrimaryLearningOutcomeStage","PrimaryStrand","PrimaryStrandStage","ProfessionalExperience","ProfessionalRegistration","Programme","ProgrammeDescriptor","ProgressReport","ProgressStatistics","Project","ProsePalette","Provenance","Publication","QQIAward","QqiFetAward","QuebecEducationBilingualRecord","QueryResult","Quest","QuestHint","QuestObjective","QuestPackBilingualText","QuestPackEvidenceLink","QuestPackFormativeItem","QuestPackScore","QuestReward","QuestionAnalysis","QuickAnalysis","ReadingListItem","Reference","RegionalMotif","RegressionDiagnostics","RelationshipExtractionResult","ResearchGateProfile","ResearchGatePublication","ResearchLink","ResearchSiteMap","ResourceSharingRecommendation","ResponseAnalysis","RomaniaHealthGuidance","RomaniaStatute","RomaniaSubjectCurriculum","RubricDescriptor","RubricScore","SCSubjectSpec","SOLASCourse","SamildanachOfLugh","ScaleTier","ScotlandAssessmentObjective","ScotlandEducationDocument","ScotlandLawDocument","ScotlandMedicineDocument","ScotlandSyllabusSpec","ScotlandTopic","ScottishGaelicOverlay","ScrapingSession","ScriptStep","SearchFilter","SearchResult","SearchTelemetry","SerbiaHealthGuidance","SerbiaStatute","SerbiaSubjectCurriculum","SevenPigsOfEasmal","SiteAnalysis","Skill","SkillAssessment","SkillCategoryCv","SkillExtractionResult","SlovakiaHealthGuidance","SlovakiaStatute","SlovakiaSubjectCurriculum","SloveniaHealthGuidance","SloveniaStatute","SloveniaSubjectCurriculum","SocialLink","SoftwareFingerprint","SolutionStep","SoundChange","SouthAfricaEducationDocument","SouthAfricaLawDocument","SouthAfricaMedicineDocument","SpainEducationDocument","SpainLawDocument","SpainMedicineDocument","Speaker","SpeakerLineup","SpeakerTurn","SpearOfAssal","SpecialismRubric","SpellingError","StatisticMetadata","StatisticRecord","StatisticalProcedureRecord","StatisticsQuery","StatuteReference","StoryEvent","StoryExtraction","StudentAnswerScript","StudentFeedback","StudentTranscriptRow","StudyPlan","StudyPlanBilingual","StudyPlanKeyCompetencyWeight","StudyPlanMilestone","StudyPlanWeek","StyleAnalysis","StyleBlend","StyleComparison","StyleEmbedding","StyleFeatures","StyleMatchVariant","StyleMatchVariants","StyleTransferSpec","Subject","SubjectIsles","SubjectMasteryRow","SubjectQuestPack","SubjectRegistryRow","SubjectRubric","SubjectSlug","SupernaturalEntity","SwedenHealthGuidance","SwedenStatute","SwedenSubjectCurriculum","SwitzerlandHealthGuidance","SwitzerlandStatute","SwitzerlandSubjectCurriculum","SwordOfCaladbolg","SyllabusLevel","SyllabusStructure","SyllabusTopic","TU","TableElement","TaleSummary","TaleType","TaleVariant","TaleVariantAnalysis","TalesListingPage","TeachingQualification","TeachingResource","TearmaDomainTerms","TearmaFolkloreLink","TearmaSearchResult","TearmaTerm","TechTopicProfile","TermDefinition","TermEntry","TermRelation","TermText","TertiaryExamPaper","TextConsensus","TextDisagreement","Tg4EpisodeClassification","TheoremRecord","ThreeApplesOfHesperides","TimelineEvent","TopicDistribution","TranscriptQualityAudit","TranscriptionSegment","Transferability","TranslationRequest","TranslationResult","TrendAnalysis","TrendPoint","Triple","TriplesResult","TurkeyHealthGuidance","TurkeyStatute","TurkeySubjectCurriculum","UIComponentSuggestion","UKExamSection","UKQualificationSpec","UKQuestion","US_US_CAEducationDocument","US_US_CALawDocument","US_US_CAMedicineDocument","UiIndicator","UkraineEducationDocument","UkraineLawDocument","UkraineMedicineDocument","UnifiedSourceRecord","University","UniversityOfGalwayArtifact","UoGArtefactProvenanceMeta","UoGAssignment","UoGCaMark","UoGCodeCell","UoGExamPaper","UoGExamQuestionBloomTag","UoGLearningOutcome","UoGModuleCatalogueRow","UoGModuleSummary","UoGPersonalArchiveArtefact","UoGQuestion","UoGReadingItem","UoGSyllabusDescriptor","UoGTopic","UsageExample","VSOPattern","ValidationFinding","VenezuelaEducationDocument","VenezuelaLawDocument","VenezuelaMedicineDocument","VerbConjugation","VerbForm","VerificationSummary","VernacularSubjectSpec","VfxVocabulary","VisualGrammar","VisualScene","VisualSequence","VocabularyNote","VocabularyNotePlayer","VocabularyProgress","VocabularySet","VolumeSummary","WLSubjectSpec","WalesAssessmentObjective","WalesEducationDocument","WalesLawDocument","WalesMedicineDocument","WalesSyllabusSpec","WalesTopic","WelshMediumOverlay","WheelOfTimeMediaDescriptor","WheelOfTimeNarrativeBeat","WheelOfTimePowerEvent","WheelOfTimeProvenance","WheelOfTimeTransferability","WheelOfTimeVfxVocabulary","WheelOfTimeVisualGrammar","WhelpOfIoruaidh","WorkedSolution","WorksheetAnswers","WorksheetQuestion","ZoteroPaper",]
+          ["ALevelAreaTopic","ALevelBilingualText","ALevelCrossSubjectTopics","ALevelExamPaper","ALevelGradeDescriptor","ALevelLearningOutcome","ALevelMarkAllocation","ALevelMarkingScheme","ALevelModule","ALevelQuestion","ALevelQuestionSection","ALevelSubjectPDFLink","ALevelSyllabusDiagram","ALevelSyllabusSpec","AQAExamPaper","AQAMarkingScheme","AQAQualSpec","AcademicHistorySnapshot","AcademicModuleDescriptor","AccountingMarkingScheme","AccountingSubjectDiscriminator","AdaptiveAssessment","AdaptiveQuestion","AdjectiveComparison","AimsExpectations","AistearDocument","AistearFramework","AistearLearningGoal","AistearLearningGoalSimple","AistearPrinciple","AistearPrincipleSimple","AlbaniaHealthGuidance","AlbaniaStatute","AlbaniaSubjectCurriculum","AmericasJurisdictionMetadata","AnamParticle","AnimationMediaDescriptor","AnimationNarrativeBeat","AnimationPalette","AnimationPowerEvent","AnimationProvenance","AnimationTransferability","AnimationVfxVocabulary","AnimationVisualGrammar","ApiChange","ApplicationTimeline","AppliedMathsMarkingScheme","AppliedMathsSubjectDiscriminator","Apprenticeship","AreaRanking","ArmourOfClochur","ArtMarkingScheme","ArtSubjectDiscriminator","ArtworkAnalysis","AssessmentBreakdown","AssessmentComponent","AssessmentComponentRubric","AssessmentComponentStrand","AssessmentCriteria","AssessmentInfo","AssessmentObjective","AssessmentQuestion","AssessmentStructure","AssignmentBrief","AustraliaEducationDocument","AustraliaLawDocument","AustraliaMedicineDocument","AustriaHealthGuidance","AustriaStatute","AustriaSubjectCurriculum","Author","AuthorArchiveBoundingBox","AvatarElement","Award","BelgiumHealthGuidance","BelgiumStatute","BelgiumSubjectCurriculum","BendingSubdiscipline","BilingualPlaceTerm","BilingualText","BilingualTextEnGa","BilingualTextIsles","BilingualTextQuebec","BilingualTextRootPdf","BlogPostMetadata","BosniaAndHerzegovinaHealthGuidance","BosniaAndHerzegovinaStatute","BosniaAndHerzegovinaSubjectCurriculum","BoundingBox","BrazilEducationDocument","BrazilLawDocument","BrazilMedicineDocument","Breakdown","BridgeEdge","BulgariaHealthGuidance","BulgariaStatute","BulgariaSubjectCurriculum","BusinessMarkingScheme","BusinessSubjectDiscriminator","CBATask","CaliforniaOChoice","CaliforniaOCourse","CaliforniaOGradeProfile","CanadaEducationDocument","CanadaLawDocument","CanadaMedicineDocument","CanadianProvinceDocument","CandidatePDF","CanuintLocation","CanuintRecording","CanuintSpeaker","CanuintTranscription","CelticAssetRecord","CelticContent","CelticCurriculumComparison","CelticCurriculumSpec","CelticExample","CelticForm","CelticGrammarPattern","CelticLearningOutcome","CelticMorphologySpec","CelticNamedEntity","CelticTerm","CelticWord","CertGuidance","CertificationCitation","CharacterRelationship","ChariotOfSidrach","ChemSubjectDiscriminator","ChemistryGrade","ChemistryInvestigationReport","ChemistryKCWeight","ChemistryMarkingQuestion","ChemistryMarkingRationale","ChemistryMarkingScheme","ChemistryMarkingSection","ChemistryMarksBreakdown","ChemistryStepMark","ChemistryStudyMilestone","ChemistryStudyWeek","ChemistryWebExamPaperDiscussionResponse","ChemistryWebMarkingSchemeExplanationResponse","ChemistryWebStudyPlanResponse","CircularExtraction","CircularReference","CitedUrl","ClassifiedFolkloreRecord","Coefficient","CognatePair","CognateSet","ColorInfo","ComicParticleFrame","CommonIrishError","CommonwealthJurisdictionMetadata","CommonwealthMemberState","ComparativeStudyLens","CompetencyLink","ComputerScienceGrade","ComputerScienceKCWeight","ComputerScienceMarkingQuestion","ComputerScienceMarkingRationale","ComputerScienceMarkingScheme","ComputerScienceMarkingSection","ComputerScienceMarksBreakdown","ComputerScienceStepMark","ComputerScienceStudyMilestone","ComputerScienceStudyWeek","ComputerScienceWebExamPaperDiscussionResponse","ComputerScienceWebMarkingSchemeExplanationResponse","ComputerScienceWebStudyPlanResponse","ConceptChain","CondensedPage","ContactInfo","CookingSpitOfInnisCera","CourseDescriptor","CoursePointsPrediction","CourseworkArtifactExtraction","CourtFee","CourtForm","CourtRule","CoverageCell","CoverageMatrix","CroatiaHealthGuidance","CroatiaStatute","CroatiaSubjectCurriculum","CrossJurisdictionBridge","CrossJurisdictionEquivalency","CrossNationComparison","CrossNationCurriculumSpec","CrossNationLearningOutcome","CrossNationLearningOutcomeIsles","CrossNationalUkrainianAssessment","CsSubjectDiscriminator","CultureHeritageClaim","CultureTopicProfile","CurriculumComparison","CurriculumDesigned","CurriculumExtraction","CurriculumMapping","CurriculumSection","CurriculumSpecIsles","CurriculumSpecStrand","CurriculumStrand","CurriculumTopic","CurriculumUnit","CyprusHealthGuidance","CyprusStatute","CyprusSubjectCurriculum","CzechiaHealthGuidance","CzechiaStatute","CzechiaSubjectCurriculum","DenmarkHealthGuidance","DenmarkStatute","DenmarkSubjectCurriculum","Density","DerivationClass","DeveloperProfile","DiagramCoordinate","DiagramEdge","DiagramNode","DiagramPayload","DialectAnalysis","DialectIndicator","DialectSimilarity","DialectVariant","DialogueLine","DisagreementVariant","DocSkillTag","DocumentMetadata","DocumentStructure","DuchasBoundingBox","DuchasFolkloreReference","DuchasLocation","DuchasManuscriptItem","DuchasManuscriptRecord","DuchasManuscriptVolume","DuchasPerson","DuchasPersonName","DuchasPersonNameExtraction","DuchasPhotograph","DuchasSchool","DuchasSchoolsItem","DuchasSchoolsPart","DuchasSchoolsTopic","DuchasSchoolsVolume","DuchasTranscription","DuchasTranscriptionLine","DuchasXMLRecord","ECDCSurveillance","EMAMedicine","ENSubjectSpec","EUDocument","EUExtractableBilingualDocument","EUMultilingualText","EURLexDecision","EURLexDirective","EURLexRegulation","EURLexTreaty","EdexcelQualSpec","Education","EducationEntry","EducationalTerm","EiraicTitle","EiraicTreasures","Element","EmailClassificationResult","EmailThread","EngSubjectDiscriminator","EnglandEducationDocument","EnglandLawDocument","EnglandMedicineDocument","EnglishGrade","EnglishKCWeight","EnglishMarkingQuestion","EnglishMarkingRationale","EnglishMarkingScheme","EnglishMarkingSection","EnglishMarksBreakdown","EnglishStepMark","EnglishStudyMilestone","EnglishStudyWeek","EnglishWebExamPaperDiscussionResponse","EnglishWebMarkingSchemeExplanationResponse","EnglishWebStudyPlanResponse","EnhancedLearningOutcome","EnsembleConsensus","EnsemblePathOutput","EquivalencyCell","EquivalencyGraph","EstoniaHealthGuidance","EstoniaStatute","EstoniaSubjectCurriculum","EurostatDatasetMetadata","EurydiceNationalEducationStructure","EvidenceLink","ExamAssessmentComponent","ExamPaperIsles","ExamPaperStrand","ExamQuestion","ExamQuestionIsles","ExamQuestionStrand","ExamSectionIsles","ExamSectionStrand","ExamStatistics","ExaminerCommentary","ExaminerReport","ExitCardQuestion","ExitCardSet","Experience","ExtractedCurriculumDocument","ExtractedEntity","ExtractedRelationship","ExtractionBudget","FIBOConfig","FIBOSyllabusDiagram","FadaError","FalseFriend","FeatherOfBirdOfCrannog","FestivalEntity","FinlandHealthGuidance","FinlandStatute","FinlandSubjectCurriculum","FolkloreElement","FormulaRecord","Foundation","FranceEducationDocument","FranceLawDocument","FranceMedicineDocument","FrenchMarkingScheme","FrenchSubjectDiscriminator","GCSEAreaTopic","GCSEAssessmentObjective","GCSEBilingualText","GCSECrossSubjectTopics","GCSEExamPaper","GCSEMarkingScheme","GCSEPerQuestionScheme","GCSEQuestion","GCSEQuestionSection","GCSESubjectPDFLink","GCSESyllabusDiagram","GCSESyllabusSpec","GaeilgeGrade","GaeilgeKCWeight","GaeilgeMarkingQuestion","GaeilgeMarkingRationale","GaeilgeMarkingScheme","GaeilgeMarkingSection","GaeilgeMarksBreakdown","GaeilgeStepMark","GaeilgeStudyMilestone","GaeilgeStudyWeek","GaeilgeWebExamPaperDiscussionResponse","GaeilgeWebMarkingSchemeExplanationResponse","GaeilgeWebStudyPlanResponse","GaelSubjectDiscriminator","GaeltachtOverlay","GameGenre","GameItem","GameLocation","GameProject","GameTechnology","GameplayMediaDescriptor","GameplayNarrativeBeat","GameplayPalette","GameplayPowerEvent","GameplayProvenance","GameplayTransferability","GameplayVfxVocabulary","GameplayVisualGrammar","GardaVetting","GbaMagicSystem","GeminiDeepResearchReport","GenerationSpec","GeoDistribution","GeoLocation","GeoPoint","GeoSubjectDiscriminator","GeographicUnit","GeographyGrade","GeographyKCWeight","GeographyMarkingQuestion","GeographyMarkingRationale","GeographyMarkingScheme","GeographyMarkingSection","GeographyMarksBreakdown","GeographyStepMark","GeographyStudyMilestone","GeographyStudyWeek","GeographyWebExamPaperDiscussionResponse","GeographyWebMarkingSchemeExplanationResponse","GeographyWebStudyPlanResponse","GeorgiaHealthGuidance","GeorgiaStatute","GeorgiaSubjectCurriculum","GermanyEducationDocument","GermanyLawDocument","GermanyMedicineDocument","GlossaryEntry","GlossaryReference","GradeBoundary","GradeLevel","GradingScale","GrammarError","GrammarPattern","GrammarProgress","GrammarTopic","GreeceHealthGuidance","GreeceStatute","GreeceSubjectCurriculum","GroundedElement","GuernseyAssessmentObjective","GuernseyEducationDocument","GuernseyLawDocument","GuernseySyllabusSpec","GuernseyTopic","HHTLocation","HHTTranscription","HadesBoon","HandwritingExtraction","HandwrittenEquation","HeaderElement","HeiferSkinOfDobar","HiddenHeritagesTale","HistoryMarkingScheme","HistorySubjectDiscriminator","HungaryHealthGuidance","HungaryStatute","HungarySubjectCurriculum","HybridProfile","IMSubjectSpec","ITTerm","IcelandHealthGuidance","IcelandStatute","IcelandSubjectCurriculum","IdentityDocument","ImageAssetMetadata","ImagePromptSpec","IndiaEducationDocument","IndiaLawDocument","IndiaMedicineDocument","InformantDetails","InitialMutation","InvestigationSectionMark","IrishAdjectiveGrammar","IrishContentQuality","IrishCopulaPattern","IrishGrammar","IrishNounGrammar","IrishVerbGrammar","IsleOfManAssessmentObjective","IsleOfManEducationDocument","IsleOfManLawDocument","IsleOfManSyllabusSpec","IsleOfManTopic","ItalyEducationDocument","ItalyLawDocument","ItalyMedicineDocument","IterationStep","JCBilingualText","JCCBADescriptor","JCStrandRecord","JCSubjectPDFLink","JCSubjectSpecification","JcCurriculumStrand","JcLearningOutcome","JcRubricDescriptor","JerseyAssessmentObjective","JerseyEducationDocument","JerseyLawDocument","JerseySyllabusSpec","JerseyTopic","JsonSchema","Judgement","JuniorCycleExamPaper","JuniorCycleLearningOutcome","JuniorCycleQuestion","JuniorCycleQuestionSection","JuniorCycleShortCourse","JuniorCycleSubjectSpec","JuniorCycleWellbeingStatement","JurisdictionOverride","KnowledgeTriple","KosovoHealthGuidance","KosovoStatute","KosovoSubjectCurriculum","L2LPOutcome","LCBilingualText","LCCircularDepartment","LCCircularToSyllabusLink","LCCrossLinguisticConcept","LCDiagramRegion","LCEducationCircular","LCEnglishEquivalent","LCExamPaper","LCGaelicTopic","LCGradeDescriptor","LCLearningOutcome","LCMarkAllocation","LCMarkingScheme","LCModule","LCModuleTopic","LCQuestion","LCQuestionSection","LCSubjectPDFLink","LCSyllabus","LCSyllabusDiagram","LCSyllabusDocument","LCTopicExtraction","LatviaHealthGuidance","LatviaStatute","LatviaSubjectCurriculum","LayoutFingerprint","LeabharlannDoc","LearningGraph","LearningGraphCell","LearningGraphColumn","LearningGraphPrerequisite","LearningGraphRow","LearningOutcome","LeavingCertSyllabus","LecturerInfo","LegalAidForm","LegalAidPage","LegalCaseProfile","LegalTerm","LiechtensteinHealthGuidance","LiechtensteinStatute","LiechtensteinSubjectCurriculum","LineageTrace","LinguisticToken","LinkedInEducation","LinkedInExperience","LinkedInProfile","LithuaniaHealthGuidance","LithuaniaStatute","LithuaniaSubjectCurriculum","LocationFeature","LogainmCoordinates","LogainmDuchasLink","LogainmPlace","LogainmSearchResult","LowConfidenceSection","LuxembourgHealthGuidance","LuxembourgStatute","LuxembourgSubjectCurriculum","MaltaHealthGuidance","MaltaStatute","MaltaSubjectCurriculum","ManxOverlay","MarkingAnnotation","MarkingBandDescriptor","MarkingCriteria","MarkingCriterion","MarkingLevel","MarkingPointSec","MarkingPointStrand","MarkingSchemeDiff","MarkingSchemeSec","MarkingSchemeShared","MarkingSchemeStrand","MarkingSchemeSummary","MarkingSection","MathSubjectDiscriminator","MathematicsGrade","MathematicsKCWeight","MathematicsMarkingQuestion","MathematicsMarkingRationale","MathematicsMarkingScheme","MathematicsMarkingSection","MathematicsMarksBreakdown","MathematicsStepMark","MathematicsStudyMilestone","MathematicsStudyWeek","MathematicsWebExamPaperDiscussionResponse","MathematicsWebMarkingSchemeExplanationResponse","MathematicsWebStudyPlanResponse","MatriculationAudit","MatriculationRequirement","MediaDescriptor","MediaPowerDescriptor","MediaPowerProvenance","MediaVisualGrammar","MedicalCaseProfile","Metric","MexicoEducationDocument","MexicoLawDocument","MexicoMedicineDocument","ModelComparisonResult","ModelResult","ModuleDescriptor","MoldovaHealthGuidance","MoldovaStatute","MoldovaSubjectCurriculum","MontenegroHealthGuidance","MontenegroStatute","MontenegroSubjectCurriculum","MontrealSchoolBoardRecord","MorphologicalFeature","MorphologicalFeatures","MotifAnalysis","MotifOccurrence","MusicMarkingScheme","MusicProducerProfile","MusicProfile","MusicRelease","MusicSubjectDiscriminator","MusicTrack","MutationTriggerPattern","MythologicalCharacter","MythologicalLocation","MythologicalStory","NCCAKeyCompetencyRootPdf","NCCAPolicyCriteria","NCCEComputingLessonPlan","NISubjectSpec","NPC","NPCDialogue","NPCGreeting","Naionra","NameVariant","NarrativeBeat","NationComparison","NationJurisdictionMetadata","NetherlandsHealthGuidance","NetherlandsStatute","NetherlandsSubjectCurriculum","NewZealandEducationDocument","NewZealandLawDocument","NewZealandMedicineDocument","NigeriaState","NigerianFederalCurriculumSpec","NigerianStateCurriculumSpec","NonlinearSystemRecord","NorthMacedoniaHealthGuidance","NorthMacedoniaStatute","NorthMacedoniaSubjectCurriculum","NorthernIrelandEducationDocument","NorthernIrelandExamPaper","NorthernIrelandLawDocument","NorthernIrelandMedicineDocument","NorthernIrelandQuestion","NorthernIrelandSection","NorwayHealthGuidance","NorwayStatute","NorwaySubjectCurriculum","Notebook","NounDeclension","NpcDialogue","NpcDialogueExchange","NumericalMethodRecord","OCRBackendV4","OCRModelV4","OCRQualSpec","OCRValidationResult","OfficialDocumentMediaDescriptor","OfficialDocumentType","OfficialMediaCategory","OfficialNarrativeBeat","OfficialPalette","OfficialPowerEvent","OfficialProvenance","OfficialTransferability","OfficialVfxVocabulary","OfficialVisualGrammar","OralStudyPlan","OralStudySegment","OutcomeAlignment","OutcomeAssessment","OutcomeQuestionMapping","PIABPage","PRIMMActivity","PackageRelease","PageDescription","Palette","PaletteSignature","ParentPlace","ParticleClass","PastExamQuestion","PastPaper","PastPaperRef","PastPaperStorage","PedagogyOverlay","PedagogyPrincipleDetail","PedagogySet","PersonEntity","PhoneticFeature","PhysicsMarkingScheme","PhysicsSubjectDiscriminator","PigSkinBagOfHealingWell","PigSkinOfDobar","PlaceEntity","Placement","PlacementResponse","PlacementResult","PlacenameText","PlayerLanguageProfile","PolandEducationDocument","PolandLawDocument","PolandMedicineDocument","PoliticalTopicProfile","PortfolioSkill","PortugalHealthGuidance","PortugalStatute","PortugalSubjectCurriculum","PossessionPattern","PowerEvent","PowerUseEvent","PracticeItem","PrepositionalPronoun","PrimaryAreaSpecStage","PrimaryCurriculumArea","PrimaryLearningOutcome","PrimaryLearningOutcomeStage","PrimaryStrand","PrimaryStrandStage","ProfessionalExperience","ProfessionalRegistration","Programme","ProgrammeDescriptor","ProgressReport","ProgressStatistics","Project","ProsePalette","Provenance","Publication","QQIAward","QqiFetAward","QuebecEducationBilingualRecord","QueryResult","Quest","QuestHint","QuestObjective","QuestPackBilingualText","QuestPackEvidenceLink","QuestPackFormativeItem","QuestPackScore","QuestReward","QuestionAnalysis","QuickAnalysis","ReadingListItem","Reference","RegionalMotif","RegressionDiagnostics","RelationshipExtractionResult","ResearchGateProfile","ResearchGatePublication","ResearchLink","ResearchSiteMap","ResourceSharingRecommendation","ResponseAnalysis","RetroGameplayPattern","RomaniaHealthGuidance","RomaniaStatute","RomaniaSubjectCurriculum","RubricDescriptor","RubricScore","SCSubjectSpec","SOLASCourse","SamildanachOfLugh","ScaleTier","ScotlandAssessmentObjective","ScotlandEducationDocument","ScotlandLawDocument","ScotlandMedicineDocument","ScotlandSyllabusSpec","ScotlandTopic","ScottishGaelicOverlay","ScrapingSession","ScriptStep","SearchFilter","SearchResult","SearchTelemetry","SerbiaHealthGuidance","SerbiaStatute","SerbiaSubjectCurriculum","SevenPigsOfEasmal","SiteAnalysis","Skill","SkillAssessment","SkillCategoryCv","SkillExtractionResult","SlovakiaHealthGuidance","SlovakiaStatute","SlovakiaSubjectCurriculum","SloveniaHealthGuidance","SloveniaStatute","SloveniaSubjectCurriculum","SocialLink","SoftwareFingerprint","SolutionStep","SoundChange","SouthAfricaEducationDocument","SouthAfricaLawDocument","SouthAfricaMedicineDocument","SpainEducationDocument","SpainLawDocument","SpainMedicineDocument","Speaker","SpeakerLineup","SpeakerTurn","SpearOfAssal","SpecialismRubric","SpellingError","StandardizationConfig","StandardizationDiff","StandardizationResult","StatisticMetadata","StatisticRecord","StatisticalProcedureRecord","StatisticsQuery","StatuteReference","StoryEvent","StoryExtraction","StudentAnswerScript","StudentFeedback","StudentTranscriptRow","StudyPlan","StudyPlanBilingual","StudyPlanKeyCompetencyWeight","StudyPlanMilestone","StudyPlanWeek","StyleAnalysis","StyleBlend","StyleComparison","StyleEmbedding","StyleFeatures","StyleMatchVariant","StyleMatchVariants","StyleTransferSpec","Subject","SubjectIsles","SubjectMasteryRow","SubjectQuestPack","SubjectRegistryRow","SubjectRubric","SubjectSlug","SupernaturalEntity","SwedenHealthGuidance","SwedenStatute","SwedenSubjectCurriculum","SwitzerlandHealthGuidance","SwitzerlandStatute","SwitzerlandSubjectCurriculum","SwordOfCaladbolg","SyllabusLevel","SyllabusStructure","SyllabusTopic","TU","TableElement","TaleSummary","TaleType","TaleVariant","TaleVariantAnalysis","TalesListingPage","TeachingQualification","TeachingResource","TearmaDomainTerms","TearmaFolkloreLink","TearmaSearchResult","TearmaTerm","TechTopicProfile","TermDefinition","TermEntry","TermRelation","TermText","TertiaryExamPaper","TextConsensus","TextDisagreement","Tg4EpisodeClassification","TheoremRecord","ThreeApplesOfHesperides","TimelineEvent","TopicDistribution","TranscriptQualityAudit","TranscriptionSegment","Transferability","TranslationRequest","TranslationResult","TrendAnalysis","TrendPoint","Triple","TriplesResult","TurkeyHealthGuidance","TurkeyStatute","TurkeySubjectCurriculum","UIComponentSuggestion","UKExamSection","UKQualificationSpec","UKQuestion","US_US_CAEducationDocument","US_US_CALawDocument","US_US_CAMedicineDocument","UiIndicator","UkraineEducationDocument","UkraineLawDocument","UkraineMedicineDocument","UnifiedSourceRecord","University","UniversityOfGalwayArtifact","UoGArtefactProvenanceMeta","UoGAssignment","UoGCaMark","UoGCodeCell","UoGExamPaper","UoGExamQuestionBloomTag","UoGLearningOutcome","UoGModuleCatalogueRow","UoGModuleSummary","UoGPersonalArchiveArtefact","UoGQuestion","UoGReadingItem","UoGSyllabusDescriptor","UoGTopic","UsageExample","VSOPattern","ValidationFinding","VenezuelaEducationDocument","VenezuelaLawDocument","VenezuelaMedicineDocument","VerbConjugation","VerbForm","VerificationSummary","VernacularSubjectSpec","VfxVocabulary","VisualGrammar","VisualScene","VisualSequence","VocabularyNote","VocabularyNotePlayer","VocabularyProgress","VocabularySet","VolumeSummary","WLSubjectSpec","WalesAssessmentObjective","WalesEducationDocument","WalesLawDocument","WalesMedicineDocument","WalesSyllabusSpec","WalesTopic","WelshMediumOverlay","WheelOfTimeMediaDescriptor","WheelOfTimeNarrativeBeat","WheelOfTimePowerEvent","WheelOfTimeProvenance","WheelOfTimeTransferability","WheelOfTimeVfxVocabulary","WheelOfTimeVisualGrammar","WhelpOfIoruaidh","WorkedSolution","WorksheetAnswers","WorksheetQuestion","WotChapterSchema","WotCharacterMention","WotPowerUseEvent","ZoteroPaper",]
         ), enums=set(
-          ["ALevelAQASubject","ALevelEdexcelSubject","ALevelExamBoard","ALevelGrade","ALevelLanguage","ALevelOCRSubject","ALevelStage","ALevelSubjectSlug","AccountingCommonMistake","AccountingQuestionType","AchievementLevel","AdminUnitCategory","AggregationLevel","AistearAgeBand","AistearDialect","AistearLanguageMedium","AistearTheme","AlignmentMethod","AlignmentType","AnamSource","AppliedMathsCommonMistake","AppliedMathsQuestionType","ArtCommonMistake","ArtQuestionType","ArtStyle","ArtefactKind","ArtefactProvenance","AssessmentComponentType","AssessmentType","AssignmentKind","AuthorArchiveCivicCategory","AwardingBody","BiasMode","BifurcationType","BlogPostType","BloomLevel","BloomsLevel","BoonSlot","BoonTier","BusinessCommonMistake","BusinessQuestionType","CAOField","CCEALevel","CCEASubject","CameraAngle","CaseCategory","CelticBranch","CelticDeity","CelticEntityType","CelticLanguage","CelticLanguageArchive","CelticSoundChange","CelticTradition","ChangeSeverity","CharacterType","ChemCommonMistake","ChemExperimentType","ChemQuestionType","ChemistryLanguage","ChemistryLevel","ColorScheme","ComicParticleForm","CompositionType","ComputerScienceLanguage","ComputerScienceLevel","ConvergenceRate","CourtLevel","CrossJurisdictionConcept","CsCommonMistake","CsNotationType","CsQuestionType","CultureTopic","CurriculumFramework","DataSource","DiagramMode","DifficultyLevel","DistributionFamily","DocCategory","DocumentCategory","DocumentKind","DocumentType","DocumentTypeIsles","DocumentTypeOcr","DuchasCollection","ENAwardDescriptor","ENKeyCompetency","ENStage","EQFLevel","EUInstitution","EULanguage","EditorialStatus","EducationLevel","EducationLevelCeltic","EducationLevelIsles","EducationalStage","EiraicCapability","EiraicProvenance","EiraicSubject","EmailClass","EngCommonMistake","EngGenreType","EngSkillType","EnglishLanguage","EnglishLevel","EntityConfidence","EntryPathway","EquationConfidence","EquivalencyJurisdiction","EvidenceQuality","ExamBoard","ExamLevel","FolkloreOccupation","FolkloreSource","FolkloreTopic","FrenchCommonMistake","FrenchQuestionType","GCSEAOLevel","GCSEAQASubject","GCSEAssessmentType","GCSEDexcelSubject","GCSEExamBoard","GCSEGrade","GCSEOCRSubject","GCSEStage","GCSESubjectSlug","GaeilgeLanguage","GaeilgeLevel","GaelCommonMistake","GaelRegister","GaelSkillType","GameZoneType","GbaElement","GbaGame","GeminiDomain","GeoCommonMistake","GeoFeatureCategory","GeoRegionalFocus","GeoSkillType","GeographicGranularity","GeographyLanguage","GeographyLevel","GodName","GrammarPatternType","GrammaticalCase","GrammaticalGender","GrammaticalNumber","GuernseyLevel","GuernseySubject","HEIType","HTRBackend","HandbookTopicCode","HistoryCommonMistake","HistoryQuestionType","IMAwardDescriptor","IMKeyCompetency","IMStage","ImagePurpose","InferenceProcedure","IrishCopulaType","IrishCountyCode","IrishDeclension","IrishDialect","IrishDialectArchive","IrishDialectOcr","IrishGender","IrishOCRErrorType","IrishSpellingStandard","IsleOfManLevel","IsleOfManSubject","JCEducationStage","JCLanguage","JCStrand","JCSubjectSlug","JCYearBand","JerseyLevel","JerseySubject","JuniorCycleSubject","Jurisdiction","KnowledgeTripleKind","LC6Language","LC6Subject","LCEducationStage","LCQuestionType","LCSubjectSlug","LanguageCode","LanguageCodeOcr","LeabharlannDocKind","LeabharlannLanguage","LeabharlannSubcorpus","LearningGraphPedagogyPrinciple","LearningGraphSkillType","LeavingCertSubject","LegalAidCategory","LegalAidEligibilityOutcome","LightingStyle","MarkingBand","MarkingType","MathCommonMistake","MathContentLanguage","MathMarkingBand","MathQuestionType","MathematicsLanguage","MathematicsLevel","MediaType","MetricCategory","Mood","MoodCategory","MusicCommonMistake","MusicGenre","MusicGenreArtwork","MusicGenrePortfolio","MusicQuestionType","MutationType","MythologicalCycle","NCCAAwardDescriptor","NCCACertificationStage","NCCAKeyCompetency","NCCASubjectSlug","NFQLevel","NIAwardDescriptor","NIKeyCompetency","NIStage","Nation","NationEducationLevel","NfqLevel","NonlinearSystemKind","NounDeclensionClass","NumericalMethod","OCRQuality","OralStudyPlanPhase","OralStudyPlanTTSProvider","PIABPageKind","Package","PaperKind","PartOfSpeech","PartOfSpeechArchive","PhysicsCommonMistake","PhysicsQuestionType","PlatformType","PoliticalTopic","PortfolioSkillCategory","PrimaryArea","PrimaryAreaCode","PrimaryMathsStrand","PrimaryStage","PrimaryYearLevel","ProficiencyLevel","ProfileType","ProgrammeStage","ProjectStatus","QQILevel","Quadrant","QualificationBoard","QualificationLevel","QuestDifficulty","QuestPackDifficulty","QuestPackFeedbackChannel","QuestPackItemType","QuestPackLanguage","QuestPackStage","QuestType","QuestionType","ReadingFormat","ReadingOrder","Region","RegistrySource","RegistryStatus","RegressionFamily","RelationshipType","RubricStyle","SCAwardDescriptor","SCKeyCompetency","SCQFLevel","SCQFSubject","SCStage","SOLASPath","Semester","SkillCategory","SkillDomain","Specialism","StatisticsAgency","StudyMode","StudyPlanAssessmentType","StudyPlanIrishDialect","StudyPlanKeyCompetency","SupernaturalType","TechTopic","TermStatus","TerminologyDomain","TerminologySource","TertiaryMathTopic","TimeGranularity","TranscriptionConfidence","UIComponentKind","UKNCCESubjectSlug","UKNCCEYearLevel","UKQuestionType","UiType","UniversityType","UoGArtifactKind","UoGBloomLevel","UoGLanguage","UoGPaperFormat","UoGProvenanceKind","UoGSitting","UoGStage","ValidationSeverity","VerbConjugationClass","VerbMood","VerbTense","VernacularLanguage","VisualStyle","WJECLevel","WJECSubject","WLAwardDescriptor","WLKeyCompetency","WLStage",]
+          ["ALevelAQASubject","ALevelEdexcelSubject","ALevelExamBoard","ALevelGrade","ALevelLanguage","ALevelOCRSubject","ALevelStage","ALevelSubjectSlug","AccountingCommonMistake","AccountingQuestionType","AchievementLevel","AdminUnitCategory","AggregationLevel","AistearAgeBand","AistearDialect","AistearLanguageMedium","AistearTheme","AlignmentMethod","AlignmentType","AnamSource","AppliedMathsCommonMistake","AppliedMathsQuestionType","ArtCommonMistake","ArtQuestionType","ArtStyle","ArtefactKind","ArtefactProvenance","AssessmentComponentType","AssessmentType","AssignmentKind","AuthorArchiveCivicCategory","AwardingBody","BiasMode","BifurcationType","BlogPostType","BloomLevel","BloomsLevel","BoonSlot","BoonTier","BusinessCommonMistake","BusinessQuestionType","CAOField","CCEALevel","CCEASubject","CEFRLevel","CameraAngle","CaseCategory","CelticBranch","CelticDeity","CelticEntityType","CelticLanguage","CelticLanguageArchive","CelticSoundChange","CelticTradition","ChangeSeverity","CharacterType","ChemCommonMistake","ChemExperimentType","ChemQuestionType","ChemistryInvestigationCriterion","ChemistryInvestigationStrand","ChemistryLanguage","ChemistryLevel","ColorScheme","ComicParticleForm","CompositionType","ComputerScienceLanguage","ComputerScienceLevel","ConvergenceRate","CourtLevel","CrossJurisdictionConcept","CsCommonMistake","CsNotationType","CsQuestionType","CultureTopic","CurriculumFramework","DataSource","DiagramMode","DifficultyLevel","DistributionFamily","DocCategory","DocumentCategory","DocumentKind","DocumentType","DocumentTypeIsles","DocumentTypeOcr","DuchasCollection","ENAwardDescriptor","ENKeyCompetency","ENStage","EQFLevel","EUInstitution","EULanguage","EditorialStatus","EducationLevel","EducationLevelCeltic","EducationLevelIsles","EducationalStage","EiraicCapability","EiraicProvenance","EiraicSubject","ElementalAxis","EmailClass","EngCommonMistake","EngGenreType","EngSkillType","EnglishLanguage","EnglishLevel","EntityConfidence","EntryPathway","EquationConfidence","EquivalencyJurisdiction","EvidenceQuality","ExamBoard","ExamLevel","FolkloreOccupation","FolkloreSource","FolkloreTopic","FrenchCommonMistake","FrenchQuestionType","GCSEAOLevel","GCSEAQASubject","GCSEAssessmentType","GCSEDexcelSubject","GCSEExamBoard","GCSEGrade","GCSEOCRSubject","GCSEStage","GCSESubjectSlug","GaeilgeLanguage","GaeilgeLevel","GaelCommonMistake","GaelRegister","GaelSkillType","GameZoneType","GbaElement","GbaGame","GeminiDomain","GeoCommonMistake","GeoFeatureCategory","GeoRegionalFocus","GeoSkillType","GeographicGranularity","GeographyLanguage","GeographyLevel","GodName","GrammarPatternType","GrammaticalCase","GrammaticalGender","GrammaticalNumber","GuernseyLevel","GuernseySubject","HEIType","HTRBackend","HandbookTopicCode","HistoryCommonMistake","HistoryQuestionType","IMAwardDescriptor","IMKeyCompetency","IMStage","ImagePurpose","InferenceProcedure","IrishCopulaType","IrishCountyCode","IrishDeclension","IrishDialect","IrishDialectArchive","IrishDialectOcr","IrishGender","IrishMutation","IrishOCRErrorType","IrishSpellingStandard","IsleOfManLevel","IsleOfManSubject","JCEducationStage","JCLanguage","JCStrand","JCSubjectSlug","JCYearBand","JerseyLevel","JerseySubject","JuniorCycleSubject","Jurisdiction","KnowledgeTripleKind","LC6Language","LC6Subject","LCEducationStage","LCQuestionType","LCSubjectSlug","LanguageAssessmentSkill","LanguageCode","LanguageCodeOcr","LeabharlannDocKind","LeabharlannLanguage","LeabharlannSubcorpus","LearningGraphPedagogyPrinciple","LearningGraphSkillType","LeavingCertSubject","LegalAidCategory","LegalAidEligibilityOutcome","LightingStyle","MarkingBand","MarkingType","MathCommonMistake","MathContentLanguage","MathMarkingBand","MathQuestionType","MathematicsLanguage","MathematicsLevel","MediaMedium","MediaType","MetricCategory","Mood","MoodCategory","MusicCommonMistake","MusicGenre","MusicGenreArtwork","MusicGenrePortfolio","MusicQuestionType","MutationType","MythologicalCycle","NCCAAwardDescriptor","NCCACertificationStage","NCCAKeyCompetency","NCCASubjectSlug","NFQLevel","NIAwardDescriptor","NIKeyCompetency","NIStage","Nation","NationEducationLevel","NfqLevel","NonlinearSystemKind","NounDeclensionClass","NumericalMethod","OCRQuality","OralStudyPlanPhase","OralStudyPlanTTSProvider","PIABPageKind","PRIMMStage","Package","PaperKind","PartOfSpeech","PartOfSpeechArchive","PhysicsCommonMistake","PhysicsQuestionType","PlatformType","PoliticalTopic","PortfolioSkillCategory","PowerScaleTier","PowerSystemKind","PrimaryArea","PrimaryAreaCode","PrimaryMathsStrand","PrimaryStage","PrimaryYearLevel","ProficiencyLevel","ProfileType","ProgrammeStage","ProjectStatus","QQILevel","Quadrant","QualificationBoard","QualificationLevel","QuestDifficulty","QuestPackDifficulty","QuestPackFeedbackChannel","QuestPackItemType","QuestPackLanguage","QuestPackStage","QuestType","QuestionType","ReadingFormat","ReadingOrder","Region","RegistrySource","RegistryStatus","RegressionFamily","RelationshipType","RubricStyle","SCAwardDescriptor","SCKeyCompetency","SCQFLevel","SCQFSubject","SCStage","SOLASPath","Semester","SkillCategory","SkillDomain","Specialism","StandardizationMode","StatisticsAgency","StudyMode","StudyPlanAssessmentType","StudyPlanIrishDialect","StudyPlanKeyCompetency","SubnationVernacularDiscriminator","SupernaturalType","TechTopic","TermStatus","TerminologyDomain","TerminologySource","TertiaryMathTopic","TimeGranularity","TranscriptionConfidence","UIComponentKind","UKNCCESubjectSlug","UKNCCEYearLevel","UKQuestionType","UiType","UkrainianCurriculumSystem","UniversityType","UoGArtifactKind","UoGBloomLevel","UoGLanguage","UoGPaperFormat","UoGProvenanceKind","UoGSitting","UoGStage","ValidationSeverity","VerbConjugationClass","VerbMood","VerbTense","VernacularLanguage","VisualStyle","WJECLevel","WJECSubject","WLAwardDescriptor","WLKeyCompetency","WLStage","WotFlow","WotPowerSystem",]
         ), runtime=DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME)
 
     # #########################################################################
-    # Generated enums 317
+    # Generated enums 332
     # #########################################################################
 
     @property
@@ -206,6 +206,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return CCEASubjectViewer(self)
 
     @property
+    def CEFRLevel(self) -> "CEFRLevelViewer":
+        return CEFRLevelViewer(self)
+
+    @property
     def CameraAngle(self) -> "CameraAngleViewer":
         return CameraAngleViewer(self)
 
@@ -260,6 +264,14 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def ChemQuestionType(self) -> "ChemQuestionTypeViewer":
         return ChemQuestionTypeViewer(self)
+
+    @property
+    def ChemistryInvestigationCriterion(self) -> "ChemistryInvestigationCriterionViewer":
+        return ChemistryInvestigationCriterionViewer(self)
+
+    @property
+    def ChemistryInvestigationStrand(self) -> "ChemistryInvestigationStrandViewer":
+        return ChemistryInvestigationStrandViewer(self)
 
     @property
     def ChemistryLanguage(self) -> "ChemistryLanguageViewer":
@@ -420,6 +432,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def EiraicSubject(self) -> "EiraicSubjectViewer":
         return EiraicSubjectViewer(self)
+
+    @property
+    def ElementalAxis(self) -> "ElementalAxisViewer":
+        return ElementalAxisViewer(self)
 
     @property
     def EmailClass(self) -> "EmailClassViewer":
@@ -690,6 +706,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return IrishGenderViewer(self)
 
     @property
+    def IrishMutation(self) -> "IrishMutationViewer":
+        return IrishMutationViewer(self)
+
+    @property
     def IrishOCRErrorType(self) -> "IrishOCRErrorTypeViewer":
         return IrishOCRErrorTypeViewer(self)
 
@@ -766,6 +786,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return LCSubjectSlugViewer(self)
 
     @property
+    def LanguageAssessmentSkill(self) -> "LanguageAssessmentSkillViewer":
+        return LanguageAssessmentSkillViewer(self)
+
+    @property
     def LanguageCode(self) -> "LanguageCodeViewer":
         return LanguageCodeViewer(self)
 
@@ -840,6 +864,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def MathematicsLevel(self) -> "MathematicsLevelViewer":
         return MathematicsLevelViewer(self)
+
+    @property
+    def MediaMedium(self) -> "MediaMediumViewer":
+        return MediaMediumViewer(self)
 
     @property
     def MediaType(self) -> "MediaTypeViewer":
@@ -958,6 +986,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return PIABPageKindViewer(self)
 
     @property
+    def PRIMMStage(self) -> "PRIMMStageViewer":
+        return PRIMMStageViewer(self)
+
+    @property
     def Package(self) -> "PackageViewer":
         return PackageViewer(self)
 
@@ -992,6 +1024,14 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def PortfolioSkillCategory(self) -> "PortfolioSkillCategoryViewer":
         return PortfolioSkillCategoryViewer(self)
+
+    @property
+    def PowerScaleTier(self) -> "PowerScaleTierViewer":
+        return PowerScaleTierViewer(self)
+
+    @property
+    def PowerSystemKind(self) -> "PowerSystemKindViewer":
+        return PowerSystemKindViewer(self)
 
     @property
     def PrimaryArea(self) -> "PrimaryAreaViewer":
@@ -1150,6 +1190,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return SpecialismViewer(self)
 
     @property
+    def StandardizationMode(self) -> "StandardizationModeViewer":
+        return StandardizationModeViewer(self)
+
+    @property
     def StatisticsAgency(self) -> "StatisticsAgencyViewer":
         return StatisticsAgencyViewer(self)
 
@@ -1168,6 +1212,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def StudyPlanKeyCompetency(self) -> "StudyPlanKeyCompetencyViewer":
         return StudyPlanKeyCompetencyViewer(self)
+
+    @property
+    def SubnationVernacularDiscriminator(self) -> "SubnationVernacularDiscriminatorViewer":
+        return SubnationVernacularDiscriminatorViewer(self)
 
     @property
     def SupernaturalType(self) -> "SupernaturalTypeViewer":
@@ -1220,6 +1268,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def UiType(self) -> "UiTypeViewer":
         return UiTypeViewer(self)
+
+    @property
+    def UkrainianCurriculumSystem(self) -> "UkrainianCurriculumSystemViewer":
+        return UkrainianCurriculumSystemViewer(self)
 
     @property
     def UniversityType(self) -> "UniversityTypeViewer":
@@ -1297,9 +1349,17 @@ class TypeBuilder(type_builder.TypeBuilder):
     def WLStage(self) -> "WLStageViewer":
         return WLStageViewer(self)
 
+    @property
+    def WotFlow(self) -> "WotFlowViewer":
+        return WotFlowViewer(self)
+
+    @property
+    def WotPowerSystem(self) -> "WotPowerSystemViewer":
+        return WotPowerSystemViewer(self)
+
 
     # #########################################################################
-    # Generated classes 934
+    # Generated classes 956
     # #########################################################################
 
     @property
@@ -1527,6 +1587,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return AssessmentComponentViewer(self)
 
     @property
+    def AssessmentComponentRubric(self) -> "AssessmentComponentRubricViewer":
+        return AssessmentComponentRubricViewer(self)
+
+    @property
     def AssessmentComponentStrand(self) -> "AssessmentComponentStrandBuilder":
         return AssessmentComponentStrandBuilder(self)
 
@@ -1747,6 +1811,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return CanuintTranscriptionViewer(self)
 
     @property
+    def CelticAssetRecord(self) -> "CelticAssetRecordViewer":
+        return CelticAssetRecordViewer(self)
+
+    @property
     def CelticContent(self) -> "CelticContentViewer":
         return CelticContentViewer(self)
 
@@ -1813,6 +1881,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def ChemistryGrade(self) -> "ChemistryGradeViewer":
         return ChemistryGradeViewer(self)
+
+    @property
+    def ChemistryInvestigationReport(self) -> "ChemistryInvestigationReportViewer":
+        return ChemistryInvestigationReportViewer(self)
 
     @property
     def ChemistryKCWeight(self) -> "ChemistryKCWeightViewer":
@@ -1909,6 +1981,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def CommonwealthMemberState(self) -> "CommonwealthMemberStateViewer":
         return CommonwealthMemberStateViewer(self)
+
+    @property
+    def ComparativeStudyLens(self) -> "ComparativeStudyLensViewer":
+        return ComparativeStudyLensViewer(self)
 
     @property
     def CompetencyLink(self) -> "CompetencyLinkViewer":
@@ -2051,6 +2127,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return CrossNationLearningOutcomeIslesViewer(self)
 
     @property
+    def CrossNationalUkrainianAssessment(self) -> "CrossNationalUkrainianAssessmentViewer":
+        return CrossNationalUkrainianAssessmentViewer(self)
+
+    @property
     def CsSubjectDiscriminator(self) -> "CsSubjectDiscriminatorViewer":
         return CsSubjectDiscriminatorViewer(self)
 
@@ -2177,6 +2257,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def DialectSimilarity(self) -> "DialectSimilarityViewer":
         return DialectSimilarityViewer(self)
+
+    @property
+    def DialectVariant(self) -> "DialectVariantViewer":
+        return DialectVariantViewer(self)
 
     @property
     def DialogueLine(self) -> "DialogueLineViewer":
@@ -2533,6 +2617,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def FIBOConfig(self) -> "FIBOConfigViewer":
         return FIBOConfigViewer(self)
+
+    @property
+    def FIBOSyllabusDiagram(self) -> "FIBOSyllabusDiagramViewer":
+        return FIBOSyllabusDiagramViewer(self)
 
     @property
     def FadaError(self) -> "FadaErrorViewer":
@@ -3045,6 +3133,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def InitialMutation(self) -> "InitialMutationViewer":
         return InitialMutationViewer(self)
+
+    @property
+    def InvestigationSectionMark(self) -> "InvestigationSectionMarkViewer":
+        return InvestigationSectionMarkViewer(self)
 
     @property
     def IrishAdjectiveGrammar(self) -> "IrishAdjectiveGrammarViewer":
@@ -3591,6 +3683,18 @@ class TypeBuilder(type_builder.TypeBuilder):
         return MediaDescriptorViewer(self)
 
     @property
+    def MediaPowerDescriptor(self) -> "MediaPowerDescriptorViewer":
+        return MediaPowerDescriptorViewer(self)
+
+    @property
+    def MediaPowerProvenance(self) -> "MediaPowerProvenanceViewer":
+        return MediaPowerProvenanceViewer(self)
+
+    @property
+    def MediaVisualGrammar(self) -> "MediaVisualGrammarViewer":
+        return MediaVisualGrammarViewer(self)
+
+    @property
     def MedicalCaseProfile(self) -> "MedicalCaseProfileViewer":
         return MedicalCaseProfileViewer(self)
 
@@ -3713,6 +3817,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def NCCAPolicyCriteria(self) -> "NCCAPolicyCriteriaViewer":
         return NCCAPolicyCriteriaViewer(self)
+
+    @property
+    def NCCEComputingLessonPlan(self) -> "NCCEComputingLessonPlanViewer":
+        return NCCEComputingLessonPlanViewer(self)
 
     @property
     def NISubjectSpec(self) -> "NISubjectSpecViewer":
@@ -3939,6 +4047,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return PIABPageViewer(self)
 
     @property
+    def PRIMMActivity(self) -> "PRIMMActivityViewer":
+        return PRIMMActivityViewer(self)
+
+    @property
     def PackageRelease(self) -> "PackageReleaseViewer":
         return PackageReleaseViewer(self)
 
@@ -3949,6 +4061,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def Palette(self) -> "PaletteViewer":
         return PaletteViewer(self)
+
+    @property
+    def PaletteSignature(self) -> "PaletteSignatureViewer":
+        return PaletteSignatureViewer(self)
 
     @property
     def ParentPlace(self) -> "ParentPlaceViewer":
@@ -4073,6 +4189,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def PowerEvent(self) -> "PowerEventViewer":
         return PowerEventViewer(self)
+
+    @property
+    def PowerUseEvent(self) -> "PowerUseEventViewer":
+        return PowerUseEventViewer(self)
 
     @property
     def PracticeItem(self) -> "PracticeItemViewer":
@@ -4245,6 +4365,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def ResponseAnalysis(self) -> "ResponseAnalysisViewer":
         return ResponseAnalysisViewer(self)
+
+    @property
+    def RetroGameplayPattern(self) -> "RetroGameplayPatternViewer":
+        return RetroGameplayPatternViewer(self)
 
     @property
     def RomaniaHealthGuidance(self) -> "RomaniaHealthGuidanceViewer":
@@ -4453,6 +4577,18 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def SpellingError(self) -> "SpellingErrorViewer":
         return SpellingErrorViewer(self)
+
+    @property
+    def StandardizationConfig(self) -> "StandardizationConfigViewer":
+        return StandardizationConfigViewer(self)
+
+    @property
+    def StandardizationDiff(self) -> "StandardizationDiffViewer":
+        return StandardizationDiffViewer(self)
+
+    @property
+    def StandardizationResult(self) -> "StandardizationResultViewer":
+        return StandardizationResultViewer(self)
 
     @property
     def StatisticMetadata(self) -> "StatisticMetadataViewer":
@@ -5035,13 +5171,25 @@ class TypeBuilder(type_builder.TypeBuilder):
         return WorksheetQuestionViewer(self)
 
     @property
+    def WotChapterSchema(self) -> "WotChapterSchemaViewer":
+        return WotChapterSchemaViewer(self)
+
+    @property
+    def WotCharacterMention(self) -> "WotCharacterMentionViewer":
+        return WotCharacterMentionViewer(self)
+
+    @property
+    def WotPowerUseEvent(self) -> "WotPowerUseEventViewer":
+        return WotPowerUseEventViewer(self)
+
+    @property
     def ZoteroPaper(self) -> "ZoteroPaperViewer":
         return ZoteroPaperViewer(self)
 
 
 
 # #########################################################################
-# Generated enums 317
+# Generated enums 332
 # #########################################################################
 
 class ALevelAQASubjectAst:
@@ -8296,6 +8444,64 @@ class CCEASubjectValues:
     
 
 
+class CEFRLevelAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("CEFRLevel")
+        self._values: typing.Set[str] = set([  "A1",  "A2",  "B1",  "B2",  "C1",  "C2",  ])
+        self._vals = CEFRLevelValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "CEFRLevelValues":
+        return self._vals
+
+
+class CEFRLevelViewer(CEFRLevelAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class CEFRLevelValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def A1(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("A1"))
+    
+    @property
+    def A2(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("A2"))
+    
+    @property
+    def B1(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("B1"))
+    
+    @property
+    def B2(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("B2"))
+    
+    @property
+    def C1(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("C1"))
+    
+    @property
+    def C2(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("C2"))
+    
+    
+
+
 class CameraAngleAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -8646,7 +8852,7 @@ class CelticLanguageAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
         self._bldr = _tb.enum("CelticLanguage")
-        self._values: typing.Set[str] = set([  "GA",  "GD",  "CY",  "GV",  "KW",  "EN",  "SCO",  "ULS",  ])
+        self._values: typing.Set[str] = set([  "GA",  "GD",  "CY",  "GV",  "KW",  "BR",  "EN",  "SCO",  "ULS",  ])
         self._vals = CelticLanguageValues(self._bldr, self._values)
 
     def type(self) -> baml_py.FieldType:
@@ -8692,6 +8898,10 @@ class CelticLanguageValues:
     @property
     def KW(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("KW"))
+    
+    @property
+    def BR(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("BR"))
     
     @property
     def EN(self) -> type_builder.EnumValueViewer:
@@ -9228,6 +9438,114 @@ class ChemQuestionTypeValues:
     @property
     def DIAGRAM_BASED(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("DIAGRAM_BASED"))
+    
+    
+
+
+class ChemistryInvestigationCriterionAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("ChemistryInvestigationCriterion")
+        self._values: typing.Set[str] = set([  "INQUIRY_AND_HYPOTHESIS",  "METHODOLOGY_AND_SAFETY",  "DATA_COLLECTION_ANALYSIS",  "ERROR_AND_EVALUATION",  "CONCLUSION_AND_SOCIETAL",  ])
+        self._vals = ChemistryInvestigationCriterionValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "ChemistryInvestigationCriterionValues":
+        return self._vals
+
+
+class ChemistryInvestigationCriterionViewer(ChemistryInvestigationCriterionAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class ChemistryInvestigationCriterionValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def INQUIRY_AND_HYPOTHESIS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("INQUIRY_AND_HYPOTHESIS"))
+    
+    @property
+    def METHODOLOGY_AND_SAFETY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("METHODOLOGY_AND_SAFETY"))
+    
+    @property
+    def DATA_COLLECTION_ANALYSIS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DATA_COLLECTION_ANALYSIS"))
+    
+    @property
+    def ERROR_AND_EVALUATION(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ERROR_AND_EVALUATION"))
+    
+    @property
+    def CONCLUSION_AND_SOCIETAL(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CONCLUSION_AND_SOCIETAL"))
+    
+    
+
+
+class ChemistryInvestigationStrandAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("ChemistryInvestigationStrand")
+        self._values: typing.Set[str] = set([  "ANALYTICAL_AND_SPECTROSCOPY",  "THERMOCHEMISTRY_AND_KINETICS",  "ORGANIC_SYNTHESIS_AND_GREEN",  "EQUILIBRIUM_AND_ACID_BASE",  "ENVIRONMENTAL_AND_MATERIALS",  ])
+        self._vals = ChemistryInvestigationStrandValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "ChemistryInvestigationStrandValues":
+        return self._vals
+
+
+class ChemistryInvestigationStrandViewer(ChemistryInvestigationStrandAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class ChemistryInvestigationStrandValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def ANALYTICAL_AND_SPECTROSCOPY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ANALYTICAL_AND_SPECTROSCOPY"))
+    
+    @property
+    def THERMOCHEMISTRY_AND_KINETICS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("THERMOCHEMISTRY_AND_KINETICS"))
+    
+    @property
+    def ORGANIC_SYNTHESIS_AND_GREEN(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ORGANIC_SYNTHESIS_AND_GREEN"))
+    
+    @property
+    def EQUILIBRIUM_AND_ACID_BASE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("EQUILIBRIUM_AND_ACID_BASE"))
+    
+    @property
+    def ENVIRONMENTAL_AND_MATERIALS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ENVIRONMENTAL_AND_MATERIALS"))
     
     
 
@@ -12008,6 +12326,76 @@ class EiraicSubjectValues:
     @property
     def UNIVERSAL_MASTERY(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("UNIVERSAL_MASTERY"))
+    
+    
+
+
+class ElementalAxisAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("ElementalAxis")
+        self._values: typing.Set[str] = set([  "Earth",  "Air",  "Water",  "Fire",  "Spirit",  "Metal",  "Lightning",  "Blood",  "NoElement",  ])
+        self._vals = ElementalAxisValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "ElementalAxisValues":
+        return self._vals
+
+
+class ElementalAxisViewer(ElementalAxisAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class ElementalAxisValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def Earth(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Earth"))
+    
+    @property
+    def Air(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Air"))
+    
+    @property
+    def Water(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Water"))
+    
+    @property
+    def Fire(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Fire"))
+    
+    @property
+    def Spirit(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Spirit"))
+    
+    @property
+    def Metal(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Metal"))
+    
+    @property
+    def Lightning(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Lightning"))
+    
+    @property
+    def Blood(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Blood"))
+    
+    @property
+    def NoElement(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("NoElement"))
     
     
 
@@ -16562,6 +16950,76 @@ class IrishGenderValues:
     
 
 
+class IrishMutationAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("IrishMutation")
+        self._values: typing.Set[str] = set([  "S_FADA",  "S_NO_FADA",  "URU",  "ECLIPSIS_L",  "ECLIPSIS_N",  "ECLIPSIS_T",  "ECLIPSIS_D",  "ECLIPSIS_G",  "NO_MUTATION",  ])
+        self._vals = IrishMutationValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "IrishMutationValues":
+        return self._vals
+
+
+class IrishMutationViewer(IrishMutationAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class IrishMutationValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def S_FADA(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("S_FADA"))
+    
+    @property
+    def S_NO_FADA(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("S_NO_FADA"))
+    
+    @property
+    def URU(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("URU"))
+    
+    @property
+    def ECLIPSIS_L(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ECLIPSIS_L"))
+    
+    @property
+    def ECLIPSIS_N(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ECLIPSIS_N"))
+    
+    @property
+    def ECLIPSIS_T(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ECLIPSIS_T"))
+    
+    @property
+    def ECLIPSIS_D(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ECLIPSIS_D"))
+    
+    @property
+    def ECLIPSIS_G(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ECLIPSIS_G"))
+    
+    @property
+    def NO_MUTATION(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("NO_MUTATION"))
+    
+    
+
+
 class IrishOCRErrorTypeAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -17932,6 +18390,56 @@ class LCSubjectSlugValues:
     @property
     def COMPUTER_SCIENCE(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("COMPUTER_SCIENCE"))
+    
+    
+
+
+class LanguageAssessmentSkillAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("LanguageAssessmentSkill")
+        self._values: typing.Set[str] = set([  "LISTENING_COMPREHENSION",  "READING_COMPREHENSION",  "WRITTEN_PRODUCTION",  "ORAL_INTERACTION",  ])
+        self._vals = LanguageAssessmentSkillValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "LanguageAssessmentSkillValues":
+        return self._vals
+
+
+class LanguageAssessmentSkillViewer(LanguageAssessmentSkillAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class LanguageAssessmentSkillValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def LISTENING_COMPREHENSION(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("LISTENING_COMPREHENSION"))
+    
+    @property
+    def READING_COMPREHENSION(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("READING_COMPREHENSION"))
+    
+    @property
+    def WRITTEN_PRODUCTION(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("WRITTEN_PRODUCTION"))
+    
+    @property
+    def ORAL_INTERACTION(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ORAL_INTERACTION"))
     
     
 
@@ -19354,6 +19862,60 @@ class MathematicsLevelValues:
     @property
     def LC_HL(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("LC_HL"))
+    
+    
+
+
+class MediaMediumAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("MediaMedium")
+        self._values: typing.Set[str] = set([  "Game",  "Animation",  "Comic",  "Prose",  "Film",  ])
+        self._vals = MediaMediumValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "MediaMediumValues":
+        return self._vals
+
+
+class MediaMediumViewer(MediaMediumAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class MediaMediumValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def Game(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Game"))
+    
+    @property
+    def Animation(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Animation"))
+    
+    @property
+    def Comic(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Comic"))
+    
+    @property
+    def Prose(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Prose"))
+    
+    @property
+    def Film(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Film"))
     
     
 
@@ -21452,6 +22014,60 @@ class PIABPageKindValues:
     
 
 
+class PRIMMStageAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("PRIMMStage")
+        self._values: typing.Set[str] = set([  "PREDICT",  "RUN",  "INVESTIGATE",  "MODIFY",  "MAKE",  ])
+        self._vals = PRIMMStageValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "PRIMMStageValues":
+        return self._vals
+
+
+class PRIMMStageViewer(PRIMMStageAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class PRIMMStageValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def PREDICT(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("PREDICT"))
+    
+    @property
+    def RUN(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("RUN"))
+    
+    @property
+    def INVESTIGATE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("INVESTIGATE"))
+    
+    @property
+    def MODIFY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("MODIFY"))
+    
+    @property
+    def MAKE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("MAKE"))
+    
+    
+
+
 class PackageAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -22062,6 +22678,122 @@ class PortfolioSkillCategoryValues:
     @property
     def OTHER(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("OTHER"))
+    
+    
+
+
+class PowerScaleTierAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("PowerScaleTier")
+        self._values: typing.Set[str] = set([  "Personal",  "Local",  "Regional",  "Continental",  "Planetary",  "Cosmic",  ])
+        self._vals = PowerScaleTierValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "PowerScaleTierValues":
+        return self._vals
+
+
+class PowerScaleTierViewer(PowerScaleTierAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class PowerScaleTierValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def Personal(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Personal"))
+    
+    @property
+    def Local(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Local"))
+    
+    @property
+    def Regional(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Regional"))
+    
+    @property
+    def Continental(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Continental"))
+    
+    @property
+    def Planetary(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Planetary"))
+    
+    @property
+    def Cosmic(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Cosmic"))
+    
+    
+
+
+class PowerSystemKindAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("PowerSystemKind")
+        self._values: typing.Set[str] = set([  "DivineBoon",  "ElementalBending",  "MutantGene",  "Channeling",  "Cosmic",  "Other",  ])
+        self._vals = PowerSystemKindValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "PowerSystemKindValues":
+        return self._vals
+
+
+class PowerSystemKindViewer(PowerSystemKindAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class PowerSystemKindValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def DivineBoon(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DivineBoon"))
+    
+    @property
+    def ElementalBending(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ElementalBending"))
+    
+    @property
+    def MutantGene(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("MutantGene"))
+    
+    @property
+    def Channeling(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Channeling"))
+    
+    @property
+    def Cosmic(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Cosmic"))
+    
+    @property
+    def Other(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Other"))
     
     
 
@@ -24588,6 +25320,56 @@ class SpecialismValues:
     
 
 
+class StandardizationModeAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("StandardizationMode")
+        self._values: typing.Set[str] = set([  "WIKITEXT",  "TN6_HYPERLINKS",  "TEANGLANN_AUDIO",  "FULL_CLEAN",  ])
+        self._vals = StandardizationModeValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "StandardizationModeValues":
+        return self._vals
+
+
+class StandardizationModeViewer(StandardizationModeAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class StandardizationModeValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def WIKITEXT(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("WIKITEXT"))
+    
+    @property
+    def TN6_HYPERLINKS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("TN6_HYPERLINKS"))
+    
+    @property
+    def TEANGLANN_AUDIO(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("TEANGLANN_AUDIO"))
+    
+    @property
+    def FULL_CLEAN(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("FULL_CLEAN"))
+    
+    
+
+
 class StatisticsAgencyAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -24866,6 +25648,68 @@ class StudyPlanKeyCompetencyValues:
     @property
     def WORKING_WITH_OTHERS(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("WORKING_WITH_OTHERS"))
+    
+    
+
+
+class SubnationVernacularDiscriminatorAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("SubnationVernacularDiscriminator")
+        self._values: typing.Set[str] = set([  "CELTIC_GAEILGE_IE",  "CELTIC_GAIDHLIG_SC",  "CELTIC_CYMRAEG_WL",  "CELTIC_GAELG_IM",  "CELTIC_KERNEWEK_KW",  "CELTIC_BREZHONEG_BR",  "VERNA_ULSTER_SCOTS",  ])
+        self._vals = SubnationVernacularDiscriminatorValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "SubnationVernacularDiscriminatorValues":
+        return self._vals
+
+
+class SubnationVernacularDiscriminatorViewer(SubnationVernacularDiscriminatorAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class SubnationVernacularDiscriminatorValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def CELTIC_GAEILGE_IE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CELTIC_GAEILGE_IE"))
+    
+    @property
+    def CELTIC_GAIDHLIG_SC(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CELTIC_GAIDHLIG_SC"))
+    
+    @property
+    def CELTIC_CYMRAEG_WL(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CELTIC_CYMRAEG_WL"))
+    
+    @property
+    def CELTIC_GAELG_IM(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CELTIC_GAELG_IM"))
+    
+    @property
+    def CELTIC_KERNEWEK_KW(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CELTIC_KERNEWEK_KW"))
+    
+    @property
+    def CELTIC_BREZHONEG_BR(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CELTIC_BREZHONEG_BR"))
+    
+    @property
+    def VERNA_ULSTER_SCOTS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("VERNA_ULSTER_SCOTS"))
     
     
 
@@ -26032,6 +26876,52 @@ class UiTypeValues:
     @property
     def NONE(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("NONE"))
+    
+    
+
+
+class UkrainianCurriculumSystemAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("UkrainianCurriculumSystem")
+        self._values: typing.Set[str] = set([  "UKRAINE_MES_NUSH",  "IRELAND_SEC_SUBJECT_570",  "UK_AQA_GCSE_UKRAINIAN",  ])
+        self._vals = UkrainianCurriculumSystemValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "UkrainianCurriculumSystemValues":
+        return self._vals
+
+
+class UkrainianCurriculumSystemViewer(UkrainianCurriculumSystemAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class UkrainianCurriculumSystemValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def UKRAINE_MES_NUSH(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("UKRAINE_MES_NUSH"))
+    
+    @property
+    def IRELAND_SEC_SUBJECT_570(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("IRELAND_SEC_SUBJECT_570"))
+    
+    @property
+    def UK_AQA_GCSE_UKRAINIAN(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("UK_AQA_GCSE_UKRAINIAN"))
     
     
 
@@ -27210,9 +28100,125 @@ class WLStageValues:
     
 
 
+class WotFlowAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("WotFlow")
+        self._values: typing.Set[str] = set([  "Air",  "Fire",  "Earth",  "Water",  "Spirit",  ])
+        self._vals = WotFlowValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "WotFlowValues":
+        return self._vals
+
+
+class WotFlowViewer(WotFlowAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class WotFlowValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def Air(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Air"))
+    
+    @property
+    def Fire(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Fire"))
+    
+    @property
+    def Earth(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Earth"))
+    
+    @property
+    def Water(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Water"))
+    
+    @property
+    def Spirit(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Spirit"))
+    
+    
+
+
+class WotPowerSystemAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("WotPowerSystem")
+        self._values: typing.Set[str] = set([  "OnePowerSaidar",  "OnePowerSaidin",  "TruePower",  "Wolfbrother",  "Dreamwalking",  "TaVerenEffect",  "Other",  ])
+        self._vals = WotPowerSystemValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "WotPowerSystemValues":
+        return self._vals
+
+
+class WotPowerSystemViewer(WotPowerSystemAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class WotPowerSystemValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def OnePowerSaidar(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("OnePowerSaidar"))
+    
+    @property
+    def OnePowerSaidin(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("OnePowerSaidin"))
+    
+    @property
+    def TruePower(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("TruePower"))
+    
+    @property
+    def Wolfbrother(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Wolfbrother"))
+    
+    @property
+    def Dreamwalking(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Dreamwalking"))
+    
+    @property
+    def TaVerenEffect(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("TaVerenEffect"))
+    
+    @property
+    def Other(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("Other"))
+    
+    
+
+
 
 # #########################################################################
-# Generated classes 934
+# Generated classes 956
 # #########################################################################
 
 class ALevelAreaTopicAst:
@@ -30939,6 +31945,57 @@ class AssessmentComponentProperties:
     
 
 
+class AssessmentComponentRubricAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("AssessmentComponentRubric")
+        self._properties: typing.Set[str] = set([  "skill",  "max_marks",  "cefr_target",  "assessment_criteria",  ])
+        self._props = AssessmentComponentRubricProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "AssessmentComponentRubricProperties":
+        return self._props
+
+
+class AssessmentComponentRubricViewer(AssessmentComponentRubricAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class AssessmentComponentRubricProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def skill(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("skill"))
+    
+    @property
+    def max_marks(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("max_marks"))
+    
+    @property
+    def cefr_target(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("cefr_target"))
+    
+    @property
+    def assessment_criteria(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("assessment_criteria"))
+    
+    
+
+
 class AssessmentComponentStrandAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -34501,6 +35558,97 @@ class CanuintTranscriptionProperties:
     
 
 
+class CelticAssetRecordAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("CelticAssetRecord")
+        self._properties: typing.Set[str] = set([  "asset_id",  "subject",  "language",  "language_label",  "language_native_script",  "title",  "title_en",  "prompt",  "prompt_en",  "palette_hex",  "role",  "source_briefing_id",  "provenance_pdf",  "generated_at",  ])
+        self._props = CelticAssetRecordProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "CelticAssetRecordProperties":
+        return self._props
+
+
+class CelticAssetRecordViewer(CelticAssetRecordAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class CelticAssetRecordProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def asset_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("asset_id"))
+    
+    @property
+    def subject(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("subject"))
+    
+    @property
+    def language(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language"))
+    
+    @property
+    def language_label(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language_label"))
+    
+    @property
+    def language_native_script(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language_native_script"))
+    
+    @property
+    def title(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("title"))
+    
+    @property
+    def title_en(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("title_en"))
+    
+    @property
+    def prompt(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("prompt"))
+    
+    @property
+    def prompt_en(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("prompt_en"))
+    
+    @property
+    def palette_hex(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("palette_hex"))
+    
+    @property
+    def role(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("role"))
+    
+    @property
+    def source_briefing_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_briefing_id"))
+    
+    @property
+    def provenance_pdf(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("provenance_pdf"))
+    
+    @property
+    def generated_at(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("generated_at"))
+    
+    
+
+
 class CelticContentAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -35512,6 +36660,89 @@ class ChemistryGradeProperties:
     @property
     def badge_earned(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("badge_earned"))
+    
+    
+
+
+class ChemistryInvestigationReportAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("ChemistryInvestigationReport")
+        self._properties: typing.Set[str] = set([  "candidate_id",  "examination_year",  "level",  "investigation_title",  "strand",  "hypothesis",  "total_coursework_marks",  "written_component_weighting",  "coursework_component_weighting",  "criteria_marks",  "error_margin_percentage",  "authentication_verified",  ])
+        self._props = ChemistryInvestigationReportProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "ChemistryInvestigationReportProperties":
+        return self._props
+
+
+class ChemistryInvestigationReportViewer(ChemistryInvestigationReportAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class ChemistryInvestigationReportProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def candidate_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("candidate_id"))
+    
+    @property
+    def examination_year(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("examination_year"))
+    
+    @property
+    def level(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("level"))
+    
+    @property
+    def investigation_title(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("investigation_title"))
+    
+    @property
+    def strand(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("strand"))
+    
+    @property
+    def hypothesis(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("hypothesis"))
+    
+    @property
+    def total_coursework_marks(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("total_coursework_marks"))
+    
+    @property
+    def written_component_weighting(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("written_component_weighting"))
+    
+    @property
+    def coursework_component_weighting(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("coursework_component_weighting"))
+    
+    @property
+    def criteria_marks(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("criteria_marks"))
+    
+    @property
+    def error_margin_percentage(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("error_margin_percentage"))
+    
+    @property
+    def authentication_verified(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("authentication_verified"))
     
     
 
@@ -36944,6 +38175,61 @@ class CommonwealthMemberStateProperties:
     @property
     def REGION(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("REGION"))
+    
+    
+
+
+class ComparativeStudyLensAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("ComparativeStudyLens")
+        self._properties: typing.Set[str] = set([  "theme_or_issue",  "cultural_context",  "literary_genre",  "general_vision",  "art_comparative",  ])
+        self._props = ComparativeStudyLensProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "ComparativeStudyLensProperties":
+        return self._props
+
+
+class ComparativeStudyLensViewer(ComparativeStudyLensAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class ComparativeStudyLensProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def theme_or_issue(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("theme_or_issue"))
+    
+    @property
+    def cultural_context(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("cultural_context"))
+    
+    @property
+    def literary_genre(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("literary_genre"))
+    
+    @property
+    def general_vision(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("general_vision"))
+    
+    @property
+    def art_comparative(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("art_comparative"))
     
     
 
@@ -39301,6 +40587,93 @@ class CrossNationLearningOutcomeIslesProperties:
     
 
 
+class CrossNationalUkrainianAssessmentAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("CrossNationalUkrainianAssessment")
+        self._properties: typing.Set[str] = set([  "qualification_code",  "system",  "level_name",  "title_uk",  "title_en",  "title_ga",  "cefr_alignment",  "components",  "total_marks",  "oral_weighting_percentage",  "aural_weighting_percentage",  "written_weighting_percentage",  "cross_nation_equivalent_code",  ])
+        self._props = CrossNationalUkrainianAssessmentProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "CrossNationalUkrainianAssessmentProperties":
+        return self._props
+
+
+class CrossNationalUkrainianAssessmentViewer(CrossNationalUkrainianAssessmentAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class CrossNationalUkrainianAssessmentProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def qualification_code(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("qualification_code"))
+    
+    @property
+    def system(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("system"))
+    
+    @property
+    def level_name(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("level_name"))
+    
+    @property
+    def title_uk(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("title_uk"))
+    
+    @property
+    def title_en(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("title_en"))
+    
+    @property
+    def title_ga(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("title_ga"))
+    
+    @property
+    def cefr_alignment(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("cefr_alignment"))
+    
+    @property
+    def components(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("components"))
+    
+    @property
+    def total_marks(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("total_marks"))
+    
+    @property
+    def oral_weighting_percentage(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("oral_weighting_percentage"))
+    
+    @property
+    def aural_weighting_percentage(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("aural_weighting_percentage"))
+    
+    @property
+    def written_weighting_percentage(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("written_weighting_percentage"))
+    
+    @property
+    def cross_nation_equivalent_code(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("cross_nation_equivalent_code"))
+    
+    
+
+
 class CsSubjectDiscriminatorAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -40119,7 +41492,7 @@ class CurriculumUnitAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
         self._bldr = _tb.class_("CurriculumUnit")
-        self._properties: typing.Set[str] = set([  "title",  "language",  "level",  "grade_year",  "nation",  "learning_outcomes",  "grammar_topics",  "vocabulary",  "cultural_content",  "assessment_criteria",  "resources",  ])
+        self._properties: typing.Set[str] = set([  "title",  "language",  "level",  "grade_year",  "nation",  "subnation",  "learning_outcomes",  "grammar_topics",  "vocabulary",  "cultural_content",  "assessment_criteria",  "resources",  ])
         self._props = CurriculumUnitProperties(self._bldr, self._properties)
 
     def type(self) -> baml_py.FieldType:
@@ -40166,6 +41539,10 @@ class CurriculumUnitProperties:
     @property
     def nation(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("nation"))
+    
+    @property
+    def subnation(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("subnation"))
     
     @property
     def learning_outcomes(self) -> type_builder.ClassPropertyViewer:
@@ -41403,6 +42780,61 @@ class DialectSimilarityProperties:
     @property
     def differing_features(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("differing_features"))
+    
+    
+
+
+class DialectVariantAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("DialectVariant")
+        self._properties: typing.Set[str] = set([  "segment_id",  "original",  "standardised",  "changes",  "confidence",  ])
+        self._props = DialectVariantProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "DialectVariantProperties":
+        return self._props
+
+
+class DialectVariantViewer(DialectVariantAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class DialectVariantProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def segment_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("segment_id"))
+    
+    @property
+    def original(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("original"))
+    
+    @property
+    def standardised(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("standardised"))
+    
+    @property
+    def changes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("changes"))
+    
+    @property
+    def confidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("confidence"))
     
     
 
@@ -47522,6 +48954,77 @@ class FIBOConfigProperties:
     @property
     def metadata(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("metadata"))
+    
+    
+
+
+class FIBOSyllabusDiagramAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("FIBOSyllabusDiagram")
+        self._properties: typing.Set[str] = set([  "diagram_id",  "subject",  "language",  "page_number",  "caption",  "description",  "source_pdf",  "extraction_method",  "extracted_at",  ])
+        self._props = FIBOSyllabusDiagramProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "FIBOSyllabusDiagramProperties":
+        return self._props
+
+
+class FIBOSyllabusDiagramViewer(FIBOSyllabusDiagramAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class FIBOSyllabusDiagramProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def diagram_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("diagram_id"))
+    
+    @property
+    def subject(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("subject"))
+    
+    @property
+    def language(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language"))
+    
+    @property
+    def page_number(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("page_number"))
+    
+    @property
+    def caption(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("caption"))
+    
+    @property
+    def description(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("description"))
+    
+    @property
+    def source_pdf(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_pdf"))
+    
+    @property
+    def extraction_method(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("extraction_method"))
+    
+    @property
+    def extracted_at(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("extracted_at"))
     
     
 
@@ -55842,6 +57345,61 @@ class InitialMutationProperties:
     
 
 
+class InvestigationSectionMarkAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("InvestigationSectionMark")
+        self._properties: typing.Set[str] = set([  "criterion",  "marks_allocated",  "marks_awarded",  "marker_rationale",  "key_evidence_found",  ])
+        self._props = InvestigationSectionMarkProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "InvestigationSectionMarkProperties":
+        return self._props
+
+
+class InvestigationSectionMarkViewer(InvestigationSectionMarkAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class InvestigationSectionMarkProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def criterion(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("criterion"))
+    
+    @property
+    def marks_allocated(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("marks_allocated"))
+    
+    @property
+    def marks_awarded(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("marks_awarded"))
+    
+    @property
+    def marker_rationale(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("marker_rationale"))
+    
+    @property
+    def key_evidence_found(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("key_evidence_found"))
+    
+    
+
+
 class IrishAdjectiveGrammarAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -56991,7 +58549,7 @@ class JCSubjectSpecificationAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
         self._bldr = _tb.class_("JCSubjectSpecification")
-        self._properties: typing.Set[str] = set([  "subject",  "language",  "source_pdf",  "source_pages",  "learning_outcomes",  "total_learning_outcomes",  "strands",  "cross_curricular",  "assessment_objectives",  "cba_descriptor",  "prescribed_texts",  "key_competencies",  ])
+        self._properties: typing.Set[str] = set([  "subject",  "language",  "source_pdf",  "source_pages",  "learning_outcomes",  "total_learning_outcomes",  "strands",  "cross_curricular",  "assessment_objectives",  "cba_descriptor",  "prescribed_texts",  "key_competencies",  "dialect_variants",  "audio_links",  ])
         self._props = JCSubjectSpecificationProperties(self._bldr, self._properties)
 
     def type(self) -> baml_py.FieldType:
@@ -57066,6 +58624,14 @@ class JCSubjectSpecificationProperties:
     @property
     def key_competencies(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("key_competencies"))
+    
+    @property
+    def dialect_variants(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("dialect_variants"))
+    
+    @property
+    def audio_links(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("audio_links"))
     
     
 
@@ -59771,7 +61337,7 @@ class LCSyllabusDocumentAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
         self._bldr = _tb.class_("LCSyllabusDocument")
-        self._properties: typing.Set[str] = set([  "subject",  "language",  "stage",  "source_pdf",  "source_pages",  "module_topics",  "total_learning_outcomes",  "cross_curricular",  "assessment_objectives",  "prescribed_texts",  "formulas",  "lineage",  ])
+        self._properties: typing.Set[str] = set([  "subject",  "language",  "stage",  "source_pdf",  "source_pages",  "module_topics",  "total_learning_outcomes",  "cross_curricular",  "assessment_objectives",  "prescribed_texts",  "formulas",  "lineage",  "dialect_variants",  "audio_links",  ])
         self._props = LCSyllabusDocumentProperties(self._bldr, self._properties)
 
     def type(self) -> baml_py.FieldType:
@@ -59846,6 +61412,14 @@ class LCSyllabusDocumentProperties:
     @property
     def lineage(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("lineage"))
+    
+    @property
+    def dialect_variants(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("dialect_variants"))
+    
+    @property
+    def audio_links(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("audio_links"))
     
     
 
@@ -64475,6 +66049,219 @@ class MediaDescriptorProperties:
     
 
 
+class MediaPowerDescriptorAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("MediaPowerDescriptor")
+        self._properties: typing.Set[str] = set([  "descriptor_id",  "work",  "medium",  "scene_id",  "language",  "power_event",  "palette",  "visual_grammar",  "comparative_lens",  "design_notes",  "provenance",  "source_url",  "source_timestamp",  "extracted_at",  "stub",  ])
+        self._props = MediaPowerDescriptorProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "MediaPowerDescriptorProperties":
+        return self._props
+
+
+class MediaPowerDescriptorViewer(MediaPowerDescriptorAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class MediaPowerDescriptorProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def descriptor_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("descriptor_id"))
+    
+    @property
+    def work(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("work"))
+    
+    @property
+    def medium(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("medium"))
+    
+    @property
+    def scene_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("scene_id"))
+    
+    @property
+    def language(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language"))
+    
+    @property
+    def power_event(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("power_event"))
+    
+    @property
+    def palette(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("palette"))
+    
+    @property
+    def visual_grammar(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("visual_grammar"))
+    
+    @property
+    def comparative_lens(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("comparative_lens"))
+    
+    @property
+    def design_notes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("design_notes"))
+    
+    @property
+    def provenance(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("provenance"))
+    
+    @property
+    def source_url(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_url"))
+    
+    @property
+    def source_timestamp(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_timestamp"))
+    
+    @property
+    def extracted_at(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("extracted_at"))
+    
+    @property
+    def stub(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("stub"))
+    
+    
+
+
+class MediaPowerProvenanceAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("MediaPowerProvenance")
+        self._properties: typing.Set[str] = set([  "rights_holder",  "licence",  "derivation_class",  "shippable",  "shippable_art_path",  ])
+        self._props = MediaPowerProvenanceProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "MediaPowerProvenanceProperties":
+        return self._props
+
+
+class MediaPowerProvenanceViewer(MediaPowerProvenanceAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class MediaPowerProvenanceProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def rights_holder(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("rights_holder"))
+    
+    @property
+    def licence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("licence"))
+    
+    @property
+    def derivation_class(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("derivation_class"))
+    
+    @property
+    def shippable(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("shippable"))
+    
+    @property
+    def shippable_art_path(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("shippable_art_path"))
+    
+    
+
+
+class MediaVisualGrammarAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("MediaVisualGrammar")
+        self._properties: typing.Set[str] = set([  "medium",  "composition",  "shot_type",  "motion_vocabulary",  "camera",  "silhouette",  "focal_hierarchy",  ])
+        self._props = MediaVisualGrammarProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "MediaVisualGrammarProperties":
+        return self._props
+
+
+class MediaVisualGrammarViewer(MediaVisualGrammarAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class MediaVisualGrammarProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def medium(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("medium"))
+    
+    @property
+    def composition(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("composition"))
+    
+    @property
+    def shot_type(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("shot_type"))
+    
+    @property
+    def motion_vocabulary(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("motion_vocabulary"))
+    
+    @property
+    def camera(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("camera"))
+    
+    @property
+    def silhouette(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("silhouette"))
+    
+    @property
+    def focal_hierarchy(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("focal_hierarchy"))
+    
+    
+
+
 class MedicalCaseProfileAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -66620,6 +68407,73 @@ class NCCAPolicyCriteriaProperties:
     @property
     def policy_citations(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("policy_citations"))
+    
+    
+
+
+class NCCEComputingLessonPlanAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("NCCEComputingLessonPlan")
+        self._properties: typing.Set[str] = set([  "title",  "year_level",  "lesson_number",  "unit_name",  "learning_objectives",  "primm_activities",  "assessment_checks",  "source_file",  ])
+        self._props = NCCEComputingLessonPlanProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "NCCEComputingLessonPlanProperties":
+        return self._props
+
+
+class NCCEComputingLessonPlanViewer(NCCEComputingLessonPlanAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class NCCEComputingLessonPlanProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def title(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("title"))
+    
+    @property
+    def year_level(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("year_level"))
+    
+    @property
+    def lesson_number(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("lesson_number"))
+    
+    @property
+    def unit_name(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("unit_name"))
+    
+    @property
+    def learning_objectives(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("learning_objectives"))
+    
+    @property
+    def primm_activities(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("primm_activities"))
+    
+    @property
+    def assessment_checks(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("assessment_checks"))
+    
+    @property
+    def source_file(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_file"))
     
     
 
@@ -70412,6 +72266,57 @@ class PIABPageProperties:
     
 
 
+class PRIMMActivityAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("PRIMMActivity")
+        self._properties: typing.Set[str] = set([  "stage",  "task_description",  "code_snippet",  "scaffolding_guidance",  ])
+        self._props = PRIMMActivityProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "PRIMMActivityProperties":
+        return self._props
+
+
+class PRIMMActivityViewer(PRIMMActivityAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class PRIMMActivityProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def stage(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("stage"))
+    
+    @property
+    def task_description(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("task_description"))
+    
+    @property
+    def code_snippet(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("code_snippet"))
+    
+    @property
+    def scaffolding_guidance(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("scaffolding_guidance"))
+    
+    
+
+
 class PackageReleaseAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -70585,6 +72490,65 @@ class PaletteProperties:
     @property
     def contrast_strategy(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("contrast_strategy"))
+    
+    
+
+
+class PaletteSignatureAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("PaletteSignature")
+        self._properties: typing.Set[str] = set([  "dominant_hex",  "accent_hex",  "emissive_hex",  "per_element_palette",  "contrast_strategy",  "palette_art_note",  ])
+        self._props = PaletteSignatureProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "PaletteSignatureProperties":
+        return self._props
+
+
+class PaletteSignatureViewer(PaletteSignatureAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class PaletteSignatureProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def dominant_hex(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("dominant_hex"))
+    
+    @property
+    def accent_hex(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("accent_hex"))
+    
+    @property
+    def emissive_hex(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("emissive_hex"))
+    
+    @property
+    def per_element_palette(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("per_element_palette"))
+    
+    @property
+    def contrast_strategy(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("contrast_strategy"))
+    
+    @property
+    def palette_art_note(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("palette_art_note"))
     
     
 
@@ -72562,6 +74526,85 @@ class PowerEventProperties:
     @property
     def counter(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("counter"))
+    
+    
+
+
+class PowerUseEventAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("PowerUseEvent")
+        self._properties: typing.Set[str] = set([  "actor",  "power_name",  "power_system",  "element",  "source",  "trigger",  "scale_tier",  "cost",  "consequence",  "counter",  "narrative_beat",  ])
+        self._props = PowerUseEventProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "PowerUseEventProperties":
+        return self._props
+
+
+class PowerUseEventViewer(PowerUseEventAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class PowerUseEventProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def actor(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("actor"))
+    
+    @property
+    def power_name(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("power_name"))
+    
+    @property
+    def power_system(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("power_system"))
+    
+    @property
+    def element(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("element"))
+    
+    @property
+    def source(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source"))
+    
+    @property
+    def trigger(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("trigger"))
+    
+    @property
+    def scale_tier(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("scale_tier"))
+    
+    @property
+    def cost(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("cost"))
+    
+    @property
+    def consequence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("consequence"))
+    
+    @property
+    def counter(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("counter"))
+    
+    @property
+    def narrative_beat(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("narrative_beat"))
     
     
 
@@ -75467,6 +77510,93 @@ class ResponseAnalysisProperties:
     @property
     def improvement_suggestion(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("improvement_suggestion"))
+    
+    
+
+
+class RetroGameplayPatternAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("RetroGameplayPattern")
+        self._properties: typing.Set[str] = set([  "pattern_id",  "game_id",  "scene_id",  "title",  "genre",  "power_events_json",  "visual_grammar_json",  "palette_json",  "design_notes",  "source_screenshot_path",  "source_rom_sha256",  "extracted_at",  "stub",  ])
+        self._props = RetroGameplayPatternProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "RetroGameplayPatternProperties":
+        return self._props
+
+
+class RetroGameplayPatternViewer(RetroGameplayPatternAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class RetroGameplayPatternProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def pattern_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("pattern_id"))
+    
+    @property
+    def game_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("game_id"))
+    
+    @property
+    def scene_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("scene_id"))
+    
+    @property
+    def title(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("title"))
+    
+    @property
+    def genre(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("genre"))
+    
+    @property
+    def power_events_json(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("power_events_json"))
+    
+    @property
+    def visual_grammar_json(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("visual_grammar_json"))
+    
+    @property
+    def palette_json(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("palette_json"))
+    
+    @property
+    def design_notes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("design_notes"))
+    
+    @property
+    def source_screenshot_path(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_screenshot_path"))
+    
+    @property
+    def source_rom_sha256(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_rom_sha256"))
+    
+    @property
+    def extracted_at(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("extracted_at"))
+    
+    @property
+    def stub(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("stub"))
     
     
 
@@ -78843,6 +80973,167 @@ class SpellingErrorProperties:
     @property
     def explanation(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("explanation"))
+    
+    
+
+
+class StandardizationConfigAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("StandardizationConfig")
+        self._properties: typing.Set[str] = set([  "mode",  "preserve_audio_links",  "language",  ])
+        self._props = StandardizationConfigProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "StandardizationConfigProperties":
+        return self._props
+
+
+class StandardizationConfigViewer(StandardizationConfigAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class StandardizationConfigProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def mode(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("mode"))
+    
+    @property
+    def preserve_audio_links(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("preserve_audio_links"))
+    
+    @property
+    def language(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language"))
+    
+    
+
+
+class StandardizationDiffAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("StandardizationDiff")
+        self._properties: typing.Set[str] = set([  "segment_id",  "original",  "standardised",  "changes",  "audio_links",  ])
+        self._props = StandardizationDiffProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "StandardizationDiffProperties":
+        return self._props
+
+
+class StandardizationDiffViewer(StandardizationDiffAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class StandardizationDiffProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def segment_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("segment_id"))
+    
+    @property
+    def original(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("original"))
+    
+    @property
+    def standardised(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("standardised"))
+    
+    @property
+    def changes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("changes"))
+    
+    @property
+    def audio_links(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("audio_links"))
+    
+    
+
+
+class StandardizationResultAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("StandardizationResult")
+        self._properties: typing.Set[str] = set([  "original_text",  "standardised_text",  "language",  "diffs",  "total_changes",  "confidence",  ])
+        self._props = StandardizationResultProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "StandardizationResultProperties":
+        return self._props
+
+
+class StandardizationResultViewer(StandardizationResultAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class StandardizationResultProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def original_text(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("original_text"))
+    
+    @property
+    def standardised_text(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("standardised_text"))
+    
+    @property
+    def language(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language"))
+    
+    @property
+    def diffs(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("diffs"))
+    
+    @property
+    def total_changes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("total_changes"))
+    
+    @property
+    def confidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("confidence"))
     
     
 
@@ -84428,7 +86719,7 @@ class UkraineEducationDocumentAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
         self._bldr = _tb.class_("UkraineEducationDocument")
-        self._properties: typing.Set[str] = set([  "ministry_education_science_id",  "country_code",  "language",  "title",  "summary",  "publication_date",  "source_url",  "content_hash",  ])
+        self._properties: typing.Set[str] = set([  "ministry_education_science_id",  "country_code",  "language",  "title",  "summary",  "publication_date",  "source_url",  "content_hash",  "cross_national_assessment",  ])
         self._props = UkraineEducationDocumentProperties(self._bldr, self._properties)
 
     def type(self) -> baml_py.FieldType:
@@ -84487,6 +86778,10 @@ class UkraineEducationDocumentProperties:
     @property
     def content_hash(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("content_hash"))
+    
+    @property
+    def cross_national_assessment(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("cross_national_assessment"))
     
     
 
@@ -88538,6 +90833,231 @@ class WorksheetQuestionProperties:
     @property
     def difficulty(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("difficulty"))
+    
+    
+
+
+class WotChapterSchemaAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("WotChapterSchema")
+        self._properties: typing.Set[str] = set([  "chapter_id",  "book",  "book_index",  "chapter_number",  "chapter_title",  "pov_character",  "summary",  "power_events",  "characters",  "locations",  "themes",  "comparative_lens",  "language",  "source_edition",  "source_isbn",  "provenance",  "extracted_at",  "stub",  ])
+        self._props = WotChapterSchemaProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "WotChapterSchemaProperties":
+        return self._props
+
+
+class WotChapterSchemaViewer(WotChapterSchemaAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class WotChapterSchemaProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def chapter_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("chapter_id"))
+    
+    @property
+    def book(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("book"))
+    
+    @property
+    def book_index(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("book_index"))
+    
+    @property
+    def chapter_number(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("chapter_number"))
+    
+    @property
+    def chapter_title(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("chapter_title"))
+    
+    @property
+    def pov_character(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("pov_character"))
+    
+    @property
+    def summary(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("summary"))
+    
+    @property
+    def power_events(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("power_events"))
+    
+    @property
+    def characters(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("characters"))
+    
+    @property
+    def locations(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("locations"))
+    
+    @property
+    def themes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("themes"))
+    
+    @property
+    def comparative_lens(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("comparative_lens"))
+    
+    @property
+    def language(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("language"))
+    
+    @property
+    def source_edition(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_edition"))
+    
+    @property
+    def source_isbn(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("source_isbn"))
+    
+    @property
+    def provenance(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("provenance"))
+    
+    @property
+    def extracted_at(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("extracted_at"))
+    
+    @property
+    def stub(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("stub"))
+    
+    
+
+
+class WotCharacterMentionAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("WotCharacterMention")
+        self._properties: typing.Set[str] = set([  "name",  "role",  "affiliation",  "first_appearance",  ])
+        self._props = WotCharacterMentionProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "WotCharacterMentionProperties":
+        return self._props
+
+
+class WotCharacterMentionViewer(WotCharacterMentionAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class WotCharacterMentionProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def name(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("name"))
+    
+    @property
+    def role(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("role"))
+    
+    @property
+    def affiliation(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("affiliation"))
+    
+    @property
+    def first_appearance(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("first_appearance"))
+    
+    
+
+
+class WotPowerUseEventAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("WotPowerUseEvent")
+        self._properties: typing.Set[str] = set([  "channeler",  "system",  "flows",  "weave_name",  "effect",  "consequence",  "page_ref",  "scene_id",  ])
+        self._props = WotPowerUseEventProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "WotPowerUseEventProperties":
+        return self._props
+
+
+class WotPowerUseEventViewer(WotPowerUseEventAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class WotPowerUseEventProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def channeler(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("channeler"))
+    
+    @property
+    def system(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("system"))
+    
+    @property
+    def flows(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("flows"))
+    
+    @property
+    def weave_name(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("weave_name"))
+    
+    @property
+    def effect(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("effect"))
+    
+    @property
+    def consequence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("consequence"))
+    
+    @property
+    def page_ref(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("page_ref"))
+    
+    @property
+    def scene_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("scene_id"))
     
     
 
