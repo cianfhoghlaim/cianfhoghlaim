@@ -1,25 +1,61 @@
+# =============================================================================
+# dots-ocr — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# =============================================================================
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /dots-ocr
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     container_name: dotsocr-locket
     restart: unless-stopped
-    user: "65532:65532"
-    security_opt: [no-new-privileges:true]
-    cap_drop: [ALL]
-    command: ["--provider=infisical","--infisical-client-id=$${INFISICAL_CLIENT_ID}","--infisical-client-secret=file:/run/secrets/infisical_secret","--map=/templates:/run/secrets/locket","--mode=${LOCKET_MODE:-watch}"]
-    secrets: [infisical_secret]
-    volumes: ["./secrets.env:/templates/secrets.env:ro","stack-secrets:/run/secrets/locket"]
-    healthcheck: {test: ["CMD","/locket","healthcheck"], interval: 10s, timeout: 5s, retries: 3, start_period: 5s}
-    networks: [stack]
+    user: 65532:65532
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    command:
+    - --mode=${LOCKET_MODE:-watch}
+    secrets:
+    - infisical_secret
+    volumes:
+    - ./secrets.env:/templates/secrets.env:ro
+    - stack-secrets:/run/secrets/locket
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+    - cianfhoghlaim
+    extra_hosts:
+    - host.docker.internal:host-gateway
   dots-ocr:
-    depends_on: {locket: {condition: service_healthy}}
-    volumes: [stack-secrets:/run/secrets/locket:ro]
-    env_file: [/run/secrets/locket/secrets.env]
+    depends_on:
+      locket:
+        condition: service_healthy
+    volumes:
+    - stack-secrets:/run/secrets/locket:ro
 secrets:
-  infisical_secret: {file: "$${INFISICAL_SECRET_FILE:-../../infisical_secret}"}
+  infisical_secret:
+    file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
 volumes:
-  stack-secrets: {driver: local, driver_opts: {type: tmpfs, device: tmpfs, o: "uid=65532,gid=65532,mode=700"}}
+  stack-secrets:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=65532,gid=65532,mode=755
 networks:
-  stack: {driver: bridge}
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

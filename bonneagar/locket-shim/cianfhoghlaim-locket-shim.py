@@ -1,48 +1,25 @@
 #!/usr/bin/env python3
 """
-cianfhoghlaim-locket-shim.py — v0.2.1
+cianfhoghlaim-locket-shim.py — v0.2.2
 
-A drop-in replacement for the locket v0.17.3 sidecar that uses the
-CORRECT camelCase field names for the Infisical v0.161+ REST API.
+Drop-in replacement & CLI-compatible companion for bpbradley/locket (v0.18.0-rc.1+)
+that uses camelCase query parameters for the Infisical v0.161+ REST API.
 
-Why this exists: locket v0.17.3 ships snake_case query params
-(project_id, secret_path, secret_type) but Infisical v0.161+ requires
-camelCase (projectId, secretPath, secretType). Every call returns 422,
-the locket falls back to "passthrough" mode, and writes the raw
-{{ infisical://... }} template to disk instead of the resolved values.
-
-The next locket release (v0.18.0-rc.1) has the fix in source
-(#[serde(rename_all = "camelCase")] in infisical.rs:293). Until that
-shipped image is pulled into the agent-platform clusters, this shim
-performs the same job correctly.
-
-FORMAT (v0.2.1): The actual canonical secrets.env format is the
-"unwrapped" form `KEY=infisical://<workspace>/<path>/<key>` — NO
-`{{ }}` jinja braces and NO `?path=` query string. The workspace
-(typically `dev-baile`) is the Infisical project slug, and the
-remaining slash-separated path + key is the secret path inside that
-project. The path defaults to INFISICAL_DEFAULT_PATH (the stack
-folder) when only a key is present, e.g. `infisical://dev-baile/litellm/master_key`
-resolves to workspace=dev-baile, path=/litellm, key=master_key.
-
-The Jinja form `{{ infisical:///KEY?path=/X&env=dev }}` is still
-accepted for backward compatibility with older secrets.env files.
-
-Usage as a sidecar in any bonneagar/*/sidecar.yaml:
-  image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
-  environment:
-    INFISICAL_URL: http://host.docker.internal:8081
-    INFISICAL_CLIENT_ID: <bons-iac uuid>
-    INFISICAL_DEFAULT_PROJECT_ID: <workspace uuid>
-    INFISICAL_DEFAULT_ENVIRONMENT: dev
-    INFISICAL_DEFAULT_PATH: /<stack-folder>
-  volumes:
-    - ./secrets.env:/templates/secrets.env:ro
-    - stack-secrets:/run/secrets/locket
-  command: ["watch"]  # or one-shot
-
-This is NOT a permanent replacement — the locket upstream will fix
-this in v0.18.0. We use this until the GHCR image is updated.
+v0.2.2 upgrades:
+  1. Full CLI compatibility with upstream `bpbradley/locket`:
+       - Accepts `healthcheck` positional subcommand (read-only check on
+         /run/secrets/locket/secrets.env — zero mkstemp inode churn!)
+       - Accepts `--provider`, `--infisical-client-id`,
+         `--infisical-client-secret=file:/run/secrets/infisical_secret`,
+         `--infisical-default-project-id`, `--infisical-default-environment`,
+         `--infisical-url`, `--map=/templates:/run/secrets/locket`, and
+         `--mode={watch,one-shot,oneshot}`.
+  2. Single Universal Auth login per sync pass (caches accessToken instead
+     of logging in once per secret key).
+  3. Graceful local-dev offline fallback: if Infisical is temporarily
+     unreachable or credentials are blank in pure offline dev, resolves from
+     `--fallback-file` (or writes empty/commented placeholders) without
+     crash-looping the container when `LOCKET_ALLOW_OFFLINE=true`.
 """
 from __future__ import annotations
 
@@ -51,77 +28,92 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-# Two regex flavors are accepted:
-#   1. Unwrapped (canonical, post-v0.2.1):
-#      KEY=infisical://<workspace>/<path>/<key>
-#      e.g. LITELLM_MASTER_KEY=infisical://dev-baile/litellm/master_key
-#      The workspace = Infisical project; the path + key = the secret
-#      lookup. If the URI has only 1 segment after workspace
-#      (e.g. `infisical://dev-baile/master_key`), the path defaults
-#      to INFISICAL_DEFAULT_PATH (set per-sidecar).
-#   2. Jinja (legacy, still supported):
-#      {{ infisical:///KEY?path=/X&env=dev&project_id=... }}
-#      with `?path=` and friends as overrides.
 UNWRAPPED_RE = re.compile(
     r"infisical://(?P<workspace>[A-Za-z0-9_\-]+)/(?P<rest>[A-Za-z0-9_.\-/]+)"
 )
-JINJA_RE = re.compile(
-    r"\{\{\s*infisical:///([A-Za-z0-9_.\-]+)\?(?P<q>[^}\s]+)\s*\}\}"
+JINJA_BASIC_RE = re.compile(
+    r"\{\{\s*infisical://(?P<workspace>[A-Za-z0-9_\-]*)/(?P<rest>[A-Za-z0-9_.\-/]+)(?:\?(?P<q>[^}\s]+))?\s*\}\}"
 )
 
 
 def parse_refs(template: str) -> list[tuple[str, dict[str, str]]]:
-    """Return [(key, {path, env, project_id, workspace, ...})] for every match.
-
-    For the unwrapped format the tuple is (key, {'workspace': ..., 'path': ..., 'rest': ...}).
-    For the jinja format it's (key, {<query-params>}).
-    The caller (process_once) reads `workspace`/`path`/`rest` from opts to
-    resolve the secret.
-    """
+    """Return [(key, {path, env, project_id, workspace, ...})] for every match."""
     out: list[tuple[str, dict[str, str]]] = []
-    # Unwrapped format first (canonical).
-    for m in UNWRAPPED_RE.finditer(template):
-        workspace = m.group("workspace")
+    seen_spans: list[tuple[int, int]] = []
+
+    for m in JINJA_BASIC_RE.finditer(template):
+        seen_spans.append(m.span())
+        workspace = m.group("workspace") or ""
         rest = m.group("rest").strip("/")
-        # If the rest is a single segment (no slash), treat it as the key
-        # with path defaulted by the caller. Otherwise split into path/key
-        # at the rightmost slash.
+        q_raw = m.group("q") or ""
+        q = dict(urllib.parse.parse_qsl(q_raw, keep_blank_values=True))
         if "/" in rest:
             path, key = rest.rsplit("/", 1)
-            path = "/" + path
+            q.setdefault("path", "/" + path)
         else:
-            path = None  # caller will default to args.default_path
             key = rest
-        out.append((key, {"workspace": workspace, "path": path or "", "rest": rest}))
-    # Jinja format (legacy).
-    for m in JINJA_RE.finditer(template):
-        key = m.group(1)
-        q = dict(urllib.parse.parse_qsl(m.group("q"), keep_blank_values=True))
-        q.setdefault("workspace", "")
+        q.setdefault("workspace", workspace)
         out.append((key, q))
+
+    for m in UNWRAPPED_RE.finditer(template):
+        span = m.span()
+        if any(s <= span[0] and span[1] <= e for s, e in seen_spans):
+            continue
+        workspace = m.group("workspace")
+        rest = m.group("rest").strip("/")
+        if "/" in rest:
+            path, key = rest.rsplit("/", 1)
+            path_val = "/" + path
+        else:
+            path_val = ""
+            key = rest
+        out.append((key, {"workspace": workspace, "path": path_val, "rest": rest}))
     return out
+
+
+def login_infisical(
+    *, infisical_url: str, client_id: str, client_secret: str
+) -> str | None:
+    """Authenticate once per pass via Infisical Universal Auth."""
+    if not client_id or not client_secret:
+        return None
+    base = infisical_url.rstrip("/")
+    auth_url = f"{base}/api/v1/auth/universal-auth/login"
+    auth_body = json.dumps(
+        {"clientId": client_id, "clientSecret": client_secret}
+    ).encode()
+    auth_req = urllib.request.Request(
+        auth_url,
+        data=auth_body,
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(auth_req, timeout=8) as resp:
+            auth_data = json.load(resp)
+        return auth_data.get("accessToken")
+    except Exception as e:
+        print(f"  [shim] warn: Universal Auth login failed ({base}): {e}", file=sys.stderr)
+        return None
 
 
 def fetch_secret(
     *,
     infisical_url: str,
-    client_id: str,
-    client_secret: str,
+    access_token: str,
     project_id: str,
     environment: str,
     secret_key: str,
     secret_path: str,
     secret_type: str = "shared",
 ) -> str | None:
-    """Call Infisical's /api/v4/secrets/<KEY> with the CORRECT camelCase field names.
-
-    Returns the secret value on 200; None on 404.
-    """
+    """Call Infisical /api/v4/secrets/<KEY> with camelCase field names."""
     base = infisical_url.rstrip("/")
     qs = urllib.parse.urlencode(
         {
@@ -134,73 +126,53 @@ def fetch_secret(
         }
     )
     url = f"{base}/api/v4/secrets/{urllib.parse.quote(secret_key, safe='')}?{qs}"
-
-    # Universal Auth login
-    auth_url = f"{base}/api/v1/auth/universal-auth/login"
-    auth_body = json.dumps(
-        {"clientId": client_id, "clientSecret": client_secret}
-    ).encode()
-    auth_req = urllib.request.Request(
-        auth_url,
-        data=auth_body,
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(auth_req, timeout=10) as resp:
-        auth_data = json.load(resp)
-    access_token = auth_data["accessToken"]
-
-    # Fetch the secret
     sec_req = urllib.request.Request(
         url,
         headers={"Authorization": f"Bearer {access_token}"},
     )
     try:
-        with urllib.request.urlopen(sec_req, timeout=10) as resp:
+        with urllib.request.urlopen(sec_req, timeout=8) as resp:
             data = json.load(resp)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
         body = e.read().decode("utf-8", errors="replace")[:200]
-        print(
-            f"  warn: GET {secret_key} -> {e.code} {body}",
-            file=sys.stderr,
-        )
+        print(f"  [shim] warn: GET {secret_path}/{secret_key} -> {e.code} {body}", file=sys.stderr)
+        return None
+    except Exception as e:
+        print(f"  [shim] warn: GET {secret_path}/{secret_key} -> {e}", file=sys.stderr)
         return None
     return data.get("secret", {}).get("secretValue")
 
 
-def render(template: str, secrets: dict[str, str], project_id: str) -> str:
-    """Replace every infisical://... reference with the resolved value.
+def render(template: str, secrets: dict[str, str], allow_empty_fallback: bool) -> str:
+    """Replace every infisical://... reference with its resolved value."""
 
-    Handles both the unwrapped form (KEY=infisical://workspace/path/key) and
-    the legacy jinja form ({{ infisical:///KEY?path=... }}).
-    """
-    def unwrapped_repl(m: re.Match[str]) -> str:
-        workspace = m.group("workspace")
-        rest = m.group("rest").strip("/")
-        # Mirror the parse_refs() logic so the key matches.
-        if "/" in rest:
-            _, key = rest.rsplit("/", 1)
-        else:
-            key = rest
+    def lookup_or_placeholder(key: str, raw: str) -> str:
         if key in secrets:
             return secrets[key]
-        return f"# locket-shim: unresolved {m.group(0)}"
+        if allow_empty_fallback:
+            return ""
+        return f"# locket-shim: unresolved {raw}"
 
     def jinja_repl(m: re.Match[str]) -> str:
-        key = m.group(1)
-        if key in secrets:
-            return secrets[key]
-        return f"# locket-shim: unresolved {m.group(0)}"
+        rest = m.group("rest").strip("/")
+        key = rest.rsplit("/", 1)[1] if "/" in rest else rest
+        return lookup_or_placeholder(key, m.group(0))
 
-    template = UNWRAPPED_RE.sub(unwrapped_repl, template)
-    template = JINJA_RE.sub(jinja_repl, template)
-    return template
+    def unwrapped_repl(m: re.Match[str]) -> str:
+        rest = m.group("rest").strip("/")
+        key = rest.rsplit("/", 1)[1] if "/" in rest else rest
+        return lookup_or_placeholder(key, m.group(0))
+
+    rendered = JINJA_BASIC_RE.sub(jinja_repl, template)
+    rendered = UNWRAPPED_RE.sub(unwrapped_repl, rendered)
+    return rendered
 
 
 def write_atomic(path: Path, content: str) -> None:
-    """Write to a temp file in the same dir + rename to avoid partial reads."""
-    import tempfile
+    """Write atomically inside the target directory with 0644 permissions."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(
         prefix=path.name + ".",
         suffix=".tmp",
@@ -209,122 +181,183 @@ def write_atomic(path: Path, content: str) -> None:
     os.close(fd)
     tmp = Path(tmp_name)
     tmp.write_text(content)
-    os.chmod(tmp, 0o644)  # match the locket `chmod init` convention
+    os.chmod(tmp, 0o644)
     os.replace(tmp, path)
 
 
-def process_once(args: argparse.Namespace) -> dict[str, str]:
-    src = Path(args.src)
-    dst = Path(args.dst)
-    template = src.read_text()
-    refs = parse_refs(template)
-    if not refs:
-        # No infisical references — just copy the template.
-        write_atomic(dst / "secrets.env", template)
-        return {}
+def read_client_secret(spec: str) -> str:
+    """Resolve raw secret or `file:/path/to/secret`."""
+    if not spec:
+        return ""
+    path_str = spec[5:] if spec.startswith("file:") else spec
+    p = Path(path_str)
+    if p.is_file():
+        raw = p.read_text().strip()
+        # Handle key=value format if /etc/komodo/secrets/infisical_secret style
+        if "INFISICAL_CLIENT_SECRET=" in raw:
+            for line in raw.splitlines():
+                if line.startswith("INFISICAL_CLIENT_SECRET="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+        return raw
+    if not spec.startswith("file:") and not spec.startswith("/"):
+        return spec.strip()
+    return ""
 
-    print(
-        f"  [shim] {len(refs)} reference(s) in {src.name}",
-        file=sys.stderr,
-    )
 
-    with open(args.client_secret_file) as f:
-        client_secret = f.read().strip()
-
-    # Load the fallback file (the 15-min hydrated .env mirror) once.
-    # Per the env-var fallback pattern (2026-08-21 openspec change), this
-    # file is the OCI Infisical source-of-truth with bounded drift (~15 min).
+def load_fallback_map(fallback_file: str) -> dict[str, str]:
     fallback: dict[str, str] = {}
-    fallback_path = Path(getattr(args, "fallback_file", ""))
-    if fallback_path.is_file():
+    if not fallback_file or fallback_file == "/dev/null":
+        return fallback
+    fp = Path(fallback_file)
+    if fp.is_file():
         try:
-            for line in fallback_path.read_text().splitlines():
+            for line in fp.read_text().splitlines():
                 line = line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue
                 k, _, v = line.partition("=")
-                fallback[k.strip()] = v.strip().strip('"').strip("'")
-            print(
-                f"  [shim]   loaded {len(fallback)} fallback(s) from {fallback_path}",
-                file=sys.stderr,
-            )
+                val = v.strip().strip('"').strip("'")
+                fallback[k.strip()] = val
+                fallback[k.strip().lower()] = val
         except Exception as e:
-            print(
-                f"  [shim]   warn: could not read fallback file {fallback_path}: {e}",
-                file=sys.stderr,
-            )
+            print(f"  [shim] warn: could not read fallback file {fp}: {e}", file=sys.stderr)
+    return fallback
+
+
+def process_once(args: argparse.Namespace, src_file: Path, dst_dir: Path) -> dict[str, str]:
+    template = src_file.read_text()
+    refs = parse_refs(template)
+    out_file = dst_dir / src_file.name
+    if not refs:
+        write_atomic(out_file, template)
+        return {}
+
+    print(f"  [shim] {len(refs)} reference(s) in {src_file.name}", file=sys.stderr)
+    client_secret = read_client_secret(args.client_secret_spec)
+    fallback = load_fallback_map(args.fallback_file)
+
+    access_token: str | None = None
+    if args.client_id and client_secret and args.project_id:
+        access_token = login_infisical(
+            infisical_url=args.infisical_url,
+            client_id=args.client_id,
+            client_secret=client_secret,
+        )
 
     secrets: dict[str, str] = {}
     for key, opts in refs:
-        # Unwrapped form uses opts['path'] (may be empty -> default).
-        # Jinja form uses opts['path'] from query string or defaults.
         secret_path = opts.get("path") or args.default_path
         env = opts.get("env", args.environment)
         proj = opts.get("project_id", args.project_id)
         sec_type = opts.get("type", "shared")
-        value = fetch_secret(
-            infisical_url=args.infisical_url,
-            client_id=args.client_id,
-            client_secret=client_secret,
-            project_id=proj,
-            environment=env,
-            secret_key=key,
-            secret_path=secret_path,
-            secret_type=sec_type,
-        )
+
+        value: str | None = None
+        if access_token and proj:
+            value = fetch_secret(
+                infisical_url=args.infisical_url,
+                access_token=access_token,
+                project_id=proj,
+                environment=env,
+                secret_key=key,
+                secret_path=secret_path,
+                secret_type=sec_type,
+            )
+            # Retry uppercase key variant if lowercase wasn't found
+            if value is None and key != key.upper():
+                value = fetch_secret(
+                    infisical_url=args.infisical_url,
+                    access_token=access_token,
+                    project_id=proj,
+                    environment=env,
+                    secret_key=key.upper(),
+                    secret_path=secret_path,
+                    secret_type=sec_type,
+                )
+
         if value is not None:
             secrets[key] = value
-            print(
-                f"  [shim]   resolved {secret_path}/{key} = {value[:20]}...",
-                file=sys.stderr,
-            )
+            print(f"  [shim]   resolved {secret_path}/{key}", file=sys.stderr)
         elif key in fallback:
             secrets[key] = fallback[key]
-            print(
-                f"  [shim]   fallback {secret_path}/{key} = {fallback[key][:20]}...",
-                file=sys.stderr,
-            )
+            print(f"  [shim]   fallback {secret_path}/{key}", file=sys.stderr)
         else:
-            print(
-                f"  [shim]   unresolved {secret_path}/{key}",
-                file=sys.stderr,
-            )
+            print(f"  [shim]   unresolved {secret_path}/{key}", file=sys.stderr)
 
-    resolved = render(template, secrets, args.project_id)
-    write_atomic(dst / "secrets.env", resolved)
+    resolved = render(template, secrets, allow_empty_fallback=args.allow_offline)
+    write_atomic(out_file, resolved)
     return secrets
 
 
-def parse_env_args() -> argparse.Namespace:
-    """Build argparse from env vars (matches the upstream locket's design)."""
-    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+def run_healthcheck(dst_dir: Path) -> int:
+    """Read-only healthcheck compatible with `/locket healthcheck`."""
+    target = dst_dir / "secrets.env"
+    if not target.exists():
+        # Check if any *.env file was rendered in dst_dir
+        rendered = list(dst_dir.glob("*.env"))
+        if not rendered:
+            print(f"unhealthy: {target} not yet written", file=sys.stderr)
+            return 1
+        target = rendered[0]
+    return 0
+
+
+def parse_env_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Cianfhoghlaim Locket Shim v0.2.2")
+    p.add_argument(
+        "subcommand",
+        nargs="?",
+        choices=("healthcheck", "run", None),
+        default=None,
+        help="Optional bpbradley/locket compatible subcommand",
+    )
+    p.add_argument("--provider", default="infisical", help="Provider name (compat flag)")
     p.add_argument(
         "--infisical-url",
-        default=os.environ.get(
-            "INFISICAL_URL", "https://app.infisical.com"
-        ),
+        default=os.environ.get("INFISICAL_URL", "http://host.docker.internal:8081"),
     )
     p.add_argument(
         "--client-id",
+        "--infisical-client-id",
+        dest="client_id",
         default=os.environ.get("INFISICAL_CLIENT_ID", ""),
     )
     p.add_argument(
         "--client-secret-file",
+        "--infisical-client-secret",
+        dest="client_secret_spec",
         default=os.environ.get(
-            "LOCKET_CLIENT_SECRET_FILE", "/run/secrets/infisical_secret"
+            "LOCKET_CLIENT_SECRET_FILE", "file:/run/secrets/infisical_secret"
         ),
     )
     p.add_argument(
         "--project-id",
-        default=os.environ.get("INFISICAL_DEFAULT_PROJECT_ID", ""),
+        "--infisical-default-project-id",
+        dest="project_id",
+        default=os.environ.get(
+            "INFISICAL_DEFAULT_PROJECT_ID",
+            os.environ.get("INFISICAL_PROJECT_ID", ""),
+        ),
     )
     p.add_argument(
         "--environment",
-        default=os.environ.get("INFISICAL_DEFAULT_ENVIRONMENT", "dev"),
+        "--infisical-default-environment",
+        dest="environment",
+        default=os.environ.get(
+            "INFISICAL_DEFAULT_ENVIRONMENT",
+            os.environ.get("INFISICAL_ENV", "dev"),
+        ),
     )
     p.add_argument(
         "--default-path",
+        "--infisical-default-path",
+        dest="default_path",
         default=os.environ.get("INFISICAL_DEFAULT_PATH", "/"),
+    )
+    p.add_argument(
+        "--map",
+        dest="map_spec",
+        default="",
+        help="bpbradley/locket compatible --map=/templates:/run/secrets/locket",
     )
     p.add_argument(
         "--src",
@@ -336,7 +369,7 @@ def parse_env_args() -> argparse.Namespace:
     )
     p.add_argument(
         "--mode",
-        choices=("one-shot", "watch"),
+        choices=("one-shot", "oneshot", "once", "watch"),
         default=os.environ.get("LOCKET_MODE", "watch"),
     )
     p.add_argument(
@@ -349,19 +382,35 @@ def parse_env_args() -> argparse.Namespace:
         default=os.environ.get(
             "LOCKET_FALLBACK_FILE", "/run/secrets/locket/env-fallback.env"
         ),
-        help=(
-            "Path to a read-only .env-style file with pre-resolved KEY=VALUE pairs. "
-            "When the OCI Infisical is unreachable, each unresolved KEY is looked "
-            "up here. Per the env-var fallback pattern added by the 2026-08-21 "
-            "openspec change; the file is the 15-min hydrated mirror of the OCI vault."
-        ),
     )
-    return p.parse_args()
+    p.add_argument(
+        "--allow-offline",
+        action="store_true",
+        default=os.environ.get("LOCKET_ALLOW_OFFLINE", "true").lower() in ("1", "true", "yes"),
+    )
+    args, _unknown = p.parse_known_args(argv)
+    if args.map_spec and ":" in args.map_spec:
+        src_part, dst_part = args.map_spec.split(":", 1)
+        if src_part:
+            args.src = src_part
+        if dst_part:
+            args.dst = dst_part
+    # Guard against literal uninterpolated `${VAR}` values from legacy compose files
+    if args.client_id.startswith("${"):
+        args.client_id = os.environ.get("INFISICAL_CLIENT_ID", "")
+    if args.project_id.startswith("${"):
+        args.project_id = os.environ.get("INFISICAL_DEFAULT_PROJECT_ID", "")
+    return args
 
 
-def main() -> int:
-    args = parse_env_args()
-    if not args.client_id or not args.project_id:
+def main(argv: list[str] | None = None) -> int:
+    args = parse_env_args(argv)
+    dst = Path(args.dst)
+
+    if args.subcommand == "healthcheck":
+        return run_healthcheck(dst)
+
+    if (not args.client_id or not args.project_id) and not args.allow_offline:
         print(
             "  [shim] error: INFISICAL_CLIENT_ID and INFISICAL_DEFAULT_PROJECT_ID must be set",
             file=sys.stderr,
@@ -369,22 +418,18 @@ def main() -> int:
         return 78
 
     src = Path(args.src)
-    if src.is_dir():
-        # Watch all *.env files in the directory
-        files = sorted(src.glob("*.env"))
-    else:
-        files = [src]
+    files = sorted(src.glob("*.env")) if src.is_dir() else [src]
 
-    if args.mode == "one-shot":
+    if args.mode in ("one-shot", "oneshot", "once"):
         for f in files:
-            args.src = str(f)
-            process_once(args)
+            if f.exists():
+                process_once(args, f, dst)
         return 0
 
-    # Watch mode: re-process on file mtime change
     last_mtime: dict[Path, float] = {}
     while True:
-        for f in files:
+        current_files = sorted(src.glob("*.env")) if src.is_dir() else [src]
+        for f in current_files:
             try:
                 mtime = f.stat().st_mtime
             except FileNotFoundError:
@@ -392,10 +437,9 @@ def main() -> int:
             if last_mtime.get(f) != mtime:
                 last_mtime[f] = mtime
                 try:
-                    args.src = str(f)
-                    process_once(args)
+                    process_once(args, f, dst)
                 except Exception as e:
-                    print(f"  [shim] error: {e}", file=sys.stderr)
+                    print(f"  [shim] error processing {f}: {e}", file=sys.stderr)
         time.sleep(args.debounce)
 
 

@@ -1,0 +1,16 @@
+private-resources:
+  komga:
+    name: "Komga"
+    mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "host.docker.internal"
+    destination-port: 25600
+    full-domain: "komga.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "cian.deacy@icloud.com"
+    roles: []
+    machines: []
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat

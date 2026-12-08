@@ -305,7 +305,7 @@ services:
   # LITELLM - Model Proxy for Stagehand
   # ===========================================================================
   litellm:
-    image: ghcr.io/berriai/litellm:main-latest
+    image: ghcr.io/berriai/litellm-database:v1.109.1
     container_name: browser-litellm
     restart: unless-stopped
     ports:
@@ -338,7 +338,7 @@ services:
   # GARAGE - S3-compatible screenshot/artifact storage
   # ===========================================================================
   garage:
-    image: dxflrs/garage:v1.0.1
+    image: dxflrs/garage:v2.4.1
     container_name: browser-garage
     restart: unless-stopped
     ports:

@@ -133,7 +133,7 @@ services:
   # Langfuse (LLM Observability)
   # =============================================================================
   langfuse:
-    image: langfuse/langfuse:latest
+    image: langfuse/langfuse:4.7.0
     ports:
       - "3013:3000"
     environment:

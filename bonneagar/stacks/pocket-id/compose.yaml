@@ -9,7 +9,7 @@ services:
   # Locket sidecar addition tracked in sidecar.yaml for future migration.
   # ---------------------------------------------------------------------------
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:latest
+    image: ghcr.io/pocket-id/pocket-id:v2.19.1
     container_name: pocket-id
     restart: unless-stopped
     environment:

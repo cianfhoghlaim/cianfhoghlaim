@@ -184,6 +184,26 @@ def _ocr_vision_entries() -> dict[str, ModelRegistryEntry]:
             litellm_alias=f"local/vision/{vkey}" if getattr(vmodel, "available", True) else None,
             notes=getattr(vmodel, "notes", ""),
         )
+    entries["comic-scholarship-vlm"] = ModelRegistryEntry(
+        key="comic-scholarship-vlm",
+        family="ocr_vision",
+        role="comic_scholarship",
+        display_name="Comic Scholarship & Tuatha Media-Intel VLM (3-Tier Gemini -> Vertex -> Gemma 4)",
+        unsloth_id="unsloth/gemma-4-26B-A4B-it-GGUF",
+        mlx_id=None,
+        upstream_id="google/gemma-4-26B-A4B-it",
+        backend="litellm",
+        available=True,
+        litellm_alias="local/ocr/gemma-4-26B-A4B-vision",
+        env_var="VISION_MODEL_COMIC_SCHOLARSHIP",
+        profile="both",
+        capabilities=("ocr", "vision", "comic_attribution", "palette_analysis"),
+        notes=(
+            "Canonical 3-tier comic capture VLM role: routes via MediaIntelPrimary "
+            "(Gemini AI Studio -> Vertex AI -> local Unsloth Gemma 4 Vision) for "
+            "series/creator attribution, palette/art grammar, and Tuatha MMO descriptors."
+        ),
+    )
     return entries
 
 
@@ -222,10 +242,10 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             profile="dev",
             notes="M3 chokepoint: GLM 5.1 via OpenCode Go API. Dev profile only.",
         ),
-        "minimax-m2.5": ModelRegistryEntry(
-            key="minimax-m2.5",
+        "legacy-opencode-minimax-m2.5": ModelRegistryEntry(
+            key="legacy-opencode-minimax-m2.5",
             family="text_llm",
-            role="m2",
+            role="legacy_m2",
             display_name="minimax M2.5 (M3 chokepoint)",
             unsloth_id=None,
             mlx_id=None,
@@ -252,10 +272,10 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             profile="dev",
             notes="M3 chokepoint: MiMo v2.5 via OpenCode Go API. Dev profile only.",
         ),
-        "deepseek-v4-flash": ModelRegistryEntry(
-            key="deepseek-v4-flash",
+        "legacy-opencode-deepseek-v4-flash": ModelRegistryEntry(
+            key="legacy-opencode-deepseek-v4-flash",
             family="text_llm",
-            role="deepseek",
+            role="legacy_deepseek",
             display_name="DeepSeek V4 Flash (M3 chokepoint)",
             unsloth_id=None,
             mlx_id=None,
@@ -270,28 +290,28 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
         "minimax-m3": ModelRegistryEntry(
             key="minimax-m3",
             family="text_llm",
-            role="default",
-            display_name="minimax M3 (canonical plan alias)",
+            role="legacy_minimax",
+            display_name="minimax M3 (legacy container alias)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="minimax-m3",
             backend="opencode_go",
-            available=True,
+            available=False,
             litellm_alias="minimax-m3",
             env_var="MINIMAX_BASE_URL",
-            profile="both",
+            profile="dev",
             notes=(
-                "Canonical M3 plan alias used by openclaw/openchamber/hermes. "
-                "This is the default model for the 12-agent fleet (the "
-                "12 agents in agents/agent_registry.py)."
+                "Legacy M3 alias retained only for optional openclaw/openchamber/hermes "
+                "container reference. Superseded as platform default by "
+                "gemini-3.5-flash-aistudio -> gemini-3.5-flash (Vertex) -> gemma-4-26b-a4b (Unsloth)."
             ),
         ),
-        # ── Tier 1 Google stack (per the 2026-08-31 gemini_hackathon refocus) ──
+        # ── Canonical 3-Tier Chain (2026-12-06 Antigravity + Gemini -> Unsloth Gemma 4) ──
         "gemini-3.5-flash": ModelRegistryEntry(
             key="gemini-3.5-flash",
             family="text_llm",
-            role="default_gemini",
-            display_name="Gemini 3.5 Flash (Vertex AI, Tier 1 Google primary)",
+            role="vertex_fallback",
+            display_name="Gemini 3.5 Flash (Vertex AI, Tier 2 Cloud Fallback)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="gemini-3.5-flash",
@@ -299,21 +319,17 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             available=True,
             litellm_alias="vertex_ai/gemini-3.5-flash",
             env_var="GOOGLE_CLOUD_PROJECT",
-            profile="hackathon",
+            profile="both",
             notes=(
-                "Tier 1 PRIMARY in the gemini_hackathon profile. Vertex AI "
-                "Express mode via GOOGLE_CLOUD_PROJECT + GOOGLE_CLOUD_LOCATION "
-                "+ Application Default Credentials (no API key). When Vertex "
-                "creds are missing but GEMINI_API_KEY is present, the call_llm "
-                "router auto-swaps to gemini-3.5-flash-aistudio."
+                "Tier 2 in the canonical 3-step chain (AI Studio -> Vertex AI -> Unsloth Gemma 4)."
             ),
             capabilities=("chat", "function_calling", "json_mode", "long_context"),
         ),
         "gemini-3.5-flash-aistudio": ModelRegistryEntry(
             key="gemini-3.5-flash-aistudio",
             family="text_llm",
-            role="aistudio",
-            display_name="Gemini 3.5 Flash (AI Studio)",
+            role="default",
+            display_name="Gemini 3.5 Flash (AI Studio, Tier 1 Primary)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="gemini-3.5-flash",
@@ -321,13 +337,12 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             available=True,
             litellm_alias="gemini/gemini-3.5-flash",
             env_var="GEMINI_API_KEY",
-            profile="hackathon",
+            profile="both",
             notes=(
-                "Same weights as the Vertex entry, keyed by GEMINI_API_KEY. "
-                "Selected by GEMINI_BACKEND=aistudio, or automatically when "
-                "Vertex credentials are missing."
+                "Canonical Tier 1 default across Cianfhoghlaim and all sruth/* flows. "
+                "Falls back to Vertex AI (gemini-3.5-flash) then Local Unsloth Studio Gemma 4."
             ),
-            capabilities=("chat", "function_calling", "json_mode"),
+            capabilities=("chat", "function_calling", "json_mode", "long_context"),
         ),
         "gemini-3.5-flash-lite": ModelRegistryEntry(
             key="gemini-3.5-flash-lite",
@@ -402,12 +417,9 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             available=True,
             litellm_alias="openai/unsloth/gemma-4-26b-a4b",
             env_var="UNSLOTH_BASE_URL",
-            profile="hackathon",
+            profile="both",
             notes=(
-                "Tier 2 of the gemini_hackathon profile. Unsloth Studio is a "
-                "HOST process on :8888 exposing an OpenAI-compatible /v1 "
-                "surface; it is not a container and it is not ollama. "
-                "Used by the opencode `notebooks` + `deep-cuts` agents."
+                "Tier 3 primary local fallback via Unsloth Studio (:8888 / :8889 OpenAI-compatible /v1)."
             ),
             capabilities=("chat", "function_calling"),
         ),
@@ -415,7 +427,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             key="gemma-4-e4b",
             family="text_llm",
             role="fallback_light",
-            display_name="Gemma 4 E4B (Unsloth Studio, Tier 2 light)",
+            display_name="Gemma 4 E4B (Unsloth Studio, Tier 3 light)",
             unsloth_id="unsloth/gemma-4-E4B-it-GGUF",
             mlx_id=None,
             upstream_id="google/gemma-4-E4B-it",
@@ -423,7 +435,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             available=True,
             litellm_alias="openai/unsloth/gemma-4-e4b",
             env_var="UNSLOTH_BASE_URL",
-            profile="hackathon",
+            profile="both",
             notes=(
                 "Tier 2 light. ~3GB on disk; much faster cold-start than "
                 "the 26B-A4B. Used for low-latency Tier-2 reads."

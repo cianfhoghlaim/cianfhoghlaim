@@ -37,17 +37,17 @@ CALIBRE_PORT=8083
 """
 
 # -----------------------------------------------------------------------------
-# KAVITA - Comic/Manga Reader
+# KAVITA - Comic/Manga/EPUB Reader
 # -----------------------------------------------------------------------------
 [[stack]]
 name = "kavita"
-description = "Self-hosted digital library for comics and manga"
+description = "Self-hosted digital library for EPUBs, PDFs, comics and manga"
 tags = ["host:bunchloch", "tier:media", "type:comics"]
 
 [stack.config]
 server_id = "bunchloch"
-run_directory = "/etc/komodo/uirlisi/kavita"
-file_paths = ["kavita.compose.yaml"]
+run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/wave2/kavita"
+file_paths = ["compose.yaml", "sidecar.yaml"]
 environment = """
 KAVITA_PORT=5000
 """

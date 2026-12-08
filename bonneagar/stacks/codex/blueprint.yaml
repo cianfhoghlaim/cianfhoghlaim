@@ -1,0 +1,19 @@
+# Pangolin 1.18+ Private HTTPS resource blueprint for Codex Comics
+# Active site: macbook (worried-upper-galilee-mountains-blind-mole-rat)
+
+private-resources:
+  codex:
+    name: "Codex Comics"
+    mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "host.docker.internal"
+    destination-port: 9810
+    full-domain: "codex.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "cian.deacy@icloud.com"
+    roles: []
+    machines: []
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat

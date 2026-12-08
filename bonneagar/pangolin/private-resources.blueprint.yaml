@@ -267,6 +267,63 @@ private-resources:
     machines: []
 
   # ---------------------------------------------------------------------------
+  # Mylar3 (powered by Issuarr) — automated comic acquisition & CBL wanted queue
+  # ---------------------------------------------------------------------------
+  mylar3:
+    name: Mylar3 (Issuarr)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 8090
+    full-domain: mylar3.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Codex — Western comic reader, Story Arc writer, CBL & OPDS-PSE server
+  # ---------------------------------------------------------------------------
+  codex:
+    name: Codex Comics
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 9810
+    full-domain: codex.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Komodo Local v2 — bunchloch local dev control plane UI & OpenAPI /docs
+  # ---------------------------------------------------------------------------
+  komodo-local:
+    name: Komodo Local (bunchloch)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 9120
+    full-domain: komodo-local.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
   # NOT YET DECLARED: hermes
   # ---------------------------------------------------------------------------
   # hermes.cianfhoghlaim.ie -> host.docker.internal:9119 is the intended entry,

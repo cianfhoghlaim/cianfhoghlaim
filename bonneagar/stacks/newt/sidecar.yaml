@@ -1,62 +1,52 @@
 # =============================================================================
-# NEWT - Canonical Locket sidecar (matches the openclaw + openchamber shape)
+# newt — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
 # =============================================================================
-# Locket sidecar for the bunchloch-site (newt + periphery + beszel-agent)
-# stack. Watches Infisical for 3 secrets and materializes them as files
-# in the `secrets-store` tmpfs:
-#   /run/secrets/locket/newt_id
-#   /run/secrets/locket/newt_secret
-#   /run/secrets/locket/onboarding_key
-#
-# The newt + periphery services read these files at startup via the
-# `cat /run/secrets/locket/...` lines in their entrypoint.
-# =============================================================================
-
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /newt
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     container_name: newt-locket
-    user: "65532:65532"
+    user: 65532:65532
     restart: unless-stopped
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     cap_drop:
-      - ALL
+    - ALL
     read_only: true
     secrets:
-      - infisical_secret
+    - infisical_secret
     command:
-      - "--provider=infisical"
-      - "--infisical-client-id=c56cbe28-88a4-4793-95a1-835d5164d8ad"
-      - "--infisical-client-secret=file:/run/secrets/infisical_secret"
-      - "--infisical-default-environment=dev"
-      - "--infisical-url=https://infisical.cianfhoghlaim.ie"
-      - "--infisical-default-project-id=d18560c0-75d5-436f-a411-0bb758567196"
-      - "--mode=watch"
-      - "--map=/templates:/run/secrets/locket"
+    - --mode=${LOCKET_MODE:-watch}
     volumes:
-      - ./secrets/templates:/templates:ro
-      - secrets-store:/run/secrets/locket
+    - ./secrets/templates:/templates:ro
+    - secrets-store:/run/secrets/locket
     tmpfs:
-      - /tmp:size=64m,mode=1777
+    - /tmp:size=64m,mode=1777
     healthcheck:
-      test: ["CMD", "/usr/local/bin/locket", "healthcheck"]
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
       start_period: 5s
     networks:
-      - infrastructure
-
+    - infrastructure
+    extra_hosts:
+    - host.docker.internal:host-gateway
 secrets:
   infisical_secret:
     file: ${INFISICAL_SECRET_FILE:-./secrets/infisical_secret}
-
 volumes:
-  secrets-store:
-
+  secrets-store: null
 networks:
   infrastructure:
     driver: bridge

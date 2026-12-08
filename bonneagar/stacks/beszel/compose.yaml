@@ -19,7 +19,7 @@ services:
   # BESZEL HUB - Monitoring Dashboard
   # ---------------------------------------------------------------------------
   beszel-hub:
-    image: henrygd/beszel:latest
+    image: henrygd/beszel:0.21.1
     container_name: beszel-hub
     restart: unless-stopped
     ports:
@@ -39,7 +39,7 @@ services:
   # BESZEL AGENT - System Metrics Collector (Optional, for local monitoring)
   # ---------------------------------------------------------------------------
   beszel-agent:
-    image: henrygd/beszel-agent:latest
+    image: henrygd/beszel-agent:0.21.1
     container_name: beszel-agent
     restart: unless-stopped
     profiles:

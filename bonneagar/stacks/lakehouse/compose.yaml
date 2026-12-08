@@ -66,7 +66,7 @@ services:
   # GARAGE - Enhanced S3-Compatible Storage with Virtual-Host DNS
   # ---------------------------------------------------------------------------
   garage:
-    image: dxflrs/garage:v2.3.0
+    image: dxflrs/garage:v2.4.1
     container_name: lakehouse-garage
     restart: unless-stopped
     ports:
@@ -114,6 +114,14 @@ services:
   # script (using boto3). The image is now python:3.11-slim + boto3
   # (mounted from the lance-sidecar/requirements.txt pattern).
   garage-init:
+    # FIXED 2026-11-04 (lakehouse-actual-recovery-v1): the bare
+    # python:3.11-slim image has no boto3, so this one-shot init container
+    # died on every run with
+    #   ModuleNotFoundError: No module named 'boto3'
+    # and the Garage bucket/layout was never provisioned. Install the two
+    # runtime deps first, then run the init script. Kept as an inline
+    # pip install (rather than a baked image) so it matches the existing
+    # one-shot, python:3.11-slim pattern used elsewhere in this stack.
     image: python:3.11-slim
     container_name: lakehouse-garage-init
     depends_on:
@@ -126,10 +134,18 @@ services:
       GARAGE_ADMIN_URL: ${GARAGE_ADMIN_URL:-http://garage:3904}
       GARAGE_S3_ENDPOINT: ${GARAGE_S3_ENDPOINT:-http://garage:3900}
       GARAGE_REGION: ${GARAGE_REGION:-garage}
+      # Keep pip quiet and non-interactive so compose logs stay readable.
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_ROOT_USER_ACTION: ignore
     volumes:
       - ./garage_init.py:/app/garage_init.py:ro
     working_dir: /app
-    entrypoint: ["python", "/app/garage_init.py"]
+    # garage_init.py uses boto3 for the S3 layout call and requests for the
+    # Garage admin API.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - pip install --no-cache-dir --quiet 'boto3>=1.34' 'requests>=2.31' && exec python /app/garage_init.py
     command: []
     restart: "no"
     networks:
@@ -146,12 +162,29 @@ services:
   #   olake_source          (Olake CDC source DB — added 2026-08-22)
   # See init-db.sql for the complete list.
   # POSTGRES_PASSWORD must be set via Infisical (never hardcode).
-  # IMAGE: pgvector/pgvector:pg17 (was postgres:16-alpine — 2026-08-22 hardening).
+  # IMAGE: pgvector/pgvector:pg16
   # Includes pgvector (for Cognee vector storage) + postgresql-contrib (for
   # Lakekeeper migrations — uuid-ossp/pgcrypto/pg_trgm/btree_gin/btree_gist).
+  #
+  # REVERTED 2026-11-04 (lakehouse-actual-recovery-v1): pg17 -> pg16.
+  # The 2026-08-22 hardening commit pinned :pg17, but the `lakehouse-postgres`
+  # volume on this host was initialised by PostgreSQL 16 (PG_VERSION=16 under
+  # <volume>/pgdata, 7 live databases). Any `docker compose up` that touched
+  # postgres therefore recreated it on pg17 and it refused to start:
+  #   FATAL: database files are incompatible with server
+  #   DETAIL: The data directory was initialized by PostgreSQL version 16,
+  #           which is not compatible with this version 17.11
+  # This went unnoticed because the container that was actually running had
+  # been created from a since-deleted legacy copy of this stack, so no repo
+  # `compose up` had recreated it.
+  #
+  # pg16 is pinned here to restore service without data loss. A real
+  # pg_upgrade (or dump/restore) to 17 is still wanted, but it is a
+  # destructive, operator-gated migration, not something to do silently
+  # inside a health-recovery change.
   # ---------------------------------------------------------------------------
   postgres:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg16
     container_name: lakehouse-postgres
     restart: unless-stopped
     ports:
@@ -199,21 +232,43 @@ services:
     volumes:
       - lakehouse-clickhouse-data:/var/lib/clickhouse
       - lakehouse-clickhouse-logs:/var/log/clickhouse-server
+      # ADDED 2026-11-04 (lakehouse-actual-recovery-v1): system-log tuning.
+      # Under the 1 CPU / 1G limit below, ClickHouse 25.8's default set of
+      # system.* tables wedged the MergeMutate pool so badly that even
+      # `SELECT 1` exceeded the 5s liveness-probe timeout (see the header
+      # comment in the file). This overlay disables the logs nothing here
+      # reads and caps retention on the rest.
+      #
+      # Mounted into a SUBDIRECTORY on purpose: ClickHouse merges config.d
+      # recursively, whereas mounting over config.d itself shadows the
+      # image's own docker_related_config.xml and the server then exits 36.
+      - ./clickhouse/config.d:/etc/clickhouse-server/config.d/local:ro
     ulimits:
       nofile:
         soft: 262144
         hard: 262144
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1"]
-      interval: 5s
-      timeout: 5s
+      interval: 15s
+      timeout: 10s
       retries: 10
-      start_period: 10s
+      # CHANGED 2026-11-04: 10s -> 60s. ClickHouse replays a large
+      # MergeMutate backlog on start; /ping answers before the server can
+      # serve real queries, so a short start_period marked the container
+      # healthy while every actual query was still queued behind merges.
+      start_period: 60s
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: 1G
+          # RAISED 2026-11-04 (lakehouse-actual-recovery-v1): was
+          # cpus 1.0 / memory 1G. That cap is unworkable for
+          # ClickHouse 25.8 on this host — the server pinned itself at
+          # 95% CPU and 1018MiB/1GiB while replaying the MergeMutate
+          # backlog, and even a trivial query never returned. The M4 Max
+          # has 48 GB RAM / 16 cores (Docker sees 15.7 GB), so this is
+          # comfortably within budget for the whole dev stack.
+          cpus: '2.0'
+          memory: 4G
     networks:
       - lakehouse
 
@@ -795,7 +850,15 @@ services:
   # ---------------------------------------------------------------------------
   memgraph:
     # Pinned 2026-08-15 (was :latest; 3.6.0 = canonical 3.x release line)
-    image: memgraph/memgraph-mage:3.6.0
+    # CHANGED 2026-11-04 (lakehouse-actual-recovery-v1): 3.6.0 -> 3.6.2.
+    # Docker Hub never published memgraph/memgraph-mage:3.6.0 — the 3.6.x
+    # line starts at the floating "3.6" and then 3.6.1 / 3.6.2 — so the
+    # pinned tag could never be pulled:
+    #   failed to resolve reference "docker.io/memgraph/memgraph-mage:3.6.0":
+    #   not found
+    # 3.6.2 is the newest real 3.6.x patch and lines up with
+    # memgraph/lab:3.6.2 below.
+    image: memgraph/memgraph-mage:3.6.2
     container_name: lakehouse-memgraph
     restart: unless-stopped
     ports:
@@ -838,7 +901,9 @@ services:
   # ---------------------------------------------------------------------------
   memgraph-lab:
     # Pinned 2026-08-15 (was :latest; 3.6.0 = matches memgraph-mage)
-    image: memgraph/lab:3.6.0
+    # CHANGED 2026-11-04: 3.6.0 -> 3.6.2, to match the memgraph-mage bump
+    # above (3.6.2 is a published tag for both images).
+    image: memgraph/lab:3.6.2
     container_name: lakehouse-memgraph-lab
     restart: unless-stopped
     ports:

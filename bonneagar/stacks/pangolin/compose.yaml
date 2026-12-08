@@ -34,6 +34,17 @@
 # Tracking `ee-latest` is how this install sat on 1.18.4 (built 2026-05-13)
 # until 2026-08-23 while 1.21.1 was current. Bump deliberately, and back up
 # `config/db/db.sqlite` first — migrations run on boot and are one-way.
+#
+# 2026-10-24 upgrade: 1.21.1 -> 1.25.3 (EE). Crosses 1.22 (AI Gateway),
+# 1.23 (HA/clustering), 1.24 (exit nodes), 1.25 (redirects/mTLS/machine
+# roles). Requirements honoured here:
+#   * Traefik >= 3.6 (1.25.3 load balancing)  -> traefik:v3.7.16
+#   * Badger v1.7.0 (v1.8.0 is broken upstream — fails Traefik's plugin
+#     integrity check). Bump in config/traefik/traefik_config.yml.
+#   * Migrations are ONE-WAY. Back up config/db/db.sqlite before every
+#     bump; Pangolin auto-copies the DB before each migration run.
+#   * Stay on the `ee-<ver>` (SQLite) family. Do NOT switch to
+#     `ee-postgresql-<ver>` incidentally — see the DATABASE note above.
 # =============================================================================
 
 name: pangolin
@@ -43,7 +54,7 @@ services:
   # POSTGRESQL — Production database
   # ---------------------------------------------------------------------------
   postgres:
-    image: postgres:17
+    image: postgres:17.11
     container_name: pangolin-postgres
     restart: unless-stopped
     environment:
@@ -64,7 +75,7 @@ services:
   # PANGOLIN EE — Identity-aware tunneled reverse proxy
   # ---------------------------------------------------------------------------
   pangolin:
-    image: fosrl/pangolin:ee-1.21.1
+    image: fosrl/pangolin:ee-1.25.3
     container_name: pangolin
     restart: unless-stopped
     depends_on:
@@ -84,7 +95,7 @@ services:
   # GERBIL — WireGuard tunnel controller
   # ---------------------------------------------------------------------------
   gerbil:
-    image: fosrl/gerbil:1.5.0
+    image: fosrl/gerbil:1.5.2
     container_name: gerbil
     restart: unless-stopped
     depends_on:
@@ -112,7 +123,7 @@ services:
   # TRAEFIK — Reverse proxy (shares Gerbil's network stack)
   # ---------------------------------------------------------------------------
   traefik:
-    image: traefik:v3.6.0
+    image: traefik:v3.7.16
     container_name: traefik
     restart: unless-stopped
     network_mode: service:gerbil
@@ -130,7 +141,7 @@ services:
   # POCKET ID — Passkey-based OIDC provider (kept from previous stack)
   # ---------------------------------------------------------------------------
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:latest
+    image: ghcr.io/pocket-id/pocket-id:v2.19.1
     container_name: pocket-id
     restart: unless-stopped
     environment:
@@ -142,7 +153,8 @@ services:
     volumes:
       - pocket-id-data:/app/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:1411/healthz"]
+      # pocket-id v2 images no longer ship curl - use the binary healthcheck
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -153,30 +165,42 @@ services:
   # ---------------------------------------------------------------------------
   # TINYAUTH — Forward auth with PocketID OAuth (kept from previous stack)
   # ---------------------------------------------------------------------------
+  # v4 -> v5 is a BREAKING config change (unified paerser config:
+  # TINYAUTH_<SECTION>_<KEY>). v5 refuses to start on a bad key. Mapping:
+  #   PORT            -> TINYAUTH_SERVER_PORT
+  #   ADDRESS         -> TINYAUTH_SERVER_ADDRESS
+  #   APP_URL         -> TINYAUTH_APPURL
+  #   SECURE_COOKIE   -> TINYAUTH_AUTH_SECURECOOKIE
+  #   SESSION_EXPIRY  -> TINYAUTH_AUTH_SESSIONEXPIRY
+  #   LOG_LEVEL       -> TINYAUTH_LOG_LEVEL
+  #   DISABLE_ANALYTICS -> TINYAUTH_ANALYTICS_ENABLED=false
+  #   PROVIDERS_POCKETID_* -> TINYAUTH_OAUTH_PROVIDERS_POCKETID_*
+  # The Pocket ID callback path is unchanged: /api/oauth/callback/pocketid
+  # ---------------------------------------------------------------------------
   tinyauth:
-    image: ghcr.io/steveiliop56/tinyauth:v4
+    image: ghcr.io/tinyauthapp/tinyauth:v5.2.0
     container_name: tinyauth
     restart: unless-stopped
     environment:
-      PORT: "10000"
-      ADDRESS: "0.0.0.0"
-      APP_URL: https://tinyauth.cianfhoghlaim.ie
-      SECURE_COOKIE: "true"
-      SESSION_EXPIRY: "86400"
-      LOG_LEVEL: info
-      DISABLE_ANALYTICS: "true"
-      PROVIDERS_POCKETID_CLIENT_ID: ${POCKETID_CLIENT_ID}
-      PROVIDERS_POCKETID_CLIENT_SECRET: ${POCKETID_CLIENT_SECRET}
-      PROVIDERS_POCKETID_AUTH_URL: https://auth.cianfhoghlaim.ie/authorize
-      PROVIDERS_POCKETID_TOKEN_URL: https://auth.cianfhoghlaim.ie/api/oidc/token
-      PROVIDERS_POCKETID_USER_INFO_URL: https://auth.cianfhoghlaim.ie/api/oidc/userinfo
-      PROVIDERS_POCKETID_REDIRECT_URL: https://tinyauth.cianfhoghlaim.ie/api/oauth/callback/pocketid
-      PROVIDERS_POCKETID_SCOPES: openid email profile groups
-      PROVIDERS_POCKETID_NAME: Pocket ID
+      TINYAUTH_SERVER_PORT: "10000"
+      TINYAUTH_SERVER_ADDRESS: "0.0.0.0"
+      TINYAUTH_APPURL: https://tinyauth.cianfhoghlaim.ie
+      TINYAUTH_AUTH_SECURECOOKIE: "true"
+      TINYAUTH_AUTH_SESSIONEXPIRY: "86400"
+      TINYAUTH_LOG_LEVEL: info
+      TINYAUTH_ANALYTICS_ENABLED: "false"
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTID: ${POCKETID_CLIENT_ID}
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTSECRET: ${POCKETID_CLIENT_SECRET}
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_AUTHURL: https://auth.cianfhoghlaim.ie/authorize
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_TOKENURL: https://auth.cianfhoghlaim.ie/api/oidc/token
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_USERINFOURL: https://auth.cianfhoghlaim.ie/api/oidc/userinfo
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_REDIRECTURL: https://tinyauth.cianfhoghlaim.ie/api/oauth/callback/pocketid
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_SCOPES: openid email profile groups
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_NAME: Pocket ID
     volumes:
       - tinyauth-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:10000/healthz"]
+      test: ["CMD", "tinyauth", "healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -197,10 +221,6 @@ services:
     cap_drop:
       - ALL
     command:
-      - "--provider=infisical"
-      - "--infisical-client-id=${INFISICAL_CLIENT_ID}"
-      - "--infisical-client-secret=file:/run/secrets/infisical_secret"
-      - "--map=/templates:/run/secrets/locket"
       - "--mode=${LOCKET_MODE:-watch}"
     secrets:
       - infisical_secret
@@ -210,7 +230,12 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      # READ-ONLY probe on purpose. The shim's `--mode one-shot` does an
+      # atomic write (mkstemp + rename) into the secrets volume on every
+      # run; as a 10s healthcheck that churned ~290k temp files and left
+      # 13.2 GiB of reclaimable dentry/inode slab charged to this cgroup
+      # (56% of host RAM). Never make the healthcheck write.
+      test: ["CMD-SHELL", "test -s /run/secrets/locket/secrets.env"]
       interval: 10s
       timeout: 5s
       retries: 3

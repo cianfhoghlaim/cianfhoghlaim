@@ -15,6 +15,8 @@ import type {
   KomodoActionRecipient,
   KomodoRepo,
   KomodoBuilder,
+  KomodoOnboardingKey,
+  KomodoAction,
 } from "../models/komodo.ts";
 
 export class KomodoClient {
@@ -96,6 +98,12 @@ export class KomodoClient {
   }
   listBuilders() {
     return this.read<KomodoBuilder[]>("ListBuilders", {});
+  }
+  listActions() {
+    return this.read<KomodoAction[]>("ListActions", {});
+  }
+  listOnboardingKeys() {
+    return this.read<KomodoOnboardingKey[]>("ListOnboardingKeys", {});
   }
   listUsers() {
     return this.read<Array<{ username: string; admin: boolean; super_admin: boolean }>>("ListUsers", {});
@@ -253,6 +261,26 @@ export class KomodoClient {
   }
   async runProcedure(procedure: string): Promise<{ _id: { $oid: string } }> {
     return this.execute("RunProcedure", { procedure });
+  }
+  async runAction(action: string, args: Record<string, unknown> = {}): Promise<{ _id: { $oid: string } }> {
+    return this.execute("RunAction", { action, args });
+  }
+  async createOnboardingKey(opts: KomodoOnboardingKey = {}): Promise<{ private_key: string; public_key: string }> {
+    return this.write("CreateOnboardingKey", opts as Record<string, unknown>);
+  }
+  async upsertAction(opts: KomodoAction) {
+    try {
+      return await this.write("CreateAction", { name: opts.name, config: opts.config });
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (msg.includes("already exists") || msg.includes("409")) {
+        const actions = await this.listActions();
+        const existing = actions.find((a) => a.name === opts.name);
+        if (!existing) throw e;
+        return await this.write("UpdateAction", { id: existing.id, config: opts.config });
+      }
+      throw e;
+    }
   }
   async getUpdate(id: string) {
     return this.read<{ status: string; success: boolean }>("GetUpdate", { id });

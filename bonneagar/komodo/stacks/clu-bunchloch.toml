@@ -1,0 +1,30 @@
+# =============================================================================
+# CLU-BUNCHLOCH — Komodo v2 Stack Registration (On-Demand Hygiene)
+# =============================================================================
+# Comic Library Utilities (allaboutduncan/comic-utils-web) for bulk CBR/PDF to
+# CBZ conversion, corrupt archive repair, and ComicVine/GCD scraping (:5577).
+# =============================================================================
+
+[[stack]]
+name = "clu-bunchloch"
+description = "CLU Comic Library Utilities on-demand CBR->CBZ conversion & archive hygiene (:5577)"
+tags = [
+  "host:bunchloch",
+  "tier:media",
+  "type:comics-hygiene",
+  "stack:clu",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/clu"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+auto_update = false
+poll_for_updates = true
+environment = """
+CLU_PORT=5577
+COMICS_PATH=/Users/cianmacandeisigh/dev/stedding/comics
+"""

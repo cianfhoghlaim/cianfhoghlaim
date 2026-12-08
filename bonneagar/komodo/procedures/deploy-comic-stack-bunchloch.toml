@@ -1,0 +1,26 @@
+# =============================================================================
+# DEPLOY-COMIC-STACK-BUNCHLOCH — Komodo v2 Staged Procedure
+# =============================================================================
+# Brings up the Issuarr (mylar3) + Codex comic processing stack on bunchloch
+# and reconciles DieselTech CBL reading orders.
+# =============================================================================
+
+[[procedure]]
+name = "deploy-comic-stack-bunchloch"
+description = "Staged local deployment of Issuarr (mylar3) + Codex + CBL reading-list sync on bunchloch"
+tags = ["host:bunchloch", "tier:media", "type:comics"]
+
+[[procedure.config.stage]]
+name = "Stage 1 — Deploy Issuarr (mylar3) & Codex in parallel"
+enabled = true
+executions = [
+  { execution.type = "DeployStack", execution.params.stack = "mylar3-bunchloch", enabled = true },
+  { execution.type = "DeployStack", execution.params.stack = "codex-bunchloch", enabled = true },
+]
+
+[[procedure.config.stage]]
+name = "Stage 2 — Sync DieselTech CBL Reading Lists & Verify Health"
+enabled = true
+executions = [
+  { execution.type = "RunAction", execution.params.action = "sync-cbl-reading-lists", enabled = false },
+]

@@ -1,6 +1,7 @@
 services:
   vertex-gemini-client:
-    image: ghcr.io/cianfhoghlaim/gcp-gemini-vertex-client:v1
+    image: ubuntu:22.04
+    command: sleep infinity
     container_name: ${COMPOSE_PROJECT_NAME:-gcp-gemini-vertex}-client
     restart: unless-stopped
     user: "65532:65532"

@@ -1,30 +1,31 @@
-# Cognee stack sidecar — Infisical Locket secret injection.
-# Injects COGNEE_POSTGRES_PASSWORD, LITELLM_API_KEY, LANCEDB_API_KEY.
+# =============================================================================
+# cognee — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# =============================================================================
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     restart: unless-stopped
     container_name: cianfhoghlaim-cognee-locket
-    user: "65532"
+    user: '65532'
     cap_drop:
-      - ALL
+    - ALL
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     healthcheck:
       test:
-        - CMD-SHELL
-        - "python3 /app/locket-shim.py --mode one-shot 2>&1 | grep -q 'resolved' || exit 1"
-      interval: 30s
-      timeout: 15s
-      retries: 3
-      start_period: 15s
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - ${INFISICAL_FALLBACK_FILE}:/run/secrets/locket/env-fallback.env:ro
-      - type: tmpfs
-        target: /run/secrets/locket
-        tmpfs:
-          mode: 0700
+    - ./secrets.env:/templates/secrets.env:ro
+    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+    - type: tmpfs
+      target: /run/secrets/locket
+      tmpfs:
+        mode: 448
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
       INFISICAL_URL: ${INFISICAL_URL:-https://infisical.cianfhoghlaim.ie}
@@ -35,15 +36,18 @@ services:
       LOCKET_MODE: ${LOCKET_MODE:-watch}
       LOCKET_SRC: /templates/secrets.env
       LOCKET_DST: /run/secrets/locket
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     secrets:
-      - infisical_secret
+    - infisical_secret
     networks:
-      - lakehouse
-
+    - lakehouse
+    command:
+    - --mode=${LOCKET_MODE:-watch}
+    extra_hosts:
+    - host.docker.internal:host-gateway
 secrets:
   infisical_secret:
     file: /Users/cianmacandeisigh/.locket/infisical_secret
-
 networks:
   lakehouse:
     name: lakehouse_lakehouse

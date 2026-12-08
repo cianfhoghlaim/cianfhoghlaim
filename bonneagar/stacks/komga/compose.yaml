@@ -1,52 +1,42 @@
 # =============================================================================
-# Komga - Comic/Manga Server
+# Komga — Comic/Manga OPDS & REST Server (Optional Companion Reader)
 # =============================================================================
-# Media server for comics/mangas with OPDS support.
-# https://github.com/gotson/komga
-# =============================================================================
-
 name: komga
 
 services:
   komga:
-    image: gotson/komga:latest
+    image: ${KOMGA_IMAGE:-gotson/komga:1.21.2}
     container_name: komga
     restart: unless-stopped
-
     user: "${PUID:-1000}:${PGID:-1000}"
     security_opt:
       - no-new-privileges:true
-
     ports:
-      - "${KOMGA_PORT:-25600}:25600"
-
+      - "127.0.0.1:${KOMGA_PORT:-25600}:25600"
     volumes:
       - komga-config:/config
-      - ${COMICS_PATH:-./comics}:/data
-
+      - ${COMICS_PATH:-/Users/cianmacandeisigh/dev/stedding/comics}:/data
     environment:
-      - TZ=${TZ:-UTC}
+      - TZ=${TZ:-Europe/Dublin}
       - JAVA_OPTS=-Xmx1g
-
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:25600/api/v1/actuator/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 60s
-
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
-
     networks:
-      - tools
+      - cianfhoghlaim
 
 volumes:
   komga-config:
 
 networks:
-  tools:
+  cianfhoghlaim:
     external: true
+    name: cianfhoghlaim

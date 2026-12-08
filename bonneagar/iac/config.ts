@@ -14,9 +14,11 @@ function envRequired(key: string): string {
   return v;
 }
 
+const IS_LOCAL_DEV = (process.env.DEV_LOCAL ?? "1") !== "0";
+
 export const CONFIG = {
-  // Komodo Core
-  komodoUrl: envOr("KOMODO_URL", "http://localhost:9120"),
+  // Komodo Core (defaults to local dev :9120 on bunchloch)
+  komodoUrl: envOr("KOMODO_URL", "http://127.0.0.1:9120"),
   komodoJwt: envOr("KOMODO_JWT", ""),
   komodoPassword: envOr("KOMODO_PASSWORD", ""),
 
@@ -26,14 +28,21 @@ export const CONFIG = {
   pangolinApiKey: envOr("PANGOLIN_API_KEY", ""),
   pangolinOrgId: envOr("PANGOLIN_ORG_ID", "cianfhoghlaim"),
   pangolinLicence: envOr("PANGOLIN_LICENCE", ""),
+  pangolinMacbookSiteNiceId: envOr(
+    "PANGOLIN_MACBOOK_SITE_NICE_ID",
+    "worried-upper-galilee-mountains-blind-mole-rat",
+  ),
 
-  // Infisical
-  infisicalUrl: envOr("INFISICAL_URL", "https://infisical.cianfhoghlaim.ie"),
+  // Infisical (defaults to permanent local dev vault on :8081 when DEV_LOCAL!=0)
+  infisicalUrl: envOr(
+    "INFISICAL_URL",
+    IS_LOCAL_DEV ? "http://127.0.0.1:8081" : "https://infisical.cianfhoghlaim.ie",
+  ),
   infisicalToken: envOr("INFISICAL_TOKEN", ""),
-  infisicalClientId: envOr("INFISICAL_CLIENT_ID", ""),
+  infisicalClientId: envOr("INFISICAL_CLIENT_ID", "7177c4ef-2688-4afa-982b-cc749d3ea3ad"),
   infisicalClientSecret: envOr("INFISICAL_CLIENT_SECRET", ""),
-  infisicalProjectId: envOr("INFISICAL_PROJECT_ID", ""),
-  infisicalEnvironment: envOr("INFISICAL_ENVIRONMENT", "dev-baile"),
+  infisicalProjectId: envOr("INFISICAL_PROJECT_ID", "d900f50a-acbf-446b-b4f6-e439710253e4"),
+  infisicalEnvironment: envOr("INFISICAL_ENVIRONMENT", IS_LOCAL_DEV ? "dev" : "dev-baile"),
 
   // Locket (used by the sidecar pattern, not by the IaC directly)
   locketToken: envOr("LOCKET_TOKEN", ""),

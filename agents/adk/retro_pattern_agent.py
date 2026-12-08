@@ -33,6 +33,10 @@ from .tools.retro_pattern_extractor import (
     extract_retro_pattern,
 )
 from agents.adk.tools.retro_pattern_helpers import ingest_pattern_simple
+from agents.adk.tools.comic_stack_tools import (
+    project_comic_capture_to_tuatha,
+    query_comic_scholarship_lakehouse,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +90,8 @@ def build_retro_pattern_agent() -> LlmAgent:
             sam3_segment,
             extract_retro_pattern,
             ingest_pattern_simple,
+            query_comic_scholarship_lakehouse,
+            project_comic_capture_to_tuatha,
         ],
     )
 

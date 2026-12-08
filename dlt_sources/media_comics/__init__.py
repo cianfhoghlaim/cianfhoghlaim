@@ -1,8 +1,26 @@
-"""media_comics — DLT sources (Wave 1 restructure).
-
-Per the **2026-08-24-wave-1-dlt-sources-domain-restructure-v1** openspec
-change. The legacy packages have been split into themed sub-packages.
-"""
+"""media_comics — DLT sources & DuckLake schemas for Comic Scholarship & Tuatha Media-Intel."""
 from __future__ import annotations
 
-__all__ = []
+from .schemas import (
+    COMIC_CANONICAL_TABLE_NAMES,
+    COMIC_PRIMARY_KEYS,
+    COMIC_TABLE_SCHEMAS,
+    AcquisitionStatus,
+    ComicCaptureRow,
+    ComicCreatorStyleRow,
+    ComicSeriesCatalogRow,
+    ComicTuathaDescriptorRow,
+    assert_comic_row_description_only,
+)
+
+__all__ = [
+    "COMIC_CANONICAL_TABLE_NAMES",
+    "COMIC_PRIMARY_KEYS",
+    "COMIC_TABLE_SCHEMAS",
+    "AcquisitionStatus",
+    "ComicCaptureRow",
+    "ComicCreatorStyleRow",
+    "ComicSeriesCatalogRow",
+    "ComicTuathaDescriptorRow",
+    "assert_comic_row_description_only",
+]

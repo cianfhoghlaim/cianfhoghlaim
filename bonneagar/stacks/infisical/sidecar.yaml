@@ -1,72 +1,58 @@
 # =============================================================================
-# INFISICAL - Locket Sidecar (for the consumer-stack Locket pattern)
+# infisical — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
 # =============================================================================
-# The Infisical stack ITSELF does not need a Locket sidecar (the backend
-# reads .env directly). However, the consumer stacks (lakehouse, litellm,
-# mlflow, unstract) DO need a Locket sidecar pointed at
-# `http://infisical-backend:8080` to resolve their `infisical://dev-baile/*`
-# URIs. This file is the canonical template — the 4 consumer stacks each
-# have their own copy with the same security baseline.
-#
-# Per the Locket Sidecar Contract in infrastructure-stacks/spec.md:
-# - user 65532:65532 (nobody:nogroup)
-# - no-new-privileges: true
-# - cap_drop: ALL
-# - read_only: true
-# - tmpfs mode 700 uid=65532 gid=65532
-# =============================================================================
-
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /infisical
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     container_name: infisical-locket
     restart: unless-stopped
-    user: "65532:65532"
+    user: 65532:65532
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     cap_drop:
-      - ALL
+    - ALL
     read_only: true
     tmpfs:
-      - /run/secrets/locket:size=1m,mode=0700,uid=65532,gid=65532
+    - /run/secrets/locket:size=1m,mode=0700,uid=65532,gid=65532
     command:
-      - "--provider=infisical"
-      - "--infisical-client-id=$${INFISICAL_CLIENT_ID}"
-      - "--infisical-client-secret=file:/run/secrets/infisical_secret"
-      - "--infisical-default-environment=$${INFISICAL_ENVIRONMENT:-dev}"
-      - "--infisical-default-project-id=$${INFISICAL_PROJECT_ID:-}"
-      - "--infisical-url=$${INFISICAL_URL:-http://infisical-backend:8080}"
-      - "--map=/templates:/run/secrets/locket"
-      - "--mode=$${LOCKET_MODE:-watch}"
+    - --mode=${LOCKET_MODE:-watch}
     secrets:
-      - infisical_secret
+    - infisical_secret
     volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - ${INFISICAL_FALLBACK_FILE}:/run/secrets/locket/env-fallback.env:ro
-      - stack-secrets:/run/secrets/locket
+    - ./secrets.env:/templates/secrets.env:ro
+    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+    - stack-secrets:/run/secrets/locket
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
       start_period: 5s
     networks:
-      - bunchloch-infra
-
+    - bunchloch-infra
+    extra_hosts:
+    - host.docker.internal:host-gateway
 secrets:
   infisical_secret:
-    file: "$${INFISICAL_SECRET_FILE:-./infisical_secret}"
-
+    file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
 volumes:
   stack-secrets:
     driver: local
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
-
+      o: uid=65532,gid=65532,mode=755
 networks:
   bunchloch-infra:
     external: true

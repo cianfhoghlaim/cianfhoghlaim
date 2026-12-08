@@ -1,0 +1,30 @@
+# =============================================================================
+# QBITTORRENT-GLUETUN-BUNCHLOCH — Komodo v2 Stack Registration
+# =============================================================================
+# VPN-isolated download client paired with Issuarr/Mylar3 and Kapowarr (:8080).
+# =============================================================================
+
+[[stack]]
+name = "qbittorrent-gluetun-bunchloch"
+description = "qBittorrent inside Gluetun WireGuard VPN namespace for comic acquisition (:8080)"
+tags = [
+  "host:bunchloch",
+  "tier:media",
+  "type:downloader",
+  "stack:qbittorrent-gluetun",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/qbittorrent-gluetun"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+auto_update = false
+poll_for_updates = true
+environment = """
+QBITTORRENT_WEBUI_PORT=8080
+DOWNLOADS_PATH=/Users/cianmacandeisigh/dev/stedding/downloads
+COMICS_STAGING_PATH=/Users/cianmacandeisigh/dev/stedding/downloads/comics
+"""

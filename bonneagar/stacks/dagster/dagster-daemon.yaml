@@ -37,5 +37,5 @@ run_monitoring:
 tag_concurrency_limits:
   - key: "ci_run"
     limit: 4
-  - key: "biiep_v3"
+  - key: "biep_v3"
     limit: 2

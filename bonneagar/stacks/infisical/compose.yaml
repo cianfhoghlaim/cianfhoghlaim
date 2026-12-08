@@ -28,7 +28,7 @@ services:
   # INFISICAL BACKEND
   # ---------------------------------------------------------------------------
   backend:
-    image: infisical/infisical:v0.161.12
+    image: infisical/infisical:v0.167.8
     container_name: infisical-backend
     restart: unless-stopped
     depends_on:
@@ -70,7 +70,7 @@ services:
   # ---------------------------------------------------------------------------
   redis:
     container_name: infisical-redis
-    image: redis:7.4-alpine
+    image: redis:8.8.3-alpine
     restart: unless-stopped
     env_file: .env.dev
     environment:
@@ -96,7 +96,7 @@ services:
   # ---------------------------------------------------------------------------
   db:
     container_name: infisical-db
-    image: postgres:16-alpine
+    image: postgres:16.15-alpine3.23
     restart: unless-stopped
     env_file: .env.dev
     volumes:

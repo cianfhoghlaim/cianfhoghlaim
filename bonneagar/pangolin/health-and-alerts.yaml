@@ -1,0 +1,73 @@
+# =============================================================================
+# Pangolin 1.18+ Standalone Health Checks & Alert Rules — Declarative Manifest
+# =============================================================================
+# Reconciled via:
+#   bun run iac:sync:pangolin-observability [--dry-run]
+#
+# Probes local bunchloch services directly from the `macbook` site connector
+# (worried-upper-galilee-mountains-blind-mole-rat) and fires alerts on state
+# changes without exposing any private workload to the public internet.
+# =============================================================================
+
+site-nice-id: worried-upper-galilee-mountains-blind-mole-rat
+
+health-checks:
+  - name: bunchloch-infisical-vault
+    type: http
+    target: http://host.docker.internal:8081/api/status
+    expectedStatus: 200
+    intervalSecs: 30
+    timeoutSecs: 5
+    failureThreshold: 3
+
+  - name: bunchloch-komodo-core-v2
+    type: http
+    target: http://host.docker.internal:9120/
+    expectedStatus: 200
+    intervalSecs: 30
+    timeoutSecs: 5
+    failureThreshold: 3
+
+  - name: bunchloch-mylar3-issuarr
+    type: http
+    target: http://host.docker.internal:8090/
+    expectedStatus: 200
+    intervalSecs: 60
+    timeoutSecs: 10
+    failureThreshold: 3
+
+  - name: bunchloch-codex-comics
+    type: http
+    target: http://host.docker.internal:9810/health
+    expectedStatus: 200
+    intervalSecs: 30
+    timeoutSecs: 10
+    failureThreshold: 3
+
+  - name: bunchloch-lakehouse-postgres
+    type: tcp
+    target: host.docker.internal:5433
+    intervalSecs: 60
+    timeoutSecs: 5
+    failureThreshold: 3
+
+alert-rules:
+  - name: macbook-site-offline
+    sourceType: site
+    sourceNiceId: worried-upper-galilee-mountains-blind-mole-rat
+    trigger: down
+    actions:
+      - type: email
+        emails:
+          - cian.deacy@icloud.com
+
+  - name: comic-stack-health-alert
+    sourceType: health-check
+    sourceNiceId: bunchloch-codex-comics
+    trigger: state_change
+    actions:
+      - type: email
+        emails:
+          - cian.deacy@icloud.com
+      - type: webhook
+        url: http://host.docker.internal:9120/listener/pangolin-alert

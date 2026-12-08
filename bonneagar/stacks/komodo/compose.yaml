@@ -136,10 +136,10 @@ services:
       KOMODO_DATABASE_USERNAME: ${KOMODO_DATABASE_USERNAME:-komodo}
       KOMODO_DATABASE_PASSWORD: ${KOMODO_DATABASE_PASSWORD:-devpassword}
 
-      # Host & Security
+      # Host & Komodo v2 Ed25519 PKI Security (replaces deprecated v1 KOMODO_PASSKEY)
       KOMODO_HOST: ${KOMODO_HOST:-https://komodo.cianfhoghlaim.ie}
       KOMODO_JWT_SECRET: ${KOMODO_JWT_SECRET:-}
-      KOMODO_PASSKEY: ${KOMODO_PASSKEY:-}
+      KOMODO_PRIVATE_KEY: ${KOMODO_PRIVATE_KEY:-file:/config/keys/core.key}
       KOMODO_WEBHOOK_SECRET: ${KOMODO_WEBHOOK_SECRET:-}
 
       # Auth

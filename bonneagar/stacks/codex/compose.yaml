@@ -1,0 +1,66 @@
+# =============================================================================
+# Codex — Western Comic Library Server, CBL Sequence Viewer & OPDS-PSE Streamer
+# =============================================================================
+# Purpose-built for Western comic publishing hierarchies (Publishers -> Imprints
+# -> Series -> Volumes -> Story Arcs), crowdsourced CBL reading-order catalogs
+# (DieselTech, Metron, VerseDB, ComicVine), missing-issue gap tracking, and
+# Story Arc writeback via built-in `comicbox`.
+# =============================================================================
+
+name: codex
+
+services:
+  codex-init:
+    image: alpine:3.21
+    container_name: codex-init
+    restart: "no"
+    user: "0:0"
+    command: ["sh", "-c", "chown -R ${PUID:-1000}:${PGID:-1000} /config && chmod 0775 /config"]
+    volumes:
+      - codex-config:/config
+
+  codex:
+    image: ${CODEX_IMAGE:-ghcr.io/ajslater/codex:latest}
+    container_name: codex
+    restart: unless-stopped
+    depends_on:
+      codex-init:
+        condition: service_completed_successfully
+
+    ports:
+      - "127.0.0.1:${CODEX_PORT:-9810}:9810"
+
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Europe/Dublin}
+      - CODEX_CONFIG_DIR=/config
+
+    volumes:
+      - codex-config:/config
+      - ${COMICS_PATH:-/Users/cianmacandeisigh/dev/stedding/comics}:/comics
+      - ${CBL_PATH:-/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists}:/cbl:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail -fsS http://localhost:9810/health >/dev/null || wget -q --spider http://localhost:9810/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 25s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - cianfhoghlaim
+
+volumes:
+  codex-config:
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

@@ -10,13 +10,20 @@ services:
   # langfuse, n8n, windmill, cognee, garage, pangolin, forgejo).
   # ---------------------------------------------------------------------------
   bytebase:
-    image: bytebase/bytebase:latest
+    image: bytebase/bytebase:3.24.0
     container_name: bytebase
     restart: unless-stopped
     ports:
       - "5670:8080"
     environment:
-      - PG_URL=postgresql://bytebase:{{BYTEBASE_PG_PASSWORD}}@bytebase-pg/bytebase
+      # NOTE: single braces. `{{VAR}}` is NOT Compose interpolation - it is
+      # passed through literally, and bytebase then fails with
+      # "failed to parse as URL (net/url: invalid userinfo)" because the
+      # braces are invalid in the userinfo section of the URL.
+      # The value must be present in the compose environment (.env or
+      # --env-file) because Compose interpolates before the container starts;
+      # a Locket-resolved runtime var cannot fill this in.
+      - PG_URL=postgresql://bytebase:${BYTEBASE_PG_PASSWORD}@bytebase-pg/bytebase
       - EXTERNAL_URL=http://bytebase.cianfhoghlaim.ie
     volumes:
       - bytebase_data:/var/opt/bytebase
@@ -36,7 +43,7 @@ services:
 
   # Bytebase's own Postgres backend
   bytebase-pg:
-    image: postgres:16
+    image: postgres:16.15
     container_name: bytebase-pg
     restart: unless-stopped
     environment:

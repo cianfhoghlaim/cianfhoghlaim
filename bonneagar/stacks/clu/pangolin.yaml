@@ -1,0 +1,9 @@
+pangolin:
+  private-resources:
+    clu:
+      name: Comic Library Utilities
+      mode: http
+      full-domain: clu.cianfhoghlaim.ie
+      destination-port: 5577
+      protocol: http
+      roles[0]: Member

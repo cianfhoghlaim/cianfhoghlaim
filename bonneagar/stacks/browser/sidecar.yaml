@@ -1,75 +1,61 @@
 # =============================================================================
-# BROWSER - Locket Sidecar (Infisical secret injection)
+# browser — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
 # =============================================================================
-# Per the 6-file GOLD_STANDARD pattern. This sidecar injects Infisical
-# secrets into the browser-grid, skyvern, stagehand-local, and solver-service
-# containers at runtime via the shared tmpfs `stack-secrets` volume.
-#
-# Stack state (2026-08-21):
-# - browser-grid: Patchright stealth Chromium
-# - skyvern: vision-based semantic navigation (opt-in via BROWSER_ENABLE_SKYVERN=1)
-# - stagehand-local: AI-powered UI interactions (opt-in via BROWSER_ENABLE_STAGEHAND=1)
-# - solver-service: Turnstile CAPTCHA solver (optional)
-# - stagehand-proxy: OpenAI-compatible proxy for Stagehand
-#
-# Per openspec/changes/2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1
-# Browserbase cloud integration removed from MCP surface; the browser stack
-# retains it as an OPTIONAL FALLBACK (env vars commented in secrets.env).
-
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /browser
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     container_name: browser-locket
     restart: unless-stopped
-    user: "65532:65532"
+    user: 65532:65532
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     cap_drop:
-      - ALL
+    - ALL
     command:
-      - "--provider=infisical"
-      - "--infisical-client-id=$${INFISICAL_CLIENT_ID}"
-      - "--infisical-client-secret=file:/run/secrets/infisical_secret"
-      - "--map=/templates:/run/secrets/locket"
-      - "--mode=${LOCKET_MODE:-watch}"
+    - --mode=${LOCKET_MODE:-watch}
     secrets:
-      - infisical_secret
+    - infisical_secret
     volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - ${INFISICAL_FALLBACK_FILE}:/run/secrets/locket/env-fallback.env:ro
-      - stack-secrets:/run/secrets/locket
+    - ./secrets.env:/templates/secrets.env:ro
+    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+    - stack-secrets:/run/secrets/locket
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
       start_period: 5s
     networks:
-      - stack
-
-  # browser-grid, skyvern, stagehand-local, solver-service, stagehand-proxy
-  # all consume secrets from the shared stack-secrets volume
+    - stack
+    extra_hosts:
+    - host.docker.internal:host-gateway
   browser-grid:
     depends_on:
       locket:
         condition: service_healthy
     volumes:
-      - stack-secrets:/run/secrets/locket:ro
-
+    - stack-secrets:/run/secrets/locket:ro
 secrets:
   infisical_secret:
-    file: $${INFISICAL_SECRET_FILE:-../../infisical_secret}
-
+    file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
 volumes:
   stack-secrets:
     driver: local
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
-
+      o: uid=65532,gid=65532,mode=755
 networks:
   stack:
     driver: bridge

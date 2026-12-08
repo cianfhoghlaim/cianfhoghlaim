@@ -27,6 +27,7 @@
     "iac:sync:resources": "cd iac && bun run sync:resources",
     "iac:sync:procedures": "cd iac && bun run sync:procedures",
     "iac:sync:resource-syncs": "cd iac && bun run sync:resource-syncs",
-    "iac:sync:clients": "cd iac && bun run sync:clients"
+    "iac:sync:clients": "cd iac && bun run sync:clients",
+    "iac:sync:pangolin-observability": "cd iac && bun run cli.ts sync:pangolin-observability"
   }
 }

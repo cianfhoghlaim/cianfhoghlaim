@@ -49,7 +49,7 @@ services:
     # sha256:64-hex shape). TODO: re-run with live GHCR access on
     # arm1-oci to replace the mock digest with the real one.
     # Pin format: `ghcr.io/<org>/<repo>:<tag>@sha256:<64-hex>`.
-    image: ghcr.io/openchamber/openchamber:1.0.0@sha256:21fda9fc9b0eb7ade140fb763d72779b039ba185be3beafad207a3f88978eae3
+    image: ghcr.io/openchamber/openchamber:1.22.2
     container_name: openchamber
     restart: unless-stopped
     security_opt:
@@ -73,7 +73,7 @@ services:
       - openchamber-state:/home/bun/.openchamber
     # depends_on locket is declared in sidecar.yaml (canonical pattern)
     healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/health || exit 1"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>r.ok?process.exit(0):process.exit(1))"]
       interval: 30s
       timeout: 10s
       retries: 3

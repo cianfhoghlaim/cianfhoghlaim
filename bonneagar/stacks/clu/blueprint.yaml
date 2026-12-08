@@ -1,0 +1,16 @@
+private-resources:
+  clu:
+    name: "Comic Library Utilities"
+    mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "host.docker.internal"
+    destination-port: 5577
+    full-domain: "clu.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "cian.deacy@icloud.com"
+    roles: []
+    machines: []
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat

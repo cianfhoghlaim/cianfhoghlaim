@@ -48,7 +48,7 @@ services:
     # Use port 13000 (host) → 3000 (container) to avoid clashing with
     # unstract-frontend on port 3000.
     ports: !reset
-      - "127.0.0.1:13000:3000"
+      - "13000:3000"
     # Dev override: drop read_only + security caps (the upstream image is
     # designed for prod hardening; in dev we let it write to ~/.config)
     read_only: false
@@ -59,7 +59,7 @@ services:
     tty: true
     stdin_open: true
     # Run in foreground mode (default daemon mode tries to fork/exec)
-    command: ["node", "bin/cli.js", "serve", "--foreground"]
+    command: ["node", "packages/web/bin/cli.js", "serve", "--foreground"]
     # Mount the state dir as a writable subdirectory so it doesn't shadow
     # the WORKDIR (the production compose.yaml mounts at /home/bun/.openchamber
     # which HIDES the built-in node_modules/opencode-ai — that's why the
@@ -71,7 +71,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file:
-      - ../../../.env
+      - .env
     environment:
       OPENCHAMBER_PORT: "3000"
       OPENCHAMBER_THEME: ${OPENCHAMBER_THEME:-cianfhoghlaim-dark}

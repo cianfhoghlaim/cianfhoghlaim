@@ -67,7 +67,7 @@ services:
       - control-plane-net
 
   infisical:
-    image: infisical/infisical:latest
+    image: infisical/infisical:v0.167.8
     container_name: control-plane-infisical
     restart: unless-stopped
     depends_on:
@@ -92,7 +92,7 @@ services:
   # POCKET ID — OIDC identity provider
   # ---------------------------------------------------------------------------
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:latest
+    image: ghcr.io/pocket-id/pocket-id:v2.19.1
     container_name: control-plane-pocket-id
     restart: unless-stopped
     <<: *locket-common
@@ -111,7 +111,7 @@ services:
   # PANGOLIN — reverse proxy + WireGuard tunnel manager
   # ---------------------------------------------------------------------------
   pangolin:
-    image: fosrl/pangolin:ee-latest
+    image: fosrl/pangolin:ee-1.25.3
     container_name: control-plane-pangolin
     restart: unless-stopped
     <<: *locket-common
@@ -212,7 +212,7 @@ services:
   # TINYAUTH — ForwardAuth middleware (in front of Pangolin)
   # ---------------------------------------------------------------------------
   tinyauth:
-    image: ghcr.io/steveiliop56/tinyauth:v4
+    image: ghcr.io/tinyauthapp/tinyauth:v5.2.0
     container_name: control-plane-tinyauth
     restart: unless-stopped
     <<: *locket-common

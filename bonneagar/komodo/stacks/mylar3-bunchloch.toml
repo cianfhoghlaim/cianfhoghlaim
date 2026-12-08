@@ -1,0 +1,32 @@
+# =============================================================================
+# MYLAR3-BUNCHLOCH (Issuarr Default) — Komodo v2 Stack Registration
+# =============================================================================
+# Automated comic acquisition, CBL wanted-queue manager, and ComicInfo.xml
+# post-processor powered by Issuarr (drop-in Mylar3 schema/API successor).
+# =============================================================================
+
+[[stack]]
+name = "mylar3-bunchloch"
+description = "Issuarr (Mylar3 drop-in) comic acquisition & CBL post-processor on bunchloch (:8090)"
+tags = [
+  "host:bunchloch",
+  "tier:media",
+  "type:comics",
+  "stack:mylar3",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/mylar3"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+auto_update = true
+poll_for_updates = true
+environment = """
+MYLAR_PORT=8090
+COMICS_PATH=/Users/cianmacandeisigh/dev/stedding/comics
+DOWNLOADS_PATH=/Users/cianmacandeisigh/dev/stedding/downloads/comics
+CBL_PATH=/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists
+"""

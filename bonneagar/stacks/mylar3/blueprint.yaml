@@ -1,18 +1,19 @@
-# Pangolin private-resource blueprint (generated from pangolin.yaml label form)
-# See: https://docs.pangolin.net/manage/blueprints
-#
-# Apply via the Pangolin REST API or `pangolin/apply-blueprint.sh`.
-# Active site: bunchloch (this MacBook). Later we add arm1-oci as a
-# second site for active-active OCI failover.
+# Pangolin 1.18+ Private HTTPS resource blueprint for Mylar3 (Issuarr)
+# Active site: macbook (worried-upper-galilee-mountains-blind-mole-rat)
 
 private-resources:
   mylar3:
-    name: "Mylar3"
+    name: "Mylar3 (Issuarr)"
     mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "host.docker.internal"
     destination-port: 8090
     full-domain: "mylar3.cianfhoghlaim.ie"
-    protocol: "http"
-    roles:
-      - "Member"
+    enabled: true
+    users:
+      - "cian.deacy@icloud.com"
+    roles: []
+    machines: []
     sites:
-      - bunchloch
+      - worried-upper-galilee-mountains-blind-mole-rat

@@ -1,15 +1,16 @@
+# =============================================================================
+# komodo — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# =============================================================================
 services:
   locket:
-    # NOTE: replaced locket v0.17.3 with ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
-    # (see openclaw/sidecar.yaml for full context).
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: komodo-locket
     restart: unless-stopped
-    user: "65532:65532"
+    user: 65532:65532
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     cap_drop:
-      - ALL
+    - ALL
     read_only: false
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
@@ -21,45 +22,42 @@ services:
       LOCKET_MODE: ${LOCKET_MODE:-watch}
       LOCKET_SRC: /templates/secrets.env
       LOCKET_DST: /run/secrets/locket
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     secrets:
-      - infisical_secret
+    - infisical_secret
     volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - ${INFISICAL_FALLBACK_FILE}:/run/secrets/locket/env-fallback.env:ro
-      - stack-secrets:/run/secrets/locket
+    - ./secrets.env:/templates/secrets.env:ro
+    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+    - stack-secrets:/run/secrets/locket
     healthcheck:
       test:
-        - CMD-SHELL
-        - "python3 /app/locket-shim.py --mode one-shot 2>&1 | grep -q 'resolved' || exit 1"
-      interval: 30s
-      timeout: 15s
-      retries: 3
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
+      interval: 10s
+      timeout: 5s
+      retries: 5
       start_period: 5s
     networks:
-      - komodo
-
-  # Komodo services — receive resolved secrets via the .env file at
-  # ~/.komodo-stacks/komodo/.env (auto-loaded by docker compose). The
-  # locket sidecar is also mounted (read-only) for the future when the
-  # Komodo services are upgraded to source /run/secrets/locket/secrets.env.
+    - komodo
+    command:
+    - --mode=${LOCKET_MODE:-watch}
+    extra_hosts:
+    - host.docker.internal:host-gateway
   ferretdb:
     depends_on:
       locket:
         condition: service_healthy
     volumes:
-      - stack-secrets:/run/secrets/locket:ro
-
+    - stack-secrets:/run/secrets/locket:ro
   komodo-core:
     depends_on:
       locket:
         condition: service_healthy
     volumes:
-      - stack-secrets:/run/secrets/locket:ro
-
+    - stack-secrets:/run/secrets/locket:ro
 secrets:
   infisical_secret:
     file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
-
 volumes:
   stack-secrets:
     driver: local
@@ -67,7 +65,6 @@ volumes:
       type: tmpfs
       device: tmpfs
       o: uid=65532,gid=65532,mode=755
-
 networks:
   komodo:
     external: true

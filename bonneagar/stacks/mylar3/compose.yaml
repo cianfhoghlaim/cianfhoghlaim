@@ -1,32 +1,21 @@
 # =============================================================================
-# Mylar3 — Comic Book Download Manager (local-first)
-# =============================================================================# Automated comic book downloader for usenet and torrents.
-# https://github.com/mylar3/mylar3
+# Mylar3 (Powered by Issuarr) — Comic Acquisition & Post-Processing
+# =============================================================================
+# Defaults to `ghcr.io/issuarr/issuarr:latest` — the active open-source drop-in
+# successor to `lscr.io/linuxserver/mylar3` that preserves 100% Mylar3 SQLite
+# database schema and REST API compatibility while modernizing ComicVine rate
+# limits, CBL reading-list handling, and the container stack.
 #
-# Co-exists with Kapowarr (`stacks/Kapowarr/`) per the 2026-08-27
-# "Mylar3 + Kapowarr side-by-side comparison" decision.
-#
-# USAGE:
-#   Development:  docker compose --env-file .env.local up -d
-#   Production:   docker compose -f compose.yaml -f sidecar.yaml up -d
-#
-# Network:
-#   - Joins the canonical `cianfhoghlaim` external bridge network so it can
-#     reach qbittorrent-gluetun, kapowarr, komga, and other platform services.
-#   - Exposed on 127.0.0.1:8090 only; reaches the world via Pangolin private
-#     resource `mylar3.cianfhoghlaim.ie` (pangolin.yaml).
-#
-# Storage:
-#   - `mylar3-config` — persistent config + SQLite (in /config)
-#   - `${COMICS_PATH:-./comics}` — final library (consumed by Komga)
-#   - `${DOWNLOADS_PATH:-./downloads}` — staging area for in-flight downloads
+# Override `MYLAR_IMAGE=lscr.io/linuxserver/mylar3:latest` to switch back at any
+# time against the exact same `mylar3-config:/config` volume.
 # =============================================================================
 
 name: mylar3
 
 services:
   mylar3:
-    image: lscr.io/linuxserver/mylar3:latest
+    image: ${MYLAR_IMAGE:-ghcr.io/issuarr/issuarr:latest}
+    platform: ${MYLAR_PLATFORM:-linux/amd64}
     container_name: mylar3
     restart: unless-stopped
 
@@ -34,26 +23,25 @@ services:
       - no-new-privileges:true
 
     ports:
-      # 127.0.0.1 only — public access goes through Pangolin/Traefik
       - "127.0.0.1:${MYLAR_PORT:-8090}:8090"
 
     volumes:
       - mylar3-config:/config
-      - ${COMICS_PATH:-./comics}:/comics
-      - ${DOWNLOADS_PATH:-./downloads}:/downloads
+      - ${COMICS_PATH:-/Users/cianmacandeisigh/dev/stedding/comics}:/comics
+      - ${DOWNLOADS_PATH:-/Users/cianmacandeisigh/dev/stedding/downloads/comics}:/downloads
+      - ${CBL_PATH:-/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists}:/cbl:ro
 
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
       - TZ=${TZ:-Europe/Dublin}
-      # UMASK relaxes default file creation mode for downstream consumption
       - UMASK=${UMASK:-022}
 
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8090"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8090/ >/dev/null || wget -q --spider http://localhost:8090/ || exit 1"]
       interval: 30s
       timeout: 10s
-      retries: 3
+      retries: 5
       start_period: 30s
 
     logging:

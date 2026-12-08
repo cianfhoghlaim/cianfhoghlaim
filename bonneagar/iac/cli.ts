@@ -75,6 +75,7 @@ export async function dispatch(command: string) {
     case "sync:action-recipients": return (await import("./commands/sync-action-recipients.ts")).syncActionRecipients();
     case "sync:olm": return (await import("./commands/sync-olm.ts")).syncOlm();
     case "sync:clients": return (await import("./commands/sync-clients.ts")).syncClients();
+    case "sync:pangolin-observability": return (await import("./commands/sync-pangolin-observability.ts")).syncPangolinObservability();
     default:
       logError(`unknown command: ${command}`);
       log(`Available commands: plan, deploy, bootstrap, teardown, health, sync:<target>, bootstrap-pangolin-client`);
@@ -115,6 +116,7 @@ Commands:
   sync:action-recipients             Sync Komodo ActionRecipients
   sync:olm                           Sync Pangolin OLM clients
   sync:clients                       Sync Pangolin clients (user + machine)
+  sync:pangolin-observability        Sync Pangolin 1.18+ standalone health checks & alert rules
 
 Flags:
   --dry-run                          Don't mutate anything

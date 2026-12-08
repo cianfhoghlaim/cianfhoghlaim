@@ -1,17 +1,16 @@
+# =============================================================================
+# unsloth-serve — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# =============================================================================
 services:
   locket:
-    # NOTE: same shim pattern as hermes/openclaw (the upstream
-    # `bpbradley/locket:infisical` has a camelCase bug — we ship
-    # `ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.0` which uses
-    # the correct camelCase field names for Infisical v0.161+).
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.0
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: unsloth-serve-locket
     restart: unless-stopped
-    user: "65532:65532"
+    user: 65532:65532
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     cap_drop:
-      - ALL
+    - ALL
     read_only: false
     environment:
       INFISICAL_URL: ${INFISICAL_URL}
@@ -22,59 +21,54 @@ services:
       LOCKET_MODE: ${LOCKET_MODE:-watch}
       LOCKET_SRC: /templates/secrets.env
       LOCKET_DST: /run/secrets/locket
+      LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     secrets:
-      - infisical_secret
+    - infisical_secret
     volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - stack-secrets:/run/secrets/locket
+    - ./secrets.env:/templates/secrets.env:ro
+    - stack-secrets:/run/secrets/locket
     healthcheck:
       test:
-        - CMD-SHELL
-        - "python3 /app/locket-shim.py --mode one-shot 2>&1 | grep -q 'resolved' || exit 1"
-      interval: 30s
-      timeout: 15s
-      retries: 3
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
+      interval: 10s
+      timeout: 5s
+      retries: 5
       start_period: 5s
     networks:
-      - cianfhoghlaim
-
+    - cianfhoghlaim
+    command:
+    - --mode=${LOCKET_MODE:-watch}
+    extra_hosts:
+    - host.docker.internal:host-gateway
   unsloth-serve:
     depends_on:
       locket:
         condition: service_healthy
     volumes:
-      - stack-secrets:/run/secrets/locket:ro
-
-  # Locket chmod init — belt-and-braces (the shim writes mode 644 but
-  # the unsloth container's entrypoint runs as root 0:0 so the chmod
-  # is just a safety net).
+    - stack-secrets:/run/secrets/locket:ro
   unsloth-serve-chmod-init:
     image: alpine:3.20
-    user: "0:0"
+    user: 0:0
     depends_on:
       locket:
         condition: service_healthy
     volumes:
-      - stack-secrets:/run/secrets/locket
-    entrypoint: ["/bin/sh", "-c"]
+    - stack-secrets:/run/secrets/locket
+    entrypoint:
+    - /bin/sh
+    - -c
     command:
-      - |
-        set -e
-        if [ -f /run/secrets/locket/secrets.env ]; then
-          chmod 644 /run/secrets/locket/secrets.env
-          echo "OK: /run/secrets/locket/secrets.env chmod'd to 644"
-        else
-          echo "ERROR: /run/secrets/locket/secrets.env not found"
-          exit 1
-        fi
-    restart: "no"
+    - "set -e\nif [ -f /run/secrets/locket/secrets.env ]; then\n  chmod 644 /run/secrets/locket/secrets.env\n  echo\
+      \ \"OK: /run/secrets/locket/secrets.env chmod'd to 644\"\nelse\n  echo \"ERROR: /run/secrets/locket/secrets.env\
+      \ not found\"\n  exit 1\nfi\n"
+    restart: 'no'
     networks:
-      - cianfhoghlaim
-
+    - cianfhoghlaim
 secrets:
   infisical_secret:
     file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
-
 volumes:
   stack-secrets:
     driver: local

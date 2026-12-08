@@ -34,7 +34,7 @@ node = "22"
 # changes. External infra tools (gh, cloudflared, gcloud, oci, sops, aqua,
 # zoxide) remain on `latest` per the dev-tooling-surfaces spec convention.
 python = "3.13"
-uv = "0.12.5"
+uv = "0.13.5"
 bun = "1.4.0"
 dagger = "0.21.1"
 # NOTE: mise cannot self-install via [tools] mise. Install mise 2026.8.10+
@@ -57,7 +57,6 @@ sops = "latest"
 # Package managers
 aqua = "latest"
 zoxide = "latest"
-opencode = "1.18.21"
 
 # OpenSpec (spec-driven change management).
 # NOT installed via mise — install once with:
@@ -415,7 +414,7 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac:teardown"
 [tasks."devops:pangolin:upgrade"]
 description = "DEVOPS pangolin upgrade — check the latest Pangolin version + print the changelog URL. Per the 2026-08-23-infra-pangolin-and-infisical-latest-v1 change."
 alias = ["pangolin:upgrade"]
-run = "bash -c 'echo \"=== Pangolin Latest Version ===\"; LATEST=$(curl -sS https://api.github.com/repos/fossorial-oath/Pangolin/releases/latest | grep tag_name | head -1 | cut -d\\\" -f4); echo \"Latest Pangolin: $LATEST\"; echo \"Local pangolin: $(pangolin --version 2>/dev/null || echo unknown)\"; echo \"Changelog: https://github.com/fossorial-oath/Pangolin/releases\"'"
+run = "bash -c 'echo \"=== Pangolin Latest Version ===\"; LATEST=$(curl -sS https://api.github.com/repos/fosrl/pangolin/releases/latest | grep tag_name | head -1 | cut -d\\\" -f4); echo \"Latest Pangolin: $LATEST\"; echo \"Local pangolin: $(pangolin --version 2>/dev/null || echo unknown)\"; echo \"Changelog: https://github.com/fosrl/pangolin/releases\"'"
 
 [tasks."devops:infisical:upgrade"]
 description = "DEVOPS infisical upgrade — check the latest Infisical version + print the changelog URL. Per the 2026-08-23-infra-pangolin-and-infisical-latest-v1 change."
@@ -1998,3 +1997,36 @@ run = "cd cloud/terraform && terraform apply -var-file=environments/biiep-hackat
 [tasks."gcp:runtime-check"]
 description = "Verify gcloud + terraform + project setup"
 run = "bash cloud/runtime-env-check.sh"
+
+# =============================================================================
+# LOCAL-FIRST BONNEAGAR, COMIC STACK (ISSUARR + CODEX) & COMIC INTEL HYDRATION
+# =============================================================================
+
+[tasks."devops:local:bootstrap"]
+description = "DEVOPS local bootstrap — Recover OrbStack, create networks, repair ~/.komodo-stacks symlinks, migrate stedding/comic_captures, build locket-shim v0.2.2 & install locket v0.18.0-rc.1"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/bootstrap-local-dev.sh && bun run iac/cli.ts bootstrap-locket-binary"
+
+[tasks."devops:local:up"]
+description = "DEVOPS local up — Start local Infisical (:8081) + local Komodo v2 Core (:9120) & OrbStack Periphery (:8120) on bunchloch"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/bootstrap-local-dev.sh && (cd stacks/infisical && docker compose --env-file .env.dev -f compose.yaml up -d) && (cd stacks/komodo && docker compose -f compose.yaml -f compose.dev.yaml up -d)"
+
+[tasks."devops:comics:up"]
+description = "DEVOPS comics up — Deploy Issuarr (stacks/mylar3 :8090) + Codex (stacks/codex :9810) with Locket sidecars and configure CBZ/ComicInfo/API settings"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/bootstrap-local-dev.sh && (cd stacks/mylar3 && docker compose -f compose.yaml -f sidecar.yaml up -d) && (cd stacks/codex && docker compose -f compose.yaml -f sidecar.yaml up -d) && ../.venv/bin/python3 stacks/mylar3/configure-mylar3.py"
+
+[tasks."devops:comics:hygiene"]
+description = "DEVOPS comics hygiene — Start on-demand CLU Comic Library Utilities (:5577) for CBR/PDF->CBZ conversion & archive repair"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar/stacks/clu && docker compose -f compose.yaml -f sidecar.yaml up -d"
+
+[tasks."devops:comics:sync-cbl"]
+description = "DEVOPS comics sync-cbl — Pull DieselTech/CBL-ReadingLists and sync CBL reading orders + Metron/ComicVine tags across Issuarr & Codex"
+run = '.venv/bin/python3 bonneagar/scripts/sync-cbl-and-metron.py "${@:-}"'
+
+[tasks."devops:pangolin:observability"]
+description = "DEVOPS pangolin observability — Reconcile Pangolin 1.18+ standalone health checks & alert rules"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:pangolin-observability "${@:-}"'
+
+[tasks."data:hydrate:comics"]
+description = "DATA hydrate comics — Run VLM series/creator attribution, colorist hex swatches, Codex/Issuarr catalog sync & Tuatha descriptors into DuckLake & LanceDB"
+alias = ["core:hydrate:comics"]
+run = '.venv/bin/python3 scripts/comic_intel_hydrate.py "${@:-}"'

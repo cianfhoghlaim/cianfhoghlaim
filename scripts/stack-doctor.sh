@@ -110,6 +110,17 @@ audit_stack() {
     fi
   fi
 
+  if [ "$has_sidecar" -eq 1 ]; then
+    if grep -q "^  main-service:" "$stack_path/sidecar.yaml" 2>/dev/null; then
+      echo "$name: sidecar.yaml still has placeholder main-service:" >> "$CRITICALS_FILE"
+      return
+    fi
+    if grep -q '\$\${INFISICAL_' "$stack_path/sidecar.yaml" 2>/dev/null; then
+      echo "$name: sidecar.yaml has double-dollar \$\${INFISICAL_*} literal escape" >> "$WARNINGS_FILE"
+      return
+    fi
+  fi
+
   if [ "$has_compose" -eq 1 ] && [ "$has_env" -eq 1 ]; then
     if command -v docker >/dev/null 2>&1; then
       # --no-env-resolution: runtime env_file paths like
@@ -119,6 +130,12 @@ audit_stack() {
       if ! docker compose -f "$stack_path/compose.yaml" --env-file "$stack_path/.env.example" config --quiet --no-env-resolution 2>/dev/null; then
         echo "$name: docker compose config --quiet failed" >> "$CRITICALS_FILE"
         return
+      fi
+      if [ "$has_sidecar" -eq 1 ]; then
+        if ! docker compose -f "$stack_path/compose.yaml" -f "$stack_path/sidecar.yaml" --env-file "$stack_path/.env.example" config --quiet --no-env-resolution 2>/dev/null; then
+          echo "$name: docker compose (compose.yaml + sidecar.yaml) config --quiet failed" >> "$CRITICALS_FILE"
+          return
+        fi
       fi
     fi
   fi

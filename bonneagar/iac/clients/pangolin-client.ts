@@ -12,6 +12,8 @@ import type {
   PangolinBlueprint,
   PangolinOlmClient,
   PangolinClientCert,
+  PangolinHealthCheck,
+  PangolinAlertRule,
 } from "../models/pangolin.ts";
 
 export class PangolinClient {
@@ -126,6 +128,51 @@ export class PangolinClient {
       { method: "DELETE", headers: { Authorization: `Bearer ${this.apiKey}` } },
     );
     if (!r.ok) throw new Error(`pangolin delete idp ${idpId} failed: ${r.status} ${await r.text()}`);
+  }
+  // Pangolin 1.18+ Cross-Organization Identity Provider Import
+  importIdpAcrossOrg(opts: { sourceOrgId: string; idpId: string; autoProvision?: boolean }) {
+    return this.call<{ data: { idp_id: string } }>(`/org/${this.orgId}/idp/import`, opts);
+  }
+
+  // -------------------------------------------------------------------------
+  // Pangolin 1.18+ Standalone Health Checks & Alert Rules
+  // -------------------------------------------------------------------------
+  listHealthChecks() {
+    return this.callGet<{ data: { healthChecks: PangolinHealthCheck[] } }>(
+      `/org/${this.orgId}/health-checks`,
+    );
+  }
+  createHealthCheck(opts: PangolinHealthCheck) {
+    return this.call<{ data: PangolinHealthCheck }>(
+      `/org/${this.orgId}/health-check`,
+      opts,
+    );
+  }
+  async deleteHealthCheck(id: number) {
+    const r = await fetch(`${this.base}/org/${this.orgId}/health-check/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${this.apiKey}` },
+    });
+    if (!r.ok) throw new Error(`pangolin delete health-check ${id} failed: ${r.status} ${await r.text()}`);
+  }
+
+  listAlertRules() {
+    return this.callGet<{ data: { alertRules: PangolinAlertRule[] } }>(
+      `/org/${this.orgId}/alert-rules`,
+    );
+  }
+  createAlertRule(opts: PangolinAlertRule) {
+    return this.call<{ data: PangolinAlertRule }>(
+      `/org/${this.orgId}/alert-rule`,
+      opts,
+    );
+  }
+  async deleteAlertRule(id: number) {
+    const r = await fetch(`${this.base}/org/${this.orgId}/alert-rule/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${this.apiKey}` },
+    });
+    if (!r.ok) throw new Error(`pangolin delete alert-rule ${id} failed: ${r.status} ${await r.text()}`);
   }
 
   // -----------------------------------------------------------------------

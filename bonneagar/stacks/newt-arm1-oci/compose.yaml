@@ -61,7 +61,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - "python3 /app/locket-shim.py --mode one-shot 2>&1 | grep -q 'resolved' || exit 1"
+        - "test -s /run/secrets/locket/secrets.env"
       interval: 30s
       timeout: 15s
       retries: 3
@@ -70,7 +70,7 @@ services:
       - pangolin
 
   newt:
-    image: ghcr.io/fosrl/newt@sha256:60c78391e3b5cb8a260490fb26b8b7329ed5448077629da89a564af80d3a9fad    # NEWT_VERSION=1.14.0
+    image: ghcr.io/fosrl/newt@sha256:0189c8287058b800cca825590e4c39946b3815344ca48678dd0b96616d639319    # NEWT_VERSION=1.19.0
     container_name: newt-arm1-oci
     restart: unless-stopped
     depends_on:

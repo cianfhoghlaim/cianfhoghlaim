@@ -1,0 +1,68 @@
+<!--
+  ClickHouse system-log tuning for the lakehouse dev profile.
+
+  ADDED 2026-11-04 (lakehouse-actual-recovery-v1).
+
+  Problem
+  lakehouse-clickhouse runs under a hard 1 CPU / 1G limit (compose.yaml
+  `deploy.resources.limits`). ClickHouse 25.8 unconditionally enables a large
+  set of system.* logging tables. On a 1 CPU box the MergeMutate executor
+  falls hopelessly behind replaying them, and the merge backlog saturates
+  the server so completely that even a trivial SELECT 1 blocks past the 5s
+  liveness-probe timeout:
+
+      MergeTreeBackgroundExecutor: Releasing background task runtime data
+      took 1590.077 seconds (> 60s), executor=MergeMutate,
+      storage=system.text_log
+
+  The container then sits at "unhealthy" indefinitely, which in turn keeps
+  the langfuse stack unhealthy (its migration step talks to ClickHouse) and
+  fails scripts/lakehouse/verify_bridge.py.
+
+  Fix
+  Disable the system logs that are pathological under a tight CPU budget and
+  that nothing in this stack reads. These are self-diagnostics for a
+  production box; on a 1 CPU dev/laptop profile they cost far more than they
+  return. trace_log and processors_profile_log in particular produce one row
+  per query per CPU thread per processing step; at 1 CPU that is pure
+  overhead.
+
+  NOTE: keep every comment in this file free of consecutive hyphens. XML
+  forbids a double hyphen inside a comment and Poco rejects the whole
+  config merge, so do not write one here even to describe the rule.
+-->
+<clickhouse>
+    <!-- Pathological per-query/per-thread logs: nothing in the lakehouse
+         or langfuse stacks reads these. -->
+    <trace_log remove="1"/>
+    <processors_profile_log remove="1"/>
+    <query_thread_log remove="1"/>
+    <asynchronous_insert_log remove="1"/>
+    <query_metric_log remove="1"/>
+    <query_views_log remove="1"/>
+    <session_log remove="1"/>
+    <text_log remove="1"/>
+    <latency_log remove="1"/>
+    <backup_log remove="1"/>
+    <blob_storage_log remove="1"/>
+    <crash_log remove="1"/>
+    <opentelemetry_span_log remove="1"/>
+    <asynchronous_metric_log remove="1"/>
+    <part_log remove="1"/>
+
+    <!-- Keep the log we do want, but cap retention so the MergeMutate
+         backlog cannot rebuild. -->
+    <query_log>
+        <ttl>event_date + INTERVAL 3 DAY DELETE</ttl>
+        <flush_interval_milliseconds>15000</flush_interval_milliseconds>
+    </query_log>
+
+    <!-- Give the merge pool a little more room than the ClickHouse default,
+         while staying inside the 1G limit. -->
+    <background_pool_size>4</background_pool_size>
+    <background_schedule_pool_size>4</background_schedule_pool_size>
+
+    <!-- Do not let a runaway SELECT pile up temporary parts and drive the
+         server back into the same wedged state. -->
+    <max_concurrent_queries>16</max_concurrent_queries>
+</clickhouse>

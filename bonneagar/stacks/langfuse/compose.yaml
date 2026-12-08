@@ -33,7 +33,7 @@ services:
   # The v4 server auto-migrates the v3 Postgres schema on first boot.
   # ---------------------------------------------------------------------------
   langfuse-worker:
-    image: langfuse/langfuse-worker:4
+    image: langfuse/langfuse-worker:4.7.0
     container_name: langfuse-worker
     restart: unless-stopped
     # Cross-project deps are managed by Komodo's [stack.depends_on] in
@@ -123,7 +123,7 @@ services:
   # Setting this to true skips the redundant check + lets the web server start.
   # ---------------------------------------------------------------------------
   langfuse-web:
-    image: langfuse/langfuse:4
+    image: langfuse/langfuse:4.7.0
     container_name: langfuse-web
     restart: unless-stopped
     # Cross-project deps are managed by Komodo's [stack.depends_on] in
@@ -203,7 +203,16 @@ services:
       LANGFUSE_INIT_USER_NAME: ${LANGFUSE_INIT_USER_NAME:-}
       LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:-}
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/public/health || exit 1"]
+      # FIXED 2026-11-04 (lakehouse-actual-recovery-v1): use 127.0.0.1, not
+      # localhost. The Next.js server binds IPv4 only (`0.0.0.0:3000`), while
+      # `localhost` resolves to ::1 first inside the container, so the probe
+      # got "Connection refused" on [::1]:3000 and the container sat
+      # unhealthy for days even though the app was serving 200s:
+      #   Connecting to localhost:3000 ([::1]:3000)
+      #   wget: can't connect to remote host: Connection refused
+      # while GET http://127.0.0.1:3000/api/public/health returned
+      # {"status":"OK","version":"4.16.0"}.
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/public/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3

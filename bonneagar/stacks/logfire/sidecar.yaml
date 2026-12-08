@@ -1,35 +1,46 @@
-# Logfire stack sidecar — Infisical Locket secret injection.
-# Injects LOGFIRE_TOKEN, LOGFIRE_PROJECT_NAME, LOGFIRE_ENVIRONMENT into
-# the otel/opentelemetry-collector-contrib container at runtime via a
-# shared tmpfs volume.
+# =============================================================================
+# logfire — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# =============================================================================
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /logfire
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     restart: unless-stopped
     container_name: cianfhoghlaim-logfire-locket
-    user: "65532"
+    user: '65532'
     cap_drop:
-      - ALL
+    - ALL
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
       interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     volumes:
-      - type: tmpfs
-        target: /run/secrets/locket
-        tmpfs:
-          mode: 0700
+    - type: tmpfs
+      target: /run/secrets/locket
+      tmpfs:
+        mode: 448
     env_file:
-      - ./secrets.env
+    - ./secrets.env
     networks:
-      - cianfhoghlaim
-
+    - cianfhoghlaim
+    command:
+    - --mode=${LOCKET_MODE:-watch}
+    extra_hosts:
+    - host.docker.internal:host-gateway
 networks:
   cianfhoghlaim:
     name: cianfhoghlaim

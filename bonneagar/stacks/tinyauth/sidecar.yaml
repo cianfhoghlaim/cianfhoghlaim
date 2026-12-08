@@ -1,18 +1,28 @@
 # =============================================================================
-# TINYAUTH - Locket sidecar config (Infisical provider)
+# tinyauth — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
 # =============================================================================
-# This file is the SECOND compose in the merge order; Komodo deploys with:
-#   docker compose -f compose.yaml -f sidecar.yaml up -d
-#
-# The Locket sidecar reads the resolved secrets from Infisical and writes
-# them to /run/secrets/locket/secrets.env. The Tinyauth container then
-# sources that file as its env_file. The 4 secret keys below are the
-# minimum Tinyauth v4 needs to authenticate users via Pocket ID.
-# =============================================================================
-
 services:
   locket:
     environment:
-      - INFISICAL_SECRET_PATH=/tinyauth
-      - LOCKET_FALLBACK_FILE=/run/secrets/locket/env-fallback.env
-      - INFISICAL_SECRET_KEYS=PROVIDERS_POCKETID_CLIENT_ID,PROVIDERS_POCKETID_CLIENT_SECRET
+      INFISICAL_SECRET_PATH: /tinyauth
+      LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      INFISICAL_SECRET_KEYS: PROVIDERS_POCKETID_CLIENT_ID,PROVIDERS_POCKETID_CLIENT_SECRET
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /tinyauth
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
+    command:
+    - --mode=${LOCKET_MODE:-watch}
+    extra_hosts:
+    - host.docker.internal:host-gateway
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s

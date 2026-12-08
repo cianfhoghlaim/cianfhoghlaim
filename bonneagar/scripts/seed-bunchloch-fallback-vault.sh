@@ -79,23 +79,42 @@ infisical_set openclaw/whatsapp_phone_number_id    ""
 infisical_set openclaw/teams_bot_token             ""
 infisical_set openclaw/otel_exporter_otlp_endpoint "$LANGFUSE_OTEL"
 
-echo "[3/3] writing 4 hermes secrets"
+echo "[3/5] writing 4 hermes secrets"
 infisical_set hermes/api_server_key              "$HERMES_API_KEY"
 infisical_set hermes/operator_pocket_id_subject  ""
 infisical_set hermes/openai_api_key              "$LITELLM_PLACEHOLDER"
 infisical_set hermes/otel_exporter_otlp_endpoint "$LANGFUSE_OTEL"
 
-# Write the bons-iac credential to the Komodo Periphery mount path
-mkdir -p /etc/komodo/secrets
-cat > /etc/komodo/secrets/infisical_secret <<EOF
-INFISICAL_CLIENT_ID=${CLIENT_ID}
-INFISICAL_CLIENT_SECRET=${CLIENT_SECRET}
-INFISICAL_PROJECT_ID=${PROJECT_ID}
-INFISICAL_URL=${INFISICAL_URL}
-INFISICAL_ENV=${ENV}
-EOF
-chmod 0600 /etc/komodo/secrets/infisical_secret
+MYLAR_API_KEY="${MYLAR_API_KEY:-$(openssl rand -hex 16)}"
+KOMODO_ONBOARDING_KEY="${KOMODO_ONBOARDING_KEY:-$(openssl rand -hex 24)}"
+
+echo "[4/5] writing comic stack secrets (mylar3 / codex / clu / komga / qbittorrent-gluetun)"
+infisical_set mylar3/api_key                     "$MYLAR_API_KEY"
+infisical_set mylar3/comicvine_api_key           "${COMICVINE_API_KEY:-}"
+infisical_set mylar3/metron_username             "${METRON_USERNAME:-}"
+infisical_set mylar3/metron_password             "${METRON_PASSWORD:-}"
+infisical_set codex/comicvine_api_key            "${COMICVINE_API_KEY:-}"
+infisical_set codex/metron_username              "${METRON_USERNAME:-}"
+infisical_set codex/metron_password              "${METRON_PASSWORD:-}"
+infisical_set codex/oidc_client_id               "${CODEX_OIDC_CLIENT_ID:-}"
+infisical_set codex/oidc_client_secret           "${CODEX_OIDC_CLIENT_SECRET:-}"
+infisical_set clu/comicvine_api_key              "${COMICVINE_API_KEY:-}"
+infisical_set komga/oidc_client_id               "${KOMGA_OIDC_CLIENT_ID:-}"
+infisical_set komga/oidc_client_secret           "${KOMGA_OIDC_CLIENT_SECRET:-}"
+infisical_set qbittorrent-gluetun/webui_password "${QBITTORRENT_PASSWORD:-adminadmin}"
+
+echo "[5/5] writing komodo v2 PKI & onboarding secrets"
+infisical_set komodo/onboarding_key              "$KOMODO_ONBOARDING_KEY"
+infisical_set komodo/webhook_secret              "$(openssl rand -hex 24)"
+
+# Write the bons-iac credential to ~/.locket/infisical_secret (if non-root) or /etc/komodo/secrets
+LOCKET_SECRET_DIR="${LOCKET_SECRET_DIR:-$HOME/.locket}"
+mkdir -p "$LOCKET_SECRET_DIR"
+chmod 0700 "$LOCKET_SECRET_DIR"
+if [ ! -s "$LOCKET_SECRET_DIR/infisical_secret" ]; then
+  printf '%s' "$CLIENT_SECRET" > "$LOCKET_SECRET_DIR/infisical_secret"
+  chmod 0600 "$LOCKET_SECRET_DIR/infisical_secret"
+fi
 
 echo ""
-echo "OK: 7 infisical + 10 openclaw + 4 hermes paths seeded under dev-baile/${ENV}"
-echo "OK: bons-iac credential written to /etc/komodo/secrets/infisical_secret (mode 0600)"
+echo "OK: infisical + openclaw + hermes + comic stack + komodo v2 paths seeded under dev-baile/${ENV}"

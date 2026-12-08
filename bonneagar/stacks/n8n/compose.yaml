@@ -5,7 +5,7 @@ services:
   # N8N — workflow automation + LLM pipelines
   # ---------------------------------------------------------------------------
   n8n:
-    image: docker.n8n.io/n8nio/n8n:1.94.1
+    image: docker.n8n.io/n8nio/n8n:2.45.3
     container_name: n8n
     restart: unless-stopped
     ports:
@@ -69,7 +69,7 @@ services:
   # N8N POSTGRES — workflow history, credentials, executions
   # ---------------------------------------------------------------------------
   n8n-postgres:
-    image: postgres:16-alpine
+    image: postgres:16.15-alpine3.23
     container_name: n8n-postgres
     restart: unless-stopped
     environment:
@@ -92,7 +92,7 @@ services:
   # N8N REDIS — queue mode (multi-worker scaling)
   # ---------------------------------------------------------------------------
   n8n-redis:
-    image: redis:7-alpine
+    image: redis:8.8.3-alpine
     container_name: n8n-redis
     restart: unless-stopped
     command:

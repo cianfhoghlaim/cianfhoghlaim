@@ -1,57 +1,59 @@
 # =============================================================================
-# Drop - Locket Sidecar Configuration
+# drop — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
 # =============================================================================
-# Use when you need file-based secrets or hot-reloading.
-#
-# USAGE:
-#   docker compose -f compose.yaml -f pangolin.yaml -f sidecar.yaml up -d
-# =============================================================================
-
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: drop-locket
     restart: unless-stopped
-    user: "65532:65532"
+    user: 65532:65532
     security_opt:
-      - no-new-privileges:true
+    - no-new-privileges:true
     cap_drop:
-      - ALL
+    - ALL
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
       OP_CONNECT_HOST: ${OP_CONNECT_HOST}
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /drop
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     command:
-      - "--provider=op-connect"
-      - "--connect.host=${OP_CONNECT_HOST}"
-      - "--connect.token-file=/run/secrets/op_token"
-      - "--map=/templates:/run/secrets/locket"
-      - "--mode=${LOCKET_MODE:-watch}"
+    - --provider=op-connect
+    - --connect.host=${OP_CONNECT_HOST}
+    - --connect.token-file=/run/secrets/op_token
+    - --map=/templates:/run/secrets/locket
+    - --mode=${LOCKET_MODE:-watch}
     secrets:
-      - op_token
+    - op_token
     volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - ${INFISICAL_FALLBACK_FILE}:/run/secrets/locket/env-fallback.env:ro
-      - drop-secrets:/run/secrets/locket
+    - ./secrets.env:/templates/secrets.env:ro
+    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+    - drop-secrets:/run/secrets/locket
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
       start_period: 5s
     networks:
-      - pangolin
-
+    - pangolin
+    extra_hosts:
+    - host.docker.internal:host-gateway
   drop:
     depends_on:
       locket:
         condition: service_healthy
     volumes:
-      - drop-secrets:/run/secrets/locket:ro
-
+    - drop-secrets:/run/secrets/locket:ro
 secrets:
   op_token:
     file: ${OP_CONNECT_TOKEN_FILE:-../../op_token}
-
 volumes:
   drop-secrets:
     driver: local
@@ -59,7 +61,6 @@ volumes:
       type: tmpfs
       device: tmpfs
       o: uid=65532,gid=65532,mode=700
-
 networks:
   pangolin:
     external: true

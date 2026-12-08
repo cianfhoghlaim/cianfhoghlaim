@@ -161,6 +161,12 @@ def _build_registry() -> dict[str, AgentWiring]:
             "statistics_agent",
             "Education metrics + benchmarking.",
         ),
+        (
+            "comic_scholarship_agent",
+            "agents.adk.comic_scholarship_agent",
+            "comic_scholarship_agent",
+            "Comic scholarship, VLM attribution, Issuarr/Codex CBL bridge & Tuatha design study.",
+        ),
     ]
 
     for name, module_path, attr, description in baseline_agents:

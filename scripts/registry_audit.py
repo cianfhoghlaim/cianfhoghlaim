@@ -41,7 +41,7 @@ _KNOWN_MODEL_KEYS: set[str] = {
     "qwen3-vl-30b-a3b", "qwen3-vl-4b", "qwen3-vl-8b", "qwen3.6-27b-mtp",
     "uccix-llama-3.1-8b", "uccix-llama2-13b", "uccix-mistral-24b",
     "unstract-api", "gemma-4-E2B", "gemma-4-E4B", "gemma-4-12B",
-    "gemma-4-26B-A4B",
+    "gemma-4-26B-A4B", "comic-scholarship-vlm",
     # Text LLM (LiteLLM M3 chokepoint + agent defaults)
     "kimi-k2.6", "glm-5.1", "minimax-m2.5", "mimo-v2.5",
     "deepseek-v4-flash", "minimax-m3",

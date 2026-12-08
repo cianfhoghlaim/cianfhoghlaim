@@ -1,0 +1,31 @@
+# =============================================================================
+# CODEX-BUNCHLOCH — Komodo v2 Stack Registration
+# =============================================================================
+# Primary Western comic library reader, DieselTech/Metron CBL sequence viewer,
+# Story Arc tag writer, OPDS v1.2 / OPDS-PSE streaming server, and Comicbox host.
+# =============================================================================
+
+[[stack]]
+name = "codex-bunchloch"
+description = "Codex Western comic server, CBL reader & OPDS-PSE streamer on bunchloch (:9810)"
+tags = [
+  "host:bunchloch",
+  "tier:media",
+  "type:comics",
+  "stack:codex",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/codex"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+auto_update = true
+poll_for_updates = true
+environment = """
+CODEX_PORT=9810
+COMICS_PATH=/Users/cianmacandeisigh/dev/stedding/comics
+CBL_PATH=/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists
+"""

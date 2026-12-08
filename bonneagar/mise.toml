@@ -1,11 +1,9 @@
-# bonneagar/ subproject — IaC + 89 Docker stacks + Komodo + Pangolin + Locket + Infisical
+# bonneagar/ subproject — IaC + Docker stacks + Komodo v2 + Pangolin EE + Locket + Infisical + Comic Stack
 # ---------------------------------------------------------------------------------
 # Inherits from the monorepo root mise.toml (tools, env, task_templates).
-# Subproject tasks: the devops:* namespace extensions (moved from root in the
-# 2026-08-22-mise-monorepo-mode-and-subprojects-v1 change).
 
 [tasks."devops:health"]
-description = "DEVOPS health — Komodo + Pangolin + Infisical state consistency (subproject task; expected to be run from inside bonneagar/)"
+description = "DEVOPS health — Komodo + Pangolin + Infisical state consistency"
 alias = ["iac:health", "iac-health"]
 run = "bun run iac:health ${@:-}"
 
@@ -32,8 +30,43 @@ run = "bun run iac:deploy ${@:-}"
 description = "DEVOPS teardown — Reverse of devops:bootstrap (requires --force)"
 run = "bun run iac:teardown ${@:-}"
 
-
 [tasks."devops:teardown-stack"]
-description = "DEVOPS teardown-stack — Per-host selective teardown of the 14-stack core 24/7 (per the 2026-08-21 openspec change). Requires --force."
+description = "DEVOPS teardown-stack — Per-host selective teardown (requires --force)"
 run = "bun run iac:teardown-stack ${@:-}"
 
+[tasks."devops:local:bootstrap"]
+description = "DEVOPS local bootstrap — Recover OrbStack, create networks, repair ~/.komodo-stacks symlinks, migrate stedding/comic_captures, build locket-shim v0.2.2 & install locket v0.18.0-rc.1"
+run = """
+bash scripts/bootstrap-local-dev.sh
+docker build -t ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2 -t ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1 -f locket-shim/Dockerfile locket-shim
+bun run iac/cli.ts bootstrap-locket-binary
+"""
+
+[tasks."devops:local:up"]
+description = "DEVOPS local up — Start local Infisical (:8081) + local Komodo v2 Core (:9120) & OrbStack Periphery (:8120) on bunchloch"
+run = """
+bash scripts/bootstrap-local-dev.sh
+cd stacks/infisical && docker compose --env-file .env.dev -f compose.yaml up -d
+cd ../komodo && docker compose -f compose.yaml -f compose.dev.yaml up -d
+"""
+
+[tasks."devops:comics:up"]
+description = "DEVOPS comics up — Deploy Issuarr (stacks/mylar3 :8090) + Codex (stacks/codex :9810) with Locket sidecars and configure CBZ/ComicInfo/API settings"
+run = """
+bash scripts/bootstrap-local-dev.sh
+cd stacks/mylar3 && docker compose -f compose.yaml -f sidecar.yaml up -d
+cd ../codex && docker compose -f compose.yaml -f sidecar.yaml up -d
+python3 ../mylar3/configure-mylar3.py || true
+"""
+
+[tasks."devops:comics:hygiene"]
+description = "DEVOPS comics hygiene — Start on-demand CLU Comic Library Utilities (:5577) for CBR/PDF->CBZ conversion & archive repair"
+run = "cd stacks/clu && docker compose -f compose.yaml -f sidecar.yaml up -d"
+
+[tasks."devops:comics:sync-cbl"]
+description = "DEVOPS comics sync-cbl — Pull DieselTech/CBL-ReadingLists and sync CBL reading orders + Metron/ComicVine tags across Issuarr & Codex"
+run = 'python3 scripts/sync-cbl-and-metron.py "${@:-}"'
+
+[tasks."devops:pangolin:observability"]
+description = "DEVOPS pangolin observability — Reconcile Pangolin 1.18+ standalone health checks & alert rules"
+run = 'bun run iac/cli.ts sync:pangolin-observability "${@:-}"'

@@ -1,102 +1,108 @@
 # =============================================================================
-# PANGOLIN — Locket Sidecar for Infisical Secret Injection
+# pangolin — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
 # =============================================================================
-# The Locket sidecar watches Infisical and writes resolved secrets to
-# /run/secrets/locket/secrets.env. Pangolin/Postgres/TinyAuth containers
-# source this file on startup to pick up SERVER_SECRET, POSTGRES_PASSWORD,
-# POSTGRES_CONNECTION_STRING, POCKETID_CLIENT_ID/SECRET.
-# =============================================================================
-
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     environment:
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENVIRONMENT:-dev}
+      INFISICAL_DEFAULT_PATH: ${INFISICAL_DEFAULT_PATH:-/pangolin}
+      LOCKET_CLIENT_SECRET_FILE: /run/secrets/infisical_secret
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     container_name: pangolin-locket
-    user: "65532:65532"
+    user: 65532:65532
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
     command:
-      - "--provider=infisical"
-      - "--infisical-client-id=${INFISICAL_CLIENT_ID}"
-      - "--infisical-client-secret=file:/run/secrets/infisical_secret"
-      - "--map=/templates:/run/secrets/locket"
-      - "--mode=${LOCKET_MODE:-watch}"
+    - --mode=watch
     secrets:
-      - infisical_secret
+    - infisical_secret
     volumes:
-      - ./secrets.env:/templates/secrets.env:ro
-      - ${INFISICAL_FALLBACK_FILE}:/run/secrets/locket/env-fallback.env:ro
-      - stack-secrets:/run/secrets/locket
+    - ./secrets.env:/templates/secrets.env:ro
+    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+    - stack-secrets:/run/secrets/locket
     extra_hosts:
-      - host.docker.internal:host-gateway
+    - host.docker.internal:host-gateway
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      test:
+      - CMD-SHELL
+      - test -s /run/secrets/locket/secrets.env
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 5s
     networks:
-      - pangolin
-
-  # Override pangolin to source secrets before starting
+    - pangolin
   pangolin:
     depends_on:
       locket:
         condition: service_healthy
       postgres:
         condition: service_healthy
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint:
+    - /bin/sh
+    - -c
     command:
-      - |
-        set -a
-        . /run/secrets/locket/secrets.env
-        set +a
-        exec npm run start
-    volumes:
-      - stack-secrets:/run/secrets/locket:ro
+    - 'set -a
 
-  # Override postgres to use secrets for password
+      . /run/secrets/locket/secrets.env
+
+      set +a
+
+      exec npm run start
+
+      '
+    volumes:
+    - stack-secrets:/run/secrets/locket:ro
   postgres:
     depends_on:
       locket:
         condition: service_healthy
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint:
+    - /bin/sh
+    - -c
     command:
-      - |
-        set -a
-        . /run/secrets/locket/secrets.env
-        set +a
-        exec docker-entrypoint.sh postgres
-    volumes:
-      - stack-secrets:/run/secrets/locket:ro
+    - 'set -a
 
-  # Override tinyauth to use secrets for PocketID OAuth
+      . /run/secrets/locket/secrets.env
+
+      set +a
+
+      exec docker-entrypoint.sh postgres
+
+      '
+    volumes:
+    - stack-secrets:/run/secrets/locket:ro
   tinyauth:
     depends_on:
       locket:
         condition: service_healthy
-    entrypoint: ["/bin/sh", "-c"]
+    entrypoint:
+    - /bin/sh
+    - -c
     command:
-      - |
-        set -a
-        . /run/secrets/locket/secrets.env
-        set +a
-        exec tinyauth
-    volumes:
-      - stack-secrets:/run/secrets/locket:ro
+    - 'set -a
 
+      . /run/secrets/locket/secrets.env
+
+      set +a
+
+      exec tinyauth
+
+      '
+    volumes:
+    - stack-secrets:/run/secrets/locket:ro
 secrets:
   infisical_secret:
-    file: ${INFISICAL_SECRET_FILE:-../../../../infisical_secret}
-
+    file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
 volumes:
   stack-secrets:
     driver: local
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
+      o: uid=65532,gid=65532,mode=755

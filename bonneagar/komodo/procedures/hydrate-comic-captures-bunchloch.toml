@@ -1,0 +1,19 @@
+# =============================================================================
+# HYDRATE-COMIC-CAPTURES-BUNCHLOCH — Komodo v2 Procedure
+# =============================================================================
+# Triggers the VLM + Google ADK + DuckLake + LanceDB comic capture hydration
+# pipeline over /Users/cianmacandeisigh/dev/stedding/comic_captures.
+# =============================================================================
+
+[[procedure]]
+name = "hydrate-comic-captures-bunchloch"
+description = "Hydrate comic_captures VLM attributions, hex palettes & Tuatha descriptors into DuckLake & LanceDB"
+tags = ["host:bunchloch", "tier:data", "type:comics-intel"]
+
+[[procedure.config.stage]]
+name = "Stage 1 — Ensure Comic Stack Services Ready"
+enabled = true
+executions = [
+  { execution.type = "DeployStack", execution.params.stack = "codex-bunchloch", enabled = true },
+  { execution.type = "DeployStack", execution.params.stack = "mylar3-bunchloch", enabled = true },
+]

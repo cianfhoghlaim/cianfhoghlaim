@@ -1,0 +1,12 @@
+# =============================================================================
+# codex — Pangolin private-resource route
+# =============================================================================
+pangolin:
+  private-resources:
+    codex:
+      name: Codex Comics
+      mode: http
+      full-domain: codex.cianfhoghlaim.ie
+      destination-port: 9810
+      protocol: http
+      roles[0]: Member

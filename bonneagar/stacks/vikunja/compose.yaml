@@ -5,7 +5,7 @@ services:
   # VIKUNJA — kanban + Gantt + lists + team sharing
   # ---------------------------------------------------------------------------
   vikunja:
-    image: vikunja/vikunja:1.0.0-rc2
+    image: vikunja/vikunja:2.7.1
     container_name: vikunja
     restart: unless-stopped
     environment:
@@ -46,7 +46,9 @@ services:
     ports:
       - "3456:3456"
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3456/health || exit 1"]
+      # vikunja 2.x images are shell-less (no /bin/sh, no wget) - use the
+      # binary's own healthcheck subcommand
+      test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -61,7 +63,7 @@ services:
   # VIKUNJA POSTGRES
   # ---------------------------------------------------------------------------
   vikunja-db:
-    image: postgres:16-alpine
+    image: postgres:16.15-alpine3.23
     container_name: vikunja-db
     restart: unless-stopped
     environment:

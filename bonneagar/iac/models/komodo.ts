@@ -23,6 +23,33 @@ export interface KomodoStack {
   file_paths: string[];
   environment: string; // "\nK=V\n" block
   tags: string[];
+  auto_update?: boolean;      // Komodo v2 digest-based Smart Auto-Updates
+  poll_for_updates?: boolean; // Komodo v2 digest polling
+}
+
+export interface KomodoOnboardingKey {
+  public_key?: string;
+  name?: string;
+  expires?: number;
+  tags?: string[];
+  privileged?: boolean;
+  copy_server?: string;
+  create_builder?: boolean;
+}
+
+export interface KomodoAction {
+  id?: string;
+  name: string;
+  description?: string;
+  config: {
+    file_contents: string;
+    arguments_format?: "key_value" | "json" | "yaml" | "toml";
+    arguments?: string;
+    schedule?: string;
+    schedule_enabled?: boolean;
+    webhook_enabled?: boolean;
+  };
+  tags?: string[];
 }
 
 export interface KomodoProcedure {
