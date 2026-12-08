@@ -1,4 +1,4 @@
-# Tasks — 2026-08-22-dagster-biiep-ireland-lc-materialization-v1
+# Tasks — 2026-08-22-dagster-biep-ireland-lc-materialization-v1
 
 ## 1. Inventory
 
@@ -30,8 +30,8 @@
 
 ## 5. openspec
 
-- [ ] 5.1 `openspec validate 2026-08-22-dagster-biiep-ireland-lc-materialization-v1 --strict`
-- [ ] 5.2 `openspec archive 2026-08-22-dagster-biiep-ireland-lc-materialization-v1 --yes`
+- [ ] 5.1 `openspec validate 2026-08-22-dagster-biep-ireland-lc-materialization-v1 --strict`
+- [ ] 5.2 `openspec archive 2026-08-22-dagster-biep-ireland-lc-materialization-v1 --yes`
 
 ## 6. Commit + push
 

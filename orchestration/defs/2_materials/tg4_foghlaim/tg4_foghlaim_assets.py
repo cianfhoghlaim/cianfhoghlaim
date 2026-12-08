@@ -100,7 +100,7 @@ BRIGHTCOVE_PLAYBACK_BASE = "https://edge.api.brightcove.com/playback/v1"
     group_name="1_ingestion_tg4_foghlaim",
     description="DLT ingestion: TG4.ie on-demand player catalog (8 genres + Bailiúcháin) via Brightcove Playback API",
 )
-def tg4_player_catalog(context: AssetExecutionContext) -> dict[str, Any]:
+def tg4_player_catalog(context) -> dict[str, Any]:
     """Materialise the TG4 player catalog into the DuckLake
     `cianfhoghlaim.tg4.player_shows` table.
 
@@ -144,7 +144,7 @@ def tg4_player_catalog(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="1_ingestion_tg4_foghlaim",
     description="DLT ingestion: Foghlaim.tg4.ie lesson catalog (3 levels × 11+ subjects) via Firecrawl + Brightcove + yt-dlp",
 )
-def foghlaim_lessons_catalog(context: AssetExecutionContext) -> dict[str, Any]:
+def foghlaim_lessons_catalog(context) -> dict[str, Any]:
     """Materialise the Foghlaim lessons catalog into the DuckLake
     `cianfhoghlaim.tg4.foghlaim_lessons` table.
 
@@ -191,7 +191,7 @@ def foghlaim_lessons_catalog(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="2_materials_tg4_foghlaim",
     description="S3 download: TG4 MP4 + VTT from Brightcove CDN → Garage S3 (gated behind TG4_DOWNLOAD_MEDIA=full)",
 )
-def tg4_video_downloads(context: AssetExecutionContext) -> dict[str, Any]:
+def tg4_video_downloads(context) -> dict[str, Any]:
     """Download the MP4 + VTT for every TG4 episode from the Brightcove
     CDN to the Garage S3 bucket `s3://garage/cianfhoghlaim/media/tg4/`.
 
@@ -233,7 +233,7 @@ def tg4_video_downloads(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="2_materials_tg4_foghlaim",
     description="Subtitle canonical: fetch the Brightcove text_tracks WebVTT for every episode → stedding/ingest_queue/tg4/<pid>.vtt",
 )
-def tg4_subtitle_canonical(context: AssetExecutionContext) -> dict[str, Any]:
+def tg4_subtitle_canonical(context) -> dict[str, Any]:
     """Fetch the canonical WebVTT subtitles from the Brightcove
     `text_tracks` endpoint for every TG4 episode.
 
@@ -272,7 +272,7 @@ def tg4_subtitle_canonical(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="3_model_lifecycle_tg4_foghlaim",
     description="v1 App materialisation: Tg4FoghlaimEmbedding → 4 LanceDB tables (tg4_segments, tg4_frame_captions, tg4_triples, tg4_quality_audits)",
 )
-def tg4_v1_embedding(context: AssetExecutionContext) -> dict[str, Any]:
+def tg4_v1_embedding(context) -> dict[str, Any]:
     """Materialise the `Tg4FoghlaimEmbedding` CocoIndex v1 App.
 
     The App reads from `cianfhoghlaim.tg4.player_shows` +
@@ -332,7 +332,7 @@ def tg4_v1_embedding(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="4_asset_generation_tg4_foghlaim",
     description="MotherDuck Dive summary: tg4_corpus_overview (KPIs + coverage + alignment metrics)",
 )
-def tg4_quality_audit_summary(context: AssetExecutionContext) -> dict[str, Any]:
+def tg4_quality_audit_summary(context) -> dict[str, Any]:
     """Materialise the MotherDuck Dive `tg4_corpus_overview` summary.
 
     Returns a dict with the 6 KPIs:

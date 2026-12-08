@@ -126,7 +126,7 @@ for entry in "${SPACES[@]}"; do
     "${HF}" upload "${full_slug}" "${stage}" "." \
         --repo-type space \
         --commit-message "Initial Space push (Build Small 2026 submission)" \
-        --commit-description "4 Celtic AI Spaces from cianfhoghlaim/kings_college_galway" \
+        --commit-description "4 Celtic AI Spaces from cianfhoghlaim/cianfhoghlaim" \
         2>&1 | sed 's/^/  /'
 
     echo "  -> DONE: ${full_slug}"

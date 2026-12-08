@@ -9,7 +9,7 @@ This Mega-3c change lands the **Marimo plane** + the **cross-package
 integration** that ties all 5 packages together:
 
 - The 4 stage Marimo dashboards (one per stage: LC + JC + A-Level + GCSE)
-- The `biiep_v3_dashboard_v2` collapse (the 7 tier dashboards share
+- The `biep_v3_dashboard_v2` collapse (the 7 tier dashboards share
   1 helper — -4,200 LOC)
 - The `_pep723_template.py` collapse (the 201 PEP 723 headers share
   1 template — -5,500 LOC)
@@ -43,7 +43,7 @@ integration surface + 18 ADDED spec requirements across 7 specs.
 | **A-Level** | `notebooks/20_england_alevel_pipeline_dashboard.py` (new, ~150 LOC) | +150 |
 | **GCSE** | `notebooks/20_england_gcse_pipeline_dashboard.py` (new, ~150 LOC) | +150 |
 
-Each stage dashboard uses the canonical `build_biep_v3_dashboard(jurisdiction=..., milestone=...)` helper from `notebooks/_shared/biiep_v3_dashboard_v2.py`.
+Each stage dashboard uses the canonical `build_biep_v3_dashboard(jurisdiction=..., milestone=...)` helper from `notebooks/_shared/biep_v3_dashboard_v2.py`.
 
 ### The `_pep723_template.py` collapse (Phase 1)
 
@@ -58,7 +58,7 @@ The template is at `notebooks/_shared/_pep723_template.py` and
 includes the canonical 9 dependencies (marimo, ibis, pandas, altair,
 pyarrow, anywidget, traitlets, duckdb, python-dotenv).
 
-### The `biiep_v3_dashboard_v2` collapse (Phase 2)
+### The `biep_v3_dashboard_v2` collapse (Phase 2)
 
 The 7 tier dashboards (19_ireland, 20_england, 21_sct_wls_ni, 22_crown,
 23_8_jurisdiction, 26_aistear, 27_primary) all share the same 8-cell
@@ -68,7 +68,7 @@ operator console. The v2 helper:
 |:--|:--|
 | 7 files × ~600 LOC = 4,200 LOC | 1 helper (~300 LOC) + 7 thin wrappers |
 
-The v2 helper at `notebooks/_shared/biiep_v3_dashboard_v2.py` exposes
+The v2 helper at `notebooks/_shared/biep_v3_dashboard_v2.py` exposes
 `build_biep_v3_dashboard(jurisdiction=..., milestone=...)` (parameterised).
 
 ### The cross-package integration surface (Phase 3-7)
@@ -86,7 +86,7 @@ The v2 helper at `notebooks/_shared/biiep_v3_dashboard_v2.py` exposes
 ### Phase 1: PEP 723 template collapse (Week 1)
 - 201 notebooks → 1 template + 201 thin notebooks (-5,500 LOC)
 
-### Phase 2: biiep_v3_dashboard_v2 collapse (Week 2)
+### Phase 2: biep_v3_dashboard_v2 collapse (Week 2)
 - 7 tier dashboards → 1 helper + 7 thin wrappers (-4,200 LOC)
 
 ### Phase 3: 4 stage Marimo dashboards (Weeks 3-4)

@@ -27,8 +27,8 @@ the deep-link target so existing book-marks still resolve).
 | `apps/.../routes/en/subjects/<subject>/{index,syllabus,exam-papers,marking-schemes,study-plan}.tsx` | 30 | NEW |
 | `convex/<subject>/{schema,createSession,getSession,updateSession,generateStudyPlan,discussExamPaper}.ts` | 36 | NEW |
 | `baml/education/web/<subject>_web.baml` | 6 | NEW |
-| `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-web-surface-v1/{proposal,tasks}.md` | 2 | NEW |
-| `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-web-surface-v1/specs/agentic-frontend-frameworks/spec.md` | 1 | MODIFIED (1 ADDED Requirement) |
+| `openspec/changes/2026-07-16-biep-v1-lc-per-subject-web-surface-v1/{proposal,tasks}.md` | 2 | NEW |
+| `openspec/changes/2026-07-16-biep-v1-lc-per-subject-web-surface-v1/specs/agentic-frontend-frameworks/spec.md` | 1 | MODIFIED (1 ADDED Requirement) |
 
 Total: **30 + 36 + 6 = 72 per-subject source files** + 3 openspec change files.
 

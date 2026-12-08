@@ -117,7 +117,7 @@ After both repos merge:
 
 ```bash
 # On bons IaC
-cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar
 
 # Phase 1: local canary
 bun run iac:bootstrap-control-plane-bunchloch
@@ -130,7 +130,7 @@ bun run iac:health
 # Expected: ✓ komodo + ✓ pangolin + ✓ infisical + ✓ newt + ✓ pocket-id + ✓ tinyauth
 
 # On openspec
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 openspec validate 2026-07-15-iac-ify-arm1-oci-control-plane-v1 --strict
 # Expected: Validation passes
 

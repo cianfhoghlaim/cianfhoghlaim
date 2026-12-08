@@ -29,7 +29,7 @@ reference but new BIEP coverage MUST be authored against this v3 spec.
 - `notebooks/{18-23}_*_pipeline_dashboard.py` — marimo dashboards
 - `motherduck/dives/` — MotherDuck Dives
 - `bonneagar/stacks/lakehouse/` — Garage + Lakekeeper + Lance-namespace stack
-- `orchestration/automation/biiep_daily_automation.py` — daily automation
+- `orchestration/automation/biep_daily_automation.py` — daily automation
 
 ## ADDED Requirements
 
@@ -133,7 +133,7 @@ The system SHALL run all 4 OCR/VLM paths on every BIEP v3 PDF:
 3. qwen3-vl-8b page-image VLM (via `BIEPV3ExtractStrong`)
 4. gemma-4-26B-A4B page-image VLM (via `BIEPV3Vision`)
 
-and SHALL run RAGAS `biiep_extraction_consensus` voting over the 4 outputs.
+and SHALL run RAGAS `biep_extraction_consensus` voting over the 4 outputs.
 
 #### Scenario: AQA GCSE Mathematics spec change re-runs the ensemble
 
@@ -197,4 +197,4 @@ MUST archive before M4 (England GCSE).
 - `infrastructure-stacks` — the 88-stack IaC catalogue (the lakehouse stack
   is canonical)
 - `agent-observability` — the MLflow + RAGAS + Langfuse observability
-  contract (RAGAS voting writes to `biiep_v3` experiment)
+  contract (RAGAS voting writes to `biep_v3` experiment)

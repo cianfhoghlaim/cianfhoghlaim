@@ -61,7 +61,7 @@ loads cleanly.
 Remove `from __future__ import annotations` (PEP 563 string-style annotations
 break the `@asset` runtime type-hint validator) from these 8 files:
 
-- `orchestration/defs/2_materials/biiep_v3/m0_foundation_assets.py`
+- `orchestration/defs/2_materials/biep_v3/m0_foundation_assets.py`
 - `orchestration/defs/2_materials/eu_multilingual/english_coverage_monitor.py`
 - `orchestration/defs/2_materials/eu_multilingual/irish_coverage_monitor.py`
 - `orchestration/defs/2_materials/eu_multilingual/language_alignment_mapper.py`

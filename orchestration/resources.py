@@ -5,6 +5,7 @@ All resource classes and instances are defined here to avoid circular imports.
 Both definitions.py and asset files should import from this module.
 """
 from __future__ import annotations
+from typing import Any as OpenAI
 
 import os
 from pathlib import Path
@@ -201,7 +202,7 @@ class LanceNamespaceResource(ConfigurableResource):
     tables (per the `bonneagar/stacks/lakehouse/lance-sidecar` stack).
 
     The canonical namespace is `cianhoghlaim`, with sub-namespaces
-    per jurisdiction (e.g. `cianhoghlaim.ireland.leaving_cycle.mathematics`).
+    per jurisdiction (e.g. `cianfhoghlaim.ireland.leaving_cycle.mathematics`).
 
     Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
     """
@@ -612,7 +613,7 @@ class AgenticCrawlerResource(ConfigurableResource):
         bb_proj = self.browserbase_project_id or os.getenv("BROWSERBASE_PROJECT_ID", "")
         if not fc_key or not bb_key or not bb_proj:
             raise ValueError("Crawler API keys not fully configured")
-        from dlt_sources.education.ireland.british_isles.education.agentic_discovery import AgenticCrawler
+        from dlt_sources.british_isles.republic_of_ireland.education.agentic_discovery import AgenticCrawler
         return AgenticCrawler(
             firecrawl_api_key=fc_key,
             browserbase_api_key=bb_key,

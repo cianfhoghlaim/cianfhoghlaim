@@ -179,7 +179,7 @@ def _default_text_llm_model() -> str:
         from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "default")
     except Exception:  # noqa: BLE001 — registry unavailable in dev
-        return "minimax-m3"
+        return "gemini-3.5-flash-aistudio"
 
 
 def _strong_text_llm_model() -> str:

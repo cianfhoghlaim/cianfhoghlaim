@@ -60,14 +60,14 @@ BAML_FUNCTIONS = (
 # Convex table file, Hono route module path, Dagster assets module).
 PIPELINE_MAP: dict[str, dict[str, str]] = {
     "welsh": {
-        "dlt": "dlt_sources.education.wales.british_isles.welsh_vernacular",
+        "dlt": "dlt_sources.british_isles.wales.education.welsh_vernacular",
         "cocoindex_app": "vernacular_welsh_embedding",
         "convex_file": "web/packages/db/convex/vernacular/welsh.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/welsh.ts",
         "dagster_assets": "orchestration.defs.2_materials.vernacular.welsh_assets",
     },
     "scottish_gaelic": {
-        "dlt": "dlt_sources.education.scotland.british_isles.scottish_gaelic_vernacular",
+        "dlt": "dlt_sources.british_isles.scotland.education.scottish_gaelic_vernacular",
         "cocoindex_app": "vernacular_scottish_gaelic_embedding",
         "convex_file": "web/packages/db/convex/vernacular/scottish_gaelic.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/scottish_gaelic.ts",
@@ -88,21 +88,21 @@ PIPELINE_MAP: dict[str, dict[str, str]] = {
         "dagster_assets": "orchestration.defs.2_materials.vernacular.cornish_assets",
     },
     "manx": {
-        "dlt": "dlt_sources.education.isle_of_man.british_isles.manx_vernacular",
+        "dlt": "dlt_sources.british_isles.isle_of_man.education.manx_vernacular",
         "cocoindex_app": "vernacular_manx_embedding",
         "convex_file": "web/packages/db/convex/vernacular/manx.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/manx.ts",
         "dagster_assets": "orchestration.defs.2_materials.vernacular.manx_assets",
     },
     "jersey_french": {
-        "dlt": "dlt_sources.education.jersey.british_isles.jersey_french_vernacular",
+        "dlt": "dlt_sources.british_isles.jersey.education.jersey_french_vernacular",
         "cocoindex_app": "vernacular_jersey_french_embedding",
         "convex_file": "web/packages/db/convex/vernacular/jersey_french.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/jersey_french.ts",
         "dagster_assets": "orchestration.defs.2_materials.vernacular.jersey_french_assets",
     },
     "guernsey_french": {
-        "dlt": "dlt_sources.education.guernsey.british_isles.guernsey_french_vernacular",
+        "dlt": "dlt_sources.british_isles.guernsey.education.guernsey_french_vernacular",
         "cocoindex_app": "vernacular_guernsey_french_embedding",
         "convex_file": "web/packages/db/convex/vernacular/guernsey_french.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/guernsey_french.ts",
@@ -128,12 +128,12 @@ def test_phase14_baml_extraction_functions_reachable():
 
 
 def test_phase14_welsh_dlt_source_importable():
-    from dlt_sources.education.wales.british_isles.welsh_vernacular import welsh_vernacular_source
+    from dlt_sources.british_isles.wales.education.welsh_vernacular import welsh_vernacular_source
     assert welsh_vernacular_source.name == "welsh_vernacular"
 
 
 def test_phase14_scottish_gaelic_dlt_source_importable():
-    from dlt_sources.education.scotland.british_isles.scottish_gaelic_vernacular import (
+    from dlt_sources.british_isles.scotland.education.scottish_gaelic_vernacular import (
         scottish_gaelic_vernacular_source,
     )
     assert scottish_gaelic_vernacular_source.name == "scottish_gaelic_vernacular"
@@ -154,21 +154,21 @@ def test_phase14_cornish_dlt_source_importable():
 
 
 def test_phase14_manx_dlt_source_importable():
-    from dlt_sources.education.isle_of_man.british_isles.manx_vernacular import (
+    from dlt_sources.british_isles.isle_of_man.education.manx_vernacular import (
         manx_vernacular_source,
     )
     assert manx_vernacular_source.name == "manx_vernacular"
 
 
 def test_phase14_jersey_french_dlt_source_importable():
-    from dlt_sources.education.jersey.british_isles.jersey_french_vernacular import (
+    from dlt_sources.british_isles.jersey.education.jersey_french_vernacular import (
         jersey_french_vernacular_source,
     )
     assert jersey_french_vernacular_source.name == "jersey_french_vernacular"
 
 
 def test_phase14_guernsey_french_dlt_source_importable():
-    from dlt_sources.education.guernsey.british_isles.guernsey_french_vernacular import (
+    from dlt_sources.british_isles.guernsey.education.guernsey_french_vernacular import (
         guernsey_french_vernacular_source,
     )
     assert guernsey_french_vernacular_source.name == "guernsey_french_vernacular"

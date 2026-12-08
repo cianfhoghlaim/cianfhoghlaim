@@ -3,7 +3,7 @@
 ## Step 1: Capture the pre-migration baseline (15 min)
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 uv run python dlt/common/cocoindex_v1_migrate.py --check-only 2>&1 \
   | tee /tmp/cocoindex-baseline.txt
 grep "FAIL" /tmp/cocoindex-baseline.txt | wc -l
@@ -65,7 +65,7 @@ comments to break the R2 audit regex:
 ## Step 3: Verify the 25 flows pass R1-R4 (30 min)
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 uv run python dlt/common/cocoindex_v1_migrate.py --check-only 2>&1 \
   | tee /tmp/cocoindex-post.txt
 
@@ -108,7 +108,7 @@ Create `openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1/`:
 ## Step 6: Validate + commit + push (10 min)
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 
 # 1. Validate the openspec change
 openspec validate 2026-07-13-cocoindex-v1-non-priority-flows-v1 --strict

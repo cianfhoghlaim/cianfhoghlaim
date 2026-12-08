@@ -1,4 +1,4 @@
-# defs.yaml — England BIEP pipeline (per the 2026-08-10-england-biiep-pipeline-v1 change)
+# defs.yaml — England BIEP pipeline (per the 2026-08-10-england-biep-pipeline-v1 change)
 #
 # Wires 6 asset groups (3 GCSE + 3 A-Level) for the 3 England boards.
 # Each group activates 43 (GCSE) or 49 (A-Level) CocoIndex Apps.

@@ -12,9 +12,9 @@
   - `package.json` (EDIT — add `iac:sync:sites` script)
 
 ```
-git -C kings_college_galway/bonneagar add iac/commands/sync-sites.ts iac/sources/discover-sites.ts stacks/newt/site.yaml iac/cli.ts iac/commands/bootstrap.ts package.json
-git -C kings_college_galway/bonneagar commit -m "feat(iac): sync-sites command — provision newt sites via Pangolin Integrations API"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add iac/commands/sync-sites.ts iac/sources/discover-sites.ts stacks/newt/site.yaml iac/cli.ts iac/commands/bootstrap.ts package.json
+git -C cianfhoghlaim/bonneagar commit -m "feat(iac): sync-sites command — provision newt sites via Pangolin Integrations API"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

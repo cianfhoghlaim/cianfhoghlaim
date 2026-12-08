@@ -18,7 +18,9 @@ persistent agent memory with multi-backend support (Cognee, Graphiti,
 LanceDB, FalkorDB, Memgraph). The full 419-line description that was here
 in the old `memory-systems` spec is in the skill
 [`.agents/skills/{cognee,graphiti,graphiti-core,lancedb,falkordb,memgraph}/SKILL.md`](../../.agents/skills/).
+
 ## Requirements
+
 ### Requirement: Multi-backend agent memory
 
 The system SHALL provide persistent agent memory across sessions using
@@ -399,6 +401,91 @@ row count. The CLI SHALL write a JSON health report to
   - `GET http://memgraph:7687`
 - **AND** the script SHALL write a JSON report to `stedding/memory-health/<utc-ts>.json`
 - **AND** the script SHALL exit 1 if any backend reports `not_healthy`
+
+### Requirement: skill-deprecation-cleanup
+
+DEPRECATED skill files in `.agents/skills/` MUST be redirect-only
+stubs (≤ 10 lines, frontmatter + 4-line body pointing to the
+canonical replacement). DEPRECATED skills MUST NOT contain stale
+content from the previous library version.
+
+#### Scenario: DEPRECATED skill file is a redirect-only stub
+
+- **WHEN** a skill file in `.agents/skills/*/SKILL.md` is marked
+  DEPRECATED in its frontmatter description
+- **THEN** the file MUST be ≤ 10 lines (frontmatter + 4-line body)
+- **AND** the body MUST contain a `Use the canonical replacement:`
+  line pointing to the canonical skill
+
+#### Scenario: lint-skill:deprecated-cleanup fails on stale DEPRECATED files
+
+- **WHEN** `mise run lint-skill:deprecated-cleanup` runs
+- **AND** any DEPRECATED skill file is > 50 lines
+- **THEN** the command MUST exit 1
+- **AND** the output MUST list each offending file with its line count
+
+#### Scenario: canonical skills unchanged after redirect
+
+- **WHEN** a DEPRECATED skill is replaced with a redirect stub
+- **THEN** the canonical replacement skill (`graphiti`, `dlt`,
+  `secrets-management`, etc.) MUST be unchanged
+- **AND** `mise run lint:skills` MUST still exit 0
+
+### Requirement: Certificate pipeline MUST cite at least one NCCA policy page per claim
+
+The Cianfhoghlaim agent-memory-systems capability MUST expose a
+certificate pipeline (`meaisinfhoghlaim/certificate/pipeline.py`)
+that produces an official-style Leaving Certificate (LC) or Junior
+Certificate (JC) certificate for a learner, grounded in the 5
+canonical NCCA policy PDFs at `data/ireland/ncca_policy/`.
+
+Per the 2026-09-01-cianfhoghlaim-nua-certificate-pipeline-v1 change
+(Phase 7 of the cianfhoghlaim-nua v6 era plan), every claim on
+every generated certificate MUST carry at least one
+`CertificationCitation` referencing a page from one of the 5 NCCA
+policy PDFs.
+
+The "UNOFFICIAL" banner MUST always be present (the certificate
+is never an NCCA-issued credential).
+
+#### Scenario: A learner requests a certificate
+
+- **WHEN** `run_certificate_pipeline(learner_id, learner_name, subject_slug, stage, lo_codes, ncca_policy_pdfs)` runs
+- **THEN** the response SHALL be a `CertificateRecord` with at least one `policy_citation` per `outcome` in the `outcomes` array
+- **AND** every `policy_citation` SHALL have a `source_pdf`, `page`, `quote`, and `relevance` field
+- **AND** the rendered PNG bytes SHALL be valid PNG (magic bytes `\x89PNG\r\n\x1a\n`)
+
+#### Scenario: The NCCA award descriptor coverage check
+
+- **WHEN** a certificate's `criteria.descriptor_vocabulary` is checked
+- **THEN** `check_award_descriptor_coverage(vocabulary)` SHALL return `(covered, total)` for the 5 canonical NCCA descriptors
+- **AND** `check_key_competency_coverage(competencies)` SHALL return `(covered, total)` for the 6 canonical NCCA Key Competencies (including Staying Well)
+
+### Requirement: Certificate pipeline MUST run 7 stages end-to-end (OSS-first)
+
+The Cianfhoghlaim agent-memory-systems capability MUST expose a
+7-stage certificate pipeline at `meaisinfhoghlaim/certificate/pipeline.py`
+that runs:
+
+1. `extract_certification_criteria` — BAML extraction
+2. `decompose_outcomes` — LO code decomposition
+3. `extract_exam_paper` — exam paper reference
+4. `search_official` — RAG over the 5 NCCA policy PDFs
+5. `generate_certificate_background` — OSS image generation
+   (flux_schnell or stdlib gradient fallback)
+6. `compose_certificate` — PIL-free text overlay
+7. `save_to_provenance` — Convex persistence
+
+The OSS-first implementation MUST work in lightweight container
+builds (no PIL / torch / transformers required at import time;
+they're only loaded lazily when the canonical backend is requested).
+
+#### Scenario: The pipeline runs end-to-end with stdlib-only
+
+- **WHEN** `run_certificate_pipeline(learner_id="learner-1", learner_name="Test", subject_slug="chemistry", stage="scoil_sinsearach", lo_codes=["LC-CHEM-LO-3.1"], ncca_policy_pdfs=[("SC-L1-L2-Programme-Statement.pdf", "Sample text...")])` runs
+- **THEN** the response SHALL be a `CertificateRecord` with `png_bytes` (valid PNG) and `pdf_bytes` (PDF placeholder)
+- **AND** the `criteria.stage` field SHALL equal the input `stage`
+- **AND** the `outcomes` array SHALL have at least one entry per LO code
 
 ## Cross-references
 

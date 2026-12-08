@@ -34,7 +34,7 @@ from dagster import (
     define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_ireland_jc_yearly_automation,
 )
 
@@ -135,9 +135,9 @@ IRELAND_JC_TOTAL_COHORTS = (
     ),
     automation_condition=make_ireland_jc_yearly_automation(),
 )
-def ireland_jc_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_jc_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all Ireland JC cohorts (88 rows)."""
-    from dlt_sources.education.ireland.british_isles.education.junior_cycle import (
+    from dlt_sources.british_isles.republic_of_ireland.education.junior_cycle import (
         ireland_junior_cycle_source,
     )
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
@@ -192,7 +192,7 @@ def ireland_jc_documents_ingested(context: AssetExecutionContext) -> dict[str, A
     ),
     automation_condition=make_ireland_jc_yearly_automation(),
 )
-def ireland_jc_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_jc_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for all Ireland JC cohorts."""
     try:
         from baml_client import b
@@ -244,7 +244,7 @@ def ireland_jc_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     ),
     automation_condition=make_ireland_jc_yearly_automation(),
 )
-def ireland_jc_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_jc_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all Ireland JC cohorts."""
     context.log.info(
         "ireland_jc_embeddings: %d Ireland JC cohorts to embed "

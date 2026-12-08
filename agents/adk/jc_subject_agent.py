@@ -45,7 +45,7 @@ jc_subject_agent = make_litellm_agent(
         "subjects: Mathematics, English, Gaeilge, Science, Geography, "
         "History, CSPE, SPHE."
     ),
-    model_alias="minimax",
+    model_alias=None,
     temperature=0.3,
     max_output_tokens=8192,
     instruction=(

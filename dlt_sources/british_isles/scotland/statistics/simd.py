@@ -132,7 +132,7 @@ def simd_source(max_pages: int = 50):
 
     @dlt.resource(
         name="interactive",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key=["url"],
     )
     def interactive():

@@ -155,10 +155,10 @@ export async function runBamlToTs(
  *   - baml_client/typescript/<area>/<stage>/<subject>/<types>.generated.ts
  *
  * For the v7 post-flattening canonical location, the BAML types live at
- *   baml_client/typescript/baml_client/<area>/<stage>/<subject>/...
+ *   baml_client_ts/baml_client/<area>/<stage>/<subject>/...
  */
 export function expectedEmittedFiles(row: SubjectRow): ReadonlyArray<string> {
-  const baseDir = "baml_client/typescript/baml_client";
+  const baseDir = "baml_client_ts/baml_client";
   const perStageDir = `${row.stage}/${row.subject}`;
   const prefix =
     row.subject.charAt(0).toUpperCase() +

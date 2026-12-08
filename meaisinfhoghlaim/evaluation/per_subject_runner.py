@@ -86,7 +86,7 @@ class PerSubjectRunner:
 
     def __init__(
         self,
-        mlflow_experiment: str = "biiep_v3",
+        mlflow_experiment: str = "biep_v3",
         mlflow_client: Any | None = None,
     ) -> None:
         self.mlflow_experiment = mlflow_experiment

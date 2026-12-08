@@ -137,7 +137,7 @@ asset (`leabharlann_email_full_stack_demo`).
 ### Requirement: Leabharlann Corpus Location (v4) — count correction
 
 The system SHALL expose the on-disk corpus at
-`/Users/cianmacandeisigh/dev/kings_college_galway/leabharlann/gemini_deep_research/`
+`/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/`
 with a document count of **31 + 57 + 54 + 47 + 24 + 12 = 225**
 across 6 subdirs (replacing the previous v4 figure of
 "12 + 45 + 11 + 20 + 8 + 120 = 216"). The `identity/` subdir
@@ -177,7 +177,7 @@ is set and SHALL fall back to the v4 default (with a
 
 #### Scenario: env-var override unblocks ingestion
 
-- **GIVEN** `AUTHOR_ARCHIVE_GEMINI_PATH=/Users/cianmacandeisigh/dev/kings_college_galway/leabharlann/gemini_deep_research`
+- **GIVEN** `AUTHOR_ARCHIVE_GEMINI_PATH=/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research`
   is set in `.env`
 - **WHEN** the `gemini_deep_research_source()` source runs
 - **THEN** it walks the override path and discovers 225 rows

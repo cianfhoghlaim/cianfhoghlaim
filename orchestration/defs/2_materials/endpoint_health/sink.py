@@ -80,7 +80,7 @@ class _EndpointHealthTranslator(DagsterDltTranslator):
     group_name="2_materials_endpoint_health",
     dagster_dlt_translator=_EndpointHealthTranslator(),
 )
-def endpoint_health_sink(context: AssetExecutionContext, dlt: DagsterDltResource):
+def endpoint_health_sink(context, dlt: DagsterDltResource):
     """Run the endpoint-health probe via the real dagster-dlt resource."""
     yield from dlt.run(context=context)
 

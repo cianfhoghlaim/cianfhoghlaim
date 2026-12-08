@@ -1016,7 +1016,7 @@ convention. **Includes 6 identified drift items**:
 | 9 | `2026-08-07-biep-v3-hardening-v1` | P1 hardening — 3 BAML clients, `JurisdictionPipelineBase` abstraction, DuckLake connection pool |
 | 10 | `2026-08-09-biep-v3-cross-cutting-docs-v1` | P3 cross-cutting — 4 `cross-repo-sync.md` files, 4 spec deltas, 4 mise task aliases, 3 new docs files |
 
-Other notable actives: `2026-08-01-biep-v3-dlt-jurisdiction-pipeline-bugfix-v1` (A1), `2026-08-01-bonneagar-iac-namespace-alignment-v1` (A2), `2026-08-01-biep-v3-iac-pangolin-hostnames-v1` (A3), `2026-08-02-biep-v3-changedetection-monitors-v1` (B2), `2026-08-02-biep-v3-motherduck-flights-v1` (B1), `2026-08-03-biep-v3-notebook-jurisdiction-dashboards-v1` (B5), `2026-08-03-biep-v3-orchestration-components-partitions-sensors-v1` (B3), `2026-08-03-biep-v3-web-app-routes-hono-endpoints-v1` (B4), `2026-08-04-lakehouse-storage-cleanup-v1`, `2026-08-04-skill-and-mcp-migration-v1`, `2026-08-05-marimo-wasm-and-cigrunners-v1`, `2026-08-05-official-media-biiep-v3-coverage-v1`, `2026-08-06-biep-v3-critical-path-fixes-v1`, `2026-08-08-biep-v3-production-readiness-v1`, `2026-08-12-biep-v3-motherduck-flights-v1`.
+Other notable actives: `2026-08-01-biep-v3-dlt-jurisdiction-pipeline-bugfix-v1` (A1), `2026-08-01-bonneagar-iac-namespace-alignment-v1` (A2), `2026-08-01-biep-v3-iac-pangolin-hostnames-v1` (A3), `2026-08-02-biep-v3-changedetection-monitors-v1` (B2), `2026-08-02-biep-v3-motherduck-flights-v1` (B1), `2026-08-03-biep-v3-notebook-jurisdiction-dashboards-v1` (B5), `2026-08-03-biep-v3-orchestration-components-partitions-sensors-v1` (B3), `2026-08-03-biep-v3-web-app-routes-hono-endpoints-v1` (B4), `2026-08-04-lakehouse-storage-cleanup-v1`, `2026-08-04-skill-and-mcp-migration-v1`, `2026-08-05-marimo-wasm-and-cigrunners-v1`, `2026-08-05-official-media-biep-v3-coverage-v1`, `2026-08-06-biep-v3-critical-path-fixes-v1`, `2026-08-08-biep-v3-production-readiness-v1`, `2026-08-12-biep-v3-motherduck-flights-v1`.
 
 ---
 
@@ -1024,7 +1024,7 @@ Other notable actives: `2026-08-01-biep-v3-dlt-jurisdiction-pipeline-bugfix-v1` 
 
 | Where | What is deferred | Marked as |
 |:--|:--|:--|
-| `openspec/changes/2026-08-05-official-media-biiep-v3-coverage-v1/proposal.md:26` | Side-loadable PWA / iOS / Android app (TanStack Start + PWA manifest + Tauri/Capacitor + `mise run pwa:dev` / `pwa:build`) | **"Phase 2"** |
+| `openspec/changes/2026-08-05-official-media-biep-v3-coverage-v1/proposal.md:26` | Side-loadable PWA / iOS / Android app (TanStack Start + PWA manifest + Tauri/Capacitor + `mise run pwa:dev` / `pwa:build`) | **"Phase 2"** |
 | `openspec/specs/british-isles-education-pipeline/spec.md:28,81,92` | Cross-nation extension beyond the 6 Irish LC priority subjects | **"deferred to v2"** |
 | `openspec/specs/agentic-frontend-frameworks/spec.md:195,248` | Mythology / historical-sources theming layer | "deferred to BIEP-v2" |
 | `openspec/specs/dagster-5-layer-component-architecture/spec.md:188` | `5_agent_ops/pipecat/` voice agent sub-folder | "INTENTIONALLY ABSENT (deferred to follow-on change)" |

@@ -114,16 +114,16 @@ def build_overview_cell(
     milestone: str | None,
     deferred: bool,
 ) -> Any:
-    """Build the Overview cell (P1 — wraps the `biiep_v3_overview` call).
+    """Build the Overview cell (P1 — wraps the `biep_v3_overview` call).
 
     Returns a `mo.md` widget that renders the jurisdiction-specific
     BIEP v3 overview markdown (per
-    `notebooks/_shared/area_shims/leaving_cert.py:biiep_v3_overview`).
+    `notebooks/_shared/area_shims/leaving_cert.py:biep_v3_overview`).
     """
-    from notebooks._shared.area_shims.leaving_cert import biiep_v3_overview
+    from notebooks._shared.area_shims.leaving_cert import biep_v3_overview
     import marimo as mo
 
-    md = biiep_v3_overview(jurisdiction)
+    md = biep_v3_overview(jurisdiction)
     if deferred:
         md += (
             "\n\n## Status\n\n"
@@ -543,7 +543,7 @@ def build_biep_v3_dashboard(
     Usage:
     ```python
     import marimo
-    from notebooks._shared.area_shims.biiep_v3_dashboard import (
+    from notebooks._shared.area_shims.biep_v3_dashboard import (
         build_biep_v3_dashboard,
     )
 

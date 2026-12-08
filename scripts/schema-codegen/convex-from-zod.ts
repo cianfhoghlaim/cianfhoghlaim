@@ -173,7 +173,7 @@ import type {
   ${typeName}Paper,
   ${typeName}MarkingScheme,
   ${typeName}Topics,
-} from "../../../../baml_client/typescript/baml_client/${row.stage}/${row.subject}/client";
+} from "../../../../baml_client_ts/baml_client/${row.stage}/${row.subject}/client";
 
 /**
  * The BAML-generated ${typeName}Payload type (the union of the 4 extraction

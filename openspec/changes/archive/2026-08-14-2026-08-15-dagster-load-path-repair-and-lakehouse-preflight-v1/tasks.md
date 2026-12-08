@@ -20,7 +20,7 @@ prior phase SHALL NOT start until the prior phase merges.
 - [ ] **B.4** Write `orchestration/defs/1_ingestion/curriculum/lc6/_layer/defs.yaml` (DefsFolderComponent mount)
 - [ ] **B.5** Rename 6 L1 LC6 sources: `1_ingestion/curriculum/lc6/{english,geography,chemistry,gaeilge,mathematics,computer_science}.yaml` → `defs.yaml`
 - [ ] **B.6** Rename 6 L2 grading sources: `2_materials/grading/{english,geography,chemistry,gaeilge,mathematics,computer_science}.yaml` → `defs.yaml`
-- [ ] **B.7** Rename 1 L2 OCR ensemble source: `2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.yaml` → `defs.yaml`
+- [ ] **B.7** Rename 1 L2 OCR ensemble source: `2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.yaml` → `defs.yaml`
 - [ ] **B.8** Write 4 L2 subdir mount points: `2_materials/embedding_pivot/_layer/defs.yaml`, `2_materials/england_education/comparators/_layer/defs.yaml`, `2_materials/england_education/aqa/_layer/defs.yaml`, `2_materials/lc_extraction/lc_subjects/_layer/defs.yaml`
 - [ ] **B.9** Run `dg check yaml` and confirm exit 0 (or run `bun run scripts/ccc_v1_search.py` if dg is unavailable)
 
@@ -57,7 +57,7 @@ prior phase SHALL NOT start until the prior phase merges.
   - 1_ingestion/law/ie/{piab,court_rules,legal_aid,courts,judgements} (5 new)
   - 1_ingestion/curriculum/lc6/{english,geography,chemistry,gaeilge,mathematics,computer_science} (6 new)
   - 2_materials/grading/{english,geography,chemistry,gaeilge,mathematics,computer_science} (6 new)
-  - 2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble (1 new)
+  - 2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble (1 new)
   - 3_model_lifecycle/cognify/* — marked manual-only badge
 - [ ] **F.5** Run `mise run biep:v3:m0` — confirm the BIEP foundation unblock completes (lakehouse smoke + BAML codegen + registry seed + Lance namespace creation)
 - [ ] **F.6** Run `mise run biep:v3:m1` — confirm the Ireland LC pipeline runs (12 cohorts, EN+GA; 3 asset checks pass)

@@ -92,9 +92,9 @@ if COCOINDEX_AVAILABLE:
         language: str
         filename: str
         chunk_index: int
-        text: str @cocoindex.fields["Caighdean-standardised text (Phase 1.6)"]
-        raw_text: str = "" @description("Original pre-standardisation text (Phase 1.6)")
-        caighdean_changes: int = 0 @description("Number of word-level changes applied by Caighdean (Phase 1.6)")
+        text: str
+        raw_text: str = ""
+        caighdean_changes: int = 0
         embedding: Annotated[NDArray, EMBEDDER]
 
     def _chunk_text(text: str, chunk_size: int = 512, overlap: int = 64) -> list[str]:

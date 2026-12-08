@@ -132,7 +132,7 @@ The system SHALL implement the canonical 5-phase pattern for every
 BIEP v3 cohort:
 
 1. **Phase A — Ingestion**: DLT sources land raw PDFs + scraped HTML into `s3://garage/cianfhoghlaim/<jurisdiction>/<stage>/<subject>/<language>/<year>/<file>.pdf` with snake_case metadata sidecar
-2. **Phase B — Extraction**: `EnsembledExtractor.extract()` runs the 4-path OCR ensemble (BAML/Docling + Unstract + qwen3-vl-8b + gemma-4-26B-A4B) + RAGAS `biiep_extraction_consensus` vote
+2. **Phase B — Extraction**: `EnsembledExtractor.extract()` runs the 4-path OCR ensemble (BAML/Docling + Unstract + qwen3-vl-8b + gemma-4-26B-A4B) + RAGAS `biep_extraction_consensus` vote
 3. **Phase C — Embedding**: per-jurisdiction CocoIndex v1 Apps chunk + embed via `BAAI/bge-m3` 1024-d multilingual embedder + write to LanceDB
 4. **Phase D — ibis logging**: 1 audit row per cohort in `cianfhoghlaim.education.<jurisdiction>._audit.daily_sync_status`
 5. **Phase E — Analytics**: marimo notebook renders the per-jurisdiction cohort matrix + MotherDuck Dive
@@ -213,7 +213,7 @@ The system MUST provide a Dagster sensor
    dedup with a 1-minute rolling window)
 3. Materialises a per-document `ocr_extraction/<document_id>` asset on
    receipt of a new event
-4. Triggers the downstream `biiep_v3_<jurisdiction>_materialize` asset
+4. Triggers the downstream `biep_v3_<jurisdiction>_materialize` asset
    chain (per the existing BIEP v3 ingestion DAG)
 5. Emits an OpenTelemetry span tagged with
    `dagster.sensor=ocr_completion, dagster.document_id=<doc-abc>` so
@@ -231,7 +231,7 @@ ocr_completion_sensor    ACTIVE  last_tick=14s ago  last_run="2026-07-31T12:34:5
 # New event arrives:
 [dagster-sensor] tick: 1 new event (document_id=doc-abc)
 [dagster-sensor] → ocr_extraction/doc-abc  (asset materialised)
-[dagster-sensor] → biiep_v3_ireland_lc5_materialize  (downstream triggered)
+[dagster-sensor] → biep_v3_ireland_lc5_materialize  (downstream triggered)
 [langfuse] trace=trace-def → span "dagster.sensor=ocr_completion, document_id=doc-abc"
 ```
 
@@ -342,7 +342,7 @@ The system SHALL run all 4 OCR/VLM paths on every BIEP v3 PDF:
 3. qwen3-vl-8b page-image VLM (via `BIEPV3ExtractStrong`)
 4. gemma-4-26B-A4B page-image VLM (via `BIEPV3Vision`)
 
-and SHALL run RAGAS `biiep_extraction_consensus` voting over the 4 outputs.
+and SHALL run RAGAS `biep_extraction_consensus` voting over the 4 outputs.
 
 #### Scenario: AQA GCSE Mathematics spec change re-runs the ensemble
 
@@ -505,7 +505,7 @@ chains per the `baml-schemas` spec added by Mega-6.
   `ExtractorFallback` (qwen3.7-plus via DashScope token plan)
 - **AND** the BAML Collector MUST record both attempts in
   `collector.last.calls` (2 entries)
-- **AND** the MLflow experiment `biiep_v3` MUST record both runs
+- **AND** the MLflow experiment `biep_v3` MUST record both runs
   with token usage metrics
 
 ### Requirement: Irish-language BAML client path
@@ -536,7 +536,7 @@ dedicated Irish-language model.
 The BIEP v3 lakehouse SHALL host 7 v1 CocoIndex flows (6 LC subjects +
 `government_circulars`) per the `british-isles-education-pipeline-v3`
 spec, plus the England priority factory (added by the
-`2026-08-10-england-biiep-pipeline-v1` change).
+`2026-08-10-england-biep-pipeline-v1` change).
 
 The England priority factory covers 3 GCSE boards (AQA / OCR / Edexcel)
 × ~43 subjects + 3 A-Level boards × ~49 subjects = 276 unwired
@@ -709,10 +709,10 @@ Per the openspec change `2026-08-23-uog-personal-archive-tertiary-modules-v1/`.
 - `openspec/changes/2026-07-30-biep-v3-sct-wls-ni-v1/` — Scotland + Wales + NI
 - `openspec/changes/2026-07-31-biep-v3-crown-dependencies-v1/` — Jersey + Guernsey + IoM
 - `openspec/changes/2026-08-13-biep-v3-filesystem-and-language-pipelines-v1/` — filesystem + language
-- `docs/agents/biiep-v3-systematic-download.md` — the canonical newcomer guide
-- `docs/agents/biiep-v3-quickstart.md` — the "first 30 minutes" guide
-- `docs/agents/biiep-v3-faq.md` — the canonical FAQ
-- `docs/agents/biiep-v3-baml-client.md` — how to invoke the 6 new Extract* functions from Python
-- `docs/agents/biiep-v3-storage-layout.md` — the DuckLake + Lance + MotherDuck layout
-- `docs/agents/biiep-v3-cron-schedule.md` — the 4-cadence scheduling policy in detail
-- `docs/agents/biiep-v3-bie-8-jurisdictions.md` — the 8-jurisdiction rollout + the 2 scanner domains
+- `docs/agents/biep-v3-systematic-download.md` — the canonical newcomer guide
+- `docs/agents/biep-v3-quickstart.md` — the "first 30 minutes" guide
+- `docs/agents/biep-v3-faq.md` — the canonical FAQ
+- `docs/agents/biep-v3-baml-client.md` — how to invoke the 6 new Extract* functions from Python
+- `docs/agents/biep-v3-storage-layout.md` — the DuckLake + Lance + MotherDuck layout
+- `docs/agents/biep-v3-cron-schedule.md` — the 4-cadence scheduling policy in detail
+- `docs/agents/biep-v3-bie-8-jurisdictions.md` — the 8-jurisdiction rollout + the 2 scanner domains

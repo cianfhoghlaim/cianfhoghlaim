@@ -2,8 +2,8 @@
 
 ## Phase 0 — Pre-flight + corpus + secrets bootstrap
 
-- [x] **0.1** — **Fix `AUTHOR_ARCHIVE_GEMINI_PATH` v4 path-resolution bug.** Done: `AUTHOR_ARCHIVE_GEMINI_PATH=/Users/cianmacandeisigh/dev/kings_college_galway/leabharlann/gemini_deep_research` added to `.infisical.env`. Verify with `uv run python -c "from cianfhoghlaim.pipelines.ingest._oideachais_dlt_sources.leabharlann.gemini_deep_research import DEFAULT_GEMINI_PATH; print(DEFAULT_GEMINI_PATH.exists())"` after `bun run secrets:init`.
-- [x] **0.2** — **Confirm the 225-PDF corpus is on disk.** `ls /Users/cianmacandeisigh/dev/kings_college_galway/leabharlann/gemini_deep_research/{culture,law,medical,politics,technology,other}/*.pdf | wc -l` returns 225. `identity/` is empty (0 files).
+- [x] **0.1** — **Fix `AUTHOR_ARCHIVE_GEMINI_PATH` v4 path-resolution bug.** Done: `AUTHOR_ARCHIVE_GEMINI_PATH=/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research` added to `.infisical.env`. Verify with `uv run python -c "from cianfhoghlaim.pipelines.ingest._oideachais_dlt_sources.leabharlann.gemini_deep_research import DEFAULT_GEMINI_PATH; print(DEFAULT_GEMINI_PATH.exists())"` after `bun run secrets:init`.
+- [x] **0.2** — **Confirm the 225-PDF corpus is on disk.** `ls /Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/{culture,law,medical,politics,technology,other}/*.pdf | wc -l` returns 225. `identity/` is empty (0 files).
 - [x] **0.3** — **Document the per-account IMAP credential setup** at `docs/email-inbox/account_credentials_setup.md` (covers Google App Passwords + Microsoft App Passwords + the OAuth fallback for accounts that block App Passwords).
 - [x] **0.4** — **Infisical bootstrap.** 13 vault refs appended to `.infisical.env` (1 env-var override + 4 mailcow base + 8 IMAP credentials). Run `bun run scripts/init-vault.ts` + `bun run secrets:init` to sync.
 - [ ] **0.5** — **Confirm Dagster + ADK + Langfuse + Lakehouse are reachable.** (post-deploy; skipped in pre-flight — will run after the bunchloch stack is deployed)

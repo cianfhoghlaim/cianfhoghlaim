@@ -19,7 +19,7 @@ import sys
 import warnings
 
 _legacy_mod_path = 'orchestration.defs.nui_federation'
-_legacy_backup_relpath = 'orchestration/defs/nui_federation.legacy.bak'
+_legacy_backup_relpath = 'orchestration/_legacy_impls/_nui_federation_legacy_impl.py'
 
 # Load the original module from the legacy backup file via
 # a manual `SourceFileLoader` (because the backup has a
@@ -47,7 +47,7 @@ _spec = importlib.util.spec_from_loader(
     _loader,
 )
 if _spec is None:
-    raise ImportError(f"Could not build module spec for {original_module_path}")
+    raise ImportError(f"Could not build module spec for {_legacy_mod_path}")
 _legacy_mod = importlib.util.module_from_spec(_spec)
 sys.modules[_legacy_mod_path] = _legacy_mod
 _loader.exec_module(_legacy_mod)

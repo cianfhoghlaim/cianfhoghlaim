@@ -48,7 +48,7 @@ def _normalize_irish_text(text: str) -> str:
         "⁊": "agus",  # Tironian et to word (optional)
         "7": "⁊",  # Common OCR confusion
         "'": "'",
-        "'": "'",
+        "\u2019": "'",
         """: '"',
         """: '"',
         "—": "-",

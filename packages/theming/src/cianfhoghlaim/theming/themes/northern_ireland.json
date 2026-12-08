@@ -1,0 +1,12 @@
+{
+  "slug": "ni",
+  "name": "Northern Ireland (CCEA / Gaeloideachas / Ulster-Scots)",
+  "primary": "#006B54",
+  "secondary": "#1D3557",
+  "surface": "#F7FAFC",
+  "languages": [
+    "en",
+    "ga",
+    "uls"
+  ]
+}

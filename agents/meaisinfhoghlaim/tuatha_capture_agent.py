@@ -95,7 +95,7 @@ def tuatha_capture_mark_event(name: str) -> dict:
 
 # -- Agent construction --------------------------------------------------------
 
-ADK_MODEL_KEY = model_for("text_llm", "default")  # → "minimax-m3"
+ADK_MODEL_KEY = model_for("text_llm", "default")  # → "gemini-3.5-flash-aistudio"
 
 INSTRUCTION = """You are the tuatha_capture_agent.
 

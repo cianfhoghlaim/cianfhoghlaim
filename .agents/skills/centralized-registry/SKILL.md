@@ -269,7 +269,7 @@ The canonical shared notebook helpers are:
 
 - `notebooks/_shared/marimo_patterns.py` — reusable v14 dashboard patterns
   and CLI/interactive execution helpers.
-- `notebooks/_shared/area_shims/biiep_v3_dashboard.py` — BIEP v3 dashboard
+- `notebooks/_shared/area_shims/biep_v3_dashboard.py` — BIEP v3 dashboard
   surface and area-specific shims.
 - `notebooks/_shared/ragas_gauge.py` — RAGAS evaluation gauge rendering.
 
@@ -411,7 +411,7 @@ Runs 4 OCR paths in parallel via `asyncio.gather`:
 | 4. **gemma4** | `gemma-4-26B-A4B` page-level image → JSON | Page images | Structured JSON |
 
 Each path output lands in its own per-jurisdiction DuckLake
-table. The RAGAS `biiep_extraction_consensus` metric then
+table. The RAGAS `biep_extraction_consensus` metric then
 votes the canonical row.
 
 **Webhook emission** (post-2026-08-15): on every successful
@@ -569,7 +569,7 @@ the BIEP v2 pipeline consumes.
 
 The `EnsembledExtractor` emits RAGAS-voted chunks after
 the 4-path consensus. The voting metric is
-`biiep_extraction_consensus` (registered in
+`biep_extraction_consensus` (registered in
 `scripts/ragas_metrics.py`). Each chunk carries:
 
 - `chunk_id` (UUID)

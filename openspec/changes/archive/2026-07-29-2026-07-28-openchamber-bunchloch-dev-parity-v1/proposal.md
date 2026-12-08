@@ -33,7 +33,7 @@ accidental public port.
   and `OPENCODE_SKIP_START=true`, so OpenChamber never starts a bundled
   OpenCode daemon in this environment.
 - Mount the host repository at the identical absolute path
-  `/Users/cianmacandeisigh/dev/kings_college_galway` inside the container.
+  `/Users/cianmacandeisigh/dev/cianfhoghlaim` inside the container.
 - Keep host OpenCode sessions and MCP configuration behind the external server;
   verification must prove that existing sessions are visible and that the
   enabled MCP list is non-empty/expected.

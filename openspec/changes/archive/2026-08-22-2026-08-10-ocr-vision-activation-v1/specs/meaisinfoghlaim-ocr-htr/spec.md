@@ -6,17 +6,17 @@
 
 The system SHALL invoke 4 paths in parallel via `asyncio.gather()` for every incoming PDF row in the `lc5_<subject>_scanned_pdfs_ingested` asset.
 
-**WHEN** the `biiep_ocr_ensemble` Dagster asset materializes with at least 1 scanned PDF row from `lc5_<subject>_scanned_pdfs_ingested`
+**WHEN** the `biep_ocr_ensemble` Dagster asset materializes with at least 1 scanned PDF row from `lc5_<subject>_scanned_pdfs_ingested`
 **THEN** the 4-path ensemble SHALL fire all 4 calls in parallel within `asyncio.gather()`
 **AND** the asset body SHALL return `{rows_landed: N, ragas_passed: bool, ragas_score: float, voted_path: str}` where N >= 1
-**AND** the `biiep_ocr_ensemble_ragas_check` asset check SHALL pass when `ragas_score >= 0.70`
+**AND** the `biep_ocr_ensemble_ragas_check` asset check SHALL pass when `ragas_score >= 0.70`
 
 #### Scenario: Ensemble processes a scanned PDF via all 4 paths
 
-- **WHEN** the operator runs `dagster asset materialize --select biiep_ocr_ensemble`
+- **WHEN** the operator runs `dagster asset materialize --select biep_ocr_ensemble`
 - **AND** `md:cianfhoghlaim.bronze.ireland_leaving_cert.lc5_documents` has at least 1 row where `is_scanned=True`
 - **THEN** the asset materializes with `rows_landed >= 1`
-- **AND** the `biiep_ocr_ensemble_ragas_check` asset check passes
+- **AND** the `biep_ocr_ensemble_ragas_check` asset check passes
 
 #### Scenario: Ensemble returns ragas_passed=True when no scanned PDFs exist
 

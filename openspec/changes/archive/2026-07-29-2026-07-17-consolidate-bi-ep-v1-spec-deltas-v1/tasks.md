@@ -32,12 +32,12 @@
 > | R1 (part 1) | `All 6 LC subjects have working filesystem DLT source` (line 420) | `2026-07-10-wire-english-lc5-and-resolve-ie-duplicates-v1` |
 > | R1 (part 2) | `No duplicate DLT source files (curriculum_source.py deleted)` (line 471) | `2026-07-10-wire-english-lc5-and-resolve-ie-duplicates-v1` |
 > | R2 | `Phase 1.1 English lc5 wiring verified complete (2026-07-13)` (line 674) | `2026-07-13-biep-v1-phase-1-1-english-wiring-v1` |
-> | R3 | `Per-subject NCCA syllabus ingestion + BAML extraction (6 BIEP v1 LC subjects)` (line 290) | `2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1` |
+> | R3 | `Per-subject NCCA syllabus ingestion + BAML extraction (6 BIEP v1 LC subjects)` (line 290) | `2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1` |
 > | R4 (part 1) | `All 7 lc_extraction/*.baml files use v0.212+ canonical `field Type` whitespace syntax` (line 395) | `2026-07-13-fix-baml-50-out-of-scope-errors-v1` |
 > | R4 (part 2) | `MarkingPoint classes are uniquely named per BAML file` (line 758) | `2026-07-13-baml-final-cleanup-v1` |
 > | R5 | `BIEP v1 Phase 6 — 6 per-subject marimo notebooks` (line 776) | `2026-07-13-biep-v1-phases-6-7-unblock-v1` |
 > | R6 | `BIEP v1 Phase 7 — Daily MotherDuck lc_pdf_sync_flight` (line 846) | `2026-07-13-biep-v1-phases-6-7-unblock-v1` |
-> | R7 | `Per-subject marking scheme + exam paper ingestion + interactive grading (6 BIEP v1 LC subjects)` (line 191) | `2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1` |
+> | R7 | `Per-subject marking scheme + exam paper ingestion + interactive grading (6 BIEP v1 LC subjects)` (line 191) | `2026-07-16-biep-v1-lc-per-subject-marking-grading-v1` |
 >
 > The R-group structure (R0–R7) is a new framing that this change
 > would have introduced — the canonical content exists under the

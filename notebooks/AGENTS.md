@@ -106,7 +106,7 @@ is directly under `notebooks/`.
 | `LITELLM_BASE_URL` constant | P3 | `http://litellm.cianfhoghlaim.ie/v1` (configurable via `CIANFHOGHLAIM_LITELLM_BASE_URL`) |
 | `RAGAS_PASS_THRESHOLD` constant | P5 | `0.70` (the canonical BIEP v3 pass threshold) |
 
-### `notebooks/_shared/area_shims/biiep_v3_dashboard.py` (~622 LOC, 26 symbols)
+### `notebooks/_shared/area_shims/biep_v3_dashboard.py` (~622 LOC, 26 symbols)
 | Function | Purpose |
 |:--|:--|
 | `build_biep_v3_dashboard(jurisdiction, milestone, deferred)` | R2 — collapses the open-coded 8-cell BIEP v3 surface into a single composable function. Returns the 7-tab operator console. |
@@ -127,7 +127,7 @@ is directly under `notebooks/`.
 
 ### `notebooks/_shared/area_shims/leaving_cert.py` (311 LOC)
 The canonical BIEP v3 operator surface (per the 2026-08-13 BIEP v3 change):
-- `biiep_v3_overview(jurisdiction)` — markdown string for the Overview cell
+- `biep_v3_overview(jurisdiction)` — markdown string for the Overview cell
 - `BIEP_V3_OPERATOR_COMMANDS` — tuple of strings for the Commands cell
 - `BIEP_V3_CRON_SCHEDULE` — tuple of dicts for the Schedule cell
 
@@ -204,7 +204,7 @@ The 5 canonical CLI flags are:
 | `notebooks/_shared/schema.py` | The 5 introspection helpers |
 | `notebooks/_shared/db.py` | The ibis-first connect helpers |
 | `notebooks/_shared/marimo_patterns.py` | The 22 marimo v14 R1+R3+P1-P6 helpers |
-| `notebooks/_shared/area_shims/biiep_v3_dashboard.py` | The R2/R3 BIEP v3 8-cell builder |
+| `notebooks/_shared/area_shims/biep_v3_dashboard.py` | The R2/R3 BIEP v3 8-cell builder |
 | `notebooks/_shared/area_shims/leaving_cert.py` | The canonical BIEP v3 operator surface |
 | `notebooks/_shared/ragas_gauge.py` | The P5 RAGASGaugeWidget anywidget |
 | `notebooks/00_control_panel.py` | The 5-tab deployment control panel |

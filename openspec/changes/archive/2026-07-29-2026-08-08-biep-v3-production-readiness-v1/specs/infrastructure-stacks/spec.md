@@ -22,7 +22,7 @@ The system SHALL have:
 
 - **WHEN** `evaluate_ensemble(real_extraction_result)` runs
 - **THEN** the RAGAS score SHALL reflect actual extraction quality
-- **AND** MLflow experiment name SHALL be `"biiep_v3"`
+- **AND** MLflow experiment name SHALL be `"biep_v3"`
 
 #### Scenario: PDF → BAML → DuckLake → CocoIndex chain
 

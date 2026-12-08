@@ -11,7 +11,7 @@ PROJECT_ID = os.environ.get("INFISICAL_PROJECT_ID", "")
 CLIENT_ID = os.environ.get("INFISICAL_LOCKET_CLIENT_ID", "")
 CLIENT_SECRET = os.environ.get("INFISICAL_LOCKET_CLIENT_SECRET", "")
 API_URL = os.environ.get("INFISICAL_API_URL", "http://localhost:8081/api")
-ENV_PATH = "/Users/cianmacandeisigh/dev/kings_college_galway/bonneagar/stacks/lakehouse/.env.dev"
+ENV_PATH = "/Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/stacks/lakehouse/.env.dev"
 
 
 def get_access_token():

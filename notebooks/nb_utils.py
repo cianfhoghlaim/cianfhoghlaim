@@ -5,7 +5,7 @@
 - ``notebooks._shared.marimo_patterns`` (R1 + P1-P6 helpers —
   ``setup_biep_registry_header``, ``llm_chat_with_prompts``,
   ``cli_argparser_biep``, ``LITELLM_BASE_URL``, etc.)
-- ``notebooks._shared.area_shims.biiep_v3_dashboard``
+- ``notebooks._shared.area_shims.biep_v3_dashboard``
   (R2 + R3 — ``build_biep_v3_dashboard(jurisdiction, milestone, deferred)``)
 - ``notebooks._shared.db`` (the ibis-first connect helper —
   ``connect_md``, ``connect_local``, ``connect_local_lakehouse``, etc.)
@@ -80,7 +80,7 @@ ROOT = Path(
         str(
             Path.home()
             / "dev"
-            / "kings_college_galway"
+            / "cianfhoghlaim"
             / "cianfhoghlaim"
             / "leaving_certificate"
         ),

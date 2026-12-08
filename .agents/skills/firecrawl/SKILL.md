@@ -20,6 +20,27 @@ inputs:
 
 Use this skill when the task is "use Firecrawl" in any form — either integrating it into application code, or as a one-off research tool. The skill picks the right sub-skill for the job.
 
+## Firecrawl MCP v3 Architecture
+
+Per the [Firecrawl MCP v3 Changelog](https://www.firecrawl.dev/changelog/firecrawl-mcp-v3) (Nov 2026):
+
+- **3,000+ Tools with Automatic Provider Waterfalls**: Massive tool surface across Alexandria providers with intelligent fallback waterfalls.
+- **60x Higher Rate Limits & 4x More Usage**: Enhanced throughput and capacity for multi-agent and intensive extraction workflows.
+- **Subtasks for Parallel Work**: Agents can spawn subtasks to execute complex, multi-source scraping and research concurrently.
+- **Streamable HTTP & Cloud Transport**:
+  - Remote endpoint: `https://mcp.firecrawl.dev/v2/mcp` (pass `Authorization: Bearer <FIRECRAWL_API_KEY>` or use keyless free tier)
+  - OAuth browser sign-in: `https://mcp.firecrawl.dev/v2/mcp-oauth`
+  - Local stdio package: `firecrawl-mcp@latest` via `bunx` / `npx` (Node `>=22.0.0`)
+
+### Harness Configurations
+
+- **Antigravity** (`~/.gemini/config/mcp_config.json`, `.gemini/settings.json`, `.gemini/mcp.json`):
+  - Local runner: `bunx -y firecrawl-mcp@latest` with `${FIRECRAWL_API_KEY}`
+  - Remote endpoint: `https://mcp.firecrawl.dev/v2/mcp`
+- **OpenCode** (`opencode.json`):
+  - Remote server (`type: "remote"`): `https://mcp.firecrawl.dev/v2/mcp` with `Authorization: Bearer {env:FIRECRAWL_API_KEY}`
+  - Local server (`type: "local"`): `bunx -y firecrawl-mcp@latest` with `{env:FIRECRAWL_API_KEY}`
+
 ## Sub-skill routing
 
 Default toward the most specific sub-skill:

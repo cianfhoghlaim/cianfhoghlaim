@@ -17,6 +17,7 @@ IdGenerator() for stable IDs across re-runs.
 Query helper: `await search_agents(query, kind="agent", mode=None, limit=10)`.
 """
 from __future__ import annotations
+from datetime import datetime
 
 import json
 import os

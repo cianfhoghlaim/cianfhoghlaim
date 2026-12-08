@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cianchosaint"
+version = "0.1.0"
+description = "British Isles defence / policing / intelligence-oversight open-source data platform"
+readme = "README.md"
+license = { text = "BUSL-1.1 (per LICENSE.md)" }
+requires-python = ">=3.13,<3.15"
+authors = [
+    { name = "Cian Pierce Lyons", email = "cianfhoghlaim@users.noreply.github.com" },
+]
+keywords = [
+    "british-isles",
+    "defence",
+    "policing",
+    "intelligence-oversight",
+    "osint",
+    "dlt",
+    "baml",
+    "dagster",
+    "cocoindex",
+    "motherduck",
+    "ducklake",
+    "lancedb",
+    "tanstack-start",
+    "convex",
+    "ag-ui",
+    "copilotkit",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Government",
+    "License :: Other/Proprietary License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Sociology :: Law Enforcement",
+]
+
+dependencies = [
+    # BIEP data platform deps (per openspec/changes/2026-09-26-biep-data-platform-deps-bump-v1/
+    # Stage 3 of the package-version-drift saga). All caret ranges so bugfixes auto-flow.
+    "dlt[duckdb]>=1.30,<2.0",
+    "dagster>=1.13,<2.0",
+    "dagster-dlt>=0.29,<1.0",
+    "dagster-dbt>=0.29,<1.0",
+    "baml-py>=0.223,<1.0",
+    "cocoindex>=1.2.0,<2.0",
+    "lancedb>=0.42.0,<1.0",
+    "duckdb>=1.5.5",
+    "litellm>=1.102,<2.0",
+    "pydantic>=2.10.0",
+    "structlog>=25.0.0",
+    "pyyaml>=6.0.0",
+    "langfuse>=4.7.0,<5.0",
+    # google-adk unpinned in cianchosaint (per the BIEP deps bump
+    # openspec — Stage 3). When needed, bump to >=2.9.0,<3.0 in Stage 6.
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.12.0",
+    "mypy>=1.15.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "DTZ", "T10", "EM", "RET", "SIM", "PTH", "ERA"]
+ignore = ["E501", "B008"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unused_ignores = true
+warn_return_any = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cianchosaint"]
+
+# -----------------------------------------------------------------------------
+# Cross-repo Python source map — REMOVED per Q24 of the bootstrap-v2 plan.
+#
+# Cianchosaint is a STANDALONE iteration of the project. It does NOT
+# consume any files from Cianfhoghlaim at runtime. The relevant
+# Cianfhoghlaim assets (DLT sources + BAML schemas + CocoIndex flows +
+# agents framework + web framework + IaC stacks + skills) are wholesale-
+# copied into Cianchosaint via the
+# `openspec/changes/cianchosaint-repo-bootstrap-v2` openspec change,
+# then renamed to the cianchosaint namespace and refactored for the
+# defence / policing / intelligence-oversight domain.
+#
+# This file intentionally has NO [tool.uv.sources] section.
+# -----------------------------------------------------------------------------
+
+# [tool.uv.sources] removed — Cianchosaint is standalone (Q24)

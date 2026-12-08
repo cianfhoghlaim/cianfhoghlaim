@@ -48,9 +48,9 @@ files (which would have been ~720 LOC of near-identical code).
 
 | File | Status | Lines |
 |:--|:--|--:|
-| `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1/proposal.md` | NEW | this file |
-| `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1/tasks.md` | NEW | step-by-step recap |
-| `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1/specs/meaisinfhoghlaim-agent-frameworks/spec.md` | NEW (1 ADDED Requirement) | the per-subject workflow handlers contract |
+| `openspec/changes/2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1/proposal.md` | NEW | this file |
+| `openspec/changes/2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1/tasks.md` | NEW | step-by-step recap |
+| `openspec/changes/2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1/specs/meaisinfhoghlaim-agent-frameworks/spec.md` | NEW (1 ADDED Requirement) | the per-subject workflow handlers contract |
 | `agents/tuatha/_workflow_handlers.py` | NEW | the 3 shared async dispatcher functions + the dataclass attacher |
 | `agents/tuatha/wiring.py` | MODIFIED | +3 Callable fields on `WireSubjectAgent` |
 | `agents/tuatha/math_agent.py` | MODIFIED | +3 math handlers + dataclass attachment |
@@ -210,7 +210,7 @@ The 4 verification gates:
       each).
 - [x] Functional smoke test: `math_agent.make_study_plan_handler`
       returns a 3-week lectionary with the expected schema.
-- [x] `openspec validate 2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1 --strict`
+- [x] `openspec validate 2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1 --strict`
       passes.
 - [x] Committed + pushed to `origin/pick-4-biep-v1` (NOT `main`).
 

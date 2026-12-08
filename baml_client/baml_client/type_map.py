@@ -85,8 +85,14 @@ type_map = {
     "types.AdaptiveQuestion": types.AdaptiveQuestion,
     "stream_types.AdaptiveQuestion": stream_types.AdaptiveQuestion,
 
+    "types.AdjacentContext": types.AdjacentContext,
+    "stream_types.AdjacentContext": stream_types.AdjacentContext,
+
     "types.AdjectiveComparison": types.AdjectiveComparison,
     "stream_types.AdjectiveComparison": stream_types.AdjectiveComparison,
+
+    "types.Advisor": types.Advisor,
+    "stream_types.Advisor": stream_types.Advisor,
 
     "types.AimsExpectations": types.AimsExpectations,
     "stream_types.AimsExpectations": stream_types.AimsExpectations,
@@ -109,17 +115,8 @@ type_map = {
     "types.AistearPrincipleSimple": types.AistearPrincipleSimple,
     "stream_types.AistearPrincipleSimple": stream_types.AistearPrincipleSimple,
 
-    "types.AlbaniaHealthGuidance": types.AlbaniaHealthGuidance,
-    "stream_types.AlbaniaHealthGuidance": stream_types.AlbaniaHealthGuidance,
-
-    "types.AlbaniaStatute": types.AlbaniaStatute,
-    "stream_types.AlbaniaStatute": stream_types.AlbaniaStatute,
-
-    "types.AlbaniaSubjectCurriculum": types.AlbaniaSubjectCurriculum,
-    "stream_types.AlbaniaSubjectCurriculum": stream_types.AlbaniaSubjectCurriculum,
-
-    "types.AmericasJurisdictionMetadata": types.AmericasJurisdictionMetadata,
-    "stream_types.AmericasJurisdictionMetadata": stream_types.AmericasJurisdictionMetadata,
+    "types.AlgorithmComplexity": types.AlgorithmComplexity,
+    "stream_types.AlgorithmComplexity": stream_types.AlgorithmComplexity,
 
     "types.AnamParticle": types.AnamParticle,
     "stream_types.AnamParticle": stream_types.AnamParticle,
@@ -147,6 +144,9 @@ type_map = {
 
     "types.AnimationVisualGrammar": types.AnimationVisualGrammar,
     "stream_types.AnimationVisualGrammar": stream_types.AnimationVisualGrammar,
+
+    "types.AnnotatedLearningGraph": types.AnnotatedLearningGraph,
+    "stream_types.AnnotatedLearningGraph": stream_types.AnnotatedLearningGraph,
 
     "types.ApiChange": types.ApiChange,
     "stream_types.ApiChange": stream_types.ApiChange,
@@ -205,26 +205,11 @@ type_map = {
     "types.AssessmentStructure": types.AssessmentStructure,
     "stream_types.AssessmentStructure": stream_types.AssessmentStructure,
 
+    "types.AssetPrompt": types.AssetPrompt,
+    "stream_types.AssetPrompt": stream_types.AssetPrompt,
+
     "types.AssignmentBrief": types.AssignmentBrief,
     "stream_types.AssignmentBrief": stream_types.AssignmentBrief,
-
-    "types.AustraliaEducationDocument": types.AustraliaEducationDocument,
-    "stream_types.AustraliaEducationDocument": stream_types.AustraliaEducationDocument,
-
-    "types.AustraliaLawDocument": types.AustraliaLawDocument,
-    "stream_types.AustraliaLawDocument": stream_types.AustraliaLawDocument,
-
-    "types.AustraliaMedicineDocument": types.AustraliaMedicineDocument,
-    "stream_types.AustraliaMedicineDocument": stream_types.AustraliaMedicineDocument,
-
-    "types.AustriaHealthGuidance": types.AustriaHealthGuidance,
-    "stream_types.AustriaHealthGuidance": stream_types.AustriaHealthGuidance,
-
-    "types.AustriaStatute": types.AustriaStatute,
-    "stream_types.AustriaStatute": stream_types.AustriaStatute,
-
-    "types.AustriaSubjectCurriculum": types.AustriaSubjectCurriculum,
-    "stream_types.AustriaSubjectCurriculum": stream_types.AustriaSubjectCurriculum,
 
     "types.Author": types.Author,
     "stream_types.Author": stream_types.Author,
@@ -238,14 +223,8 @@ type_map = {
     "types.Award": types.Award,
     "stream_types.Award": stream_types.Award,
 
-    "types.BelgiumHealthGuidance": types.BelgiumHealthGuidance,
-    "stream_types.BelgiumHealthGuidance": stream_types.BelgiumHealthGuidance,
-
-    "types.BelgiumStatute": types.BelgiumStatute,
-    "stream_types.BelgiumStatute": stream_types.BelgiumStatute,
-
-    "types.BelgiumSubjectCurriculum": types.BelgiumSubjectCurriculum,
-    "stream_types.BelgiumSubjectCurriculum": stream_types.BelgiumSubjectCurriculum,
+    "types.BailoModel": types.BailoModel,
+    "stream_types.BailoModel": stream_types.BailoModel,
 
     "types.BendingSubdiscipline": types.BendingSubdiscipline,
     "stream_types.BendingSubdiscipline": stream_types.BendingSubdiscipline,
@@ -256,41 +235,26 @@ type_map = {
     "types.BilingualText": types.BilingualText,
     "stream_types.BilingualText": stream_types.BilingualText,
 
-    "types.BilingualTextEnGa": types.BilingualTextEnGa,
-    "stream_types.BilingualTextEnGa": stream_types.BilingualTextEnGa,
-
     "types.BilingualTextIsles": types.BilingualTextIsles,
     "stream_types.BilingualTextIsles": stream_types.BilingualTextIsles,
-
-    "types.BilingualTextQuebec": types.BilingualTextQuebec,
-    "stream_types.BilingualTextQuebec": stream_types.BilingualTextQuebec,
 
     "types.BilingualTextRootPdf": types.BilingualTextRootPdf,
     "stream_types.BilingualTextRootPdf": stream_types.BilingualTextRootPdf,
 
+    "types.BioProcess": types.BioProcess,
+    "stream_types.BioProcess": stream_types.BioProcess,
+
+    "types.BiologyLearningOutcome": types.BiologyLearningOutcome,
+    "stream_types.BiologyLearningOutcome": stream_types.BiologyLearningOutcome,
+
+    "types.BiologySyllabus": types.BiologySyllabus,
+    "stream_types.BiologySyllabus": stream_types.BiologySyllabus,
+
     "types.BlogPostMetadata": types.BlogPostMetadata,
     "stream_types.BlogPostMetadata": stream_types.BlogPostMetadata,
 
-    "types.BosniaAndHerzegovinaHealthGuidance": types.BosniaAndHerzegovinaHealthGuidance,
-    "stream_types.BosniaAndHerzegovinaHealthGuidance": stream_types.BosniaAndHerzegovinaHealthGuidance,
-
-    "types.BosniaAndHerzegovinaStatute": types.BosniaAndHerzegovinaStatute,
-    "stream_types.BosniaAndHerzegovinaStatute": stream_types.BosniaAndHerzegovinaStatute,
-
-    "types.BosniaAndHerzegovinaSubjectCurriculum": types.BosniaAndHerzegovinaSubjectCurriculum,
-    "stream_types.BosniaAndHerzegovinaSubjectCurriculum": stream_types.BosniaAndHerzegovinaSubjectCurriculum,
-
     "types.BoundingBox": types.BoundingBox,
     "stream_types.BoundingBox": stream_types.BoundingBox,
-
-    "types.BrazilEducationDocument": types.BrazilEducationDocument,
-    "stream_types.BrazilEducationDocument": stream_types.BrazilEducationDocument,
-
-    "types.BrazilLawDocument": types.BrazilLawDocument,
-    "stream_types.BrazilLawDocument": stream_types.BrazilLawDocument,
-
-    "types.BrazilMedicineDocument": types.BrazilMedicineDocument,
-    "stream_types.BrazilMedicineDocument": stream_types.BrazilMedicineDocument,
 
     "types.Breakdown": types.Breakdown,
     "stream_types.Breakdown": stream_types.Breakdown,
@@ -298,14 +262,11 @@ type_map = {
     "types.BridgeEdge": types.BridgeEdge,
     "stream_types.BridgeEdge": stream_types.BridgeEdge,
 
-    "types.BulgariaHealthGuidance": types.BulgariaHealthGuidance,
-    "stream_types.BulgariaHealthGuidance": stream_types.BulgariaHealthGuidance,
+    "types.BritishArmyDoctrinePublication": types.BritishArmyDoctrinePublication,
+    "stream_types.BritishArmyDoctrinePublication": stream_types.BritishArmyDoctrinePublication,
 
-    "types.BulgariaStatute": types.BulgariaStatute,
-    "stream_types.BulgariaStatute": stream_types.BulgariaStatute,
-
-    "types.BulgariaSubjectCurriculum": types.BulgariaSubjectCurriculum,
-    "stream_types.BulgariaSubjectCurriculum": stream_types.BulgariaSubjectCurriculum,
+    "types.BritishIslesCurriculumProvenance": types.BritishIslesCurriculumProvenance,
+    "stream_types.BritishIslesCurriculumProvenance": stream_types.BritishIslesCurriculumProvenance,
 
     "types.BusinessMarkingScheme": types.BusinessMarkingScheme,
     "stream_types.BusinessMarkingScheme": stream_types.BusinessMarkingScheme,
@@ -316,6 +277,15 @@ type_map = {
     "types.CBATask": types.CBATask,
     "stream_types.CBATask": stream_types.CBATask,
 
+    "types.CCEAMarkingScheme": types.CCEAMarkingScheme,
+    "stream_types.CCEAMarkingScheme": stream_types.CCEAMarkingScheme,
+
+    "types.CCEASyllabusSpec": types.CCEASyllabusSpec,
+    "stream_types.CCEASyllabusSpec": stream_types.CCEASyllabusSpec,
+
+    "types.CSLearningGraph": types.CSLearningGraph,
+    "stream_types.CSLearningGraph": stream_types.CSLearningGraph,
+
     "types.CaliforniaOChoice": types.CaliforniaOChoice,
     "stream_types.CaliforniaOChoice": stream_types.CaliforniaOChoice,
 
@@ -324,18 +294,6 @@ type_map = {
 
     "types.CaliforniaOGradeProfile": types.CaliforniaOGradeProfile,
     "stream_types.CaliforniaOGradeProfile": stream_types.CaliforniaOGradeProfile,
-
-    "types.CanadaEducationDocument": types.CanadaEducationDocument,
-    "stream_types.CanadaEducationDocument": stream_types.CanadaEducationDocument,
-
-    "types.CanadaLawDocument": types.CanadaLawDocument,
-    "stream_types.CanadaLawDocument": stream_types.CanadaLawDocument,
-
-    "types.CanadaMedicineDocument": types.CanadaMedicineDocument,
-    "stream_types.CanadaMedicineDocument": stream_types.CanadaMedicineDocument,
-
-    "types.CanadianProvinceDocument": types.CanadianProvinceDocument,
-    "stream_types.CanadianProvinceDocument": stream_types.CanadianProvinceDocument,
 
     "types.CandidatePDF": types.CandidatePDF,
     "stream_types.CandidatePDF": stream_types.CandidatePDF,
@@ -351,6 +309,12 @@ type_map = {
 
     "types.CanuintTranscription": types.CanuintTranscription,
     "stream_types.CanuintTranscription": stream_types.CanuintTranscription,
+
+    "types.CaseParty": types.CaseParty,
+    "stream_types.CaseParty": stream_types.CaseParty,
+
+    "types.CellEquivalent": types.CellEquivalent,
+    "stream_types.CellEquivalent": stream_types.CellEquivalent,
 
     "types.CelticAssetRecord": types.CelticAssetRecord,
     "stream_types.CelticAssetRecord": stream_types.CelticAssetRecord,
@@ -394,6 +358,9 @@ type_map = {
     "types.CertificationCitation": types.CertificationCitation,
     "stream_types.CertificationCitation": stream_types.CertificationCitation,
 
+    "types.ChangeEvent": types.ChangeEvent,
+    "stream_types.ChangeEvent": stream_types.ChangeEvent,
+
     "types.CharacterRelationship": types.CharacterRelationship,
     "stream_types.CharacterRelationship": stream_types.CharacterRelationship,
 
@@ -403,47 +370,20 @@ type_map = {
     "types.ChemSubjectDiscriminator": types.ChemSubjectDiscriminator,
     "stream_types.ChemSubjectDiscriminator": stream_types.ChemSubjectDiscriminator,
 
-    "types.ChemistryGrade": types.ChemistryGrade,
-    "stream_types.ChemistryGrade": stream_types.ChemistryGrade,
-
     "types.ChemistryInvestigationReport": types.ChemistryInvestigationReport,
     "stream_types.ChemistryInvestigationReport": stream_types.ChemistryInvestigationReport,
 
-    "types.ChemistryKCWeight": types.ChemistryKCWeight,
-    "stream_types.ChemistryKCWeight": stream_types.ChemistryKCWeight,
+    "types.ChemistryLearningGraph": types.ChemistryLearningGraph,
+    "stream_types.ChemistryLearningGraph": stream_types.ChemistryLearningGraph,
 
-    "types.ChemistryMarkingQuestion": types.ChemistryMarkingQuestion,
-    "stream_types.ChemistryMarkingQuestion": stream_types.ChemistryMarkingQuestion,
-
-    "types.ChemistryMarkingRationale": types.ChemistryMarkingRationale,
-    "stream_types.ChemistryMarkingRationale": stream_types.ChemistryMarkingRationale,
+    "types.ChemistryLearningOutcome": types.ChemistryLearningOutcome,
+    "stream_types.ChemistryLearningOutcome": stream_types.ChemistryLearningOutcome,
 
     "types.ChemistryMarkingScheme": types.ChemistryMarkingScheme,
     "stream_types.ChemistryMarkingScheme": stream_types.ChemistryMarkingScheme,
 
-    "types.ChemistryMarkingSection": types.ChemistryMarkingSection,
-    "stream_types.ChemistryMarkingSection": stream_types.ChemistryMarkingSection,
-
-    "types.ChemistryMarksBreakdown": types.ChemistryMarksBreakdown,
-    "stream_types.ChemistryMarksBreakdown": stream_types.ChemistryMarksBreakdown,
-
-    "types.ChemistryStepMark": types.ChemistryStepMark,
-    "stream_types.ChemistryStepMark": stream_types.ChemistryStepMark,
-
-    "types.ChemistryStudyMilestone": types.ChemistryStudyMilestone,
-    "stream_types.ChemistryStudyMilestone": stream_types.ChemistryStudyMilestone,
-
-    "types.ChemistryStudyWeek": types.ChemistryStudyWeek,
-    "stream_types.ChemistryStudyWeek": stream_types.ChemistryStudyWeek,
-
-    "types.ChemistryWebExamPaperDiscussionResponse": types.ChemistryWebExamPaperDiscussionResponse,
-    "stream_types.ChemistryWebExamPaperDiscussionResponse": stream_types.ChemistryWebExamPaperDiscussionResponse,
-
-    "types.ChemistryWebMarkingSchemeExplanationResponse": types.ChemistryWebMarkingSchemeExplanationResponse,
-    "stream_types.ChemistryWebMarkingSchemeExplanationResponse": stream_types.ChemistryWebMarkingSchemeExplanationResponse,
-
-    "types.ChemistryWebStudyPlanResponse": types.ChemistryWebStudyPlanResponse,
-    "stream_types.ChemistryWebStudyPlanResponse": stream_types.ChemistryWebStudyPlanResponse,
+    "types.ChemistrySyllabus": types.ChemistrySyllabus,
+    "stream_types.ChemistrySyllabus": stream_types.ChemistrySyllabus,
 
     "types.CircularExtraction": types.CircularExtraction,
     "stream_types.CircularExtraction": stream_types.CircularExtraction,
@@ -460,12 +400,6 @@ type_map = {
     "types.Coefficient": types.Coefficient,
     "stream_types.Coefficient": stream_types.Coefficient,
 
-    "types.CognatePair": types.CognatePair,
-    "stream_types.CognatePair": stream_types.CognatePair,
-
-    "types.CognateSet": types.CognateSet,
-    "stream_types.CognateSet": stream_types.CognateSet,
-
     "types.ColorInfo": types.ColorInfo,
     "stream_types.ColorInfo": stream_types.ColorInfo,
 
@@ -475,56 +409,23 @@ type_map = {
     "types.CommonIrishError": types.CommonIrishError,
     "stream_types.CommonIrishError": stream_types.CommonIrishError,
 
-    "types.CommonwealthJurisdictionMetadata": types.CommonwealthJurisdictionMetadata,
-    "stream_types.CommonwealthJurisdictionMetadata": stream_types.CommonwealthJurisdictionMetadata,
-
-    "types.CommonwealthMemberState": types.CommonwealthMemberState,
-    "stream_types.CommonwealthMemberState": stream_types.CommonwealthMemberState,
-
     "types.ComparativeStudyLens": types.ComparativeStudyLens,
     "stream_types.ComparativeStudyLens": stream_types.ComparativeStudyLens,
 
     "types.CompetencyLink": types.CompetencyLink,
     "stream_types.CompetencyLink": stream_types.CompetencyLink,
 
-    "types.ComputerScienceGrade": types.ComputerScienceGrade,
-    "stream_types.ComputerScienceGrade": stream_types.ComputerScienceGrade,
+    "types.CompositePilotDossier": types.CompositePilotDossier,
+    "stream_types.CompositePilotDossier": stream_types.CompositePilotDossier,
 
-    "types.ComputerScienceKCWeight": types.ComputerScienceKCWeight,
-    "stream_types.ComputerScienceKCWeight": stream_types.ComputerScienceKCWeight,
-
-    "types.ComputerScienceMarkingQuestion": types.ComputerScienceMarkingQuestion,
-    "stream_types.ComputerScienceMarkingQuestion": stream_types.ComputerScienceMarkingQuestion,
-
-    "types.ComputerScienceMarkingRationale": types.ComputerScienceMarkingRationale,
-    "stream_types.ComputerScienceMarkingRationale": stream_types.ComputerScienceMarkingRationale,
+    "types.ComputerScienceLearningOutcome": types.ComputerScienceLearningOutcome,
+    "stream_types.ComputerScienceLearningOutcome": stream_types.ComputerScienceLearningOutcome,
 
     "types.ComputerScienceMarkingScheme": types.ComputerScienceMarkingScheme,
     "stream_types.ComputerScienceMarkingScheme": stream_types.ComputerScienceMarkingScheme,
 
-    "types.ComputerScienceMarkingSection": types.ComputerScienceMarkingSection,
-    "stream_types.ComputerScienceMarkingSection": stream_types.ComputerScienceMarkingSection,
-
-    "types.ComputerScienceMarksBreakdown": types.ComputerScienceMarksBreakdown,
-    "stream_types.ComputerScienceMarksBreakdown": stream_types.ComputerScienceMarksBreakdown,
-
-    "types.ComputerScienceStepMark": types.ComputerScienceStepMark,
-    "stream_types.ComputerScienceStepMark": stream_types.ComputerScienceStepMark,
-
-    "types.ComputerScienceStudyMilestone": types.ComputerScienceStudyMilestone,
-    "stream_types.ComputerScienceStudyMilestone": stream_types.ComputerScienceStudyMilestone,
-
-    "types.ComputerScienceStudyWeek": types.ComputerScienceStudyWeek,
-    "stream_types.ComputerScienceStudyWeek": stream_types.ComputerScienceStudyWeek,
-
-    "types.ComputerScienceWebExamPaperDiscussionResponse": types.ComputerScienceWebExamPaperDiscussionResponse,
-    "stream_types.ComputerScienceWebExamPaperDiscussionResponse": stream_types.ComputerScienceWebExamPaperDiscussionResponse,
-
-    "types.ComputerScienceWebMarkingSchemeExplanationResponse": types.ComputerScienceWebMarkingSchemeExplanationResponse,
-    "stream_types.ComputerScienceWebMarkingSchemeExplanationResponse": stream_types.ComputerScienceWebMarkingSchemeExplanationResponse,
-
-    "types.ComputerScienceWebStudyPlanResponse": types.ComputerScienceWebStudyPlanResponse,
-    "stream_types.ComputerScienceWebStudyPlanResponse": stream_types.ComputerScienceWebStudyPlanResponse,
+    "types.ComputerScienceSyllabus": types.ComputerScienceSyllabus,
+    "stream_types.ComputerScienceSyllabus": stream_types.ComputerScienceSyllabus,
 
     "types.ConceptChain": types.ConceptChain,
     "stream_types.ConceptChain": stream_types.ConceptChain,
@@ -562,14 +463,8 @@ type_map = {
     "types.CoverageMatrix": types.CoverageMatrix,
     "stream_types.CoverageMatrix": stream_types.CoverageMatrix,
 
-    "types.CroatiaHealthGuidance": types.CroatiaHealthGuidance,
-    "stream_types.CroatiaHealthGuidance": stream_types.CroatiaHealthGuidance,
-
-    "types.CroatiaStatute": types.CroatiaStatute,
-    "stream_types.CroatiaStatute": stream_types.CroatiaStatute,
-
-    "types.CroatiaSubjectCurriculum": types.CroatiaSubjectCurriculum,
-    "stream_types.CroatiaSubjectCurriculum": stream_types.CroatiaSubjectCurriculum,
+    "types.CrimeStatistics": types.CrimeStatistics,
+    "stream_types.CrimeStatistics": stream_types.CrimeStatistics,
 
     "types.CrossJurisdictionBridge": types.CrossJurisdictionBridge,
     "stream_types.CrossJurisdictionBridge": stream_types.CrossJurisdictionBridge,
@@ -610,6 +505,9 @@ type_map = {
     "types.CurriculumExtraction": types.CurriculumExtraction,
     "stream_types.CurriculumExtraction": stream_types.CurriculumExtraction,
 
+    "types.CurriculumJourney": types.CurriculumJourney,
+    "stream_types.CurriculumJourney": stream_types.CurriculumJourney,
+
     "types.CurriculumMapping": types.CurriculumMapping,
     "stream_types.CurriculumMapping": stream_types.CurriculumMapping,
 
@@ -631,32 +529,11 @@ type_map = {
     "types.CurriculumUnit": types.CurriculumUnit,
     "stream_types.CurriculumUnit": stream_types.CurriculumUnit,
 
-    "types.CyprusHealthGuidance": types.CyprusHealthGuidance,
-    "stream_types.CyprusHealthGuidance": stream_types.CyprusHealthGuidance,
+    "types.CyberChefRecipe": types.CyberChefRecipe,
+    "stream_types.CyberChefRecipe": stream_types.CyberChefRecipe,
 
-    "types.CyprusStatute": types.CyprusStatute,
-    "stream_types.CyprusStatute": stream_types.CyprusStatute,
-
-    "types.CyprusSubjectCurriculum": types.CyprusSubjectCurriculum,
-    "stream_types.CyprusSubjectCurriculum": stream_types.CyprusSubjectCurriculum,
-
-    "types.CzechiaHealthGuidance": types.CzechiaHealthGuidance,
-    "stream_types.CzechiaHealthGuidance": stream_types.CzechiaHealthGuidance,
-
-    "types.CzechiaStatute": types.CzechiaStatute,
-    "stream_types.CzechiaStatute": stream_types.CzechiaStatute,
-
-    "types.CzechiaSubjectCurriculum": types.CzechiaSubjectCurriculum,
-    "stream_types.CzechiaSubjectCurriculum": stream_types.CzechiaSubjectCurriculum,
-
-    "types.DenmarkHealthGuidance": types.DenmarkHealthGuidance,
-    "stream_types.DenmarkHealthGuidance": stream_types.DenmarkHealthGuidance,
-
-    "types.DenmarkStatute": types.DenmarkStatute,
-    "stream_types.DenmarkStatute": stream_types.DenmarkStatute,
-
-    "types.DenmarkSubjectCurriculum": types.DenmarkSubjectCurriculum,
-    "stream_types.DenmarkSubjectCurriculum": stream_types.DenmarkSubjectCurriculum,
+    "types.DamagesEstimate": types.DamagesEstimate,
+    "stream_types.DamagesEstimate": stream_types.DamagesEstimate,
 
     "types.Density": types.Density,
     "stream_types.Density": stream_types.Density,
@@ -705,6 +582,9 @@ type_map = {
 
     "types.DocumentStructure": types.DocumentStructure,
     "stream_types.DocumentStructure": stream_types.DocumentStructure,
+
+    "types.Donation": types.Donation,
+    "stream_types.Donation": stream_types.Donation,
 
     "types.DuchasBoundingBox": types.DuchasBoundingBox,
     "stream_types.DuchasBoundingBox": stream_types.DuchasBoundingBox,
@@ -760,36 +640,6 @@ type_map = {
     "types.DuchasXMLRecord": types.DuchasXMLRecord,
     "stream_types.DuchasXMLRecord": stream_types.DuchasXMLRecord,
 
-    "types.ECDCSurveillance": types.ECDCSurveillance,
-    "stream_types.ECDCSurveillance": stream_types.ECDCSurveillance,
-
-    "types.EMAMedicine": types.EMAMedicine,
-    "stream_types.EMAMedicine": stream_types.EMAMedicine,
-
-    "types.ENSubjectSpec": types.ENSubjectSpec,
-    "stream_types.ENSubjectSpec": stream_types.ENSubjectSpec,
-
-    "types.EUDocument": types.EUDocument,
-    "stream_types.EUDocument": stream_types.EUDocument,
-
-    "types.EUExtractableBilingualDocument": types.EUExtractableBilingualDocument,
-    "stream_types.EUExtractableBilingualDocument": stream_types.EUExtractableBilingualDocument,
-
-    "types.EUMultilingualText": types.EUMultilingualText,
-    "stream_types.EUMultilingualText": stream_types.EUMultilingualText,
-
-    "types.EURLexDecision": types.EURLexDecision,
-    "stream_types.EURLexDecision": stream_types.EURLexDecision,
-
-    "types.EURLexDirective": types.EURLexDirective,
-    "stream_types.EURLexDirective": stream_types.EURLexDirective,
-
-    "types.EURLexRegulation": types.EURLexRegulation,
-    "stream_types.EURLexRegulation": stream_types.EURLexRegulation,
-
-    "types.EURLexTreaty": types.EURLexTreaty,
-    "stream_types.EURLexTreaty": stream_types.EURLexTreaty,
-
     "types.EdexcelQualSpec": types.EdexcelQualSpec,
     "stream_types.EdexcelQualSpec": stream_types.EdexcelQualSpec,
 
@@ -820,8 +670,23 @@ type_map = {
     "types.EngSubjectDiscriminator": types.EngSubjectDiscriminator,
     "stream_types.EngSubjectDiscriminator": stream_types.EngSubjectDiscriminator,
 
+    "types.EnglandAssessmentObjectiveWeighting": types.EnglandAssessmentObjectiveWeighting,
+    "stream_types.EnglandAssessmentObjectiveWeighting": stream_types.EnglandAssessmentObjectiveWeighting,
+
+    "types.EnglandCanonicalQualSpec": types.EnglandCanonicalQualSpec,
+    "stream_types.EnglandCanonicalQualSpec": stream_types.EnglandCanonicalQualSpec,
+
     "types.EnglandEducationDocument": types.EnglandEducationDocument,
     "stream_types.EnglandEducationDocument": stream_types.EnglandEducationDocument,
+
+    "types.EnglandKS2SATsAssessmentPaper": types.EnglandKS2SATsAssessmentPaper,
+    "stream_types.EnglandKS2SATsAssessmentPaper": stream_types.EnglandKS2SATsAssessmentPaper,
+
+    "types.EnglandKS3CurriculumSpec": types.EnglandKS3CurriculumSpec,
+    "stream_types.EnglandKS3CurriculumSpec": stream_types.EnglandKS3CurriculumSpec,
+
+    "types.EnglandKS3TopicStrand": types.EnglandKS3TopicStrand,
+    "stream_types.EnglandKS3TopicStrand": stream_types.EnglandKS3TopicStrand,
 
     "types.EnglandLawDocument": types.EnglandLawDocument,
     "stream_types.EnglandLawDocument": stream_types.EnglandLawDocument,
@@ -829,44 +694,23 @@ type_map = {
     "types.EnglandMedicineDocument": types.EnglandMedicineDocument,
     "stream_types.EnglandMedicineDocument": stream_types.EnglandMedicineDocument,
 
-    "types.EnglishGrade": types.EnglishGrade,
-    "stream_types.EnglishGrade": stream_types.EnglishGrade,
+    "types.EnglandPrimaryCurriculumSpec": types.EnglandPrimaryCurriculumSpec,
+    "stream_types.EnglandPrimaryCurriculumSpec": stream_types.EnglandPrimaryCurriculumSpec,
 
-    "types.EnglishKCWeight": types.EnglishKCWeight,
-    "stream_types.EnglishKCWeight": stream_types.EnglishKCWeight,
+    "types.EnglandProgrammeOfStudyDomain": types.EnglandProgrammeOfStudyDomain,
+    "stream_types.EnglandProgrammeOfStudyDomain": stream_types.EnglandProgrammeOfStudyDomain,
 
-    "types.EnglishMarkingQuestion": types.EnglishMarkingQuestion,
-    "stream_types.EnglishMarkingQuestion": stream_types.EnglishMarkingQuestion,
+    "types.EnglishLearningGraph": types.EnglishLearningGraph,
+    "stream_types.EnglishLearningGraph": stream_types.EnglishLearningGraph,
 
-    "types.EnglishMarkingRationale": types.EnglishMarkingRationale,
-    "stream_types.EnglishMarkingRationale": stream_types.EnglishMarkingRationale,
+    "types.EnglishLearningOutcome": types.EnglishLearningOutcome,
+    "stream_types.EnglishLearningOutcome": stream_types.EnglishLearningOutcome,
 
     "types.EnglishMarkingScheme": types.EnglishMarkingScheme,
     "stream_types.EnglishMarkingScheme": stream_types.EnglishMarkingScheme,
 
-    "types.EnglishMarkingSection": types.EnglishMarkingSection,
-    "stream_types.EnglishMarkingSection": stream_types.EnglishMarkingSection,
-
-    "types.EnglishMarksBreakdown": types.EnglishMarksBreakdown,
-    "stream_types.EnglishMarksBreakdown": stream_types.EnglishMarksBreakdown,
-
-    "types.EnglishStepMark": types.EnglishStepMark,
-    "stream_types.EnglishStepMark": stream_types.EnglishStepMark,
-
-    "types.EnglishStudyMilestone": types.EnglishStudyMilestone,
-    "stream_types.EnglishStudyMilestone": stream_types.EnglishStudyMilestone,
-
-    "types.EnglishStudyWeek": types.EnglishStudyWeek,
-    "stream_types.EnglishStudyWeek": stream_types.EnglishStudyWeek,
-
-    "types.EnglishWebExamPaperDiscussionResponse": types.EnglishWebExamPaperDiscussionResponse,
-    "stream_types.EnglishWebExamPaperDiscussionResponse": stream_types.EnglishWebExamPaperDiscussionResponse,
-
-    "types.EnglishWebMarkingSchemeExplanationResponse": types.EnglishWebMarkingSchemeExplanationResponse,
-    "stream_types.EnglishWebMarkingSchemeExplanationResponse": stream_types.EnglishWebMarkingSchemeExplanationResponse,
-
-    "types.EnglishWebStudyPlanResponse": types.EnglishWebStudyPlanResponse,
-    "stream_types.EnglishWebStudyPlanResponse": stream_types.EnglishWebStudyPlanResponse,
+    "types.EnglishSyllabus": types.EnglishSyllabus,
+    "stream_types.EnglishSyllabus": stream_types.EnglishSyllabus,
 
     "types.EnhancedLearningOutcome": types.EnhancedLearningOutcome,
     "stream_types.EnhancedLearningOutcome": stream_types.EnhancedLearningOutcome,
@@ -883,20 +727,8 @@ type_map = {
     "types.EquivalencyGraph": types.EquivalencyGraph,
     "stream_types.EquivalencyGraph": stream_types.EquivalencyGraph,
 
-    "types.EstoniaHealthGuidance": types.EstoniaHealthGuidance,
-    "stream_types.EstoniaHealthGuidance": stream_types.EstoniaHealthGuidance,
-
-    "types.EstoniaStatute": types.EstoniaStatute,
-    "stream_types.EstoniaStatute": stream_types.EstoniaStatute,
-
-    "types.EstoniaSubjectCurriculum": types.EstoniaSubjectCurriculum,
-    "stream_types.EstoniaSubjectCurriculum": stream_types.EstoniaSubjectCurriculum,
-
-    "types.EurostatDatasetMetadata": types.EurostatDatasetMetadata,
-    "stream_types.EurostatDatasetMetadata": stream_types.EurostatDatasetMetadata,
-
-    "types.EurydiceNationalEducationStructure": types.EurydiceNationalEducationStructure,
-    "stream_types.EurydiceNationalEducationStructure": stream_types.EurydiceNationalEducationStructure,
+    "types.EvidenceCitation": types.EvidenceCitation,
+    "stream_types.EvidenceCitation": stream_types.EvidenceCitation,
 
     "types.EvidenceLink": types.EvidenceLink,
     "stream_types.EvidenceLink": stream_types.EvidenceLink,
@@ -934,6 +766,9 @@ type_map = {
     "types.ExaminerReport": types.ExaminerReport,
     "stream_types.ExaminerReport": stream_types.ExaminerReport,
 
+    "types.Example": types.Example,
+    "stream_types.Example": stream_types.Example,
+
     "types.ExitCardQuestion": types.ExitCardQuestion,
     "stream_types.ExitCardQuestion": stream_types.ExitCardQuestion,
 
@@ -961,11 +796,11 @@ type_map = {
     "types.FIBOSyllabusDiagram": types.FIBOSyllabusDiagram,
     "stream_types.FIBOSyllabusDiagram": stream_types.FIBOSyllabusDiagram,
 
+    "types.FOIARequest": types.FOIARequest,
+    "stream_types.FOIARequest": stream_types.FOIARequest,
+
     "types.FadaError": types.FadaError,
     "stream_types.FadaError": stream_types.FadaError,
-
-    "types.FalseFriend": types.FalseFriend,
-    "stream_types.FalseFriend": stream_types.FalseFriend,
 
     "types.FeatherOfBirdOfCrannog": types.FeatherOfBirdOfCrannog,
     "stream_types.FeatherOfBirdOfCrannog": stream_types.FeatherOfBirdOfCrannog,
@@ -973,17 +808,11 @@ type_map = {
     "types.FestivalEntity": types.FestivalEntity,
     "stream_types.FestivalEntity": stream_types.FestivalEntity,
 
-    "types.FinlandHealthGuidance": types.FinlandHealthGuidance,
-    "stream_types.FinlandHealthGuidance": stream_types.FinlandHealthGuidance,
-
-    "types.FinlandStatute": types.FinlandStatute,
-    "stream_types.FinlandStatute": stream_types.FinlandStatute,
-
-    "types.FinlandSubjectCurriculum": types.FinlandSubjectCurriculum,
-    "stream_types.FinlandSubjectCurriculum": stream_types.FinlandSubjectCurriculum,
-
     "types.FolkloreElement": types.FolkloreElement,
     "stream_types.FolkloreElement": stream_types.FolkloreElement,
+
+    "types.ForceDiagram": types.ForceDiagram,
+    "stream_types.ForceDiagram": stream_types.ForceDiagram,
 
     "types.FormulaRecord": types.FormulaRecord,
     "stream_types.FormulaRecord": stream_types.FormulaRecord,
@@ -991,20 +820,14 @@ type_map = {
     "types.Foundation": types.Foundation,
     "stream_types.Foundation": stream_types.Foundation,
 
-    "types.FranceEducationDocument": types.FranceEducationDocument,
-    "stream_types.FranceEducationDocument": stream_types.FranceEducationDocument,
-
-    "types.FranceLawDocument": types.FranceLawDocument,
-    "stream_types.FranceLawDocument": stream_types.FranceLawDocument,
-
-    "types.FranceMedicineDocument": types.FranceMedicineDocument,
-    "stream_types.FranceMedicineDocument": stream_types.FranceMedicineDocument,
-
     "types.FrenchMarkingScheme": types.FrenchMarkingScheme,
     "stream_types.FrenchMarkingScheme": stream_types.FrenchMarkingScheme,
 
     "types.FrenchSubjectDiscriminator": types.FrenchSubjectDiscriminator,
     "stream_types.FrenchSubjectDiscriminator": stream_types.FrenchSubjectDiscriminator,
+
+    "types.Funder": types.Funder,
+    "stream_types.Funder": stream_types.Funder,
 
     "types.GCSEAreaTopic": types.GCSEAreaTopic,
     "stream_types.GCSEAreaTopic": stream_types.GCSEAreaTopic,
@@ -1042,50 +865,23 @@ type_map = {
     "types.GCSESyllabusSpec": types.GCSESyllabusSpec,
     "stream_types.GCSESyllabusSpec": stream_types.GCSESyllabusSpec,
 
-    "types.GaeilgeGrade": types.GaeilgeGrade,
-    "stream_types.GaeilgeGrade": stream_types.GaeilgeGrade,
+    "types.GaeilgeLearningGraph": types.GaeilgeLearningGraph,
+    "stream_types.GaeilgeLearningGraph": stream_types.GaeilgeLearningGraph,
 
-    "types.GaeilgeKCWeight": types.GaeilgeKCWeight,
-    "stream_types.GaeilgeKCWeight": stream_types.GaeilgeKCWeight,
-
-    "types.GaeilgeMarkingQuestion": types.GaeilgeMarkingQuestion,
-    "stream_types.GaeilgeMarkingQuestion": stream_types.GaeilgeMarkingQuestion,
-
-    "types.GaeilgeMarkingRationale": types.GaeilgeMarkingRationale,
-    "stream_types.GaeilgeMarkingRationale": stream_types.GaeilgeMarkingRationale,
+    "types.GaeilgeLearningOutcome": types.GaeilgeLearningOutcome,
+    "stream_types.GaeilgeLearningOutcome": stream_types.GaeilgeLearningOutcome,
 
     "types.GaeilgeMarkingScheme": types.GaeilgeMarkingScheme,
     "stream_types.GaeilgeMarkingScheme": stream_types.GaeilgeMarkingScheme,
 
-    "types.GaeilgeMarkingSection": types.GaeilgeMarkingSection,
-    "stream_types.GaeilgeMarkingSection": stream_types.GaeilgeMarkingSection,
-
-    "types.GaeilgeMarksBreakdown": types.GaeilgeMarksBreakdown,
-    "stream_types.GaeilgeMarksBreakdown": stream_types.GaeilgeMarksBreakdown,
-
-    "types.GaeilgeStepMark": types.GaeilgeStepMark,
-    "stream_types.GaeilgeStepMark": stream_types.GaeilgeStepMark,
-
-    "types.GaeilgeStudyMilestone": types.GaeilgeStudyMilestone,
-    "stream_types.GaeilgeStudyMilestone": stream_types.GaeilgeStudyMilestone,
-
-    "types.GaeilgeStudyWeek": types.GaeilgeStudyWeek,
-    "stream_types.GaeilgeStudyWeek": stream_types.GaeilgeStudyWeek,
-
-    "types.GaeilgeWebExamPaperDiscussionResponse": types.GaeilgeWebExamPaperDiscussionResponse,
-    "stream_types.GaeilgeWebExamPaperDiscussionResponse": stream_types.GaeilgeWebExamPaperDiscussionResponse,
-
-    "types.GaeilgeWebMarkingSchemeExplanationResponse": types.GaeilgeWebMarkingSchemeExplanationResponse,
-    "stream_types.GaeilgeWebMarkingSchemeExplanationResponse": stream_types.GaeilgeWebMarkingSchemeExplanationResponse,
-
-    "types.GaeilgeWebStudyPlanResponse": types.GaeilgeWebStudyPlanResponse,
-    "stream_types.GaeilgeWebStudyPlanResponse": stream_types.GaeilgeWebStudyPlanResponse,
+    "types.GaeilgeSyllabus": types.GaeilgeSyllabus,
+    "stream_types.GaeilgeSyllabus": stream_types.GaeilgeSyllabus,
 
     "types.GaelSubjectDiscriminator": types.GaelSubjectDiscriminator,
     "stream_types.GaelSubjectDiscriminator": stream_types.GaelSubjectDiscriminator,
 
-    "types.GaeltachtOverlay": types.GaeltachtOverlay,
-    "stream_types.GaeltachtOverlay": stream_types.GaeltachtOverlay,
+    "types.GafferRelationship": types.GafferRelationship,
+    "stream_types.GafferRelationship": stream_types.GafferRelationship,
 
     "types.GameGenre": types.GameGenre,
     "stream_types.GameGenre": stream_types.GameGenre,
@@ -1153,62 +949,17 @@ type_map = {
     "types.GeographicUnit": types.GeographicUnit,
     "stream_types.GeographicUnit": stream_types.GeographicUnit,
 
-    "types.GeographyGrade": types.GeographyGrade,
-    "stream_types.GeographyGrade": stream_types.GeographyGrade,
+    "types.GeographyLearningGraph": types.GeographyLearningGraph,
+    "stream_types.GeographyLearningGraph": stream_types.GeographyLearningGraph,
 
-    "types.GeographyKCWeight": types.GeographyKCWeight,
-    "stream_types.GeographyKCWeight": stream_types.GeographyKCWeight,
-
-    "types.GeographyMarkingQuestion": types.GeographyMarkingQuestion,
-    "stream_types.GeographyMarkingQuestion": stream_types.GeographyMarkingQuestion,
-
-    "types.GeographyMarkingRationale": types.GeographyMarkingRationale,
-    "stream_types.GeographyMarkingRationale": stream_types.GeographyMarkingRationale,
+    "types.GeographyLearningOutcome": types.GeographyLearningOutcome,
+    "stream_types.GeographyLearningOutcome": stream_types.GeographyLearningOutcome,
 
     "types.GeographyMarkingScheme": types.GeographyMarkingScheme,
     "stream_types.GeographyMarkingScheme": stream_types.GeographyMarkingScheme,
 
-    "types.GeographyMarkingSection": types.GeographyMarkingSection,
-    "stream_types.GeographyMarkingSection": stream_types.GeographyMarkingSection,
-
-    "types.GeographyMarksBreakdown": types.GeographyMarksBreakdown,
-    "stream_types.GeographyMarksBreakdown": stream_types.GeographyMarksBreakdown,
-
-    "types.GeographyStepMark": types.GeographyStepMark,
-    "stream_types.GeographyStepMark": stream_types.GeographyStepMark,
-
-    "types.GeographyStudyMilestone": types.GeographyStudyMilestone,
-    "stream_types.GeographyStudyMilestone": stream_types.GeographyStudyMilestone,
-
-    "types.GeographyStudyWeek": types.GeographyStudyWeek,
-    "stream_types.GeographyStudyWeek": stream_types.GeographyStudyWeek,
-
-    "types.GeographyWebExamPaperDiscussionResponse": types.GeographyWebExamPaperDiscussionResponse,
-    "stream_types.GeographyWebExamPaperDiscussionResponse": stream_types.GeographyWebExamPaperDiscussionResponse,
-
-    "types.GeographyWebMarkingSchemeExplanationResponse": types.GeographyWebMarkingSchemeExplanationResponse,
-    "stream_types.GeographyWebMarkingSchemeExplanationResponse": stream_types.GeographyWebMarkingSchemeExplanationResponse,
-
-    "types.GeographyWebStudyPlanResponse": types.GeographyWebStudyPlanResponse,
-    "stream_types.GeographyWebStudyPlanResponse": stream_types.GeographyWebStudyPlanResponse,
-
-    "types.GeorgiaHealthGuidance": types.GeorgiaHealthGuidance,
-    "stream_types.GeorgiaHealthGuidance": stream_types.GeorgiaHealthGuidance,
-
-    "types.GeorgiaStatute": types.GeorgiaStatute,
-    "stream_types.GeorgiaStatute": stream_types.GeorgiaStatute,
-
-    "types.GeorgiaSubjectCurriculum": types.GeorgiaSubjectCurriculum,
-    "stream_types.GeorgiaSubjectCurriculum": stream_types.GeorgiaSubjectCurriculum,
-
-    "types.GermanyEducationDocument": types.GermanyEducationDocument,
-    "stream_types.GermanyEducationDocument": stream_types.GermanyEducationDocument,
-
-    "types.GermanyLawDocument": types.GermanyLawDocument,
-    "stream_types.GermanyLawDocument": stream_types.GermanyLawDocument,
-
-    "types.GermanyMedicineDocument": types.GermanyMedicineDocument,
-    "stream_types.GermanyMedicineDocument": stream_types.GermanyMedicineDocument,
+    "types.GeographySyllabus": types.GeographySyllabus,
+    "stream_types.GeographySyllabus": stream_types.GeographySyllabus,
 
     "types.GlossaryEntry": types.GlossaryEntry,
     "stream_types.GlossaryEntry": stream_types.GlossaryEntry,
@@ -1236,15 +987,6 @@ type_map = {
 
     "types.GrammarTopic": types.GrammarTopic,
     "stream_types.GrammarTopic": stream_types.GrammarTopic,
-
-    "types.GreeceHealthGuidance": types.GreeceHealthGuidance,
-    "stream_types.GreeceHealthGuidance": stream_types.GreeceHealthGuidance,
-
-    "types.GreeceStatute": types.GreeceStatute,
-    "stream_types.GreeceStatute": stream_types.GreeceStatute,
-
-    "types.GreeceSubjectCurriculum": types.GreeceSubjectCurriculum,
-    "stream_types.GreeceSubjectCurriculum": stream_types.GreeceSubjectCurriculum,
 
     "types.GroundedElement": types.GroundedElement,
     "stream_types.GroundedElement": stream_types.GroundedElement,
@@ -1288,38 +1030,68 @@ type_map = {
     "types.HiddenHeritagesTale": types.HiddenHeritagesTale,
     "stream_types.HiddenHeritagesTale": stream_types.HiddenHeritagesTale,
 
+    "types.HistoricalAssociation": types.HistoricalAssociation,
+    "stream_types.HistoricalAssociation": stream_types.HistoricalAssociation,
+
     "types.HistoryMarkingScheme": types.HistoryMarkingScheme,
     "stream_types.HistoryMarkingScheme": stream_types.HistoryMarkingScheme,
 
     "types.HistorySubjectDiscriminator": types.HistorySubjectDiscriminator,
     "stream_types.HistorySubjectDiscriminator": stream_types.HistorySubjectDiscriminator,
 
-    "types.HungaryHealthGuidance": types.HungaryHealthGuidance,
-    "stream_types.HungaryHealthGuidance": stream_types.HungaryHealthGuidance,
-
-    "types.HungaryStatute": types.HungaryStatute,
-    "stream_types.HungaryStatute": stream_types.HungaryStatute,
-
-    "types.HungarySubjectCurriculum": types.HungarySubjectCurriculum,
-    "stream_types.HungarySubjectCurriculum": stream_types.HungarySubjectCurriculum,
-
     "types.HybridProfile": types.HybridProfile,
     "stream_types.HybridProfile": stream_types.HybridProfile,
 
-    "types.IMSubjectSpec": types.IMSubjectSpec,
-    "stream_types.IMSubjectSpec": stream_types.IMSubjectSpec,
+    "types.IDFPressRelease": types.IDFPressRelease,
+    "stream_types.IDFPressRelease": stream_types.IDFPressRelease,
+
+    "types.IDFWhitePaper": types.IDFWhitePaper,
+    "stream_types.IDFWhitePaper": stream_types.IDFWhitePaper,
+
+    "types.IEBiologyMarkingScheme": types.IEBiologyMarkingScheme,
+    "stream_types.IEBiologyMarkingScheme": stream_types.IEBiologyMarkingScheme,
+
+    "types.IEBiologyQuestionScheme": types.IEBiologyQuestionScheme,
+    "stream_types.IEBiologyQuestionScheme": stream_types.IEBiologyQuestionScheme,
+
+    "types.IEJCCBASpec": types.IEJCCBASpec,
+    "stream_types.IEJCCBASpec": stream_types.IEJCCBASpec,
+
+    "types.IEJCCurriculumSyllabus": types.IEJCCurriculumSyllabus,
+    "stream_types.IEJCCurriculumSyllabus": stream_types.IEJCCurriculumSyllabus,
+
+    "types.IEJCExamPaper": types.IEJCExamPaper,
+    "stream_types.IEJCExamPaper": stream_types.IEJCExamPaper,
+
+    "types.IEJCExamQuestion": types.IEJCExamQuestion,
+    "stream_types.IEJCExamQuestion": stream_types.IEJCExamQuestion,
+
+    "types.IEJCFeatureOfQuality": types.IEJCFeatureOfQuality,
+    "stream_types.IEJCFeatureOfQuality": stream_types.IEJCFeatureOfQuality,
+
+    "types.IEJCLearningOutcome": types.IEJCLearningOutcome,
+    "stream_types.IEJCLearningOutcome": stream_types.IEJCLearningOutcome,
+
+    "types.IEJCShortCourseSpec": types.IEJCShortCourseSpec,
+    "stream_types.IEJCShortCourseSpec": stream_types.IEJCShortCourseSpec,
+
+    "types.IEPrimaryCurriculumSpec": types.IEPrimaryCurriculumSpec,
+    "stream_types.IEPrimaryCurriculumSpec": stream_types.IEPrimaryCurriculumSpec,
+
+    "types.IEPrimaryLearningOutcome": types.IEPrimaryLearningOutcome,
+    "stream_types.IEPrimaryLearningOutcome": stream_types.IEPrimaryLearningOutcome,
+
+    "types.IPCOReport": types.IPCOReport,
+    "stream_types.IPCOReport": stream_types.IPCOReport,
+
+    "types.IPTDecision": types.IPTDecision,
+    "stream_types.IPTDecision": stream_types.IPTDecision,
+
+    "types.ISCReport": types.ISCReport,
+    "stream_types.ISCReport": stream_types.ISCReport,
 
     "types.ITTerm": types.ITTerm,
     "stream_types.ITTerm": stream_types.ITTerm,
-
-    "types.IcelandHealthGuidance": types.IcelandHealthGuidance,
-    "stream_types.IcelandHealthGuidance": stream_types.IcelandHealthGuidance,
-
-    "types.IcelandStatute": types.IcelandStatute,
-    "stream_types.IcelandStatute": stream_types.IcelandStatute,
-
-    "types.IcelandSubjectCurriculum": types.IcelandSubjectCurriculum,
-    "stream_types.IcelandSubjectCurriculum": stream_types.IcelandSubjectCurriculum,
 
     "types.IdentityDocument": types.IdentityDocument,
     "stream_types.IdentityDocument": stream_types.IdentityDocument,
@@ -1330,23 +1102,17 @@ type_map = {
     "types.ImagePromptSpec": types.ImagePromptSpec,
     "stream_types.ImagePromptSpec": stream_types.ImagePromptSpec,
 
-    "types.IndiaEducationDocument": types.IndiaEducationDocument,
-    "stream_types.IndiaEducationDocument": stream_types.IndiaEducationDocument,
-
-    "types.IndiaLawDocument": types.IndiaLawDocument,
-    "stream_types.IndiaLawDocument": stream_types.IndiaLawDocument,
-
-    "types.IndiaMedicineDocument": types.IndiaMedicineDocument,
-    "stream_types.IndiaMedicineDocument": stream_types.IndiaMedicineDocument,
-
     "types.InformantDetails": types.InformantDetails,
     "stream_types.InformantDetails": stream_types.InformantDetails,
 
-    "types.InitialMutation": types.InitialMutation,
-    "stream_types.InitialMutation": stream_types.InitialMutation,
+    "types.IntelligenceCybersecurityDossier": types.IntelligenceCybersecurityDossier,
+    "stream_types.IntelligenceCybersecurityDossier": stream_types.IntelligenceCybersecurityDossier,
 
     "types.InvestigationSectionMark": types.InvestigationSectionMark,
     "stream_types.InvestigationSectionMark": stream_types.InvestigationSectionMark,
+
+    "types.InvestigatoryPowersBillEvidence": types.InvestigatoryPowersBillEvidence,
+    "stream_types.InvestigatoryPowersBillEvidence": stream_types.InvestigatoryPowersBillEvidence,
 
     "types.IrishAdjectiveGrammar": types.IrishAdjectiveGrammar,
     "stream_types.IrishAdjectiveGrammar": stream_types.IrishAdjectiveGrammar,
@@ -1357,11 +1123,17 @@ type_map = {
     "types.IrishCopulaPattern": types.IrishCopulaPattern,
     "stream_types.IrishCopulaPattern": stream_types.IrishCopulaPattern,
 
+    "types.IrishCourtJudgment": types.IrishCourtJudgment,
+    "stream_types.IrishCourtJudgment": stream_types.IrishCourtJudgment,
+
     "types.IrishGrammar": types.IrishGrammar,
     "stream_types.IrishGrammar": stream_types.IrishGrammar,
 
     "types.IrishNounGrammar": types.IrishNounGrammar,
     "stream_types.IrishNounGrammar": stream_types.IrishNounGrammar,
+
+    "types.IrishStatuteReference": types.IrishStatuteReference,
+    "stream_types.IrishStatuteReference": stream_types.IrishStatuteReference,
 
     "types.IrishVerbGrammar": types.IrishVerbGrammar,
     "stream_types.IrishVerbGrammar": stream_types.IrishVerbGrammar,
@@ -1381,15 +1153,6 @@ type_map = {
     "types.IsleOfManTopic": types.IsleOfManTopic,
     "stream_types.IsleOfManTopic": stream_types.IsleOfManTopic,
 
-    "types.ItalyEducationDocument": types.ItalyEducationDocument,
-    "stream_types.ItalyEducationDocument": stream_types.ItalyEducationDocument,
-
-    "types.ItalyLawDocument": types.ItalyLawDocument,
-    "stream_types.ItalyLawDocument": stream_types.ItalyLawDocument,
-
-    "types.ItalyMedicineDocument": types.ItalyMedicineDocument,
-    "stream_types.ItalyMedicineDocument": stream_types.ItalyMedicineDocument,
-
     "types.IterationStep": types.IterationStep,
     "stream_types.IterationStep": stream_types.IterationStep,
 
@@ -1407,6 +1170,12 @@ type_map = {
 
     "types.JCSubjectSpecification": types.JCSubjectSpecification,
     "stream_types.JCSubjectSpecification": stream_types.JCSubjectSpecification,
+
+    "types.JDPDoctrinePublication": types.JDPDoctrinePublication,
+    "stream_types.JDPDoctrinePublication": stream_types.JDPDoctrinePublication,
+
+    "types.JSPDoctrinePublication": types.JSPDoctrinePublication,
+    "stream_types.JSPDoctrinePublication": stream_types.JSPDoctrinePublication,
 
     "types.JcCurriculumStrand": types.JcCurriculumStrand,
     "stream_types.JcCurriculumStrand": stream_types.JcCurriculumStrand,
@@ -1438,6 +1207,9 @@ type_map = {
     "types.Judgement": types.Judgement,
     "stream_types.Judgement": stream_types.Judgement,
 
+    "types.JudgmentReference": types.JudgmentReference,
+    "stream_types.JudgmentReference": stream_types.JudgmentReference,
+
     "types.JuniorCycleExamPaper": types.JuniorCycleExamPaper,
     "stream_types.JuniorCycleExamPaper": stream_types.JuniorCycleExamPaper,
 
@@ -1462,17 +1234,11 @@ type_map = {
     "types.JurisdictionOverride": types.JurisdictionOverride,
     "stream_types.JurisdictionOverride": stream_types.JurisdictionOverride,
 
+    "types.JurisdictionPair": types.JurisdictionPair,
+    "stream_types.JurisdictionPair": stream_types.JurisdictionPair,
+
     "types.KnowledgeTriple": types.KnowledgeTriple,
     "stream_types.KnowledgeTriple": stream_types.KnowledgeTriple,
-
-    "types.KosovoHealthGuidance": types.KosovoHealthGuidance,
-    "stream_types.KosovoHealthGuidance": stream_types.KosovoHealthGuidance,
-
-    "types.KosovoStatute": types.KosovoStatute,
-    "stream_types.KosovoStatute": stream_types.KosovoStatute,
-
-    "types.KosovoSubjectCurriculum": types.KosovoSubjectCurriculum,
-    "stream_types.KosovoSubjectCurriculum": stream_types.KosovoSubjectCurriculum,
 
     "types.L2LPOutcome": types.L2LPOutcome,
     "stream_types.L2LPOutcome": stream_types.L2LPOutcome,
@@ -1543,20 +1309,14 @@ type_map = {
     "types.LCTopicExtraction": types.LCTopicExtraction,
     "stream_types.LCTopicExtraction": stream_types.LCTopicExtraction,
 
-    "types.LatviaHealthGuidance": types.LatviaHealthGuidance,
-    "stream_types.LatviaHealthGuidance": stream_types.LatviaHealthGuidance,
-
-    "types.LatviaStatute": types.LatviaStatute,
-    "stream_types.LatviaStatute": stream_types.LatviaStatute,
-
-    "types.LatviaSubjectCurriculum": types.LatviaSubjectCurriculum,
-    "stream_types.LatviaSubjectCurriculum": stream_types.LatviaSubjectCurriculum,
-
     "types.LayoutFingerprint": types.LayoutFingerprint,
     "stream_types.LayoutFingerprint": stream_types.LayoutFingerprint,
 
     "types.LeabharlannDoc": types.LeabharlannDoc,
     "stream_types.LeabharlannDoc": stream_types.LeabharlannDoc,
+
+    "types.LearnerMasteryRecord": types.LearnerMasteryRecord,
+    "stream_types.LearnerMasteryRecord": stream_types.LearnerMasteryRecord,
 
     "types.LearningGraph": types.LearningGraph,
     "stream_types.LearningGraph": stream_types.LearningGraph,
@@ -1567,6 +1327,9 @@ type_map = {
     "types.LearningGraphColumn": types.LearningGraphColumn,
     "stream_types.LearningGraphColumn": stream_types.LearningGraphColumn,
 
+    "types.LearningGraphCrossReference": types.LearningGraphCrossReference,
+    "stream_types.LearningGraphCrossReference": stream_types.LearningGraphCrossReference,
+
     "types.LearningGraphPrerequisite": types.LearningGraphPrerequisite,
     "stream_types.LearningGraphPrerequisite": stream_types.LearningGraphPrerequisite,
 
@@ -1575,9 +1338,6 @@ type_map = {
 
     "types.LearningOutcome": types.LearningOutcome,
     "stream_types.LearningOutcome": stream_types.LearningOutcome,
-
-    "types.LeavingCertSyllabus": types.LeavingCertSyllabus,
-    "stream_types.LeavingCertSyllabus": stream_types.LeavingCertSyllabus,
 
     "types.LecturerInfo": types.LecturerInfo,
     "stream_types.LecturerInfo": stream_types.LecturerInfo,
@@ -1594,20 +1354,8 @@ type_map = {
     "types.LegalTerm": types.LegalTerm,
     "stream_types.LegalTerm": stream_types.LegalTerm,
 
-    "types.LiechtensteinHealthGuidance": types.LiechtensteinHealthGuidance,
-    "stream_types.LiechtensteinHealthGuidance": stream_types.LiechtensteinHealthGuidance,
-
-    "types.LiechtensteinStatute": types.LiechtensteinStatute,
-    "stream_types.LiechtensteinStatute": stream_types.LiechtensteinStatute,
-
-    "types.LiechtensteinSubjectCurriculum": types.LiechtensteinSubjectCurriculum,
-    "stream_types.LiechtensteinSubjectCurriculum": stream_types.LiechtensteinSubjectCurriculum,
-
     "types.LineageTrace": types.LineageTrace,
     "stream_types.LineageTrace": stream_types.LineageTrace,
-
-    "types.LinguisticToken": types.LinguisticToken,
-    "stream_types.LinguisticToken": stream_types.LinguisticToken,
 
     "types.LinkedInEducation": types.LinkedInEducation,
     "stream_types.LinkedInEducation": stream_types.LinkedInEducation,
@@ -1617,15 +1365,6 @@ type_map = {
 
     "types.LinkedInProfile": types.LinkedInProfile,
     "stream_types.LinkedInProfile": stream_types.LinkedInProfile,
-
-    "types.LithuaniaHealthGuidance": types.LithuaniaHealthGuidance,
-    "stream_types.LithuaniaHealthGuidance": stream_types.LithuaniaHealthGuidance,
-
-    "types.LithuaniaStatute": types.LithuaniaStatute,
-    "stream_types.LithuaniaStatute": stream_types.LithuaniaStatute,
-
-    "types.LithuaniaSubjectCurriculum": types.LithuaniaSubjectCurriculum,
-    "stream_types.LithuaniaSubjectCurriculum": stream_types.LithuaniaSubjectCurriculum,
 
     "types.LocationFeature": types.LocationFeature,
     "stream_types.LocationFeature": stream_types.LocationFeature,
@@ -1645,26 +1384,11 @@ type_map = {
     "types.LowConfidenceSection": types.LowConfidenceSection,
     "stream_types.LowConfidenceSection": stream_types.LowConfidenceSection,
 
-    "types.LuxembourgHealthGuidance": types.LuxembourgHealthGuidance,
-    "stream_types.LuxembourgHealthGuidance": stream_types.LuxembourgHealthGuidance,
+    "types.METPressRelease": types.METPressRelease,
+    "stream_types.METPressRelease": stream_types.METPressRelease,
 
-    "types.LuxembourgStatute": types.LuxembourgStatute,
-    "stream_types.LuxembourgStatute": stream_types.LuxembourgStatute,
-
-    "types.LuxembourgSubjectCurriculum": types.LuxembourgSubjectCurriculum,
-    "stream_types.LuxembourgSubjectCurriculum": stream_types.LuxembourgSubjectCurriculum,
-
-    "types.MaltaHealthGuidance": types.MaltaHealthGuidance,
-    "stream_types.MaltaHealthGuidance": stream_types.MaltaHealthGuidance,
-
-    "types.MaltaStatute": types.MaltaStatute,
-    "stream_types.MaltaStatute": stream_types.MaltaStatute,
-
-    "types.MaltaSubjectCurriculum": types.MaltaSubjectCurriculum,
-    "stream_types.MaltaSubjectCurriculum": stream_types.MaltaSubjectCurriculum,
-
-    "types.ManxOverlay": types.ManxOverlay,
-    "stream_types.ManxOverlay": stream_types.ManxOverlay,
+    "types.MODPressRelease": types.MODPressRelease,
+    "stream_types.MODPressRelease": stream_types.MODPressRelease,
 
     "types.MarkingAnnotation": types.MarkingAnnotation,
     "stream_types.MarkingAnnotation": stream_types.MarkingAnnotation,
@@ -1681,17 +1405,11 @@ type_map = {
     "types.MarkingLevel": types.MarkingLevel,
     "stream_types.MarkingLevel": stream_types.MarkingLevel,
 
-    "types.MarkingPointSec": types.MarkingPointSec,
-    "stream_types.MarkingPointSec": stream_types.MarkingPointSec,
-
     "types.MarkingPointStrand": types.MarkingPointStrand,
     "stream_types.MarkingPointStrand": stream_types.MarkingPointStrand,
 
     "types.MarkingSchemeDiff": types.MarkingSchemeDiff,
     "stream_types.MarkingSchemeDiff": stream_types.MarkingSchemeDiff,
-
-    "types.MarkingSchemeSec": types.MarkingSchemeSec,
-    "stream_types.MarkingSchemeSec": stream_types.MarkingSchemeSec,
 
     "types.MarkingSchemeShared": types.MarkingSchemeShared,
     "stream_types.MarkingSchemeShared": stream_types.MarkingSchemeShared,
@@ -1708,44 +1426,17 @@ type_map = {
     "types.MathSubjectDiscriminator": types.MathSubjectDiscriminator,
     "stream_types.MathSubjectDiscriminator": stream_types.MathSubjectDiscriminator,
 
-    "types.MathematicsGrade": types.MathematicsGrade,
-    "stream_types.MathematicsGrade": stream_types.MathematicsGrade,
-
-    "types.MathematicsKCWeight": types.MathematicsKCWeight,
-    "stream_types.MathematicsKCWeight": stream_types.MathematicsKCWeight,
-
-    "types.MathematicsMarkingQuestion": types.MathematicsMarkingQuestion,
-    "stream_types.MathematicsMarkingQuestion": stream_types.MathematicsMarkingQuestion,
-
-    "types.MathematicsMarkingRationale": types.MathematicsMarkingRationale,
-    "stream_types.MathematicsMarkingRationale": stream_types.MathematicsMarkingRationale,
-
     "types.MathematicsMarkingScheme": types.MathematicsMarkingScheme,
     "stream_types.MathematicsMarkingScheme": stream_types.MathematicsMarkingScheme,
 
-    "types.MathematicsMarkingSection": types.MathematicsMarkingSection,
-    "stream_types.MathematicsMarkingSection": stream_types.MathematicsMarkingSection,
+    "types.MathsLearningGraph": types.MathsLearningGraph,
+    "stream_types.MathsLearningGraph": stream_types.MathsLearningGraph,
 
-    "types.MathematicsMarksBreakdown": types.MathematicsMarksBreakdown,
-    "stream_types.MathematicsMarksBreakdown": stream_types.MathematicsMarksBreakdown,
+    "types.MathsLearningOutcome": types.MathsLearningOutcome,
+    "stream_types.MathsLearningOutcome": stream_types.MathsLearningOutcome,
 
-    "types.MathematicsStepMark": types.MathematicsStepMark,
-    "stream_types.MathematicsStepMark": stream_types.MathematicsStepMark,
-
-    "types.MathematicsStudyMilestone": types.MathematicsStudyMilestone,
-    "stream_types.MathematicsStudyMilestone": stream_types.MathematicsStudyMilestone,
-
-    "types.MathematicsStudyWeek": types.MathematicsStudyWeek,
-    "stream_types.MathematicsStudyWeek": stream_types.MathematicsStudyWeek,
-
-    "types.MathematicsWebExamPaperDiscussionResponse": types.MathematicsWebExamPaperDiscussionResponse,
-    "stream_types.MathematicsWebExamPaperDiscussionResponse": stream_types.MathematicsWebExamPaperDiscussionResponse,
-
-    "types.MathematicsWebMarkingSchemeExplanationResponse": types.MathematicsWebMarkingSchemeExplanationResponse,
-    "stream_types.MathematicsWebMarkingSchemeExplanationResponse": stream_types.MathematicsWebMarkingSchemeExplanationResponse,
-
-    "types.MathematicsWebStudyPlanResponse": types.MathematicsWebStudyPlanResponse,
-    "stream_types.MathematicsWebStudyPlanResponse": stream_types.MathematicsWebStudyPlanResponse,
+    "types.MathsSyllabus": types.MathsSyllabus,
+    "stream_types.MathsSyllabus": stream_types.MathsSyllabus,
 
     "types.MatriculationAudit": types.MatriculationAudit,
     "stream_types.MatriculationAudit": stream_types.MatriculationAudit,
@@ -1771,15 +1462,6 @@ type_map = {
     "types.Metric": types.Metric,
     "stream_types.Metric": stream_types.Metric,
 
-    "types.MexicoEducationDocument": types.MexicoEducationDocument,
-    "stream_types.MexicoEducationDocument": stream_types.MexicoEducationDocument,
-
-    "types.MexicoLawDocument": types.MexicoLawDocument,
-    "stream_types.MexicoLawDocument": stream_types.MexicoLawDocument,
-
-    "types.MexicoMedicineDocument": types.MexicoMedicineDocument,
-    "stream_types.MexicoMedicineDocument": stream_types.MexicoMedicineDocument,
-
     "types.ModelComparisonResult": types.ModelComparisonResult,
     "stream_types.ModelComparisonResult": stream_types.ModelComparisonResult,
 
@@ -1789,32 +1471,11 @@ type_map = {
     "types.ModuleDescriptor": types.ModuleDescriptor,
     "stream_types.ModuleDescriptor": stream_types.ModuleDescriptor,
 
-    "types.MoldovaHealthGuidance": types.MoldovaHealthGuidance,
-    "stream_types.MoldovaHealthGuidance": stream_types.MoldovaHealthGuidance,
-
-    "types.MoldovaStatute": types.MoldovaStatute,
-    "stream_types.MoldovaStatute": stream_types.MoldovaStatute,
-
-    "types.MoldovaSubjectCurriculum": types.MoldovaSubjectCurriculum,
-    "stream_types.MoldovaSubjectCurriculum": stream_types.MoldovaSubjectCurriculum,
-
-    "types.MontenegroHealthGuidance": types.MontenegroHealthGuidance,
-    "stream_types.MontenegroHealthGuidance": stream_types.MontenegroHealthGuidance,
-
-    "types.MontenegroStatute": types.MontenegroStatute,
-    "stream_types.MontenegroStatute": stream_types.MontenegroStatute,
-
-    "types.MontenegroSubjectCurriculum": types.MontenegroSubjectCurriculum,
-    "stream_types.MontenegroSubjectCurriculum": stream_types.MontenegroSubjectCurriculum,
-
-    "types.MontrealSchoolBoardRecord": types.MontrealSchoolBoardRecord,
-    "stream_types.MontrealSchoolBoardRecord": stream_types.MontrealSchoolBoardRecord,
+    "types.MoleculeDiagram": types.MoleculeDiagram,
+    "stream_types.MoleculeDiagram": stream_types.MoleculeDiagram,
 
     "types.MorphologicalFeature": types.MorphologicalFeature,
     "stream_types.MorphologicalFeature": stream_types.MorphologicalFeature,
-
-    "types.MorphologicalFeatures": types.MorphologicalFeatures,
-    "stream_types.MorphologicalFeatures": stream_types.MorphologicalFeatures,
 
     "types.MotifAnalysis": types.MotifAnalysis,
     "stream_types.MotifAnalysis": stream_types.MotifAnalysis,
@@ -1861,8 +1522,26 @@ type_map = {
     "types.NCCEComputingLessonPlan": types.NCCEComputingLessonPlan,
     "stream_types.NCCEComputingLessonPlan": stream_types.NCCEComputingLessonPlan,
 
-    "types.NISubjectSpec": types.NISubjectSpec,
-    "stream_types.NISubjectSpec": stream_types.NISubjectSpec,
+    "types.NCSCConfigStatus": types.NCSCConfigStatus,
+    "stream_types.NCSCConfigStatus": stream_types.NCSCConfigStatus,
+
+    "types.NIGaeloideachasSpec": types.NIGaeloideachasSpec,
+    "stream_types.NIGaeloideachasSpec": stream_types.NIGaeloideachasSpec,
+
+    "types.NIJusticePublication": types.NIJusticePublication,
+    "stream_types.NIJusticePublication": stream_types.NIJusticePublication,
+
+    "types.NIKS3SubjectSpec": types.NIKS3SubjectSpec,
+    "stream_types.NIKS3SubjectSpec": stream_types.NIKS3SubjectSpec,
+
+    "types.NIPrimaryCurriculumSpec": types.NIPrimaryCurriculumSpec,
+    "stream_types.NIPrimaryCurriculumSpec": stream_types.NIPrimaryCurriculumSpec,
+
+    "types.NIPrimaryStrandOutcome": types.NIPrimaryStrandOutcome,
+    "stream_types.NIPrimaryStrandOutcome": stream_types.NIPrimaryStrandOutcome,
+
+    "types.NIUlsterScotsCurriculumResource": types.NIUlsterScotsCurriculumResource,
+    "stream_types.NIUlsterScotsCurriculumResource": stream_types.NIUlsterScotsCurriculumResource,
 
     "types.NPC": types.NPC,
     "stream_types.NPC": stream_types.NPC,
@@ -1882,50 +1561,17 @@ type_map = {
     "types.NarrativeBeat": types.NarrativeBeat,
     "stream_types.NarrativeBeat": stream_types.NarrativeBeat,
 
+    "types.NarrativeContext": types.NarrativeContext,
+    "stream_types.NarrativeContext": stream_types.NarrativeContext,
+
     "types.NationComparison": types.NationComparison,
     "stream_types.NationComparison": stream_types.NationComparison,
 
-    "types.NationJurisdictionMetadata": types.NationJurisdictionMetadata,
-    "stream_types.NationJurisdictionMetadata": stream_types.NationJurisdictionMetadata,
-
-    "types.NetherlandsHealthGuidance": types.NetherlandsHealthGuidance,
-    "stream_types.NetherlandsHealthGuidance": stream_types.NetherlandsHealthGuidance,
-
-    "types.NetherlandsStatute": types.NetherlandsStatute,
-    "stream_types.NetherlandsStatute": stream_types.NetherlandsStatute,
-
-    "types.NetherlandsSubjectCurriculum": types.NetherlandsSubjectCurriculum,
-    "stream_types.NetherlandsSubjectCurriculum": stream_types.NetherlandsSubjectCurriculum,
-
-    "types.NewZealandEducationDocument": types.NewZealandEducationDocument,
-    "stream_types.NewZealandEducationDocument": stream_types.NewZealandEducationDocument,
-
-    "types.NewZealandLawDocument": types.NewZealandLawDocument,
-    "stream_types.NewZealandLawDocument": stream_types.NewZealandLawDocument,
-
-    "types.NewZealandMedicineDocument": types.NewZealandMedicineDocument,
-    "stream_types.NewZealandMedicineDocument": stream_types.NewZealandMedicineDocument,
-
-    "types.NigeriaState": types.NigeriaState,
-    "stream_types.NigeriaState": stream_types.NigeriaState,
-
-    "types.NigerianFederalCurriculumSpec": types.NigerianFederalCurriculumSpec,
-    "stream_types.NigerianFederalCurriculumSpec": stream_types.NigerianFederalCurriculumSpec,
-
-    "types.NigerianStateCurriculumSpec": types.NigerianStateCurriculumSpec,
-    "stream_types.NigerianStateCurriculumSpec": stream_types.NigerianStateCurriculumSpec,
+    "types.NiPoliticalAccountabilityDossier": types.NiPoliticalAccountabilityDossier,
+    "stream_types.NiPoliticalAccountabilityDossier": stream_types.NiPoliticalAccountabilityDossier,
 
     "types.NonlinearSystemRecord": types.NonlinearSystemRecord,
     "stream_types.NonlinearSystemRecord": stream_types.NonlinearSystemRecord,
-
-    "types.NorthMacedoniaHealthGuidance": types.NorthMacedoniaHealthGuidance,
-    "stream_types.NorthMacedoniaHealthGuidance": stream_types.NorthMacedoniaHealthGuidance,
-
-    "types.NorthMacedoniaStatute": types.NorthMacedoniaStatute,
-    "stream_types.NorthMacedoniaStatute": stream_types.NorthMacedoniaStatute,
-
-    "types.NorthMacedoniaSubjectCurriculum": types.NorthMacedoniaSubjectCurriculum,
-    "stream_types.NorthMacedoniaSubjectCurriculum": stream_types.NorthMacedoniaSubjectCurriculum,
 
     "types.NorthernIrelandEducationDocument": types.NorthernIrelandEducationDocument,
     "stream_types.NorthernIrelandEducationDocument": stream_types.NorthernIrelandEducationDocument,
@@ -1944,15 +1590,6 @@ type_map = {
 
     "types.NorthernIrelandSection": types.NorthernIrelandSection,
     "stream_types.NorthernIrelandSection": stream_types.NorthernIrelandSection,
-
-    "types.NorwayHealthGuidance": types.NorwayHealthGuidance,
-    "stream_types.NorwayHealthGuidance": stream_types.NorwayHealthGuidance,
-
-    "types.NorwayStatute": types.NorwayStatute,
-    "stream_types.NorwayStatute": stream_types.NorwayStatute,
-
-    "types.NorwaySubjectCurriculum": types.NorwaySubjectCurriculum,
-    "stream_types.NorwaySubjectCurriculum": stream_types.NorwaySubjectCurriculum,
 
     "types.Notebook": types.Notebook,
     "stream_types.Notebook": stream_types.Notebook,
@@ -2026,11 +1663,17 @@ type_map = {
     "types.OutcomeQuestionMapping": types.OutcomeQuestionMapping,
     "stream_types.OutcomeQuestionMapping": stream_types.OutcomeQuestionMapping,
 
+    "types.PDFReference": types.PDFReference,
+    "stream_types.PDFReference": stream_types.PDFReference,
+
     "types.PIABPage": types.PIABPage,
     "stream_types.PIABPage": stream_types.PIABPage,
 
     "types.PRIMMActivity": types.PRIMMActivity,
     "stream_types.PRIMMActivity": stream_types.PRIMMActivity,
+
+    "types.PSNIPressRelease": types.PSNIPressRelease,
+    "stream_types.PSNIPressRelease": stream_types.PSNIPressRelease,
 
     "types.PackageRelease": types.PackageRelease,
     "stream_types.PackageRelease": stream_types.PackageRelease,
@@ -2050,11 +1693,8 @@ type_map = {
     "types.ParticleClass": types.ParticleClass,
     "stream_types.ParticleClass": stream_types.ParticleClass,
 
-    "types.PastExamQuestion": types.PastExamQuestion,
-    "stream_types.PastExamQuestion": stream_types.PastExamQuestion,
-
-    "types.PastPaper": types.PastPaper,
-    "stream_types.PastPaper": stream_types.PastPaper,
+    "types.PartyPressRelease": types.PartyPressRelease,
+    "stream_types.PartyPressRelease": stream_types.PartyPressRelease,
 
     "types.PastPaperRef": types.PastPaperRef,
     "stream_types.PastPaperRef": stream_types.PastPaperRef,
@@ -2064,6 +1704,9 @@ type_map = {
 
     "types.PedagogyOverlay": types.PedagogyOverlay,
     "stream_types.PedagogyOverlay": stream_types.PedagogyOverlay,
+
+    "types.PedagogyPrinciple": types.PedagogyPrinciple,
+    "stream_types.PedagogyPrinciple": stream_types.PedagogyPrinciple,
 
     "types.PedagogyPrincipleDetail": types.PedagogyPrincipleDetail,
     "stream_types.PedagogyPrincipleDetail": stream_types.PedagogyPrincipleDetail,
@@ -2077,11 +1720,17 @@ type_map = {
     "types.PhoneticFeature": types.PhoneticFeature,
     "stream_types.PhoneticFeature": stream_types.PhoneticFeature,
 
+    "types.PhysicsLearningOutcome": types.PhysicsLearningOutcome,
+    "stream_types.PhysicsLearningOutcome": stream_types.PhysicsLearningOutcome,
+
     "types.PhysicsMarkingScheme": types.PhysicsMarkingScheme,
     "stream_types.PhysicsMarkingScheme": stream_types.PhysicsMarkingScheme,
 
     "types.PhysicsSubjectDiscriminator": types.PhysicsSubjectDiscriminator,
     "stream_types.PhysicsSubjectDiscriminator": stream_types.PhysicsSubjectDiscriminator,
+
+    "types.PhysicsSyllabus": types.PhysicsSyllabus,
+    "stream_types.PhysicsSyllabus": stream_types.PhysicsSyllabus,
 
     "types.PigSkinBagOfHealingWell": types.PigSkinBagOfHealingWell,
     "stream_types.PigSkinBagOfHealingWell": stream_types.PigSkinBagOfHealingWell,
@@ -2107,29 +1756,23 @@ type_map = {
     "types.PlayerLanguageProfile": types.PlayerLanguageProfile,
     "stream_types.PlayerLanguageProfile": stream_types.PlayerLanguageProfile,
 
-    "types.PolandEducationDocument": types.PolandEducationDocument,
-    "stream_types.PolandEducationDocument": stream_types.PolandEducationDocument,
+    "types.PlayerResponseAnalysis": types.PlayerResponseAnalysis,
+    "stream_types.PlayerResponseAnalysis": stream_types.PlayerResponseAnalysis,
 
-    "types.PolandLawDocument": types.PolandLawDocument,
-    "stream_types.PolandLawDocument": stream_types.PolandLawDocument,
+    "types.PolicingBoardReport": types.PolicingBoardReport,
+    "stream_types.PolicingBoardReport": stream_types.PolicingBoardReport,
 
-    "types.PolandMedicineDocument": types.PolandMedicineDocument,
-    "stream_types.PolandMedicineDocument": stream_types.PolandMedicineDocument,
+    "types.PolicyCitation": types.PolicyCitation,
+    "stream_types.PolicyCitation": stream_types.PolicyCitation,
 
     "types.PoliticalTopicProfile": types.PoliticalTopicProfile,
     "stream_types.PoliticalTopicProfile": stream_types.PoliticalTopicProfile,
 
+    "types.Politician": types.Politician,
+    "stream_types.Politician": stream_types.Politician,
+
     "types.PortfolioSkill": types.PortfolioSkill,
     "stream_types.PortfolioSkill": stream_types.PortfolioSkill,
-
-    "types.PortugalHealthGuidance": types.PortugalHealthGuidance,
-    "stream_types.PortugalHealthGuidance": stream_types.PortugalHealthGuidance,
-
-    "types.PortugalStatute": types.PortugalStatute,
-    "stream_types.PortugalStatute": stream_types.PortugalStatute,
-
-    "types.PortugalSubjectCurriculum": types.PortugalSubjectCurriculum,
-    "stream_types.PortugalSubjectCurriculum": stream_types.PortugalSubjectCurriculum,
 
     "types.PossessionPattern": types.PossessionPattern,
     "stream_types.PossessionPattern": stream_types.PossessionPattern,
@@ -2145,6 +1788,9 @@ type_map = {
 
     "types.PrepositionalPronoun": types.PrepositionalPronoun,
     "stream_types.PrepositionalPronoun": stream_types.PrepositionalPronoun,
+
+    "types.PrerequisiteEdge": types.PrerequisiteEdge,
+    "stream_types.PrerequisiteEdge": stream_types.PrerequisiteEdge,
 
     "types.PrimaryAreaSpecStage": types.PrimaryAreaSpecStage,
     "stream_types.PrimaryAreaSpecStage": stream_types.PrimaryAreaSpecStage,
@@ -2191,6 +1837,9 @@ type_map = {
     "types.Provenance": types.Provenance,
     "stream_types.Provenance": stream_types.Provenance,
 
+    "types.PublicFollowerMetrics": types.PublicFollowerMetrics,
+    "stream_types.PublicFollowerMetrics": stream_types.PublicFollowerMetrics,
+
     "types.Publication": types.Publication,
     "stream_types.Publication": stream_types.Publication,
 
@@ -2199,9 +1848,6 @@ type_map = {
 
     "types.QqiFetAward": types.QqiFetAward,
     "stream_types.QqiFetAward": stream_types.QqiFetAward,
-
-    "types.QuebecEducationBilingualRecord": types.QuebecEducationBilingualRecord,
-    "stream_types.QuebecEducationBilingualRecord": stream_types.QuebecEducationBilingualRecord,
 
     "types.QueryResult": types.QueryResult,
     "stream_types.QueryResult": stream_types.QueryResult,
@@ -2236,11 +1882,23 @@ type_map = {
     "types.QuickAnalysis": types.QuickAnalysis,
     "stream_types.QuickAnalysis": stream_types.QuickAnalysis,
 
+    "types.RAFDoctrinePublication": types.RAFDoctrinePublication,
+    "stream_types.RAFDoctrinePublication": stream_types.RAFDoctrinePublication,
+
     "types.ReadingListItem": types.ReadingListItem,
     "stream_types.ReadingListItem": stream_types.ReadingListItem,
 
     "types.Reference": types.Reference,
     "stream_types.Reference": stream_types.Reference,
+
+    "types.ReformUkAccountabilityDossier": types.ReformUkAccountabilityDossier,
+    "stream_types.ReformUkAccountabilityDossier": stream_types.ReformUkAccountabilityDossier,
+
+    "types.ReformUkDevolvedDossier": types.ReformUkDevolvedDossier,
+    "stream_types.ReformUkDevolvedDossier": stream_types.ReformUkDevolvedDossier,
+
+    "types.ReformUkDossier": types.ReformUkDossier,
+    "stream_types.ReformUkDossier": stream_types.ReformUkDossier,
 
     "types.RegionalMotif": types.RegionalMotif,
     "stream_types.RegionalMotif": stream_types.RegionalMotif,
@@ -2251,11 +1909,17 @@ type_map = {
     "types.RelationshipExtractionResult": types.RelationshipExtractionResult,
     "stream_types.RelationshipExtractionResult": stream_types.RelationshipExtractionResult,
 
+    "types.ResearchCitation": types.ResearchCitation,
+    "stream_types.ResearchCitation": stream_types.ResearchCitation,
+
     "types.ResearchGateProfile": types.ResearchGateProfile,
     "stream_types.ResearchGateProfile": stream_types.ResearchGateProfile,
 
     "types.ResearchGatePublication": types.ResearchGatePublication,
     "stream_types.ResearchGatePublication": stream_types.ResearchGatePublication,
+
+    "types.ResearchInteraction": types.ResearchInteraction,
+    "stream_types.ResearchInteraction": stream_types.ResearchInteraction,
 
     "types.ResearchLink": types.ResearchLink,
     "stream_types.ResearchLink": stream_types.ResearchLink,
@@ -2272,14 +1936,11 @@ type_map = {
     "types.RetroGameplayPattern": types.RetroGameplayPattern,
     "stream_types.RetroGameplayPattern": stream_types.RetroGameplayPattern,
 
-    "types.RomaniaHealthGuidance": types.RomaniaHealthGuidance,
-    "stream_types.RomaniaHealthGuidance": stream_types.RomaniaHealthGuidance,
+    "types.RoiPoliticalAccountabilityDossier": types.RoiPoliticalAccountabilityDossier,
+    "stream_types.RoiPoliticalAccountabilityDossier": stream_types.RoiPoliticalAccountabilityDossier,
 
-    "types.RomaniaStatute": types.RomaniaStatute,
-    "stream_types.RomaniaStatute": stream_types.RomaniaStatute,
-
-    "types.RomaniaSubjectCurriculum": types.RomaniaSubjectCurriculum,
-    "stream_types.RomaniaSubjectCurriculum": stream_types.RomaniaSubjectCurriculum,
+    "types.RoyalNavyDoctrinePublication": types.RoyalNavyDoctrinePublication,
+    "stream_types.RoyalNavyDoctrinePublication": stream_types.RoyalNavyDoctrinePublication,
 
     "types.RubricDescriptor": types.RubricDescriptor,
     "stream_types.RubricDescriptor": stream_types.RubricDescriptor,
@@ -2287,11 +1948,17 @@ type_map = {
     "types.RubricScore": types.RubricScore,
     "stream_types.RubricScore": stream_types.RubricScore,
 
-    "types.SCSubjectSpec": types.SCSubjectSpec,
-    "stream_types.SCSubjectSpec": stream_types.SCSubjectSpec,
-
     "types.SOLASCourse": types.SOLASCourse,
     "stream_types.SOLASCourse": stream_types.SOLASCourse,
+
+    "types.SQAExamPaper": types.SQAExamPaper,
+    "stream_types.SQAExamPaper": stream_types.SQAExamPaper,
+
+    "types.SQAExamQuestion": types.SQAExamQuestion,
+    "stream_types.SQAExamQuestion": stream_types.SQAExamQuestion,
+
+    "types.SQAMarkingInstructions": types.SQAMarkingInstructions,
+    "stream_types.SQAMarkingInstructions": stream_types.SQAMarkingInstructions,
 
     "types.SamildanachOfLugh": types.SamildanachOfLugh,
     "stream_types.SamildanachOfLugh": stream_types.SamildanachOfLugh,
@@ -2302,8 +1969,17 @@ type_map = {
     "types.ScotlandAssessmentObjective": types.ScotlandAssessmentObjective,
     "stream_types.ScotlandAssessmentObjective": stream_types.ScotlandAssessmentObjective,
 
+    "types.ScotlandCfECurriculumSpec": types.ScotlandCfECurriculumSpec,
+    "stream_types.ScotlandCfECurriculumSpec": stream_types.ScotlandCfECurriculumSpec,
+
+    "types.ScotlandCfEExperienceAndOutcome": types.ScotlandCfEExperienceAndOutcome,
+    "stream_types.ScotlandCfEExperienceAndOutcome": stream_types.ScotlandCfEExperienceAndOutcome,
+
     "types.ScotlandEducationDocument": types.ScotlandEducationDocument,
     "stream_types.ScotlandEducationDocument": stream_types.ScotlandEducationDocument,
+
+    "types.ScotlandGMECurriculumSpec": types.ScotlandGMECurriculumSpec,
+    "stream_types.ScotlandGMECurriculumSpec": stream_types.ScotlandGMECurriculumSpec,
 
     "types.ScotlandLawDocument": types.ScotlandLawDocument,
     "stream_types.ScotlandLawDocument": stream_types.ScotlandLawDocument,
@@ -2311,14 +1987,17 @@ type_map = {
     "types.ScotlandMedicineDocument": types.ScotlandMedicineDocument,
     "stream_types.ScotlandMedicineDocument": stream_types.ScotlandMedicineDocument,
 
+    "types.ScotlandScotsLanguageSpec": types.ScotlandScotsLanguageSpec,
+    "stream_types.ScotlandScotsLanguageSpec": stream_types.ScotlandScotsLanguageSpec,
+
     "types.ScotlandSyllabusSpec": types.ScotlandSyllabusSpec,
     "stream_types.ScotlandSyllabusSpec": stream_types.ScotlandSyllabusSpec,
 
     "types.ScotlandTopic": types.ScotlandTopic,
     "stream_types.ScotlandTopic": stream_types.ScotlandTopic,
 
-    "types.ScottishGaelicOverlay": types.ScottishGaelicOverlay,
-    "stream_types.ScottishGaelicOverlay": stream_types.ScottishGaelicOverlay,
+    "types.ScottishPoliticalAccountabilityDossier": types.ScottishPoliticalAccountabilityDossier,
+    "stream_types.ScottishPoliticalAccountabilityDossier": stream_types.ScottishPoliticalAccountabilityDossier,
 
     "types.ScrapingSession": types.ScrapingSession,
     "stream_types.ScrapingSession": stream_types.ScrapingSession,
@@ -2334,15 +2013,6 @@ type_map = {
 
     "types.SearchTelemetry": types.SearchTelemetry,
     "stream_types.SearchTelemetry": stream_types.SearchTelemetry,
-
-    "types.SerbiaHealthGuidance": types.SerbiaHealthGuidance,
-    "stream_types.SerbiaHealthGuidance": stream_types.SerbiaHealthGuidance,
-
-    "types.SerbiaStatute": types.SerbiaStatute,
-    "stream_types.SerbiaStatute": stream_types.SerbiaStatute,
-
-    "types.SerbiaSubjectCurriculum": types.SerbiaSubjectCurriculum,
-    "stream_types.SerbiaSubjectCurriculum": stream_types.SerbiaSubjectCurriculum,
 
     "types.SevenPigsOfEasmal": types.SevenPigsOfEasmal,
     "stream_types.SevenPigsOfEasmal": stream_types.SevenPigsOfEasmal,
@@ -2362,23 +2032,11 @@ type_map = {
     "types.SkillExtractionResult": types.SkillExtractionResult,
     "stream_types.SkillExtractionResult": stream_types.SkillExtractionResult,
 
-    "types.SlovakiaHealthGuidance": types.SlovakiaHealthGuidance,
-    "stream_types.SlovakiaHealthGuidance": stream_types.SlovakiaHealthGuidance,
+    "types.SkillRibbon": types.SkillRibbon,
+    "stream_types.SkillRibbon": stream_types.SkillRibbon,
 
-    "types.SlovakiaStatute": types.SlovakiaStatute,
-    "stream_types.SlovakiaStatute": stream_types.SlovakiaStatute,
-
-    "types.SlovakiaSubjectCurriculum": types.SlovakiaSubjectCurriculum,
-    "stream_types.SlovakiaSubjectCurriculum": stream_types.SlovakiaSubjectCurriculum,
-
-    "types.SloveniaHealthGuidance": types.SloveniaHealthGuidance,
-    "stream_types.SloveniaHealthGuidance": stream_types.SloveniaHealthGuidance,
-
-    "types.SloveniaStatute": types.SloveniaStatute,
-    "stream_types.SloveniaStatute": stream_types.SloveniaStatute,
-
-    "types.SloveniaSubjectCurriculum": types.SloveniaSubjectCurriculum,
-    "stream_types.SloveniaSubjectCurriculum": stream_types.SloveniaSubjectCurriculum,
+    "types.SocialHandle": types.SocialHandle,
+    "stream_types.SocialHandle": stream_types.SocialHandle,
 
     "types.SocialLink": types.SocialLink,
     "stream_types.SocialLink": stream_types.SocialLink,
@@ -2389,26 +2047,11 @@ type_map = {
     "types.SolutionStep": types.SolutionStep,
     "stream_types.SolutionStep": stream_types.SolutionStep,
 
-    "types.SoundChange": types.SoundChange,
-    "stream_types.SoundChange": stream_types.SoundChange,
+    "types.SourcePalette": types.SourcePalette,
+    "stream_types.SourcePalette": stream_types.SourcePalette,
 
-    "types.SouthAfricaEducationDocument": types.SouthAfricaEducationDocument,
-    "stream_types.SouthAfricaEducationDocument": stream_types.SouthAfricaEducationDocument,
-
-    "types.SouthAfricaLawDocument": types.SouthAfricaLawDocument,
-    "stream_types.SouthAfricaLawDocument": stream_types.SouthAfricaLawDocument,
-
-    "types.SouthAfricaMedicineDocument": types.SouthAfricaMedicineDocument,
-    "stream_types.SouthAfricaMedicineDocument": stream_types.SouthAfricaMedicineDocument,
-
-    "types.SpainEducationDocument": types.SpainEducationDocument,
-    "stream_types.SpainEducationDocument": stream_types.SpainEducationDocument,
-
-    "types.SpainLawDocument": types.SpainLawDocument,
-    "stream_types.SpainLawDocument": stream_types.SpainLawDocument,
-
-    "types.SpainMedicineDocument": types.SpainMedicineDocument,
-    "stream_types.SpainMedicineDocument": stream_types.SpainMedicineDocument,
+    "types.SourcePolicy": types.SourcePolicy,
+    "stream_types.SourcePolicy": stream_types.SourcePolicy,
 
     "types.Speaker": types.Speaker,
     "stream_types.Speaker": stream_types.Speaker,
@@ -2452,11 +2095,17 @@ type_map = {
     "types.StatuteReference": types.StatuteReference,
     "stream_types.StatuteReference": stream_types.StatuteReference,
 
+    "types.StopAndSearchRecord": types.StopAndSearchRecord,
+    "stream_types.StopAndSearchRecord": stream_types.StopAndSearchRecord,
+
     "types.StoryEvent": types.StoryEvent,
     "stream_types.StoryEvent": stream_types.StoryEvent,
 
     "types.StoryExtraction": types.StoryExtraction,
     "stream_types.StoryExtraction": stream_types.StoryExtraction,
+
+    "types.StroomLog": types.StroomLog,
+    "stream_types.StroomLog": stream_types.StroomLog,
 
     "types.StudentAnswerScript": types.StudentAnswerScript,
     "stream_types.StudentAnswerScript": stream_types.StudentAnswerScript,
@@ -2530,35 +2179,11 @@ type_map = {
     "types.SupernaturalEntity": types.SupernaturalEntity,
     "stream_types.SupernaturalEntity": stream_types.SupernaturalEntity,
 
-    "types.SwedenHealthGuidance": types.SwedenHealthGuidance,
-    "stream_types.SwedenHealthGuidance": stream_types.SwedenHealthGuidance,
-
-    "types.SwedenStatute": types.SwedenStatute,
-    "stream_types.SwedenStatute": stream_types.SwedenStatute,
-
-    "types.SwedenSubjectCurriculum": types.SwedenSubjectCurriculum,
-    "stream_types.SwedenSubjectCurriculum": stream_types.SwedenSubjectCurriculum,
-
-    "types.SwitzerlandHealthGuidance": types.SwitzerlandHealthGuidance,
-    "stream_types.SwitzerlandHealthGuidance": stream_types.SwitzerlandHealthGuidance,
-
-    "types.SwitzerlandStatute": types.SwitzerlandStatute,
-    "stream_types.SwitzerlandStatute": stream_types.SwitzerlandStatute,
-
-    "types.SwitzerlandSubjectCurriculum": types.SwitzerlandSubjectCurriculum,
-    "stream_types.SwitzerlandSubjectCurriculum": stream_types.SwitzerlandSubjectCurriculum,
-
     "types.SwordOfCaladbolg": types.SwordOfCaladbolg,
     "stream_types.SwordOfCaladbolg": stream_types.SwordOfCaladbolg,
 
-    "types.SyllabusLevel": types.SyllabusLevel,
-    "stream_types.SyllabusLevel": stream_types.SyllabusLevel,
-
-    "types.SyllabusStructure": types.SyllabusStructure,
-    "stream_types.SyllabusStructure": stream_types.SyllabusStructure,
-
-    "types.SyllabusTopic": types.SyllabusTopic,
-    "stream_types.SyllabusTopic": stream_types.SyllabusTopic,
+    "types.TRLAssessment": types.TRLAssessment,
+    "stream_types.TRLAssessment": stream_types.TRLAssessment,
 
     "types.TU": types.TU,
     "stream_types.TU": stream_types.TU,
@@ -2638,6 +2263,9 @@ type_map = {
     "types.TopicDistribution": types.TopicDistribution,
     "stream_types.TopicDistribution": stream_types.TopicDistribution,
 
+    "types.TopicMapping": types.TopicMapping,
+    "stream_types.TopicMapping": stream_types.TopicMapping,
+
     "types.TranscriptQualityAudit": types.TranscriptQualityAudit,
     "stream_types.TranscriptQualityAudit": stream_types.TranscriptQualityAudit,
 
@@ -2665,15 +2293,6 @@ type_map = {
     "types.TriplesResult": types.TriplesResult,
     "stream_types.TriplesResult": stream_types.TriplesResult,
 
-    "types.TurkeyHealthGuidance": types.TurkeyHealthGuidance,
-    "stream_types.TurkeyHealthGuidance": stream_types.TurkeyHealthGuidance,
-
-    "types.TurkeyStatute": types.TurkeyStatute,
-    "stream_types.TurkeyStatute": stream_types.TurkeyStatute,
-
-    "types.TurkeySubjectCurriculum": types.TurkeySubjectCurriculum,
-    "stream_types.TurkeySubjectCurriculum": stream_types.TurkeySubjectCurriculum,
-
     "types.UIComponentSuggestion": types.UIComponentSuggestion,
     "stream_types.UIComponentSuggestion": stream_types.UIComponentSuggestion,
 
@@ -2686,26 +2305,11 @@ type_map = {
     "types.UKQuestion": types.UKQuestion,
     "stream_types.UKQuestion": stream_types.UKQuestion,
 
-    "types.US_US_CAEducationDocument": types.US_US_CAEducationDocument,
-    "stream_types.US_US_CAEducationDocument": stream_types.US_US_CAEducationDocument,
-
-    "types.US_US_CALawDocument": types.US_US_CALawDocument,
-    "stream_types.US_US_CALawDocument": stream_types.US_US_CALawDocument,
-
-    "types.US_US_CAMedicineDocument": types.US_US_CAMedicineDocument,
-    "stream_types.US_US_CAMedicineDocument": stream_types.US_US_CAMedicineDocument,
-
     "types.UiIndicator": types.UiIndicator,
     "stream_types.UiIndicator": stream_types.UiIndicator,
 
     "types.UkraineEducationDocument": types.UkraineEducationDocument,
     "stream_types.UkraineEducationDocument": stream_types.UkraineEducationDocument,
-
-    "types.UkraineLawDocument": types.UkraineLawDocument,
-    "stream_types.UkraineLawDocument": stream_types.UkraineLawDocument,
-
-    "types.UkraineMedicineDocument": types.UkraineMedicineDocument,
-    "stream_types.UkraineMedicineDocument": stream_types.UkraineMedicineDocument,
 
     "types.UnifiedSourceRecord": types.UnifiedSourceRecord,
     "stream_types.UnifiedSourceRecord": stream_types.UnifiedSourceRecord,
@@ -2767,15 +2371,6 @@ type_map = {
     "types.ValidationFinding": types.ValidationFinding,
     "stream_types.ValidationFinding": stream_types.ValidationFinding,
 
-    "types.VenezuelaEducationDocument": types.VenezuelaEducationDocument,
-    "stream_types.VenezuelaEducationDocument": stream_types.VenezuelaEducationDocument,
-
-    "types.VenezuelaLawDocument": types.VenezuelaLawDocument,
-    "stream_types.VenezuelaLawDocument": stream_types.VenezuelaLawDocument,
-
-    "types.VenezuelaMedicineDocument": types.VenezuelaMedicineDocument,
-    "stream_types.VenezuelaMedicineDocument": stream_types.VenezuelaMedicineDocument,
-
     "types.VerbConjugation": types.VerbConjugation,
     "stream_types.VerbConjugation": stream_types.VerbConjugation,
 
@@ -2815,11 +2410,11 @@ type_map = {
     "types.VolumeSummary": types.VolumeSummary,
     "stream_types.VolumeSummary": stream_types.VolumeSummary,
 
-    "types.WLSubjectSpec": types.WLSubjectSpec,
-    "stream_types.WLSubjectSpec": stream_types.WLSubjectSpec,
-
     "types.WalesAssessmentObjective": types.WalesAssessmentObjective,
     "stream_types.WalesAssessmentObjective": stream_types.WalesAssessmentObjective,
+
+    "types.WalesCfWSpec": types.WalesCfWSpec,
+    "stream_types.WalesCfWSpec": stream_types.WalesCfWSpec,
 
     "types.WalesEducationDocument": types.WalesEducationDocument,
     "stream_types.WalesEducationDocument": stream_types.WalesEducationDocument,
@@ -2836,8 +2431,8 @@ type_map = {
     "types.WalesTopic": types.WalesTopic,
     "stream_types.WalesTopic": stream_types.WalesTopic,
 
-    "types.WelshMediumOverlay": types.WelshMediumOverlay,
-    "stream_types.WelshMediumOverlay": stream_types.WelshMediumOverlay,
+    "types.WelshLondonPoliticalAccountabilityDossier": types.WelshLondonPoliticalAccountabilityDossier,
+    "stream_types.WelshLondonPoliticalAccountabilityDossier": stream_types.WelshLondonPoliticalAccountabilityDossier,
 
     "types.WheelOfTimeMediaDescriptor": types.WheelOfTimeMediaDescriptor,
     "stream_types.WheelOfTimeMediaDescriptor": stream_types.WheelOfTimeMediaDescriptor,
@@ -2862,6 +2457,12 @@ type_map = {
 
     "types.WhelpOfIoruaidh": types.WhelpOfIoruaidh,
     "stream_types.WhelpOfIoruaidh": stream_types.WhelpOfIoruaidh,
+
+    "types.WikipediaArchives": types.WikipediaArchives,
+    "stream_types.WikipediaArchives": stream_types.WikipediaArchives,
+
+    "types.Word": types.Word,
+    "stream_types.Word": stream_types.Word,
 
     "types.WorkedSolution": types.WorkedSolution,
     "stream_types.WorkedSolution": stream_types.WorkedSolution,
@@ -2906,6 +2507,8 @@ type_map = {
     "types.AccountingQuestionType": types.AccountingQuestionType,
 
     "types.AchievementLevel": types.AchievementLevel,
+
+    "types.ActiveLanguage": types.ActiveLanguage,
 
     "types.AdminUnitCategory": types.AdminUnitCategory,
 
@@ -2953,6 +2556,10 @@ type_map = {
 
     "types.BifurcationType": types.BifurcationType,
 
+    "types.BiologyBloomLevel": types.BiologyBloomLevel,
+
+    "types.BiologyUnit": types.BiologyUnit,
+
     "types.BlogPostType": types.BlogPostType,
 
     "types.BloomLevel": types.BloomLevel,
@@ -2962,6 +2569,10 @@ type_map = {
     "types.BoonSlot": types.BoonSlot,
 
     "types.BoonTier": types.BoonTier,
+
+    "types.BritishIslesLanguage": types.BritishIslesLanguage,
+
+    "types.BritishIslesSubnation": types.BritishIslesSubnation,
 
     "types.BusinessCommonMistake": types.BusinessCommonMistake,
 
@@ -2979,21 +2590,17 @@ type_map = {
 
     "types.CaseCategory": types.CaseCategory,
 
-    "types.CelticBranch": types.CelticBranch,
-
     "types.CelticDeity": types.CelticDeity,
 
     "types.CelticEntityType": types.CelticEntityType,
 
     "types.CelticLanguage": types.CelticLanguage,
 
-    "types.CelticLanguageArchive": types.CelticLanguageArchive,
-
-    "types.CelticSoundChange": types.CelticSoundChange,
-
     "types.CelticTradition": types.CelticTradition,
 
     "types.ChangeSeverity": types.ChangeSeverity,
+
+    "types.ChangeType": types.ChangeType,
 
     "types.CharacterType": types.CharacterType,
 
@@ -3003,13 +2610,13 @@ type_map = {
 
     "types.ChemQuestionType": types.ChemQuestionType,
 
+    "types.ChemistryBloomLevel": types.ChemistryBloomLevel,
+
     "types.ChemistryInvestigationCriterion": types.ChemistryInvestigationCriterion,
 
     "types.ChemistryInvestigationStrand": types.ChemistryInvestigationStrand,
 
-    "types.ChemistryLanguage": types.ChemistryLanguage,
-
-    "types.ChemistryLevel": types.ChemistryLevel,
+    "types.ChemistryStrand": types.ChemistryStrand,
 
     "types.ColorScheme": types.ColorScheme,
 
@@ -3017,9 +2624,9 @@ type_map = {
 
     "types.CompositionType": types.CompositionType,
 
-    "types.ComputerScienceLanguage": types.ComputerScienceLanguage,
+    "types.ComputerScienceBloomLevel": types.ComputerScienceBloomLevel,
 
-    "types.ComputerScienceLevel": types.ComputerScienceLevel,
+    "types.ComputerScienceStrand": types.ComputerScienceStrand,
 
     "types.ConvergenceRate": types.ConvergenceRate,
 
@@ -3036,6 +2643,8 @@ type_map = {
     "types.CultureTopic": types.CultureTopic,
 
     "types.CurriculumFramework": types.CurriculumFramework,
+
+    "types.CurriculumLevel": types.CurriculumLevel,
 
     "types.DataSource": types.DataSource,
 
@@ -3059,17 +2668,7 @@ type_map = {
 
     "types.DuchasCollection": types.DuchasCollection,
 
-    "types.ENAwardDescriptor": types.ENAwardDescriptor,
-
-    "types.ENKeyCompetency": types.ENKeyCompetency,
-
-    "types.ENStage": types.ENStage,
-
     "types.EQFLevel": types.EQFLevel,
-
-    "types.EUInstitution": types.EUInstitution,
-
-    "types.EULanguage": types.EULanguage,
 
     "types.EditorialStatus": types.EditorialStatus,
 
@@ -3078,6 +2677,10 @@ type_map = {
     "types.EducationLevelCeltic": types.EducationLevelCeltic,
 
     "types.EducationLevelIsles": types.EducationLevelIsles,
+
+    "types.EducationPhase": types.EducationPhase,
+
+    "types.EducationStage": types.EducationStage,
 
     "types.EducationalStage": types.EducationalStage,
 
@@ -3097,9 +2700,19 @@ type_map = {
 
     "types.EngSkillType": types.EngSkillType,
 
-    "types.EnglishLanguage": types.EnglishLanguage,
+    "types.EnglandExamBoard": types.EnglandExamBoard,
 
-    "types.EnglishLevel": types.EnglishLevel,
+    "types.EnglandNationalCurriculumSubject": types.EnglandNationalCurriculumSubject,
+
+    "types.EnglandPrimaryStage": types.EnglandPrimaryStage,
+
+    "types.EnglandSecondaryQualLevel": types.EnglandSecondaryQualLevel,
+
+    "types.EnglishBloomLevel": types.EnglishBloomLevel,
+
+    "types.EnglishGenre": types.EnglishGenre,
+
+    "types.EnglishStrand": types.EnglishStrand,
 
     "types.EntityConfidence": types.EntityConfidence,
 
@@ -3143,9 +2756,15 @@ type_map = {
 
     "types.GCSESubjectSlug": types.GCSESubjectSlug,
 
+    "types.GaeilgeBloomLevel": types.GaeilgeBloomLevel,
+
+    "types.GaeilgeGenre": types.GaeilgeGenre,
+
     "types.GaeilgeLanguage": types.GaeilgeLanguage,
 
-    "types.GaeilgeLevel": types.GaeilgeLevel,
+    "types.GaeilgeSeimhiu": types.GaeilgeSeimhiu,
+
+    "types.GaeilgeStrand": types.GaeilgeStrand,
 
     "types.GaelCommonMistake": types.GaelCommonMistake,
 
@@ -3171,19 +2790,19 @@ type_map = {
 
     "types.GeographicGranularity": types.GeographicGranularity,
 
-    "types.GeographyLanguage": types.GeographyLanguage,
+    "types.GeographyBloomLevel": types.GeographyBloomLevel,
 
-    "types.GeographyLevel": types.GeographyLevel,
+    "types.GeographyFeature": types.GeographyFeature,
+
+    "types.GeographyStrand": types.GeographyStrand,
+
+    "types.GeographyUnit": types.GeographyUnit,
 
     "types.GodName": types.GodName,
 
     "types.GrammarPatternType": types.GrammarPatternType,
 
-    "types.GrammaticalCase": types.GrammaticalCase,
-
     "types.GrammaticalGender": types.GrammaticalGender,
-
-    "types.GrammaticalNumber": types.GrammaticalNumber,
 
     "types.GuernseyLevel": types.GuernseyLevel,
 
@@ -3199,11 +2818,13 @@ type_map = {
 
     "types.HistoryQuestionType": types.HistoryQuestionType,
 
-    "types.IMAwardDescriptor": types.IMAwardDescriptor,
+    "types.IEJCCBADescriptorBand": types.IEJCCBADescriptorBand,
 
-    "types.IMKeyCompetency": types.IMKeyCompetency,
+    "types.IEJCExamLevel": types.IEJCExamLevel,
 
-    "types.IMStage": types.IMStage,
+    "types.IEPrimaryCurriculumArea": types.IEPrimaryCurriculumArea,
+
+    "types.IEPrimaryStage": types.IEPrimaryStage,
 
     "types.ImagePurpose": types.ImagePurpose,
 
@@ -3216,8 +2837,6 @@ type_map = {
     "types.IrishDeclension": types.IrishDeclension,
 
     "types.IrishDialect": types.IrishDialect,
-
-    "types.IrishDialectArchive": types.IrishDialectArchive,
 
     "types.IrishDialectOcr": types.IrishDialectOcr,
 
@@ -3251,6 +2870,8 @@ type_map = {
 
     "types.Jurisdiction": types.Jurisdiction,
 
+    "types.KeyCompetency": types.KeyCompetency,
+
     "types.KnowledgeTripleKind": types.KnowledgeTripleKind,
 
     "types.LC6Language": types.LC6Language,
@@ -3261,7 +2882,11 @@ type_map = {
 
     "types.LCQuestionType": types.LCQuestionType,
 
+    "types.LCSubject": types.LCSubject,
+
     "types.LCSubjectSlug": types.LCSubjectSlug,
+
+    "types.Language": types.Language,
 
     "types.LanguageAssessmentSkill": types.LanguageAssessmentSkill,
 
@@ -3289,8 +2914,6 @@ type_map = {
 
     "types.MarkingBand": types.MarkingBand,
 
-    "types.MarkingType": types.MarkingType,
-
     "types.MathCommonMistake": types.MathCommonMistake,
 
     "types.MathContentLanguage": types.MathContentLanguage,
@@ -3299,13 +2922,15 @@ type_map = {
 
     "types.MathQuestionType": types.MathQuestionType,
 
-    "types.MathematicsLanguage": types.MathematicsLanguage,
+    "types.MathsBloomLevel": types.MathsBloomLevel,
 
-    "types.MathematicsLevel": types.MathematicsLevel,
+    "types.MathsStrand": types.MathsStrand,
 
     "types.MediaMedium": types.MediaMedium,
 
     "types.MediaType": types.MediaType,
+
+    "types.MediumOfInstruction": types.MediumOfInstruction,
 
     "types.MetricCategory": types.MetricCategory,
 
@@ -3323,8 +2948,6 @@ type_map = {
 
     "types.MusicQuestionType": types.MusicQuestionType,
 
-    "types.MutationType": types.MutationType,
-
     "types.MythologicalCycle": types.MythologicalCycle,
 
     "types.NCCAAwardDescriptor": types.NCCAAwardDescriptor,
@@ -3337,11 +2960,9 @@ type_map = {
 
     "types.NFQLevel": types.NFQLevel,
 
-    "types.NIAwardDescriptor": types.NIAwardDescriptor,
+    "types.NIAreaOfLearning": types.NIAreaOfLearning,
 
-    "types.NIKeyCompetency": types.NIKeyCompetency,
-
-    "types.NIStage": types.NIStage,
+    "types.NIPrimaryStage": types.NIPrimaryStage,
 
     "types.Nation": types.Nation,
 
@@ -3371,11 +2992,15 @@ type_map = {
 
     "types.PartOfSpeech": types.PartOfSpeech,
 
-    "types.PartOfSpeechArchive": types.PartOfSpeechArchive,
+    "types.PedagogySource": types.PedagogySource,
+
+    "types.PhysicsBloomLevel": types.PhysicsBloomLevel,
 
     "types.PhysicsCommonMistake": types.PhysicsCommonMistake,
 
     "types.PhysicsQuestionType": types.PhysicsQuestionType,
+
+    "types.PhysicsStrand": types.PhysicsStrand,
 
     "types.PlatformType": types.PlatformType,
 
@@ -3396,6 +3021,8 @@ type_map = {
     "types.PrimaryStage": types.PrimaryStage,
 
     "types.PrimaryYearLevel": types.PrimaryYearLevel,
+
+    "types.PrioritySubject": types.PrioritySubject,
 
     "types.ProficiencyLevel": types.ProficiencyLevel,
 
@@ -3433,6 +3060,8 @@ type_map = {
 
     "types.ReadingOrder": types.ReadingOrder,
 
+    "types.ReformUkJurisdiction": types.ReformUkJurisdiction,
+
     "types.Region": types.Region,
 
     "types.RegistrySource": types.RegistrySource,
@@ -3445,17 +3074,17 @@ type_map = {
 
     "types.RubricStyle": types.RubricStyle,
 
-    "types.SCAwardDescriptor": types.SCAwardDescriptor,
-
-    "types.SCKeyCompetency": types.SCKeyCompetency,
-
     "types.SCQFLevel": types.SCQFLevel,
 
     "types.SCQFSubject": types.SCQFSubject,
 
-    "types.SCStage": types.SCStage,
-
     "types.SOLASPath": types.SOLASPath,
+
+    "types.ScotlandCfECurriculumArea": types.ScotlandCfECurriculumArea,
+
+    "types.ScotlandCfELevel": types.ScotlandCfELevel,
+
+    "types.ScotsDialectVariety": types.ScotsDialectVariety,
 
     "types.Semester": types.Semester,
 
@@ -3476,6 +3105,8 @@ type_map = {
     "types.StudyPlanIrishDialect": types.StudyPlanIrishDialect,
 
     "types.StudyPlanKeyCompetency": types.StudyPlanKeyCompetency,
+
+    "types.Subnation": types.Subnation,
 
     "types.SubnationVernacularDiscriminator": types.SubnationVernacularDiscriminator,
 
@@ -3527,10 +3158,6 @@ type_map = {
 
     "types.VerbConjugationClass": types.VerbConjugationClass,
 
-    "types.VerbMood": types.VerbMood,
-
-    "types.VerbTense": types.VerbTense,
-
     "types.VernacularLanguage": types.VernacularLanguage,
 
     "types.VisualStyle": types.VisualStyle,
@@ -3539,11 +3166,9 @@ type_map = {
 
     "types.WJECSubject": types.WJECSubject,
 
-    "types.WLAwardDescriptor": types.WLAwardDescriptor,
+    "types.WalesAoLE": types.WalesAoLE,
 
-    "types.WLKeyCompetency": types.WLKeyCompetency,
-
-    "types.WLStage": types.WLStage,
+    "types.WalesProgressionStep": types.WalesProgressionStep,
 
     "types.WotFlow": types.WotFlow,
 

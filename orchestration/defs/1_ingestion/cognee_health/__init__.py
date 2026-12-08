@@ -28,7 +28,7 @@ from meaisinfhoghlaim.process.cognee_client import COGNEE_CLUSTERS, ping_cluster
     group_name="cognee_health",
     compute_kind="python",
 )
-def cognee_health_check(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
+def cognee_health_check(context) -> dg.MaterializeResult:
     """Poll each cognee cluster + emit per-cluster health status."""
     check_time = datetime.now(timezone.utc).isoformat()
     metadata: dict[str, str] = {}

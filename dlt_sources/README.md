@@ -9,14 +9,14 @@
 uv run python -m dlt_sources.cli list-sources
 
 # Run the Ireland BIEP v3 generic pipeline (no MotherDuck auth required for the object to load)
-python -c "from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; print(ireland_jurisdiction_pipeline.jurisdiction)"
+python -c "from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; print(ireland_jurisdiction_pipeline.jurisdiction)"
 # -> ireland
 
 # Run with the curated local scrape cache (no API credits consumed)
-USE_LOCAL_SCRAPES=true uv run python -c "from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"
+USE_LOCAL_SCRAPES=true uv run python -c "from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"
 
 # Run with full MotherDuck destination (requires MOTHERDUCK_TOKEN)
-MOTHERDUCK_TOKEN=$MOTHERDUCK_TOKEN uv run python -c "from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"
+MOTHERDUCK_TOKEN=$MOTHERDUCK_TOKEN uv run python -c "from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"
 ```
 
 ## Layout — 13 sub-trees

@@ -224,7 +224,7 @@ def _extract_pdf_text(pdf_path: Path) -> str:
 
 
 def _extract_subject_materials(
-    context: AssetExecutionContext, subject: str
+    context, subject: str
 ) -> Optional[dict[str, Any]]:
     """Run the real BAML extraction chain for one subject's EN corpus,
     then generate its Higher Level quest pack.
@@ -474,7 +474,7 @@ def _make_quest_pack_asset(subject: str):
     (extraction chain, generation call, Convex write) is identical.
     """
 
-    def _asset_fn(context: AssetExecutionContext) -> dict[str, Any]:
+    def _asset_fn(context) -> dict[str, Any]:
         result = _extract_subject_materials(context, subject)
         if result is None:
             context.add_output_metadata({"status": "skipped", "subject": subject})

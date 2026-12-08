@@ -8,7 +8,7 @@
 - [ ] 1.2 Confirm the target host is `bunchloch` and the host OpenCode version
       is exactly `1.17.9` (`opencode --version`).
 - [ ] 1.3 Confirm the host repository exists at the canonical absolute path:
-      `/Users/cianmacandeisigh/dev/kings_college_galway`.
+      `/Users/cianmacandeisigh/dev/cianfhoghlaim`.
 - [ ] 1.4 Confirm no arm1-oci deployment or public listener is included in the
       Bunchloch development implementation.
 
@@ -34,7 +34,7 @@
 - [ ] 3.3 Make the host OpenCode service reachable from the container without
       changing ownership of its sessions or MCP configuration.
 - [ ] 3.4 Mount the host repository read/write at the identical absolute path:
-      `/Users/cianmacandeisigh/dev/kings_college_galway:/Users/cianmacandeisigh/dev/kings_college_galway`.
+      `/Users/cianmacandeisigh/dev/cianfhoghlaim:/Users/cianmacandeisigh/dev/cianfhoghlaim`.
 - [ ] 3.5 Confirm an OpenChamber session opened for that directory reports the
       same absolute project path and can inspect the host checkout.
 

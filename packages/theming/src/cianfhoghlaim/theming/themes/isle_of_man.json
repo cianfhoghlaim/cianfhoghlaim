@@ -1,0 +1,11 @@
+{
+  "slug": "im",
+  "name": "Isle of Man (DESC)",
+  "primary": "#C8102E",
+  "secondary": "#FFB81C",
+  "surface": "#FAF9F6",
+  "languages": [
+    "en",
+    "gv"
+  ]
+}

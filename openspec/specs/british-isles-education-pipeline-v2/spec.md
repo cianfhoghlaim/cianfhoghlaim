@@ -108,7 +108,7 @@ Per the 2026-08-22-openspec-audit-and-merge-v1 audit + the 2026-08-22-archive-bi
 - `archive/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/` — the Change 3 archive
 - `archive/2026-07-23-biep-v2-marimo-portal-v1/` — the Change 4 archive
 - `archive/2026-07-24-biep-v2-gov-uk-change-detection-v1/` — the Change 5 archive
-- `docs/research/biiep_v2_umbrella_audit.md` *(authoritative cross-jurisdiction audit)*
+- `docs/research/biep_v2_umbrella_audit.md` *(authoritative cross-jurisdiction audit)*
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/baml/SKILL.md` — BAML schema patterns
 - `.agents/skills/cocoindex/SKILL.md` — the R1–R4 conformance contract

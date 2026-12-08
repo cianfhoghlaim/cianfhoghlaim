@@ -51,7 +51,7 @@ class CaptureConfig(Config):
 
 @asset(group_name="tuatha_capture", compute_kind="python")
 def hades_raw_captures(
-    context: AssetExecutionContext, config: CaptureConfig
+    context, config: CaptureConfig
 ) -> dict[str, Any]:
     """Ingest a manual Hades capture run.
 
@@ -109,7 +109,7 @@ def hades_raw_captures(
 
 @asset(group_name="tuatha_capture", compute_kind="python")
 def comic_raw_pages(
-    context: AssetExecutionContext, config: CaptureConfig
+    context, config: CaptureConfig
 ) -> dict[str, Any]:
     """Ingest comic book pages (CBZ → per-page PNG + metadata JSONL)."""
     if config.source != "comic":
@@ -126,7 +126,7 @@ def comic_raw_pages(
 
 @asset(group_name="tuatha_capture", compute_kind="python")
 def gba_raw_frames(
-    context: AssetExecutionContext, config: CaptureConfig
+    context, config: CaptureConfig
 ) -> dict[str, Any]:
     """Ingest GBA frames (mgba-py → per-frame PNG)."""
     if config.source != "gba":
@@ -141,7 +141,7 @@ def gba_raw_frames(
 
 
 @asset(group_name="tuatha_embed", compute_kind="cocoindex", deps=["hades_raw_captures"])
-def hades_boons_embedded(context: AssetExecutionContext) -> dict[str, Any]:
+def hades_boons_embedded(context) -> dict[str, Any]:
     """Drive the hades_boons_app CocoIndex v1 flow.
 
     Runs `cocoindex update tuatha_hades_boons` and returns the row count
@@ -164,7 +164,7 @@ def hades_boons_embedded(context: AssetExecutionContext) -> dict[str, Any]:
 
 
 @asset(group_name="tuatha_embed", compute_kind="cocoindex", deps=["comic_raw_pages"])
-def comic_particles_embedded(context: AssetExecutionContext) -> dict[str, Any]:
+def comic_particles_embedded(context) -> dict[str, Any]:
     import subprocess
 
     proc = subprocess.run(
@@ -179,7 +179,7 @@ def comic_particles_embedded(context: AssetExecutionContext) -> dict[str, Any]:
 
 
 @asset(group_name="tuatha_embed", compute_kind="cocoindex", deps=["gba_raw_frames"])
-def gba_magic_embedded(context: AssetExecutionContext) -> dict[str, Any]:
+def gba_magic_embedded(context) -> dict[str, Any]:
     import subprocess
 
     proc = subprocess.run(
@@ -201,7 +201,7 @@ def gba_magic_embedded(context: AssetExecutionContext) -> dict[str, Any]:
     compute_kind="cocoindex",
     deps=["hades_boons_embedded", "comic_particles_embedded", "gba_magic_embedded"],
 )
-def anam_particles_v1(context: AssetExecutionContext) -> dict[str, Any]:
+def anam_particles_v1(context) -> dict[str, Any]:
     """Drive the anam_particles_app CocoIndex v1 cross-source join."""
     import subprocess
 

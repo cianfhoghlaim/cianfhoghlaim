@@ -52,7 +52,7 @@ from dagster import (
     AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_monthly_circulars_automation,
     make_nightly_audit_automation,
 )
@@ -95,7 +95,7 @@ FILESYSTEM_SOURCES: tuple[str, ...] = (
     ),
     automation_condition=make_monthly_circulars_automation(),
 )
-def filesystem_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def filesystem_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all filesystem sources (11 sources)."""
     from dlt_sources.filesystem import (
         leabharlann_books_source,
@@ -178,7 +178,7 @@ def filesystem_documents_ingested(context: AssetExecutionContext) -> dict[str, A
     ),
     automation_condition=make_monthly_circulars_automation(),
 )
-def filesystem_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def filesystem_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for all filesystem sources."""
     # The filesystem sources don't have a canonical BAML extractor
     # (they're scanners, not syllabus docs). Return a stub.
@@ -196,7 +196,7 @@ def filesystem_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     ),
     automation_condition=make_monthly_circulars_automation(),
 )
-def filesystem_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def filesystem_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all filesystem sources."""
     return {
         "cohorts_to_embed": 0,

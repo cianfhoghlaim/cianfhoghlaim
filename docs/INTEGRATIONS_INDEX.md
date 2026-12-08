@@ -144,7 +144,7 @@ subdirectories still hold active content:
 | `docs/audit/` | 5 files | The 2026-08-15 audit trail (`baml-merger-plan.md`, `dagster-component-migration-plan.md`, `ocr-model-audit.md`, `stacks-deferral-note.md`, `web-app-consolidation-plan.md`) |
 | `docs/audits/` | 1 file | The 2026-07-06 drift audit (`2026-07-06-drift-audit.md`) |
 | `docs/baml/` | (legacy baml client snapshots) | Old BAML client generations (kept for reference) |
-| `docs/biiep-v3/` | 6 files | BIEP v3 quickstart + FAQ + storage layout (the per-subject pipeline docs) |
+| `docs/biep-v3/` | 6 files | BIEP v3 quickstart + FAQ + storage layout (the per-subject pipeline docs) |
 | `docs/comics/` | (illustrations + research) | Reference comic-book scans |
 | `docs/dagster/` | (legacy Dagster docs) | Pre-v7 Dagster definitions |
 | `docs/deploy-runbooks/` | 1+ files | The `PHASE_0.3_DEPLOY_RUNBOOK.md` + other deploy procedures |

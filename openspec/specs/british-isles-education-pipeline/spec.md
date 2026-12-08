@@ -27,7 +27,9 @@ since 2026-03 (the pre-v4 `cianfhoghlaim-pipeline`). v1 brings the
 Cross-nation extension (Scotland / Wales / England / NI / Isle of Man
 / Crown Dependencies) is deferred to v2 and explicitly out of scope for
 this spec.
+
 ## Requirements
+
 ### Requirement: 6 Irish LC subjects end-to-end
 
 The system SHALL provide NCCA + SEC + gov.ie DLT sources, BAML
@@ -1269,7 +1271,7 @@ and gives downstream agents one stable discriminated `LCSyllabus`
 return shape.
 
 *(Consolidates the 1 ADDED Requirement from
-`2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1`.)*
+`2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1`.)*
 
 #### Scenario: 6 per-subject DLT sources + 6 qpack BAMLs + 1 unified BAML extractor + 6 defs YAMLs exist
 
@@ -1528,7 +1530,7 @@ ingestion defs YAMLs at
 `orchestration/defs/2_materials/grading/<subject>.yaml`.
 
 *(Consolidates the 1 ADDED Requirement from
-`2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1`.)*
+`2026-07-16-biep-v1-lc-per-subject-marking-grading-v1`.)*
 
 #### Scenario: 12 per-subject BAML files exist for the 6 BIEP v1 LC subjects
 
@@ -1716,3 +1718,353 @@ The British-Isles Education Pipeline SHALL expose a marimo notebook (`notebooks/
 - **AND** `mise run lint:registry` exits 0 with no hardcoded model strings in the notebook
 - **AND** the notebook imports `from notebooks._shared.schema import list_pipelines, list_dlt_sources` for the PDF picker
 
+### Requirement: The 8 British Isles jurisdictions MUST each have a bilingual (EN + GA) Extract<Jurisdiction>SubjectSpec BAML function with a vernacular overlay class
+
+The Cianfhoghlaim british-isles-education-pipeline capability MUST
+expose an `Extract<Jurisdiction>SubjectSpec(pdf_text, subject_slug,
+stage, source_url)` BAML function for each of the 8 British Isles
+jurisdictions:
+
+1. **IE (Ireland)** — `ExtractIrelandSubjectSpec` (already shipped)
+2. **EN (England)** — `ExtractEnglandSubjectSpec` (Step 4)
+3. **WL (Wales)** — `ExtractWalesSubjectSpec` (Step 5) + `WelshMediumOverlay` class
+4. **NI (Northern Ireland)** — `ExtractNorthernIrelandSubjectSpec` (Step 6) + `GaeltachtOverlay` class
+5. **IM (Isle of Man)** — `ExtractIsleOfManSubjectSpec` (Step 7) + `ManxOverlay` class
+6. **SC (Scotland)** — `ExtractScotlandSubjectSpec` (Step 8) + `ScottishGaelicOverlay` class
+7. **JE (Jersey)** — (future; Step 8 deferred)
+8. **GG (Guernsey)** — (future; Step 8 deferred)
+
+Each `<Jurisdiction>SubjectSpec` class MUST have:
+- `display_name: string` (English)
+- `display_name_ga: string` (Irish/Gaeilge translation)
+- `display_name_local: string` (vernacular — Welsh / Manx / Gàidhlig)
+
+Each jurisdiction with a vernacular language MUST also expose a
+vernacular overlay class (e.g. `WelshMediumOverlay`,
+`GaeltachtOverlay`, `ManxOverlay`, `ScottishGaelicOverlay`).
+
+#### Scenario: A Welsh-medium school queries the Wales syllabus
+
+- **WHEN** a Welsh-medium secondary school invokes
+  `b.ExtractWalesSubjectSpec(pdf_text="...", subject_slug="mathematics", stage=ENStage.LEAVING_CERT, source_url="https://...")`
+- **THEN** the response is a `WalesSubjectSpec` with:
+  - `display_name: "Mathematics"`
+  - `display_name_ga: "Matamaitic"`
+  - `display_name_local: "Mathemateg"` (Welsh)
+  - `language: "cy+en+ga"` (bilingual)
+- **AND** the `WelshMediumOverlay` class flags `welsh_medium: true`
+
+### Requirement: All 14 NCCA LC subjects MUST have a BAML marking scheme extractor
+
+The Cianfhoghlaim british-isles-education-pipeline capability MUST
+expose a BAML `Extract<Subject>MarkingScheme(pdf_text, year, level)`
+function for each of the 14 NCCA LC subjects:
+
+- 8 NCCA LC priority: `chemistry`, `mathematics`, `geography`, `gaeilge`,
+  `english`, `computer_science`, plus `physics` and `applied_mathematics`
+- 6 NCCA-adjacent: `accounting`, `business`, `french`, `history`,
+  `art`, `music`
+
+Each extractor MUST consume a PDF text + year + level and return a
+`<Subject>MarkingScheme` object with `grade_descriptors` +
+`mark_allocations` + `<Subject>SubjectDiscriminator` (the
+subject-specific schema).
+
+#### Scenario: A history student requests the marking scheme
+
+- **WHEN** a teacher invokes `b.ExtractHistoryMarkingScheme(pdf_text="...", year=2024, level="HL")`
+- **THEN** the response is a `HistoryMarkingScheme` with:
+  - `subject: "history"`
+  - `language: "EN"`
+  - `level: "HL"`
+  - `year: 2024`
+  - `grade_descriptors: [...]` (5 NCCA grade bands)
+  - `mark_allocations: [...]`
+  - `subject_specific: HistorySubjectDiscriminator` (history-specific enums)
+
+### Requirement: The aistear + primary stages MUST have CocoIndex embeddings
+
+The Cianfhoghlaim british-isles-education-pipeline capability MUST
+expose CocoIndex Apps for the 2 early-years stages that are missing
+embeddings:
+
+1. `ireland_aistear_embedding` at
+   `cocoindex_flows/british_isles/ireland/education/aistear_embedding.py`
+   — consumes the ~70 Aistear PDFs from
+   `stedding/site_scrape_samples/aistear/`
+2. `ireland_primary_embedding` at
+   `cocoindex_flows/british_isles/ireland/education/primary_embedding.py`
+   — consumes the ~137 Primary PDFs from
+   `stedding/site_scrape_samples/primary/`
+
+Both Apps MUST have bilingual (EN + GA) fields per the canonical
+Aistear + Primary BAML schemas.
+
+#### Scenario: An educator queries the aistear corpus
+
+- **WHEN** a Dagster asset runs the aistear CocoIndex App
+- **THEN** the ~70 Aistear PDFs are split + embedded (BGE-M3 1024-d)
+  + written to the `cianhfhoghlaim.ireland.education.aistear` LanceDB
+  table
+- **AND** each chunk has both `text_en` + `text_ga` fields (bilingual
+  per operator direction)
+- **AND** the canonical `subject_specific` discriminator includes
+  the Aistear-specific `pedagogy_theme` (wellbeing /
+  identity_belonging / communicating / exploring_thinking)
+
+### Requirement: The 7 vernacular BAML extraction functions MUST each be wired to a complete end-to-end pipeline
+
+The Cianfhoghlaim british-isles-education-pipeline capability MUST
+wire each of the 7 `Extract<Vernacular>SubjectSpec` BAML functions
+(declared in the
+`2026-09-01-cianfhoghlaim-nua-v7-vernaculars-v1` change) to a
+complete end-to-end pipeline spanning all 5 platform layers:
+
+  1. DLT source         (raw ingestion)
+  2. CocoIndex v1 App   (embedding)
+  3. Convex table       (reactive materialisation)
+  4. Hono route         (CopilotKit action surface)
+  5. Dagster asset      (orchestrator)
+
+Each of the 7 vernaculars MUST have all 5 layers:
+
+| Vernacular         | BAML function                       | DLT source file                                                          | CocoIndex App                      | Hono route                |
+| ------------------ | ----------------------------------- | ------------------------------------------------------------------------ | ---------------------------------- | ------------------------- |
+| Welsh (CY)         | `ExtractWelshSubjectSpec`           | `dlt_sources/education/wales/british_isles/welsh_vernacular.py`          | `vernacular_welsh_embedding`       | `/api/copilotkit/vernacular/welsh` |
+| Scottish Gaelic (GD) | `ExtractScottishGaelicSubjectSpec` | `dlt_sources/education/scotland/british_isles/scottish_gaelic_vernacular.py` | `vernacular_scottish_gaelic_embedding` | `/api/copilotkit/vernacular/scottish_gaelic` |
+| Breton (BR)        | `ExtractBretonSubjectSpec`          | `dlt_sources/breton_cornish/british_isles/breton_vernacular.py`          | `vernacular_breton_embedding`      | `/api/copilotkit/vernacular/breton` |
+| Cornish (KW)       | `ExtractCornishSubjectSpec`         | `dlt_sources/breton_cornish/british_isles/cornish_vernacular.py`         | `vernacular_cornish_embedding`     | `/api/copilotkit/vernacular/cornish` |
+| Manx (GV)          | `ExtractManxSubjectSpec`            | `dlt_sources/education/isle_of_man/british_isles/manx_vernacular.py`     | `vernacular_manx_embedding`        | `/api/copilotkit/vernacular/manx` |
+| Jersey French (FR_JE) | `ExtractJerseyFrenchSubjectSpec` | `dlt_sources/education/jersey/british_isles/jersey_french_vernacular.py` | `vernacular_jersey_french_embedding` | `/api/copilotkit/vernacular/jersey_french` |
+| Guernsey French (FR_GG) | `ExtractGuernseyFrenchSubjectSpec` | `dlt_sources/education/guernsey/british_isles/guernsey_french_vernacular.py` | `vernacular_guernsey_french_embedding` | `/api/copilotkit/vernacular/guernsey_french` |
+
+Plus the Ulster Scots (SCO, NI) companion:
+
+| Vernacular       | BAML function                    | Convex companion                | Hono route                       |
+| ---------------- | -------------------------------- | ------------------------------- | -------------------------------- |
+| Ulster Scots (SCO) | `ExtractUlsterScotsSubjectSpec` | `web/packages/db/convex/vernacular/ulster_scots.ts` | `/api/copilotkit/vernacular/ulster_scots` |
+
+The Convex `vernacular_documents` table (13th table of
+`web/packages/db/convex/schema.ts`) MUST index each row by:
+  - vernacular
+  - jurisdiction
+  - subject_slug
+  - vernacular + jurisdiction (composite)
+  - vernacular + subject_slug (composite)
+
+#### Scenario: A school queries the Welsh syllabus via the Phase 14 Hono route
+
+- **WHEN** a Welsh-medium school calls
+  `POST /api/copilotkit/vernacular/welsh/extract_subject_spec` with
+  `{ subject_slug: "mathematics", stage: "gcse", pdf_text: "...",
+  source_url: "https://www.wjec.co.uk/qualifications/mathematics-gcse" }`
+- **THEN** the Hono route delegates to
+  `b.ExtractWelshSubjectSpec(...)` (via the Convex
+  `vernacular_documents` table or the Dagster
+  `welsh_vernacular_extractions` asset)
+- **AND** a single `VernacularSubjectSpec` row lands in the Convex
+  `vernacular_documents` table within seconds
+- **AND** the `vernacular_welsh_embedding` CocoIndex App fires and
+  ingests the row's text into the LanceDB table
+  `cianhoghlaim.british_isles.wl.welsh.chunks`
+- **AND** the `welsh_vernacular_documents_ingested`,
+  `welsh_vernacular_extractions`, and `welsh_vernacular_embeddings`
+  Dagster assets all materialise cleanly
+
+#### Scenario: A Phase 14 test smoke-checks all 5 layers for all 7 vernaculars
+
+- **WHEN** `uv run pytest tests/test_phase14_vernacular_pipelines.py` runs
+- **THEN** the test suite verifies:
+  1. All 8 BAML `Extract<Vernacular>SubjectSpec` functions are
+     reachable from `baml_client.baml_client.sync_client.b`
+  2. All 7 `@dlt.source(name="<lang>_vernacular")` DLT sources
+     importable from `dlt_sources.<jurisdiction_path>`
+  3. All 7 `vernacular_<lang>_embedding` CocoIndex v1 Apps are
+     registered at import time in
+     `cocoindex_flows.vernacular.vernacular_factory`
+  4. The Convex `vernacular_documents` schema is well-formed and
+     indexes by (vernacular, jurisdiction, subject)
+  5. The Hono `_vernacular_factory.ts` exposes the 8 expected
+     routes (7 + Ulster Scots)
+  6. All 7 `orchestration.defs.2_materials.vernacular.<lang>_assets`
+     modules import cleanly with 5 assets each registered
+
+### Requirement: The CocoIndex `vernacular_<lang>_embedding` Apps MUST use the shared `LANCE_DB` + `EMBEDDER`
+
+The 7 vernacular CocoIndex v1 Apps MUST reuse the shared
+`LANCE_DB` + `EMBEDDER` ContextKeys from
+`cocoindex_flows._shared._lifespan` (per the
+`2026-08-15-centralized-schema-registry-and-deployment-control-panel-v1`
+change). One embedder model (`BAAI/bge-m3`, 1024-d) shared across
+all 7 Apps.
+
+#### Scenario: A swap of the embedder model auto-re-embeds all 7 vernacular tables
+
+- **WHEN** an operator changes `CIANFHOGHLAIM_EMBED_MODEL` from
+  `BAAI/bge-m3` to `BAAI/bge-large-en-v1.5`
+- **THEN** all 7 `vernacular_<lang>_embedding` Apps detect the
+  embedder change (via `detect_change=True` on the `EMBEDDER`
+  ContextKey) and re-embed their chunks within the live-update
+  window
+- **AND** the 7 LanceDB tables
+  (`cianhoghlaim.british_isles.<jurisdiction>.<vernacular>.chunks`)
+  are brought into the new model
+
+### Requirement: The Phase 14 Convex `vernacular_documents` row MUST always carry the bilingual trio
+
+Every row in `vernacular_documents` MUST carry three canonical
+display-name fields per row:
+
+  - `display_name`     — in the vernacular language
+  - `display_name_en`  — English translation
+  - `display_name_ga`  — Irish (Gaeilge) translation
+
+This enforces the always-bilingual invariant across the 7
+vernaculars (per the operator's direction at 2026-09-01). The
+`VernacularSubjectSpec.display_name_en` + `.display_name_ga` BAML
+fields are the canonical source.
+
+#### Scenario: A Manx school queries the Manx syllabus
+
+- **WHEN** a Manx (Gaelg)-medium school queries
+  `vernacular_documents` rows for `vernacular='manx'`
+- **THEN** they receive rows with the bilingual trio:
+  `display_name` in Manx (Gaelg) + `display_name_en` in English +
+  `display_name_ga` in Irish (Gaeilge)
+- **AND** not just the bare vernacular name alone
+
+### Requirement: The 7 Dagster assets MUST be importable without `from __future__ import annotations`
+
+The 7 vernacular asset modules MUST NOT use
+`from __future__ import annotations`. Dagster 1.13.x's
+`_validate_context_type_hint` does not resolve forward-reference
+strings and the asset decorator would otherwise reject the
+`AssetExecutionContext` annotation at module-load time.
+
+#### Scenario: A developer imports a Phase 14 vernacular asset module
+
+- **WHEN** a developer imports
+  `orchestration.defs.2_materials.vernacular.welsh_assets`
+- **THEN** the module loads cleanly and registers
+  `welsh_vernacular_documents_ingested`,
+  `welsh_vernacular_extractions`, and
+  `welsh_vernacular_embeddings` as Dagster assets
+- **AND** the
+  `_validate_context_type_hint` runtime check does not raise a
+  `DagsterInvalidDefinitionError`
+
+### Requirement: The 7 British Isles vernacular languages MUST each have a BAML Extract<Vernacular>SubjectSpec function
+
+The Cianfhoghlaim british-isles-education-pipeline capability MUST
+expose a BAML `Extract<Vernacular>SubjectSpec(pdf_text, subject_slug,
+stage, source_url)` function for each of the 7 British Isles
+vernacular languages (beyond the canonical EN + GA pair):
+
+1. **Welsh (cy)** — `ExtractWelshSubjectSpec` (WJEC + CBAC sources)
+2. **Scottish Gaelic (gd)** — `ExtractScottishGaelicSubjectSpec` (SQA sources)
+3. **Breton (br)** — `ExtractBretonSubjectSpec` (sister-repo lift target)
+4. **Cornish (kw)** — `ExtractCornishSubjectSpec` (sister-repo lift target)
+5. **Manx (gv)** — `ExtractManxSubjectSpec` (IoM Government sources)
+6. **Channel Islands French (Jersey)** — `ExtractJerseyFrenchSubjectSpec` (States of Jersey sources)
+7. **Channel Islands French (Guernsey)** — `ExtractGuernseyFrenchSubjectSpec` (States of Guernsey sources)
+8. **Ulster Scots (sco)** — `ExtractUlsterScotsSubjectSpec` (DENI/NI sources)
+
+Each `<Vernacular>SubjectSpec` MUST have:
+- `display_name: string` (the vernacular language name)
+- `display_name_en: string` (English translation)
+- `display_name_ga: string` (Irish/Gaeilge translation)
+- `language: VernacularLanguage` (the canonical enum)
+- `jurisdiction_code: string` (WL/SC/IM/JE/GG/NI)
+
+#### Scenario: A Welsh-medium school queries the Welsh syllabus
+
+- **WHEN** a Welsh-medium school invokes
+  `b.ExtractWelshSubjectSpec(pdf_text="...", subject_slug="mathematics", stage="gcse", source_url="https://...")`
+- **THEN** the response is a `VernacularSubjectSpec` with:
+  - `language: CY`
+  - `jurisdiction_code: "WL"`
+  - `display_name: "Mathemateg"` (Welsh)
+  - `display_name_en: "Mathematics"`
+  - `display_name_ga: "Matamaitic"` (Irish)
+
+### Requirement: The Firecrawl MCP server MUST be used to discover the official PDF URLs for each jurisdiction
+
+The Cianfhoghlaim british-isles-education-pipeline capability MUST
+use the canonical Firecrawl MCP server at
+`agents/meaisinfhoghlaim/firecrawl_mcp/client.py` to discover the
+official PDF URLs for each British Isles jurisdiction before DLT
+sources are written.
+
+The 8 jurisdictions and their canonical sources:
+
+1. **IE (Ireland)** — NCCA.ie + examinations.ie + curriculumonline.ie + gov.ie circulars + Tusla + NCSE
+2. **EN (England)** — DfE + Ofqual + AQA + OCR + Pearson Edexcel + Cambridge + UCAS
+3. **SC (Scotland)** — SQA + Education Scotland + Scottish Government
+4. **WL (Wales)** — WJEC + CBAC + Welsh Government
+5. **NI (Northern Ireland)** — CCEA + DENI (Department of Education NI)
+6. **IM (Isle of Man)** — IoM Government Education
+7. **JE (Jersey)** — States of Jersey Education
+8. **GG (Guernsey)** — States of Guernsey Education
+
+The canonical MCP client is `FirecrawlMCPClient` (keyless tier
+exposes `firecrawl_search` + `firecrawl_scrape` + `firecrawl_parse`;
+authenticated tier exposes the full 12-tool surface).
+
+#### Scenario: A new jurisdiction is added
+
+- **WHEN** a developer adds a new DLT source for a new jurisdiction
+  (e.g. Scotland SQA)
+- **THEN** the developer SHALL first use `FirecrawlMCPClient.search(...)`
+  to discover the canonical PDF URLs for that jurisdiction
+- **AND** the developer SHALL record the discovered URLs in
+  `data/bi_ep/syllabi_raw/<jurisdiction>/README.md`
+- **AND** the DLT source SHALL use the discovered URLs as the
+  source of truth (NOT hardcoded URLs from memory)
+
+### Requirement: Local Infrastructure & Secrets Foundation (Infisical + Locket + Lakehouse)
+
+The system MUST ensure that the local developer infrastructure is fully hydrated and healthy before executing pipeline data ingestion:
+
+1. **Local Infisical Stack**: Running `infisical/infisical:v0.161.12`, `postgres:16-alpine`, and `redis:7.4-alpine` on host port 8081 (`http://127.0.0.1:8081`).
+2. **Hydrated Secret Vault**: The `dev-baile` environment MUST contain all 15 active secret folders (`lakehouse`, `litellm`, `langfuse`, `mlflow`, etc.) synced from `.env` and `.infisical.env` templates.
+3. **Locket Secret Sidecar**: Using `ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1`, mounting `/templates/secrets.env` and writing resolved secrets to tmpfs volume `lakehouse-secrets` at `/run/secrets/locket`.
+4. **16-Service Lakehouse Data Plane**: Garage S3 (ports 3900–3904), Postgres (port 5433), Lakekeeper Apache Iceberg REST catalog (port 8181), ClickHouse (port 8123), and the 5 graph databases (Cognee, Graphiti, FalkorDB, Memgraph, Memgraph-Lab) MUST pass healthchecks.
+
+#### Scenario: Developer verifies local infrastructure readiness
+
+- **WHEN** `mise run core:lakehouse:health` or `python scripts/lakehouse/verify_bridge.py` runs
+- **THEN** TCP+auth to `lakehouse-postgres:5433` succeeds
+- **AND** the `ducklake_cianfhoghlaim` namespace exists
+- **AND** the Locket sidecar is healthy and injecting secrets.
+
+### Requirement: Priority 5 Core Subjects End-to-End Execution
+
+The system MUST provide end-to-end ingestion, BAML extraction, LanceDB vector embedding, and Dagster orchestration for the 5 priority subjects sequenced by document processing feasibility:
+
+1. **Computing**: Ingests NCCE teacher guides, learning graphs, and pedagogical patterns (PRIMM, Semantic Waves) via `baml_src/british_isles/uk_ncce/learning_graph.baml` and `cocoindex_flows/british_isles/england/ncce_computing_embedding.py`.
+2. **Chemistry**: Models the 2025/2027 NCCA 60/40 specification via `baml_src/british_isles/ireland/education/marking/chemistry_investigation_2027.baml` (`ChemistryInvestigationReport`), supporting the 40% practical coursework investigation.
+3. **Mathematics**: Extracts equation steps and step-mark rubric deductions via `baml_src/british_isles/ireland/education/marking/mathematics_marking.baml`.
+4. **Irish (Gaeilge)**: Processes bilingual T1 and T2 syllabi and aural transcripts with Tearma.ie terminology validation.
+5. **Ukrainian**: Provides trilingual (`uk`, `en`, `ga`) learning and examination support connecting Irish SEC Subject 570 (`LC570ALP000EV.pdf`) and the UK AQA GCSE Ukrainian qualification.
+
+#### Scenario: Chemistry student submits a practical coursework investigation draft
+
+- **WHEN** a student submits a laboratory investigation write-up for the 2027 Chemistry specification
+- **THEN** the system extracts the hypothesis, variables, risk assessment, and kinetics data into a `ChemistryInvestigationReport`
+- **AND** scores the submission against the SEC 40% coursework rubric criteria (200 marks).
+
+#### Scenario: Computing teacher queries NCCE pedagogical patterns
+
+- **WHEN** a teacher requests a lesson plan structure for Year 8 Python variables
+- **THEN** the system retrieves the NCCE learning graph and PRIMM pedagogical sequence from `cianfhoghlaim.ncce.computing_pedagogy`
+- **AND** generates an interactive lesson plan conforming to the pedagogical pattern.
+
+### Requirement: External Download Corpus Manifest Bridge
+
+The system MUST provide a manifest bridge `scripts/bridge_external_downloads.py` that indexes the 4,670+ external PDFs from `/Users/cianmacandeisigh/dev/united_kingdom_of_great_britain_and_northern_ireland/cianfhoghlaim/downloads/british_isles/` into `stedding/ingest_queue/unified_manifest.parquet` without duplicating storage.
+
+#### Scenario: Pipeline indexes the external examinations.ie and ncca.ie corpora
+
+- **WHEN** `python scripts/bridge_external_downloads.py` runs
+- **THEN** all 4,670+ PDF paths, SHA-256 hashes, and metadata records are indexed into `stedding/ingest_queue/unified_manifest.parquet`
+- **AND** DLT sources can stream directly from the indexed corpus.

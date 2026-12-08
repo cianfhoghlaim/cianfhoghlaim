@@ -818,7 +818,7 @@ removing the git subtree + the manifest).
 │   ├── dlt_sources/                # 928 dlt sources
 │   ├── cocoindex_flows/            # 17+ cocoindex apps
 │   ├── notebooks/                  # marimo
-│   ├── motherduck/                 # biiep v3
+│   ├── motherduck/                 # biep v3
 │   ├── baml_src/                   # baml contracts
 │   ├── bonneagar/                  # iac
 │   ├── mise.toml                   # task catalogue

@@ -1,6 +1,6 @@
 # Proposal: England BIEP Pipeline (3 Boards × 92 Subjects)
 
-**Change ID:** `2026-08-10-england-biiep-pipeline-v1`
+**Change ID:** `2026-08-10-england-biep-pipeline-v1`
 **Date:** 2026-08-10
 **Author:** Build agent
 **Status:** Draft
@@ -37,9 +37,9 @@ This change:
 
 ### Openspec (this change)
 
-- `openspec/changes/2026-08-10-england-biiep-pipeline-v1/proposal.md` (this file)
-- `openspec/changes/2026-08-10-england-biiep-pipeline-v1/tasks.md`
-- `openspec/changes/2026-08-10-england-biiep-pipeline-v1/specs/bie-8-jurisdictions/spec.md` (delta)
+- `openspec/changes/2026-08-10-england-biep-pipeline-v1/proposal.md` (this file)
+- `openspec/changes/2026-08-10-england-biep-pipeline-v1/tasks.md`
+- `openspec/changes/2026-08-10-england-biep-pipeline-v1/specs/bie-8-jurisdictions/spec.md` (delta)
 
 ## Dependencies
 
@@ -48,6 +48,6 @@ This change:
 
 ## Success criteria
 
-1. `openspec validate 2026-08-10-england-biiep-pipeline-v1 --strict` returns 0 errors
+1. `openspec validate 2026-08-10-england-biep-pipeline-v1 --strict` returns 0 errors
 2. `dagster asset materialize --select england_*_loaded` succeeds for all 6 asset groups
 3. The 276 CocoIndex Apps materialize (verified via `dagster asset list | grep england`)

@@ -68,7 +68,7 @@ The procedure MUST have these 6 stages (in order):
 2. **image-pullable** — `docker manifest inspect infisical/infisical:latest` (the canonical pin)
 3. **stack-deploy** — `cd /etc/komodo/infisical && docker compose up -d`
 4. **health** — poll `https://infisical.cianfhoghlaim.ie/api/status` until 200 (max 90s)
-5. **bootstrap** — `cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar && bun run iac:bootstrap-infisical` (the IaC does the first-admin + machine-identity work)
+5. **bootstrap** — `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar && bun run iac:bootstrap-infisical` (the IaC does the first-admin + machine-identity work)
 6. **audit** — write JSON to `/tmp/infisical-bootstrap-{ts}.json` containing image, version, oidc_issuer, machine identity count
 
 The procedure MUST NOT use raw `ssh arm1-oci` (that pattern is what

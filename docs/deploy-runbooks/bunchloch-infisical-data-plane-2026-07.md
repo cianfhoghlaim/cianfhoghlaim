@@ -31,7 +31,7 @@ curl -sf http://localhost:8081/api/status | jq
 #    Capture: PROJECT_ID, CLIENT_ID, CLIENT_SECRET
 
 # 5. Seed vault
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 bun run bonneagar/scripts/seed-infisical-vault.sh \
   --project-id "$PROJECT_ID" \
   --client-id "$CLIENT_ID" \
@@ -64,7 +64,7 @@ psql postgresql://lakehouse-postgres:5432/postgres -c "\l"
 
 ```bash
 for stack in mlflow litellm unstract; do
-  cd "$HOME/dev/kings_college_galway/bonneagar/stacks/$stack"
+  cd "$HOME/dev/cianfhoghlaim/bonneagar/stacks/$stack"
   echo "=== bringing up $stack ==="
   case "$stack" in
     mlflow)   docker compose -f compose.yaml -f sidecar.yaml -f compose.dev.yaml up -d ;;

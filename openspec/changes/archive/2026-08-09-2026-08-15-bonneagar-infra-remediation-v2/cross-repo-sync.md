@@ -14,7 +14,7 @@
 ### Step 1: bonneagar (the IaC subdirectory)
 
 Branch: `2026-08-15-bonneagar-infra-remediation-v2`
-Push target: `cliste/kings_college_galway` (the Forgejo origin)
+Push target: `cliste/cianfhoghlaim` (the Forgejo origin)
 
 ```bash
 # From the repo root
@@ -53,7 +53,7 @@ git push origin 2026-08-15-bonneagar-infra-remediation-v2
 ### Step 2: cianfhoghlaim (the root + the specs)
 
 Branch: `2026-08-15-bonneagar-infra-remediation-v2` (same)
-Push target: `cliste/kings_college_galway` (same — the monorepo)
+Push target: `cliste/cianfhoghlaim` (same — the monorepo)
 
 ```bash
 # After Step 1 is merged into main
@@ -73,7 +73,7 @@ git push origin 2026-08-15-bonneagar-infra-remediation-v2
 
 | Repo | Branch | Push target | Status |
 |:--|:--|:--|:--|
-| cianfhoghlaim | `2026-08-15-bonneagar-infra-remediation-v2` | `cliste/kings_college_galway` (Forgejo) | first |
+| cianfhoghlaim | `2026-08-15-bonneagar-infra-remediation-v2` | `cliste/cianfhoghlaim` (Forgejo) | first |
 | bonneagar | (subdirectory of cianfhoghlaim; no separate repo) | (same) | first (Step 1) |
 | leabharlann | (read-only consumer; not touched) | n/a | n/a |
 

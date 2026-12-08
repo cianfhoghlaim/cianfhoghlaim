@@ -1,0 +1,13 @@
+[project]
+name = "cianfhoghlaim-observability"
+version = "0.4.0"
+description = "Shared Langfuse v4 + OpenTelemetry observability helpers for cianfhoghlaim and sruth/* flows."
+requires-python = ">=3.13,<3.15"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cianfhoghlaim"]

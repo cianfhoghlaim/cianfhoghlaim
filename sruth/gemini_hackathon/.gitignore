@@ -1,0 +1,229 @@
+# ============================================================================
+# .gitignore — Python + uv + DuckDB + marimo + theming + BAML generated.
+#
+# Edit pyproject.toml or baml_extracts/*.baml, NOT the generated baml_client/
+# folder — that one lives in git but is re-created on every `baml-cli generate`.
+# ============================================================================
+
+# --- Python bytecode + caches -----------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# --- uv + virtualenvs --------------------------------------------------------
+.venv/
+.venv-secrets/  # used by scripts/seed_gsm.py + scripts/audit_gsm.py + the GSM loader
+venv/
+env/
+ENV/
+.uv-cache/
+
+# --- downloaded GGUF weights (the llama-swap cache; populated by
+#     `make llama-swap-download-models`; ~36 GB total — NEVER commit) ----
+downloaded_models/gguf/*.gguf
+downloaded_models/gguf/*/*.gguf
+downloaded_models/unsloth/
+!downloaded_models/gguf/.gitkeep
+!downloaded_models/unsloth/.gitkeep
+
+# --- Distribution / build artefacts -----------------------------------------
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+pip-wheel-cache/
+pip-log.txt
+
+# --- uv.lock metadata (lockfile itself IS committed) ------------------------
+# uv.lock is the canonical dependency lock — always commit it.
+
+# --- Coverage + test artefacts ------------------------------------------------
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyright_cache/
+.pyre/
+.pytype/
+.tox/
+.cache/
+nosetests.xml
+junit.xml
+*.cover
+
+# --- Environment files (.env.example IS committed) --------------------------
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+!.env.example
+
+# --- Secrets (NEVER commit) --------------------------------------------------
+**/secrets/
+**/*.pem
+**/*.key
+**/*.p12
+**/credentials.json
+**/service-account*.json
+!**/themes/**/*.json  # palette JSONs are data, not secrets
+!gemini_hackathon/theming.py
+
+# --- DuckDB ------------------------------------------------------------------
+*.duckdb
+*.duckdb.wal
+*.duckdb-shm
+*.duckdb-journal
+data/*.duckdb
+data/*.duckdb.*
+
+# --- corpus_downloader local fallback (Phase 3) -------------------------------
+# `dlt_pipelines/corpus_downloader.py` writes fetched government-site pages
+# to GCS in the deployed path; when GCP_PROJECT_ID is unset it falls back to
+# `./data/<Jurisdiction>/<subject>/<hash>.{html,pdf}` for offline dev. That
+# fetched corpus is reproducible (re-run the downloader) and can be large —
+# don't commit it. The 5 curated NCCA policy PDFs + committed LC sample
+# corpus under data/ireland/ are unaffected (not matched by this pattern).
+data/Ireland/
+data/England/
+data/Scotland/
+data/Wales/
+data/Northern Ireland/
+data/Isle of Man/
+data/Jersey/
+data/Guernsey/
+
+# Test artifacts (the T0 smoke test writes here; the journey orchestrator
+# writes here when the user triggers level 5 asset generation). Both are
+# reproducible outputs, not source.
+data/sourced_derived/
+data/journey_assets/
+
+# --- LanceDB local mode (Phase 1 — sentence_transformers fallback) ---------
+# `cocoindex_flows/_shared/_lifespan.py` writes the offline CocoIndex
+# lifespan's LanceDB to `./data/lancedb/<project>.lance/` when
+# `EMBED_BACKEND=sentence_transformers` (the default in local dev). The
+# `.lance/` directories are reproducible (re-run the CocoIndex App) and
+# easily grow past 100 MB, so don't commit them. Only `.gitkeep` is tracked.
+data/lancedb/
+!data/lancedb/.gitkeep
+
+# BAML extraction App output (Phase 1 — written by
+# `make cocoindex-update` via the LC6 extraction App). Reproducible and can
+# be ≥1 MB; keep local-only.
+data/bi_ep/extracted_syllabi.sqlite
+data/bi_ep/*.sqlite-*
+
+# --- marimo + notebooks ------------------------------------------------------
+notebooks/__marimo__/
+notebooks/.marimo/
+notebooks/mlflow.db  # MLflow sqlite tracking DB — regenerated on every mlflow run; never commit
+*.marimo.ipynb
+.marimo/
+
+# --- BAML --------------------------------------------------------------------
+# Generated client lives at baml_client/ — commit it (it's reproducible
+# from baml_extracts/*.baml + baml_config.yaml).
+baml_client/
+web/baml_client/
+# Cache + local logs:
+.baml/
+*.baml.j2
+
+# --- web/ (TanStack Start frontend) -----------------------------------------
+web/node_modules/
+web/dist/
+web/.next/
+web/.nuxt/
+web/.tanstack/
+web/.vinxi/
+web/build/
+.vite/
+.parcel-cache/
+
+# --- TypeScript / Node -------------------------------------------------------
+node_modules/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# --- IDE / editor ------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# --- Jupyter -----------------------------------------------------------------
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# --- OS junk -----------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# --- Docker / compose --------------------------------------------------------
+.docker/
+docker-compose.override.yml
+
+# --- Misc --------------------------------------------------------------------
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+.cache/
+
+# --- Agent harness (opencode/cline/etc.) ----------------------------------
+# Kept local-only for now; promote to a tracked subset as the agent surface matures.
+.agents/
+.local/
+.serverless/
+.terraform/
+*.tfstate
+*.tfstate.backup
+
+# --- Local stack traces / logs ----------------------------------------------
+*.trace
+*.core
+core.*# Generated caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated BAML clients
+baml_client/
+web/baml_client/
+
+# Convex generated types
+web/convex/_generated/
+
+# Database files
+*.duckdb
+*.duckdb.wal
+
+# Misc
+.DS_Store
+
+# MLflow tracking DB (do NOT commit — runtime cache)
+notebooks/mlflow.db
+notebooks/*.db

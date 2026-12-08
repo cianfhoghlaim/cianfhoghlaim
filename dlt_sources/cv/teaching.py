@@ -17,6 +17,7 @@ Usage:
     )
     load_info = pipeline.run(teaching_pdf_source())
 """
+import dlt
 
 import os
 from pathlib import Path

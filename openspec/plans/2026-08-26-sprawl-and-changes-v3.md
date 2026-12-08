@@ -36,7 +36,7 @@
 | Repo | Dirs | Role |
 |---|--:|---|
 | `cianfhoghlaim/` | **106** | The platform hub monorepo (the canonical TIER 1 source — orchestration/cocoindex/observability/dlt_sources/web/notebooks/agents/sruth/leabharlann + the 9 TIER 1 packages after refactor) |
-| `gemini_hackathon/` | **48** | The BIIEP Hackathon public showcase repo (the public demo + the 6 LC subjects + the per-jurisdiction surfaces) |
+| `gemini_hackathon/` | **48** | The BIEP Hackathon public showcase repo (the public demo + the 6 LC subjects + the per-jurisdiction surfaces) |
 | `ciandlithe/` | **40** | LC subject sister repo (the per-subject CocoIndex Apps + the BIEP v3 jurisdiction factory + the BIPP v2 cross-reference) |
 | `cianchosaint/` | **36** | Cross-jurisdiction sister repo (LC + A-Level + GCSE comparator + JC curriculum + the BIPP v2 political-party workflow) |
 | `ciancheiltis/` | **19** | Celtic-language sister repo (gaois/duchas/tearma/logainm/UD/canuint + lexicographic) — the **leanest** of the 4 sisters, the best reference shape |
@@ -48,9 +48,9 @@
 
 | Repo | Dirs | Note |
 |---|--:|---|
-| `biiep-hackathon-2026-08-31/` | **69** | The **active fork** of the BIIEP Hackathon (the canonical BIIEP source per §2) |
-| `biiep-hackathon-public/` | **28** | The public-facing BIIEP Hackathon repo (the cleaned showcase) — **redundant with `biiep-hackathon-2026-08-31/` if the latter is canonical** |
-| `biiep-remote.git/` | bare | The BIIEP remote (the bare git origin) — **redundant if `biiep-hackathon-2026-08-31/` is canonical** |
+| `biep-hackathon-2026-08-31/` | **69** | The **active fork** of the BIEP Hackathon (the canonical BIEP source per §2) |
+| `biep-hackathon-public/` | **28** | The public-facing BIEP Hackathon repo (the cleaned showcase) — **redundant with `biep-hackathon-2026-08-31/` if the latter is canonical** |
+| `biep-remote.git/` | bare | The BIEP remote (the bare git origin) — **redundant if `biep-hackathon-2026-08-31/` is canonical** |
 | `cianhoghlaim_backup/` | **26** | Pre-scaffold backup of `cianfhoghlaim/` — **redundant; git history via `dlt_sources-v1.0` tag suffices** |
 | `tuatha-clean/` | **26** | Clean copy of `tuatha/` — **redundant; canonical state is in `tuatha/`** |
 
@@ -139,7 +139,7 @@ the new 5 changes authored 2026-08-26:
 | **ciandlíthe backlog** | 8 | init + foundation + toolchain + bipp-v2 + blig + langfuse + leabharlann + ragas |
 | **cianchosaint backlog** | 10 | init + bipp-v2 ×3 + cognee-graphiti + collaboration + garda + ui-kit + langfuse ×2 + ragas |
 | **gemini_hackathon backlog** | 2 → covered by `2026-08-26-empower-gemini-hackathon-v1/` (18 tasks) | public-v1 + per-subnation-user-context |
-| **NEW `2026-08-26-clean-sister-repo-sprawl-v1/`** | 16 | Remove 2 backup repos + clarify BIIEP + standardise per-repo AGENTS.md |
+| **NEW `2026-08-26-clean-sister-repo-sprawl-v1/`** | 16 | Remove 2 backup repos + clarify BIEP + standardise per-repo AGENTS.md |
 
 **Total open**: ~71 work items (60 master + 8 ciandlíthe + 10
 cianchosaint + 4 HUMAN + 16 sprawl cleanup).
@@ -151,7 +151,7 @@ The user singled out **`dev/cianfhoghlaim`** + **`dev/gemini_hackathon`**.
 | Aspect | `cianfhoghlaim/` | `gemini_hackathon/` |
 |---|---|---|
 | **LOC** | heaviest monorepo (~106 dirs) | lean showcase (~48 dirs) |
-| **Role** | the platform hub (TIER 1 source) | the BIIEP Hackathon public demo |
+| **Role** | the platform hub (TIER 1 source) | the BIEP Hackathon public demo |
 | **Current openspec changes** | 26 (master umbrella + sister mirrors + TIER 3 mounts + TIER 1 lifts + new 2026-08-26 changes) | 2 (public-v1 + per-subnation-user-context) |
 | **Backlog** | 60 master tasks + 4 human hand-offs | 2 changes |
 | **Risk profile** | high — the platform hub | medium — the showcase |
@@ -232,7 +232,7 @@ The user singled out **`dev/cianfhoghlaim`** + **`dev/gemini_hackathon`**.
 **C3.** Clean the sprawl via
 `2026-08-26-clean-sister-repo-sprawl-v1/` (16 tasks):
 - §1 remove 2 redundant backup repos
-- §2 clarify canonical BIIEP source
+- §2 clarify canonical BIEP source
 - §3 standardise per-repo AGENTS.md + openspec/AGENTS.md + skills
 - §4 document the 8-repo topology
 
@@ -250,7 +250,7 @@ They're the next priority after the 5 new umbrellas close.
 ### Step 1 — Clean the sprawl (Week 1)
 - Close `2026-08-26-clean-sister-repo-sprawl-v1/` (16 tasks).
 - Removes `cianhoghlaim_backup/` + `tuatha-clean/` + clarifies
-  the canonical BIIEP source.
+  the canonical BIEP source.
 - Standardises per-repo `AGENTS.md` + `openspec/AGENTS.md` +
   `.agents/skills/`.
 

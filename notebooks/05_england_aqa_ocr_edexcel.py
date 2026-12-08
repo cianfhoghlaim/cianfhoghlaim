@@ -97,7 +97,7 @@ def _ibis_conn(mo):
     bypassed the helper and made the alias brittle.
     """
     import sys
-    sys.path.insert(0, "/Users/cianmacandeisigh/dev/kings_college_galway")
+    sys.path.insert(0, "/Users/cianmacandeisigh/dev/cianfhoghlaim")
     from notebooks._shared.db import connect_md, connect_lance
 
     conn = connect_md()

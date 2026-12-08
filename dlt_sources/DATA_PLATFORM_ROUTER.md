@@ -73,7 +73,7 @@ locations:
 
 ```python
 # GOOD — sibling sub-package
-from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline
+from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline
 
 # BAD — absolute namespace (crashes Dagster)
 from cianfhoghlaim.data_platform.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline
@@ -172,7 +172,7 @@ To add a new jurisdiction: append a `NationConfig` row to
 | Add a new alignment method | `meaisinfhoghlaim/alignment/aligner.py:AlignmentMethod` (StrEnum) |
 | Add a new filesystem pipeline | `dlt_sources/filesystem/<pipeline>.py` (10 utilities) |
 | Add a new MotherDuck Dive target | `motherduck/README.md` (this repo) |
-| Run the BIEP v3 Ireland pipeline | `python -c "from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"` |
+| Run the BIEP v3 Ireland pipeline | `python -c "from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"` |
 | Audit a DLT destination issue | `python -c "from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination; print(get_dlt_destination())"` |
 | Diagnose an embedder issue | `python -c "from cocoindex_flows._shared._lifespan import EMBED_MODEL, EMBED_DIM; print(EMBED_MODEL, EMBED_DIM)"` |
 

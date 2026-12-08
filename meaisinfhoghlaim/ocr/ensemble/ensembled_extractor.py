@@ -7,7 +7,7 @@ Runs 4 paths in parallel for any incoming PDF:
   Path 4 (gemma4):  gemma-4-26B-A4B page-level image -> JSON
 
 Each path output lands in its own per-jurisdiction DuckLake table.
-Then the RAGAS `biiep_extraction_consensus` metric votes the canonical row.
+Then the RAGAS `biep_extraction_consensus` metric votes the canonical row.
 
 Reference: openspec/changes/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/
 
@@ -486,7 +486,7 @@ class EnsembledExtractor:
         )
 
         pipeline = dlt.pipeline(
-            pipeline_name="biiep_ocr_ensemble",
+            pipeline_name="biep_ocr_ensemble",
             destination=get_ducklake_destination(),
             dataset_name="ocr_ensemble",
             dev_mode=False,
@@ -650,7 +650,7 @@ def _ragas_vote(paths: list[EnsemblePathOutput]) -> tuple[PathName, float, str |
 
     Per the 2026-08-13-ocr-vision-activation-completion-v1 change:
     delegates to `evaluate_ensemble()` from
-    `meaisinfhoghlaim.evaluation.ragas_biiep_ensemble`. The previous
+    `meaisinfhoghlaim.evaluation.ragas_biep_ensemble`. The previous
     inline scoring implementation is replaced by the canonical RAGAS
     vote (which also fires the MLflow observability hook).
 
@@ -659,7 +659,7 @@ def _ragas_vote(paths: list[EnsemblePathOutput]) -> tuple[PathName, float, str |
     and returns `(voted_path, ragas_score, voted_output)` by selecting
     the path with the highest `composite` RAGAS score.
     """
-    from meaisinfhoghlaim.evaluation.ragas_biiep_ensemble import (  # noqa: E402
+    from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import (  # noqa: E402
         evaluate_ensemble,
         RAGASScore,
     )

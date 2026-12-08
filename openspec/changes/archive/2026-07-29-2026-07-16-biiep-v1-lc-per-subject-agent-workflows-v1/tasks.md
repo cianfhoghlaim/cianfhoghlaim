@@ -94,13 +94,13 @@
 
 ## Step 5 — OpenSpec change artefacts
 
-- [x] **5.1** `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1/proposal.md`
-- [x] **5.2** `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1/tasks.md`
+- [x] **5.1** `openspec/changes/2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1/proposal.md`
+- [x] **5.2** `openspec/changes/2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1/tasks.md`
       (this file).
-- [x] **5.3** `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1/specs/meaisinfhoghlaim-agent-frameworks/spec.md`
+- [x] **5.3** `openspec/changes/2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1/specs/meaisinfhoghlaim-agent-frameworks/spec.md`
       — 1 ADDED Requirement "Per-subject agent workflows shipped for the
       6 BIEP v1 LC subjects".
-- [ ] **5.4** `openspec validate 2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1 --strict`
+- [ ] **5.4** `openspec validate 2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1 --strict`
       must pass before commit (run after files exist).
 
 ## Step 6 — Commit + push

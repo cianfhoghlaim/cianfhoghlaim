@@ -175,7 +175,7 @@ for Leaving Cert students across the 8 nations.
 
 
 def main() -> None:
-    path = Path("/Users/cianmacandeisigh/dev/kings_college_galway/README.md")
+    path = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/README.md")
     text = path.read_text()
 
     if MARKER not in text:

@@ -7,7 +7,7 @@ After the BIEP v3 + VLM/OCR + Lakehouse + Centralized Registry push (35 commits,
 **1. Verifications of "already-shipped" mega-change deliverables.**
 - A1 (lakehouse-unified-data-plane): code shipped at `33b2de574`, but the 5 deprecation banners on the deprecated `cognee/`, `graphiti/`, `falkordb/`, `memgraph/`, `lancedb/` stacks are missing.
 - A2 (jurisdiction-sensor-jobs): `orchestration/sensors/jobs.py` exists and exports the 8 `define_asset_job` instances, but the `mise run lint:dagster:sensor-job-coverage` regression gate from the spec is not implemented.
-- A6 (OCR vision activation completion): the new `orchestration/components/biiep_ocr_ensemble_component.py` exists in the working tree, but the spec's requirement to wire the BAML `Collector` API (to close the "0 rows_landed" loop) is not yet on the critical path.
+- A6 (OCR vision activation completion): the new `orchestration/components/biep_ocr_ensemble_component.py` exists in the working tree, but the spec's requirement to wire the BAML `Collector` API (to close the "0 rows_landed" loop) is not yet on the critical path.
 
 **2. Real drift gaps uncovered by deep ccc + firecrawl validation of the 4 data-platform libraries (BAML, CocoIndex, DLT, Pangolin).**
 - CocoIndex `>=1.0.14,<1.0.8,!=1.0.8` — we are **6 minor versions behind** (v1.0.20 is current per `https://github.com/cocoindex-io/cocoindex/releases` verified 2026-08-11). The 6 versions in between add BigQuery/Snowflake/Valkey targets, LiveMap, rate limiting, batched target writes, the **`deps=` parameter** for `@coco.fn` (which we don't use — our memoized functions don't invalidate on prompt changes), and zvec FTS fields.
@@ -38,8 +38,8 @@ This change ships **35 tasks** to close all three classes in a single 4-day wave
 
 - Add 5 deprecation banners to `bonneagar/stacks/{cognee,graphiti,falkordb,memgraph,lancedb}/compose.yaml` pointing at the unified `bonneagar/stacks/lakehouse/`.
 - Verify `orchestration/sensors/jobs.py` exports the 8 `define_asset_job` instances; add `scripts/dagster_sensor_job_coverage_lint.py` (~30 LOC) + `mise.toml` task.
-- Verify `orchestration/components/biiep_ocr_ensemble_component.py` is correctly wired; add BAML `Collector` API integration at `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py:_run_path_baml()` (the `_ragas_vote` MLflow observability hook fires only when `evaluate_ensemble()` is called — wiring the Collector closes the false-success loop).
-- Run `dagster asset materialize --select biiep_ocr_ensemble` end-to-end against a real Ireland LC PDF and confirm `rows_landed > 0`.
+- Verify `orchestration/components/biep_ocr_ensemble_component.py` is correctly wired; add BAML `Collector` API integration at `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py:_run_path_baml()` (the `_ragas_vote` MLflow observability hook fires only when `evaluate_ensemble()` is called — wiring the Collector closes the false-success loop).
+- Run `dagster asset materialize --select biep_ocr_ensemble` end-to-end against a real Ireland LC PDF and confirm `rows_landed > 0`.
 
 ### Phase 2 — Library upgrade + pattern adoption (~1 day, 10 tasks)
 
@@ -91,7 +91,7 @@ This change ships **35 tasks** to close all three classes in a single 4-day wave
 2. `mise run lint:dagster:sensor-job-coverage` exits 0 (all 8 sensor job_names have matching jobs)
 3. `mise run lint:dlt:nested-hints` exits 0 (no `__` path fragments)
 4. `mise run lint:locket-version` exits 0 (all Locket refs >= v0.18.0 OR shim-substituted)
-5. `dagster asset materialize --select biiep_ocr_ensemble` returns `rows_landed > 0`
+5. `dagster asset materialize --select biep_ocr_ensemble` returns `rows_landed > 0`
 6. `tests/test_routing_model_registry.py` passes
 7. `mise run lint:drift-docs` exits 0 (all AGENTS.md number claims match ground truth)
 8. `mise run lint:skills` exits 0

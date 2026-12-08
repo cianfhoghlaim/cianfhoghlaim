@@ -12,9 +12,9 @@
 - [ ] Add `tenacity` retry + circuit breaker per path
 
 ## Stage 2 — Real RAGAS evaluation
-- [ ] Edit `meaisinfhoghlaim/evaluation/ragas_biiep_ensemble.py:122-130`
+- [ ] Edit `meaisinfhoghlaim/evaluation/ragas_biep_ensemble.py:122-130`
   - replace `_heuristic_score` with `ragas.metrics.{faithfulness,...}.single_turn_score(...)`
-  - Rename `MLFLOW_EXPERIMENT_NAME = "biiep_v2"` → `"biiep_v3"`
+  - Rename `MLFLOW_EXPERIMENT_NAME = "biep_v2"` → `"biep_v3"`
 
 ## Stage 3 — Real DuckLake writes
 - [ ] Edit `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py:266-300`
@@ -25,8 +25,8 @@
 - [ ] Create `orchestration/defs/2_materials/{jurisdiction}_education/backfill_job.py`
 
 ## Stage 5 — Daily 8-jurisdiction declarative automation
-- [ ] Create `orchestration/automation/biiep_daily_automation.py`
-- [ ] Retire the dangling 6-hour `ScheduleDefinition` at `biiep_ocr_ensemble.py:126-132`
+- [ ] Create `orchestration/automation/biep_daily_automation.py`
+- [ ] Retire the dangling 6-hour `ScheduleDefinition` at `biep_ocr_ensemble.py:126-132`
 
 ## Stage 6 — CocoIndex consumes voted DuckLake output
 - [ ] Create `cocoindex_flows/subjects/education_subject_embedding.py`

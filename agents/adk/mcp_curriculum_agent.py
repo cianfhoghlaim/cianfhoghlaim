@@ -54,7 +54,7 @@ class MCPAgentConfig:
     """Configuration for MCP-enabled curriculum agent."""
 
     # Model settings
-    model_name: str = "gemini-2.0-flash"
+    model_name: str = "gemini-2.5-flash"
     max_tokens: int = 8192
     temperature: float = 0.7
 

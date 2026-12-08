@@ -13,7 +13,7 @@ Per-path DuckLake landing:
   oideachais.education.british_isles.<jurisdiction>.<scope>.<subject>.{baml_canonical,unstract_json,gemma4,gemma4}
   oideachais.education.british_isles.<jurisdiction>.<scope>.<subject>.voted_canonical
 
-RAGAS vote: `biiep_extraction_consensus` ranks the 4 outputs by 3 sub-metrics
+RAGAS vote: `biep_extraction_consensus` ranks the 4 outputs by 3 sub-metrics
 (faithfulness, answer_relevance, context_precision) and returns the highest-scoring
 output as the canonical BAML object.
 """

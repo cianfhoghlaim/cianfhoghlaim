@@ -87,7 +87,7 @@ extraction.
 ### Requirement: A2UI surface rendering from agent chat (R4)
 
 The system SHALL render A2UI surfaces (per the `a2ui-renderer` skill
-in `/Users/cianmacandeisigh/dev/kings_college_galway/.agents/skills/copilotkit/skills/a2ui-renderer/SKILL.md`)
+in `/Users/cianmacandeisigh/dev/cianfhoghlaim/.agents/skills/copilotkit/skills/a2ui-renderer/SKILL.md`)
 from the agent chat responses. The `CopilotRuntime({ a2ui: {} })`
 configuration enables A2UI; the `<CopilotKit a2ui={{ theme }}>` provider
 enables the client-side renderer.
@@ -168,7 +168,7 @@ remains. The new `cianfhoghlaim-website-rewrite` spec is additive.
 
 ## Cross-references
 
-- `/Users/cianmacandeisigh/dev/kings_college_galway/.agents/skills/copilotkit/skills/a2ui-renderer/SKILL.md`
+- `/Users/cianmacandeisigh/dev/cianfhoghlaim/.agents/skills/copilotkit/skills/a2ui-renderer/SKILL.md`
   (the CopilotKit a2ui-renderer skill used for the A2UI surface rendering)
 - `baml_src/education/subjects/qpack_*.baml` (the 8 subject BAML schemas)
 - `baml_src/education/_shared/eiraic_treasures.baml` (the 13 éraic treasures)

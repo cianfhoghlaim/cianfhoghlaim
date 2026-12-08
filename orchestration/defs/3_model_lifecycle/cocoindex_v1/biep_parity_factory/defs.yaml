@@ -41,7 +41,7 @@ attributes:
       description: |
         The 8 CocoIndex Apps from cocoindex_flows/biep_parity/bi_factory.py.
         Each App writes to
-        `cianhoghlaim.biep.<jurisdiction>.education_chunks`. The factory
+        `cianfhoghlaim.biep.<jurisdiction>.education_chunks`. The factory
         pattern collapsed ~970 LOC into 250 LOC (-74%).
   schedule:
     cron: "0 5 * * *"

@@ -26,7 +26,7 @@ from cocoindex.ops.text import RecursiveSplitter
 from numpy.typing import NDArray
 
 from baml_client.baml_client import b  # BAML → CocoIndex wire-up (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
-from ..._shared._lifespan import (
+from cocoindex_flows._shared._lifespan import (
     EMBEDDER,
     LANCE_DB,
     shared_lifespan,
@@ -119,7 +119,7 @@ def _build_process_fn(jurisdiction: BIJurisdictionConfig, ChunkClass):
 
 def _build_app_main(jurisdiction: BIJurisdictionConfig, ChunkClass, process_fn):
     """Build the per-jurisdiction app_main entry."""
-    table_name = f"cianhoghlaim.biep.{jurisdiction.slug}.education_chunks"
+    table_name = f"cianfhoghlaim.biep.{jurisdiction.slug}.education_chunks"
     source_dir = pathlib.Path(
         f"dlt/british_isles/{jurisdiction.slug}/education",
     )

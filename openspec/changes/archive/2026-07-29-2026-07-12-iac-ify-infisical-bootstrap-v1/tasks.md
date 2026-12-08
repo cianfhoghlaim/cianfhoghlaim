@@ -26,7 +26,7 @@
   2. **image-pullable**: `docker manifest inspect infisical/infisical:latest`
   3. **stack-deploy**: `cd /etc/komodo/infisical && docker compose up -d`
   4. **health**: poll `/api/status` until 200 (max 90s)
-  5. **bootstrap**: `cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar && bun run iac:bootstrap-infisical` (the IaC does the admin + machine identity work)
+  5. **bootstrap**: `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar && bun run iac:bootstrap-infisical` (the IaC does the admin + machine identity work)
   6. **audit**: write JSON to `/tmp/infisical-bootstrap-{ts}.json` with image, version, oidc_issuer, etc.
 - [ ] **3.2** Verify TOML parses with `komodo parse-config` or a similar dry-run tool.
 

@@ -3,7 +3,7 @@
 ## Provenance
 
 The 6 crown-dependencies (Isle of Man, Jersey, Guernsey) medicine + law
-DLT sources were added per `kings_college_galway#19`. The 6 source files
+DLT sources were added per `cianfhoghlaim#19`. The 6 source files
 reference that issue in their docstrings:
 
 | File | Jurisdiction | Domain |
@@ -18,16 +18,16 @@ reference that issue in their docstrings:
 ## Open data-integrity follow-up
 
 In the docstring of each file, the GitHub URL was renamed mechanically on
-**2026-08-27** as part of the `kings_college_galway` → `cianfhoghlaim`
+**2026-08-27** as part of the `cianfhoghlaim` → `cianfhoghlaim`
 refactor (Phase 2d — Subagent 4: `scripts/dlt_sources/openspec`):
 
 ```
-- old: https://github.com/cianfhoghlaim/kings_college_galway/issues/19
+- old: https://github.com/cianfhoghlaim/cianfhoghlaim/issues/19
 - new: https://github.com/cianfhoghlaim/cianfhoghlaim/issues/19
 ```
 
 If issue #19 was re-numbered when the repo was renamed
-(`kings_college_galway` → `cianfhoghlaim`), the new URL will 404. The
+(`cianfhoghlaim` → `cianfhoghlaim`), the new URL will 404. The
 follow-up is:
 
 1. Browse `https://github.com/cianfhoghlaim/cianfhoghlaim/issues?q=is%3Aissue+crown+dependencies+lateralise`

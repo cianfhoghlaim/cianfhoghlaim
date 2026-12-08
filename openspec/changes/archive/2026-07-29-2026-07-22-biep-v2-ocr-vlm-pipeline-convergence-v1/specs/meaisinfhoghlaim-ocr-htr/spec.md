@@ -38,7 +38,7 @@ The system SHALL provide a canonical ensemble extractor at
 `cianfhoghlaim/meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py`
 that runs **4 paths in parallel** for any incoming PDF, lands each path's
 output in a separate per-path DuckLake table, and votes the canonical row
-via the RAGAS `biiep_extraction_consensus` metric:
+via the RAGAS `biep_extraction_consensus` metric:
 
 - **Path 1** (BAML): `Docling-serve` → text → BAML function (e.g.
   `b.ExtractJCCurriculum`)
@@ -61,13 +61,13 @@ in `<...>.voted_canonical`.
 
 - **GIVEN** a new NCCA JC English PDF lands in
   `s3://garage/cianfhoghlaim/junior_cycle/english/en/2026/Q1.pdf`
-- **WHEN** the `biiep_ocr_ensemble` Dagster asset materialises
+- **WHEN** the `biep_ocr_ensemble` Dagster asset materialises
 - **THEN** Path 1 (BAML) runs `b.ExtractJCCurriculum(subject="english", language="en", year=1, text=...)`
 - **AND** Path 2 (Unstract) runs the `ncca_jc_cba` workflow
 - **AND** Path 3 (qwen3-vl-8b) renders page 1 + runs OCR
 - **AND** Path 4 (gemma-4-26B-A4B) renders page 1 + runs OCR
 - **AND** all 4 outputs land in `cianfhoghlaim.education.british_isles.ireland.junior_cycle.english.en.{baml_canonical,unstract_json,qwen3_vl,gemma4}`
-- **AND** the RAGAS `biiep_extraction_consensus` metric ranks the 4 outputs
+- **AND** the RAGAS `biep_extraction_consensus` metric ranks the 4 outputs
 - **AND** the highest-scoring output lands in `...voted_canonical`
 - **AND** the asset check `ragas_score >= 0.70` passes
 

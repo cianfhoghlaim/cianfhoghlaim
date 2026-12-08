@@ -4,7 +4,7 @@
 
 - [ ] 1.1 `docker ps --format '{{.Names}}' | grep -E '^(infisical|locket|openclaw|hermes|pangolin)-' | wc -l` returns 0
 - [ ] 1.2 `docker network ls | grep -E '^(cianfhoghlaim|bunchloch-infra)$'` returns 0 (neither exists; OK)
-- [ ] 1.3 `cat /Users/cianmacandeisigh/dev/kings_college_galway/infisical_secret | head -1` — confirm the symlink target
+- [ ] 1.3 `cat /Users/cianmacandeisigh/dev/cianfhoghlaim/infisical_secret | head -1` — confirm the symlink target
       `bonneagar/stacks/infisical/infisical_secret` exists and is readable
 - [ ] 1.4 `mise run preflight:arm-oci --skip-namespace --emit-md | tail -10` — confirm
       "Pangolin reachable" + "Infisical reachable" both show FAIL

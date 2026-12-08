@@ -6,7 +6,7 @@ The Dagster load path silently skips **18 source YAML files** due to two bugs:
 
 1. **L1 ingestion layer has no `_layer/defs.yaml` mount point.** `orchestration/defs/1_ingestion/` has neither a `defs.yaml` nor a `_layer/defs.yaml` at the root. The 5 Ireland law sources (`1_ingestion/law/ie/{piab,court_rules,legal_aid,courts,judgements}/defs.yaml`) are unreachable by `dg.load_defs()` because every parent directory above them also lacks a mount point.
 
-2. **13 YAML files use `.yaml` extension, not `defs.yaml`.** Dagster 1.13+ `dg.load_defs()` only loads files named exactly `defs.yaml` (verified via the comment in `dbt_project/defs.yaml.planned`: "Dagster only reads files named exactly `defs.yaml`, so this name is inert"). The 6 LC6 subject sources (`1_ingestion/curriculum/lc6/*.yaml`) + 6 grading sources (`2_materials/grading/*.yaml`) + 1 OCR ensemble source (`2_materials/ocr_comparison/.../biiep_ocr_ensemble.yaml`) are all silently dead code.
+2. **13 YAML files use `.yaml` extension, not `defs.yaml`.** Dagster 1.13+ `dg.load_defs()` only loads files named exactly `defs.yaml` (verified via the comment in `dbt_project/defs.yaml.planned`: "Dagster only reads files named exactly `defs.yaml`, so this name is inert"). The 6 LC6 subject sources (`1_ingestion/curriculum/lc6/*.yaml`) + 6 grading sources (`2_materials/grading/*.yaml`) + 1 OCR ensemble source (`2_materials/ocr_comparison/.../biep_ocr_ensemble.yaml`) are all silently dead code.
 
 Additionally, **3 L2 subdirectory mount points are missing** — `2_materials/embedding_pivot/`, `2_materials/england_education/comparators/`, `2_materials/england_education/aqa/`, `2_materials/lc_extraction/lc_subjects/` — each has direct children defs.yaml files but no parent `_layer/defs.yaml` mount.
 
@@ -49,7 +49,7 @@ mathematics.yaml       → defs.yaml
 computer_science.yaml  → defs.yaml
 
 # L2 OCR ensemble source (1 file) — 2_materials/ocr_comparison/ensemble_comparison/:
-biiep_ocr_ensemble.yaml → defs.yaml
+biep_ocr_ensemble.yaml → defs.yaml
 ```
 
 **Adds 3 L2 `_layer/defs.yaml` files** for subdirs that currently have defs.yaml children but no parent mount:

@@ -4,6 +4,7 @@
 The dev-tooling surfaces capability codifies the surface-refactor pattern (Firecrawl research → mise tasks → openspec spec deltas → docs roll-up) used for every dev-environment tool/library update. It defines 18 requirements across 4 categories: the canonical mise.toml shape (9 task namespaces), the opencode.json agent structure (4 primary + 11 subagents), the openspec CLI surface (18+ subcommands), and the version-pinning policy (exact versions for pipeline-critical tools).
 
 ## Requirements
+
 ### Requirement: mise-task-canonical-shape
 
 The `mise.toml` task catalogue SHALL be organized by **domain** into
@@ -798,7 +799,7 @@ Per the 2026-08-22-stale-changes-triage-v1 (Group B: CLOSE).
 - **THEN** the linter reports 0 drift
 - **AND** no manual rebase is needed
 
-### Requirement: `2026-08-10-england-biiep-pipeline-v1` superseded
+### Requirement: `2026-08-10-england-biep-pipeline-v1` superseded
 
 The system SHALL recognize that the England BIEP pipeline change is superseded by the canonical `british-isles-education-pipeline-v3` (the 5-milestone sequential plan + the 6-deferred-jurisdiction plan). The England ChangeDetection freshness guarantee is covered by the `upstream-package-monitoring` spec.
 
@@ -810,3 +811,160 @@ Per the 2026-08-22-stale-changes-triage-v1 (Group B: CLOSE).
 - **THEN** the agent SHOULD load `british-isles-education-pipeline-v3` (the canonical)
 - **AND** the older England-specific change is preserved as a historical reference
 
+### Requirement: dev-tooling-roll-up-coverage
+
+The Phase 2 docs roll-up MUST update AGENTS.md + .opencode/agents/mise.md to reference the 3 new tasks (`core:tool-versions:report`, `core:tool-versions:check-stale`, `lint:spec:purpose`) introduced by Phase 2's 4 openspec changes. The docs MUST be updated as part of the `2026-08-23-dev-tooling-2026-08-23-roll-up-cleanup-v1` change.
+
+#### Scenario: AGENTS.md includes the 3 new tasks
+
+- **WHEN** `grep -E "core:tool-versions:report|core:tool-versions:check-stale|lint:spec:purpose" AGENTS.md` runs
+- **THEN** it MUST return at least 3 matches (one per new task)
+- **AND** the tasks MUST appear in the "Priority mise tasks" section
+
+#### Scenario: .opencode/agents/mise.md references the observability tasks
+
+- **WHEN** `.opencode/agents/mise.md` is read
+- **THEN** the file MUST reference both `core:tool-versions:report` and `core:tool-versions:check-stale`
+- **AND** the references MUST be in the Direct references section
+
+### Requirement: mise-tool-version-pinning
+
+The `mise.toml [tools]` block SHALL pin **all tools that participate in
+the BIEP pipeline** (uv, bun, dagger, pulumi, infisical, duckdb,
+opencode-ai) to **exact versions** (e.g., `"0.12.5"`, `"1.4.0"`).
+**External infrastructure tools** (gh, cloudflared, gcloud, oci, sops,
+aqua, zoxide) MAY remain pinned to `"latest"` because their release
+cadence and breaking-change frequency don't directly affect the
+pipeline.
+
+Exact-version pinning is required because the mise `aqua:` backend
+doesn't support caret range syntax (`^X.Y.Z`) as of 2026-08-22 —
+caret notation is interpreted as a literal tag and fails with 404
+errors. Exact pins give full determinism and work with all backends
+(`aqua:`, `core:`, `github:`, `npm:`, etc.).
+
+#### Scenario: pipeline-critical tools pinned to exact versions
+
+- **WHEN** a pipeline-critical tool (uv, bun, dagger, pulumi,
+  infisical, duckdb, opencode-ai) is added to `[tools]`
+- **THEN** the pin SHALL be an exact `X.Y.Z` version (e.g., `"0.12.5"`)
+- **AND** the pin SHALL be updated via an openspec change that
+  documents the new version + any breaking changes
+
+#### Scenario: external infrastructure tools may use latest
+
+- **WHEN** a tool is an external infrastructure CLI (gh, cloudflared,
+  gcloud, oci, sops, aqua, zoxide) is added to `[tools]`
+- **THEN** the pin MAY remain `"latest"`
+- **AND** the tool SHALL be tracked via a separate audit cycle (the
+  `core:tool-versions:check-stale` task + the Firecrawl upstream
+  monitoring)
+
+#### Scenario: external infrastructure tools may use latest
+
+- **WHEN** a tool is an external infrastructure CLI (gh, cloudflared,
+  gcloud, oci, sops, aqua, zoxide) is added to `[tools]`
+- **THEN** the pin MAY remain `"latest"`
+- **AND** the tool SHALL be tracked via a separate audit cycle (the
+  `core:tool-versions:check-stale` task + the Firecrawl upstream
+  monitoring)
+
+### Requirement: tool-version-observability
+
+The dev environment SHALL expose 2 observability tasks that report +
+check the resolved toolchain:
+
+- `core:tool-versions:report` — emits a structured table of all
+  installed tools + their resolved versions
+- `core:tool-versions:check-stale` — queries the latest released
+  version for each pinned tool + emits a warning per stale tool +
+  exits 1 if any tool is > 1 major behind
+
+#### Scenario: tool-versions:report exits 0
+
+- **WHEN** `mise run core:tool-versions:report` runs
+- **THEN** the command MUST exit 0
+- **AND** the output MUST contain at least 14 rows (one per `[tools]`
+  entry)
+- **AND** each row MUST show `name@version`
+
+#### Scenario: tool-versions:check-stale exits 1 for stale tools
+
+- **WHEN** `mise run core:tool-versions:check-stale` runs
+- **AND** any pinned tool is > 1 major behind the latest
+- **THEN** the command MUST exit 1
+- **AND** the output MUST list each stale tool + the gap
+
+#### Scenario: tool-versions:check-stale is a CI gate
+
+- **WHEN** the change author opens an openspec change that updates a
+  pinned tool range
+- **THEN** the change SHALL include the result of
+  `mise run core:tool-versions:check-stale` (exit 0 expected)
+- **AND** the CI gate SHALL validate that no warning is emitted for
+  the tool being upgraded
+
+### Requirement: docs-count-claims-fresh
+
+The `AGENTS.md` + `openspec/AGENTS.md` count claims SHALL be kept in
+sync with ground truth. Per the
+`2026-08-23-docs-skills-agents-rollup-2026-08-v1` change (Phase 5
+final cleanup).
+
+#### Scenario: AGENTS.md reflects the current stack count
+
+- **WHEN** `AGENTS.md` is read
+- **THEN** the stack count claim MUST match `ls -d bonneagar/stacks/*/ | wc -l`
+- **AND** the skill count claim MUST match `find .agents/skills -maxdepth 2 -name SKILL.md | wc -l`
+
+#### Scenario: openspec/AGENTS.md reflects the current openspec item count
+
+- **WHEN** `openspec/AGENTS.md` is read
+- **THEN** the item count claim MUST be within ±5 of the actual `openspec validate --all --strict` count
+
+### Requirement: All Python imports MUST reference the Wave 1 DLT path
+
+The Cianfhoghlaim dev-tooling-surfaces capability MUST enforce
+that all Python imports referencing the British Isles DLT sources
+use the Wave 1 NEW path:
+
+```
+dlt_sources.education.<jurisdiction>.british_isles.<rest>
+```
+
+NOT the Wave 0 OLD path:
+
+```
+dlt_sources.british_isles.<jurisdiction>.<rest>  # DEPRECATED
+```
+
+Per the 2026-09-01-dlt-path-drift-fix-v1 change (Step 1 of the
+cianfhoghlaim-nua v6 era plan).
+
+The 9 jurisdiction-specific paths are:
+- `dlt_sources.education.ireland.british_isles.education.*`
+- `dlt_sources.education.england.british_isles.education.*`
+- `dlt_sources.education.scotland.british_isles.education.*`
+- `dlt_sources.education.wales.british_isles.education.*`
+- `dlt_sources.education.northern_ireland.british_isles.education.*`
+- `dlt_sources.education.isle_of_man.british_isles.education.*`
+- `dlt_sources.education.jersey.british_isles.education.*`
+- `dlt_sources.education.guernsey.british_isles.education.*`
+- `dlt_sources.education.crown_dependencies.british_isles.education.*`
+
+Plus the university subpath (no `education.` between
+`british_isles` and `university`):
+- `dlt_sources.education.ireland.british_isles.university.*`
+- `dlt_sources.education.england.british_isles.university.*`
+
+#### Scenario: A new subject DLT source is added
+
+- **WHEN** a developer adds `dlt_sources/education/scotland/british_isles/education/sqa_mathematics.py`
+- **THEN** the developer SHALL import it via `dlt_sources.education.scotland.british_isles.education.sqa_mathematics`
+- **AND** the developer SHALL NOT use the old path
+  `dlt_sources.british_isles.scotland.education.sqa_mathematics` (it's empty)
+
+#### Scenario: The grep guard
+
+- **WHEN** the developer runs `grep -rln 'dlt_sources\.british_isles\.\(ireland\|england\|scotland\|wales\|northern_ireland\|isle_of_man\|jersey\|guernsey\|crown_dependencies\)\.education' --include='*.py' .`
+- **THEN** the output is empty (no remaining old-path references)

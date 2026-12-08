@@ -174,7 +174,7 @@ end-to-end demo (60 PDFs total across 6 subdirs;
 - **WHEN** the `leabharlann_email_full_stack_demo` asset
   materialises
 - **THEN** the asset validates that all 60 PDFs are present
-  on disk under `/Users/cianmacandeisigh/dev/kings_college_galway/leabharlann/gemini_deep_research/<subdir>/`
+  on disk under `/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/gemini_deep_research/<subdir>/`
 - **AND** the asset materialises 1 sample legal thread
   linked to 3 PDFs from the law subdir
 

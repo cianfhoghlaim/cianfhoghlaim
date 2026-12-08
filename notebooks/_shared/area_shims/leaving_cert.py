@@ -5,7 +5,7 @@ Re-exports the canonical ``connect_*()`` helpers from
 ``notebooks/19_*.py`` + ``notebooks/20_*.py`` + Ireland/England jurisdiction
 dashboard notebook.
 
-Also provides the canonical ``biiep_v3_overview()`` helper that returns
+Also provides the canonical ``biep_v3_overview()`` helper that returns
 the 5-milestone systematic download plan + the BIEP v3 scheduling
 policy + the snake_case file naming contract as a marimo-compatible
 markdown string. The BIEP jurisdiction dashboards (notebooks 19, 20,
@@ -39,8 +39,8 @@ __all__ = [
     "format_snake_case_cohort_path",
     "compute_ragas_distribution",
     "lakehouse_uri",
-    "biiep_v3_overview",
-    "biiep_v3_milestone_progress",
+    "biep_v3_overview",
+    "biep_v3_milestone_progress",
     "BIEP_V3_MILESTONES",
     "BIEP_V3_CRON_SCHEDULE",
     "BIEP_V3_OPERATOR_COMMANDS",
@@ -173,7 +173,7 @@ BIEP_V3_OPERATOR_COMMANDS = (
 # Canonical helpers (used by the BIEP jurisdiction dashboards)
 # -----------------------------------------------------------------------------
 
-def biiep_v3_overview(jurisdiction: str = "all") -> str:
+def biep_v3_overview(jurisdiction: str = "all") -> str:
     """Return the canonical BIEP v3 overview markdown for a jurisdiction.
 
     Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
@@ -213,7 +213,7 @@ def biiep_v3_overview(jurisdiction: str = "all") -> str:
     return _render_jurisdiction_overview(jurisdiction, relevant)
 
 
-def biiep_v3_milestone_progress(current_milestone: str = "M0") -> dict[str, Any]:
+def biep_v3_milestone_progress(current_milestone: str = "M0") -> dict[str, Any]:
     """Return the milestone progress (used by the M0 foundation asset checks).
 
     Parameters

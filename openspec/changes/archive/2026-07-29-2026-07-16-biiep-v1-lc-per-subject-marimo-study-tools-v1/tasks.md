@@ -62,9 +62,9 @@
 
 ## 7. Write the openspec change
 
-- [x] `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1/proposal.md`
-- [x] `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1/tasks.md`
-- [x] `openspec/changes/2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1/specs/cianfhoghlaim-marimo-dashboards/spec.md`
+- [x] `openspec/changes/2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1/proposal.md`
+- [x] `openspec/changes/2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1/tasks.md`
+- [x] `openspec/changes/2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1/specs/cianfhoghlaim-marimo-dashboards/spec.md`
       (MODIFIED delta — adds R-Phase-3 requirement)
 
 ## 8. Commit + push

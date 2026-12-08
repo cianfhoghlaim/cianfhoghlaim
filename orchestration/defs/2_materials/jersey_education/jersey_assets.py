@@ -14,7 +14,7 @@ from dagster import (
     AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import make_yearly_education_automation
+from orchestration.automation.biep_scheduling import make_yearly_education_automation
 
 try:
     from baml_client import b
@@ -47,8 +47,8 @@ JERSEY_SUBJECTS: tuple[str, ...] = (
     description="Generic Jersey ingestion (BIEP v3). Triggers YEARLY (1st Sep 00:00 UTC).",
     automation_condition=make_yearly_education_automation(),
 )
-def jersey_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.education.jersey.british_isles.education.jersey_jurisdiction_pipeline import (
+def jersey_documents_ingested(context) -> dict[str, Any]:
+    from dlt_sources.british_isles.jersey.education.jersey_jurisdiction_pipeline import (
         jersey_jurisdiction_pipeline,
     )
     load_info = jersey_jurisdiction_pipeline.run()
@@ -67,7 +67,7 @@ def jersey_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
     description="Generic Jersey BAML extraction (BIEP v3).",
     automation_condition=make_yearly_education_automation(),
 )
-def jersey_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def jersey_extractions(context) -> dict[str, Any]:
     if not BAML_AVAILABLE:
         return {"rows_extracted": 0, "ragas_scores": {}}
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
@@ -89,7 +89,7 @@ def jersey_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     description="Generic Jersey CocoIndex embedding (BIEP v3).",
     automation_condition=make_yearly_education_automation(),
 )
-def jersey_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def jersey_embeddings(context) -> dict[str, Any]:
     return {"cohorts_to_embed": 120, "subjects": len(JERSEY_SUBJECTS)}
 
 

@@ -8,7 +8,7 @@ GCSESubjectSlug enum) get their own dashboard.
 
 This is the **operator console** for the England BIEP v3 GCSE
 pipeline. The 8-cell operator console is hoisted into
-`notebooks/_shared/biiep_v3_dashboard_v2.py:build_biep_v3_dashboard()`,
+`notebooks/_shared/biep_v3_dashboard_v2.py:build_biep_v3_dashboard()`,
 wrapped in `mo.ui.tabs` (P1), and includes:
 - RAGAS gauge widget (P5)
 - `mo.ui.chat` streaming (per the marimo_baml helper)
@@ -28,7 +28,7 @@ app = marimo.App(width="full", app_title="BIEP v3 — GCSE")
 
 @app.cell
 def _():
-    from notebooks._shared.biiep_v3_dashboard_v2 import build_biep_v3_dashboard
+    from notebooks._shared.biep_v3_dashboard_v2 import build_biep_v3_dashboard
     tabs = build_biep_v3_dashboard(
         jurisdiction="england_gcse",
         milestone="M4",

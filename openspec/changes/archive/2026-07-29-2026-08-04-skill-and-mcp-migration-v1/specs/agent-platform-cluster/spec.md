@@ -20,7 +20,7 @@ The system SHALL require:
    intentionally quote legacy paths:
    `docs/audits/2026-07-06-drift-audit.md`,
    `docs/p3-skill-mcp-migration-status.md`, and
-   `docs/biiep-v3/post-iac-namespace-rename-secrets.md`).
+   `docs/biep-v3/post-iac-namespace-rename-secrets.md`).
 
 #### Scenario: No sruth/ PATH references in skills or in the un-excluded docs
 
@@ -28,7 +28,7 @@ The system SHALL require:
 - **THEN** zero matches SHALL be present in `.agents/skills/` or in any un-excluded `docs/` file
 - **AND** the 3 excluded docs (`docs/audits/2026-07-06-drift-audit.md`,
   `docs/p3-skill-mcp-migration-status.md`,
-  `docs/biiep-v3/post-iac-namespace-rename-secrets.md`) MAY contain
+  `docs/biep-v3/post-iac-namespace-rename-secrets.md`) MAY contain
   intentional `sruth/` mentions that document the migration itself
 
 #### Scenario: croilar-devtools lives at the canonical path

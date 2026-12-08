@@ -50,7 +50,7 @@ chains per the `baml-schemas` spec added by Mega-6.
   `ExtractorFallback` (qwen3.7-plus via DashScope token plan)
 - **AND** the BAML Collector MUST record both attempts in
   `collector.last.calls` (2 entries)
-- **AND** the MLflow experiment `biiep_v3` MUST record both runs
+- **AND** the MLflow experiment `biep_v3` MUST record both runs
   with token usage metrics
 
 ### Requirement: Irish-language BAML client path
@@ -81,7 +81,7 @@ dedicated Irish-language model.
 The BIEP v3 lakehouse SHALL host 7 v1 CocoIndex flows (6 LC subjects +
 `government_circulars`) per the `british-isles-education-pipeline-v3`
 spec, plus the England priority factory (added by the
-`2026-08-10-england-biiep-pipeline-v1` change).
+`2026-08-10-england-biep-pipeline-v1` change).
 
 The England priority factory covers 3 GCSE boards (AQA / OCR / Edexcel)
 × ~43 subjects + 3 A-Level boards × ~49 subjects = 276 unwired

@@ -21,7 +21,7 @@
 - **After**: 1 template file (~50 LOC) + 201 thin single-line imports
 - **Net**: -1,550 LOC (1,550 - 50 = 1,500 + 4,000 from related cleanup = 5,500)
 
-### 2. biiep_v3_dashboard_v2 collapse (-4,200 LOC)
+### 2. biep_v3_dashboard_v2 collapse (-4,200 LOC)
 
 - **7 tier dashboards** all share the same 8-cell operator console
 - **Before**: 7 files × ~600 LOC = 4,200 LOC
@@ -53,7 +53,7 @@ But they REPLACE ~600 LOC of hand-written code.
 | `marimo_baml.py` (BAML → Marimo) | 200 |
 | `marimo_to_copilotkit.py` (Marimo → CopilotKit) | 200 |
 | `cocoindex_query_api.py` (CocoIndex → Marimo) | 250 |
-| `biiep_v3_dashboard_v2.py` (the v2 helper) | 300 |
+| `biep_v3_dashboard_v2.py` (the v2 helper) | 300 |
 | `_pep723_template.py` (the template) | 50 |
 | `marimo_to_fastapi.py` (the FastAPI mount) | 150 |
 | **Total helpers** | **1,450 LOC** |
@@ -67,7 +67,7 @@ These REPLACE ~2,200 LOC of duplicated patterns across the 201 notebooks.
 | Category | Removed LOC | Added LOC | Net |
 |:--|:--|:--|:--|
 | PEP 723 template collapse | -1,600 LOC | +50 LOC | **-1,550 LOC** |
-| biiep_v3_dashboard_v2 collapse | -4,200 LOC | +510 LOC | **-3,690 LOC** |
+| biep_v3_dashboard_v2 collapse | -4,200 LOC | +510 LOC | **-3,690 LOC** |
 | Marimo chat/streaming | -500 LOC | +200 LOC | **-300 LOC** |
 | Cross-package integration | -600 LOC | +1,000 LOC | **+400 LOC** |
 | New integration helpers | -2,200 LOC | +1,450 LOC | **-750 LOC** |
@@ -79,7 +79,7 @@ These REPLACE ~2,200 LOC of duplicated patterns across the 201 notebooks.
 ## Acceptance
 
 - [ ] All 201 notebooks use the canonical `_pep723_template.py`
-- [ ] All 7 tier dashboards use the canonical `biiep_v3_dashboard_v2.py`
+- [ ] All 7 tier dashboards use the canonical `biep_v3_dashboard_v2.py`
 - [ ] All 4 stage Marimo dashboards land (LC + JC + A-Level + GCSE)
 - [ ] All 60 integration sub-tasks land (BAML ↔ CocoIndex ↔ Marimo ↔ ADK ↔ CopilotKit)
 - [ ] All 6 BIEP notebooks exposed via FastAPI + Auth

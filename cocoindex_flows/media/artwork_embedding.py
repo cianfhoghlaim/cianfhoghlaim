@@ -29,6 +29,8 @@ Query:
 
     results = await search_similar_artwork("abstract colorful geometric")
 """
+def _v0_flow_def_compat(*args, **kwargs):
+    return lambda fn: fn
 
 import datetime
 import functools

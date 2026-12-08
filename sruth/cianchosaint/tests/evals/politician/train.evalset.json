@@ -1,0 +1,198 @@
+[
+  {
+    "eval_id": "train_farage",
+    "conversation": [
+      {
+        "invocation_id": "inv_farage_001",
+        "user_content": {
+          "parts": [
+            {
+              "text": "Collect Nigel Farage's politician profile"
+            }
+          ],
+          "role": "user"
+        },
+        "final_response": null
+      }
+    ],
+    "expected": {
+      "canonical_name": "Nigel Farage",
+      "party_id": "reform-uk",
+      "jurisdiction": "uk_hoc",
+      "social_handles": [
+        "@Nigel_Farage"
+      ],
+      "public_metrics": {
+        "followers": 1500000
+      }
+    }
+  },
+  {
+    "eval_id": "train_polanski",
+    "conversation": [
+      {
+        "invocation_id": "inv_polanski_001",
+        "user_content": {
+          "parts": [
+            {
+              "text": "Collect Zack Polanski's politician profile"
+            }
+          ],
+          "role": "user"
+        },
+        "final_response": null
+      }
+    ],
+    "expected": {
+      "canonical_name": "Zack Polanski",
+      "party_id": "green-party-ew",
+      "jurisdiction": "uk_hoc",
+      "social_handles": [
+        "@ZackPolanski"
+      ],
+      "public_metrics": {
+        "followers": 25000
+      }
+    }
+  },
+  {
+    "eval_id": "train_odowd",
+    "conversation": [
+      {
+        "invocation_id": "inv_odowd_001",
+        "user_content": {
+          "parts": [
+            {
+              "text": "Collect John O'Dowd's politician profile"
+            }
+          ],
+          "role": "user"
+        },
+        "final_response": null
+      }
+    ],
+    "expected": {
+      "canonical_name": "John O'Dowd",
+      "party_id": "sinn-fein",
+      "jurisdiction": "ni_assembly",
+      "social_handles": [
+        "@JohnODowdSF"
+      ],
+      "public_metrics": {
+        "followers": 40000
+      }
+    }
+  },
+  {
+    "eval_id": "train_lyons",
+    "conversation": [
+      {
+        "invocation_id": "inv_lyons_001",
+        "user_content": {
+          "parts": [
+            {
+              "text": "Collect Gordon Lyons's politician profile"
+            }
+          ],
+          "role": "user"
+        },
+        "final_response": null
+      }
+    ],
+    "expected": {
+      "canonical_name": "Gordon Lyons",
+      "party_id": "dup",
+      "jurisdiction": "ni_assembly",
+      "social_handles": [
+        "@GordonLyonsMLA"
+      ],
+      "public_metrics": {
+        "followers": 8000
+      }
+    }
+  },
+  {
+    "eval_id": "train_givan",
+    "conversation": [
+      {
+        "invocation_id": "inv_givan_001",
+        "user_content": {
+          "parts": [
+            {
+              "text": "Collect Paul Givan's politician profile"
+            }
+          ],
+          "role": "user"
+        },
+        "final_response": null
+      }
+    ],
+    "expected": {
+      "canonical_name": "Paul Givan",
+      "party_id": "dup",
+      "jurisdiction": "ni_assembly",
+      "social_handles": [
+        "@PaulGivanMLA"
+      ],
+      "public_metrics": {
+        "followers": 7000
+      }
+    }
+  },
+  {
+    "eval_id": "train_robinson",
+    "conversation": [
+      {
+        "invocation_id": "inv_robinson_001",
+        "user_content": {
+          "parts": [
+            {
+              "text": "Collect Gavin Robinson's politician profile"
+            }
+          ],
+          "role": "user"
+        },
+        "final_response": null
+      }
+    ],
+    "expected": {
+      "canonical_name": "Gavin Robinson",
+      "party_id": "dup",
+      "jurisdiction": "uk_hoc",
+      "social_handles": [
+        "@GavinRobinsonMP"
+      ],
+      "public_metrics": {
+        "followers": 12000
+      }
+    }
+  },
+  {
+    "eval_id": "train_bird",
+    "conversation": [
+      {
+        "invocation_id": "inv_bird_001",
+        "user_content": {
+          "parts": [
+            {
+              "text": "Collect Lara Bird's politician profile"
+            }
+          ],
+          "role": "user"
+        },
+        "final_response": null
+      }
+    ],
+    "expected": {
+      "canonical_name": "Lara Bird",
+      "party_id": "snp",
+      "jurisdiction": "hollyrood",
+      "social_handles": [
+        "@LaraBirdMSP"
+      ],
+      "public_metrics": {
+        "followers": 3000
+      }
+    }
+  }
+]

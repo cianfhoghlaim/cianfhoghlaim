@@ -66,7 +66,7 @@
 For each `cianfhoghlaim/notebooks/dashboards/leaving_cert/0X_*.py`:
 
 - [ ] 2.2.1 Add PEP 723 inline deps
-- [ ] 2.2.2 Replace hardcoded `/Users/cianmacandeisigh/dev/kings_college_galway/...` paths with `os.environ["CIANFHOGHLAIM_LEAVING_CERT_ROOT"]`
+- [ ] 2.2.2 Replace hardcoded `/Users/cianmacandeisigh/dev/cianfhoghlaim/...` paths with `os.environ["CIANFHOGHLAIM_LEAVING_CERT_ROOT"]`
 - [ ] 2.2.3 Replace pandas-only analytics with DuckDB + Ibis (`mo.sql(engine=md:oideachais)`)
 - [ ] 2.2.4 Wire to live lakehouse tables (`md:oideachais.lc.<subject>.<level>_<lang>`, `md:oideachais.leaving_cert.<subject>.*`)
 - [ ] 2.2.5 Remove `(Stub: ...)` and `TODO/FIXME` markers (or replace with real queries)

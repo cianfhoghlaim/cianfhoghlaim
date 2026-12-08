@@ -244,7 +244,7 @@ class QueryRouter:
     }
 
     # LiteLLM routing model with fallbacks
-    ROUTING_MODEL = "gemini-2.0-flash"
+    ROUTING_MODEL = "gemini-2.5-flash"
     ROUTING_FALLBACKS = ["gateway/claude-haiku", "fast"]
 
     def __init__(self):
@@ -261,7 +261,7 @@ class QueryRouter:
         if self._llm is None:
             try:
                 import google.generativeai as genai
-                self._llm = genai.GenerativeModel("gemini-2.0-flash-exp")
+                self._llm = genai.GenerativeModel("gemini-2.5-flash")
             except Exception:
                 self._llm = None
         return self._llm
@@ -647,7 +647,7 @@ class RootAgent:
                     user_id=context.metadata.get("user_id"),
                     session_id=session_id,
                     metadata={"domain": domain.value, "query_id": query_id}
-                ) as trace, GeminiLLMSpan("gemini-2.0-flash", context.query) as span:
+                ) as trace, GeminiLLMSpan("gemini-2.5-flash", context.query) as span:
                     response = await agent.process(context)
                     response.domain = domain
 
@@ -656,7 +656,7 @@ class RootAgent:
                     create_generation(
                         trace,
                         name=f"{domain.value}_agent",
-                        model="gemini-2.0-flash",
+                        model="gemini-2.5-flash",
                         input_messages=[{"role": "user", "content": context.query}],
                         output=response.content,
                         usage={

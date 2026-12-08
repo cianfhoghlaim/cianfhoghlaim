@@ -44,7 +44,7 @@ Add 4 new mise task aliases to `mise.toml`:
 
 Create 3 docs files:
 - `docs/lakehouse/smoke-test-2026-08-06.md` — updated smoke test report
-- `docs/baml/biiep-v3-client-canon.md` — the 3 canonical clients
+- `docs/baml/biep-v3-client-canon.md` — the 3 canonical clients
 - `docs/dagster/group-name-underscore-migration.md` — slash → underscore
 
 ## Dependencies

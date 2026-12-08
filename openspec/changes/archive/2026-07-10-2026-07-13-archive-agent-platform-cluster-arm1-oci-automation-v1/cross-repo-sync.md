@@ -6,9 +6,9 @@
 - **File:** `komodo/procedures/archive-agent-platform-cluster-arm1-oci.toml` (NEW, ~85 lines)
 
 ```
-git -C kings_college_galway/bonneagar add komodo/procedures/archive-agent-platform-cluster-arm1-oci.toml
-git -C kings_college_galway/bonneagar commit -m "feat(komodo): auto-archive procedure for agent-platform-cluster-arm1-oci"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add komodo/procedures/archive-agent-platform-cluster-arm1-oci.toml
+git -C cianfhoghlaim/bonneagar commit -m "feat(komodo): auto-archive procedure for agent-platform-cluster-arm1-oci"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

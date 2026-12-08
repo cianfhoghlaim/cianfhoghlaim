@@ -1,4 +1,4 @@
-# Tasks — 2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1
+# Tasks — 2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1
 
 ## 1. Audit (DONE)
 

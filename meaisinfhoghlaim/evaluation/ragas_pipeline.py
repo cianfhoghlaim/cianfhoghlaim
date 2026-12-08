@@ -800,7 +800,7 @@ async def run_per_subject_eval(
     language: str = "en",
     threshold: float | None = None,
     size: int = 100,
-    experiment_name: str = "biiep_v3",
+    experiment_name: str = "biep_v3",
 ):
     """Run the canonical per-subject RAGAS eval (Plan 1 wiring).
 

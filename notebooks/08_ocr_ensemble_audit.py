@@ -12,7 +12,7 @@ side-by-side the 4-path OCR/VLM ensemble output (Change 3):
 3. Unstract JSON output (Path 2 — `unstract_json`)
 4. qwen3-vl-8b raw response (Path 3 — `qwen3_vl`)
 5. gemma-4-26B-A4B raw response (Path 4 — `gemma4`)
-6. RAGAS `biiep_extraction_consensus` score bar chart
+6. RAGAS `biep_extraction_consensus` score bar chart
 7. Final BAML Pydantic object (`.voted_canonical`)
 8. Langfuse trace link
 
@@ -77,7 +77,7 @@ def _intro():
         3. Unstract JSON output
         4. qwen3-vl-8b raw response
         5. gemma-4-26B-A4B raw response
-        6. RAGAS `biiep_extraction_consensus` score bar chart
+        6. RAGAS `biep_extraction_consensus` score bar chart
         7. Final BAML Pydantic object (the `.voted_canonical` row)
         8. Langfuse trace link
         """
@@ -113,7 +113,7 @@ def _ibis_conn(mo):
     bypassed the helper and made the alias brittle.
     """
     import sys
-    sys.path.insert(0, "/Users/cianmacandeisigh/dev/kings_college_galway")
+    sys.path.insert(0, "/Users/cianmacandeisigh/dev/cianfhoghlaim")
     from notebooks._shared.db import connect_md, connect_lance
 
     conn = connect_md()
@@ -222,7 +222,7 @@ def _panel_5_gemma4(conn, record_id_filter):
 
 @app.cell
 def _panel_6_ragas_chart(conn, record_id_filter):
-    """Panel 6: RAGAS `biiep_extraction_consensus` score bar chart."""
+    """Panel 6: RAGAS `biep_extraction_consensus` score bar chart."""
     import marimo as mo
     import altair as alt
     ragas_scores = conn.sql(
@@ -243,7 +243,7 @@ def _panel_6_ragas_chart(conn, record_id_filter):
             column="metric:N",
         ).properties(width=200, height=150)
         chart = mo.ui.altair_chart(chart)
-    mo.md("**Panel 6**: RAGAS `biiep_extraction_consensus` scores")
+    mo.md("**Panel 6**: RAGAS `biep_extraction_consensus` scores")
     return chart,
 
 

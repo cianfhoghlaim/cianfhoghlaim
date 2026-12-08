@@ -47,8 +47,8 @@ into. Specifically, it:
   - `aqa_gcse_spec.json` (for Change 2's England pipeline)
   - `ncca_jc_cba.json` (for Change 1's JC pipeline)
   - `sec_lc_marking.json` (for the existing BIEP v1 LC pipeline)
-- Adds 1 Dagster asset `biiep_ocr_ensemble` and 1 RAGAS evaluation harness
-  in `meaisinfhoghlaim/evaluation/ragas_biiep_ensemble.py`
+- Adds 1 Dagster asset `biep_ocr_ensemble` and 1 RAGAS evaluation harness
+  in `meaisinfhoghlaim/evaluation/ragas_biep_ensemble.py`
 - Registers 2 new entries in the registry
   (`unstract-api` and `docling-serve`)
 
@@ -138,19 +138,19 @@ class EnsembledExtractor:
         """
 ```
 
-The voting strategy: RAGAS `biiep_extraction_consensus` metric ranks the 4
+The voting strategy: RAGAS `biep_extraction_consensus` metric ranks the 4
 outputs by 3 sub-metrics (faithfulness, completeness, schema-conformance)
 and returns the highest-scoring output as `voted_output`.
 
 ### 4. New Dagster asset + RAGAS harness
 
-- **1 Dagster asset** `biiep_ocr_ensemble` at
-  `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.py`
+- **1 Dagster asset** `biep_ocr_ensemble` at
+  `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.py`
   — the orchestrator that runs `EnsembledExtractor.extract()` for any
   incoming PDF and writes the 4 outputs + the voted canonical row
 - **1 RAGAS evaluation harness** at
-  `meaisinfhoghlaim/evaluation/ragas_biiep_ensemble.py` — registers the
-  `biiep_extraction_consensus` metric in MLflow; the canonical RAGAS
+  `meaisinfhoghlaim/evaluation/ragas_biep_ensemble.py` — registers the
+  `biep_extraction_consensus` metric in MLflow; the canonical RAGAS
   metric contract is `faithfulness`, `answer_relevance`, `context_precision`
 
 ### 5. Three Unstract workflows
@@ -194,7 +194,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 - `openspec validate 2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1 --strict` passes
 - `dg check yaml` passes on the new asset defs
 - `mise run registry:lint` (the v4 OCR/VLM registry test) passes — 26 models, 6 backends
-- `mise run ragas:biiep:ensemble --dry-run` passes — RAGAS metric registered in MLflow
+- `mise run ragas:biep:ensemble --dry-run` passes — RAGAS metric registered in MLflow
 - `mise run unstract:upload-workflows` passes — 3 workflows uploaded
 - The 6-subject BIEP v1 + JC + England pipelines (from Changes 1 + 2) still pass regression
 - `mise run lint:skills` still passes (53/53)
@@ -206,7 +206,7 @@ Affected repos: cianfhoghlaim (single-repo change)
   the OCR/HTR capability that this change extends
 - [`british-isles-education-pipeline`](../../specs/british-isles-education-pipeline/spec.md) —
   the BIEP v1 flagship that the 4-path ensemble runs in the service of
-- `docs/research/biiep_v2_ocr_ensemble_audit.md` *(authoritative per-stack
+- `docs/research/biep_v2_ocr_ensemble_audit.md` *(authoritative per-stack
   doc-comparison audit)*
 - `.agents/skills/dagster/SKILL.md` — the 5-layer component architecture
 - `.agents/skills/cocoindex/SKILL.md` — the R1–R4 conformance contract

@@ -37,7 +37,7 @@
 ## Stage 3 — DuckLake audit table
 
 - [ ] Create the DuckLake migration script at
-  `dlt/common/migrations/2026-07-24-biiep-v2-england-changes.sql`:
+  `dlt/common/migrations/2026-07-24-biep-v2-england-changes.sql`:
   - `CREATE TABLE cianfhoghlaim.education.british_isles.england.changes`
     with the 11 columns from the proposal
 - [ ] Run `mise run ducklake:migrate` to apply the migration

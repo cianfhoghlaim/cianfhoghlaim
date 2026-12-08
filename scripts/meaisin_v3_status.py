@@ -66,7 +66,7 @@ def _section_document_converters() -> dict:
 def _section_ragas_biep_ensemble() -> dict:
     """Get the RAGAS BIEP ensemble status."""
     try:
-        from meaisinfhoghlaim.evaluation.ragas_biiep_ensemble import RAGAS_BIEP_ENSEMBLE
+        from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import RAGAS_BIEP_ENSEMBLE
 
         return {
             "ragas_biep_ensemble_present": True,

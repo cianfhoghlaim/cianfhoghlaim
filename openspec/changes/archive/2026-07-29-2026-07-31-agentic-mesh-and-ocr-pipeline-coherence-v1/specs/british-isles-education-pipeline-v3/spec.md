@@ -74,7 +74,7 @@ The system MUST provide a Dagster sensor
    dedup with a 1-minute rolling window)
 3. Materialises a per-document `ocr_extraction/<document_id>` asset on
    receipt of a new event
-4. Triggers the downstream `biiep_v3_<jurisdiction>_materialize` asset
+4. Triggers the downstream `biep_v3_<jurisdiction>_materialize` asset
    chain (per the existing BIEP v3 ingestion DAG)
 5. Emits an OpenTelemetry span tagged with
    `dagster.sensor=ocr_completion, dagster.document_id=<doc-abc>` so
@@ -92,7 +92,7 @@ ocr_completion_sensor    ACTIVE  last_tick=14s ago  last_run="2026-07-31T12:34:5
 # New event arrives:
 [dagster-sensor] tick: 1 new event (document_id=doc-abc)
 [dagster-sensor] → ocr_extraction/doc-abc  (asset materialised)
-[dagster-sensor] → biiep_v3_ireland_lc5_materialize  (downstream triggered)
+[dagster-sensor] → biep_v3_ireland_lc5_materialize  (downstream triggered)
 [langfuse] trace=trace-def → span "dagster.sensor=ocr_completion, document_id=doc-abc"
 ```
 

@@ -32,7 +32,7 @@ Cianfhoghlaim platform. It has 11 sub-packages:
 - **config** — base configuration
 - **datasets** — line_segmentation, irish_processing, irish_htr_dataset
 - **document_factory** — 7 canonical converters (docling, marker, unstructured, deepseekocr, pymupdf4llm, curriculum_document, pdf_factory)
-- **evaluation** — run_evaluation, ragas_pipeline, ragas_biiep_ensemble, compare
+- **evaluation** — run_evaluation, ragas_pipeline, ragas_biep_ensemble, compare
 - **federated** — irish_ocr_federated
 - **models** — 24 OCR/VLM models × 4 backends (LiteLLM, MLX, Transformers, Llama-Swap)
 - **ocr** — 4-path OCR ensemble (BAML + Unstract + qwen3-vl + gemma-4-26B-A4B)

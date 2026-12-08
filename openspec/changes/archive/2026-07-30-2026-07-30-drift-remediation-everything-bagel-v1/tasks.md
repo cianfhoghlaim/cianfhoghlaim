@@ -17,7 +17,7 @@
 
 ## Phase 3 — Section B: Un-skip the 8 broken Dagster asset modules (1 task)
 
-- [x] **T3.1**: Remove `from __future__ import annotations` from each of the 8 files: `biiep_v3/m0_foundation_assets.py`, `eu_multilingual/english_coverage_monitor.py`, `eu_multilingual/irish_coverage_monitor.py`, `eu_multilingual/language_alignment_mapper.py`, `ireland_education/ireland_jc_assets.py`, `endpoint_health/alerts.py`, `endpoint_health/sink.py`, `_base/jurisdiction_assets_base.py`. Verify each module's `dagster_internal_init` succeeds (no `[skip]` in `definitions.py` stderr).
+- [x] **T3.1**: Remove `from __future__ import annotations` from each of the 8 files: `biep_v3/m0_foundation_assets.py`, `eu_multilingual/english_coverage_monitor.py`, `eu_multilingual/irish_coverage_monitor.py`, `eu_multilingual/language_alignment_mapper.py`, `ireland_education/ireland_jc_assets.py`, `endpoint_health/alerts.py`, `endpoint_health/sink.py`, `_base/jurisdiction_assets_base.py`. Verify each module's `dagster_internal_init` succeeds (no `[skip]` in `definitions.py` stderr).
 
 ## Phase 4 — Section C: Audit-pattern gaps + lint fixes (7 tasks)
 

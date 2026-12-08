@@ -302,8 +302,8 @@ VISION_MODELS: dict[str, OCRModel] = {
         notes="26.5B MoE / 4B active, 14GB. **M4 Max default**. 30.5M downloads. **Diagram-aware for PDF processing**.",
      ),
     # ─── GLM-4.6V Flash (zai-org, Dec 2025) — fast / low-cost ───
-    "glm-4.6v-flash": OCRModel(
-        key="glm-4.6v-flash",
+    "glm-4.6v-flash-legacy": OCRModel(
+        key="glm-4.6v-flash-legacy",
         name="GLM-4.6V Flash (Z.ai)",
         unsloth_id="unsloth/GLM-4.6V-Flash-GGUF",
         mlx_id="mlx-community/GLM-4.6V-Flash-4bit",
@@ -425,8 +425,8 @@ VISION_MODELS: dict[str, OCRModel] = {
         notes="27.8B dense, ~16GB, **MTP speculative decoding**. Text-only but used for marking-scheme text post-processing. 1.8M downloads.",
     ),
     # ─── DeepSeek-OCR-2 (Feb 2026) — specialist OCR ───
-    "deepseek-ocr-2": OCRModel(
-        key="deepseek-ocr-2",
+    "deepseek-ocr-2-legacy": OCRModel(
+        key="deepseek-ocr-2-legacy",
         name="DeepSeek-OCR-2 (compressed-doc specialist)",
         unsloth_id="unsloth/DeepSeek-OCR-2",
         mlx_id="mlx-community/DeepSeek-OCR-bf16",

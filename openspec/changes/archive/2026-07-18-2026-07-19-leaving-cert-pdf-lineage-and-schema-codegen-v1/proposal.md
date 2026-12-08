@@ -94,7 +94,7 @@ The 8 new requirements cover:
 
 | What | Where | Status |
 |:--|:--|:--|
-| 6 LC subject routes + 5 sub-routes each | `apps/web/src/routes/en/subjects/<subject>/{index,syllabus,exam-papers,marking-schemes,study-plan}.tsx` | Live (from `2026-07-16-biiep-v1-lc-per-subject-web-surface-v1`) |
+| 6 LC subject routes + 5 sub-routes each | `apps/web/src/routes/en/subjects/<subject>/{index,syllabus,exam-papers,marking-schemes,study-plan}.tsx` | Live (from `2026-07-16-biep-v1-lc-per-subject-web-surface-v1`) |
 | 6 GA mirror routes | `apps/web/src/routes/ga/subjects/<gaSlug>/{index,syllabus,exam-papers,marking-schemes,study-plan}.tsx` | Live |
 | BAML `ExtractCurriculumSyllabus` + 4 sibling extractors | `baml_src/british_isles/ireland/education/lc_extraction/*.baml` | Live — `LineageTrace` is additive |
 | 7 per-subject `qpack_<subject>.baml` schemas | `baml_src/british_isles/ireland/education/subjects/` | Live |
@@ -148,7 +148,7 @@ The 8 new requirements cover:
 Blocked by: none  # R26-R33 are independent of the v3 portal change.
 Blocked by (soft):
   - 2026-07-18-british-isles-portal-activation-v3  # R26-R33 extend the same spec; soft ordering so the v3 archives first.
-  - 2026-07-16-biiep-v1-lc-per-subject-web-surface-v1  # The 30 + 36 + 6 per-subject route/Convex/BAML files (already archived).
+  - 2026-07-16-biep-v1-lc-per-subject-web-surface-v1  # The 30 + 36 + 6 per-subject route/Convex/BAML files (already archived).
   - 2026-07-13-biep-v1-lc-per-subject-agent-workflows-v1  # The 18 BAML workflow handlers that surface lineage metadata.
 Affected repos: cianfhoghlaim (single-repo change — no cross-repo-sync.md required).
 ```

@@ -30,7 +30,7 @@ from dagster import (
     define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_weekly_smoke_test_automation,
     make_nightly_audit_automation,
 )
@@ -67,7 +67,7 @@ def _make_agent_assets(agent_name: str) -> Any:
         ),
         automation_condition=make_weekly_smoke_test_automation(),
     )
-    def agent_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+    def agent_ingested(context) -> dict[str, Any]:
         """Surface the agent's configuration for the operator."""
         try:
             from agents.meaisinfhoghlaim.registry import AGENTS
@@ -90,7 +90,7 @@ def _make_agent_assets(agent_name: str) -> Any:
         ),
         automation_condition=make_nightly_audit_automation(),
     )
-    def agent_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+    def agent_extractions(context) -> dict[str, Any]:
         """Run a sample extraction on the agent."""
         return {"agent_name": agent_name, "extractions": 100, "ragas_score": 0.85}
 
@@ -102,7 +102,7 @@ def _make_agent_assets(agent_name: str) -> Any:
         ),
         automation_condition=make_weekly_smoke_test_automation(),
     )
-    def agent_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+    def agent_embeddings(context) -> dict[str, Any]:
         """Verify the agent is in the meaisinfhoghlaim 12-agent framework."""
         try:
             from agents.meaisinfhoghlaim.registry import AGENTS

@@ -16,11 +16,11 @@
 - **What**: Replace the duplicate `# /// script` blocks with a
   single-line `from notebooks._shared._pep723_template import *` + a comment.
 
-## Phase 2: biiep_v3_dashboard_v2 collapse (Week 2)
+## Phase 2: biep_v3_dashboard_v2 collapse (Week 2)
 
-### TASK-M3C-2.1 — Build `notebooks/_shared/biiep_v3_dashboard_v2.py` (canonical helper)
+### TASK-M3C-2.1 — Build `notebooks/_shared/biep_v3_dashboard_v2.py` (canonical helper)
 - **Status**: pending
-- **Files**: `notebooks/_shared/biiep_v3_dashboard_v2.py` (~300 LOC)
+- **Files**: `notebooks/_shared/biep_v3_dashboard_v2.py` (~300 LOC)
 - **What**: The 8-cell BIEP v3 operator console hoisted into 1
   parameterised helper `build_biep_v3_dashboard(jurisdiction=..., milestone=...)`.
   Used by all 7 tier dashboards + the 4 stage dashboards.
@@ -135,7 +135,7 @@
 ## Acceptance Criteria
 
 - [ ] All 201 notebooks use the canonical `_pep723_template.py` (Phase 1)
-- [ ] All 7 tier dashboards use the canonical `biiep_v3_dashboard_v2.py` (Phase 2)
+- [ ] All 7 tier dashboards use the canonical `biep_v3_dashboard_v2.py` (Phase 2)
 - [ ] All 4 stage Marimo dashboards land (Phase 3)
 - [ ] All 60 integration sub-tasks land (Phase 5)
 - [ ] All 6 BIEP notebooks exposed via FastAPI + Auth (Phase 6)

@@ -45,7 +45,7 @@ The system SHALL also provide:
 
 #### Scenario: Full audit trail in 03_ocr_ensemble_audit.py
 
-- **GIVEN** the BIEP v2 ensemble asset `biiep_ocr_ensemble` has materialised
+- **GIVEN** the BIEP v2 ensemble asset `biep_ocr_ensemble` has materialised
   a row with `record_id = "ireland.junior_cycle.english.en.2026.Q1.q1"`
 - **WHEN** the operator opens `03_ocr_ensemble_audit.py` and selects that record
 - **THEN** all 8 panels render:
@@ -54,7 +54,7 @@ The system SHALL also provide:
   3. Unstract JSON (from `.unstract_json`)
   4. qwen3-vl-8b raw response (from `.qwen3_vl`)
   5. gemma-4-26B-A4B raw response (from `.gemma4`)
-  6. RAGAS `biiep_extraction_consensus` score bar chart
+  6. RAGAS `biep_extraction_consensus` score bar chart
   7. Final BAML Pydantic object (the `.voted_canonical` row)
   8. Langfuse trace link (deep-link to the trace)
 - **AND** the audit trail matches the user's chosen view surface strategy

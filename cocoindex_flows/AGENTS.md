@@ -130,9 +130,9 @@ Confirmed LanceDB target table naming patterns:
 
 | Owner | Pattern | Example |
 |:--|:--|:--|
-| BIEP v3 per-jurisdiction (LC) | `cianhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks` | `cianhoghlaim.ireland.leaving_cycle.mathematics.untiered_en_chunks` |
-| BIEP v3 per-jurisdiction (A-Level/GCSE) | `cianhoghlaim.<jurisdiction>.<stage>.<board>.<subject>_<...>_chunks` | `cianhoghlaim.england.a_level.aqa.mathematics_a_level_chunks` |
-| BIEP v1 corpus | `cianhoghlaim.<vertical>.<sub>.<level>_<lang>` | `cianhoghlaim.lc.gaeilge.hl_ga`, `cianhoghlaim.government.circulars.des_2024_en` |
+| BIEP v3 per-jurisdiction (LC) | `cianfhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks` | `cianfhoghlaim.ireland.leaving_cycle.mathematics.untiered_en_chunks` |
+| BIEP v3 per-jurisdiction (A-Level/GCSE) | `cianfhoghlaim.<jurisdiction>.<stage>.<board>.<subject>_<...>_chunks` | `cianfhoghlaim.england.a_level.aqa.mathematics_a_level_chunks` |
+| BIEP v1 corpus | `cianfhoghlaim.<vertical>.<sub>.<level>_<lang>` | `cianfhoghlaim.lc.gaeilge.hl_ga`, `cianfhoghlaim.government.circulars.des_2024_en` |
 | Infrastructure indexes | bare names | `codebase_chunks`, `codebase_graph`, `codebase_graph_edges` |
 | Compliance audit | `conformance_check_history` | the linter's own history table |
 

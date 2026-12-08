@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import dlt
 
-from dlt_sources.british_isles.ireland.education.leaving_cert import (
+from dlt_sources.british_isles.republic_of_ireland.education.leaving_cert import (
     leaving_cert_source,
 )
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination

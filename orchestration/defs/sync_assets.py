@@ -116,7 +116,7 @@ def _parse_report(report: Path) -> dict:
         "2026-08-15-retroactive-pre-v7-cleanup-v1 (Layer 6: dagster)."
     ),
 )
-def sync_health(context: AssetExecutionContext) -> dict:
+def sync_health(context) -> dict:
     """The canonical 'repo knowledge state' asset."""
     report = _latest_report()
     if not report:
@@ -175,7 +175,7 @@ def sync_health(context: AssetExecutionContext) -> dict:
         "NEEDS CLEANUP. Logs a warning + opens a follow-up sync."
     ),
 )
-def stale_skill_alert(context: AssetExecutionContext) -> dict:
+def stale_skill_alert(context) -> dict:
     """The 'sync degraded' alert."""
     sync_health_result = sync_health(context.op_context)  # type: ignore
     statuses = sync_health_result.get("layer_statuses", {})
@@ -267,7 +267,7 @@ def _parse_dagster_report(report: Path) -> dict:
         "dagster_assets_sensor + a 0 */4 * * * cron."
     ),
 )
-def dagster_sync_health(context: AssetExecutionContext) -> dict:
+def dagster_sync_health(context) -> dict:
     """The Dagster asset health asset (Layer 6 of the sync loop)."""
     report = _latest_dagster_report()
     if not report:
@@ -304,7 +304,7 @@ def dagster_sync_health(context: AssetExecutionContext) -> dict:
         "Logs a warning + opens a follow-up sync:dagster run."
     ),
 )
-def dagster_sync_alert(context: AssetExecutionContext) -> dict:
+def dagster_sync_alert(context) -> dict:
     """The Dagster asset degradation alert."""
     dagster_health = dagster_sync_health(context.op_context)  # type: ignore
     broken = dagster_health.get("broken_asset_count", 0)
@@ -457,7 +457,7 @@ def _get_registry_drift_files() -> list[str]:
         "change via the baml_assets_sensor + a 0 */4 * * * cron."
     ),
 )
-def baml_sync_health(context: AssetExecutionContext) -> dict:
+def baml_sync_health(context) -> dict:
     """The BAML schema health asset (Layer 7 of the sync loop)."""
     report = _latest_baml_report()
     if not report:
@@ -496,7 +496,7 @@ def baml_sync_health(context: AssetExecutionContext) -> dict:
         "+ opens a follow-up sync:baml run."
     ),
 )
-def baml_sync_alert(context: AssetExecutionContext) -> dict:
+def baml_sync_alert(context) -> dict:
     """The BAML schema degradation alert."""
     baml_health = baml_sync_health(context.op_context)  # type: ignore
     drift = baml_health.get("drift_count", 0)
@@ -581,7 +581,7 @@ def _parse_stacks_report(report: Path) -> dict:
         "change via the stacks_assets_sensor + a 0 */4 * * * cron."
     ),
 )
-def stacks_sync_health(context: AssetExecutionContext) -> dict:
+def stacks_sync_health(context) -> dict:
     """The IaC stacks health asset (Layer 8 of the sync loop)."""
     report = _latest_stacks_report()
     if not report:
@@ -625,7 +625,7 @@ def stacks_sync_health(context: AssetExecutionContext) -> dict:
         "Logs a warning + opens a follow-up sync:stacks run."
     ),
 )
-def stacks_sync_alert(context: AssetExecutionContext) -> dict:
+def stacks_sync_alert(context) -> dict:
     """The IaC stacks degradation alert."""
     stacks_health = stacks_sync_health(context.op_context)  # type: ignore
     violators = stacks_health.get("gold_standard_violator_count", 0)
@@ -715,7 +715,7 @@ def _parse_agents_report(report: Path) -> dict:
         "a 0 */4 * * * cron."
     ),
 )
-def agents_sync_health(context: AssetExecutionContext) -> dict:
+def agents_sync_health(context) -> dict:
     """The agent definitions health asset (Layer 10 of the sync loop)."""
     report = _latest_agents_report()
     if not report:
@@ -751,7 +751,7 @@ def agents_sync_health(context: AssetExecutionContext) -> dict:
         "Logs a warning + opens a follow-up sync:agents run."
     ),
 )
-def agents_sync_alert(context: AssetExecutionContext) -> dict:
+def agents_sync_alert(context) -> dict:
     """The agent definitions degradation alert."""
     agents_health = agents_sync_health(context.op_context)  # type: ignore
     file_count = agents_health.get("file_count", 0)
@@ -831,7 +831,7 @@ def _parse_notebooks_report(report: Path) -> dict:
         "file change via the notebooks_assets_sensor + a 0 */4 * * * cron."
     ),
 )
-def notebooks_sync_health(context: AssetExecutionContext) -> dict:
+def notebooks_sync_health(context) -> dict:
     """The notebooks sync health asset (Layer 11 of the sync loop)."""
     report = _latest_notebooks_report()
     if not report:
@@ -866,7 +866,7 @@ def notebooks_sync_health(context: AssetExecutionContext) -> dict:
         "opens a follow-up sync:notebooks run."
     ),
 )
-def notebooks_sync_alert(context: AssetExecutionContext) -> dict:
+def notebooks_sync_alert(context) -> dict:
     """The notebooks sync degradation alert."""
     nb_health = notebooks_sync_health(context.op_context)  # type: ignore
     file_count = nb_health.get("file_count", 0)
@@ -937,7 +937,7 @@ REGISTRY_DRIFT_CURSOR_KEY = "registry_drift_count"
         "dagster-5-layer-component-architecture."
     ),
 )
-def registry_drift_alert(context: AssetExecutionContext) -> dict:
+def registry_drift_alert(context) -> dict:
     """The centralized-model-registry drift alert asset (Layer 9)."""
     drift_count = _get_registry_drift_count()
     drift_files = _get_registry_drift_files()

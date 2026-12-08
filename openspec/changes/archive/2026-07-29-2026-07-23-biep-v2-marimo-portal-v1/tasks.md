@@ -33,7 +33,7 @@
   - Unstract JSON output (collapsible panel)
   - qwen3-vl-8b raw response (folded markdown)
   - gemma-4-26B-A4B raw response (folded markdown)
-  - RAGAS `biiep_extraction_consensus` score bar chart
+  - RAGAS `biep_extraction_consensus` score bar chart
   - Final BAML Pydantic object (`mo.ui.table` JSON-schema-validated)
   - Langfuse trace link (deep-link)
 - [ ] Run `mise run marimo:lint 04_biep_v2_*.py` — must pass

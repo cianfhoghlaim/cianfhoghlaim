@@ -19,7 +19,7 @@ import re
 import sys
 
 
-NOTEBOOKS_DIR = "/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/notebooks/04_biep_motherduck"
+NOTEBOOKS_DIR = "/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/notebooks/04_biep_motherduck"
 
 # The 6 BIEP subject notebooks (skip the e2e/leabharlann ones — those are
 # separate demo notebooks that aren't part of the wire-biep change)

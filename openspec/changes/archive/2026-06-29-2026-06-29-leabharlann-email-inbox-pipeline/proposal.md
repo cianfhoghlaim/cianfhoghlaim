@@ -237,7 +237,7 @@ secondary surface.
 `parents[3] / "leabharlann" / "gemini_deep_research"`, which
 yields `cianfhoghlaim/pipelines/ingest/leabharlann/gemini_deep_research/`
 — a path that **does not exist on disk** (the 225 PDFs live at
-`/Users/.../kings_college_galway/leabharlann/gemini_deep_research/`).
+`/Users/.../cianfhoghlaim/leabharlann/gemini_deep_research/`).
 The current source logs `directory_not_found` and yields 0 rows.
 
 The change adds `AUTHOR_ARCHIVE_GEMINI_PATH` to `.infisical.env`

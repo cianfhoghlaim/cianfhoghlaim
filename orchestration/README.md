@@ -47,7 +47,7 @@ that `dg`-style YAML `defs.yaml` files instantiate:
 | `EnglandCrossBoardComparatorComponent` | `components/england_cross_board_comparator_component.py` |
 | `JuniorCycleSubjectComponent`, `JuniorCycleShortCourseComponent`, `JuniorCycleCBAComponent` | `components/junior_cycle_subject_component.py` |
 | `KCGCognifyComponent`, `CognifyIngestSensorsComponent`, `KCGSubjectPilotFactoryComponent` | `components/kcg_cognify_component.py` |
-| `BIEPOCREnsembleComponent` | `components/biiep_ocr_ensemble_component.py` |
+| `BIEPOCREnsembleComponent` | `components/biep_ocr_ensemble_component.py` |
 
 `orchestration/components/__init__.py` is the registry surface —
 every class instantiated from `defs.yaml` via `type:` must be

@@ -172,7 +172,7 @@ const PHASES: Phase[] = [
     id: 10,
     name: "dagster-materialize-and-sensor-health-gate",
     description: "BIEP v3 materialise (the canonical smoke-test asset) + verify ocr_completion_sensor + 5 others are STARTED",
-    command: `uv run dg launch --module orchestration.definitions --job biiep_v3_ireland_lc5_materialize && uv run dg sensor list --json | jq -e '[.[] | select(.sensorName == "ocr_completion_sensor" and .status == "STARTED")] | length == 1'`,
+    command: `uv run dg launch --module orchestration.definitions --job biep_v3_ireland_lc5_materialize && uv run dg sensor list --json | jq -e '[.[] | select(.sensorName == "ocr_completion_sensor" and .status == "STARTED")] | length == 1'`,
   },
 ];
 

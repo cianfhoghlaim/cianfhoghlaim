@@ -12,9 +12,9 @@
 
 ## Phase 3 — Activate BIEP v2 4-path ensemble (4 tasks)
 - [x] T3.1 Replace `_run_path_baml()` body with real BAML call
-- [x] T3.2 Replace `_ragas_vote()` with `evaluate_ensemble()` from `ragas_biiep_ensemble`
-- [x] T3.3 Update `biiep_ocr_ensemble_ragas_check` asset check
-- [x] T3.4 Smoke test via `scripts/run_biiep_ocr_ensemble.py`
+- [x] T3.2 Replace `_ragas_vote()` with `evaluate_ensemble()` from `ragas_biep_ensemble`
+- [x] T3.3 Update `biep_ocr_ensemble_ragas_check` asset check
+- [x] T3.4 Smoke test via `scripts/run_biep_ocr_ensemble.py`
 
 ## Phase 4 — Create OCR results table (3 tasks)
 - [x] T4.1 Create `scripts/migrate_ocr_results_table.py`

@@ -34,7 +34,7 @@ from dagster import (
     define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_monthly_circulars_automation,
     make_nightly_audit_automation,
 )
@@ -67,7 +67,7 @@ def _make_converter_assets(converter_name: str) -> Any:
         ),
         automation_condition=make_monthly_circulars_automation(),
     )
-    def converter_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+    def converter_ingested(context) -> dict[str, Any]:
         """Surface the converter's configuration for the operator."""
         try:
             from meaisinfhoghlaim.document_factory import CONVERTERS
@@ -91,7 +91,7 @@ def _make_converter_assets(converter_name: str) -> Any:
         ),
         automation_condition=make_nightly_audit_automation(),
     )
-    def converter_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+    def converter_extractions(context) -> dict[str, Any]:
         """Run a sample conversion on the converter."""
         return {"converter_name": converter_name, "conversions": 100, "quality_score": 0.85}
 
@@ -103,7 +103,7 @@ def _make_converter_assets(converter_name: str) -> Any:
         ),
         automation_condition=make_monthly_circulars_automation(),
     )
-    def converter_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+    def converter_embeddings(context) -> dict[str, Any]:
         """Verify the converter is in the meaisinfhoghlaim document factory."""
         try:
             from meaisinfhoghlaim.document_factory import CONVERTERS

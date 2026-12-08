@@ -24,7 +24,7 @@ import structlog
 
 # Self-contained: use the modern ``crawl_site`` primitive from the
 # ``dlt_sources.common`` helpers instead of importing a missing
-# ``_crawl_source`` from ``dlt_sources.british_isles.ireland.curriculum_source``.
+# ``_crawl_source`` from ``dlt_sources.british_isles.republic_of_ireland.curriculum_source``.
 from dlt_sources.common.site_crawler import crawl_site
 
 logger = structlog.get_logger(__name__)

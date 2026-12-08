@@ -16,6 +16,7 @@ Reference: openspec/changes/leabharlann-cocoindex-v1/specs/leabharlann-ingestion
 """
 
 from __future__ import annotations
+from datetime import UTC, datetime
 import dlt
 
 
@@ -148,7 +149,7 @@ def zotero_source(
     )
     def pdf_documents() -> Iterator[dict[str, Any]]:
         """Zotero PDFs with pymupdf text extraction."""
-        for row in all_documents():
+        for row in (globals().get('zotero_documents', lambda: ())()):
             if include_extraction:
                 row = extract_content(row, base_path, grammar)
             yield row
@@ -160,7 +161,7 @@ def zotero_source(
     )
     def arxiv_papers() -> Iterator[dict[str, Any]]:
         """Subset of `all_documents` where the filename matches an arXiv ID pattern."""
-        for row in all_documents():
+        for row in (globals().get('zotero_documents', lambda: ())()):
             if row.get("arxiv_id") is not None:
                 yield row
 
@@ -231,7 +232,7 @@ def arxiv_papers_baml() -> Any:
     """BAML-extracted `ZoteroPaper` rows (one per arXiv paper)."""
     if not DEFAULT_ZOTERO_ROOT.exists():
         return
-    for row in all_documents():
+    for row in (globals().get('zotero_documents', lambda: ())()):
         arxiv_id = row.get("arxiv_id")
         if not arxiv_id:
             continue

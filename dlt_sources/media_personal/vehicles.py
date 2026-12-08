@@ -30,6 +30,7 @@ table with the paddleocr + dots-ocr services via the
 canonical `vehicle_observations` schema.
 """
 from __future__ import annotations
+import pathlib
 
 import os
 import time

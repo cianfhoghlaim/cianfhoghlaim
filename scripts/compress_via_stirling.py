@@ -39,7 +39,7 @@ from pathlib import Path
 
 import httpx
 
-MATA = Path("/Users/cianmacandeisigh/dev/kings_college_galway/leabharlann/mata")
+MATA = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/mata")
 AUDIT_CSV = MATA / ".compression_audit.csv"
 REPORT_CSV = MATA / "compression_report.csv"
 REPORT_MD = MATA / "COMPRESSION_REPORT.md"

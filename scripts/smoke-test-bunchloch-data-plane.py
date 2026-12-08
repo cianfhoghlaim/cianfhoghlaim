@@ -5,8 +5,8 @@ that the 7 notebooks (1 lakehouse_pipeline + 6 BIEP subjects) all
 connect via ibis-first entrypoints.
 
 Usage:
-    source /Users/cianmacandeisigh/dev/kings_college_galway/.scratch/infisical-bootstrap.sh
-    /usr/bin/env python3 /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar/scripts/smoke-test-bunchloch-data-plane.py
+    source /Users/cianmacandeisigh/dev/cianfhoghlaim/.scratch/infisical-bootstrap.sh
+    /usr/bin/env python3 /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/scripts/smoke-test-bunchloch-data-plane.py
 
 Exit code 0 = all green; non-zero = first failure.
 """
@@ -246,7 +246,7 @@ def main():
         "cianfhoghlaim/notebooks/04_biep_motherduck/06_exam_papers_explorer.py",
     ]
     for nb in notebooks:
-        path = f"/Users/cianmacandeisigh/dev/kings_college_galway/{nb}"
+        path = f"/Users/cianmacandeisigh/dev/cianfhoghlaim/{nb}"
         if not os.path.exists(path):
             print(f"  [FAIL] {os.path.basename(nb)}: not found")
             failures += 1

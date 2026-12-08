@@ -97,7 +97,7 @@ def main() -> int:
     print("Lance datasets (from local file-based Lance)")
     print("=" * 70)
     import sys
-    lance_path = "/Users/cianmacandeisigh/dev/kings_college_galway/storage/data/lancedb"
+    lance_path = "/Users/cianmacandeisigh/dev/cianfhoghlaim/storage/data/lancedb"
     for d in sorted(os.listdir(lance_path)):
         if d.startswith("cianfhoghlaim_education_") and os.path.isdir(f"{lance_path}/{d}"):
             try:

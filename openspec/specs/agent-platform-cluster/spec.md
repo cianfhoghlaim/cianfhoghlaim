@@ -31,7 +31,9 @@ substrate. The cluster is the canonical home for every agent in the
 fleet; the user contract is "if it touches an LLM, it goes through
 LiteLLM; if it remembers, it goes through Cognee + Graphiti; if it
 observes, it goes through Langfuse + Logfire + MLflow".
+
 ## Requirements
+
 ### Requirement: 8-stack cluster deployed together
 
 The system SHALL provide 8 Docker Compose stacks that deploy as a
@@ -505,7 +507,7 @@ copying, rehydrating, or shadowing them in its own config volume.
 #### Scenario: Existing sessions are visible through OpenChamber
 
 - **WHEN** the host OpenCode server has an existing session for
-  `/Users/cianmacandeisigh/dev/kings_college_galway`
+  `/Users/cianmacandeisigh/dev/cianfhoghlaim`
 - **THEN** OpenChamber can list and reopen that session through the external
   server
 - **AND** the session resolves to the identical absolute repository path
@@ -739,7 +741,7 @@ envelope = ContextEnvelope(
     agent_run_id="run_abc123",
     parent_trace_id="trace_def456",
     context_payload={"response": "5 jurisdictions live, 3 deferred",
-                     "evidence": ["dagster://asset/biiep_v3_jurisdiction_status"]},
+                     "evidence": ["dagster://asset/biep_v3_jurisdiction_status"]},
     expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
 )
 result = openchamber_handler.receive_envelope(envelope)
@@ -817,7 +819,7 @@ The system SHALL require:
    intentionally quote legacy paths:
    `docs/audits/2026-07-06-drift-audit.md`,
    `docs/p3-skill-mcp-migration-status.md`, and
-   `docs/biiep-v3/post-iac-namespace-rename-secrets.md`).
+   `docs/biep-v3/post-iac-namespace-rename-secrets.md`).
 
 #### Scenario: No sruth/ PATH references in skills or in the un-excluded docs
 
@@ -825,7 +827,7 @@ The system SHALL require:
 - **THEN** zero matches SHALL be present in `.agents/skills/` or in any un-excluded `docs/` file
 - **AND** the 3 excluded docs (`docs/audits/2026-07-06-drift-audit.md`,
   `docs/p3-skill-mcp-migration-status.md`,
-  `docs/biiep-v3/post-iac-namespace-rename-secrets.md`) MAY contain
+  `docs/biep-v3/post-iac-namespace-rename-secrets.md`) MAY contain
   intentional `sruth/` mentions that document the migration itself
 
 #### Scenario: croilar-devtools lives at the canonical path
@@ -1120,6 +1122,53 @@ The 5 M3 chokepoint aliases (`kimi-k2.6`, `glm-5.1`, `minimax-m2.5`, `mimo-v2.5`
 - **THEN** litellm retries the request against `local/unsloth/qwen3-vl-8b` (unsloth-serve)
 - **AND** the secondary fallback chain is `local/vision/qwen3-vl-8b` (llama-swap) then `gemini/gemini-2.5-pro`
 - **AND** every fallback attempt is logged to langfuse with `fallback_chain_index` metadata
+
+### Requirement: litellm-v1-97-tasks
+
+The `data:litellm:*` task namespace SHALL expose LiteLLM v1.97+
+features via 2 new tasks. Per the
+`2026-08-23-integration-litellm-1-97-features-v1` change.
+
+#### Scenario: data:litellm:mcp:gateway boots the gateway daemon
+
+- **WHEN** `mise run data:litellm:mcp:gateway` runs
+- **THEN** it MUST boot the MCP Gateway daemon
+- **AND** it MUST print the routes for all configured MCP servers
+- **AND** the daemon MUST remain alive for the duration of the task
+
+#### Scenario: data:litellm:oauth:v2 enables OAuth 2.0 v2
+
+- **WHEN** `mise run data:litellm:oauth:v2` runs
+- **THEN** it MUST enable OAuth 2.0 v2 (DCR)
+- **AND** it MUST print the dynamic client registration endpoint
+
+### Requirement: skill-refresh-batch-2026-09
+
+The `.agents/skills/` tree SHALL be refreshed in batch 2026-09: 8
+skills gain a "What's new in 2026-08/09" section + the 4
+`dignified-python-310/311/312/313` variants fold into DEPRECATED
+redirects pointing to the canonical `dignified-python` skill.
+
+#### Scenario: 8 skills are refreshed with new sections
+
+- **WHEN** the skill refresh batch runs
+- **THEN** 8 skills (apple-photos-ingestion, huggingface, mlflow,
+  langfuse, cognee, graphiti, dagster, dlt) MUST each include a
+  "What's new in 2026-08/09" section
+
+#### Scenario: 4 dignified-python variants are redirects
+
+- **WHEN** the 4 `dignified-python-310/311/312/313` variants are folded
+- **THEN** each variant MUST be ≤ 10 lines
+- **AND** each MUST contain a `Use the canonical replacement:` line
+  pointing to `dignified-python`
+
+#### Scenario: lint gates still pass
+
+- **WHEN** the skill refresh + fold is complete
+- **THEN** `mise run lint:skills` MUST exit 0 (no frontmatter drift)
+- **AND** `mise run lint-skill:deprecated-cleanup` MUST exit 0
+  (all DEPRECATED files are ≤ 50 lines)
 
 ## Cross-references
 

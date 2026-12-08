@@ -108,7 +108,7 @@ def _(duckdb, ibis, pd):
     import os
     pdf_root = os.environ.get(
         "CIANFHOGHLAIM_LC_ROOT",
-        "/Users/cianmacandeisigh/dev/kings_college_galway/leaving_certificate",
+        "/Users/cianmacandeisigh/dev/cianfhoghlaim/leaving_certificate",
     )
     pdf_db = ":memory:"  # in-memory DuckDB so we don't fail-open the file
     conn = ibis.duckdb.connect(pdf_db)

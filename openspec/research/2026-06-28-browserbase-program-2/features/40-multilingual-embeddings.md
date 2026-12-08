@@ -167,7 +167,7 @@ interaction — pure local compute + LanceDB I/O). Outline:
 """Re-embed all LanceDB chunk tables after an embedding-model change.
 
 Usage:
-    cd /Users/cianmacandeisigh/dev/kings_college_galway
+    cd /Users/cianmacandeisigh/dev/cianfhoghlaim
     uv run python -m cianfhoghlaim.core.cocoindex._reembed \
         --from BAAI/bge-large-en-v1.5 \
         --to BAAI/bge-m3 \

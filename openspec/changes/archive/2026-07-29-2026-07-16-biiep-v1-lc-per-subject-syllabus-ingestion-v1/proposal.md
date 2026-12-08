@@ -1,4 +1,4 @@
-# 2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1
+# 2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1
 
 ## Why
 
@@ -100,14 +100,14 @@ scope per the user.
 This change is **part of** the BIEP v1 multi-change batch:
 - 2026-07-06-british-isles-education-pipeline-v1 (the canonical
   v1 capspec — already archived)
-- 2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1
+- 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1
   (parallel sibling change — the per-subject marking scheme +
   grading pipeline)
-- 2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1
+- 2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1
   (parallel sibling — the per-subject agent workflows)
-- 2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1
+- 2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1
   (parallel sibling — the per-subject marimo study tools)
-- 2026-07-16-biiep-v1-lc-per-subject-web-surface-v1
+- 2026-07-16-biep-v1-lc-per-subject-web-surface-v1
   (parallel sibling — the per-subject web surface)
 
 All 5 BIEP v1 per-subject changes share the same
@@ -152,7 +152,7 @@ developed in parallel).
   - `lc6/computer_science.yaml` ✓
 - 1 MODIFIED spec delta on `british-isles-education-pipeline`
   (1 ADDED Requirement) is well-formed.
-- `openspec validate 2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1 --strict` passes.
+- `openspec validate 2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1 --strict` passes.
 - Pushed to `origin/pick-4-biep-v1` (NOT `main`).
 
 Reference: `openspec/changes/2026-07-06-british-isles-education-pipeline-v1/`

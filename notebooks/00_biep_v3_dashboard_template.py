@@ -6,7 +6,7 @@ This template is the SINGLE FUNCTION CALL pattern that any new BIEP v3
 jurisdiction dashboard should start from. The 8-cell BIEP v3 operator
 console is wrapped in a `mo.ui.tabs` widget via
 `build_biep_v3_dashboard()` from
-`notebooks/_shared/area_shims/biiep_v3_dashboard.py`.
+`notebooks/_shared/area_shims/biep_v3_dashboard.py`.
 
 To create a new BIEP v3 dashboard for a new jurisdiction, copy this
 file and change ONLY the `build_biep_v3_dashboard(jurisdiction=...)`
@@ -45,7 +45,7 @@ Reference: openspec/changes/2026-08-10-marimo-v14-ireland-england-dashboards-ref
 """
 import marimo
 
-from notebooks._shared.area_shims.biiep_v3_dashboard import (
+from notebooks._shared.area_shims.biep_v3_dashboard import (
     build_biep_v3_dashboard,
 )
 from notebooks._shared.marimo_patterns import (

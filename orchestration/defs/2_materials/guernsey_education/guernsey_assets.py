@@ -14,7 +14,7 @@ from dagster import (
     AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import make_yearly_education_automation
+from orchestration.automation.biep_scheduling import make_yearly_education_automation
 
 try:
     from baml_client import b
@@ -48,8 +48,8 @@ GUERNSEY_SUBJECTS: tuple[str, ...] = (
     description="Generic Guernsey ingestion (BIEP v3). Triggers YEARLY (1st Sep 00:00 UTC).",
     automation_condition=make_yearly_education_automation(),
 )
-def guernsey_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.education.guernsey.british_isles.education.guernsey_jurisdiction_pipeline import (
+def guernsey_documents_ingested(context) -> dict[str, Any]:
+    from dlt_sources.british_isles.guernsey.education.guernsey_jurisdiction_pipeline import (
         guernsey_jurisdiction_pipeline,
     )
     load_info = guernsey_jurisdiction_pipeline.run()
@@ -68,7 +68,7 @@ def guernsey_documents_ingested(context: AssetExecutionContext) -> dict[str, Any
     description="Generic Guernsey BAML extraction (BIEP v3).",
     automation_condition=make_yearly_education_automation(),
 )
-def guernsey_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def guernsey_extractions(context) -> dict[str, Any]:
     if not BAML_AVAILABLE:
         return {"rows_extracted": 0, "ragas_scores": {}}
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
@@ -90,7 +90,7 @@ def guernsey_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     description="Generic Guernsey CocoIndex embedding (BIEP v3).",
     automation_condition=make_yearly_education_automation(),
 )
-def guernsey_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def guernsey_embeddings(context) -> dict[str, Any]:
     return {"cohorts_to_embed": 120, "subjects": len(GUERNSEY_SUBJECTS)}
 
 

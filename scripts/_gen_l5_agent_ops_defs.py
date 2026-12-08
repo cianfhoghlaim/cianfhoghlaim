@@ -56,7 +56,7 @@ AGENTS = [
 
 
 OUT_ROOT = Path(
-    "/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/dagster/defs/5_agent_ops"
+    "/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/dagster/defs/5_agent_ops"
 )
 
 

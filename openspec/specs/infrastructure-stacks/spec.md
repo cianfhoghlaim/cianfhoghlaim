@@ -14,7 +14,9 @@
 | AI services | Training infrastructure, LLM serving |
 | Control plane | Pangolin control plane, Komodo, Pocket ID |
 | Productivity + media | Productivity, media, development utilities |
+
 ## Requirements
+
 ### Requirement: Stack Standardization
 
 The system SHALL enforce a **6-file GOLD_STANDARD** for every
@@ -1374,7 +1376,7 @@ The system SHALL have:
 
 #### Scenario: attach_share makes a real POST
 
-- **WHEN** `attach_share(share_url, "biiep_v3_share")` is called
+- **WHEN** `attach_share(share_url, "biep_v3_share")` is called
 - **THEN** a real HTTPS POST to `https://api.motherduck.com/v1/shares/attach` is made
 - **AND** the call succeeds with HTTP 200 or 201
 
@@ -3113,6 +3115,79 @@ Per the official Dagster docs (https://docs.dagster.io/deployment/oss/dagster-ya
 - **WHEN** the operator tries to scale with `docker compose up --scale dagster-daemon=2`
 - **THEN** Docker emits a warning ("scale is ignored for deploy.replicas")
 - **AND** only 1 daemon replica runs (the singleton constraint)
+
+### Requirement: locket-rotate-task
+
+The dev environment SHALL expose a `devops:locket:rotate` task that
+triggers a Locket secret rotation via the sidecar's `/rotate` endpoint.
+
+#### Scenario: locket:rotate calls the sidecar
+
+- **WHEN** `mise run devops:locket:rotate` runs
+- **THEN** the command MUST invoke `POST /rotate` on the Locket sidecar
+- **AND** the command MUST exit 0 on success or 1 on failure
+
+### Requirement: locket-audit-task
+
+The dev environment SHALL expose a `devops:locket:audit` task that
+queries the `locket_audit.scrapes` table and emits the last 100
+secret fetches per service.
+
+#### Scenario: locket:audit returns recent fetches
+
+- **WHEN** `mise run devops:locket:audit` runs
+- **THEN** the command MUST query the audit table
+- **AND** the output MUST include ≥ 1 row per active service
+- **AND** the command MUST exit 0
+
+### Requirement: pangolin-infisical-upgrade-tasks
+
+The dev environment SHALL expose 2 upgrade-check tasks for the Pangolin
+reverse proxy + the Infisical secret manager.
+
+#### Scenario: pangolin:upgrade shows the latest version
+
+- **WHEN** `mise run devops:pangolin:upgrade` runs
+- **THEN** the command MUST surface the latest Pangolin version
+- **AND** the command MUST print the changelog URL
+
+#### Scenario: infisical:upgrade shows the latest version
+
+- **WHEN** `mise run devops:infisical:upgrade` runs
+- **THEN** the command MUST surface the latest Infisical version
+- **AND** the command MUST print the changelog URL
+
+### Requirement: stack-gold-standard-audit
+
+The dev environment SHALL expose a `devops:stack:gold-standard-audit`
+task that runs `scripts/stack-doctor.sh --strict` and fails CI if any
+stack at `bonneagar/stacks/*/` is missing any of the 6 GOLD_STANDARD
+files (compose.yaml + sidecar.yaml + secrets.env + pangolin.yaml +
+blueprint.yaml + .env.example).
+
+#### Scenario: stack passes the gold-standard audit
+
+- **WHEN** `mise run devops:stack:gold-standard-audit` runs
+- **AND** every stack has all 6 GOLD_STANDARD files
+- **THEN** the command MUST exit 0
+
+#### Scenario: stack fails the gold-standard audit
+
+- **WHEN** `mise run devops:stack:gold-standard-audit` runs
+- **AND** any stack is missing ≥ 1 GOLD_STANDARD file
+- **THEN** the command MUST exit 1
+- **AND** the output MUST list each missing file per offending stack
+
+### Requirement: stack-drift-report
+
+The dev environment SHALL expose a `devops:stack:drift-report` task that
+emits a per-stack drift summary (informational, never fails).
+
+#### Scenario: drift report always exits 0
+
+- **WHEN** `mise run devops:stack:drift-report` runs
+- **THEN** the command MUST exit 0 (regardless of drift)
+- **AND** the output MUST list each stack + its missing files
 
 ## Infrastructure (Control Plane) Stacks
 

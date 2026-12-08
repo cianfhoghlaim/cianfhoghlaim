@@ -347,7 +347,7 @@ The most likely failure mode: a curriculum function that worked at `temperature=
 ### 7.2 Atomic rollback (one command)
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 git revert --no-edit <commit-sha-of-step-3>
 # → reverts all 14 line changes in curriculum_extraction.baml
 # → does NOT revert the litellm config.yaml change (which is benign — alias still works)

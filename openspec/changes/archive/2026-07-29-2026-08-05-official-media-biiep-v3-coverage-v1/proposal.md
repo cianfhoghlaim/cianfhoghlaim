@@ -10,7 +10,7 @@ This change is **superseded by** `2026-08-13-biep-v3-systematic-download-ireland
 
 See the umbrella change's `tasks.md` for the per-milestone task mapping. The BIEP v3 spec (`openspec/specs/british-isles-education-pipeline-v3/spec.md`) is the authoritative home for the ADDED Requirements originally intended for this change.
 
-# 2026-08-05-official-media-biiep-v3-coverage-v1
+# 2026-08-05-official-media-biep-v3-coverage-v1
 
 ## Why
 
@@ -93,7 +93,7 @@ Affected repos: cianfhoghlaim (single-repo change)
   service worker
 - The HMGCC rolling window runs daily at 02:00 UTC
 - The Companies House filter correctly identifies the 6 Crown bodies
-- `openspec validate 2026-08-05-official-media-biiep-v3-coverage-v1 --strict` passes
+- `openspec validate 2026-08-05-official-media-biep-v3-coverage-v1 --strict` passes
 
 ## Cross-references
 

@@ -4,7 +4,7 @@
 # grading (BIEP v1 Phase 2).
 #
 # Per the openspec change
-# 2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1.
+# 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1.
 type: orchestration.components.CelticMaterialsComponent
 attributes:
   baml_function: b.GradeEnglishResponse
@@ -16,7 +16,7 @@ attributes:
   language: en
   automation_cron: "0 6 * * 0"  # weekly Sunday 06:00 UTC
   metadata:
-    openspec_change: 2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1
+    openspec_change: 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1
     spec: british-isles-education-pipeline
     feedback_channel: eng_tutor
     detector_mistakes:

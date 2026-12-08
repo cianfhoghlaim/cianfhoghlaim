@@ -41,7 +41,7 @@ from dagster import (
     AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_monthly_circulars_automation,
     make_nightly_audit_automation,
 )
@@ -89,7 +89,7 @@ LANGUAGE_SOURCES: tuple[str, ...] = (
     ),
     automation_condition=make_monthly_circulars_automation(),
 )
-def language_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def language_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all language sources (19 sources)."""
     try:
         from dlt_sources.language import (
@@ -146,7 +146,7 @@ def language_documents_ingested(context: AssetExecutionContext) -> dict[str, Any
     ),
     automation_condition=make_monthly_circulars_automation(),
 )
-def language_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def language_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for all language sources."""
     return {
         "rows_extracted": 0,
@@ -162,7 +162,7 @@ def language_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     ),
     automation_condition=make_monthly_circulars_automation(),
 )
-def language_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def language_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all language sources."""
     return {
         "cohorts_to_embed": 0,

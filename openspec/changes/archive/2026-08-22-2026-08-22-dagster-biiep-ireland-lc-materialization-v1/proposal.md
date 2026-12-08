@@ -1,4 +1,4 @@
-# 2026-08-22-dagster-biiep-ireland-lc-materialization-v1
+# 2026-08-22-dagster-biep-ireland-lc-materialization-v1
 
 ## Summary
 

@@ -41,7 +41,7 @@ import sys
 import types
 from pathlib import Path
 
-REPO_ROOT = Path("/Users/cianmacandeisigh/dev/kings_college_galway")
+REPO_ROOT = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim")
 
 
 def load_file_as_module(path, name, base_mod=None):

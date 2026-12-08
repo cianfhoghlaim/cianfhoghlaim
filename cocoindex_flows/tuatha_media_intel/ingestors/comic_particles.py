@@ -8,6 +8,7 @@ shippable=false invariant: the row stores the description + thumb only;
 the panel pixel and the issue URL are kept in private Pangolin volume.
 """
 from __future__ import annotations
+import pathlib
 
 import os
 from collections.abc import AsyncIterator

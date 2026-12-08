@@ -219,7 +219,7 @@ def dfe_statistics_source(
 
     @dlt.resource(
         name="publications",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key=["id"],
     )
     def publications():

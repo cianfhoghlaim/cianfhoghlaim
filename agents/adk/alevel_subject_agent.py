@@ -37,7 +37,7 @@ alevel_subject_agent = make_litellm_agent(
         "Specialises in extracting AQA / OCR / Edexcel specification "
         "data for the 15 A-Level subjects (45 sub-spaces total)."
     ),
-    model_alias="minimax",
+    model_alias=None,
     temperature=0.3,
     max_output_tokens=8192,
     instruction=(

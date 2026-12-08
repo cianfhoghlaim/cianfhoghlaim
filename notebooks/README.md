@@ -305,7 +305,7 @@ uv run python notebooks/cli.py dashboard 10_biep_pipeline_lakehouse_01_ducklake_
 | `USE_LOCAL_SCRAPES` | `false` | Set `true` for the curated `stedding/ingest_queue/` snapshot fallback |
 | `CIANFHOGHLAIM_LEAVING_CERT_ROOT` | `~/dev/.../leaving_certificate` | Override for the BIEP corpus directory |
 | `CIANFHOGHLAIM_LAKEHOUSE_DUCKDB` | `md:cianfhoghlaim` | DuckDB attach string |
-| `CIANFHOGHLAIM_ROOT` | `~/dev/kings_college_galway` | Repo root (overridden by `nb_utils.REPO_ROOT`) |
+| `CIANFHOGHLAIM_ROOT` | `~/dev/cianfhoghlaim` | Repo root (overridden by `nb_utils.REPO_ROOT`) |
 
 ## Common issues
 

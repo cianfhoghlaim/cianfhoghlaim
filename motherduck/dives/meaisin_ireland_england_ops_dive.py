@@ -35,7 +35,7 @@ def render_dive_definition() -> dict:
             "coverage (notebook 64), Ireland ops (notebook 60), "
             "England ops (notebook 61)."
         ),
-        "tags": ["meaisinfoghlaim", "ireland", "england", "biiep_v3", "education"],
+        "tags": ["meaisinfoghlaim", "ireland", "england", "biep_v3", "education"],
         "kpis": [
             {"label": "Total Ireland cohorts", "query": "SELECT COUNT(*) FROM meaisinfoghlaim.cohorts WHERE jurisdiction='ireland'"},
             {"label": "Total England cohorts", "query": "SELECT COUNT(*) FROM meaisinfoghlaim.cohorts WHERE jurisdiction='england'"},

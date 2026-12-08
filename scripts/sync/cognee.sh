@@ -54,7 +54,7 @@ DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   printf "| %-22s | %8s | %12s | %12s |\n" "Cluster" "Files" "Est entities" "Est relations"
   printf "| %-22s | %8s | %12s | %12s |\n" "-------" "-----" "-----------" "------------"
   oc_files=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/openspec/changes -maxdepth 2 -name 'proposal.md' 2>/dev/null | wc -l | tr -d ' ')
-  cwd_oc_files=$(find /Users/cianmacandeisigh/dev/kings_college_galway/openspec/changes -maxdepth 2 -name 'proposal.md' 2>/dev/null | wc -l | tr -d ' ')
+  cwd_oc_files=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/openspec/changes -maxdepth 2 -name 'proposal.md' 2>/dev/null | wc -l | tr -d ' ')
   oc_total=$((oc_files + cwd_oc_files))
   printf "| %-22s | %8s | %12s | %12s |\n" "openspec_changes" "$oc_total" "$oc_total" "$((oc_total * 5))"
   baml_files=$(find /Users/cianmacandeisigh/dev/cianfhoghlaim/baml_src -name '*.baml' 2>/dev/null | wc -l | tr -d ' ')

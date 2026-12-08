@@ -15,7 +15,7 @@ This change replaces the dead-code dictionaries with real synchronous BAML clien
 ## Dependencies
 
 Blocked by: none
-Blocked by (soft): `2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1`, `2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1`
+Blocked by (soft): `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1`, `2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1`
 Affected repos: cianfhoghlaim
 
 ## Scope

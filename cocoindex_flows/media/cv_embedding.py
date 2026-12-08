@@ -17,6 +17,8 @@ Usage:
     cv_embedding_flow.setup()
     cocoindex.run_flows([cv_embedding_flow])
 """
+def _v0_flow_def_compat(*args, **kwargs):
+    return lambda fn: fn
 
 import datetime
 import functools

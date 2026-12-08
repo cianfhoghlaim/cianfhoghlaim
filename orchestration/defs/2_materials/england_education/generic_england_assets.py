@@ -48,8 +48,8 @@ from dagster import (
 )
 
 # Per the BIEP v3 scheduling policy (yearly for England content).
-# See orchestration/automation/biiep_scheduling.py for the canonical cron definitions.
-from orchestration.automation.biiep_scheduling import (
+# See orchestration/automation/biep_scheduling.py for the canonical cron definitions.
+from orchestration.automation.biep_scheduling import (
     make_england_a_level_yearly_automation,
     make_england_gcse_yearly_automation,
     make_nightly_audit_automation,
@@ -107,9 +107,9 @@ ENGLAND_LEVELS: tuple[str, ...] = ("a_level", "gcse")
         make_england_a_level_yearly_automation() | make_england_gcse_yearly_automation()
     ),
 )
-def england_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def england_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all England cohorts (276 rows)."""
-    from dlt_sources.education.england.british_isles.education.england_jurisdiction_pipeline import (
+    from dlt_sources.british_isles.england.education.england_jurisdiction_pipeline import (
         england_jurisdiction_pipeline,
     )
 
@@ -162,7 +162,7 @@ def england_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]
         make_england_a_level_yearly_automation() | make_england_gcse_yearly_automation()
     ),
 )
-def england_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def england_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for all England cohorts.
 
     For each cohort in the registry, invoke the registry's baml_function
@@ -243,7 +243,7 @@ def england_extractions(context: AssetExecutionContext) -> dict[str, Any]:
         make_england_a_level_yearly_automation() | make_england_gcse_yearly_automation()
     ),
 )
-def england_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def england_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all England cohorts.
 
     Drives the 6 per-board CocoIndex v1 Apps

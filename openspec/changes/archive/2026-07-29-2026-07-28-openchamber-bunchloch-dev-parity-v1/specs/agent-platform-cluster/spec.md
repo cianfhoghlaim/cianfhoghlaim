@@ -26,7 +26,7 @@ copying, rehydrating, or shadowing them in its own config volume.
 #### Scenario: Existing sessions are visible through OpenChamber
 
 - **WHEN** the host OpenCode server has an existing session for
-  `/Users/cianmacandeisigh/dev/kings_college_galway`
+  `/Users/cianmacandeisigh/dev/cianfhoghlaim`
 - **THEN** OpenChamber can list and reopen that session through the external
   server
 - **AND** the session resolves to the identical absolute repository path

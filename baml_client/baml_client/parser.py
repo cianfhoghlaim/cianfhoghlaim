@@ -53,12 +53,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="AnalyzePlayerResponse", llm_response=llm_response, mode="request")
         return typing.cast(types.ResponseAnalysis, __result__)
 
-    def AnalyzeSentence(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.LinguisticToken"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="AnalyzeSentence", llm_response=llm_response, mode="request")
-        return typing.cast(typing.List["types.LinguisticToken"], __result__)
-
     def AnalyzeTrend(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.TrendAnalysis:
@@ -118,24 +112,6 @@ class LlmResponseParser:
     ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CaptureTeanglannAudioLinks", llm_response=llm_response, mode="request")
         return typing.cast(typing.List[str], __result__)
-
-    def ChemistryWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ChemistryWebExamPaperDiscussion", llm_response=llm_response, mode="request")
-        return typing.cast(types.ChemistryWebExamPaperDiscussionResponse, __result__)
-
-    def ChemistryWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ChemistryWebMarkingSchemeExplanation", llm_response=llm_response, mode="request")
-        return typing.cast(types.ChemistryWebMarkingSchemeExplanationResponse, __result__)
-
-    def ChemistryWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ChemistryWebStudyPlan", llm_response=llm_response, mode="request")
-        return typing.cast(types.ChemistryWebStudyPlanResponse, __result__)
 
     def ClassifyCircular(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -197,12 +173,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareCelticNations", llm_response=llm_response, mode="request")
         return typing.cast(types.CelticCurriculumComparison, __result__)
 
-    def CompareCelticVocabulary(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.CognatePair"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareCelticVocabulary", llm_response=llm_response, mode="request")
-        return typing.cast(typing.List["types.CognatePair"], __result__)
-
     def CompareCurricula(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.CrossNationComparison:
@@ -227,24 +197,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareOCRModels", llm_response=llm_response, mode="request")
         return typing.cast(types.ModelComparisonResult, __result__)
 
-    def ComputerScienceWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ComputerScienceWebExamPaperDiscussion", llm_response=llm_response, mode="request")
-        return typing.cast(types.ComputerScienceWebExamPaperDiscussionResponse, __result__)
-
-    def ComputerScienceWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ComputerScienceWebMarkingSchemeExplanation", llm_response=llm_response, mode="request")
-        return typing.cast(types.ComputerScienceWebMarkingSchemeExplanationResponse, __result__)
-
-    def ComputerScienceWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ComputerScienceWebStudyPlan", llm_response=llm_response, mode="request")
-        return typing.cast(types.ComputerScienceWebStudyPlanResponse, __result__)
-
     def CondenseToCriticalInfo(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.CondensedPage:
@@ -263,6 +215,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CrossReferencePlacenameElement", llm_response=llm_response, mode="request")
         return typing.cast(types.BilingualPlaceTerm, __result__)
 
+    def DetectCurriculumChanges(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List["types.ChangeEvent"]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DetectCurriculumChanges", llm_response=llm_response, mode="request")
+        return typing.cast(typing.List["types.ChangeEvent"], __result__)
+
     def DetectDocumentType(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.DocumentTypeIsles:
@@ -280,6 +238,12 @@ class LlmResponseParser:
     ) -> typing.List["types.MutationTriggerPattern"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DocumentMutationTriggers", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.MutationTriggerPattern"], __result__)
+
+    def DomainExtractor(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DomainExtractor", llm_response=llm_response, mode="request")
+        return typing.cast(str, __result__)
 
     def DomainExtractor_AmericanNationsLaw(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -389,24 +353,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DomainExtractor_ProcessingStyleTransfer", llm_response=llm_response, mode="request")
         return typing.cast(str, __result__)
 
-    def EnglishWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EnglishWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EnglishWebExamPaperDiscussion", llm_response=llm_response, mode="request")
-        return typing.cast(types.EnglishWebExamPaperDiscussionResponse, __result__)
-
-    def EnglishWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EnglishWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EnglishWebMarkingSchemeExplanation", llm_response=llm_response, mode="request")
-        return typing.cast(types.EnglishWebMarkingSchemeExplanationResponse, __result__)
-
-    def EnglishWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EnglishWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EnglishWebStudyPlan", llm_response=llm_response, mode="request")
-        return typing.cast(types.EnglishWebStudyPlanResponse, __result__)
-
     def EnrichPlaceWithFolklore(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.LogainmDuchasLink:
@@ -424,48 +370,6 @@ class LlmResponseParser:
     ) -> types.PlacementResult:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EvaluatePlacementTest", llm_response=llm_response, mode="request")
         return typing.cast(types.PlacementResult, __result__)
-
-    def ExplainChemistryMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainChemistryMarkingScheme", llm_response=llm_response, mode="request")
-        return typing.cast(types.ChemistryMarkingRationale, __result__)
-
-    def ExplainComputerScienceMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainComputerScienceMarkingScheme", llm_response=llm_response, mode="request")
-        return typing.cast(types.ComputerScienceMarkingRationale, __result__)
-
-    def ExplainEnglishMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EnglishMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainEnglishMarkingScheme", llm_response=llm_response, mode="request")
-        return typing.cast(types.EnglishMarkingRationale, __result__)
-
-    def ExplainGaeilgeMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainGaeilgeMarkingScheme", llm_response=llm_response, mode="request")
-        return typing.cast(types.GaeilgeMarkingRationale, __result__)
-
-    def ExplainGeographyMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeographyMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainGeographyMarkingScheme", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeographyMarkingRationale, __result__)
-
-    def ExplainMathematicsMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainMathematicsMarkingScheme", llm_response=llm_response, mode="request")
-        return typing.cast(types.MathematicsMarkingRationale, __result__)
-
-    def ExplainSoundChanges(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.SoundChange"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainSoundChanges", llm_response=llm_response, mode="request")
-        return typing.cast(typing.List["types.SoundChange"], __result__)
 
     def ExtractALevelCrossSubjectTopics(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -539,6 +443,18 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAccountingMarkingScheme", llm_response=llm_response, mode="request")
         return typing.cast(types.LCMarkingScheme, __result__)
 
+    def ExtractAdjacentContextFromPDF(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.AdjacentContext:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAdjacentContextFromPDF", llm_response=llm_response, mode="request")
+        return typing.cast(types.AdjacentContext, __result__)
+
+    def ExtractAdjacentContextFromWebPage(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.AdjacentContext:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAdjacentContextFromWebPage", llm_response=llm_response, mode="request")
+        return typing.cast(types.AdjacentContext, __result__)
+
     def ExtractAistearFramework(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.AistearDocument:
@@ -569,35 +485,11 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAistearFrameworkLegacy", llm_response=llm_response, mode="request")
         return typing.cast(types.AistearFramework, __result__)
 
-    def ExtractAlbaniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AlbaniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAlbaniaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.AlbaniaHealthGuidance, __result__)
-
-    def ExtractAlbaniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AlbaniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAlbaniaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.AlbaniaStatute, __result__)
-
-    def ExtractAlbaniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AlbaniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAlbaniaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.AlbaniaSubjectCurriculum, __result__)
-
     def ExtractAllPdfMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["types.DocumentMetadata"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAllPdfMetadata", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.DocumentMetadata"], __result__)
-
-    def ExtractAmericasJurisdictionMetadata(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AmericasJurisdictionMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAmericasJurisdictionMetadata", llm_response=llm_response, mode="request")
-        return typing.cast(types.AmericasJurisdictionMetadata, __result__)
 
     def ExtractAnimationDescriptor(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -629,47 +521,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractArtMarkingScheme", llm_response=llm_response, mode="request")
         return typing.cast(types.LCMarkingScheme, __result__)
 
+    def ExtractAssetPrompt(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.AssetPrompt:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAssetPrompt", llm_response=llm_response, mode="request")
+        return typing.cast(types.AssetPrompt, __result__)
+
     def ExtractAssignmentBrief(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.AssignmentBrief:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAssignmentBrief", llm_response=llm_response, mode="request")
         return typing.cast(types.AssignmentBrief, __result__)
-
-    def ExtractAustraliaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AustraliaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustraliaEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.AustraliaEducationDocument, __result__)
-
-    def ExtractAustraliaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AustraliaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustraliaLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.AustraliaLawDocument, __result__)
-
-    def ExtractAustraliaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AustraliaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustraliaMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.AustraliaMedicineDocument, __result__)
-
-    def ExtractAustriaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AustriaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustriaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.AustriaHealthGuidance, __result__)
-
-    def ExtractAustriaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AustriaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustriaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.AustriaStatute, __result__)
-
-    def ExtractAustriaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.AustriaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustriaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.AustriaSubjectCurriculum, __result__)
 
     def ExtractAward(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -677,29 +539,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAward", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.Award"], __result__)
 
+    def ExtractBailoModel(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.BailoModel:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBailoModel", llm_response=llm_response, mode="request")
+        return typing.cast(types.BailoModel, __result__)
+
     def ExtractBaronyRecordings(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["types.CanuintRecording"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBaronyRecordings", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.CanuintRecording"], __result__)
-
-    def ExtractBelgiumHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BelgiumHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBelgiumHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.BelgiumHealthGuidance, __result__)
-
-    def ExtractBelgiumStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BelgiumStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBelgiumStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.BelgiumStatute, __result__)
-
-    def ExtractBelgiumSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BelgiumSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBelgiumSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.BelgiumSubjectCurriculum, __result__)
 
     def ExtractBilingualText(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -707,47 +557,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBilingualText", llm_response=llm_response, mode="request")
         return typing.cast(types.BilingualText, __result__)
 
+    def ExtractBiologyMarkingScheme(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.IEBiologyMarkingScheme:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBiologyMarkingScheme", llm_response=llm_response, mode="request")
+        return typing.cast(types.IEBiologyMarkingScheme, __result__)
+
     def ExtractBlogPostMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.BlogPostMetadata:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBlogPostMetadata", llm_response=llm_response, mode="request")
         return typing.cast(types.BlogPostMetadata, __result__)
-
-    def ExtractBosniaAndHerzegovinaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BosniaAndHerzegovinaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBosniaAndHerzegovinaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.BosniaAndHerzegovinaHealthGuidance, __result__)
-
-    def ExtractBosniaAndHerzegovinaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BosniaAndHerzegovinaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBosniaAndHerzegovinaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.BosniaAndHerzegovinaStatute, __result__)
-
-    def ExtractBosniaAndHerzegovinaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BosniaAndHerzegovinaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBosniaAndHerzegovinaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.BosniaAndHerzegovinaSubjectCurriculum, __result__)
-
-    def ExtractBrazilEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BrazilEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBrazilEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.BrazilEducationDocument, __result__)
-
-    def ExtractBrazilLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BrazilLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBrazilLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.BrazilLawDocument, __result__)
-
-    def ExtractBrazilMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BrazilMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBrazilMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.BrazilMedicineDocument, __result__)
 
     def ExtractBretonSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -755,29 +575,29 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBretonSubjectSpec", llm_response=llm_response, mode="request")
         return typing.cast(types.VernacularSubjectSpec, __result__)
 
-    def ExtractBulgariaHealthGuidance(
+    def ExtractBritishArmyDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BulgariaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBulgariaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.BulgariaHealthGuidance, __result__)
-
-    def ExtractBulgariaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BulgariaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBulgariaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.BulgariaStatute, __result__)
-
-    def ExtractBulgariaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.BulgariaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBulgariaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.BulgariaSubjectCurriculum, __result__)
+    ) -> types.BritishArmyDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBritishArmyDoctrine", llm_response=llm_response, mode="request")
+        return typing.cast(types.BritishArmyDoctrinePublication, __result__)
 
     def ExtractBusinessMarkingScheme(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.LCMarkingScheme:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBusinessMarkingScheme", llm_response=llm_response, mode="request")
         return typing.cast(types.LCMarkingScheme, __result__)
+
+    def ExtractCCEAMarkingScheme(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.CCEAMarkingScheme:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCCEAMarkingScheme", llm_response=llm_response, mode="request")
+        return typing.cast(types.CCEAMarkingScheme, __result__)
+
+    def ExtractCCEASyllabus(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.CCEASyllabusSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCCEASyllabus", llm_response=llm_response, mode="request")
+        return typing.cast(types.CCEASyllabusSpec, __result__)
 
     def ExtractCV(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -802,30 +622,6 @@ class LlmResponseParser:
     ) -> typing.List["types.CaliforniaOCourse"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCaliforniaOCourseListFromUrl", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.CaliforniaOCourse"], __result__)
-
-    def ExtractCanadaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CanadaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadaEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.CanadaEducationDocument, __result__)
-
-    def ExtractCanadaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CanadaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadaLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.CanadaLawDocument, __result__)
-
-    def ExtractCanadaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CanadaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadaMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.CanadaMedicineDocument, __result__)
-
-    def ExtractCanadianProvinceDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CanadianProvinceDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadianProvinceDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.CanadianProvinceDocument, __result__)
 
     def ExtractCanuintPage(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -917,12 +713,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractComicParticle", llm_response=llm_response, mode="request")
         return typing.cast(types.ComicParticleFrame, __result__)
 
-    def ExtractCommonwealthJurisdictionMetadata(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CommonwealthJurisdictionMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCommonwealthJurisdictionMetadata", llm_response=llm_response, mode="request")
-        return typing.cast(types.CommonwealthJurisdictionMetadata, __result__)
-
     def ExtractCompSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.LCSyllabus:
@@ -977,29 +767,23 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCourtForm", llm_response=llm_response, mode="request")
         return typing.cast(types.CourtForm, __result__)
 
+    def ExtractCourtJudgment(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.IrishCourtJudgment:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCourtJudgment", llm_response=llm_response, mode="request")
+        return typing.cast(types.IrishCourtJudgment, __result__)
+
     def ExtractCourtRule(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.CourtRule:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCourtRule", llm_response=llm_response, mode="request")
         return typing.cast(types.CourtRule, __result__)
 
-    def ExtractCroatiaHealthGuidance(
+    def ExtractCrimeStatistics(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CroatiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCroatiaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.CroatiaHealthGuidance, __result__)
-
-    def ExtractCroatiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CroatiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCroatiaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.CroatiaStatute, __result__)
-
-    def ExtractCroatiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CroatiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCroatiaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.CroatiaSubjectCurriculum, __result__)
+    ) -> types.CrimeStatistics:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCrimeStatistics", llm_response=llm_response, mode="request")
+        return typing.cast(types.CrimeStatistics, __result__)
 
     def ExtractCrossJurisdictionEquivalencies(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1073,59 +857,11 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCurriculumUnit", llm_response=llm_response, mode="request")
         return typing.cast(types.CurriculumUnit, __result__)
 
-    def ExtractCyprusHealthGuidance(
+    def ExtractCyberChefRecipe(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CyprusHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyprusHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.CyprusHealthGuidance, __result__)
-
-    def ExtractCyprusStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CyprusStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyprusStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.CyprusStatute, __result__)
-
-    def ExtractCyprusSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CyprusSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyprusSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.CyprusSubjectCurriculum, __result__)
-
-    def ExtractCzechiaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CzechiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCzechiaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.CzechiaHealthGuidance, __result__)
-
-    def ExtractCzechiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CzechiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCzechiaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.CzechiaStatute, __result__)
-
-    def ExtractCzechiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CzechiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCzechiaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.CzechiaSubjectCurriculum, __result__)
-
-    def ExtractDenmarkHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.DenmarkHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDenmarkHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.DenmarkHealthGuidance, __result__)
-
-    def ExtractDenmarkStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.DenmarkStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDenmarkStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.DenmarkStatute, __result__)
-
-    def ExtractDenmarkSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.DenmarkSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDenmarkSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.DenmarkSubjectCurriculum, __result__)
+    ) -> types.CyberChefRecipe:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyberChefRecipe", llm_response=llm_response, mode="request")
+        return typing.cast(types.CyberChefRecipe, __result__)
 
     def ExtractDesignPattern(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1169,54 +905,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDuchasTranscription", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.DuchasTranscriptionLine"], __result__)
 
-    def ExtractECDCSurveillance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ECDCSurveillance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractECDCSurveillance", llm_response=llm_response, mode="request")
-        return typing.cast(types.ECDCSurveillance, __result__)
-
-    def ExtractEMAMedicine(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EMAMedicine:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEMAMedicine", llm_response=llm_response, mode="request")
-        return typing.cast(types.EMAMedicine, __result__)
-
-    def ExtractEUDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EUDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEUDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.EUDocument, __result__)
-
-    def ExtractEUDocumentBilingualEnGa(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EUExtractableBilingualDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEUDocumentBilingualEnGa", llm_response=llm_response, mode="request")
-        return typing.cast(types.EUExtractableBilingualDocument, __result__)
-
-    def ExtractEURLexDecision(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EURLexDecision:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexDecision", llm_response=llm_response, mode="request")
-        return typing.cast(types.EURLexDecision, __result__)
-
-    def ExtractEURLexDirective(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EURLexDirective:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexDirective", llm_response=llm_response, mode="request")
-        return typing.cast(types.EURLexDirective, __result__)
-
-    def ExtractEURLexRegulation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EURLexRegulation:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexRegulation", llm_response=llm_response, mode="request")
-        return typing.cast(types.EURLexRegulation, __result__)
-
-    def ExtractEURLexTreaty(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EURLexTreaty:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexTreaty", llm_response=llm_response, mode="request")
-        return typing.cast(types.EURLexTreaty, __result__)
-
     def ExtractEdexcelQualSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.EdexcelQualSpec:
@@ -1247,6 +935,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandBAMLPath", llm_response=llm_response, mode="request")
         return typing.cast(types.EnsemblePathOutput, __result__)
 
+    def ExtractEnglandCanonicalQualSpec(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.EnglandCanonicalQualSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandCanonicalQualSpec", llm_response=llm_response, mode="request")
+        return typing.cast(types.EnglandCanonicalQualSpec, __result__)
+
     def ExtractEnglandEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.EnglandEducationDocument:
@@ -1265,6 +959,18 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandGemma4Path", llm_response=llm_response, mode="request")
         return typing.cast(types.EnsemblePathOutput, __result__)
 
+    def ExtractEnglandKS2SATsPaper(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.EnglandKS2SATsAssessmentPaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandKS2SATsPaper", llm_response=llm_response, mode="request")
+        return typing.cast(types.EnglandKS2SATsAssessmentPaper, __result__)
+
+    def ExtractEnglandKS3Curriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.EnglandKS3CurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandKS3Curriculum", llm_response=llm_response, mode="request")
+        return typing.cast(types.EnglandKS3CurriculumSpec, __result__)
+
     def ExtractEnglandLawDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.EnglandLawDocument:
@@ -1277,17 +983,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandMedicineDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.EnglandMedicineDocument, __result__)
 
+    def ExtractEnglandPrimaryCurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.EnglandPrimaryCurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandPrimaryCurriculum", llm_response=llm_response, mode="request")
+        return typing.cast(types.EnglandPrimaryCurriculumSpec, __result__)
+
     def ExtractEnglandQwen3VLPath(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.EnsemblePathOutput:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandQwen3VLPath", llm_response=llm_response, mode="request")
         return typing.cast(types.EnsemblePathOutput, __result__)
-
-    def ExtractEnglandSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ENSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandSubjectSpec", llm_response=llm_response, mode="request")
-        return typing.cast(types.ENSubjectSpec, __result__)
 
     def ExtractEnglandUnstractPath(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1306,36 +1012,6 @@ class LlmResponseParser:
     ) -> types.EnglishMarkingScheme:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglishMarkingScheme", llm_response=llm_response, mode="request")
         return typing.cast(types.EnglishMarkingScheme, __result__)
-
-    def ExtractEstoniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EstoniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEstoniaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.EstoniaHealthGuidance, __result__)
-
-    def ExtractEstoniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EstoniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEstoniaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.EstoniaStatute, __result__)
-
-    def ExtractEstoniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EstoniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEstoniaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.EstoniaSubjectCurriculum, __result__)
-
-    def ExtractEurostatDatasetMetadata(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EurostatDatasetMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEurostatDatasetMetadata", llm_response=llm_response, mode="request")
-        return typing.cast(types.EurostatDatasetMetadata, __result__)
-
-    def ExtractEurydiceNationalEducationStructure(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EurydiceNationalEducationStructure:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEurydiceNationalEducationStructure", llm_response=llm_response, mode="request")
-        return typing.cast(types.EurydiceNationalEducationStructure, __result__)
 
     def ExtractExamPaper(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1367,29 +1043,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFIBOSyllabusDiagram", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.FIBOSyllabusDiagram"], __result__)
 
+    def ExtractFOIARequest(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.FOIARequest:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFOIARequest", llm_response=llm_response, mode="request")
+        return typing.cast(types.FOIARequest, __result__)
+
     def ExtractFestivalEntities(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["types.FestivalEntity"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFestivalEntities", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.FestivalEntity"], __result__)
-
-    def ExtractFinlandHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.FinlandHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFinlandHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.FinlandHealthGuidance, __result__)
-
-    def ExtractFinlandStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.FinlandStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFinlandStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.FinlandStatute, __result__)
-
-    def ExtractFinlandSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.FinlandSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFinlandSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.FinlandSubjectCurriculum, __result__)
 
     def ExtractFolkloreElements(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1408,24 +1072,6 @@ class LlmResponseParser:
     ) -> types.VisualSequence:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFrameSequence", llm_response=llm_response, mode="request")
         return typing.cast(types.VisualSequence, __result__)
-
-    def ExtractFranceEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.FranceEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFranceEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.FranceEducationDocument, __result__)
-
-    def ExtractFranceLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.FranceLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFranceLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.FranceLawDocument, __result__)
-
-    def ExtractFranceMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.FranceMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFranceMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.FranceMedicineDocument, __result__)
 
     def ExtractFrenchMarkingScheme(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1487,6 +1133,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGaelSyllabus", llm_response=llm_response, mode="request")
         return typing.cast(types.LCSyllabus, __result__)
 
+    def ExtractGafferRelationship(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.GafferRelationship:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGafferRelationship", llm_response=llm_response, mode="request")
+        return typing.cast(types.GafferRelationship, __result__)
+
     def ExtractGameProject(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.GameProject:
@@ -1541,42 +1193,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeographyMarkingScheme", llm_response=llm_response, mode="request")
         return typing.cast(types.GeographyMarkingScheme, __result__)
 
-    def ExtractGeorgiaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeorgiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeorgiaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeorgiaHealthGuidance, __result__)
-
-    def ExtractGeorgiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeorgiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeorgiaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeorgiaStatute, __result__)
-
-    def ExtractGeorgiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeorgiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeorgiaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeorgiaSubjectCurriculum, __result__)
-
-    def ExtractGermanyEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GermanyEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGermanyEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.GermanyEducationDocument, __result__)
-
-    def ExtractGermanyLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GermanyLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGermanyLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.GermanyLawDocument, __result__)
-
-    def ExtractGermanyMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GermanyMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGermanyMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.GermanyMedicineDocument, __result__)
-
     def ExtractGrammarPatterns(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["types.GrammarPattern"]:
@@ -1588,24 +1204,6 @@ class LlmResponseParser:
     ) -> types.GrammarTopic:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGrammarTopic", llm_response=llm_response, mode="request")
         return typing.cast(types.GrammarTopic, __result__)
-
-    def ExtractGreeceHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GreeceHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGreeceHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.GreeceHealthGuidance, __result__)
-
-    def ExtractGreeceStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GreeceStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGreeceStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.GreeceStatute, __result__)
-
-    def ExtractGreeceSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GreeceSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGreeceSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.GreeceSubjectCurriculum, __result__)
 
     def ExtractGuernseyEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1661,41 +1259,35 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHistoryMarkingScheme", llm_response=llm_response, mode="request")
         return typing.cast(types.LCMarkingScheme, __result__)
 
-    def ExtractHungaryHealthGuidance(
+    def ExtractIDFPressRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.HungaryHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHungaryHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.HungaryHealthGuidance, __result__)
+    ) -> types.IDFPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIDFPressRelease", llm_response=llm_response, mode="request")
+        return typing.cast(types.IDFPressRelease, __result__)
 
-    def ExtractHungaryStatute(
+    def ExtractIDFWhitePaper(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.HungaryStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHungaryStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.HungaryStatute, __result__)
+    ) -> types.IDFWhitePaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIDFWhitePaper", llm_response=llm_response, mode="request")
+        return typing.cast(types.IDFWhitePaper, __result__)
 
-    def ExtractHungarySubjectCurriculum(
+    def ExtractIPCOReport(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.HungarySubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHungarySubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.HungarySubjectCurriculum, __result__)
+    ) -> types.IPCOReport:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIPCOReport", llm_response=llm_response, mode="request")
+        return typing.cast(types.IPCOReport, __result__)
 
-    def ExtractIcelandHealthGuidance(
+    def ExtractIPTDecision(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IcelandHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIcelandHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.IcelandHealthGuidance, __result__)
+    ) -> types.IPTDecision:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIPTDecision", llm_response=llm_response, mode="request")
+        return typing.cast(types.IPTDecision, __result__)
 
-    def ExtractIcelandStatute(
+    def ExtractISCReport(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IcelandStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIcelandStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.IcelandStatute, __result__)
-
-    def ExtractIcelandSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IcelandSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIcelandSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.IcelandSubjectCurriculum, __result__)
+    ) -> types.ISCReport:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractISCReport", llm_response=llm_response, mode="request")
+        return typing.cast(types.ISCReport, __result__)
 
     def ExtractIdentityDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1715,23 +1307,47 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractImagePrompt", llm_response=llm_response, mode="request")
         return typing.cast(types.ImagePromptSpec, __result__)
 
-    def ExtractIndiaEducationDocument(
+    def ExtractIntelligenceCybersecurityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IndiaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIndiaEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.IndiaEducationDocument, __result__)
+    ) -> types.IntelligenceCybersecurityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIntelligenceCybersecurityDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.IntelligenceCybersecurityDossier, __result__)
 
-    def ExtractIndiaLawDocument(
+    def ExtractInvestigatoryPowersBillEvidence(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IndiaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIndiaLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.IndiaLawDocument, __result__)
+    ) -> types.InvestigatoryPowersBillEvidence:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractInvestigatoryPowersBillEvidence", llm_response=llm_response, mode="request")
+        return typing.cast(types.InvestigatoryPowersBillEvidence, __result__)
 
-    def ExtractIndiaMedicineDocument(
+    def ExtractIrelandJCCBADescriptor(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IndiaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIndiaMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.IndiaMedicineDocument, __result__)
+    ) -> types.IEJCCBASpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCCBADescriptor", llm_response=llm_response, mode="request")
+        return typing.cast(types.IEJCCBASpec, __result__)
+
+    def ExtractIrelandJCExamPaper(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.IEJCExamPaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCExamPaper", llm_response=llm_response, mode="request")
+        return typing.cast(types.IEJCExamPaper, __result__)
+
+    def ExtractIrelandJCShortCourse(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.IEJCShortCourseSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCShortCourse", llm_response=llm_response, mode="request")
+        return typing.cast(types.IEJCShortCourseSpec, __result__)
+
+    def ExtractIrelandJCSyllabus(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.IEJCCurriculumSyllabus:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCSyllabus", llm_response=llm_response, mode="request")
+        return typing.cast(types.IEJCCurriculumSyllabus, __result__)
+
+    def ExtractIrelandPrimaryCurriculumSpec(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.IEPrimaryCurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandPrimaryCurriculumSpec", llm_response=llm_response, mode="request")
+        return typing.cast(types.IEPrimaryCurriculumSpec, __result__)
 
     def ExtractIrishCopula(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1757,35 +1373,23 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIsleOfManLawDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.IsleOfManLawDocument, __result__)
 
-    def ExtractIsleOfManSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IMSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIsleOfManSubjectSpec", llm_response=llm_response, mode="request")
-        return typing.cast(types.IMSubjectSpec, __result__)
-
     def ExtractIsleOfManSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.IsleOfManSyllabusSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIsleOfManSyllabus", llm_response=llm_response, mode="request")
         return typing.cast(types.IsleOfManSyllabusSpec, __result__)
 
-    def ExtractItalyEducationDocument(
+    def ExtractJDPDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ItalyEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractItalyEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.ItalyEducationDocument, __result__)
+    ) -> types.JDPDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractJDPDoctrine", llm_response=llm_response, mode="request")
+        return typing.cast(types.JDPDoctrinePublication, __result__)
 
-    def ExtractItalyLawDocument(
+    def ExtractJSPDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ItalyLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractItalyLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.ItalyLawDocument, __result__)
-
-    def ExtractItalyMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ItalyMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractItalyMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.ItalyMedicineDocument, __result__)
+    ) -> types.JSPDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractJSPDoctrine", llm_response=llm_response, mode="request")
+        return typing.cast(types.JSPDoctrinePublication, __result__)
 
     def ExtractJerseyEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1859,24 +1463,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKeyCompetencies", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.NCCAKeyCompetencyRootPdf"], __result__)
 
-    def ExtractKosovoHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.KosovoHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKosovoHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.KosovoHealthGuidance, __result__)
-
-    def ExtractKosovoStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.KosovoStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKosovoStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.KosovoStatute, __result__)
-
-    def ExtractKosovoSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.KosovoSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKosovoSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.KosovoSubjectCurriculum, __result__)
-
     def ExtractLC6Syllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.LCSyllabus:
@@ -1888,24 +1474,6 @@ class LlmResponseParser:
     ) -> types.LCTopicExtraction:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLCTopicExtraction", llm_response=llm_response, mode="request")
         return typing.cast(types.LCTopicExtraction, __result__)
-
-    def ExtractLatviaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LatviaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLatviaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.LatviaHealthGuidance, __result__)
-
-    def ExtractLatviaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LatviaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLatviaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.LatviaStatute, __result__)
-
-    def ExtractLatviaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LatviaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLatviaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.LatviaSubjectCurriculum, __result__)
 
     def ExtractLeabharlannDoc(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1919,12 +1487,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLearningOutcomeRelationships", llm_response=llm_response, mode="request")
         return typing.cast(types.RelationshipExtractionResult, __result__)
 
-    def ExtractLeavingCertSyllabus(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LeavingCertSyllabus:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLeavingCertSyllabus", llm_response=llm_response, mode="request")
-        return typing.cast(types.LeavingCertSyllabus, __result__)
-
     def ExtractLegalAidForm(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.LegalAidForm:
@@ -1937,95 +1499,29 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLegalAidPage", llm_response=llm_response, mode="request")
         return typing.cast(types.LegalAidPage, __result__)
 
-    def ExtractLiechtensteinHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LiechtensteinHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLiechtensteinHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.LiechtensteinHealthGuidance, __result__)
-
-    def ExtractLiechtensteinStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LiechtensteinStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLiechtensteinStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.LiechtensteinStatute, __result__)
-
-    def ExtractLiechtensteinSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LiechtensteinSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLiechtensteinSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.LiechtensteinSubjectCurriculum, __result__)
-
     def ExtractLinkedInProfile(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.LinkedInProfile:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLinkedInProfile", llm_response=llm_response, mode="request")
         return typing.cast(types.LinkedInProfile, __result__)
 
-    def ExtractLithuaniaHealthGuidance(
+    def ExtractMETPressRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LithuaniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLithuaniaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.LithuaniaHealthGuidance, __result__)
+    ) -> types.METPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMETPressRelease", llm_response=llm_response, mode="request")
+        return typing.cast(types.METPressRelease, __result__)
 
-    def ExtractLithuaniaStatute(
+    def ExtractMODPressRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LithuaniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLithuaniaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.LithuaniaStatute, __result__)
-
-    def ExtractLithuaniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LithuaniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLithuaniaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.LithuaniaSubjectCurriculum, __result__)
-
-    def ExtractLuxembourgHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LuxembourgHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLuxembourgHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.LuxembourgHealthGuidance, __result__)
-
-    def ExtractLuxembourgStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LuxembourgStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLuxembourgStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.LuxembourgStatute, __result__)
-
-    def ExtractLuxembourgSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LuxembourgSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLuxembourgSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.LuxembourgSubjectCurriculum, __result__)
-
-    def ExtractMaltaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MaltaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMaltaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.MaltaHealthGuidance, __result__)
-
-    def ExtractMaltaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MaltaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMaltaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.MaltaStatute, __result__)
-
-    def ExtractMaltaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MaltaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMaltaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.MaltaSubjectCurriculum, __result__)
+    ) -> types.MODPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMODPressRelease", llm_response=llm_response, mode="request")
+        return typing.cast(types.MODPressRelease, __result__)
 
     def ExtractManxSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.VernacularSubjectSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractManxSubjectSpec", llm_response=llm_response, mode="request")
         return typing.cast(types.VernacularSubjectSpec, __result__)
-
-    def ExtractMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MarkingSchemeSec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMarkingScheme", llm_response=llm_response, mode="request")
-        return typing.cast(types.MarkingSchemeSec, __result__)
 
     def ExtractMarkingSchemeGuideline(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2069,77 +1565,11 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMediaPowerDescriptor", llm_response=llm_response, mode="request")
         return typing.cast(types.MediaPowerDescriptor, __result__)
 
-    def ExtractMexicoEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MexicoEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMexicoEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.MexicoEducationDocument, __result__)
-
-    def ExtractMexicoLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MexicoLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMexicoLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.MexicoLawDocument, __result__)
-
-    def ExtractMexicoMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MexicoMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMexicoMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.MexicoMedicineDocument, __result__)
-
     def ExtractModuleDescriptor(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.ModuleDescriptor:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractModuleDescriptor", llm_response=llm_response, mode="request")
         return typing.cast(types.ModuleDescriptor, __result__)
-
-    def ExtractMoldovaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MoldovaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMoldovaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.MoldovaHealthGuidance, __result__)
-
-    def ExtractMoldovaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MoldovaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMoldovaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.MoldovaStatute, __result__)
-
-    def ExtractMoldovaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MoldovaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMoldovaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.MoldovaSubjectCurriculum, __result__)
-
-    def ExtractMontenegroHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MontenegroHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontenegroHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.MontenegroHealthGuidance, __result__)
-
-    def ExtractMontenegroStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MontenegroStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontenegroStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.MontenegroStatute, __result__)
-
-    def ExtractMontenegroSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MontenegroSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontenegroSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.MontenegroSubjectCurriculum, __result__)
-
-    def ExtractMontrealSchoolBoardDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MontrealSchoolBoardRecord:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontrealSchoolBoardDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.MontrealSchoolBoardRecord, __result__)
-
-    def ExtractMorphology(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.LinguisticToken:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMorphology", llm_response=llm_response, mode="request")
-        return typing.cast(types.LinguisticToken, __result__)
 
     def ExtractMusicMarkingScheme(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2189,89 +1619,65 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNCCEPedagogyPrinciples", llm_response=llm_response, mode="request")
         return typing.cast(types.PedagogyOverlay, __result__)
 
+    def ExtractNCSCConfigStatus(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.NCSCConfigStatus:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNCSCConfigStatus", llm_response=llm_response, mode="request")
+        return typing.cast(types.NCSCConfigStatus, __result__)
+
+    def ExtractNIGaeloideachasCurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.NIGaeloideachasSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIGaeloideachasCurriculum", llm_response=llm_response, mode="request")
+        return typing.cast(types.NIGaeloideachasSpec, __result__)
+
+    def ExtractNIJustice(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.NIJusticePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIJustice", llm_response=llm_response, mode="request")
+        return typing.cast(types.NIJusticePublication, __result__)
+
+    def ExtractNIKS3Curriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.NIKS3SubjectSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIKS3Curriculum", llm_response=llm_response, mode="request")
+        return typing.cast(types.NIKS3SubjectSpec, __result__)
+
+    def ExtractNIPrimaryCurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.NIPrimaryCurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIPrimaryCurriculum", llm_response=llm_response, mode="request")
+        return typing.cast(types.NIPrimaryCurriculumSpec, __result__)
+
+    def ExtractNIUlsterScotsResource(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.NIUlsterScotsCurriculumResource:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIUlsterScotsResource", llm_response=llm_response, mode="request")
+        return typing.cast(types.NIUlsterScotsCurriculumResource, __result__)
+
     def ExtractNaionraListing(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["types.Naionra"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNaionraListing", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.Naionra"], __result__)
 
-    def ExtractNationJurisdictionMetadata(
+    def ExtractNarrativeContext(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NationJurisdictionMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNationJurisdictionMetadata", llm_response=llm_response, mode="request")
-        return typing.cast(types.NationJurisdictionMetadata, __result__)
+    ) -> types.NarrativeContext:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNarrativeContext", llm_response=llm_response, mode="request")
+        return typing.cast(types.NarrativeContext, __result__)
 
-    def ExtractNetherlandsHealthGuidance(
+    def ExtractNiPoliticalAccountabilityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NetherlandsHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNetherlandsHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.NetherlandsHealthGuidance, __result__)
-
-    def ExtractNetherlandsStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NetherlandsStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNetherlandsStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.NetherlandsStatute, __result__)
-
-    def ExtractNetherlandsSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NetherlandsSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNetherlandsSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.NetherlandsSubjectCurriculum, __result__)
-
-    def ExtractNewZealandEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NewZealandEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNewZealandEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.NewZealandEducationDocument, __result__)
-
-    def ExtractNewZealandLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NewZealandLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNewZealandLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.NewZealandLawDocument, __result__)
-
-    def ExtractNewZealandMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NewZealandMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNewZealandMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.NewZealandMedicineDocument, __result__)
-
-    def ExtractNigerianFederalCurriculumSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NigerianFederalCurriculumSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNigerianFederalCurriculumSpec", llm_response=llm_response, mode="request")
-        return typing.cast(types.NigerianFederalCurriculumSpec, __result__)
-
-    def ExtractNigerianStateCurriculumSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NigerianStateCurriculumSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNigerianStateCurriculumSpec", llm_response=llm_response, mode="request")
-        return typing.cast(types.NigerianStateCurriculumSpec, __result__)
+    ) -> types.NiPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNiPoliticalAccountabilityDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.NiPoliticalAccountabilityDossier, __result__)
 
     def ExtractNonlinearSystemRecords(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["types.NonlinearSystemRecord"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNonlinearSystemRecords", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.NonlinearSystemRecord"], __result__)
-
-    def ExtractNorthMacedoniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NorthMacedoniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthMacedoniaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.NorthMacedoniaHealthGuidance, __result__)
-
-    def ExtractNorthMacedoniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NorthMacedoniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthMacedoniaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.NorthMacedoniaStatute, __result__)
-
-    def ExtractNorthMacedoniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NorthMacedoniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthMacedoniaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.NorthMacedoniaSubjectCurriculum, __result__)
 
     def ExtractNorthernIrelandEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2296,30 +1702,6 @@ class LlmResponseParser:
     ) -> types.NorthernIrelandMedicineDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthernIrelandMedicineDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.NorthernIrelandMedicineDocument, __result__)
-
-    def ExtractNorthernIrelandSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NISubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthernIrelandSubjectSpec", llm_response=llm_response, mode="request")
-        return typing.cast(types.NISubjectSpec, __result__)
-
-    def ExtractNorwayHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NorwayHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorwayHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.NorwayHealthGuidance, __result__)
-
-    def ExtractNorwayStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NorwayStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorwayStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.NorwayStatute, __result__)
-
-    def ExtractNorwaySubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.NorwaySubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorwaySubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.NorwaySubjectCurriculum, __result__)
 
     def ExtractNounDeclension(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2351,11 +1733,23 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractOnlineLearningPedagogy", llm_response=llm_response, mode="request")
         return typing.cast(types.PedagogySet, __result__)
 
+    def ExtractPDFReference(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.PDFReference:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPDFReference", llm_response=llm_response, mode="request")
+        return typing.cast(types.PDFReference, __result__)
+
     def ExtractPIABPage(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.PIABPage:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPIABPage", llm_response=llm_response, mode="request")
         return typing.cast(types.PIABPage, __result__)
+
+    def ExtractPSNIPressRelease(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.PSNIPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPSNIPressRelease", llm_response=llm_response, mode="request")
+        return typing.cast(types.PSNIPressRelease, __result__)
 
     def ExtractPackageRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2363,11 +1757,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPackageRelease", llm_response=llm_response, mode="request")
         return typing.cast(types.PackageRelease, __result__)
 
-    def ExtractPastPaper(
+    def ExtractPaletteHeuristic(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.PastPaper:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPastPaper", llm_response=llm_response, mode="request")
-        return typing.cast(types.PastPaper, __result__)
+    ) -> types.SourcePalette:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPaletteHeuristic", llm_response=llm_response, mode="request")
+        return typing.cast(types.SourcePalette, __result__)
+
+    def ExtractPartyPressRelease(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.PartyPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPartyPressRelease", llm_response=llm_response, mode="request")
+        return typing.cast(types.PartyPressRelease, __result__)
 
     def ExtractPersonEntities(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2399,41 +1799,23 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPlacenameEtymology", llm_response=llm_response, mode="request")
         return typing.cast(str, __result__)
 
-    def ExtractPolandEducationDocument(
+    def ExtractPolicingBoardReport(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.PolandEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolandEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.PolandEducationDocument, __result__)
+    ) -> types.PolicingBoardReport:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolicingBoardReport", llm_response=llm_response, mode="request")
+        return typing.cast(types.PolicingBoardReport, __result__)
 
-    def ExtractPolandLawDocument(
+    def ExtractPoliticianFromPDF(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.PolandLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolandLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.PolandLawDocument, __result__)
+    ) -> typing.List["types.Politician"]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPoliticianFromPDF", llm_response=llm_response, mode="request")
+        return typing.cast(typing.List["types.Politician"], __result__)
 
-    def ExtractPolandMedicineDocument(
+    def ExtractPoliticianFromWebPage(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.PolandMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolandMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.PolandMedicineDocument, __result__)
-
-    def ExtractPortugalHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.PortugalHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPortugalHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.PortugalHealthGuidance, __result__)
-
-    def ExtractPortugalStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.PortugalStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPortugalStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.PortugalStatute, __result__)
-
-    def ExtractPortugalSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.PortugalSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPortugalSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.PortugalSubjectCurriculum, __result__)
+    ) -> types.Politician:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPoliticianFromWebPage", llm_response=llm_response, mode="request")
+        return typing.cast(types.Politician, __result__)
 
     def ExtractPossession(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2519,11 +1901,11 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractQQIFetAwards", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.QqiFetAward"], __result__)
 
-    def ExtractQuebecEducationDocument(
+    def ExtractRAFDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.QuebecEducationBilingualRecord:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractQuebecEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.QuebecEducationBilingualRecord, __result__)
+    ) -> types.RAFDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRAFDoctrine", llm_response=llm_response, mode="request")
+        return typing.cast(types.RAFDoctrinePublication, __result__)
 
     def ExtractReadingList(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2537,6 +1919,18 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractReference", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.Reference"], __result__)
 
+    def ExtractReformUkDevolvedDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ReformUkDevolvedDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractReformUkDevolvedDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.ReformUkDevolvedDossier, __result__)
+
+    def ExtractReformUkDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ReformUkDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractReformUkDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.ReformUkDossier, __result__)
+
     def ExtractResearchGateProfile(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.ResearchGateProfile:
@@ -2549,23 +1943,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractResearchGatePublication", llm_response=llm_response, mode="request")
         return typing.cast(types.ResearchGatePublication, __result__)
 
-    def ExtractRomaniaHealthGuidance(
+    def ExtractRoiPoliticalAccountabilityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.RomaniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRomaniaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.RomaniaHealthGuidance, __result__)
+    ) -> types.RoiPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRoiPoliticalAccountabilityDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.RoiPoliticalAccountabilityDossier, __result__)
 
-    def ExtractRomaniaStatute(
+    def ExtractRoyalNavyDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.RomaniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRomaniaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.RomaniaStatute, __result__)
-
-    def ExtractRomaniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.RomaniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRomaniaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.RomaniaSubjectCurriculum, __result__)
+    ) -> types.RoyalNavyDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRoyalNavyDoctrine", llm_response=llm_response, mode="request")
+        return typing.cast(types.RoyalNavyDoctrinePublication, __result__)
 
     def ExtractSCRAdvisory(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2579,11 +1967,29 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSOLASCourse", llm_response=llm_response, mode="request")
         return typing.cast(types.SOLASCourse, __result__)
 
+    def ExtractScotlandCfECurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ScotlandCfECurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandCfECurriculum", llm_response=llm_response, mode="request")
+        return typing.cast(types.ScotlandCfECurriculumSpec, __result__)
+
     def ExtractScotlandEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.ScotlandEducationDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandEducationDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.ScotlandEducationDocument, __result__)
+
+    def ExtractScotlandExamPaper(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.SQAExamPaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandExamPaper", llm_response=llm_response, mode="request")
+        return typing.cast(types.SQAExamPaper, __result__)
+
+    def ExtractScotlandGMECurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ScotlandGMECurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandGMECurriculum", llm_response=llm_response, mode="request")
+        return typing.cast(types.ScotlandGMECurriculumSpec, __result__)
 
     def ExtractScotlandLawDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2591,17 +1997,23 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandLawDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.ScotlandLawDocument, __result__)
 
+    def ExtractScotlandMarkingInstructions(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.SQAMarkingInstructions:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandMarkingInstructions", llm_response=llm_response, mode="request")
+        return typing.cast(types.SQAMarkingInstructions, __result__)
+
     def ExtractScotlandMedicineDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.ScotlandMedicineDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandMedicineDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.ScotlandMedicineDocument, __result__)
 
-    def ExtractScotlandSubjectSpec(
+    def ExtractScotlandScotsLanguageSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SCSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandSubjectSpec", llm_response=llm_response, mode="request")
-        return typing.cast(types.SCSubjectSpec, __result__)
+    ) -> types.ScotlandScotsLanguageSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandScotsLanguageSpec", llm_response=llm_response, mode="request")
+        return typing.cast(types.ScotlandScotsLanguageSpec, __result__)
 
     def ExtractScotlandSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2615,29 +2027,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScottishGaelicSubjectSpec", llm_response=llm_response, mode="request")
         return typing.cast(types.VernacularSubjectSpec, __result__)
 
+    def ExtractScottishPoliticalAccountabilityDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ScottishPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScottishPoliticalAccountabilityDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.ScottishPoliticalAccountabilityDossier, __result__)
+
     def ExtractSeniorCycleSpecFromUrl(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.SubjectRubric:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSeniorCycleSpecFromUrl", llm_response=llm_response, mode="request")
         return typing.cast(types.SubjectRubric, __result__)
-
-    def ExtractSerbiaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SerbiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSerbiaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.SerbiaHealthGuidance, __result__)
-
-    def ExtractSerbiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SerbiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSerbiaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.SerbiaStatute, __result__)
-
-    def ExtractSerbiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SerbiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSerbiaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.SerbiaSubjectCurriculum, __result__)
 
     def ExtractShortCourse(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2657,77 +2057,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSkillsFromOutcome", llm_response=llm_response, mode="request")
         return typing.cast(types.SkillExtractionResult, __result__)
 
-    def ExtractSlovakiaHealthGuidance(
+    def ExtractSourcePalette(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SlovakiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSlovakiaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.SlovakiaHealthGuidance, __result__)
+    ) -> types.SourcePalette:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSourcePalette", llm_response=llm_response, mode="request")
+        return typing.cast(types.SourcePalette, __result__)
 
-    def ExtractSlovakiaStatute(
+    def ExtractSourcePolicy(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SlovakiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSlovakiaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.SlovakiaStatute, __result__)
-
-    def ExtractSlovakiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SlovakiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSlovakiaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.SlovakiaSubjectCurriculum, __result__)
-
-    def ExtractSloveniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SloveniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSloveniaHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.SloveniaHealthGuidance, __result__)
-
-    def ExtractSloveniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SloveniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSloveniaStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.SloveniaStatute, __result__)
-
-    def ExtractSloveniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SloveniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSloveniaSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.SloveniaSubjectCurriculum, __result__)
-
-    def ExtractSouthAfricaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SouthAfricaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSouthAfricaEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.SouthAfricaEducationDocument, __result__)
-
-    def ExtractSouthAfricaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SouthAfricaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSouthAfricaLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.SouthAfricaLawDocument, __result__)
-
-    def ExtractSouthAfricaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SouthAfricaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSouthAfricaMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.SouthAfricaMedicineDocument, __result__)
-
-    def ExtractSpainEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SpainEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSpainEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.SpainEducationDocument, __result__)
-
-    def ExtractSpainLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SpainLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSpainLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.SpainLawDocument, __result__)
-
-    def ExtractSpainMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SpainMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSpainMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.SpainMedicineDocument, __result__)
+    ) -> types.SourcePolicy:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSourcePolicy", llm_response=llm_response, mode="request")
+        return typing.cast(types.SourcePolicy, __result__)
 
     def ExtractSpeakerLineup(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2747,6 +2087,18 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStatistics", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.StatisticRecord"], __result__)
 
+    def ExtractStatuteReference(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.IrishStatuteReference:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStatuteReference", llm_response=llm_response, mode="request")
+        return typing.cast(types.IrishStatuteReference, __result__)
+
+    def ExtractStopAndSearchRecord(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.StopAndSearchRecord:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStopAndSearchRecord", llm_response=llm_response, mode="request")
+        return typing.cast(types.StopAndSearchRecord, __result__)
+
     def ExtractStory(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.StoryExtraction:
@@ -2764,6 +2116,12 @@ class LlmResponseParser:
     ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStrandGaStatement", llm_response=llm_response, mode="request")
         return typing.cast(typing.List[str], __result__)
+
+    def ExtractStroomLog(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.StroomLog:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStroomLog", llm_response=llm_response, mode="request")
+        return typing.cast(types.StroomLog, __result__)
 
     def ExtractStudentAnswerScript(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2807,53 +2165,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSupernaturalEntities", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.SupernaturalEntity"], __result__)
 
-    def ExtractSwedenHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SwedenHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwedenHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.SwedenHealthGuidance, __result__)
-
-    def ExtractSwedenStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SwedenStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwedenStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.SwedenStatute, __result__)
-
-    def ExtractSwedenSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SwedenSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwedenSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.SwedenSubjectCurriculum, __result__)
-
-    def ExtractSwitzerlandHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SwitzerlandHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwitzerlandHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.SwitzerlandHealthGuidance, __result__)
-
-    def ExtractSwitzerlandStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SwitzerlandStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwitzerlandStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.SwitzerlandStatute, __result__)
-
-    def ExtractSwitzerlandSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SwitzerlandSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwitzerlandSubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.SwitzerlandSubjectCurriculum, __result__)
-
     def ExtractSyllabusDiagram(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.LCSyllabusDiagram:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSyllabusDiagram", llm_response=llm_response, mode="request")
         return typing.cast(types.LCSyllabusDiagram, __result__)
 
-    def ExtractSyllabusStructure(
+    def ExtractTRLAssessment(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.SyllabusStructure:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSyllabusStructure", llm_response=llm_response, mode="request")
-        return typing.cast(types.SyllabusStructure, __result__)
+    ) -> types.TRLAssessment:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTRLAssessment", llm_response=llm_response, mode="request")
+        return typing.cast(types.TRLAssessment, __result__)
 
     def ExtractTalesListing(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -2903,65 +2225,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTuInfo", llm_response=llm_response, mode="request")
         return typing.cast(types.TU, __result__)
 
-    def ExtractTurkeyHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.TurkeyHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTurkeyHealthGuidance", llm_response=llm_response, mode="request")
-        return typing.cast(types.TurkeyHealthGuidance, __result__)
-
-    def ExtractTurkeyStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.TurkeyStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTurkeyStatute", llm_response=llm_response, mode="request")
-        return typing.cast(types.TurkeyStatute, __result__)
-
-    def ExtractTurkeySubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.TurkeySubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTurkeySubjectCurriculum", llm_response=llm_response, mode="request")
-        return typing.cast(types.TurkeySubjectCurriculum, __result__)
-
     def ExtractUKQualSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.UKQualificationSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUKQualSpec", llm_response=llm_response, mode="request")
         return typing.cast(types.UKQualificationSpec, __result__)
 
-    def ExtractUS_US_CAEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.US_US_CAEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUS_US_CAEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.US_US_CAEducationDocument, __result__)
-
-    def ExtractUS_US_CALawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.US_US_CALawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUS_US_CALawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.US_US_CALawDocument, __result__)
-
-    def ExtractUS_US_CAMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.US_US_CAMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUS_US_CAMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.US_US_CAMedicineDocument, __result__)
-
     def ExtractUkraineEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.UkraineEducationDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUkraineEducationDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.UkraineEducationDocument, __result__)
-
-    def ExtractUkraineLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.UkraineLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUkraineLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.UkraineLawDocument, __result__)
-
-    def ExtractUkraineMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.UkraineMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUkraineMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.UkraineMedicineDocument, __result__)
 
     def ExtractUlsterScotsSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3029,24 +2303,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUoGTopicList", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.UoGTopic"], __result__)
 
-    def ExtractVenezuelaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.VenezuelaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVenezuelaEducationDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.VenezuelaEducationDocument, __result__)
-
-    def ExtractVenezuelaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.VenezuelaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVenezuelaLawDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.VenezuelaLawDocument, __result__)
-
-    def ExtractVenezuelaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.VenezuelaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVenezuelaMedicineDocument", llm_response=llm_response, mode="request")
-        return typing.cast(types.VenezuelaMedicineDocument, __result__)
-
     def ExtractVerbConjugation(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.VerbConjugation:
@@ -3064,6 +2320,12 @@ class LlmResponseParser:
     ) -> types.VocabularySet:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVocabulary", llm_response=llm_response, mode="request")
         return typing.cast(types.VocabularySet, __result__)
+
+    def ExtractWalesCfWSpec(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.WalesCfWSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesCfWSpec", llm_response=llm_response, mode="request")
+        return typing.cast(types.WalesCfWSpec, __result__)
 
     def ExtractWalesEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3083,17 +2345,17 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesMedicineDocument", llm_response=llm_response, mode="request")
         return typing.cast(types.WalesMedicineDocument, __result__)
 
-    def ExtractWalesSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.WLSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesSubjectSpec", llm_response=llm_response, mode="request")
-        return typing.cast(types.WLSubjectSpec, __result__)
-
     def ExtractWalesSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.WalesSyllabusSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesSyllabus", llm_response=llm_response, mode="request")
         return typing.cast(types.WalesSyllabusSpec, __result__)
+
+    def ExtractWelshLondonPoliticalAccountabilityDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.WelshLondonPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWelshLondonPoliticalAccountabilityDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.WelshLondonPoliticalAccountabilityDossier, __result__)
 
     def ExtractWelshSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3131,24 +2393,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="FindFolkloreUsage", llm_response=llm_response, mode="request")
         return typing.cast(types.TearmaFolkloreLink, __result__)
 
-    def GaeilgeWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GaeilgeWebExamPaperDiscussion", llm_response=llm_response, mode="request")
-        return typing.cast(types.GaeilgeWebExamPaperDiscussionResponse, __result__)
-
-    def GaeilgeWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GaeilgeWebMarkingSchemeExplanation", llm_response=llm_response, mode="request")
-        return typing.cast(types.GaeilgeWebMarkingSchemeExplanationResponse, __result__)
-
-    def GaeilgeWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GaeilgeWebStudyPlan", llm_response=llm_response, mode="request")
-        return typing.cast(types.GaeilgeWebStudyPlanResponse, __result__)
-
     def GenerateAdaptiveAssessment(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.AdaptiveAssessment:
@@ -3178,12 +2422,6 @@ class LlmResponseParser:
     ) -> types.CelticAssetRecord:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateBretonAsset", llm_response=llm_response, mode="request")
         return typing.cast(types.CelticAssetRecord, __result__)
-
-    def GenerateCognateVocabulary(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.CognateSet"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateCognateVocabulary", llm_response=llm_response, mode="request")
-        return typing.cast(typing.List["types.CognateSet"], __result__)
 
     def GenerateCornishAsset(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3347,24 +2585,6 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateWelshAsset", llm_response=llm_response, mode="request")
         return typing.cast(types.CelticAssetRecord, __result__)
 
-    def GeographyWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeographyWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GeographyWebExamPaperDiscussion", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeographyWebExamPaperDiscussionResponse, __result__)
-
-    def GeographyWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeographyWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GeographyWebMarkingSchemeExplanation", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeographyWebMarkingSchemeExplanationResponse, __result__)
-
-    def GeographyWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeographyWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GeographyWebStudyPlan", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeographyWebStudyPlanResponse, __result__)
-
     def GetEiraicTreasures(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.EiraicTreasures:
@@ -3412,60 +2632,6 @@ class LlmResponseParser:
     ) -> typing.List["types.Subject"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GetSubjectList", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.Subject"], __result__)
-
-    def GradeChemistryResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeChemistryResponse", llm_response=llm_response, mode="request")
-        return typing.cast(types.ChemistryGrade, __result__)
-
-    def GradeComputerScienceResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeComputerScienceResponse", llm_response=llm_response, mode="request")
-        return typing.cast(types.ComputerScienceGrade, __result__)
-
-    def GradeEnglishResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.EnglishGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeEnglishResponse", llm_response=llm_response, mode="request")
-        return typing.cast(types.EnglishGrade, __result__)
-
-    def GradeGaeilgeResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeGaeilgeResponse", llm_response=llm_response, mode="request")
-        return typing.cast(types.GaeilgeGrade, __result__)
-
-    def GradeGeographyResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.GeographyGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeGeographyResponse", llm_response=llm_response, mode="request")
-        return typing.cast(types.GeographyGrade, __result__)
-
-    def GradeMathematicsResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeMathematicsResponse", llm_response=llm_response, mode="request")
-        return typing.cast(types.MathematicsGrade, __result__)
-
-    def IdentifyCognates(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.CognateSet:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyCognates", llm_response=llm_response, mode="request")
-        return typing.cast(types.CognateSet, __result__)
-
-    def IdentifyDialect(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IrishDialectArchive:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyDialect", llm_response=llm_response, mode="request")
-        return typing.cast(types.IrishDialectArchive, __result__)
-
-    def IdentifyFalseFriends(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.Optional["types.FalseFriend"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyFalseFriends", llm_response=llm_response, mode="request")
-        return typing.cast(typing.Optional["types.FalseFriend"], __result__)
 
     def IdentifyMorphologicalClass(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3521,6 +2687,18 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="LinkTermToPlacenames", llm_response=llm_response, mode="request")
         return typing.cast(typing.List[int], __result__)
 
+    def LitigationDomainExtractor(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="LitigationDomainExtractor", llm_response=llm_response, mode="request")
+        return typing.cast(str, __result__)
+
+    def LitigationStageExtractor(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="LitigationStageExtractor", llm_response=llm_response, mode="request")
+        return typing.cast(str, __result__)
+
     def MapLevelEquivalence(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List[types.NationEducationLevel]:
@@ -3538,24 +2716,6 @@ class LlmResponseParser:
     ) -> typing.Dict[str, typing.List[str]]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MapUoGExamQuestionsToLOs", llm_response=llm_response, mode="request")
         return typing.cast(typing.Dict[str, typing.List[str]], __result__)
-
-    def MathematicsWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MathematicsWebExamPaperDiscussion", llm_response=llm_response, mode="request")
-        return typing.cast(types.MathematicsWebExamPaperDiscussionResponse, __result__)
-
-    def MathematicsWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MathematicsWebMarkingSchemeExplanation", llm_response=llm_response, mode="request")
-        return typing.cast(types.MathematicsWebMarkingSchemeExplanationResponse, __result__)
-
-    def MathematicsWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MathematicsWebStudyPlan", llm_response=llm_response, mode="request")
-        return typing.cast(types.MathematicsWebStudyPlanResponse, __result__)
 
     def MergeProfiles(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3823,12 +2983,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="AnalyzePlayerResponse", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ResponseAnalysis, __result__)
 
-    def AnalyzeSentence(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["stream_types.LinguisticToken"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="AnalyzeSentence", llm_response=llm_response, mode="stream")
-        return typing.cast(typing.List["stream_types.LinguisticToken"], __result__)
-
     def AnalyzeTrend(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.TrendAnalysis:
@@ -3888,24 +3042,6 @@ class LlmStreamParser:
     ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CaptureTeanglannAudioLinks", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List[str], __result__)
-
-    def ChemistryWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ChemistryWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ChemistryWebExamPaperDiscussion", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ChemistryWebExamPaperDiscussionResponse, __result__)
-
-    def ChemistryWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ChemistryWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ChemistryWebMarkingSchemeExplanation", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ChemistryWebMarkingSchemeExplanationResponse, __result__)
-
-    def ChemistryWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ChemistryWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ChemistryWebStudyPlan", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ChemistryWebStudyPlanResponse, __result__)
 
     def ClassifyCircular(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3967,12 +3103,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareCelticNations", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.CelticCurriculumComparison, __result__)
 
-    def CompareCelticVocabulary(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["stream_types.CognatePair"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareCelticVocabulary", llm_response=llm_response, mode="stream")
-        return typing.cast(typing.List["stream_types.CognatePair"], __result__)
-
     def CompareCurricula(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.CrossNationComparison:
@@ -3997,24 +3127,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareOCRModels", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ModelComparisonResult, __result__)
 
-    def ComputerScienceWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ComputerScienceWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ComputerScienceWebExamPaperDiscussion", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ComputerScienceWebExamPaperDiscussionResponse, __result__)
-
-    def ComputerScienceWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ComputerScienceWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ComputerScienceWebMarkingSchemeExplanation", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ComputerScienceWebMarkingSchemeExplanationResponse, __result__)
-
-    def ComputerScienceWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ComputerScienceWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ComputerScienceWebStudyPlan", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ComputerScienceWebStudyPlanResponse, __result__)
-
     def CondenseToCriticalInfo(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.CondensedPage:
@@ -4033,6 +3145,12 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CrossReferencePlacenameElement", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.BilingualPlaceTerm, __result__)
 
+    def DetectCurriculumChanges(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> typing.List["stream_types.ChangeEvent"]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DetectCurriculumChanges", llm_response=llm_response, mode="stream")
+        return typing.cast(typing.List["stream_types.ChangeEvent"], __result__)
+
     def DetectDocumentType(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.DocumentTypeIsles:
@@ -4050,6 +3168,12 @@ class LlmStreamParser:
     ) -> typing.List["stream_types.MutationTriggerPattern"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DocumentMutationTriggers", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.MutationTriggerPattern"], __result__)
+
+    def DomainExtractor(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DomainExtractor", llm_response=llm_response, mode="stream")
+        return typing.cast(str, __result__)
 
     def DomainExtractor_AmericanNationsLaw(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4159,24 +3283,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="DomainExtractor_ProcessingStyleTransfer", llm_response=llm_response, mode="stream")
         return typing.cast(str, __result__)
 
-    def EnglishWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EnglishWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EnglishWebExamPaperDiscussion", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EnglishWebExamPaperDiscussionResponse, __result__)
-
-    def EnglishWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EnglishWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EnglishWebMarkingSchemeExplanation", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EnglishWebMarkingSchemeExplanationResponse, __result__)
-
-    def EnglishWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EnglishWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EnglishWebStudyPlan", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EnglishWebStudyPlanResponse, __result__)
-
     def EnrichPlaceWithFolklore(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.LogainmDuchasLink:
@@ -4194,48 +3300,6 @@ class LlmStreamParser:
     ) -> stream_types.PlacementResult:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="EvaluatePlacementTest", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.PlacementResult, __result__)
-
-    def ExplainChemistryMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ChemistryMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainChemistryMarkingScheme", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ChemistryMarkingRationale, __result__)
-
-    def ExplainComputerScienceMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ComputerScienceMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainComputerScienceMarkingScheme", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ComputerScienceMarkingRationale, __result__)
-
-    def ExplainEnglishMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EnglishMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainEnglishMarkingScheme", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EnglishMarkingRationale, __result__)
-
-    def ExplainGaeilgeMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GaeilgeMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainGaeilgeMarkingScheme", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GaeilgeMarkingRationale, __result__)
-
-    def ExplainGeographyMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeographyMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainGeographyMarkingScheme", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeographyMarkingRationale, __result__)
-
-    def ExplainMathematicsMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MathematicsMarkingRationale:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainMathematicsMarkingScheme", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MathematicsMarkingRationale, __result__)
-
-    def ExplainSoundChanges(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["stream_types.SoundChange"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExplainSoundChanges", llm_response=llm_response, mode="stream")
-        return typing.cast(typing.List["stream_types.SoundChange"], __result__)
 
     def ExtractALevelCrossSubjectTopics(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4309,6 +3373,18 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAccountingMarkingScheme", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCMarkingScheme, __result__)
 
+    def ExtractAdjacentContextFromPDF(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.AdjacentContext:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAdjacentContextFromPDF", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.AdjacentContext, __result__)
+
+    def ExtractAdjacentContextFromWebPage(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.AdjacentContext:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAdjacentContextFromWebPage", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.AdjacentContext, __result__)
+
     def ExtractAistearFramework(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.AistearDocument:
@@ -4339,35 +3415,11 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAistearFrameworkLegacy", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.AistearFramework, __result__)
 
-    def ExtractAlbaniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AlbaniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAlbaniaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AlbaniaHealthGuidance, __result__)
-
-    def ExtractAlbaniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AlbaniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAlbaniaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AlbaniaStatute, __result__)
-
-    def ExtractAlbaniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AlbaniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAlbaniaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AlbaniaSubjectCurriculum, __result__)
-
     def ExtractAllPdfMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["stream_types.DocumentMetadata"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAllPdfMetadata", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.DocumentMetadata"], __result__)
-
-    def ExtractAmericasJurisdictionMetadata(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AmericasJurisdictionMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAmericasJurisdictionMetadata", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AmericasJurisdictionMetadata, __result__)
 
     def ExtractAnimationDescriptor(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4399,47 +3451,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractArtMarkingScheme", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCMarkingScheme, __result__)
 
+    def ExtractAssetPrompt(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.AssetPrompt:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAssetPrompt", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.AssetPrompt, __result__)
+
     def ExtractAssignmentBrief(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.AssignmentBrief:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAssignmentBrief", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.AssignmentBrief, __result__)
-
-    def ExtractAustraliaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AustraliaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustraliaEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AustraliaEducationDocument, __result__)
-
-    def ExtractAustraliaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AustraliaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustraliaLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AustraliaLawDocument, __result__)
-
-    def ExtractAustraliaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AustraliaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustraliaMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AustraliaMedicineDocument, __result__)
-
-    def ExtractAustriaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AustriaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustriaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AustriaHealthGuidance, __result__)
-
-    def ExtractAustriaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AustriaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustriaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AustriaStatute, __result__)
-
-    def ExtractAustriaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.AustriaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAustriaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.AustriaSubjectCurriculum, __result__)
 
     def ExtractAward(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4447,29 +3469,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractAward", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.Award"], __result__)
 
+    def ExtractBailoModel(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.BailoModel:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBailoModel", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.BailoModel, __result__)
+
     def ExtractBaronyRecordings(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["stream_types.CanuintRecording"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBaronyRecordings", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.CanuintRecording"], __result__)
-
-    def ExtractBelgiumHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BelgiumHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBelgiumHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BelgiumHealthGuidance, __result__)
-
-    def ExtractBelgiumStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BelgiumStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBelgiumStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BelgiumStatute, __result__)
-
-    def ExtractBelgiumSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BelgiumSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBelgiumSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BelgiumSubjectCurriculum, __result__)
 
     def ExtractBilingualText(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4477,47 +3487,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBilingualText", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.BilingualText, __result__)
 
+    def ExtractBiologyMarkingScheme(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.IEBiologyMarkingScheme:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBiologyMarkingScheme", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IEBiologyMarkingScheme, __result__)
+
     def ExtractBlogPostMetadata(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.BlogPostMetadata:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBlogPostMetadata", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.BlogPostMetadata, __result__)
-
-    def ExtractBosniaAndHerzegovinaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BosniaAndHerzegovinaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBosniaAndHerzegovinaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BosniaAndHerzegovinaHealthGuidance, __result__)
-
-    def ExtractBosniaAndHerzegovinaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BosniaAndHerzegovinaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBosniaAndHerzegovinaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BosniaAndHerzegovinaStatute, __result__)
-
-    def ExtractBosniaAndHerzegovinaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BosniaAndHerzegovinaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBosniaAndHerzegovinaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BosniaAndHerzegovinaSubjectCurriculum, __result__)
-
-    def ExtractBrazilEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BrazilEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBrazilEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BrazilEducationDocument, __result__)
-
-    def ExtractBrazilLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BrazilLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBrazilLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BrazilLawDocument, __result__)
-
-    def ExtractBrazilMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BrazilMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBrazilMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BrazilMedicineDocument, __result__)
 
     def ExtractBretonSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4525,29 +3505,29 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBretonSubjectSpec", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.VernacularSubjectSpec, __result__)
 
-    def ExtractBulgariaHealthGuidance(
+    def ExtractBritishArmyDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BulgariaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBulgariaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BulgariaHealthGuidance, __result__)
-
-    def ExtractBulgariaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BulgariaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBulgariaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BulgariaStatute, __result__)
-
-    def ExtractBulgariaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.BulgariaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBulgariaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.BulgariaSubjectCurriculum, __result__)
+    ) -> stream_types.BritishArmyDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBritishArmyDoctrine", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.BritishArmyDoctrinePublication, __result__)
 
     def ExtractBusinessMarkingScheme(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.LCMarkingScheme:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractBusinessMarkingScheme", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCMarkingScheme, __result__)
+
+    def ExtractCCEAMarkingScheme(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.CCEAMarkingScheme:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCCEAMarkingScheme", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.CCEAMarkingScheme, __result__)
+
+    def ExtractCCEASyllabus(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.CCEASyllabusSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCCEASyllabus", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.CCEASyllabusSpec, __result__)
 
     def ExtractCV(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4572,30 +3552,6 @@ class LlmStreamParser:
     ) -> typing.List["stream_types.CaliforniaOCourse"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCaliforniaOCourseListFromUrl", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.CaliforniaOCourse"], __result__)
-
-    def ExtractCanadaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CanadaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadaEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CanadaEducationDocument, __result__)
-
-    def ExtractCanadaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CanadaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadaLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CanadaLawDocument, __result__)
-
-    def ExtractCanadaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CanadaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadaMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CanadaMedicineDocument, __result__)
-
-    def ExtractCanadianProvinceDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CanadianProvinceDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCanadianProvinceDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CanadianProvinceDocument, __result__)
 
     def ExtractCanuintPage(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4687,12 +3643,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractComicParticle", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ComicParticleFrame, __result__)
 
-    def ExtractCommonwealthJurisdictionMetadata(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CommonwealthJurisdictionMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCommonwealthJurisdictionMetadata", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CommonwealthJurisdictionMetadata, __result__)
-
     def ExtractCompSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.LCSyllabus:
@@ -4747,29 +3697,23 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCourtForm", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.CourtForm, __result__)
 
+    def ExtractCourtJudgment(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.IrishCourtJudgment:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCourtJudgment", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IrishCourtJudgment, __result__)
+
     def ExtractCourtRule(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.CourtRule:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCourtRule", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.CourtRule, __result__)
 
-    def ExtractCroatiaHealthGuidance(
+    def ExtractCrimeStatistics(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CroatiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCroatiaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CroatiaHealthGuidance, __result__)
-
-    def ExtractCroatiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CroatiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCroatiaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CroatiaStatute, __result__)
-
-    def ExtractCroatiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CroatiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCroatiaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CroatiaSubjectCurriculum, __result__)
+    ) -> stream_types.CrimeStatistics:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCrimeStatistics", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.CrimeStatistics, __result__)
 
     def ExtractCrossJurisdictionEquivalencies(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4843,59 +3787,11 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCurriculumUnit", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.CurriculumUnit, __result__)
 
-    def ExtractCyprusHealthGuidance(
+    def ExtractCyberChefRecipe(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CyprusHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyprusHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CyprusHealthGuidance, __result__)
-
-    def ExtractCyprusStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CyprusStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyprusStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CyprusStatute, __result__)
-
-    def ExtractCyprusSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CyprusSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyprusSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CyprusSubjectCurriculum, __result__)
-
-    def ExtractCzechiaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CzechiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCzechiaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CzechiaHealthGuidance, __result__)
-
-    def ExtractCzechiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CzechiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCzechiaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CzechiaStatute, __result__)
-
-    def ExtractCzechiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CzechiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCzechiaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CzechiaSubjectCurriculum, __result__)
-
-    def ExtractDenmarkHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.DenmarkHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDenmarkHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.DenmarkHealthGuidance, __result__)
-
-    def ExtractDenmarkStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.DenmarkStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDenmarkStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.DenmarkStatute, __result__)
-
-    def ExtractDenmarkSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.DenmarkSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDenmarkSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.DenmarkSubjectCurriculum, __result__)
+    ) -> stream_types.CyberChefRecipe:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCyberChefRecipe", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.CyberChefRecipe, __result__)
 
     def ExtractDesignPattern(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4939,54 +3835,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractDuchasTranscription", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.DuchasTranscriptionLine"], __result__)
 
-    def ExtractECDCSurveillance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ECDCSurveillance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractECDCSurveillance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ECDCSurveillance, __result__)
-
-    def ExtractEMAMedicine(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EMAMedicine:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEMAMedicine", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EMAMedicine, __result__)
-
-    def ExtractEUDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EUDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEUDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EUDocument, __result__)
-
-    def ExtractEUDocumentBilingualEnGa(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EUExtractableBilingualDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEUDocumentBilingualEnGa", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EUExtractableBilingualDocument, __result__)
-
-    def ExtractEURLexDecision(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EURLexDecision:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexDecision", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EURLexDecision, __result__)
-
-    def ExtractEURLexDirective(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EURLexDirective:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexDirective", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EURLexDirective, __result__)
-
-    def ExtractEURLexRegulation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EURLexRegulation:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexRegulation", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EURLexRegulation, __result__)
-
-    def ExtractEURLexTreaty(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EURLexTreaty:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEURLexTreaty", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EURLexTreaty, __result__)
-
     def ExtractEdexcelQualSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.EdexcelQualSpec:
@@ -5017,6 +3865,12 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandBAMLPath", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.EnsemblePathOutput, __result__)
 
+    def ExtractEnglandCanonicalQualSpec(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.EnglandCanonicalQualSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandCanonicalQualSpec", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.EnglandCanonicalQualSpec, __result__)
+
     def ExtractEnglandEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.EnglandEducationDocument:
@@ -5035,6 +3889,18 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandGemma4Path", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.EnsemblePathOutput, __result__)
 
+    def ExtractEnglandKS2SATsPaper(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.EnglandKS2SATsAssessmentPaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandKS2SATsPaper", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.EnglandKS2SATsAssessmentPaper, __result__)
+
+    def ExtractEnglandKS3Curriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.EnglandKS3CurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandKS3Curriculum", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.EnglandKS3CurriculumSpec, __result__)
+
     def ExtractEnglandLawDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.EnglandLawDocument:
@@ -5047,17 +3913,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandMedicineDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.EnglandMedicineDocument, __result__)
 
+    def ExtractEnglandPrimaryCurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.EnglandPrimaryCurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandPrimaryCurriculum", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.EnglandPrimaryCurriculumSpec, __result__)
+
     def ExtractEnglandQwen3VLPath(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.EnsemblePathOutput:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandQwen3VLPath", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.EnsemblePathOutput, __result__)
-
-    def ExtractEnglandSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ENSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglandSubjectSpec", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ENSubjectSpec, __result__)
 
     def ExtractEnglandUnstractPath(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5076,36 +3942,6 @@ class LlmStreamParser:
     ) -> stream_types.EnglishMarkingScheme:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEnglishMarkingScheme", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.EnglishMarkingScheme, __result__)
-
-    def ExtractEstoniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EstoniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEstoniaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EstoniaHealthGuidance, __result__)
-
-    def ExtractEstoniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EstoniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEstoniaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EstoniaStatute, __result__)
-
-    def ExtractEstoniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EstoniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEstoniaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EstoniaSubjectCurriculum, __result__)
-
-    def ExtractEurostatDatasetMetadata(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EurostatDatasetMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEurostatDatasetMetadata", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EurostatDatasetMetadata, __result__)
-
-    def ExtractEurydiceNationalEducationStructure(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EurydiceNationalEducationStructure:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractEurydiceNationalEducationStructure", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EurydiceNationalEducationStructure, __result__)
 
     def ExtractExamPaper(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5137,29 +3973,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFIBOSyllabusDiagram", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.FIBOSyllabusDiagram"], __result__)
 
+    def ExtractFOIARequest(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.FOIARequest:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFOIARequest", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.FOIARequest, __result__)
+
     def ExtractFestivalEntities(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["stream_types.FestivalEntity"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFestivalEntities", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.FestivalEntity"], __result__)
-
-    def ExtractFinlandHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.FinlandHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFinlandHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.FinlandHealthGuidance, __result__)
-
-    def ExtractFinlandStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.FinlandStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFinlandStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.FinlandStatute, __result__)
-
-    def ExtractFinlandSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.FinlandSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFinlandSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.FinlandSubjectCurriculum, __result__)
 
     def ExtractFolkloreElements(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5178,24 +4002,6 @@ class LlmStreamParser:
     ) -> stream_types.VisualSequence:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFrameSequence", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.VisualSequence, __result__)
-
-    def ExtractFranceEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.FranceEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFranceEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.FranceEducationDocument, __result__)
-
-    def ExtractFranceLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.FranceLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFranceLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.FranceLawDocument, __result__)
-
-    def ExtractFranceMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.FranceMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractFranceMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.FranceMedicineDocument, __result__)
 
     def ExtractFrenchMarkingScheme(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5257,6 +4063,12 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGaelSyllabus", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCSyllabus, __result__)
 
+    def ExtractGafferRelationship(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.GafferRelationship:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGafferRelationship", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.GafferRelationship, __result__)
+
     def ExtractGameProject(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.GameProject:
@@ -5311,42 +4123,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeographyMarkingScheme", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.GeographyMarkingScheme, __result__)
 
-    def ExtractGeorgiaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeorgiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeorgiaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeorgiaHealthGuidance, __result__)
-
-    def ExtractGeorgiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeorgiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeorgiaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeorgiaStatute, __result__)
-
-    def ExtractGeorgiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeorgiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGeorgiaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeorgiaSubjectCurriculum, __result__)
-
-    def ExtractGermanyEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GermanyEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGermanyEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GermanyEducationDocument, __result__)
-
-    def ExtractGermanyLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GermanyLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGermanyLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GermanyLawDocument, __result__)
-
-    def ExtractGermanyMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GermanyMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGermanyMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GermanyMedicineDocument, __result__)
-
     def ExtractGrammarPatterns(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["stream_types.GrammarPattern"]:
@@ -5358,24 +4134,6 @@ class LlmStreamParser:
     ) -> stream_types.GrammarTopic:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGrammarTopic", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.GrammarTopic, __result__)
-
-    def ExtractGreeceHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GreeceHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGreeceHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GreeceHealthGuidance, __result__)
-
-    def ExtractGreeceStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GreeceStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGreeceStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GreeceStatute, __result__)
-
-    def ExtractGreeceSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GreeceSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractGreeceSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GreeceSubjectCurriculum, __result__)
 
     def ExtractGuernseyEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5431,41 +4189,35 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHistoryMarkingScheme", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCMarkingScheme, __result__)
 
-    def ExtractHungaryHealthGuidance(
+    def ExtractIDFPressRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.HungaryHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHungaryHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.HungaryHealthGuidance, __result__)
+    ) -> stream_types.IDFPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIDFPressRelease", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IDFPressRelease, __result__)
 
-    def ExtractHungaryStatute(
+    def ExtractIDFWhitePaper(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.HungaryStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHungaryStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.HungaryStatute, __result__)
+    ) -> stream_types.IDFWhitePaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIDFWhitePaper", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IDFWhitePaper, __result__)
 
-    def ExtractHungarySubjectCurriculum(
+    def ExtractIPCOReport(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.HungarySubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractHungarySubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.HungarySubjectCurriculum, __result__)
+    ) -> stream_types.IPCOReport:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIPCOReport", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IPCOReport, __result__)
 
-    def ExtractIcelandHealthGuidance(
+    def ExtractIPTDecision(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.IcelandHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIcelandHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.IcelandHealthGuidance, __result__)
+    ) -> stream_types.IPTDecision:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIPTDecision", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IPTDecision, __result__)
 
-    def ExtractIcelandStatute(
+    def ExtractISCReport(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.IcelandStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIcelandStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.IcelandStatute, __result__)
-
-    def ExtractIcelandSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.IcelandSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIcelandSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.IcelandSubjectCurriculum, __result__)
+    ) -> stream_types.ISCReport:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractISCReport", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.ISCReport, __result__)
 
     def ExtractIdentityDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5485,23 +4237,47 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractImagePrompt", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ImagePromptSpec, __result__)
 
-    def ExtractIndiaEducationDocument(
+    def ExtractIntelligenceCybersecurityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.IndiaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIndiaEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.IndiaEducationDocument, __result__)
+    ) -> types.IntelligenceCybersecurityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIntelligenceCybersecurityDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(types.IntelligenceCybersecurityDossier, __result__)
 
-    def ExtractIndiaLawDocument(
+    def ExtractInvestigatoryPowersBillEvidence(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.IndiaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIndiaLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.IndiaLawDocument, __result__)
+    ) -> stream_types.InvestigatoryPowersBillEvidence:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractInvestigatoryPowersBillEvidence", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.InvestigatoryPowersBillEvidence, __result__)
 
-    def ExtractIndiaMedicineDocument(
+    def ExtractIrelandJCCBADescriptor(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.IndiaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIndiaMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.IndiaMedicineDocument, __result__)
+    ) -> stream_types.IEJCCBASpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCCBADescriptor", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IEJCCBASpec, __result__)
+
+    def ExtractIrelandJCExamPaper(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.IEJCExamPaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCExamPaper", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IEJCExamPaper, __result__)
+
+    def ExtractIrelandJCShortCourse(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.IEJCShortCourseSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCShortCourse", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IEJCShortCourseSpec, __result__)
+
+    def ExtractIrelandJCSyllabus(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.IEJCCurriculumSyllabus:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandJCSyllabus", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IEJCCurriculumSyllabus, __result__)
+
+    def ExtractIrelandPrimaryCurriculumSpec(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.IEPrimaryCurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIrelandPrimaryCurriculumSpec", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IEPrimaryCurriculumSpec, __result__)
 
     def ExtractIrishCopula(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5527,35 +4303,23 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIsleOfManLawDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.IsleOfManLawDocument, __result__)
 
-    def ExtractIsleOfManSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.IMSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIsleOfManSubjectSpec", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.IMSubjectSpec, __result__)
-
     def ExtractIsleOfManSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.IsleOfManSyllabusSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractIsleOfManSyllabus", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.IsleOfManSyllabusSpec, __result__)
 
-    def ExtractItalyEducationDocument(
+    def ExtractJDPDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ItalyEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractItalyEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ItalyEducationDocument, __result__)
+    ) -> stream_types.JDPDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractJDPDoctrine", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.JDPDoctrinePublication, __result__)
 
-    def ExtractItalyLawDocument(
+    def ExtractJSPDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ItalyLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractItalyLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ItalyLawDocument, __result__)
-
-    def ExtractItalyMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ItalyMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractItalyMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ItalyMedicineDocument, __result__)
+    ) -> stream_types.JSPDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractJSPDoctrine", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.JSPDoctrinePublication, __result__)
 
     def ExtractJerseyEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5629,24 +4393,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKeyCompetencies", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.NCCAKeyCompetencyRootPdf"], __result__)
 
-    def ExtractKosovoHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.KosovoHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKosovoHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.KosovoHealthGuidance, __result__)
-
-    def ExtractKosovoStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.KosovoStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKosovoStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.KosovoStatute, __result__)
-
-    def ExtractKosovoSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.KosovoSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractKosovoSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.KosovoSubjectCurriculum, __result__)
-
     def ExtractLC6Syllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.LCSyllabus:
@@ -5658,24 +4404,6 @@ class LlmStreamParser:
     ) -> stream_types.LCTopicExtraction:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLCTopicExtraction", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCTopicExtraction, __result__)
-
-    def ExtractLatviaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LatviaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLatviaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LatviaHealthGuidance, __result__)
-
-    def ExtractLatviaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LatviaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLatviaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LatviaStatute, __result__)
-
-    def ExtractLatviaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LatviaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLatviaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LatviaSubjectCurriculum, __result__)
 
     def ExtractLeabharlannDoc(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5689,12 +4417,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLearningOutcomeRelationships", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.RelationshipExtractionResult, __result__)
 
-    def ExtractLeavingCertSyllabus(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LeavingCertSyllabus:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLeavingCertSyllabus", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LeavingCertSyllabus, __result__)
-
     def ExtractLegalAidForm(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.LegalAidForm:
@@ -5707,95 +4429,29 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLegalAidPage", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LegalAidPage, __result__)
 
-    def ExtractLiechtensteinHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LiechtensteinHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLiechtensteinHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LiechtensteinHealthGuidance, __result__)
-
-    def ExtractLiechtensteinStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LiechtensteinStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLiechtensteinStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LiechtensteinStatute, __result__)
-
-    def ExtractLiechtensteinSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LiechtensteinSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLiechtensteinSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LiechtensteinSubjectCurriculum, __result__)
-
     def ExtractLinkedInProfile(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.LinkedInProfile:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLinkedInProfile", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LinkedInProfile, __result__)
 
-    def ExtractLithuaniaHealthGuidance(
+    def ExtractMETPressRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LithuaniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLithuaniaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LithuaniaHealthGuidance, __result__)
+    ) -> stream_types.METPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMETPressRelease", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.METPressRelease, __result__)
 
-    def ExtractLithuaniaStatute(
+    def ExtractMODPressRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LithuaniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLithuaniaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LithuaniaStatute, __result__)
-
-    def ExtractLithuaniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LithuaniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLithuaniaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LithuaniaSubjectCurriculum, __result__)
-
-    def ExtractLuxembourgHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LuxembourgHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLuxembourgHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LuxembourgHealthGuidance, __result__)
-
-    def ExtractLuxembourgStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LuxembourgStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLuxembourgStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LuxembourgStatute, __result__)
-
-    def ExtractLuxembourgSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LuxembourgSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractLuxembourgSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LuxembourgSubjectCurriculum, __result__)
-
-    def ExtractMaltaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MaltaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMaltaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MaltaHealthGuidance, __result__)
-
-    def ExtractMaltaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MaltaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMaltaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MaltaStatute, __result__)
-
-    def ExtractMaltaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MaltaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMaltaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MaltaSubjectCurriculum, __result__)
+    ) -> stream_types.MODPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMODPressRelease", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.MODPressRelease, __result__)
 
     def ExtractManxSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.VernacularSubjectSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractManxSubjectSpec", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.VernacularSubjectSpec, __result__)
-
-    def ExtractMarkingScheme(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MarkingSchemeSec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMarkingScheme", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MarkingSchemeSec, __result__)
 
     def ExtractMarkingSchemeGuideline(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5839,77 +4495,11 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMediaPowerDescriptor", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.MediaPowerDescriptor, __result__)
 
-    def ExtractMexicoEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MexicoEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMexicoEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MexicoEducationDocument, __result__)
-
-    def ExtractMexicoLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MexicoLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMexicoLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MexicoLawDocument, __result__)
-
-    def ExtractMexicoMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MexicoMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMexicoMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MexicoMedicineDocument, __result__)
-
     def ExtractModuleDescriptor(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.ModuleDescriptor:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractModuleDescriptor", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ModuleDescriptor, __result__)
-
-    def ExtractMoldovaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MoldovaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMoldovaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MoldovaHealthGuidance, __result__)
-
-    def ExtractMoldovaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MoldovaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMoldovaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MoldovaStatute, __result__)
-
-    def ExtractMoldovaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MoldovaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMoldovaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MoldovaSubjectCurriculum, __result__)
-
-    def ExtractMontenegroHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MontenegroHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontenegroHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MontenegroHealthGuidance, __result__)
-
-    def ExtractMontenegroStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MontenegroStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontenegroStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MontenegroStatute, __result__)
-
-    def ExtractMontenegroSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MontenegroSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontenegroSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MontenegroSubjectCurriculum, __result__)
-
-    def ExtractMontrealSchoolBoardDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MontrealSchoolBoardRecord:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMontrealSchoolBoardDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MontrealSchoolBoardRecord, __result__)
-
-    def ExtractMorphology(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.LinguisticToken:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractMorphology", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.LinguisticToken, __result__)
 
     def ExtractMusicMarkingScheme(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -5959,89 +4549,65 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNCCEPedagogyPrinciples", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.PedagogyOverlay, __result__)
 
+    def ExtractNCSCConfigStatus(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.NCSCConfigStatus:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNCSCConfigStatus", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.NCSCConfigStatus, __result__)
+
+    def ExtractNIGaeloideachasCurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.NIGaeloideachasSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIGaeloideachasCurriculum", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.NIGaeloideachasSpec, __result__)
+
+    def ExtractNIJustice(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.NIJusticePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIJustice", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.NIJusticePublication, __result__)
+
+    def ExtractNIKS3Curriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.NIKS3SubjectSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIKS3Curriculum", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.NIKS3SubjectSpec, __result__)
+
+    def ExtractNIPrimaryCurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.NIPrimaryCurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIPrimaryCurriculum", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.NIPrimaryCurriculumSpec, __result__)
+
+    def ExtractNIUlsterScotsResource(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.NIUlsterScotsCurriculumResource:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNIUlsterScotsResource", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.NIUlsterScotsCurriculumResource, __result__)
+
     def ExtractNaionraListing(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["stream_types.Naionra"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNaionraListing", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.Naionra"], __result__)
 
-    def ExtractNationJurisdictionMetadata(
+    def ExtractNarrativeContext(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NationJurisdictionMetadata:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNationJurisdictionMetadata", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NationJurisdictionMetadata, __result__)
+    ) -> stream_types.NarrativeContext:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNarrativeContext", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.NarrativeContext, __result__)
 
-    def ExtractNetherlandsHealthGuidance(
+    def ExtractNiPoliticalAccountabilityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NetherlandsHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNetherlandsHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NetherlandsHealthGuidance, __result__)
-
-    def ExtractNetherlandsStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NetherlandsStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNetherlandsStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NetherlandsStatute, __result__)
-
-    def ExtractNetherlandsSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NetherlandsSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNetherlandsSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NetherlandsSubjectCurriculum, __result__)
-
-    def ExtractNewZealandEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NewZealandEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNewZealandEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NewZealandEducationDocument, __result__)
-
-    def ExtractNewZealandLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NewZealandLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNewZealandLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NewZealandLawDocument, __result__)
-
-    def ExtractNewZealandMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NewZealandMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNewZealandMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NewZealandMedicineDocument, __result__)
-
-    def ExtractNigerianFederalCurriculumSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NigerianFederalCurriculumSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNigerianFederalCurriculumSpec", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NigerianFederalCurriculumSpec, __result__)
-
-    def ExtractNigerianStateCurriculumSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NigerianStateCurriculumSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNigerianStateCurriculumSpec", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NigerianStateCurriculumSpec, __result__)
+    ) -> types.NiPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNiPoliticalAccountabilityDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(types.NiPoliticalAccountabilityDossier, __result__)
 
     def ExtractNonlinearSystemRecords(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List["stream_types.NonlinearSystemRecord"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNonlinearSystemRecords", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.NonlinearSystemRecord"], __result__)
-
-    def ExtractNorthMacedoniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NorthMacedoniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthMacedoniaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NorthMacedoniaHealthGuidance, __result__)
-
-    def ExtractNorthMacedoniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NorthMacedoniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthMacedoniaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NorthMacedoniaStatute, __result__)
-
-    def ExtractNorthMacedoniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NorthMacedoniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthMacedoniaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NorthMacedoniaSubjectCurriculum, __result__)
 
     def ExtractNorthernIrelandEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6066,30 +4632,6 @@ class LlmStreamParser:
     ) -> stream_types.NorthernIrelandMedicineDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthernIrelandMedicineDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.NorthernIrelandMedicineDocument, __result__)
-
-    def ExtractNorthernIrelandSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NISubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorthernIrelandSubjectSpec", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NISubjectSpec, __result__)
-
-    def ExtractNorwayHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NorwayHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorwayHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NorwayHealthGuidance, __result__)
-
-    def ExtractNorwayStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NorwayStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorwayStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NorwayStatute, __result__)
-
-    def ExtractNorwaySubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.NorwaySubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractNorwaySubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.NorwaySubjectCurriculum, __result__)
 
     def ExtractNounDeclension(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6121,11 +4663,23 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractOnlineLearningPedagogy", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.PedagogySet, __result__)
 
+    def ExtractPDFReference(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.PDFReference:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPDFReference", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.PDFReference, __result__)
+
     def ExtractPIABPage(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.PIABPage:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPIABPage", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.PIABPage, __result__)
+
+    def ExtractPSNIPressRelease(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.PSNIPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPSNIPressRelease", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.PSNIPressRelease, __result__)
 
     def ExtractPackageRelease(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6133,11 +4687,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPackageRelease", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.PackageRelease, __result__)
 
-    def ExtractPastPaper(
+    def ExtractPaletteHeuristic(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.PastPaper:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPastPaper", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PastPaper, __result__)
+    ) -> stream_types.SourcePalette:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPaletteHeuristic", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.SourcePalette, __result__)
+
+    def ExtractPartyPressRelease(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.PartyPressRelease:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPartyPressRelease", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.PartyPressRelease, __result__)
 
     def ExtractPersonEntities(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6169,41 +4729,23 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPlacenameEtymology", llm_response=llm_response, mode="stream")
         return typing.cast(str, __result__)
 
-    def ExtractPolandEducationDocument(
+    def ExtractPolicingBoardReport(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.PolandEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolandEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PolandEducationDocument, __result__)
+    ) -> stream_types.PolicingBoardReport:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolicingBoardReport", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.PolicingBoardReport, __result__)
 
-    def ExtractPolandLawDocument(
+    def ExtractPoliticianFromPDF(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.PolandLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolandLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PolandLawDocument, __result__)
+    ) -> typing.List["stream_types.Politician"]:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPoliticianFromPDF", llm_response=llm_response, mode="stream")
+        return typing.cast(typing.List["stream_types.Politician"], __result__)
 
-    def ExtractPolandMedicineDocument(
+    def ExtractPoliticianFromWebPage(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.PolandMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPolandMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PolandMedicineDocument, __result__)
-
-    def ExtractPortugalHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.PortugalHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPortugalHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PortugalHealthGuidance, __result__)
-
-    def ExtractPortugalStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.PortugalStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPortugalStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PortugalStatute, __result__)
-
-    def ExtractPortugalSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.PortugalSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPortugalSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.PortugalSubjectCurriculum, __result__)
+    ) -> stream_types.Politician:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractPoliticianFromWebPage", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.Politician, __result__)
 
     def ExtractPossession(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6289,11 +4831,11 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractQQIFetAwards", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.QqiFetAward"], __result__)
 
-    def ExtractQuebecEducationDocument(
+    def ExtractRAFDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.QuebecEducationBilingualRecord:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractQuebecEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.QuebecEducationBilingualRecord, __result__)
+    ) -> stream_types.RAFDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRAFDoctrine", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.RAFDoctrinePublication, __result__)
 
     def ExtractReadingList(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6307,6 +4849,18 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractReference", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.Reference"], __result__)
 
+    def ExtractReformUkDevolvedDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ReformUkDevolvedDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractReformUkDevolvedDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(types.ReformUkDevolvedDossier, __result__)
+
+    def ExtractReformUkDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.ReformUkDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractReformUkDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.ReformUkDossier, __result__)
+
     def ExtractResearchGateProfile(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.ResearchGateProfile:
@@ -6319,23 +4873,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractResearchGatePublication", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ResearchGatePublication, __result__)
 
-    def ExtractRomaniaHealthGuidance(
+    def ExtractRoiPoliticalAccountabilityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.RomaniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRomaniaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.RomaniaHealthGuidance, __result__)
+    ) -> types.RoiPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRoiPoliticalAccountabilityDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(types.RoiPoliticalAccountabilityDossier, __result__)
 
-    def ExtractRomaniaStatute(
+    def ExtractRoyalNavyDoctrine(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.RomaniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRomaniaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.RomaniaStatute, __result__)
-
-    def ExtractRomaniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.RomaniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRomaniaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.RomaniaSubjectCurriculum, __result__)
+    ) -> stream_types.RoyalNavyDoctrinePublication:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRoyalNavyDoctrine", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.RoyalNavyDoctrinePublication, __result__)
 
     def ExtractSCRAdvisory(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6349,11 +4897,29 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSOLASCourse", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.SOLASCourse, __result__)
 
+    def ExtractScotlandCfECurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.ScotlandCfECurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandCfECurriculum", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.ScotlandCfECurriculumSpec, __result__)
+
     def ExtractScotlandEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.ScotlandEducationDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandEducationDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ScotlandEducationDocument, __result__)
+
+    def ExtractScotlandExamPaper(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.SQAExamPaper:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandExamPaper", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.SQAExamPaper, __result__)
+
+    def ExtractScotlandGMECurriculum(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.ScotlandGMECurriculumSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandGMECurriculum", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.ScotlandGMECurriculumSpec, __result__)
 
     def ExtractScotlandLawDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6361,17 +4927,23 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandLawDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ScotlandLawDocument, __result__)
 
+    def ExtractScotlandMarkingInstructions(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.SQAMarkingInstructions:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandMarkingInstructions", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.SQAMarkingInstructions, __result__)
+
     def ExtractScotlandMedicineDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.ScotlandMedicineDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandMedicineDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ScotlandMedicineDocument, __result__)
 
-    def ExtractScotlandSubjectSpec(
+    def ExtractScotlandScotsLanguageSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SCSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandSubjectSpec", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SCSubjectSpec, __result__)
+    ) -> stream_types.ScotlandScotsLanguageSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScotlandScotsLanguageSpec", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.ScotlandScotsLanguageSpec, __result__)
 
     def ExtractScotlandSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6385,29 +4957,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScottishGaelicSubjectSpec", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.VernacularSubjectSpec, __result__)
 
+    def ExtractScottishPoliticalAccountabilityDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ScottishPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractScottishPoliticalAccountabilityDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(types.ScottishPoliticalAccountabilityDossier, __result__)
+
     def ExtractSeniorCycleSpecFromUrl(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.SubjectRubric:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSeniorCycleSpecFromUrl", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.SubjectRubric, __result__)
-
-    def ExtractSerbiaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SerbiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSerbiaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SerbiaHealthGuidance, __result__)
-
-    def ExtractSerbiaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SerbiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSerbiaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SerbiaStatute, __result__)
-
-    def ExtractSerbiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SerbiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSerbiaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SerbiaSubjectCurriculum, __result__)
 
     def ExtractShortCourse(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6427,77 +4987,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSkillsFromOutcome", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.SkillExtractionResult, __result__)
 
-    def ExtractSlovakiaHealthGuidance(
+    def ExtractSourcePalette(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SlovakiaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSlovakiaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SlovakiaHealthGuidance, __result__)
+    ) -> stream_types.SourcePalette:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSourcePalette", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.SourcePalette, __result__)
 
-    def ExtractSlovakiaStatute(
+    def ExtractSourcePolicy(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SlovakiaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSlovakiaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SlovakiaStatute, __result__)
-
-    def ExtractSlovakiaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SlovakiaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSlovakiaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SlovakiaSubjectCurriculum, __result__)
-
-    def ExtractSloveniaHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SloveniaHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSloveniaHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SloveniaHealthGuidance, __result__)
-
-    def ExtractSloveniaStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SloveniaStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSloveniaStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SloveniaStatute, __result__)
-
-    def ExtractSloveniaSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SloveniaSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSloveniaSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SloveniaSubjectCurriculum, __result__)
-
-    def ExtractSouthAfricaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SouthAfricaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSouthAfricaEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SouthAfricaEducationDocument, __result__)
-
-    def ExtractSouthAfricaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SouthAfricaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSouthAfricaLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SouthAfricaLawDocument, __result__)
-
-    def ExtractSouthAfricaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SouthAfricaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSouthAfricaMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SouthAfricaMedicineDocument, __result__)
-
-    def ExtractSpainEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SpainEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSpainEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SpainEducationDocument, __result__)
-
-    def ExtractSpainLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SpainLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSpainLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SpainLawDocument, __result__)
-
-    def ExtractSpainMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SpainMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSpainMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SpainMedicineDocument, __result__)
+    ) -> stream_types.SourcePolicy:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSourcePolicy", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.SourcePolicy, __result__)
 
     def ExtractSpeakerLineup(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6517,6 +5017,18 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStatistics", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.StatisticRecord"], __result__)
 
+    def ExtractStatuteReference(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.IrishStatuteReference:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStatuteReference", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.IrishStatuteReference, __result__)
+
+    def ExtractStopAndSearchRecord(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.StopAndSearchRecord:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStopAndSearchRecord", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.StopAndSearchRecord, __result__)
+
     def ExtractStory(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.StoryExtraction:
@@ -6534,6 +5046,12 @@ class LlmStreamParser:
     ) -> typing.List[str]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStrandGaStatement", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List[str], __result__)
+
+    def ExtractStroomLog(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.StroomLog:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractStroomLog", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.StroomLog, __result__)
 
     def ExtractStudentAnswerScript(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6577,53 +5095,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSupernaturalEntities", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.SupernaturalEntity"], __result__)
 
-    def ExtractSwedenHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SwedenHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwedenHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SwedenHealthGuidance, __result__)
-
-    def ExtractSwedenStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SwedenStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwedenStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SwedenStatute, __result__)
-
-    def ExtractSwedenSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SwedenSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwedenSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SwedenSubjectCurriculum, __result__)
-
-    def ExtractSwitzerlandHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SwitzerlandHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwitzerlandHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SwitzerlandHealthGuidance, __result__)
-
-    def ExtractSwitzerlandStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SwitzerlandStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwitzerlandStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SwitzerlandStatute, __result__)
-
-    def ExtractSwitzerlandSubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SwitzerlandSubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSwitzerlandSubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SwitzerlandSubjectCurriculum, __result__)
-
     def ExtractSyllabusDiagram(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.LCSyllabusDiagram:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSyllabusDiagram", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCSyllabusDiagram, __result__)
 
-    def ExtractSyllabusStructure(
+    def ExtractTRLAssessment(
         self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.SyllabusStructure:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractSyllabusStructure", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.SyllabusStructure, __result__)
+    ) -> stream_types.TRLAssessment:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTRLAssessment", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.TRLAssessment, __result__)
 
     def ExtractTalesListing(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6673,65 +5155,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTuInfo", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.TU, __result__)
 
-    def ExtractTurkeyHealthGuidance(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.TurkeyHealthGuidance:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTurkeyHealthGuidance", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.TurkeyHealthGuidance, __result__)
-
-    def ExtractTurkeyStatute(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.TurkeyStatute:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTurkeyStatute", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.TurkeyStatute, __result__)
-
-    def ExtractTurkeySubjectCurriculum(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.TurkeySubjectCurriculum:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractTurkeySubjectCurriculum", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.TurkeySubjectCurriculum, __result__)
-
     def ExtractUKQualSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.UKQualificationSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUKQualSpec", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.UKQualificationSpec, __result__)
 
-    def ExtractUS_US_CAEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.US_US_CAEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUS_US_CAEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.US_US_CAEducationDocument, __result__)
-
-    def ExtractUS_US_CALawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.US_US_CALawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUS_US_CALawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.US_US_CALawDocument, __result__)
-
-    def ExtractUS_US_CAMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.US_US_CAMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUS_US_CAMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.US_US_CAMedicineDocument, __result__)
-
     def ExtractUkraineEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.UkraineEducationDocument:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUkraineEducationDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.UkraineEducationDocument, __result__)
-
-    def ExtractUkraineLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.UkraineLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUkraineLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.UkraineLawDocument, __result__)
-
-    def ExtractUkraineMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.UkraineMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUkraineMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.UkraineMedicineDocument, __result__)
 
     def ExtractUlsterScotsSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6799,24 +5233,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractUoGTopicList", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.UoGTopic"], __result__)
 
-    def ExtractVenezuelaEducationDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.VenezuelaEducationDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVenezuelaEducationDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.VenezuelaEducationDocument, __result__)
-
-    def ExtractVenezuelaLawDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.VenezuelaLawDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVenezuelaLawDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.VenezuelaLawDocument, __result__)
-
-    def ExtractVenezuelaMedicineDocument(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.VenezuelaMedicineDocument:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVenezuelaMedicineDocument", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.VenezuelaMedicineDocument, __result__)
-
     def ExtractVerbConjugation(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.VerbConjugation:
@@ -6834,6 +5250,12 @@ class LlmStreamParser:
     ) -> stream_types.VocabularySet:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractVocabulary", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.VocabularySet, __result__)
+
+    def ExtractWalesCfWSpec(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.WalesCfWSpec:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesCfWSpec", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.WalesCfWSpec, __result__)
 
     def ExtractWalesEducationDocument(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6853,17 +5275,17 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesMedicineDocument", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.WalesMedicineDocument, __result__)
 
-    def ExtractWalesSubjectSpec(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.WLSubjectSpec:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesSubjectSpec", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.WLSubjectSpec, __result__)
-
     def ExtractWalesSyllabus(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.WalesSyllabusSpec:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWalesSyllabus", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.WalesSyllabusSpec, __result__)
+
+    def ExtractWelshLondonPoliticalAccountabilityDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.WelshLondonPoliticalAccountabilityDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractWelshLondonPoliticalAccountabilityDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(types.WelshLondonPoliticalAccountabilityDossier, __result__)
 
     def ExtractWelshSubjectSpec(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -6901,24 +5323,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="FindFolkloreUsage", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.TearmaFolkloreLink, __result__)
 
-    def GaeilgeWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GaeilgeWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GaeilgeWebExamPaperDiscussion", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GaeilgeWebExamPaperDiscussionResponse, __result__)
-
-    def GaeilgeWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GaeilgeWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GaeilgeWebMarkingSchemeExplanation", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GaeilgeWebMarkingSchemeExplanationResponse, __result__)
-
-    def GaeilgeWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GaeilgeWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GaeilgeWebStudyPlan", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GaeilgeWebStudyPlanResponse, __result__)
-
     def GenerateAdaptiveAssessment(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.AdaptiveAssessment:
@@ -6948,12 +5352,6 @@ class LlmStreamParser:
     ) -> stream_types.CelticAssetRecord:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateBretonAsset", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.CelticAssetRecord, __result__)
-
-    def GenerateCognateVocabulary(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.List["stream_types.CognateSet"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateCognateVocabulary", llm_response=llm_response, mode="stream")
-        return typing.cast(typing.List["stream_types.CognateSet"], __result__)
 
     def GenerateCornishAsset(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -7117,24 +5515,6 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GenerateWelshAsset", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.CelticAssetRecord, __result__)
 
-    def GeographyWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeographyWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GeographyWebExamPaperDiscussion", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeographyWebExamPaperDiscussionResponse, __result__)
-
-    def GeographyWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeographyWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GeographyWebMarkingSchemeExplanation", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeographyWebMarkingSchemeExplanationResponse, __result__)
-
-    def GeographyWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeographyWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GeographyWebStudyPlan", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeographyWebStudyPlanResponse, __result__)
-
     def GetEiraicTreasures(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.EiraicTreasures:
@@ -7182,60 +5562,6 @@ class LlmStreamParser:
     ) -> typing.List["stream_types.Subject"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GetSubjectList", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.Subject"], __result__)
-
-    def GradeChemistryResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ChemistryGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeChemistryResponse", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ChemistryGrade, __result__)
-
-    def GradeComputerScienceResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.ComputerScienceGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeComputerScienceResponse", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.ComputerScienceGrade, __result__)
-
-    def GradeEnglishResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.EnglishGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeEnglishResponse", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.EnglishGrade, __result__)
-
-    def GradeGaeilgeResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GaeilgeGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeGaeilgeResponse", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GaeilgeGrade, __result__)
-
-    def GradeGeographyResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.GeographyGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeGeographyResponse", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.GeographyGrade, __result__)
-
-    def GradeMathematicsResponse(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MathematicsGrade:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GradeMathematicsResponse", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MathematicsGrade, __result__)
-
-    def IdentifyCognates(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.CognateSet:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyCognates", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.CognateSet, __result__)
-
-    def IdentifyDialect(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> types.IrishDialectArchive:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyDialect", llm_response=llm_response, mode="stream")
-        return typing.cast(types.IrishDialectArchive, __result__)
-
-    def IdentifyFalseFriends(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> typing.Optional["stream_types.FalseFriend"]:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyFalseFriends", llm_response=llm_response, mode="stream")
-        return typing.cast(typing.Optional["stream_types.FalseFriend"], __result__)
 
     def IdentifyMorphologicalClass(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -7291,6 +5617,18 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="LinkTermToPlacenames", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List[int], __result__)
 
+    def LitigationDomainExtractor(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="LitigationDomainExtractor", llm_response=llm_response, mode="stream")
+        return typing.cast(str, __result__)
+
+    def LitigationStageExtractor(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> str:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="LitigationStageExtractor", llm_response=llm_response, mode="stream")
+        return typing.cast(str, __result__)
+
     def MapLevelEquivalence(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> typing.List[types.NationEducationLevel]:
@@ -7308,24 +5646,6 @@ class LlmStreamParser:
     ) -> typing.Dict[str, typing.List[str]]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MapUoGExamQuestionsToLOs", llm_response=llm_response, mode="stream")
         return typing.cast(typing.Dict[str, typing.List[str]], __result__)
-
-    def MathematicsWebExamPaperDiscussion(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MathematicsWebExamPaperDiscussionResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MathematicsWebExamPaperDiscussion", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MathematicsWebExamPaperDiscussionResponse, __result__)
-
-    def MathematicsWebMarkingSchemeExplanation(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MathematicsWebMarkingSchemeExplanationResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MathematicsWebMarkingSchemeExplanation", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MathematicsWebMarkingSchemeExplanationResponse, __result__)
-
-    def MathematicsWebStudyPlan(
-        self, llm_response: str, baml_options: BamlCallOptions = {},
-    ) -> stream_types.MathematicsWebStudyPlanResponse:
-        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="MathematicsWebStudyPlan", llm_response=llm_response, mode="stream")
-        return typing.cast(stream_types.MathematicsWebStudyPlanResponse, __result__)
 
     def MergeProfiles(
         self, llm_response: str, baml_options: BamlCallOptions = {},

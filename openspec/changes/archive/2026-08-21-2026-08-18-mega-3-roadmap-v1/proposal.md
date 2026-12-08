@@ -78,7 +78,7 @@ Documents the 5-step rollout + the 4-stage plane + the -25,799 LOC dedup target.
 - 60 integration sub-tasks (IS-1.1 to IS-6.6)
 - 4 stage Marimo dashboards (~600 LOC new, replaces ~1,200 LOC)
 - `notebooks/_shared/_pep723_template.py` (-5,500 LOC duplicate headers)
-- `notebooks/_shared/biiep_v3_dashboard_v2.py` (-4,200 LOC tier dashboards)
+- `notebooks/_shared/biep_v3_dashboard_v2.py` (-4,200 LOC tier dashboards)
 - **Net savings this step: -6,066 LOC**
 
 ## Net Combined Forecast

@@ -172,7 +172,7 @@ def create_repo_embedding_flow():
     return repo_embedding_flow
 
 
-@cocoindex.op.function(behavior_version=1)
+# CocoIndex v1 plain helper (migrated from v0 op.function)
 def _treesitter_chunk_transform(
     content: str,
     file_path: str,

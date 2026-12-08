@@ -11,7 +11,7 @@ change (spec delta on `british-isles-education-pipeline-v3`):
       (in-memory dedup with a 1-minute rolling window)
    3. Materialises a per-document `ocr_extraction/<document_id>`
       asset on receipt of a new event
-   4. Triggers the downstream `biiep_v3_<jurisdiction>_materialize`
+   4. Triggers the downstream `biep_v3_<jurisdiction>_materialize`
       asset chain (per the existing BIEP v3 ingestion DAG)
    5. Emits an OpenTelemetry span tagged with
       `dagster.sensor=ocr_completion, dagster.document_id=<doc-abc>`
@@ -167,14 +167,14 @@ def ocr_completion_sensor(context: SensorEvaluationContext) -> SensorResult:
         )
         # Trigger downstream BIEP v3 chain (1 materialisation per downstream asset)
         # The actual asset names depend on the jurisdiction; we materialise
-        # the umbrella `biiep_v3_<jurisdiction>_materialize` asset for the
+        # the umbrella `biep_v3_<jurisdiction>_materialize` asset for the
         # jurisdiction inferred from the document_id prefix (or the default
-        # `biiep_v3_ireland_lc5_materialize`).
+        # `biep_v3_ireland_lc5_materialize`).
         jurisdiction = _infer_jurisdiction(document_id)
         if jurisdiction:
             asset_materializations.append(
                 AssetMaterialization(
-                    asset_key=AssetKey([f"biiep_v3_{jurisdiction}_materialize"]),
+                    asset_key=AssetKey([f"biep_v3_{jurisdiction}_materialize"]),
                     description=(
                         f"Downstream trigger: BIEP v3 {jurisdiction} materialization "
                         f"(OCR completion for {document_id})"

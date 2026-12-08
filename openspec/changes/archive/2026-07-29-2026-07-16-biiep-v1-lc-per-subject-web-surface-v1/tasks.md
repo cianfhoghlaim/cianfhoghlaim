@@ -91,7 +91,7 @@ Total: 6 per-subject BAML backend files.
 - [x] 6.3 `specs/agentic-frontend-frameworks/spec.md` — MODIFIED:
       add 1 ADDED Requirement "Per-subject Convex + TanStack
       interactive web surface shipped for the 6 BIEP v1 LC subjects"
-- [x] 6.4 Run `openspec validate 2026-07-16-biiep-v1-lc-per-subject-web-surface-v1 --strict`
+- [x] 6.4 Run `openspec validate 2026-07-16-biep-v1-lc-per-subject-web-surface-v1 --strict`
 
 ## Step 7 — Commit + push (5 min)
 

@@ -21,7 +21,7 @@ is to replace `/` with `_`.
 ## Migration script
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 
 # Find all group_name= decorators with slashes
 grep -rnE 'group_name="[^"]*/' orchestration/ --include="*.py"

@@ -8,7 +8,7 @@ This is the canonical surface that the ``image_generation_agent``'s
    metadata) from the agent.
 2. Embeds the asset prompt + metadata via the shared BAAI/bge-m3
    embedder.
-3. Mounts a LanceDB target table ``cianhoghlaim.media.image_gen_chunks``.
+3. Mounts a LanceDB target table ``cianfhoghlaim.media.image_gen_chunks``.
 4. Declares a vector index on the ``embedding`` column.
 
 The flow conforms to the canonical R1–R4 conformance contract:
@@ -25,6 +25,7 @@ Reference:
     specs/image-generation-agent/spec.md
 """
 from __future__ import annotations
+import hashlib
 
 import os
 import pathlib
@@ -156,7 +157,7 @@ class ImageGenAsset:
 if COCOINDEX_AVAILABLE:
     target_table = lancedb.mount_table_target(  # type: ignore[union-attr]
         LANCE_DB,
-        "cianhoghlaim.media.image_gen_chunks",
+        "cianfhoghlaim.media.image_gen_chunks",
         schema=ImageGenAsset,
     )
 

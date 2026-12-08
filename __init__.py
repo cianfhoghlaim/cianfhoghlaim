@@ -45,7 +45,9 @@ NOTE: Source schema layout is provisional — refactor after Plan 1 informs best
 CocoIndex + DLT + DuckDB + DuckLake + Lance patterns.
 """
 
-__version__ = "0.1.0"
+__path__ = __import__("pkgutil").extend_path(__path__, __name__)
+
+__version__ = "0.4.0"
 __plan__ = "v4-consolidation (Plan 1: Ireland + leabharlann active)"
 __openspec_change__ = "2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4"
 __active_nations__ = ("ie", "en", "ni", "wls", "sct", "iom")  # 6 active; +2 legacy (jey, ggy)

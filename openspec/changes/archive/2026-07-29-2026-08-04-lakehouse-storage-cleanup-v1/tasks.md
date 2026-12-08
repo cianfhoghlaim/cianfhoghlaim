@@ -7,7 +7,7 @@
 
 ## Stage 1 — Smoke-test the 3 lakehouse services (closes #89)
 
-- [ ] `cd /Users/cianmacandeisigh/dev/kings_college_galway/bonnegar`
+- [ ] `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonnegar`
 - [ ] `docker compose -f stacks/lakehouse/compose.yaml up -d`
 - [ ] `curl -s http://localhost:3018/api/v1/health | jq .` (Nimtable)
 - [ ] `curl -s http://localhost:3901/v1/databases | jq .` (Olake)

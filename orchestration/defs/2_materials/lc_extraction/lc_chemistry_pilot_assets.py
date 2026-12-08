@@ -157,7 +157,7 @@ LOADER_TAIL_CHARS = 2000
         "(§5.5); does NOT replace lc5_chemistry_ingested."
     ),
 )
-def lc_chem_pilot_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def lc_chem_pilot_ingested(context) -> dict[str, Any]:
     """Layer 1 — filesystem scan of the chemistry pilot cohort."""
     try:
         from dlt_sources.filesystem.leaving_cert_source import lc5_documents
@@ -216,7 +216,7 @@ def lc_chem_pilot_ingested(context: AssetExecutionContext) -> dict[str, Any]:
         "never raises) when BAML or API keys are unavailable."
     ),
 )
-def lc_chem_pilot_cross_checked(context: AssetExecutionContext) -> dict[str, Any]:
+def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
     """Layer 2 — MiniMax-primary / Qwen-secondary cross-check runs.
 
     The PRIMARY result is canonical. The Qwen secondary is expected to
@@ -413,7 +413,7 @@ def lc_chem_pilot_cross_checked(context: AssetExecutionContext) -> dict[str, Any
         "unavailable during extraction')."
     ),
 )
-def lc_chem_pilot_loaded(context: AssetExecutionContext) -> dict[str, Any]:
+def lc_chem_pilot_loaded(context) -> dict[str, Any]:
     """Layer 2 — run the Phase 2c loader subprocess and verify its exit."""
     command = [sys.executable, str(LOADER_SCRIPT)]
     context.log.info("lc_chem_pilot_loaded: running %s", " ".join(command))

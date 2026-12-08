@@ -84,7 +84,7 @@ The evaluation sub-package contains the RAGAS evaluation pipeline:
 
 - `run_evaluation.py` — the run_evaluation driver
 - `ragas_pipeline.py` — the RAGAS evaluation pipeline
-- `ragas_biiep_ensemble.py` (187 lines) — the RAGAS BIEP ensemble
+- `ragas_biep_ensemble.py` (187 lines) — the RAGAS BIEP ensemble
 - `compare.py` — the comparison tool
 - `__init__.py` (11 lines) — the canonical exports
 

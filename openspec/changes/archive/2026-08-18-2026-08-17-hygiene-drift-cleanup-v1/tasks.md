@@ -10,7 +10,7 @@
 - [ ] **P1.6** Verify `orchestration/sensors/jobs.py:1-23` exports 8 `define_asset_job` instances; create `scripts/dagster_sensor_job_coverage_lint.py` (~30 LOC)
 - [ ] **P1.7** Add `[tasks."lint:dagster:sensor-job-coverage"]` in `mise.toml` pointing at the new lint script
 - [ ] **P1.8** Wire BAML `Collector` API at `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py:_run_path_baml()` so MLflow observability fires (per A6 verification)
-- [ ] **P1.9** Run `dagster asset materialize --select biiep_ocr_ensemble` against a real Ireland LC PDF; confirm `rows_landed > 0`
+- [ ] **P1.9** Run `dagster asset materialize --select biep_ocr_ensemble` against a real Ireland LC PDF; confirm `rows_landed > 0`
 
 ## Phase 2 — Library upgrade + pattern adoption (10 tasks, ~1 day)
 

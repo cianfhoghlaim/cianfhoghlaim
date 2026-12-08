@@ -10,6 +10,7 @@ Phase 2 (stubbed): Hermes Agent computer-use controls the play; daemon
    is invoked via the same JSON-RPC socket.
 """
 from __future__ import annotations
+from typing import Any
 
 import json
 import os

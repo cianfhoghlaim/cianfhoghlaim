@@ -4,6 +4,7 @@
 The DLT sync loop surface orchestrates the 5-layer sync contract across the Cianfhoghlaim monorepo. It defines 8 invariants: Layer 1 (sync:dlt-drift) detects drift between pinned DLT sources and the registered DLT registry, Layer 2 (sync:dlt-ccc) indexes DLT source metadata into the CCC semantic index, Layer 3 (sync:dlt-cognee) ingests DLT metadata into the Cognee cluster, Layer 4 (sync:dlt-test) runs the DLT contract tests, Layer 5 (sync:dlt-lint) validates DTL files against ruff + the BAML registry, the orchestrator (sync:dlt) runs all 5 layers in topological order, the staleness detection on the CCC index, and the per-jurisdiction drift report.
 
 ## Requirements
+
 ### Requirement: Layer 1 - sync:dlt-drift
 
 The system SHALL provide a `bash scripts/sync/dlt-drift.sh` task
@@ -118,3 +119,25 @@ The system MUST complete the BIEP Ireland LC pipeline (against the 80 /leaving_c
 - **THEN** total wall-clock MUST be <30s (vs the 76s baseline on 1.28.x)
 - **AND** the loaded row count MUST remain exactly 80 (no semantic drift)
 
+### Requirement: dlt-1-30-tasks
+
+The `data:dlt:*` task namespace SHALL expose DLT 1.30+ features via 3
+new tasks. Per the `2026-08-23-data-dlt-1-30-features-v1` change.
+
+#### Scenario: data:dlt:refresh exists and uses the refresh write_disposition
+
+- **WHEN** `mise run data:dlt:refresh -- <pipeline_name>` runs
+- **THEN** the command MUST invoke `dlt pipeline <pipeline_name> refresh`
+- **AND** the command MUST exit 0 on success or 1 on failure
+
+#### Scenario: data:dlt:hub:install adds the dlthub plugin
+
+- **WHEN** `mise run data:dlt:hub:install` runs
+- **THEN** it MUST run `uv add dlt[hub]` (or equivalent)
+- **AND** the plugin MUST be available in the current venv
+
+#### Scenario: data:dlt:hub:deploy scaffolds a deployment manifest
+
+- **WHEN** `mise run data:dlt:hub:deploy -- <pipeline> <destination>` runs
+- **THEN** it MUST invoke `dlt deploy <pipeline> <destination>`
+- **AND** a deployment manifest MUST be created (or surfaced for review)

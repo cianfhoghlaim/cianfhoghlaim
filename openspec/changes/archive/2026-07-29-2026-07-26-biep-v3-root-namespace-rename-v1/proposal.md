@@ -12,7 +12,7 @@ The codebase's actual repo name is `cianfhoghlaim` (post-v7 flatten). The
 `oideachais` prefix dates from the pre-v4 era when this was the Irish
 Leaving-Cert-only pipeline (`oideachais-pipeline`). It is now incorrect:
 
-- The repo root is `kings_college_galway/`, the project is `cianfhoghlaim/`
+- The repo root is `cianfhoghlaim/`, the project is `cianfhoghlaim/`
 - The 8 British Isles jurisdictions span way beyond Ireland
 - The BIEP v2 spec already covers Leaving Cycle + Junior Cycle +
   A-Level + GCSE — not just "Leaving Cert"

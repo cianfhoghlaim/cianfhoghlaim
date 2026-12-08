@@ -71,14 +71,14 @@ ModuleNotFoundError: No module named 'cianfhoghlaim'
 **Root cause**: the editable-install `.pth` file is malformed (just path
 text, missing `import sys; sys.path.insert(0, '…')`), or the path
 inserted points at the wrong dir (the package lives at
-`kings_college_galway/cianfhoghlaim/`, so sys.path needs the PARENT dir
-`kings_college_galway/`).
+`cianfhoghlaim/cianfhoghlaim/`, so sys.path needs the PARENT dir
+`cianfhoghlaim/`).
 
 **Recovery**:
 1. Check `.venv/lib/python3.13/site-packages/_editable_impl_cianfhoghlaim.pth`
 2. It must contain exactly:
    ```text
-   import sys; sys.path.insert(0, '/Users/cianmacandeisigh/dev/kings_college_galway')
+   import sys; sys.path.insert(0, '/Users/cianmacandeisigh/dev/cianfhoghlaim')
    ```
 3. Re-run `uv sync` to regenerate it if it was clobbered.
 

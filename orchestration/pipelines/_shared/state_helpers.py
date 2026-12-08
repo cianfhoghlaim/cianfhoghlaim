@@ -88,25 +88,25 @@ from dagster_dlt import DltLoadCollectionComponent
 #: ncca_computer_science).
 LOCAL_FILESYSTEM_DEFAULTS: tuple[str, ...] = (
     # NCCA — Ireland's National Council for Curriculum and Assessment
-    "dlt_sources.education.ireland.british_isles.education.ncca",
-    "dlt_sources.education.ireland.british_isles.ncca_gaeilge",
-    "dlt_sources.education.ireland.british_isles.ncca_mathematics",
-    "dlt_sources.education.ireland.british_isles.ncca_english",
-    "dlt_sources.education.ireland.british_isles.ncaa_geography",
-    "dlt_sources.education.ireland.british_isles.ncca_geography",
-    "dlt_sources.education.ireland.british_isles.ncca_chemistry",
-    "dlt_sources.education.ireland.british_isles.ncca_computer_science",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncca",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncca_gaeilge",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncca_mathematics",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncca_english",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncaa_geography",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncca_geography",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncca_chemistry",
+    "dlt_sources.british_isles.republic_of_ireland.education.ncca_computer_science",
     # SEC — Ireland's State Examinations Commission (exam papers + marking schemes)
-    "dlt_sources.education.ireland.british_isles.examinations",
-    "dlt_sources.education.ireland.british_isles.examinations_papers",
-    "dlt_sources.education.ireland.british_isles.examinations_marking_schemes",
-    "dlt_sources.education.ireland.british_isles.sec_aural_transcripts",
+    "dlt_sources.british_isles.republic_of_ireland.education.examinations",
+    "dlt_sources.british_isles.republic_of_ireland.education.examinations_papers",
+    "dlt_sources.british_isles.republic_of_ireland.education.examinations_marking_schemes",
+    "dlt_sources.british_isles.republic_of_ireland.education.sec_aural_transcripts",
     # CCEA — Northern Ireland Council for the Curriculum, Examinations and Assessment
-    "dlt_sources.education.northern_ireland.british_isles.education",
+    "dlt_sources.british_isles.northern_ireland.education.education",
     # SQA — Scottish Qualifications Authority
-    "dlt_sources.education.scotland.british_isles.education",
+    "dlt_sources.british_isles.scotland.education.education",
     # WJEC — Welsh Joint Education Committee (Welsh-medium + bilingual)
-    "dlt_sources.education.wales.british_isles.education",
+    "dlt_sources.british_isles.wales.education.education",
 )
 
 

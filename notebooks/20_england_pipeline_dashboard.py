@@ -7,7 +7,7 @@ the 2026-08-10-marimo-v14-ireland-england-dashboards-refactor-v1 change.
 
 This is the **operator console** for the England BIEP v3 pipelines. The
 8-cell operator console is hoisted into
-`notebooks/_shared/area_shims/biiep_v3_dashboard.py:build_biep_v3_dashboard()`,
+`notebooks/_shared/area_shims/biep_v3_dashboard.py:build_biep_v3_dashboard()`,
 wrapped in `mo.ui.tabs` (P1), and includes:
 - RAGAS gauge widget (P5)
 - LLM-assisted analysis tab (P3)
@@ -39,7 +39,7 @@ app = marimo.App(
 # R2/R3 + P1-P5: The single composable call that replaces the open-coded
 # 8-cell surface. The full 7-tab operator console is rendered via
 # `build_biep_v3_dashboard()` (P1 = `mo.ui.tabs` wrapping).
-from notebooks._shared.area_shims.biiep_v3_dashboard import (
+from notebooks._shared.area_shims.biep_v3_dashboard import (
     build_biep_v3_dashboard,
 )
 from notebooks._shared.marimo_patterns import (
@@ -93,7 +93,7 @@ def _intro(mo):
         📚 **References**:
         - `openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-england-v1/`
         - `openspec/changes/2026-08-10-marimo-v14-ireland-england-dashboards-refactor-v1/`
-        - `notebooks/_shared/area_shims/biiep_v3_dashboard.py:build_biep_v3_dashboard()`
+        - `notebooks/_shared/area_shims/biep_v3_dashboard.py:build_biep_v3_dashboard()`
         - `.agents/skills/marimo/SKILL.md`
         """
     )

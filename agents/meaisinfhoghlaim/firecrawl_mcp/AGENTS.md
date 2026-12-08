@@ -31,6 +31,15 @@ avail = tools_available()  # {"keyless": frozenset, "authenticated": frozenset, 
 - The runtime contract: `_call_mcp()` is lazy-imported from `firecrawl_mcp._runtime_call` (the agents runtime wires the JSON-RPC transport)
 - The 5th `## CCC + Cognee dual-search diagram` in `AGENTS.md` (now the 3-way triple-search)
 
+## Firecrawl MCP v3 Updates
+Per [Firecrawl MCP v3](https://www.firecrawl.dev/changelog/firecrawl-mcp-v3):
+- 3,000+ tools with dynamic provider waterfalls (Alexandria providers + contract execution).
+- 60x higher rate limits and 4x higher usage capacity.
+- Subtask spawning for parallel scraping and research execution.
+- Streamable HTTP endpoint: `https://mcp.firecrawl.dev/v2/mcp` (or OAuth `https://mcp.firecrawl.dev/v2/mcp-oauth`).
+- Antigravity harness: configured via `~/.gemini/config/mcp_config.json` and `.gemini/settings.json`.
+- OpenCode harness: configured via `opencode.json` with remote and local options.
+
 ## Adjacent specs
 - [`dual-search-architecture`](../../../openspec/specs/dual-search-architecture/spec.md) — the 3-way dual-search contract
 - [`centralized-registry`](../../../openspec/specs/centralized-registry/spec.md) — the centralized registries (model + schema + pipeline + stack)

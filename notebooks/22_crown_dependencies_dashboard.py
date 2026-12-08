@@ -28,7 +28,7 @@ app = marimo.App(
 
 
 # R2/R3 + P1-P5: The single composable call (preview mode).
-from notebooks._shared.area_shims.biiep_v3_dashboard import (
+from notebooks._shared.area_shims.biep_v3_dashboard import (
     build_biep_v3_dashboard,
 )
 from notebooks._shared.marimo_patterns import (

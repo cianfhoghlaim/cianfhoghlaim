@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
     group_name="docs_index_memory",
     description="Nightly docs_index memory re-sync (Graphiti + LanceDB + Cognee)",
 )
-def docs_index_memory_job(context: AssetExecutionContext) -> dict[str, Any]:
+def docs_index_memory_job(context) -> dict[str, Any]:
     """The nightly docs_index memory re-sync.
 
     1. Read the new docs_index rows since the last sync

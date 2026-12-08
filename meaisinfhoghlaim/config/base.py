@@ -76,7 +76,7 @@ def _resolve_default_llm_model() -> str:
 
         return MODEL_REGISTRY.resolve("text_llm", "default")
     except Exception:  # pragma: no cover - registry not wired
-        return "claude-sonnet-4-20250514"
+        return "gemini-3.5-flash-aistudio"
 
 
 if _PYDANTIC_V2:

@@ -710,7 +710,7 @@ def lakehouse_health() -> dict[str, Any]:
             capture_output=True,
             text=True,
             timeout=60,
-            cwd="/Users/cianmacandeisigh/dev/kings_college_galway",
+            cwd="/Users/cianmacandeisigh/dev/cianfhoghlaim",
         )
         if proc.returncode == 0:
             payload = _json.loads(proc.stdout)

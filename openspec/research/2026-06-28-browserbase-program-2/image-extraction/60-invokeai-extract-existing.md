@@ -238,13 +238,13 @@ set -euo pipefail
 
 # 1. Add the asset to the oideachais code-location
 cp assets/_oideachais_dagster_defs/pdf_image_conditioning.py \
-   /Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/assets/_oideachais_dagster_defs/pdf_image_conditioning.py
+   /Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/assets/_oideachais_dagster_defs/pdf_image_conditioning.py
 
 # 2. Add the InvokeAI client to the vision library
 mkdir -p cianfhoghlaim/core/vision/
 touch cianfhoghlaim/core/vision/__init__.py
 cp core/vision/invokeai_client.py \
-   /Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/core/vision/invokeai_client.py
+   /Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/core/vision/invokeai_client.py
 
 # 3. Add the BAML class to _oideachais_src
 echo "class RasterDiagram { kind: RasterKind; target_denoise: float; ... }" \
@@ -261,7 +261,7 @@ curl -fsS -X POST "http://localhost:3080/api/graphql" \
   -d '{"query":"mutation Reload { reloadWorkspace { __typename } }"}'
 
 # 6. Launch the Phase 0.8 dry-run on 12 hand-picked sample PDFs
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 mise run dagster:oideachais  # in another shell
 # Then trigger: dagster asset materialize --select pdf_image_conditioning --partition 1965-1970@scoilnet-001
 ```

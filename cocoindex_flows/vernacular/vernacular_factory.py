@@ -72,20 +72,44 @@ class VernacularConfig:
 
 VERNACULAR_CONFIG: list[VernacularConfig] = [
     VernacularConfig(
-        slug="welsh",
-        display_name="Welsh (Cymraeg)",
-        language_code="cy",
-        baml_function="ExtractWelshSubjectSpec",
-        jurisdiction="WL",
-        nation_dir="wales",
+        slug="ni_irish",
+        display_name="Northern Ireland Irish-Medium (Gaeloideachas)",
+        language_code="ga",
+        baml_function="ExtractNIGaeloideachasCurriculum",
+        jurisdiction="NI",
+        nation_dir="northern_ireland",
     ),
     VernacularConfig(
         slug="scottish_gaelic",
         display_name="Scottish Gaelic (Gàidhlig)",
         language_code="gd",
-        baml_function="ExtractScottishGaelicSubjectSpec",
-        jurisdiction="SC",
+        baml_function="ExtractScotlandGMECurriculum",
+        jurisdiction="SCT",
         nation_dir="scotland",
+    ),
+    VernacularConfig(
+        slug="scots",
+        display_name="Scots Language (Lallans / Doric)",
+        language_code="sco",
+        baml_function="ExtractScotlandScotsLanguageSpec",
+        jurisdiction="SCT",
+        nation_dir="scotland",
+    ),
+    VernacularConfig(
+        slug="ulster_scots",
+        display_name="Ulster-Scots (Ullans)",
+        language_code="uls",
+        baml_function="ExtractNIUlsterScotsResource",
+        jurisdiction="NI",
+        nation_dir="northern_ireland",
+    ),
+    VernacularConfig(
+        slug="welsh",
+        display_name="Welsh (Cymraeg)",
+        language_code="cy",
+        baml_function="ExtractWalesCfWSpec",
+        jurisdiction="WLS",
+        nation_dir="wales",
     ),
     VernacularConfig(
         slug="manx",
@@ -96,33 +120,25 @@ VERNACULAR_CONFIG: list[VernacularConfig] = [
         nation_dir="isle_of_man",
     ),
     VernacularConfig(
-        slug="breton",
-        display_name="Breton (Brezhoneg)",
-        language_code="br",
-        baml_function="ExtractBretonSubjectSpec",
-        jurisdiction="BR",
-        nation_dir="breton_cornish",
-    ),
-    VernacularConfig(
         slug="cornish",
         display_name="Cornish (Kernewek)",
         language_code="kw",
         baml_function="ExtractCornishSubjectSpec",
-        jurisdiction="KW",
-        nation_dir="breton_cornish",
+        jurisdiction="ENG",
+        nation_dir="england",
     ),
     VernacularConfig(
         slug="jersey_french",
-        display_name="Jersey French (Jèrriais)",
-        language_code="fr-je",
+        display_name="Jèrriais",
+        language_code="nrf",
         baml_function="ExtractJerseyFrenchSubjectSpec",
         jurisdiction="JE",
         nation_dir="jersey",
     ),
     VernacularConfig(
         slug="guernsey_french",
-        display_name="Guernsey French (Guernésiais)",
-        language_code="fr-gg",
+        display_name="Guernésiais",
+        language_code="nrf",
         baml_function="ExtractGuernseyFrenchSubjectSpec",
         jurisdiction="GG",
         nation_dir="guernsey",
@@ -201,7 +217,7 @@ def _build_vernacular_app_main(
     ``cianfhoghlaim.british_isles.<jurisdiction>.<vernacular>.<vernacular>_chunks``.
     """
     table_name = (
-        f"cianhoghlaim.british_isles.{vernacular.jurisdiction.lower()}"
+        f"cianfhoghlaim.british_isles.{vernacular.jurisdiction.lower()}"
         f".{vernacular.slug}.chunks"
     )
     # Source dir follows the DLT output convention.
@@ -251,6 +267,7 @@ for _vern in VERNACULAR_CONFIG:
     _app = coco.App(
         coco.AppConfig(name=_app_name),
         _main,
+        shared_lifespan=shared_lifespan,
     )
     globals()[_app_name] = _app
     globals()[_Chunk.__name__] = _Chunk

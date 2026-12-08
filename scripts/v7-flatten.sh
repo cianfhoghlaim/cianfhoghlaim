@@ -99,4 +99,4 @@ echo "Flatten complete. Top-level dirs:"
 ls -1
 echo "---"
 echo "If pyproject.merged.toml.tmp was created, run:"
-echo "  /Users/cianmacandeisigh/dev/kings_college_galway/./scripts/merge-pyproject.sh"
+echo "  /Users/cianmacandeisigh/dev/cianfhoghlaim/./scripts/merge-pyproject.sh"

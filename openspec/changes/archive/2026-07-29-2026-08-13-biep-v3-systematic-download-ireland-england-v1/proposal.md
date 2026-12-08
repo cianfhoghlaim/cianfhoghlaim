@@ -74,7 +74,7 @@ milestone has an explicit "must archive before next" gate in the
 - `notebooks/{18-23}_*_pipeline_dashboard.py` — marimo dashboards
 - `motherduck/dives/` — MotherDuck Dives
 - `bonneagar/stacks/lakehouse/` — Garage + Lakekeeper + Lance-namespace stack
-- `orchestration/automation/biiep_daily_automation.py` — daily automation
+- `orchestration/automation/biep_daily_automation.py` — daily automation
 
 ## The 5 milestones in detail
 
@@ -226,7 +226,7 @@ Every PDF is processed by all 4 paths:
 3. qwen3-vl-8b page-image VLM (via `BIEPV3ExtractStrong`)
 4. gemma-4-26B-A4B page-image VLM (via `BIEPV3Vision`)
 
-RAGAS `biiep_extraction_consensus` voting writes the consensus row to
+RAGAS `biep_extraction_consensus` voting writes the consensus row to
 `cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.voted_canonical`.
 The asset check `ragas_score >= 0.70` MUST pass before the voted row is
 committed.
@@ -357,4 +357,4 @@ change).
 - `infrastructure-stacks` — the 88-stack IaC catalogue (the lakehouse stack
   is canonical)
 - `agent-observability` — the MLflow + RAGAS + Langfuse observability
-  contract (RAGAS voting writes to `biiep_v3` experiment)
+  contract (RAGAS voting writes to `biep_v3` experiment)

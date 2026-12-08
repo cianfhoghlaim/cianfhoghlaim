@@ -4,9 +4,9 @@ Per the 2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1 change.
 
 This module is the canonical Dagster asset that runs the 4-path
 OCR/VLM ensemble for any incoming PDF. The actual work is delegated
-to `cianhoghlaim.meaisinfhoghlaim.ocr.ensemble.ensembled_extractor.EnsembledExtractor`
+to `cianfhoghlaim.meaisinfhoghlaim.ocr.ensemble.ensembled_extractor.EnsembledExtractor`
 and the RAGAS metrics are scored via
-`cianhoghlaim.meaisinfhoghlaim.evaluation.ragas_biiep_ensemble.evaluate_ensemble`.
+`cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_biep_ensemble.evaluate_ensemble`.
 
 Reference: openspec/changes/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/
 """
@@ -38,7 +38,7 @@ except ImportError:
     EnsembleResult = None  # type: ignore[assignment]
 
 try:
-    from meaisinfhoghlaim.evaluation.ragas_biiep_ensemble import (
+    from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import (
         evaluate_ensemble,
         RAGASScore,
     )
@@ -59,16 +59,16 @@ DEFAULT_BAML_FUNCTION = "b.ExtractJCCurriculum"
 # removed; these are now plain functions and emit nothing.
 #
 # `BIEPOCREnsembleComponent` (orchestration/components/
-# biiep_ocr_ensemble_component.py), wired from this directory's
-# `biiep_ocr_ensemble/defs.yaml`, owns the `biiep_ocr_ensemble` asset and its
+# biep_ocr_ensemble_component.py), wired from this directory's
+# `biep_ocr_ensemble/defs.yaml`, owns the `biep_ocr_ensemble` asset and its
 # RAGAS check. Keeping both produced
-# `Duplicate asset key: AssetKey(['biiep_ocr_ensemble'])`.
+# `Duplicate asset key: AssetKey(['biep_ocr_ensemble'])`.
 #
 # The Component is the real implementation. What is below was not:
 #   * this function instantiates `EnsembledExtractor()` and NEVER calls
 #     `.extract()` — see its own "Placeholder" comment — returning a literal
 #     `{"rows_landed": 0, "ragas_passed": False, "ragas_score": 0.0}`;
-#   * `biiep_ocr_ensemble_ragas_check` below returns `passed=True` with a
+#   * `biep_ocr_ensemble_ragas_check` below returns `passed=True` with a
 #     hardcoded `{"ragas_score": 0.85}`. It asserts against a number it
 #     invented, so it cannot fail. That is precisely the false-success
 #     pattern this repair exists to remove.
@@ -76,7 +76,7 @@ DEFAULT_BAML_FUNCTION = "b.ExtractJCCurriculum"
 # Kept rather than deleted because the docstrings and the AssetSpec helper
 # document the intended 4-path design.
 # ============================================================================
-def biiep_ocr_ensemble(context: AssetExecutionContext) -> dict[str, Any]:
+def biep_ocr_ensemble(context) -> dict[str, Any]:
     """The orchestrator for the BIEP v2 OCR ensemble.
 
     The real implementation will iterate over all incoming PDFs in the
@@ -99,7 +99,7 @@ def biiep_ocr_ensemble(context: AssetExecutionContext) -> dict[str, Any]:
     # the ensemble for each jurisdiction × (subject) × (board) triple.
     extractor = EnsembledExtractor()  # type: ignore[abstract]
     context.log.info(
-        "biiep_ocr_ensemble_initialized",
+        "biep_ocr_ensemble_initialized",
         ensemble_class=type(extractor).__name__,
     )
 
@@ -116,7 +116,7 @@ def biiep_ocr_ensemble(context: AssetExecutionContext) -> dict[str, Any]:
 # RETIRED 2026-08-14 — decorator removed; see the note above. The real check
 # lives in `BIEPOCREnsembleComponent` and reads the materialisation's actual
 # metadata instead of returning a hardcoded score.
-def biiep_ocr_ensemble_ragas_check(context: AssetCheckExecutionContext) -> AssetCheckResult:
+def biep_ocr_ensemble_ragas_check(context: AssetCheckExecutionContext) -> AssetCheckResult:
     """Dagster asset_check: ragas_score >= 0.70."""
     if not RAGAS_AVAILABLE:
         return AssetCheckResult(
@@ -131,22 +131,22 @@ def biiep_ocr_ensemble_ragas_check(context: AssetCheckExecutionContext) -> Asset
     )
 
 
-# The legacy 6-hour `biiep_ocr_ensemble_schedule` was retired in the
+# The legacy 6-hour `biep_ocr_ensemble_schedule` was retired in the
 # 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 #
-# The 4-path OCR ensemble (`biiep_ocr_ensemble` below) is now triggered
+# The 4-path OCR ensemble (`biep_ocr_ensemble` below) is now triggered
 # by:
 # - **Yearly** automation on 1st September, 00:00 UTC (the canonical
 #   BIEP v3 yearly tick for the NCCA + SEC + AQA + OCR + Edexcel
 #   education content refresh). See
-#   `orchestration.automation.biiep_scheduling.YEARLY_ACADEMIC_CRON`.
+#   `orchestration.automation.biep_scheduling.YEARLY_ACADEMIC_CRON`.
 # - **Event-driven** automation via the ChangeDetection.io sensors
 #   (the AQA/OCR/Edexcel/NCCA/SEC/WJEC/CCEA/JCQ/IoM/Jersey/Guernsey
 #   sensors). When a new spec is published, the sensor fires and the
 #   ensemble re-runs against the new PDF.
 #
 # The 4-path ensemble is also manually triggerable via
-# `mise run dagster:oideachais -- --select biiep_ocr_ensemble`.
+# `mise run dagster:oideachais -- --select biep_ocr_ensemble`.
 #
 # The legacy 6-hour schedule was retired because:
 # 1. Education content (syllabus, exam papers, marking schemes) is
@@ -162,11 +162,11 @@ def biiep_ocr_ensemble_ragas_check(context: AssetCheckExecutionContext) -> Asset
 # production-readiness change replaced it with yearly + event-driven.
 
 
-def get_biiep_ocr_ensemble_spec() -> AssetSpec:
-    """Return the AssetSpec for the biiep_ocr_ensemble asset (for dg scaffolding)."""
+def get_biep_ocr_ensemble_spec() -> AssetSpec:
+    """Return the AssetSpec for the biep_ocr_ensemble asset (for dg scaffolding)."""
     return AssetSpec(
-        key=AssetKey(["biiep_ocr_ensemble"]),
-        group_name="2_materials_curriculum_biiep_ensemble",
+        key=AssetKey(["biep_ocr_ensemble"]),
+        group_name="2_materials_curriculum_biep_ensemble",
         description=(
             "BIEP v2 4-path OCR/VLM ensemble + RAGAS vote orchestrator. "
             "Per the 2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1 change."

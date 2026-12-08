@@ -8,9 +8,9 @@
   - `komodo/procedures/server_id_legend.md` (EDIT — add v2 entry, mark v1 as legacy)
 
 ```
-git -C kings_college_galway/bonneagar add komodo/procedures/deploy-newt-bunchloch-v2.toml komodo/procedures/server_id_legend.md
-git -C kings_college_galway/bonneagar commit -m "feat(komodo): deploy-newt-bunchloch-v2 — iac-integrated + v1.14.0 assertion"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add komodo/procedures/deploy-newt-bunchloch-v2.toml komodo/procedures/server_id_legend.md
+git -C cianfhoghlaim/bonneagar commit -m "feat(komodo): deploy-newt-bunchloch-v2 — iac-integrated + v1.14.0 assertion"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

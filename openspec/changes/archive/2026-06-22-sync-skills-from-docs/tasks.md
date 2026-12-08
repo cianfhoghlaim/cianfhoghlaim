@@ -124,15 +124,15 @@
 
 ## 7. Delete the 5 docs subdirectories + the misfiled baml example
 
-- [x] `rm -rf /Users/cianmacandeisigh/dev/kings_college_galway/docs/lance/`
+- [x] `rm -rf /Users/cianmacandeisigh/dev/cianfhoghlaim/docs/lance/`
       (18M)
-- [x] `rm -rf /Users/cianmacandeisigh/dev/kings_college_galway/docs/dlt/`
+- [x] `rm -rf /Users/cianmacandeisigh/dev/cianfhoghlaim/docs/dlt/`
       (9.9M)
-- [x] `rm -rf /Users/cianmacandeisigh/dev/kings_college_galway/docs/dagster/`
+- [x] `rm -rf /Users/cianmacandeisigh/dev/cianfhoghlaim/docs/dagster/`
       (5.3M)
-- [x] `rm -rf /Users/cianmacandeisigh/dev/kings_college_galway/docs/cocoindex/`
+- [x] `rm -rf /Users/cianmacandeisigh/dev/cianfhoghlaim/docs/cocoindex/`
       (48M)
-- [x] `rm -rf /Users/cianmacandeisigh/dev/kings_college_galway/docs/baml/`
+- [x] `rm -rf /Users/cianmacandeisigh/dev/cianfhoghlaim/docs/baml/`
       (3.6M) — removes the misfiled `2025-12-09-git-worktrees/`
       example.
 - [x] Verify: all 5 directories confirmed absent

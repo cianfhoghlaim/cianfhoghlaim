@@ -107,7 +107,6 @@ FADA_WORDS = {
     "abair": "abair",  # No fada
     "feic": "feic",  # No fada
     "clois": "clois",  # No fada
-    "bí": "bi",
 }
 
 # Pre-reform spellings

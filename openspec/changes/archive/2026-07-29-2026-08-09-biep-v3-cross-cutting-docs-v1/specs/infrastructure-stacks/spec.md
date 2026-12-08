@@ -20,5 +20,5 @@ The system SHALL have:
 
 #### Scenario: 3 new docs files
 
-- **WHEN** `ls docs/{lakehouse/smoke-test-2026-08-06,baml/biiep-v3-client-canon,dagster/group-name-underscore-migration}.md` runs
+- **WHEN** `ls docs/{lakehouse/smoke-test-2026-08-06,baml/biep-v3-client-canon,dagster/group-name-underscore-migration}.md` runs
 - **THEN** all 3 files SHALL exist

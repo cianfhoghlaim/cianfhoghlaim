@@ -12,7 +12,7 @@ This is the canonical surface that the ``retro_pattern_agent``'s
 2. Embeds the pattern's ``design_notes`` + ``game_id`` + ``scene_id``
    via the shared BAAI/bge-m3 embedder.
 3. Mounts a LanceDB target table
-   ``cianhoghlaim.media.retro_design_patterns`` keyed by
+   ``cianfhoghlaim.media.retro_design_patterns`` keyed by
    ``(platform, game_id, scene_id)``.
 4. Declares a vector index on the ``embedding`` column for
    semantic search ("find me games with similar boon systems").
@@ -131,7 +131,7 @@ def retro_design_app() -> None:
     ``lance://media.retro_design_patterns`` keyed by
     ``(platform, game_id, scene_id)``.
     """
-    table_name = "cianhoghlaim.media.retro_design_patterns"
+    table_name = "cianfhoghlaim.media.retro_design_patterns"
 
     @coco.fn
     async def ingest_pattern(

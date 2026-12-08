@@ -64,10 +64,10 @@
   - File created (47 lines) with: `instance_class: DagsterInstance`, `code_servers.local_startup_timeout: 120`, `run_coordinator: QueuedRunCoordinator`, `run_launcher: DefaultRunLauncher`, `telemetry.enabled: true`
 
 - [x] **T5.3**: Create `bonneagar/stacks/dagster/dagster-daemon.yaml` (NEW — daemon config):
-  - File created (41 lines) with: `scheduler.max_catchup_runs: 5`, `scheduler.catchup_window_seconds: 3600`, `sensors.use_threads: true`, `sensors.num_workers: 8`, `sensors.evaluation_timeout_seconds: 60`, `run_monitoring.start_timeout_seconds: 180`, `tag_concurrency_limits` for ci_run + biiep_v3
+  - File created (41 lines) with: `scheduler.max_catchup_runs: 5`, `scheduler.catchup_window_seconds: 3600`, `sensors.use_threads: true`, `sensors.num_workers: 8`, `sensors.evaluation_timeout_seconds: 60`, `run_monitoring.start_timeout_seconds: 180`, `tag_concurrency_limits` for ci_run + biep_v3
 
 - [x] **T5.4**: Create `bonneagar/stacks/dagster/workspace.yaml` (NEW — code locations):
-  - File created (22 lines) with: `load_from: - python_module: orchestration.defs` (plus commented hints for future code locations: orchestration.v3_biiep + orchestration.sources)
+  - File created (22 lines) with: `load_from: - python_module: orchestration.defs` (plus commented hints for future code locations: orchestration.v3_biep + orchestration.sources)
 
 ## Phase 6: Quality gates (4 tasks)
 

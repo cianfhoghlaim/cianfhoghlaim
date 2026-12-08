@@ -1,6 +1,6 @@
 """Dagster asset wiring for the 5 new BIEP v3 official-media sub-assets.
 
-Per the 2026-08-05-official-media-biiep-v3-coverage-v1 change
+Per the 2026-08-05-official-media-biep-v3-coverage-v1 change
 (closes GitHub issue #47 — add SCT + WLS + IoM + JEY + GGY jurisdictions).
 """
 
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
     group_name="official_media_jurisdictions",
     description="Scotland (Scottish Parliament) official-media cohorts",
 )
-def scotland_official_media_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def scotland_official_media_ingested(context) -> dict[str, Any]:
     from dlt_sources.official_media.sct.sources import fetch_scotland_sources
     import asyncio
     rows = asyncio.run(fetch_scotland_sources())
@@ -28,7 +28,7 @@ def scotland_official_media_ingested(context: AssetExecutionContext) -> dict[str
     group_name="official_media_jurisdictions",
     description="Wales (Senedd Cymru) official-media cohorts",
 )
-def wales_official_media_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def wales_official_media_ingested(context) -> dict[str, Any]:
     from dlt_sources.official_media.wls.sources import fetch_wales_sources
     import asyncio
     rows = asyncio.run(fetch_wales_sources())
@@ -40,7 +40,7 @@ def wales_official_media_ingested(context: AssetExecutionContext) -> dict[str, A
     group_name="official_media_jurisdictions",
     description="Isle of Man (Tynwald) official-media cohorts",
 )
-def isle_of_man_official_media_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def isle_of_man_official_media_ingested(context) -> dict[str, Any]:
     from dlt_sources.official_media.iom.sources import fetch_iom_sources
     import asyncio
     rows = asyncio.run(fetch_iom_sources())
@@ -52,7 +52,7 @@ def isle_of_man_official_media_ingested(context: AssetExecutionContext) -> dict[
     group_name="official_media_jurisdictions",
     description="Jersey (States of Jersey) official-media cohorts",
 )
-def jersey_official_media_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def jersey_official_media_ingested(context) -> dict[str, Any]:
     from dlt_sources.official_media.jsy.sources import fetch_jersey_sources
     import asyncio
     rows = asyncio.run(fetch_jersey_sources())
@@ -64,7 +64,7 @@ def jersey_official_media_ingested(context: AssetExecutionContext) -> dict[str, 
     group_name="official_media_jurisdictions",
     description="Guernsey (States of Guernsey) official-media cohorts",
 )
-def guernsey_official_media_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def guernsey_official_media_ingested(context) -> dict[str, Any]:
     from dlt_sources.official_media.ggy.sources import fetch_guernsey_sources
     import asyncio
     rows = asyncio.run(fetch_guernsey_sources())
@@ -76,7 +76,7 @@ def guernsey_official_media_ingested(context: AssetExecutionContext) -> dict[str
     group_name="official_media_hmgcc",
     description="HMGCC 12-week rolling window",
 )
-def hmgcc_rolling_window_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def hmgcc_rolling_window_ingested(context) -> dict[str, Any]:
     from dlt_sources.official_media.hmgcc.rolling_window import fetch_hmgcc_rolling_window
     import asyncio
     rows = asyncio.run(fetch_hmgcc_rolling_window(lookback_weeks=12))
@@ -88,7 +88,7 @@ def hmgcc_rolling_window_ingested(context: AssetExecutionContext) -> dict[str, A
     group_name="official_media_companies_house",
     description="Companies House Crown body filter (re-identification)",
 )
-def companies_house_crown_filter_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def companies_house_crown_filter_ingested(context) -> dict[str, Any]:
     from dlt_sources.official_media.companies_house.crown_filter import (
         CANONICAL_CROWN_BODIES, filter_crown_bodies,
     )

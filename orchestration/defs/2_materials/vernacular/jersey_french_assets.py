@@ -11,7 +11,7 @@ from typing import Any
 
 from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
 )
 
@@ -35,8 +35,8 @@ JERSEY_FRENCH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_jersey_french_embe
     description="Jersey French (Jèrriais) DLT ingestion (Phase 14).",
     automation_condition=make_yearly_education_automation(),
 )
-def jersey_french_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.education.jersey.british_isles.jersey_french_vernacular import (
+def jersey_french_vernacular_documents_ingested(context) -> dict[str, Any]:
+    from dlt_sources.british_isles.jersey.education.jersey_french_vernacular import (
         jersey_french_vernacular_source,
     )
     pages_resource, specs_resource = jersey_french_vernacular_source(max_pages=50)
@@ -61,7 +61,7 @@ def jersey_french_vernacular_documents_ingested(context: AssetExecutionContext) 
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def jersey_french_vernacular_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def jersey_french_vernacular_extractions(context) -> dict[str, Any]:
     if not BAML_AVAILABLE:
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractJerseyFrenchSubjectSpec", None)
@@ -88,7 +88,7 @@ def jersey_french_vernacular_extractions(context: AssetExecutionContext) -> dict
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def jersey_french_vernacular_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def jersey_french_vernacular_embeddings(context) -> dict[str, Any]:
     from cocoindex_flows.vernacular.vernacular_factory import (
         vernacular_jersey_french_embedding,
     )

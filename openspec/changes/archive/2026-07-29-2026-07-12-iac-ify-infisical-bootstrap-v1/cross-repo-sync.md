@@ -103,7 +103,7 @@ After both repos merge:
 
 ```bash
 # On bons IaC
-cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar
 bun run iac:health
 # Expected: ✓ infisical (HTTP 200 from https://infisical.cianfhoghlaim.ie/api/status)
 
@@ -111,7 +111,7 @@ bun run iac:rotate-auth
 # Expected: All 3 surfaces (pangolin, komodo, infisical) succeed
 
 # On openspec
-cd /Users/cianmacandeisigh/dev/kings_college_galway/openspec
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim/openspec
 openspec validate 2026-07-12-iac-ify-infisical-bootstrap-v1 --strict
 # Expected: Validation passes
 

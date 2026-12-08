@@ -2,7 +2,7 @@ from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonic
 
 """BIEP v3 Ireland Aistear (Early Childhood, ages 0-6) dashboard — 14 cohorts.
 
-Per the 2026-08-09-biiep-v3-4-stage-ireland-education-rollout-v1 change +
+Per the 2026-08-09-biep-v3-4-stage-ireland-education-rollout-v1 change +
 the 2026-08-10-marimo-v14-ireland-england-dashboards-refactor-v1 change.
 
 This is the **operator console** for the Ireland Aistear BIEP v3
@@ -18,7 +18,7 @@ TABLES:
 - cianfhoghlaim.ireland.aistear.<theme>_<age_band>_<lang_medium>_chunks  (14 Apps)
 - cianfhoghlaim.education.ireland.aistear._audit.aistear_audit  (14 audit rows)
 
-Reference: openspec/changes/2026-08-09-biiep-v3-4-stage-ireland-education-rollout-v1/
+Reference: openspec/changes/2026-08-09-biep-v3-4-stage-ireland-education-rollout-v1/
 Reference: openspec/changes/2026-08-10-marimo-v14-ireland-england-dashboards-refactor-v1/
 """
 
@@ -32,7 +32,7 @@ app = marimo.App(
 
 
 # R2/R3 + P1-P5: The single composable call.
-from notebooks._shared.area_shims.biiep_v3_dashboard import (
+from notebooks._shared.area_shims.biep_v3_dashboard import (
     build_biep_v3_dashboard,
 )
 from notebooks._shared.marimo_patterns import (
@@ -50,7 +50,7 @@ def _intro(mo):
     mo.callout(
         mo.md(
             """
-            🎯 **M-Aistear acceptance gate** (per `2026-08-09-biiep-v3-4-stage-ireland-education-rollout-v1`):
+            🎯 **M-Aistear acceptance gate** (per `2026-08-09-biep-v3-4-stage-ireland-education-rollout-v1`):
 
             - `aistear_documents_ingested >= 14`
             - `aistear_extractions_ragas >= 0.70`

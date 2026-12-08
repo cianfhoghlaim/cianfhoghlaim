@@ -7,7 +7,7 @@
 - **A 4-path ensemble, not a single "best" OCR model** — `ocr/ensemble/ensembled_extractor.py`
   fans a document out to BAML/Docling, Unstract, Qwen3-VL, and Gemma-4
   concurrently, lands each path's output in its own DuckLake table,
-  then runs a RAGAS `biiep_extraction_consensus` vote to pick the
+  then runs a RAGAS `biep_extraction_consensus` vote to pick the
   winner. No single VLM is reliably best across the mix of typed PDFs,
   scanned handwriting, and bilingual EN/GA documents this pipeline
   processes — voting across paths outperforms picking one model
@@ -80,7 +80,7 @@ meaisinfhoghlaim/
 ├── evaluation/                       # OCR + RAGAS + BIEP ensemble evaluation
 │   ├── compare.py                    # OCR comparison harness
 │   ├── ragas_pipeline.py             # RAGAS-based scoring
-│   ├── ragas_biiep_ensemble.py       # RAGAS biiep_extraction_consensus metric
+│   ├── ragas_biep_ensemble.py       # RAGAS biep_extraction_consensus metric
 │   └── run_evaluation.py             # Standalone runner
 ├── federated/                        # Federated OCR (Irish OCR ensemble)
 │   └── irish_ocr_federated.py        # Irish OCR federated smoke

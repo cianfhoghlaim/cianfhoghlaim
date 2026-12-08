@@ -92,7 +92,7 @@ often.
 
 - `openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-england-v1/` —
   the umbrella change that drove the BIEP v3 systematic download
-- `orchestration/automation/biiep_scheduling.py` — the canonical
+- `orchestration/automation/biep_scheduling.py` — the canonical
   BIEP v3 scheduling policy
 - `dlt_sources/filesystem/` — the 11 canonical filesystem DLT sources
 - `dlt_sources/language/` — the 19 canonical language DLT sources

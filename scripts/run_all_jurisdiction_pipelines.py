@@ -22,7 +22,7 @@ import time
 import dlt
 
 # Import all 4 pipeline classes
-from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import (
+from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import (
     IrelandJurisdictionPipeline,
 )
 from dlt_sources.british_isles.england.education.england_jurisdiction_pipeline import (

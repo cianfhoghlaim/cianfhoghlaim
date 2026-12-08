@@ -164,7 +164,7 @@ DEPLOYMENT:
 ## Operator handoff
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar
 
 # Phase 1: bunchloch (local dev/canary)
 # - downloads locket binary

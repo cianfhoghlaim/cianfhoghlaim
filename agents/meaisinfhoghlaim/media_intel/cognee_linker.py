@@ -193,7 +193,7 @@ def link_briefing_to_cognee(
     subject: str,
     language: str,
     source_pipeline: str = "pillar3_deep_research",
-    model: str = "minimax-m3",
+    model: str = "gemini-3.5-flash-aistudio",
 ) -> dict[str, Any]:
     """Write the Pillar 3 briefing as a Cognee LearningEpisode.
 

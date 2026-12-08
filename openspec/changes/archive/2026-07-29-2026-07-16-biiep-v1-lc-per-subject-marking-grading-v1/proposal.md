@@ -1,4 +1,4 @@
-# 2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1
+# 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1
 
 ## Why
 
@@ -74,7 +74,7 @@ extends its scope with 1 ADDED requirement)
 
 ## Acceptance
 
-- `openspec validate 2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1 --strict` passes
+- `openspec validate 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1 --strict` passes
 - 12 per-subject BAML files (6 marking + 6 grading) exist
 - 12 per-subject defs YAMLs (6 L1 + 6 L2) exist
 - 1 MODIFIED spec delta is well-formed (1 ADDED Requirement)

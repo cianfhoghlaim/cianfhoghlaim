@@ -62,7 +62,7 @@ try:
     from notebooks._shared.marimo_patterns import ragas_gauge_widget
 except ImportError:
     ragas_gauge_widget = None  # type: ignore[misc,assignment]
-from notebooks._shared.area_shims.biiep_v3_dashboard import (
+from notebooks._shared.area_shims.biep_v3_dashboard import (
     build_biep_v3_dashboard,
     build_overview_cell,
     build_ibis_conn_cell,
@@ -75,7 +75,7 @@ from notebooks._shared.area_shims.biiep_v3_dashboard import (
     build_llm_tab_cell,
 )
 from notebooks._shared.area_shims.leaving_cert import (
-    biiep_v3_overview,
+    biep_v3_overview,
     BIEP_V3_OPERATOR_COMMANDS,
     BIEP_V3_CRON_SCHEDULE,
 )
@@ -168,7 +168,7 @@ __all__ = [
     "build_dive_link_cell",
     "build_llm_tab_cell",
     # BIEP v3 jurisdiction helpers (leaving_cert.py)
-    "biiep_v3_overview",
+    "biep_v3_overview",
     "BIEP_V3_OPERATOR_COMMANDS",
     "BIEP_V3_CRON_SCHEDULE",
     "BIEP_V3_MILESTONES",

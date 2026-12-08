@@ -23,7 +23,9 @@ streaming), CopilotKit (AI chat, multi-agent support), AG-UI (agent
 streaming protocol). The full 436-line description that was here in the
 old `frontend-frameworks` spec is in the skills
 [`.agents/skills/{tanstack-start,copilotkit,hono,convex,react}/SKILL.md`](../../.agents/skills/).
+
 ## Requirements
+
 ### Requirement: File-based routing
 
 The system SHALL use TanStack Start's file-based routing for the
@@ -596,6 +598,120 @@ The auth includes:
 
 - **WHEN** the operator sends `curl http://localhost:8000/ireland_lc/curriculum_educator` (without auth)
 - **THEN** the server returns 401 Unauthorized
+
+### Requirement: copilotkit-v2-patterns
+
+The `.agents/skills/copilotkit-develop/SKILL.md` skill MUST document the
+CopilotKit v2 import patterns + the v2 API surface. Per the
+`2026-08-23-integration-copilotkit-v2-and-ag-ui-protocol-v1` change.
+
+#### Scenario: skill documents the /v2 sub-export import
+
+- **WHEN** a new agent reads `.agents/skills/copilotkit-develop/SKILL.md`
+- **THEN** the skill MUST explain the `/v2` sub-export import path
+- **AND** the skill MUST link to the runtime + ag-ui skills for the
+  related concerns
+
+### Requirement: ag-ui-17-event-protocol
+
+The `.agents/skills/ag-ui/SKILL.md` skill MUST document the AG-UI 17
+event protocol + the SSE wire format. Per the
+`2026-08-23-integration-copilotkit-v2-and-ag-ui-protocol-v1` change.
+
+#### Scenario: skill documents all 17 AG-UI events
+
+- **WHEN** a new agent reads `.agents/skills/ag-ui/SKILL.md`
+- **THEN** the skill MUST list all 17 events (RunStarted through StepFinished)
+- **AND** the skill MUST show the SSE event format example
+
+### Requirement: Pipecat HTTP client MUST gracefully fall back to silent WAV
+
+The Cianfhoghlaim agentic-frontend-frameworks capability MUST expose
+a Pipecat HTTP client (`agents/api/_oideachais_api/services/pipecat_client.py`)
+that sends audio to the canonical Pipecat service at `PIPECAT_URL`
+(default `http://pipecat:8765/v1`) + receives the agent response
++ TTS audio back.
+
+The client MUST raise `PipecatUnreachable` when:
+- The service is down (`httpx.ConnectError`, `httpx.HTTPStatusError`, etc.)
+- `httpx` is not installed (lightweight container builds)
+
+The `voice_agent.process_audio()` body MUST catch `PipecatUnreachable`
+and fall back to the Phase 1 silent-WAV stub so the agent works
+in lightweight container builds.
+
+#### Scenario: A user sends audio to the voice agent
+
+- **WHEN** a user sends audio bytes to `voice_agent.process_audio(audio_bytes, session_id)`
+- **THEN** the agent POSTs the audio (base64-encoded) to `PIPECAT_URL/audio/roundtrip`
+- **AND** returns the canonical `PipecatAudioResponse` shape (transcript_in + agent_text + audio_out_b64 + tts_provider + voice_id)
+- **AND** the phase marker is `PHASE_6_WIRED`
+
+#### Scenario: Pipecat is unreachable
+
+- **WHEN** `PIPECAT_URL` is unreachable (the Pipecat service is down)
+- **THEN** the agent catches `PipecatUnreachable` and falls back to a 1-second silent WAV
+- **AND** the phase marker is `PHASE_6_UNREACHABLE`
+
+### Requirement: Dialect-aware TTS router MUST route per Irish dialect
+
+The Cianfhoghlaim agentic-frontend-frameworks capability MUST expose
+a dialect-aware TTS router (`agents/api/_oideachais_api/services/tts_router.py`)
+that routes TTS requests per Irish dialect:
+
+| Dialect | TTS Provider | Notes |
+|---------|--------------|-------|
+| `standard` | Chatterbox | English / Irish standard fallback |
+| `connacht` | facebook-mms-tts-gle | Connacht Irish (Galway, Mayo, Roscommon) |
+| `munster` | facebook-mms-tts-gle | Munster Irish (Kerry, Cork, Waterford) |
+| `ulster` | facebook-mms-tts-gle | Ulster Irish (Donegal) |
+
+The router MUST try the canonical provider first and fall back to
+the mock service when the canonical provider is unavailable.
+
+#### Scenario: A Gaeilge student requests an oral study plan
+
+- **WHEN** a student requests `synthesize_oral_study_segment(text="Bain triail as!", dialect="connacht")`
+- **THEN** the router dispatches to `facebook-mms-tts-gle` (per the dialect routing table)
+- **AND** the response `voice_id` is `gle-connacht`
+- **AND** if the provider is unavailable, the router falls back to the mock service (Phase 6 graceful degradation)
+
+### Requirement: The consolidated Cianfhoghlaim-Nua app MUST have a complete skeleton
+
+The Cianfhoghlaim agentic-frontend-frameworks capability MUST
+expose a fully-runnable consolidated web app at
+`web/apps/cianfhoghlaim-nua/` with all 7 canonical skeleton files:
+
+1. `routes/__root.tsx` — the TanStack Start root layout
+2. `app.config.ts` — the TanStack Start build config
+3. `src/convex/schema.ts` — re-exports the canonical 13-table schema from `@cianfhoghlaim/db/convex/schema`
+4. `src/convex/auth.ts` — the BetterAuth → Convex `users` sync mutation
+5. `src/copilot/agui-bridge.ts` — the AG-UI SSE bridge helper
+6. `src/lib/study_plan_stub.ts` — the Phase 1 stub helper
+7. `src/components/study-plan/StudyPlanCard.tsx` — the Phase 1 study-plan A2UI card
+
+Per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-completion-v1
+change (Phase 3 completion).
+
+The 4 Hono study-plan endpoints (`/api/copilotkit/lc/{chemistry,mathematics,gaeilge,computer_science}`)
+MUST be mounted in `web/hono-api/src/index.ts` so that
+`useStudyPlan` (the Phase 1 React hook) does not 404.
+
+The 5 old apps (`cianfhoghlaim` + `oideachais` + `oideachais-dashboard` +
+`tuatha` + `croilar-web`) MUST be archived to
+`web/apps/_archive/<app>-pre-v6/` for 1 release cycle per the
+`retrospective-cleanup` spec.
+
+#### Scenario: The consolidated app serves a study-plan request
+
+- **WHEN** a user visits `oideachais.ie/lc/chemistry/study-plan`
+- **THEN** the TanStack Start app boots successfully (no
+  `__root.tsx` missing error)
+- **AND** the `useStudyPlan` hook POSTs to
+  `/api/copilotkit/lc/chemistry/get_study_plan`
+- **AND** the Hono endpoint returns the Phase 1 stub response
+  (the canonical `studyPlanStubResponse("chemistry", params)`)
+- **AND** the `<StudyPlanCard>` A2UI surface renders the stub
 
 ## Cross-references
 

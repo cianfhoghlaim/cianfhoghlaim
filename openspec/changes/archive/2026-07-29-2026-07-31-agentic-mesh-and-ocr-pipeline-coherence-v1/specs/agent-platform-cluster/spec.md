@@ -54,7 +54,7 @@ envelope = ContextEnvelope(
     agent_run_id="run_abc123",
     parent_trace_id="trace_def456",
     context_payload={"response": "5 jurisdictions live, 3 deferred",
-                     "evidence": ["dagster://asset/biiep_v3_jurisdiction_status"]},
+                     "evidence": ["dagster://asset/biep_v3_jurisdiction_status"]},
     expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
 )
 result = openchamber_handler.receive_envelope(envelope)

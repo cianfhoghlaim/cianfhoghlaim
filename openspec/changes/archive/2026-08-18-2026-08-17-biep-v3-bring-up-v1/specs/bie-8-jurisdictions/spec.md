@@ -18,7 +18,7 @@ Each source SHALL be exported from
 emit to the canonical BIEP DuckLake namespace
 `cianfhoghlaim.education.british_isles.england.{stage}.{board}.{subject}`.
 
-Per the `2026-08-10-england-biiep-pipeline-v1` change proposal.
+Per the `2026-08-10-england-biep-pipeline-v1` change proposal.
 
 #### Scenario: AQA GCSE source emits to DuckLake
 

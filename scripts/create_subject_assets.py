@@ -257,7 +257,7 @@ def {subject}_dashboard(context: dg.AssetExecutionContext) -> dg.MaterializeResu
 
 
 def main() -> None:
-    root = Path("/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/dagster/assets")
+    root = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/dagster/assets")
     for subject, info in SUBJECTS.items():
         path = root / f"{subject}_assets.py"
         if path.exists():

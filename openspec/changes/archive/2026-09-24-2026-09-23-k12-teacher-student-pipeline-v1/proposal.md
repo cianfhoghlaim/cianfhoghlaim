@@ -100,4 +100,4 @@ This change ships the full K-12 teacher + student pipeline mirroring the tertiar
 4. `python3 -c "import ast; [ast.parse(open(f).read()) for f in glob.glob('agents/meaisinfhoghlaim/educational/**/*.py')]"` exits 0
 5. The 20 K-12 walkthrough notebooks parse + import cleanly
 6. The 8 new CocoIndex flows wire via the same `_lifespan.py` shared_lifespan
-7. `git grep "kings_college_galway\|ollscoil-na-gaillimhe"` returns 0 (sister-repo artifacts purged)
+7. `git grep "cianfhoghlaim\|ollscoil-na-gaillimhe"` returns 0 (sister-repo artifacts purged)

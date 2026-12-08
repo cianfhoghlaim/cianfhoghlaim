@@ -103,7 +103,7 @@ PRIVACY_GATE = os.getenv("LEABHARLANN_PHOTOS_INCLUDE_GPS", "false").lower() == "
     automation_condition=dg.AutomationCondition.on_cron("0 3 * * *"),
 )
 def apple_photos_library_export(
-    context: dg.AssetExecutionContext,
+    context,
 ) -> dg.MaterializeResult:
     """Run `apple_photos_source` (DLT) → 12-column metadata table."""
     os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
@@ -133,7 +133,7 @@ def apple_photos_library_export(
     automation_condition=dg.AutomationCondition.on_cron("0 4 * * *"),
 )
 def apple_photos_documents_route(
-    context: dg.AssetExecutionContext,
+    context,
 ) -> dg.MaterializeResult:
     """Run `apple_photos_documents_source` (DLT) → paperless-ngx routing."""
     os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
@@ -165,7 +165,7 @@ def apple_photos_documents_route(
     automation_condition=dg.AutomationCondition.on_cron("0 5 * * *"),
 )
 def apple_photos_vehicles_route(
-    context: dg.AssetExecutionContext,
+    context,
 ) -> dg.MaterializeResult:
     """Run `apple_photos_vehicles_source` (DLT) → plate + VLM extraction."""
     os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
@@ -203,7 +203,7 @@ def apple_photos_vehicles_route(
     automation_condition=dg.AutomationCondition.eager(),
 )
 def apple_photos_metadata_index(
-    context: dg.AssetExecutionContext,
+    context,
 ) -> dg.MaterializeResult:
     """Materialise the apple_photos_metadata LanceDB table."""
     context.log.info(
@@ -233,7 +233,7 @@ def apple_photos_metadata_index(
     automation_condition=dg.AutomationCondition.eager(),
 )
 def apple_photos_chunks_index(
-    context: dg.AssetExecutionContext,
+    context,
 ) -> dg.MaterializeResult:
     """Materialise the apple_photos_chunks LanceDB table."""
     context.log.info(
@@ -266,7 +266,7 @@ def apple_photos_chunks_index(
     automation_condition=dg.AutomationCondition.on_cron("0 6 * * *"),
 )
 def apple_photos_geospatial_index(
-    context: dg.AssetExecutionContext,
+    context,
 ) -> dg.MaterializeResult:
     """Emit GeoParquet — GPS-gated.
 

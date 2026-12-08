@@ -222,7 +222,7 @@ class CurriculumAgent:
         if self._llm is None:
             try:
                 import google.generativeai as genai
-                self._llm = genai.GenerativeModel("gemini-2.0-flash-exp")
+                self._llm = genai.GenerativeModel("gemini-2.5-flash")
             except Exception:
                 self._llm = None
         return self._llm

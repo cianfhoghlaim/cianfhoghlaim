@@ -81,7 +81,7 @@ mise run lint:skills          # expect 53/53 pass
 ## Wave 1 — Foundation data layer (10–15 min)
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar
 
 ./scripts/stack.sh lakehouse up -d
 sleep 60
@@ -177,7 +177,7 @@ Per-stack: `./scripts/stack.sh <name> down`.
 Whole-bundle (use with care):
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar
 for s in invokeai convex risingwave dagster graphiti langfuse unstract \
          cognee mlflow llama-swap litellm docling-serve paddleocr olmocr \
          dots-ocr dragonfly falkordb lakehouse; do

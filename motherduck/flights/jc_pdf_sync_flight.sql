@@ -34,7 +34,7 @@ WITH new_pdfs AS (
     )
 ),
 
--- 2. For each new PDF, run the 4-path ensemble (Change 3 biiep_ocr_ensemble).
+-- 2. For each new PDF, run the 4-path ensemble (Change 3 biep_ocr_ensemble).
 ensemble_outputs AS (
     SELECT
         s3_uri,
@@ -47,7 +47,7 @@ ensemble_outputs AS (
 -- 3. RAGAS votes + writes the per-path DuckLake tables + the voted canonical.
 voted AS (
     SELECT *
-    FROM ragas.biiep_extraction_consensus(
+    FROM ragas.biep_extraction_consensus(
         ensemble_outputs,
         faithfulness_threshold := 0.85,
         answer_relevance_threshold := 0.85,

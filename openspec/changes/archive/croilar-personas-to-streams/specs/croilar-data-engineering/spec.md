@@ -26,7 +26,7 @@ The system SHALL define Dagster assets that are generated **per (stream, source)
 
 - **WHEN** the Stream registry contains `cv` with `cv` and `filesystem` sources
 - **THEN** the asset catalog SHALL include `("cv", "pdf_ingestion")`, `("cv", "extraction")`, `("cv", "search_index")`, and `("cv", "filesystem")`
-- **AND** `("cv", "filesystem")` SHALL ingest from `/Users/cianmacandeisigh/dev/kings_college_galway/author_cian_deacy_lyons_mac_an_déisigh_uí_liatháin/`
+- **AND** `("cv", "filesystem")` SHALL ingest from `/Users/cianmacandeisigh/dev/cianfhoghlaim/author_cian_deacy_lyons_mac_an_déisigh_uí_liatháin/`
 - **AND** `("cv", "filesystem")` SHALL exclude the `zotero/` subdirectory (deferred to a future `("cv", "zotero_sql")` source)
 - **AND** `("cv", "filesystem")` SHALL be marked `local_only=True` and SHALL NOT upload to R2
 - **AND** `("cv", "extraction")` SHALL still use BAML `cv_extraction.baml` and `teaching_extraction.baml`

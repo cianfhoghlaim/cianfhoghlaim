@@ -19,7 +19,7 @@ one that should be used. The other 3 are redundant:
 **Zero callers anywhere in the repo** (verified by `grep`):
 
 ```
-grep -r "from oideachais.embeddings" --include="*.py" /Users/cianmacandeisigh/dev/kings_college_galway/
+grep -r "from oideachais.embeddings" --include="*.py" /Users/cianmacandeisigh/dev/cianfhoghlaim/
 → 0 hits
 ```
 

@@ -30,7 +30,7 @@ from dagster import AssetExecutionContext, AssetSelection, RunRequest, asset, de
         "resulting tx_hash back into each badge's on_chain_anchor field."
     ),
 )
-def daily_credential_anchor(context: AssetExecutionContext) -> dict[str, object]:
+def daily_credential_anchor(context) -> dict[str, object]:
     """Materialise one daily Merkle-anchor batch.
 
     Fetches every badge minted since 24h before this run, computes their

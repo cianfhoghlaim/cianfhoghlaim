@@ -17,7 +17,7 @@ proves the generalized pattern works rather than burning a large amount
 of time/cost re-running it for every subject in one session.
 
 Reuses:
-- dlt_sources.british_isles.ireland.education._pdf_text.extract_pdf_text
+- dlt_sources.british_isles.republic_of_ireland.education._pdf_text.extract_pdf_text
   (pymupdf-based, already used elsewhere in this repo)
 - dlt_sources.filesystem.lc6_cross_check._load_baml (already handles the
   known baml_client/baml_client packaging bug via a fallback import)
@@ -36,7 +36,7 @@ from typing import Any
 import dlt
 import structlog
 
-from dlt_sources.british_isles.ireland.education._pdf_text import extract_pdf_text
+from dlt_sources.british_isles.republic_of_ireland.education._pdf_text import extract_pdf_text
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
 from dlt_sources.filesystem.lc6_cross_check import SECONDARY_CLIENT, _load_baml
 

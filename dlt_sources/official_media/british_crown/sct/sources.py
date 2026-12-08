@@ -1,6 +1,6 @@
 """Scotland (Scottish Parliament) official-media sub-asset.
 
-Per the 2026-08-05-official-media-biiep-v3-coverage-v1 change
+Per the 2026-08-05-official-media-biep-v3-coverage-v1 change
 (closes GitHub issue #47 — add SCT jurisdiction to official-media).
 """
 from __future__ import annotations

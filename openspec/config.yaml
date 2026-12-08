@@ -1,0 +1,20 @@
+# OpenSpec v2.3 Configuration — Cianfhoghlaim + sruth/* Monorepo
+schema: spec-driven
+
+project:
+  name: cianfhoghlaim
+  flows:
+    - root
+    - sruth/cianchosaint
+    - sruth/ciancheiltis
+    - sruth/ciandlithe
+    - sruth/tuatha
+    - sruth/gemini_hackathon
+
+lifecycle:
+  before_create:
+    - action: suggest
+      prompt: "Check openspec/specs/ and active epic-01..epic-10 changes first so no duplicate spec or parallel change is opened."
+  before_archive:
+    - action: suggest
+      prompt: "Verify referenced file paths exist on disk and run pytest + openspec validate --strict before archiving."

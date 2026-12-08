@@ -135,8 +135,8 @@ log_step "Step 1: Archive the 20 Complete changes"
 for id in \
   2026-07-24-full-local-agent-platform-stack-up-v1 \
   2026-07-17-fix-phantom-agents-and-ocr-backend-list-v1 \
-  2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1 \
-  2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1 \
+  2026-07-16-biep-v1-lc-per-subject-marking-grading-v1 \
+  2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1 \
   2026-07-15-upstream-package-monitoring-v1 \
   2026-07-14-oideachais-marimo-dashboards-v1 \
   2026-07-14-oideachais-cognify-knowledge-graph-v1 \
@@ -151,7 +151,7 @@ for id in \
   2026-07-10-wire-english-lc5-and-resolve-ie-duplicates-v1 \
   2026-07-10-cleanup-ie-to-ireland-namespace-v1 \
   2026-07-10-fix-baml-codegen-v4-syntax-v1 \
-  2026-07-16-biiep-v1-lc-per-subject-web-surface-v1 \
+  2026-07-16-biep-v1-lc-per-subject-web-surface-v1 \
   2026-07-14-t1-docs-stacks-and-secrets-env-v1; do
   archive_change "$id" ""
 done
@@ -173,7 +173,7 @@ for id in \
   2026-08-03-biep-v3-orchestration-components-partitions-sensors-v1 \
   2026-08-03-biep-v3-web-app-routes-hono-endpoints-v1 \
   2026-08-04-lakehouse-storage-cleanup-v1 \
-  2026-08-05-official-media-biiep-v3-coverage-v1 \
+  2026-08-05-official-media-biep-v3-coverage-v1 \
   2026-08-05-marimo-wasm-and-cigrunners-v1 \
   2026-08-06-biep-v3-critical-path-fixes-v1 \
   2026-08-07-biep-v3-hardening-v1 \
@@ -249,8 +249,8 @@ for id in \
   2026-07-15-pipeline-architecture-clarity-v1 \
   2026-07-13-biep-v1-phase-1-1-english-wiring-v1 \
   2026-07-13-baml-final-cleanup-v1 \
-  2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1 \
-  2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1 \
+  2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1 \
+  2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1 \
   2026-07-17-fix-per-subject-marimo-baml-calls-v1 \
   2026-07-17-restore-ocr-python-package-v1 \
   2026-07-13-storage-memory-facade-v1 \

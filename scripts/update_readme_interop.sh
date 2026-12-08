@@ -1,6 +1,6 @@
 #!/bin/bash
 
-README_FILE="/Users/cianmacandeisigh/dev/kings_college_galway/README.md"
+README_FILE="/Users/cianmacandeisigh/dev/cianfhoghlaim/README.md"
 TEMP_FILE=$(mktemp)
 
 awk '

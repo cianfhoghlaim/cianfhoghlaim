@@ -8,7 +8,7 @@ Gaeilge, Science, Geography, History, CSPE, SPHE) get their own dashboard.
 
 This is the **operator console** for the Ireland BIEP v3 Junior Cycle
 pipeline. The 8-cell operator console is hoisted into
-`notebooks/_shared/biiep_v3_dashboard_v2.py:build_biep_v3_dashboard()`,
+`notebooks/_shared/biep_v3_dashboard_v2.py:build_biep_v3_dashboard()`,
 wrapped in `mo.ui.tabs` (P1), and includes:
 - RAGAS gauge widget (P5)
 - `mo.ui.chat` streaming (per the marimo_baml helper)
@@ -28,7 +28,7 @@ app = marimo.App(width="full", app_title="BIEP v3 — Junior Cycle")
 
 @app.cell
 def _():
-    from notebooks._shared.biiep_v3_dashboard_v2 import build_biep_v3_dashboard
+    from notebooks._shared.biep_v3_dashboard_v2 import build_biep_v3_dashboard
     tabs = build_biep_v3_dashboard(
         jurisdiction="ireland_jc",
         milestone="M3",
@@ -65,7 +65,7 @@ def _(tabs):
         - BAML template: `baml_src/british_isles/_shared/junior_cycle_template.baml`
         - ADK agent: `agents/adk/jc_subject_agent.py`
         - CocoIndex factory: `cocoindex_flows/biep_parity/4_stage_factory.py`
-        - Dashboard helper: `notebooks/_shared/biiep_v3_dashboard_v2.py`
+        - Dashboard helper: `notebooks/_shared/biep_v3_dashboard_v2.py`
         """
     )
     return

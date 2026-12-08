@@ -138,7 +138,7 @@ if __name__ == "__main__":
 
 
 def main() -> None:
-    root = Path("/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/notebooks/dashboards/education")
+    root = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/notebooks/dashboards/education")
     for subject in SUBJECTS:
         if subject in ALREADY_EXISTS:
             print(f"[SKIP] {subject}_full_pipeline.py (exists)")

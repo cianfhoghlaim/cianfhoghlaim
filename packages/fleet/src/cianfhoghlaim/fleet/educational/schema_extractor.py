@@ -1,71 +1,42 @@
-"""Schema-Extractor — BAML structured field extraction from OCR text.
-
-Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.
-Uses Unsloth Studio Qwen3-VL-8B + BAML function calls to extract structured
-fields (jurisdiction, exam_paper, year, LO code, etc.) from OCR'd paper text.
-"""
-
+"""Schema-Extractor — BAML structured field extraction via canonical Primary chain."""
 from __future__ import annotations
 
 from typing import Any
-
 from google.adk.agents import LlmAgent
 
 from ..config import TuathaConfig
-from ..tools.ocr_qwen3_vl_8b import ocr_qwen3_vl_8b
-
+from ..tools.ocr_gemma4_26b import ocr_gemma4_26b
 
 config = TuathaConfig.from_env()
 
-
 schema_extractor_agent = LlmAgent(
     name="schema_extractor_agent",
-    model=config.litellm.resolve_model("ocr_vision", "primary"),
-    description=(
-        "Schema-Extractor uses Unsloth Studio Qwen3-VL-8B + BAML to extract "
-        "structured fields from OCR'd paper text: jurisdiction, exam_paper, year, "
-        "LO code (NCCA syllabus), grade band, marking scheme."
-    ),
-    instruction=(
-        "You are the Schema-Extractor agent. When the user provides OCR text, extract:\n"
-        "1. jurisdiction (ireland, england, scotland, wales, ni, jersey, guernsey, iom)\n"
-        "2. exam_paper (LC, JC, A-Level, GCSE, WJEC, CCEA, SQA)\n"
-        "3. year (integer)\n"
-        "4. lo_code (NCCA syllabus LO code, e.g., LO-1.1.1)\n"
-        "5. grade_band (H1-H8 / A*-G / 1-9)\n"
-        "6. marking_scheme_url (if applicable)\n"
-        "Use the BAML GenerateGaeilgeSyllabus / GenerateEnglSyllabus / "
-        "GenerateMarkingScheme / etc. functions per the canonical qpack_*.baml "
-        "templates. Return as a structured Pydantic type."
-    ),
-    tools=[ocr_qwen3_vl_8b],  # uses OCR as fallback if no text provided
+    model=config.litellm.resolve_model("text_llm", "default"),
+    description="Extracts typed British Isles curriculum & exam structures via BAML Primary (Gemini -> Vertex -> Gemma 4).",
+    instruction="Extract canonical subnation_slug (ie, eng, ni, sct, wls, im, je, gg), phase, subject, and learning outcomes via BAML.",
+    tools=[ocr_gemma4_26b],
 )
-
 
 async def run_schema_extract(
     pdf_path: str | None = None,
     text: str | None = None,
-    schema_class: str = "GaeilgeSyllabus",
+    baml_function: str = "ExtractUnifiedCurriculumDocument",
+    **baml_kwargs: Any,
 ) -> dict[str, Any]:
-    """Run BAML schema extraction on OCR text or PDF."""
     if text is None:
         if pdf_path is None:
             raise ValueError("Either pdf_path or text must be provided")
-        ocr_result = await ocr_qwen3_vl_8b(pdf_path)
+        ocr_result = await ocr_gemma4_26b(pdf_path)
         text = ocr_result["text"]
+    try:
+        from baml_client import b
+        fn = getattr(b, baml_function, None)
+        if fn is not None:
+            extracted = await fn(text=text, **baml_kwargs)
+            payload = extracted.model_dump() if hasattr(extracted, 'model_dump') else extracted
+            return {"baml_function": baml_function, "status": "ok", "extracted": payload}
+    except Exception as exc:
+        return {"baml_function": baml_function, "status": "fallback", "error": str(exc), "text_length": len(text)}
+    return {"baml_function": baml_function, "status": "unwired_fn", "text_length": len(text)}
 
-    # TODO: invoke the canonical BAML GenerateXxx function per schema_class
-    # For now, return a structured placeholder
-    return {
-        "schema_class": schema_class,
-        "text_length": len(text),
-        "extracted": {
-            "jurisdiction": "ireland",
-            "exam_paper": "LC",
-            "year": 2024,
-            "lo_code": "LO-1.1.1",
-        },
-    }
-
-
-__all__ = ["schema_extractor_agent", "run_schema_extract"]
+__all__ = ["run_schema_extract", "schema_extractor_agent"]

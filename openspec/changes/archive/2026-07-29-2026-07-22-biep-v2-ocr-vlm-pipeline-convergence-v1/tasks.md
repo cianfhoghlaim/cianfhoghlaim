@@ -43,18 +43,18 @@
 
 ## Stage 4 — Dagster asset + RAGAS harness
 
-- [ ] Create `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.py`
-  - Dagster asset `biiep_ocr_ensemble` that calls `EnsembledExtractor.extract()`
+- [ ] Create `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.py`
+  - Dagster asset `biep_ocr_ensemble` that calls `EnsembledExtractor.extract()`
   - Asset metadata: `row_count` + `ragas_consensus_score`
   - Asset check: `ragas_score >= 0.70` (production-grade threshold)
 - [ ] Update the existing `defs.yaml` in
   `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/` to add the new asset
 - [ ] Create `meaisinfhoghlaim/evaluation/__init__.py`
-- [ ] Create `meaisinfhoghlaim/evaluation/ragas_biiep_ensemble.py`:
-  - Registers the `biiep_extraction_consensus` RAGAS metric
-  - Logs to MLflow experiment `biiep_v2`
-  - Provides a CLI: `mise run ragas:biiep:ensemble --pdf=path/to.pdf`
-- [ ] Run `mise run ragas:biiep:ensemble --dry-run` to verify the metric is registered
+- [ ] Create `meaisinfhoghlaim/evaluation/ragas_biep_ensemble.py`:
+  - Registers the `biep_extraction_consensus` RAGAS metric
+  - Logs to MLflow experiment `biep_v2`
+  - Provides a CLI: `mise run ragas:biep:ensemble --pdf=path/to.pdf`
+- [ ] Run `mise run ragas:biep:ensemble --dry-run` to verify the metric is registered
 
 ## Stage 5 — Unstract workflows
 
@@ -80,5 +80,5 @@
 ## Post-implementation hand-off
 
 - [ ] File any remaining bugs as GitHub issues
-- [ ] Update `docs/research/biiep_v2_ocr_ensemble_status.md` with the now-green status
+- [ ] Update `docs/research/biep_v2_ocr_ensemble_status.md` with the now-green status
 - [ ] Run `./scripts/sync_agent_docs.sh` per the global agent protocol

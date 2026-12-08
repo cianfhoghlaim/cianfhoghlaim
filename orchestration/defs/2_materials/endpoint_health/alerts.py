@@ -22,7 +22,7 @@ logger = structlog.get_logger(__name__)
     compute_kind="python",
     deps=["endpoint_health_sink"],
 )
-def endpoint_health_alerts(context: AssetExecutionContext) -> dict[str, int]:
+def endpoint_health_alerts(context) -> dict[str, int]:
     """Detect regressions in the British Isles endpoint surface."""
     from dlt_sources.common.endpoint_recovery import probe_all_39
 

@@ -41,7 +41,7 @@ This change does NOT modify any code or any other openspec change. It's a **plan
 | `2026-08-21-unsloth-v5-architecture-refinement-v1` | 12 | 11h | `2026-08-21-unsloth-v5-vision-llm-hermes-openclaw-opencode-marimo-integration-v1` (archived) |
 | `2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1` | 39 | 1d | `2026-08-21-archive-legacy-sruth-mcp-servers-v1` (KEEP, covers most of this) |
 | `2026-08-13-count-drift-rebase-and-indexing-cognition-cleanup-v1` | 31 | 9d | Already done implicitly by the linter (no count drift in current state) |
-| `2026-08-10-england-biiep-pipeline-v1` | 17 | 3h | Superseded by BIEP v3 (canonical) + the England ChangeDetection sensor (KEEP) |
+| `2026-08-10-england-biep-pipeline-v1` | 17 | 3h | Superseded by BIEP v3 (canonical) + the England ChangeDetection sensor (KEEP) |
 
 ### Group C: SPLIT (7 changes) — oversized, needs split
 
@@ -80,7 +80,7 @@ This change does NOT modify any code or any other openspec change. It's a **plan
 - Archive `2026-08-21-unsloth-v5-architecture-refinement-v1` (superseded)
 - Archive `2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1` (superseded)
 - Archive `2026-08-13-count-drift-rebase-and-indexing-cognition-cleanup-v1` (done)
-- Archive `2026-08-10-england-biiep-pipeline-v1` (superseded)
+- Archive `2026-08-10-england-biep-pipeline-v1` (superseded)
 
 ### Phase 2: SPLIT the 7 oversized changes (per-change effort, 4-6 hrs)
 For each:

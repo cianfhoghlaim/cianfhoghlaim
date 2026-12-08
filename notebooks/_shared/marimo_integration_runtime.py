@@ -117,7 +117,7 @@ def make_biep_dashboard(
     """Build the BIEP v3 dashboard for the given jurisdiction + milestone.
 
     Wraps `build_biep_v3_dashboard()` from
-    `notebooks/_shared/biiep_v3_dashboard_v2` (per the
+    `notebooks/_shared/biep_v3_dashboard_v2` (per the
     2026-11-25 TASK-M3C-2.1 collapse).
 
     Args:
@@ -143,11 +143,11 @@ def make_biep_dashboard(
         pass
 
     bvd = _load_module_via_spec(
-        "notebooks._shared.biiep_v3_dashboard_v2",
-        "notebooks/_shared/biiep_v3_dashboard_v2.py",
+        "notebooks._shared.biep_v3_dashboard_v2",
+        "notebooks/_shared/biep_v3_dashboard_v2.py",
     )
     if bvd is None:
-        return f"Error: biiep_v3_dashboard_v2 not importable"
+        return f"Error: biep_v3_dashboard_v2 not importable"
 
     build_fn = getattr(bvd, "build_biep_v3_dashboard", None)
     if build_fn is None or not callable(build_fn):

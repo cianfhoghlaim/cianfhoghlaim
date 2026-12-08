@@ -22,7 +22,7 @@ from dagster import (
     AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import make_yearly_education_automation
+from orchestration.automation.biep_scheduling import make_yearly_education_automation
 
 try:
     from baml_client import b
@@ -71,8 +71,8 @@ NORTHERN_IRELAND_SUBJECTS: tuple[str, ...] = (
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def northern_ireland_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.education.northern_ireland.british_isles.education.northern_ireland_jurisdiction_pipeline import (
+def northern_ireland_documents_ingested(context) -> dict[str, Any]:
+    from dlt_sources.british_isles.northern_ireland.education.northern_ireland_jurisdiction_pipeline import (
         northern_ireland_jurisdiction_pipeline,
     )
     load_info = northern_ireland_jurisdiction_pipeline.run()
@@ -95,7 +95,7 @@ def northern_ireland_documents_ingested(context: AssetExecutionContext) -> dict[
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def northern_ireland_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def northern_ireland_extractions(context) -> dict[str, Any]:
     """Phase 11: invoke canonical ``b.ExtractNorthernIrelandSubjectSpec``.
 
     Replaces the Phase 9 ``getattr(b, baml_fn_name, None)`` fallback.
@@ -139,7 +139,7 @@ def northern_ireland_extractions(context: AssetExecutionContext) -> dict[str, An
     description="Generic NI CocoIndex embedding (BIEP v3).",
     automation_condition=make_yearly_education_automation(),
 )
-def northern_ireland_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def northern_ireland_embeddings(context) -> dict[str, Any]:
     return {"cohorts_to_embed": 70, "subjects": len(NORTHERN_IRELAND_SUBJECTS)}
 
 

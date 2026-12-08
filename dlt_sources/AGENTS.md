@@ -22,7 +22,7 @@ uv run python -m dlt_sources.cli run-pipeline <name>     # Run a curated source 
 uv run python -m dlt_sources.cli list-sources            # List the 22 curated sources
 
 # The Ireland BIEP v3 generic pipeline (the canonical reference)
-python -c "from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; print(ireland_jurisdiction_pipeline.jurisdiction)"
+python -c "from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; print(ireland_jurisdiction_pipeline.jurisdiction)"
 # -> ireland
 
 # The cross-jurisdiction registry
@@ -358,7 +358,7 @@ remaining.
 | Add a new filesystem pipeline | `filesystem/<pipeline>.py` (10 utilities) |
 | Add a new MotherDuck Dive target | See `motherduck/README.md` (this repo) |
 | Add a new CocoIndex embedding | See `cocoindex/AGENTS.md` (this repo) |
-| Run the BIEP v3 Ireland pipeline | `python -c "from dlt_sources.british_isles.ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"` |
+| Run the BIEP v3 Ireland pipeline | `python -c "from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import ireland_jurisdiction_pipeline; ireland_jurisdiction_pipeline.run()"` |
 | Diagnose a destination issue | `python -c "from dlt_sources.destinations import named_destinations; print(named_destinations('ducklake_cianfhoghlaim'))"` |
 | Add a new lexicographic source | `dlt_sources/lexicographic/<source>.py` (then `from dlt_sources.lexicographic import <source>`) |
 | Add a new cultural-heritage source | `dlt_sources/cultural_heritage/<source>.py` (then `from dlt_sources.cultural_heritage import <source>`) |

@@ -731,7 +731,7 @@ class JurisdictionPipelineBase:
         seconds. The smoke run still issues a real
         ``pipeline.run(...)`` so the load_info is written.
 
-        Note: the smoke run uses ``write_disposition="replace"`` so
+        Note: the smoke run uses ``write_disposition="merge"`` so
         the 1-row smoke data does not pollute the production dataset
         via a merge. Operators who want to keep the smoke data should
         pass ``dataset_name=f"{jurisdiction}_smoke"``.
@@ -765,7 +765,7 @@ class JurisdictionPipelineBase:
             limited = resource
         return pipeline.run(
             limited,
-            write_disposition="replace",
+            write_disposition="merge",
             primary_key=self.PRIMARY_KEY,
         )
 

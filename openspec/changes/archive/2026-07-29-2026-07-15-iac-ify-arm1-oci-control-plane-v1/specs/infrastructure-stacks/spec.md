@@ -24,7 +24,7 @@ The stack is deployable on either bunchloch (local dev) or arm1-oci
 #### Scenario: deploy the bundled stack on bunchloch
 
 - **GIVEN** the operator is on bunchloch with Docker + the bons IaC installed
-- **WHEN** `cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar/stacks/control-plane && docker compose up -d` runs
+- **WHEN** `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/stacks/control-plane && docker compose up -d` runs
 - **THEN** the 7 services (komodo-core + pangolin-core + pocket-id + tinyauth + infisical) start
 - **AND** the 3 data store services (komodo-ferretdb + komodo-postgres + infisical-db + infisical-redis) start
 - **AND** the 5 locket sidecars start and resolve the `{{ infisical:///... }}` refs from secrets.env

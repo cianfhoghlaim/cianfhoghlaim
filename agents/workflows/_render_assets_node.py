@@ -147,4 +147,4 @@ async def render_assets(ctx, node_input: Any) -> Any:
     }
 
 
-__all__ = ["render_assets", "render_assets_node", "derive_asset_prompts"]
+__all__ = ["render_assets", "derive_asset_prompts"]

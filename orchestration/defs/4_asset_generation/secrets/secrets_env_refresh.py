@@ -83,7 +83,7 @@ ENV_OUTPUT_FILE = REPO_ROOT / ".env"
         "env_output_file": str(ENV_OUTPUT_FILE),
     },
 )
-def secrets_env_refresh(context: AssetExecutionContext) -> str:
+def secrets_env_refresh(context) -> str:
     """Run `infisical export` to hydrate the local .env from OCI Infisical.
 
     Returns the new .env SHA-256 (for downstream asset dependency tracking).

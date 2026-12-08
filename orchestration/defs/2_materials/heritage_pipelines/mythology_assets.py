@@ -80,7 +80,7 @@ def load_mythology_config(tradition: str) -> dict[str, Any]:
     group_name="mythology",
     description="Celtic mythological characters for NPC generation",
 )
-def celtic_characters(context: AssetExecutionContext) -> dict:
+def celtic_characters(context) -> dict:
     """Fetch and structure mythological character data."""
     tradition = context.partition_key
     config = load_mythology_config(tradition)
@@ -135,7 +135,7 @@ def celtic_characters(context: AssetExecutionContext) -> dict:
     group_name="mythology",
     description="Celtic mythological stories and tales",
 )
-def celtic_stories(context: AssetExecutionContext) -> dict:
+def celtic_stories(context) -> dict:
     """Fetch mythological stories and narrative content."""
     tradition = context.partition_key
     config = load_mythology_config(tradition)
@@ -184,7 +184,7 @@ def celtic_stories(context: AssetExecutionContext) -> dict:
     group_name="mythology",
     description="Mythological locations and sacred sites",
 )
-def celtic_locations(context: AssetExecutionContext) -> dict:
+def celtic_locations(context) -> dict:
     """Fetch mythological location data for game world."""
     tradition = context.partition_key
 
@@ -229,7 +229,7 @@ def celtic_locations(context: AssetExecutionContext) -> dict:
     deps=["celtic_characters", "celtic_stories", "celtic_locations"],
     description="Aggregate mythology statistics",
 )
-def mythology_aggregate(context: AssetExecutionContext) -> dict:
+def mythology_aggregate(context) -> dict:
     """Compute aggregate statistics across all mythology data."""
     import duckdb
 

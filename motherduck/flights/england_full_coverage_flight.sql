@@ -46,7 +46,7 @@ ensemble_outputs AS (
 
 voted AS (
     SELECT *
-    FROM cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_biiep_ensemble(
+    FROM cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_biep_ensemble(
         ensemble_outputs,
         ragas_threshold := 0.70
     )

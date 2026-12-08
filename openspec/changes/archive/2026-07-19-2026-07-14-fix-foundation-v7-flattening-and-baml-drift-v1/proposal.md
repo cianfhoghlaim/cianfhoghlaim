@@ -2,7 +2,7 @@
 
 ## Why
 
-Two load-bearing drift categories block end-to-end runs of `mise run biiep:e2e` and
+Two load-bearing drift categories block end-to-end runs of `mise run biep:e2e` and
 every other mise task that imports a cianfhoghlaim sub-module. Fixing them is the
 foundation that 17 active BIEP v3 openspec changes + the entire DAG (Thm C-F per
 the 30/06/2026 deep-cuts workshop) builds on.
@@ -268,7 +268,7 @@ This change unblocks:
 - Theme F (Bonneagar IaC parser fix)
 - All 17 in-flight BIEP v3 openspec changes that depend on
   `python -m cianfhoghlaim.X` imports
-- The post-v7-flattened `biiep:e2e` orchestrator script
+- The post-v7-flattened `biep:e2e` orchestrator script
 - The `cic:cocoindex:conformance` task body
 
 This change blocks on:

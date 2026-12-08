@@ -310,7 +310,7 @@ year_partitions = StaticPartitionsDefinition(
 # `defs.yaml` file referenced the typo'd name (only `partitions_v2.py`
 # declared it), so this is a self-contained string swap with zero
 # migration impact.
-biiep_v3_scope_year_partition = MultiPartitionsDefinition(
+biep_v3_scope_year_partition = MultiPartitionsDefinition(
     partitions_defs={
         "scope": DynamicPartitionsDefinition(name="cianfhoghlaim_scope"),
         "year": year_partitions,
@@ -321,10 +321,10 @@ biiep_v3_scope_year_partition = MultiPartitionsDefinition(
 __all__ = [
     "scope_partition_key",
     "year_partitions",
-    "biiep_v3_scope_year_partition",
+    "biep_v3_scope_year_partition",
     "ireland_curriculum_partitions",
     "ireland_curriculum_with_language",
-    "valid_subjects",
+    
     "ireland_cycle_partitions",
     "ireland_language_partitions",
 ]

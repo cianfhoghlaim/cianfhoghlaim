@@ -1,6 +1,6 @@
 """HMGCC (His Majesty's Government Communications Centre) sub-asset.
 
-Per the 2026-08-05-official-media-biiep-v3-coverage-v1 change
+Per the 2026-08-05-official-media-biep-v3-coverage-v1 change
 (closes GitHub issue #49 — HMGCC co-creation sub-asset with 12-week
 rolling window).
 """

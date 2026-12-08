@@ -9,43 +9,37 @@ authors = [{ name = "Cianfhoghlaim Team" }]
 keywords = ["monorepo", "uv-workspace", "celtech", "dagster", "dlt", "baml", "irish", "celtic"]
 
 dependencies = [
-    "agno>=2.6.11",
+    "agno>=2.9.0",
     "anthropic>=0.106.0",
-    "baml-py>=0.222.0",
+    "baml-py>=0.226.1",
     "beautifulsoup4>=4.12",
-    # CocoIndex bumped to >=1.0.20 (from historical >=1.0.14) by the
-    # 2026-08-17-hygiene-drift-cleanup-v1 change (P2.1). v1.0.15-v1.0.20
-    # are additive: BigQuery/Snowflake/Valkey target connectors,
-    # LiveMap, rate limiting, batched target writes, zvec FTS fields,
-    # preserve target invalidation, the `deps=` parameter on
-    # `@coco.fn` for memoization (cocoindex-io/cocoindex#1836).
-    "cocoindex>=1.0.20,<2.0.0",
-    "dagster>=1.13",
+    "cocoindex>=1.3.1,<2.0.0",
+    "dagster>=1.13.19",
     "dagster-dbt>=0.29",
-    "dagster-dlt>=0.29",
-    "dlt[duckdb,motherduck,filesystem,hub]>=1.28.1",
-    "duckdb>=1.4",
+    "dagster-dlt>=0.29.19",
+    "dlt[ducklake,duckdb,motherduck,filesystem,hub]>=1.30.0",
+    "duckdb>=1.5.5",
     "fastapi>=0.115.0,<0.140",
     "firecrawl>=4.28.2",
-    # Hard ADK 2.x migration per openspec/changes/2026-09-23-upgrade-to-adk2-pillars-1-2-3-v1/
-    # (Pillar 1 Workflow + Pillar 2 Collaborative + Pillar 3 Dynamic).
-    # ADK 2.x brings: Workflow(edges=...) graphs, sub_agents + mode="single_turn",
-    # @node(parallel_worker=True) + recursive ctx.run_node, VertexAiMemoryBankService,
-    # GraphTableMemoryService, FastAPI/SSE service harness.
-    # The 24 existing LlmAgent + FunctionTool patterns remain backwards-compatible.
-    "google-adk>=2.5.0,<3",
+    "google-adk>=2.11.0,<3",
     "google-genai>=1.73.1",
     "groq>=1.4.0",
     "httpx>=0.27,<1.0",
     "ibis-framework[duckdb]>=10",
-    "lancedb>=0.15",
-    "litellm>=1.97.0",
+    "lancedb>=0.42.0",
+    "langfuse>=4.7.0,<5.0",
+    "litellm>=1.102.0",
     "logfire>=4.15.1",
     "marimo>=0.23.10",
+    "mlflow>=3.0.0",
     "openai>=2.32.0",
+    "polars>=1.26.0",
+    "pyarrow>=25.0.0",
+    "pydantic>=2.10.0",
     "pydantic-settings>=2",
     "pyiceberg>=0.10",
     "pymupdf>=1.24",
+    "ragas>=0.3.0",
     "structlog>=25",
     "tenacity>=9,<10",
     "uvicorn>=0.32.0",
@@ -70,6 +64,13 @@ include = [
     "**/__init__.py",
 ]
 exclude = [
+    "_dormant_international/**",
+    "downloads/**",
+    "baml_client_ts/**",
+    "sruth/**",
+    "cian_mac_an_déisigh_uí_liatháin/**",
+    "notebooks/**",
+    "scripts/_archive/**",
     "stedding/**",
     ".agents/**",
     ".claude/**",
@@ -97,6 +98,9 @@ exclude = [
 managed = true
 package = true
 
+[tool.uv.workspace]
+members = ["packages/*"]
+
 # =============================================================================
 # Shared dev tooling
 # =============================================================================
@@ -104,12 +108,17 @@ package = true
 line-length = 100
 target-version = "py313"
 extend-exclude = [
+    "_dormant_international",
+    "downloads",
+    "baml_client",
+    "baml_client_ts",
     ".venv",
     "node_modules",
     "docs",
     "stedding",
     ".cocoindex_code",
-    "instagram_output",
+    "scripts/_archive",
+    "notebooks/_archive",
     "dlthub",
     "**/notebooks/*.py",
 ]
@@ -126,7 +135,7 @@ python_version = "3.13"
 warn_return_any = true
 warn_unused_configs = true
 ignore_missing_imports = true
-exclude = ["docs/", "stedding/", "instagram_output/", "dlthub/", ".venv/"]
+exclude = ["_dormant_international/", "downloads/", "baml_client_ts/", "scripts/_archive/", "notebooks/_archive/", "docs/", "stedding/", "dlthub/", ".venv/"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -147,7 +156,7 @@ addopts = "-ra -q"
 registry_modules = ["orchestration.components"]
 
 [tool.dlt]
-destination = "duckdb"
+destination = "ducklake"
 
 [tool.dlt.sources.geospatial]
 dataset_name = "geospatial"
@@ -160,6 +169,8 @@ dataset_name = "celtic"
 
 [dependency-groups]
 dev = [
+    "mypy>=1.15.0",
     "pytest>=9.0.3",
     "pytest-asyncio>=1.4.0",
+    "ruff>=0.11.0",
 ]

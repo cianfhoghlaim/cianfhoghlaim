@@ -7,7 +7,7 @@ sync is required.
 
 | Repo | Worktree | Files changed | Branch | Push target |
 |:--|:--|:--|:--|:--|
-| `cianfhoghlaim` | `~/dev/kings_college_galway` | Drift-remediation implementation + OpenSpec tracking files | (current) | `origin` (post-`git pull --rebase`) |
+| `cianfhoghlaim` | `~/dev/cianfhoghlaim` | Drift-remediation implementation + OpenSpec tracking files | (current) | `origin` (post-`git pull --rebase`) |
 
 ## Repos NOT involved
 

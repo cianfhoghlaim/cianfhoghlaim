@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-SAMPLES_DIR = Path("/Users/cianmacandeisigh/dev/kings_college_galway/stedding/site_scrape_samples")
+SAMPLES_DIR = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/stedding/site_scrape_samples")
 
 
 def url_to_filename(url: str) -> str:

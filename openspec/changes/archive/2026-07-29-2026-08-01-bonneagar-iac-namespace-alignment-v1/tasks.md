@@ -5,7 +5,7 @@
 > ("fix(bonneagar+infisical): rename oideachais -> cianfhoghlaim
 > across 90 files (A2 blocker)"). This sub-agent pass:
 > - Verified the bulk rename
-> - Created `docs/biiep-v3/post-iac-namespace-rename-secrets.md`
+> - Created `docs/biep-v3/post-iac-namespace-rename-secrets.md`
 >   (Stage 10 fallback — operator must run `bun run scripts/init-vault.ts`
 >   against a live Infisical instance)
 > - Ran the final verification commands
@@ -106,7 +106,7 @@
 
 ## Stage 10 — Post-rename vault sync
 
-- [x] **FALLBACK:** Created `docs/biiep-v3/post-iac-namespace-rename-secrets.md`
+- [x] **FALLBACK:** Created `docs/biep-v3/post-iac-namespace-rename-secrets.md`
   documenting the 2 renamed secret paths
   (`dev-baile/cianfhoghlaim-llm/{api_key,provider}`) + operator
   hand-off for `bun run scripts/init-vault.ts`. The script itself

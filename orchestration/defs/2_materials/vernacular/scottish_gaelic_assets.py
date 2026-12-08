@@ -12,7 +12,7 @@ from typing import Any
 
 from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
 )
 
@@ -39,9 +39,9 @@ SCOTTISH_GAELIC_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_scottish_gaelic_
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def scottish_gaelic_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def scottish_gaelic_vernacular_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of Scottish Gaelic vernacular artefacts."""
-    from dlt_sources.education.scotland.british_isles.scottish_gaelic_vernacular import (
+    from dlt_sources.british_isles.scotland.education.scottish_gaelic_vernacular import (
         scottish_gaelic_vernacular_source,
     )
     pages_resource, specs_resource = scottish_gaelic_vernacular_source(max_pages=50)
@@ -67,7 +67,7 @@ def scottish_gaelic_vernacular_documents_ingested(context: AssetExecutionContext
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def scottish_gaelic_vernacular_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def scottish_gaelic_vernacular_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for Scottish Gaelic vernacular."""
     if not BAML_AVAILABLE:
         return {"rows_extracted": 0}
@@ -95,7 +95,7 @@ def scottish_gaelic_vernacular_extractions(context: AssetExecutionContext) -> di
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def scottish_gaelic_vernacular_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def scottish_gaelic_vernacular_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for Scottish Gaelic vernacular."""
     from cocoindex_flows.vernacular.vernacular_factory import (
         vernacular_scottish_gaelic_embedding,

@@ -46,7 +46,7 @@ except ImportError:
     group_name="2_materials_ie_law_piab",
     description="BAML ExtractPIABPage extraction (Pick-8 IE/law).",
 )
-def piab_pages_extracted(context: AssetExecutionContext) -> dict[str, Any]:
+def piab_pages_extracted(context) -> dict[str, Any]:
     """BAML ExtractPIABPage → cianfhoghlaim.law.ie.piab_pages.
 
     Source DLT: `cianfhoghlaim.dlt.british_isles.ireland.law.piab`.
@@ -70,7 +70,7 @@ def piab_pages_extracted(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="2_materials_ie_law_courts",
     description="BAML ExtractCourtForm extraction (Pick-8 IE/law).",
 )
-def courts_forms_extracted(context: AssetExecutionContext) -> dict[str, Any]:
+def courts_forms_extracted(context) -> dict[str, Any]:
     """BAML ExtractCourtForm → cianfhoghlaim.law.ie.courts_forms.
 
     Source DLT: `cianfhoghlaim.dlt.british_isles.ireland.law.courts`.
@@ -85,7 +85,7 @@ def courts_forms_extracted(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="2_materials_ie_law_courts",
     description="BAML ExtractCourtFee extraction (Pick-8 IE/law).",
 )
-def court_fees_extracted(context: AssetExecutionContext) -> dict[str, Any]:
+def court_fees_extracted(context) -> dict[str, Any]:
     """BAML ExtractCourtFee → cianfhoghlaim.law.ie.court_fees.
 
     Source DLT: `cianfhoghlaim.dlt.british_isles.ireland.law.courts`.
@@ -100,7 +100,7 @@ def court_fees_extracted(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="2_materials_ie_law_judgements",
     description="BAML ExtractJudgement extraction (Pick-8 IE/law).",
 )
-def judgements_extracted(context: AssetExecutionContext) -> dict[str, Any]:
+def judgements_extracted(context) -> dict[str, Any]:
     """BAML ExtractJudgement → cianfhoghlaim.law.ie.judgements.
 
     Source DLT: `cianfhoghlaim.dlt.british_isles.ireland.law.judgements`.
@@ -115,7 +115,7 @@ def judgements_extracted(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="2_materials_ie_law_court_rules",
     description="BAML ExtractCourtRule extraction (Pick-8 IE/law).",
 )
-def court_rules_extracted(context: AssetExecutionContext) -> dict[str, Any]:
+def court_rules_extracted(context) -> dict[str, Any]:
     """BAML ExtractCourtRule → cianfhoghlaim.law.ie.court_rules.
 
     Source DLT: `cianfhoghlaim.dlt.british_isles.ireland.law.court_rules`.
@@ -130,7 +130,7 @@ def court_rules_extracted(context: AssetExecutionContext) -> dict[str, Any]:
     group_name="2_materials_ie_law_legal_aid",
     description="BAML ExtractLegalAidPage extraction (Pick-8 IE/law).",
 )
-def legal_aid_pages_extracted(context: AssetExecutionContext) -> dict[str, Any]:
+def legal_aid_pages_extracted(context) -> dict[str, Any]:
     """BAML ExtractLegalAidPage → cianfhoghlaim.law.ie.legal_aid_pages.
 
     Source DLT: `cianfhoghlaim.dlt.british_isles.ireland.law.legal_aid`.
@@ -153,7 +153,7 @@ def legal_aid_pages_extracted(context: AssetExecutionContext) -> dict[str, Any]:
     ),
 )
 def ie_law_statute_linkage(
-    context: AssetExecutionContext,
+    context,
     piab_pages_extracted: dict[str, Any],
     courts_forms_extracted: dict[str, Any],
     court_fees_extracted: dict[str, Any],

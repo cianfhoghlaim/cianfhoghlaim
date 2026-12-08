@@ -81,7 +81,7 @@ DUCKLAKE_AUDIT_NAMESPACE = (
 england_re_extraction_job = define_asset_job(
     name="england_england_re_extraction_job",
     selection=[
-        "biiep_ocr_ensemble",
+        "biep_ocr_ensemble",
     ],
     description=(
         "Re-run the Change 3 4-path OCR/VLM ensemble + the per-board "

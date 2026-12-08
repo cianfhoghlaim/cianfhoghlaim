@@ -7,9 +7,9 @@
 - **File:** `komodo/procedures/agent-platform-cluster-arm1-oci-bootstrap.toml` (NEW, ~140 lines)
 
 ```
-git -C kings_college_galway/bonneagar add komodo/procedures/agent-platform-cluster-arm1-oci-bootstrap.toml
-git -C kings_college_galway/bonneagar commit -m "feat(komodo): one-shot bootstrap procedure for agent-platform-cluster-arm1-oci"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add komodo/procedures/agent-platform-cluster-arm1-oci-bootstrap.toml
+git -C cianfhoghlaim/bonneagar commit -m "feat(komodo): one-shot bootstrap procedure for agent-platform-cluster-arm1-oci"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

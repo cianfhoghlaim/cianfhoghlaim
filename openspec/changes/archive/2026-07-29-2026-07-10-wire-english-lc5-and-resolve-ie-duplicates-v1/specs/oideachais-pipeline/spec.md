@@ -74,5 +74,5 @@ files are rewritten to point at `curriculum.py` (the kept surface).
 ## Cross-references
 
 - [`british-isles-education-pipeline`](../british-isles-education-pipeline/spec.md) — the BIEP v1 flagship; the duplicate-removal delta in section "No duplicate DLT source files (curriculum_source.py deleted)" is the same declaration viewed from the BIEP layer
-- [Wave 1 commit `f554711a6`](https://github.com/cianfhoghlaim/kings_college_galway/commit/f554711a6) — the `2026-07-10-cleanup-ie-to-ireland-namespace-v1` change that removed the `dlt/british_isles/ie/` directory
+- [Wave 1 commit `f554711a6`](https://github.com/cianfhoghlaim/cianfhoghlaim/commit/f554711a6) — the `2026-07-10-cleanup-ie-to-ireland-namespace-v1` change that removed the `dlt/british_isles/ie/` directory
 - [openspec change `2026-07-10-cleanup-ie-to-ireland-namespace-v1`](../../../changes/archive/2026-07-10-cleanup-ie-to-ireland-namespace-v1/proposal.md) — the archived spec change that the REMOVED requirement above references

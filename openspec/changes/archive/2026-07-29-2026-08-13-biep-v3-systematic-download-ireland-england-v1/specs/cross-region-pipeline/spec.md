@@ -84,7 +84,7 @@ canonical 2-axis `MultiPartitionsDefinition`:
 ```
 
 The partition is defined in `orchestration/partitions_v2.py:39-64` as
-`biiep_v3_scope_year_partition`. The `scope` axis uses a
+`biep_v3_scope_year_partition`. The `scope` axis uses a
 `DynamicPartitionsDefinition` because the 428+ cohort keys
 (`<jurisdiction>__<stage>__<subject_slug>__<board>__<qualification_level>__<language>`)
 are seeded at runtime by the British Isles Subject Registry. The `year`

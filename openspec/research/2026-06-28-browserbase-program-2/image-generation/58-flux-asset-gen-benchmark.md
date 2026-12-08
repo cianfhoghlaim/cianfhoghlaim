@@ -279,7 +279,7 @@ client<llm> FluxSchnell {
 
 **Step 1 — Pre-deploy** (build + push mflux image):
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 docker build -t ghcr.io/cianfhoghlaim/flux-mflux:latest \
     -f cianfhoghlaim/stacks/flux/Dockerfile.mflux .
 docker push ghcr.io/cianfhoghlaim/flux-mflux:latest

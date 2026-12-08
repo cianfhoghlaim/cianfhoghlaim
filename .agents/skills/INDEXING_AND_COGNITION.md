@@ -32,7 +32,7 @@ spec formalises the contract.
 
 | Metric | Value |
 |:--|:--|
-| Project | `/Users/cianmacandeisigh/dev/kings_college_galway` |
+| Project | `/Users/cianmacandeisigh/dev/cianfhoghlaim` |
 | Settings | `.cocoindex_code/settings.yml` |
 | Index DB | `.cocoindex_code/target_sqlite.db` (2.1 GB) |
 | Flow state | `.cocoindex_code/cocoindex.db` (incremental tracking) |

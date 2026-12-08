@@ -132,6 +132,7 @@ def _silent_wav_bytes(duration_sec: float = 1.0, sample_rate: int = 22050) -> by
     build. Format: PCM 16-bit mono at 22.05 kHz.
     """
     import io
+    import wave
 
     n_samples = int(duration_sec * sample_rate)
     buf = io.BytesIO()

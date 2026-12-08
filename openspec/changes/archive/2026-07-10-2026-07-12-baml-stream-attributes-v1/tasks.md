@@ -113,7 +113,7 @@ done
 ```bash
 openspec validate 2026-07-12-baml-stream-attributes-v1 --strict
 
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 git add -A
 git -c user.email="build-agent@cianfhoghlaim" -c user.name="Build Agent" commit -m "feat(baml): add @stream.* semantic-attributes to all 121 Extract* functions
 

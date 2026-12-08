@@ -1,4 +1,4 @@
-# 2026-08-05-official-media-biiep-v3-coverage-v1 — Tasks
+# 2026-08-05-official-media-biep-v3-coverage-v1 — Tasks
 
 ## Pre-implementation
 
@@ -56,21 +56,21 @@
 ## Stage 7 — Spec delta + validation
 
 - [ ] Write the spec delta to
-  `openspec/changes/2026-08-05-official-media-biiep-v3-coverage-v1/specs/official-media-pipeline/spec.md`
-- [ ] Run `openspec validate 2026-08-05-official-media-biiep-v3-coverage-v1 --strict`
+  `openspec/changes/2026-08-05-official-media-biep-v3-coverage-v1/specs/official-media-pipeline/spec.md`
+- [ ] Run `openspec validate 2026-08-05-official-media-biep-v3-coverage-v1 --strict`
 - [ ] Commit the change on a dedicated branch
 - [ ] Open a PR on `origin/main` referencing this change
 - [ ] After the PR merges and the change is deployed, run
-  `openspec archive 2026-08-05-official-media-biiep-v3-coverage-v1 --yes`
+  `openspec archive 2026-08-05-official-media-biep-v3-coverage-v1 --yes`
 
 ## Stage 8 — Close the GitHub issues
 
-- [ ] `gh issue close 47 --comment "Closes via 2026-08-05-official-media-biiep-v3-coverage-v1"`
-- [ ] `gh issue close 48 --comment "Closes via 2026-08-05-official-media-biiep-v3-coverage-v1"`
-- [ ] `gh issue close 49 --comment "Closes via 2026-08-05-official-media-biiep-v3-coverage-v1"`
-- [ ] `gh issue close 50 --comment "Closes via 2026-08-05-official-media-biiep-v3-coverage-v1"`
-- [ ] `gh issue close 51 --comment "Closes via 2026-08-05-official-media-biiep-v3-coverage-v1"`
-- [ ] `gh issue close 35 --comment "Closes via 2026-08-05-official-media-biiep-v3-coverage-v1"`
+- [ ] `gh issue close 47 --comment "Closes via 2026-08-05-official-media-biep-v3-coverage-v1"`
+- [ ] `gh issue close 48 --comment "Closes via 2026-08-05-official-media-biep-v3-coverage-v1"`
+- [ ] `gh issue close 49 --comment "Closes via 2026-08-05-official-media-biep-v3-coverage-v1"`
+- [ ] `gh issue close 50 --comment "Closes via 2026-08-05-official-media-biep-v3-coverage-v1"`
+- [ ] `gh issue close 51 --comment "Closes via 2026-08-05-official-media-biep-v3-coverage-v1"`
+- [ ] `gh issue close 35 --comment "Closes via 2026-08-05-official-media-biep-v3-coverage-v1"`
 
 ## Post-implementation hand-off
 

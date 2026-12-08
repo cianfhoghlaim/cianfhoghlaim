@@ -38,7 +38,7 @@ from dlt_sources.common.snake_case_contract import (  # noqa: E402
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-logger = logging.getLogger("biiep_v3_filename_validate")
+logger = logging.getLogger("biep_v3_filename_validate")
 
 
 REQUIRED_META_FIELDS = (

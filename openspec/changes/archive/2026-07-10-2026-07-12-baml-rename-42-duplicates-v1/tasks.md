@@ -130,7 +130,7 @@ renamed by this change.
 ```bash
 openspec validate 2026-07-12-baml-rename-42-duplicates-v1 --strict
 
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 git add -A
 git -c user.email="build-agent@cianfhoghlaim" -c user.name="Build Agent" commit -m "refactor(baml): rename 42 class/function/enum duplicates + 7 qpack_mathematics Math* prefix
 

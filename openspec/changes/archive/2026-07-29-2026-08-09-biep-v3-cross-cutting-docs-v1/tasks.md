@@ -17,7 +17,7 @@
 
 ## Stage 4 — Docs
 - [ ] Create `docs/lakehouse/smoke-test-2026-08-06.md`
-- [ ] Create `docs/baml/biiep-v3-client-canon.md`
+- [ ] Create `docs/baml/biep-v3-client-canon.md`
 - [ ] Create `docs/dagster/group-name-underscore-migration.md`
 
 ## Stage 5 — Spec delta + validation

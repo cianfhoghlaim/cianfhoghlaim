@@ -1,0 +1,6 @@
+type: dagster_dlt.DltLoadCollectionComponent
+attributes:
+  loads:
+    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.british_isles.england.education.national_curriculum.national_curriculum_source
+      source: dlt_sources.british_isles.england.education.national_curriculum.national_curriculum_source
+      translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

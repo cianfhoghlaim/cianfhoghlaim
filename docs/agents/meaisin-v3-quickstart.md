@@ -64,7 +64,7 @@ This runs the canonical 4-path OCR ensemble for the deepseek-ocr-2 model:
 - Path 4 (gemma4): gemma-4-26B-A4B page-level image
 
 Each path output lands in its own per-jurisdiction DuckLake table.
-Then the RAGAS `biiep_extraction_consensus` metric votes the canonical row.
+Then the RAGAS `biep_extraction_consensus` metric votes the canonical row.
 
 ## Step 5: Run a per-converter entrypoint (docling)
 

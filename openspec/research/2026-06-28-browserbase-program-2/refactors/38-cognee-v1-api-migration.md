@@ -421,10 +421,10 @@ asyncio.run(main())
 gh pr merge 38-cognee-v1-api-migration --squash --delete-branch
 
 # 2. Pull latest on bunchloch
-ssh bunchloch 'cd kings_college_galway && git pull --rebase && bun install'
+ssh bunchloch 'cd cianfhoghlaim && git pull --rebase && bun install'
 
 # 3. Restart the cognee stack
-ssh bunchloch 'cd kings_college_galway/infrastructure/stacks/cognee && \
+ssh bunchloch 'cd cianfhoghlaim/infrastructure/stacks/cognee && \
   docker compose -f compose.yaml -f sidecar.yaml down && \
   docker compose -f compose.yaml -f sidecar.yaml up -d'
 
@@ -436,7 +436,7 @@ ssh bunchloch 'docker logs -f cianfhoghlaim-cognee 2>&1 | \
 ### 8.2 Run a smoke test (3 minutes)
 
 ```bash
-ssh bunchloch 'cd kings_college_galway && \
+ssh bunchloch 'cd cianfhoghlaim && \
   mise run dagster:asset-materialize --asset cross_stage_cognify && \
   mise run dagster:asset-materialize --asset leabharlann_full_stack_demo && \
   mise run dagster:asset-materialize --asset official_media_cognify'
@@ -456,11 +456,11 @@ ssh bunchloch 'cd kings_college_galway && \
 
 ```bash
 # Option B (preferred, < 5 min): pin to last pre-migration tag
-ssh bunchloch 'cd kings_college_galway && git checkout v0.5.3-cognee-pinned && \
+ssh bunchloch 'cd cianfhoghlaim && git checkout v0.5.3-cognee-pinned && \
   docker compose -f infrastructure/stacks/cognee/compose.yaml -f sidecar.yaml up -d'
 
 # Option A (< 10 min): revert the merge commit
-ssh bunchloch 'cd kings_college_galway && git revert --no-commit HEAD && git commit -m "revert: cognee v1 API migration" && git push'
+ssh bunchloch 'cd cianfhoghlaim && git revert --no-commit HEAD && git commit -m "revert: cognee v1 API migration" && git push'
 
 # Option C (< 2 min, data only): restore postgres snapshot
 ssh bunchloch 'docker exec -i cianfhoghlaim-cognee-postgres psql -U cognee cognee_oideachais < /tmp/kg-pre-migration-*.sql'

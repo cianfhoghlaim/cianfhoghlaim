@@ -24,7 +24,7 @@ from typing import Iterator
 
 import pymupdf
 
-MATA = Path("/Users/cianmacandeisigh/dev/kings_college_galway/leabharlann/mata")
+MATA = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/leabharlann/mata")
 AUDIT_CSV = MATA / ".compression_audit.csv"
 
 IMAGE_HEAVY_THRESHOLD = 0.40  # >=40% of bytes are embedded images

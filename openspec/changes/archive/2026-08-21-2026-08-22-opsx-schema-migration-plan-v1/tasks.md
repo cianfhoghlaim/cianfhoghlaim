@@ -27,7 +27,7 @@
 ## Out of scope (deferred to follow-up changes)
 
 - **Follow-up change A**: Migrate `2026-08-22-lakehouse-observability-stacks-modernization-v1` (the most recent lakehouse change) to OPSX
-- **Follow-up change B**: Migrate `2026-08-21-biiep-hackathon-agentic-educational-system-v1` (the new hackathon change) to OPSX
+- **Follow-up change B**: Migrate `2026-08-21-biep-hackathon-agentic-educational-system-v1` (the new hackathon change) to OPSX
 - **Follow-up change C**: Migrate `2026-08-13-knowledge-graph-population-activation-v1` (a smaller change) to OPSX
 - **Follow-up change D**: Adopt OPSX as the default schema for all NEW changes
 - **Follow-up change E**: Add the /opsx:* slash commands to `.opencode/commands/`

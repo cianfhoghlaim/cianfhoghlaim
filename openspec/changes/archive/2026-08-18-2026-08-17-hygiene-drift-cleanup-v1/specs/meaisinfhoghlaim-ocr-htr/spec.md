@@ -10,7 +10,7 @@ hook fires for every successful extraction.
 
 The reason: per the 2026-08-13-ocr-vision-activation-completion-v1
 change, the _ragas_vote method uses inline scoring rather than the
-canonical evaluate_ensemble from ragas_biiep_ensemble.py. The MLflow
+canonical evaluate_ensemble from ragas_biep_ensemble.py. The MLflow
 observability hook fires only when evaluate_ensemble is called. So
 without the BAML Collector wiring, MLflow never sees the per-path
 token usage plus raw LLM response.
@@ -30,7 +30,7 @@ surface is required for downstream telemetry.
   from my_collector.last.usage
 - **AND** path_output.raw_response MUST equal
   my_collector.last.raw_llm_response
-- **AND** MLflow experiment biiep_v3 MUST record a run with token
+- **AND** MLflow experiment biep_v3 MUST record a run with token
   usage metrics
 
 #### Scenario: All 4 paths wire the Collector

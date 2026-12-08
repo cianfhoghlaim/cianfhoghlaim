@@ -11,7 +11,7 @@ from typing import Any
 
 from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
 )
 
@@ -35,8 +35,8 @@ GUERNSEY_FRENCH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_guernsey_french_
     description="Guernsey French (Guernésiais) DLT ingestion (Phase 14).",
     automation_condition=make_yearly_education_automation(),
 )
-def guernsey_french_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.education.guernsey.british_isles.guernsey_french_vernacular import (
+def guernsey_french_vernacular_documents_ingested(context) -> dict[str, Any]:
+    from dlt_sources.british_isles.guernsey.education.guernsey_french_vernacular import (
         guernsey_french_vernacular_source,
     )
     pages_resource, specs_resource = guernsey_french_vernacular_source(max_pages=50)
@@ -61,7 +61,7 @@ def guernsey_french_vernacular_documents_ingested(context: AssetExecutionContext
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def guernsey_french_vernacular_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def guernsey_french_vernacular_extractions(context) -> dict[str, Any]:
     if not BAML_AVAILABLE:
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractGuernseyFrenchSubjectSpec", None)
@@ -88,7 +88,7 @@ def guernsey_french_vernacular_extractions(context: AssetExecutionContext) -> di
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def guernsey_french_vernacular_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def guernsey_french_vernacular_embeddings(context) -> dict[str, Any]:
     from cocoindex_flows.vernacular.vernacular_factory import (
         vernacular_guernsey_french_embedding,
     )

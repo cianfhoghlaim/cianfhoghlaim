@@ -7,7 +7,7 @@ sync is required.
 
 | Repo | Worktree | Files changed | Branch | Push target |
 |:--|:--|:--|:--|:--|
-| `cianfhoghlaim` | `~/dev/kings_college_galway` | 28 files (5 new AGENTS.md, 78 new `openspec/specs/<name>/AGENTS.md`, 1 new `scripts/lint_drift_docs.py`, 1 new `scripts/sync/spec_agents.py`, 4 new spec deltas, 1 updated `scripts/sync/all.sh`, 2 new CI workflows, root `AGENTS.md` + `mise.toml` + `openspec/AGENTS.md` numbers fixed) | (current) | `origin` (post-`git pull --rebase`) |
+| `cianfhoghlaim` | `~/dev/cianfhoghlaim` | 28 files (5 new AGENTS.md, 78 new `openspec/specs/<name>/AGENTS.md`, 1 new `scripts/lint_drift_docs.py`, 1 new `scripts/sync/spec_agents.py`, 4 new spec deltas, 1 updated `scripts/sync/all.sh`, 2 new CI workflows, root `AGENTS.md` + `mise.toml` + `openspec/AGENTS.md` numbers fixed) | (current) | `origin` (post-`git pull --rebase`) |
 
 ## Repos NOT involved
 

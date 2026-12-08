@@ -24,7 +24,9 @@ L5 Agent Operations adds 12 agents × 5 emitted assets = 60 new L5
 assets, with RisingWave event stream at
 `risingwave.cianfhoghlaim.ie:4566` + Letta memory + Langfuse traces
 dropped.
+
 ## Requirements
+
 ### Requirement: 5-Layer Hierarchy
 The Dagster asset graph SHALL be organised into exactly 5 layers:
 
@@ -255,7 +257,7 @@ import in test code or documentation SHALL be rewritten to
 The Dagster 5-layer component architecture SHALL provide a BIEP v3
 2-axis `MultiPartitionsDefinition` for the BIEP v3 jurisdiction pipeline
 assets (defined in `orchestration/partitions_v2.py:39-64` as
-`biiep_v3_scope_year_partition`):
+`biep_v3_scope_year_partition`):
 
 ```text
 {
@@ -308,7 +310,7 @@ qualification_level, language)` SHALL build the canonical 6-token shape:
 
 The `CelticAgentOpsComponent` SHALL provide daily Declarative Automation
 (`AutomationCondition.cron(...)`) for each of the 4 BIEP v3 jurisdiction
-pipelines, defined in `orchestration/automation/biiep_daily_automation.py`:
+pipelines, defined in `orchestration/automation/biep_daily_automation.py`:
 
 - `ireland_leaving_cycle_documents_ingested` — `AutomationCondition.cron("@daily")` at 02:00 UTC
 - `ireland_junior_cycle_documents_ingested` — `AutomationCondition.cron("@daily")` at 02:30 UTC
@@ -316,7 +318,7 @@ pipelines, defined in `orchestration/automation/biiep_daily_automation.py`:
 - `england_gcse_documents_ingested` — `AutomationCondition.cron("@daily")` at 03:30 UTC
 
 The 6-hour `ScheduleDefinition` at
-`orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.py:126-132`
+`orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.py:126-132`
 SHALL be retired in favour of the per-milisdiction daily automation.
 
 #### Scenario: Ireland LC daily automation fires at 02:00 UTC
@@ -337,7 +339,7 @@ SHALL be retired in favour of the per-milisdiction daily automation.
 - **AND** the asset check `england_a_level_extractions_ragas_check` MUST
   pass with `ragas_score >= 0.70`
 - **AND** an alert is posted to the `#kcg-biep-v3` Slack channel via the
-  `biiep_daily_automation` post-hook
+  `biep_daily_automation` post-hook
 
 ### Requirement: PlanetScale Postgres Centralisation (dagster-5-layer-component-architecture)
 
@@ -611,3 +613,27 @@ The system MUST have the following asset counts in the Dagster asset graph (per 
 - **THEN** the response MUST include ≥62 asset keys matching `lc5_*` or `sf_filesystem_leaving_cert_*`
 - **AND** the 5 KCG components (Ingestion, Materials, Model Lifecycle, Asset Generation, Agent Operations) MUST each be represented
 
+### Requirement: dagster-1-13-cli-tasks
+
+The `data:dagster:*` task namespace SHALL expose Dagster 1.13+ features
+via 3 new tasks. Per the `2026-08-23-data-dagster-1-13-features-v1`
+change.
+
+#### Scenario: data:dagster:list-assets exists and returns assets
+
+- **WHEN** `mise run data:dagster:list-assets` runs
+- **THEN** the command MUST emit a JSON list of all Dagster assets
+- **AND** the list MUST contain ≥ 199 assets
+- **AND** each entry MUST include `key`, `group`, `kinds`, `description`
+
+#### Scenario: data:dagster:materialize exists
+
+- **WHEN** `mise run data:dagster:materialize -- lc5_mathematics_ingested` runs
+- **THEN** it MUST materialize the named asset via the `dg launch` CLI
+- **AND** the command MUST exit 0 on success or 1 on failure (with logs)
+
+#### Scenario: data:dagster:cli-info exists
+
+- **WHEN** `mise run data:dagster:cli-info` runs
+- **THEN** it MUST emit the 5 KCG component paths
+- **AND** the output MUST be valid YAML or JSON

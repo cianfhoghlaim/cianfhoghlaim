@@ -3,7 +3,7 @@
 ## Phase 1: Pre-deletion audit
 
 - [x] Confirm no Python code imports from `oideachais.embeddings`
-  - `grep -r "from oideachais\.embeddings\|import oideachais\.embeddings" --include="*.py" /Users/cianmacandeisigh/dev/kings_college_galway/`
+  - `grep -r "from oideachais\.embeddings\|import oideachais\.embeddings" --include="*.py" /Users/cianmacandeisigh/dev/cianfhoghlaim/`
   - Result: 0 hits
 - [x] Confirm `oideachais.dlt_utils.batching.EmbeddingBatcher` is the canonical entry point
   - Read `sruth/oideachais/dlt_utils/__init__.py:13-21` (re-exports `EmbeddingBatcher`)
@@ -18,7 +18,7 @@
 ## Phase 2: Wholesale directory deletion
 
 - [ ] Delete the entire `sruth/oideachais/embeddings/` directory tree
-  - `rm -rf /Users/cianmacandeisigh/dev/kings_college_galway/sruth/oideachais/embeddings/`
+  - `rm -rf /Users/cianmacandeisigh/dev/cianfhoghlaim/sruth/oideachais/embeddings/`
   - Removes: __init__.py, batcher.py, service.py, README.md, __pycache__/
 - [ ] Verify deletion: `ls sruth/oideachais/embeddings/` → "No such file or directory"
 - [ ] Verify with git: `git status` shows the deletion

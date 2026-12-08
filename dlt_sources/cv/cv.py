@@ -88,7 +88,7 @@ def author_pdf_resource(base_dir: str | None = None) -> Any:
             "size_bytes": pdf["size_bytes"],
             "page_count": page_count,
             "extracted_text": text[:100_000],  # Cap per file
-            "extraction_error": str(e) if page_count == 0 else None,
+            "extraction_error": locals().get("_last_err") if page_count == 0 else None,
         }
 
 

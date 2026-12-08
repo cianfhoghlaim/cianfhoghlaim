@@ -1,9 +1,13 @@
-"""dlt_sources/british_isles/scotland/medicine — DLT sources (empty).
+"""dlt_sources/medicine/scotland/british_isles — DLT sources.
 
 Per the **2026-08-24-wave-1-dlt-sources-domain-restructure-v1** openspec
 change, this package was migrated from its legacy jurisdiction-first
-location.
+location. The `__init__.py` re-exports the local source modules.
+
+Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-__all__ = []
+from . import nhs_scotland  # noqa: F401
+
+__all__ = ['nhs_scotland']

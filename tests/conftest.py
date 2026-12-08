@@ -9,6 +9,7 @@ Provides shared fixtures for:
 """
 
 from __future__ import annotations
+import dlt
 
 import asyncio
 import os

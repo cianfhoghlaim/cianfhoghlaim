@@ -37,7 +37,7 @@ V1_APPS = [
 ]
 
 OUT_ROOT = Path(
-    "/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/dagster/defs/3_model_lifecycle/cocoindex_v1"
+    "/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/dagster/defs/3_model_lifecycle/cocoindex_v1"
 )
 
 

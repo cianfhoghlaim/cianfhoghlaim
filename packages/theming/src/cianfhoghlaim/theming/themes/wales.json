@@ -1,0 +1,11 @@
+{
+  "slug": "wls",
+  "name": "Wales (Curriculum for Wales / WJEC)",
+  "primary": "#D30731",
+  "secondary": "#00AB39",
+  "surface": "#FAF8F8",
+  "languages": [
+    "en",
+    "cy"
+  ]
+}

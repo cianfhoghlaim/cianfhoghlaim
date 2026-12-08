@@ -41,7 +41,7 @@ VISION_MODELS = [
     "local/vision/qwen3-vl",
     "local/vision/glm-4.6v-flash",
     "local/vision/moondream2",
-    "gemini-1.5-pro",
+    "gemini-2.5-flash",
 ]
 
 

@@ -28,7 +28,7 @@
 
 ## Phase 5 — Validate (3 tasks, ~15 minutes)
 
-- [ ] **T5.1** `openspec validate 2026-08-10-england-biiep-pipeline-v1 --strict`
+- [ ] **T5.1** `openspec validate 2026-08-10-england-biep-pipeline-v1 --strict`
 - [ ] **T5.2** `dagster asset list -m orchestration.definitions | grep england | wc -l` (should show 276 CocoIndex Apps)
 - [ ] **T5.3** `mise run lint:registry && mise run lint:skills`
 

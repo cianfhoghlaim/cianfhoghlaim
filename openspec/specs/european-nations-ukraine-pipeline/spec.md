@@ -4,6 +4,7 @@
 The Ukraine pipeline surface provides British-Isles parity per-subject depth for the Cianfhoghlaim monorepo. It defines 12 invariants: the canonical european_nations/ukraine/ directory path, the ZNO (ЗНО) national testing curriculum, the NMT (НМТ) university admission pipeline, the Ukrainian + Russian + English language handling, the per-subject (11 LC subjects + 9 ZNO subjects) coverage matrix, the per-region sub-state convention (24 oblasts + Crimea + Kyiv), the per-grade (primary + secondary + lyceum) source mapping, the cross-corpus knowledge graph edges, the BAML extraction templates for Ukrainian-language syllabi, the cognitive layer rules for Ukrainian history + literature, the marimo notebook convention, and the public-data integration with the Ukrainian Ministry of Education.
 
 ## Requirements
+
 ### Requirement: Ukraine per-subject depth
 
 The system MUST provide the British Isles parity per-subject depth for
@@ -275,3 +276,16 @@ appearing first.
 - **AND** the BAML extraction functions MUST carry the same
   3-language partition
 
+### Requirement: UK GCSE and Ireland Leaving Certificate Ukrainian Harmonization
+
+The system MUST cross-reference and harmonize Ukrainian language curriculum standards between the Republic of Ireland (State Examinations Commission Subject 570) and the United Kingdom (AQA GCSE Ukrainian qualification):
+
+1. The `UkraineEducationDocument` BAML schema MUST support cross-referencing UK GCSE Modern Foreign Language criteria (listening, speaking, reading, writing) and Irish Leaving Certificate Ordinary & Higher Level rubrics.
+2. Ingestion pipelines MUST process both the SEC deferred exam paper (`LC570ALP000EV.pdf`) and upstream AQA/DfE specification releases.
+3. Formative assessment items MUST be generated trilingually (`uk`, `en`, `ga`).
+
+#### Scenario: Cross-nation Ukrainian language comparative query
+
+- **WHEN** an educator requests a comparative overview of Ukrainian language expectations between the Irish Leaving Certificate and UK GCSE
+- **THEN** the system retrieves aligned learning outcomes across both jurisdictions
+- **AND** formats the comparison with native Ukrainian, English, and Irish descriptions.

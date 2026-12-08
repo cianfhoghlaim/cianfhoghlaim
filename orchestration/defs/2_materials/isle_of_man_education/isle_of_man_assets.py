@@ -22,7 +22,7 @@ from dagster import (
     AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import make_yearly_education_automation
+from orchestration.automation.biep_scheduling import make_yearly_education_automation
 
 try:
     from baml_client import b
@@ -68,8 +68,8 @@ ISLE_OF_MAN_SUBJECTS: tuple[str, ...] = (
     description="Generic IoM ingestion (BIEP v3). Triggers YEARLY (1st Sep 00:00 UTC).",
     automation_condition=make_yearly_education_automation(),
 )
-def isle_of_man_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.education.isle_of_man.british_isles.education.isle_of_man_jurisdiction_pipeline import (
+def isle_of_man_documents_ingested(context) -> dict[str, Any]:
+    from dlt_sources.british_isles.isle_of_man.education.isle_of_man_jurisdiction_pipeline import (
         isle_of_man_jurisdiction_pipeline,
     )
     load_info = isle_of_man_jurisdiction_pipeline.run()
@@ -92,7 +92,7 @@ def isle_of_man_documents_ingested(context: AssetExecutionContext) -> dict[str, 
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def isle_of_man_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def isle_of_man_extractions(context) -> dict[str, Any]:
     """Phase 11: invoke canonical ``b.ExtractIsleOfManSubjectSpec``.
 
     Replaces the Phase 9 ``getattr(b, baml_fn_name, None)`` fallback.
@@ -136,7 +136,7 @@ def isle_of_man_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     description="Generic IoM CocoIndex embedding (BIEP v3).",
     automation_condition=make_yearly_education_automation(),
 )
-def isle_of_man_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def isle_of_man_embeddings(context) -> dict[str, Any]:
     return {"cohorts_to_embed": 120, "subjects": len(ISLE_OF_MAN_SUBJECTS)}
 
 

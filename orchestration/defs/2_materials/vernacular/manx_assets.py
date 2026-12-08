@@ -14,7 +14,7 @@ from typing import Any
 
 from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
 )
 
@@ -38,8 +38,8 @@ MANX_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_manx_embeddings"
     description="Manx (Gaelg) DLT ingestion (Phase 14).",
     automation_condition=make_yearly_education_automation(),
 )
-def manx_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.education.isle_of_man.british_isles.manx_vernacular import (
+def manx_vernacular_documents_ingested(context) -> dict[str, Any]:
+    from dlt_sources.british_isles.isle_of_man.education.manx_vernacular import (
         manx_vernacular_source,
     )
     pages_resource, specs_resource = manx_vernacular_source(max_pages=50)
@@ -64,7 +64,7 @@ def manx_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[s
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def manx_vernacular_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def manx_vernacular_extractions(context) -> dict[str, Any]:
     if not BAML_AVAILABLE:
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractManxSubjectSpec", None)
@@ -91,7 +91,7 @@ def manx_vernacular_extractions(context: AssetExecutionContext) -> dict[str, Any
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def manx_vernacular_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def manx_vernacular_embeddings(context) -> dict[str, Any]:
     from cocoindex_flows.vernacular.vernacular_factory import (
         vernacular_manx_embedding,
     )

@@ -70,7 +70,7 @@ non-archived changes that have already shipped):
 |:--|:--|:--|
 | `2026-07-14-cianfhoghlaim-marimo-dashboards-v1` | "11 BIEP notebooks" (refers to `04_biep_motherduck/` count, which IS accurate; the 10 v1 dashboards claim is also accurate) | spec.md Scenario 1 + Scenario 3 |
 | `2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1` | "Existing 15+10=25 notebooks still AST-parse" | spec.md line 119-127 |
-| `2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1` | "Existing 30+10+10=50 notebooks still AST-parse" | spec.md line 104-118 |
+| `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1` | "Existing 30+10+10=50 notebooks still AST-parse" | spec.md line 104-118 |
 | `2026-07-12-baml-cocoindex-tutorials-v1` | "5 new BAML tutorials" (the 5 EN tutorials; the 5 GA siblings came from `2026-07-13-baml-cocoindex-tutorials-ga-v1`) | spec.md line 7-40 |
 
 #### Scenario: `ls` returns the canonical on-disk count
@@ -117,7 +117,7 @@ count claims. The on-disk count is the canonical source of truth
 | `2026-07-12-baml-cocoindex-tutorials-v1` | "5 new BAML tutorials" | Accurate (the 5 EN tutorials are the "new" additions; the 5 GA siblings came from `2026-07-13-baml-cocoindex-tutorials-ga-v1`) |
 | `2026-07-14-cianfhoghlaim-marimo-dashboards-v1` | "11 BIEP notebooks" + "10 v1 dashboards" | Accurate (the 11 BIEP motherduck + 10 v1 dashboards) |
 | `2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1` | "Existing 15+10=25 notebooks still AST-parse" | Stale — replaced by the on-disk count |
-| `2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1` | "Existing 30+10+10=50 notebooks still AST-parse" | Stale — replaced by the on-disk count |
+| `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1` | "Existing 30+10+10=50 notebooks still AST-parse" | Stale — replaced by the on-disk count |
 
 **Summary**: 4 stale count claims across 4 source-change spec deltas
 consolidated into 1 new "On-disk marimo notebook count is the

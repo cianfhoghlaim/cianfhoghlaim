@@ -1,0 +1,36 @@
+# Phase 0 fix: G12 — no source PDFs in the public repo
+sources/corpus/**/*.pdf
+# Auto-generated BAML client
+**/.baml_client/
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+.eggs/
+*.egg-info/
+# Virtual env
+.venv/
+venv/
+env/
+# IDE
+.vscode/
+.idea/
+.DS_Store
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+# Notebook
+.ipynb_checkpoints/
+# Local
+.env
+.env.local
+
+# LanceDB local cache (do NOT commit — runtime embedding cache)
+data/lancedb/
+data/embeddings/
+data/.cache/

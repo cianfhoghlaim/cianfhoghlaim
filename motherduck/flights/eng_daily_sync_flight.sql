@@ -36,7 +36,7 @@ ensemble_outputs AS (
 
 voted AS (
     SELECT *
-    FROM ragas.biiep_extraction_consensus(
+    FROM ragas.biep_extraction_consensus(
         ensemble_outputs,
         faithfulness_threshold := 0.85,
         answer_relevance_threshold := 0.85,

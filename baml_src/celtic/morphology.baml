@@ -1,3 +1,10 @@
+// Rescued from celtic/_archive/celtic_linguistics.baml
+enum GrammaticalGender {
+  MASC @alias("Masculine - Firinscneach")
+  FEM @alias("Feminine - Baininscneach")
+  NEUT @alias("Neuter (historical)")
+}
+
 // Morphological Extraction - Verb and Noun Paradigms
 // Full conjugation and declension extraction for Celtic languages
 // December 2024

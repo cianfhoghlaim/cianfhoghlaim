@@ -54,8 +54,8 @@ from dagster import (
 )
 
 # Per the BIEP v3 scheduling policy (yearly for education content).
-# See orchestration/automation/biiep_scheduling.py for the canonical cron definitions.
-from orchestration.automation.biiep_scheduling import (
+# See orchestration/automation/biep_scheduling.py for the canonical cron definitions.
+from orchestration.automation.biep_scheduling import (
     make_ireland_lc_yearly_automation,
     make_ireland_jc_yearly_automation,
     make_nightly_audit_automation,
@@ -131,9 +131,9 @@ IRELAND_LC_COHORTS = [
     ),
     automation_condition=make_ireland_lc_yearly_automation() | make_ireland_jc_yearly_automation(),
 )
-def ireland_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all Ireland cohorts (544+ rows)."""
-    from dlt_sources.education.ireland.british_isles.education.ireland_jurisdiction_pipeline import (
+    from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import (
         ireland_jurisdiction_pipeline,
     )
 
@@ -177,7 +177,7 @@ def ireland_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]
     ),
     automation_condition=make_ireland_lc_yearly_automation() | make_ireland_jc_yearly_automation(),
 )
-def ireland_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for all Ireland cohorts.
 
     For each cohort in the registry, invoke the registry's baml_function
@@ -259,7 +259,7 @@ def ireland_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     ),
     automation_condition=make_ireland_lc_yearly_automation() | make_ireland_jc_yearly_automation(),
 )
-def ireland_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all Ireland cohorts.
 
     Drives the 12 per-cohort CocoIndex v1 Apps (6 LC subjects × 2 languages).

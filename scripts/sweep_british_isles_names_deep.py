@@ -25,7 +25,7 @@ def sweep_file(path: Path) -> int:
 
 def main() -> None:
     # Find all .py files under cianfhoghlaim/ that still reference british_isles.ie or british_isles.en
-    root = Path("/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim")
+    root = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim")
     total = 0
     files_changed = 0
     for py in root.rglob("*.py"):

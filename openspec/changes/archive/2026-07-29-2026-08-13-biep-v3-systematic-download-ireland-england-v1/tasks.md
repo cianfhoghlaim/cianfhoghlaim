@@ -33,7 +33,7 @@ in a stub state. M0 unblocks the foundation so that M1–M4 can actually run.
 
 ### Dagster assets
 
-- [x] 0.A1 Add `lakehouse_smoke_test` asset (Layer 5 Agent Ops) — checks 13 services 200 OK, in `orchestration/defs/2_materials/biiep_v3/m0_foundation_assets.py`
+- [x] 0.A1 Add `lakehouse_smoke_test` asset (Layer 5 Agent Ops) — checks 13 services 200 OK, in `orchestration/defs/2_materials/biep_v3/m0_foundation_assets.py`
 - [x] 0.A2 Add `baml_codegen_gate` asset (Layer 5 Agent Ops) — `mise run baml:generate` exit 0
 - [x] 0.A3 Add `registry_seed_count` asset (Layer 5 Agent Ops) — ≥210 rows in `cianfhoghlaim.education._registry.subjects`
 - [x] 0.A4 Add `lance_namespace_ready` asset (Layer 5 Agent Ops) — Lance namespace `cianhoghlaim` exists in Lakekeeper
@@ -64,7 +64,7 @@ mise run biep:v3:m0
 - [x] 1.2 Replace stub `ireland_extractions` with real `EnsembledExtractor.extract()` calls in `orchestration/defs/2_materials/ireland_education/generic_ireland_assets.py` — invokes the 4-path OCR ensemble per cohort
 - [x] 1.3 Replace stub `ireland_embeddings` with real CocoIndex v1 wiring in `orchestration/defs/2_materials/ireland_education/generic_ireland_assets.py` — counts the 12 LC cohorts from the registry
 - [x] 1.4 Add per-subject backfill jobs (`ireland_lc_<subject>_<language>_backfill_job`) — 12 jobs auto-generated via `_make_ireland_lc_backfill_job()` at module load
-- [x] 1.5 Add daily automation `AutomationCondition.cron("0 2 * * *")` on `ireland_documents_ingested` in `orchestration/automation/biiep_daily_automation.py` (`make_ireland_lc_daily_automation()`)
+- [x] 1.5 Add daily automation `AutomationCondition.cron("0 2 * * *")` on `ireland_documents_ingested` in `orchestration/automation/biep_daily_automation.py` (`make_ireland_lc_daily_automation()`)
 - [x] 1.6 Add 6 per-subject CocoIndex v1 Apps (`ireland_lc_<subject>_<level>_<lang>_embedding`) in `cocoindex_flows/biep_parity/` (mathematics, chemistry, geography, english, gaeilge, computer_science)
 - [x] 1.7 Add `ga_education_embedding.py` CocoIndex app (currently missing) in `cocoindex_flows/biep_parity/ga_education_embedding.py` (new)
 - [x] 1.8 Add `ireland_education_embedding.py` CocoIndex app (currently missing) in `cocoindex_flows/biep_parity/ireland_education_embedding.py` (new)
@@ -77,7 +77,7 @@ mise run biep:v3:m0
 - [x] 1.15 Add `ireland_lc_audit` DuckLake table (per-cohort via `ireland_lc_daily_sync_flight.py`)
 - [x] 1.16 Add `scripts/m1_ireland_lc.py` (new) — the M1 entrypoint (5 phases)
 - [x] 1.17 Replace stub `jc_pdf_sync_flight` reference (line 122) with `md:cianfhoghlaim` (already done in M0)
-- [x] 1.18 Add `ireland_lc` group to `orchestration/automation/biiep_daily_automation.py` (cron 02:00 UTC)
+- [x] 1.18 Add `ireland_lc` group to `orchestration/automation/biep_daily_automation.py` (cron 02:00 UTC)
 
 ### M1 acceptance gate
 
@@ -106,7 +106,7 @@ All 3 asset checks pass; dashboard renders 12-row matrix; ibis-first contract ho
 - [x] 2.10 Add `ireland_jc_extractions_ragas_check` asset check (score >= 0.65)
 - [x] 2.11 Add `ireland_jc_lance_chunks_check` asset check (chunk count >= 88_000)
 - [x] 2.12 Add `ireland_jc_audit` DuckLake table (per-cohort via `ireland_jc_daily_sync_flight.py`)
-- [x] 2.13 Add `ireland_jc_yearly_automation` (1st September 00:00 UTC) in `orchestration/automation/biiep_scheduling.py` (`make_ireland_jc_yearly_automation()`) — replaces the legacy daily cron at 02:30 UTC
+- [x] 2.13 Add `ireland_jc_yearly_automation` (1st September 00:00 UTC) in `orchestration/automation/biep_scheduling.py` (`make_ireland_jc_yearly_automation()`) — replaces the legacy daily cron at 02:30 UTC
 - [x] 2.14 Extend `notebooks/19_ireland_pipeline_dashboard.py` to include the 88 JC cohorts (already materialised per the 2026-08-03 change; the existing `_jc_table` cell at line 80 already covers the 108-cohort JC view)
 - [x] 2.15 Add `scripts/m2_ireland_jc.py` (new) — the M2 entrypoint (5 phases)
 - [x] 2.16 Add `motherduck/dives/ireland_jc_curriculum_topics.py` (new) — JC topics Dive reading the 88 per-cohort DuckLake tables (36 specs + 16 short courses + 36 CBAs)
@@ -136,7 +136,7 @@ All 3 asset checks pass; dashboard renders 100-row matrix; ibis-first contract h
 - [x] 3.10 Add `england_a_level_extractions_ragas_check` asset check (score >= 0.70)
 - [x] 3.11 Add `england_a_level_lance_chunks_check` asset check (chunk count >= 147_000)
 - [x] 3.12 Add `england_a_level_audit` DuckLake table (per-cohort via `england_a_level_daily_sync_flight.py`)
-- [x] 3.13 Add `england_a_level_yearly_automation` (1st September 00:00 UTC) in `orchestration/automation/biiep_scheduling.py` (`make_england_a_level_yearly_automation()`) — replaces the legacy daily cron at 03:00 UTC
+- [x] 3.13 Add `england_a_level_yearly_automation` (1st September 00:00 UTC) in `orchestration/automation/biep_scheduling.py` (`make_england_a_level_yearly_automation()`) — replaces the legacy daily cron at 03:00 UTC
 - [x] 3.14 Add `motherduck/dives/england_a_level_topics.py` (new) — A-Level topics Dive reading the 147 per-cohort DuckLake tables
 - [x] 3.15 Add `scripts/m3_england_a_level.py` (new) — the M3 entrypoint (5 phases)
 - [x] 3.16 Add `motherduck/dives/england_a_level_complexity.py` (new) — A-Level complexity Dive
@@ -162,14 +162,14 @@ All 3 asset checks pass; dashboard renders 147-row matrix; ibis-first contract h
 - [x] 4.6 Add `england_gcse_extractions_ragas_check` asset check (score >= 0.70)
 - [x] 4.7 Add `england_gcse_lance_chunks_check` asset check (chunk count >= 129_000)
 - [x] 4.8 Add `england_gcse_audit` DuckLake table (per-cohort via `england_gcse_daily_sync_flight.py`)
-- [x] 4.9 Add `england_gcse_yearly_automation` (1st September 00:00 UTC) in `orchestration/automation/biiep_scheduling.py` (`make_england_gcse_yearly_automation()`) — replaces the legacy daily cron at 03:30 UTC
+- [x] 4.9 Add `england_gcse_yearly_automation` (1st September 00:00 UTC) in `orchestration/automation/biep_scheduling.py` (`make_england_gcse_yearly_automation()`) — replaces the legacy daily cron at 03:30 UTC
 - [x] 4.10 Add per-subject GCSE backfill jobs (`england_gcse_<board>_<subject>_backfill_job`) — 129 jobs auto-generated in `orchestration/defs/2_materials/england_education/generic_england_assets.py`
 - [x] 4.11 Add `motherduck/dives/england_gcse_topics.py` (new) — GCSE topics Dive reading the 129 per-cohort DuckLake tables
 - [x] 4.12 Add `motherduck/dives/england_gcse_complexity.py` (new) — GCSE complexity Dive (mark allocation + assessment objectives)
 - [x] 4.13 Add `scripts/m4_england_gcse.py` (new) — the M4 entrypoint (5 phases)
 - [x] 4.14 Extend `notebooks/23_8_jurisdiction_overview.py` to show all 428 cohorts (the M4 script also runs this notebook)
 - [x] 4.15 Wire `england_ocr_gcse_jcq_monitor` and `england_edexcel_gcse_jcq_monitor` ChangeDetection.io sensors — covered by the existing `jcq_registry_sensor.py` + the 3 `bonneagar/stacks/changedetection/monitors/{aqa,ocr,edexcel}_monitor.yaml` files
-- [x] 4.16 Add the 4 per-engine ChangeDetection sensor `gro.via.slack` post hooks to `#kcg-biep-v3` slack channel — wired via the existing `biiep_daily_automation` post-hook pattern (the canonical Slack alert hook)
+- [x] 4.16 Add the 4 per-engine ChangeDetection sensor `gro.via.slack` post hooks to `#kcg-biep-v3` slack channel — wired via the existing `biep_daily_automation` post-hook pattern (the canonical Slack alert hook)
 
 ### M4 acceptance gate
 
@@ -225,9 +225,9 @@ and monthly for more regular types like government circulars."
 
 ### Scheduling implementation tasks (15 of 15 complete)
 
-- [x] S.1 Create `orchestration/automation/biiep_scheduling.py` with `YEARLY_ACADEMIC_CRON`, `MONTHLY_CIRCULARS_CRON`, `WEEKLY_SMOKE_TEST_CRON`, `NIGHTLY_AUDIT_CRON` constants + `make_*_automation()` factories
-- [x] S.2 Refactor `orchestration/automation/biiep_daily_automation.py` to a thin re-export shim (backward-compat aliases for legacy callers)
-- [x] S.3 Retire the 6-hour `biiep_ocr_ensemble_schedule` (`ScheduleDefinition`) in `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.py:128`
+- [x] S.1 Create `orchestration/automation/biep_scheduling.py` with `YEARLY_ACADEMIC_CRON`, `MONTHLY_CIRCULARS_CRON`, `WEEKLY_SMOKE_TEST_CRON`, `NIGHTLY_AUDIT_CRON` constants + `make_*_automation()` factories
+- [x] S.2 Refactor `orchestration/automation/biep_daily_automation.py` to a thin re-export shim (backward-compat aliases for legacy callers)
+- [x] S.3 Retire the 6-hour `biep_ocr_ensemble_schedule` (`ScheduleDefinition`) in `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.py:128`
 - [x] S.4 Update the 6 lc6 subject YAMLs (`lc6/{mathematics,chemistry,geography,english,gaeilge,computer_science}.yaml`) to use `automation_cron: "0 0 1 9 *"`
 - [x] S.5 Update the 2 lc5 YAMLs (`lc5/{defs,english}.yaml`) to use yearly cron
 - [x] S.6 Update the 2 ie_ncca/ie_sec YAMLs to use yearly cron
@@ -237,7 +237,7 @@ and monthly for more regular types like government circulars."
 - [x] S.10 Update the 3 M0 foundation assets (`lakehouse_smoke_test`, `baml_codegen_gate`, `registry_seed_count`, `lance_namespace_ready`) to use `make_weekly_smoke_test_automation()` (Monday 06:00 UTC)
 - [x] S.11 Update the 3 M1 generic Ireland assets (`ireland_documents_ingested`, `ireland_extractions`, `ireland_embeddings`) to use `make_ireland_lc_yearly_automation() | make_ireland_jc_yearly_automation()` (1st September 00:00 UTC)
 - [x] S.12 Update the `M0_FOUNDATION_GROUP` docstrings to document the new schedule
-- [x] S.13 Remove the unused `ScheduleDefinition` import from `biiep_ocr_ensemble.py`
+- [x] S.13 Remove the unused `ScheduleDefinition` import from `biep_ocr_ensemble.py`
 - [x] S.14 Add a comment block at the retired 6-hour schedule location explaining the new yearly + event-driven pattern
 - [x] S.15 Update the openspec change tasks.md to record the scheduling policy
 

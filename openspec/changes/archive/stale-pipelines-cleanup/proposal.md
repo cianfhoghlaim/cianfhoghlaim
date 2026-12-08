@@ -12,14 +12,14 @@ mock-quality integration points that were never wired.
 **Zero callers anywhere in the repo** (verified by `grep`):
 
 ```
-grep -r --include="*.py" "oideachais\.pipelines" /Users/cianmacandeisigh/dev/kings_college_galway/
+grep -r --include="*.py" "oideachais\.pipelines" /Users/cianmacandeisigh/dev/cianfhoghlaim/
 → 0 hits
 ```
 
 The class names are also never referenced:
 
 ```
-grep -r --include="*.py" "IrishDocumentScanner\|AcousticDialectClassifier\|Wav2Vec2DialectClassifier\|LinguisticDialectClassifier\|TranscriptAligner\|WhisperXAligner\|CTCAligner\|DTWAligner" /Users/cianmacandeisigh/dev/kings_college_galway/
+grep -r --include="*.py" "IrishDocumentScanner\|AcousticDialectClassifier\|Wav2Vec2DialectClassifier\|LinguisticDialectClassifier\|TranscriptAligner\|WhisperXAligner\|CTCAligner\|DTWAligner" /Users/cianmacandeisigh/dev/cianfhoghlaim/
 → 0 hits
 ```
 

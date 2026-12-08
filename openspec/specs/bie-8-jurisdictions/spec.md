@@ -163,7 +163,7 @@ Each source SHALL be exported from
 emit to the canonical BIEP DuckLake namespace
 `cianfhoghlaim.education.british_isles.england.{stage}.{board}.{subject}`.
 
-Per the `2026-08-10-england-biiep-pipeline-v1` change proposal.
+Per the `2026-08-10-england-biep-pipeline-v1` change proposal.
 
 #### Scenario: AQA GCSE source emits to DuckLake
 
@@ -240,11 +240,11 @@ subject.
 - `motherduck/dives/<jurisdiction>_curriculum_dive.py` — the per-jurisdiction MotherDuck Dives
 - `motherduck/flights/<jurisdiction>_daily_sync_flight.py` — the per-jurisdiction MotherDuck Flights
 - `scripts/m{5,6,7,8,9,10}_*.py` — the per-jurisdiction entrypoint scripts
-- `orchestration/automation/biiep_scheduling.py` — the canonical 4-cadence scheduling policy
-- `docs/agents/biiep-v3-systematic-download.md` — the canonical newcomer guide
-- `docs/agents/biiep-v3-quickstart.md` — the "first 30 minutes" guide
-- `docs/agents/biiep-v3-faq.md` — the canonical FAQ
-- `docs/agents/biiep-v3-baml-client.md` — how to invoke the 6 new Extract* functions from Python
-- `docs/agents/biiep-v3-storage-layout.md` — the DuckLake + Lance + MotherDuck layout
-- `docs/agents/biiep-v3-cron-schedule.md` — the 4-cadence scheduling policy in detail
-- `docs/agents/biiep-v3-bie-8-jurisdictions.md` — the 8-jurisdiction rollout + the 2 scanner domains
+- `orchestration/automation/biep_scheduling.py` — the canonical 4-cadence scheduling policy
+- `docs/agents/biep-v3-systematic-download.md` — the canonical newcomer guide
+- `docs/agents/biep-v3-quickstart.md` — the "first 30 minutes" guide
+- `docs/agents/biep-v3-faq.md` — the canonical FAQ
+- `docs/agents/biep-v3-baml-client.md` — how to invoke the 6 new Extract* functions from Python
+- `docs/agents/biep-v3-storage-layout.md` — the DuckLake + Lance + MotherDuck layout
+- `docs/agents/biep-v3-cron-schedule.md` — the 4-cadence scheduling policy in detail
+- `docs/agents/biep-v3-bie-8-jurisdictions.md` — the 8-jurisdiction rollout + the 2 scanner domains

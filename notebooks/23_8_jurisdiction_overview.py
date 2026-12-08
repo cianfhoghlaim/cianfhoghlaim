@@ -30,7 +30,7 @@ app = marimo.App(
 
 # R1 + R3 + P3 + P5: Hoist the centralized-registry header + the LLM
 # tab + the RAGAS gauge widget.
-from notebooks._shared.area_shims.biiep_v3_dashboard import (
+from notebooks._shared.area_shims.biep_v3_dashboard import (
     build_biep_v3_dashboard,
 )
 from notebooks._shared.marimo_patterns import (
@@ -79,7 +79,7 @@ def _intro(mo):
 
         The **cross-jurisdiction operator console** for the BIEP v3
         pipelines. The 8-cell surface is hoisted into
-        `notebooks/_shared/area_shims/biiep_v3_dashboard.py:build_biep_v3_dashboard()`
+        `notebooks/_shared/area_shims/biep_v3_dashboard.py:build_biep_v3_dashboard()`
         wrapped in `mo.ui.tabs` (P1).
 
         **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)

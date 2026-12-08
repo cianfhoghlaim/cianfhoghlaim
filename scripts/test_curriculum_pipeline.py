@@ -43,7 +43,7 @@ def test_subject_source(
 ) -> dict:
     """Test a single subject source."""
     import dlt_sources
-    from dlt_sources.british_isles.ireland.education.subjects.base import create_subject_source
+    from dlt_sources.british_isles.republic_of_ireland.education.subjects.base import create_subject_source
 
     print(f"\n{'=' * 60}")
     print(f"Testing: {subject} ({cycle}, {language})")
@@ -135,7 +135,7 @@ def test_examinations_source(
 ) -> dict:
     """Test SEC examinations source."""
     import dlt_sources
-    from dlt_sources.british_isles.ireland.education.sec_examinations_browser import (
+    from dlt_sources.british_isles.republic_of_ireland.education.sec_examinations_browser import (
         sec_examinations_browser_source,
     )
 
@@ -201,7 +201,7 @@ def test_full_cycle_source(
 ) -> dict:
     """Test full cycle source with limited subjects."""
     if cycle == "senior_cycle":
-        from dlt_sources.british_isles.ireland.education.subjects.senior_cycle import (
+        from dlt_sources.british_isles.republic_of_ireland.education.subjects.senior_cycle import (
             SENIOR_CYCLE_SUBJECTS,
             senior_cycle_source,
         )
@@ -209,7 +209,7 @@ def test_full_cycle_source(
         subjects = SENIOR_CYCLE_SUBJECTS
         source_fn = senior_cycle_source
     else:
-        from dlt_sources.british_isles.ireland.education.subjects.junior_cycle import (
+        from dlt_sources.british_isles.republic_of_ireland.education.subjects.junior_cycle import (
             JUNIOR_CYCLE_SUBJECTS,
             junior_cycle_source,
         )

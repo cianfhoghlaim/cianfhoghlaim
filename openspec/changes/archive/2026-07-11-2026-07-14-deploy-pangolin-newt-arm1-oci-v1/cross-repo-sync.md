@@ -8,9 +8,9 @@
   - `komodo/procedures/server_id_legend.md` (EDIT — add the new procedure to the arm1-oci section)
 
 ```
-git -C kings_college_galway/bonneagar add komodo/procedures/deploy-pangolin-newt-arm1-oci.toml komodo/procedures/server_id_legend.md
-git -C kings_college_galway/bonneagar commit -m "feat(komodo): deploy-pangolin-newt-arm1-oci procedure (secondary newt client)"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add komodo/procedures/deploy-pangolin-newt-arm1-oci.toml komodo/procedures/server_id_legend.md
+git -C cianfhoghlaim/bonneagar commit -m "feat(komodo): deploy-pangolin-newt-arm1-oci procedure (secondary newt client)"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

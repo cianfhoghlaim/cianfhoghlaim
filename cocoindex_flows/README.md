@@ -56,9 +56,9 @@ every v1 App module:
 
 All CocoIndex v1 Apps write to **LanceDB**:
 
-- BIEP v3 per-jurisdiction (LC): `cianhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks`
-- BIEP v3 per-jurisdiction (A-Level/GCSE): `cianhoghlaim.<jurisdiction>.<stage>.<board>.<subject>_<...>_chunks`
-- BIEP v1 corpus: `cianhoghlaim.<vertical>.<sub>.<level>_<lang>` (e.g. `cianhoghlaim.lc.gaeilge.hl_ga`)
+- BIEP v3 per-jurisdiction (LC): `cianfhoghlaim.<jurisdiction>.<stage>.<subject>.<level>_<lang>_chunks`
+- BIEP v3 per-jurisdiction (A-Level/GCSE): `cianfhoghlaim.<jurisdiction>.<stage>.<board>.<subject>_<...>_chunks`
+- BIEP v1 corpus: `cianfhoghlaim.<vertical>.<sub>.<level>_<lang>` (e.g. `cianfhoghlaim.lc.gaeilge.hl_ga`)
 - Infrastructure indexes: bare names (`codebase_chunks`, `codebase_graph`, `codebase_graph_edges`)
 
 ## Cross-references

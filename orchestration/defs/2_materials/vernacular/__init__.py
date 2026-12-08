@@ -14,7 +14,6 @@ Each vernacular ships the canonical 5-layer Dagster convention:
   - <vernacular>_vernacular_embeddings          (group 3_model_lifecycle)
 
 Per-vernacular files (7):
-  welsh, scottish_gaelic, breton, cornish, manx, jersey_french, guernsey_french
 """
 from __future__ import annotations
 
@@ -23,7 +22,6 @@ from __future__ import annotations
 # import-once-augment.
 
 from . import (  # noqa: F401
-    breton_assets,
     cornish_assets,
     guernsey_french_assets,
     jersey_french_assets,

@@ -147,7 +147,7 @@ After this change is committed + pushed, the operator does:
 
 ```bash
 # 1. Run the bootstrap command
-cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar
 POCKETID_ADMIN_PASSWORD=<the-password-you-set-during-signup> bun run iac:bootstrap-pocketid-admin
 
 # 2. Open the printed URL in a browser (Safari/Chrome with Touch ID)

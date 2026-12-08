@@ -1,0 +1,12 @@
+{
+  "slug": "sct",
+  "name": "Scotland (Education Scotland CfE / SQA / G\u00e0idhlig / Scots)",
+  "primary": "#005EB8",
+  "secondary": "#5B2C6F",
+  "surface": "#F5F9FD",
+  "languages": [
+    "en",
+    "gd",
+    "sco"
+  ]
+}

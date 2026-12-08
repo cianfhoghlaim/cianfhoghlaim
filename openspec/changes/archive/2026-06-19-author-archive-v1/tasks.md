@@ -95,5 +95,5 @@ pytest tests/test_official_media_assets.py -v
 This branch is **blocked by GitHub Push Protection** on a pre-existing
 Cloudflare User API Token false positive in `92de91dd6` (the ancestor
 of this branch). The user must click:
-https://github.com/cianfhoghlaim/kings_college_galway/security/secret-scanning/unblock-secret/3FJCpFNzLDCfZJEGjxSjxtjI0vv
+https://github.com/cianfhoghlaim/cianfhoghlaim/security/secret-scanning/unblock-secret/3FJCpFNzLDCfZJEGjxSjxtjI0vv
 to unblock. Local commits on this branch are clean.

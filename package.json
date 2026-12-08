@@ -13,7 +13,11 @@
     "web/apps/*",
     "web/packages/*",
     "web/packages/ui-kit/*",
-    "web/hono-api"
+    "web/hono-api",
+    "sruth/cianchosaint/web/apps/*",
+    "sruth/cianchosaint/web/packages/*",
+    "sruth/tuatha/tuatha/web/apps/*",
+    "sruth/tuatha/tuatha/web/packages/*"
   ],
   "scripts": {
     "postinstall": "turbo run postinstall --filter=./scripts/* || true",
@@ -21,9 +25,7 @@
     "doctor": "bunx turbo run doctor || mise run doctor",
     "build": "bunx turbo run build",
     "dev": "bunx turbo run dev --concurrency=20",
-    "dev:oideachais": "bunx turbo run dev --filter=oideachais-web",
-    "dev:tuatha": "bunx turbo run dev --filter=tuatha-ui",
-    "dev:croilar": "bunx turbo run dev --filter=croilar-web",
+    "dev:tuatha": "bunx turbo run dev --filter=@tuatha/tuatha-ui",
     "typecheck": "bunx turbo run typecheck",
     "lint": "bunx turbo run lint",
     "format": "bunx turbo run format",
@@ -86,23 +88,19 @@
     "mise:run": "mise run",
     "validate-openspec-stale": "bun run scripts/validate-openspec-stale.ts",
     "validate-frontmatter": "bun run scripts/validate-frontmatter.ts",
-    "smoke": "bash stacks/frontend/scripts/smoke.sh",
-    "croilar:analyze": "bun run scripts/croilar/analyze-web-stack.ts",
-    "croilar:glance:regen": "bun run scripts/croilar/regenerate-glance-config.ts",
-    "croilar:export:wasm": "bun run scripts/croilar/export-marimo-wasm.ts",
-    "croilar:devtools:refresh": "bun run scripts/croilar/analyze-web-stack.ts --out .cache/webstack-snapshot.json",
-    "croilar:devtools:hub": "bun run scripts/croilar/regenerate-glance-config.ts && bun run scripts/croilar/export-marimo-wasm.ts"
+    "dev:web": "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua",
+    "dev:api": "bunx turbo run dev --filter=@cianfhoghlaim/hono-api"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.3.8",
     "@types/bun": "^1.3.0",
     "prettier": "^3.4.0",
     "turbo": "^2.7.2",
-    "typescript": "^5.6.0"
+    "typescript": "^5.8.3"
   },
   "dependencies": {
     "@infisical/sdk": "^5.0.2",
     "dotenv": "^17.2.0",
-    "komodo_client": "^2.1.1",
-    "opencode-ai": "^1.18.16"
+    "komodo_client": "^2.1.1"
   }
 }

@@ -350,7 +350,7 @@ curl -sS http://litellm:4000/v1/chat/completions \
 ssh bunchloch "docker tag \$(docker inspect --format='{{.Image}}' litellm) ghcr.io/berriai/litellm:main-stable-pre-cutover-2026-06-29"
 
 # T+0: merge the PR (or apply the stack directly via Komodo)
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 git checkout main && git pull --rebase
 git merge --no-ff refactor/litellm-otlp-cutover
 git push origin main

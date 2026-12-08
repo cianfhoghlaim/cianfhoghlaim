@@ -11,7 +11,7 @@ from typing import Any
 
 from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
 )
 
@@ -35,7 +35,7 @@ CORNISH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_cornish_embeddings"
     description="Cornish (Kernewek) DLT ingestion (Phase 14).",
     automation_condition=make_yearly_education_automation(),
 )
-def cornish_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def cornish_vernacular_documents_ingested(context) -> dict[str, Any]:
     from dlt_sources.breton_cornish.british_isles.cornish_vernacular import (
         cornish_vernacular_source,
     )
@@ -61,7 +61,7 @@ def cornish_vernacular_documents_ingested(context: AssetExecutionContext) -> dic
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def cornish_vernacular_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def cornish_vernacular_extractions(context) -> dict[str, Any]:
     if not BAML_AVAILABLE:
         return {"rows_extracted": 0}
     fn = getattr(b, "ExtractCornishSubjectSpec", None)
@@ -88,7 +88,7 @@ def cornish_vernacular_extractions(context: AssetExecutionContext) -> dict[str, 
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def cornish_vernacular_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def cornish_vernacular_embeddings(context) -> dict[str, Any]:
     from cocoindex_flows.vernacular.vernacular_factory import (
         vernacular_cornish_embedding,
     )

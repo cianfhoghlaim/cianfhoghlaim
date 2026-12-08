@@ -3,7 +3,7 @@
 // Wraps the hono-api's `auth.ts` configuration (BetterAuth + Drizzle +
 // organization plugin) into a client-side React client that the 4 web
 // apps (croilar-web, croilar-portal, tuatha-ui, oideachais-web) can
-// import via `import { authClient } from "@croilar/auth"`.
+// import via `import { authClient } from "@cianfhoghlaim/auth"`.
 //
 // The 3 OIDC audiences are:
 //   - convex_backend (Convex)

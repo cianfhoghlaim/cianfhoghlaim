@@ -1,4 +1,4 @@
-"""England BIEP pipeline generic Dagster assets (per the 2026-08-10-england-biiep-pipeline-v1 change).
+"""England BIEP pipeline generic Dagster assets (per the 2026-08-10-england-biep-pipeline-v1 change).
 
 Wires 6 asset groups:
 - england_gcse_aqa_loaded
@@ -19,7 +19,7 @@ and the result materialised to Convex's ``england_subject_specs`` table.
 """
 # Deliberately NOT `from __future__ import annotations` — see the identical
 # note in ../lc_extraction/lc_subjects.py: it breaks Dagster's
-# `_validate_context_type_hint` for every `context: AssetExecutionContext`
+# `_validate_context_type_hint` for every `context`
 # annotated @asset in this file.
 from typing import Any
 
@@ -36,12 +36,12 @@ except ImportError:
     asset = lambda *a, **kw: lambda f: f  # noqa: E731
     asset_check = lambda *a, **kw: lambda f: f  # noqa: E731
 
-from dlt_sources.education.england.british_isles.education.gcse.england_gcse_sources import (
+from dlt_sources.british_isles.england.education.gcse.england_gcse_sources import (
     gcse_aqa_subjects,
     gcse_ocr_subjects,
     gcse_edexcel_subjects,
 )
-from dlt_sources.education.england.british_isles.education.a_level.england_a_level_sources import (
+from dlt_sources.british_isles.england.education.a_level.england_a_level_sources import (
     a_level_aqa_subjects,
     a_level_ocr_subjects,
     a_level_edexcel_subjects,
@@ -89,11 +89,11 @@ def _england_loaded_asset(qualification: str, board: str, dlt_source):
         description=(
             f"England {qualification.upper()} {board.upper()} ingestion: "
             f"DLT source + BAML `ExtractEnglandSubjectSpec` + Convex materialisation. "
-            f"Per the 2026-08-10-england-biiep-pipeline-v1 change + the "
+            f"Per the 2026-08-10-england-biep-pipeline-v1 change + the "
             f"2026-09-XX-orchestration-integration-v1 change (Phase 11)."
         ),
     )
-    def loaded(context: AssetExecutionContext) -> dict[str, Any]:
+    def loaded(context) -> dict[str, Any]:
         # Phase 9: yield rows from the DLT source
         rows = list(dlt_source())
         context.log.info(f"england_{board}_{qualification}_ingested: {len(rows)} rows")

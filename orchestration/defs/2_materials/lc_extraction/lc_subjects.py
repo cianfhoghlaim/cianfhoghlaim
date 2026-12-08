@@ -181,7 +181,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
             "2026-08-10-baml-extraction-completion-v1 change."
         ),
     )
-    def ingested(context: AssetExecutionContext) -> dict[str, Any]:
+    def ingested(context) -> dict[str, Any]:
         pdfs = _resolve_pdf_paths(subject)
         context.log.info(f"lc_{subject}_pilot_ingested: {len(pdfs)} PDFs found")
         return {
@@ -207,7 +207,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
             f"Routes through `{IRISH_BAML_CLIENT}` for gaeilge."
         ),
     )
-    def cross_checked(context: AssetExecutionContext) -> dict[str, Any]:
+    def cross_checked(context) -> dict[str, Any]:
         pdfs = _resolve_pdf_paths(subject)
         cross_check_results: list[dict[str, Any]] = []
         for pdf_path in pdfs[:5]:  # cap for smoke test
@@ -254,7 +254,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
             f"`md:cianfhoghlaim.cianfhoghlaim.lc_{subject}_<level>_<language>`."
         ),
     )
-    def loaded(context: AssetExecutionContext) -> dict[str, Any]:
+    def loaded(context) -> dict[str, Any]:
         # The loading step is delegated to scripts/load_lc_chemistry_pilot.py
         # (canonical pattern from the chemistry pilot)
         script = str(REPO_ROOT / "scripts" / "load_lc_chemistry_pilot.py")

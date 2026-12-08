@@ -156,9 +156,9 @@ Soft dependencies (already shipped):
 
 - `2026-07-12-baml-cli-test-ci-gate-v1`
 - `2026-07-13-deploy-agent-platform-cluster-arm1-oci-and-remote-dev-workflow`
-- `2026-07-16-biiep-v1-lc-per-subject-web-surface-v1` (30 routes + 36 Convex + 6 BAML)
-- `2026-07-16-biiep-v1-lc-per-subject-agent-workflows-v1` (18 handlers + 8 ADK specialists)
-- `2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1` (6 marimo study tools)
+- `2026-07-16-biep-v1-lc-per-subject-web-surface-v1` (30 routes + 36 Convex + 6 BAML)
+- `2026-07-16-biep-v1-lc-per-subject-agent-workflows-v1` (18 handlers + 8 ADK specialists)
+- `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1` (6 marimo study tools)
 - `2026-07-09-v6-drift-remediation-and-repo-boundary-lockdown-v1`
 - `2026-07-14-ireland-primary-jc-dlt-baml-v1`
 - `2026-07-15-cianfhoghlaim-university-deep-extraction-v1`
@@ -167,7 +167,7 @@ Soft dependencies (already shipped):
 
 1. **R2 signed URL volume** — Cloudflare free tier is 1M Class A ops/mo + 10 GB storage. Mitigation: cache by `(subject, subnation, level)` key, evict after 30 days.
 2. **Marimo on Workers Container** — requires Workers Paid ($5/mo). Documented in the stack README.
-3. **8-subject scope** — only 6 are in-scope for the BIEP v1 LC web surface. Applied Maths + History are out-of-scope per `2026-07-16-biiep-v1-lc-per-subject-web-surface-v1` and would need a follow-up change.
+3. **8-subject scope** — only 6 are in-scope for the BIEP v1 LC web surface. Applied Maths + History are out-of-scope per `2026-07-16-biep-v1-lc-per-subject-web-surface-v1` and would need a follow-up change.
 4. **A2UI catalog drift** — the catalog must stay in sync with the BAML `<subject>_web.baml` output classes. CI gate via `baml-cli test` + a snapshot test for the catalog.
 5. **MCP server scope creep** — R23 is bounded by the 4 tools documented in the requirement; any additional tools require a separate openspec change.
 

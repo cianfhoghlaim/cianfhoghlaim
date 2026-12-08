@@ -117,7 +117,7 @@ grep -nE "client (LlamaSwap|Litellm)" baml/processing/_shared/video_kg.baml
 ## Step 5 — Commit + push (5 min)
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 git add -A
 git -c user.email="build-agent@cianfhoghlaim" -c user.name="Build Agent" commit -m "fix(baml+dagster): 63 group_name + video_kg.baml class->enum + 0 baml:generate errors
 

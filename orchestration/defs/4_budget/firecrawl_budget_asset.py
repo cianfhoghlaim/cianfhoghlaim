@@ -93,7 +93,7 @@ def _get_con() -> Any:
     group_name="firecrawl_budget",
     description="Nightly Firecrawl budget tracker — reads scrapes + writes firecrawl_meta.budget",
 )
-def firecrawl_budget_asset(context: AssetExecutionContext) -> dict[str, Any]:
+def firecrawl_budget_asset(context) -> dict[str, Any]:
     """The nightly budget tracker.
 
     1. Read `cianfhoghlaim.firecrawl_meta.scrapes` for the past 24h

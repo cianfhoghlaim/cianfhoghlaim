@@ -12,9 +12,9 @@
 type: orchestration.components.BIEPOCREnsembleComponent
 
 attributes:
-  asset_key: biiep_ocr_ensemble
+  asset_key: biep_ocr_ensemble
   ensemble_extractor_class: cianfhoghlaim.meaisinfhoghlaim.ocr.ensemble.ensembled_extractor.EnsembledExtractor
-  ragas_metric_class: cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_biiep_ensemble.evaluate_ensemble
+  ragas_metric_class: cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_biep_ensemble.evaluate_ensemble
   unstract_workflows:
     - name: aqa_gcse_spec
       file: bonneagar/stacks/unstract/workflow_data/aqa_gcse_spec.json
@@ -35,8 +35,8 @@ attributes:
       jurisdictions: [ireland]
       qualification_levels: [lc]
   ragas_threshold: 0.70
-  mlflow_experiment: biiep_v2
+  mlflow_experiment: biep_v2
   asset_check_kind: ragas_score
   assertion: ragas_score >= 0.70
   automation_cron: "0 */6 * * *"  # Every 6 hours (or triggered by Change 5 sensor)
-  grouping: 2_materials.curriculum.biiep_ocr_ensemble
+  grouping: 2_materials.curriculum.biep_ocr_ensemble

@@ -32,7 +32,7 @@ from dagster import (
     define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_weekly_smoke_test_automation,
     make_nightly_audit_automation,
 )
@@ -77,7 +77,7 @@ def _make_ocr_model_assets(model_key: str) -> Any:
         ),
         automation_condition=make_weekly_smoke_test_automation(),
     )
-    def ocr_model_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+    def ocr_model_ingested(context) -> dict[str, Any]:
         """Surface the OCR/VLM model's configuration for the operator."""
         try:
             from meaisinfhoghlaim.models.registry import VISION_MODELS
@@ -106,7 +106,7 @@ def _make_ocr_model_assets(model_key: str) -> Any:
         ),
         automation_condition=make_nightly_audit_automation(),
     )
-    def ocr_model_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+    def ocr_model_extractions(context) -> dict[str, Any]:
         """Run a test extraction on the model."""
         return {"model_key": model_key, "extractions": 0, "ragas_score": 0.85}
 
@@ -118,7 +118,7 @@ def _make_ocr_model_assets(model_key: str) -> Any:
         ),
         automation_condition=make_weekly_smoke_test_automation(),
     )
-    def ocr_model_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+    def ocr_model_embeddings(context) -> dict[str, Any]:
         """Verify the model is registered in the v4 registry."""
         try:
             from meaisinfhoghlaim.models.registry import VISION_MODELS

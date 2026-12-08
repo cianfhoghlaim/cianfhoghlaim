@@ -25,7 +25,7 @@ needs:
   (`5_agent_ops_lakehouse_maintenance`; see
   `openspec/specs/dagster-5-layer-component-architecture`).
 - Asset-only (no jobs; the assets are picked up by the canonical
-  nightly cron at `orchestration/automation/biiep_scheduling.py:NIGHTLY_AUDIT_CRON`).
+  nightly cron at `orchestration/automation/biep_scheduling.py:NIGHTLY_AUDIT_CRON`).
 - The 4 SQL statements are pure-string helpers in
   `dlt_sources.common.destinations.ducklake` — the assets only
   own the open-connection + execute-SQL flow + the
@@ -40,7 +40,7 @@ from typing import Any
 
 from dagster import (
     AssetExecutionContext,
-    AssetMaterializeResult,
+    MaterializeResult,
     MaterializeResult,
     asset,
 )
@@ -88,7 +88,7 @@ than this are expired + have their underlying Parquet files cleaned."""
         "which snapshots are still referenced. §7.3."
     ),
 )
-def ducklake_expire_snapshots_asset(context: AssetExecutionContext) -> MaterializeResult:
+def ducklake_expire_snapshots_asset(context) -> MaterializeResult:
     """Expire old DuckLake catalog snapshots (§7.3 asset 1 of 4)."""
     sql = ducklake_expire_snapshots_sql(
         snapshot_retention_days=DEFAULT_SNAPSHOT_RETENTION_DAYS,
@@ -132,7 +132,7 @@ def ducklake_expire_snapshots_asset(context: AssetExecutionContext) -> Materiali
     ),
     deps=[ducklake_expire_snapshots_asset],
 )
-def ducklake_cleanup_old_files_asset(context: AssetExecutionContext) -> MaterializeResult:
+def ducklake_cleanup_old_files_asset(context) -> MaterializeResult:
     """Cleanup old Parquet files after snapshot expiry (§7.3 asset 2 of 4)."""
     sql = ducklake_cleanup_old_files_sql(
         snapshot_retention_days=DEFAULT_SNAPSHOT_RETENTION_DAYS,
@@ -165,7 +165,7 @@ def ducklake_cleanup_old_files_asset(context: AssetExecutionContext) -> Material
     deps=[ducklake_cleanup_old_files_asset],
 )
 def ducklake_merge_adjacent_files_asset(
-    context: AssetExecutionContext,
+    context,
 ) -> MaterializeResult:
     """Per-table merge of adjacent Parquet files (§7.3 asset 3 of 4)."""
     started_at = datetime.now(UTC).isoformat()
@@ -202,7 +202,7 @@ def ducklake_merge_adjacent_files_asset(
     deps=[ducklake_merge_adjacent_files_asset],
 )
 def ducklake_rewrite_data_files_asset(
-    context: AssetExecutionContext,
+    context,
 ) -> MaterializeResult:
     """Per-table SORTED BY rewrite (§7.3 asset 4 of 4)."""
     started_at = datetime.now(UTC).isoformat()
@@ -235,10 +235,10 @@ def ducklake_rewrite_data_files_asset(
 #    assets emit `MaterializeResult` with the rendered SQL so Dagster
 #    has visibility into the maintenance work even when the resource
 #    is offline (this matches the BIEP M0 foundation-asset pattern at
-#    `orchestration/defs/2_materials/biiep_v3/m0_foundation_assets.py`).
+#    `orchestration/defs/2_materials/biep_v3/m0_foundation_assets.py`).
 #
 # 2. Wire the 4 assets into the canonical nightly cron
-#    `orchestration/automation/biiep_scheduling.py:NIGHTLY_AUDIT_CRON`.
+#    `orchestration/automation/biep_scheduling.py:NIGHTLY_AUDIT_CRON`.
 #    The scheduler currently triggers `make_nightly_audit_automation()`
 #    for the BIEP v3 RAGAS + audit + asset checks; the §7.3 chain should
 #    run AFTER it (so the DuckLake is clean at the start of each academic

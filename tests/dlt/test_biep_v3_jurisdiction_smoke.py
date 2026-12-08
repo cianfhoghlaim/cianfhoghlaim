@@ -34,17 +34,17 @@ import pytest
 
 JURISDICTION_PIPELINE_MODULES: tuple[str, ...] = (
     # The 4 large English-speaking BIEP v3 jurisdictions
-    "dlt_sources.education.ireland.british_isles.ireland_jurisdiction_pipeline",
-    "dlt_sources.education.england.british_isles.england_jurisdiction_pipeline",
-    "dlt_sources.education.wales.british_isles.wales_jurisdiction_pipeline",
-    "dlt_sources.education.northern_ireland.british_isles.northern_ireland_jurisdiction_pipeline",
+    "dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline",
+    "dlt_sources.british_isles.england.education.england_jurisdiction_pipeline",
+    "dlt_sources.british_isles.wales.education.wales_jurisdiction_pipeline",
+    "dlt_sources.british_isles.northern_ireland.education.northern_ireland_jurisdiction_pipeline",
     # The 4 smaller crown dependencies + Isle of Man
-    "dlt_sources.education.scotland.british_isles.scotland_jurisdiction_pipeline",
+    "dlt_sources.british_isles.scotland.education.scotland_jurisdiction_pipeline",
     "dlt_sources.education.sct_wls_ni.british_isles.sct_wls_ni_jurisdiction_pipeline",
     "dlt_sources.education.crown_dependencies.british_isles.crown_dependencies_jurisdiction_pipeline",
-    "dlt_sources.education.jersey.british_isles.jersey_jurisdiction_pipeline",
-    "dlt_sources.education.guernsey.british_isles.guernsey_jurisdiction_pipeline",
-    "dlt_sources.education.isle_of_man.british_isles.isle_of_man_jurisdiction_pipeline",
+    "dlt_sources.british_isles.jersey.education.jersey_jurisdiction_pipeline",
+    "dlt_sources.british_isles.guernsey.education.guernsey_jurisdiction_pipeline",
+    "dlt_sources.british_isles.isle_of_man.education.isle_of_man_jurisdiction_pipeline",
 )
 """All 10 BIEP v3 jurisdiction pipeline modules that get the §6.3
 `.add_limit(1)` smoke test."""
@@ -82,7 +82,7 @@ def test_jurisdiction_pipeline_smoke_add_limit_1(module_name: str) -> None:
 
     Note: the live ``pipeline.run(...)`` requires the lakehouse stack
     to be up — that's the domain of the BIEP M0 foundation assets
-    (`orchestration/defs/2_materials/biiep_v3/m0_foundation_assets.py`),
+    (`orchestration/defs/2_materials/biep_v3/m0_foundation_assets.py`),
     not this smoke test.
 
     Modules that have a broken pre-existing import (recorded by

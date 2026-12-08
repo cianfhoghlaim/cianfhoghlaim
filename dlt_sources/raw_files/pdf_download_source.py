@@ -43,7 +43,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dlt_sources.education.ireland.british_isles.education.examinations import LC6_SUBJECTS
+from dlt_sources.british_isles.republic_of_ireland.education.examinations import LC6_SUBJECTS
 
 import dlt_sources
 from observability.logging import get_logger

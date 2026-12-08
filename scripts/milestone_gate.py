@@ -26,10 +26,10 @@ import sys
 from pathlib import Path
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-logger = logging.getLogger("biiep_v3_gate")
+logger = logging.getLogger("biep_v3_gate")
 
 
-STATE_FILE = Path(".biiep_v3_state")
+STATE_FILE = Path(".biep_v3_state")
 
 
 MILESTONE_THRESHOLDS = {

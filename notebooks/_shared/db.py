@@ -344,7 +344,7 @@ def compute_ragas_distribution(cohort_kind: str) -> dict[str, Any]:
     - ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.<path>.qwen3_vl``
     - ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.<path>.gemma4``
 
-    The RAGAS `biiep_extraction_consensus` vote writes the consensus row to
+    The RAGAS `biep_extraction_consensus` vote writes the consensus row to
     ``cianfhoghlaim.education.<jurisdiction>.<stage>.<subject>.voted_canonical``.
 
     This helper queries the local lakehouse (or :memory: fallback) and

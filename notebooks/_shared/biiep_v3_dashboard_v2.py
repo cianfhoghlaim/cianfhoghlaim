@@ -1,4 +1,4 @@
-"""biiep_v3_dashboard_v2 — the canonical 8-cell BIEP v3 operator console.
+"""biep_v3_dashboard_v2 — the canonical 8-cell BIEP v3 operator console.
 
 Per the 2026-11-25-mega-3c-marimo-and-integration-v1 change
 (TASK-M3C-2.1): the 7 tier dashboards + the 4 stage dashboards
@@ -6,7 +6,7 @@ share this single helper.
 
 Usage:
 
-    from notebooks._shared.biiep_v3_dashboard_v2 import build_biep_v3_dashboard
+    from notebooks._shared.biep_v3_dashboard_v2 import build_biep_v3_dashboard
     tabs = build_biep_v3_dashboard(jurisdiction="ireland_lc", milestone="M1")
 
 Dedup wins: -4,200 LOC (the 7 tier dashboards collapse to 1 helper +

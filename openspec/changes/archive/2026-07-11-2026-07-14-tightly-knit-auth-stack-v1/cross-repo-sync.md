@@ -21,14 +21,14 @@
   - `komodo/procedures/server_id_legend.md` (EDIT — added 3 new procedures)
 
 ```
-git -C kings_college_galway/bonneagar add iac/auth-pocketid-admin.ts iac/commands/bootstrap-pocketid-admin.ts \
+git -C cianfhoghlaim/bonneagar add iac/auth-pocketid-admin.ts iac/commands/bootstrap-pocketid-admin.ts \
   stacks/tinyauth/ komodo/procedures/deploy-pocket-id-bunchloch.toml \
   komodo/procedures/deploy-tinyauth-bunchloch.toml komodo/procedures/deploy-pocket-id-arm1-oci.toml \
   komodo/stacks/pocket-id-bunchloch.toml komodo/stacks/tinyauth-bunchloch.toml \
   iac/commands/bootstrap.ts iac/commands/health.ts iac/commands/rotate-auth.ts \
   iac/cli.ts package.json komodo/resource-syncs/cross-cutting.toml \
   komodo/procedures/server_id_legend.md
-git -C kings_college_galway/bonneagar commit -m "feat(iaC): tightly-knit-auth-stack (Pocket ID + Tinyauth integrated)
+git -C cianfhoghlaim/bonneagar commit -m "feat(iaC): tightly-knit-auth-stack (Pocket ID + Tinyauth integrated)
 
 Implements the 2026-07-14-tightly-knit-auth-stack-v1 openspec change.
 
@@ -67,7 +67,7 @@ WIRED INTO:
   the cross-cutting prereq order
 
 Companion openspec change: 2026-07-14-tightly-knit-auth-stack-v1" 2>&1 | tail -5
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation 2>&1 | tail -5
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation 2>&1 | tail -5
 ```
 
 ## Commit 2 — cianfhoghlaim repo

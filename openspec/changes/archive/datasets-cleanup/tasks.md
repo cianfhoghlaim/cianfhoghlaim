@@ -3,13 +3,13 @@
 ## Phase 1: Pre-deletion audit
 
 - [ ] Confirm no Python code imports from `oideachais.datasets`
-  - `grep -r "oideachais\.datasets" --include="*.py" /Users/cianmacandeisigh/dev/kings_college_galway/`
+  - `grep -r "oideachais\.datasets" --include="*.py" /Users/cianmacandeisigh/dev/cianfhoghlaim/`
   - Expected: 0 hits
 - [ ] Confirm no Markdown / YAML / BAML / TOML references the directory
-  - `grep -r "sruth/oideachais/datasets" --include="*.md" --include="*.yaml" --include="*.yml" --include="*.toml" --include="*.baml" /Users/cianmacandeisigh/dev/kings_college_galway/`
+  - `grep -r "sruth/oideachais/datasets" --include="*.md" --include="*.yaml" --include="*.yml" --include="*.toml" --include="*.baml" /Users/cianmacandeisigh/dev/cianfhoghlaim/`
   - Expected: 0 hits outside `sruth/oideachais/datasets/` itself
 - [ ] Confirm `sruth/oideachais/samplaí/` is the canonical sample-data location
-  - `ls /Users/cianmacandeisigh/dev/kings_college_galway/sruth/oideachais/samplaí/`
+  - `ls /Users/cianmacandeisigh/dev/cianfhoghlaim/sruth/oideachais/samplaí/`
   - Expected: brezhoneg, cognates.yaml, cymraeg, gaeilge, gaelg, gaidhlig, kernowek, README.md
 
 ## Phase 2: Privacy file removal (PRIORITY)
@@ -22,7 +22,7 @@
 ## Phase 3: Wholesale directory deletion
 
 - [ ] Delete the entire `sruth/oideachais/datasets/` directory tree
-  - `rm -rf /Users/cianmacandeisigh/dev/kings_college_galway/sruth/oideachais/datasets/`
+  - `rm -rf /Users/cianmacandeisigh/dev/cianfhoghlaim/sruth/oideachais/datasets/`
   - Expected: removes 12 top-level entries + 100+ sub-entries (~3 MB)
 - [ ] Verify deletion: `ls sruth/oideachais/datasets/` → "No such file or directory"
 - [ ] Verify with git: `git status` should show the deletion

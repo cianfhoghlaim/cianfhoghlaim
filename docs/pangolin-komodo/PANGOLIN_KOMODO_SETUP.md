@@ -273,7 +273,7 @@ mkdir -p /etc/komodo
 cd /etc/komodo
 
 # 6.2 Sync compose files
-rsync -avz mbp:/Users/cianmacandeisigh/dev/kings_college_galway/infrastructure/stacks/komodo/ .
+rsync -avz mbp:/Users/cianmacandeisigh/dev/cianfhoghlaim/infrastructure/stacks/komodo/ .
 
 # 6.3 Write .env (same passkey as Core, different DB pw if desired)
 # 6.4 Place infisical_secret at /opt/komodo/secrets/infisical_secret

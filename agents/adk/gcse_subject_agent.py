@@ -37,7 +37,7 @@ gcse_subject_agent = make_litellm_agent(
         "AQA / OCR / Edexcel specification data for the 9 GCSE "
         "subjects (27 sub-spaces total)."
     ),
-    model_alias="minimax",
+    model_alias=None,
     temperature=0.3,
     max_output_tokens=8192,
     instruction=(

@@ -4,7 +4,7 @@
 Per the 2026-11-25-mega-3c-marimo-and-integration-v1 change
 (TASK-M3C-2.2): every tier dashboard in `notebooks/*.py` MUST
 use the canonical `build_biep_v3_dashboard` helper from
-`notebooks/_shared/biiep_v3_dashboard_v2.py`.
+`notebooks/_shared/biep_v3_dashboard_v2.py`.
 
 Usage:
     mise run lint:marimo-tier-dashboard-collapse

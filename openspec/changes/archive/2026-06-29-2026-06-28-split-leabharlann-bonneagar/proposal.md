@@ -47,7 +47,7 @@ This change tracks the split so:
   `git subtree` approach the original proposal called for, because
   the 3.4 GB PDF corpus in `leabharlann` is too large to embed
   (every push would upload 3 GB of binary data).
-- **The GitHub repo `kings_college_galway` is renamed to
+- **The GitHub repo `cianfhoghlaim` is renamed to
   `cianfhoghlaim`** to match the platform name. The local
   `origin` URL is updated to
   `https://github.com/cianfhoghlaim/cianfhoghlaim.git`.
@@ -117,7 +117,7 @@ cianfhoghlaim/leabharlann           <- digital library (BUSL-1.1, worktree at ./
    OAuth + Cloudflare tokens).
 2. ✅ Push `leabharlann/` history to
    [cianfhoghlaim/leabharlann](https://github.com/cianfhoghlaim/leabharlann).
-3. ✅ Rename `kings_college_galway` → `cianfhoghlaim` on GitHub and
+3. ✅ Rename `cianfhoghlaim` → `cianfhoghlaim` on GitHub and
    update local `origin` URL.
 4. ✅ Add `bonneagar` and `leabharlann` as `git remote`s pointing at
    the sibling repos.

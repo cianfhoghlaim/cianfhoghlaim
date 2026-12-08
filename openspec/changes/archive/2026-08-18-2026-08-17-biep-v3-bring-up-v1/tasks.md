@@ -34,14 +34,14 @@
 - [ ] **P2.15** Create `mise.toml` task `lint:litellm-router-fallbacks` (NEW, ~40 LOC script)
 - [ ] **P2.16** Create `mise.toml` task `lint:baml-stub-prompts` (NEW, ~50 LOC script)
 - [ ] **P2.17** Create `mise.toml` task `lint:copilotkit-actions-stubbed` (NEW, ~40 LOC script)
-- [ ] **P2.18** Run `dagster asset materialize --select biiep_ocr_ensemble` against a real Ireland LC PDF; confirm `rows_landed > 0`
+- [ ] **P2.18** Run `dagster asset materialize --select biep_ocr_ensemble` against a real Ireland LC PDF; confirm `rows_landed > 0`
 
 ## Phase 3 — KG population + lakehouse banner validation (8 tasks, ~2 days)
 
 - [ ] **P3.1** Verify Cognee comes up via the unified lakehouse (`bash scripts/lakehouse_unified_up.sh`)
 - [ ] **P3.2** Create 5 per-stage cognify `defs.yaml` files at `orchestration/defs/3_model_lifecycle/cognify/{aistear,primary,junior_cycle,senior_cycle,university}/defs.yaml`
 - [ ] **P3.3** Activate 8 BRIDGE cross-stage edges + 4 lateral equivalences (JC SC↔England KS4, SC↔Scotland Higher, etc.) in `orchestration/defs/sensors/kcg_cognify_cross_stage_sensor.py`
-- [ ] **P3.4** Activate 38 cross-jurisdiction equivalences in `orchestration/defs/sensors/biiep_jurisdiction_bridge_sensor.py`
+- [ ] **P3.4** Activate 38 cross-jurisdiction equivalences in `orchestration/defs/sensors/biep_jurisdiction_bridge_sensor.py`
 - [ ] **P3.5** Activate 7 ingest sensors (one per KG stage) — each polling the upstream registry for new cohorts and triggering cognify
 - [ ] **P3.6** Real BAML prompts for `ExtractBilingualLearningOutcome` and `ExtractCrossLinguisticGA` in `baml_src/british_isles/ireland/education/lc_extraction/gaeilge_extraction.baml` via the `gaeilge_lc_client` (routed through `uccix-mistral-24b`)
 - [ ] **P3.7** Process `leaving_certificate/` 13 subjects × (EN+GA) PDFs through the BIEP v3 5-phase pattern
@@ -77,7 +77,7 @@
 - [ ] **P5.1** `openspec validate 2026-08-17-biep-v3-bring-up-v1 --strict` exits 0
 - [ ] **P5.2** Run the full suite: `mise run lint:dagster:sensor-job-coverage && mise run lint:dlt:nested-hints && mise run lint:locket-version && mise run lint:litellm-router-fallbacks && mise run lint:baml-stub-prompts && mise run lint:copilotkit-actions-stubbed && mise run lint:registry && pytest tests/`
 - [ ] **P5.3** Verify `curl http://llama-swap:8080/v1/models` returns 17 model IDs
-- [ ] **P5.4** Verify `dagster asset materialize --select biiep_ocr_ensemble` returns `rows_landed > 0`
+- [ ] **P5.4** Verify `dagster asset materialize --select biep_ocr_ensemble` returns `rows_landed > 0`
 - [ ] **P5.5** `openspec archive 2026-08-17-biep-v3-bring-up-v1 --yes`
 
 ## Total: 65 tasks, ~7-8 days

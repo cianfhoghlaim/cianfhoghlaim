@@ -357,7 +357,7 @@ def _local_vram_ok(model_name: str) -> bool:
 
 **Step 1 — Deploy Modal app** (one-time, on bunchloch):
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim
 modal deploy cianfhoghlaim/ocr/training/modal_finetune/modal_finetune/burst_unsloth.py
 # → Modal dashboard shows 3 functions: burst_finetune, burst_finetune_80gb, burst_finetune_h100
 ```

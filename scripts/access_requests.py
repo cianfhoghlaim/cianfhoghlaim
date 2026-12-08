@@ -198,7 +198,7 @@ The corpus would be used for:
 1. Language modelling research (UD parsing, grammatical-pattern extraction,
    Celtic-language BAML extractors).
 2. Embedding pretraining (CocoIndex + LanceDB Lance namespace
-   `cianhoghlaim.celtic.*`).
+   `cianfhoghlaim.celtic.*`).
 3. Educational dashboard marimo notebooks (operator-facing) — no
    user-facing PII.
 

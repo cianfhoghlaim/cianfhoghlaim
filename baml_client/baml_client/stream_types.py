@@ -23,7 +23,7 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (956)
+# Generated classes (823)
 # #########################################################################
 
 class ALevelAreaTopic(BaseModel):
@@ -284,11 +284,35 @@ class AdaptiveQuestion(BaseModel):
     hint: typing.Optional[str] = None
     explanation: typing.Optional[str] = Field(default=None, description='For after answering')
 
+class AdjacentContext(BaseModel):
+    subject: typing.Optional["Politician"] = None
+    advisors: typing.List["Advisor"]
+    funders: typing.List["Funder"]
+    historical_associations: typing.List["HistoricalAssociation"]
+    wikipedia_archives: typing.Optional["WikipediaArchives"] = None
+    extracted_at: typing.Optional[str] = None
+    source_urls: typing.List[str]
+
 class AdjectiveComparison(BaseModel):
     positive: typing.Optional[str] = Field(default=None, description='Positive degree')
     comparative: typing.Optional[str] = Field(default=None, description='Comparative degree')
     superlative: typing.Optional[str] = Field(default=None, description='Superlative degree')
     language: typing.Optional[types.CelticLanguage] = Field(default=None, description='Language')
+
+class Advisor(BaseModel):
+    advisor_id: typing.Optional[str] = None
+    canonical_name: typing.Optional[str] = None
+    role: typing.Optional[str] = None
+    employing_politician_ids: typing.List[str]
+    employing_party_id: typing.Optional[str] = None
+    start_date: typing.Optional[str] = None
+    end_date: typing.Optional[str] = None
+    cabinet_office_registered_at: typing.Optional[str] = None
+    gov_uk_publication_url: typing.Optional[str] = None
+    source_urls: typing.List[str]
+    extraction_confidence: typing.Optional[float] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class AimsExpectations(BaseModel):
     introduction: typing.Optional["BilingualTextRootPdf"] = None
@@ -348,46 +372,13 @@ class AistearPrincipleSimple(BaseModel):
     description: typing.Optional[str] = Field(default=None, description='One-paragraph explanation of the principle.')
     age_band: typing.Optional[str] = Field(default=None, description='Applicable age band: \'BIRTH_TO_3\', \'3_TO_4\', \'4_TO_5\', \'5_TO_6\', or \'ALL\'.')
 
-class AlbaniaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Albania')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Albania')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AlbaniaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Albania)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Albania')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AlbaniaSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Albania')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Albania')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AmericasJurisdictionMetadata(BaseModel):
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug (us_us_ca, bra, mex, ven)')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase) of the parent country for sub-state jurisdictions')
-    country_name: typing.Optional[str] = Field(default=None, description='The English-language country name')
-    official_languages: typing.List[str] = Field(description='List of the official language codes the jurisdiction publishes in (ISO 639-1)')
-    jurisdiction_level: typing.Optional[str] = Field(default=None, description='sovereign_nation | us_state | canadian_province | mexican_state | brazilian_state | dependent_territory')
-    political_status: typing.Optional[str] = Field(default=None, description='federal_republic | presidential_republic | parliamentary_republic | federation | constitutional_monarchy')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class AlgorithmComplexity(BaseModel):
+    algorithm_name: typing.Optional[str] = Field(default=None, description='e.g. \'binary_search\', \'quicksort\', \'dijkstra\'')
+    best_case: typing.Optional[str] = Field(default=None, description='e.g. \'O(1)\', \'O(n log n)\'')
+    average_case: typing.Optional[str] = Field(default=None, description='e.g. \'O(log n)\', \'O(n log n)\'')
+    worst_case: typing.Optional[str] = Field(default=None, description='e.g. \'O(n)\', \'O(n²)\'')
+    space_complexity: typing.Optional[str] = Field(default=None, description='e.g. \'O(1)\', \'O(n)\'')
+    language_implementation: typing.Optional[str] = Field(default=None, description='e.g. \'Python 3\', \'Java 17\'')
 
 class AnamParticle(BaseModel):
     anam_id: typing.Optional[str] = Field(default=None, description='Deterministic: \'<source>:<source_id>:<deity>\'')
@@ -465,6 +456,12 @@ class AnimationVisualGrammar(BaseModel):
     camera: typing.Optional[str] = None
     silhouette: typing.Optional[str] = None
     focal_hierarchy: typing.Optional[str] = None
+
+class AnnotatedLearningGraph(BaseModel):
+    graph: typing.Optional["LearningGraph"] = Field(default=None, description='The underlying structured learning graph (rows, columns, cells, prerequisite edges)')
+    cell_annotations: typing.Dict[str, typing.List[str]] = Field(description='Map of cell_id -> ordered list of pedagogy principle IDs that apply (every cell in the graph has at least 1 entry)')
+    pedagogy_source: typing.Optional[types.PedagogySource] = Field(default=None, description='Provenance of the pedagogy overlay (`cache` / `cognee` / `live_pdf`)')
+    generated_at: typing.Optional[str] = Field(default=None, description='UTC ISO-8601 timestamp the overlay was applied')
 
 class ApiChange(BaseModel):
     symbol: typing.Optional[str] = None
@@ -627,6 +624,20 @@ class AssessmentStructure(BaseModel):
     components: typing.List["AssessmentComponent"]
     grading_scale: typing.Optional["GradingScale"] = None
 
+class AssetPrompt(BaseModel):
+    source_url: typing.Optional[str] = None
+    page: typing.Optional[int] = None
+    subject: typing.Optional[str] = None
+    topic: typing.Optional[str] = None
+    learning_outcome_id: typing.Optional[str] = None
+    style: typing.Optional[str] = None
+    palette_role: typing.Optional[str] = None
+    composition: typing.Optional[str] = None
+    camera_angle: typing.Optional[str] = None
+    lighting: typing.Optional[str] = None
+    text_overlay: typing.Optional[str] = None
+    confidence: typing.Optional[float] = None
+
 class AssignmentBrief(BaseModel):
     assignment_id: typing.Optional[str] = Field(default=None, description='Local id, e.g. \'ST311_A1\'')
     module_code: typing.Optional[str] = Field(default=None, description='Module code')
@@ -644,69 +655,6 @@ class AssignmentBrief(BaseModel):
     late_submission_policy: typing.Optional[str] = Field(default=None, description='Late policy text')
     learning_outcomes: typing.List[str] = Field(description='LOs covered')
     confidence: typing.Optional[float] = None
-
-class AustraliaEducationDocument(BaseModel):
-    acara_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AustraliaLawDocument(BaseModel):
-    federal_register_legislation_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AustraliaMedicineDocument(BaseModel):
-    tga_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AustriaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AustriaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class AustriaSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class Author(BaseModel):
     name: typing.Optional[str] = Field(default=None, description='Full author name, e.g. \'Cian Hughes\'')
@@ -733,38 +681,23 @@ class Award(BaseModel):
     description_en: typing.Optional[str] = None
     category: typing.Optional[str] = Field(default=None, description='e.g. Academic, Professional, Teaching, Music')
 
-class BelgiumHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nl,fr,de)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class BelgiumStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nl,fr,de)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class BelgiumSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nl,fr,de)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class BailoModel(BaseModel):
+    model_id: typing.Optional[str] = None
+    provider: typing.Optional[str] = None
+    model_name: typing.Optional[str] = None
+    version: typing.Optional[str] = None
+    tier: typing.Optional[str] = None
+    approver: typing.Optional[str] = None
+    audit_trail_id: typing.Optional[str] = None
+    access_control_read: typing.List[str]
+    access_control_write: typing.List[str]
+    provenance_repo: typing.Optional[str] = None
+    provenance_image: typing.Optional[str] = None
+    licence: typing.Optional[str] = None
+    approval_state: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class BendingSubdiscipline(BaseModel):
     metal: typing.Optional[str] = None
@@ -795,10 +728,6 @@ class BilingualText(BaseModel):
     text_gv: typing.Optional[str] = Field(default=None, description='Manx (Gaelg) translation')
     text_kw: typing.Optional[str] = Field(default=None, description='Cornish (Kernewek) translation')
 
-class BilingualTextEnGa(BaseModel):
-    en: typing.Optional[str] = Field(default=None, description='English text')
-    ga: typing.Optional[str] = Field(default=None, description='Irish / Gaeilge text')
-
 class BilingualTextIsles(BaseModel):
     en: typing.Optional[str] = Field(default=None, description='English text')
     ga: typing.Optional[str] = Field(default=None, description='Irish (Gaeilge) text')
@@ -807,13 +736,29 @@ class BilingualTextIsles(BaseModel):
     gv: typing.Optional[str] = Field(default=None, description='Manx (Gaelg) text')
     kw: typing.Optional[str] = Field(default=None, description='Cornish (Kernewek) text')
 
-class BilingualTextQuebec(BaseModel):
-    fr: typing.Optional[str] = Field(default=None, description='French text')
-    en: typing.Optional[str] = Field(default=None, description='English text')
-
 class BilingualTextRootPdf(BaseModel):
     text_en: typing.Optional[str] = Field(default=None, description='English text')
     text_ga: typing.Optional[str] = Field(default=None, description='Irish translation; null if EN-only')
+
+class BioProcess(BaseModel):
+    process_type: typing.Optional[str] = Field(default=None, description='e.g. \'mitosis\', \'meiosis\', \'osmosis\', \'photosynthesis\', \'transpiration\', \'DNA_replication\'')
+    diagram_type: typing.Optional[str] = Field(default=None, description='e.g. \'cell_cycle\', \'cross_section\', \'flow_chart\', \'labelled_photo\'')
+    key_terms: typing.List[str] = Field(description='e.g. [\'prophase\', \'metaphase\', \'anaphase\', \'telophase\']')
+    requires_microscope: typing.Optional[bool] = Field(default=None, description='True if the process requires microscopy')
+
+class BiologyLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    unit: typing.Optional[types.BiologyUnit] = Field(default=None, description='The NCCA Biology unit this LO belongs to')
+    blooms_level: typing.Optional[types.BiologyBloomLevel] = None
+    bio_processes: typing.List["BioProcess"] = Field(description='Bio-processes relevant to this LO')
+    has_practical: typing.Optional[bool] = Field(default=None, description='True if the LO requires a mandatory practical (30% of LC Biology)')
+    practical_duration_minutes: typing.Optional[int] = Field(default=None, description='Typical practical duration')
+    kingdom_taxa: typing.List[str] = Field(description='Taxa covered (e.g. [\'Animalia\', \'Plantae\', \'Fungi\', \'Monera\', \'Protista\'])')
+
+class BiologySyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always biology')
+    unit_3_topics: typing.List["BiologyLearningOutcome"] = Field(description='The 3 units, each with its LOs')
 
 class BlogPostMetadata(BaseModel):
     title: typing.Optional[str] = None
@@ -827,75 +772,11 @@ class BlogPostMetadata(BaseModel):
     code_examples: typing.List[str]
     api_changes: typing.List[str]
 
-class BosniaAndHerzegovinaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Bosnia and Herzegovina')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Bosnia and Herzegovina')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class BosniaAndHerzegovinaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Bosnia and Herzegovina)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Bosnia and Herzegovina')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class BosniaAndHerzegovinaSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Bosnia and Herzegovina')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Bosnia and Herzegovina')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class BoundingBox(BaseModel):
     x_min: typing.Optional[float] = Field(default=None, description='Normalized 0-1, top-left origin')
     y_min: typing.Optional[float] = None
     x_max: typing.Optional[float] = None
     y_max: typing.Optional[float] = None
-
-class BrazilEducationDocument(BaseModel):
-    mec_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class BrazilLawDocument(BaseModel):
-    planalto_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class BrazilMedicineDocument(BaseModel):
-    anvisa_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class Breakdown(BaseModel):
     dimension: typing.Optional[str] = Field(default=None, description='Breakdown dimension (gender, ethnicity, FSM, etc.)')
@@ -908,38 +789,26 @@ class BridgeEdge(BaseModel):
     rationale_en: typing.Optional[str] = None
     rationale_ga: typing.Optional[str] = None
 
-class BulgariaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
+class BritishArmyDoctrinePublication(BaseModel):
     title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['ACISSArmy'], typing_extensions.Literal['DoctrineJSP'], typing_extensions.Literal['DoctrineJDP'], typing_extensions.Literal['CommandPaper']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
-class BulgariaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Bulgaria)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
+class BritishIslesCurriculumProvenance(BaseModel):
+    subnation: typing.Optional[types.BritishIslesSubnation] = None
+    language: typing.Optional[types.BritishIslesLanguage] = None
+    phase: typing.Optional[types.EducationPhase] = None
+    medium: typing.Optional[types.MediumOfInstruction] = None
+    authority_code: typing.Optional[str] = Field(default=None, description='e.g. NCCA, SEC, DFE_GOV_UK, UK_NCCE, AQA, OCR, EDEXCEL, CCEA, EDUCATION_SCOTLAND, SQA')
     source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class BulgariaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+    publication_year: typing.Optional[int] = None
+    content_sha256: typing.Optional[str] = None
 
 class BusinessMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'business\'')
@@ -966,6 +835,31 @@ class CBATask(BaseModel):
     descriptor: typing.List["JcRubricDescriptor"]
     weight_pct: typing.Optional[int] = Field(default=None, description='CBAs are formative; this is for display only')
     duration_weeks: typing.Optional[int] = None
+
+class CCEAMarkingScheme(BaseModel):
+    subject: typing.Optional[types.CCEASubject] = None
+    level: typing.Optional[types.CCEALevel] = None
+    paper_code: typing.Optional[str] = None
+    exam_year: typing.Optional[int] = None
+    total_marks: typing.Optional[int] = None
+    question_rubrics: typing.List[str]
+
+class CCEASyllabusSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    spec_code: typing.Optional[str] = Field(default=None, description='e.g. \'G18\', \'G09\', \'A11\'')
+    subject: typing.Optional[types.CCEASubject] = None
+    level: typing.Optional[types.CCEALevel] = None
+    title_en: typing.Optional[str] = None
+    title_ga: typing.Optional[str] = None
+    unit_modules: typing.List[str]
+    assessment_objectives: typing.List[str]
+    external_exam_pct: typing.Optional[int] = None
+    controlled_assessment_pct: typing.Optional[int] = None
+
+class CSLearningGraph(BaseModel):
+    base: typing.Optional["LearningGraph"] = Field(default=None, description='The composed LearningGraph (rows, columns, cells, edges, …)')
+    cs_strand: typing.Optional[types.ComputerScienceStrand] = Field(default=None, description='The primary CS strand this graph teaches (e.g. PROGRAMMING)')
+    cs_bloom_levels: typing.List[types.ComputerScienceBloomLevel] = Field(description='Each unique BloomLevel across the graph\'s cells')
 
 class CaliforniaOChoice(BaseModel):
     cao_code: typing.Optional[str] = Field(default=None, description='5-character CAO course code, e.g. \'CK101\', \'GY101\', \'DC001\', \'TR085\'')
@@ -1005,46 +899,6 @@ class CaliforniaOGradeProfile(BaseModel):
     median_points: typing.Optional[int] = None
     median_grades: typing.Dict[str, str] = Field(description='subject → H1-H8 / O1-O8 typical distribution')
     random_drawn: typing.Optional[float] = Field(default=None, description='Random selection indicator 0-1')
-
-class CanadaEducationDocument(BaseModel):
-    cmec_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class CanadaLawDocument(BaseModel):
-    federal_laws_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class CanadaMedicineDocument(BaseModel):
-    health_canada_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class CanadianProvinceDocument(BaseModel):
-    url: typing.Optional[str] = None
-    province: typing.Optional[str] = Field(default=None, description='ISO-style province code (on, qc, bc, ab, sk, mb, ns, nb, pe, nl, nt, nu, yt)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class CandidatePDF(BaseModel):
     pdf_id: typing.Optional[str] = None
@@ -1100,6 +954,23 @@ class CanuintTranscription(BaseModel):
     verifier: typing.Optional[str] = Field(default=None, description='Who verified')
     dialect_notes: typing.Optional[typing.List[str]] = Field(default=None, description='Notes on dialect features')
     vocabulary_notes: typing.Optional[typing.List["VocabularyNote"]] = Field(default=None, description='Notable vocabulary items')
+
+class CaseParty(BaseModel):
+    party_id: typing.Optional[str] = None
+    display_name: typing.Optional[str] = None
+    role: typing.Optional[typing.Union[typing_extensions.Literal['Claimant'], typing_extensions.Literal['Defendant'], typing_extensions.Literal['Respondent'], typing_extensions.Literal['Applicant'], typing_extensions.Literal['InterestedParty'], typing_extensions.Literal['PublicOfficial']]] = None
+    is_public_official: typing.Optional[bool] = Field(default=None, description='True if the party is a public official; False for private individuals (PoI clause applies if False)')
+    jurisdiction: typing.Optional[types.Jurisdiction] = None
+    source_pdf_url: typing.Optional[str] = None
+    extraction_confidence: typing.Optional[float] = Field(default=None, description='0.0-1.0')
+
+class CellEquivalent(BaseModel):
+    cell_id: typing.Optional[str] = Field(default=None, description='Target-cell id (matches the LearningGraphCell.id schema in baml_extracts/learning_graph.baml)')
+    jurisdiction: typing.Optional[types.Jurisdiction] = Field(default=None, description='Target jurisdiction the cell lives in')
+    subject: typing.Optional[types.PrioritySubject] = Field(default=None, description='Target-jurisdiction subject the cell maps onto')
+    year_level: typing.Optional[int] = Field(default=None, description='Year level within the target jurisdiction (7-13 typically)')
+    confidence: typing.Optional[float] = Field(default=None, description='Mapping confidence in [0.0, 1.0] — see confidence rules below')
+    notes: typing.Optional[str] = Field(default=None, description='Optional caveat (e.g. \'partial overlap — IoM Y10 covers only the first 3 weeks\')')
 
 class CelticAssetRecord(BaseModel):
     asset_id: typing.Optional[str] = Field(default=None, description='Deterministic: sha256(language + prompt + subject + role)[:16]')
@@ -1219,6 +1090,16 @@ class CertificationCitation(BaseModel):
     quote: typing.Optional[str] = Field(default=None, description='Verbatim quote from the page')
     relevance: typing.Optional[str] = Field(default=None, description='1-sentence explanation of how this page informed the criteria')
 
+class ChangeEvent(BaseModel):
+    source_url: typing.Optional[str] = Field(default=None, description='Canonical source URL where the change was observed')
+    change_type: typing.Optional[types.ChangeType] = Field(default=None, description='NEW_SYLLABUS | UPDATED_SYLLABUS | REMOVED_SYLLABUS')
+    affected_topics: typing.List[str] = Field(description='Topic names touched by this change (use canonical jurisdiction-specific names)')
+    summary: typing.Optional[str] = Field(default=None, description='Plain-English one-sentence summary of the change')
+    effective_date: typing.Optional[str] = Field(default=None, description='ISO-8601 date (YYYY-MM-DD) when the change takes effect, or empty string if unknown')
+    confidence: typing.Optional[float] = Field(default=None, description='Detection confidence in [0.0, 1.0]')
+    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO-style jurisdiction name (Ireland, Scotland, …) if derivable')
+    level: typing.Optional[types.CurriculumLevel] = Field(default=None, description='Curriculum level this change affects, if derivable')
+
 class CharacterRelationship(BaseModel):
     related_character: typing.Optional[str] = Field(default=None, description='Name of related character')
     relationship_type: typing.Optional[str] = Field(default=None, description='parent, child, spouse, rival, etc.')
@@ -1242,20 +1123,6 @@ class ChemSubjectDiscriminator(BaseModel):
     most_common_mistake: typing.Optional[types.ChemCommonMistake] = None
     has_data_booklet: typing.Optional[bool] = Field(default=None, description='LC Chemistry always provides a data booklet')
 
-class ChemistryGrade(BaseModel):
-    question_id: typing.Optional[str] = None
-    lo_code: typing.Optional[str] = None
-    total_marks: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    is_correct: typing.Optional[bool] = None
-    partial_credit_pct: typing.Optional[float] = None
-    is_higher_level: typing.Optional[bool] = None
-    step_marks: typing.List["ChemistryStepMark"]
-    overall_feedback: typing.Optional[str] = None
-    detector_mistakes: typing.List[str] = Field(description='e.g. \'unbalanced_equation\', \'state_symbol_missing\'')
-    next_recommended_lo: typing.Optional[str] = None
-    badge_earned: typing.Optional[bool] = None
-
 class ChemistryInvestigationReport(BaseModel):
     candidate_id: typing.Optional[str] = Field(default=None, description='Anonymized candidate or sample script identifier')
     examination_year: typing.Optional[int] = Field(default=None, description='Examination year (2027 onwards)')
@@ -1270,22 +1137,19 @@ class ChemistryInvestigationReport(BaseModel):
     error_margin_percentage: typing.Optional[float] = Field(default=None, description='Reported experimental error or uncertainty percentage')
     authentication_verified: typing.Optional[bool] = Field(default=None, description='Signed authentication by candidate and science teacher')
 
-class ChemistryKCWeight(BaseModel):
-    slug: typing.Optional[str] = Field(default=None, description='Key competency slug (one of: communicating, information-processing, critical-creative-thinking, personal-effectiveness, working-with-others)')
-    weight: typing.Optional[int] = Field(default=None, description='Weight 0-100')
+class ChemistryLearningGraph(BaseModel):
+    base: typing.Optional["LearningGraph"] = Field(default=None, description='The composed LearningGraph (rows, columns, cells, edges, …)')
+    chemistry_strand: typing.Optional[types.ChemistryStrand] = Field(default=None, description='The primary Chemistry strand this graph teaches')
+    chemistry_bloom_levels: typing.List[types.ChemistryBloomLevel] = Field(description='Each unique BloomLevel across the graph\'s cells')
 
-class ChemistryMarkingQuestion(BaseModel):
-    question_label: typing.Optional[str] = Field(default=None, description='e.g. Q1, Q2(a)(i)')
-    marks: typing.Optional[int] = None
-    pclm: typing.Optional[str] = Field(default=None, description='PCLM rationale for this question')
-
-class ChemistryMarkingRationale(BaseModel):
-    marking_scheme_id: typing.Optional[str] = None
-    band_descriptions: typing.List[str]
-    experiment_question_weighting: typing.Optional[str] = Field(default=None, description='How the 4 mandatory experiment questions are graded')
-    state_symbol_rule: typing.Optional[str] = Field(default=None, description='Why (s),(l),(g),(aq) matter so much for full marks')
-    common_mistake_penalties: typing.List[str]
-    difficulty_summary: typing.Optional[str] = None
+class ChemistryLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    strand: typing.Optional[types.ChemistryStrand] = Field(default=None, description='The NCCA Chemistry strand this LO belongs to')
+    blooms_level: typing.Optional[types.ChemistryBloomLevel] = None
+    equation_required: typing.Optional[bool] = Field(default=None, description='True if the LO requires balancing a chemical equation')
+    molecule_diagrams: typing.List["MoleculeDiagram"] = Field(description='Molecule diagrams relevant to this LO')
+    has_practical: typing.Optional[bool] = Field(default=None, description='True if the LO requires a mandatory practical activity (30% of LC Chemistry)')
+    practical_duration_minutes: typing.Optional[int] = Field(default=None, description='Typical practical duration (often 30-90 min)')
 
 class ChemistryMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'chemistry\'')
@@ -1301,70 +1165,10 @@ class ChemistryMarkingScheme(BaseModel):
     total_questions: typing.Optional[int] = None
     mandatory_experiment_questions: typing.Optional[int] = Field(default=None, description='Usually 4')
 
-class ChemistryMarkingSection(BaseModel):
-    section_label: typing.Optional[str] = Field(default=None, description='e.g. Section A, Section B')
-    total_marks: typing.Optional[int] = None
-    questions: typing.List["ChemistryMarkingQuestion"]
-
-class ChemistryMarksBreakdown(BaseModel):
-    part_label: typing.Optional[str] = Field(default=None, description='e.g. (a), (b)(i), (c)')
-    part_text: typing.Optional[str] = Field(default=None, description='What this part asks for')
-    marks: typing.Optional[int] = None
-    marking_notes: typing.Optional[str] = Field(default=None, description='How marks are awarded for this part')
-
-class ChemistryStepMark(BaseModel):
-    step_index: typing.Optional[int] = None
-    step_label: typing.Optional[str] = Field(default=None, description='e.g. \'Balance equation\', \'State symbols\', \'Convert moles\'')
-    marks_available: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    feedback: typing.Optional[str] = None
-
-class ChemistryStudyMilestone(BaseModel):
-    week: typing.Optional[int] = None
-    description: typing.Optional[str] = Field(default=None, description='Milestone description in English')
-    description_ga: typing.Optional[str] = Field(default=None, description='Milestone description in Gaeilge')
-    assessment_type: typing.Optional[str] = Field(default=None, description='Type of assessment: past_paper_full, past_paper_section, mock_orals, lab_practical, essay, ...')
-
-class ChemistryStudyWeek(BaseModel):
-    week_number: typing.Optional[int] = None
-    theme: typing.Optional[str] = Field(default=None, description='Week theme in English')
-    theme_ga: typing.Optional[str] = Field(default=None, description='Week theme in Gaeilge')
-    syllabus_topics: typing.List[str] = Field(description='NCCA syllabus topics covered this week')
-    study_hours: typing.Optional[int] = None
-    past_paper_questions: typing.List[str] = Field(description='Past paper question ids to attempt this week')
-    marking_scheme_focus: typing.List[str] = Field(description='PCLM patterns to drill this week')
-    kc_weights: typing.List["ChemistryKCWeight"]
-
-class ChemistryWebExamPaperDiscussionResponse(BaseModel):
-    question_summary: typing.Optional[str] = Field(default=None, description='Restatement of the question')
-    question_summary_ga: typing.Optional[str] = Field(default=None, description='Gaeilge summary')
-    marking_scheme: typing.Optional[str] = Field(default=None, description='The PCLM marking scheme for this question')
-    marking_scheme_ga: typing.Optional[str] = Field(default=None, description='Gaeilge marking scheme')
-    model_answer_outline: typing.List[str] = Field(description='Step-by-step model answer outline')
-    model_answer_outline_ga: typing.List[str] = Field(description='Gaeilge outline')
-    common_mistakes: typing.List[str] = Field(description='Common student mistakes for this question')
-    marks_breakdown: typing.List["ChemistryMarksBreakdown"]
-    follow_up_questions: typing.List[str] = Field(description='Suggested follow-up questions the tutor might ask')
-    trace_id: typing.Optional[str] = None
-
-class ChemistryWebMarkingSchemeExplanationResponse(BaseModel):
-    paper_year: typing.Optional[int] = None
-    paper_level: typing.Optional[types.ChemistryLevel] = None
-    paper_language: typing.Optional[types.ChemistryLanguage] = None
-    total_marks: typing.Optional[int] = None
-    sections: typing.List["ChemistryMarkingSection"]
-    pclm_patterns: typing.List[str] = Field(description='PCLM patterns used throughout the paper')
-    trace_id: typing.Optional[str] = None
-
-class ChemistryWebStudyPlanResponse(BaseModel):
-    title: typing.Optional[str] = Field(default=None, description='Title of the Chemistry study plan (bilingual EN+GA)')
-    title_ga: typing.Optional[str] = Field(default=None, description='Gaeilge title')
-    weeks: typing.Optional[int] = Field(default=None, description='Number of weeks in the plan')
-    total_study_hours: typing.Optional[int] = Field(default=None, description='Total expected study hours')
-    weeks_plan: typing.List["ChemistryStudyWeek"]
-    milestones: typing.List["ChemistryStudyMilestone"]
-    recommended_past_papers: typing.List[int] = Field(description='Past paper years to prioritise, oldest first')
-    trace_id: typing.Optional[str] = Field(default=None, description='Langfuse trace id (populated by the @trace decorator)')
+class ChemistrySyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always chemistry')
+    strand_8_topics: typing.List["ChemistryLearningOutcome"] = Field(description='The 8 strands, each with its LOs')
 
 class CircularExtraction(BaseModel):
     circular: typing.Optional["CircularReference"] = None
@@ -1403,29 +1207,6 @@ class Coefficient(BaseModel):
     ci_low: typing.Optional[float] = None
     ci_high: typing.Optional[float] = None
 
-class CognatePair(BaseModel):
-    concept: typing.Optional[str] = Field(default=None, description='Shared meaning')
-    source_language: typing.Optional[types.CelticLanguage] = Field(default=None, description='Source language')
-    source_word: typing.Optional[str] = Field(default=None, description='Word in source language')
-    target_language: typing.Optional[types.CelticLanguage] = Field(default=None, description='Target language')
-    target_word: typing.Optional[str] = Field(default=None, description='Word in target language')
-    confidence: typing.Optional[float] = Field(default=None, description='Confidence in relationship (0-1)')
-    sound_changes: typing.Optional[str] = Field(default=None, description='Sound changes involved')
-
-class CognateSet(BaseModel):
-    concept: typing.Optional[str] = Field(default=None, description='The shared meaning in English')
-    proto_celtic: typing.Optional[str] = Field(default=None, description='Reconstructed Proto-Celtic form (*)')
-    irish: typing.Optional[str] = Field(default=None, description='Modern Irish form')
-    scottish_gaelic: typing.Optional[str] = Field(default=None, description='Scottish Gaelic form')
-    manx: typing.Optional[str] = Field(default=None, description='Manx form')
-    old_irish: typing.Optional[str] = Field(default=None, description='Old Irish form')
-    welsh: typing.Optional[str] = Field(default=None, description='Welsh form')
-    breton: typing.Optional[str] = Field(default=None, description='Breton form')
-    cornish: typing.Optional[str] = Field(default=None, description='Cornish form')
-    latin: typing.Optional[str] = Field(default=None, description='Latin cognate if any')
-    english: typing.Optional[str] = Field(default=None, description='English cognate or loan')
-    etymology_notes: typing.Optional[str] = Field(default=None, description='Notes on etymology and sound changes')
-
 class ColorInfo(BaseModel):
     hex: typing.Optional[str] = Field(default=None, description='Hex color code like #FF5733')
     name: typing.Optional[str] = Field(default=None, description='Common color name if applicable')
@@ -1450,22 +1231,6 @@ class CommonIrishError(BaseModel):
     corrected: typing.Optional[str] = Field(default=None, description='Suggested correction')
     frequency: typing.Optional[int] = Field(default=None, description='How often this appears')
 
-class CommonwealthJurisdictionMetadata(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase) of the country the document is about')
-    country_name: typing.Optional[str] = Field(default=None, description='The English-language name of the country')
-    region: typing.Optional[str] = Field(default=None, description='Commonwealth region — africa | asia | caribbean | europe | pacific | americas')
-    official_languages: typing.List[str] = Field(description='List of the official language codes the jurisdiction publishes in (ISO 639-1)')
-    jurisdiction_level: typing.Optional[str] = Field(default=None, description='commonwealth_member | commonwealth_associated')
-    political_status: typing.Optional[str] = Field(default=None, description='constitutional_monarchy | parliamentary_republic | federal_republic | presidential_republic | unitary_state | federation')
-    head_of_state: typing.Optional[str] = Field(default=None, description='The current head of state (monarch for the 15 Commonwealth realms; otherwise president or equivalent)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class CommonwealthMemberState(BaseModel):
-    ISO3: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase) — e.g. aus, can, nzl, ind, zaf')
-    NAME: typing.Optional[str] = Field(default=None, description='The English-language country name')
-    REGION: typing.Optional[str] = Field(default=None, description='Commonwealth region — africa | asia | caribbean | europe | pacific | americas')
-
 class ComparativeStudyLens(BaseModel):
     theme_or_issue: typing.Optional[str] = Field(default=None, description='English comparative — e.g. \'power and responsibility\'')
     cultural_context: typing.Optional[str] = Field(default=None, description='English comparative — e.g. \'Irish / global / diaspora\'')
@@ -1477,37 +1242,34 @@ class CompetencyLink(BaseModel):
     competency_name: typing.Optional[str] = Field(default=None, description='e.g., \'Being a Digital Learner\'')
     context: typing.Optional[str] = Field(default=None, description='How this specific outcome supports the competency')
 
-class ComputerScienceGrade(BaseModel):
-    question_id: typing.Optional[str] = None
-    lo_code: typing.Optional[str] = None
-    total_marks: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    is_correct: typing.Optional[bool] = None
-    partial_credit_pct: typing.Optional[float] = None
-    is_higher_level: typing.Optional[bool] = None
-    question_type_tested: typing.Optional[str] = Field(default=None, description='e.g. \'PSEUDOCODE\', \'SQL\', \'BIG_O\', \'CODE_TRACE\'')
-    step_marks: typing.List["ComputerScienceStepMark"]
-    overall_feedback: typing.Optional[str] = None
-    detector_mistakes: typing.List[str] = Field(description='e.g. \'off_by_one\', \'missing_group_by\', \'big_o_miscalculated\'')
-    next_recommended_lo: typing.Optional[str] = None
-    badge_earned: typing.Optional[bool] = None
+class CompositePilotDossier(BaseModel):
+    case_id: str
+    cohort: typing.Union[typing_extensions.Literal['MedicalMalpractice'], typing_extensions.Literal['EmployerBreach'], typing_extensions.Literal['GardaDiscrimination'], typing_extensions.Literal['EducationDiscrimination'], typing_extensions.Literal['AdmissionBreach'], typing_extensions.Literal['CivilActionOutline'], typing_extensions.Literal['TenancyHarassment']]
+    jurisdiction: types.Jurisdiction
+    court_level: types.CourtLevel
+    parties: typing.List["types.CaseParty"]
+    timeline: typing.List["types.TimelineEvent"]
+    statute_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    damages_estimate: typing.Optional["types.DamagesEstimate"] = None
+    burden_of_proof: typing.Union[typing_extensions.Literal['BalanceOfProbabilities'], typing_extensions.Literal['BeyondReasonableDoubt'], typing_extensions.Literal['BeyondReasonableDoubt_Criminal']]
+    limitation_period_years: typing.Optional[float] = None
+    filing_form: typing.Optional[str] = Field(default=None, description='e.g. \'Form 1\', \'Form 5A\', \'HC1\', \'CC1\', \'DC1\', \'ET1\'')
+    filing_fee_eur: typing.Optional[float] = None
+    next_steps: typing.List[str]
+    osint_ceiling_enforced: bool = Field(description='Always True. Per LICENSE.md §5.1.')
+    analyst_review_required: bool = Field(description='Always True. Per LICENSE.md §5.2 + §3.8.')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
 
-class ComputerScienceKCWeight(BaseModel):
-    slug: typing.Optional[str] = Field(default=None, description='Key competency slug (one of: communicating, information-processing, critical-creative-thinking, personal-effectiveness, working-with-others)')
-    weight: typing.Optional[int] = Field(default=None, description='Weight 0-100')
-
-class ComputerScienceMarkingQuestion(BaseModel):
-    question_label: typing.Optional[str] = Field(default=None, description='e.g. Q1, Q2(a)(i)')
-    marks: typing.Optional[int] = None
-    pclm: typing.Optional[str] = Field(default=None, description='PCLM rationale for this question')
-
-class ComputerScienceMarkingRationale(BaseModel):
-    marking_scheme_id: typing.Optional[str] = None
-    band_descriptions: typing.List[str]
-    pseudo_code_coding_style: typing.Optional[str] = Field(default=None, description='What pseudocode style earns full marks')
-    big_o_analysis_strategy: typing.Optional[str] = Field(default=None, description='How Big-O questions are graded')
-    sql_aggregation_strategy: typing.Optional[str] = Field(default=None, description='How SQL aggregation queries are graded')
-    difficulty_summary: typing.Optional[str] = None
+class ComputerScienceLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    strand: typing.Optional[types.ComputerScienceStrand] = Field(default=None, description='The NCCA CS strand this LO belongs to')
+    blooms_level: typing.Optional[types.ComputerScienceBloomLevel] = None
+    algorithms: typing.List["AlgorithmComplexity"] = Field(description='Algorithms relevant to this LO')
+    languages_used: typing.List[str] = Field(description='Programming languages (e.g. [\'Python\', \'Java\', \'SQL\'])')
+    has_coding_practical: typing.Optional[bool] = Field(default=None, description='True if the LO requires a coding practical')
+    pseudocode_required: typing.Optional[bool] = Field(default=None, description='True if the LO requires pseudocode')
 
 class ComputerScienceMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'computer_science\'')
@@ -1523,70 +1285,10 @@ class ComputerScienceMarkingScheme(BaseModel):
     total_questions: typing.Optional[int] = None
     practical_skill_marks: typing.Optional[int] = Field(default=None, description='Marks for the practical / programming paper')
 
-class ComputerScienceMarkingSection(BaseModel):
-    section_label: typing.Optional[str] = Field(default=None, description='e.g. Section A, Section B')
-    total_marks: typing.Optional[int] = None
-    questions: typing.List["ComputerScienceMarkingQuestion"]
-
-class ComputerScienceMarksBreakdown(BaseModel):
-    part_label: typing.Optional[str] = Field(default=None, description='e.g. (a), (b)(i), (c)')
-    part_text: typing.Optional[str] = Field(default=None, description='What this part asks for')
-    marks: typing.Optional[int] = None
-    marking_notes: typing.Optional[str] = Field(default=None, description='How marks are awarded for this part')
-
-class ComputerScienceStepMark(BaseModel):
-    step_index: typing.Optional[int] = None
-    step_label: typing.Optional[str] = Field(default=None, description='e.g. \'Identify loop bound\', \'Apply GROUP BY\', \'Derive Big-O\'')
-    marks_available: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    feedback: typing.Optional[str] = None
-
-class ComputerScienceStudyMilestone(BaseModel):
-    week: typing.Optional[int] = None
-    description: typing.Optional[str] = Field(default=None, description='Milestone description in English')
-    description_ga: typing.Optional[str] = Field(default=None, description='Milestone description in Gaeilge')
-    assessment_type: typing.Optional[str] = Field(default=None, description='Type of assessment: past_paper_full, past_paper_section, mock_orals, lab_practical, essay, ...')
-
-class ComputerScienceStudyWeek(BaseModel):
-    week_number: typing.Optional[int] = None
-    theme: typing.Optional[str] = Field(default=None, description='Week theme in English')
-    theme_ga: typing.Optional[str] = Field(default=None, description='Week theme in Gaeilge')
-    syllabus_topics: typing.List[str] = Field(description='NCCA syllabus topics covered this week')
-    study_hours: typing.Optional[int] = None
-    past_paper_questions: typing.List[str] = Field(description='Past paper question ids to attempt this week')
-    marking_scheme_focus: typing.List[str] = Field(description='PCLM patterns to drill this week')
-    kc_weights: typing.List["ComputerScienceKCWeight"]
-
-class ComputerScienceWebExamPaperDiscussionResponse(BaseModel):
-    question_summary: typing.Optional[str] = Field(default=None, description='Restatement of the question')
-    question_summary_ga: typing.Optional[str] = Field(default=None, description='Gaeilge summary')
-    marking_scheme: typing.Optional[str] = Field(default=None, description='The PCLM marking scheme for this question')
-    marking_scheme_ga: typing.Optional[str] = Field(default=None, description='Gaeilge marking scheme')
-    model_answer_outline: typing.List[str] = Field(description='Step-by-step model answer outline')
-    model_answer_outline_ga: typing.List[str] = Field(description='Gaeilge outline')
-    common_mistakes: typing.List[str] = Field(description='Common student mistakes for this question')
-    marks_breakdown: typing.List["ComputerScienceMarksBreakdown"]
-    follow_up_questions: typing.List[str] = Field(description='Suggested follow-up questions the tutor might ask')
-    trace_id: typing.Optional[str] = None
-
-class ComputerScienceWebMarkingSchemeExplanationResponse(BaseModel):
-    paper_year: typing.Optional[int] = None
-    paper_level: typing.Optional[types.ComputerScienceLevel] = None
-    paper_language: typing.Optional[types.ComputerScienceLanguage] = None
-    total_marks: typing.Optional[int] = None
-    sections: typing.List["ComputerScienceMarkingSection"]
-    pclm_patterns: typing.List[str] = Field(description='PCLM patterns used throughout the paper')
-    trace_id: typing.Optional[str] = None
-
-class ComputerScienceWebStudyPlanResponse(BaseModel):
-    title: typing.Optional[str] = Field(default=None, description='Title of the Computer Science study plan (bilingual EN+GA)')
-    title_ga: typing.Optional[str] = Field(default=None, description='Gaeilge title')
-    weeks: typing.Optional[int] = Field(default=None, description='Number of weeks in the plan')
-    total_study_hours: typing.Optional[int] = Field(default=None, description='Total expected study hours')
-    weeks_plan: typing.List["ComputerScienceStudyWeek"]
-    milestones: typing.List["ComputerScienceStudyMilestone"]
-    recommended_past_papers: typing.List[int] = Field(description='Past paper years to prioritise, oldest first')
-    trace_id: typing.Optional[str] = Field(default=None, description='Langfuse trace id (populated by the @trace decorator)')
+class ComputerScienceSyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always computer_science')
+    strand_topics: typing.List["ComputerScienceLearningOutcome"] = Field(description='All strand LOs')
 
 class ConceptChain(BaseModel):
     triples: typing.List["KnowledgeTriple"] = Field(description='The ordered chain of triples; the first triple is the most foundational concept.')
@@ -1715,38 +1417,16 @@ class CoverageMatrix(BaseModel):
     columns: typing.List[types.Nation]
     cells: typing.List["CoverageCell"]
 
-class CroatiaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
+class CrimeStatistics(BaseModel):
+    force_id: typing.Optional[str] = None
+    reporting_period: typing.Optional[str] = None
+    crime_type: typing.Optional[str] = None
+    count: typing.Optional[int] = None
+    compared_to_previous_year: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class CroatiaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Croatia)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class CroatiaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class CrossJurisdictionBridge(BaseModel):
     concept: typing.Optional[types.CrossJurisdictionConcept] = None
@@ -1889,6 +1569,14 @@ class CurriculumExtraction(BaseModel):
     topics: typing.List["CurriculumTopic"]
     totalSuggestedHours: typing.Optional[int] = None
 
+class CurriculumJourney(BaseModel):
+    id: typing.Optional[str] = Field(default=None, description='Stable slug-style identifier (e.g. \'uk_ncce_computing_y7_y11\')')
+    jurisdiction: typing.Optional[str] = Field(default=None, description='Canonical jurisdiction name (e.g. \'United Kingdom (NCCE)\')')
+    subject: typing.Optional[str] = Field(default=None, description='Canonical subject slug (e.g. \'computer_science\')')
+    year_levels: typing.List[int] = Field(description='Year levels the journey spans (e.g. [7, 8, 9, 10, 11])')
+    units_per_year: typing.List[int] = Field(description='Number of units per year_level (same length as year_levels)')
+    attainment_targets: typing.List[str] = Field(description='Free-form attainment target statements (e.g. \'All pupils can write a function\')')
+
 class CurriculumMapping(BaseModel):
     nation_code: typing.Optional[str] = None
     nation_name_en: typing.Optional[str] = None
@@ -1970,104 +1658,27 @@ class CurriculumUnit(BaseModel):
     assessment_criteria: typing.List[str] = Field(description='How to assess')
     resources: typing.List[str] = Field(description='Suggested resources')
 
-class CyprusHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class CyberChefRecipe(BaseModel):
+    recipe_name: typing.Optional[str] = None
+    operations: typing.List[str]
+    input_format: typing.Optional[typing.Union[typing_extensions.Literal['RawText'], typing_extensions.Literal['Base64String'], typing_extensions.Literal['HexString'], typing_extensions.Literal['UrlEncodedString'], typing_extensions.Literal['PemBlob'], typing_extensions.Literal['JsonString'], typing_extensions.Literal['CsvBlob'], typing_extensions.Literal['XmlString']]] = None
+    output_format: typing.Optional[typing.Union[typing_extensions.Literal['RawText'], typing_extensions.Literal['StructuredJson'], typing_extensions.Literal['JsonTree'], typing_extensions.Literal['PrettyPrint'], typing_extensions.Literal['HexDump']]] = None
+    description: typing.Optional[str] = None
+    available_operations: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
-class CyprusStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Cyprus)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class CyprusSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class CzechiaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class CzechiaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Czechia)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class CzechiaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class DenmarkHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (da)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class DenmarkStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (da)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class DenmarkSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (da)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class DamagesEstimate(BaseModel):
+    general_damages_eur: typing.Optional[float] = None
+    special_damages_eur: typing.Optional[float] = None
+    aggravated_damages_eur: typing.Optional[float] = None
+    punitive_damages_eur: typing.Optional[float] = None
+    costs_eur: typing.Optional[float] = None
+    notes: typing.Optional[str] = None
+    jurisdiction: typing.Optional[types.Jurisdiction] = None
+    source_pdf_url: typing.Optional[str] = None
+    extraction_confidence: typing.Optional[float] = None
 
 class Density(BaseModel):
     sparse: typing.Optional[str] = None
@@ -2194,6 +1805,16 @@ class DocumentStructure(BaseModel):
     page_count: typing.Optional[int] = Field(default=None, description='Number of pages')
     column_count: typing.Optional[int] = Field(default=None, description='Number of columns per page')
     reading_order: typing.Optional[types.ReadingOrder] = Field(default=None, description='Detected reading order')
+
+class Donation(BaseModel):
+    date: typing.Optional[str] = None
+    amount_gbp: typing.Optional[float] = None
+    receiving_party_id: typing.Optional[str] = None
+    receiving_politician_id: typing.Optional[str] = None
+    electoral_commission_id: typing.Optional[str] = None
+    donation_type: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    notes: typing.Optional[str] = None
 
 class DuchasBoundingBox(BaseModel):
     page_id: typing.Optional[str] = Field(default=None, description='Canonical page ID (links to DuchasManuscriptRecord.page_id)')
@@ -2403,144 +2024,6 @@ class DuchasXMLRecord(BaseModel):
     topics: typing.Optional[typing.List[str]] = Field(default=None, description='Topic classifications if present')
     image_urls: typing.List[str] = Field(description='URLs to manuscript page images')
 
-class ECDCSurveillance(BaseModel):
-    dataset_id: typing.Optional[str] = None
-    language: typing.Optional[types.EULanguage] = None
-    title: typing.Optional[str] = None
-    surveillance_topic: typing.Optional[str] = Field(default=None, description='E.g. \'measles\', \'influenza\', \'covid19\', \'tb\'')
-    reporting_period_start: typing.Optional[str] = Field(default=None, description='ISO 8601')
-    reporting_period_end: typing.Optional[str] = Field(default=None, description='ISO 8601')
-    geography: typing.Optional[str] = Field(default=None, description='EU / EEA / single member state')
-    case_count: typing.Optional[int] = Field(default=None, description='Reported case count for the period')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class EMAMedicine(BaseModel):
-    medicine_id: typing.Optional[str] = Field(default=None, description='EMA medicine ID (e.g. EMEA/H/C/000123)')
-    language: typing.Optional[types.EULanguage] = None
-    medicine_name: typing.Optional[str] = Field(default=None, description='Invented name in the row\'s language')
-    active_substance: typing.Optional[str] = Field(default=None, description='Active substance (INN)')
-    atc_code: typing.Optional[str] = Field(default=None, description='Anatomical Therapeutic Chemical classification code')
-    authorisation_status: typing.Optional[str] = Field(default=None, description='authorised / refused / suspended / withdrawn')
-    authorisation_date: typing.Optional[str] = None
-    marketing_authorisation_holder: typing.Optional[str] = Field(default=None, description='The pharmaceutical company holding the MA')
-    therapeutic_indication: typing.Optional[str] = Field(default=None, description='Short summary of the approved indication')
-    atc_class_description: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class ENSubjectSpec(BaseModel):
-    stage: typing.Optional[types.ENStage] = None
-    subject_slug: typing.Optional[str] = None
-    display_name: typing.Optional[str] = None
-    display_name_ga: typing.Optional[str] = None
-    display_name_local: typing.Optional[str] = None
-    award_descriptor: typing.Optional[types.ENAwardDescriptor] = None
-    descriptor_vocabulary: typing.List[types.ENAwardDescriptor]
-    key_competencies: typing.List[types.ENKeyCompetency]
-    source_pdf: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    language: typing.Optional[str] = None
-    year: typing.Optional[int] = None
-    page: typing.Optional[int] = None
-
-class EUDocument(BaseModel):
-    document_id: typing.Optional[str] = Field(default=None, description='The institution-specific document id (CELEX, case id, dataset id, publication id, ...)')
-    institution: typing.Optional[types.EUInstitution] = Field(default=None, description='The EU institution that published the document')
-    language: typing.Optional[types.EULanguage] = Field(default=None, description='The language this row carries')
-    title: typing.Optional[str] = Field(default=None, description='Document title in the row\'s language')
-    summary: typing.Optional[str] = Field(default=None, description='Short summary in the row\'s language')
-    publication_date: typing.Optional[str] = Field(default=None, description='ISO 8601 publication date')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force / amended / repealed / published')
-    document_kind: typing.Optional[str] = Field(default=None, description='regulation / directive / decision / treaty / case_law / dataset_metadata / press_release / epar / national_education_structure / parliamentary_document / council_document / cellar_resource / eu_publication / portal_entry / eu_publication / surveillance_dataset / vocational_training_resource / school_education_resource / ehds_dataset')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical source URL')
-    content_hash: typing.Optional[str] = Field(default=None, description='Hash of the document body for change detection')
-    multilingual_text: typing.Optional["EUMultilingualText"] = Field(default=None, description='Cross-language metadata when the document carries translations')
-
-class EUExtractableBilingualDocument(BaseModel):
-    url: typing.Optional[str] = None
-    institution: typing.Optional[types.EUInstitution] = None
-    language: typing.Optional[types.EULanguage] = None
-    celex_id: typing.Optional[str] = None
-    title: typing.Optional["BilingualTextEnGa"] = None
-    summary: typing.Optional["BilingualTextEnGa"] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language_availability: typing.Dict[str, str] = Field(description='Per-language availability: \'full\' | \'partial\' | \'none\'')
-
-class EUMultilingualText(BaseModel):
-    bg: typing.Optional[str] = Field(default=None, description='Bulgarian text')
-    hr: typing.Optional[str] = Field(default=None, description='Croatian text')
-    cs: typing.Optional[str] = Field(default=None, description='Czech text')
-    da: typing.Optional[str] = Field(default=None, description='Danish text')
-    nl: typing.Optional[str] = Field(default=None, description='Dutch text')
-    en: typing.Optional[str] = Field(default=None, description='English text')
-    et: typing.Optional[str] = Field(default=None, description='Estonian text')
-    fi: typing.Optional[str] = Field(default=None, description='Finnish text')
-    fr: typing.Optional[str] = Field(default=None, description='French text')
-    de: typing.Optional[str] = Field(default=None, description='German text')
-    el: typing.Optional[str] = Field(default=None, description='Greek text')
-    hu: typing.Optional[str] = Field(default=None, description='Hungarian text')
-    ga: typing.Optional[str] = Field(default=None, description='Irish / Gaeilge text')
-    it: typing.Optional[str] = Field(default=None, description='Italian text')
-    lv: typing.Optional[str] = Field(default=None, description='Latvian text')
-    lt: typing.Optional[str] = Field(default=None, description='Lithuanian text')
-    mt: typing.Optional[str] = Field(default=None, description='Maltese text')
-    pl: typing.Optional[str] = Field(default=None, description='Polish text')
-    pt: typing.Optional[str] = Field(default=None, description='Portuguese text')
-    ro: typing.Optional[str] = Field(default=None, description='Romanian text')
-    sk: typing.Optional[str] = Field(default=None, description='Slovak text')
-    sl: typing.Optional[str] = Field(default=None, description='Slovenian text')
-    es: typing.Optional[str] = Field(default=None, description='Spanish text')
-    sv: typing.Optional[str] = Field(default=None, description='Swedish text')
-
-class EURLexDecision(BaseModel):
-    celex_id: typing.Optional[str] = None
-    language: typing.Optional[types.EULanguage] = None
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    addressees: typing.Optional[typing.List[str]] = Field(default=None, description='Member states, institutions, or third parties the decision addresses')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-
-class EURLexDirective(BaseModel):
-    celex_id: typing.Optional[str] = None
-    language: typing.Optional[types.EULanguage] = None
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    transposition_deadline: typing.Optional[str] = Field(default=None, description='Member-state transposition deadline (ISO 8601)')
-    in_force: typing.Optional[bool] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    objectives: typing.Optional[typing.List[str]] = Field(default=None, description='The directive\'s stated objectives')
-    affected_sectors: typing.Optional[typing.List[str]] = None
-
-class EURLexRegulation(BaseModel):
-    celex_id: typing.Optional[str] = Field(default=None, description='Canonical CELEX ID, e.g. \'32024R0903\'')
-    language: typing.Optional[types.EULanguage] = None
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    oj_reference: typing.Optional[str] = Field(default=None, description='Official Journal reference (e.g. \'OJ L 123, 12.5.2024\')')
-    in_force: typing.Optional[bool] = Field(default=None, description='True if the regulation is currently in force')
-    amends: typing.Optional[typing.List[str]] = Field(default=None, description='CELEX IDs of regulations this one amends')
-    repealed_by: typing.Optional[str] = Field(default=None, description='CELEX ID of the regulation that repealed this one')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    key_changes: typing.Optional[typing.List[str]] = Field(default=None, description='Short list of the substantive changes the regulation introduces')
-    affected_sectors: typing.Optional[typing.List[str]] = Field(default=None, description='High-level sectors (e.g. \'digital\', \'agriculture\', \'finance\')')
-
-class EURLexTreaty(BaseModel):
-    celex_id: typing.Optional[str] = None
-    language: typing.Optional[types.EULanguage] = None
-    title: typing.Optional[str] = None
-    signature_date: typing.Optional[str] = None
-    entry_into_force_date: typing.Optional[str] = None
-    signatories: typing.Optional[typing.List[str]] = Field(default=None, description='Member states / institutions that signed the treaty')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class EdexcelQualSpec(BaseModel):
     board: typing.Optional[types.ExamBoard] = None
     qualification_level: typing.Optional[types.QualificationLevel] = None
@@ -2640,6 +2123,24 @@ class EngSubjectDiscriminator(BaseModel):
     most_common_mistake: typing.Optional[types.EngCommonMistake] = None
     is_post_2017_spec: typing.Optional[bool] = Field(default=None, description='True iff this paper follows the 2017+ revised spec')
 
+class EnglandAssessmentObjectiveWeighting(BaseModel):
+    ao_code: typing.Optional[str] = Field(default=None, description='AO1, AO2, AO3, AO4')
+    description: typing.Optional[str] = None
+    weighting_pct: typing.Optional[float] = None
+
+class EnglandCanonicalQualSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    board: typing.Optional[types.EnglandExamBoard] = None
+    qual_level: typing.Optional[types.EnglandSecondaryQualLevel] = None
+    spec_code: typing.Optional[str] = Field(default=None, description='e.g. \'8300\', \'J277\', \'1MA1\', \'7402\', \'H446\', \'9MA0\'')
+    subject_title: typing.Optional[str] = None
+    tiering_available: typing.Optional[bool] = Field(default=None, description='True for tiered GCSEs (Foundation 1-5 / Higher 4-9)')
+    first_teaching_year: typing.Optional[int] = None
+    assessment_objectives: typing.List["EnglandAssessmentObjectiveWeighting"]
+    paper_components: typing.List[str]
+    topic_modules: typing.List[str]
+    has_practical_endorsement: typing.Optional[bool] = None
+
 class EnglandEducationDocument(BaseModel):
     url: typing.Optional[str] = Field(default=None, description='Canonical syllabus / document URL')
     language: typing.Optional[str] = Field(default=None, description='The official language of the row')
@@ -2651,6 +2152,28 @@ class EnglandEducationDocument(BaseModel):
     publication_date: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
     content_hash: typing.Optional[str] = None
+
+class EnglandKS2SATsAssessmentPaper(BaseModel):
+    exam_year: typing.Optional[int] = None
+    paper_code: typing.Optional[str] = Field(default=None, description='e.g. \'KS2-EN-GPAS-P1\', \'KS2-EN-READING\', \'KS2-MA-ARITHMETIC-P1\', \'KS2-MA-REASONING-P2\'')
+    subject: typing.Optional[types.EnglandNationalCurriculumSubject] = None
+    total_marks: typing.Optional[int] = None
+    content_domain_codes: typing.List[str] = Field(description='e.g. [\'2a\', \'2b\', \'2d\'] for Reading or [\'6F4\', \'5N2\'] for Maths')
+    questions: typing.List[str]
+
+class EnglandKS3CurriculumSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    subject: typing.Optional[types.EnglandNationalCurriculumSubject] = None
+    year_groups: typing.List[str] = Field(description='[\'Year 7\', \'Year 8\', \'Year 9\']')
+    purpose_of_study: typing.Optional[str] = None
+    aims: typing.List[str]
+    strands: typing.List["EnglandKS3TopicStrand"]
+
+class EnglandKS3TopicStrand(BaseModel):
+    strand_code: typing.Optional[str] = Field(default=None, description='e.g. \'KS3-MA-ALGEBRA\', \'KS3-SC-CHEMISTRY-PARTICLES\', \'KS3-COMP-ALGORITHMS\'')
+    strand_title: typing.Optional[str] = None
+    statutory_content: typing.List[str]
+    gcse_progression_links: typing.List[str]
 
 class EnglandLawDocument(BaseModel):
     url: typing.Optional[str] = Field(default=None, description='Canonical syllabus / document URL')
@@ -2676,37 +2199,33 @@ class EnglandMedicineDocument(BaseModel):
     source_url: typing.Optional[str] = None
     content_hash: typing.Optional[str] = None
 
-class EnglishGrade(BaseModel):
-    question_id: typing.Optional[str] = None
-    lo_code: typing.Optional[str] = None
-    total_marks: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    is_correct: typing.Optional[bool] = None
-    partial_credit_pct: typing.Optional[float] = None
-    is_higher_level: typing.Optional[bool] = None
-    genre_tested: typing.Optional[str] = Field(default=None, description='e.g. \'COMPREHENSION\', \'COMPARATIVE\', \'COMPOSITION\'')
-    step_marks: typing.List["EnglishStepMark"]
-    overall_feedback: typing.Optional[str] = None
-    detector_mistakes: typing.List[str] = Field(description='e.g. \'paraphrase_not_analysis\', \'missing_citation\', \'vocab_generic\'')
-    next_recommended_lo: typing.Optional[str] = None
-    badge_earned: typing.Optional[bool] = None
+class EnglandPrimaryCurriculumSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    subject: typing.Optional[types.EnglandNationalCurriculumSubject] = None
+    stages: typing.List[types.EnglandPrimaryStage]
+    aims: typing.List[str]
+    attainment_targets: typing.List[str]
+    domains: typing.List["EnglandProgrammeOfStudyDomain"]
 
-class EnglishKCWeight(BaseModel):
-    slug: typing.Optional[str] = Field(default=None, description='Key competency slug (one of: communicating, information-processing, critical-creative-thinking, personal-effectiveness, working-with-others)')
-    weight: typing.Optional[int] = Field(default=None, description='Weight 0-100')
+class EnglandProgrammeOfStudyDomain(BaseModel):
+    domain_code: typing.Optional[str] = Field(default=None, description='e.g. \'EN-Y34-READING-COMP\', \'MA-Y5-FRACTIONS\', \'SC-Y6-EVOLUTION\'')
+    stage: typing.Optional[types.EnglandPrimaryStage] = None
+    year_groups: typing.List[str] = Field(description='e.g. [\'Year 1\'], [\'Year 3\', \'Year 4\'], [\'Year 6\']')
+    domain_title: typing.Optional[str] = None
+    statutory_requirements: typing.List[str]
+    non_statutory_guidance: typing.List[str]
 
-class EnglishMarkingQuestion(BaseModel):
-    question_label: typing.Optional[str] = Field(default=None, description='e.g. Q1, Q2(a)(i)')
-    marks: typing.Optional[int] = None
-    pclm: typing.Optional[str] = Field(default=None, description='PCLM rationale for this question')
+class EnglishLearningGraph(BaseModel):
+    base: typing.Optional["LearningGraph"] = Field(default=None, description='The composed LearningGraph (rows, columns, cells, edges, …)')
+    english_strand: typing.Optional[types.EnglishStrand] = Field(default=None, description='The primary English strand this graph teaches')
+    english_bloom_levels: typing.List[types.EnglishBloomLevel] = Field(description='Each unique BloomLevel across the graph\'s cells')
 
-class EnglishMarkingRationale(BaseModel):
-    marking_scheme_id: typing.Optional[str] = None
-    band_descriptions: typing.List[str]
-    comparative_essay_strategy: typing.Optional[str] = Field(default=None, description='How 3-text comparative essays are graded')
-    composition_strategy: typing.Optional[str] = Field(default=None, description='How composition is graded post-2017 spec')
-    annotation_technique_examples: typing.List[str] = Field(description='Concrete examples of high-quality annotation')
-    difficulty_summary: typing.Optional[str] = None
+class EnglishLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    genre: typing.Optional[types.EnglishGenre] = Field(default=None, description='The literary genre the LO focuses on')
+    blooms_level: typing.Optional[types.EnglishBloomLevel] = None
+    prescribed_text_ref: typing.Optional[str] = Field(default=None, description='e.g. \'Hamlet Act 3 Scene 1\' or \'Yeats: The Second Coming\'')
+    comparative_mode: typing.Optional[bool] = Field(default=None, description='True if the LO requires comparative analysis (unseen + prescribed)')
 
 class EnglishMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'english\'')
@@ -2722,70 +2241,11 @@ class EnglishMarkingScheme(BaseModel):
     total_questions: typing.Optional[int] = None
     prescribed_text_count: typing.Optional[int] = Field(default=None, description='Usually 3 since 2017 (King Lear, Hamnet, etc.)')
 
-class EnglishMarkingSection(BaseModel):
-    section_label: typing.Optional[str] = Field(default=None, description='e.g. Section A, Section B')
-    total_marks: typing.Optional[int] = None
-    questions: typing.List["EnglishMarkingQuestion"]
-
-class EnglishMarksBreakdown(BaseModel):
-    part_label: typing.Optional[str] = Field(default=None, description='e.g. (a), (b)(i), (c)')
-    part_text: typing.Optional[str] = Field(default=None, description='What this part asks for')
-    marks: typing.Optional[int] = None
-    marking_notes: typing.Optional[str] = Field(default=None, description='How marks are awarded for this part')
-
-class EnglishStepMark(BaseModel):
-    step_index: typing.Optional[int] = None
-    step_label: typing.Optional[str] = Field(default=None, description='e.g. \'Identify thesis\', \'Cite prescribed text\', \'Analyse technique\'')
-    marks_available: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    feedback: typing.Optional[str] = None
-
-class EnglishStudyMilestone(BaseModel):
-    week: typing.Optional[int] = None
-    description: typing.Optional[str] = Field(default=None, description='Milestone description in English')
-    description_ga: typing.Optional[str] = Field(default=None, description='Milestone description in Gaeilge')
-    assessment_type: typing.Optional[str] = Field(default=None, description='Type of assessment: past_paper_full, past_paper_section, mock_orals, lab_practical, essay, ...')
-
-class EnglishStudyWeek(BaseModel):
-    week_number: typing.Optional[int] = None
-    theme: typing.Optional[str] = Field(default=None, description='Week theme in English')
-    theme_ga: typing.Optional[str] = Field(default=None, description='Week theme in Gaeilge')
-    syllabus_topics: typing.List[str] = Field(description='NCCA syllabus topics covered this week')
-    study_hours: typing.Optional[int] = None
-    past_paper_questions: typing.List[str] = Field(description='Past paper question ids to attempt this week')
-    marking_scheme_focus: typing.List[str] = Field(description='PCLM patterns to drill this week')
-    kc_weights: typing.List["EnglishKCWeight"]
-
-class EnglishWebExamPaperDiscussionResponse(BaseModel):
-    question_summary: typing.Optional[str] = Field(default=None, description='Restatement of the question')
-    question_summary_ga: typing.Optional[str] = Field(default=None, description='Gaeilge summary')
-    marking_scheme: typing.Optional[str] = Field(default=None, description='The PCLM marking scheme for this question')
-    marking_scheme_ga: typing.Optional[str] = Field(default=None, description='Gaeilge marking scheme')
-    model_answer_outline: typing.List[str] = Field(description='Step-by-step model answer outline')
-    model_answer_outline_ga: typing.List[str] = Field(description='Gaeilge outline')
-    common_mistakes: typing.List[str] = Field(description='Common student mistakes for this question')
-    marks_breakdown: typing.List["EnglishMarksBreakdown"]
-    follow_up_questions: typing.List[str] = Field(description='Suggested follow-up questions the tutor might ask')
-    trace_id: typing.Optional[str] = None
-
-class EnglishWebMarkingSchemeExplanationResponse(BaseModel):
-    paper_year: typing.Optional[int] = None
-    paper_level: typing.Optional[types.EnglishLevel] = None
-    paper_language: typing.Optional[types.EnglishLanguage] = None
-    total_marks: typing.Optional[int] = None
-    sections: typing.List["EnglishMarkingSection"]
-    pclm_patterns: typing.List[str] = Field(description='PCLM patterns used throughout the paper')
-    trace_id: typing.Optional[str] = None
-
-class EnglishWebStudyPlanResponse(BaseModel):
-    title: typing.Optional[str] = Field(default=None, description='Title of the English study plan (bilingual EN+GA)')
-    title_ga: typing.Optional[str] = Field(default=None, description='Gaeilge title')
-    weeks: typing.Optional[int] = Field(default=None, description='Number of weeks in the plan')
-    total_study_hours: typing.Optional[int] = Field(default=None, description='Total expected study hours')
-    weeks_plan: typing.List["EnglishStudyWeek"]
-    milestones: typing.List["EnglishStudyMilestone"]
-    recommended_past_papers: typing.List[int] = Field(description='Past paper years to prioritise, oldest first')
-    trace_id: typing.Optional[str] = Field(default=None, description='Langfuse trace id (populated by the @trace decorator)')
+class EnglishSyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always english')
+    prescribed_texts_en: typing.List["LCBilingualText"] = Field(description='English-language prescribed texts')
+    comparative_study: typing.List["EnglishLearningOutcome"] = Field(description='The comparative-study LOs (prescribed + unseen)')
 
 class EnhancedLearningOutcome(BaseModel):
     outcome_code: typing.Optional[str] = Field(default=None, description='Unique code, e.g., \'LO-MATH-JC-2.1\'')
@@ -2839,64 +2299,11 @@ class EquivalencyGraph(BaseModel):
     total_jurisdictions: typing.Optional[int] = None
     generated_at: typing.Optional[str] = Field(default=None, description='ISO-8601 timestamp')
 
-class EstoniaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class EstoniaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Estonia)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class EstoniaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class EurostatDatasetMetadata(BaseModel):
-    dataset_id: typing.Optional[str] = Field(default=None, description='Eurostat dataset code (e.g. \'educ_uoe_grad02\')')
-    language: typing.Optional[types.EULanguage] = None
-    title: typing.Optional[str] = None
-    last_updated: typing.Optional[str] = Field(default=None, description='ISO 8601')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    statistical_theme: typing.Optional[str] = Field(default=None, description='E.g. \'education\', \'labour_market\', \'economy\'')
-    time_coverage_start: typing.Optional[str] = Field(default=None, description='Earliest year covered')
-    time_coverage_end: typing.Optional[str] = Field(default=None, description='Latest year covered')
-    geo_coverage: typing.Optional[typing.List[str]] = Field(default=None, description='List of EU member states + EU-27 / EEA / EFTA aggregates')
-    unit_of_measure: typing.Optional[str] = Field(default=None, description='E.g. \'persons\', \'%\', \'EUR\'')
-
-class EurydiceNationalEducationStructure(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase) of the country the page describes')
-    language: typing.Optional[types.EULanguage] = None
-    title: typing.Optional[str] = None
-    governance_model: typing.Optional[str] = Field(default=None, description='decentralised / centralised / federal / etc.')
-    compulsory_education_ages: typing.Optional[str] = Field(default=None, description='E.g. \'6-16\'')
-    primary_education_years: typing.Optional[int] = None
-    lower_secondary_education_years: typing.Optional[int] = None
-    upper_secondary_education_years: typing.Optional[int] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    last_updated: typing.Optional[str] = Field(default=None, description='ISO 8601')
+class EvidenceCitation(BaseModel):
+    source_pdf_url: typing.Optional[str] = Field(default=None, description='The leabharlann PDF URL (read-only context)')
+    page_number: typing.Optional[int] = None
+    excerpt: typing.Optional[str] = Field(default=None, description='Max 500 chars')
+    relevance_score: typing.Optional[float] = None
 
 class EvidenceLink(BaseModel):
     source_pdf: typing.Optional[str] = Field(default=None, description='Filename of the source NCCA root-level PDF')
@@ -3006,6 +2413,12 @@ class ExaminerReport(BaseModel):
     question_analyses: typing.List["QuestionAnalysis"] = Field(description='Per-question analysis')
     statistics: typing.Optional["ExamStatistics"] = Field(default=None, description='Statistical information')
 
+class Example(BaseModel):
+    text: typing.Optional[str] = Field(default=None, description='The text in the active language')
+    english_translation: typing.Optional[str] = None
+    pronunciation: typing.Optional[str] = Field(default=None, description='IPA or pronunciation guide')
+    grammatical_notes: typing.Optional[str] = None
+
 class ExitCardQuestion(BaseModel):
     question_id: typing.Optional[str] = None
     prompt_en: typing.Optional[str] = None
@@ -3092,21 +2505,25 @@ class FIBOSyllabusDiagram(BaseModel):
     extraction_method: typing.Optional[str] = Field(default=None, description='fibo_pdf_extract | manual | other')
     extracted_at: typing.Optional[str] = Field(default=None, description='ISO 8601 timestamp of extraction')
 
+class FOIARequest(BaseModel):
+    request_id: typing.Optional[str] = None
+    agency: typing.Optional[typing.Union[typing_extensions.Literal['AnGarda'], typing_extensions.Literal['PSNI'], typing_extensions.Literal['UKMOJ'], typing_extensions.Literal['ROI_Dept_Justice']]] = None
+    requester_category: typing.Optional[str] = None
+    requested_records: typing.List[str]
+    response_summary: typing.Optional[str] = None
+    response_date: typing.Optional[str] = None
+    exemptions_invoked: typing.List[str]
+    source_url: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
 class FadaError(BaseModel):
     word: typing.Optional[str] = Field(default=None, description='The word with the error')
     position: typing.Optional[int] = Field(default=None, description='Character position in text')
     expected: typing.Optional[str] = Field(default=None, description='Expected character')
     found: typing.Optional[str] = Field(default=None, description='Found character')
     correction: typing.Optional[str] = Field(default=None, description='Suggested correction')
-
-class FalseFriend(BaseModel):
-    language_a: typing.Optional[types.CelticLanguage] = Field(default=None, description='First language')
-    word_a: typing.Optional[str] = Field(default=None, description='Word in first language')
-    meaning_a: typing.Optional[str] = Field(default=None, description='Meaning in first language')
-    language_b: typing.Optional[types.CelticLanguage] = Field(default=None, description='Second language')
-    word_b: typing.Optional[str] = Field(default=None, description='Similar word in second language')
-    meaning_b: typing.Optional[str] = Field(default=None, description='Different meaning')
-    warning: typing.Optional[str] = Field(default=None, description='Why this is confusing')
 
 class FeatherOfBirdOfCrannog(BaseModel):
     treasure_id: typing.Optional[str] = Field(default=None, description='Canonical ID, e.g. \'eiraic_12_feather_bird_crannog\'')
@@ -3126,39 +2543,6 @@ class FestivalEntity(BaseModel):
     foods: typing.Optional[str] = Field(default=None, description='Associated foods')
     beliefs: typing.Optional[str] = Field(default=None, description='Associated beliefs')
 
-class FinlandHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (fi,sv)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class FinlandStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (fi,sv)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class FinlandSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (fi,sv)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class FolkloreElement(BaseModel):
     name: typing.Optional[str] = None
     tradition: typing.Optional[types.CelticTradition] = None
@@ -3166,6 +2550,12 @@ class FolkloreElement(BaseModel):
     description: typing.Optional[str] = None
     celtic_term: typing.Optional[str] = None
     game_application: typing.Optional[str] = Field(default=None, description='How to use in game')
+
+class ForceDiagram(BaseModel):
+    diagram_type: typing.Optional[str] = Field(default=None, description='e.g. \'free_body\', \'projectile_motion\', \'circuit\', \'wave_superposition\'')
+    axes_labels: typing.List[str] = Field(description='e.g. [\'x (m)\', \'y (m)\', \'t (s)\']')
+    vector_components: typing.List[str] = Field(description='e.g. [\'F_gravity = -mg ĵ\', \'F_drag = -kv\']')
+    equations: typing.List[str] = Field(description='The governing equations (e.g. [\'F = ma\', \'x(t) = x0 + v0t + ½at²\'])')
 
 class FormulaRecord(BaseModel):
     formula_id: typing.Optional[str] = Field(default=None, description='Local id, e.g. \'eq_newton_iteration\'')
@@ -3191,36 +2581,6 @@ class Foundation(BaseModel):
     description: typing.Optional[str] = None
     description_ga: typing.Optional[str] = None
 
-class FranceEducationDocument(BaseModel):
-    ministere_education_nationale_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of France')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class FranceLawDocument(BaseModel):
-    legifrance_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of France')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class FranceMedicineDocument(BaseModel):
-    has_sante_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of France')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class FrenchMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'french\'')
     scheme_code: typing.Optional[str] = None
@@ -3238,6 +2598,19 @@ class FrenchSubjectDiscriminator(BaseModel):
     primary_topic: typing.Optional[str] = Field(default=None, description='Main  topic tested')
     dominant_question_types: typing.List[types.FrenchQuestionType] = Field(description='Mix in this paper')
     most_common_mistake: typing.Optional[types.FrenchCommonMistake] = None
+
+class Funder(BaseModel):
+    funder_id: typing.Optional[str] = None
+    canonical_name: typing.Optional[str] = None
+    donor_type: typing.Optional[str] = None
+    donations: typing.List["Donation"]
+    total_donations_gbp: typing.Optional[float] = None
+    declared_interests: typing.List[str]
+    apparent_discrepancies: typing.List[str]
+    source_urls: typing.List[str]
+    extraction_confidence: typing.Optional[float] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class GCSEAreaTopic(BaseModel):
     topic_id: typing.Optional[str] = Field(default=None, description='Awarding-body topic code (e.g. \'GCSE-MATH-TOPIC-001\')')
@@ -3355,38 +2728,20 @@ class GCSESyllabusSpec(BaseModel):
     formulas: typing.Optional[typing.List[str]] = Field(default=None, description='Formula references (for Mathematics, Physics)')
     lineage: typing.Optional["LineageTrace"] = None
 
-class GaeilgeGrade(BaseModel):
-    question_id: typing.Optional[str] = None
-    lo_code: typing.Optional[str] = None
-    total_marks: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    is_correct: typing.Optional[bool] = None
-    partial_credit_pct: typing.Optional[float] = None
-    is_higher_level: typing.Optional[bool] = None
-    skill_tested: typing.Optional[str] = Field(default=None, description='e.g. \'LEAMHTHUISCINT\', \'LITRIOCHT\', \'GRAMADACH\'')
-    step_marks: typing.List["GaeilgeStepMark"]
-    overall_feedback_ga: typing.Optional[str] = Field(default=None, description='Overall Gaeilge feedback (canonical)')
-    overall_feedback_en: typing.Optional[str] = Field(default=None, description='English translation helper, optional')
-    detector_mistakes: typing.List[str] = Field(description='e.g. \'sineadh_fada_missing\', \'verbal_noun_misuse\'')
-    next_recommended_lo: typing.Optional[str] = None
-    badge_earned: typing.Optional[bool] = None
+class GaeilgeLearningGraph(BaseModel):
+    base: typing.Optional["LearningGraph"] = Field(default=None, description='The composed LearningGraph (rows, columns, cells, edges, …)')
+    gaeilge_strand: typing.Optional[types.GaeilgeStrand] = Field(default=None, description='The primary Gaeilge strand this graph teaches')
+    gaeilge_bloom_levels: typing.List[types.GaeilgeBloomLevel] = Field(description='Each unique BloomLevel across the graph\'s cells')
+    language: typing.Optional[str] = Field(default=None, description='Working language — \'GA\' (Gaeilge) or \'EN\' (English bilingual surface)')
 
-class GaeilgeKCWeight(BaseModel):
-    slug: typing.Optional[str] = Field(default=None, description='Key competency slug (one of: communicating, information-processing, critical-creative-thinking, personal-effectiveness, working-with-others)')
-    weight: typing.Optional[int] = Field(default=None, description='Weight 0-100')
-
-class GaeilgeMarkingQuestion(BaseModel):
-    question_label: typing.Optional[str] = Field(default=None, description='e.g. Q1, Q2(a)(i)')
-    marks: typing.Optional[int] = None
-    pclm: typing.Optional[str] = Field(default=None, description='PCLM rationale for this question')
-
-class GaeilgeMarkingRationale(BaseModel):
-    marking_scheme_id: typing.Optional[str] = None
-    band_descriptions_ga: typing.List[str] = Field(description='Bainc-chur síos ar gach banda (Gaeilge)')
-    cluastuiscint_weighting: typing.Optional[str] = Field(default=None, description='Conas a mharcáiltear an chluastuiscint')
-    composition_strategy_ga: typing.Optional[str] = Field(default=None, description='Conas a roinntear marcanna ar an scríbhneoireacht')
-    sineadh_fada_rule: typing.Optional[str] = Field(default=None, description='Cén fáth a bhfuil an tsíneadh fada chomh tábhachtach')
-    difficulty_summary_ga: typing.Optional[str] = Field(default=None, description='Achoimre ghairid ar an deacracht')
+class GaeilgeLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    genre: typing.Optional[types.GaeilgeGenre] = Field(default=None, description='The literary genre the LO focuses on (bilingual labels)')
+    blooms_level: typing.Optional[types.GaeilgeBloomLevel] = None
+    prescribed_text_ref_ga: typing.Optional[str] = Field(default=None, description='e.g. \'An Triail — Máiréad Ní Ghráda\'')
+    prescribed_text_ref_en: typing.Optional[str] = Field(default=None, description='e.g. \'An Triail — Máiréad Ní Ghráda\'')
+    requires_seimhiu: typing.List[types.GaeilgeSeimhiu] = Field(description='Séimhiú mutations required to understand this LO')
+    aural_required: typing.Optional[bool] = Field(default=None, description='True if this LO has an aural/listening component (25% of the LC Gaeilge mark)')
 
 class GaeilgeMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'gaeilge\'')
@@ -3402,71 +2757,12 @@ class GaeilgeMarkingScheme(BaseModel):
     total_questions: typing.Optional[int] = None
     cluastuiscint_marks: typing.Optional[int] = Field(default=None, description='Marks allocated to cluastuiscint component')
 
-class GaeilgeMarkingSection(BaseModel):
-    section_label: typing.Optional[str] = Field(default=None, description='e.g. Section A, Section B')
-    total_marks: typing.Optional[int] = None
-    questions: typing.List["GaeilgeMarkingQuestion"]
-
-class GaeilgeMarksBreakdown(BaseModel):
-    part_label: typing.Optional[str] = Field(default=None, description='e.g. (a), (b)(i), (c)')
-    part_text: typing.Optional[str] = Field(default=None, description='What this part asks for')
-    marks: typing.Optional[int] = None
-    marking_notes: typing.Optional[str] = Field(default=None, description='How marks are awarded for this part')
-
-class GaeilgeStepMark(BaseModel):
-    step_index: typing.Optional[int] = None
-    step_label: typing.Optional[str] = Field(default=None, description='e.g. \'Freagra ar cheist\', \'Anailís litríochta\'')
-    marks_available: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    feedback_ga: typing.Optional[str] = Field(default=None, description='Gaeilge feedback (canonical)')
-    feedback_en: typing.Optional[str] = Field(default=None, description='English translation helper, optional')
-
-class GaeilgeStudyMilestone(BaseModel):
-    week: typing.Optional[int] = None
-    description: typing.Optional[str] = Field(default=None, description='Milestone description in English')
-    description_ga: typing.Optional[str] = Field(default=None, description='Milestone description in Gaeilge')
-    assessment_type: typing.Optional[str] = Field(default=None, description='Type of assessment: past_paper_full, past_paper_section, mock_orals, lab_practical, essay, ...')
-
-class GaeilgeStudyWeek(BaseModel):
-    week_number: typing.Optional[int] = None
-    theme: typing.Optional[str] = Field(default=None, description='Week theme in English')
-    theme_ga: typing.Optional[str] = Field(default=None, description='Week theme in Gaeilge')
-    syllabus_topics: typing.List[str] = Field(description='NCCA syllabus topics covered this week')
-    study_hours: typing.Optional[int] = None
-    past_paper_questions: typing.List[str] = Field(description='Past paper question ids to attempt this week')
-    marking_scheme_focus: typing.List[str] = Field(description='PCLM patterns to drill this week')
-    kc_weights: typing.List["GaeilgeKCWeight"]
-
-class GaeilgeWebExamPaperDiscussionResponse(BaseModel):
-    question_summary: typing.Optional[str] = Field(default=None, description='Restatement of the question')
-    question_summary_ga: typing.Optional[str] = Field(default=None, description='Gaeilge summary')
-    marking_scheme: typing.Optional[str] = Field(default=None, description='The PCLM marking scheme for this question')
-    marking_scheme_ga: typing.Optional[str] = Field(default=None, description='Gaeilge marking scheme')
-    model_answer_outline: typing.List[str] = Field(description='Step-by-step model answer outline')
-    model_answer_outline_ga: typing.List[str] = Field(description='Gaeilge outline')
-    common_mistakes: typing.List[str] = Field(description='Common student mistakes for this question')
-    marks_breakdown: typing.List["GaeilgeMarksBreakdown"]
-    follow_up_questions: typing.List[str] = Field(description='Suggested follow-up questions the tutor might ask')
-    trace_id: typing.Optional[str] = None
-
-class GaeilgeWebMarkingSchemeExplanationResponse(BaseModel):
-    paper_year: typing.Optional[int] = None
-    paper_level: typing.Optional[types.GaeilgeLevel] = None
-    paper_language: typing.Optional[types.GaeilgeLanguage] = None
-    total_marks: typing.Optional[int] = None
-    sections: typing.List["GaeilgeMarkingSection"]
-    pclm_patterns: typing.List[str] = Field(description='PCLM patterns used throughout the paper')
-    trace_id: typing.Optional[str] = None
-
-class GaeilgeWebStudyPlanResponse(BaseModel):
-    title: typing.Optional[str] = Field(default=None, description='Title of the Gaeilge study plan (bilingual EN+GA)')
-    title_ga: typing.Optional[str] = Field(default=None, description='Gaeilge title')
-    weeks: typing.Optional[int] = Field(default=None, description='Number of weeks in the plan')
-    total_study_hours: typing.Optional[int] = Field(default=None, description='Total expected study hours')
-    weeks_plan: typing.List["GaeilgeStudyWeek"]
-    milestones: typing.List["GaeilgeStudyMilestone"]
-    recommended_past_papers: typing.List[int] = Field(description='Past paper years to prioritise, oldest first')
-    trace_id: typing.Optional[str] = Field(default=None, description='Langfuse trace id (populated by the @trace decorator)')
+class GaeilgeSyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always gaeilge')
+    prescribed_texts_ga: typing.List["LCBilingualText"] = Field(description='Irish-language prescribed texts')
+    prescribed_texts_en: typing.List["LCBilingualText"] = Field(description='English-language prescribed texts (bilingual surface)')
+    aural_topics: typing.List["GaeilgeLearningOutcome"] = Field(description='The aural/listening LOs (25% of marks)')
 
 class GaelSubjectDiscriminator(BaseModel):
     primary_skill: typing.Optional[types.GaelSkillType] = Field(default=None, description='Dominant skill tested')
@@ -3476,9 +2772,15 @@ class GaelSubjectDiscriminator(BaseModel):
     most_common_mistake: typing.Optional[types.GaelCommonMistake] = None
     text_ga_primary: typing.Optional[bool] = Field(default=None, description='Always true — primary content is in Irish')
 
-class GaeltachtOverlay(BaseModel):
-    gaeltacht_school: typing.Optional[bool] = None
-    irish_medium_stream: typing.Optional[bool] = None
+class GafferRelationship(BaseModel):
+    source_1_id: typing.Optional[str] = None
+    source_2_id: typing.Optional[str] = None
+    relationship_type: typing.Optional[str] = None
+    confidence: typing.Optional[float] = None
+    provenance: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class GameGenre(BaseModel):
     rogue_like: typing.Optional[str] = None
@@ -3682,37 +2984,18 @@ class GeographicUnit(BaseModel):
     centroid: typing.Optional["GeoLocation"] = Field(default=None, description='Centroid coordinates')
     hilbert_index: typing.Optional[int] = Field(default=None, description='Hilbert curve index for spatial ordering')
 
-class GeographyGrade(BaseModel):
-    question_id: typing.Optional[str] = None
-    lo_code: typing.Optional[str] = None
-    total_marks: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    is_correct: typing.Optional[bool] = None
-    partial_credit_pct: typing.Optional[float] = None
-    is_higher_level: typing.Optional[bool] = None
-    skill_tested: typing.Optional[str] = Field(default=None, description='e.g. \'OS_MAP\', \'DISCURSIVE_ESSAY\', \'CASE_STUDY\'')
-    step_marks: typing.List["GeographyStepMark"]
-    overall_feedback: typing.Optional[str] = None
-    detector_mistakes: typing.List[str] = Field(description='e.g. \'OS_map_misread\', \'case_study_vague\'')
-    next_recommended_lo: typing.Optional[str] = None
-    badge_earned: typing.Optional[bool] = None
+class GeographyLearningGraph(BaseModel):
+    base: typing.Optional["LearningGraph"] = Field(default=None, description='The composed LearningGraph (rows, columns, cells, edges, …)')
+    geography_strand: typing.Optional[types.GeographyStrand] = Field(default=None, description='The primary Geography strand this graph teaches')
+    geography_bloom_levels: typing.List[types.GeographyBloomLevel] = Field(description='Each unique BloomLevel across the graph\'s cells')
 
-class GeographyKCWeight(BaseModel):
-    slug: typing.Optional[str] = Field(default=None, description='Key competency slug (one of: communicating, information-processing, critical-creative-thinking, personal-effectiveness, working-with-others)')
-    weight: typing.Optional[int] = Field(default=None, description='Weight 0-100')
-
-class GeographyMarkingQuestion(BaseModel):
-    question_label: typing.Optional[str] = Field(default=None, description='e.g. Q1, Q2(a)(i)')
-    marks: typing.Optional[int] = None
-    pclm: typing.Optional[str] = Field(default=None, description='PCLM rationale for this question')
-
-class GeographyMarkingRationale(BaseModel):
-    marking_scheme_id: typing.Optional[str] = None
-    band_descriptions: typing.List[str]
-    os_map_question_weighting: typing.Optional[str] = Field(default=None, description='How OS map Qs are graded')
-    discursive_essay_strategy: typing.Optional[str] = Field(default=None, description='How SRP / discursive essays are graded')
-    case_study_requirement: typing.Optional[str] = Field(default=None, description='Why place-specific detail is required')
-    difficulty_summary: typing.Optional[str] = None
+class GeographyLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    unit: typing.Optional[types.GeographyUnit] = Field(default=None, description='The NCCA Geography unit this LO belongs to')
+    blooms_level: typing.Optional[types.GeographyBloomLevel] = None
+    features: typing.List[types.GeographyFeature] = Field(description='The topographical / data features required to study this LO')
+    has_fieldwork: typing.Optional[bool] = Field(default=None, description='True if this LO requires fieldwork (20% of LC Geography)')
+    has_graphic_organiser: typing.Optional[bool] = Field(default=None, description='True if this LO requires a GIS / map / chart artefact')
 
 class GeographyMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'geography\'')
@@ -3728,131 +3011,10 @@ class GeographyMarkingScheme(BaseModel):
     total_questions: typing.Optional[int] = None
     os_map_pages: typing.Optional[int] = Field(default=None, description='Number of OS map pages in the paper')
 
-class GeographyMarkingSection(BaseModel):
-    section_label: typing.Optional[str] = Field(default=None, description='e.g. Section A, Section B')
-    total_marks: typing.Optional[int] = None
-    questions: typing.List["GeographyMarkingQuestion"]
-
-class GeographyMarksBreakdown(BaseModel):
-    part_label: typing.Optional[str] = Field(default=None, description='e.g. (a), (b)(i), (c)')
-    part_text: typing.Optional[str] = Field(default=None, description='What this part asks for')
-    marks: typing.Optional[int] = None
-    marking_notes: typing.Optional[str] = Field(default=None, description='How marks are awarded for this part')
-
-class GeographyStepMark(BaseModel):
-    step_index: typing.Optional[int] = None
-    step_label: typing.Optional[str] = Field(default=None, description='e.g. \'Identify river feature on OS map\', \'Apply grid reference\', \'Case-study detail\'')
-    marks_available: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    feedback: typing.Optional[str] = None
-
-class GeographyStudyMilestone(BaseModel):
-    week: typing.Optional[int] = None
-    description: typing.Optional[str] = Field(default=None, description='Milestone description in English')
-    description_ga: typing.Optional[str] = Field(default=None, description='Milestone description in Gaeilge')
-    assessment_type: typing.Optional[str] = Field(default=None, description='Type of assessment: past_paper_full, past_paper_section, mock_orals, lab_practical, essay, ...')
-
-class GeographyStudyWeek(BaseModel):
-    week_number: typing.Optional[int] = None
-    theme: typing.Optional[str] = Field(default=None, description='Week theme in English')
-    theme_ga: typing.Optional[str] = Field(default=None, description='Week theme in Gaeilge')
-    syllabus_topics: typing.List[str] = Field(description='NCCA syllabus topics covered this week')
-    study_hours: typing.Optional[int] = None
-    past_paper_questions: typing.List[str] = Field(description='Past paper question ids to attempt this week')
-    marking_scheme_focus: typing.List[str] = Field(description='PCLM patterns to drill this week')
-    kc_weights: typing.List["GeographyKCWeight"]
-
-class GeographyWebExamPaperDiscussionResponse(BaseModel):
-    question_summary: typing.Optional[str] = Field(default=None, description='Restatement of the question')
-    question_summary_ga: typing.Optional[str] = Field(default=None, description='Gaeilge summary')
-    marking_scheme: typing.Optional[str] = Field(default=None, description='The PCLM marking scheme for this question')
-    marking_scheme_ga: typing.Optional[str] = Field(default=None, description='Gaeilge marking scheme')
-    model_answer_outline: typing.List[str] = Field(description='Step-by-step model answer outline')
-    model_answer_outline_ga: typing.List[str] = Field(description='Gaeilge outline')
-    common_mistakes: typing.List[str] = Field(description='Common student mistakes for this question')
-    marks_breakdown: typing.List["GeographyMarksBreakdown"]
-    follow_up_questions: typing.List[str] = Field(description='Suggested follow-up questions the tutor might ask')
-    trace_id: typing.Optional[str] = None
-
-class GeographyWebMarkingSchemeExplanationResponse(BaseModel):
-    paper_year: typing.Optional[int] = None
-    paper_level: typing.Optional[types.GeographyLevel] = None
-    paper_language: typing.Optional[types.GeographyLanguage] = None
-    total_marks: typing.Optional[int] = None
-    sections: typing.List["GeographyMarkingSection"]
-    pclm_patterns: typing.List[str] = Field(description='PCLM patterns used throughout the paper')
-    trace_id: typing.Optional[str] = None
-
-class GeographyWebStudyPlanResponse(BaseModel):
-    title: typing.Optional[str] = Field(default=None, description='Title of the Geography study plan (bilingual EN+GA)')
-    title_ga: typing.Optional[str] = Field(default=None, description='Gaeilge title')
-    weeks: typing.Optional[int] = Field(default=None, description='Number of weeks in the plan')
-    total_study_hours: typing.Optional[int] = Field(default=None, description='Total expected study hours')
-    weeks_plan: typing.List["GeographyStudyWeek"]
-    milestones: typing.List["GeographyStudyMilestone"]
-    recommended_past_papers: typing.List[int] = Field(description='Past paper years to prioritise, oldest first')
-    trace_id: typing.Optional[str] = Field(default=None, description='Langfuse trace id (populated by the @trace decorator)')
-
-class GeorgiaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Georgia')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Georgia')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class GeorgiaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Georgia)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Georgia')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class GeorgiaSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Georgia')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Georgia')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class GermanyEducationDocument(BaseModel):
-    kmk_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Germany')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class GermanyLawDocument(BaseModel):
-    gesetze_im_internet_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Germany')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class GermanyMedicineDocument(BaseModel):
-    rki_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Germany')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class GeographySyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always geography')
+    unit_3_topics: typing.List["GeographyLearningOutcome"] = Field(description='The 3 units, each with its LOs')
 
 class GlossaryEntry(BaseModel):
     id: typing.Optional[int] = Field(default=None, description='Glossary entry ID')
@@ -3916,39 +3078,6 @@ class GrammarTopic(BaseModel):
     examples: typing.List["CelticExample"] = Field(description='Usage examples')
     difficulty: typing.Optional[int] = Field(default=None, description='1-5 difficulty scale')
     common_errors: typing.List[str] = Field(description='Mistakes learners often make')
-
-class GreeceHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class GreeceStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Greece)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class GreeceSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class GroundedElement(BaseModel):
     label: typing.Optional[str] = Field(default=None, description='Short label for the element, e.g. \'Search box\'')
@@ -4098,6 +3227,18 @@ class HiddenHeritagesTale(BaseModel):
     related_tales: typing.Optional[typing.List[str]] = Field(default=None, description='IDs of related tales')
     same_informant_tales: typing.Optional[typing.List[str]] = Field(default=None, description='Other tales from same informant')
 
+class HistoricalAssociation(BaseModel):
+    association_id: typing.Optional[str] = None
+    subject_canonical_name: typing.Optional[str] = None
+    type: typing.Optional[str] = None
+    description: typing.Optional[str] = None
+    start_date: typing.Optional[str] = None
+    end_date: typing.Optional[str] = None
+    source_urls: typing.List[str]
+    extraction_confidence: typing.Optional[float] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    analyst_review_required: typing.Optional[bool] = None
+
 class HistoryMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'history\'')
     scheme_code: typing.Optional[str] = None
@@ -4116,39 +3257,6 @@ class HistorySubjectDiscriminator(BaseModel):
     dominant_question_types: typing.List[types.HistoryQuestionType] = Field(description='Mix in this paper')
     most_common_mistake: typing.Optional[types.HistoryCommonMistake] = None
 
-class HungaryHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class HungaryStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Hungary)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class HungarySubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class HybridProfile(BaseModel):
     name: typing.Optional[str] = Field(default=None, description='Full name')
     primaryName: typing.Optional[str] = Field(default=None, description='Name to display (could be stage name)')
@@ -4166,20 +3274,167 @@ class HybridProfile(BaseModel):
     socialLinks: typing.List["SocialLink"] = Field(description='All social/platform links')
     languages: typing.List[str] = Field(description='Languages spoken')
 
-class IMSubjectSpec(BaseModel):
-    stage: typing.Optional[types.IMStage] = None
-    subject_slug: typing.Optional[str] = None
-    display_name: typing.Optional[str] = None
-    display_name_ga: typing.Optional[str] = None
-    display_name_local: typing.Optional[str] = None
-    award_descriptor: typing.Optional[types.IMAwardDescriptor] = None
-    descriptor_vocabulary: typing.List[types.IMAwardDescriptor]
-    key_competencies: typing.List[types.IMKeyCompetency]
-    source_pdf: typing.Optional[str] = None
+class IDFPressRelease(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    language: typing.Optional[str] = None
-    year: typing.Optional[int] = None
-    page: typing.Optional[int] = None
+    body_id: typing.Optional[str] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['IRELAND']] = None
+    branch: typing.Optional[typing.Union[typing_extensions.Literal['Army'], typing_extensions.Literal['NavalService'], typing_extensions.Literal['AirCorps'], typing_extensions.Literal['ReserveDefenceForce']]] = None
+    mentions_topics: typing.List[str]
+    mentions_entities: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class IDFWhitePaper(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['WhitePaper'], typing_extensions.Literal['GreenPaper'], typing_extensions.Literal['CommissionReport'], typing_extensions.Literal['StrategicReview']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['IRELAND']] = None
+    mentions_topics: typing.List[str]
+    mentions_entities: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class IEBiologyMarkingScheme(BaseModel):
+    exam_year: typing.Optional[int] = None
+    level: typing.Optional[str] = Field(default=None, description='\'Higher\' or \'Ordinary\'')
+    language: typing.Optional[types.BritishIslesLanguage] = None
+    written_weighting_pct: typing.Optional[int] = Field(default=None, description='100% legacy or 60% under 2025/2027 Senior Cycle Redevelopment')
+    aac_investigation_pct: typing.Optional[int] = Field(default=None, description='0% legacy or 40% Biology in Practice Investigation')
+    total_marks: typing.Optional[int] = None
+    questions: typing.List["IEBiologyQuestionScheme"]
+
+class IEBiologyQuestionScheme(BaseModel):
+    question_id: typing.Optional[str] = None
+    section: typing.Optional[str] = Field(default=None, description='Section A (Short), Section B (Practical/Experiments), Section C (Long)')
+    topic: typing.Optional[str] = Field(default=None, description='e.g. \'Cell Biology\', \'Genetics & Evolution\', \'Ecology\', \'Human Systems\'')
+    max_marks: typing.Optional[int] = None
+    accepted_responses: typing.List[str]
+    cancelled_penalties: typing.List[str]
+
+class IEJCCBASpec(BaseModel):
+    subject_slug: typing.Optional[str] = None
+    cba_number: typing.Optional[int] = Field(default=None, description='1 (Year 2) or 2 (Year 3)')
+    cba_title_en: typing.Optional[str] = None
+    cba_title_ga: typing.Optional[str] = None
+    format: typing.Optional[str] = Field(default=None, description='e.g. \'Oral Communication\', \'Extended Experimental Investigation\', \'Collection of Texts\'')
+    duration_weeks: typing.Optional[int] = None
+    features_of_quality: typing.List["IEJCFeatureOfQuality"]
+    links_to_assessment_task: typing.Optional[str] = None
+
+class IEJCCurriculumSyllabus(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    subject_slug: typing.Optional[str] = Field(default=None, description='e.g. \'english\', \'gaeilge\', \'mathematics\', \'science\', \'history\', \'geography\'')
+    subject_name_en: typing.Optional[str] = None
+    subject_name_ga: typing.Optional[str] = None
+    first_year_of_teaching: typing.Optional[int] = None
+    total_hours: typing.Optional[int] = Field(default=None, description='Typically 200 or 240 hours across 3 years')
+    key_skills: typing.List[str] = Field(description='Subset of the 8 NCCA Junior Cycle Key Skills')
+    statements_of_learning: typing.List[str] = Field(description='Mapped SOL1-SOL24 codes')
+    strands: typing.List[str]
+    learning_outcomes: typing.List["IEJCLearningOutcome"]
+    cba_1_title: typing.Optional[str] = None
+    cba_2_title: typing.Optional[str] = None
+    assessment_task_pct: typing.Optional[int] = Field(default=None, description='Typically 10% SEC Assessment Task + 90% Final Exam')
+
+class IEJCExamPaper(BaseModel):
+    subject_slug: typing.Optional[str] = None
+    exam_year: typing.Optional[int] = None
+    level: typing.Optional[types.IEJCExamLevel] = None
+    language: typing.Optional[types.BritishIslesLanguage] = None
+    duration_minutes: typing.Optional[int] = None
+    total_marks: typing.Optional[int] = Field(default=None, description='Typically 360 or 180 marks')
+    questions: typing.List["IEJCExamQuestion"]
+
+class IEJCExamQuestion(BaseModel):
+    question_number: typing.Optional[str] = None
+    strand_assessed: typing.Optional[str] = None
+    prompt_text: typing.Optional[str] = None
+    marks: typing.Optional[int] = None
+    marking_notes: typing.Optional[str] = None
+
+class IEJCFeatureOfQuality(BaseModel):
+    band: typing.Optional[types.IEJCCBADescriptorBand] = None
+    criteria_en: typing.List[str]
+    criteria_ga: typing.Optional[str] = None
+
+class IEJCLearningOutcome(BaseModel):
+    lo_code: typing.Optional[str] = Field(default=None, description='e.g. \'N.2\', \'AF.4\', \'OL1\', \'R6\', \'CW3\'')
+    strand_code: typing.Optional[str] = None
+    strand_title_en: typing.Optional[str] = None
+    strand_title_ga: typing.Optional[str] = None
+    outcome_en: typing.Optional[str] = None
+    outcome_ga: typing.Optional[str] = None
+    action_verbs: typing.List[str]
+
+class IEJCShortCourseSpec(BaseModel):
+    course_code: typing.Optional[str] = Field(default=None, description='e.g. \'coding\', \'cspe\', \'sphe\', \'digital_media_literacy\', \' philosophy\'')
+    title_en: typing.Optional[str] = None
+    title_ga: typing.Optional[str] = None
+    target_hours: typing.Optional[int] = Field(default=None, description='Typically 100 hours')
+    strands: typing.List[str]
+    learning_outcomes: typing.List["IEJCLearningOutcome"]
+    cba_summary: typing.Optional[str] = None
+
+class IEPrimaryCurriculumSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    curriculum_area: typing.Optional[types.IEPrimaryCurriculumArea] = None
+    subject_title_en: typing.Optional[str] = None
+    subject_title_ga: typing.Optional[str] = None
+    is_t1_irish_medium: typing.Optional[bool] = None
+    key_competencies: typing.List[str]
+    strands: typing.List[str]
+    learning_outcomes: typing.List["IEPrimaryLearningOutcome"]
+    pedagogical_guidance: typing.List[str]
+
+class IEPrimaryLearningOutcome(BaseModel):
+    outcome_code: typing.Optional[str] = Field(default=None, description='e.g. \'PLC-EN-R-S2-LO4\' or \'PMC-ALG-S3-LO2\'')
+    strand: typing.Optional[str] = None
+    element: typing.Optional[str] = None
+    stage: typing.Optional[types.IEPrimaryStage] = None
+    statement_en: typing.Optional[str] = None
+    statement_ga: typing.Optional[str] = None
+    progression_milestones: typing.List[str]
+
+class IPCOReport(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    report_period: typing.Optional[str] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['AnnualReport'], typing_extensions.Literal['QuarterlyReport'], typing_extensions.Literal['Statement']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class IPTDecision(BaseModel):
+    case_id: typing.Optional[str] = None
+    decision_date: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    chamber: typing.Optional[typing.Union[typing_extensions.Literal['PresidentOnly'], typing_extensions.Literal['ThreeMember'], typing_extensions.Literal['FullPanel']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    outcome: typing.Optional[typing.Union[typing_extensions.Literal['Dismissed'], typing_extensions.Literal['Upheld'], typing_extensions.Literal['Settled'], typing_extensions.Literal['Withdrawn']]] = None
+    redactions_applied: typing.Optional[bool] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class ISCReport(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    report_period: typing.Optional[str] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['AnnualReport'], typing_extensions.Literal['InquiryReport'], typing_extensions.Literal['SpecialReport'], typing_extensions.Literal['Statement']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class ITTerm(BaseModel):
     term_id: typing.Optional[int] = Field(default=None, description='Tearma ID')
@@ -4189,39 +3444,6 @@ class ITTerm(BaseModel):
     definition: typing.Optional[str] = Field(default=None, description='Technical definition')
     microsoft_term: typing.Optional[bool] = Field(default=None, description='Whether aligned with Microsoft terminology')
     apple_term: typing.Optional[bool] = Field(default=None, description='Whether aligned with Apple terminology')
-
-class IcelandHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (is)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class IcelandStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (is)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class IcelandSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (is)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class IdentityDocument(BaseModel):
     type: typing.Optional[str] = Field(default=None, description='e.g. Passport, Driving Licence, Garda Vetting, Teaching Council Registration, Birth Certificate')
@@ -4260,36 +3482,6 @@ class ImagePromptSpec(BaseModel):
     bria_json_config: typing.Optional[str] = Field(default=None, description='The Bria FIBO JSON config (filled by BuildFIBOConfig)')
     irish_translation: typing.Optional[str] = Field(default=None, description='Irish (Gaeilge) translation of the subject_text + overlays, if available')
 
-class IndiaEducationDocument(BaseModel):
-    ncert_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class IndiaLawDocument(BaseModel):
-    india_code_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class IndiaMedicineDocument(BaseModel):
-    nmc_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class InformantDetails(BaseModel):
     name: typing.Optional[str] = Field(default=None, description='Full name')
     age: typing.Optional[int] = Field(default=None, description='Age at time of collection')
@@ -4300,12 +3492,26 @@ class InformantDetails(BaseModel):
     literacy: typing.Optional[str] = Field(default=None, description='Literacy level if noted')
     reputation: typing.Optional[str] = Field(default=None, description='Known as good storyteller, etc.')
 
-class InitialMutation(BaseModel):
-    type: typing.Optional[types.MutationType] = Field(default=None, description='Type of mutation applied')
-    original_initial: typing.Optional[str] = Field(default=None, description='Original initial consonant/vowel')
-    mutated_form: typing.Optional[str] = Field(default=None, description='Form after mutation')
-    trigger: typing.Optional[str] = Field(default=None, description='What triggered the mutation')
-    language: typing.Optional[types.CelticLanguageArchive] = Field(default=None, description='Language context')
+class IntelligenceCybersecurityDossier(BaseModel):
+    dossier_id: str
+    jurisdiction: typing.Union[typing_extensions.Literal['UK'], typing_extensions.Literal['ROI'], typing_extensions.Literal['NI']]
+    focus_topic: typing.Union[typing_extensions.Literal['JOB_CYCLES'], typing_extensions.Literal['PROPAGANDA'], typing_extensions.Literal['CYBER_INFLUENCE'], typing_extensions.Literal['RADICALIZATION'], typing_extensions.Literal['CYBER_DEFENCE']]
+    mentions_intelligence_agencies: typing.List[str] = Field(description='MI5 / MI6 / GCHQ / DI / HMGCC / NCA')
+    mentions_intelligence_jobs: typing.List[str] = Field(description='Per the intelligence agency software job cycles research')
+    mentions_propaganda_patterns: typing.List[str] = Field(description='Per the propaganda language and intelligence agencies research')
+    mentions_cyber_indicators: typing.List[str] = Field(description='Per the Russian/US cyber influence comparison + the British Isles cyber defense strategy')
+    mentions_radicalization_signals: typing.List[str] = Field(description='Per the investigating radicalization and venues research + the radicalization manipulation research')
+    mentions_crypto_groups: typing.List[str] = Field(description='Per the crypto group investigation and takedown research')
+    mentions_cyber_defence_agencies: typing.List[str] = Field(description='NCSC / MI5 / GCHQ')
+    statutory_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    evidence_citations: typing.List["types.EvidenceCitation"]
+    osint_ceiling_enforced: bool = Field(description='Always True — strict OSINT ceiling for cross-cutting intelligence')
+    licence_posture: str = Field(description='Always \'BUSL-1.1 (British-Isles-only)\'')
+    analyst_review_required: bool = Field(description='Always True — high scrutiny required for cross-cutting intelligence cohort')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
+    created_at: str
 
 class InvestigationSectionMark(BaseModel):
     criterion: typing.Optional[types.ChemistryInvestigationCriterion] = None
@@ -4313,6 +3519,19 @@ class InvestigationSectionMark(BaseModel):
     marks_awarded: typing.Optional[int] = Field(default=None, description='Candidate awarded marks')
     marker_rationale: typing.Optional[str] = Field(default=None, description='SEC examiner feedback justifying the mark')
     key_evidence_found: typing.List[str] = Field(description='Verified candidate experimental evidence points')
+
+class InvestigatoryPowersBillEvidence(BaseModel):
+    evidence_id: typing.Optional[str] = None
+    bill_stage: typing.Optional[str] = None
+    submission_date: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    submitter_type: typing.Optional[typing.Union[typing_extensions.Literal['GovernmentAgency'], typing_extensions.Literal['NGO'], typing_extensions.Literal['Academic'], typing_extensions.Literal['Industry'], typing_extensions.Literal['PrivateIndividual'], typing_extensions.Literal['ParliamentaryCommittee']]] = None
+    submitter_name: typing.Optional[str] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    key_arguments: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class IrishAdjectiveGrammar(BaseModel):
     comparative: typing.Optional[str] = Field(default=None, description='Comparative form (breischéim)')
@@ -4339,6 +3558,23 @@ class IrishCopulaPattern(BaseModel):
     translation: typing.Optional[str] = Field(default=None, description='English translation')
     explanation: typing.Optional[str] = Field(default=None, description='Why this form is used')
 
+class IrishCourtJudgment(BaseModel):
+    court: typing.Optional[typing.Union[typing_extensions.Literal['ROIHighCourt'], typing_extensions.Literal['ROICircuitCourt'], typing_extensions.Literal['ROIDistrictCourt'], typing_extensions.Literal['ROISupremeCourt'], typing_extensions.Literal['ROICourtOfAppeal'], typing_extensions.Literal['IOSHighCourt'], typing_extensions.Literal['IOSDistrictCourt']]] = None
+    neutral_citation: typing.Optional[str] = None
+    case_name: typing.Optional[str] = None
+    judges: typing.List[str]
+    parties: typing.List[str]
+    judgment_date: typing.Optional[str] = None
+    subject_matter: typing.List[str]
+    police_powers_invoked: typing.List[str]
+    legislation_referenced: typing.List[str]
+    precedential_value: typing.Optional[typing.Union[typing_extensions.Literal['Binding'], typing_extensions.Literal['Persuasive'], typing_extensions.Literal['FirstInstance'], typing_extensions.Literal['Obiter']]] = None
+    reporting_restriction: typing.Optional[typing.Union[typing_extensions.Literal['None'], typing_extensions.Literal['AnonymisationOrder'], typing_extensions.Literal['Section_4_2_Contempt'], typing_extensions.Literal['GDPR']]] = None
+    pdf_url: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
 class IrishGrammar(BaseModel):
     part_of_speech: typing.Optional[types.PartOfSpeech] = Field(default=None, description='Part of speech')
     noun_grammar: typing.Optional["IrishNounGrammar"] = Field(default=None, description='Noun-specific grammar if applicable')
@@ -4353,6 +3589,18 @@ class IrishNounGrammar(BaseModel):
     nominative_plural: typing.Optional[str] = Field(default=None, description='Nominative plural form (tuiseal ainmneach iolra)')
     genitive_plural: typing.Optional[str] = Field(default=None, description='Genitive plural form (tuiseal ginideach iolra)')
     verbal_noun: typing.Optional[bool] = Field(default=None, description='Whether this is a verbal noun (ainm briathartha)')
+
+class IrishStatuteReference(BaseModel):
+    jurisdiction: typing.Optional[typing.Union[typing_extensions.Literal['Ireland'], typing_extensions.Literal['UK'], typing_extensions.Literal['Scotland'], typing_extensions.Literal['Wales'], typing_extensions.Literal['NI']]] = None
+    statute_id: typing.Optional[str] = None
+    canonical_citation: typing.Optional[str] = None
+    title: typing.Optional[str] = None
+    section_references: typing.List[str]
+    effective_date: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class IrishVerbGrammar(BaseModel):
     verbal_noun: typing.Optional[str] = Field(default=None, description='Verbal noun form (ainm briathartha)')
@@ -4409,36 +3657,6 @@ class IsleOfManTopic(BaseModel):
     learning_outcomes: typing.List[str]
     weighting_pct: typing.Optional[int] = None
 
-class ItalyEducationDocument(BaseModel):
-    miur_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Italy')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class ItalyLawDocument(BaseModel):
-    gazzetta_ufficiale_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Italy')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class ItalyMedicineDocument(BaseModel):
-    aifa_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Italy')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class IterationStep(BaseModel):
     step_index: typing.Optional[int] = None
     x_value: typing.Optional[str] = Field(default=None, description='Iterate value (stringified for arbitrary precision)')
@@ -4487,6 +3705,30 @@ class JCSubjectSpecification(BaseModel):
     key_competencies: typing.List[str]
     dialect_variants: typing.Optional[typing.List["DialectVariant"]] = Field(default=None, description='Phase 1.5 (2026-09-25 5-phase Celtic overhaul) — per-segment dialectal standardisation records from StandardizeIrish (see baml_src/celtic/standardize.baml). Records the original → standardised transformation for each segment.')
     audio_links: typing.Optional[typing.List[str]] = Field(default=None, description='Phase 1.5 — Teanglann.ie audio links captured during wikitext extraction, attached for the operator-facing marimo notebook pronunciation panel')
+
+class JDPDoctrinePublication(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    publication_class: typing.Optional[typing_extensions.Literal['DoctrineJDP']] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    jdp_number: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class JSPDoctrinePublication(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    publication_class: typing.Optional[typing_extensions.Literal['DoctrineJSP']] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    jsp_number: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class JcCurriculumStrand(BaseModel):
     name: typing.Optional[str] = None
@@ -4576,6 +3818,16 @@ class Judgement(BaseModel):
     cases_cited: typing.List[str] = Field(description='Other case citations referenced')
     extraction_confidence: typing.Optional[float] = Field(default=None, description='0.0-1.0')
 
+class JudgmentReference(BaseModel):
+    jurisdiction: typing.Optional[types.Jurisdiction] = None
+    neutral_citation: typing.Optional[str] = None
+    case_name: typing.Optional[str] = None
+    judges: typing.List[str]
+    judgment_date: typing.Optional[str] = None
+    ratio: typing.Optional[str] = None
+    precedential_value: typing.Optional[typing.Union[typing_extensions.Literal['Binding'], typing_extensions.Literal['Persuasive'], typing_extensions.Literal['FirstInstance'], typing_extensions.Literal['Obiter']]] = None
+    source_url: typing.Optional[str] = None
+
 class JuniorCycleExamPaper(BaseModel):
     subject: typing.Optional[types.JCSubjectSlug] = None
     paper_code: typing.Optional[str] = None
@@ -4645,6 +3897,10 @@ class JurisdictionOverride(BaseModel):
     reason: typing.Optional[str] = None
     effective_from: typing.Optional[str] = Field(default=None, description='ISO date')
 
+class JurisdictionPair(BaseModel):
+    source: typing.Optional[types.Jurisdiction] = None
+    target: typing.Optional[types.Jurisdiction] = None
+
 class KnowledgeTriple(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='The subject of the triple (e.g. \'matrix multiplication\', \'Baye\'s theorem\', \'the Python `asyncio.gather` function\').')
     verb: typing.Optional[str] = Field(default=None, description='The relationship verb (e.g. \'is defined as\', \'has property\', \'is a prerequisite for\', \'is visualised by\').')
@@ -4653,37 +3909,6 @@ class KnowledgeTriple(BaseModel):
     confidence: typing.Optional[float] = Field(default=None, description='Confidence score in [0, 1]; the model\'s self-reported certainty.')
     source_frame_idx: typing.Optional[int] = Field(default=None, description='If extracted from a frame caption, the frame index (1-based). Null if from transcript.')
     source_segment_idx: typing.Optional[int] = Field(default=None, description='If extracted from a transcript segment, the segment index (1-based). Null if from frame.')
-
-class KosovoHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Kosovo')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Kosovo')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class KosovoStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Kosovo)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Kosovo')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class KosovoSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Kosovo')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Kosovo')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class L2LPOutcome(BaseModel):
     id: typing.Optional[str] = None
@@ -4894,39 +4119,6 @@ class LCTopicExtraction(BaseModel):
     total_topics: typing.Optional[int] = None
     cross_subject_topics: typing.List[str] = Field(description='Topics that span multiple subjects')
 
-class LatviaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class LatviaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Latvia)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class LatviaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class LayoutFingerprint(BaseModel):
     main_content_xpath: typing.Optional[str] = Field(default=None, description='XPath of the main content node on a sample page.')
     sticky_nav: typing.Optional[bool] = Field(default=None, description='Whether a sticky / fixed-position navigation bar is present.')
@@ -4963,6 +4155,15 @@ class LeabharlannDoc(BaseModel):
     references_uog_codes: typing.List[str] = Field(description='UoG course codes referenced by this document; empty if none detected')
     confidence: typing.Optional[float] = Field(default=None, description='Overall LLM self-rated confidence 0.0-1.0')
 
+class LearnerMasteryRecord(BaseModel):
+    learner_id: typing.Optional[str] = None
+    subject: typing.Optional[types.LCSubject] = None
+    learning_outcome_code: typing.Optional[str] = None
+    mastery_score: typing.Optional[float] = Field(default=None, description='0.0-1.0; 1.0 = fully mastered')
+    formative_evidence_ids: typing.List[str]
+    next_review_date: typing.Optional[str] = Field(default=None, description='ISO string for spaced repetition')
+    last_updated: typing.Optional[str] = Field(default=None, description='ISO datetime')
+
 class LearningGraph(BaseModel):
     subject: typing.Optional[types.UKNCCESubjectSlug] = None
     year_level: typing.Optional[types.UKNCCEYearLevel] = None
@@ -4989,6 +4190,14 @@ class LearningGraphColumn(BaseModel):
     lesson_title: typing.Optional[str] = None
     lesson_topic: typing.Optional[str] = None
 
+class LearningGraphCrossReference(BaseModel):
+    source_graph_id: typing.Optional[str] = Field(default=None, description='The source LearningGraph.id (per the baml_extracts/learning_graph.baml schema)')
+    target_graph_id: typing.Optional[str] = Field(default=None, description='The target LearningGraph.id in the destination jurisdiction')
+    jurisdiction_pair: typing.Optional["JurisdictionPair"] = Field(default=None, description='Canonical (source, target) jurisdiction — e.g. (UK_NCCE, ENGLAND)')
+    cell_edges: typing.List["CellEquivalent"] = Field(description='Cell-level equivalency edges linking the two graphs')
+    overall_confidence: typing.Optional[float] = Field(default=None, description='Mean confidence across the cell_edges (in [0.0, 1.0])')
+    generated_at: typing.Optional[str] = Field(default=None, description='UTC ISO-8601 timestamp the cross-reference was generated')
+
 class LearningGraphPrerequisite(BaseModel):
     from_lo_code: typing.Optional[str] = None
     to_lo_code: typing.Optional[str] = None
@@ -5011,12 +4220,6 @@ class LearningOutcome(BaseModel):
     strand: typing.Optional[str] = Field(default=None, description='Curriculum strand')
     strand_unit: typing.Optional[str] = Field(default=None, description='Strand unit within the strand')
     key_skills: typing.List[str] = Field(description='Key skills this outcome develops')
-
-class LeavingCertSyllabus(BaseModel):
-    subject: typing.Optional[str] = Field(default=None, description='Subject name, e.g. \'Mathematics\'')
-    year: typing.Optional[int] = Field(default=None, description='Year this syllabus applies to')
-    level: typing.Optional[str] = Field(default=None, description='One of: \'Higher\', \'Ordinary\', \'Foundation\', \'Higher+Ordinary\'')
-    topics: typing.List["SyllabusTopic"] = Field(description='All topics in this syllabus')
 
 class LecturerInfo(BaseModel):
     name: typing.Optional[str] = Field(default=None, description='Full name, e.g. \'Dr. John McCarthy\'')
@@ -5072,39 +4275,6 @@ class LegalTerm(BaseModel):
     definition: typing.Optional[str] = Field(default=None, description='Legal definition')
     notes: typing.Optional[str] = Field(default=None, description='Usage notes for legal context')
 
-class LiechtensteinHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class LiechtensteinStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class LiechtensteinSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class LineageTrace(BaseModel):
     source_pdf: typing.Optional[str] = None
     source_page: typing.Optional[int] = None
@@ -5115,15 +4285,6 @@ class LineageTrace(BaseModel):
     chunk_id: typing.Optional[str] = None
     subject: typing.Optional[types.LCSubjectSlug] = None
     language: typing.Optional[str] = None
-
-class LinguisticToken(BaseModel):
-    surface_form: typing.Optional[str] = Field(default=None, description='Word as it appears in text')
-    lemma: typing.Optional[str] = Field(default=None, description='Dictionary form / base form')
-    language: typing.Optional[types.CelticLanguageArchive] = Field(default=None, description='Language of the token')
-    pos: typing.Optional[types.PartOfSpeechArchive] = Field(default=None, description='Part of speech tag')
-    features: typing.Optional["MorphologicalFeatures"] = Field(default=None, description='Morphological features')
-    mutation: typing.Optional["InitialMutation"] = Field(default=None, description='Initial mutation if present')
-    gloss: typing.Optional[str] = Field(default=None, description='English translation/gloss')
 
 class LinkedInEducation(BaseModel):
     school: typing.Optional[str] = None
@@ -5154,39 +4315,6 @@ class LinkedInProfile(BaseModel):
     streamId: typing.Optional[str] = Field(default=None, description='The croilar Stream id this profile belongs to: music, teaching, cv, or research')
     ownerDisplayName: typing.Optional[str] = Field(default=None, description='Canonical owner display name, e.g. \'Cian Mac an Déisigh Uí Liatháin\'')
     ownerSlug: typing.Optional[str] = Field(default=None, description='Owner alias from Stream.owner, e.g. \'cianfhoghlaim\'')
-
-class LithuaniaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class LithuaniaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Lithuania)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class LithuaniaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class LocationFeature(BaseModel):
     name: typing.Optional[str] = None
@@ -5242,75 +4370,30 @@ class LowConfidenceSection(BaseModel):
     confidence: typing.Optional[float] = Field(default=None, description='Confidence for this section')
     issue_type: typing.Optional[str] = Field(default=None, description='unclear, damaged, abbreviation, etc.')
 
-class LuxembourgHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (lb,fr,de)')
+class METPressRelease(BaseModel):
     title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+    body_id: typing.Optional[str] = None
+    jurisdiction: typing.Optional[typing.Union[typing_extensions.Literal['UK'], typing_extensions.Literal['IRELAND'], typing_extensions.Literal['NI'], typing_extensions.Literal['SCOTLAND'], typing_extensions.Literal['WALES']]] = None
+    force_id: typing.Optional[str] = None
+    mentions_topics: typing.List[str]
+    mentions_entities: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
-class LuxembourgStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (lb,fr,de)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
+class MODPressRelease(BaseModel):
     title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class LuxembourgSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (lb,fr,de)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MaltaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MaltaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Malta)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class MaltaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class ManxOverlay(BaseModel):
-    manx_medium: typing.Optional[bool] = None
-    bunscoill_gaelgagh: typing.Optional[bool] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['CabinetPaper'], typing_extensions.Literal['CommandPaper'], typing_extensions.Literal['TreatySeries'], typing_extensions.Literal['DoctrineJSP'], typing_extensions.Literal['DoctrineJDP'], typing_extensions.Literal['AnnualReport'], typing_extensions.Literal['SelectCommitteeReport'], typing_extensions.Literal['NAOReport'], typing_extensions.Literal['PublicAccountsCommitteeEvidence']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    mentions_entities: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class MarkingAnnotation(BaseModel):
     annotation: typing.Optional[str] = Field(default=None, description='e.g. \'M1\', \'A1\', \'B2\', \'E1\', \'R\', \'FT\'')
@@ -5341,16 +4424,6 @@ class MarkingLevel(BaseModel):
     level: typing.Optional[str] = Field(default=None, description='e.g., Exceptional, Above, In Line, Yet to Meet')
     descriptor: typing.Optional[str] = None
 
-class MarkingPointSec(BaseModel):
-    questionNumber: typing.Optional[int] = None
-    partLabel: typing.Optional[str] = Field(default=None, description='Optional sub-part label, e.g. \'(a)\', \'(b)\', \'(i)\'')
-    markValue: typing.Optional[int] = Field(default=None, description='Marks awarded for this marking point')
-    markType: typing.Optional[types.MarkingType] = Field(default=None, description='The type of mark (M1A1, M2A1, A1, B1, AO1-7, etc.)')
-    answerText: typing.Optional[str] = Field(default=None, description='Expected answer or marking instruction text')
-    alternativeAnswers: typing.Optional[typing.List[str]] = Field(default=None, description='Acceptable alternative answers or marking instructions')
-    isOptional: typing.Optional[bool] = Field(default=None, description='Is this marking point in an optional question?')
-    requiresFormulaImage: typing.Optional[bool] = Field(default=None, description='True if this point depends on a LaTeX formula image (handled by Stage 2 diagram_detector)')
-
 class MarkingPointStrand(BaseModel):
     description: typing.Optional[str] = Field(default=None, description='What is being marked')
     marks: typing.Optional[int] = Field(default=None, description='Marks for this point')
@@ -5365,14 +4438,6 @@ class MarkingSchemeDiff(BaseModel):
     changed_marks: typing.Dict[str, int] = Field(description='Question ID → year_b marks - year_a marks')
     topic_drift_en: typing.Optional[str] = Field(default=None, description='Plain English summary of the drift')
     topic_drift_ga: typing.Optional[str] = None
-
-class MarkingSchemeSec(BaseModel):
-    subject: str
-    year: typing.Optional[int] = None
-    paper: typing.Optional[str] = None
-    level: typing.Optional[str] = Field(default=None, description='H, O, or F')
-    totalMarks: typing.Optional[int] = None
-    markingPoints: StreamState[typing.List["MarkingPointSec"]]
 
 class MarkingSchemeShared(BaseModel):
     year: typing.Optional[int] = None
@@ -5414,37 +4479,6 @@ class MathSubjectDiscriminator(BaseModel):
     has_formula_sheet: typing.Optional[bool] = Field(default=None, description='LC Maths Paper 1 + 2 always have a formula sheet')
     is_higher_level: typing.Optional[bool] = Field(default=None, description='True iff this is the HL paper; HL has calculus & proofs')
 
-class MathematicsGrade(BaseModel):
-    question_id: typing.Optional[str] = None
-    lo_code: typing.Optional[str] = Field(default=None, description='If the question is linked to an NCCA LO')
-    total_marks: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    is_correct: typing.Optional[bool] = None
-    partial_credit_pct: typing.Optional[float] = None
-    is_higher_level: typing.Optional[bool] = None
-    step_marks: typing.List["MathematicsStepMark"]
-    overall_feedback: typing.Optional[str] = Field(default=None, description='1-3 sentence summary feedback')
-    most_common_mistake_made: typing.Optional[str] = Field(default=None, description='If a tagged mistake was detected')
-    next_recommended_lo: typing.Optional[str] = None
-    badge_earned: typing.Optional[bool] = Field(default=None, description='True iff partial_credit_pct >= 80')
-
-class MathematicsKCWeight(BaseModel):
-    slug: typing.Optional[str] = Field(default=None, description='Key competency slug (one of: communicating, information-processing, critical-creative-thinking, personal-effectiveness, working-with-others)')
-    weight: typing.Optional[int] = Field(default=None, description='Weight 0-100')
-
-class MathematicsMarkingQuestion(BaseModel):
-    question_label: typing.Optional[str] = Field(default=None, description='e.g. Q1, Q2(a)(i)')
-    marks: typing.Optional[int] = None
-    pclm: typing.Optional[str] = Field(default=None, description='PCLM rationale for this question')
-
-class MathematicsMarkingRationale(BaseModel):
-    marking_scheme_id: typing.Optional[str] = None
-    band_descriptions: typing.List[str] = Field(description='Human-readable rationale per grade band H1..H7 / O1..O7')
-    common_mistake_weightings: typing.List[str] = Field(description='How each mistake category is penalised')
-    typical_full_marks_strategy: typing.Optional[str] = Field(default=None, description='What a full-marks response looks like for this scheme')
-    partial_credit_strategy: typing.Optional[str] = Field(default=None, description='How marks are awarded when the answer is partial')
-    difficulty_summary: typing.Optional[str] = Field(default=None, description='Short student-facing summary of difficulty')
-
 class MathematicsMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'mathematics\'')
     scheme_code: typing.Optional[str] = Field(default=None, description='e.g. \'SCSEC25_Maths_marking_2024\'')
@@ -5459,70 +4493,23 @@ class MathematicsMarkingScheme(BaseModel):
     total_questions: typing.Optional[int] = None
     estimated_full_marks_time_minutes: typing.Optional[int] = Field(default=None, description='Time to attempt all questions at full marks rate')
 
-class MathematicsMarkingSection(BaseModel):
-    section_label: typing.Optional[str] = Field(default=None, description='e.g. Section A, Section B')
-    total_marks: typing.Optional[int] = None
-    questions: typing.List["MathematicsMarkingQuestion"]
+class MathsLearningGraph(BaseModel):
+    base: typing.Optional["LearningGraph"] = Field(default=None, description='The composed LearningGraph (rows, columns, cells, edges, …)')
+    maths_strand: typing.Optional[types.MathsStrand] = Field(default=None, description='The primary Maths strand this graph teaches (e.g. ALGEBRA)')
+    maths_bloom_levels: typing.List[types.MathsBloomLevel] = Field(description='Each unique BloomLevel across the graph\'s cells')
 
-class MathematicsMarksBreakdown(BaseModel):
-    part_label: typing.Optional[str] = Field(default=None, description='e.g. (a), (b)(i), (c)')
-    part_text: typing.Optional[str] = Field(default=None, description='What this part asks for')
-    marks: typing.Optional[int] = None
-    marking_notes: typing.Optional[str] = Field(default=None, description='How marks are awarded for this part')
+class MathsLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    strand: typing.Optional[types.MathsStrand] = Field(default=None, description='The NCCA Maths strand this LO belongs to')
+    blooms_level: typing.Optional[types.MathsBloomLevel] = None
+    requires_graph: typing.Optional[bool] = Field(default=None, description='True if the LO requires a graph / function plot')
+    requires_calculation: typing.Optional[bool] = Field(default=None, description='True if the LO requires explicit calculation')
+    formula_refs: typing.List[str] = Field(description='NCCA formula references (e.g. \'a^2 + b^2 = c^2\')')
 
-class MathematicsStepMark(BaseModel):
-    step_index: typing.Optional[int] = Field(default=None, description='1-indexed step in the worked solution')
-    step_label: typing.Optional[str] = Field(default=None, description='Label, e.g. \'Set up chain rule\', \'Apply dy/dx\'')
-    marks_available: typing.Optional[int] = None
-    marks_awarded: typing.Optional[int] = None
-    feedback: typing.Optional[str] = Field(default=None, description='Per-step feedback (concrete, encouraging)')
-
-class MathematicsStudyMilestone(BaseModel):
-    week: typing.Optional[int] = None
-    description: typing.Optional[str] = Field(default=None, description='Milestone description in English')
-    description_ga: typing.Optional[str] = Field(default=None, description='Milestone description in Gaeilge')
-    assessment_type: typing.Optional[str] = Field(default=None, description='Type of assessment: past_paper_full, past_paper_section, mock_orals, lab_practical, essay, ...')
-
-class MathematicsStudyWeek(BaseModel):
-    week_number: typing.Optional[int] = None
-    theme: typing.Optional[str] = Field(default=None, description='Week theme in English')
-    theme_ga: typing.Optional[str] = Field(default=None, description='Week theme in Gaeilge')
-    syllabus_topics: typing.List[str] = Field(description='NCCA syllabus topics covered this week')
-    study_hours: typing.Optional[int] = None
-    past_paper_questions: typing.List[str] = Field(description='Past paper question ids to attempt this week')
-    marking_scheme_focus: typing.List[str] = Field(description='PCLM patterns to drill this week')
-    kc_weights: typing.List["MathematicsKCWeight"]
-
-class MathematicsWebExamPaperDiscussionResponse(BaseModel):
-    question_summary: typing.Optional[str] = Field(default=None, description='Restatement of the question')
-    question_summary_ga: typing.Optional[str] = Field(default=None, description='Gaeilge summary')
-    marking_scheme: typing.Optional[str] = Field(default=None, description='The PCLM marking scheme for this question')
-    marking_scheme_ga: typing.Optional[str] = Field(default=None, description='Gaeilge marking scheme')
-    model_answer_outline: typing.List[str] = Field(description='Step-by-step model answer outline')
-    model_answer_outline_ga: typing.List[str] = Field(description='Gaeilge outline')
-    common_mistakes: typing.List[str] = Field(description='Common student mistakes for this question')
-    marks_breakdown: typing.List["MathematicsMarksBreakdown"]
-    follow_up_questions: typing.List[str] = Field(description='Suggested follow-up questions the tutor might ask')
-    trace_id: typing.Optional[str] = None
-
-class MathematicsWebMarkingSchemeExplanationResponse(BaseModel):
-    paper_year: typing.Optional[int] = None
-    paper_level: typing.Optional[types.MathematicsLevel] = None
-    paper_language: typing.Optional[types.MathematicsLanguage] = None
-    total_marks: typing.Optional[int] = None
-    sections: typing.List["MathematicsMarkingSection"]
-    pclm_patterns: typing.List[str] = Field(description='PCLM patterns used throughout the paper')
-    trace_id: typing.Optional[str] = None
-
-class MathematicsWebStudyPlanResponse(BaseModel):
-    title: typing.Optional[str] = Field(default=None, description='Title of the Mathematics study plan (bilingual EN+GA)')
-    title_ga: typing.Optional[str] = Field(default=None, description='Gaeilge title')
-    weeks: typing.Optional[int] = Field(default=None, description='Number of weeks in the plan')
-    total_study_hours: typing.Optional[int] = Field(default=None, description='Total expected study hours')
-    weeks_plan: typing.List["MathematicsStudyWeek"]
-    milestones: typing.List["MathematicsStudyMilestone"]
-    recommended_past_papers: typing.List[int] = Field(description='Past paper years to prioritise, oldest first')
-    trace_id: typing.Optional[str] = Field(default=None, description='Langfuse trace id (populated by the @trace decorator)')
+class MathsSyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always mathematics')
+    strand_5_topics: typing.List["MathsLearningOutcome"] = Field(description='The 5 strands, each with its LOs')
 
 class MatriculationAudit(BaseModel):
     institution: typing.Optional[str] = None
@@ -5610,39 +4597,6 @@ class Metric(BaseModel):
     is_estimated: typing.Optional[bool] = None
     is_provisional: typing.Optional[bool] = None
 
-class MexicoEducationDocument(BaseModel):
-    sep_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MexicoLawDocument(BaseModel):
-    dof_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MexicoMedicineDocument(BaseModel):
-    ssa_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class ModelComparisonResult(BaseModel):
     document_id: typing.Optional[str] = Field(default=None, description='Document identifier')
     document_path: typing.Optional[str] = Field(default=None, description='File path')
@@ -5687,96 +4641,19 @@ class ModuleDescriptor(BaseModel):
     scraped_at: typing.Optional[str] = Field(default=None, description='ISO-8601 timestamp of the scrape')
     confidence: typing.Optional[float] = Field(default=None, description='Overall extraction confidence 0.0-1.0')
 
-class MoldovaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Moldova')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Moldova')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MoldovaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Moldova)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Moldova')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MoldovaSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Moldova')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Moldova')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MontenegroHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Montenegro')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Montenegro')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MontenegroStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Montenegro)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Montenegro')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MontenegroSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Montenegro')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Montenegro')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class MontrealSchoolBoardRecord(BaseModel):
-    url: typing.Optional[str] = None
-    school_board: typing.Optional[str] = Field(default=None, description='cssdm | emsb | lbpsb | mcgill_universities')
-    language: typing.Optional[str] = Field(default=None, description='fr default for cssdm; en default for emsb + lbpsb')
-    title: typing.Optional[str] = None
-    policy_id: typing.Optional[str] = Field(default=None, description='The school-board-specific policy / curriculum id')
-    grade_band: typing.Optional[str] = Field(default=None, description='primary | secondary | cegep | university')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class MoleculeDiagram(BaseModel):
+    smiles: typing.Optional[str] = Field(default=None, description='SMILES notation (e.g. \'CCO\' for ethanol)')
+    iupac_name: typing.Optional[str] = Field(default=None, description='IUPAC name (e.g. \'ethanol\')')
+    common_name: typing.Optional[str] = Field(default=None, description='Common name (e.g. \'alcohol\')')
+    functional_groups: typing.List[str] = Field(description='Functional groups (e.g. [\'hydroxyl\', \'alkyl\'])')
+    cpk_colour_map: typing.List[str] = Field(description='CPK-coloured atom labels (e.g. [\'C:#000000\', \'O:#FF0000\'])')
+    common_reactions: typing.List[str] = Field(description='Common reactions (e.g. [\'combustion\', \'esterification\'])')
 
 class MorphologicalFeature(BaseModel):
     feature_name: typing.Optional[str] = Field(default=None, description='Name of the feature')
     description: typing.Optional[str] = Field(default=None, description='Description of the grammatical trait')
     examples: typing.List[str] = Field(description='Examples from the recording')
     standard_form: typing.Optional[str] = Field(default=None, description='Standard Irish equivalent')
-
-class MorphologicalFeatures(BaseModel):
-    gender: typing.Optional[types.GrammaticalGender] = Field(default=None, description='Grammatical gender')
-    number: typing.Optional[types.GrammaticalNumber] = Field(default=None, description='Singular/plural')
-    case_: typing.Optional[types.GrammaticalCase] = Field(default=None, description='Grammatical case')
-    person: typing.Optional[int] = Field(default=None, description='1st, 2nd, or 3rd person')
-    tense: typing.Optional[types.VerbTense] = Field(default=None, description='Verb tense')
-    mood: typing.Optional[types.VerbMood] = Field(default=None, description='Verb mood')
-    voice: typing.Optional[str] = Field(default=None, description='Active, Passive, Autonomous')
-    aspect: typing.Optional[str] = Field(default=None, description='Perfective, Imperfective')
-    polarity: typing.Optional[str] = Field(default=None, description='Positive or Negative')
-    mutation: typing.Optional[types.MutationType] = Field(default=None, description='Initial mutation if any')
 
 class MotifAnalysis(BaseModel):
     motifs: typing.List["MotifOccurrence"] = Field(description='Motifs and their occurrences')
@@ -5926,20 +4803,73 @@ class NCCEComputingLessonPlan(BaseModel):
     assessment_checks: typing.List[str] = Field(description='Formative assessment checks during lesson')
     source_file: typing.Optional[str] = Field(default=None, description='Path to teacher guide or plan')
 
-class NISubjectSpec(BaseModel):
-    stage: typing.Optional[types.NIStage] = None
-    subject_slug: typing.Optional[str] = None
-    display_name: typing.Optional[str] = None
-    display_name_ga: typing.Optional[str] = None
-    display_name_local: typing.Optional[str] = None
-    award_descriptor: typing.Optional[types.NIAwardDescriptor] = None
-    descriptor_vocabulary: typing.List[types.NIAwardDescriptor]
-    key_competencies: typing.List[types.NIKeyCompetency]
-    source_pdf: typing.Optional[str] = None
+class NCSCConfigStatus(BaseModel):
+    platform: typing.Optional[str] = None
+    status: typing.Optional[str] = None
+    checks_passed: typing.List[str]
+    checks_failed: typing.List[str]
+    recommendations: typing.List[str]
+    last_verified: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class NIGaeloideachasSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    phase: typing.Optional[types.EducationPhase] = None
+    area_or_subject_ga: typing.Optional[str] = None
+    area_or_subject_en: typing.Optional[str] = None
+    terminology_glossary_ga_en: typing.List[str]
+    immersion_pedagogy_notes: typing.List[str]
+    learning_outcomes_ga: typing.List[str]
+
+class NIJusticePublication(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    language: typing.Optional[str] = None
-    year: typing.Optional[int] = None
-    page: typing.Optional[int] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['Strategy'], typing_extensions.Literal['AnnualReport'], typing_extensions.Literal['LegislationUpdate'], typing_extensions.Literal['ConsultationResponse'], typing_extensions.Literal['PolicyPaper']]] = None
+    directorate: typing.Optional[str] = None
+    mentions_topics: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class NIKS3SubjectSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    subject_name_en: typing.Optional[str] = None
+    subject_name_ga: typing.Optional[str] = None
+    area_of_learning: typing.Optional[str] = None
+    year_groups: typing.List[str] = Field(description='[\'Year 8\', \'Year 9\', \'Year 10\']')
+    key_elements: typing.List[str] = Field(description='Personal Understanding, Mutual Understanding, Moral Character, Citizenship, Cultural Understanding, Media Awareness, Ethical Awareness, Employability, Economic Awareness, Education for Sustainable Development')
+    cross_curricular_skills: typing.List[str]
+    statutory_knowledge_statements: typing.List[str]
+
+class NIPrimaryCurriculumSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    area_of_learning: typing.Optional[types.NIAreaOfLearning] = None
+    is_irish_medium: typing.Optional[bool] = None
+    stages: typing.List[types.NIPrimaryStage]
+    strands: typing.List["NIPrimaryStrandOutcome"]
+
+class NIPrimaryStrandOutcome(BaseModel):
+    strand_code: typing.Optional[str] = None
+    strand_title_en: typing.Optional[str] = None
+    strand_title_ga: typing.Optional[str] = None
+    stage: typing.Optional[types.NIPrimaryStage] = None
+    statutory_requirements_en: typing.List[str]
+    statutory_requirements_ga: typing.List[str]
+    cross_curricular_skills: typing.List[str] = Field(description='Communication, Using Mathematics, Using ICT')
+    thinking_skills_capabilities: typing.List[str] = Field(description='Managing Information, Thinking/Problem-Solving, Being Creative, Working with Others, Self-Management')
+
+class NIUlsterScotsCurriculumResource(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    phase: typing.Optional[types.EducationPhase] = None
+    title_uls: typing.Optional[str] = None
+    title_en: typing.Optional[str] = None
+    regional_variety: typing.Optional[str] = Field(default=None, description='e.g. \'Antrim\', \'Down\', \'Londonderry/Derry\', \'Donegal Laggan\'')
+    strands: typing.List[str] = Field(description='Language & Vocabulary, Literature & Poetry (Weaver Poets), Cultural Heritage & Music/Dance, Local History')
+    key_vocabulary_uls_en: typing.List[str]
+    classroom_activities: typing.List[str]
 
 class NPC(BaseModel):
     id: typing.Optional[str] = None
@@ -5993,6 +4923,13 @@ class NarrativeBeat(BaseModel):
     arc_position: typing.Optional[str] = None
     beat_significance: typing.Optional[str] = None
 
+class NarrativeContext(BaseModel):
+    subject_name: typing.Optional[str] = None
+    narrative_summary: typing.Optional[str] = None
+    opening_question: typing.Optional[str] = None
+    constraints: typing.List[str]
+    closed_topics: typing.List[str]
+
 class NationComparison(BaseModel):
     metric_name: typing.Optional[str] = None
     category: typing.Optional[types.MetricCategory] = None
@@ -6005,109 +4942,25 @@ class NationComparison(BaseModel):
     spread: typing.Optional[float] = Field(default=None, description='Difference between highest and lowest')
     notes: typing.Optional[typing.List[str]] = None
 
-class NationJurisdictionMetadata(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase) of the country the document is about')
-    country_name: typing.Optional[str] = Field(default=None, description='The English-language name of the country')
-    region: typing.Optional[str] = Field(default=None, description='The continent/region (e.g. \'europe\', \'south_america\', \'north_america\', \'oceania\', \'asia\', \'africa\')')
-    official_languages: typing.List[str] = Field(description='List of the official language codes the jurisdiction publishes in (ISO 639-1)')
-    jurisdiction_level: typing.Optional[str] = Field(default=None, description='european_union_member | european_union_candidate | european_union_eea_efta | commonwealth_member | us_state | sovereign_nation')
-    political_status: typing.Optional[str] = Field(default=None, description='constitutional_monarchy | parliamentary_republic | federal_republic | presidential_republic | unitary_state | federation')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NetherlandsHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nl)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NetherlandsStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nl)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NetherlandsSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nl)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NewZealandEducationDocument(BaseModel):
-    nzqa_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NewZealandLawDocument(BaseModel):
-    nz_legislation_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NewZealandMedicineDocument(BaseModel):
-    medsafe_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NigeriaState(BaseModel):
-    SLUG: typing.Optional[str] = Field(default=None, description='nga_<state> — e.g. nga_los, nga_kan, nga_fct')
-    NAME: typing.Optional[str] = Field(default=None, description='The English-language state name')
-    REGION: typing.Optional[str] = Field(default=None, description='north_west | north_east | north_central | south_west | south_east | south_south')
-    MAJORITY_LANG: typing.Optional[str] = Field(default=None, description='ha | yo | ig | pcm')
-    CAPITAL: typing.Optional[str] = Field(default=None, description='The state capital')
-
-class NigerianFederalCurriculumSpec(BaseModel):
-    url: typing.Optional[str] = None
-    country: typing.Optional[str] = Field(default=None, description='Country code (nga)')
-    federal_institution: typing.Optional[str] = Field(default=None, description='nuc | jamb | nabteb | nbc | federal_ministry_of_education | ...')
-    language: typing.Optional[str] = Field(default=None, description='en | ha | yo | ig | pcm')
-    title: typing.Optional[str] = None
-    degree_type: typing.Optional[str] = Field(default=None, description='bachelor | master | doctorate | diploma | certificate')
-    course_list: typing.Optional[typing.List[str]] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NigerianStateCurriculumSpec(BaseModel):
-    url: typing.Optional[str] = None
-    country: typing.Optional[str] = Field(default=None, description='Country code (nga)')
-    state_code: typing.Optional[str] = Field(default=None, description='ISO-style state slug (Kano State, Lagos State, ...)')
-    state_name: typing.Optional[str] = Field(default=None, description='The English-language state name')
-    domain: typing.Optional[str] = Field(default=None, description='education | law | medicine | statistics | government')
-    language: typing.Optional[str] = Field(default=None, description='en | ha | yo | ig | pcm')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class NiPoliticalAccountabilityDossier(BaseModel):
+    dossier_id: str
+    jurisdiction: typing.Union[typing_extensions.Literal['NI_ASSEMBLY'], typing_extensions.Literal['ROI_DAIL']]
+    target_entity: str
+    focus: str
+    mentions_parties: typing.List[str] = Field(description='Sinn Féin / DUP / SDLP / UUP / Alliance / PBP / TUV')
+    mentions_donors: typing.List[str]
+    mentions_funding_sources: typing.List[str]
+    mentions_foreign_influence: typing.List[str] = Field(description='Per the Sinn Féin funding inquiry + the foreign influence inquiry')
+    mentions_whistleblower_reports: typing.List[str]
+    statutory_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    evidence_citations: typing.List["types.EvidenceCitation"]
+    osint_ceiling_enforced: bool = Field(description='Always True')
+    licence_posture: str = Field(description='Always \'BUSL-1.1 (British-Isles-only)\'')
+    analyst_review_required: bool = Field(description='Always True')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
+    created_at: str
 
 class NonlinearSystemRecord(BaseModel):
     system_id: typing.Optional[str] = Field(default=None, description='Local id')
@@ -6124,37 +4977,6 @@ class NonlinearSystemRecord(BaseModel):
     lyapunov_exponent: typing.Optional[float] = Field(default=None, description='Lyapunov exponent, if computed')
     module_code: typing.Optional[str] = Field(default=None, description='Module code if known')
     confidence: typing.Optional[float] = None
-
-class NorthMacedoniaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of North Macedonia')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of North Macedonia')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NorthMacedoniaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (North Macedonia)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of North Macedonia')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NorthMacedoniaSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of North Macedonia')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for North Macedonia')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class NorthernIrelandEducationDocument(BaseModel):
     url: typing.Optional[str] = Field(default=None, description='Canonical syllabus / document URL')
@@ -6173,7 +4995,7 @@ class NorthernIrelandExamPaper(BaseModel):
     source_pages: typing.Optional[int] = None
     subject: typing.Optional[types.CCEASubject] = None
     level: typing.Optional[types.CCEALevel] = None
-    paper_code: typing.Optional[str] = Field(default=None, description='e.g. \'NI-MAT-GCSE-P1-2024\'')
+    paper_code: typing.Optional[str] = None
     exam_year: typing.Optional[int] = None
     total_marks: typing.Optional[int] = None
     duration_minutes: typing.Optional[int] = None
@@ -6204,51 +5026,18 @@ class NorthernIrelandMedicineDocument(BaseModel):
     content_hash: typing.Optional[str] = None
 
 class NorthernIrelandQuestion(BaseModel):
-    question_id: typing.Optional[str] = Field(default=None, description='e.g. \'Q1\' or \'Q2a\'')
+    question_id: typing.Optional[str] = None
     question_text: typing.Optional[str] = None
     total_marks: typing.Optional[int] = None
-    part_breakdown: typing.Optional[str] = Field(default=None, description='For multi-part questions')
+    part_breakdown: typing.Optional[str] = None
     topics_assessed: typing.List[str]
-    ao_ids: typing.List[str] = Field(description='Assessment objective IDs (e.g. [\'AO1\', \'AO2\'])')
+    ao_ids: typing.List[str]
 
 class NorthernIrelandSection(BaseModel):
-    section_id: typing.Optional[str] = Field(default=None, description='e.g. \'Section A\' or \'Section B\'')
+    section_id: typing.Optional[str] = None
     section_title: typing.Optional[str] = None
     total_marks: typing.Optional[int] = None
     questions: typing.List["NorthernIrelandQuestion"]
-
-class NorwayHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nb,nn,se)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NorwayStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nb,nn,se)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class NorwaySubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (nb,nn,se)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class Notebook(BaseModel):
     id: typing.Optional[str] = None
@@ -6482,6 +5271,19 @@ class OutcomeQuestionMapping(BaseModel):
     confidence_score: typing.Optional[float] = Field(default=None, description='Strength of the mapping (0.0-1.0)')
     rationale: typing.Optional[str] = Field(default=None, description='Why this question maps to this LO')
 
+class PDFReference(BaseModel):
+    title: typing.Optional[str] = None
+    author: typing.Optional[str] = None
+    date: typing.Optional[str] = None
+    topic: typing.Optional[str] = None
+    key_points: typing.List[str]
+    source_url: typing.Optional[str] = None
+    msip_label: typing.Optional[str] = None
+    classification_banner: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
 class PIABPage(BaseModel):
     url: typing.Optional[str] = None
     title: typing.Optional[str] = None
@@ -6500,6 +5302,19 @@ class PRIMMActivity(BaseModel):
     task_description: typing.Optional[str] = Field(default=None, description='Description of student activity')
     code_snippet: typing.Optional[str] = Field(default=None, description='Scratch or Python code snippet')
     scaffolding_guidance: typing.Optional[str] = Field(default=None, description='Teacher prompting and support strategies')
+
+class PSNIPressRelease(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    body_id: typing.Optional[str] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['NI']] = None
+    district: typing.Optional[typing.Union[typing_extensions.Literal['Antrim'], typing_extensions.Literal['Ards'], typing_extensions.Literal['Armagh'], typing_extensions.Literal['Ballymena'], typing_extensions.Literal['Ballymoney'], typing_extensions.Literal['Banbridge'], typing_extensions.Literal['Belfast'], typing_extensions.Literal['Carrickfergus'], typing_extensions.Literal['Castlereagh'], typing_extensions.Literal['Coleraine'], typing_extensions.Literal['Cookstown'], typing_extensions.Literal['Craigavon'], typing_extensions.Literal['Derry'], typing_extensions.Literal['Down'], typing_extensions.Literal['Dungannon'], typing_extensions.Literal['Fermanagh'], typing_extensions.Literal['Larne'], typing_extensions.Literal['Limavady'], typing_extensions.Literal['Lisburn'], typing_extensions.Literal['Magherafelt'], typing_extensions.Literal['Moyle'], typing_extensions.Literal['Newry'], typing_extensions.Literal['Newtownabbey'], typing_extensions.Literal['NorthDown'], typing_extensions.Literal['Omagh'], typing_extensions.Literal['Strabane']]] = None
+    mentions_topics: typing.List[str]
+    mentions_entities: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class PackageRelease(BaseModel):
     pkg: typing.Optional[types.Package] = None
@@ -6549,24 +5364,25 @@ class ParticleClass(BaseModel):
     glyph: typing.Optional[str] = None
     none: typing.Optional[str] = None
 
-class PastExamQuestion(BaseModel):
-    questionNumber: typing.Optional[int] = None
-    year: typing.Optional[int] = None
-    paper: typing.Optional[str] = Field(default=None, description='Paper identifier, e.g. \'paper-1\', \'paper-2\'')
-    level: typing.Optional[str] = Field(default=None, description='\'H\', \'O\', or \'F\'')
-    topic: typing.Optional[str] = Field(default=None, description='Primary topic, e.g. \'Differentiation\'')
-    subtopic: typing.Optional[str] = Field(default=None, description='Optional subtopic breakdown')
-    marks: typing.Optional[int] = Field(default=None, description='Maximum marks for this question')
-    questionText: typing.Optional[str] = Field(default=None, description='The full question text as printed')
-    isOptional: typing.Optional[bool] = Field(default=None, description='Is this question optional (e.g. pick 4 of 6)?')
-
-class PastPaper(BaseModel):
-    subject: typing.Optional[str] = None
-    year: typing.Optional[int] = None
-    paper: typing.Optional[str] = None
-    level: typing.Optional[str] = None
-    totalMarks: typing.Optional[int] = None
-    questions: typing.List["PastExamQuestion"]
+class PartyPressRelease(BaseModel):
+    party_id: typing.Optional[str] = None
+    party_name: typing.Optional[str] = None
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    electoral_commission_id: typing.Optional[str] = None
+    jurisdiction: typing.Optional[str] = None
+    mentions_policies: typing.List[str]
+    mentioned_people: typing.List[str]
+    mentioned_organisations: typing.List[str]
+    sentiment: typing.Optional[str] = None
+    is_donor_announcement: typing.Optional[bool] = None
+    is_policy_launch: typing.Optional[bool] = None
+    language: typing.Optional[str] = None
+    raw_excerpt: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class PastPaperRef(BaseModel):
     paper_id: typing.Optional[str] = Field(default=None, description='Past paper identifier (e.g. \'LC-CHEM-2024-P1\')')
@@ -6593,6 +5409,14 @@ class PedagogyOverlay(BaseModel):
     source_pdf: typing.Optional[str] = None
     principles: typing.List["PedagogyPrincipleDetail"]
     total_principles: typing.Optional[int] = None
+
+class PedagogyPrinciple(BaseModel):
+    id: typing.Optional[str] = Field(default=None, description='Stable slug-style identifier (e.g. \'lead_with_concepts\')')
+    name: typing.Optional[str] = Field(default=None, description='Canonical principle name (e.g. \'Lead with concepts\')')
+    summary: typing.Optional[str] = Field(default=None, description='One-sentence plain-English summary of the principle')
+    how_to_apply: typing.Optional[str] = Field(default=None, description='Actionable guidance — how a teacher applies this principle in the classroom')
+    icon_url: typing.Optional[str] = Field(default=None, description='Optional URL to the principle\'s icon (the canonical NCCE icons live at teachcomputing.org)')
+    source_page: typing.Optional[int] = Field(default=None, description='Page number in the source PDF where this principle is defined (1-indexed)')
 
 class PedagogyPrincipleDetail(BaseModel):
     principle: typing.Optional[types.LearningGraphPedagogyPrinciple] = None
@@ -6623,6 +5447,15 @@ class PhoneticFeature(BaseModel):
     examples: typing.List[str] = Field(description='Examples from the recording')
     typical_of: typing.List[types.IrishDialect] = Field(description='Which dialects show this feature')
 
+class PhysicsLearningOutcome(BaseModel):
+    base: typing.Optional["LCLearningOutcome"] = None
+    strand: typing.Optional[types.PhysicsStrand] = Field(default=None, description='The NCCA Physics strand this LO belongs to')
+    blooms_level: typing.Optional[types.PhysicsBloomLevel] = None
+    force_diagrams: typing.List["ForceDiagram"] = Field(description='Force / circuit / wave diagrams relevant to this LO')
+    formula_refs: typing.List[str] = Field(description='Physics formula references (e.g. [\'F = ma\', \'V = IR\', \'c = fλ\'])')
+    has_practical: typing.Optional[bool] = Field(default=None, description='True if the LO requires a mandatory practical (30% of LC Physics)')
+    si_units: typing.List[str] = Field(description='SI units used (e.g. [\'m/s²\', \'N\', \'J\', \'W\', \'T\'])')
+
 class PhysicsMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'physics\'')
     scheme_code: typing.Optional[str] = None
@@ -6640,6 +5473,11 @@ class PhysicsSubjectDiscriminator(BaseModel):
     primary_topic: typing.Optional[str] = Field(default=None, description='Main  topic tested')
     dominant_question_types: typing.List[types.PhysicsQuestionType] = Field(description='Mix in this paper')
     most_common_mistake: typing.Optional[types.PhysicsCommonMistake] = None
+
+class PhysicsSyllabus(BaseModel):
+    base: typing.Optional["LCSyllabusDocument"] = None
+    subject: typing.Optional[types.LCSubjectSlug] = Field(default=None, description='Always physics')
+    strand_5_topics: typing.List["PhysicsLearningOutcome"] = Field(description='The 5 strands, each with its LOs')
 
 class PigSkinBagOfHealingWell(BaseModel):
     treasure_id: typing.Optional[str] = Field(default=None, description='Canonical ID, e.g. \'eiraic_11_pigskin_bag_healing\'')
@@ -6722,35 +5560,38 @@ class PlayerLanguageProfile(BaseModel):
     last_assessment: typing.Optional[str] = Field(default=None, description='ISO datetime')
     total_learning_hours: typing.Optional[float] = None
 
-class PolandEducationDocument(BaseModel):
-    men_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Poland')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class PlayerResponseAnalysis(BaseModel):
+    player_response: typing.Optional[str] = None
+    expected_response: typing.Optional[str] = None
+    language: typing.Optional[types.ActiveLanguage] = None
+    subject: typing.Optional[types.LCSubject] = None
+    learning_outcome_code: typing.Optional[str] = Field(default=None, description='e.g. MA-LC-CH-1.2')
+    is_correct: typing.Optional[bool] = None
+    partial_credit: typing.Optional[float] = Field(default=None, description='0.0-1.0 partial correctness')
+    spelling_errors: typing.List["SpellingError"]
+    grammar_errors: typing.List["GrammarError"]
+    vocabulary_notes: typing.List["VocabularyNote"]
+    feedback: typing.Optional[str] = Field(default=None, description='Constructive feedback in EN')
+    feedback_ga: typing.Optional[str] = Field(default=None, description='Feedback in Gaeilge (if applicable)')
+    improvement_suggestion: typing.Optional[str] = None
+    next_outcome_to_practice: typing.Optional[str] = Field(default=None, description='Outcome code for the skill-progression ledger')
 
-class PolandLawDocument(BaseModel):
-    sejm_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Poland')
+class PolicingBoardReport(BaseModel):
     title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+    report_period: typing.Optional[str] = None
+    mentions_topics: typing.List[str]
+    mentions_police_powers: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
-class PolandMedicineDocument(BaseModel):
-    nfz_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Poland')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class PolicyCitation(BaseModel):
+    source_pdf: typing.Optional[str] = Field(default=None, description='filename from gemini_hackathon/data/ireland/ncca_policy/')
+    page: typing.Optional[int] = None
+    quote: typing.Optional[str] = Field(default=None, description='verbatim text that informed the claim')
+    relevance: typing.Optional[str] = Field(default=None, description='1-sentence explanation of how this page informed the claim')
 
 class PoliticalTopicProfile(BaseModel):
     document_id: typing.Optional[str] = None
@@ -6761,45 +5602,39 @@ class PoliticalTopicProfile(BaseModel):
     timeline_events: typing.List["TimelineEvent"]
     source_pdf: typing.Optional[str] = None
 
+class Politician(BaseModel):
+    canonical_name: typing.Optional[str] = None
+    honorific: typing.Optional[str] = None
+    party_id: typing.Optional[str] = None
+    party_name: typing.Optional[str] = None
+    jurisdiction: typing.Optional[str] = None
+    constituency: typing.Optional[str] = None
+    electoral_commission_id: typing.Optional[str] = None
+    theyworkforyou_id: typing.Optional[str] = None
+    parliament_member_id: typing.Optional[str] = None
+    mla_id: typing.Optional[str] = None
+    msp_id: typing.Optional[str] = None
+    official_website: typing.Optional[str] = None
+    party_profile_url: typing.Optional[str] = None
+    social_handles: typing.List["SocialHandle"]
+    hansard_url: typing.Optional[str] = None
+    electoral_commission_url: typing.Optional[str] = None
+    companies_house_url: typing.Optional[str] = None
+    charity_commission_url: typing.Optional[str] = None
+    public_metrics: typing.List["PublicFollowerMetrics"]
+    extraction_source: typing.Optional[str] = None
+    source_urls: typing.List[str]
+    extracted_at: typing.Optional[str] = None
+    extraction_confidence: typing.Optional[float] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    analyst_review_required: typing.Optional[bool] = None
+
 class PortfolioSkill(BaseModel):
     name: typing.Optional[str] = Field(default=None, description='PortfolioSkill name, e.g., \'Python\', \'React\', \'Docker\'')
     category: typing.Optional[types.PortfolioSkillCategory] = Field(default=None, description='Category of the skill')
     proficiency: typing.Optional[int] = Field(default=None, description='Proficiency level 1-5 (1=beginner, 5=expert)')
     yearsExperience: typing.Optional[int] = Field(default=None, description='Years of experience with this skill')
     keywords: typing.List[str] = Field(description='Related keywords or sub-skills')
-
-class PortugalHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class PortugalStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Portugal)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class PortugalSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class PossessionPattern(BaseModel):
     sentence: typing.Optional[str] = Field(default=None, description='The sentence expressing possession')
@@ -6852,6 +5687,12 @@ class PrepositionalPronoun(BaseModel):
     form: typing.Optional[str] = Field(default=None, description='The fused form')
     meaning: typing.Optional[str] = Field(default=None, description='English meaning')
     examples: typing.Optional[typing.List[str]] = Field(default=None, description='Example sentences')
+
+class PrerequisiteEdge(BaseModel):
+    source_cell_id: typing.Optional[str] = Field(default=None, description='The cell id this edge starts from')
+    target_cell_id: typing.Optional[str] = Field(default=None, description='The cell id this edge ends at (the cell that requires source_cell_id\'s skill)')
+    kind: typing.Optional[str] = Field(default=None, description='Edge kind — \'requires\', \'enables\', \'extends\', \'reviews\'')
+    confidence: typing.Optional[float] = Field(default=None, description='Detection confidence in [0.0, 1.0]')
 
 class PrimaryAreaSpecStage(BaseModel):
     area: typing.Optional[types.PrimaryArea] = None
@@ -7015,6 +5856,15 @@ class Provenance(BaseModel):
     shippable: typing.Optional[typing_extensions.Literal[False]] = None
     shippable_art_path: typing.Optional[str] = None
 
+class PublicFollowerMetrics(BaseModel):
+    platform: typing.Optional[str] = None
+    followers_count: typing.Optional[int] = None
+    following_count: typing.Optional[int] = None
+    posts_count: typing.Optional[int] = None
+    observed_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    cache_hit: typing.Optional[bool] = None
+
 class Publication(BaseModel):
     title: typing.Optional[str] = None
     venue: typing.Optional[str] = None
@@ -7044,18 +5894,6 @@ class QqiFetAward(BaseModel):
     institution: typing.Optional[str] = None
     links_to_courses: typing.List[str] = Field(description='CAO course codes this FET award can ladder into')
     source_url: typing.Optional[str] = None
-
-class QuebecEducationBilingualRecord(BaseModel):
-    url: typing.Optional[str] = Field(default=None, description='Canonical document URL')
-    province: typing.Optional[str] = Field(default=None, description='Province code (qc)')
-    language: typing.Optional[str] = Field(default=None, description='The language of the row (fr default for Quebec)')
-    title: typing.Optional["BilingualTextQuebec"] = None
-    summary: typing.Optional["BilingualTextQuebec"] = None
-    level: typing.Optional[str] = Field(default=None, description='preschool | primary | secondary | CEGEP | university')
-    subject: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class QueryResult(BaseModel):
     query: typing.Optional["StatisticsQuery"] = None
@@ -7148,6 +5986,17 @@ class QuickAnalysis(BaseModel):
     dominant_color: typing.Optional[str] = Field(default=None, description='Main color hex')
     genre_associations: typing.List[types.MusicGenreArtwork]
 
+class RAFDoctrinePublication(BaseModel):
+    title: typing.Optional[str] = None
+    published_at: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['APRoyalAirForce'], typing_extensions.Literal['DoctrineJSP'], typing_extensions.Literal['DoctrineJDP'], typing_extensions.Literal['CommandPaper']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
 class ReadingListItem(BaseModel):
     format: typing.Optional[types.ReadingFormat] = Field(default=None, description='The type of identifier the item carries')
     title: typing.Optional[str] = Field(default=None, description='The book / paper / resource title')
@@ -7167,6 +6016,62 @@ class Reference(BaseModel):
     email: typing.Optional[str] = None
     relationship: typing.Optional[str] = Field(default=None, description='e.g. MSc Supervisor, Programme Director, Cooperating Teacher')
     phone: typing.Optional[str] = None
+
+class ReformUkAccountabilityDossier(BaseModel):
+    dossier_id: str
+    target_entity: str
+    focus: str
+    jurisdiction: typing.Union[typing_extensions.Literal['UK_HOC'], typing_extensions.Literal['ROI_DAIL'], typing_extensions.Literal['NI_ASSEMBLY'], typing_extensions.Literal['SENEDD'], typing_extensions.Literal['HOLYROOD']]
+    mentions_entities: typing.List[str]
+    mentions_donors: typing.List[str]
+    mentions_companies_house: typing.List[str]
+    mentions_investigatory_powers: typing.List[str]
+    related_political_parties: typing.List[str] = Field(description='Cross-reference to the BIPP v2 political parties pipeline (per cianchosaint-political-party-pipeline)')
+    related_bipp_v1_parties: typing.List[str] = Field(description='Cross-reference to the BIPP v1 political-party pipeline')
+    evidence_citations: typing.List["types.EvidenceCitation"] = Field(description='Citations to the 5 leabharlann PDFs (read-only context)')
+    statutory_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    osint_ceiling_enforced: bool = Field(description='Always True')
+    licence_posture: str = Field(description='Always \'BUSL-1.1 (British-Isles-only)\'')
+    analyst_review_required: bool = Field(description='Always True')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
+    created_at: str
+
+class ReformUkDevolvedDossier(BaseModel):
+    dossier_id: str
+    jurisdiction: typing.Union[typing_extensions.Literal['NI_ASSEMBLY'], typing_extensions.Literal['HOLYROOD']]
+    target_entity: str
+    focus: str
+    mentions_reform_uk_branches: typing.List[str] = Field(description='Reform UK NI branch + Reform UK Scotland branch')
+    mentions_ni_parties: typing.List[str] = Field(description='DUP / UUP / TUV / Alliance / Sinn Fein NI / SDLP')
+    mentions_scottish_parties: typing.List[str] = Field(description='SNP / Scottish Labour / Scottish Conservatives / Scottish Greens / Scottish Liberal Democrats')
+    mentions_donors: typing.List[str]
+    mentions_electoral_commission: typing.List[str]
+    statutory_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    evidence_citations: typing.List["types.EvidenceCitation"]
+    osint_ceiling_enforced: bool = Field(description='Always True')
+    licence_posture: str = Field(description='Always \'BUSL-1.1 (British-Isles-only)\'')
+    analyst_review_required: bool = Field(description='Always True')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
+    created_at: str
+
+class ReformUkDossier(BaseModel):
+    dossier_id: typing.Optional[str] = None
+    target_entity: typing.Optional[str] = None
+    focus: typing.Optional[str] = None
+    jurisdiction: typing.Optional[types.ReformUkJurisdiction] = None
+    mentions_entities: typing.List[str]
+    mentions_donors: typing.List[str]
+    mentions_companies_house: typing.List[str]
+    mentions_investigatory_powers: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+    source_pdf_urls: typing.List[str]
+    created_at: typing.Optional[str] = None
 
 class RegionalMotif(BaseModel):
     motif_id: typing.Optional[str] = Field(default=None, description='Motif ID')
@@ -7188,6 +6093,11 @@ class RelationshipExtractionResult(BaseModel):
     source_code: typing.Optional[str] = Field(default=None, description='Code of the source learning outcome')
     relationships: typing.List["ExtractedRelationship"] = Field(description='Extracted relationships')
     processing_notes: typing.Optional[str] = Field(default=None, description='Any notes about the extraction')
+
+class ResearchCitation(BaseModel):
+    url: typing.Optional[str] = None
+    title: typing.Optional[str] = None
+    claim: typing.Optional[str] = None
 
 class ResearchGateProfile(BaseModel):
     name: typing.Optional[str] = None
@@ -7219,6 +6129,12 @@ class ResearchGatePublication(BaseModel):
     readCount: typing.Optional[int] = None
     recommendationCount: typing.Optional[int] = None
     url: typing.Optional[str] = None
+
+class ResearchInteraction(BaseModel):
+    interaction_id: typing.Optional[str] = None
+    action: typing.Optional[str] = None
+    target: typing.Optional[str] = None
+    rationale: typing.Optional[str] = None
 
 class ResearchLink(BaseModel):
     linked_pdf_id: typing.Optional[str] = Field(default=None, description='The `pdf_id` of the linked Gemini Deep Research PDF')
@@ -7282,38 +6198,36 @@ class RetroGameplayPattern(BaseModel):
     extracted_at: typing.Optional[str] = Field(default=None, description='ISO 8601 timestamp of extraction')
     stub: typing.Optional[bool] = Field(default=None, description='True when running offline')
 
-class RomaniaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class RoiPoliticalAccountabilityDossier(BaseModel):
+    dossier_id: str
+    jurisdiction: typing.Union[typing_extensions.Literal['ROI_DAIL'], typing_extensions.Literal['ROI_SEANAD']]
+    target_entity: str
+    focus: str
+    mentions_parties: typing.List[str] = Field(description='Fine Gael / Fianna Fail / Sinn Fein / Labour / Green Party / Social Democrats / Solidarity-PBP / Aontu / Independent Ireland / Irish Freedom Party / National Party / Rise')
+    mentions_coalition_partners: typing.List[str]
+    mentions_donors: typing.List[str]
+    mentions_controversies: typing.List[str] = Field(description='Per the Varadkar controversies research + the Farrell Sinn Fein rhetoric research')
+    mentions_by_elections: typing.List[str] = Field(description='Per the Galway by-election media analysis + Galway West election candidate analysis')
+    statutory_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    evidence_citations: typing.List["types.EvidenceCitation"]
+    osint_ceiling_enforced: bool = Field(description='Always True')
+    licence_posture: str = Field(description='Always \'BUSL-1.1 (British-Isles-only)\'')
+    analyst_review_required: bool = Field(description='Always True')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
+    created_at: str
 
-class RomaniaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Romania)')
+class RoyalNavyDoctrinePublication(BaseModel):
     title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
+    published_at: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class RomaniaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+    publication_class: typing.Optional[typing.Union[typing_extensions.Literal['BRRoyalNavy'], typing_extensions.Literal['DoctrineJSP'], typing_extensions.Literal['DoctrineJDP'], typing_extensions.Literal['CommandPaper']]] = None
+    jurisdiction: typing.Optional[typing_extensions.Literal['UK']] = None
+    mentions_topics: typing.List[str]
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class RubricDescriptor(BaseModel):
     level: typing.Optional[str] = Field(default=None, description='Achievement level')
@@ -7331,21 +6245,6 @@ class RubricScore(BaseModel):
     reviewer_notes_en: typing.Optional[str] = None
     reviewer_notes_ga: typing.Optional[str] = None
 
-class SCSubjectSpec(BaseModel):
-    stage: typing.Optional[types.SCStage] = None
-    subject_slug: typing.Optional[str] = None
-    display_name: typing.Optional[str] = None
-    display_name_ga: typing.Optional[str] = None
-    display_name_local: typing.Optional[str] = None
-    award_descriptor: typing.Optional[types.SCAwardDescriptor] = None
-    descriptor_vocabulary: typing.List[types.SCAwardDescriptor]
-    key_competencies: typing.List[types.SCKeyCompetency]
-    source_pdf: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    language: typing.Optional[str] = None
-    year: typing.Optional[int] = None
-    page: typing.Optional[int] = None
-
 class SOLASCourse(BaseModel):
     course_code: typing.Optional[str] = Field(default=None, description='SOLAS / fetchcourses.ie course code, e.g. \'PLC-DIT-CS-2025\'')
     etb_slug: typing.Optional[str] = Field(default=None, description='The 16 ETBs slug, e.g. \'cavan-monaghan\', \'city-of-dublin\', \'galway-roscommon\'')
@@ -7358,6 +6257,30 @@ class SOLASCourse(BaseModel):
     fetchcourses_url: typing.Optional[str] = Field(default=None, description='The canonical fetchcourses.ie URL for this course')
     scraped_at: typing.Optional[str] = Field(default=None, description='ISO-8601 timestamp of the scrape')
     confidence: typing.Optional[float] = Field(default=None, description='Overall extraction confidence 0.0-1.0')
+
+class SQAExamPaper(BaseModel):
+    subject: typing.Optional[types.SCQFSubject] = None
+    level: typing.Optional[types.SCQFLevel] = None
+    course_code: typing.Optional[str] = Field(default=None, description='e.g. \'C847 76\' (Higher Maths) or \'C813 75\' (N5 Chemistry)')
+    exam_year: typing.Optional[int] = None
+    paper_title: typing.Optional[str] = None
+    duration_minutes: typing.Optional[int] = None
+    total_marks: typing.Optional[int] = None
+    questions: typing.List["SQAExamQuestion"]
+
+class SQAExamQuestion(BaseModel):
+    question_number: typing.Optional[str] = None
+    prompt_text: typing.Optional[str] = None
+    marks: typing.Optional[int] = None
+    skills_assessed: typing.List[str]
+
+class SQAMarkingInstructions(BaseModel):
+    subject: typing.Optional[types.SCQFSubject] = None
+    level: typing.Optional[types.SCQFLevel] = None
+    course_code: typing.Optional[str] = None
+    exam_year: typing.Optional[int] = None
+    general_marking_principles: typing.List[str]
+    detailed_marking_rubrics: typing.List[str]
 
 class SamildanachOfLugh(BaseModel):
     treasure_id: typing.Optional[str] = Field(default=None, description='Canonical ID, e.g. \'eiraic_13_samildanach_lugh\'')
@@ -7378,10 +6301,27 @@ class ScaleTier(BaseModel):
     cosmic: typing.Optional[str] = None
 
 class ScotlandAssessmentObjective(BaseModel):
-    ao_id: typing.Optional[str] = Field(default=None, description='e.g. \'AO1\' or \'AO2.1\'')
+    ao_id: typing.Optional[str] = None
     ao_label: typing.Optional[str] = None
     ao_description: typing.Optional[str] = None
     weighting_pct: typing.Optional[int] = None
+
+class ScotlandCfECurriculumSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    curriculum_area: typing.Optional[types.ScotlandCfECurriculumArea] = None
+    levels: typing.List[types.ScotlandCfELevel]
+    four_capacities_links: typing.List[str] = Field(description='Successful Learners, Confident Individuals, Responsible Citizens, Effective Contributors')
+    experiences_and_outcomes: typing.List["ScotlandCfEExperienceAndOutcome"]
+
+class ScotlandCfEExperienceAndOutcome(BaseModel):
+    e_and_o_code: typing.Optional[str] = Field(default=None, description='e.g. \'LIT 2-02a\', \'ENG 3-12a\', \'MNU 2-03a\', \'SCN 4-04a\', \'GAI 2-11a\'')
+    level: typing.Optional[types.ScotlandCfELevel] = None
+    curriculum_area: typing.Optional[types.ScotlandCfECurriculumArea] = None
+    organizer: typing.Optional[str] = Field(default=None, description='e.g. \'Listening and talking\', \'Number, money and measure\', \'Planet Earth\'')
+    statement_en: typing.Optional[str] = None
+    statement_gd: typing.Optional[str] = None
+    statement_sco: typing.Optional[str] = None
+    national_benchmarks: typing.List[str]
 
 class ScotlandEducationDocument(BaseModel):
     url: typing.Optional[str] = Field(default=None, description='Canonical syllabus / document URL')
@@ -7394,6 +6334,18 @@ class ScotlandEducationDocument(BaseModel):
     publication_date: typing.Optional[str] = None
     source_url: typing.Optional[str] = None
     content_hash: typing.Optional[str] = None
+
+class ScotlandGMECurriculumSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    phase: typing.Optional[types.EducationPhase] = None
+    cfe_level: typing.Optional[types.ScotlandCfELevel] = None
+    sqa_level: typing.Optional[types.SCQFLevel] = None
+    title_gd: typing.Optional[str] = None
+    title_en: typing.Optional[str] = None
+    is_fluent_gme_track: typing.Optional[bool] = Field(default=None, description='True for Gàidhlig (GME fluent), False for Gaelic (Learners)')
+    e_and_o_codes: typing.List[str]
+    outcomes_gd: typing.List[str]
+    outcomes_en: typing.List[str]
 
 class ScotlandLawDocument(BaseModel):
     url: typing.Optional[str] = Field(default=None, description='Canonical syllabus / document URL')
@@ -7419,32 +6371,57 @@ class ScotlandMedicineDocument(BaseModel):
     source_url: typing.Optional[str] = None
     content_hash: typing.Optional[str] = None
 
+class ScotlandScotsLanguageSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    scqf_level: typing.Optional[int] = Field(default=None, description='SCQF Level 3, 4, 5, or 6 for SQA Scots Language Award, or CfE BGE')
+    title_sco: typing.Optional[str] = None
+    title_en: typing.Optional[str] = None
+    dialect_varieties: typing.List[types.ScotsDialectVariety]
+    history_and_development_outcomes: typing.List[str]
+    understanding_and_communicating_outcomes: typing.List[str]
+    exemplar_texts_and_authors: typing.List[str]
+
 class ScotlandSyllabusSpec(BaseModel):
     source_pdf: typing.Optional[str] = None
     source_pages: typing.Optional[int] = None
     subject: typing.Optional[types.SCQFSubject] = None
     level: typing.Optional[types.SCQFLevel] = None
-    title: typing.Optional[str] = Field(default=None, description='The full title of the qualification (e.g. \'Mathematics Higher\')')
-    version: typing.Optional[str] = Field(default=None, description='e.g. \'2024\' or \'2025-onwards\'')
+    title: typing.Optional[str] = None
+    version: typing.Optional[str] = None
     first_teaching_year: typing.Optional[int] = None
     last_certification_year: typing.Optional[int] = None
     total_marks: typing.Optional[int] = None
-    component_papers: typing.Optional[int] = Field(default=None, description='Number of exam papers (typically 1-3 for Scotland)')
+    component_papers: typing.Optional[int] = None
     topics: typing.List["ScotlandTopic"]
     assessment_objectives: typing.List["ScotlandAssessmentObjective"]
-    external_assessment_pct: typing.Optional[int] = Field(default=None, description='Percentage of the grade from the external exam (rest is coursework)')
+    external_assessment_pct: typing.Optional[int] = None
     coursework_pct: typing.Optional[int] = None
 
 class ScotlandTopic(BaseModel):
-    topic_code: typing.Optional[str] = Field(default=None, description='e.g. \'MTH-3.1\' or \'CH-2.4\'')
-    topic_label: typing.Optional[str] = Field(default=None, description='Human-readable topic title')
-    strand: typing.Optional[str] = Field(default=None, description='The topic strand (e.g. \'Algebra\', \'Calculus\', \'Cell Biology\')')
+    topic_code: typing.Optional[str] = None
+    topic_label: typing.Optional[str] = None
+    strand: typing.Optional[str] = None
     learning_outcomes: typing.List[str]
     weighting_pct: typing.Optional[int] = None
 
-class ScottishGaelicOverlay(BaseModel):
-    gaelic_medium: typing.Optional[bool] = None
-    cfe_gaelic: typing.Optional[bool] = None
+class ScottishPoliticalAccountabilityDossier(BaseModel):
+    dossier_id: str
+    jurisdiction: typing.Union[typing_extensions.Literal['SCOTLAND'], typing_extensions.Literal['UK_HOC']]
+    target_entity: str
+    focus: str
+    mentions_parties: typing.List[str] = Field(description='SNP / Scottish Labour / Scottish Conservatives / Scottish Greens / Scottish Liberal Democrats')
+    mentions_whistleblower_reports: typing.List[str]
+    mentions_universities: typing.List[str] = Field(description='Per the Russell Group whistleblower protocol inquiry')
+    mentions_intelligence_jobs: typing.List[str] = Field(description='Per the UK intelligence jobs Belfast vs London research')
+    statutory_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    evidence_citations: typing.List["types.EvidenceCitation"]
+    osint_ceiling_enforced: bool = Field(description='Always True')
+    licence_posture: str = Field(description='Always \'BUSL-1.1 (British-Isles-only)\'')
+    analyst_review_required: bool = Field(description='Always True')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
+    created_at: str
 
 class ScrapingSession(BaseModel):
     session_id: typing.Optional[str] = Field(default=None, description='Unique session identifier')
@@ -7499,37 +6476,6 @@ class SearchTelemetry(BaseModel):
     search_id: typing.Optional[str] = None
     timestamp: typing.Optional[float] = None
 
-class SerbiaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Serbia')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Serbia')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SerbiaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Serbia)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Serbia')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SerbiaSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Serbia')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Serbia')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class SevenPigsOfEasmal(BaseModel):
     treasure_id: typing.Optional[str] = Field(default=None, description='Canonical ID, e.g. \'eiraic_6_pigs_easmal\'')
     title: typing.Optional["EiraicTitle"] = Field(default=None, description='Seacht Muc Easmal / Seven pigs of Easmal')
@@ -7576,71 +6522,18 @@ class SkillExtractionResult(BaseModel):
     skills: typing.List["Skill"] = Field(description='Skills assessed by this outcome')
     primary_skill: typing.Optional[str] = Field(default=None, description='ID of the primary skill')
 
-class SlovakiaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class SkillRibbon(BaseModel):
+    id: typing.Optional[str] = Field(default=None, description='Stable slug-style identifier (e.g. \'ribbon_decomposition\')')
+    label: typing.Optional[str] = Field(default=None, description='Short human-readable label (e.g. \'Decomposition\')')
+    applies_to_column_ids: typing.List[str] = Field(description='Foreign keys into LearningGraph.columns[].id — every column this ribbon overlays')
+    cross_cutting: typing.Optional[bool] = Field(default=None, description='True when the ribbon applies to every column (applies_to_column_ids is then redundant but still populated for indexing)')
 
-class SlovakiaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Slovakia)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class SlovakiaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SloveniaHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The publishing agency (e.g. NIPH, EODY, NIJZ)')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical advisory id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the advisory')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | employers')
-    title: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SloveniaStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction name (e.g. Slovenia)')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-    language: typing.Optional[str] = Field(default=None, description='Official language the statute was published in')
-
-class SloveniaSubjectCurriculum(BaseModel):
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of the curriculum row')
-    nation: typing.Optional[str] = Field(default=None, description='Country name')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Educational stage (primary, lower_secondary, upper_secondary)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Comma-separated canonical learning outcomes')
-    exam_board: typing.Optional[str] = Field(default=None, description='Awarding body / ministry (e.g. MŠMT, MŠMTŠ, OH, NÚCEM)')
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class SocialHandle(BaseModel):
+    platform: typing.Optional[str] = None
+    handle: typing.Optional[str] = None
+    url: typing.Optional[str] = None
+    verified: typing.Optional[bool] = None
+    display_name: typing.Optional[str] = None
 
 class SocialLink(BaseModel):
     platform: typing.Optional[types.PlatformType] = Field(default=None, description='Platform type')
@@ -7666,72 +6559,36 @@ class SolutionStep(BaseModel):
     marks_typical: typing.Optional[float] = Field(default=None, description='Marks typically awarded')
     marking_annotation: typing.Optional[str] = Field(default=None, description='e.g. \'M1 for setting up the system\'')
 
-class SoundChange(BaseModel):
-    from_stage: typing.Optional[str] = Field(default=None, description='Starting stage (Proto-Celtic, Old Irish, etc.)')
-    to_stage: typing.Optional[str] = Field(default=None, description='Ending stage')
-    change_description: typing.Optional[str] = Field(default=None, description='Description of the change')
-    example: typing.Optional[str] = Field(default=None, description='Example word showing the change')
-    phonetic_environment: typing.Optional[str] = Field(default=None, description='Where the change occurs')
+class SourcePalette(BaseModel):
+    source_key: typing.Optional[str] = Field(default=None, description='Stable slug, e.g. \'ncca.ie\', \'aqa.org.uk\'')
+    source_name: typing.Optional[str] = Field(default=None, description='Human-readable board name')
+    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO-style: \'Ireland\' | \'England\' | \'Scotland\' | \'Wales\' | \'Northern Ireland\' | \'Isle of Man\'')
+    level: typing.Optional[types.CurriculumLevel] = Field(default=None, description='Curriculum level this palette governs')
+    primary: typing.Optional[str] = Field(default=None, description='Primary brand hex (#RRGGBB)')
+    secondary: typing.Optional[str] = Field(default=None, description='Secondary brand hex')
+    accent: typing.Optional[str] = Field(default=None, description='Accent / highlight hex')
+    background: typing.Optional[str] = Field(default=None, description='Page background hex')
+    text: typing.Optional[str] = Field(default=None, description='Body-text hex')
+    heading_font: typing.Optional[str] = Field(default=None, description='Web-safe heading typeface name')
+    body_font: typing.Optional[str] = Field(default=None, description='Web-safe body typeface name')
+    logo_url: typing.Optional[str] = Field(default=None, description='Absolute URL to the official logo PNG/SVG')
+    flag: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-2 + emoji (\'IE 🇮🇪\')')
+    symbol: typing.Optional[str] = Field(default=None, description='Cultural symbol — \'shamrock\' | \'rose\' | \'thistle\' | \'daffodil\' | \'shamrock-tara\' | \'triskelion\' | \'dragon\' | …')
+    confidence: typing.Optional[float] = Field(default=None, description='Overall extraction confidence in [0.0, 1.0]')
 
-class SouthAfricaEducationDocument(BaseModel):
-    dbe_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SouthAfricaLawDocument(BaseModel):
-    sa_government_gazette_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SouthAfricaMedicineDocument(BaseModel):
-    sahpra_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SpainEducationDocument(BaseModel):
-    mecd_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Spain')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SpainLawDocument(BaseModel):
-    boe_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Spain')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SpainMedicineDocument(BaseModel):
-    mscbs_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Spain')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
+class SourcePolicy(BaseModel):
+    jurisdiction: typing.Optional[str] = None
+    source_id: typing.Optional[str] = None
+    body: typing.Optional[str] = None
+    category: typing.Optional[str] = None
+    osint_ceiling: typing.Optional[str] = None
+    gaps: typing.List[str]
+    baml_function: typing.Optional[str] = None
+    milestone_gate: typing.Optional[str] = None
+    last_updated: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class Speaker(BaseModel):
     label: typing.Optional[str] = None
@@ -7857,6 +6714,26 @@ class StatuteReference(BaseModel):
     jurisdiction: typing.Optional[types.Jurisdiction] = None
     citation_count: typing.Optional[int] = Field(default=None, description='How many PDFs in the corpus cite this statute')
 
+class StopAndSearchRecord(BaseModel):
+    record_id: typing.Optional[str] = None
+    force_id: typing.Optional[str] = None
+    datetime: typing.Optional[str] = None
+    latitude: typing.Optional[float] = None
+    longitude: typing.Optional[float] = None
+    gender: typing.Optional[str] = None
+    age_range: typing.Optional[str] = None
+    self_defined_ethnicity: typing.Optional[str] = None
+    officer_defined_ethnicity: typing.Optional[str] = None
+    legislation: typing.Optional[str] = None
+    object_of_search: typing.List[str]
+    outcome: typing.Optional[str] = None
+    outcome_linked_to_object_of_search: typing.Optional[bool] = None
+    removal_of_more_than_outer_clothing: typing.Optional[bool] = None
+    source_url: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+
 class StoryEvent(BaseModel):
     description: typing.Optional[str] = None
     characters_involved: typing.List[str]
@@ -7873,6 +6750,17 @@ class StoryExtraction(BaseModel):
     topics: typing.List[types.FolkloreTopic] = Field(description='Classified folklore topics')
     summary: typing.Optional[str] = Field(default=None, description='Brief summary of the story content')
     summary_ga: typing.Optional[str] = Field(default=None, description='Summary in Irish')
+
+class StroomLog(BaseModel):
+    event_id: typing.Optional[str] = None
+    event_type: typing.Optional[typing.Union[typing_extensions.Literal['PAGE_CHANGE'], typing_extensions.Literal['LLM_OBSERVABILITY_TRACE'], typing_extensions.Literal['BROWSER_NAVIGATION'], typing_extensions.Literal['HTTP_REQUEST'], typing_extensions.Literal['AUTH_ATTEMPT'], typing_extensions.Literal['AGENT_TOOL_CALL']]] = None
+    source_id: typing.Optional[typing.Union[typing_extensions.Literal['craw4ai'], typing_extensions.Literal['langfuse'], typing_extensions.Literal['changedetection'], typing_extensions.Literal['unsloth_studio'], typing_extensions.Literal['litellm'], typing_extensions.Literal['cianchosaint_agent']]] = None
+    timestamp: typing.Optional[str] = None
+    pipeline_id: typing.Optional[str] = None
+    structured_data: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
 
 class StudentAnswerScript(BaseModel):
     assignment_id: typing.Optional[str] = Field(default=None, description='Local id of the assignment, if known')
@@ -8090,72 +6978,6 @@ class SupernaturalEntity(BaseModel):
     protection: typing.Optional[str] = Field(default=None, description='How to protect against it')
     summoning: typing.Optional[str] = Field(default=None, description='How to summon or attract it')
 
-class SwedenHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (sv)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SwedenStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (sv)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SwedenSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (sv)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SwitzerlandHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The public-health agency issuing the guidance')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de,fr,it,rm)')
-    title: typing.Optional[str] = None
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | parents | schools | employers')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SwitzerlandStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de,fr,it,rm)')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='Federal or sub-federal jurisdiction')
-    title: typing.Optional[str] = None
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | pending')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class SwitzerlandSubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of the row (de,fr,it,rm)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (mathematics, chemistry, biology, physics, language, computing_science)')
-    grade_level: typing.Optional[str] = Field(default=None, description='Stage or grade (e.g. primary, lower-secondary, upper-secondary, vocational)')
-    title: typing.Optional[str] = None
-    learning_outcomes: typing.List[str] = Field(description='Bulleted learning-outcome statements')
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class SwordOfCaladbolg(BaseModel):
     treasure_id: typing.Optional[str] = Field(default=None, description='Canonical ID, e.g. \'eiraic_5_sword_caladbolg\'')
     title: typing.Optional["EiraicTitle"] = Field(default=None, description='Claíomh Caladbolg / Sword of Caladbolg')
@@ -8166,27 +6988,18 @@ class SwordOfCaladbolg(BaseModel):
     rationale_ga: typing.Optional[str] = Field(default=None, description='Irish-language rationale; null if unattested')
     mmo_signal: typing.Optional[str] = Field(default=None, description='How the Cianfhoghlaim Educational MMO lights this up')
 
-class SyllabusLevel(BaseModel):
-    level: typing.Optional[str] = Field(default=None, description='One of: \'Foundation\', \'Ordinary\', \'Higher\'')
-    chapter_count: typing.Optional[int] = Field(default=None, description='Number of distinct chapters in this level section')
-    topic_count: typing.Optional[int] = Field(default=None, description='Number of distinct topics in this level section')
-    page_range: typing.Optional[str] = Field(default=None, description='Human-readable page range, e.g. \'pp. 12-45\' or \'pp. 87-122\'')
-    learning_outcomes: typing.List[str] = Field(description='Sample of learning outcomes (3-5 representative examples)')
-
-class SyllabusStructure(BaseModel):
-    title: typing.Optional[str] = Field(default=None, description='Full syllabus title as printed on the cover page')
-    subject: typing.Optional[str] = Field(default=None, description='English subject slug, e.g. \'mathematics\', \'gaeilge\', \'computer-science\'')
-    language: typing.Optional[str] = Field(default=None, description='\'en\' for English, \'ga\' for Irish')
-    level_sections: typing.List["SyllabusLevel"] = Field(description='One entry per level this subject is examined at. Mathematics + Gaeilge = 3 levels (Foundation, Ordinary, Higher). English/History/Geography/Chemistry/Applied Maths/Computer Science = 2 levels (Ordinary, Higher).')
-    subject_overview: typing.Optional[str] = Field(default=None, description='1-3 paragraphs from the front matter describing the subject')
-    assessment_overview: typing.Optional[str] = Field(default=None, description='1-3 paragraphs from the front matter describing how the subject is assessed')
-
-class SyllabusTopic(BaseModel):
-    topicId: typing.Optional[str] = None
-    name: typing.Optional[str] = Field(default=None, description='Short display name, e.g. \'Differentiation\'')
-    description: typing.Optional[str] = None
-    learningOutcomes: typing.List[str] = Field(description='Full NCCA learning outcome statements for this topic')
-    weightPct: typing.Optional[int] = Field(default=None, description='Estimated percentage of total exam marks (0-100). 0 if unknown.')
+class TRLAssessment(BaseModel):
+    change_id: typing.Optional[str] = None
+    title: typing.Optional[str] = None
+    current_trl: typing.Optional[int] = None
+    target_trl: typing.Optional[int] = None
+    gap_analysis: typing.Optional[str] = None
+    evidence: typing.List[str]
+    recommendation: typing.Optional[str] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    licence_posture: typing.Optional[str] = None
+    analyst_review_required: typing.Optional[bool] = None
+    trl_definitions_inline: typing.List[str]
 
 class TU(BaseModel):
     tu_id: typing.Optional[str] = Field(default=None, description='Kebab-case tu id, e.g. \'ie-tu-dublin\', \'ie-tu-atlantic\'')
@@ -8423,6 +7236,13 @@ class TopicDistribution(BaseModel):
     marking_points: typing.Optional[int] = None
     paper_section: typing.Optional[str] = None
 
+class TopicMapping(BaseModel):
+    source_topic: typing.Optional[str] = Field(default=None, description='Canonical topic name in the source jurisdiction')
+    source_jurisdiction: typing.Optional[str] = Field(default=None, description='ISO-style jurisdiction name')
+    equivalents: typing.Dict[str, str] = Field(description='target jurisdiction -> equivalent topic name (use empty string if no equivalent exists)')
+    confidence: typing.Optional[float] = Field(default=None, description='Confidence in [0.0, 1.0]')
+    notes: typing.Optional[str] = Field(default=None, description='Optional caveat (e.g. \'topics only partially overlap; AQA covers calculus more deeply\')')
+
 class TranscriptQualityAudit(BaseModel):
     coverage: typing.Optional[float] = Field(default=None, description='0.0-1.0 — fraction of canonical VTT cues that have a corresponding WhisperX segment. 1.0 = perfect VTT coverage; 0.5 = half the cues are unmatched.')
     disagreement_rate: typing.Optional[float] = Field(default=None, description='0.0-1.0 — fraction of matched cues where WhisperX transcript text disagrees with the VTT text (after whitespace + punctuation normalisation). 0.0 = perfect text agreement; 0.3 = heavy disagreement.')
@@ -8488,37 +7308,6 @@ class Triple(BaseModel):
 class TriplesResult(BaseModel):
     triples: typing.List["Triple"] = Field(description='All (subject, predicate, object) triples extracted from the document')
 
-class TurkeyHealthGuidance(BaseModel):
-    agency: typing.Optional[str] = Field(default=None, description='The issuing public-health agency of Turkey')
-    advisory_id: typing.Optional[str] = Field(default=None, description='The canonical per-advisory document id')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Turkey')
-    target_audience: typing.Optional[str] = Field(default=None, description='general_public | clinicians | schools | travellers')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class TurkeyStatute(BaseModel):
-    statute_id: typing.Optional[str] = Field(default=None, description='The canonical per-statute document id')
-    title: typing.Optional[str] = None
-    jurisdiction: typing.Optional[str] = Field(default=None, description='The jurisdiction (Turkey)')
-    official_status: typing.Optional[str] = Field(default=None, description='in_force | amended | repealed | draft')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Turkey')
-    source_url: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class TurkeySubjectCurriculum(BaseModel):
-    nation: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    subject: typing.Optional[str] = Field(default=None, description='Subject slug (e.g. mathematics, chemistry)')
-    language: typing.Optional[str] = Field(default=None, description='Official language of Turkey')
-    grade_level: typing.Optional[str] = Field(default=None, description='The canonical grade level for Turkey')
-    learning_outcomes: typing.Optional[str] = Field(default=None, description='Per-subject learning outcomes extracted from the syllabus')
-    source_url: typing.Optional[str] = Field(default=None, description='Canonical syllabus URL')
-    publication_date: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class UIComponentSuggestion(BaseModel):
     route_slug: typing.Optional[str] = Field(default=None, description='e.g., \'/en/stages/aistear\', \'/ga/ábhair/matamaitic\'')
     kind: typing.Optional[types.UIComponentKind] = None
@@ -8562,39 +7351,6 @@ class UKQuestion(BaseModel):
     related_lo_id: typing.Optional[str] = None
     related_specification_ao: typing.Optional[str] = Field(default=None, description='References AQA/OCR/Edexcel AO')
 
-class US_US_CAEducationDocument(BaseModel):
-    cde_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class US_US_CALawDocument(BaseModel):
-    ca_leginfo_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class US_US_CAMedicineDocument(BaseModel):
-    cdph_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class UiIndicator(BaseModel):
     has_ui: typing.Optional[bool] = Field(default=None, description='True if this page has at least one interactive element worth identifying')
     ui_type: typing.Optional[types.UiType] = Field(default=None, description='The dominant UI category, or NONE if has_ui is false')
@@ -8612,26 +7368,6 @@ class UkraineEducationDocument(BaseModel):
     source_url: typing.Optional[str] = None
     content_hash: typing.Optional[str] = None
     cross_national_assessment: typing.Optional["CrossNationalUkrainianAssessment"] = None
-
-class UkraineLawDocument(BaseModel):
-    zakon_rada_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Ukraine')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class UkraineMedicineDocument(BaseModel):
-    ministry_health_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = Field(default=None, description='The official language of Ukraine')
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
 
 class UnifiedSourceRecord(BaseModel):
     id: typing.Optional[str] = Field(default=None, description='Unique record identifier')
@@ -8892,39 +7628,6 @@ class ValidationFinding(BaseModel):
     expected: typing.Optional[str] = Field(default=None, description='Expected value, if applicable')
     actual: typing.Optional[str] = Field(default=None, description='Actual value, if applicable')
 
-class VenezuelaEducationDocument(BaseModel):
-    mppeuct_id: typing.Optional[str] = Field(default=None, description='The canonical per-education document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class VenezuelaLawDocument(BaseModel):
-    tsj_id: typing.Optional[str] = Field(default=None, description='The canonical per-law document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
-class VenezuelaMedicineDocument(BaseModel):
-    mpps_id: typing.Optional[str] = Field(default=None, description='The canonical per-medicine document id')
-    jurisdiction: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 or sub-state slug')
-    country_code: typing.Optional[str] = Field(default=None, description='ISO 3166-1 alpha-3 (lowercase)')
-    language: typing.Optional[str] = None
-    title: typing.Optional[str] = None
-    summary: typing.Optional[str] = None
-    publication_date: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    content_hash: typing.Optional[str] = None
-
 class VerbConjugation(BaseModel):
     infinitive: typing.Optional[str] = Field(default=None, description='Infinitive / citation form')
     language: typing.Optional[types.CelticLanguage] = Field(default=None, description='Language of the verb')
@@ -9067,26 +7770,19 @@ class VolumeSummary(BaseModel):
     townlands_mentioned: typing.List[str] = Field(description='Townlands referenced in stories')
     neighboring_schools: typing.Optional[typing.List[str]] = Field(default=None, description='Related school volumes')
 
-class WLSubjectSpec(BaseModel):
-    stage: typing.Optional[types.WLStage] = None
-    subject_slug: typing.Optional[str] = None
-    display_name: typing.Optional[str] = None
-    display_name_ga: typing.Optional[str] = None
-    display_name_local: typing.Optional[str] = None
-    award_descriptor: typing.Optional[types.WLAwardDescriptor] = None
-    descriptor_vocabulary: typing.List[types.WLAwardDescriptor]
-    key_competencies: typing.List[types.WLKeyCompetency]
-    source_pdf: typing.Optional[str] = None
-    source_url: typing.Optional[str] = None
-    language: typing.Optional[str] = None
-    year: typing.Optional[int] = None
-    page: typing.Optional[int] = None
-
 class WalesAssessmentObjective(BaseModel):
     ao_id: typing.Optional[str] = None
     ao_label: typing.Optional[str] = None
     ao_description: typing.Optional[str] = None
     weighting_pct: typing.Optional[int] = None
+
+class WalesCfWSpec(BaseModel):
+    provenance: typing.Optional["BritishIslesCurriculumProvenance"] = None
+    aole: typing.Optional[types.WalesAoLE] = None
+    progression_steps: typing.List[types.WalesProgressionStep]
+    statements_of_what_matters_en: typing.List[str]
+    statements_of_what_matters_cy: typing.List[str]
+    descriptions_of_learning: typing.List[str]
 
 class WalesEducationDocument(BaseModel):
     url: typing.Optional[str] = Field(default=None, description='Canonical syllabus / document URL')
@@ -9146,9 +7842,25 @@ class WalesTopic(BaseModel):
     learning_outcomes: typing.List[str]
     weighting_pct: typing.Optional[int] = None
 
-class WelshMediumOverlay(BaseModel):
-    welsh_medium: typing.Optional[bool] = None
-    school_language: typing.Optional[str] = None
+class WelshLondonPoliticalAccountabilityDossier(BaseModel):
+    dossier_id: str
+    jurisdiction: typing.Union[typing_extensions.Literal['WALES_SENEDD'], typing_extensions.Literal['LONDON_ASSEMBLY']]
+    target_entity: str
+    focus: str
+    mentions_parties: typing.List[str] = Field(description='Plaid Cymru / Welsh Labour / Welsh Conservatives / Welsh Liberal Democrats / SNP (London campaigns)')
+    mentions_london_boroughs: typing.List[str] = Field(description='Per the London boroughs funding and cleanliness investigation')
+    mentions_outside_contractors: typing.List[str] = Field(description='Per the Veolia outsourcing and neglect investigation')
+    mentions_music_industry: typing.List[str] = Field(description='Per the Kneecap band business and youth concerns + Kneecap deep dive investigation')
+    mentions_royal_family: typing.List[str] = Field(description='Per the royal family kneecap and Irish cities research')
+    statutory_references: typing.List["types.StatuteReference"]
+    precedent_judgments: typing.List["types.JudgmentReference"]
+    evidence_citations: typing.List["types.EvidenceCitation"]
+    osint_ceiling_enforced: bool = Field(description='Always True')
+    licence_posture: str = Field(description='Always \'BUSL-1.1 (British-Isles-only)\'')
+    analyst_review_required: bool = Field(description='Always True')
+    source_pdf_urls: typing.List[str]
+    extraction_confidence: float
+    created_at: str
 
 class WheelOfTimeMediaDescriptor(BaseModel):
     work: typing.Optional[str] = None
@@ -9215,6 +7927,33 @@ class WhelpOfIoruaidh(BaseModel):
     rationale_en: typing.Optional[str] = Field(default=None, description='Why this treasure maps to English')
     rationale_ga: typing.Optional[str] = Field(default=None, description='Irish-language rationale; null if unattested')
     mmo_signal: typing.Optional[str] = Field(default=None, description='How the Cianfhoghlaim Educational MMO lights this up')
+
+class WikipediaArchives(BaseModel):
+    wikipedia_archives_id: typing.Optional[str] = None
+    subject_canonical_name: typing.Optional[str] = None
+    wikidata_qid: typing.Optional[str] = None
+    wikipedia_title_en: typing.Optional[str] = None
+    wikipedia_title_ga: typing.Optional[str] = None
+    wikipedia_title_cy: typing.Optional[str] = None
+    wikipedia_title_gd: typing.Optional[str] = None
+    wikidata_statements: typing.List[str]
+    wikipedia_categories: typing.List[str]
+    wikidata_last_updated: typing.Optional[str] = None
+    commons_category_url: typing.Optional[str] = None
+    source_url: typing.Optional[str] = None
+    extraction_confidence: typing.Optional[float] = None
+    osint_ceiling_enforced: typing.Optional[bool] = None
+    analyst_review_required: typing.Optional[bool] = None
+
+class Word(BaseModel):
+    word: typing.Optional[str] = None
+    pronunciation: typing.Optional[str] = None
+    translations: typing.List[str] = Field(description='English meanings')
+    part_of_speech: typing.Optional[str] = Field(default=None, description='noun | verb | adjective | adverb | preposition | conjunction | pronoun | determiner | interjection')
+    gender: typing.Optional[str] = Field(default=None, description='Grammatical gender if applicable')
+    plural: typing.Optional[str] = None
+    mutations: typing.List[str] = Field(description='Initial mutations (Irish / Welsh)')
+    example_sentence: typing.Optional["Example"] = None
 
 class WorkedSolution(BaseModel):
     question_id: typing.Optional[str] = Field(default=None, description='Local id of the question')
@@ -9350,7 +8089,7 @@ TopicExtraction: typing_extensions.TypeAlias = typing.Optional["LCTopicExtractio
 
 
 # #########################################################################
-# Model rebuilds (950)
+# Model rebuilds (817)
 # #########################################################################
 # Resolve string forward references now that every model above is defined so
 # class declaration order never breaks Pydantic construction (issue #793).
@@ -9379,7 +8118,9 @@ AccountingMarkingScheme.model_rebuild()
 AccountingSubjectDiscriminator.model_rebuild()
 AdaptiveAssessment.model_rebuild()
 AdaptiveQuestion.model_rebuild()
+AdjacentContext.model_rebuild()
 AdjectiveComparison.model_rebuild()
+Advisor.model_rebuild()
 AimsExpectations.model_rebuild()
 AistearDocument.model_rebuild()
 AistearFramework.model_rebuild()
@@ -9387,10 +8128,7 @@ AistearLearningGoal.model_rebuild()
 AistearLearningGoalSimple.model_rebuild()
 AistearPrinciple.model_rebuild()
 AistearPrincipleSimple.model_rebuild()
-AlbaniaHealthGuidance.model_rebuild()
-AlbaniaStatute.model_rebuild()
-AlbaniaSubjectCurriculum.model_rebuild()
-AmericasJurisdictionMetadata.model_rebuild()
+AlgorithmComplexity.model_rebuild()
 AnamParticle.model_rebuild()
 AnimationMediaDescriptor.model_rebuild()
 AnimationNarrativeBeat.model_rebuild()
@@ -9400,6 +8138,7 @@ AnimationProvenance.model_rebuild()
 AnimationTransferability.model_rebuild()
 AnimationVfxVocabulary.model_rebuild()
 AnimationVisualGrammar.model_rebuild()
+AnnotatedLearningGraph.model_rebuild()
 ApiChange.model_rebuild()
 ApplicationTimeline.model_rebuild()
 AppliedMathsMarkingScheme.model_rebuild()
@@ -9419,55 +8158,43 @@ AssessmentInfo.model_rebuild()
 AssessmentObjective.model_rebuild()
 AssessmentQuestion.model_rebuild()
 AssessmentStructure.model_rebuild()
+AssetPrompt.model_rebuild()
 AssignmentBrief.model_rebuild()
-AustraliaEducationDocument.model_rebuild()
-AustraliaLawDocument.model_rebuild()
-AustraliaMedicineDocument.model_rebuild()
-AustriaHealthGuidance.model_rebuild()
-AustriaStatute.model_rebuild()
-AustriaSubjectCurriculum.model_rebuild()
 Author.model_rebuild()
 AuthorArchiveBoundingBox.model_rebuild()
 AvatarElement.model_rebuild()
 Award.model_rebuild()
-BelgiumHealthGuidance.model_rebuild()
-BelgiumStatute.model_rebuild()
-BelgiumSubjectCurriculum.model_rebuild()
+BailoModel.model_rebuild()
 BendingSubdiscipline.model_rebuild()
 BilingualPlaceTerm.model_rebuild()
 BilingualText.model_rebuild()
-BilingualTextEnGa.model_rebuild()
 BilingualTextIsles.model_rebuild()
-BilingualTextQuebec.model_rebuild()
 BilingualTextRootPdf.model_rebuild()
+BioProcess.model_rebuild()
+BiologyLearningOutcome.model_rebuild()
+BiologySyllabus.model_rebuild()
 BlogPostMetadata.model_rebuild()
-BosniaAndHerzegovinaHealthGuidance.model_rebuild()
-BosniaAndHerzegovinaStatute.model_rebuild()
-BosniaAndHerzegovinaSubjectCurriculum.model_rebuild()
 BoundingBox.model_rebuild()
-BrazilEducationDocument.model_rebuild()
-BrazilLawDocument.model_rebuild()
-BrazilMedicineDocument.model_rebuild()
 Breakdown.model_rebuild()
 BridgeEdge.model_rebuild()
-BulgariaHealthGuidance.model_rebuild()
-BulgariaStatute.model_rebuild()
-BulgariaSubjectCurriculum.model_rebuild()
+BritishArmyDoctrinePublication.model_rebuild()
+BritishIslesCurriculumProvenance.model_rebuild()
 BusinessMarkingScheme.model_rebuild()
 BusinessSubjectDiscriminator.model_rebuild()
 CBATask.model_rebuild()
+CCEAMarkingScheme.model_rebuild()
+CCEASyllabusSpec.model_rebuild()
+CSLearningGraph.model_rebuild()
 CaliforniaOChoice.model_rebuild()
 CaliforniaOCourse.model_rebuild()
 CaliforniaOGradeProfile.model_rebuild()
-CanadaEducationDocument.model_rebuild()
-CanadaLawDocument.model_rebuild()
-CanadaMedicineDocument.model_rebuild()
-CanadianProvinceDocument.model_rebuild()
 CandidatePDF.model_rebuild()
 CanuintLocation.model_rebuild()
 CanuintRecording.model_rebuild()
 CanuintSpeaker.model_rebuild()
 CanuintTranscription.model_rebuild()
+CaseParty.model_rebuild()
+CellEquivalent.model_rebuild()
 CelticAssetRecord.model_rebuild()
 CelticContent.model_rebuild()
 CelticCurriculumComparison.model_rebuild()
@@ -9482,50 +8209,29 @@ CelticTerm.model_rebuild()
 CelticWord.model_rebuild()
 CertGuidance.model_rebuild()
 CertificationCitation.model_rebuild()
+ChangeEvent.model_rebuild()
 CharacterRelationship.model_rebuild()
 ChariotOfSidrach.model_rebuild()
 ChemSubjectDiscriminator.model_rebuild()
-ChemistryGrade.model_rebuild()
 ChemistryInvestigationReport.model_rebuild()
-ChemistryKCWeight.model_rebuild()
-ChemistryMarkingQuestion.model_rebuild()
-ChemistryMarkingRationale.model_rebuild()
+ChemistryLearningGraph.model_rebuild()
+ChemistryLearningOutcome.model_rebuild()
 ChemistryMarkingScheme.model_rebuild()
-ChemistryMarkingSection.model_rebuild()
-ChemistryMarksBreakdown.model_rebuild()
-ChemistryStepMark.model_rebuild()
-ChemistryStudyMilestone.model_rebuild()
-ChemistryStudyWeek.model_rebuild()
-ChemistryWebExamPaperDiscussionResponse.model_rebuild()
-ChemistryWebMarkingSchemeExplanationResponse.model_rebuild()
-ChemistryWebStudyPlanResponse.model_rebuild()
+ChemistrySyllabus.model_rebuild()
 CircularExtraction.model_rebuild()
 CircularReference.model_rebuild()
 CitedUrl.model_rebuild()
 ClassifiedFolkloreRecord.model_rebuild()
 Coefficient.model_rebuild()
-CognatePair.model_rebuild()
-CognateSet.model_rebuild()
 ColorInfo.model_rebuild()
 ComicParticleFrame.model_rebuild()
 CommonIrishError.model_rebuild()
-CommonwealthJurisdictionMetadata.model_rebuild()
-CommonwealthMemberState.model_rebuild()
 ComparativeStudyLens.model_rebuild()
 CompetencyLink.model_rebuild()
-ComputerScienceGrade.model_rebuild()
-ComputerScienceKCWeight.model_rebuild()
-ComputerScienceMarkingQuestion.model_rebuild()
-ComputerScienceMarkingRationale.model_rebuild()
+CompositePilotDossier.model_rebuild()
+ComputerScienceLearningOutcome.model_rebuild()
 ComputerScienceMarkingScheme.model_rebuild()
-ComputerScienceMarkingSection.model_rebuild()
-ComputerScienceMarksBreakdown.model_rebuild()
-ComputerScienceStepMark.model_rebuild()
-ComputerScienceStudyMilestone.model_rebuild()
-ComputerScienceStudyWeek.model_rebuild()
-ComputerScienceWebExamPaperDiscussionResponse.model_rebuild()
-ComputerScienceWebMarkingSchemeExplanationResponse.model_rebuild()
-ComputerScienceWebStudyPlanResponse.model_rebuild()
+ComputerScienceSyllabus.model_rebuild()
 ConceptChain.model_rebuild()
 CondensedPage.model_rebuild()
 ContactInfo.model_rebuild()
@@ -9538,9 +8244,7 @@ CourtForm.model_rebuild()
 CourtRule.model_rebuild()
 CoverageCell.model_rebuild()
 CoverageMatrix.model_rebuild()
-CroatiaHealthGuidance.model_rebuild()
-CroatiaStatute.model_rebuild()
-CroatiaSubjectCurriculum.model_rebuild()
+CrimeStatistics.model_rebuild()
 CrossJurisdictionBridge.model_rebuild()
 CrossJurisdictionEquivalency.model_rebuild()
 CrossNationComparison.model_rebuild()
@@ -9554,6 +8258,7 @@ CultureTopicProfile.model_rebuild()
 CurriculumComparison.model_rebuild()
 CurriculumDesigned.model_rebuild()
 CurriculumExtraction.model_rebuild()
+CurriculumJourney.model_rebuild()
 CurriculumMapping.model_rebuild()
 CurriculumSection.model_rebuild()
 CurriculumSpecIsles.model_rebuild()
@@ -9561,15 +8266,8 @@ CurriculumSpecStrand.model_rebuild()
 CurriculumStrand.model_rebuild()
 CurriculumTopic.model_rebuild()
 CurriculumUnit.model_rebuild()
-CyprusHealthGuidance.model_rebuild()
-CyprusStatute.model_rebuild()
-CyprusSubjectCurriculum.model_rebuild()
-CzechiaHealthGuidance.model_rebuild()
-CzechiaStatute.model_rebuild()
-CzechiaSubjectCurriculum.model_rebuild()
-DenmarkHealthGuidance.model_rebuild()
-DenmarkStatute.model_rebuild()
-DenmarkSubjectCurriculum.model_rebuild()
+CyberChefRecipe.model_rebuild()
+DamagesEstimate.model_rebuild()
 Density.model_rebuild()
 DerivationClass.model_rebuild()
 DeveloperProfile.model_rebuild()
@@ -9586,6 +8284,7 @@ DisagreementVariant.model_rebuild()
 DocSkillTag.model_rebuild()
 DocumentMetadata.model_rebuild()
 DocumentStructure.model_rebuild()
+Donation.model_rebuild()
 DuchasBoundingBox.model_rebuild()
 DuchasFolkloreReference.model_rebuild()
 DuchasLocation.model_rebuild()
@@ -9604,16 +8303,6 @@ DuchasSchoolsVolume.model_rebuild()
 DuchasTranscription.model_rebuild()
 DuchasTranscriptionLine.model_rebuild()
 DuchasXMLRecord.model_rebuild()
-ECDCSurveillance.model_rebuild()
-EMAMedicine.model_rebuild()
-ENSubjectSpec.model_rebuild()
-EUDocument.model_rebuild()
-EUExtractableBilingualDocument.model_rebuild()
-EUMultilingualText.model_rebuild()
-EURLexDecision.model_rebuild()
-EURLexDirective.model_rebuild()
-EURLexRegulation.model_rebuild()
-EURLexTreaty.model_rebuild()
 EdexcelQualSpec.model_rebuild()
 Education.model_rebuild()
 EducationEntry.model_rebuild()
@@ -9624,32 +8313,26 @@ Element.model_rebuild()
 EmailClassificationResult.model_rebuild()
 EmailThread.model_rebuild()
 EngSubjectDiscriminator.model_rebuild()
+EnglandAssessmentObjectiveWeighting.model_rebuild()
+EnglandCanonicalQualSpec.model_rebuild()
 EnglandEducationDocument.model_rebuild()
+EnglandKS2SATsAssessmentPaper.model_rebuild()
+EnglandKS3CurriculumSpec.model_rebuild()
+EnglandKS3TopicStrand.model_rebuild()
 EnglandLawDocument.model_rebuild()
 EnglandMedicineDocument.model_rebuild()
-EnglishGrade.model_rebuild()
-EnglishKCWeight.model_rebuild()
-EnglishMarkingQuestion.model_rebuild()
-EnglishMarkingRationale.model_rebuild()
+EnglandPrimaryCurriculumSpec.model_rebuild()
+EnglandProgrammeOfStudyDomain.model_rebuild()
+EnglishLearningGraph.model_rebuild()
+EnglishLearningOutcome.model_rebuild()
 EnglishMarkingScheme.model_rebuild()
-EnglishMarkingSection.model_rebuild()
-EnglishMarksBreakdown.model_rebuild()
-EnglishStepMark.model_rebuild()
-EnglishStudyMilestone.model_rebuild()
-EnglishStudyWeek.model_rebuild()
-EnglishWebExamPaperDiscussionResponse.model_rebuild()
-EnglishWebMarkingSchemeExplanationResponse.model_rebuild()
-EnglishWebStudyPlanResponse.model_rebuild()
+EnglishSyllabus.model_rebuild()
 EnhancedLearningOutcome.model_rebuild()
 EnsembleConsensus.model_rebuild()
 EnsemblePathOutput.model_rebuild()
 EquivalencyCell.model_rebuild()
 EquivalencyGraph.model_rebuild()
-EstoniaHealthGuidance.model_rebuild()
-EstoniaStatute.model_rebuild()
-EstoniaSubjectCurriculum.model_rebuild()
-EurostatDatasetMetadata.model_rebuild()
-EurydiceNationalEducationStructure.model_rebuild()
+EvidenceCitation.model_rebuild()
 EvidenceLink.model_rebuild()
 ExamAssessmentComponent.model_rebuild()
 ExamQuestion.model_rebuild()
@@ -9657,6 +8340,7 @@ ExamSectionIsles.model_rebuild()
 ExamStatistics.model_rebuild()
 ExaminerCommentary.model_rebuild()
 ExaminerReport.model_rebuild()
+Example.model_rebuild()
 ExitCardQuestion.model_rebuild()
 ExitCardSet.model_rebuild()
 Experience.model_rebuild()
@@ -9666,21 +8350,17 @@ ExtractedRelationship.model_rebuild()
 ExtractionBudget.model_rebuild()
 FIBOConfig.model_rebuild()
 FIBOSyllabusDiagram.model_rebuild()
+FOIARequest.model_rebuild()
 FadaError.model_rebuild()
-FalseFriend.model_rebuild()
 FeatherOfBirdOfCrannog.model_rebuild()
 FestivalEntity.model_rebuild()
-FinlandHealthGuidance.model_rebuild()
-FinlandStatute.model_rebuild()
-FinlandSubjectCurriculum.model_rebuild()
 FolkloreElement.model_rebuild()
+ForceDiagram.model_rebuild()
 FormulaRecord.model_rebuild()
 Foundation.model_rebuild()
-FranceEducationDocument.model_rebuild()
-FranceLawDocument.model_rebuild()
-FranceMedicineDocument.model_rebuild()
 FrenchMarkingScheme.model_rebuild()
 FrenchSubjectDiscriminator.model_rebuild()
+Funder.model_rebuild()
 GCSEAreaTopic.model_rebuild()
 GCSEAssessmentObjective.model_rebuild()
 GCSEBilingualText.model_rebuild()
@@ -9693,21 +8373,12 @@ GCSEQuestionSection.model_rebuild()
 GCSESubjectPDFLink.model_rebuild()
 GCSESyllabusDiagram.model_rebuild()
 GCSESyllabusSpec.model_rebuild()
-GaeilgeGrade.model_rebuild()
-GaeilgeKCWeight.model_rebuild()
-GaeilgeMarkingQuestion.model_rebuild()
-GaeilgeMarkingRationale.model_rebuild()
+GaeilgeLearningGraph.model_rebuild()
+GaeilgeLearningOutcome.model_rebuild()
 GaeilgeMarkingScheme.model_rebuild()
-GaeilgeMarkingSection.model_rebuild()
-GaeilgeMarksBreakdown.model_rebuild()
-GaeilgeStepMark.model_rebuild()
-GaeilgeStudyMilestone.model_rebuild()
-GaeilgeStudyWeek.model_rebuild()
-GaeilgeWebExamPaperDiscussionResponse.model_rebuild()
-GaeilgeWebMarkingSchemeExplanationResponse.model_rebuild()
-GaeilgeWebStudyPlanResponse.model_rebuild()
+GaeilgeSyllabus.model_rebuild()
 GaelSubjectDiscriminator.model_rebuild()
-GaeltachtOverlay.model_rebuild()
+GafferRelationship.model_rebuild()
 GameGenre.model_rebuild()
 GameItem.model_rebuild()
 GameLocation.model_rebuild()
@@ -9730,25 +8401,10 @@ GeoLocation.model_rebuild()
 GeoPoint.model_rebuild()
 GeoSubjectDiscriminator.model_rebuild()
 GeographicUnit.model_rebuild()
-GeographyGrade.model_rebuild()
-GeographyKCWeight.model_rebuild()
-GeographyMarkingQuestion.model_rebuild()
-GeographyMarkingRationale.model_rebuild()
+GeographyLearningGraph.model_rebuild()
+GeographyLearningOutcome.model_rebuild()
 GeographyMarkingScheme.model_rebuild()
-GeographyMarkingSection.model_rebuild()
-GeographyMarksBreakdown.model_rebuild()
-GeographyStepMark.model_rebuild()
-GeographyStudyMilestone.model_rebuild()
-GeographyStudyWeek.model_rebuild()
-GeographyWebExamPaperDiscussionResponse.model_rebuild()
-GeographyWebMarkingSchemeExplanationResponse.model_rebuild()
-GeographyWebStudyPlanResponse.model_rebuild()
-GeorgiaHealthGuidance.model_rebuild()
-GeorgiaStatute.model_rebuild()
-GeorgiaSubjectCurriculum.model_rebuild()
-GermanyEducationDocument.model_rebuild()
-GermanyLawDocument.model_rebuild()
-GermanyMedicineDocument.model_rebuild()
+GeographySyllabus.model_rebuild()
 GlossaryEntry.model_rebuild()
 GlossaryReference.model_rebuild()
 GradeBoundary.model_rebuild()
@@ -9758,9 +8414,6 @@ GrammarError.model_rebuild()
 GrammarPattern.model_rebuild()
 GrammarProgress.model_rebuild()
 GrammarTopic.model_rebuild()
-GreeceHealthGuidance.model_rebuild()
-GreeceStatute.model_rebuild()
-GreeceSubjectCurriculum.model_rebuild()
 GroundedElement.model_rebuild()
 GuernseyAssessmentObjective.model_rebuild()
 GuernseyEducationDocument.model_rebuild()
@@ -9775,46 +8428,55 @@ HandwrittenEquation.model_rebuild()
 HeaderElement.model_rebuild()
 HeiferSkinOfDobar.model_rebuild()
 HiddenHeritagesTale.model_rebuild()
+HistoricalAssociation.model_rebuild()
 HistoryMarkingScheme.model_rebuild()
 HistorySubjectDiscriminator.model_rebuild()
-HungaryHealthGuidance.model_rebuild()
-HungaryStatute.model_rebuild()
-HungarySubjectCurriculum.model_rebuild()
 HybridProfile.model_rebuild()
-IMSubjectSpec.model_rebuild()
+IDFPressRelease.model_rebuild()
+IDFWhitePaper.model_rebuild()
+IEBiologyMarkingScheme.model_rebuild()
+IEBiologyQuestionScheme.model_rebuild()
+IEJCCBASpec.model_rebuild()
+IEJCCurriculumSyllabus.model_rebuild()
+IEJCExamPaper.model_rebuild()
+IEJCExamQuestion.model_rebuild()
+IEJCFeatureOfQuality.model_rebuild()
+IEJCLearningOutcome.model_rebuild()
+IEJCShortCourseSpec.model_rebuild()
+IEPrimaryCurriculumSpec.model_rebuild()
+IEPrimaryLearningOutcome.model_rebuild()
+IPCOReport.model_rebuild()
+IPTDecision.model_rebuild()
+ISCReport.model_rebuild()
 ITTerm.model_rebuild()
-IcelandHealthGuidance.model_rebuild()
-IcelandStatute.model_rebuild()
-IcelandSubjectCurriculum.model_rebuild()
 IdentityDocument.model_rebuild()
 ImageAssetMetadata.model_rebuild()
 ImagePromptSpec.model_rebuild()
-IndiaEducationDocument.model_rebuild()
-IndiaLawDocument.model_rebuild()
-IndiaMedicineDocument.model_rebuild()
 InformantDetails.model_rebuild()
-InitialMutation.model_rebuild()
+IntelligenceCybersecurityDossier.model_rebuild()
 InvestigationSectionMark.model_rebuild()
+InvestigatoryPowersBillEvidence.model_rebuild()
 IrishAdjectiveGrammar.model_rebuild()
 IrishContentQuality.model_rebuild()
 IrishCopulaPattern.model_rebuild()
+IrishCourtJudgment.model_rebuild()
 IrishGrammar.model_rebuild()
 IrishNounGrammar.model_rebuild()
+IrishStatuteReference.model_rebuild()
 IrishVerbGrammar.model_rebuild()
 IsleOfManAssessmentObjective.model_rebuild()
 IsleOfManEducationDocument.model_rebuild()
 IsleOfManLawDocument.model_rebuild()
 IsleOfManSyllabusSpec.model_rebuild()
 IsleOfManTopic.model_rebuild()
-ItalyEducationDocument.model_rebuild()
-ItalyLawDocument.model_rebuild()
-ItalyMedicineDocument.model_rebuild()
 IterationStep.model_rebuild()
 JCBilingualText.model_rebuild()
 JCCBADescriptor.model_rebuild()
 JCStrandRecord.model_rebuild()
 JCSubjectPDFLink.model_rebuild()
 JCSubjectSpecification.model_rebuild()
+JDPDoctrinePublication.model_rebuild()
+JSPDoctrinePublication.model_rebuild()
 JcCurriculumStrand.model_rebuild()
 JcLearningOutcome.model_rebuild()
 JcRubricDescriptor.model_rebuild()
@@ -9825,6 +8487,7 @@ JerseySyllabusSpec.model_rebuild()
 JerseyTopic.model_rebuild()
 JsonSchema.model_rebuild()
 Judgement.model_rebuild()
+JudgmentReference.model_rebuild()
 JuniorCycleExamPaper.model_rebuild()
 JuniorCycleLearningOutcome.model_rebuild()
 JuniorCycleQuestion.model_rebuild()
@@ -9833,10 +8496,8 @@ JuniorCycleShortCourse.model_rebuild()
 JuniorCycleSubjectSpec.model_rebuild()
 JuniorCycleWellbeingStatement.model_rebuild()
 JurisdictionOverride.model_rebuild()
+JurisdictionPair.model_rebuild()
 KnowledgeTriple.model_rebuild()
-KosovoHealthGuidance.model_rebuild()
-KosovoStatute.model_rebuild()
-KosovoSubjectCurriculum.model_rebuild()
 L2LPOutcome.model_rebuild()
 LCBilingualText.model_rebuild()
 LCCircularDepartment.model_rebuild()
@@ -9860,74 +8521,49 @@ LCSyllabus.model_rebuild()
 LCSyllabusDiagram.model_rebuild()
 LCSyllabusDocument.model_rebuild()
 LCTopicExtraction.model_rebuild()
-LatviaHealthGuidance.model_rebuild()
-LatviaStatute.model_rebuild()
-LatviaSubjectCurriculum.model_rebuild()
 LayoutFingerprint.model_rebuild()
 LeabharlannDoc.model_rebuild()
+LearnerMasteryRecord.model_rebuild()
 LearningGraph.model_rebuild()
 LearningGraphCell.model_rebuild()
 LearningGraphColumn.model_rebuild()
+LearningGraphCrossReference.model_rebuild()
 LearningGraphPrerequisite.model_rebuild()
 LearningGraphRow.model_rebuild()
 LearningOutcome.model_rebuild()
-LeavingCertSyllabus.model_rebuild()
 LecturerInfo.model_rebuild()
 LegalAidForm.model_rebuild()
 LegalAidPage.model_rebuild()
 LegalCaseProfile.model_rebuild()
 LegalTerm.model_rebuild()
-LiechtensteinHealthGuidance.model_rebuild()
-LiechtensteinStatute.model_rebuild()
-LiechtensteinSubjectCurriculum.model_rebuild()
 LineageTrace.model_rebuild()
-LinguisticToken.model_rebuild()
 LinkedInEducation.model_rebuild()
 LinkedInExperience.model_rebuild()
 LinkedInProfile.model_rebuild()
-LithuaniaHealthGuidance.model_rebuild()
-LithuaniaStatute.model_rebuild()
-LithuaniaSubjectCurriculum.model_rebuild()
 LocationFeature.model_rebuild()
 LogainmCoordinates.model_rebuild()
 LogainmDuchasLink.model_rebuild()
 LogainmPlace.model_rebuild()
 LogainmSearchResult.model_rebuild()
 LowConfidenceSection.model_rebuild()
-LuxembourgHealthGuidance.model_rebuild()
-LuxembourgStatute.model_rebuild()
-LuxembourgSubjectCurriculum.model_rebuild()
-MaltaHealthGuidance.model_rebuild()
-MaltaStatute.model_rebuild()
-MaltaSubjectCurriculum.model_rebuild()
-ManxOverlay.model_rebuild()
+METPressRelease.model_rebuild()
+MODPressRelease.model_rebuild()
 MarkingAnnotation.model_rebuild()
 MarkingBandDescriptor.model_rebuild()
 MarkingCriteria.model_rebuild()
 MarkingCriterion.model_rebuild()
 MarkingLevel.model_rebuild()
-MarkingPointSec.model_rebuild()
 MarkingPointStrand.model_rebuild()
 MarkingSchemeDiff.model_rebuild()
-MarkingSchemeSec.model_rebuild()
 MarkingSchemeShared.model_rebuild()
 MarkingSchemeStrand.model_rebuild()
 MarkingSchemeSummary.model_rebuild()
 MarkingSection.model_rebuild()
 MathSubjectDiscriminator.model_rebuild()
-MathematicsGrade.model_rebuild()
-MathematicsKCWeight.model_rebuild()
-MathematicsMarkingQuestion.model_rebuild()
-MathematicsMarkingRationale.model_rebuild()
 MathematicsMarkingScheme.model_rebuild()
-MathematicsMarkingSection.model_rebuild()
-MathematicsMarksBreakdown.model_rebuild()
-MathematicsStepMark.model_rebuild()
-MathematicsStudyMilestone.model_rebuild()
-MathematicsStudyWeek.model_rebuild()
-MathematicsWebExamPaperDiscussionResponse.model_rebuild()
-MathematicsWebMarkingSchemeExplanationResponse.model_rebuild()
-MathematicsWebStudyPlanResponse.model_rebuild()
+MathsLearningGraph.model_rebuild()
+MathsLearningOutcome.model_rebuild()
+MathsSyllabus.model_rebuild()
 MatriculationAudit.model_rebuild()
 MatriculationRequirement.model_rebuild()
 MediaDescriptor.model_rebuild()
@@ -9936,21 +8572,11 @@ MediaPowerProvenance.model_rebuild()
 MediaVisualGrammar.model_rebuild()
 MedicalCaseProfile.model_rebuild()
 Metric.model_rebuild()
-MexicoEducationDocument.model_rebuild()
-MexicoLawDocument.model_rebuild()
-MexicoMedicineDocument.model_rebuild()
 ModelComparisonResult.model_rebuild()
 ModelResult.model_rebuild()
 ModuleDescriptor.model_rebuild()
-MoldovaHealthGuidance.model_rebuild()
-MoldovaStatute.model_rebuild()
-MoldovaSubjectCurriculum.model_rebuild()
-MontenegroHealthGuidance.model_rebuild()
-MontenegroStatute.model_rebuild()
-MontenegroSubjectCurriculum.model_rebuild()
-MontrealSchoolBoardRecord.model_rebuild()
+MoleculeDiagram.model_rebuild()
 MorphologicalFeature.model_rebuild()
-MorphologicalFeatures.model_rebuild()
 MotifAnalysis.model_rebuild()
 MotifOccurrence.model_rebuild()
 MusicMarkingScheme.model_rebuild()
@@ -9966,37 +8592,29 @@ MythologicalStory.model_rebuild()
 NCCAKeyCompetencyRootPdf.model_rebuild()
 NCCAPolicyCriteria.model_rebuild()
 NCCEComputingLessonPlan.model_rebuild()
-NISubjectSpec.model_rebuild()
+NCSCConfigStatus.model_rebuild()
+NIGaeloideachasSpec.model_rebuild()
+NIJusticePublication.model_rebuild()
+NIKS3SubjectSpec.model_rebuild()
+NIPrimaryCurriculumSpec.model_rebuild()
+NIPrimaryStrandOutcome.model_rebuild()
+NIUlsterScotsCurriculumResource.model_rebuild()
 NPC.model_rebuild()
 NPCDialogue.model_rebuild()
 NPCGreeting.model_rebuild()
 Naionra.model_rebuild()
 NameVariant.model_rebuild()
 NarrativeBeat.model_rebuild()
+NarrativeContext.model_rebuild()
 NationComparison.model_rebuild()
-NationJurisdictionMetadata.model_rebuild()
-NetherlandsHealthGuidance.model_rebuild()
-NetherlandsStatute.model_rebuild()
-NetherlandsSubjectCurriculum.model_rebuild()
-NewZealandEducationDocument.model_rebuild()
-NewZealandLawDocument.model_rebuild()
-NewZealandMedicineDocument.model_rebuild()
-NigeriaState.model_rebuild()
-NigerianFederalCurriculumSpec.model_rebuild()
-NigerianStateCurriculumSpec.model_rebuild()
+NiPoliticalAccountabilityDossier.model_rebuild()
 NonlinearSystemRecord.model_rebuild()
-NorthMacedoniaHealthGuidance.model_rebuild()
-NorthMacedoniaStatute.model_rebuild()
-NorthMacedoniaSubjectCurriculum.model_rebuild()
 NorthernIrelandEducationDocument.model_rebuild()
 NorthernIrelandExamPaper.model_rebuild()
 NorthernIrelandLawDocument.model_rebuild()
 NorthernIrelandMedicineDocument.model_rebuild()
 NorthernIrelandQuestion.model_rebuild()
 NorthernIrelandSection.model_rebuild()
-NorwayHealthGuidance.model_rebuild()
-NorwayStatute.model_rebuild()
-NorwaySubjectCurriculum.model_rebuild()
 Notebook.model_rebuild()
 NounDeclension.model_rebuild()
 NpcDialogue.model_rebuild()
@@ -10021,25 +8639,29 @@ OralStudySegment.model_rebuild()
 OutcomeAlignment.model_rebuild()
 OutcomeAssessment.model_rebuild()
 OutcomeQuestionMapping.model_rebuild()
+PDFReference.model_rebuild()
 PIABPage.model_rebuild()
 PRIMMActivity.model_rebuild()
+PSNIPressRelease.model_rebuild()
 PackageRelease.model_rebuild()
 PageDescription.model_rebuild()
 Palette.model_rebuild()
 PaletteSignature.model_rebuild()
 ParentPlace.model_rebuild()
 ParticleClass.model_rebuild()
-PastExamQuestion.model_rebuild()
-PastPaper.model_rebuild()
+PartyPressRelease.model_rebuild()
 PastPaperRef.model_rebuild()
 PastPaperStorage.model_rebuild()
 PedagogyOverlay.model_rebuild()
+PedagogyPrinciple.model_rebuild()
 PedagogyPrincipleDetail.model_rebuild()
 PedagogySet.model_rebuild()
 PersonEntity.model_rebuild()
 PhoneticFeature.model_rebuild()
+PhysicsLearningOutcome.model_rebuild()
 PhysicsMarkingScheme.model_rebuild()
 PhysicsSubjectDiscriminator.model_rebuild()
+PhysicsSyllabus.model_rebuild()
 PigSkinBagOfHealingWell.model_rebuild()
 PigSkinOfDobar.model_rebuild()
 PlaceEntity.model_rebuild()
@@ -10048,19 +8670,18 @@ PlacementResponse.model_rebuild()
 PlacementResult.model_rebuild()
 PlacenameText.model_rebuild()
 PlayerLanguageProfile.model_rebuild()
-PolandEducationDocument.model_rebuild()
-PolandLawDocument.model_rebuild()
-PolandMedicineDocument.model_rebuild()
+PlayerResponseAnalysis.model_rebuild()
+PolicingBoardReport.model_rebuild()
+PolicyCitation.model_rebuild()
 PoliticalTopicProfile.model_rebuild()
+Politician.model_rebuild()
 PortfolioSkill.model_rebuild()
-PortugalHealthGuidance.model_rebuild()
-PortugalStatute.model_rebuild()
-PortugalSubjectCurriculum.model_rebuild()
 PossessionPattern.model_rebuild()
 PowerEvent.model_rebuild()
 PowerUseEvent.model_rebuild()
 PracticeItem.model_rebuild()
 PrepositionalPronoun.model_rebuild()
+PrerequisiteEdge.model_rebuild()
 PrimaryAreaSpecStage.model_rebuild()
 PrimaryCurriculumArea.model_rebuild()
 PrimaryLearningOutcome.model_rebuild()
@@ -10076,10 +8697,10 @@ ProgressStatistics.model_rebuild()
 Project.model_rebuild()
 ProsePalette.model_rebuild()
 Provenance.model_rebuild()
+PublicFollowerMetrics.model_rebuild()
 Publication.model_rebuild()
 QQIAward.model_rebuild()
 QqiFetAward.model_rebuild()
-QuebecEducationBilingualRecord.model_rebuild()
 QueryResult.model_rebuild()
 Quest.model_rebuild()
 QuestHint.model_rebuild()
@@ -10091,64 +8712,63 @@ QuestPackScore.model_rebuild()
 QuestReward.model_rebuild()
 QuestionAnalysis.model_rebuild()
 QuickAnalysis.model_rebuild()
+RAFDoctrinePublication.model_rebuild()
 ReadingListItem.model_rebuild()
 Reference.model_rebuild()
+ReformUkAccountabilityDossier.model_rebuild()
+ReformUkDevolvedDossier.model_rebuild()
+ReformUkDossier.model_rebuild()
 RegionalMotif.model_rebuild()
 RegressionDiagnostics.model_rebuild()
 RelationshipExtractionResult.model_rebuild()
+ResearchCitation.model_rebuild()
 ResearchGateProfile.model_rebuild()
 ResearchGatePublication.model_rebuild()
+ResearchInteraction.model_rebuild()
 ResearchLink.model_rebuild()
 ResearchSiteMap.model_rebuild()
 ResourceSharingRecommendation.model_rebuild()
 ResponseAnalysis.model_rebuild()
 RetroGameplayPattern.model_rebuild()
-RomaniaHealthGuidance.model_rebuild()
-RomaniaStatute.model_rebuild()
-RomaniaSubjectCurriculum.model_rebuild()
+RoiPoliticalAccountabilityDossier.model_rebuild()
+RoyalNavyDoctrinePublication.model_rebuild()
 RubricDescriptor.model_rebuild()
 RubricScore.model_rebuild()
-SCSubjectSpec.model_rebuild()
 SOLASCourse.model_rebuild()
+SQAExamPaper.model_rebuild()
+SQAExamQuestion.model_rebuild()
+SQAMarkingInstructions.model_rebuild()
 SamildanachOfLugh.model_rebuild()
 ScaleTier.model_rebuild()
 ScotlandAssessmentObjective.model_rebuild()
+ScotlandCfECurriculumSpec.model_rebuild()
+ScotlandCfEExperienceAndOutcome.model_rebuild()
 ScotlandEducationDocument.model_rebuild()
+ScotlandGMECurriculumSpec.model_rebuild()
 ScotlandLawDocument.model_rebuild()
 ScotlandMedicineDocument.model_rebuild()
+ScotlandScotsLanguageSpec.model_rebuild()
 ScotlandSyllabusSpec.model_rebuild()
 ScotlandTopic.model_rebuild()
-ScottishGaelicOverlay.model_rebuild()
+ScottishPoliticalAccountabilityDossier.model_rebuild()
 ScrapingSession.model_rebuild()
 ScriptStep.model_rebuild()
 SearchFilter.model_rebuild()
 SearchResult.model_rebuild()
 SearchTelemetry.model_rebuild()
-SerbiaHealthGuidance.model_rebuild()
-SerbiaStatute.model_rebuild()
-SerbiaSubjectCurriculum.model_rebuild()
 SevenPigsOfEasmal.model_rebuild()
 SiteAnalysis.model_rebuild()
 Skill.model_rebuild()
 SkillAssessment.model_rebuild()
 SkillCategoryCv.model_rebuild()
 SkillExtractionResult.model_rebuild()
-SlovakiaHealthGuidance.model_rebuild()
-SlovakiaStatute.model_rebuild()
-SlovakiaSubjectCurriculum.model_rebuild()
-SloveniaHealthGuidance.model_rebuild()
-SloveniaStatute.model_rebuild()
-SloveniaSubjectCurriculum.model_rebuild()
+SkillRibbon.model_rebuild()
+SocialHandle.model_rebuild()
 SocialLink.model_rebuild()
 SoftwareFingerprint.model_rebuild()
 SolutionStep.model_rebuild()
-SoundChange.model_rebuild()
-SouthAfricaEducationDocument.model_rebuild()
-SouthAfricaLawDocument.model_rebuild()
-SouthAfricaMedicineDocument.model_rebuild()
-SpainEducationDocument.model_rebuild()
-SpainLawDocument.model_rebuild()
-SpainMedicineDocument.model_rebuild()
+SourcePalette.model_rebuild()
+SourcePolicy.model_rebuild()
 Speaker.model_rebuild()
 SpeakerLineup.model_rebuild()
 SpeakerTurn.model_rebuild()
@@ -10163,8 +8783,10 @@ StatisticRecord.model_rebuild()
 StatisticalProcedureRecord.model_rebuild()
 StatisticsQuery.model_rebuild()
 StatuteReference.model_rebuild()
+StopAndSearchRecord.model_rebuild()
 StoryEvent.model_rebuild()
 StoryExtraction.model_rebuild()
+StroomLog.model_rebuild()
 StudentAnswerScript.model_rebuild()
 StudentFeedback.model_rebuild()
 StudentTranscriptRow.model_rebuild()
@@ -10189,16 +8811,8 @@ SubjectRegistryRow.model_rebuild()
 SubjectRubric.model_rebuild()
 SubjectSlug.model_rebuild()
 SupernaturalEntity.model_rebuild()
-SwedenHealthGuidance.model_rebuild()
-SwedenStatute.model_rebuild()
-SwedenSubjectCurriculum.model_rebuild()
-SwitzerlandHealthGuidance.model_rebuild()
-SwitzerlandStatute.model_rebuild()
-SwitzerlandSubjectCurriculum.model_rebuild()
 SwordOfCaladbolg.model_rebuild()
-SyllabusLevel.model_rebuild()
-SyllabusStructure.model_rebuild()
-SyllabusTopic.model_rebuild()
+TRLAssessment.model_rebuild()
 TU.model_rebuild()
 TableElement.model_rebuild()
 TaleSummary.model_rebuild()
@@ -10225,6 +8839,7 @@ TheoremRecord.model_rebuild()
 ThreeApplesOfHesperides.model_rebuild()
 TimelineEvent.model_rebuild()
 TopicDistribution.model_rebuild()
+TopicMapping.model_rebuild()
 TranscriptQualityAudit.model_rebuild()
 TranscriptionSegment.model_rebuild()
 Transferability.model_rebuild()
@@ -10234,20 +8849,12 @@ TrendAnalysis.model_rebuild()
 TrendPoint.model_rebuild()
 Triple.model_rebuild()
 TriplesResult.model_rebuild()
-TurkeyHealthGuidance.model_rebuild()
-TurkeyStatute.model_rebuild()
-TurkeySubjectCurriculum.model_rebuild()
 UIComponentSuggestion.model_rebuild()
 UKExamSection.model_rebuild()
 UKQualificationSpec.model_rebuild()
 UKQuestion.model_rebuild()
-US_US_CAEducationDocument.model_rebuild()
-US_US_CALawDocument.model_rebuild()
-US_US_CAMedicineDocument.model_rebuild()
 UiIndicator.model_rebuild()
 UkraineEducationDocument.model_rebuild()
-UkraineLawDocument.model_rebuild()
-UkraineMedicineDocument.model_rebuild()
 UnifiedSourceRecord.model_rebuild()
 University.model_rebuild()
 UniversityOfGalwayArtifact.model_rebuild()
@@ -10267,9 +8874,6 @@ UoGTopic.model_rebuild()
 UsageExample.model_rebuild()
 VSOPattern.model_rebuild()
 ValidationFinding.model_rebuild()
-VenezuelaEducationDocument.model_rebuild()
-VenezuelaLawDocument.model_rebuild()
-VenezuelaMedicineDocument.model_rebuild()
 VerbConjugation.model_rebuild()
 VerbForm.model_rebuild()
 VerificationSummary.model_rebuild()
@@ -10283,14 +8887,14 @@ VocabularyNotePlayer.model_rebuild()
 VocabularyProgress.model_rebuild()
 VocabularySet.model_rebuild()
 VolumeSummary.model_rebuild()
-WLSubjectSpec.model_rebuild()
 WalesAssessmentObjective.model_rebuild()
+WalesCfWSpec.model_rebuild()
 WalesEducationDocument.model_rebuild()
 WalesLawDocument.model_rebuild()
 WalesMedicineDocument.model_rebuild()
 WalesSyllabusSpec.model_rebuild()
 WalesTopic.model_rebuild()
-WelshMediumOverlay.model_rebuild()
+WelshLondonPoliticalAccountabilityDossier.model_rebuild()
 WheelOfTimeMediaDescriptor.model_rebuild()
 WheelOfTimeNarrativeBeat.model_rebuild()
 WheelOfTimePowerEvent.model_rebuild()
@@ -10299,6 +8903,8 @@ WheelOfTimeTransferability.model_rebuild()
 WheelOfTimeVfxVocabulary.model_rebuild()
 WheelOfTimeVisualGrammar.model_rebuild()
 WhelpOfIoruaidh.model_rebuild()
+WikipediaArchives.model_rebuild()
+Word.model_rebuild()
 WorkedSolution.model_rebuild()
 WorksheetAnswers.model_rebuild()
 WorksheetQuestion.model_rebuild()

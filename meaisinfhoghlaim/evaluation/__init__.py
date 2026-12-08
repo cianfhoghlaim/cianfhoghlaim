@@ -5,7 +5,7 @@ the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 1).
 
 Provides:
   - RAGAS evaluation harnesses for the BIEP v2 4-path ensemble
-    (`ragas_biiep_ensemble.py`)
+    (`ragas_biep_ensemble.py`)
   - The canonical 4-metric RAGAS scorer (`ragas_metrics.py`)
   - Per-(jurisdiction, stage, subject) eval runner (`per_subject_runner.py`)
   - Per-cohort golden baseline store (`golden_baselines.py`)
@@ -13,7 +13,7 @@ Provides:
   - Operator-facing CLI (`cli.py`)
   - OCR evaluation harness (`compare.py`)
 
-All harnesses log to the canonical MLflow experiment `biiep_v3`.
+All harnesses log to the canonical MLflow experiment `biep_v3`.
 """
 
 # Re-exports for the per-subject RAGAS eval workflow (Plan 1)

@@ -15,9 +15,9 @@ the cianfhoghlaim openspec archive).
   `/tmp/preflight-reports/arm-oci/<utc-ts>.md` path.
 
 ```
-git -C kings_college_galway/bonneagar add komodo/procedures/deploy-agent-platform-cluster-arm1-oci.toml
-git -C kings_college_galway/bonneagar commit -m "fix(komodo): hard-gate preflight:arm-oci with require_success=true + versioned report path"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add komodo/procedures/deploy-agent-platform-cluster-arm1-oci.toml
+git -C cianfhoghlaim/bonneagar commit -m "fix(komodo): hard-gate preflight:arm-oci with require_success=true + versioned report path"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

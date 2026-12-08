@@ -2,7 +2,7 @@
 
 ## Phase 1: Audit confirm zero callers
 
-- [x] `grep -r "b\.IdentifyCognates\|b\.ExtractMorphology\|b\.ExtractVerbConjugation\|b\.ExtractProfileFromCV\|b\.ExtractProfileFromGitHubReadme\|b\.ExtractMusicProfile\|b\.ExtractGameProject\|b\.ExtractCelticEntities\|b\.ExtractHiddenHeritagesTale" /Users/cianmacandeisigh/dev/kings_college_galway/` returns 0 hits
+- [x] `grep -r "b\.IdentifyCognates\|b\.ExtractMorphology\|b\.ExtractVerbConjugation\|b\.ExtractProfileFromCV\|b\.ExtractProfileFromGitHubReadme\|b\.ExtractMusicProfile\|b\.ExtractGameProject\|b\.ExtractCelticEntities\|b\.ExtractHiddenHeritagesTale" /Users/cianmacandeisigh/dev/cianfhoghlaim/` returns 0 hits
 
 ## Phase 2: Add ARCHIVED header to each of the 6 files
 

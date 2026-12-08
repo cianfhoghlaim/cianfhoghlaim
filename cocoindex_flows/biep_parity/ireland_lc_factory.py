@@ -140,7 +140,7 @@ def _build_process_fn(subject: LCSubjectConfig, language: str, ChunkClass):
 def _build_app_main(subject: LCSubjectConfig, language: str, ChunkClass, process_fn):
     """Build the per-subject app_main entry."""
     table_name = (
-        f"cianhoghlaim.ireland.leaving_cycle.{subject.slug}"
+        f"cianfhoghlaim.ireland.leaving_cycle.{subject.slug}"
         f".untiered_{language}_chunks"
     )
     source_dir = pathlib.Path(

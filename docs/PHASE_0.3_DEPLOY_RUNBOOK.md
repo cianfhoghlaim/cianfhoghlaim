@@ -25,7 +25,7 @@ ssh cianmacandeisigh@bunchloch.local
 ## Step 2 — Sync the latest infra branch
 
 ```bash
-cd /Users/cianmacandeisigh/dev/kings_college_galway    # or wherever the monorepo lives on bunchloch
+cd /Users/cianmacandeisigh/dev/cianfhoghlaim    # or wherever the monorepo lives on bunchloch
 git fetch origin
 git checkout infra/pangolin-newt-infisical-upgrade-2026-06-28
 git pull --ff-only

@@ -199,7 +199,7 @@ and gives downstream agents one stable discriminated `LCSyllabus`
 return shape.
 
 *(Consolidates the 1 ADDED Requirement from
-`2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1`.)*
+`2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1`.)*
 
 #### Scenario: 6 per-subject DLT sources + 6 qpack BAMLs + 1 unified BAML extractor + 6 defs YAMLs exist
 
@@ -458,7 +458,7 @@ ingestion defs YAMLs at
 `orchestration/defs/2_materials/grading/<subject>.yaml`.
 
 *(Consolidates the 1 ADDED Requirement from
-`2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1`.)*
+`2026-07-16-biep-v1-lc-per-subject-marking-grading-v1`.)*
 
 #### Scenario: 12 per-subject BAML files exist for the 6 BIEP v1 LC subjects
 
@@ -520,11 +520,11 @@ ingestion defs YAMLs at
 | **R0** | *(pre-existing)* | Phase 0 foundation — 6 Irish LC subjects end-to-end |
 | **R1** | `2026-07-10-wire-english-lc5-and-resolve-ie-duplicates-v1` | Phase 1.1 English lc5 filesystem wiring + duplicate cleanup (2 ADDEDs combined) |
 | **R2** | `2026-07-13-biep-v1-phase-1-1-english-wiring-v1` | Phase 1.1 verification gates (4 gates: LC6_SUBJECTS, LC_PDF_KIND_REGISTRY, lc5_english_* assets, english.yaml) |
-| **R3** | `2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1` | Phase 1.4 BIEP 6-subject foundation (per-subject NCCA syllabus ingestion + unified BAML extractor) |
+| **R3** | `2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1` | Phase 1.4 BIEP 6-subject foundation (per-subject NCCA syllabus ingestion + unified BAML extractor) |
 | **R4** | `2026-07-13-baml-final-cleanup-v1` + `2026-07-13-fix-baml-50-out-of-scope-errors-v1` | Phase 4-5 BAML fix (MarkingPoint classes + v0.212+ canonical syntax in lc_extraction; 2 ADDEDs combined) |
 | **R5** | `2026-07-13-biep-v1-phases-6-7-unblock-v1` (Phase 6 part) | Phase 6 — 6 per-subject marimo notebooks |
 | **R6** | `2026-07-13-biep-v1-phases-6-7-unblock-v1` (Phase 7 part) | Phase 7 — Daily MotherDuck lc_pdf_sync_flight |
-| **R7** | `2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1` | BIEP 6-subject marking + interactive grading |
+| **R7** | `2026-07-16-biep-v1-lc-per-subject-marking-grading-v1` | BIEP 6-subject marking + interactive grading |
 
 **Summary**: 9 ADDED Requirements from 7 source changes consolidated
 into 8 R-groups (R0–R7).

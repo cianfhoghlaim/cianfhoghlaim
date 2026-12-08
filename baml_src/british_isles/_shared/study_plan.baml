@@ -108,7 +108,7 @@ class StudyPlan {
 // ============================================================================
 // The canonical study plan generator
 //
-// New BAML functions MUST declare `client "Primary"` per the v5 model
+// New BAML functions MUST declare `client Primary` per the v5 model
 // priority change (2026-08-31-baml-primary-alias-and-fallback-v1).
 // The fallback chain (Primary -> UnslothGemma4 -> VertexGemini35Flash)
 // is inherited from the Primary client definition in clients.baml.

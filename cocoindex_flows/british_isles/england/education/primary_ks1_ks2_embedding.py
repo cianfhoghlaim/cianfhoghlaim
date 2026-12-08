@@ -1,0 +1,17 @@
+"""England DfE EYFS & Primary KS1-KS2 National Curriculum — CocoIndex 1.3.1 + LanceDB 0.42.1 Hybrid Vector/BM25 App."""
+from __future__ import annotations
+
+from cocoindex_flows.british_isles._education_factory import BIEducationFlowSpec, build_bi_education_app
+
+SPEC = BIEducationFlowSpec(
+    app_name="eng_primary_ks1_ks2_embedding",
+    subnation_dir="england",
+    subnation_slug="eng",
+    phase="primary",
+    language="en",
+    description="England DfE EYFS & Primary KS1-KS2 National Curriculum",
+)
+app = build_bi_education_app(SPEC)
+eng_primary_ks1_ks2_embedding = app
+
+__all__ = ["SPEC", "app", "eng_primary_ks1_ks2_embedding"]

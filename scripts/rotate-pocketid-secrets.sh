@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rotate-pocketid-secrets.sh — Cron job for the bons-iac OIDC client secret rotation.
-# Run via cron: 0 3 1 */3 * * /Users/cianmacadeisigh/dev/kings_college_galway/scripts/rotate-pocketid-secrets.sh
+# Run via cron: 0 3 1 */3 * * /Users/cianmacadeisigh/dev/cianfhoghlaim/scripts/rotate-pocketid-secrets.sh
 #   (every 3 months, 3am)
 #
 # What this does:

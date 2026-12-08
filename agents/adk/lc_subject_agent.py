@@ -5,7 +5,7 @@ per the 2026-08-26-mega-3a-baml-and-adk-v1 change (Phase 7: ADK Agent Adoption).
 
 Uses the `BAMLFunctionTool` helper (from the 2026-08-18-mega-3-fast-follow-v1
 change) to wrap the 14 LC-subject BAML functions. Each agent
-construction site has a `model_alias="minimax"` (the canonical
+construction site has a `model_alias=None` (the canonical
 LiteLLM gateway per the centralized-model-registry spec).
 
 The 14 LC subjects covered: mathematics, applied_mathematics, chemistry,
@@ -51,7 +51,7 @@ lc_subject_agent = make_litellm_agent(
         "marking schemes, cross-linguistic concepts (EN ↔ GA), and "
         "syllabus diagrams for the 14 NCCA LC subjects."
     ),
-    model_alias="minimax",
+    model_alias=None,
     temperature=0.3,
     max_output_tokens=8192,
     instruction=(

@@ -10,7 +10,7 @@ export) and gaois_combined_source() (logainm.ie/ainm.ie/tearma.ie
 combined via the GAOIS research-group APIs).
 
 This also required fixing dlt_sources/language/__init__.py, which
-imported from a package (dlt_sources.british_isles.ireland.culture) that
+imported from a package (dlt_sources.british_isles.republic_of_ireland.culture) that
 does not exist anywhere in the repo — a dormant, repo-wide-breaking bug
 (the entire dlt_sources.language package, all 19 sources, was
 unimportable) predating this session, unrelated to but discovered while

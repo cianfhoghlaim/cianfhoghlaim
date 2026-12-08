@@ -23,6 +23,23 @@ Reference: openspec/changes/2026-07-20-biep-v2-junior-cycle-extraction-v1/
 """
 
 from __future__ import annotations
+from dataclasses import dataclass
+
+@dataclass
+class JCChunk:
+    chunk_id: str
+    subject: str
+    year: int
+    language: str
+    topic: str
+    strand: str
+    learning_outcome_id: str
+    learning_outcome_text: str
+    source_pdf: str
+    content_hash: str
+    chunk_text: str
+    embedding: Any = None
+
 
 import os
 import pathlib

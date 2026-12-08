@@ -4,9 +4,9 @@ Phase 4 of the 2026-09-01-cianfhoghlaim-nua-biep-ncce-showcase-v1 change
 (Phase 4 of the cianfhoghlaim-nua v6 era plan). The OSS-first version
 of the gemini_hackathon lift.
 
-Walks the 5 NCCE artefacts at ``data/bi_ep/syllabi_raw/uk_ncce/curriculum/``
+Walks the 5 NCCE artefacts at ``data/biep/syllabi_raw/uk_ncce/curriculum/``
 and writes grid-aware Markdown output to
-``data/bi_ep/syllabi_md/uk_ncce/`` — preserving the row × column
+``data/biep/syllabi_md/uk_ncce/`` — preserving the row × column
 structure of the learning-graph PDFs as Markdown tables.
 
 Run::

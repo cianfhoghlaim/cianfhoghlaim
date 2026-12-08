@@ -403,7 +403,7 @@ non-archived changes that have already shipped):
 |:--|:--|:--|
 | `2026-07-14-cianfhoghlaim-marimo-dashboards-v1` | "11 BIEP notebooks" (refers to `04_biep_motherduck/` count, which IS accurate; the 10 v1 dashboards claim is also accurate) | spec.md Scenario 1 + Scenario 3 |
 | `2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1` | "Existing 15+10=25 notebooks still AST-parse" | spec.md line 119-127 |
-| `2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1` | "Existing 30+10+10=50 notebooks still AST-parse" | spec.md line 104-118 |
+| `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1` | "Existing 30+10+10=50 notebooks still AST-parse" | spec.md line 104-118 |
 | `2026-07-12-baml-cocoindex-tutorials-v1` | "5 new BAML tutorials" (the 5 EN tutorials; the 5 GA siblings came from `2026-07-13-baml-cocoindex-tutorials-ga-v1`) | spec.md line 7-40 |
 
 #### Scenario: `ls` returns the canonical on-disk count
@@ -449,12 +449,12 @@ Each dashboard uses the canonical
 - **WHEN** the operator runs `grep -l "build_biep_v3_dashboard" notebooks/*.py`
 - **THEN** the output includes all 4 stage dashboards + the 7 tier dashboards
 
-### Requirement: biiep_v3_dashboard_v2 collapse
+### Requirement: biep_v3_dashboard_v2 collapse
 
 The system SHALL collapse the 7 tier dashboards into 1 canonical helper
 + 7 thin wrappers (per Phase 2).
 
-The helper is at `notebooks/_shared/biiep_v3_dashboard_v2.py` and
+The helper is at `notebooks/_shared/biep_v3_dashboard_v2.py` and
 exposes `build_biep_v3_dashboard(jurisdiction=..., milestone=...)`.
 
 #### Scenario: All 7 tier dashboards use the canonical helper

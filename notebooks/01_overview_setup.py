@@ -252,9 +252,9 @@ def _step_biep_v3_intro(mo):
 
     Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
     """
-    from notebooks._shared.area_shims.leaving_cert import biiep_v3_overview
+    from notebooks._shared.area_shims.leaving_cert import biep_v3_overview
     mo.md(
-        biiep_v3_overview("all")
+        biep_v3_overview("all")
         + "\n\n## 5 jurisdiction dashboards (operator consoles)\n\n"
         + "- **`notebooks/19_ireland_pipeline_dashboard.py`** 🇮🇪 — Ireland LC + JC "
         + "(100 cohorts = 12 LC + 88 JC)\n"
@@ -272,7 +272,7 @@ def _step_biep_v3_intro(mo):
         + "- **`notebooks/10_biep_pipeline_lakehouse_04_cocoindex_embedding_coverage.py`** 🧠 — "
         + "the 372+ CocoIndex v1 Apps catalog\n"
     )
-    return (biiep_v3_overview,)
+    return (biep_v3_overview,)
 
 
 @app.cell

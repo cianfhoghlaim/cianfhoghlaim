@@ -1,0 +1,13 @@
+[project]
+name = "cianfhoghlaim-model-registry"
+version = "0.4.0"
+description = "Canonical 3-tier Gemini -> Vertex AI -> Unsloth Studio Gemma 4 model registry bridge package for cianfhoghlaim and sruth/* flows."
+requires-python = ">=3.13,<3.15"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cianfhoghlaim"]

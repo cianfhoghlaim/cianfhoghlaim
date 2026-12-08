@@ -28,7 +28,7 @@ Cianfhoghlaim conventions used:
 - 5-layer Dagster group_name convention
   (``5_agent_ops_lakehouse_w4_maintenance``).
 - Asset-only (no jobs; the assets run on the canonical nightly cron
-  at ``orchestration/automation/biiep_scheduling.py:NIGHTLY_AUDIT_CRON``).
+  at ``orchestration/automation/biep_scheduling.py:NIGHTLY_AUDIT_CRON``).
 - The SQL strings are pure-string helpers in
   ``dlt_sources.destinations.ducklake`` — the asset owns the
   open-connection + execute flow + the ``MaterializeResult``

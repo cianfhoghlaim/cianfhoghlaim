@@ -5,7 +5,7 @@
 The Dagster 5-layer component architecture SHALL provide a BIEP v3
 2-axis `MultiPartitionsDefinition` for the BIEP v3 jurisdiction pipeline
 assets (defined in `orchestration/partitions_v2.py:39-64` as
-`biiep_v3_scope_year_partition`):
+`biep_v3_scope_year_partition`):
 
 ```text
 {
@@ -58,7 +58,7 @@ qualification_level, language)` SHALL build the canonical 6-token shape:
 
 The `CelticAgentOpsComponent` SHALL provide daily Declarative Automation
 (`AutomationCondition.cron(...)`) for each of the 4 BIEP v3 jurisdiction
-pipelines, defined in `orchestration/automation/biiep_daily_automation.py`:
+pipelines, defined in `orchestration/automation/biep_daily_automation.py`:
 
 - `ireland_leaving_cycle_documents_ingested` — `AutomationCondition.cron("@daily")` at 02:00 UTC
 - `ireland_junior_cycle_documents_ingested` — `AutomationCondition.cron("@daily")` at 02:30 UTC
@@ -66,7 +66,7 @@ pipelines, defined in `orchestration/automation/biiep_daily_automation.py`:
 - `england_gcse_documents_ingested` — `AutomationCondition.cron("@daily")` at 03:30 UTC
 
 The 6-hour `ScheduleDefinition` at
-`orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.py:126-132`
+`orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.py:126-132`
 SHALL be retired in favour of the per-milisdiction daily automation.
 
 #### Scenario: Ireland LC daily automation fires at 02:00 UTC
@@ -87,4 +87,4 @@ SHALL be retired in favour of the per-milisdiction daily automation.
 - **AND** the asset check `england_a_level_extractions_ragas_check` MUST
   pass with `ragas_score >= 0.70`
 - **AND** an alert is posted to the `#kcg-biep-v3` Slack channel via the
-  `biiep_daily_automation` post-hook
+  `biep_daily_automation` post-hook

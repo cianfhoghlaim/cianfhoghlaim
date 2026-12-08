@@ -19,8 +19,8 @@ syllabus and monthly for more regular types like government circulars."
 
 ## Replaces
 
-The legacy 6-hour `biiep_ocr_ensemble_schedule` at
-`orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.py:128`
+The legacy 6-hour `biep_ocr_ensemble_schedule` at
+`orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.py:128`
 is retired in favour of the BIEP v3 yearly condition.
 
 The legacy daily crons at:
@@ -146,7 +146,7 @@ def make_eager_automation() -> AutomationCondition:
 # -----------------------------------------------------------------------------
 # Per-milestone yearly factories (for backward-compat with the
 # `make_ireland_lc_daily_automation()` naming in
-# `orchestration/automation/biiep_daily_automation.py`)
+# `orchestration/automation/biep_daily_automation.py`)
 # -----------------------------------------------------------------------------
 
 

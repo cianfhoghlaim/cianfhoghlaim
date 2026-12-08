@@ -9,7 +9,7 @@
 
 ## 1. Push infrastructure history to cianfhoghlaim/bonneagar
 
-- [x] Clone kings_college_galway locally to a fresh clone
+- [x] Clone cianfhoghlaim locally to a fresh clone
 - [x] Install `git-filter-repo` via `uv tool install`
 - [x] Run `git filter-repo --path infrastructure/ --strip-blobs-bigger-than 5M --replace-text <expressions> --path-rename infrastructure/:` to extract infrastructure history
 - [x] Add standalone `README.md` and `AGENTS.md` to the new repo
@@ -24,7 +24,7 @@
 
 ## 3. Rename repo
 
-- [x] User renamed `kings_college_galway` → `cianfhoghlaim` on GitHub
+- [x] User renamed `cianfhoghlaim` → `cianfhoghlaim` on GitHub
 - [x] Update local `origin` URL to `https://github.com/cianfhoghlaim/cianfhoghlaim.git`
 - [x] Update `LICENSE.md` to reference the sibling repos
 

@@ -40,7 +40,7 @@ from dagster import (
     define_asset_job,
 )
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
     make_nightly_audit_automation,
 )
@@ -109,9 +109,9 @@ SCOTLAND_SUBJECTS: tuple[str, ...] = (
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def scotland_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def scotland_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all Scotland cohorts (150 rows)."""
-    from dlt_sources.education.scotland.british_isles.education.scotland_jurisdiction_pipeline import (
+    from dlt_sources.british_isles.scotland.education.scotland_jurisdiction_pipeline import (
         scotland_jurisdiction_pipeline,
     )
 
@@ -141,7 +141,7 @@ def scotland_documents_ingested(context: AssetExecutionContext) -> dict[str, Any
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def scotland_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def scotland_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for all Scotland cohorts.
 
     Phase 11 replaces the Phase 9 ``getattr(b, baml_fn_name, None)``
@@ -203,7 +203,7 @@ def scotland_extractions(context: AssetExecutionContext) -> dict[str, Any]:
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def scotland_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def scotland_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all Scotland cohorts."""
     context.log.info(
         "scotland_embeddings: 50 Scotland cohorts to embed"

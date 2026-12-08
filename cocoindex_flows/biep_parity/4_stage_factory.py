@@ -25,11 +25,11 @@ are exposed as CocoIndex `@coco.fn` operations.
 
 Each App:
 - Reads from the canonical BIEP v3 DuckLake namespace
-  `cianhoghlaim.education.<stage>.<board>.<subject>.voted_canonical`
+  `cianfhoghlaim.education.<stage>.<board>.<subject>.voted_canonical`
 - Calls `b.Extract<Stage><Subject>(...)` for extraction
 - Embeds via the canonical BAAI/bge-m3 1024-d embedder
 - Writes to the canonical BIEP v3 LanceDB table
-  `cianhoghlaim.<stage>.<board>.<subject>_<lang>_chunks`
+  `cianfhoghlaim.<stage>.<board>.<subject>_<lang>_chunks`
 
 Conforms to R1–R4 (imports shared_lifespan + LANCE_DB + EMBEDDER).
 
@@ -51,7 +51,7 @@ from cocoindex.resources.id import IdGenerator
 from cocoindex.ops.text import RecursiveSplitter
 from numpy.typing import NDArray
 
-from ..._shared._lifespan import (
+from cocoindex_flows._shared._lifespan import (
     EMBEDDER,
     LANCE_DB,
     shared_lifespan,

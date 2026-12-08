@@ -30,14 +30,16 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 
 Jurisdiction = Literal[
-    "ireland", "england", "scotland", "wales",
+    "republic_of_ireland", "ireland", "england", "scotland", "wales",
     "northern_ireland", "jersey", "guernsey", "isle_of_man",
 ]
 
 EducationalStage = Literal[
-    "primary", "junior_cycle", "senior_cycle", "leaving_certificate",
-    "gcse", "as_level", "a_level", "national_5", "higher", "advanced_higher",
-    "foundation",
+    "early_years", "primary", "ks1", "ks2", "ks3", "junior_cycle",
+    "senior_cycle", "leaving_certificate", "gcse", "as_level", "a_level",
+    "cfe_early_second_primary", "cfe_third_fourth_bge",
+    "national_3", "national_4", "national_5", "higher", "advanced_higher",
+    "cfw_progression", "foundation",
 ]
 
 AwardingBody = Literal[
@@ -49,7 +51,7 @@ QualificationLevel = Literal[
     "untiered", "year_1", "year_2", "year_3", "ty",
 ]
 
-Language = Literal["en", "ga", "cy", "gd", "gv"]
+Language = Literal["en", "ga", "cy", "gd", "gv", "sco", "uls", "kw", "nrf"]
 
 # The canonical BIEP v3 registry schema.
 # Defaults to `{DEFAULT_SUBJECTS_TABLE}` (MotherDuck

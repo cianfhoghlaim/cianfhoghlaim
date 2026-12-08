@@ -14,7 +14,7 @@ The v4 cianfhoghlaim consolidation (`openspec/changes/archive/2026-06-28-2026-06
 
 5. **`meaisinfhoghlaim/` is a stale partial-migration snapshot.** It holds 22 loose `.py` files at the top level that were never redistributed to their canonical v4 homes (`ocr/_meaisinfhoghlaim_src/`, `pipelines/process/_meaisinfhoghlaim_pipelines/`, `core/{evaluation,quality,alignment,ml_training}/`). Six top-level files import from the deleted `sruth.*` namespace. `evaluation/compare.py:25` imports `from cianfhoghlaim.ocr.models.registry import (...)` — a path that does not exist.
 
-The platform's **distinct focus** is now `cocoindex + dagster + dlt + meaisínfhoghlaim pipelines`. This change consolidates the pyproject, mise, and import surface around that focus and sets the stage for the upcoming **`/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/web/` rewrite** (a separate follow-on change `rewrite-cyanfhoghlaim-web-v1`).
+The platform's **distinct focus** is now `cocoindex + dagster + dlt + meaisínfhoghlaim pipelines`. This change consolidates the pyproject, mise, and import surface around that focus and sets the stage for the upcoming **`/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/web/` rewrite** (a separate follow-on change `rewrite-cyanfhoghlaim-web-v1`).
 
 ## What
 

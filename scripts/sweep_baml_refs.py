@@ -119,7 +119,7 @@ def main() -> None:
     files_changed = 0
 
     for relpath in CONSUMER_FILES:
-        path = Path("/Users/cianmacandeisigh/dev/kings_college_galway") / relpath
+        path = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim") / relpath
         if not path.exists():
             print(f"[SKIP] {relpath} (does not exist)")
             continue

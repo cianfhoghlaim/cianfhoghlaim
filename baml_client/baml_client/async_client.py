@@ -157,21 +157,6 @@ class BamlAsyncClient:
                 "player_response": player_response,"expected_response": expected_response,"context": context,"language": language,"skill_being_tested": skill_being_tested,
             })
             return typing.cast(types.ResponseAnalysis, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def AnalyzeSentence(self, sentence: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.LinguisticToken"]:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.AnalyzeSentence(sentence=sentence,language=language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="AnalyzeSentence", args={
-                "sentence": sentence,"language": language,
-            })
-            return typing.cast(typing.List["types.LinguisticToken"], __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def AnalyzeTrend(self, metric_name: str,nation: str,historical_data: typing.List["types.TrendPoint"],
         baml_options: BamlCallOptions = {},
     ) -> types.TrendAnalysis:
@@ -322,51 +307,6 @@ class BamlAsyncClient:
                 "text": text,
             })
             return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ChemistryWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryWebExamPaperDiscussionResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ChemistryWebExamPaperDiscussion(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,question_text=question_text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ChemistryWebExamPaperDiscussion", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-            })
-            return typing.cast(types.ChemistryWebExamPaperDiscussionResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ChemistryWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryWebMarkingSchemeExplanationResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ChemistryWebMarkingSchemeExplanation(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ChemistryWebMarkingSchemeExplanation", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-            })
-            return typing.cast(types.ChemistryWebMarkingSchemeExplanationResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ChemistryWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ChemistryLevel,language: types.ChemistryLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryWebStudyPlanResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ChemistryWebStudyPlan(subject=subject,weeks_until_exam=weeks_until_exam,target_level=target_level,language=language,focus_topics=focus_topics,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ChemistryWebStudyPlan", args={
-                "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-            })
-            return typing.cast(types.ChemistryWebStudyPlanResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ClassifyCircular(self, pdf_text: str,url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.LCCircularDepartment:
@@ -517,21 +457,6 @@ class BamlAsyncClient:
                 "topic_query": topic_query,"scope": scope,
             })
             return typing.cast(types.CelticCurriculumComparison, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def CompareCelticVocabulary(self, text: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.CognatePair"]:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.CompareCelticVocabulary(text=text,language_a=language_a,language_b=language_b,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="CompareCelticVocabulary", args={
-                "text": text,"language_a": language_a,"language_b": language_b,
-            })
-            return typing.cast(typing.List["types.CognatePair"], __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def CompareCurricula(self, specs: typing.List["types.CrossNationCurriculumSpec"],subject: str,
         baml_options: BamlCallOptions = {},
     ) -> types.CrossNationComparison:
@@ -592,51 +517,6 @@ class BamlAsyncClient:
                 "document_id": document_id,"model_results": model_results,
             })
             return typing.cast(types.ModelComparisonResult, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ComputerScienceWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceWebExamPaperDiscussionResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ComputerScienceWebExamPaperDiscussion(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,question_text=question_text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ComputerScienceWebExamPaperDiscussion", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-            })
-            return typing.cast(types.ComputerScienceWebExamPaperDiscussionResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ComputerScienceWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceWebMarkingSchemeExplanationResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ComputerScienceWebMarkingSchemeExplanation(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ComputerScienceWebMarkingSchemeExplanation", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-            })
-            return typing.cast(types.ComputerScienceWebMarkingSchemeExplanationResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ComputerScienceWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ComputerScienceLevel,language: types.ComputerScienceLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceWebStudyPlanResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ComputerScienceWebStudyPlan(subject=subject,weeks_until_exam=weeks_until_exam,target_level=target_level,language=language,focus_topics=focus_topics,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ComputerScienceWebStudyPlan", args={
-                "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-            })
-            return typing.cast(types.ComputerScienceWebStudyPlanResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def CondenseToCriticalInfo(self, raw_markdown: str,goal: str,max_output_bytes: int,
         baml_options: BamlCallOptions = {},
     ) -> types.CondensedPage:
@@ -682,6 +562,21 @@ class BamlAsyncClient:
                 "term_text": term_text,"tearma_data": tearma_data,"logainm_glossary": logainm_glossary,
             })
             return typing.cast(types.BilingualPlaceTerm, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def DetectCurriculumChanges(self, before_text: str,after_text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> typing.List["types.ChangeEvent"]:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.DetectCurriculumChanges(before_text=before_text,after_text=after_text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="DetectCurriculumChanges", args={
+                "before_text": before_text,"after_text": after_text,"source_url": source_url,
+            })
+            return typing.cast(typing.List["types.ChangeEvent"], __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def DetectDocumentType(self, document: str,
         baml_options: BamlCallOptions = {},
     ) -> types.DocumentTypeIsles:
@@ -727,6 +622,21 @@ class BamlAsyncClient:
                 "language": language,
             })
             return typing.cast(typing.List["types.MutationTriggerPattern"], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def DomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> str:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.DomainExtractor(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="DomainExtractor", args={
+                "input": input,
+            })
+            return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def DomainExtractor_AmericanNationsLaw(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> str:
@@ -997,51 +907,6 @@ class BamlAsyncClient:
                 "text": text,
             })
             return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def EnglishWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EnglishWebExamPaperDiscussionResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.EnglishWebExamPaperDiscussion(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,question_text=question_text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="EnglishWebExamPaperDiscussion", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-            })
-            return typing.cast(types.EnglishWebExamPaperDiscussionResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def EnglishWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EnglishWebMarkingSchemeExplanationResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.EnglishWebMarkingSchemeExplanation(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="EnglishWebMarkingSchemeExplanation", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-            })
-            return typing.cast(types.EnglishWebMarkingSchemeExplanationResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def EnglishWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.EnglishLevel,language: types.EnglishLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> types.EnglishWebStudyPlanResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.EnglishWebStudyPlan(subject=subject,weeks_until_exam=weeks_until_exam,target_level=target_level,language=language,focus_topics=focus_topics,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="EnglishWebStudyPlan", args={
-                "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-            })
-            return typing.cast(types.EnglishWebStudyPlanResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def EnrichPlaceWithFolklore(self, place: types.LogainmPlace,duchas_data: str,
         baml_options: BamlCallOptions = {},
     ) -> types.LogainmDuchasLink:
@@ -1087,111 +952,6 @@ class BamlAsyncClient:
                 "responses": responses,"language": language,
             })
             return typing.cast(types.PlacementResult, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExplainChemistryMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryMarkingRationale:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExplainChemistryMarkingScheme(marking_scheme_id=marking_scheme_id,marking_scheme=marking_scheme,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExplainChemistryMarkingScheme", args={
-                "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-            })
-            return typing.cast(types.ChemistryMarkingRationale, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExplainComputerScienceMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceMarkingRationale:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExplainComputerScienceMarkingScheme(marking_scheme_id=marking_scheme_id,marking_scheme=marking_scheme,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExplainComputerScienceMarkingScheme", args={
-                "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-            })
-            return typing.cast(types.ComputerScienceMarkingRationale, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExplainEnglishMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> types.EnglishMarkingRationale:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExplainEnglishMarkingScheme(marking_scheme_id=marking_scheme_id,marking_scheme=marking_scheme,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExplainEnglishMarkingScheme", args={
-                "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-            })
-            return typing.cast(types.EnglishMarkingRationale, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExplainGaeilgeMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeMarkingRationale:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExplainGaeilgeMarkingScheme(marking_scheme_id=marking_scheme_id,marking_scheme=marking_scheme,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExplainGaeilgeMarkingScheme", args={
-                "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-            })
-            return typing.cast(types.GaeilgeMarkingRationale, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExplainGeographyMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeographyMarkingRationale:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExplainGeographyMarkingScheme(marking_scheme_id=marking_scheme_id,marking_scheme=marking_scheme,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExplainGeographyMarkingScheme", args={
-                "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-            })
-            return typing.cast(types.GeographyMarkingRationale, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExplainMathematicsMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsMarkingRationale:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExplainMathematicsMarkingScheme(marking_scheme_id=marking_scheme_id,marking_scheme=marking_scheme,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExplainMathematicsMarkingScheme", args={
-                "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-            })
-            return typing.cast(types.MathematicsMarkingRationale, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExplainSoundChanges(self, proto_form: str,modern_form: str,language: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.SoundChange"]:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExplainSoundChanges(proto_form=proto_form,modern_form=modern_form,language=language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExplainSoundChanges", args={
-                "proto_form": proto_form,"modern_form": modern_form,"language": language,
-            })
-            return typing.cast(typing.List["types.SoundChange"], __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractALevelCrossSubjectTopics(self, pdf_text: str,subject: types.ALevelSubjectSlug,
         baml_options: BamlCallOptions = {},
     ) -> types.ALevelCrossSubjectTopics:
@@ -1372,6 +1132,36 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"year": year,"level": level,
             })
             return typing.cast(types.LCMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractAdjacentContextFromPDF(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.AdjacentContext:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractAdjacentContextFromPDF(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAdjacentContextFromPDF", args={
+                "input": input,
+            })
+            return typing.cast(types.AdjacentContext, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractAdjacentContextFromWebPage(self, input: str,politician_name: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.AdjacentContext:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractAdjacentContextFromWebPage(input=input,politician_name=politician_name,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAdjacentContextFromWebPage", args={
+                "input": input,"politician_name": politician_name,
+            })
+            return typing.cast(types.AdjacentContext, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractAistearFramework(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> types.AistearDocument:
@@ -1447,51 +1237,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,
             })
             return typing.cast(types.AistearFramework, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAlbaniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AlbaniaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAlbaniaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAlbaniaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.AlbaniaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAlbaniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AlbaniaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAlbaniaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAlbaniaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.AlbaniaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAlbaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AlbaniaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAlbaniaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAlbaniaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.AlbaniaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractAllPdfMetadata(self, page_markdown: str,pdf_urls: typing.List[str],
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.DocumentMetadata"]:
@@ -1507,21 +1252,6 @@ class BamlAsyncClient:
                 "page_markdown": page_markdown,"pdf_urls": pdf_urls,
             })
             return typing.cast(typing.List["types.DocumentMetadata"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAmericasJurisdictionMetadata(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AmericasJurisdictionMetadata:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAmericasJurisdictionMetadata(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAmericasJurisdictionMetadata", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.AmericasJurisdictionMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractAnimationDescriptor(self, image: baml_py.Image,audio: typing.Optional[str],subtitle: typing.Optional[str],source_url: str,source_frame: int,work: str,language: str,evidence: str,
         baml_options: BamlCallOptions = {},
     ) -> types.AnimationMediaDescriptor:
@@ -1597,6 +1327,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"year": year,"level": level,
             })
             return typing.cast(types.LCMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractAssetPrompt(self, syllabus_topic: str,learning_outcome_text: str,palette_json: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.AssetPrompt:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractAssetPrompt(syllabus_topic=syllabus_topic,learning_outcome_text=learning_outcome_text,palette_json=palette_json,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAssetPrompt", args={
+                "syllabus_topic": syllabus_topic,"learning_outcome_text": learning_outcome_text,"palette_json": palette_json,
+            })
+            return typing.cast(types.AssetPrompt, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractAssignmentBrief(self, pdf_text: str,module_code: str,
         baml_options: BamlCallOptions = {},
     ) -> types.AssignmentBrief:
@@ -1612,96 +1357,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"module_code": module_code,
             })
             return typing.cast(types.AssignmentBrief, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAustraliaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AustraliaEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAustraliaEducationDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAustraliaEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.AustraliaEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAustraliaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AustraliaLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAustraliaLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAustraliaLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.AustraliaLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAustraliaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AustraliaMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAustraliaMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAustraliaMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.AustraliaMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAustriaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AustriaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAustriaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAustriaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.AustriaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAustriaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AustriaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAustriaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAustriaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.AustriaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractAustriaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.AustriaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractAustriaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractAustriaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.AustriaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractAward(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.Award"]:
@@ -1717,6 +1372,21 @@ class BamlAsyncClient:
                 "text": text,
             })
             return typing.cast(typing.List["types.Award"], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractBailoModel(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.BailoModel:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractBailoModel(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBailoModel", args={
+                "input": input,
+            })
+            return typing.cast(types.BailoModel, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractBaronyRecordings(self, page_content: str,barony_id: int,barony_name: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.CanuintRecording"]:
@@ -1732,51 +1402,6 @@ class BamlAsyncClient:
                 "page_content": page_content,"barony_id": barony_id,"barony_name": barony_name,
             })
             return typing.cast(typing.List["types.CanuintRecording"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBelgiumHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BelgiumHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBelgiumHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBelgiumHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.BelgiumHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBelgiumStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BelgiumStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBelgiumStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBelgiumStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.BelgiumStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBelgiumSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BelgiumSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBelgiumSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBelgiumSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.BelgiumSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractBilingualText(self, content: str,
         baml_options: BamlCallOptions = {},
     ) -> types.BilingualText:
@@ -1792,6 +1417,21 @@ class BamlAsyncClient:
                 "content": content,
             })
             return typing.cast(types.BilingualText, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractBiologyMarkingScheme(self, text: str,exam_year: int,level: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.IEBiologyMarkingScheme:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractBiologyMarkingScheme(text=text,exam_year=exam_year,level=level,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBiologyMarkingScheme", args={
+                "text": text,"exam_year": exam_year,"level": level,
+            })
+            return typing.cast(types.IEBiologyMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractBlogPostMetadata(self, content: str,url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.BlogPostMetadata:
@@ -1807,96 +1447,6 @@ class BamlAsyncClient:
                 "content": content,"url": url,
             })
             return typing.cast(types.BlogPostMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBosniaAndHerzegovinaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BosniaAndHerzegovinaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBosniaAndHerzegovinaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBosniaAndHerzegovinaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.BosniaAndHerzegovinaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBosniaAndHerzegovinaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BosniaAndHerzegovinaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBosniaAndHerzegovinaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBosniaAndHerzegovinaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.BosniaAndHerzegovinaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBosniaAndHerzegovinaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BosniaAndHerzegovinaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBosniaAndHerzegovinaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBosniaAndHerzegovinaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.BosniaAndHerzegovinaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBrazilEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BrazilEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBrazilEducationDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBrazilEducationDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.BrazilEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBrazilLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BrazilLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBrazilLawDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBrazilLawDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.BrazilLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBrazilMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BrazilMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBrazilMedicineDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBrazilMedicineDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.BrazilMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractBretonSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.VernacularSubjectSpec:
@@ -1912,51 +1462,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
             })
             return typing.cast(types.VernacularSubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBulgariaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractBritishArmyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.BulgariaHealthGuidance:
+    ) -> types.BritishArmyDoctrinePublication:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBulgariaHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractBritishArmyDoctrine(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBulgariaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBritishArmyDoctrine", args={
+                "input": input,
             })
-            return typing.cast(types.BulgariaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBulgariaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BulgariaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBulgariaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBulgariaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.BulgariaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractBulgariaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.BulgariaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractBulgariaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractBulgariaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.BulgariaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.BritishArmyDoctrinePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractBusinessMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.LCMarkingScheme:
@@ -1972,6 +1492,36 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"year": year,"level": level,
             })
             return typing.cast(types.LCMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractCCEAMarkingScheme(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> types.CCEAMarkingScheme:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractCCEAMarkingScheme(pdf_text=pdf_text,subject=subject,level=level,exam_year=exam_year,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCCEAMarkingScheme", args={
+                "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+            })
+            return typing.cast(types.CCEAMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractCCEASyllabus(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.CCEASyllabusSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractCCEASyllabus(pdf_text=pdf_text,subject=subject,level=level,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCCEASyllabus", args={
+                "pdf_text": pdf_text,"subject": subject,"level": level,"source_url": source_url,
+            })
+            return typing.cast(types.CCEASyllabusSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractCV(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.EducationEntry"]:
@@ -2032,66 +1582,6 @@ class BamlAsyncClient:
                 "page_url": page_url,"year": year,
             })
             return typing.cast(typing.List["types.CaliforniaOCourse"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCanadaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CanadaEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCanadaEducationDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCanadaEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.CanadaEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCanadaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CanadaLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCanadaLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCanadaLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.CanadaLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCanadaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CanadaMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCanadaMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCanadaMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.CanadaMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCanadianProvinceDocument(self, province: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CanadianProvinceDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCanadianProvinceDocument(province=province,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCanadianProvinceDocument", args={
-                "province": province,"language": language,"text": text,
-            })
-            return typing.cast(types.CanadianProvinceDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractCanuintPage(self, page_content: str,barony_id: int,
         baml_options: BamlCallOptions = {},
     ) -> types.CanuintRecording:
@@ -2317,21 +1807,6 @@ class BamlAsyncClient:
                 "image": image,"issue_context": issue_context,
             })
             return typing.cast(types.ComicParticleFrame, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCommonwealthJurisdictionMetadata(self, countryCode: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CommonwealthJurisdictionMetadata:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCommonwealthJurisdictionMetadata(countryCode=countryCode,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCommonwealthJurisdictionMetadata", args={
-                "countryCode": countryCode,"language": language,"text": text,
-            })
-            return typing.cast(types.CommonwealthJurisdictionMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractCompSyllabus(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> types.LCSyllabus:
@@ -2467,6 +1942,21 @@ class BamlAsyncClient:
                 "page_url": page_url,"page_html": page_html,
             })
             return typing.cast(types.CourtForm, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractCourtJudgment(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.IrishCourtJudgment:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractCourtJudgment(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCourtJudgment", args={
+                "input": input,
+            })
+            return typing.cast(types.IrishCourtJudgment, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractCourtRule(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> types.CourtRule:
@@ -2482,51 +1972,21 @@ class BamlAsyncClient:
                 "page_url": page_url,"page_html": page_html,
             })
             return typing.cast(types.CourtRule, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCroatiaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractCrimeStatistics(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.CroatiaHealthGuidance:
+    ) -> types.CrimeStatistics:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCroatiaHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractCrimeStatistics(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCroatiaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCrimeStatistics", args={
+                "input": input,
             })
-            return typing.cast(types.CroatiaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCroatiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CroatiaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCroatiaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCroatiaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.CroatiaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCroatiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CroatiaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCroatiaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCroatiaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.CroatiaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.CrimeStatistics, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractCrossJurisdictionEquivalencies(self, ncce_learning_graph_json: str,jurisdiction_text_map: str,equivalency_table_csv: str,
         baml_options: BamlCallOptions = {},
     ) -> types.EquivalencyGraph:
@@ -2707,141 +2167,21 @@ class BamlAsyncClient:
                 "document": document,"language": language,"nation": nation,
             })
             return typing.cast(types.CurriculumUnit, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCyprusHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractCyberChefRecipe(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.CyprusHealthGuidance:
+    ) -> types.CyberChefRecipe:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCyprusHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractCyberChefRecipe(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCyprusHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCyberChefRecipe", args={
+                "input": input,
             })
-            return typing.cast(types.CyprusHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCyprusStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CyprusStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCyprusStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCyprusStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.CyprusStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCyprusSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CyprusSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCyprusSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCyprusSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.CyprusSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCzechiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CzechiaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCzechiaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCzechiaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.CzechiaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCzechiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CzechiaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCzechiaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCzechiaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.CzechiaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractCzechiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CzechiaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractCzechiaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractCzechiaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.CzechiaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractDenmarkHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.DenmarkHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractDenmarkHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractDenmarkHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.DenmarkHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractDenmarkStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.DenmarkStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractDenmarkStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractDenmarkStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.DenmarkStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractDenmarkSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.DenmarkSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractDenmarkSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractDenmarkSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.DenmarkSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.CyberChefRecipe, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractDesignPattern(self, screenshot_b64: str,session_log: typing.Optional[str],game_id: str,scene_id: str,game_genre: str,
         baml_options: BamlCallOptions = {},
     ) -> types.RetroGameplayPattern:
@@ -2947,126 +2287,6 @@ class BamlAsyncClient:
                 "handwritten_image": handwritten_image,"collection": collection,"language_hint": language_hint,
             })
             return typing.cast(typing.List["types.DuchasTranscriptionLine"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractECDCSurveillance(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ECDCSurveillance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractECDCSurveillance(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractECDCSurveillance", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.ECDCSurveillance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEMAMedicine(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EMAMedicine:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEMAMedicine(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEMAMedicine", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EMAMedicine, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEUDocument(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EUDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEUDocument(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEUDocument", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EUDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEUDocumentBilingualEnGa(self, institution: types.EUInstitution,language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EUExtractableBilingualDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEUDocumentBilingualEnGa(institution=institution,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEUDocumentBilingualEnGa", args={
-                "institution": institution,"language": language,"text": text,
-            })
-            return typing.cast(types.EUExtractableBilingualDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEURLexDecision(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EURLexDecision:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEURLexDecision(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEURLexDecision", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EURLexDecision, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEURLexDirective(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EURLexDirective:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEURLexDirective(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEURLexDirective", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EURLexDirective, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEURLexRegulation(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EURLexRegulation:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEURLexRegulation(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEURLexRegulation", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EURLexRegulation, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEURLexTreaty(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EURLexTreaty:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEURLexTreaty(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEURLexTreaty", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EURLexTreaty, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractEdexcelQualSpec(self, pdf_text: str,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.EdexcelQualSpec:
@@ -3142,6 +2362,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,
             })
             return typing.cast(types.EnsemblePathOutput, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractEnglandCanonicalQualSpec(self, text: str,board: types.EnglandExamBoard,qual_level: types.EnglandSecondaryQualLevel,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.EnglandCanonicalQualSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractEnglandCanonicalQualSpec(text=text,board=board,qual_level=qual_level,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEnglandCanonicalQualSpec", args={
+                "text": text,"board": board,"qual_level": qual_level,"source_url": source_url,
+            })
+            return typing.cast(types.EnglandCanonicalQualSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractEnglandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.EnglandEducationDocument:
@@ -3187,6 +2422,36 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,
             })
             return typing.cast(types.EnsemblePathOutput, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractEnglandKS2SATsPaper(self, text: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> types.EnglandKS2SATsAssessmentPaper:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractEnglandKS2SATsPaper(text=text,exam_year=exam_year,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEnglandKS2SATsPaper", args={
+                "text": text,"exam_year": exam_year,
+            })
+            return typing.cast(types.EnglandKS2SATsAssessmentPaper, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractEnglandKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.EnglandKS3CurriculumSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractEnglandKS3Curriculum(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEnglandKS3Curriculum", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.EnglandKS3CurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractEnglandLawDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.EnglandLawDocument:
@@ -3217,6 +2482,21 @@ class BamlAsyncClient:
                 "nation": nation,"language": language,"text": text,
             })
             return typing.cast(types.EnglandMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractEnglandPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.EnglandPrimaryCurriculumSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractEnglandPrimaryCurriculum(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEnglandPrimaryCurriculum", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.EnglandPrimaryCurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractEnglandQwen3VLPath(self, pdf_text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.EnsemblePathOutput:
@@ -3232,21 +2512,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,
             })
             return typing.cast(types.EnsemblePathOutput, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEnglandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.ENStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ENSubjectSpec:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEnglandSubjectSpec(pdf_text=pdf_text,subject_slug=subject_slug,stage=stage,source_url=source_url,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEnglandSubjectSpec", args={
-                "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-            })
-            return typing.cast(types.ENSubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractEnglandUnstractPath(self, pdf_text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.EnsemblePathOutput:
@@ -3292,81 +2557,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"year": year,"level": level,
             })
             return typing.cast(types.EnglishMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEstoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EstoniaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEstoniaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEstoniaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.EstoniaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEstoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EstoniaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEstoniaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEstoniaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.EstoniaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEstoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EstoniaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEstoniaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEstoniaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.EstoniaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEurostatDatasetMetadata(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EurostatDatasetMetadata:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEurostatDatasetMetadata(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEurostatDatasetMetadata", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EurostatDatasetMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractEurydiceNationalEducationStructure(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EurydiceNationalEducationStructure:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractEurydiceNationalEducationStructure(language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractEurydiceNationalEducationStructure", args={
-                "language": language,"text": text,
-            })
-            return typing.cast(types.EurydiceNationalEducationStructure, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractExamPaper(self, document: str,
         baml_options: BamlCallOptions = {},
     ) -> types.ExamPaperIsles:
@@ -3442,6 +2632,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"pdf_page_images": pdf_page_images,"source_pdf_path": source_pdf_path,"subject": subject,"language": language,
             })
             return typing.cast(typing.List["types.FIBOSyllabusDiagram"], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractFOIARequest(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.FOIARequest:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractFOIARequest(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractFOIARequest", args={
+                "input": input,
+            })
+            return typing.cast(types.FOIARequest, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractFestivalEntities(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.FestivalEntity"]:
@@ -3457,51 +2662,6 @@ class BamlAsyncClient:
                 "text": text,
             })
             return typing.cast(typing.List["types.FestivalEntity"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractFinlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.FinlandHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractFinlandHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractFinlandHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.FinlandHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractFinlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.FinlandStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractFinlandStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractFinlandStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.FinlandStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractFinlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.FinlandSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractFinlandSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractFinlandSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.FinlandSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractFolkloreElements(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.FolkloreElement"]:
@@ -3547,51 +2707,6 @@ class BamlAsyncClient:
                 "video_id": video_id,"frame_paths": frame_paths,"fps_sampled": fps_sampled,
             })
             return typing.cast(types.VisualSequence, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractFranceEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.FranceEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractFranceEducationDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractFranceEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.FranceEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractFranceLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.FranceLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractFranceLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractFranceLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.FranceLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractFranceMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.FranceMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractFranceMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractFranceMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.FranceMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractFrenchMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.LCMarkingScheme:
@@ -3742,6 +2857,21 @@ class BamlAsyncClient:
                 "text": text,"language": language,
             })
             return typing.cast(types.LCSyllabus, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractGafferRelationship(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.GafferRelationship:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractGafferRelationship(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGafferRelationship", args={
+                "input": input,
+            })
+            return typing.cast(types.GafferRelationship, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractGameProject(self, projectDocs: str,
         baml_options: BamlCallOptions = {},
     ) -> types.GameProject:
@@ -3877,96 +3007,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"year": year,"level": level,
             })
             return typing.cast(types.GeographyMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGeorgiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeorgiaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGeorgiaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGeorgiaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.GeorgiaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGeorgiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeorgiaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGeorgiaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGeorgiaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.GeorgiaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGeorgiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeorgiaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGeorgiaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGeorgiaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.GeorgiaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGermanyEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GermanyEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGermanyEducationDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGermanyEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.GermanyEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGermanyLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GermanyLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGermanyLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGermanyLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.GermanyLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGermanyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GermanyMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGermanyMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGermanyMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.GermanyMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractGrammarPatterns(self, text: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.GrammarPattern"]:
@@ -3997,51 +3037,6 @@ class BamlAsyncClient:
                 "content": content,"language": language,
             })
             return typing.cast(types.GrammarTopic, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGreeceHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GreeceHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGreeceHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGreeceHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.GreeceHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGreeceStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GreeceStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGreeceStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGreeceStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.GreeceStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractGreeceSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GreeceSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractGreeceSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractGreeceSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.GreeceSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractGuernseyEducationDocument(self, island: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.GuernseyEducationDocument:
@@ -4177,96 +3172,81 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"year": year,"level": level,
             })
             return typing.cast(types.LCMarkingScheme, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractHungaryHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractIDFPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.HungaryHealthGuidance:
+    ) -> types.IDFPressRelease:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractHungaryHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractIDFPressRelease(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractHungaryHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIDFPressRelease", args={
+                "input": input,
             })
-            return typing.cast(types.HungaryHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractHungaryStatute(self, nation: str,language: str,text: str,
+            return typing.cast(types.IDFPressRelease, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIDFWhitePaper(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.HungaryStatute:
+    ) -> types.IDFWhitePaper:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractHungaryStatute(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractIDFWhitePaper(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractHungaryStatute", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIDFWhitePaper", args={
+                "input": input,
             })
-            return typing.cast(types.HungaryStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractHungarySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
+            return typing.cast(types.IDFWhitePaper, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIPCOReport(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.HungarySubjectCurriculum:
+    ) -> types.IPCOReport:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractHungarySubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
+            __stream__ = self.stream.ExtractIPCOReport(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractHungarySubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIPCOReport", args={
+                "input": input,
             })
-            return typing.cast(types.HungarySubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractIcelandHealthGuidance(self, nation: str,language: str,text: str,
+            return typing.cast(types.IPCOReport, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIPTDecision(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.IcelandHealthGuidance:
+    ) -> types.IPTDecision:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractIcelandHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractIPTDecision(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIcelandHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIPTDecision", args={
+                "input": input,
             })
-            return typing.cast(types.IcelandHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractIcelandStatute(self, nation: str,language: str,text: str,
+            return typing.cast(types.IPTDecision, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractISCReport(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.IcelandStatute:
+    ) -> types.ISCReport:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractIcelandStatute(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractISCReport(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIcelandStatute", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractISCReport", args={
+                "input": input,
             })
-            return typing.cast(types.IcelandStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractIcelandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.IcelandSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractIcelandSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIcelandSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.IcelandSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.ISCReport, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractIdentityDocument(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.IdentityDocument"]:
@@ -4312,51 +3292,111 @@ class BamlAsyncClient:
                 "outcome_text": outcome_text,"subject": subject,"cycle": cycle,"purpose": purpose,
             })
             return typing.cast(types.ImagePromptSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractIndiaEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractIntelligenceCybersecurityDossier(self, input: str,focus_topic: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.IndiaEducationDocument:
+    ) -> types.IntelligenceCybersecurityDossier:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractIndiaEducationDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractIntelligenceCybersecurityDossier(input=input,focus_topic=focus_topic,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIndiaEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIntelligenceCybersecurityDossier", args={
+                "input": input,"focus_topic": focus_topic,
             })
-            return typing.cast(types.IndiaEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractIndiaLawDocument(self, country_code: str,language: str,text: str,
+            return typing.cast(types.IntelligenceCybersecurityDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractInvestigatoryPowersBillEvidence(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.IndiaLawDocument:
+    ) -> types.InvestigatoryPowersBillEvidence:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractIndiaLawDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractInvestigatoryPowersBillEvidence(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIndiaLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractInvestigatoryPowersBillEvidence", args={
+                "input": input,
             })
-            return typing.cast(types.IndiaLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractIndiaMedicineDocument(self, country_code: str,language: str,text: str,
+            return typing.cast(types.InvestigatoryPowersBillEvidence, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIrelandJCCBADescriptor(self, text: str,subject_slug: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.IndiaMedicineDocument:
+    ) -> types.IEJCCBASpec:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractIndiaMedicineDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractIrelandJCCBADescriptor(text=text,subject_slug=subject_slug,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIndiaMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIrelandJCCBADescriptor", args={
+                "text": text,"subject_slug": subject_slug,
             })
-            return typing.cast(types.IndiaMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.IEJCCBASpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIrelandJCExamPaper(self, text: str,subject_slug: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> types.IEJCExamPaper:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractIrelandJCExamPaper(text=text,subject_slug=subject_slug,exam_year=exam_year,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIrelandJCExamPaper", args={
+                "text": text,"subject_slug": subject_slug,"exam_year": exam_year,
+            })
+            return typing.cast(types.IEJCExamPaper, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIrelandJCShortCourse(self, text: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.IEJCShortCourseSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractIrelandJCShortCourse(text=text,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIrelandJCShortCourse", args={
+                "text": text,
+            })
+            return typing.cast(types.IEJCShortCourseSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIrelandJCSyllabus(self, text: str,subject_slug: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.IEJCCurriculumSyllabus:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractIrelandJCSyllabus(text=text,subject_slug=subject_slug,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIrelandJCSyllabus", args={
+                "text": text,"subject_slug": subject_slug,"source_url": source_url,
+            })
+            return typing.cast(types.IEJCCurriculumSyllabus, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractIrelandPrimaryCurriculumSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.IEPrimaryCurriculumSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractIrelandPrimaryCurriculumSpec(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIrelandPrimaryCurriculumSpec", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.IEPrimaryCurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractIrishCopula(self, sentence: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.Optional["types.IrishCopulaPattern"]:
@@ -4417,21 +3457,6 @@ class BamlAsyncClient:
                 "island": island,"language": language,"text": text,
             })
             return typing.cast(types.IsleOfManLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractIsleOfManSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.IMStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.IMSubjectSpec:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractIsleOfManSubjectSpec(pdf_text=pdf_text,subject_slug=subject_slug,stage=stage,source_url=source_url,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractIsleOfManSubjectSpec", args={
-                "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-            })
-            return typing.cast(types.IMSubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractIsleOfManSyllabus(self, pdf_text: str,subject: typing.Optional[types.IsleOfManSubject] = None,level: typing.Optional[types.IsleOfManLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.IsleOfManSyllabusSpec:
@@ -4447,51 +3472,36 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"subject": subject,"level": level,
             })
             return typing.cast(types.IsleOfManSyllabusSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractItalyEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractJDPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.ItalyEducationDocument:
+    ) -> types.JDPDoctrinePublication:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractItalyEducationDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractJDPDoctrine(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractItalyEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractJDPDoctrine", args={
+                "input": input,
             })
-            return typing.cast(types.ItalyEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractItalyLawDocument(self, country_code: str,language: str,text: str,
+            return typing.cast(types.JDPDoctrinePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractJSPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.ItalyLawDocument:
+    ) -> types.JSPDoctrinePublication:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractItalyLawDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractJSPDoctrine(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractItalyLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractJSPDoctrine", args={
+                "input": input,
             })
-            return typing.cast(types.ItalyLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractItalyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ItalyMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractItalyMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractItalyMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.ItalyMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.JSPDoctrinePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractJerseyEducationDocument(self, island: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.JerseyEducationDocument:
@@ -4672,51 +3682,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,
             })
             return typing.cast(typing.List["types.NCCAKeyCompetencyRootPdf"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractKosovoHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.KosovoHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractKosovoHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractKosovoHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.KosovoHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractKosovoStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.KosovoStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractKosovoStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractKosovoStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.KosovoStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractKosovoSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.KosovoSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractKosovoSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractKosovoSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.KosovoSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractLC6Syllabus(self, subject: str,text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> types.LCSyllabus:
@@ -4747,51 +3712,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"subject": subject,
             })
             return typing.cast(types.LCTopicExtraction, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLatviaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LatviaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLatviaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLatviaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.LatviaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLatviaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LatviaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLatviaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLatviaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.LatviaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLatviaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LatviaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLatviaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLatviaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.LatviaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractLeabharlannDoc(self, text: str,file_name: str,subcorpus: types.LeabharlannSubcorpus,
         baml_options: BamlCallOptions = {},
     ) -> types.LeabharlannDoc:
@@ -4822,21 +3742,6 @@ class BamlAsyncClient:
                 "source_outcome": source_outcome,"target_outcomes": target_outcomes,"subject_context": subject_context,
             })
             return typing.cast(types.RelationshipExtractionResult, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLeavingCertSyllabus(self, pdf_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LeavingCertSyllabus:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLeavingCertSyllabus(pdf_text=pdf_text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLeavingCertSyllabus", args={
-                "pdf_text": pdf_text,
-            })
-            return typing.cast(types.LeavingCertSyllabus, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractLegalAidForm(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> types.LegalAidForm:
@@ -4867,51 +3772,6 @@ class BamlAsyncClient:
                 "page_url": page_url,"page_html": page_html,
             })
             return typing.cast(types.LegalAidPage, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLiechtensteinHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LiechtensteinHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLiechtensteinHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLiechtensteinHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.LiechtensteinHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLiechtensteinStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LiechtensteinStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLiechtensteinStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLiechtensteinStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.LiechtensteinStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLiechtensteinSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LiechtensteinSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLiechtensteinSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLiechtensteinSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.LiechtensteinSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractLinkedInProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.LinkedInProfile:
@@ -4927,141 +3787,36 @@ class BamlAsyncClient:
                 "text": text,
             })
             return typing.cast(types.LinkedInProfile, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLithuaniaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractMETPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.LithuaniaHealthGuidance:
+    ) -> types.METPressRelease:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLithuaniaHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractMETPressRelease(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLithuaniaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMETPressRelease", args={
+                "input": input,
             })
-            return typing.cast(types.LithuaniaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLithuaniaStatute(self, nation: str,language: str,text: str,
+            return typing.cast(types.METPressRelease, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractMODPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.LithuaniaStatute:
+    ) -> types.MODPressRelease:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLithuaniaStatute(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractMODPressRelease(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLithuaniaStatute", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMODPressRelease", args={
+                "input": input,
             })
-            return typing.cast(types.LithuaniaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLithuaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LithuaniaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLithuaniaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLithuaniaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.LithuaniaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLuxembourgHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LuxembourgHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLuxembourgHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLuxembourgHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.LuxembourgHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLuxembourgStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LuxembourgStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLuxembourgStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLuxembourgStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.LuxembourgStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractLuxembourgSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LuxembourgSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractLuxembourgSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractLuxembourgSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.LuxembourgSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMaltaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MaltaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMaltaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMaltaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.MaltaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMaltaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MaltaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMaltaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMaltaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.MaltaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMaltaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MaltaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMaltaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMaltaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.MaltaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.MODPressRelease, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractManxSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.VernacularSubjectSpec:
@@ -5077,21 +3832,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
             })
             return typing.cast(types.VernacularSubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMarkingScheme(self, pdf_text: str,subject: str,year: int,paper: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MarkingSchemeSec:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMarkingScheme(pdf_text=pdf_text,subject=subject,year=year,paper=paper,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMarkingScheme", args={
-                "pdf_text": pdf_text,"subject": subject,"year": year,"paper": paper,
-            })
-            return typing.cast(types.MarkingSchemeSec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractMarkingSchemeGuideline(self, pdf_text: str,subject: typing.Optional[types.LCSubjectSlug] = None,year: typing.Optional[int] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.LCMarkingScheme:
@@ -5197,51 +3937,6 @@ class BamlAsyncClient:
                 "image": image,"work": work,"scene_id": scene_id,"medium": medium,"power_system": power_system,"rights_holder": rights_holder,"evidence": evidence,
             })
             return typing.cast(types.MediaPowerDescriptor, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMexicoEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MexicoEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMexicoEducationDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMexicoEducationDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.MexicoEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMexicoLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MexicoLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMexicoLawDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMexicoLawDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.MexicoLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMexicoMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MexicoMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMexicoMedicineDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMexicoMedicineDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.MexicoMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractModuleDescriptor(self, module_page_markdown: str,module_url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.ModuleDescriptor:
@@ -5257,126 +3952,6 @@ class BamlAsyncClient:
                 "module_page_markdown": module_page_markdown,"module_url": module_url,
             })
             return typing.cast(types.ModuleDescriptor, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMoldovaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MoldovaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMoldovaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMoldovaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.MoldovaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMoldovaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MoldovaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMoldovaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMoldovaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.MoldovaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMoldovaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MoldovaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMoldovaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMoldovaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.MoldovaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMontenegroHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MontenegroHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMontenegroHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMontenegroHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.MontenegroHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMontenegroStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MontenegroStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMontenegroStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMontenegroStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.MontenegroStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMontenegroSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MontenegroSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMontenegroSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMontenegroSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.MontenegroSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMontrealSchoolBoardDocument(self, school_board: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MontrealSchoolBoardRecord:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMontrealSchoolBoardDocument(school_board=school_board,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMontrealSchoolBoardDocument", args={
-                "school_board": school_board,"language": language,"text": text,
-            })
-            return typing.cast(types.MontrealSchoolBoardRecord, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractMorphology(self, word: str,context: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> types.LinguisticToken:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractMorphology(word=word,context=context,language=language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractMorphology", args={
-                "word": word,"context": context,"language": language,
-            })
-            return typing.cast(types.LinguisticToken, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractMusicMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.LCMarkingScheme:
@@ -5497,6 +4072,96 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"source_pdf": source_pdf,
             })
             return typing.cast(types.PedagogyOverlay, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractNCSCConfigStatus(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.NCSCConfigStatus:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractNCSCConfigStatus(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNCSCConfigStatus", args={
+                "input": input,
+            })
+            return typing.cast(types.NCSCConfigStatus, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractNIGaeloideachasCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.NIGaeloideachasSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractNIGaeloideachasCurriculum(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNIGaeloideachasCurriculum", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.NIGaeloideachasSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractNIJustice(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.NIJusticePublication:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractNIJustice(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNIJustice", args={
+                "input": input,
+            })
+            return typing.cast(types.NIJusticePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractNIKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.NIKS3SubjectSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractNIKS3Curriculum(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNIKS3Curriculum", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.NIKS3SubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractNIPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.NIPrimaryCurriculumSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractNIPrimaryCurriculum(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNIPrimaryCurriculum", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.NIPrimaryCurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractNIUlsterScotsResource(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.NIUlsterScotsCurriculumResource:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractNIUlsterScotsResource(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNIUlsterScotsResource", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.NIUlsterScotsCurriculumResource, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractNaionraListing(self, page_markdown: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.Naionra"]:
@@ -5512,141 +4177,36 @@ class BamlAsyncClient:
                 "page_markdown": page_markdown,
             })
             return typing.cast(typing.List["types.Naionra"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNationJurisdictionMetadata(self, countryCode: str,language: str,text: str,
+    async def ExtractNarrativeContext(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.NationJurisdictionMetadata:
+    ) -> types.NarrativeContext:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNationJurisdictionMetadata(countryCode=countryCode,language=language,text=text,
+            __stream__ = self.stream.ExtractNarrativeContext(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNationJurisdictionMetadata", args={
-                "countryCode": countryCode,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNarrativeContext", args={
+                "input": input,
             })
-            return typing.cast(types.NationJurisdictionMetadata, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNetherlandsHealthGuidance(self, nation: str,language: str,text: str,
+            return typing.cast(types.NarrativeContext, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractNiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.NetherlandsHealthGuidance:
+    ) -> types.NiPoliticalAccountabilityDossier:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNetherlandsHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractNiPoliticalAccountabilityDossier(input=input,target_entity=target_entity,focus=focus,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNetherlandsHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNiPoliticalAccountabilityDossier", args={
+                "input": input,"target_entity": target_entity,"focus": focus,
             })
-            return typing.cast(types.NetherlandsHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNetherlandsStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NetherlandsStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNetherlandsStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNetherlandsStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.NetherlandsStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNetherlandsSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NetherlandsSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNetherlandsSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNetherlandsSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.NetherlandsSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNewZealandEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NewZealandEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNewZealandEducationDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNewZealandEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.NewZealandEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNewZealandLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NewZealandLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNewZealandLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNewZealandLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.NewZealandLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNewZealandMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NewZealandMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNewZealandMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNewZealandMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.NewZealandMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNigerianFederalCurriculumSpec(self, federal_institution: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NigerianFederalCurriculumSpec:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNigerianFederalCurriculumSpec(federal_institution=federal_institution,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNigerianFederalCurriculumSpec", args={
-                "federal_institution": federal_institution,"language": language,"text": text,
-            })
-            return typing.cast(types.NigerianFederalCurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNigerianStateCurriculumSpec(self, state_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NigerianStateCurriculumSpec:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNigerianStateCurriculumSpec(state_code=state_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNigerianStateCurriculumSpec", args={
-                "state_code": state_code,"language": language,"text": text,
-            })
-            return typing.cast(types.NigerianStateCurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.NiPoliticalAccountabilityDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractNonlinearSystemRecords(self, pdf_text: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.NonlinearSystemRecord"]:
@@ -5662,51 +4222,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,
             })
             return typing.cast(typing.List["types.NonlinearSystemRecord"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNorthMacedoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NorthMacedoniaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNorthMacedoniaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNorthMacedoniaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.NorthMacedoniaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNorthMacedoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NorthMacedoniaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNorthMacedoniaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNorthMacedoniaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.NorthMacedoniaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNorthMacedoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NorthMacedoniaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNorthMacedoniaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNorthMacedoniaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.NorthMacedoniaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractNorthernIrelandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.NorthernIrelandEducationDocument:
@@ -5767,66 +4282,6 @@ class BamlAsyncClient:
                 "nation": nation,"language": language,"text": text,
             })
             return typing.cast(types.NorthernIrelandMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNorthernIrelandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.NIStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NISubjectSpec:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNorthernIrelandSubjectSpec(pdf_text=pdf_text,subject_slug=subject_slug,stage=stage,source_url=source_url,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNorthernIrelandSubjectSpec", args={
-                "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-            })
-            return typing.cast(types.NISubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNorwayHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NorwayHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNorwayHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNorwayHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.NorwayHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNorwayStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NorwayStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNorwayStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNorwayStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.NorwayStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractNorwaySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.NorwaySubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractNorwaySubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractNorwaySubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.NorwaySubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractNounDeclension(self, noun: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> types.NounDeclension:
@@ -5902,6 +4357,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,
             })
             return typing.cast(types.PedagogySet, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractPDFReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.PDFReference:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractPDFReference(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPDFReference", args={
+                "input": input,
+            })
+            return typing.cast(types.PDFReference, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractPIABPage(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> types.PIABPage:
@@ -5917,6 +4387,21 @@ class BamlAsyncClient:
                 "page_url": page_url,"page_html": page_html,
             })
             return typing.cast(types.PIABPage, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractPSNIPressRelease(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.PSNIPressRelease:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractPSNIPressRelease(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPSNIPressRelease", args={
+                "input": input,
+            })
+            return typing.cast(types.PSNIPressRelease, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractPackageRelease(self, content: str,url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.PackageRelease:
@@ -5932,21 +4417,36 @@ class BamlAsyncClient:
                 "content": content,"url": url,
             })
             return typing.cast(types.PackageRelease, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractPastPaper(self, pdf_text: str,
+    async def ExtractPaletteHeuristic(self, pdf_path: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.PastPaper:
+    ) -> types.SourcePalette:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractPastPaper(pdf_text=pdf_text,
+            __stream__ = self.stream.ExtractPaletteHeuristic(pdf_path=pdf_path,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPastPaper", args={
-                "pdf_text": pdf_text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPaletteHeuristic", args={
+                "pdf_path": pdf_path,
             })
-            return typing.cast(types.PastPaper, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.SourcePalette, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractPartyPressRelease(self, input: str,party_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.PartyPressRelease:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractPartyPressRelease(input=input,party_id=party_id,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPartyPressRelease", args={
+                "input": input,"party_id": party_id,
+            })
+            return typing.cast(types.PartyPressRelease, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractPersonEntities(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.PersonEntity"]:
@@ -6022,96 +4522,51 @@ class BamlAsyncClient:
                 "place": place,
             })
             return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractPolandEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractPolicingBoardReport(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.PolandEducationDocument:
+    ) -> types.PolicingBoardReport:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractPolandEducationDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractPolicingBoardReport(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPolandEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPolicingBoardReport", args={
+                "input": input,
             })
-            return typing.cast(types.PolandEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractPolandLawDocument(self, country_code: str,language: str,text: str,
+            return typing.cast(types.PolicingBoardReport, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractPoliticianFromPDF(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.PolandLawDocument:
+    ) -> typing.List["types.Politician"]:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractPolandLawDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractPoliticianFromPDF(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPolandLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPoliticianFromPDF", args={
+                "input": input,
             })
-            return typing.cast(types.PolandLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractPolandMedicineDocument(self, country_code: str,language: str,text: str,
+            return typing.cast(typing.List["types.Politician"], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractPoliticianFromWebPage(self, input: str,party_id: str,jurisdiction: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.PolandMedicineDocument:
+    ) -> types.Politician:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractPolandMedicineDocument(country_code=country_code,language=language,text=text,
+            __stream__ = self.stream.ExtractPoliticianFromWebPage(input=input,party_id=party_id,jurisdiction=jurisdiction,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPolandMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPoliticianFromWebPage", args={
+                "input": input,"party_id": party_id,"jurisdiction": jurisdiction,
             })
-            return typing.cast(types.PolandMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractPortugalHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.PortugalHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractPortugalHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPortugalHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.PortugalHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractPortugalStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.PortugalStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractPortugalStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPortugalStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.PortugalStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractPortugalSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.PortugalSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractPortugalSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractPortugalSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.PortugalSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.Politician, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractPossession(self, sentence: str,
         baml_options: BamlCallOptions = {},
     ) -> types.PossessionPattern:
@@ -6322,21 +4777,21 @@ class BamlAsyncClient:
                 "page_markdown": page_markdown,
             })
             return typing.cast(typing.List["types.QqiFetAward"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractQuebecEducationDocument(self, province: str,language: str,text: str,
+    async def ExtractRAFDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.QuebecEducationBilingualRecord:
+    ) -> types.RAFDoctrinePublication:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractQuebecEducationDocument(province=province,language=language,text=text,
+            __stream__ = self.stream.ExtractRAFDoctrine(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractQuebecEducationDocument", args={
-                "province": province,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractRAFDoctrine", args={
+                "input": input,
             })
-            return typing.cast(types.QuebecEducationBilingualRecord, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.RAFDoctrinePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractReadingList(self, module_page_markdown: str,module_url: str,
         baml_options: BamlCallOptions = {},
     ) -> typing.List["types.ReadingListItem"]:
@@ -6367,6 +4822,36 @@ class BamlAsyncClient:
                 "text": text,
             })
             return typing.cast(typing.List["types.Reference"], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractReformUkDevolvedDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.ReformUkDevolvedDossier:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractReformUkDevolvedDossier(input=input,target_entity=target_entity,focus=focus,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractReformUkDevolvedDossier", args={
+                "input": input,"target_entity": target_entity,"focus": focus,
+            })
+            return typing.cast(types.ReformUkDevolvedDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractReformUkDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.ReformUkDossier:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractReformUkDossier(input=input,target_entity=target_entity,focus=focus,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractReformUkDossier", args={
+                "input": input,"target_entity": target_entity,"focus": focus,
+            })
+            return typing.cast(types.ReformUkDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractResearchGateProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.ResearchGateProfile:
@@ -6397,51 +4882,36 @@ class BamlAsyncClient:
                 "publication_text": publication_text,
             })
             return typing.cast(types.ResearchGatePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractRomaniaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.RomaniaHealthGuidance:
+    ) -> types.RoiPoliticalAccountabilityDossier:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractRomaniaHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractRoiPoliticalAccountabilityDossier(input=input,target_entity=target_entity,focus=focus,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractRomaniaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractRoiPoliticalAccountabilityDossier", args={
+                "input": input,"target_entity": target_entity,"focus": focus,
             })
-            return typing.cast(types.RomaniaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractRomaniaStatute(self, nation: str,language: str,text: str,
+            return typing.cast(types.RoiPoliticalAccountabilityDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractRoyalNavyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.RomaniaStatute:
+    ) -> types.RoyalNavyDoctrinePublication:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractRomaniaStatute(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractRoyalNavyDoctrine(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractRomaniaStatute", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractRoyalNavyDoctrine", args={
+                "input": input,
             })
-            return typing.cast(types.RomaniaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractRomaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.RomaniaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractRomaniaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractRomaniaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.RomaniaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.RoyalNavyDoctrinePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractSCRAdvisory(self, pdf_text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.ExaminerCommentary:
@@ -6472,6 +4942,21 @@ class BamlAsyncClient:
                 "page_markdown": page_markdown,"course_code": course_code,
             })
             return typing.cast(types.SOLASCourse, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractScotlandCfECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.ScotlandCfECurriculumSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractScotlandCfECurriculum(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractScotlandCfECurriculum", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.ScotlandCfECurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractScotlandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.ScotlandEducationDocument:
@@ -6487,6 +4972,36 @@ class BamlAsyncClient:
                 "nation": nation,"language": language,"text": text,
             })
             return typing.cast(types.ScotlandEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractScotlandExamPaper(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> types.SQAExamPaper:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractScotlandExamPaper(pdf_text=pdf_text,subject=subject,level=level,exam_year=exam_year,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractScotlandExamPaper", args={
+                "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+            })
+            return typing.cast(types.SQAExamPaper, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractScotlandGMECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.ScotlandGMECurriculumSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractScotlandGMECurriculum(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractScotlandGMECurriculum", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.ScotlandGMECurriculumSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractScotlandLawDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.ScotlandLawDocument:
@@ -6502,6 +5017,21 @@ class BamlAsyncClient:
                 "nation": nation,"language": language,"text": text,
             })
             return typing.cast(types.ScotlandLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractScotlandMarkingInstructions(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> types.SQAMarkingInstructions:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractScotlandMarkingInstructions(pdf_text=pdf_text,subject=subject,level=level,exam_year=exam_year,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractScotlandMarkingInstructions", args={
+                "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+            })
+            return typing.cast(types.SQAMarkingInstructions, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractScotlandMedicineDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.ScotlandMedicineDocument:
@@ -6517,21 +5047,21 @@ class BamlAsyncClient:
                 "nation": nation,"language": language,"text": text,
             })
             return typing.cast(types.ScotlandMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractScotlandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.SCStage,source_url: str,
+    async def ExtractScotlandScotsLanguageSpec(self, text: str,source_url: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.SCSubjectSpec:
+    ) -> types.ScotlandScotsLanguageSpec:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractScotlandSubjectSpec(pdf_text=pdf_text,subject_slug=subject_slug,stage=stage,source_url=source_url,
+            __stream__ = self.stream.ExtractScotlandScotsLanguageSpec(text=text,source_url=source_url,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractScotlandSubjectSpec", args={
-                "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractScotlandScotsLanguageSpec", args={
+                "text": text,"source_url": source_url,
             })
-            return typing.cast(types.SCSubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.ScotlandScotsLanguageSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractScotlandSyllabus(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject] = None,level: typing.Optional[types.SCQFLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.ScotlandSyllabusSpec:
@@ -6562,6 +5092,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
             })
             return typing.cast(types.VernacularSubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractScottishPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.ScottishPoliticalAccountabilityDossier:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractScottishPoliticalAccountabilityDossier(input=input,target_entity=target_entity,focus=focus,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractScottishPoliticalAccountabilityDossier", args={
+                "input": input,"target_entity": target_entity,"focus": focus,
+            })
+            return typing.cast(types.ScottishPoliticalAccountabilityDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractSeniorCycleSpecFromUrl(self, source_url: str,subject: types.LeavingCertSubject,
         baml_options: BamlCallOptions = {},
     ) -> types.SubjectRubric:
@@ -6577,51 +5122,6 @@ class BamlAsyncClient:
                 "source_url": source_url,"subject": subject,
             })
             return typing.cast(types.SubjectRubric, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSerbiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SerbiaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSerbiaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSerbiaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SerbiaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSerbiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SerbiaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSerbiaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSerbiaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SerbiaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSerbiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SerbiaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSerbiaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSerbiaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.SerbiaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractShortCourse(self, text: str,course_name: str,
         baml_options: BamlCallOptions = {},
     ) -> types.JuniorCycleShortCourse:
@@ -6667,186 +5167,36 @@ class BamlAsyncClient:
                 "outcome": outcome,"curriculum_context": curriculum_context,
             })
             return typing.cast(types.SkillExtractionResult, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSlovakiaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractSourcePalette(self, source_url: str,pdf_path: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.SlovakiaHealthGuidance:
+    ) -> types.SourcePalette:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSlovakiaHealthGuidance(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractSourcePalette(source_url=source_url,pdf_path=pdf_path,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSlovakiaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSourcePalette", args={
+                "source_url": source_url,"pdf_path": pdf_path,
             })
-            return typing.cast(types.SlovakiaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSlovakiaStatute(self, nation: str,language: str,text: str,
+            return typing.cast(types.SourcePalette, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractSourcePolicy(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.SlovakiaStatute:
+    ) -> types.SourcePolicy:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSlovakiaStatute(nation=nation,language=language,text=text,
+            __stream__ = self.stream.ExtractSourcePolicy(input=input,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSlovakiaStatute", args={
-                "nation": nation,"language": language,"text": text,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSourcePolicy", args={
+                "input": input,
             })
-            return typing.cast(types.SlovakiaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSlovakiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SlovakiaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSlovakiaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSlovakiaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.SlovakiaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSloveniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SloveniaHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSloveniaHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSloveniaHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SloveniaHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSloveniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SloveniaStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSloveniaStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSloveniaStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SloveniaStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSloveniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SloveniaSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSloveniaSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSloveniaSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.SloveniaSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSouthAfricaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SouthAfricaEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSouthAfricaEducationDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSouthAfricaEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.SouthAfricaEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSouthAfricaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SouthAfricaLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSouthAfricaLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSouthAfricaLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.SouthAfricaLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSouthAfricaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SouthAfricaMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSouthAfricaMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSouthAfricaMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.SouthAfricaMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSpainEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SpainEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSpainEducationDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSpainEducationDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.SpainEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSpainLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SpainLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSpainLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSpainLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.SpainLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSpainMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SpainMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSpainMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSpainMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.SpainMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.SourcePolicy, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractSpeakerLineup(self, vtt_cues_json: str,duration_s: int,show_context: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.SpeakerLineup:
@@ -6892,6 +5242,36 @@ class BamlAsyncClient:
                 "document": document,"expected_source": expected_source,
             })
             return typing.cast(typing.List["types.StatisticRecord"], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractStatuteReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.IrishStatuteReference:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractStatuteReference(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractStatuteReference", args={
+                "input": input,
+            })
+            return typing.cast(types.IrishStatuteReference, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractStopAndSearchRecord(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.StopAndSearchRecord:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractStopAndSearchRecord(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractStopAndSearchRecord", args={
+                "input": input,
+            })
+            return typing.cast(types.StopAndSearchRecord, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractStory(self, page_images: typing.List[baml_py.Image],metadata: types.DuchasXMLRecord,
         baml_options: BamlCallOptions = {},
     ) -> types.StoryExtraction:
@@ -6937,6 +5317,21 @@ class BamlAsyncClient:
                 "paragraph": paragraph,
             })
             return typing.cast(typing.List[str], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractStroomLog(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.StroomLog:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractStroomLog(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractStroomLog", args={
+                "input": input,
+            })
+            return typing.cast(types.StroomLog, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractStudentAnswerScript(self, pdf_text: str,assignment_id: str,
         baml_options: BamlCallOptions = {},
     ) -> types.StudentAnswerScript:
@@ -7042,96 +5437,6 @@ class BamlAsyncClient:
                 "text": text,
             })
             return typing.cast(typing.List["types.SupernaturalEntity"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSwedenHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SwedenHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSwedenHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSwedenHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SwedenHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSwedenStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SwedenStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSwedenStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSwedenStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SwedenStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSwedenSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SwedenSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSwedenSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSwedenSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.SwedenSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSwitzerlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SwitzerlandHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSwitzerlandHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSwitzerlandHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SwitzerlandHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSwitzerlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SwitzerlandStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSwitzerlandStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSwitzerlandStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.SwitzerlandStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSwitzerlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.SwitzerlandSubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSwitzerlandSubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSwitzerlandSubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.SwitzerlandSubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractSyllabusDiagram(self, pdf_text: str,subject: types.LCSubjectSlug,
         baml_options: BamlCallOptions = {},
     ) -> types.LCSyllabusDiagram:
@@ -7147,21 +5452,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"subject": subject,
             })
             return typing.cast(types.LCSyllabusDiagram, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractSyllabusStructure(self, pdf_text: str,subject: str,language: str,
+    async def ExtractTRLAssessment(self, input: str,change_id: str,
         baml_options: BamlCallOptions = {},
-    ) -> types.SyllabusStructure:
+    ) -> types.TRLAssessment:
         # Check if on_tick is provided
         if 'on_tick' in baml_options:
             # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractSyllabusStructure(pdf_text=pdf_text,subject=subject,language=language,
+            __stream__ = self.stream.ExtractTRLAssessment(input=input,change_id=change_id,
                 baml_options=baml_options)
             return await __stream__.get_final_response()
         else:
             # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractSyllabusStructure", args={
-                "pdf_text": pdf_text,"subject": subject,"language": language,
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractTRLAssessment", args={
+                "input": input,"change_id": change_id,
             })
-            return typing.cast(types.SyllabusStructure, __result__.cast_to(types, types, stream_types, False, __runtime__))
+            return typing.cast(types.TRLAssessment, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractTalesListing(self, page_content: str,page_number: int,
         baml_options: BamlCallOptions = {},
     ) -> types.TalesListingPage:
@@ -7282,51 +5587,6 @@ class BamlAsyncClient:
                 "page_markdown": page_markdown,"tu_id": tu_id,
             })
             return typing.cast(types.TU, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractTurkeyHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.TurkeyHealthGuidance:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractTurkeyHealthGuidance(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractTurkeyHealthGuidance", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.TurkeyHealthGuidance, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractTurkeyStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.TurkeyStatute:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractTurkeyStatute(nation=nation,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractTurkeyStatute", args={
-                "nation": nation,"language": language,"text": text,
-            })
-            return typing.cast(types.TurkeyStatute, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractTurkeySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.TurkeySubjectCurriculum:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractTurkeySubjectCurriculum(nation=nation,language=language,subject=subject,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractTurkeySubjectCurriculum", args={
-                "nation": nation,"language": language,"subject": subject,"text": text,
-            })
-            return typing.cast(types.TurkeySubjectCurriculum, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractUKQualSpec(self, pdf_text: str,board: types.ExamBoard,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.UKQualificationSpec:
@@ -7342,51 +5602,6 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"board": board,"subject": subject,"qualification_level": qualification_level,
             })
             return typing.cast(types.UKQualificationSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractUS_US_CAEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.US_US_CAEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractUS_US_CAEducationDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractUS_US_CAEducationDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.US_US_CAEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractUS_US_CALawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.US_US_CALawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractUS_US_CALawDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractUS_US_CALawDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.US_US_CALawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractUS_US_CAMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.US_US_CAMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractUS_US_CAMedicineDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractUS_US_CAMedicineDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.US_US_CAMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractUkraineEducationDocument(self, country_code: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.UkraineEducationDocument:
@@ -7402,36 +5617,6 @@ class BamlAsyncClient:
                 "country_code": country_code,"language": language,"text": text,
             })
             return typing.cast(types.UkraineEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractUkraineLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.UkraineLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractUkraineLawDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractUkraineLawDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.UkraineLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractUkraineMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.UkraineMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractUkraineMedicineDocument(country_code=country_code,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractUkraineMedicineDocument", args={
-                "country_code": country_code,"language": language,"text": text,
-            })
-            return typing.cast(types.UkraineMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractUlsterScotsSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.VernacularSubjectSpec:
@@ -7597,51 +5782,6 @@ class BamlAsyncClient:
                 "embedded_text": embedded_text,"module_code": module_code,
             })
             return typing.cast(typing.List["types.UoGTopic"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractVenezuelaEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.VenezuelaEducationDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractVenezuelaEducationDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractVenezuelaEducationDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.VenezuelaEducationDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractVenezuelaLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.VenezuelaLawDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractVenezuelaLawDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractVenezuelaLawDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.VenezuelaLawDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractVenezuelaMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.VenezuelaMedicineDocument:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractVenezuelaMedicineDocument(jurisdiction=jurisdiction,language=language,text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractVenezuelaMedicineDocument", args={
-                "jurisdiction": jurisdiction,"language": language,"text": text,
-            })
-            return typing.cast(types.VenezuelaMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractVerbConjugation(self, verb: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> types.VerbConjugation:
@@ -7687,6 +5827,21 @@ class BamlAsyncClient:
                 "text": text,"language": language,"theme": theme,
             })
             return typing.cast(types.VocabularySet, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractWalesCfWSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.WalesCfWSpec:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractWalesCfWSpec(text=text,source_url=source_url,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractWalesCfWSpec", args={
+                "text": text,"source_url": source_url,
+            })
+            return typing.cast(types.WalesCfWSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractWalesEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> types.WalesEducationDocument:
@@ -7732,21 +5887,6 @@ class BamlAsyncClient:
                 "nation": nation,"language": language,"text": text,
             })
             return typing.cast(types.WalesMedicineDocument, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def ExtractWalesSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.WLStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.WLSubjectSpec:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.ExtractWalesSubjectSpec(pdf_text=pdf_text,subject_slug=subject_slug,stage=stage,source_url=source_url,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractWalesSubjectSpec", args={
-                "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-            })
-            return typing.cast(types.WLSubjectSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractWalesSyllabus(self, pdf_text: str,subject: typing.Optional[types.WJECSubject] = None,level: typing.Optional[types.WJECLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> types.WalesSyllabusSpec:
@@ -7762,6 +5902,21 @@ class BamlAsyncClient:
                 "pdf_text": pdf_text,"subject": subject,"level": level,
             })
             return typing.cast(types.WalesSyllabusSpec, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def ExtractWelshLondonPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.WelshLondonPoliticalAccountabilityDossier:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.ExtractWelshLondonPoliticalAccountabilityDossier(input=input,target_entity=target_entity,focus=focus,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="ExtractWelshLondonPoliticalAccountabilityDossier", args={
+                "input": input,"target_entity": target_entity,"focus": focus,
+            })
+            return typing.cast(types.WelshLondonPoliticalAccountabilityDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def ExtractWelshSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
         baml_options: BamlCallOptions = {},
     ) -> types.VernacularSubjectSpec:
@@ -7852,51 +6007,6 @@ class BamlAsyncClient:
                 "term": term,"duchas_search_results": duchas_search_results,
             })
             return typing.cast(types.TearmaFolkloreLink, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GaeilgeWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeWebExamPaperDiscussionResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GaeilgeWebExamPaperDiscussion(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,question_text=question_text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GaeilgeWebExamPaperDiscussion", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-            })
-            return typing.cast(types.GaeilgeWebExamPaperDiscussionResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GaeilgeWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],
-        baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeWebMarkingSchemeExplanationResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GaeilgeWebMarkingSchemeExplanation(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GaeilgeWebMarkingSchemeExplanation", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-            })
-            return typing.cast(types.GaeilgeWebMarkingSchemeExplanationResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GaeilgeWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GaeilgeLevel,language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeWebStudyPlanResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GaeilgeWebStudyPlan(subject=subject,weeks_until_exam=weeks_until_exam,target_level=target_level,language=language,focus_topics=focus_topics,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GaeilgeWebStudyPlan", args={
-                "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-            })
-            return typing.cast(types.GaeilgeWebStudyPlanResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,
         baml_options: BamlCallOptions = {},
     ) -> types.AdaptiveAssessment:
@@ -7972,21 +6082,6 @@ class BamlAsyncClient:
                 "prompt": prompt,"subject": subject,"role": role,
             })
             return typing.cast(types.CelticAssetRecord, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GenerateCognateVocabulary(self, semantic_field: str,languages: typing.List[types.CelticLanguage],
-        baml_options: BamlCallOptions = {},
-    ) -> typing.List["types.CognateSet"]:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GenerateCognateVocabulary(semantic_field=semantic_field,languages=languages,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GenerateCognateVocabulary", args={
-                "semantic_field": semantic_field,"languages": languages,
-            })
-            return typing.cast(typing.List["types.CognateSet"], __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def GenerateCornishAsset(self, prompt: str,subject: str,role: str,
         baml_options: BamlCallOptions = {},
     ) -> types.CelticAssetRecord:
@@ -8392,51 +6487,6 @@ class BamlAsyncClient:
                 "prompt": prompt,"subject": subject,"role": role,
             })
             return typing.cast(types.CelticAssetRecord, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GeographyWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeographyWebExamPaperDiscussionResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GeographyWebExamPaperDiscussion(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,question_text=question_text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GeographyWebExamPaperDiscussion", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-            })
-            return typing.cast(types.GeographyWebExamPaperDiscussionResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GeographyWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeographyWebMarkingSchemeExplanationResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GeographyWebMarkingSchemeExplanation(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GeographyWebMarkingSchemeExplanation", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-            })
-            return typing.cast(types.GeographyWebMarkingSchemeExplanationResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GeographyWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GeographyLevel,language: types.GeographyLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeographyWebStudyPlanResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GeographyWebStudyPlan(subject=subject,weeks_until_exam=weeks_until_exam,target_level=target_level,language=language,focus_topics=focus_topics,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GeographyWebStudyPlan", args={
-                "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-            })
-            return typing.cast(types.GeographyWebStudyPlanResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def GetEiraicTreasures(self, subject: str,
         baml_options: BamlCallOptions = {},
     ) -> types.EiraicTreasures:
@@ -8557,141 +6607,6 @@ class BamlAsyncClient:
                 "language": language,
             })
             return typing.cast(typing.List["types.Subject"], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GradeChemistryResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ChemistryGrade:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GradeChemistryResponse(student_answer=student_answer,question=question,marking_scheme=marking_scheme,is_higher_level=is_higher_level,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GradeChemistryResponse", args={
-                "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-            })
-            return typing.cast(types.ChemistryGrade, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GradeComputerScienceResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> types.ComputerScienceGrade:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GradeComputerScienceResponse(student_answer=student_answer,question=question,marking_scheme=marking_scheme,is_higher_level=is_higher_level,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GradeComputerScienceResponse", args={
-                "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-            })
-            return typing.cast(types.ComputerScienceGrade, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GradeEnglishResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> types.EnglishGrade:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GradeEnglishResponse(student_answer=student_answer,question=question,marking_scheme=marking_scheme,is_higher_level=is_higher_level,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GradeEnglishResponse", args={
-                "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-            })
-            return typing.cast(types.EnglishGrade, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GradeGaeilgeResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GaeilgeGrade:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GradeGaeilgeResponse(student_answer=student_answer,question=question,marking_scheme=marking_scheme,is_higher_level=is_higher_level,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GradeGaeilgeResponse", args={
-                "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-            })
-            return typing.cast(types.GaeilgeGrade, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GradeGeographyResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> types.GeographyGrade:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GradeGeographyResponse(student_answer=student_answer,question=question,marking_scheme=marking_scheme,is_higher_level=is_higher_level,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GradeGeographyResponse", args={
-                "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-            })
-            return typing.cast(types.GeographyGrade, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def GradeMathematicsResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsGrade:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.GradeMathematicsResponse(student_answer=student_answer,question=question,marking_scheme=marking_scheme,is_higher_level=is_higher_level,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="GradeMathematicsResponse", args={
-                "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-            })
-            return typing.cast(types.MathematicsGrade, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def IdentifyCognates(self, word: str,language: types.CelticLanguage,meaning: typing.Optional[str] = None,
-        baml_options: BamlCallOptions = {},
-    ) -> types.CognateSet:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.IdentifyCognates(word=word,language=language,meaning=meaning,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="IdentifyCognates", args={
-                "word": word,"language": language,"meaning": meaning,
-            })
-            return typing.cast(types.CognateSet, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def IdentifyDialect(self, text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.IrishDialectArchive:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.IdentifyDialect(text=text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="IdentifyDialect", args={
-                "text": text,
-            })
-            return typing.cast(types.IrishDialectArchive, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def IdentifyFalseFriends(self, word: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> typing.Optional["types.FalseFriend"]:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.IdentifyFalseFriends(word=word,language_a=language_a,language_b=language_b,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="IdentifyFalseFriends", args={
-                "word": word,"language_a": language_a,"language_b": language_b,
-            })
-            return typing.cast(typing.Optional["types.FalseFriend"], __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> str:
@@ -8827,6 +6742,36 @@ class BamlAsyncClient:
                 "term": term,"placename_contexts": placename_contexts,
             })
             return typing.cast(typing.List[int], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def LitigationDomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> str:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.LitigationDomainExtractor(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="LitigationDomainExtractor", args={
+                "input": input,
+            })
+            return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def LitigationStageExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> str:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.LitigationStageExtractor(input=input,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="LitigationStageExtractor", args={
+                "input": input,
+            })
+            return typing.cast(str, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def MapLevelEquivalence(self, level: types.NationEducationLevel,
         baml_options: BamlCallOptions = {},
     ) -> typing.List[types.NationEducationLevel]:
@@ -8872,51 +6817,6 @@ class BamlAsyncClient:
                 "exam_paper_json": exam_paper_json,"syllabus_los_json": syllabus_los_json,
             })
             return typing.cast(typing.Dict[str, typing.List[str]], __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def MathematicsWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsWebExamPaperDiscussionResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.MathematicsWebExamPaperDiscussion(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,question_text=question_text,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="MathematicsWebExamPaperDiscussion", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-            })
-            return typing.cast(types.MathematicsWebExamPaperDiscussionResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def MathematicsWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsWebMarkingSchemeExplanationResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.MathematicsWebMarkingSchemeExplanation(subject=subject,paper_year=paper_year,paper_level=paper_level,paper_language=paper_language,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="MathematicsWebMarkingSchemeExplanation", args={
-                "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-            })
-            return typing.cast(types.MathematicsWebMarkingSchemeExplanationResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
-    async def MathematicsWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.MathematicsLevel,language: types.MathematicsLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> types.MathematicsWebStudyPlanResponse:
-        # Check if on_tick is provided
-        if 'on_tick' in baml_options:
-            # Use streaming internally when on_tick is provided
-            __stream__ = self.stream.MathematicsWebStudyPlan(subject=subject,weeks_until_exam=weeks_until_exam,target_level=target_level,language=language,focus_topics=focus_topics,
-                baml_options=baml_options)
-            return await __stream__.get_final_response()
-        else:
-            # Original non-streaming code
-            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="MathematicsWebStudyPlan", args={
-                "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-            })
-            return typing.cast(types.MathematicsWebStudyPlanResponse, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def MergeProfiles(self, profiles: typing.List["types.HybridProfile"],
         baml_options: BamlCallOptions = {},
     ) -> types.HybridProfile:
@@ -9556,18 +7456,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ResponseAnalysis, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def AnalyzeSentence(self, sentence: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[typing.List["stream_types.LinguisticToken"], typing.List["types.LinguisticToken"]]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="AnalyzeSentence", args={
-            "sentence": sentence,"language": language,
-        })
-        return baml_py.BamlStream[typing.List["stream_types.LinguisticToken"], typing.List["types.LinguisticToken"]](
-          __result__,
-          lambda x: typing.cast(typing.List["stream_types.LinguisticToken"], x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(typing.List["types.LinguisticToken"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def AnalyzeTrend(self, metric_name: str,nation: str,historical_data: typing.List["types.TrendPoint"],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.TrendAnalysis, types.TrendAnalysis]:
@@ -9686,42 +7574,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ChemistryWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ChemistryWebExamPaperDiscussionResponse, types.ChemistryWebExamPaperDiscussionResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ChemistryWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        })
-        return baml_py.BamlStream[stream_types.ChemistryWebExamPaperDiscussionResponse, types.ChemistryWebExamPaperDiscussionResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.ChemistryWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ChemistryWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ChemistryWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ChemistryWebMarkingSchemeExplanationResponse, types.ChemistryWebMarkingSchemeExplanationResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ChemistryWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        })
-        return baml_py.BamlStream[stream_types.ChemistryWebMarkingSchemeExplanationResponse, types.ChemistryWebMarkingSchemeExplanationResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.ChemistryWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ChemistryWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ChemistryWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ChemistryLevel,language: types.ChemistryLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ChemistryWebStudyPlanResponse, types.ChemistryWebStudyPlanResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ChemistryWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        })
-        return baml_py.BamlStream[stream_types.ChemistryWebStudyPlanResponse, types.ChemistryWebStudyPlanResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.ChemistryWebStudyPlanResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ChemistryWebStudyPlanResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ClassifyCircular(self, pdf_text: str,url: str,
@@ -9844,18 +7696,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.CelticCurriculumComparison, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def CompareCelticVocabulary(self, text: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[typing.List["stream_types.CognatePair"], typing.List["types.CognatePair"]]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="CompareCelticVocabulary", args={
-            "text": text,"language_a": language_a,"language_b": language_b,
-        })
-        return baml_py.BamlStream[typing.List["stream_types.CognatePair"], typing.List["types.CognatePair"]](
-          __result__,
-          lambda x: typing.cast(typing.List["stream_types.CognatePair"], x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(typing.List["types.CognatePair"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def CompareCurricula(self, specs: typing.List["types.CrossNationCurriculumSpec"],subject: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.CrossNationComparison, types.CrossNationComparison]:
@@ -9904,42 +7744,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ModelComparisonResult, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ComputerScienceWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ComputerScienceWebExamPaperDiscussionResponse, types.ComputerScienceWebExamPaperDiscussionResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ComputerScienceWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        })
-        return baml_py.BamlStream[stream_types.ComputerScienceWebExamPaperDiscussionResponse, types.ComputerScienceWebExamPaperDiscussionResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.ComputerScienceWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ComputerScienceWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ComputerScienceWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ComputerScienceWebMarkingSchemeExplanationResponse, types.ComputerScienceWebMarkingSchemeExplanationResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ComputerScienceWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        })
-        return baml_py.BamlStream[stream_types.ComputerScienceWebMarkingSchemeExplanationResponse, types.ComputerScienceWebMarkingSchemeExplanationResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.ComputerScienceWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ComputerScienceWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ComputerScienceWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ComputerScienceLevel,language: types.ComputerScienceLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ComputerScienceWebStudyPlanResponse, types.ComputerScienceWebStudyPlanResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ComputerScienceWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        })
-        return baml_py.BamlStream[stream_types.ComputerScienceWebStudyPlanResponse, types.ComputerScienceWebStudyPlanResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.ComputerScienceWebStudyPlanResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ComputerScienceWebStudyPlanResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def CondenseToCriticalInfo(self, raw_markdown: str,goal: str,max_output_bytes: int,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.CondensedPage, types.CondensedPage]:
@@ -9976,6 +7780,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.BilingualPlaceTerm, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def DetectCurriculumChanges(self, before_text: str,after_text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[typing.List["stream_types.ChangeEvent"], typing.List["types.ChangeEvent"]]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="DetectCurriculumChanges", args={
+            "before_text": before_text,"after_text": after_text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[typing.List["stream_types.ChangeEvent"], typing.List["types.ChangeEvent"]](
+          __result__,
+          lambda x: typing.cast(typing.List["stream_types.ChangeEvent"], x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(typing.List["types.ChangeEvent"], x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def DetectDocumentType(self, document: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[types.DocumentTypeIsles, types.DocumentTypeIsles]:
@@ -10010,6 +7826,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List["stream_types.MutationTriggerPattern"], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List["types.MutationTriggerPattern"], x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def DomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[str, str]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="DomainExtractor", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[str, str](
+          __result__,
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def DomainExtractor_AmericanNationsLaw(self, text: str,
@@ -10228,42 +8056,6 @@ class BamlStreamClient:
           lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def EnglishWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EnglishWebExamPaperDiscussionResponse, types.EnglishWebExamPaperDiscussionResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="EnglishWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        })
-        return baml_py.BamlStream[stream_types.EnglishWebExamPaperDiscussionResponse, types.EnglishWebExamPaperDiscussionResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.EnglishWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EnglishWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def EnglishWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EnglishWebMarkingSchemeExplanationResponse, types.EnglishWebMarkingSchemeExplanationResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="EnglishWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        })
-        return baml_py.BamlStream[stream_types.EnglishWebMarkingSchemeExplanationResponse, types.EnglishWebMarkingSchemeExplanationResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.EnglishWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EnglishWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def EnglishWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.EnglishLevel,language: types.EnglishLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EnglishWebStudyPlanResponse, types.EnglishWebStudyPlanResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="EnglishWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        })
-        return baml_py.BamlStream[stream_types.EnglishWebStudyPlanResponse, types.EnglishWebStudyPlanResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.EnglishWebStudyPlanResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EnglishWebStudyPlanResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def EnrichPlaceWithFolklore(self, place: types.LogainmPlace,duchas_data: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.LogainmDuchasLink, types.LogainmDuchasLink]:
@@ -10298,90 +8090,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.PlacementResult, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.PlacementResult, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExplainChemistryMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ChemistryMarkingRationale, types.ChemistryMarkingRationale]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExplainChemistryMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        })
-        return baml_py.BamlStream[stream_types.ChemistryMarkingRationale, types.ChemistryMarkingRationale](
-          __result__,
-          lambda x: typing.cast(stream_types.ChemistryMarkingRationale, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ChemistryMarkingRationale, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExplainComputerScienceMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ComputerScienceMarkingRationale, types.ComputerScienceMarkingRationale]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExplainComputerScienceMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        })
-        return baml_py.BamlStream[stream_types.ComputerScienceMarkingRationale, types.ComputerScienceMarkingRationale](
-          __result__,
-          lambda x: typing.cast(stream_types.ComputerScienceMarkingRationale, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ComputerScienceMarkingRationale, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExplainEnglishMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EnglishMarkingRationale, types.EnglishMarkingRationale]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExplainEnglishMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        })
-        return baml_py.BamlStream[stream_types.EnglishMarkingRationale, types.EnglishMarkingRationale](
-          __result__,
-          lambda x: typing.cast(stream_types.EnglishMarkingRationale, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EnglishMarkingRationale, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExplainGaeilgeMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GaeilgeMarkingRationale, types.GaeilgeMarkingRationale]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExplainGaeilgeMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        })
-        return baml_py.BamlStream[stream_types.GaeilgeMarkingRationale, types.GaeilgeMarkingRationale](
-          __result__,
-          lambda x: typing.cast(stream_types.GaeilgeMarkingRationale, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GaeilgeMarkingRationale, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExplainGeographyMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeographyMarkingRationale, types.GeographyMarkingRationale]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExplainGeographyMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        })
-        return baml_py.BamlStream[stream_types.GeographyMarkingRationale, types.GeographyMarkingRationale](
-          __result__,
-          lambda x: typing.cast(stream_types.GeographyMarkingRationale, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeographyMarkingRationale, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExplainMathematicsMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MathematicsMarkingRationale, types.MathematicsMarkingRationale]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExplainMathematicsMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        })
-        return baml_py.BamlStream[stream_types.MathematicsMarkingRationale, types.MathematicsMarkingRationale](
-          __result__,
-          lambda x: typing.cast(stream_types.MathematicsMarkingRationale, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MathematicsMarkingRationale, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExplainSoundChanges(self, proto_form: str,modern_form: str,language: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[typing.List["stream_types.SoundChange"], typing.List["types.SoundChange"]]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExplainSoundChanges", args={
-            "proto_form": proto_form,"modern_form": modern_form,"language": language,
-        })
-        return baml_py.BamlStream[typing.List["stream_types.SoundChange"], typing.List["types.SoundChange"]](
-          __result__,
-          lambda x: typing.cast(typing.List["stream_types.SoundChange"], x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(typing.List["types.SoundChange"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractALevelCrossSubjectTopics(self, pdf_text: str,subject: types.ALevelSubjectSlug,
@@ -10528,6 +8236,30 @@ class BamlStreamClient:
           lambda x: typing.cast(types.LCMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractAdjacentContextFromPDF(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.AdjacentContext, types.AdjacentContext]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAdjacentContextFromPDF", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.AdjacentContext, types.AdjacentContext](
+          __result__,
+          lambda x: typing.cast(stream_types.AdjacentContext, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.AdjacentContext, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractAdjacentContextFromWebPage(self, input: str,politician_name: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.AdjacentContext, types.AdjacentContext]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAdjacentContextFromWebPage", args={
+            "input": input,"politician_name": politician_name,
+        })
+        return baml_py.BamlStream[stream_types.AdjacentContext, types.AdjacentContext](
+          __result__,
+          lambda x: typing.cast(stream_types.AdjacentContext, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.AdjacentContext, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractAistearFramework(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.AistearDocument, types.AistearDocument]:
@@ -10588,42 +8320,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.AistearFramework, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractAlbaniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AlbaniaHealthGuidance, types.AlbaniaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAlbaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AlbaniaHealthGuidance, types.AlbaniaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.AlbaniaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AlbaniaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAlbaniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AlbaniaStatute, types.AlbaniaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAlbaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AlbaniaStatute, types.AlbaniaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.AlbaniaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AlbaniaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAlbaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AlbaniaSubjectCurriculum, types.AlbaniaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAlbaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AlbaniaSubjectCurriculum, types.AlbaniaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.AlbaniaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AlbaniaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractAllPdfMetadata(self, page_markdown: str,pdf_urls: typing.List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[typing.List["stream_types.DocumentMetadata"], typing.List["types.DocumentMetadata"]]:
@@ -10634,18 +8330,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List["stream_types.DocumentMetadata"], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List["types.DocumentMetadata"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAmericasJurisdictionMetadata(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AmericasJurisdictionMetadata, types.AmericasJurisdictionMetadata]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAmericasJurisdictionMetadata", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AmericasJurisdictionMetadata, types.AmericasJurisdictionMetadata](
-          __result__,
-          lambda x: typing.cast(stream_types.AmericasJurisdictionMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AmericasJurisdictionMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractAnimationDescriptor(self, image: baml_py.Image,audio: typing.Optional[str],subtitle: typing.Optional[str],source_url: str,source_frame: int,work: str,language: str,evidence: str,
@@ -10708,6 +8392,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.LCMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractAssetPrompt(self, syllabus_topic: str,learning_outcome_text: str,palette_json: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.AssetPrompt, types.AssetPrompt]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAssetPrompt", args={
+            "syllabus_topic": syllabus_topic,"learning_outcome_text": learning_outcome_text,"palette_json": palette_json,
+        })
+        return baml_py.BamlStream[stream_types.AssetPrompt, types.AssetPrompt](
+          __result__,
+          lambda x: typing.cast(stream_types.AssetPrompt, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.AssetPrompt, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractAssignmentBrief(self, pdf_text: str,module_code: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.AssignmentBrief, types.AssignmentBrief]:
@@ -10718,78 +8414,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.AssignmentBrief, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.AssignmentBrief, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAustraliaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AustraliaEducationDocument, types.AustraliaEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAustraliaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AustraliaEducationDocument, types.AustraliaEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.AustraliaEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AustraliaEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAustraliaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AustraliaLawDocument, types.AustraliaLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAustraliaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AustraliaLawDocument, types.AustraliaLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.AustraliaLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AustraliaLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAustraliaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AustraliaMedicineDocument, types.AustraliaMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAustraliaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AustraliaMedicineDocument, types.AustraliaMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.AustraliaMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AustraliaMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAustriaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AustriaHealthGuidance, types.AustriaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAustriaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AustriaHealthGuidance, types.AustriaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.AustriaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AustriaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAustriaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AustriaStatute, types.AustriaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAustriaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AustriaStatute, types.AustriaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.AustriaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AustriaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractAustriaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.AustriaSubjectCurriculum, types.AustriaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractAustriaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.AustriaSubjectCurriculum, types.AustriaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.AustriaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.AustriaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractAward(self, text: str,
@@ -10804,6 +8428,18 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.Award"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractBailoModel(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.BailoModel, types.BailoModel]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBailoModel", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.BailoModel, types.BailoModel](
+          __result__,
+          lambda x: typing.cast(stream_types.BailoModel, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.BailoModel, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractBaronyRecordings(self, page_content: str,barony_id: int,barony_name: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[typing.List["stream_types.CanuintRecording"], typing.List["types.CanuintRecording"]]:
@@ -10814,42 +8450,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List["stream_types.CanuintRecording"], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List["types.CanuintRecording"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBelgiumHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BelgiumHealthGuidance, types.BelgiumHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBelgiumHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BelgiumHealthGuidance, types.BelgiumHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.BelgiumHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BelgiumHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBelgiumStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BelgiumStatute, types.BelgiumStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBelgiumStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BelgiumStatute, types.BelgiumStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.BelgiumStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BelgiumStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBelgiumSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BelgiumSubjectCurriculum, types.BelgiumSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBelgiumSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BelgiumSubjectCurriculum, types.BelgiumSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.BelgiumSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BelgiumSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractBilingualText(self, content: str,
@@ -10864,6 +8464,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.BilingualText, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractBiologyMarkingScheme(self, text: str,exam_year: int,level: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.IEBiologyMarkingScheme, types.IEBiologyMarkingScheme]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBiologyMarkingScheme", args={
+            "text": text,"exam_year": exam_year,"level": level,
+        })
+        return baml_py.BamlStream[stream_types.IEBiologyMarkingScheme, types.IEBiologyMarkingScheme](
+          __result__,
+          lambda x: typing.cast(stream_types.IEBiologyMarkingScheme, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IEBiologyMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractBlogPostMetadata(self, content: str,url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.BlogPostMetadata, types.BlogPostMetadata]:
@@ -10874,78 +8486,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.BlogPostMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.BlogPostMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBosniaAndHerzegovinaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BosniaAndHerzegovinaHealthGuidance, types.BosniaAndHerzegovinaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBosniaAndHerzegovinaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BosniaAndHerzegovinaHealthGuidance, types.BosniaAndHerzegovinaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.BosniaAndHerzegovinaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BosniaAndHerzegovinaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBosniaAndHerzegovinaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BosniaAndHerzegovinaStatute, types.BosniaAndHerzegovinaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBosniaAndHerzegovinaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BosniaAndHerzegovinaStatute, types.BosniaAndHerzegovinaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.BosniaAndHerzegovinaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BosniaAndHerzegovinaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBosniaAndHerzegovinaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BosniaAndHerzegovinaSubjectCurriculum, types.BosniaAndHerzegovinaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBosniaAndHerzegovinaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BosniaAndHerzegovinaSubjectCurriculum, types.BosniaAndHerzegovinaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.BosniaAndHerzegovinaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BosniaAndHerzegovinaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBrazilEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BrazilEducationDocument, types.BrazilEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBrazilEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BrazilEducationDocument, types.BrazilEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.BrazilEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BrazilEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBrazilLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BrazilLawDocument, types.BrazilLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBrazilLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BrazilLawDocument, types.BrazilLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.BrazilLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BrazilLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBrazilMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BrazilMedicineDocument, types.BrazilMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBrazilMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BrazilMedicineDocument, types.BrazilMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.BrazilMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BrazilMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractBretonSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -10960,40 +8500,16 @@ class BamlStreamClient:
           lambda x: typing.cast(types.VernacularSubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractBulgariaHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractBritishArmyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BulgariaHealthGuidance, types.BulgariaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBulgariaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.BritishArmyDoctrinePublication, types.BritishArmyDoctrinePublication]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBritishArmyDoctrine", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.BulgariaHealthGuidance, types.BulgariaHealthGuidance](
+        return baml_py.BamlStream[stream_types.BritishArmyDoctrinePublication, types.BritishArmyDoctrinePublication](
           __result__,
-          lambda x: typing.cast(stream_types.BulgariaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BulgariaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBulgariaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BulgariaStatute, types.BulgariaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBulgariaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BulgariaStatute, types.BulgariaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.BulgariaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BulgariaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractBulgariaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.BulgariaSubjectCurriculum, types.BulgariaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractBulgariaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.BulgariaSubjectCurriculum, types.BulgariaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.BulgariaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.BulgariaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.BritishArmyDoctrinePublication, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.BritishArmyDoctrinePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractBusinessMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -11006,6 +8522,30 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.LCMarkingScheme, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.LCMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractCCEAMarkingScheme(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.CCEAMarkingScheme, types.CCEAMarkingScheme]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCCEAMarkingScheme", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        })
+        return baml_py.BamlStream[stream_types.CCEAMarkingScheme, types.CCEAMarkingScheme](
+          __result__,
+          lambda x: typing.cast(stream_types.CCEAMarkingScheme, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.CCEAMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractCCEASyllabus(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.CCEASyllabusSpec, types.CCEASyllabusSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCCEASyllabus", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.CCEASyllabusSpec, types.CCEASyllabusSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.CCEASyllabusSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.CCEASyllabusSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractCV(self, text: str,
@@ -11054,54 +8594,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List["stream_types.CaliforniaOCourse"], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List["types.CaliforniaOCourse"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCanadaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CanadaEducationDocument, types.CanadaEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCanadaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CanadaEducationDocument, types.CanadaEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.CanadaEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CanadaEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCanadaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CanadaLawDocument, types.CanadaLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCanadaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CanadaLawDocument, types.CanadaLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.CanadaLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CanadaLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCanadaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CanadaMedicineDocument, types.CanadaMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCanadaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CanadaMedicineDocument, types.CanadaMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.CanadaMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CanadaMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCanadianProvinceDocument(self, province: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CanadianProvinceDocument, types.CanadianProvinceDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCanadianProvinceDocument", args={
-            "province": province,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CanadianProvinceDocument, types.CanadianProvinceDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.CanadianProvinceDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CanadianProvinceDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractCanuintPage(self, page_content: str,barony_id: int,
@@ -11284,18 +8776,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ComicParticleFrame, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractCommonwealthJurisdictionMetadata(self, countryCode: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CommonwealthJurisdictionMetadata, types.CommonwealthJurisdictionMetadata]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCommonwealthJurisdictionMetadata", args={
-            "countryCode": countryCode,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CommonwealthJurisdictionMetadata, types.CommonwealthJurisdictionMetadata](
-          __result__,
-          lambda x: typing.cast(stream_types.CommonwealthJurisdictionMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CommonwealthJurisdictionMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractCompSyllabus(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.LCSyllabus, types.LCSyllabus]:
@@ -11404,6 +8884,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.CourtForm, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractCourtJudgment(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.IrishCourtJudgment, types.IrishCourtJudgment]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCourtJudgment", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.IrishCourtJudgment, types.IrishCourtJudgment](
+          __result__,
+          lambda x: typing.cast(stream_types.IrishCourtJudgment, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IrishCourtJudgment, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractCourtRule(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.CourtRule, types.CourtRule]:
@@ -11416,40 +8908,16 @@ class BamlStreamClient:
           lambda x: typing.cast(types.CourtRule, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractCroatiaHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractCrimeStatistics(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CroatiaHealthGuidance, types.CroatiaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCroatiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.CrimeStatistics, types.CrimeStatistics]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCrimeStatistics", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.CroatiaHealthGuidance, types.CroatiaHealthGuidance](
+        return baml_py.BamlStream[stream_types.CrimeStatistics, types.CrimeStatistics](
           __result__,
-          lambda x: typing.cast(stream_types.CroatiaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CroatiaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCroatiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CroatiaStatute, types.CroatiaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCroatiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CroatiaStatute, types.CroatiaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.CroatiaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CroatiaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCroatiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CroatiaSubjectCurriculum, types.CroatiaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCroatiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CroatiaSubjectCurriculum, types.CroatiaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.CroatiaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CroatiaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.CrimeStatistics, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.CrimeStatistics, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractCrossJurisdictionEquivalencies(self, ncce_learning_graph_json: str,jurisdiction_text_map: str,equivalency_table_csv: str,
@@ -11596,112 +9064,16 @@ class BamlStreamClient:
           lambda x: typing.cast(types.CurriculumUnit, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractCyprusHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractCyberChefRecipe(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CyprusHealthGuidance, types.CyprusHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCyprusHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.CyberChefRecipe, types.CyberChefRecipe]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCyberChefRecipe", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.CyprusHealthGuidance, types.CyprusHealthGuidance](
+        return baml_py.BamlStream[stream_types.CyberChefRecipe, types.CyberChefRecipe](
           __result__,
-          lambda x: typing.cast(stream_types.CyprusHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CyprusHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCyprusStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CyprusStatute, types.CyprusStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCyprusStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CyprusStatute, types.CyprusStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.CyprusStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CyprusStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCyprusSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CyprusSubjectCurriculum, types.CyprusSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCyprusSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CyprusSubjectCurriculum, types.CyprusSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.CyprusSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CyprusSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCzechiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CzechiaHealthGuidance, types.CzechiaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCzechiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CzechiaHealthGuidance, types.CzechiaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.CzechiaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CzechiaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCzechiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CzechiaStatute, types.CzechiaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCzechiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CzechiaStatute, types.CzechiaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.CzechiaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CzechiaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractCzechiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CzechiaSubjectCurriculum, types.CzechiaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractCzechiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.CzechiaSubjectCurriculum, types.CzechiaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.CzechiaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CzechiaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractDenmarkHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.DenmarkHealthGuidance, types.DenmarkHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractDenmarkHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.DenmarkHealthGuidance, types.DenmarkHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.DenmarkHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.DenmarkHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractDenmarkStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.DenmarkStatute, types.DenmarkStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractDenmarkStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.DenmarkStatute, types.DenmarkStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.DenmarkStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.DenmarkStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractDenmarkSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.DenmarkSubjectCurriculum, types.DenmarkSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractDenmarkSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.DenmarkSubjectCurriculum, types.DenmarkSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.DenmarkSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.DenmarkSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.CyberChefRecipe, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.CyberChefRecipe, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractDesignPattern(self, screenshot_b64: str,session_log: typing.Optional[str],game_id: str,scene_id: str,game_genre: str,
@@ -11788,102 +9160,6 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.DuchasTranscriptionLine"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractECDCSurveillance(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ECDCSurveillance, types.ECDCSurveillance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractECDCSurveillance", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.ECDCSurveillance, types.ECDCSurveillance](
-          __result__,
-          lambda x: typing.cast(stream_types.ECDCSurveillance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ECDCSurveillance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEMAMedicine(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EMAMedicine, types.EMAMedicine]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEMAMedicine", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EMAMedicine, types.EMAMedicine](
-          __result__,
-          lambda x: typing.cast(stream_types.EMAMedicine, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EMAMedicine, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEUDocument(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EUDocument, types.EUDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEUDocument", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EUDocument, types.EUDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.EUDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EUDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEUDocumentBilingualEnGa(self, institution: types.EUInstitution,language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EUExtractableBilingualDocument, types.EUExtractableBilingualDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEUDocumentBilingualEnGa", args={
-            "institution": institution,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EUExtractableBilingualDocument, types.EUExtractableBilingualDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.EUExtractableBilingualDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EUExtractableBilingualDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEURLexDecision(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EURLexDecision, types.EURLexDecision]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEURLexDecision", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EURLexDecision, types.EURLexDecision](
-          __result__,
-          lambda x: typing.cast(stream_types.EURLexDecision, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EURLexDecision, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEURLexDirective(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EURLexDirective, types.EURLexDirective]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEURLexDirective", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EURLexDirective, types.EURLexDirective](
-          __result__,
-          lambda x: typing.cast(stream_types.EURLexDirective, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EURLexDirective, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEURLexRegulation(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EURLexRegulation, types.EURLexRegulation]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEURLexRegulation", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EURLexRegulation, types.EURLexRegulation](
-          __result__,
-          lambda x: typing.cast(stream_types.EURLexRegulation, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EURLexRegulation, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEURLexTreaty(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EURLexTreaty, types.EURLexTreaty]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEURLexTreaty", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EURLexTreaty, types.EURLexTreaty](
-          __result__,
-          lambda x: typing.cast(stream_types.EURLexTreaty, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EURLexTreaty, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractEdexcelQualSpec(self, pdf_text: str,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.EdexcelQualSpec, types.EdexcelQualSpec]:
@@ -11944,6 +9220,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.EnsemblePathOutput, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractEnglandCanonicalQualSpec(self, text: str,board: types.EnglandExamBoard,qual_level: types.EnglandSecondaryQualLevel,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.EnglandCanonicalQualSpec, types.EnglandCanonicalQualSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEnglandCanonicalQualSpec", args={
+            "text": text,"board": board,"qual_level": qual_level,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.EnglandCanonicalQualSpec, types.EnglandCanonicalQualSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.EnglandCanonicalQualSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.EnglandCanonicalQualSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractEnglandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.EnglandEducationDocument, types.EnglandEducationDocument]:
@@ -11980,6 +9268,30 @@ class BamlStreamClient:
           lambda x: typing.cast(types.EnsemblePathOutput, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractEnglandKS2SATsPaper(self, text: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.EnglandKS2SATsAssessmentPaper, types.EnglandKS2SATsAssessmentPaper]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEnglandKS2SATsPaper", args={
+            "text": text,"exam_year": exam_year,
+        })
+        return baml_py.BamlStream[stream_types.EnglandKS2SATsAssessmentPaper, types.EnglandKS2SATsAssessmentPaper](
+          __result__,
+          lambda x: typing.cast(stream_types.EnglandKS2SATsAssessmentPaper, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.EnglandKS2SATsAssessmentPaper, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractEnglandKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.EnglandKS3CurriculumSpec, types.EnglandKS3CurriculumSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEnglandKS3Curriculum", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.EnglandKS3CurriculumSpec, types.EnglandKS3CurriculumSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.EnglandKS3CurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.EnglandKS3CurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractEnglandLawDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.EnglandLawDocument, types.EnglandLawDocument]:
@@ -12004,6 +9316,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.EnglandMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractEnglandPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.EnglandPrimaryCurriculumSpec, types.EnglandPrimaryCurriculumSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEnglandPrimaryCurriculum", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.EnglandPrimaryCurriculumSpec, types.EnglandPrimaryCurriculumSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.EnglandPrimaryCurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.EnglandPrimaryCurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractEnglandQwen3VLPath(self, pdf_text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.EnsemblePathOutput, types.EnsemblePathOutput]:
@@ -12014,18 +9338,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.EnsemblePathOutput, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.EnsemblePathOutput, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEnglandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.ENStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ENSubjectSpec, types.ENSubjectSpec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEnglandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        })
-        return baml_py.BamlStream[stream_types.ENSubjectSpec, types.ENSubjectSpec](
-          __result__,
-          lambda x: typing.cast(stream_types.ENSubjectSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ENSubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractEnglandUnstractPath(self, pdf_text: str,
@@ -12062,66 +9374,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.EnglishMarkingScheme, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.EnglishMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEstoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EstoniaHealthGuidance, types.EstoniaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEstoniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EstoniaHealthGuidance, types.EstoniaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.EstoniaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EstoniaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEstoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EstoniaStatute, types.EstoniaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEstoniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EstoniaStatute, types.EstoniaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.EstoniaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EstoniaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEstoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EstoniaSubjectCurriculum, types.EstoniaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEstoniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EstoniaSubjectCurriculum, types.EstoniaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.EstoniaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EstoniaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEurostatDatasetMetadata(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EurostatDatasetMetadata, types.EurostatDatasetMetadata]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEurostatDatasetMetadata", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EurostatDatasetMetadata, types.EurostatDatasetMetadata](
-          __result__,
-          lambda x: typing.cast(stream_types.EurostatDatasetMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EurostatDatasetMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractEurydiceNationalEducationStructure(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EurydiceNationalEducationStructure, types.EurydiceNationalEducationStructure]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractEurydiceNationalEducationStructure", args={
-            "language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.EurydiceNationalEducationStructure, types.EurydiceNationalEducationStructure](
-          __result__,
-          lambda x: typing.cast(stream_types.EurydiceNationalEducationStructure, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EurydiceNationalEducationStructure, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractExamPaper(self, document: str,
@@ -12184,6 +9436,18 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.FIBOSyllabusDiagram"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractFOIARequest(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.FOIARequest, types.FOIARequest]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractFOIARequest", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.FOIARequest, types.FOIARequest](
+          __result__,
+          lambda x: typing.cast(stream_types.FOIARequest, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.FOIARequest, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractFestivalEntities(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[typing.List["stream_types.FestivalEntity"], typing.List["types.FestivalEntity"]]:
@@ -12194,42 +9458,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List["stream_types.FestivalEntity"], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List["types.FestivalEntity"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractFinlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.FinlandHealthGuidance, types.FinlandHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractFinlandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.FinlandHealthGuidance, types.FinlandHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.FinlandHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.FinlandHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractFinlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.FinlandStatute, types.FinlandStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractFinlandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.FinlandStatute, types.FinlandStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.FinlandStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.FinlandStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractFinlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.FinlandSubjectCurriculum, types.FinlandSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractFinlandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.FinlandSubjectCurriculum, types.FinlandSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.FinlandSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.FinlandSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractFolkloreElements(self, text: str,
@@ -12266,42 +9494,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.VisualSequence, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.VisualSequence, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractFranceEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.FranceEducationDocument, types.FranceEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractFranceEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.FranceEducationDocument, types.FranceEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.FranceEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.FranceEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractFranceLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.FranceLawDocument, types.FranceLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractFranceLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.FranceLawDocument, types.FranceLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.FranceLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.FranceLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractFranceMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.FranceMedicineDocument, types.FranceMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractFranceMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.FranceMedicineDocument, types.FranceMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.FranceMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.FranceMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractFrenchMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -12424,6 +9616,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.LCSyllabus, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractGafferRelationship(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.GafferRelationship, types.GafferRelationship]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGafferRelationship", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.GafferRelationship, types.GafferRelationship](
+          __result__,
+          lambda x: typing.cast(stream_types.GafferRelationship, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.GafferRelationship, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractGameProject(self, projectDocs: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.GameProject, types.GameProject]:
@@ -12532,78 +9736,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.GeographyMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractGeorgiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeorgiaHealthGuidance, types.GeorgiaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGeorgiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GeorgiaHealthGuidance, types.GeorgiaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.GeorgiaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeorgiaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGeorgiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeorgiaStatute, types.GeorgiaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGeorgiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GeorgiaStatute, types.GeorgiaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.GeorgiaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeorgiaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGeorgiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeorgiaSubjectCurriculum, types.GeorgiaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGeorgiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GeorgiaSubjectCurriculum, types.GeorgiaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.GeorgiaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeorgiaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGermanyEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GermanyEducationDocument, types.GermanyEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGermanyEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GermanyEducationDocument, types.GermanyEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.GermanyEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GermanyEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGermanyLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GermanyLawDocument, types.GermanyLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGermanyLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GermanyLawDocument, types.GermanyLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.GermanyLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GermanyLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGermanyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GermanyMedicineDocument, types.GermanyMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGermanyMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GermanyMedicineDocument, types.GermanyMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.GermanyMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GermanyMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractGrammarPatterns(self, text: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[typing.List["stream_types.GrammarPattern"], typing.List["types.GrammarPattern"]]:
@@ -12626,42 +9758,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.GrammarTopic, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.GrammarTopic, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGreeceHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GreeceHealthGuidance, types.GreeceHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGreeceHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GreeceHealthGuidance, types.GreeceHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.GreeceHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GreeceHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGreeceStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GreeceStatute, types.GreeceStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGreeceStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GreeceStatute, types.GreeceStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.GreeceStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GreeceStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractGreeceSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GreeceSubjectCurriculum, types.GreeceSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractGreeceSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.GreeceSubjectCurriculum, types.GreeceSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.GreeceSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GreeceSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractGuernseyEducationDocument(self, island: str,language: str,text: str,
@@ -12772,76 +9868,64 @@ class BamlStreamClient:
           lambda x: typing.cast(types.LCMarkingScheme, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractHungaryHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractIDFPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.HungaryHealthGuidance, types.HungaryHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractHungaryHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.IDFPressRelease, types.IDFPressRelease]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIDFPressRelease", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.HungaryHealthGuidance, types.HungaryHealthGuidance](
+        return baml_py.BamlStream[stream_types.IDFPressRelease, types.IDFPressRelease](
           __result__,
-          lambda x: typing.cast(stream_types.HungaryHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.HungaryHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.IDFPressRelease, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IDFPressRelease, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractHungaryStatute(self, nation: str,language: str,text: str,
+    def ExtractIDFWhitePaper(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.HungaryStatute, types.HungaryStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractHungaryStatute", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.IDFWhitePaper, types.IDFWhitePaper]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIDFWhitePaper", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.HungaryStatute, types.HungaryStatute](
+        return baml_py.BamlStream[stream_types.IDFWhitePaper, types.IDFWhitePaper](
           __result__,
-          lambda x: typing.cast(stream_types.HungaryStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.HungaryStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.IDFWhitePaper, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IDFWhitePaper, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractHungarySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
+    def ExtractIPCOReport(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.HungarySubjectCurriculum, types.HungarySubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractHungarySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+    ) -> baml_py.BamlStream[stream_types.IPCOReport, types.IPCOReport]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIPCOReport", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.HungarySubjectCurriculum, types.HungarySubjectCurriculum](
+        return baml_py.BamlStream[stream_types.IPCOReport, types.IPCOReport](
           __result__,
-          lambda x: typing.cast(stream_types.HungarySubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.HungarySubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.IPCOReport, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IPCOReport, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractIcelandHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractIPTDecision(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.IcelandHealthGuidance, types.IcelandHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIcelandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.IPTDecision, types.IPTDecision]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIPTDecision", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.IcelandHealthGuidance, types.IcelandHealthGuidance](
+        return baml_py.BamlStream[stream_types.IPTDecision, types.IPTDecision](
           __result__,
-          lambda x: typing.cast(stream_types.IcelandHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IcelandHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.IPTDecision, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IPTDecision, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractIcelandStatute(self, nation: str,language: str,text: str,
+    def ExtractISCReport(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.IcelandStatute, types.IcelandStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIcelandStatute", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.ISCReport, types.ISCReport]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractISCReport", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.IcelandStatute, types.IcelandStatute](
+        return baml_py.BamlStream[stream_types.ISCReport, types.ISCReport](
           __result__,
-          lambda x: typing.cast(stream_types.IcelandStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IcelandStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractIcelandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.IcelandSubjectCurriculum, types.IcelandSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIcelandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.IcelandSubjectCurriculum, types.IcelandSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.IcelandSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IcelandSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.ISCReport, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ISCReport, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractIdentityDocument(self, text: str,
@@ -12880,40 +9964,88 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ImagePromptSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractIndiaEducationDocument(self, country_code: str,language: str,text: str,
+    def ExtractIntelligenceCybersecurityDossier(self, input: str,focus_topic: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.IndiaEducationDocument, types.IndiaEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIndiaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[types.IntelligenceCybersecurityDossier, types.IntelligenceCybersecurityDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIntelligenceCybersecurityDossier", args={
+            "input": input,"focus_topic": focus_topic,
         })
-        return baml_py.BamlStream[stream_types.IndiaEducationDocument, types.IndiaEducationDocument](
+        return baml_py.BamlStream[types.IntelligenceCybersecurityDossier, types.IntelligenceCybersecurityDossier](
           __result__,
-          lambda x: typing.cast(stream_types.IndiaEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IndiaEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(types.IntelligenceCybersecurityDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IntelligenceCybersecurityDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractIndiaLawDocument(self, country_code: str,language: str,text: str,
+    def ExtractInvestigatoryPowersBillEvidence(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.IndiaLawDocument, types.IndiaLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIndiaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.InvestigatoryPowersBillEvidence, types.InvestigatoryPowersBillEvidence]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractInvestigatoryPowersBillEvidence", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.IndiaLawDocument, types.IndiaLawDocument](
+        return baml_py.BamlStream[stream_types.InvestigatoryPowersBillEvidence, types.InvestigatoryPowersBillEvidence](
           __result__,
-          lambda x: typing.cast(stream_types.IndiaLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IndiaLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.InvestigatoryPowersBillEvidence, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.InvestigatoryPowersBillEvidence, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractIndiaMedicineDocument(self, country_code: str,language: str,text: str,
+    def ExtractIrelandJCCBADescriptor(self, text: str,subject_slug: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.IndiaMedicineDocument, types.IndiaMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIndiaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.IEJCCBASpec, types.IEJCCBASpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIrelandJCCBADescriptor", args={
+            "text": text,"subject_slug": subject_slug,
         })
-        return baml_py.BamlStream[stream_types.IndiaMedicineDocument, types.IndiaMedicineDocument](
+        return baml_py.BamlStream[stream_types.IEJCCBASpec, types.IEJCCBASpec](
           __result__,
-          lambda x: typing.cast(stream_types.IndiaMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IndiaMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.IEJCCBASpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IEJCCBASpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractIrelandJCExamPaper(self, text: str,subject_slug: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.IEJCExamPaper, types.IEJCExamPaper]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIrelandJCExamPaper", args={
+            "text": text,"subject_slug": subject_slug,"exam_year": exam_year,
+        })
+        return baml_py.BamlStream[stream_types.IEJCExamPaper, types.IEJCExamPaper](
+          __result__,
+          lambda x: typing.cast(stream_types.IEJCExamPaper, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IEJCExamPaper, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractIrelandJCShortCourse(self, text: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.IEJCShortCourseSpec, types.IEJCShortCourseSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIrelandJCShortCourse", args={
+            "text": text,
+        })
+        return baml_py.BamlStream[stream_types.IEJCShortCourseSpec, types.IEJCShortCourseSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.IEJCShortCourseSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IEJCShortCourseSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractIrelandJCSyllabus(self, text: str,subject_slug: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.IEJCCurriculumSyllabus, types.IEJCCurriculumSyllabus]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIrelandJCSyllabus", args={
+            "text": text,"subject_slug": subject_slug,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.IEJCCurriculumSyllabus, types.IEJCCurriculumSyllabus](
+          __result__,
+          lambda x: typing.cast(stream_types.IEJCCurriculumSyllabus, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IEJCCurriculumSyllabus, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractIrelandPrimaryCurriculumSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.IEPrimaryCurriculumSpec, types.IEPrimaryCurriculumSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIrelandPrimaryCurriculumSpec", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.IEPrimaryCurriculumSpec, types.IEPrimaryCurriculumSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.IEPrimaryCurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IEPrimaryCurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractIrishCopula(self, sentence: str,
@@ -12964,18 +10096,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.IsleOfManLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractIsleOfManSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.IMStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.IMSubjectSpec, types.IMSubjectSpec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractIsleOfManSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        })
-        return baml_py.BamlStream[stream_types.IMSubjectSpec, types.IMSubjectSpec](
-          __result__,
-          lambda x: typing.cast(stream_types.IMSubjectSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IMSubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractIsleOfManSyllabus(self, pdf_text: str,subject: typing.Optional[types.IsleOfManSubject] = None,level: typing.Optional[types.IsleOfManLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.IsleOfManSyllabusSpec, types.IsleOfManSyllabusSpec]:
@@ -12988,40 +10108,28 @@ class BamlStreamClient:
           lambda x: typing.cast(types.IsleOfManSyllabusSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractItalyEducationDocument(self, country_code: str,language: str,text: str,
+    def ExtractJDPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ItalyEducationDocument, types.ItalyEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractItalyEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.JDPDoctrinePublication, types.JDPDoctrinePublication]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractJDPDoctrine", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.ItalyEducationDocument, types.ItalyEducationDocument](
+        return baml_py.BamlStream[stream_types.JDPDoctrinePublication, types.JDPDoctrinePublication](
           __result__,
-          lambda x: typing.cast(stream_types.ItalyEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ItalyEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.JDPDoctrinePublication, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.JDPDoctrinePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractItalyLawDocument(self, country_code: str,language: str,text: str,
+    def ExtractJSPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ItalyLawDocument, types.ItalyLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractItalyLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.JSPDoctrinePublication, types.JSPDoctrinePublication]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractJSPDoctrine", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.ItalyLawDocument, types.ItalyLawDocument](
+        return baml_py.BamlStream[stream_types.JSPDoctrinePublication, types.JSPDoctrinePublication](
           __result__,
-          lambda x: typing.cast(stream_types.ItalyLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ItalyLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractItalyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ItalyMedicineDocument, types.ItalyMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractItalyMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.ItalyMedicineDocument, types.ItalyMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.ItalyMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ItalyMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.JSPDoctrinePublication, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.JSPDoctrinePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractJerseyEducationDocument(self, island: str,language: str,text: str,
@@ -13168,42 +10276,6 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.NCCAKeyCompetencyRootPdf"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractKosovoHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.KosovoHealthGuidance, types.KosovoHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractKosovoHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.KosovoHealthGuidance, types.KosovoHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.KosovoHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.KosovoHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractKosovoStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.KosovoStatute, types.KosovoStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractKosovoStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.KosovoStatute, types.KosovoStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.KosovoStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.KosovoStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractKosovoSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.KosovoSubjectCurriculum, types.KosovoSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractKosovoSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.KosovoSubjectCurriculum, types.KosovoSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.KosovoSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.KosovoSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractLC6Syllabus(self, subject: str,text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.LCSyllabus, types.LCSyllabus]:
@@ -13226,42 +10298,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.LCTopicExtraction, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.LCTopicExtraction, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLatviaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LatviaHealthGuidance, types.LatviaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLatviaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LatviaHealthGuidance, types.LatviaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.LatviaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LatviaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLatviaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LatviaStatute, types.LatviaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLatviaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LatviaStatute, types.LatviaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.LatviaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LatviaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLatviaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LatviaSubjectCurriculum, types.LatviaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLatviaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LatviaSubjectCurriculum, types.LatviaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.LatviaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LatviaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractLeabharlannDoc(self, text: str,file_name: str,subcorpus: types.LeabharlannSubcorpus,
@@ -13288,18 +10324,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.RelationshipExtractionResult, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractLeavingCertSyllabus(self, pdf_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LeavingCertSyllabus, types.LeavingCertSyllabus]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLeavingCertSyllabus", args={
-            "pdf_text": pdf_text,
-        })
-        return baml_py.BamlStream[stream_types.LeavingCertSyllabus, types.LeavingCertSyllabus](
-          __result__,
-          lambda x: typing.cast(stream_types.LeavingCertSyllabus, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LeavingCertSyllabus, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractLegalAidForm(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.LegalAidForm, types.LegalAidForm]:
@@ -13324,42 +10348,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.LegalAidPage, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractLiechtensteinHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LiechtensteinHealthGuidance, types.LiechtensteinHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLiechtensteinHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LiechtensteinHealthGuidance, types.LiechtensteinHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.LiechtensteinHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LiechtensteinHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLiechtensteinStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LiechtensteinStatute, types.LiechtensteinStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLiechtensteinStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LiechtensteinStatute, types.LiechtensteinStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.LiechtensteinStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LiechtensteinStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLiechtensteinSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LiechtensteinSubjectCurriculum, types.LiechtensteinSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLiechtensteinSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LiechtensteinSubjectCurriculum, types.LiechtensteinSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.LiechtensteinSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LiechtensteinSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractLinkedInProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.LinkedInProfile, types.LinkedInProfile]:
@@ -13372,112 +10360,28 @@ class BamlStreamClient:
           lambda x: typing.cast(types.LinkedInProfile, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractLithuaniaHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractMETPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LithuaniaHealthGuidance, types.LithuaniaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLithuaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.METPressRelease, types.METPressRelease]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMETPressRelease", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.LithuaniaHealthGuidance, types.LithuaniaHealthGuidance](
+        return baml_py.BamlStream[stream_types.METPressRelease, types.METPressRelease](
           __result__,
-          lambda x: typing.cast(stream_types.LithuaniaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LithuaniaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.METPressRelease, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.METPressRelease, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractLithuaniaStatute(self, nation: str,language: str,text: str,
+    def ExtractMODPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LithuaniaStatute, types.LithuaniaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLithuaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.MODPressRelease, types.MODPressRelease]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMODPressRelease", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.LithuaniaStatute, types.LithuaniaStatute](
+        return baml_py.BamlStream[stream_types.MODPressRelease, types.MODPressRelease](
           __result__,
-          lambda x: typing.cast(stream_types.LithuaniaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LithuaniaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLithuaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LithuaniaSubjectCurriculum, types.LithuaniaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLithuaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LithuaniaSubjectCurriculum, types.LithuaniaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.LithuaniaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LithuaniaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLuxembourgHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LuxembourgHealthGuidance, types.LuxembourgHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLuxembourgHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LuxembourgHealthGuidance, types.LuxembourgHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.LuxembourgHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LuxembourgHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLuxembourgStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LuxembourgStatute, types.LuxembourgStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLuxembourgStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LuxembourgStatute, types.LuxembourgStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.LuxembourgStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LuxembourgStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractLuxembourgSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LuxembourgSubjectCurriculum, types.LuxembourgSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractLuxembourgSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.LuxembourgSubjectCurriculum, types.LuxembourgSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.LuxembourgSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LuxembourgSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMaltaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MaltaHealthGuidance, types.MaltaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMaltaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MaltaHealthGuidance, types.MaltaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.MaltaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MaltaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMaltaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MaltaStatute, types.MaltaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMaltaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MaltaStatute, types.MaltaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.MaltaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MaltaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMaltaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MaltaSubjectCurriculum, types.MaltaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMaltaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MaltaSubjectCurriculum, types.MaltaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.MaltaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MaltaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.MODPressRelease, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.MODPressRelease, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractManxSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -13490,18 +10394,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.VernacularSubjectSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.VernacularSubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMarkingScheme(self, pdf_text: str,subject: str,year: int,paper: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MarkingSchemeSec, types.MarkingSchemeSec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMarkingScheme", args={
-            "pdf_text": pdf_text,"subject": subject,"year": year,"paper": paper,
-        })
-        return baml_py.BamlStream[stream_types.MarkingSchemeSec, types.MarkingSchemeSec](
-          __result__,
-          lambda x: typing.cast(stream_types.MarkingSchemeSec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MarkingSchemeSec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractMarkingSchemeGuideline(self, pdf_text: str,subject: typing.Optional[types.LCSubjectSlug] = None,year: typing.Optional[int] = None,
@@ -13588,42 +10480,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.MediaPowerDescriptor, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractMexicoEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MexicoEducationDocument, types.MexicoEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMexicoEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MexicoEducationDocument, types.MexicoEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.MexicoEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MexicoEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMexicoLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MexicoLawDocument, types.MexicoLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMexicoLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MexicoLawDocument, types.MexicoLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.MexicoLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MexicoLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMexicoMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MexicoMedicineDocument, types.MexicoMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMexicoMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MexicoMedicineDocument, types.MexicoMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.MexicoMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MexicoMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractModuleDescriptor(self, module_page_markdown: str,module_url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.ModuleDescriptor, types.ModuleDescriptor]:
@@ -13634,102 +10490,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.ModuleDescriptor, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.ModuleDescriptor, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMoldovaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MoldovaHealthGuidance, types.MoldovaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMoldovaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MoldovaHealthGuidance, types.MoldovaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.MoldovaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MoldovaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMoldovaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MoldovaStatute, types.MoldovaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMoldovaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MoldovaStatute, types.MoldovaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.MoldovaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MoldovaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMoldovaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MoldovaSubjectCurriculum, types.MoldovaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMoldovaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MoldovaSubjectCurriculum, types.MoldovaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.MoldovaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MoldovaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMontenegroHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MontenegroHealthGuidance, types.MontenegroHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMontenegroHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MontenegroHealthGuidance, types.MontenegroHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.MontenegroHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MontenegroHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMontenegroStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MontenegroStatute, types.MontenegroStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMontenegroStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MontenegroStatute, types.MontenegroStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.MontenegroStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MontenegroStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMontenegroSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MontenegroSubjectCurriculum, types.MontenegroSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMontenegroSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MontenegroSubjectCurriculum, types.MontenegroSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.MontenegroSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MontenegroSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMontrealSchoolBoardDocument(self, school_board: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MontrealSchoolBoardRecord, types.MontrealSchoolBoardRecord]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMontrealSchoolBoardDocument", args={
-            "school_board": school_board,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.MontrealSchoolBoardRecord, types.MontrealSchoolBoardRecord](
-          __result__,
-          lambda x: typing.cast(stream_types.MontrealSchoolBoardRecord, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MontrealSchoolBoardRecord, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractMorphology(self, word: str,context: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.LinguisticToken, types.LinguisticToken]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractMorphology", args={
-            "word": word,"context": context,"language": language,
-        })
-        return baml_py.BamlStream[stream_types.LinguisticToken, types.LinguisticToken](
-          __result__,
-          lambda x: typing.cast(stream_types.LinguisticToken, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.LinguisticToken, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractMusicMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -13828,6 +10588,78 @@ class BamlStreamClient:
           lambda x: typing.cast(types.PedagogyOverlay, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractNCSCConfigStatus(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.NCSCConfigStatus, types.NCSCConfigStatus]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNCSCConfigStatus", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.NCSCConfigStatus, types.NCSCConfigStatus](
+          __result__,
+          lambda x: typing.cast(stream_types.NCSCConfigStatus, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NCSCConfigStatus, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractNIGaeloideachasCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.NIGaeloideachasSpec, types.NIGaeloideachasSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNIGaeloideachasCurriculum", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.NIGaeloideachasSpec, types.NIGaeloideachasSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.NIGaeloideachasSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NIGaeloideachasSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractNIJustice(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.NIJusticePublication, types.NIJusticePublication]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNIJustice", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.NIJusticePublication, types.NIJusticePublication](
+          __result__,
+          lambda x: typing.cast(stream_types.NIJusticePublication, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NIJusticePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractNIKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.NIKS3SubjectSpec, types.NIKS3SubjectSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNIKS3Curriculum", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.NIKS3SubjectSpec, types.NIKS3SubjectSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.NIKS3SubjectSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NIKS3SubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractNIPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.NIPrimaryCurriculumSpec, types.NIPrimaryCurriculumSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNIPrimaryCurriculum", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.NIPrimaryCurriculumSpec, types.NIPrimaryCurriculumSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.NIPrimaryCurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NIPrimaryCurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractNIUlsterScotsResource(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.NIUlsterScotsCurriculumResource, types.NIUlsterScotsCurriculumResource]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNIUlsterScotsResource", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.NIUlsterScotsCurriculumResource, types.NIUlsterScotsCurriculumResource](
+          __result__,
+          lambda x: typing.cast(stream_types.NIUlsterScotsCurriculumResource, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NIUlsterScotsCurriculumResource, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractNaionraListing(self, page_markdown: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[typing.List["stream_types.Naionra"], typing.List["types.Naionra"]]:
@@ -13840,112 +10672,28 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.Naionra"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractNationJurisdictionMetadata(self, countryCode: str,language: str,text: str,
+    def ExtractNarrativeContext(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NationJurisdictionMetadata, types.NationJurisdictionMetadata]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNationJurisdictionMetadata", args={
-            "countryCode": countryCode,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.NarrativeContext, types.NarrativeContext]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNarrativeContext", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.NationJurisdictionMetadata, types.NationJurisdictionMetadata](
+        return baml_py.BamlStream[stream_types.NarrativeContext, types.NarrativeContext](
           __result__,
-          lambda x: typing.cast(stream_types.NationJurisdictionMetadata, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NationJurisdictionMetadata, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.NarrativeContext, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NarrativeContext, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractNetherlandsHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractNiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NetherlandsHealthGuidance, types.NetherlandsHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNetherlandsHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[types.NiPoliticalAccountabilityDossier, types.NiPoliticalAccountabilityDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNiPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         })
-        return baml_py.BamlStream[stream_types.NetherlandsHealthGuidance, types.NetherlandsHealthGuidance](
+        return baml_py.BamlStream[types.NiPoliticalAccountabilityDossier, types.NiPoliticalAccountabilityDossier](
           __result__,
-          lambda x: typing.cast(stream_types.NetherlandsHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NetherlandsHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNetherlandsStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NetherlandsStatute, types.NetherlandsStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNetherlandsStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NetherlandsStatute, types.NetherlandsStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.NetherlandsStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NetherlandsStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNetherlandsSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NetherlandsSubjectCurriculum, types.NetherlandsSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNetherlandsSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NetherlandsSubjectCurriculum, types.NetherlandsSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.NetherlandsSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NetherlandsSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNewZealandEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NewZealandEducationDocument, types.NewZealandEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNewZealandEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NewZealandEducationDocument, types.NewZealandEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.NewZealandEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NewZealandEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNewZealandLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NewZealandLawDocument, types.NewZealandLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNewZealandLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NewZealandLawDocument, types.NewZealandLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.NewZealandLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NewZealandLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNewZealandMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NewZealandMedicineDocument, types.NewZealandMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNewZealandMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NewZealandMedicineDocument, types.NewZealandMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.NewZealandMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NewZealandMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNigerianFederalCurriculumSpec(self, federal_institution: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NigerianFederalCurriculumSpec, types.NigerianFederalCurriculumSpec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNigerianFederalCurriculumSpec", args={
-            "federal_institution": federal_institution,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NigerianFederalCurriculumSpec, types.NigerianFederalCurriculumSpec](
-          __result__,
-          lambda x: typing.cast(stream_types.NigerianFederalCurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NigerianFederalCurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNigerianStateCurriculumSpec(self, state_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NigerianStateCurriculumSpec, types.NigerianStateCurriculumSpec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNigerianStateCurriculumSpec", args={
-            "state_code": state_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NigerianStateCurriculumSpec, types.NigerianStateCurriculumSpec](
-          __result__,
-          lambda x: typing.cast(stream_types.NigerianStateCurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NigerianStateCurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(types.NiPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.NiPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractNonlinearSystemRecords(self, pdf_text: str,
@@ -13958,42 +10706,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List["stream_types.NonlinearSystemRecord"], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List["types.NonlinearSystemRecord"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNorthMacedoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NorthMacedoniaHealthGuidance, types.NorthMacedoniaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNorthMacedoniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NorthMacedoniaHealthGuidance, types.NorthMacedoniaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.NorthMacedoniaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NorthMacedoniaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNorthMacedoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NorthMacedoniaStatute, types.NorthMacedoniaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNorthMacedoniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NorthMacedoniaStatute, types.NorthMacedoniaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.NorthMacedoniaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NorthMacedoniaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNorthMacedoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NorthMacedoniaSubjectCurriculum, types.NorthMacedoniaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNorthMacedoniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NorthMacedoniaSubjectCurriculum, types.NorthMacedoniaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.NorthMacedoniaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NorthMacedoniaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractNorthernIrelandEducationDocument(self, nation: str,language: str,text: str,
@@ -14042,54 +10754,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.NorthernIrelandMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.NorthernIrelandMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNorthernIrelandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.NIStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NISubjectSpec, types.NISubjectSpec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNorthernIrelandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        })
-        return baml_py.BamlStream[stream_types.NISubjectSpec, types.NISubjectSpec](
-          __result__,
-          lambda x: typing.cast(stream_types.NISubjectSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NISubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNorwayHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NorwayHealthGuidance, types.NorwayHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNorwayHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NorwayHealthGuidance, types.NorwayHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.NorwayHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NorwayHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNorwayStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NorwayStatute, types.NorwayStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNorwayStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NorwayStatute, types.NorwayStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.NorwayStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NorwayStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractNorwaySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.NorwaySubjectCurriculum, types.NorwaySubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractNorwaySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.NorwaySubjectCurriculum, types.NorwaySubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.NorwaySubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.NorwaySubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractNounDeclension(self, noun: str,language: types.CelticLanguage,
@@ -14152,6 +10816,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.PedagogySet, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractPDFReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.PDFReference, types.PDFReference]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPDFReference", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.PDFReference, types.PDFReference](
+          __result__,
+          lambda x: typing.cast(stream_types.PDFReference, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.PDFReference, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractPIABPage(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.PIABPage, types.PIABPage]:
@@ -14162,6 +10838,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.PIABPage, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.PIABPage, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractPSNIPressRelease(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.PSNIPressRelease, types.PSNIPressRelease]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPSNIPressRelease", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.PSNIPressRelease, types.PSNIPressRelease](
+          __result__,
+          lambda x: typing.cast(stream_types.PSNIPressRelease, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.PSNIPressRelease, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractPackageRelease(self, content: str,url: str,
@@ -14176,16 +10864,28 @@ class BamlStreamClient:
           lambda x: typing.cast(types.PackageRelease, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractPastPaper(self, pdf_text: str,
+    def ExtractPaletteHeuristic(self, pdf_path: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.PastPaper, types.PastPaper]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPastPaper", args={
-            "pdf_text": pdf_text,
+    ) -> baml_py.BamlStream[stream_types.SourcePalette, types.SourcePalette]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPaletteHeuristic", args={
+            "pdf_path": pdf_path,
         })
-        return baml_py.BamlStream[stream_types.PastPaper, types.PastPaper](
+        return baml_py.BamlStream[stream_types.SourcePalette, types.SourcePalette](
           __result__,
-          lambda x: typing.cast(stream_types.PastPaper, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.PastPaper, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.SourcePalette, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.SourcePalette, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractPartyPressRelease(self, input: str,party_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.PartyPressRelease, types.PartyPressRelease]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPartyPressRelease", args={
+            "input": input,"party_id": party_id,
+        })
+        return baml_py.BamlStream[stream_types.PartyPressRelease, types.PartyPressRelease](
+          __result__,
+          lambda x: typing.cast(stream_types.PartyPressRelease, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.PartyPressRelease, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractPersonEntities(self, text: str,
@@ -14248,76 +10948,40 @@ class BamlStreamClient:
           lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractPolandEducationDocument(self, country_code: str,language: str,text: str,
+    def ExtractPolicingBoardReport(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.PolandEducationDocument, types.PolandEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPolandEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.PolicingBoardReport, types.PolicingBoardReport]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPolicingBoardReport", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.PolandEducationDocument, types.PolandEducationDocument](
+        return baml_py.BamlStream[stream_types.PolicingBoardReport, types.PolicingBoardReport](
           __result__,
-          lambda x: typing.cast(stream_types.PolandEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.PolandEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.PolicingBoardReport, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.PolicingBoardReport, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractPolandLawDocument(self, country_code: str,language: str,text: str,
+    def ExtractPoliticianFromPDF(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.PolandLawDocument, types.PolandLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPolandLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[typing.List["stream_types.Politician"], typing.List["types.Politician"]]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPoliticianFromPDF", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.PolandLawDocument, types.PolandLawDocument](
+        return baml_py.BamlStream[typing.List["stream_types.Politician"], typing.List["types.Politician"]](
           __result__,
-          lambda x: typing.cast(stream_types.PolandLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.PolandLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(typing.List["stream_types.Politician"], x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(typing.List["types.Politician"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractPolandMedicineDocument(self, country_code: str,language: str,text: str,
+    def ExtractPoliticianFromWebPage(self, input: str,party_id: str,jurisdiction: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.PolandMedicineDocument, types.PolandMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPolandMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.Politician, types.Politician]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPoliticianFromWebPage", args={
+            "input": input,"party_id": party_id,"jurisdiction": jurisdiction,
         })
-        return baml_py.BamlStream[stream_types.PolandMedicineDocument, types.PolandMedicineDocument](
+        return baml_py.BamlStream[stream_types.Politician, types.Politician](
           __result__,
-          lambda x: typing.cast(stream_types.PolandMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.PolandMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractPortugalHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.PortugalHealthGuidance, types.PortugalHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPortugalHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.PortugalHealthGuidance, types.PortugalHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.PortugalHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.PortugalHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractPortugalStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.PortugalStatute, types.PortugalStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPortugalStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.PortugalStatute, types.PortugalStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.PortugalStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.PortugalStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractPortugalSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.PortugalSubjectCurriculum, types.PortugalSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractPortugalSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.PortugalSubjectCurriculum, types.PortugalSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.PortugalSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.PortugalSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.Politician, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.Politician, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractPossession(self, sentence: str,
@@ -14488,16 +11152,16 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.QqiFetAward"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractQuebecEducationDocument(self, province: str,language: str,text: str,
+    def ExtractRAFDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.QuebecEducationBilingualRecord, types.QuebecEducationBilingualRecord]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractQuebecEducationDocument", args={
-            "province": province,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.RAFDoctrinePublication, types.RAFDoctrinePublication]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractRAFDoctrine", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.QuebecEducationBilingualRecord, types.QuebecEducationBilingualRecord](
+        return baml_py.BamlStream[stream_types.RAFDoctrinePublication, types.RAFDoctrinePublication](
           __result__,
-          lambda x: typing.cast(stream_types.QuebecEducationBilingualRecord, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.QuebecEducationBilingualRecord, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.RAFDoctrinePublication, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.RAFDoctrinePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractReadingList(self, module_page_markdown: str,module_url: str,
@@ -14524,6 +11188,30 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.Reference"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractReformUkDevolvedDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[types.ReformUkDevolvedDossier, types.ReformUkDevolvedDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractReformUkDevolvedDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        })
+        return baml_py.BamlStream[types.ReformUkDevolvedDossier, types.ReformUkDevolvedDossier](
+          __result__,
+          lambda x: typing.cast(types.ReformUkDevolvedDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ReformUkDevolvedDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractReformUkDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.ReformUkDossier, types.ReformUkDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractReformUkDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        })
+        return baml_py.BamlStream[stream_types.ReformUkDossier, types.ReformUkDossier](
+          __result__,
+          lambda x: typing.cast(stream_types.ReformUkDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ReformUkDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractResearchGateProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.ResearchGateProfile, types.ResearchGateProfile]:
@@ -14548,40 +11236,28 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ResearchGatePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractRomaniaHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.RomaniaHealthGuidance, types.RomaniaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractRomaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[types.RoiPoliticalAccountabilityDossier, types.RoiPoliticalAccountabilityDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractRoiPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         })
-        return baml_py.BamlStream[stream_types.RomaniaHealthGuidance, types.RomaniaHealthGuidance](
+        return baml_py.BamlStream[types.RoiPoliticalAccountabilityDossier, types.RoiPoliticalAccountabilityDossier](
           __result__,
-          lambda x: typing.cast(stream_types.RomaniaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.RomaniaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(types.RoiPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.RoiPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractRomaniaStatute(self, nation: str,language: str,text: str,
+    def ExtractRoyalNavyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.RomaniaStatute, types.RomaniaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractRomaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.RoyalNavyDoctrinePublication, types.RoyalNavyDoctrinePublication]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractRoyalNavyDoctrine", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.RomaniaStatute, types.RomaniaStatute](
+        return baml_py.BamlStream[stream_types.RoyalNavyDoctrinePublication, types.RoyalNavyDoctrinePublication](
           __result__,
-          lambda x: typing.cast(stream_types.RomaniaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.RomaniaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractRomaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.RomaniaSubjectCurriculum, types.RomaniaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractRomaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.RomaniaSubjectCurriculum, types.RomaniaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.RomaniaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.RomaniaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.RoyalNavyDoctrinePublication, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.RoyalNavyDoctrinePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractSCRAdvisory(self, pdf_text: str,
@@ -14608,6 +11284,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.SOLASCourse, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractScotlandCfECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.ScotlandCfECurriculumSpec, types.ScotlandCfECurriculumSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractScotlandCfECurriculum", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.ScotlandCfECurriculumSpec, types.ScotlandCfECurriculumSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.ScotlandCfECurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ScotlandCfECurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractScotlandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.ScotlandEducationDocument, types.ScotlandEducationDocument]:
@@ -14618,6 +11306,30 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.ScotlandEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.ScotlandEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractScotlandExamPaper(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.SQAExamPaper, types.SQAExamPaper]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractScotlandExamPaper", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        })
+        return baml_py.BamlStream[stream_types.SQAExamPaper, types.SQAExamPaper](
+          __result__,
+          lambda x: typing.cast(stream_types.SQAExamPaper, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.SQAExamPaper, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractScotlandGMECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.ScotlandGMECurriculumSpec, types.ScotlandGMECurriculumSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractScotlandGMECurriculum", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.ScotlandGMECurriculumSpec, types.ScotlandGMECurriculumSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.ScotlandGMECurriculumSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ScotlandGMECurriculumSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractScotlandLawDocument(self, nation: str,language: str,text: str,
@@ -14632,6 +11344,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ScotlandLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractScotlandMarkingInstructions(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.SQAMarkingInstructions, types.SQAMarkingInstructions]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractScotlandMarkingInstructions", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        })
+        return baml_py.BamlStream[stream_types.SQAMarkingInstructions, types.SQAMarkingInstructions](
+          __result__,
+          lambda x: typing.cast(stream_types.SQAMarkingInstructions, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.SQAMarkingInstructions, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractScotlandMedicineDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.ScotlandMedicineDocument, types.ScotlandMedicineDocument]:
@@ -14644,16 +11368,16 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ScotlandMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractScotlandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.SCStage,source_url: str,
+    def ExtractScotlandScotsLanguageSpec(self, text: str,source_url: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SCSubjectSpec, types.SCSubjectSpec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractScotlandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
+    ) -> baml_py.BamlStream[stream_types.ScotlandScotsLanguageSpec, types.ScotlandScotsLanguageSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractScotlandScotsLanguageSpec", args={
+            "text": text,"source_url": source_url,
         })
-        return baml_py.BamlStream[stream_types.SCSubjectSpec, types.SCSubjectSpec](
+        return baml_py.BamlStream[stream_types.ScotlandScotsLanguageSpec, types.ScotlandScotsLanguageSpec](
           __result__,
-          lambda x: typing.cast(stream_types.SCSubjectSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SCSubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.ScotlandScotsLanguageSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ScotlandScotsLanguageSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractScotlandSyllabus(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject] = None,level: typing.Optional[types.SCQFLevel] = None,
@@ -14680,6 +11404,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.VernacularSubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractScottishPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[types.ScottishPoliticalAccountabilityDossier, types.ScottishPoliticalAccountabilityDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractScottishPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        })
+        return baml_py.BamlStream[types.ScottishPoliticalAccountabilityDossier, types.ScottishPoliticalAccountabilityDossier](
+          __result__,
+          lambda x: typing.cast(types.ScottishPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ScottishPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractSeniorCycleSpecFromUrl(self, source_url: str,subject: types.LeavingCertSubject,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.SubjectRubric, types.SubjectRubric]:
@@ -14690,42 +11426,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.SubjectRubric, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.SubjectRubric, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSerbiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SerbiaHealthGuidance, types.SerbiaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSerbiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SerbiaHealthGuidance, types.SerbiaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.SerbiaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SerbiaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSerbiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SerbiaStatute, types.SerbiaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSerbiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SerbiaStatute, types.SerbiaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.SerbiaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SerbiaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSerbiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SerbiaSubjectCurriculum, types.SerbiaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSerbiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SerbiaSubjectCurriculum, types.SerbiaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.SerbiaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SerbiaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractShortCourse(self, text: str,course_name: str,
@@ -14764,148 +11464,28 @@ class BamlStreamClient:
           lambda x: typing.cast(types.SkillExtractionResult, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractSlovakiaHealthGuidance(self, nation: str,language: str,text: str,
+    def ExtractSourcePalette(self, source_url: str,pdf_path: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SlovakiaHealthGuidance, types.SlovakiaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSlovakiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.SourcePalette, types.SourcePalette]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSourcePalette", args={
+            "source_url": source_url,"pdf_path": pdf_path,
         })
-        return baml_py.BamlStream[stream_types.SlovakiaHealthGuidance, types.SlovakiaHealthGuidance](
+        return baml_py.BamlStream[stream_types.SourcePalette, types.SourcePalette](
           __result__,
-          lambda x: typing.cast(stream_types.SlovakiaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SlovakiaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.SourcePalette, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.SourcePalette, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractSlovakiaStatute(self, nation: str,language: str,text: str,
+    def ExtractSourcePolicy(self, input: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SlovakiaStatute, types.SlovakiaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSlovakiaStatute", args={
-            "nation": nation,"language": language,"text": text,
+    ) -> baml_py.BamlStream[stream_types.SourcePolicy, types.SourcePolicy]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSourcePolicy", args={
+            "input": input,
         })
-        return baml_py.BamlStream[stream_types.SlovakiaStatute, types.SlovakiaStatute](
+        return baml_py.BamlStream[stream_types.SourcePolicy, types.SourcePolicy](
           __result__,
-          lambda x: typing.cast(stream_types.SlovakiaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SlovakiaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSlovakiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SlovakiaSubjectCurriculum, types.SlovakiaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSlovakiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SlovakiaSubjectCurriculum, types.SlovakiaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.SlovakiaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SlovakiaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSloveniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SloveniaHealthGuidance, types.SloveniaHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSloveniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SloveniaHealthGuidance, types.SloveniaHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.SloveniaHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SloveniaHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSloveniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SloveniaStatute, types.SloveniaStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSloveniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SloveniaStatute, types.SloveniaStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.SloveniaStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SloveniaStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSloveniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SloveniaSubjectCurriculum, types.SloveniaSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSloveniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SloveniaSubjectCurriculum, types.SloveniaSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.SloveniaSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SloveniaSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSouthAfricaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SouthAfricaEducationDocument, types.SouthAfricaEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSouthAfricaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SouthAfricaEducationDocument, types.SouthAfricaEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.SouthAfricaEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SouthAfricaEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSouthAfricaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SouthAfricaLawDocument, types.SouthAfricaLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSouthAfricaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SouthAfricaLawDocument, types.SouthAfricaLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.SouthAfricaLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SouthAfricaLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSouthAfricaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SouthAfricaMedicineDocument, types.SouthAfricaMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSouthAfricaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SouthAfricaMedicineDocument, types.SouthAfricaMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.SouthAfricaMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SouthAfricaMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSpainEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SpainEducationDocument, types.SpainEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSpainEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SpainEducationDocument, types.SpainEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.SpainEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SpainEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSpainLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SpainLawDocument, types.SpainLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSpainLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SpainLawDocument, types.SpainLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.SpainLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SpainLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSpainMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SpainMedicineDocument, types.SpainMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSpainMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SpainMedicineDocument, types.SpainMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.SpainMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SpainMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.SourcePolicy, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.SourcePolicy, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractSpeakerLineup(self, vtt_cues_json: str,duration_s: int,show_context: typing.Optional[str] = None,
@@ -14944,6 +11524,30 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.StatisticRecord"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractStatuteReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.IrishStatuteReference, types.IrishStatuteReference]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractStatuteReference", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.IrishStatuteReference, types.IrishStatuteReference](
+          __result__,
+          lambda x: typing.cast(stream_types.IrishStatuteReference, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.IrishStatuteReference, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractStopAndSearchRecord(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.StopAndSearchRecord, types.StopAndSearchRecord]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractStopAndSearchRecord", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.StopAndSearchRecord, types.StopAndSearchRecord](
+          __result__,
+          lambda x: typing.cast(stream_types.StopAndSearchRecord, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.StopAndSearchRecord, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractStory(self, page_images: typing.List[baml_py.Image],metadata: types.DuchasXMLRecord,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.StoryExtraction, types.StoryExtraction]:
@@ -14978,6 +11582,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List[str], x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractStroomLog(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.StroomLog, types.StroomLog]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractStroomLog", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[stream_types.StroomLog, types.StroomLog](
+          __result__,
+          lambda x: typing.cast(stream_types.StroomLog, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.StroomLog, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractStudentAnswerScript(self, pdf_text: str,assignment_id: str,
@@ -15064,78 +11680,6 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.SupernaturalEntity"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractSwedenHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SwedenHealthGuidance, types.SwedenHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSwedenHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SwedenHealthGuidance, types.SwedenHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.SwedenHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SwedenHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSwedenStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SwedenStatute, types.SwedenStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSwedenStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SwedenStatute, types.SwedenStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.SwedenStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SwedenStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSwedenSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SwedenSubjectCurriculum, types.SwedenSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSwedenSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SwedenSubjectCurriculum, types.SwedenSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.SwedenSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SwedenSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSwitzerlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SwitzerlandHealthGuidance, types.SwitzerlandHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSwitzerlandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SwitzerlandHealthGuidance, types.SwitzerlandHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.SwitzerlandHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SwitzerlandHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSwitzerlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SwitzerlandStatute, types.SwitzerlandStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSwitzerlandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SwitzerlandStatute, types.SwitzerlandStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.SwitzerlandStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SwitzerlandStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractSwitzerlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SwitzerlandSubjectCurriculum, types.SwitzerlandSubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSwitzerlandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.SwitzerlandSubjectCurriculum, types.SwitzerlandSubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.SwitzerlandSubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SwitzerlandSubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractSyllabusDiagram(self, pdf_text: str,subject: types.LCSubjectSlug,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.LCSyllabusDiagram, types.LCSyllabusDiagram]:
@@ -15148,16 +11692,16 @@ class BamlStreamClient:
           lambda x: typing.cast(types.LCSyllabusDiagram, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractSyllabusStructure(self, pdf_text: str,subject: str,language: str,
+    def ExtractTRLAssessment(self, input: str,change_id: str,
         baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.SyllabusStructure, types.SyllabusStructure]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractSyllabusStructure", args={
-            "pdf_text": pdf_text,"subject": subject,"language": language,
+    ) -> baml_py.BamlStream[stream_types.TRLAssessment, types.TRLAssessment]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractTRLAssessment", args={
+            "input": input,"change_id": change_id,
         })
-        return baml_py.BamlStream[stream_types.SyllabusStructure, types.SyllabusStructure](
+        return baml_py.BamlStream[stream_types.TRLAssessment, types.TRLAssessment](
           __result__,
-          lambda x: typing.cast(stream_types.SyllabusStructure, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.SyllabusStructure, x.cast_to(types, types, stream_types, False, __runtime__)),
+          lambda x: typing.cast(stream_types.TRLAssessment, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.TRLAssessment, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractTalesListing(self, page_content: str,page_number: int,
@@ -15256,42 +11800,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.TU, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractTurkeyHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.TurkeyHealthGuidance, types.TurkeyHealthGuidance]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractTurkeyHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.TurkeyHealthGuidance, types.TurkeyHealthGuidance](
-          __result__,
-          lambda x: typing.cast(stream_types.TurkeyHealthGuidance, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.TurkeyHealthGuidance, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractTurkeyStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.TurkeyStatute, types.TurkeyStatute]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractTurkeyStatute", args={
-            "nation": nation,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.TurkeyStatute, types.TurkeyStatute](
-          __result__,
-          lambda x: typing.cast(stream_types.TurkeyStatute, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.TurkeyStatute, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractTurkeySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.TurkeySubjectCurriculum, types.TurkeySubjectCurriculum]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractTurkeySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.TurkeySubjectCurriculum, types.TurkeySubjectCurriculum](
-          __result__,
-          lambda x: typing.cast(stream_types.TurkeySubjectCurriculum, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.TurkeySubjectCurriculum, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractUKQualSpec(self, pdf_text: str,board: types.ExamBoard,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.UKQualificationSpec, types.UKQualificationSpec]:
@@ -15304,42 +11812,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.UKQualificationSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractUS_US_CAEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.US_US_CAEducationDocument, types.US_US_CAEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractUS_US_CAEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.US_US_CAEducationDocument, types.US_US_CAEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.US_US_CAEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.US_US_CAEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractUS_US_CALawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.US_US_CALawDocument, types.US_US_CALawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractUS_US_CALawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.US_US_CALawDocument, types.US_US_CALawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.US_US_CALawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.US_US_CALawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractUS_US_CAMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.US_US_CAMedicineDocument, types.US_US_CAMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractUS_US_CAMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.US_US_CAMedicineDocument, types.US_US_CAMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.US_US_CAMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.US_US_CAMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractUkraineEducationDocument(self, country_code: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.UkraineEducationDocument, types.UkraineEducationDocument]:
@@ -15350,30 +11822,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.UkraineEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.UkraineEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractUkraineLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.UkraineLawDocument, types.UkraineLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractUkraineLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.UkraineLawDocument, types.UkraineLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.UkraineLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.UkraineLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractUkraineMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.UkraineMedicineDocument, types.UkraineMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractUkraineMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.UkraineMedicineDocument, types.UkraineMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.UkraineMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.UkraineMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractUlsterScotsSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -15508,42 +11956,6 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.UoGTopic"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractVenezuelaEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.VenezuelaEducationDocument, types.VenezuelaEducationDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractVenezuelaEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.VenezuelaEducationDocument, types.VenezuelaEducationDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.VenezuelaEducationDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.VenezuelaEducationDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractVenezuelaLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.VenezuelaLawDocument, types.VenezuelaLawDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractVenezuelaLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.VenezuelaLawDocument, types.VenezuelaLawDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.VenezuelaLawDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.VenezuelaLawDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def ExtractVenezuelaMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.VenezuelaMedicineDocument, types.VenezuelaMedicineDocument]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractVenezuelaMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        })
-        return baml_py.BamlStream[stream_types.VenezuelaMedicineDocument, types.VenezuelaMedicineDocument](
-          __result__,
-          lambda x: typing.cast(stream_types.VenezuelaMedicineDocument, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.VenezuelaMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractVerbConjugation(self, verb: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.VerbConjugation, types.VerbConjugation]:
@@ -15578,6 +11990,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.VocabularySet, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.VocabularySet, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractWalesCfWSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.WalesCfWSpec, types.WalesCfWSpec]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractWalesCfWSpec", args={
+            "text": text,"source_url": source_url,
+        })
+        return baml_py.BamlStream[stream_types.WalesCfWSpec, types.WalesCfWSpec](
+          __result__,
+          lambda x: typing.cast(stream_types.WalesCfWSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.WalesCfWSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractWalesEducationDocument(self, nation: str,language: str,text: str,
@@ -15616,18 +12040,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.WalesMedicineDocument, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def ExtractWalesSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.WLStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.WLSubjectSpec, types.WLSubjectSpec]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractWalesSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        })
-        return baml_py.BamlStream[stream_types.WLSubjectSpec, types.WLSubjectSpec](
-          __result__,
-          lambda x: typing.cast(stream_types.WLSubjectSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.WLSubjectSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def ExtractWalesSyllabus(self, pdf_text: str,subject: typing.Optional[types.WJECSubject] = None,level: typing.Optional[types.WJECLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.WalesSyllabusSpec, types.WalesSyllabusSpec]:
@@ -15638,6 +12050,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.WalesSyllabusSpec, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.WalesSyllabusSpec, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractWelshLondonPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[types.WelshLondonPoliticalAccountabilityDossier, types.WelshLondonPoliticalAccountabilityDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="ExtractWelshLondonPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        })
+        return baml_py.BamlStream[types.WelshLondonPoliticalAccountabilityDossier, types.WelshLondonPoliticalAccountabilityDossier](
+          __result__,
+          lambda x: typing.cast(types.WelshLondonPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.WelshLondonPoliticalAccountabilityDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractWelshSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -15712,42 +12136,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.TearmaFolkloreLink, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def GaeilgeWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GaeilgeWebExamPaperDiscussionResponse, types.GaeilgeWebExamPaperDiscussionResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GaeilgeWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        })
-        return baml_py.BamlStream[stream_types.GaeilgeWebExamPaperDiscussionResponse, types.GaeilgeWebExamPaperDiscussionResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.GaeilgeWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GaeilgeWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GaeilgeWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GaeilgeWebMarkingSchemeExplanationResponse, types.GaeilgeWebMarkingSchemeExplanationResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GaeilgeWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        })
-        return baml_py.BamlStream[stream_types.GaeilgeWebMarkingSchemeExplanationResponse, types.GaeilgeWebMarkingSchemeExplanationResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.GaeilgeWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GaeilgeWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GaeilgeWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GaeilgeLevel,language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GaeilgeWebStudyPlanResponse, types.GaeilgeWebStudyPlanResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GaeilgeWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        })
-        return baml_py.BamlStream[stream_types.GaeilgeWebStudyPlanResponse, types.GaeilgeWebStudyPlanResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.GaeilgeWebStudyPlanResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GaeilgeWebStudyPlanResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.AdaptiveAssessment, types.AdaptiveAssessment]:
@@ -15806,18 +12194,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.CelticAssetRecord, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.CelticAssetRecord, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GenerateCognateVocabulary(self, semantic_field: str,languages: typing.List[types.CelticLanguage],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[typing.List["stream_types.CognateSet"], typing.List["types.CognateSet"]]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GenerateCognateVocabulary", args={
-            "semantic_field": semantic_field,"languages": languages,
-        })
-        return baml_py.BamlStream[typing.List["stream_types.CognateSet"], typing.List["types.CognateSet"]](
-          __result__,
-          lambda x: typing.cast(typing.List["stream_types.CognateSet"], x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(typing.List["types.CognateSet"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def GenerateCornishAsset(self, prompt: str,subject: str,role: str,
@@ -16144,42 +12520,6 @@ class BamlStreamClient:
           lambda x: typing.cast(types.CelticAssetRecord, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
-    def GeographyWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeographyWebExamPaperDiscussionResponse, types.GeographyWebExamPaperDiscussionResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GeographyWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        })
-        return baml_py.BamlStream[stream_types.GeographyWebExamPaperDiscussionResponse, types.GeographyWebExamPaperDiscussionResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.GeographyWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeographyWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GeographyWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeographyWebMarkingSchemeExplanationResponse, types.GeographyWebMarkingSchemeExplanationResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GeographyWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        })
-        return baml_py.BamlStream[stream_types.GeographyWebMarkingSchemeExplanationResponse, types.GeographyWebMarkingSchemeExplanationResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.GeographyWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeographyWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GeographyWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GeographyLevel,language: types.GeographyLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeographyWebStudyPlanResponse, types.GeographyWebStudyPlanResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GeographyWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        })
-        return baml_py.BamlStream[stream_types.GeographyWebStudyPlanResponse, types.GeographyWebStudyPlanResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.GeographyWebStudyPlanResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeographyWebStudyPlanResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
     def GetEiraicTreasures(self, subject: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[stream_types.EiraicTreasures, types.EiraicTreasures]:
@@ -16274,114 +12614,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.List["stream_types.Subject"], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.List["types.Subject"], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GradeChemistryResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ChemistryGrade, types.ChemistryGrade]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GradeChemistryResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        })
-        return baml_py.BamlStream[stream_types.ChemistryGrade, types.ChemistryGrade](
-          __result__,
-          lambda x: typing.cast(stream_types.ChemistryGrade, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ChemistryGrade, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GradeComputerScienceResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.ComputerScienceGrade, types.ComputerScienceGrade]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GradeComputerScienceResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        })
-        return baml_py.BamlStream[stream_types.ComputerScienceGrade, types.ComputerScienceGrade](
-          __result__,
-          lambda x: typing.cast(stream_types.ComputerScienceGrade, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.ComputerScienceGrade, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GradeEnglishResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.EnglishGrade, types.EnglishGrade]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GradeEnglishResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        })
-        return baml_py.BamlStream[stream_types.EnglishGrade, types.EnglishGrade](
-          __result__,
-          lambda x: typing.cast(stream_types.EnglishGrade, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.EnglishGrade, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GradeGaeilgeResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GaeilgeGrade, types.GaeilgeGrade]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GradeGaeilgeResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        })
-        return baml_py.BamlStream[stream_types.GaeilgeGrade, types.GaeilgeGrade](
-          __result__,
-          lambda x: typing.cast(stream_types.GaeilgeGrade, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GaeilgeGrade, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GradeGeographyResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.GeographyGrade, types.GeographyGrade]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GradeGeographyResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        })
-        return baml_py.BamlStream[stream_types.GeographyGrade, types.GeographyGrade](
-          __result__,
-          lambda x: typing.cast(stream_types.GeographyGrade, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.GeographyGrade, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def GradeMathematicsResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MathematicsGrade, types.MathematicsGrade]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="GradeMathematicsResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        })
-        return baml_py.BamlStream[stream_types.MathematicsGrade, types.MathematicsGrade](
-          __result__,
-          lambda x: typing.cast(stream_types.MathematicsGrade, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MathematicsGrade, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def IdentifyCognates(self, word: str,language: types.CelticLanguage,meaning: typing.Optional[str] = None,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.CognateSet, types.CognateSet]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="IdentifyCognates", args={
-            "word": word,"language": language,"meaning": meaning,
-        })
-        return baml_py.BamlStream[stream_types.CognateSet, types.CognateSet](
-          __result__,
-          lambda x: typing.cast(stream_types.CognateSet, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.CognateSet, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def IdentifyDialect(self, text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[types.IrishDialectArchive, types.IrishDialectArchive]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="IdentifyDialect", args={
-            "text": text,
-        })
-        return baml_py.BamlStream[types.IrishDialectArchive, types.IrishDialectArchive](
-          __result__,
-          lambda x: typing.cast(types.IrishDialectArchive, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.IrishDialectArchive, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def IdentifyFalseFriends(self, word: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[typing.Optional["stream_types.FalseFriend"], typing.Optional["types.FalseFriend"]]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="IdentifyFalseFriends", args={
-            "word": word,"language_a": language_a,"language_b": language_b,
-        })
-        return baml_py.BamlStream[typing.Optional["stream_types.FalseFriend"], typing.Optional["types.FalseFriend"]](
-          __result__,
-          lambda x: typing.cast(typing.Optional["stream_types.FalseFriend"], x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(typing.Optional["types.FalseFriend"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,
@@ -16492,6 +12724,30 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List[int], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def LitigationDomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[str, str]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="LitigationDomainExtractor", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[str, str](
+          __result__,
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def LitigationStageExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[str, str]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="LitigationStageExtractor", args={
+            "input": input,
+        })
+        return baml_py.BamlStream[str, str](
+          __result__,
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(str, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def MapLevelEquivalence(self, level: types.NationEducationLevel,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[typing.List[types.NationEducationLevel], typing.List[types.NationEducationLevel]]:
@@ -16526,42 +12782,6 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(typing.Dict[str, typing.List[str]], x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(typing.Dict[str, typing.List[str]], x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def MathematicsWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MathematicsWebExamPaperDiscussionResponse, types.MathematicsWebExamPaperDiscussionResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="MathematicsWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        })
-        return baml_py.BamlStream[stream_types.MathematicsWebExamPaperDiscussionResponse, types.MathematicsWebExamPaperDiscussionResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.MathematicsWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MathematicsWebExamPaperDiscussionResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def MathematicsWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MathematicsWebMarkingSchemeExplanationResponse, types.MathematicsWebMarkingSchemeExplanationResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="MathematicsWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        })
-        return baml_py.BamlStream[stream_types.MathematicsWebMarkingSchemeExplanationResponse, types.MathematicsWebMarkingSchemeExplanationResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.MathematicsWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MathematicsWebMarkingSchemeExplanationResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
-          __ctx__,
-        )
-    def MathematicsWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.MathematicsLevel,language: types.MathematicsLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.BamlStream[stream_types.MathematicsWebStudyPlanResponse, types.MathematicsWebStudyPlanResponse]:
-        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="MathematicsWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        })
-        return baml_py.BamlStream[stream_types.MathematicsWebStudyPlanResponse, types.MathematicsWebStudyPlanResponse](
-          __result__,
-          lambda x: typing.cast(stream_types.MathematicsWebStudyPlanResponse, x.cast_to(types, types, stream_types, True, __runtime__)),
-          lambda x: typing.cast(types.MathematicsWebStudyPlanResponse, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def MergeProfiles(self, profiles: typing.List["types.HybridProfile"],
@@ -17063,13 +13283,6 @@ class BamlHttpRequestClient:
             "player_response": player_response,"expected_response": expected_response,"context": context,"language": language,"skill_being_tested": skill_being_tested,
         }, mode="request")
         return __result__
-    async def AnalyzeSentence(self, sentence: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="AnalyzeSentence", args={
-            "sentence": sentence,"language": language,
-        }, mode="request")
-        return __result__
     async def AnalyzeTrend(self, metric_name: str,nation: str,historical_data: typing.List["types.TrendPoint"],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -17138,27 +13351,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="CaptureTeanglannAudioLinks", args={
             "text": text,
-        }, mode="request")
-        return __result__
-    async def ChemistryWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ChemistryWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="request")
-        return __result__
-    async def ChemistryWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ChemistryWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="request")
-        return __result__
-    async def ChemistryWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ChemistryLevel,language: types.ChemistryLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ChemistryWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
         }, mode="request")
         return __result__
     async def ClassifyCircular(self, pdf_text: str,url: str,
@@ -17231,13 +13423,6 @@ class BamlHttpRequestClient:
             "topic_query": topic_query,"scope": scope,
         }, mode="request")
         return __result__
-    async def CompareCelticVocabulary(self, text: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="CompareCelticVocabulary", args={
-            "text": text,"language_a": language_a,"language_b": language_b,
-        }, mode="request")
-        return __result__
     async def CompareCurricula(self, specs: typing.List["types.CrossNationCurriculumSpec"],subject: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -17266,27 +13451,6 @@ class BamlHttpRequestClient:
             "document_id": document_id,"model_results": model_results,
         }, mode="request")
         return __result__
-    async def ComputerScienceWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ComputerScienceWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="request")
-        return __result__
-    async def ComputerScienceWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ComputerScienceWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="request")
-        return __result__
-    async def ComputerScienceWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ComputerScienceLevel,language: types.ComputerScienceLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ComputerScienceWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="request")
-        return __result__
     async def CondenseToCriticalInfo(self, raw_markdown: str,goal: str,max_output_bytes: int,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -17308,6 +13472,13 @@ class BamlHttpRequestClient:
             "term_text": term_text,"tearma_data": tearma_data,"logainm_glossary": logainm_glossary,
         }, mode="request")
         return __result__
+    async def DetectCurriculumChanges(self, before_text: str,after_text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="DetectCurriculumChanges", args={
+            "before_text": before_text,"after_text": after_text,"source_url": source_url,
+        }, mode="request")
+        return __result__
     async def DetectDocumentType(self, document: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -17327,6 +13498,13 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="DocumentMutationTriggers", args={
             "language": language,
+        }, mode="request")
+        return __result__
+    async def DomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="DomainExtractor", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def DomainExtractor_AmericanNationsLaw(self, text: str,
@@ -17455,27 +13633,6 @@ class BamlHttpRequestClient:
             "text": text,
         }, mode="request")
         return __result__
-    async def EnglishWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EnglishWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="request")
-        return __result__
-    async def EnglishWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EnglishWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="request")
-        return __result__
-    async def EnglishWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.EnglishLevel,language: types.EnglishLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EnglishWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="request")
-        return __result__
     async def EnrichPlaceWithFolklore(self, place: types.LogainmPlace,duchas_data: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -17495,55 +13652,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EvaluatePlacementTest", args={
             "responses": responses,"language": language,
-        }, mode="request")
-        return __result__
-    async def ExplainChemistryMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainChemistryMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="request")
-        return __result__
-    async def ExplainComputerScienceMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainComputerScienceMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="request")
-        return __result__
-    async def ExplainEnglishMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainEnglishMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="request")
-        return __result__
-    async def ExplainGaeilgeMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainGaeilgeMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="request")
-        return __result__
-    async def ExplainGeographyMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainGeographyMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="request")
-        return __result__
-    async def ExplainMathematicsMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainMathematicsMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="request")
-        return __result__
-    async def ExplainSoundChanges(self, proto_form: str,modern_form: str,language: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainSoundChanges", args={
-            "proto_form": proto_form,"modern_form": modern_form,"language": language,
         }, mode="request")
         return __result__
     async def ExtractALevelCrossSubjectTopics(self, pdf_text: str,subject: types.ALevelSubjectSlug,
@@ -17630,6 +13738,20 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="request")
         return __result__
+    async def ExtractAdjacentContextFromPDF(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAdjacentContextFromPDF", args={
+            "input": input,
+        }, mode="request")
+        return __result__
+    async def ExtractAdjacentContextFromWebPage(self, input: str,politician_name: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAdjacentContextFromWebPage", args={
+            "input": input,"politician_name": politician_name,
+        }, mode="request")
+        return __result__
     async def ExtractAistearFramework(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -17665,39 +13787,11 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,
         }, mode="request")
         return __result__
-    async def ExtractAlbaniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAlbaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractAlbaniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAlbaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractAlbaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAlbaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractAllPdfMetadata(self, page_markdown: str,pdf_urls: typing.List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAllPdfMetadata", args={
             "page_markdown": page_markdown,"pdf_urls": pdf_urls,
-        }, mode="request")
-        return __result__
-    async def ExtractAmericasJurisdictionMetadata(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAmericasJurisdictionMetadata", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
         }, mode="request")
         return __result__
     async def ExtractAnimationDescriptor(self, image: baml_py.Image,audio: typing.Optional[str],subtitle: typing.Optional[str],source_url: str,source_frame: int,work: str,language: str,evidence: str,
@@ -17735,53 +13829,18 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="request")
         return __result__
+    async def ExtractAssetPrompt(self, syllabus_topic: str,learning_outcome_text: str,palette_json: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAssetPrompt", args={
+            "syllabus_topic": syllabus_topic,"learning_outcome_text": learning_outcome_text,"palette_json": palette_json,
+        }, mode="request")
+        return __result__
     async def ExtractAssignmentBrief(self, pdf_text: str,module_code: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAssignmentBrief", args={
             "pdf_text": pdf_text,"module_code": module_code,
-        }, mode="request")
-        return __result__
-    async def ExtractAustraliaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustraliaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractAustraliaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustraliaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractAustraliaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustraliaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractAustriaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustriaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractAustriaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustriaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractAustriaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustriaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractAward(self, text: str,
@@ -17791,32 +13850,18 @@ class BamlHttpRequestClient:
             "text": text,
         }, mode="request")
         return __result__
+    async def ExtractBailoModel(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBailoModel", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def ExtractBaronyRecordings(self, page_content: str,barony_id: int,barony_name: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBaronyRecordings", args={
             "page_content": page_content,"barony_id": barony_id,"barony_name": barony_name,
-        }, mode="request")
-        return __result__
-    async def ExtractBelgiumHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBelgiumHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBelgiumStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBelgiumStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBelgiumSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBelgiumSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractBilingualText(self, content: str,
@@ -17826,53 +13871,18 @@ class BamlHttpRequestClient:
             "content": content,
         }, mode="request")
         return __result__
+    async def ExtractBiologyMarkingScheme(self, text: str,exam_year: int,level: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBiologyMarkingScheme", args={
+            "text": text,"exam_year": exam_year,"level": level,
+        }, mode="request")
+        return __result__
     async def ExtractBlogPostMetadata(self, content: str,url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBlogPostMetadata", args={
             "content": content,"url": url,
-        }, mode="request")
-        return __result__
-    async def ExtractBosniaAndHerzegovinaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBosniaAndHerzegovinaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBosniaAndHerzegovinaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBosniaAndHerzegovinaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBosniaAndHerzegovinaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBosniaAndHerzegovinaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBrazilEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBrazilEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBrazilLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBrazilLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBrazilMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBrazilMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
         }, mode="request")
         return __result__
     async def ExtractBretonSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -17882,25 +13892,11 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
         }, mode="request")
         return __result__
-    async def ExtractBulgariaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractBritishArmyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBulgariaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBulgariaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBulgariaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractBulgariaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBulgariaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBritishArmyDoctrine", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractBusinessMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -17908,6 +13904,20 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBusinessMarkingScheme", args={
             "pdf_text": pdf_text,"year": year,"level": level,
+        }, mode="request")
+        return __result__
+    async def ExtractCCEAMarkingScheme(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCCEAMarkingScheme", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        }, mode="request")
+        return __result__
+    async def ExtractCCEASyllabus(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCCEASyllabus", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"source_url": source_url,
         }, mode="request")
         return __result__
     async def ExtractCV(self, text: str,
@@ -17936,34 +13946,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCaliforniaOCourseListFromUrl", args={
             "page_url": page_url,"year": year,
-        }, mode="request")
-        return __result__
-    async def ExtractCanadaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCanadaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCanadaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCanadianProvinceDocument(self, province: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadianProvinceDocument", args={
-            "province": province,"language": language,"text": text,
         }, mode="request")
         return __result__
     async def ExtractCanuintPage(self, page_content: str,barony_id: int,
@@ -18071,13 +14053,6 @@ class BamlHttpRequestClient:
             "image": image,"issue_context": issue_context,
         }, mode="request")
         return __result__
-    async def ExtractCommonwealthJurisdictionMetadata(self, countryCode: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCommonwealthJurisdictionMetadata", args={
-            "countryCode": countryCode,"language": language,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractCompSyllabus(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18141,6 +14116,13 @@ class BamlHttpRequestClient:
             "page_url": page_url,"page_html": page_html,
         }, mode="request")
         return __result__
+    async def ExtractCourtJudgment(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCourtJudgment", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def ExtractCourtRule(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18148,25 +14130,11 @@ class BamlHttpRequestClient:
             "page_url": page_url,"page_html": page_html,
         }, mode="request")
         return __result__
-    async def ExtractCroatiaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractCrimeStatistics(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCroatiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCroatiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCroatiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCroatiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCroatiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCrimeStatistics", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractCrossJurisdictionEquivalencies(self, ncce_learning_graph_json: str,jurisdiction_text_map: str,equivalency_table_csv: str,
@@ -18253,67 +14221,11 @@ class BamlHttpRequestClient:
             "document": document,"language": language,"nation": nation,
         }, mode="request")
         return __result__
-    async def ExtractCyprusHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractCyberChefRecipe(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyprusHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCyprusStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyprusStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCyprusSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyprusSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCzechiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCzechiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCzechiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCzechiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractCzechiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCzechiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractDenmarkHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractDenmarkHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractDenmarkStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractDenmarkStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractDenmarkSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractDenmarkSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyberChefRecipe", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractDesignPattern(self, screenshot_b64: str,session_log: typing.Optional[str],game_id: str,scene_id: str,game_genre: str,
@@ -18365,62 +14277,6 @@ class BamlHttpRequestClient:
             "handwritten_image": handwritten_image,"collection": collection,"language_hint": language_hint,
         }, mode="request")
         return __result__
-    async def ExtractECDCSurveillance(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractECDCSurveillance", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEMAMedicine(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEMAMedicine", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEUDocument(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEUDocument", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEUDocumentBilingualEnGa(self, institution: types.EUInstitution,language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEUDocumentBilingualEnGa", args={
-            "institution": institution,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEURLexDecision(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexDecision", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEURLexDirective(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexDirective", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEURLexRegulation(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexRegulation", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEURLexTreaty(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexTreaty", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractEdexcelQualSpec(self, pdf_text: str,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18456,6 +14312,13 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,
         }, mode="request")
         return __result__
+    async def ExtractEnglandCanonicalQualSpec(self, text: str,board: types.EnglandExamBoard,qual_level: types.EnglandSecondaryQualLevel,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandCanonicalQualSpec", args={
+            "text": text,"board": board,"qual_level": qual_level,"source_url": source_url,
+        }, mode="request")
+        return __result__
     async def ExtractEnglandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18477,6 +14340,20 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,
         }, mode="request")
         return __result__
+    async def ExtractEnglandKS2SATsPaper(self, text: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandKS2SATsPaper", args={
+            "text": text,"exam_year": exam_year,
+        }, mode="request")
+        return __result__
+    async def ExtractEnglandKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandKS3Curriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="request")
+        return __result__
     async def ExtractEnglandLawDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18491,18 +14368,18 @@ class BamlHttpRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="request")
         return __result__
+    async def ExtractEnglandPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandPrimaryCurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="request")
+        return __result__
     async def ExtractEnglandQwen3VLPath(self, pdf_text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandQwen3VLPath", args={
             "pdf_text": pdf_text,
-        }, mode="request")
-        return __result__
-    async def ExtractEnglandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.ENStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
         }, mode="request")
         return __result__
     async def ExtractEnglandUnstractPath(self, pdf_text: str,
@@ -18524,41 +14401,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglishMarkingScheme", args={
             "pdf_text": pdf_text,"year": year,"level": level,
-        }, mode="request")
-        return __result__
-    async def ExtractEstoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEstoniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEstoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEstoniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEstoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEstoniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEurostatDatasetMetadata(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEurostatDatasetMetadata", args={
-            "language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractEurydiceNationalEducationStructure(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEurydiceNationalEducationStructure", args={
-            "language": language,"text": text,
         }, mode="request")
         return __result__
     async def ExtractExamPaper(self, document: str,
@@ -18596,32 +14438,18 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"pdf_page_images": pdf_page_images,"source_pdf_path": source_pdf_path,"subject": subject,"language": language,
         }, mode="request")
         return __result__
+    async def ExtractFOIARequest(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFOIARequest", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def ExtractFestivalEntities(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFestivalEntities", args={
             "text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractFinlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFinlandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractFinlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFinlandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractFinlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFinlandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractFolkloreElements(self, text: str,
@@ -18643,27 +14471,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFrameSequence", args={
             "video_id": video_id,"frame_paths": frame_paths,"fps_sampled": fps_sampled,
-        }, mode="request")
-        return __result__
-    async def ExtractFranceEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFranceEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractFranceLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFranceLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractFranceMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFranceMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
         }, mode="request")
         return __result__
     async def ExtractFrenchMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -18736,6 +14543,13 @@ class BamlHttpRequestClient:
             "text": text,"language": language,
         }, mode="request")
         return __result__
+    async def ExtractGafferRelationship(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGafferRelationship", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def ExtractGameProject(self, projectDocs: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18799,48 +14613,6 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="request")
         return __result__
-    async def ExtractGeorgiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGeorgiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractGeorgiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGeorgiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractGeorgiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGeorgiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractGermanyEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGermanyEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractGermanyLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGermanyLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractGermanyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGermanyMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractGrammarPatterns(self, text: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18853,27 +14625,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGrammarTopic", args={
             "content": content,"language": language,
-        }, mode="request")
-        return __result__
-    async def ExtractGreeceHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGreeceHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractGreeceStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGreeceStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractGreeceSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGreeceSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractGuernseyEducationDocument(self, island: str,language: str,text: str,
@@ -18939,46 +14690,39 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="request")
         return __result__
-    async def ExtractHungaryHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractIDFPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractHungaryHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIDFPressRelease", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractHungaryStatute(self, nation: str,language: str,text: str,
+    async def ExtractIDFWhitePaper(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractHungaryStatute", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIDFWhitePaper", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractHungarySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
+    async def ExtractIPCOReport(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractHungarySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIPCOReport", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractIcelandHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractIPTDecision(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIcelandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIPTDecision", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractIcelandStatute(self, nation: str,language: str,text: str,
+    async def ExtractISCReport(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIcelandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractIcelandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIcelandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractISCReport", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractIdentityDocument(self, text: str,
@@ -19002,25 +14746,53 @@ class BamlHttpRequestClient:
             "outcome_text": outcome_text,"subject": subject,"cycle": cycle,"purpose": purpose,
         }, mode="request")
         return __result__
-    async def ExtractIndiaEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractIntelligenceCybersecurityDossier(self, input: str,focus_topic: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIndiaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIntelligenceCybersecurityDossier", args={
+            "input": input,"focus_topic": focus_topic,
         }, mode="request")
         return __result__
-    async def ExtractIndiaLawDocument(self, country_code: str,language: str,text: str,
+    async def ExtractInvestigatoryPowersBillEvidence(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIndiaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractInvestigatoryPowersBillEvidence", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractIndiaMedicineDocument(self, country_code: str,language: str,text: str,
+    async def ExtractIrelandJCCBADescriptor(self, text: str,subject_slug: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIndiaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCCBADescriptor", args={
+            "text": text,"subject_slug": subject_slug,
+        }, mode="request")
+        return __result__
+    async def ExtractIrelandJCExamPaper(self, text: str,subject_slug: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCExamPaper", args={
+            "text": text,"subject_slug": subject_slug,"exam_year": exam_year,
+        }, mode="request")
+        return __result__
+    async def ExtractIrelandJCShortCourse(self, text: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCShortCourse", args={
+            "text": text,
+        }, mode="request")
+        return __result__
+    async def ExtractIrelandJCSyllabus(self, text: str,subject_slug: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCSyllabus", args={
+            "text": text,"subject_slug": subject_slug,"source_url": source_url,
+        }, mode="request")
+        return __result__
+    async def ExtractIrelandPrimaryCurriculumSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandPrimaryCurriculumSpec", args={
+            "text": text,"source_url": source_url,
         }, mode="request")
         return __result__
     async def ExtractIrishCopula(self, sentence: str,
@@ -19051,13 +14823,6 @@ class BamlHttpRequestClient:
             "island": island,"language": language,"text": text,
         }, mode="request")
         return __result__
-    async def ExtractIsleOfManSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.IMStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIsleOfManSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="request")
-        return __result__
     async def ExtractIsleOfManSyllabus(self, pdf_text: str,subject: typing.Optional[types.IsleOfManSubject] = None,level: typing.Optional[types.IsleOfManLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -19065,25 +14830,18 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"subject": subject,"level": level,
         }, mode="request")
         return __result__
-    async def ExtractItalyEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractJDPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractItalyEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractJDPDoctrine", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractItalyLawDocument(self, country_code: str,language: str,text: str,
+    async def ExtractJSPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractItalyLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractItalyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractItalyMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractJSPDoctrine", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractJerseyEducationDocument(self, island: str,language: str,text: str,
@@ -19170,27 +14928,6 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,
         }, mode="request")
         return __result__
-    async def ExtractKosovoHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKosovoHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractKosovoStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKosovoStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractKosovoSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKosovoSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractLC6Syllabus(self, subject: str,text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -19203,27 +14940,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLCTopicExtraction", args={
             "pdf_text": pdf_text,"subject": subject,
-        }, mode="request")
-        return __result__
-    async def ExtractLatviaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLatviaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLatviaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLatviaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLatviaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLatviaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractLeabharlannDoc(self, text: str,file_name: str,subcorpus: types.LeabharlannSubcorpus,
@@ -19240,13 +14956,6 @@ class BamlHttpRequestClient:
             "source_outcome": source_outcome,"target_outcomes": target_outcomes,"subject_context": subject_context,
         }, mode="request")
         return __result__
-    async def ExtractLeavingCertSyllabus(self, pdf_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLeavingCertSyllabus", args={
-            "pdf_text": pdf_text,
-        }, mode="request")
-        return __result__
     async def ExtractLegalAidForm(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -19261,27 +14970,6 @@ class BamlHttpRequestClient:
             "page_url": page_url,"page_html": page_html,
         }, mode="request")
         return __result__
-    async def ExtractLiechtensteinHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLiechtensteinHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLiechtensteinStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLiechtensteinStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLiechtensteinSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLiechtensteinSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractLinkedInProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -19289,67 +14977,18 @@ class BamlHttpRequestClient:
             "text": text,
         }, mode="request")
         return __result__
-    async def ExtractLithuaniaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractMETPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLithuaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMETPressRelease", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractLithuaniaStatute(self, nation: str,language: str,text: str,
+    async def ExtractMODPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLithuaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLithuaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLithuaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLuxembourgHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLuxembourgHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLuxembourgStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLuxembourgStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractLuxembourgSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLuxembourgSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMaltaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMaltaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMaltaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMaltaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMaltaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMaltaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMODPressRelease", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractManxSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -19357,13 +14996,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractManxSubjectSpec", args={
             "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="request")
-        return __result__
-    async def ExtractMarkingScheme(self, pdf_text: str,subject: str,year: int,paper: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMarkingScheme", args={
-            "pdf_text": pdf_text,"subject": subject,"year": year,"paper": paper,
         }, mode="request")
         return __result__
     async def ExtractMarkingSchemeGuideline(self, pdf_text: str,subject: typing.Optional[types.LCSubjectSlug] = None,year: typing.Optional[int] = None,
@@ -19415,88 +15047,11 @@ class BamlHttpRequestClient:
             "image": image,"work": work,"scene_id": scene_id,"medium": medium,"power_system": power_system,"rights_holder": rights_holder,"evidence": evidence,
         }, mode="request")
         return __result__
-    async def ExtractMexicoEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMexicoEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMexicoLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMexicoLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMexicoMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMexicoMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractModuleDescriptor(self, module_page_markdown: str,module_url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractModuleDescriptor", args={
             "module_page_markdown": module_page_markdown,"module_url": module_url,
-        }, mode="request")
-        return __result__
-    async def ExtractMoldovaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMoldovaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMoldovaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMoldovaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMoldovaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMoldovaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMontenegroHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontenegroHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMontenegroStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontenegroStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMontenegroSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontenegroSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMontrealSchoolBoardDocument(self, school_board: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontrealSchoolBoardDocument", args={
-            "school_board": school_board,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractMorphology(self, word: str,context: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMorphology", args={
-            "word": word,"context": context,"language": language,
         }, mode="request")
         return __result__
     async def ExtractMusicMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -19555,6 +15110,48 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"source_pdf": source_pdf,
         }, mode="request")
         return __result__
+    async def ExtractNCSCConfigStatus(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNCSCConfigStatus", args={
+            "input": input,
+        }, mode="request")
+        return __result__
+    async def ExtractNIGaeloideachasCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIGaeloideachasCurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="request")
+        return __result__
+    async def ExtractNIJustice(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIJustice", args={
+            "input": input,
+        }, mode="request")
+        return __result__
+    async def ExtractNIKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIKS3Curriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="request")
+        return __result__
+    async def ExtractNIPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIPrimaryCurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="request")
+        return __result__
+    async def ExtractNIUlsterScotsResource(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIUlsterScotsResource", args={
+            "text": text,"source_url": source_url,
+        }, mode="request")
+        return __result__
     async def ExtractNaionraListing(self, page_markdown: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -19562,67 +15159,18 @@ class BamlHttpRequestClient:
             "page_markdown": page_markdown,
         }, mode="request")
         return __result__
-    async def ExtractNationJurisdictionMetadata(self, countryCode: str,language: str,text: str,
+    async def ExtractNarrativeContext(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNationJurisdictionMetadata", args={
-            "countryCode": countryCode,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNarrativeContext", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractNetherlandsHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractNiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNetherlandsHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNetherlandsStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNetherlandsStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNetherlandsSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNetherlandsSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNewZealandEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNewZealandEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNewZealandLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNewZealandLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNewZealandMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNewZealandMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNigerianFederalCurriculumSpec(self, federal_institution: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNigerianFederalCurriculumSpec", args={
-            "federal_institution": federal_institution,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNigerianStateCurriculumSpec(self, state_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNigerianStateCurriculumSpec", args={
-            "state_code": state_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNiPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         }, mode="request")
         return __result__
     async def ExtractNonlinearSystemRecords(self, pdf_text: str,
@@ -19630,27 +15178,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNonlinearSystemRecords", args={
             "pdf_text": pdf_text,
-        }, mode="request")
-        return __result__
-    async def ExtractNorthMacedoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthMacedoniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNorthMacedoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthMacedoniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNorthMacedoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthMacedoniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractNorthernIrelandEducationDocument(self, nation: str,language: str,text: str,
@@ -19679,34 +15206,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthernIrelandMedicineDocument", args={
             "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNorthernIrelandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.NIStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthernIrelandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="request")
-        return __result__
-    async def ExtractNorwayHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorwayHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNorwayStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorwayStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractNorwaySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorwaySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractNounDeclension(self, noun: str,language: types.CelticLanguage,
@@ -19744,11 +15243,25 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,
         }, mode="request")
         return __result__
+    async def ExtractPDFReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPDFReference", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def ExtractPIABPage(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPIABPage", args={
             "page_url": page_url,"page_html": page_html,
+        }, mode="request")
+        return __result__
+    async def ExtractPSNIPressRelease(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPSNIPressRelease", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractPackageRelease(self, content: str,url: str,
@@ -19758,11 +15271,18 @@ class BamlHttpRequestClient:
             "content": content,"url": url,
         }, mode="request")
         return __result__
-    async def ExtractPastPaper(self, pdf_text: str,
+    async def ExtractPaletteHeuristic(self, pdf_path: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPastPaper", args={
-            "pdf_text": pdf_text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPaletteHeuristic", args={
+            "pdf_path": pdf_path,
+        }, mode="request")
+        return __result__
+    async def ExtractPartyPressRelease(self, input: str,party_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPartyPressRelease", args={
+            "input": input,"party_id": party_id,
         }, mode="request")
         return __result__
     async def ExtractPersonEntities(self, text: str,
@@ -19800,46 +15320,25 @@ class BamlHttpRequestClient:
             "place": place,
         }, mode="request")
         return __result__
-    async def ExtractPolandEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractPolicingBoardReport(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolandEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolicingBoardReport", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractPolandLawDocument(self, country_code: str,language: str,text: str,
+    async def ExtractPoliticianFromPDF(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolandLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPoliticianFromPDF", args={
+            "input": input,
         }, mode="request")
         return __result__
-    async def ExtractPolandMedicineDocument(self, country_code: str,language: str,text: str,
+    async def ExtractPoliticianFromWebPage(self, input: str,party_id: str,jurisdiction: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolandMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractPortugalHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPortugalHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractPortugalStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPortugalStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractPortugalSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPortugalSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPoliticianFromWebPage", args={
+            "input": input,"party_id": party_id,"jurisdiction": jurisdiction,
         }, mode="request")
         return __result__
     async def ExtractPossession(self, sentence: str,
@@ -19940,11 +15439,11 @@ class BamlHttpRequestClient:
             "page_markdown": page_markdown,
         }, mode="request")
         return __result__
-    async def ExtractQuebecEducationDocument(self, province: str,language: str,text: str,
+    async def ExtractRAFDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractQuebecEducationDocument", args={
-            "province": province,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRAFDoctrine", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractReadingList(self, module_page_markdown: str,module_url: str,
@@ -19961,6 +15460,20 @@ class BamlHttpRequestClient:
             "text": text,
         }, mode="request")
         return __result__
+    async def ExtractReformUkDevolvedDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractReformUkDevolvedDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        }, mode="request")
+        return __result__
+    async def ExtractReformUkDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractReformUkDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        }, mode="request")
+        return __result__
     async def ExtractResearchGateProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -19975,25 +15488,18 @@ class BamlHttpRequestClient:
             "publication_text": publication_text,
         }, mode="request")
         return __result__
-    async def ExtractRomaniaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRomaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRoiPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         }, mode="request")
         return __result__
-    async def ExtractRomaniaStatute(self, nation: str,language: str,text: str,
+    async def ExtractRoyalNavyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRomaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractRomaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRomaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRoyalNavyDoctrine", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractSCRAdvisory(self, pdf_text: str,
@@ -20010,11 +15516,32 @@ class BamlHttpRequestClient:
             "page_markdown": page_markdown,"course_code": course_code,
         }, mode="request")
         return __result__
+    async def ExtractScotlandCfECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandCfECurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="request")
+        return __result__
     async def ExtractScotlandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandEducationDocument", args={
             "nation": nation,"language": language,"text": text,
+        }, mode="request")
+        return __result__
+    async def ExtractScotlandExamPaper(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandExamPaper", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        }, mode="request")
+        return __result__
+    async def ExtractScotlandGMECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandGMECurriculum", args={
+            "text": text,"source_url": source_url,
         }, mode="request")
         return __result__
     async def ExtractScotlandLawDocument(self, nation: str,language: str,text: str,
@@ -20024,6 +15551,13 @@ class BamlHttpRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="request")
         return __result__
+    async def ExtractScotlandMarkingInstructions(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandMarkingInstructions", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        }, mode="request")
+        return __result__
     async def ExtractScotlandMedicineDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -20031,11 +15565,11 @@ class BamlHttpRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="request")
         return __result__
-    async def ExtractScotlandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.SCStage,source_url: str,
+    async def ExtractScotlandScotsLanguageSpec(self, text: str,source_url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandScotsLanguageSpec", args={
+            "text": text,"source_url": source_url,
         }, mode="request")
         return __result__
     async def ExtractScotlandSyllabus(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject] = None,level: typing.Optional[types.SCQFLevel] = None,
@@ -20052,32 +15586,18 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
         }, mode="request")
         return __result__
+    async def ExtractScottishPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScottishPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        }, mode="request")
+        return __result__
     async def ExtractSeniorCycleSpecFromUrl(self, source_url: str,subject: types.LeavingCertSubject,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSeniorCycleSpecFromUrl", args={
             "source_url": source_url,"subject": subject,
-        }, mode="request")
-        return __result__
-    async def ExtractSerbiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSerbiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSerbiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSerbiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSerbiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSerbiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="request")
         return __result__
     async def ExtractShortCourse(self, text: str,course_name: str,
@@ -20101,88 +15621,18 @@ class BamlHttpRequestClient:
             "outcome": outcome,"curriculum_context": curriculum_context,
         }, mode="request")
         return __result__
-    async def ExtractSlovakiaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractSourcePalette(self, source_url: str,pdf_path: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSlovakiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSourcePalette", args={
+            "source_url": source_url,"pdf_path": pdf_path,
         }, mode="request")
         return __result__
-    async def ExtractSlovakiaStatute(self, nation: str,language: str,text: str,
+    async def ExtractSourcePolicy(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSlovakiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSlovakiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSlovakiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSloveniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSloveniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSloveniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSloveniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSloveniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSloveniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSouthAfricaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSouthAfricaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSouthAfricaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSouthAfricaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSouthAfricaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSouthAfricaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSpainEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSpainEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSpainLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSpainLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSpainMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSpainMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSourcePolicy", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractSpeakerLineup(self, vtt_cues_json: str,duration_s: int,show_context: typing.Optional[str] = None,
@@ -20206,6 +15656,20 @@ class BamlHttpRequestClient:
             "document": document,"expected_source": expected_source,
         }, mode="request")
         return __result__
+    async def ExtractStatuteReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStatuteReference", args={
+            "input": input,
+        }, mode="request")
+        return __result__
+    async def ExtractStopAndSearchRecord(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStopAndSearchRecord", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def ExtractStory(self, page_images: typing.List[baml_py.Image],metadata: types.DuchasXMLRecord,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -20225,6 +15689,13 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStrandGaStatement", args={
             "paragraph": paragraph,
+        }, mode="request")
+        return __result__
+    async def ExtractStroomLog(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStroomLog", args={
+            "input": input,
         }, mode="request")
         return __result__
     async def ExtractStudentAnswerScript(self, pdf_text: str,assignment_id: str,
@@ -20276,48 +15747,6 @@ class BamlHttpRequestClient:
             "text": text,
         }, mode="request")
         return __result__
-    async def ExtractSwedenHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwedenHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSwedenStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwedenStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSwedenSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwedenSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSwitzerlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwitzerlandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSwitzerlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwitzerlandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractSwitzerlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwitzerlandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractSyllabusDiagram(self, pdf_text: str,subject: types.LCSubjectSlug,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -20325,11 +15754,11 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"subject": subject,
         }, mode="request")
         return __result__
-    async def ExtractSyllabusStructure(self, pdf_text: str,subject: str,language: str,
+    async def ExtractTRLAssessment(self, input: str,change_id: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSyllabusStructure", args={
-            "pdf_text": pdf_text,"subject": subject,"language": language,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTRLAssessment", args={
+            "input": input,"change_id": change_id,
         }, mode="request")
         return __result__
     async def ExtractTalesListing(self, page_content: str,page_number: int,
@@ -20388,27 +15817,6 @@ class BamlHttpRequestClient:
             "page_markdown": page_markdown,"tu_id": tu_id,
         }, mode="request")
         return __result__
-    async def ExtractTurkeyHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTurkeyHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractTurkeyStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTurkeyStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractTurkeySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTurkeySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractUKQualSpec(self, pdf_text: str,board: types.ExamBoard,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -20416,45 +15824,10 @@ class BamlHttpRequestClient:
             "pdf_text": pdf_text,"board": board,"subject": subject,"qualification_level": qualification_level,
         }, mode="request")
         return __result__
-    async def ExtractUS_US_CAEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUS_US_CAEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractUS_US_CALawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUS_US_CALawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractUS_US_CAMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUS_US_CAMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractUkraineEducationDocument(self, country_code: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUkraineEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractUkraineLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUkraineLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractUkraineMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUkraineMedicineDocument", args={
             "country_code": country_code,"language": language,"text": text,
         }, mode="request")
         return __result__
@@ -20535,27 +15908,6 @@ class BamlHttpRequestClient:
             "embedded_text": embedded_text,"module_code": module_code,
         }, mode="request")
         return __result__
-    async def ExtractVenezuelaEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVenezuelaEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractVenezuelaLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVenezuelaLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
-    async def ExtractVenezuelaMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVenezuelaMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="request")
-        return __result__
     async def ExtractVerbConjugation(self, verb: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -20575,6 +15927,13 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVocabulary", args={
             "text": text,"language": language,"theme": theme,
+        }, mode="request")
+        return __result__
+    async def ExtractWalesCfWSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWalesCfWSpec", args={
+            "text": text,"source_url": source_url,
         }, mode="request")
         return __result__
     async def ExtractWalesEducationDocument(self, nation: str,language: str,text: str,
@@ -20598,18 +15957,18 @@ class BamlHttpRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="request")
         return __result__
-    async def ExtractWalesSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.WLStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWalesSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="request")
-        return __result__
     async def ExtractWalesSyllabus(self, pdf_text: str,subject: typing.Optional[types.WJECSubject] = None,level: typing.Optional[types.WJECLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWalesSyllabus", args={
             "pdf_text": pdf_text,"subject": subject,"level": level,
+        }, mode="request")
+        return __result__
+    async def ExtractWelshLondonPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWelshLondonPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         }, mode="request")
         return __result__
     async def ExtractWelshSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -20654,27 +16013,6 @@ class BamlHttpRequestClient:
             "term": term,"duchas_search_results": duchas_search_results,
         }, mode="request")
         return __result__
-    async def GaeilgeWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GaeilgeWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="request")
-        return __result__
-    async def GaeilgeWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GaeilgeWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="request")
-        return __result__
-    async def GaeilgeWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GaeilgeLevel,language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GaeilgeWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="request")
-        return __result__
     async def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -20708,13 +16046,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GenerateBretonAsset", args={
             "prompt": prompt,"subject": subject,"role": role,
-        }, mode="request")
-        return __result__
-    async def GenerateCognateVocabulary(self, semantic_field: str,languages: typing.List[types.CelticLanguage],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GenerateCognateVocabulary", args={
-            "semantic_field": semantic_field,"languages": languages,
         }, mode="request")
         return __result__
     async def GenerateCornishAsset(self, prompt: str,subject: str,role: str,
@@ -20906,27 +16237,6 @@ class BamlHttpRequestClient:
             "prompt": prompt,"subject": subject,"role": role,
         }, mode="request")
         return __result__
-    async def GeographyWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GeographyWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="request")
-        return __result__
-    async def GeographyWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GeographyWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="request")
-        return __result__
-    async def GeographyWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GeographyLevel,language: types.GeographyLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GeographyWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="request")
-        return __result__
     async def GetEiraicTreasures(self, subject: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -20981,69 +16291,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GetSubjectList", args={
             "language": language,
-        }, mode="request")
-        return __result__
-    async def GradeChemistryResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeChemistryResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="request")
-        return __result__
-    async def GradeComputerScienceResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeComputerScienceResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="request")
-        return __result__
-    async def GradeEnglishResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeEnglishResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="request")
-        return __result__
-    async def GradeGaeilgeResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeGaeilgeResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="request")
-        return __result__
-    async def GradeGeographyResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeGeographyResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="request")
-        return __result__
-    async def GradeMathematicsResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeMathematicsResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="request")
-        return __result__
-    async def IdentifyCognates(self, word: str,language: types.CelticLanguage,meaning: typing.Optional[str] = None,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyCognates", args={
-            "word": word,"language": language,"meaning": meaning,
-        }, mode="request")
-        return __result__
-    async def IdentifyDialect(self, text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyDialect", args={
-            "text": text,
-        }, mode="request")
-        return __result__
-    async def IdentifyFalseFriends(self, word: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyFalseFriends", args={
-            "word": word,"language_a": language_a,"language_b": language_b,
         }, mode="request")
         return __result__
     async def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,
@@ -21109,6 +16356,20 @@ class BamlHttpRequestClient:
             "term": term,"placename_contexts": placename_contexts,
         }, mode="request")
         return __result__
+    async def LitigationDomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="LitigationDomainExtractor", args={
+            "input": input,
+        }, mode="request")
+        return __result__
+    async def LitigationStageExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="LitigationStageExtractor", args={
+            "input": input,
+        }, mode="request")
+        return __result__
     async def MapLevelEquivalence(self, level: types.NationEducationLevel,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -21128,27 +16389,6 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MapUoGExamQuestionsToLOs", args={
             "exam_paper_json": exam_paper_json,"syllabus_los_json": syllabus_los_json,
-        }, mode="request")
-        return __result__
-    async def MathematicsWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MathematicsWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="request")
-        return __result__
-    async def MathematicsWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MathematicsWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="request")
-        return __result__
-    async def MathematicsWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.MathematicsLevel,language: types.MathematicsLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MathematicsWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
         }, mode="request")
         return __result__
     async def MergeProfiles(self, profiles: typing.List["types.HybridProfile"],
@@ -21460,13 +16700,6 @@ class BamlHttpStreamRequestClient:
             "player_response": player_response,"expected_response": expected_response,"context": context,"language": language,"skill_being_tested": skill_being_tested,
         }, mode="stream")
         return __result__
-    async def AnalyzeSentence(self, sentence: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="AnalyzeSentence", args={
-            "sentence": sentence,"language": language,
-        }, mode="stream")
-        return __result__
     async def AnalyzeTrend(self, metric_name: str,nation: str,historical_data: typing.List["types.TrendPoint"],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -21535,27 +16768,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="CaptureTeanglannAudioLinks", args={
             "text": text,
-        }, mode="stream")
-        return __result__
-    async def ChemistryWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ChemistryWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="stream")
-        return __result__
-    async def ChemistryWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ChemistryLevel,paper_language: types.ChemistryLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ChemistryWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="stream")
-        return __result__
-    async def ChemistryWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ChemistryLevel,language: types.ChemistryLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ChemistryWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
         }, mode="stream")
         return __result__
     async def ClassifyCircular(self, pdf_text: str,url: str,
@@ -21628,13 +16840,6 @@ class BamlHttpStreamRequestClient:
             "topic_query": topic_query,"scope": scope,
         }, mode="stream")
         return __result__
-    async def CompareCelticVocabulary(self, text: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="CompareCelticVocabulary", args={
-            "text": text,"language_a": language_a,"language_b": language_b,
-        }, mode="stream")
-        return __result__
     async def CompareCurricula(self, specs: typing.List["types.CrossNationCurriculumSpec"],subject: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -21663,27 +16868,6 @@ class BamlHttpStreamRequestClient:
             "document_id": document_id,"model_results": model_results,
         }, mode="stream")
         return __result__
-    async def ComputerScienceWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ComputerScienceWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="stream")
-        return __result__
-    async def ComputerScienceWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.ComputerScienceLevel,paper_language: types.ComputerScienceLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ComputerScienceWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="stream")
-        return __result__
-    async def ComputerScienceWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.ComputerScienceLevel,language: types.ComputerScienceLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ComputerScienceWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="stream")
-        return __result__
     async def CondenseToCriticalInfo(self, raw_markdown: str,goal: str,max_output_bytes: int,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -21705,6 +16889,13 @@ class BamlHttpStreamRequestClient:
             "term_text": term_text,"tearma_data": tearma_data,"logainm_glossary": logainm_glossary,
         }, mode="stream")
         return __result__
+    async def DetectCurriculumChanges(self, before_text: str,after_text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="DetectCurriculumChanges", args={
+            "before_text": before_text,"after_text": after_text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
     async def DetectDocumentType(self, document: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -21724,6 +16915,13 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="DocumentMutationTriggers", args={
             "language": language,
+        }, mode="stream")
+        return __result__
+    async def DomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="DomainExtractor", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def DomainExtractor_AmericanNationsLaw(self, text: str,
@@ -21852,27 +17050,6 @@ class BamlHttpStreamRequestClient:
             "text": text,
         }, mode="stream")
         return __result__
-    async def EnglishWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EnglishWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="stream")
-        return __result__
-    async def EnglishWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.EnglishLevel,paper_language: types.EnglishLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EnglishWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="stream")
-        return __result__
-    async def EnglishWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.EnglishLevel,language: types.EnglishLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EnglishWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="stream")
-        return __result__
     async def EnrichPlaceWithFolklore(self, place: types.LogainmPlace,duchas_data: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -21892,55 +17069,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="EvaluatePlacementTest", args={
             "responses": responses,"language": language,
-        }, mode="stream")
-        return __result__
-    async def ExplainChemistryMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainChemistryMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="stream")
-        return __result__
-    async def ExplainComputerScienceMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainComputerScienceMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="stream")
-        return __result__
-    async def ExplainEnglishMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainEnglishMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="stream")
-        return __result__
-    async def ExplainGaeilgeMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainGaeilgeMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="stream")
-        return __result__
-    async def ExplainGeographyMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainGeographyMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="stream")
-        return __result__
-    async def ExplainMathematicsMarkingScheme(self, marking_scheme_id: str,marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.MarkingScheme'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainMathematicsMarkingScheme", args={
-            "marking_scheme_id": marking_scheme_id,"marking_scheme": marking_scheme,
-        }, mode="stream")
-        return __result__
-    async def ExplainSoundChanges(self, proto_form: str,modern_form: str,language: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExplainSoundChanges", args={
-            "proto_form": proto_form,"modern_form": modern_form,"language": language,
         }, mode="stream")
         return __result__
     async def ExtractALevelCrossSubjectTopics(self, pdf_text: str,subject: types.ALevelSubjectSlug,
@@ -22027,6 +17155,20 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="stream")
         return __result__
+    async def ExtractAdjacentContextFromPDF(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAdjacentContextFromPDF", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
+    async def ExtractAdjacentContextFromWebPage(self, input: str,politician_name: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAdjacentContextFromWebPage", args={
+            "input": input,"politician_name": politician_name,
+        }, mode="stream")
+        return __result__
     async def ExtractAistearFramework(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -22062,39 +17204,11 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,
         }, mode="stream")
         return __result__
-    async def ExtractAlbaniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAlbaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractAlbaniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAlbaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractAlbaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAlbaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractAllPdfMetadata(self, page_markdown: str,pdf_urls: typing.List[str],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAllPdfMetadata", args={
             "page_markdown": page_markdown,"pdf_urls": pdf_urls,
-        }, mode="stream")
-        return __result__
-    async def ExtractAmericasJurisdictionMetadata(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAmericasJurisdictionMetadata", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractAnimationDescriptor(self, image: baml_py.Image,audio: typing.Optional[str],subtitle: typing.Optional[str],source_url: str,source_frame: int,work: str,language: str,evidence: str,
@@ -22132,53 +17246,18 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="stream")
         return __result__
+    async def ExtractAssetPrompt(self, syllabus_topic: str,learning_outcome_text: str,palette_json: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAssetPrompt", args={
+            "syllabus_topic": syllabus_topic,"learning_outcome_text": learning_outcome_text,"palette_json": palette_json,
+        }, mode="stream")
+        return __result__
     async def ExtractAssignmentBrief(self, pdf_text: str,module_code: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAssignmentBrief", args={
             "pdf_text": pdf_text,"module_code": module_code,
-        }, mode="stream")
-        return __result__
-    async def ExtractAustraliaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustraliaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractAustraliaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustraliaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractAustraliaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustraliaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractAustriaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustriaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractAustriaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustriaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractAustriaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractAustriaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractAward(self, text: str,
@@ -22188,32 +17267,18 @@ class BamlHttpStreamRequestClient:
             "text": text,
         }, mode="stream")
         return __result__
+    async def ExtractBailoModel(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBailoModel", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def ExtractBaronyRecordings(self, page_content: str,barony_id: int,barony_name: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBaronyRecordings", args={
             "page_content": page_content,"barony_id": barony_id,"barony_name": barony_name,
-        }, mode="stream")
-        return __result__
-    async def ExtractBelgiumHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBelgiumHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBelgiumStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBelgiumStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBelgiumSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBelgiumSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractBilingualText(self, content: str,
@@ -22223,53 +17288,18 @@ class BamlHttpStreamRequestClient:
             "content": content,
         }, mode="stream")
         return __result__
+    async def ExtractBiologyMarkingScheme(self, text: str,exam_year: int,level: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBiologyMarkingScheme", args={
+            "text": text,"exam_year": exam_year,"level": level,
+        }, mode="stream")
+        return __result__
     async def ExtractBlogPostMetadata(self, content: str,url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBlogPostMetadata", args={
             "content": content,"url": url,
-        }, mode="stream")
-        return __result__
-    async def ExtractBosniaAndHerzegovinaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBosniaAndHerzegovinaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBosniaAndHerzegovinaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBosniaAndHerzegovinaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBosniaAndHerzegovinaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBosniaAndHerzegovinaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBrazilEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBrazilEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBrazilLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBrazilLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBrazilMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBrazilMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractBretonSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -22279,25 +17309,11 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
         }, mode="stream")
         return __result__
-    async def ExtractBulgariaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractBritishArmyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBulgariaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBulgariaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBulgariaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractBulgariaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBulgariaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBritishArmyDoctrine", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractBusinessMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -22305,6 +17321,20 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractBusinessMarkingScheme", args={
             "pdf_text": pdf_text,"year": year,"level": level,
+        }, mode="stream")
+        return __result__
+    async def ExtractCCEAMarkingScheme(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCCEAMarkingScheme", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        }, mode="stream")
+        return __result__
+    async def ExtractCCEASyllabus(self, pdf_text: str,subject: typing.Optional[types.CCEASubject],level: typing.Optional[types.CCEALevel],source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCCEASyllabus", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"source_url": source_url,
         }, mode="stream")
         return __result__
     async def ExtractCV(self, text: str,
@@ -22333,34 +17363,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCaliforniaOCourseListFromUrl", args={
             "page_url": page_url,"year": year,
-        }, mode="stream")
-        return __result__
-    async def ExtractCanadaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCanadaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCanadaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCanadianProvinceDocument(self, province: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCanadianProvinceDocument", args={
-            "province": province,"language": language,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractCanuintPage(self, page_content: str,barony_id: int,
@@ -22468,13 +17470,6 @@ class BamlHttpStreamRequestClient:
             "image": image,"issue_context": issue_context,
         }, mode="stream")
         return __result__
-    async def ExtractCommonwealthJurisdictionMetadata(self, countryCode: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCommonwealthJurisdictionMetadata", args={
-            "countryCode": countryCode,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractCompSyllabus(self, text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -22538,6 +17533,13 @@ class BamlHttpStreamRequestClient:
             "page_url": page_url,"page_html": page_html,
         }, mode="stream")
         return __result__
+    async def ExtractCourtJudgment(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCourtJudgment", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def ExtractCourtRule(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -22545,25 +17547,11 @@ class BamlHttpStreamRequestClient:
             "page_url": page_url,"page_html": page_html,
         }, mode="stream")
         return __result__
-    async def ExtractCroatiaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractCrimeStatistics(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCroatiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCroatiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCroatiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCroatiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCroatiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCrimeStatistics", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractCrossJurisdictionEquivalencies(self, ncce_learning_graph_json: str,jurisdiction_text_map: str,equivalency_table_csv: str,
@@ -22650,67 +17638,11 @@ class BamlHttpStreamRequestClient:
             "document": document,"language": language,"nation": nation,
         }, mode="stream")
         return __result__
-    async def ExtractCyprusHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractCyberChefRecipe(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyprusHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCyprusStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyprusStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCyprusSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyprusSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCzechiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCzechiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCzechiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCzechiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractCzechiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCzechiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractDenmarkHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractDenmarkHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractDenmarkStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractDenmarkStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractDenmarkSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractDenmarkSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractCyberChefRecipe", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractDesignPattern(self, screenshot_b64: str,session_log: typing.Optional[str],game_id: str,scene_id: str,game_genre: str,
@@ -22762,62 +17694,6 @@ class BamlHttpStreamRequestClient:
             "handwritten_image": handwritten_image,"collection": collection,"language_hint": language_hint,
         }, mode="stream")
         return __result__
-    async def ExtractECDCSurveillance(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractECDCSurveillance", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEMAMedicine(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEMAMedicine", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEUDocument(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEUDocument", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEUDocumentBilingualEnGa(self, institution: types.EUInstitution,language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEUDocumentBilingualEnGa", args={
-            "institution": institution,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEURLexDecision(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexDecision", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEURLexDirective(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexDirective", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEURLexRegulation(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexRegulation", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEURLexTreaty(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEURLexTreaty", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractEdexcelQualSpec(self, pdf_text: str,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -22853,6 +17729,13 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,
         }, mode="stream")
         return __result__
+    async def ExtractEnglandCanonicalQualSpec(self, text: str,board: types.EnglandExamBoard,qual_level: types.EnglandSecondaryQualLevel,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandCanonicalQualSpec", args={
+            "text": text,"board": board,"qual_level": qual_level,"source_url": source_url,
+        }, mode="stream")
+        return __result__
     async def ExtractEnglandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -22874,6 +17757,20 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,
         }, mode="stream")
         return __result__
+    async def ExtractEnglandKS2SATsPaper(self, text: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandKS2SATsPaper", args={
+            "text": text,"exam_year": exam_year,
+        }, mode="stream")
+        return __result__
+    async def ExtractEnglandKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandKS3Curriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
     async def ExtractEnglandLawDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -22888,18 +17785,18 @@ class BamlHttpStreamRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="stream")
         return __result__
+    async def ExtractEnglandPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandPrimaryCurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
     async def ExtractEnglandQwen3VLPath(self, pdf_text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandQwen3VLPath", args={
             "pdf_text": pdf_text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEnglandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.ENStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
         }, mode="stream")
         return __result__
     async def ExtractEnglandUnstractPath(self, pdf_text: str,
@@ -22921,41 +17818,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEnglishMarkingScheme", args={
             "pdf_text": pdf_text,"year": year,"level": level,
-        }, mode="stream")
-        return __result__
-    async def ExtractEstoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEstoniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEstoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEstoniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEstoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEstoniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEurostatDatasetMetadata(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEurostatDatasetMetadata", args={
-            "language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractEurydiceNationalEducationStructure(self, language: types.EULanguage,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractEurydiceNationalEducationStructure", args={
-            "language": language,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractExamPaper(self, document: str,
@@ -22993,32 +17855,18 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"pdf_page_images": pdf_page_images,"source_pdf_path": source_pdf_path,"subject": subject,"language": language,
         }, mode="stream")
         return __result__
+    async def ExtractFOIARequest(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFOIARequest", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def ExtractFestivalEntities(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFestivalEntities", args={
             "text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractFinlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFinlandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractFinlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFinlandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractFinlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFinlandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractFolkloreElements(self, text: str,
@@ -23040,27 +17888,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFrameSequence", args={
             "video_id": video_id,"frame_paths": frame_paths,"fps_sampled": fps_sampled,
-        }, mode="stream")
-        return __result__
-    async def ExtractFranceEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFranceEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractFranceLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFranceLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractFranceMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractFranceMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractFrenchMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -23133,6 +17960,13 @@ class BamlHttpStreamRequestClient:
             "text": text,"language": language,
         }, mode="stream")
         return __result__
+    async def ExtractGafferRelationship(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGafferRelationship", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def ExtractGameProject(self, projectDocs: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -23196,48 +18030,6 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="stream")
         return __result__
-    async def ExtractGeorgiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGeorgiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractGeorgiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGeorgiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractGeorgiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGeorgiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractGermanyEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGermanyEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractGermanyLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGermanyLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractGermanyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGermanyMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractGrammarPatterns(self, text: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -23250,27 +18042,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGrammarTopic", args={
             "content": content,"language": language,
-        }, mode="stream")
-        return __result__
-    async def ExtractGreeceHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGreeceHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractGreeceStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGreeceStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractGreeceSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractGreeceSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractGuernseyEducationDocument(self, island: str,language: str,text: str,
@@ -23336,46 +18107,39 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"year": year,"level": level,
         }, mode="stream")
         return __result__
-    async def ExtractHungaryHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractIDFPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractHungaryHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIDFPressRelease", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractHungaryStatute(self, nation: str,language: str,text: str,
+    async def ExtractIDFWhitePaper(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractHungaryStatute", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIDFWhitePaper", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractHungarySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
+    async def ExtractIPCOReport(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractHungarySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIPCOReport", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractIcelandHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractIPTDecision(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIcelandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIPTDecision", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractIcelandStatute(self, nation: str,language: str,text: str,
+    async def ExtractISCReport(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIcelandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractIcelandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIcelandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractISCReport", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractIdentityDocument(self, text: str,
@@ -23399,25 +18163,53 @@ class BamlHttpStreamRequestClient:
             "outcome_text": outcome_text,"subject": subject,"cycle": cycle,"purpose": purpose,
         }, mode="stream")
         return __result__
-    async def ExtractIndiaEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractIntelligenceCybersecurityDossier(self, input: str,focus_topic: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIndiaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIntelligenceCybersecurityDossier", args={
+            "input": input,"focus_topic": focus_topic,
         }, mode="stream")
         return __result__
-    async def ExtractIndiaLawDocument(self, country_code: str,language: str,text: str,
+    async def ExtractInvestigatoryPowersBillEvidence(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIndiaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractInvestigatoryPowersBillEvidence", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractIndiaMedicineDocument(self, country_code: str,language: str,text: str,
+    async def ExtractIrelandJCCBADescriptor(self, text: str,subject_slug: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIndiaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCCBADescriptor", args={
+            "text": text,"subject_slug": subject_slug,
+        }, mode="stream")
+        return __result__
+    async def ExtractIrelandJCExamPaper(self, text: str,subject_slug: str,exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCExamPaper", args={
+            "text": text,"subject_slug": subject_slug,"exam_year": exam_year,
+        }, mode="stream")
+        return __result__
+    async def ExtractIrelandJCShortCourse(self, text: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCShortCourse", args={
+            "text": text,
+        }, mode="stream")
+        return __result__
+    async def ExtractIrelandJCSyllabus(self, text: str,subject_slug: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandJCSyllabus", args={
+            "text": text,"subject_slug": subject_slug,"source_url": source_url,
+        }, mode="stream")
+        return __result__
+    async def ExtractIrelandPrimaryCurriculumSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIrelandPrimaryCurriculumSpec", args={
+            "text": text,"source_url": source_url,
         }, mode="stream")
         return __result__
     async def ExtractIrishCopula(self, sentence: str,
@@ -23448,13 +18240,6 @@ class BamlHttpStreamRequestClient:
             "island": island,"language": language,"text": text,
         }, mode="stream")
         return __result__
-    async def ExtractIsleOfManSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.IMStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractIsleOfManSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="stream")
-        return __result__
     async def ExtractIsleOfManSyllabus(self, pdf_text: str,subject: typing.Optional[types.IsleOfManSubject] = None,level: typing.Optional[types.IsleOfManLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -23462,25 +18247,18 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"subject": subject,"level": level,
         }, mode="stream")
         return __result__
-    async def ExtractItalyEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractJDPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractItalyEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractJDPDoctrine", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractItalyLawDocument(self, country_code: str,language: str,text: str,
+    async def ExtractJSPDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractItalyLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractItalyMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractItalyMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractJSPDoctrine", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractJerseyEducationDocument(self, island: str,language: str,text: str,
@@ -23567,27 +18345,6 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,
         }, mode="stream")
         return __result__
-    async def ExtractKosovoHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKosovoHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractKosovoStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKosovoStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractKosovoSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractKosovoSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractLC6Syllabus(self, subject: str,text: str,language: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -23600,27 +18357,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLCTopicExtraction", args={
             "pdf_text": pdf_text,"subject": subject,
-        }, mode="stream")
-        return __result__
-    async def ExtractLatviaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLatviaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLatviaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLatviaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLatviaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLatviaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractLeabharlannDoc(self, text: str,file_name: str,subcorpus: types.LeabharlannSubcorpus,
@@ -23637,13 +18373,6 @@ class BamlHttpStreamRequestClient:
             "source_outcome": source_outcome,"target_outcomes": target_outcomes,"subject_context": subject_context,
         }, mode="stream")
         return __result__
-    async def ExtractLeavingCertSyllabus(self, pdf_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLeavingCertSyllabus", args={
-            "pdf_text": pdf_text,
-        }, mode="stream")
-        return __result__
     async def ExtractLegalAidForm(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -23658,27 +18387,6 @@ class BamlHttpStreamRequestClient:
             "page_url": page_url,"page_html": page_html,
         }, mode="stream")
         return __result__
-    async def ExtractLiechtensteinHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLiechtensteinHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLiechtensteinStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLiechtensteinStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLiechtensteinSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLiechtensteinSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractLinkedInProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -23686,67 +18394,18 @@ class BamlHttpStreamRequestClient:
             "text": text,
         }, mode="stream")
         return __result__
-    async def ExtractLithuaniaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractMETPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLithuaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMETPressRelease", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractLithuaniaStatute(self, nation: str,language: str,text: str,
+    async def ExtractMODPressRelease(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLithuaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLithuaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLithuaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLuxembourgHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLuxembourgHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLuxembourgStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLuxembourgStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractLuxembourgSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractLuxembourgSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMaltaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMaltaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMaltaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMaltaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMaltaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMaltaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMODPressRelease", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractManxSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -23754,13 +18413,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractManxSubjectSpec", args={
             "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="stream")
-        return __result__
-    async def ExtractMarkingScheme(self, pdf_text: str,subject: str,year: int,paper: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMarkingScheme", args={
-            "pdf_text": pdf_text,"subject": subject,"year": year,"paper": paper,
         }, mode="stream")
         return __result__
     async def ExtractMarkingSchemeGuideline(self, pdf_text: str,subject: typing.Optional[types.LCSubjectSlug] = None,year: typing.Optional[int] = None,
@@ -23812,88 +18464,11 @@ class BamlHttpStreamRequestClient:
             "image": image,"work": work,"scene_id": scene_id,"medium": medium,"power_system": power_system,"rights_holder": rights_holder,"evidence": evidence,
         }, mode="stream")
         return __result__
-    async def ExtractMexicoEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMexicoEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMexicoLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMexicoLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMexicoMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMexicoMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractModuleDescriptor(self, module_page_markdown: str,module_url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractModuleDescriptor", args={
             "module_page_markdown": module_page_markdown,"module_url": module_url,
-        }, mode="stream")
-        return __result__
-    async def ExtractMoldovaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMoldovaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMoldovaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMoldovaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMoldovaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMoldovaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMontenegroHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontenegroHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMontenegroStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontenegroStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMontenegroSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontenegroSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMontrealSchoolBoardDocument(self, school_board: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMontrealSchoolBoardDocument", args={
-            "school_board": school_board,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractMorphology(self, word: str,context: str,language: types.CelticLanguageArchive,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractMorphology", args={
-            "word": word,"context": context,"language": language,
         }, mode="stream")
         return __result__
     async def ExtractMusicMarkingScheme(self, pdf_text: str,year: typing.Optional[int] = None,level: typing.Optional[str] = None,
@@ -23952,6 +18527,48 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"source_pdf": source_pdf,
         }, mode="stream")
         return __result__
+    async def ExtractNCSCConfigStatus(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNCSCConfigStatus", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
+    async def ExtractNIGaeloideachasCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIGaeloideachasCurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
+    async def ExtractNIJustice(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIJustice", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
+    async def ExtractNIKS3Curriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIKS3Curriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
+    async def ExtractNIPrimaryCurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIPrimaryCurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
+    async def ExtractNIUlsterScotsResource(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNIUlsterScotsResource", args={
+            "text": text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
     async def ExtractNaionraListing(self, page_markdown: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -23959,67 +18576,18 @@ class BamlHttpStreamRequestClient:
             "page_markdown": page_markdown,
         }, mode="stream")
         return __result__
-    async def ExtractNationJurisdictionMetadata(self, countryCode: str,language: str,text: str,
+    async def ExtractNarrativeContext(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNationJurisdictionMetadata", args={
-            "countryCode": countryCode,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNarrativeContext", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractNetherlandsHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractNiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNetherlandsHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNetherlandsStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNetherlandsStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNetherlandsSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNetherlandsSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNewZealandEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNewZealandEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNewZealandLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNewZealandLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNewZealandMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNewZealandMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNigerianFederalCurriculumSpec(self, federal_institution: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNigerianFederalCurriculumSpec", args={
-            "federal_institution": federal_institution,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNigerianStateCurriculumSpec(self, state_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNigerianStateCurriculumSpec", args={
-            "state_code": state_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNiPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         }, mode="stream")
         return __result__
     async def ExtractNonlinearSystemRecords(self, pdf_text: str,
@@ -24027,27 +18595,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNonlinearSystemRecords", args={
             "pdf_text": pdf_text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNorthMacedoniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthMacedoniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNorthMacedoniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthMacedoniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNorthMacedoniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthMacedoniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractNorthernIrelandEducationDocument(self, nation: str,language: str,text: str,
@@ -24076,34 +18623,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthernIrelandMedicineDocument", args={
             "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNorthernIrelandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.NIStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorthernIrelandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="stream")
-        return __result__
-    async def ExtractNorwayHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorwayHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNorwayStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorwayStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractNorwaySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractNorwaySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractNounDeclension(self, noun: str,language: types.CelticLanguage,
@@ -24141,11 +18660,25 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,
         }, mode="stream")
         return __result__
+    async def ExtractPDFReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPDFReference", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def ExtractPIABPage(self, page_url: str,page_html: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPIABPage", args={
             "page_url": page_url,"page_html": page_html,
+        }, mode="stream")
+        return __result__
+    async def ExtractPSNIPressRelease(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPSNIPressRelease", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractPackageRelease(self, content: str,url: str,
@@ -24155,11 +18688,18 @@ class BamlHttpStreamRequestClient:
             "content": content,"url": url,
         }, mode="stream")
         return __result__
-    async def ExtractPastPaper(self, pdf_text: str,
+    async def ExtractPaletteHeuristic(self, pdf_path: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPastPaper", args={
-            "pdf_text": pdf_text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPaletteHeuristic", args={
+            "pdf_path": pdf_path,
+        }, mode="stream")
+        return __result__
+    async def ExtractPartyPressRelease(self, input: str,party_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPartyPressRelease", args={
+            "input": input,"party_id": party_id,
         }, mode="stream")
         return __result__
     async def ExtractPersonEntities(self, text: str,
@@ -24197,46 +18737,25 @@ class BamlHttpStreamRequestClient:
             "place": place,
         }, mode="stream")
         return __result__
-    async def ExtractPolandEducationDocument(self, country_code: str,language: str,text: str,
+    async def ExtractPolicingBoardReport(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolandEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolicingBoardReport", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractPolandLawDocument(self, country_code: str,language: str,text: str,
+    async def ExtractPoliticianFromPDF(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolandLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPoliticianFromPDF", args={
+            "input": input,
         }, mode="stream")
         return __result__
-    async def ExtractPolandMedicineDocument(self, country_code: str,language: str,text: str,
+    async def ExtractPoliticianFromWebPage(self, input: str,party_id: str,jurisdiction: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPolandMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractPortugalHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPortugalHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractPortugalStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPortugalStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractPortugalSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPortugalSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractPoliticianFromWebPage", args={
+            "input": input,"party_id": party_id,"jurisdiction": jurisdiction,
         }, mode="stream")
         return __result__
     async def ExtractPossession(self, sentence: str,
@@ -24337,11 +18856,11 @@ class BamlHttpStreamRequestClient:
             "page_markdown": page_markdown,
         }, mode="stream")
         return __result__
-    async def ExtractQuebecEducationDocument(self, province: str,language: str,text: str,
+    async def ExtractRAFDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractQuebecEducationDocument", args={
-            "province": province,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRAFDoctrine", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractReadingList(self, module_page_markdown: str,module_url: str,
@@ -24358,6 +18877,20 @@ class BamlHttpStreamRequestClient:
             "text": text,
         }, mode="stream")
         return __result__
+    async def ExtractReformUkDevolvedDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractReformUkDevolvedDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        }, mode="stream")
+        return __result__
+    async def ExtractReformUkDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractReformUkDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        }, mode="stream")
+        return __result__
     async def ExtractResearchGateProfile(self, text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -24372,25 +18905,18 @@ class BamlHttpStreamRequestClient:
             "publication_text": publication_text,
         }, mode="stream")
         return __result__
-    async def ExtractRomaniaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRomaniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRoiPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         }, mode="stream")
         return __result__
-    async def ExtractRomaniaStatute(self, nation: str,language: str,text: str,
+    async def ExtractRoyalNavyDoctrine(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRomaniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractRomaniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRomaniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractRoyalNavyDoctrine", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractSCRAdvisory(self, pdf_text: str,
@@ -24407,11 +18933,32 @@ class BamlHttpStreamRequestClient:
             "page_markdown": page_markdown,"course_code": course_code,
         }, mode="stream")
         return __result__
+    async def ExtractScotlandCfECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandCfECurriculum", args={
+            "text": text,"source_url": source_url,
+        }, mode="stream")
+        return __result__
     async def ExtractScotlandEducationDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandEducationDocument", args={
             "nation": nation,"language": language,"text": text,
+        }, mode="stream")
+        return __result__
+    async def ExtractScotlandExamPaper(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandExamPaper", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        }, mode="stream")
+        return __result__
+    async def ExtractScotlandGMECurriculum(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandGMECurriculum", args={
+            "text": text,"source_url": source_url,
         }, mode="stream")
         return __result__
     async def ExtractScotlandLawDocument(self, nation: str,language: str,text: str,
@@ -24421,6 +18968,13 @@ class BamlHttpStreamRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="stream")
         return __result__
+    async def ExtractScotlandMarkingInstructions(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject],level: typing.Optional[types.SCQFLevel],exam_year: int,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandMarkingInstructions", args={
+            "pdf_text": pdf_text,"subject": subject,"level": level,"exam_year": exam_year,
+        }, mode="stream")
+        return __result__
     async def ExtractScotlandMedicineDocument(self, nation: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -24428,11 +18982,11 @@ class BamlHttpStreamRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="stream")
         return __result__
-    async def ExtractScotlandSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.SCStage,source_url: str,
+    async def ExtractScotlandScotsLanguageSpec(self, text: str,source_url: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScotlandScotsLanguageSpec", args={
+            "text": text,"source_url": source_url,
         }, mode="stream")
         return __result__
     async def ExtractScotlandSyllabus(self, pdf_text: str,subject: typing.Optional[types.SCQFSubject] = None,level: typing.Optional[types.SCQFLevel] = None,
@@ -24449,32 +19003,18 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
         }, mode="stream")
         return __result__
+    async def ExtractScottishPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractScottishPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
+        }, mode="stream")
+        return __result__
     async def ExtractSeniorCycleSpecFromUrl(self, source_url: str,subject: types.LeavingCertSubject,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSeniorCycleSpecFromUrl", args={
             "source_url": source_url,"subject": subject,
-        }, mode="stream")
-        return __result__
-    async def ExtractSerbiaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSerbiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSerbiaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSerbiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSerbiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSerbiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
         }, mode="stream")
         return __result__
     async def ExtractShortCourse(self, text: str,course_name: str,
@@ -24498,88 +19038,18 @@ class BamlHttpStreamRequestClient:
             "outcome": outcome,"curriculum_context": curriculum_context,
         }, mode="stream")
         return __result__
-    async def ExtractSlovakiaHealthGuidance(self, nation: str,language: str,text: str,
+    async def ExtractSourcePalette(self, source_url: str,pdf_path: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSlovakiaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSourcePalette", args={
+            "source_url": source_url,"pdf_path": pdf_path,
         }, mode="stream")
         return __result__
-    async def ExtractSlovakiaStatute(self, nation: str,language: str,text: str,
+    async def ExtractSourcePolicy(self, input: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSlovakiaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSlovakiaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSlovakiaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSloveniaHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSloveniaHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSloveniaStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSloveniaStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSloveniaSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSloveniaSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSouthAfricaEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSouthAfricaEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSouthAfricaLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSouthAfricaLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSouthAfricaMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSouthAfricaMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSpainEducationDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSpainEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSpainLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSpainLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSpainMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSpainMedicineDocument", args={
-            "country_code": country_code,"language": language,"text": text,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSourcePolicy", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractSpeakerLineup(self, vtt_cues_json: str,duration_s: int,show_context: typing.Optional[str] = None,
@@ -24603,6 +19073,20 @@ class BamlHttpStreamRequestClient:
             "document": document,"expected_source": expected_source,
         }, mode="stream")
         return __result__
+    async def ExtractStatuteReference(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStatuteReference", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
+    async def ExtractStopAndSearchRecord(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStopAndSearchRecord", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def ExtractStory(self, page_images: typing.List[baml_py.Image],metadata: types.DuchasXMLRecord,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -24622,6 +19106,13 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStrandGaStatement", args={
             "paragraph": paragraph,
+        }, mode="stream")
+        return __result__
+    async def ExtractStroomLog(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractStroomLog", args={
+            "input": input,
         }, mode="stream")
         return __result__
     async def ExtractStudentAnswerScript(self, pdf_text: str,assignment_id: str,
@@ -24673,48 +19164,6 @@ class BamlHttpStreamRequestClient:
             "text": text,
         }, mode="stream")
         return __result__
-    async def ExtractSwedenHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwedenHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSwedenStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwedenStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSwedenSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwedenSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSwitzerlandHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwitzerlandHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSwitzerlandStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwitzerlandStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractSwitzerlandSubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSwitzerlandSubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractSyllabusDiagram(self, pdf_text: str,subject: types.LCSubjectSlug,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -24722,11 +19171,11 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"subject": subject,
         }, mode="stream")
         return __result__
-    async def ExtractSyllabusStructure(self, pdf_text: str,subject: str,language: str,
+    async def ExtractTRLAssessment(self, input: str,change_id: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractSyllabusStructure", args={
-            "pdf_text": pdf_text,"subject": subject,"language": language,
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTRLAssessment", args={
+            "input": input,"change_id": change_id,
         }, mode="stream")
         return __result__
     async def ExtractTalesListing(self, page_content: str,page_number: int,
@@ -24785,27 +19234,6 @@ class BamlHttpStreamRequestClient:
             "page_markdown": page_markdown,"tu_id": tu_id,
         }, mode="stream")
         return __result__
-    async def ExtractTurkeyHealthGuidance(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTurkeyHealthGuidance", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractTurkeyStatute(self, nation: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTurkeyStatute", args={
-            "nation": nation,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractTurkeySubjectCurriculum(self, nation: str,language: str,subject: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractTurkeySubjectCurriculum", args={
-            "nation": nation,"language": language,"subject": subject,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractUKQualSpec(self, pdf_text: str,board: types.ExamBoard,subject: typing.Optional[str] = None,qualification_level: typing.Optional[str] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -24813,45 +19241,10 @@ class BamlHttpStreamRequestClient:
             "pdf_text": pdf_text,"board": board,"subject": subject,"qualification_level": qualification_level,
         }, mode="stream")
         return __result__
-    async def ExtractUS_US_CAEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUS_US_CAEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractUS_US_CALawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUS_US_CALawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractUS_US_CAMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUS_US_CAMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractUkraineEducationDocument(self, country_code: str,language: str,text: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUkraineEducationDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractUkraineLawDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUkraineLawDocument", args={
-            "country_code": country_code,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractUkraineMedicineDocument(self, country_code: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractUkraineMedicineDocument", args={
             "country_code": country_code,"language": language,"text": text,
         }, mode="stream")
         return __result__
@@ -24932,27 +19325,6 @@ class BamlHttpStreamRequestClient:
             "embedded_text": embedded_text,"module_code": module_code,
         }, mode="stream")
         return __result__
-    async def ExtractVenezuelaEducationDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVenezuelaEducationDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractVenezuelaLawDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVenezuelaLawDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
-    async def ExtractVenezuelaMedicineDocument(self, jurisdiction: str,language: str,text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVenezuelaMedicineDocument", args={
-            "jurisdiction": jurisdiction,"language": language,"text": text,
-        }, mode="stream")
-        return __result__
     async def ExtractVerbConjugation(self, verb: str,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -24972,6 +19344,13 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractVocabulary", args={
             "text": text,"language": language,"theme": theme,
+        }, mode="stream")
+        return __result__
+    async def ExtractWalesCfWSpec(self, text: str,source_url: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWalesCfWSpec", args={
+            "text": text,"source_url": source_url,
         }, mode="stream")
         return __result__
     async def ExtractWalesEducationDocument(self, nation: str,language: str,text: str,
@@ -24995,18 +19374,18 @@ class BamlHttpStreamRequestClient:
             "nation": nation,"language": language,"text": text,
         }, mode="stream")
         return __result__
-    async def ExtractWalesSubjectSpec(self, pdf_text: str,subject_slug: str,stage: types.WLStage,source_url: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWalesSubjectSpec", args={
-            "pdf_text": pdf_text,"subject_slug": subject_slug,"stage": stage,"source_url": source_url,
-        }, mode="stream")
-        return __result__
     async def ExtractWalesSyllabus(self, pdf_text: str,subject: typing.Optional[types.WJECSubject] = None,level: typing.Optional[types.WJECLevel] = None,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWalesSyllabus", args={
             "pdf_text": pdf_text,"subject": subject,"level": level,
+        }, mode="stream")
+        return __result__
+    async def ExtractWelshLondonPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="ExtractWelshLondonPoliticalAccountabilityDossier", args={
+            "input": input,"target_entity": target_entity,"focus": focus,
         }, mode="stream")
         return __result__
     async def ExtractWelshSubjectSpec(self, pdf_text: str,subject_slug: str,stage: str,source_url: str,
@@ -25051,27 +19430,6 @@ class BamlHttpStreamRequestClient:
             "term": term,"duchas_search_results": duchas_search_results,
         }, mode="stream")
         return __result__
-    async def GaeilgeWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GaeilgeWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="stream")
-        return __result__
-    async def GaeilgeWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GaeilgeLevel,paper_language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GaeilgeWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="stream")
-        return __result__
-    async def GaeilgeWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GaeilgeLevel,language: typing_extensions.Literal['baml_src.british_isles.ireland.education._shared.content_types.GaeilgeLanguage'],focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GaeilgeWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="stream")
-        return __result__
     async def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -25105,13 +19463,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GenerateBretonAsset", args={
             "prompt": prompt,"subject": subject,"role": role,
-        }, mode="stream")
-        return __result__
-    async def GenerateCognateVocabulary(self, semantic_field: str,languages: typing.List[types.CelticLanguage],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GenerateCognateVocabulary", args={
-            "semantic_field": semantic_field,"languages": languages,
         }, mode="stream")
         return __result__
     async def GenerateCornishAsset(self, prompt: str,subject: str,role: str,
@@ -25303,27 +19654,6 @@ class BamlHttpStreamRequestClient:
             "prompt": prompt,"subject": subject,"role": role,
         }, mode="stream")
         return __result__
-    async def GeographyWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GeographyWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="stream")
-        return __result__
-    async def GeographyWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.GeographyLevel,paper_language: types.GeographyLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GeographyWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="stream")
-        return __result__
-    async def GeographyWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.GeographyLevel,language: types.GeographyLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GeographyWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
-        }, mode="stream")
-        return __result__
     async def GetEiraicTreasures(self, subject: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -25378,69 +19708,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GetSubjectList", args={
             "language": language,
-        }, mode="stream")
-        return __result__
-    async def GradeChemistryResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeChemistryResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="stream")
-        return __result__
-    async def GradeComputerScienceResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeComputerScienceResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="stream")
-        return __result__
-    async def GradeEnglishResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeEnglishResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="stream")
-        return __result__
-    async def GradeGaeilgeResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeGaeilgeResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="stream")
-        return __result__
-    async def GradeGeographyResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeGeographyResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="stream")
-        return __result__
-    async def GradeMathematicsResponse(self, student_answer: str,question: typing_extensions.Literal['baml_src.education.lc_extraction.exam_paper_layout.Question'],marking_scheme: typing_extensions.Literal['baml_src.education.lc_extraction.marking_scheme.LCMarkAllocation'],is_higher_level: bool,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GradeMathematicsResponse", args={
-            "student_answer": student_answer,"question": question,"marking_scheme": marking_scheme,"is_higher_level": is_higher_level,
-        }, mode="stream")
-        return __result__
-    async def IdentifyCognates(self, word: str,language: types.CelticLanguage,meaning: typing.Optional[str] = None,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyCognates", args={
-            "word": word,"language": language,"meaning": meaning,
-        }, mode="stream")
-        return __result__
-    async def IdentifyDialect(self, text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyDialect", args={
-            "text": text,
-        }, mode="stream")
-        return __result__
-    async def IdentifyFalseFriends(self, word: str,language_a: types.CelticLanguage,language_b: types.CelticLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyFalseFriends", args={
-            "word": word,"language_a": language_a,"language_b": language_b,
         }, mode="stream")
         return __result__
     async def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,
@@ -25506,6 +19773,20 @@ class BamlHttpStreamRequestClient:
             "term": term,"placename_contexts": placename_contexts,
         }, mode="stream")
         return __result__
+    async def LitigationDomainExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="LitigationDomainExtractor", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
+    async def LitigationStageExtractor(self, input: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="LitigationStageExtractor", args={
+            "input": input,
+        }, mode="stream")
+        return __result__
     async def MapLevelEquivalence(self, level: types.NationEducationLevel,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -25525,27 +19806,6 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MapUoGExamQuestionsToLOs", args={
             "exam_paper_json": exam_paper_json,"syllabus_los_json": syllabus_los_json,
-        }, mode="stream")
-        return __result__
-    async def MathematicsWebExamPaperDiscussion(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,question_text: str,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MathematicsWebExamPaperDiscussion", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,"question_text": question_text,
-        }, mode="stream")
-        return __result__
-    async def MathematicsWebMarkingSchemeExplanation(self, subject: str,paper_year: int,paper_level: types.MathematicsLevel,paper_language: types.MathematicsLanguage,
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MathematicsWebMarkingSchemeExplanation", args={
-            "subject": subject,"paper_year": paper_year,"paper_level": paper_level,"paper_language": paper_language,
-        }, mode="stream")
-        return __result__
-    async def MathematicsWebStudyPlan(self, subject: str,weeks_until_exam: int,target_level: types.MathematicsLevel,language: types.MathematicsLanguage,focus_topics: typing.List[str],
-        baml_options: BamlCallOptions = {},
-    ) -> baml_py.baml_py.HTTPRequest:
-        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="MathematicsWebStudyPlan", args={
-            "subject": subject,"weeks_until_exam": weeks_until_exam,"target_level": target_level,"language": language,"focus_topics": focus_topics,
         }, mode="stream")
         return __result__
     async def MergeProfiles(self, profiles: typing.List["types.HybridProfile"],

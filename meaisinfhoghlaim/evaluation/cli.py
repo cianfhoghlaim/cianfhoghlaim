@@ -172,7 +172,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         print("ERROR: mlflow not installed", file=sys.stderr)
         return 2
     client = mlflow.tracking.MlflowClient()
-    experiment = client.get_experiment_by_name(args.experiment or "biiep_v3")
+    experiment = client.get_experiment_by_name(args.experiment or "biep_v3")
     if experiment is None:
         print(f"ERROR: experiment {args.experiment!r} not found", file=sys.stderr)
         return 2
@@ -235,7 +235,7 @@ def cmd_compliance(args: argparse.Namespace) -> int:
         print("ERROR: mlflow not installed", file=sys.stderr)
         return 2
     client = mlflow.tracking.MlflowClient()
-    experiment = client.get_experiment_by_name(args.experiment or "biiep_v3")
+    experiment = client.get_experiment_by_name(args.experiment or "biep_v3")
     if experiment is None:
         print(f"ERROR: experiment {args.experiment!r} not found", file=sys.stderr)
         return 2
@@ -314,13 +314,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     # report
     p_report = sub.add_parser("report", help="Show the cross-jurisdiction RAGAS report")
-    p_report.add_argument("--experiment", default="biiep_v3")
+    p_report.add_argument("--experiment", default="biep_v3")
     p_report.add_argument("--limit", type=int, default=100)
     p_report.set_defaults(func=cmd_report)
 
     # compliance
     p_compl = sub.add_parser("compliance", help="Show the per-(jurisdiction, subject) threshold compliance matrix")
-    p_compl.add_argument("--experiment", default="biiep_v3")
+    p_compl.add_argument("--experiment", default="biep_v3")
     p_compl.add_argument("--limit", type=int, default=1000)
     p_compl.set_defaults(func=cmd_compliance)
 

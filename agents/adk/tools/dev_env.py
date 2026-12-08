@@ -53,7 +53,7 @@ Usage from an ADK agent::
         ...
     )
 
-    agent = LlmAgent(name="my_agent", model="gemini-2.0-flash",
+    agent = LlmAgent(name="my_agent", model="gemini-2.5-flash",
                      tools=[DRIFT_DETECT_TOOL, CCC_SEARCH_TOOL, ...])
 
 Reference:

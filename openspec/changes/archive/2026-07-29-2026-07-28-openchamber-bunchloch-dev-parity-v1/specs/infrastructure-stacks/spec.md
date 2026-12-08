@@ -26,7 +26,7 @@ second bundled OpenCode server in the container.
 ### Requirement: Identical absolute repository mount
 
 The Bunchloch OpenChamber development stack SHALL mount the host repository
-`/Users/cianmacandeisigh/dev/kings_college_galway` at that identical absolute
+`/Users/cianmacandeisigh/dev/cianfhoghlaim` at that identical absolute
 path inside the container. The stack MUST preserve the path identity used by
 the host OpenCode server so session directory filters, worktrees, and git
 operations resolve to the same project.
@@ -35,7 +35,7 @@ operations resolve to the same project.
 
 - **WHEN** a user opens the canonical repository from OpenChamber
 - **THEN** the external OpenCode server receives
-  `/Users/cianmacandeisigh/dev/kings_college_galway` as the project path
+  `/Users/cianmacandeisigh/dev/cianfhoghlaim` as the project path
 - **AND** git status and file discovery operate on the host checkout rather
   than a container-only path
 

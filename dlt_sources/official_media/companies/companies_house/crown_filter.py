@@ -1,6 +1,6 @@
 """Companies House Crown body filter (closes GitHub issue #50).
 
-Per the 2026-08-05-official-media-biiep-v3-coverage-v1 change.
+Per the 2026-08-05-official-media-biep-v3-coverage-v1 change.
 
 Crown bodies are listed on UK Companies House but have `crown_body: true`
 (no personal officers). This filter distinguishes them from registered

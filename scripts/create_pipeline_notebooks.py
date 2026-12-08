@@ -297,7 +297,7 @@ if __name__ == "__main__":
 
 
 def main() -> None:
-    root = Path("/Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim/notebooks/dashboards")
+    root = Path("/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/notebooks/dashboards")
     for filename, subdir, content in NOTEBOOKS:
         dir_path = root / subdir
         dir_path.mkdir(parents=True, exist_ok=True)

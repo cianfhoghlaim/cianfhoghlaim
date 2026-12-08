@@ -32,18 +32,18 @@
 
 ## Phase 2 — Validate (2 min)
 
-- [ ] 2.1 `cd /Users/cianmacandeisigh/dev/kings_college_galway && openspec validate 2026-07-02-replace-private-images-and-bring-wave2 --strict` — must say "is valid"
-- [ ] 2.2 `cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar && bun run validate-stacks` — 9 gates, 0 hard failures
+- [ ] 2.1 `cd /Users/cianmacandeisigh/dev/cianfhoghlaim && openspec validate 2026-07-02-replace-private-images-and-bring-wave2 --strict` — must say "is valid"
+- [ ] 2.2 `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar && bun run validate-stacks` — 9 gates, 0 hard failures
 
 ## Phase 3 — Build dagster image (5 min)
 
-- [ ] 3.1 `cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar && docker build -f stacks/dagster/Dockerfile.dagster -t dagster-local:latest stacks/dagster/`
+- [ ] 3.1 `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar && docker build -f stacks/dagster/Dockerfile.dagster -t dagster-local:latest stacks/dagster/`
 - [ ] 3.2 `docker images | grep dagster-local` — should show `dagster-local:latest`
 - [ ] 3.3 If build fails: debug the Dockerfile (likely missing system deps for dagster-webserver, dagster-aws, boto3, psycopg2-binary). Common fixes: add `libpq-dev`, `libssl-dev` to the apt-get list.
 
 ## Phase 4 — Wave 2a deploy (12 min)
 
-- [ ] 4.1 `cd /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar && docker compose --env-file stacks/litellm/.env --env-file .env -f stacks/litellm/compose.yaml -f stacks/litellm/sidecar.yaml -f stacks/litellm/compose.dev.yaml up -d` (litellm alone — single stack in dev mode)
+- [ ] 4.1 `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar && docker compose --env-file stacks/litellm/.env --env-file .env -f stacks/litellm/compose.yaml -f stacks/litellm/sidecar.yaml -f stacks/litellm/compose.dev.yaml up -d` (litellm alone — single stack in dev mode)
 - [ ] 4.2 Wait 30s. `./scripts/stack.sh litellm ps` — confirm litellm + litellm-db + locket-dev up
 - [ ] 4.3 `curl -fsS http://localhost:4000/health/liveliness` — HTTP 200
 - [ ] 4.4 `./scripts/stack.sh mlflow up -d` (base + sidecar + dev overlay)
@@ -77,21 +77,21 @@
 
 For each test, document pass/fail in the HEALTH_REPORT Session 6 entry.
 
-- [ ] 7.1 **DLT → DuckLake**: `cd /Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim && uv run python -c "from dlt.common.destinations_oideachais import get_dlt_destination; print(get_dlt_destination())"` — no exceptions
+- [ ] 7.1 **DLT → DuckLake**: `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim && uv run python -c "from dlt.common.destinations_oideachais import get_dlt_destination; print(get_dlt_destination())"` — no exceptions
 - [ ] 7.2 **DLT pipeline dry-run**: `uv run python -c "from dlt.common.destinations_oideachais import create_pipeline; p = create_pipeline('test', 'test'); print(p.dataset_name)"` — prints "test"
 - [ ] 7.3 **Garage S3**: `curl -fsS -o /dev/null -w "%{http_code}\n" http://localhost:3900/health` — 200 or 403
 - [ ] 7.4 **LanceDB REST**: `curl -fsS -o /dev/null -w "%{http_code}\n" http://localhost:8182/health` — 200
 - [ ] 7.5 **Postgres dev DBs**: `docker exec lakehouse-postgres psql -U lakekeeper -d postgres -c "SELECT datname FROM pg_database WHERE datistemplate = false"` — list shows at least: `mlflow`, `langfuse`, `litellm`, `cognee_oideachais`, `nimtable`, `olake_state`, `ducklake_oideachais`
 - [ ] 7.6 **ClickHouse**: `curl -fsS http://localhost:8123/ping` — 200
 - [ ] 7.7 **Lakehouse Redis**: `docker exec lakehouse-redis redis-cli ping` — PONG
-- [ ] 7.8 **BAML generates**: `cd /Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim && uv run baml-cli generate` — no errors
+- [ ] 7.8 **BAML generates**: `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim && uv run baml-cli generate` — no errors
 - [ ] 7.9 **LiteLLM gateway**: `curl -fsS http://localhost:4000/health/liveliness` — 200
 - [ ] 7.10 **(optional) BAML test call**: `curl -X POST http://localhost:4000/v1/chat/completions -H 'Authorization: Bearer sk-1234' -d '{"model":"minimax-m3","messages":[{"role":"user","content":"hi"}]}'` — 200 + JSON
-- [ ] 7.11 **CocoIndex v1**: `cd /Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim && uv run cocoindex update -L cianfhoghlaim.cocoindex.codebase_indexing:codebase_app` — N files indexed, 0 errors
+- [ ] 7.11 **CocoIndex v1**: `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim && uv run cocoindex update -L cianfhoghlaim.cocoindex.codebase_indexing:codebase_app` — N files indexed, 0 errors
 - [ ] 7.12 **Marimo `ducklake_explorer.py`**: open `http://localhost:2718/notebooks/dashboards/duckdb/ducklake_explorer.py` in a browser; verify "Local Development Configuration" panel shows live DUCKLAKE values (uses the new `marimo/.env.dev` which sets `DUCKLAKE_POSTGRES_HOST=lakehouse-postgres`)
 - [ ] 7.13 **FalkorDB**: `docker exec falkordb redis-cli -p 6379 -a devpassword GRAPH.QUERY test "MATCH (n) RETURN n LIMIT 5"` — returns rows (or empty list) without connection error
 - [ ] 7.14 **Dagster webserver**: `curl -fsS http://localhost:3335/server_info` — 200 + JSON
-- [ ] 7.15 **Dagster code location**: `cd /Users/cianmacandeisigh/dev/kings_college_galway/cianfhoghlaim && DAGSTER_HOME=. uv run dagster dev -m cianfhoghlaim.dagster.definitions 2>&1 | head -20` — "Loading repository... Loaded 5 KCG Components" (or similar — note: this command runs in foreground; the test in CI would be different)
+- [ ] 7.15 **Dagster code location**: `cd /Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim && DAGSTER_HOME=. uv run dagster dev -m cianfhoghlaim.dagster.definitions 2>&1 | head -20` — "Loading repository... Loaded 5 KCG Components" (or similar — note: this command runs in foreground; the test in CI would be different)
 
 ## Phase 8 — Refresh HEALTH_REPORT (5 min)
 

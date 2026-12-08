@@ -82,7 +82,7 @@ def run_4_path_ensemble(
       - Calls Path 2 (Unstract workflow) → JSON
       - Calls Path 3 (qwen3-vl-8b) → JSON
       - Calls Path 4 (gemma-4-26B-A4B) → JSON
-      - Calls RAGAS `biiep_extraction_consensus` to vote the canonical row
+      - Calls RAGAS `biep_extraction_consensus` to vote the canonical row
       - Emits the canonical row to the BIEP DuckLake table
 
     In dev (no GPU), this emits a structured stub so the
@@ -161,7 +161,7 @@ def _stub_ragas_consensus() -> dict[str, Any]:
     """RAGAS consensus voting across the 4 paths."""
     return {
         "stub": True,
-        "metric": "biiep_extraction_consensus",
+        "metric": "biep_extraction_consensus",
         "consensus_score": 0.0,
         "winning_path": None,
     }

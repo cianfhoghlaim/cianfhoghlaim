@@ -5,6 +5,22 @@ Phase 3D of openspec change.
 """
 
 from __future__ import annotations
+from dataclasses import dataclass, field
+
+@dataclass
+class TranscriptionLine:
+    line_id: str = ''
+    text: str = ''
+    bbox: tuple[int, int, int, int] | None = None
+
+@dataclass
+class PageTranscription:
+    page_id: str = ''
+    volume_number: str = ''
+    page_number: int = 0
+    lines: list[TranscriptionLine] = field(default_factory=list)
+    full_text: str = ''
+
 
 import re
 from typing import Any

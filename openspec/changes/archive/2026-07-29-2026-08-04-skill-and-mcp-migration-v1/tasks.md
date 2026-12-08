@@ -17,7 +17,7 @@
   the migration itself:
   - `docs/audits/2026-07-06-drift-audit.md` (10 lines — the original drift audit)
   - `docs/p3-skill-mcp-migration-status.md` (2 lines — the migration status)
-  - `docs/biiep-v3/post-iac-namespace-rename-secrets.md` (1 line — quotes the
+  - `docs/biep-v3/post-iac-namespace-rename-secrets.md` (1 line — quotes the
     pre-v7 `.infisical.env` line)
   - `docs/ui-inspiration/UI_INSPIRATION_GUIDE.md` (mentions "sruth/" but does NOT
     match the strict path regex `sruth/(quadrant)/`)

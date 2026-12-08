@@ -18,12 +18,12 @@ Each dashboard uses the canonical
 - **WHEN** the operator runs `grep -l "build_biep_v3_dashboard" notebooks/*.py`
 - **THEN** the output includes all 4 stage dashboards + the 7 tier dashboards
 
-### Requirement: biiep_v3_dashboard_v2 collapse
+### Requirement: biep_v3_dashboard_v2 collapse
 
 The system SHALL collapse the 7 tier dashboards into 1 canonical helper
 + 7 thin wrappers (per Phase 2).
 
-The helper is at `notebooks/_shared/biiep_v3_dashboard_v2.py` and
+The helper is at `notebooks/_shared/biep_v3_dashboard_v2.py` and
 exposes `build_biep_v3_dashboard(jurisdiction=..., milestone=...)`.
 
 #### Scenario: All 7 tier dashboards use the canonical helper

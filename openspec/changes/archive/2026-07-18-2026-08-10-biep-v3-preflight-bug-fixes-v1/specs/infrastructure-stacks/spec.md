@@ -47,7 +47,7 @@ The system SHALL have:
 
 #### Scenario: attach_share makes a real POST
 
-- **WHEN** `attach_share(share_url, "biiep_v3_share")` is called
+- **WHEN** `attach_share(share_url, "biep_v3_share")` is called
 - **THEN** a real HTTPS POST to `https://api.motherduck.com/v1/shares/attach` is made
 - **AND** the call succeeds with HTTP 200 or 201
 

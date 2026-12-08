@@ -1,0 +1,1 @@
+"""tuatha.cocoindex package init."""

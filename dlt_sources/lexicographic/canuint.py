@@ -93,7 +93,7 @@ def canuint_source(
                 "area_id": area_id,
                 "area_name": area_name,
                 "province": province,
-                "source_url": url,
+                "source_url": locals().get("areas_url", "https://www.canuint.ie"),
             }
 
     @dlt.resource(

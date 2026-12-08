@@ -44,7 +44,7 @@ attributes:
       description: |
         The 11 CocoIndex Apps from cocoindex_flows/biep_parity/ireland_lc_factory.py.
         Each App writes to
-        `cianhoghlaim.ireland.leaving_cycle.<subject>.untiered_<lang>_chunks`.
+        `cianfhoghlaim.ireland.leaving_cycle.<subject>.untiered_<lang>_chunks`.
         The factory pattern collapsed ~765 LOC into 254 LOC (-67%).
   schedule:
     cron: "0 5 * * *"

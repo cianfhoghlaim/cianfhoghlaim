@@ -20,7 +20,7 @@
     "@copilotkit/a2ui-renderer": "^1.69.3",
     "@tanstack/react-router": "^1.95.0",
     "@tanstack/react-start": "^1.95.0",
-    "convex": "^1.17.0",
+    "convex": "^1.40.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0"

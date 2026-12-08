@@ -9,7 +9,7 @@
 
 The BIEP v2 4-path OCR/VLM ensemble has been architecturally complete since the 2026-07-22 trilogy but the production wiring is **stubbed in 3 critical places**:
 
-1. `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biiep_ocr_ensemble.py` — the asset body returns `rows_landed: 0` without invoking any of the 4 paths
+1. `orchestration/defs/2_materials/ocr_comparison/ensemble_comparison/biep_ocr_ensemble.py` — the asset body returns `rows_landed: 0` without invoking any of the 4 paths
 2. `meaisinfoghlaim/ocr/ensemble/ensembled_extractor.py` — `_run_path_baml()` raises `NotImplementedError`
 3. `dlt_sources/british_isles/ireland/education/_pdf_text.py` — the shared `extract_pdf_text()` returns `[PDF_TEXT_STUB]` placeholder when `pymupdf.get_text()` returns empty (the scanned-PDF signal)
 
@@ -23,7 +23,7 @@ This change activates the ensemble end-to-end with real VLM calls + adds scanned
 |---|---|---|
 | `meaisinfoghlaim/backends/scanned_detector.py` | **NEW** | `ScannedPDFReport` dataclass + `is_scanned_pdf()` function |
 | `scripts/migrate_ocr_results_table.py` | **NEW** | CREATE TABLE IF NOT EXISTS `md:cianfhoghlaim.ocr_results` |
-| `scripts/run_biiep_ocr_ensemble.py` | **NEW** | CLI runner for `EnsembledExtractor.extract()` |
+| `scripts/run_biep_ocr_ensemble.py` | **NEW** | CLI runner for `EnsembledExtractor.extract()` |
 | `dlt_sources/british_isles/ireland/education/_pdf_text.py` | modified | Call `is_scanned_pdf()` before stub fallback |
 | `dlt_sources/filesystem/leaving_cert_source.py` | modified | `_row()` emits `is_scanned` + `image_ratio` columns |
 | `meaisinfoghlaim/ocr/ensemble/ensembled_extractor.py` | modified | `_run_path_baml()` calls real BAML; `_ragas_vote()` uses `evaluate_ensemble()` |

@@ -1,6 +1,6 @@
 ## Deferred — Work moot (superseded by source archives)
 
-This change is **superseded by the 7 source archives** referenced in its own `tasks.md` (`2026-07-10-wire-english-lc5-and-resolve-ie-duplicates-v1`, `2026-07-13-baml-final-cleanup-v1`, `2026-07-13-biep-v1-phase-1-1-english-wiring-v1`, `2026-07-13-biep-v1-phases-6-7-unblock-v1`, `2026-07-13-fix-baml-50-out-of-scope-errors-v1`, `2026-07-13-fix-per-subject-marimo-baml-calls-v1`, `2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1`, `2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1`) + the 2026-07-29 cleanup wave that archived them all. The 9 ADDED Requirements, 6 BAML ADDEDs, 3 sub-corpora cognify MODIFIEDs, and 11-marimo count claims have all already been applied to the canonical specs (`british-isles-education-pipeline` at 28 Requirements, `cianfhoghlaim-baml-schemas` at 8 Requirements).
+This change is **superseded by the 7 source archives** referenced in its own `tasks.md` (`2026-07-10-wire-english-lc5-and-resolve-ie-duplicates-v1`, `2026-07-13-baml-final-cleanup-v1`, `2026-07-13-biep-v1-phase-1-1-english-wiring-v1`, `2026-07-13-biep-v1-phases-6-7-unblock-v1`, `2026-07-13-fix-baml-50-out-of-scope-errors-v1`, `2026-07-13-fix-per-subject-marimo-baml-calls-v1`, `2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1`, `2026-07-16-biep-v1-lc-per-subject-marking-grading-v1`) + the 2026-07-29 cleanup wave that archived them all. The 9 ADDED Requirements, 6 BAML ADDEDs, 3 sub-corpora cognify MODIFIEDs, and 11-marimo count claims have all already been applied to the canonical specs (`british-isles-education-pipeline` at 28 Requirements, `cianfhoghlaim-baml-schemas` at 8 Requirements).
 
 The change remains in the openspec archive for audit-trail purposes; see the [PROPOSAL_NOTE.md](PROPOSAL_NOTE.md) for the per-area reduncancy mapping.
 
@@ -21,8 +21,8 @@ v1 stack can be archived as a coherent unit:
    `2026-07-13-biep-v1-phase-1-1-english-wiring-v1` (1) +
    `2026-07-13-biep-v1-phases-6-7-unblock-v1` (2) +
    `2026-07-13-fix-baml-50-out-of-scope-errors-v1` (1) +
-   `2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1` (1) +
-   `2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1` (1).
+   `2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1` (1) +
+   `2026-07-16-biep-v1-lc-per-subject-marking-grading-v1` (1).
    These were shipped in feature-burst order (Phase 1.1 → 1.1 verify →
    4-5 BAML → 6 → 7 → BIEP-foundation → BIEP-marking) rather than
    the canonical R-group history. The canonical spec at
@@ -57,7 +57,7 @@ v1 stack can be archived as a coherent unit:
      marimo notebooks at the time was the current
      `ls notebooks/**/*.py | wc -l` count (134 clean
      notebooks on disk today).
-   - `2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1` claims
+   - `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1` claims
      "Existing 30+10+10=50 notebooks" — same: should be aligned to
      the actual on-disk count.
    - `2026-07-12-baml-cocoindex-tutorials-v1` claims "5 new BAML
@@ -127,7 +127,7 @@ The spec deltas live at:
 - The 4 source change subdirs
   (`2026-07-14-cianfhoghlaim-marimo-dashboards-v1` /
   `2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1` /
-  `2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1` /
+  `2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1` /
   `2026-07-12-baml-cocoindex-tutorials-v1`) are NOT modified —
   the stale count claims remain in the change subdirs as historical
   artifacts; the canonical spec delta adds a new requirement
@@ -148,9 +148,9 @@ Blocked by (soft):
     (Phase 6 + Phase 7 — the 2 ADDEDs consolidated into R5 + R6)
   - 2026-07-13-fix-baml-50-out-of-scope-errors-v1
     (the v0.212+ canonical syntax fix — the 1 ADDED consolidated into R4)
-  - 2026-07-16-biiep-v1-lc-per-subject-syllabus-ingestion-v1
+  - 2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1
     (BIEP 6-subject foundation — the 1 ADDED consolidated into R7)
-  - 2026-07-16-biiep-v1-lc-per-subject-marking-grading-v1
+  - 2026-07-16-biep-v1-lc-per-subject-marking-grading-v1
     (BIEP 6-subject marking — the 1 ADDED consolidated into R8)
   - 2026-07-10-fix-baml-codegen-v4-syntax-v1
     (v0.212+ migration — the 2 ADDEDs consolidated into the v0.212+
@@ -169,7 +169,7 @@ Blocked by (soft):
     to 6 sub-corpora)
   - 2026-07-14-cianfhoghlaim-marimo-dashboards-v1
   - 2026-07-15-cianfhoghlaim-marimo-dashboards-extension-v1
-  - 2026-07-16-biiep-v1-lc-per-subject-marimo-study-tools-v1
+  - 2026-07-16-biep-v1-lc-per-subject-marimo-study-tools-v1
   - 2026-07-12-baml-cocoindex-tutorials-v1
     (the 4 marimo count claims — the 1 MODIFIED requirement declares
     the on-disk count as the source of truth)

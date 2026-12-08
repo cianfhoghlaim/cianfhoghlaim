@@ -216,7 +216,7 @@ async def semantic_search_artefacts(
 ) -> dict[str, object]:
     """Semantic search over the `personal_archive_artefacts` LanceDB table."""
     try:
-        from cocoindex_flows.british_isles.ireland.education.university.personal_archive_embedding import (  # noqa: E501
+        from cocoindex_flows.british_isles.republic_of_ireland.education.university.personal_archive_embedding import (  # noqa: E501
             UoGPersonalArchiveArtefactsApp,
         )
     except ImportError as exc:
@@ -241,7 +241,7 @@ async def semantic_search_questions(
     CopilotKit panel.
     """
     try:
-        from cocoindex_flows.british_isles.ireland.education.university.personal_archive_embedding import (  # noqa: E501
+        from cocoindex_flows.british_isles.republic_of_ireland.education.university.personal_archive_embedding import (  # noqa: E501
             UoGPersonalArchiveQuestionsApp,
         )
     except ImportError as exc:
@@ -257,7 +257,7 @@ async def semantic_search_topics(
 ) -> dict[str, object]:
     """Semantic search over the `personal_archive_topics` LanceDB table."""
     try:
-        from cocoindex_flows.british_isles.ireland.education.university.personal_archive_embedding import (  # noqa: E501
+        from cocoindex_flows.british_isles.republic_of_ireland.education.university.personal_archive_embedding import (  # noqa: E501
             UoGPersonalArchiveTopicsApp,
         )
     except ImportError as exc:

@@ -38,7 +38,7 @@ except ImportError:
     group_name="2_materials_legal_research_ireland_legal_piab_pages",
     description="BAML ExtractPIABPage extraction (Ireland Legal Pipeline).",
 )
-def ireland_legal_piab_extracted(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_legal_piab_extracted(context) -> dict[str, Any]:
     """BAML ExtractPIABPage → cianfhoghlaim.law.ie.piab_pages."""
     if not BAML_AVAILABLE:
         context.log.warning(
@@ -56,7 +56,7 @@ def ireland_legal_piab_extracted(context: AssetExecutionContext) -> dict[str, An
     description="BAML ExtractCourtForm extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_courts_forms_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractCourtForm → cianfhoghlaim.law.ie.courts_forms."""
     if not BAML_AVAILABLE:
@@ -70,7 +70,7 @@ def ireland_legal_courts_forms_extracted(
     description="BAML ExtractJudgement extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_judgements_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractJudgement → cianfhoghlaim.law.ie.judgements."""
     if not BAML_AVAILABLE:
@@ -84,7 +84,7 @@ def ireland_legal_judgements_extracted(
     description="BAML ExtractCourtFee extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_court_fees_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractCourtFee → cianfhoghlaim.law.ie.court_fees."""
     if not BAML_AVAILABLE:
@@ -98,7 +98,7 @@ def ireland_legal_court_fees_extracted(
     description="BAML ExtractCourtRule extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_court_rules_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractCourtRule → cianfhoghlaim.law.ie.court_rules."""
     if not BAML_AVAILABLE:
@@ -112,7 +112,7 @@ def ireland_legal_court_rules_extracted(
     description="BAML ExtractWRCDecision extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_wrc_decisions_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractWRCDecision → cianfhoghlaim.law.ie.wrc_decisions."""
     if not BAML_AVAILABLE:
@@ -126,7 +126,7 @@ def ireland_legal_wrc_decisions_extracted(
     description="BAML ExtractWRCProcedure extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_wrc_pages_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractWRCProcedure → cianfhoghlaim.law.ie.wrc_pages."""
     if not BAML_AVAILABLE:
@@ -140,7 +140,7 @@ def ireland_legal_wrc_pages_extracted(
     description="BAML ExtractCitizensInfoArticle extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_citizensinfo_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractCitizensInfoArticle → cianfhoghlaim.law.ie.citizensinfo_articles."""
     if not BAML_AVAILABLE:
@@ -154,7 +154,7 @@ def ireland_legal_citizensinfo_extracted(
     description="BAML ExtractGovIEPressRelease extraction (Ireland Legal Pipeline).",
 )
 def ireland_legal_gov_ie_extracted(
-    context: AssetExecutionContext,
+    context,
 ) -> dict[str, Any]:
     """BAML ExtractGovIEPressRelease → cianfhoghlaim.law.ie.gov_ie_pages."""
     if not BAML_AVAILABLE:
@@ -175,7 +175,7 @@ def ireland_legal_gov_ie_extracted(
         "to the irish_statute_book.acts table via statute_name → act_id."
     ),
 )
-def ireland_legal_statute_links(context: AssetExecutionContext) -> dict[str, Any]:
+def ireland_legal_statute_links(context) -> dict[str, Any]:
     """Persist the (source, source_id, statute_name, matched_act_id) linkage."""
     if not BAML_AVAILABLE:
         context.log.warning("baml_client_not_available; returning stub")

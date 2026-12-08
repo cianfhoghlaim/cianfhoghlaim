@@ -36,11 +36,11 @@ Add `tenacity` retry + circuit breaker per path.
 
 ### 2. Real RAGAS evaluation
 
-`meaisinfhoghlaim/evaluation/ragas_biiep_ensemble.py:122-130` —
+`meaisinfhoghlaim/evaluation/ragas_biep_ensemble.py:122-130` —
 replace `_heuristic_score` with `ragas.metrics.{faithfulness,
 answer_relevance,context_precision}.single_turn_score(...)`.
 
-Rename `MLFLOW_EXPERIMENT_NAME = "biiep_v2"` → `"biiep_v3"`.
+Rename `MLFLOW_EXPERIMENT_NAME = "biep_v2"` → `"biep_v3"`.
 
 ### 3. Real DuckLake writes
 
@@ -56,10 +56,10 @@ atomic `BEGIN; ...; COMMIT;` writes.
 
 ### 5. Daily 8-jurisdiction declarative automation
 
-`orchestration/automation/biiep_daily_automation.py` (new, ~30 LOC) —
+`orchestration/automation/biep_daily_automation.py` (new, ~30 LOC) —
 `AutomationCondition.cron("@daily")` on the partitioned ingestion root.
 
-Retire the dangling 6-hour `ScheduleDefinition` at `biiep_ocr_ensemble.py:126-132`.
+Retire the dangling 6-hour `ScheduleDefinition` at `biep_ocr_ensemble.py:126-132`.
 
 ### 6. CocoIndex consumes voted DuckLake output
 
@@ -84,5 +84,5 @@ Affected repos: cianfhoghlaim
 
 ## Cross-references
 - `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py`
-- `meaisinfhoghlaim/evaluation/ragas_biiep_ensemble.py`
-- `orchestration/automation/biiep_daily_automation.py`
+- `meaisinfhoghlaim/evaluation/ragas_biep_ensemble.py`
+- `orchestration/automation/biep_daily_automation.py`

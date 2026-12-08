@@ -46,11 +46,11 @@ CocoIndex `deps=` adoption.
 This mega-change absorbs the 14 pending openspec changes that gate
 BIEP v3 production: `lakehouse-unified-data-plane-v1`,
 `bonneagar-infra-remediation-v3`, `edge-routing-and-offline-site-remediation-v1`,
-`biiep-v3-jurisdiction-sensor-jobs-v1`, `biiep-v3-orchestration-activation-v1`,
+`biep-v3-jurisdiction-sensor-jobs-v1`, `biep-v3-orchestration-activation-v1`,
 `knowledge-graph-population-activation-v1`, `ocr-vision-activation-completion-v1`,
 `token-plan-apis-lc-doc-pipeline-and-edge-tls-remediation-v1`,
 `baml-extraction-completion-v1`, `copilotkit-action-wiring-v1`,
-`england-biiep-pipeline-v1`, `knowledge-graph-population-v1`,
+`england-biep-pipeline-v1`, `knowledge-graph-population-v1`,
 `ocr-vision-activation-v1`, and the 8 NCCA specialists migration
 (implicit in `agents/tuatha/wiring.py`).
 
@@ -200,7 +200,7 @@ Pangolin client-mgmt API + `iac:bootstrap-pangolin-client` /
 1. `openspec validate 2026-08-17-biep-v3-bring-up-v1 --strict` exits 0
 2. `km deploy stack litellm --force` + `bash scripts/verify_litellm_redeploy.sh` exits 0
 3. `cd bonneagar/stacks/llama-swap && docker compose up -d` brings up the container with 17 model IDs at `curl http://llama-swap:8080/v1/models`
-4. `dagster asset materialize --select biiep_ocr_ensemble` returns `rows_landed > 0` against a real Ireland LC PDF
+4. `dagster asset materialize --select biep_ocr_ensemble` returns `rows_landed > 0` against a real Ireland LC PDF
 5. `mise run lint:dagster:sensor-job-coverage` exits 0 (all 8 jurisdiction sensors have matching jobs)
 6. `mise run lint:litellm-router-fallbacks` exits 0 (no bare-list fallbacks)
 7. `mise run lint:baml-stub-prompts` exits 0 (no `"Auto-generated extraction prompt."` strings)

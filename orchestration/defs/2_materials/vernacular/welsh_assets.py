@@ -22,7 +22,7 @@ from typing import Any
 
 from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
 
-from orchestration.automation.biiep_scheduling import (
+from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
     make_nightly_audit_automation,
 )
@@ -53,9 +53,9 @@ WELSH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_welsh_embeddings"
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def welsh_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[str, Any]:
+def welsh_vernacular_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of Welsh vernacular artefacts."""
-    from dlt_sources.education.wales.british_isles.welsh_vernacular import (
+    from dlt_sources.british_isles.wales.education.welsh_vernacular import (
         welsh_vernacular_source,
     )
 
@@ -85,7 +85,7 @@ def welsh_vernacular_documents_ingested(context: AssetExecutionContext) -> dict[
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def welsh_vernacular_extractions(context: AssetExecutionContext) -> dict[str, Any]:
+def welsh_vernacular_extractions(context) -> dict[str, Any]:
     """Layer 2 — BAML extraction for Welsh vernacular."""
     if not BAML_AVAILABLE:
         context.log.warning("BAML not available; returning stub")
@@ -112,11 +112,11 @@ def welsh_vernacular_extractions(context: AssetExecutionContext) -> dict[str, An
     description=(
         "Welsh (Cymraeg) CocoIndex embedding (Phase 14). Drives the "
         "``vernacular_welsh_embedding`` App and writes to the "
-        "LanceDB table ``cianhoghlaim.british_isles.wl.welsh.chunks``."
+        "LanceDB table ``cianfhoghlaim.british_isles.wl.welsh.chunks``."
     ),
     automation_condition=make_yearly_education_automation(),
 )
-def welsh_vernacular_embeddings(context: AssetExecutionContext) -> dict[str, Any]:
+def welsh_vernacular_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for Welsh vernacular."""
     from cocoindex_flows.vernacular.vernacular_factory import (
         vernacular_welsh_embedding,

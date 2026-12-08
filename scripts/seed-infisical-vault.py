@@ -5,10 +5,10 @@ required by the 4 consumer stacks. Each secret is freshly generated with
 `secrets.token_hex()` / `secrets.token_urlsafe()` (no production-leakage risk).
 
 Usage:
-    /usr/bin/env python3 /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar/scripts/seed-infisical-vault.py
+    /usr/bin/env python3 /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/scripts/seed-infisical-vault.py
 or (recommended, sets env vars first):
-    source /Users/cianmacandeisigh/dev/kings_college_galway/.scratch/infisical-bootstrap.sh
-    python3 /Users/cianmacandeisigh/dev/kings_college_galway/bonneagar/scripts/seed-infisical-vault.py
+    source /Users/cianmacandeisigh/dev/cianfhoghlaim/.scratch/infisical-bootstrap.sh
+    python3 /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/scripts/seed-infisical-vault.py
 """
 
 import json
@@ -29,7 +29,7 @@ CLIENT_SECRET = os.environ.get("INFISICAL_LOCKET_CLIENT_SECRET", "")
 if not all([TOKEN, PROJECT_ID]):
     print("ERROR: INFISICAL_TOKEN and INFISICAL_PROJECT_ID must be set", file=sys.stderr)
     print(
-        "Run: source /Users/cianmacandeisigh/dev/kings_college_galway/.scratch/infisical-bootstrap.sh",
+        "Run: source /Users/cianmacandeisigh/dev/cianfhoghlaim/.scratch/infisical-bootstrap.sh",
         file=sys.stderr,
     )
     sys.exit(1)
@@ -203,7 +203,7 @@ for prefix in sorted(prefixes.keys()):
         upsert(path, key, SECRETS[path_key])
 
 # Save to a local seed snapshot (NEVER committed)
-SNAPSHOT_PATH = "/Users/cianmacandeisigh/dev/kings_college_galway/.scratch/seeded-secrets.json"
+SNAPSHOT_PATH = "/Users/cianmacandeisigh/dev/cianfhoghlaim/.scratch/seeded-secrets.json"
 with open(SNAPSHOT_PATH, "w") as f:
     json.dump(SECRETS, f, indent=2)
 os.chmod(SNAPSHOT_PATH, 0o600)

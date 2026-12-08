@@ -35,21 +35,21 @@
 | `orchestration/components/layer4_asset_generation.py` | 145 | `CelticAssetGenerationComponent` — wraps marimo/TanStack/oRPC/Hono dashboards. |
 | `orchestration/components/layer5_agent_ops.py` | 340 | `CelticAgentOpsComponent` — emits 5 assets per agent (health, routing, memory, event, trace). |
 | `orchestration/components/biep_subject_component.py` | 152 | BIEP v3 jurisdiction-scoped Component. |
-| `orchestration/components/biiep_ocr_ensemble_component.py` | 267 | 4-path OCR ensemble Component. |
+| `orchestration/components/biep_ocr_ensemble_component.py` | 267 | 4-path OCR ensemble Component. |
 | `orchestration/components/england_board_subject_component.py` | 122 | England board (AQA/OCR/Edexcel) Component. |
 | `orchestration/components/england_cross_board_comparator_component.py` | 78 | England cross-board comparator. |
 | `orchestration/components/junior_cycle_subject_component.py` | 204 | JC CBA/ShortCourse/Subject Component. |
 | `orchestration/components/kcg_cognify_component.py` | 374 | KCGCognifyComponent + CognifyIngestSensorsComponent + KCGSubjectPilotFactoryComponent. |
 | `orchestration/resources.py` | 868 | **22 `ConfigurableResource` subclasses**: DuckDB / LanceDB / IcebergCatalog / LanceNamespace / GeoParquet / Memgraph / Neo4j / FalkorDB / TemporalGraph / CogneeMemory / DuckLake / Firecrawl / Browserbase / AgenticCrawler / OCRModelRegistry / GaelicMetrics / UnslothTraining / BAMLGeneration / ImageGeneration / Translation / Terminology / ProgressTracker / LiteLLM. |
 | `orchestration/partitions.py` | 551 | **Legacy** partition definitions (208 / 780 partition schemes — DEPRECATED per the v2 comment). |
-| `orchestration/partitions_v2.py` | 326 | **Canonical** partitions: `ireland_curriculum_partitions` (4) + `biiep_v3_scope_year_partition` (2-axis scope×year). |
+| `orchestration/partitions_v2.py` | 326 | **Canonical** partitions: `ireland_curriculum_partitions` (4) + `biep_v3_scope_year_partition` (2-axis scope×year). |
 | `orchestration/storage/ducklake_client.py` | 178 | **DEPRECATED** — kept only for backwards compat. Canonical impl is `dlt_sources.common.destinations_cianfhoghlaim`. |
 | `orchestration/dbt_translator.py` | 91 | dbt → DuckLake bridge for BIEP v3. |
 | `orchestration/verification.py` | 212 | Store-backed asset-check helpers. THE RULE: "An asset check queries the destination. It never asserts against the upstream asset's return value." Returns `None` on failure → check must fail. |
 | `orchestration/defs.yaml` | 28 | Root `DefsFolderComponent`. |
 | `orchestration/automation/sync_schedules.py` | 90 | 3 cron schedules: `sync_health_every_4h` / `dagster_sync_health_every_4h` / `baml_sync_health_every_4h`. |
-| `orchestration/automation/biiep_daily_automation.py` | 68 | BIEP daily automations. |
-| `orchestration/automation/biiep_scheduling.py` | 187 | BIEP cron wiring. |
+| `orchestration/automation/biep_daily_automation.py` | 68 | BIEP daily automations. |
+| `orchestration/automation/biep_scheduling.py` | 187 | BIEP cron wiring. |
 | `orchestration/automation/subject_backfill.py` | 27 | Backfill helper. |
 | `orchestration/sensors/__init__.py` + 14 sensors | 1,488 | 11 hand-written sensors: NCCA/CCEA/SQA/WJEC/Guernsey/IoM/Jersey/JCQ registry sensors, OCR completion sensor, garage PDF arrival, upstream breaking change, meaisin education ops, cognee health check. |
 | `orchestration/defs/sensors/england_change_detection_sensor.py` | 193 | England change-detection. |
@@ -61,7 +61,7 @@
 | Layer | Path | Asset count | Style | Notes |
 |---|---|--:|---|---|
 | **1_ingestion** | `defs/1_ingestion/` | 2 dirs (apple_photos, cognee_health, curriculum, law, _layer) | **Hybrid** — dirs exist but mostly empty | The hand-rolled `@asset` files from `_base/` are intentionally disabled (see `definitions.py:189`); the BIEP sources live in `2_materials/` instead. |
-| **2_materials** | `defs/2_materials/` | 41 dirs (`_base/`, `baml_extraction/`, `biiep_v3/`, `crown_dependencies_education/`, `endpoint_health/`, `england_education/`, `eu_multilingual/`, `filesystem_pipelines/`, `grading/`, `guernsey_education/`, `heritage_pipelines/`, `ie_law/`, `ireland_education/`, `isle_of_man_education/`, `jersey_education/`, `junior_cycle/`, `language_pipelines/`, `lc_extraction/`, `meaisin_*/`, `northern_ireland_education/`, `official_media/`, `pdf_processing/`, `portal_eval/`, `root_pdf_assets.py`, `scotland_education/`, `sct_wls_ni_education/`, `tg4_foghlaim/`, `wales_education/`) | **Mixed** — BIEP uses Components via `defs.yaml`; the 33 per-subject/per-jurisdiction Python `@asset` modules are still hand-rolled (the legacy v4 path). |
+| **2_materials** | `defs/2_materials/` | 41 dirs (`_base/`, `baml_extraction/`, `biep_v3/`, `crown_dependencies_education/`, `endpoint_health/`, `england_education/`, `eu_multilingual/`, `filesystem_pipelines/`, `grading/`, `guernsey_education/`, `heritage_pipelines/`, `ie_law/`, `ireland_education/`, `isle_of_man_education/`, `jersey_education/`, `junior_cycle/`, `language_pipelines/`, `lc_extraction/`, `meaisin_*/`, `northern_ireland_education/`, `official_media/`, `pdf_processing/`, `portal_eval/`, `root_pdf_assets.py`, `scotland_education/`, `sct_wls_ni_education/`, `tg4_foghlaim/`, `wales_education/`) | **Mixed** — BIEP uses Components via `defs.yaml`; the 33 per-subject/per-jurisdiction Python `@asset` modules are still hand-rolled (the legacy v4 path). |
 | **3_model_lifecycle** | `defs/3_model_lifecycle/` | 5 dirs (`cocoindex_v1/`, `cognify/`, `cross_archive/`, `federated_ocr/`, `lc_cognify/`, `legal_research/`) + `defs.yaml` | **Modern Components** — 96 `cocoindex_v1/<name>/defs.yaml` files, each backed by `CelticModelLifecycleComponent`. The `_schedules/defs.yaml.planned` is intentionally disabled (it tried to use `dagster.schedule` which is NOT a Component). |
 | **4_asset_generation** | `defs/4_asset_generation/` | 5 dirs (`_layer/`, `education_asset_assets.py`, `marimo_dashboards/`, `orpc_routes/`, `secrets/`, `tanstack_pages/`) | **Hybrid** — the marimo_dashboards uses Components (`CelticAssetGenerationComponent`) but the rest is hand-rolled. |
 | **4_budget** | `defs/4_budget/` | 1 file `firecrawl_budget_asset.py` | **Hand-rolled** — Firecrawl budget tracking asset. |
@@ -111,7 +111,7 @@
 
 `partitions_v2.py` collapses them:
 - `ireland_curriculum_partitions` — **4** (early_childhood / primary / junior_cycle / senior_cycle) with subject selection at runtime via `CURRICULUM_CONFIG_SCHEMA`.
-- `biiep_v3_scope_year_partition` — 2-axis (scope × year). The scope partition is `DynamicPartitionsDefinition(name="cianhoghlaim_scope")` keyed on `<jurisdiction>__<stage>__<subject_slug>__<board>__<qualification_level>__<language>` (note the **typo `cianhoghlaim_scope`** missing the 'a' — pre-existing, documented as a separate migration).
+- `biep_v3_scope_year_partition` — 2-axis (scope × year). The scope partition is `DynamicPartitionsDefinition(name="cianhoghlaim_scope")` keyed on `<jurisdiction>__<stage>__<subject_slug>__<board>__<qualification_level>__<language>` (note the **typo `cianhoghlaim_scope`** missing the 'a' — pre-existing, documented as a separate migration).
 
 ### A.6 The 22 Resources
 
@@ -363,7 +363,7 @@ The 6 legacy namespaces are scheduled for consolidation into `ducklake_cianfhogh
 
 ### E.1 Naming drift
 
-1. **Namespace string typo**: `biiep_v3_scope_year_partition` defines `DynamicPartitionsDefinition(name="cianhoghlaim_scope")` — missing the **'a'** in Cianfhoghlaim. Documented at `partitions_v2.py:308-309` as a pre-existing typo that requires a LanceDB migration to fix.
+1. **Namespace string typo**: `biep_v3_scope_year_partition` defines `DynamicPartitionsDefinition(name="cianhoghlaim_scope")` — missing the **'a'** in Cianfhoghlaim. Documented at `partitions_v2.py:308-309` as a pre-existing typo that requires a LanceDB migration to fix.
 
 2. **Group name slug conventions drift**:
    - L3: `3_model_lifecycle_cocoindex_v1_<app_slug>` (snake-case from CamelCase App name).
@@ -606,8 +606,8 @@ orchestration/
 │   ├── layer3_model_lifecycle.py         # CelticModelLifecycleComponent
 │   ├── layer4_asset_generation.py        # CelticAssetGenerationComponent
 │   ├── layer5_agent_ops.py               # CelticAgentOpsComponent
-│   ├── biiep_subject_component.py        # BIEP v3 (jurisdiction-scoped)
-│   ├── biiep_ocr_ensemble_component.py   # 4-path OCR ensemble
+│   ├── biep_subject_component.py        # BIEP v3 (jurisdiction-scoped)
+│   ├── biep_ocr_ensemble_component.py   # 4-path OCR ensemble
 │   ├── england_board_subject_component.py
 │   ├── england_cross_board_comparator_component.py
 │   ├── junior_cycle_subject_component.py
@@ -649,7 +649,7 @@ orchestration/
 │   │   ├── scotland_education/
 │   │   ├── ... (10 jurisdictions)
 │   │   ├── baml_extraction/
-│   │   ├── biiep_v3/
+│   │   ├── biep_v3/
 │   │   └── ... (per-domain)
 │   ├── 3_model_lifecycle/
 │   │   ├── _layer/
@@ -680,8 +680,8 @@ orchestration/
 │   └── sync_assets.py                     # Layer 6/7 sync_health assets
 ├── automation/                            # @schedule decorators (legacy; not componentisable in 1.13)
 │   ├── sync_schedules.py
-│   ├── biiep_daily_automation.py
-│   └── biiep_scheduling.py
+│   ├── biep_daily_automation.py
+│   └── biep_scheduling.py
 ├── sensors/                               # @sensor decorators (legacy; not componentisable in 1.13)
 │   └── ... (11 sensors)
 ├── definitions.py                         # PRIMARY: dg.load_defs()

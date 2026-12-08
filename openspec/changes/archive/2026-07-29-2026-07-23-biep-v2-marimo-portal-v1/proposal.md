@@ -61,7 +61,7 @@ The 4 notebooks use the **ibis-first contract** from
   3. Unstract JSON output (raw JSON in a collapsible panel)
   4. qwen3-vl-8b raw response (folded markdown)
   5. gemma-4-26B-A4B raw response (folded markdown)
-  6. RAGAS `biiep_extraction_consensus` score bar chart
+  6. RAGAS `biep_extraction_consensus` score bar chart
   7. Final BAML Pydantic object (JSON-schema-validated `mo.ui.table`)
   8. Langfuse trace link (deep-link to the trace page)
 
@@ -134,7 +134,7 @@ Affected repos: cianfhoghlaim (single-repo change)
 - The 3 Hono API endpoints return 200 OK with the expected JSON shape
 - The TanStack Start public page renders at `cianfhoghlaim.cianfhoghlaim.ie/biep-v2`
 - All 4 notebooks work with the Change 3 ensemble audit trail (the
-  `biiep_ocr_ensemble` DAG asset is the data source for `03_ocr_ensemble_audit.py`)
+  `biep_ocr_ensemble` DAG asset is the data source for `03_ocr_ensemble_audit.py`)
 - `mise run lint:skills` still passes (53/53)
 - Push target: `origin/main`
 

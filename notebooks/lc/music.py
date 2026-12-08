@@ -108,7 +108,7 @@ def _(duckdb, ibis, pd):
     # Step 1: DLT — Read the canonical per-subject PDFs
     # (consumed from leaving_certificate/lc/music/)
     import os
-    pdf_root = os.environ.get("CIANFHOGHLAIM_LC_ROOT", "/Users/cianmacandeisigh/dev/kings_college_galway/leaving_certificate")
+    pdf_root = os.environ.get("CIANFHOGHLAIM_LC_ROOT", "/Users/cianmacandeisigh/dev/cianfhoghlaim/leaving_certificate")
     pdf_db = ":memory:"  # in-memory DuckDB so we don't fail-open the file (per 2026-08-21 audit)
     conn = ibis.duckdb.connect(pdf_db)
     pdf_count = conn.execute("SELECT COUNT(*) FROM pdfs").scalar() if "pdfs" in conn.list_tables() else 0

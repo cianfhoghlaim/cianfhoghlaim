@@ -246,6 +246,7 @@ def bitertiary_universities_factory(config: BITertiaryDeepExtractionConfig):
     return _source
 
 
+@dlt.source(name="bi_bitertiary_qub", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def bitertiary_qub_source():
     """Queen's University Belfast — Northern Ireland."""
     return bitertiary_universities_factory(
@@ -264,6 +265,7 @@ def bitertiary_qub_source():
     )
 
 
+@dlt.source(name="bi_bitertiary_ulster", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def bitertiary_ulster_source():
     """Ulster University — Northern Ireland."""
     return bitertiary_universities_factory(

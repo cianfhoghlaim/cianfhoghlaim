@@ -11,9 +11,9 @@
   - `package.json` (EDIT — add `iac:rotate-auth` script)
 
 ```
-git -C kings_college_galway/bonneagar add iac/auth-pocketid.ts iac/commands/rotate-auth.ts iac/auth.ts iac/cli.ts package.json
-git -C kings_college_galway/bonneagar commit -m "feat(iac): rotate-auth — Pocket ID OIDC client_credentials + 3-way auth repair"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add iac/auth-pocketid.ts iac/commands/rotate-auth.ts iac/auth.ts iac/cli.ts package.json
+git -C cianfhoghlaim/bonneagar commit -m "feat(iac): rotate-auth — Pocket ID OIDC client_credentials + 3-way auth repair"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

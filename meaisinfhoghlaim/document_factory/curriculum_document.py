@@ -17,6 +17,7 @@ import logging
 from datetime import datetime
 from enum import StrEnum
 from typing import Any, ClassVar
+ExtractionResult = Any
 
 from pydantic import BaseModel, Field, computed_field
 

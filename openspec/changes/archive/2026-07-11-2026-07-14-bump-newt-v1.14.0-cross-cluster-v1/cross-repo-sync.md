@@ -9,9 +9,9 @@
   - `stacks/pangolin/newt.yaml` (EDIT — image line)
 
 ```
-git -C kings_college_galway/bonneagar add stacks/newt/IMAGE stacks/newt/docker-compose.yaml stacks/pangolin/newt.yaml
-git -C kings_college_galway/bonneagar commit -m "fix(komodo): bump newt 1.13.0 → 1.14.0 + SHA digest across clusters"
-git -C kings_college_galway/bonneagar push origin pick-5b-bonneagar-v5-continuation
+git -C cianfhoghlaim/bonneagar add stacks/newt/IMAGE stacks/newt/docker-compose.yaml stacks/pangolin/newt.yaml
+git -C cianfhoghlaim/bonneagar commit -m "fix(komodo): bump newt 1.13.0 → 1.14.0 + SHA digest across clusters"
+git -C cianfhoghlaim/bonneagar push origin pick-5b-bonneagar-v5-continuation
 ```
 
 ## Commit 2 — cianfhoghlaim repo

@@ -626,7 +626,7 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
         # The module-level `app` symbol is what the L3 Component def
         # references. Per the R3 conformance contract, it MUST be at
         # module scope.
-        app = tg4_foghlaim_embedding_app  # type: ignore[assignment]
+        app = locals().get('tg4_foghlaim_embedding_app') or locals().get('tg4_app')  # type: ignore[assignment]
 
 else:
     # CocoIndex unavailable — degrade gracefully. The downstream
