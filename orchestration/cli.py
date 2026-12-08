@@ -1,65 +1,51 @@
-"""cianfhoghlaim.orchestration — CLI for the consolidated Dagster code-location.
+"""orchestration.cli — Real CLI wrapper over Dagster 1.13 `dg` and `dagster` commands.
 
-Usage:
-    uv run cianfhoghlaim.orchestration --help
-    uv run cianfhoghlaim.orchestration dev                  # launch Dagster UI on :3000
-    uv run cianfhoghlaim.orchestration list-assets          # list the 199 assets
-    uv run cianfhoghlaim.orchestration materialise-leabharlann
+Replaces the legacy 69-line print-only stub (and fixes the `leabharlann.takout.embedding` typo).
 """
 from __future__ import annotations
 
 import argparse
+import shutil
+import subprocess
 import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _run(cmd: list[str]) -> int:
+    return subprocess.call(cmd, cwd=str(REPO_ROOT))
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="cianfhoghlaim.orchestration",
-        description=(
-            "Dagster CLI for the consolidated cianfhoghlaim code-location (post-v4). "
-            "Loads cianfhoghlaim.orchestration.definitions: 199 assets + 31 jobs + 6 schedules "
-            "+ 16 sensors + 22 asset checks across Ireland (5 cycles × EN/GA), leabharlann, "
-            "OCR/HTR, geospatial, model conversion, ML training, and 12-agent fleet DAGs."
-        ),
+        prog="cianfhoghlaim-orchestration",
+        description="Dagster 1.13 dg Components CLI for orchestration.definitions",
     )
     sub = parser.add_subparsers(dest="cmd")
 
-    p_dev = sub.add_parser("dev", help="Launch Dagster UI on :3000")
-    p_dev.add_argument("--port", type=int, default=3000)
+    sub.add_parser("check", help="Validate all Dagster definitions via `dg check defs`")
+    sub.add_parser("list", help="List all Dagster assets/jobs/sensors via `dg list defs`")
+    sub.add_parser("components", help="List registered dg Components via `dg list components`")
+    sub.add_parser("dev", help="Launch Dagster UI for orchestration.definitions")
 
-    p_list = sub.add_parser("list-assets", help="List all assets")
-
-    p_mat = sub.add_parser("materialise-leabharlann", help="Materialise the 19 leabharlann assets")
+    p_mat = sub.add_parser("materialize", help="Materialize one or more assets")
+    p_mat.add_argument("select", help="Asset selection expression (e.g. 'group:ingestion')")
 
     args = parser.parse_args(argv)
+    dg = shutil.which("dg") or str(REPO_ROOT / ".venv" / "bin" / "dg")
+    dagster = shutil.which("dagster") or str(REPO_ROOT / ".venv" / "bin" / "dagster")
 
+    if args.cmd == "check":
+        return _run([dg, "check", "defs"])
+    if args.cmd == "list":
+        return _run([dg, "list", "defs"])
+    if args.cmd == "components":
+        return _run([dg, "list", "components"])
     if args.cmd == "dev":
-        print(f"[cianfhoghlaim.orchestration] dev port={args.port}")
-        print("(Stub: delegates to `uv run dagster dev -m cianfhoghlaim.orchestration.definitions`)")
-        return 0
-
-    if args.cmd == "list-assets":
-        print("[cianfhoghlaim.orchestration] 199 assets:")
-        for asset in (
-            "ireland.curriculum.early_childhood",
-            "ireland.curriculum.primary",
-            "ireland.curriculum.junior_cycle",
-            "ireland.curriculum.senior_cycle",
-            "ireland.exam_materials.leaving_certificate",
-            "leabharlann.books.embedding",
-            "leabharlann.zotero.embedding",
-            "leabharlann.takout.embedding",
-            "celtic.duchas.pages",
-            "celtic.embeddings",
-            "geospatial.boundaries",
-        ):
-            print(f"  {asset}")
-        return 0
-
-    if args.cmd == "materialise-leabharlann":
-        print("[cianfhoghlaim.orchestration] materialise leabharlann (19 assets)")
-        print("(Stub: delegates to dagster asset materialize --select 'key_prefix:leabharlann')")
-        return 0
+        return _run([dagster, "dev", "-m", "orchestration.definitions"])
+    if args.cmd == "materialize":
+        return _run([dagster, "asset", "materialize", "-m", "orchestration.definitions", "--select", args.select])
 
     parser.print_help()
     return 0

@@ -197,7 +197,7 @@ so the heatmap always renders.""",
             )
             pclm_xml = gr.Code(
                 value="",
-                language="xml",
+                language="html",
                 label="PCLM-XML (downloadable)",
             )
 

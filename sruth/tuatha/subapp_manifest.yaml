@@ -23,8 +23,8 @@ spec:
   deployment_target: parent
 
   # The 5 valid licences: MIT | BUSL-1.1 | BUSL-1.1-v2-cianchosaint | BUSL-1.1-v2-ciandlithe | pending
-  # Per the tuatha/ LICENSE file (MIT License, Copyright 2026 Cian Mac an Déisigh Uí Liatháin).
-  licence: MIT
+  # Standardized on BUSL-1.1 matching root cianfhoghlaim, pyproject.toml, Cargo.toml, and LICENSE.md.
+  licence: BUSL-1.1
 
   # The TIER 1 packages this subapp uses.
   # Valid values: model-registry | fleet | theming | agui-bridge | baml-helpers |

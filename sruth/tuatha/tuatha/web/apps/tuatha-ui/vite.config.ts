@@ -20,6 +20,12 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 3080,
     allowedHosts: true,
+    proxy: {
+      "/api": {
+        target: TUATHA_API,
+        changeOrigin: true,
+      },
+    },
   },
   test: {
     environment: "happy-dom",

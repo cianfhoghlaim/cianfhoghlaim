@@ -11,7 +11,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { firebaseAuth } from "~/src/lib/firebase";
+import { IS_LOCAL_DEMO, firebaseAuth } from "~/src/lib/firebase";
 import { SignInButton } from "./SignInButton";
 import { logStructured } from "~/src/lib/observability-browser";
 
@@ -23,10 +23,14 @@ const PUBLIC_ROUTES = new Set(["/", "/login", "/api/copilotkit", "/api/themes", 
 
 export function AuthGate({ children }: AuthGateProps) {
   const [user, setUser] = useState<User | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [hydrated, setHydrated] = useState(IS_LOCAL_DEMO);
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
 
   useEffect(() => {
+    if (IS_LOCAL_DEMO) {
+      setHydrated(true);
+      return;
+    }
     const unsub = onAuthStateChanged(firebaseAuth(), (u) => {
       setUser(u);
       setHydrated(true);
@@ -38,6 +42,10 @@ export function AuthGate({ children }: AuthGateProps) {
     });
     return unsub;
   }, []);
+
+  if (IS_LOCAL_DEMO) {
+    return <>{children}</>;
+  }
 
   // Wait for the auth state to hydrate
   if (!hydrated) {

@@ -39,7 +39,10 @@ The legacy import paths continue to work via the deprecation shims at:
 """
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
+
+from cianfhoghlaim.dlt_common.destinations import get_duckdb_destination
 
 from . import _common as _common_mod
 from . import ducklake as _ducklake_mod
@@ -84,14 +87,16 @@ DESTINATIONS: dict[str, Any] = {
     "ducklake_tertiary": _ducklake_mod.get_ducklake_destination,
     "ducklake_uog": _ducklake_mod.get_ducklake_destination,
     "ducklake_cie": _ducklake_mod.get_ducklake_destination,
-    # MotherDuck
+    # Local DuckDB (offline/dev fallback)
+    "duckdb_local": get_duckdb_destination,
+    # MotherDuck (optional cloud mirror)
     "motherduck": _motherduck_mod.get_motherduck_destination,
     "motherduck_ducklake": _motherduck_mod.get_motherduck_destination,
-    # Filesystem (local + S3 + GCS + Azure)
-    "filesystem_local": _filesystem_mod.get_filesystem_destination,
-    "filesystem_s3": _filesystem_mod.get_filesystem_destination,
-    "filesystem_gcs": _filesystem_mod.get_filesystem_destination,
-    "filesystem_azure": _filesystem_mod.get_filesystem_destination,
+    # Filesystem (local + S3 + GCS + Azure — properly bound per backend)
+    "filesystem_local": partial(_filesystem_mod.get_filesystem_destination, backend="local"),
+    "filesystem_s3": partial(_filesystem_mod.get_filesystem_destination, backend="s3"),
+    "filesystem_gcs": partial(_filesystem_mod.get_filesystem_destination, backend="gcs"),
+    "filesystem_azure": partial(_filesystem_mod.get_filesystem_destination, backend="azure"),
     # Iceberg REST catalog (via Lakekeeper :8181)
     "iceberg_rest": _iceberg_mod.get_iceberg_destination,
     "iceberg_lakekeeper": _iceberg_mod.get_iceberg_destination,

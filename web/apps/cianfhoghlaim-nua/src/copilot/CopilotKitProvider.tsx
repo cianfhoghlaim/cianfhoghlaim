@@ -29,7 +29,7 @@ export interface CopilotKitProviderProps {
 export function CopilotKitProvider({
   children,
   runtimeUrl = "/api/copilotkit",
-  agent = "cianfhoghlaim",
+  agent,
   catalog,
 }: CopilotKitProviderProps): React.ReactElement {
   const resolvedCatalog = React.useMemo(
@@ -38,7 +38,7 @@ export function CopilotKitProvider({
   );
 
   return (
-    <CopilotKit runtimeUrl={runtimeUrl} agent={agent}>
+    <CopilotKit runtimeUrl={runtimeUrl} {...(agent ? { agent } : {})}>
       <A2UICatalogContext.Provider value={resolvedCatalog}>
         {children}
       </A2UICatalogContext.Provider>

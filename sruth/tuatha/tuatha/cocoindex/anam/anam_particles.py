@@ -180,7 +180,9 @@ async def app_main() -> None:
         ).fetchall()
         cols = [d[0] for d in con.description]
         for r in rows:
-            source_summaries.append(dict(zip(cols, r, strict=True)))
+            row_dict = dict(zip(cols, r, strict=True))
+            row_dict.setdefault("__source_table", src)
+            source_summaries.append(row_dict)
 
     # Bias mode is per source — see comic/source.yaml for the legal_notes
     # bias that description_heavy is used for comics.

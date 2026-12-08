@@ -21,17 +21,15 @@ services:
     environment:
       - DOCLING_SERVE_ENABLE_REMOTE_SERVICES=true
       - DOCLING_SERVE_ENABLE_ENGINES=true
-      # Default to Granite Docling MLX backend; falls back to PyTorch
-      - DOCLING_SERVE_ARTIFACTS_PATH=/home/docling/models
+      # Uses image-baked /opt/app-root/src/.cache/docling/models (contains EasyOCR + Docling layout models)
       # OpenTelemetry fan-out (per env-contract-and-observability-fanout-v1)
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://logfire-otel:4317
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
       - OTEL_SERVICE_NAME=docling-serve
     volumes:
-      - docling_models:/home/docling/models
       - ../../../stedding/huggingface:/stedding/huggingface:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:5001/v1/health || exit 1"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:5001/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3

@@ -33,8 +33,8 @@
 
 [project]
 name = "cianfhoghlaim-baml"
-version = "0.226.1"
-description = "BAML extraction schemas for the Cianfhoghlaim platform (post-v7 jurisdiction-clustered: british_isles/, european_nations/, european_union/, commonwealth/, american_nations/, celtic/, processing/)"
+version = "0.226.3"
+description = "Unified BAML extraction schemas for Cianfhoghlaim monorepo + sruth/* verticals (3-tier Gemini 3.5 -> Vertex -> Unsloth Gemma 4)"
 
 [generators]
 
@@ -42,12 +42,12 @@ description = "BAML extraction schemas for the Cianfhoghlaim platform (post-v7 j
 [generators.lang_py]
 output_type = "python/pydantic"
 output_dir = "../baml_client"
-version = "0.226.1"
+version = "0.226.3"
 default_client_mode = "async"
 
-# TypeScript client (Zod-compatible — consumed by TanStack AI + oRPC + croilar-portal UI)
+# TypeScript client (Zod-compatible — consumed by TanStack AI + oRPC + web apps)
 [generators.lang_ts]
 output_type = "typescript"
 output_dir = "../baml_client_ts"
-version = "0.226.1"
+version = "0.226.3"
 default_client_mode = "async"

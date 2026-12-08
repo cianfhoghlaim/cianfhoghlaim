@@ -5,7 +5,7 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "postgres://croilar:devpassword@localhost:5434/croilar",
+    url: process.env.DATABASE_URL ?? "",
     ssl: process.env.DATABASE_URL?.includes("psdb.cloud") ? "require" : false,
   },
   schemaFilter: ["better_auth", "public"],

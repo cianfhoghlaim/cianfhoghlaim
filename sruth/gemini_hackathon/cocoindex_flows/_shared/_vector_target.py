@@ -723,9 +723,11 @@ def get_vector_target(*, backend: str | None = None) -> VectorTarget:
     if os.environ.get("VECTOR_TARGET_DUAL_WRITE", "").lower() in ("1", "true", "yes"):
         if resolved == "vertex":
             primary: VectorTarget = VertexVectorSearchTarget()
+            secondary: VectorTarget = FirestoreVectorTarget()
         else:
             primary = FirestoreVectorTarget()
-        return DualWriteTarget(primary, VertexVectorSearchTarget(), primary=primary)
+            secondary = VertexVectorSearchTarget()
+        return DualWriteTarget(primary, secondary, primary=primary)
 
     if resolved == "vertex":
         return VertexVectorSearchTarget()

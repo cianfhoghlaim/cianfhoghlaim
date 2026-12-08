@@ -50,7 +50,7 @@ class LanceVectorTarget:
 
         grouped: dict[tuple[str, str], list[VectorRow]] = defaultdict(list)
         for row in rows:
-            table_id = row.table_id if hasattr(row, "table_id") else "default"
+            table_id = getattr(row, "table_name", None) or getattr(row, "table_id", "default")
             namespace_name = table_id.split(".")[0] if "." in table_id else "default"
             table_name = table_id.split(".")[-1] if "." in table_id else table_id
             grouped[(namespace_name, table_name)].append(row)
@@ -164,7 +164,8 @@ class LanceVectorTarget:
                 for k, v in (row.items() if isinstance(row, dict) else vars(row).items())
                 if k not in ("id", "vector", "_distance")
             }
-            matches.append(VectorMatch(id=row_id, distance=float(distance), payload=payload))
+            score = 1.0 / (1.0 + max(0.0, float(distance)))
+            matches.append(VectorMatch(id=str(row_id), score=score, payload=payload))
         return matches
 
     async def close(self) -> None:

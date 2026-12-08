@@ -77,8 +77,14 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000,
+    port: 3005,
     host: "0.0.0.0",
+    allowedHosts: true,
+  },
+  preview: {
+    port: 3005,
+    host: "0.0.0.0",
+    allowedHosts: true,
   },
   build: {
     target: "es2022",

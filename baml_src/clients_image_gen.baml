@@ -127,7 +127,7 @@ function ExtractImageAssetMetadata(
   prompt: string,
   language: string?
 ) -> ImageAssetMetadata {
-  client ImageGenDefault
+  client BIEPV3Extract
   prompt #"
     {{ _.role("user") }}
     Extract structured image-asset metadata from the user's prompt below.
@@ -168,7 +168,7 @@ function ExtractStyleMatchVariants(
   target_prompt: string,
   count: int
 ) -> StyleMatchVariants {
-  client ImageGenBilingual
+  client BIEPV3Extract
   prompt #"
     {{ _.role("user") }}
     Given a reference style description and a target subject to render,

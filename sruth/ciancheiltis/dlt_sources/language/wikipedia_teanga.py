@@ -22,7 +22,8 @@ from ._helpers import get_http_client, wikipedia_search
 logger = structlog.get_logger(__name__)
 
 
-WIKIPEDIA_LANGS = ["gle", "cym", "gla", "bre", "cor", "mnx"]
+# Wikipedia uses ISO 639-1 subdomains (ga, cy, gd, br, kw, gv — NOT ISO 639-3).
+WIKIPEDIA_LANGS = ["ga", "cy", "gd", "br", "kw", "gv"]
 
 
 @dlt.source(name="wikipedia_teanga")

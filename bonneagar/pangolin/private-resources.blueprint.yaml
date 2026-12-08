@@ -305,6 +305,219 @@ private-resources:
     machines: []
 
   # ---------------------------------------------------------------------------
+  # Cianfhoghlaim Nua — Primary & NI/ROI Secondary Education Web App (:3087)
+  # ---------------------------------------------------------------------------
+  cianfhoghlaim-app:
+    name: Cianfhoghlaim Nua Web
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 3087
+    full-domain: app.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Cianfhoghlaim Hono API — NI/ROI Secondary Lakehouse & Control Panel (:4010)
+  # ---------------------------------------------------------------------------
+  cianfhoghlaim-api:
+    name: Cianfhoghlaim Hono API
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 4010
+    full-domain: api.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Tuatha MMO — Curriculum Realm Exploration UI (:3080)
+  # ---------------------------------------------------------------------------
+  tuatha:
+    name: Tuatha Curriculum MMO
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 3080
+    full-domain: tuatha.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Gemini Hackathon Web — Archipelago & Cross-Jurisdiction Equivalency (:3005)
+  # ---------------------------------------------------------------------------
+  gemini-hackathon:
+    name: Gemini Hackathon Archipelago
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 3005
+    full-domain: archipelago.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # BIEP 6-Jurisdiction Public Demo — NI/ROI/UK Syllabi & Marking Schemes (:5055)
+  # ---------------------------------------------------------------------------
+  biep:
+    name: BIEP British Isles Education Demo
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 5055
+    full-domain: biep.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Gradio Oideachais Mission Control (:7860) & An Scrudu Grader (:7863)
+  # ---------------------------------------------------------------------------
+  gradio:
+    name: Oideachais Mission Control (Gradio)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 7860
+    full-domain: gradio.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  learning-graph:
+    name: Learning Graph Studio (Gradio)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 7861
+    full-domain: learning-graph.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  grader:
+    name: An Scrudu Exam Grader (Gradio)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 7863
+    full-domain: grader.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Dagster Orchestration UI (:3335), Docling-Serve (:5001), FalkorDB (:3002), Memgraph (:3003)
+  # ---------------------------------------------------------------------------
+  dagster:
+    name: Dagster Orchestration UI
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 3335
+    full-domain: dagster.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  docling:
+    name: Docling-Serve PDF OCR API
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 5001
+    full-domain: docling.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  falkordb:
+    name: FalkorDB Graph Browser
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 3002
+    full-domain: falkordb.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  memgraph:
+    name: Memgraph Lab Graph UI
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 3003
+    full-domain: memgraph.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
   # TEMPLATE — copy, rename the key, and verify before applying.
   # ---------------------------------------------------------------------------
   # my-service:

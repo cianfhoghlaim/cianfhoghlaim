@@ -672,7 +672,9 @@ const studyPlanRoute = createRoute({
   component: SubjectStudyPlanPage,
 });
 const educatorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educator", component: EducatorEquivalencyPage });
+const educatorsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educators", component: EducatorEquivalencyPage });
 const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: ResearcherLakehousePage });
+const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: ResearcherLakehousePage });
 const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorStudioPage });
 const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminControlPanelPage });
@@ -681,7 +683,9 @@ const routeTree = rootRoute.addChildren([
   studentRoute,
   studyPlanRoute,
   educatorRoute,
+  educatorsAliasRoute,
   researcherRoute,
+  researchersAliasRoute,
   authorRoute,
   mmoRoute,
   adminRoute,
@@ -690,3 +694,5 @@ const routeTree = rootRoute.addChildren([
 export function createAppRouter() {
   return createRouter({ routeTree, scrollRestoration: true });
 }
+
+export const getRouter = createAppRouter;

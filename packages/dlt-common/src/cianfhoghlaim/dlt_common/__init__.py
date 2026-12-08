@@ -1,17 +1,35 @@
-"""Canonical dlt 1.30+ DuckLake, Parquet manifest reader, and schema-contract substrate."""
+"""Canonical dlt 1.33+ DuckLake, DuckDB-Lance, Parquet manifest, and HTTP substrate."""
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
+from .destinations import (
+    FilesystemBackend,
+    get_duckdb_destination,
+    get_filesystem_destination,
+    get_iceberg_destination,
+    get_motherduck_destination,
+)
+from .duckdb_lance import (
+    DEFAULT_DUCKLAKE_DSN,
+    DEFAULT_LANCE_URI,
+    attach_ducklake,
+    attach_lance_namespace,
+    connect_lance_namespace,
+    lakehouse_connection,
+)
+from .http_factory import build_http_client, local_ingest_cache_dir, use_local_scrapes
+
 STANDARD_BI_SCHEMA_CONTRACT: dict[str, str] = {
-    'tables': 'evolve',
-    'columns': 'evolve',
-    'data_type': 'freeze',
+    "tables": "evolve",
+    "columns": "evolve",
+    "data_type": "freeze",
 }
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
-UNIFIED_MANIFEST_PARQUET = REPO_ROOT / 'stedding' / 'ingest_queue' / 'unified_manifest.parquet'
+UNIFIED_MANIFEST_PARQUET = REPO_ROOT / "stedding" / "ingest_queue" / "unified_manifest.parquet"
+
 
 def read_manifest_rows(
     subnation_slug: str | None = None,
@@ -21,13 +39,34 @@ def read_manifest_rows(
     if not UNIFIED_MANIFEST_PARQUET.exists():
         return []
     import polars as pl
+
     lf = pl.scan_parquet(UNIFIED_MANIFEST_PARQUET)
     if subnation_slug:
-        lf = lf.filter(pl.col('subnation_slug') == subnation_slug)
+        lf = lf.filter(pl.col("subnation_slug") == subnation_slug)
     if education_phase:
-        lf = lf.filter(pl.col('education_phase') == education_phase)
+        lf = lf.filter(pl.col("education_phase") == education_phase)
     if language:
-        lf = lf.filter(pl.col('language') == language)
+        lf = lf.filter(pl.col("language") == language)
     return lf.collect().to_dicts()
 
-__all__ = ['REPO_ROOT', 'STANDARD_BI_SCHEMA_CONTRACT', 'UNIFIED_MANIFEST_PARQUET', 'read_manifest_rows']
+
+__all__ = [
+    "DEFAULT_DUCKLAKE_DSN",
+    "DEFAULT_LANCE_URI",
+    "FilesystemBackend",
+    "REPO_ROOT",
+    "STANDARD_BI_SCHEMA_CONTRACT",
+    "UNIFIED_MANIFEST_PARQUET",
+    "attach_ducklake",
+    "attach_lance_namespace",
+    "build_http_client",
+    "connect_lance_namespace",
+    "get_duckdb_destination",
+    "get_filesystem_destination",
+    "get_iceberg_destination",
+    "get_motherduck_destination",
+    "lakehouse_connection",
+    "local_ingest_cache_dir",
+    "read_manifest_rows",
+    "use_local_scrapes",
+]

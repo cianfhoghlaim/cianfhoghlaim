@@ -25,7 +25,7 @@ app.use(
   cors({
     origin: [
       process.env.PUBLIC_WEB_URL ?? "http://localhost:3000",
-      process.env.PUBLIC_AUTH_URL ?? "http://localhost:4000",
+      process.env.PUBLIC_AUTH_URL ?? "http://localhost:4010",
       "http://localhost:3087",
       "http://localhost:3082",
       "http://localhost:3080",
@@ -166,7 +166,7 @@ app.route("/api/copilotkit", copilotkitRouter);
 // AG-UI 1.0 SSE & run router (`/api/agui/sse`, `/api/agui/run`, `/api/agui/threads`, `/api/agui/health`)
 app.route("/api/agui", aguiApp);
 
-const port = Number.parseInt(process.env.PORT ?? "4000", 10);
+const port = Number.parseInt(process.env.PORT ?? "4010", 10);
 
 export default {
   port,

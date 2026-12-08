@@ -27,4 +27,17 @@ def load_theme(name: str) -> dict[str, Any]:
             return json.loads(candidate.read_text(encoding='utf-8'))
     raise KeyError(f'Unknown theme: {name}')
 
-__all__ = ['CANONICAL_SUBNATION_SLUGS', 'THEMES_DIR', 'list_theme_names', 'load_theme']
+from . import color
+from .color import delta_e, hex_to_rgb, is_valid_hex, rgb_to_lab
+
+__all__ = [
+    'CANONICAL_SUBNATION_SLUGS',
+    'THEMES_DIR',
+    'color',
+    'delta_e',
+    'hex_to_rgb',
+    'is_valid_hex',
+    'list_theme_names',
+    'load_theme',
+    'rgb_to_lab',
+]

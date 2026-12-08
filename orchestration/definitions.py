@@ -94,6 +94,7 @@ try:
         project_root=_PROJECT_ROOT,
     ).build_defs()
     defs = _dedupe_merge(defs, _pipe_defs)
+    del _pipe_defs
     _DEFS_LOADED_VIA = f"{_DEFS_LOADED_VIA} + pipelines"
 except Exception as _exc:
     logger.warning("dg.load_pipelines_partial", error=str(_exc))
@@ -175,6 +176,7 @@ biep_tier_schedules = dg.Definitions(
     ],
 )
 defs = _dedupe_merge(defs, biep_tier_schedules)
+del biep_tier_schedules
 
 try:
     from orchestration import sensors as _sensors_pkg

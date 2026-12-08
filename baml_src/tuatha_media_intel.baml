@@ -165,7 +165,7 @@ client<llm> HadesBoonClient {
   options {
     base_url env.LLAMASWAP_URL
     api_key  env.LLAMASWAP_API_KEY
-    model_name env.VISION_MODEL_HADES
+    model    env.VISION_MODEL_HADES
     max_tokens 1024
     temperature 0.0
   }
@@ -176,7 +176,7 @@ client<llm> ComicParticleClient {
   options {
     base_url env.LLAMASWAP_URL
     api_key  env.LLAMASWAP_API_KEY
-    model_name env.VISION_MODEL_COMIC
+    model    env.VISION_MODEL_COMIC
     max_tokens 1024
     temperature 0.0
   }
@@ -187,7 +187,7 @@ client<llm> GbaMagicClient {
   options {
     base_url env.LLAMASWAP_URL
     api_key  env.LLAMASWAP_API_KEY
-    model_name env.VISION_MODEL_GBA
+    model    env.VISION_MODEL_GBA
     max_tokens 512
     temperature 0.0
   }

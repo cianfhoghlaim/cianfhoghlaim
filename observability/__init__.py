@@ -132,8 +132,8 @@ def is_llmobs_enabled() -> bool:
     return _llmobs_enabled
 
 
-def get_tracer():
-    """Get the Datadog tracer (or None if not initialized)."""
+def get_datadog_tracer():
+    """Get the legacy Datadog tracer (or None if not initialized)."""
     return tracer
 
 
@@ -198,7 +198,14 @@ from .langfuse_config import (
 
 # Structured Logging (structlog)
 from .logging import LogContext, configure_logging, get_logger, log_operation
-from .logging_config import DatadogJSONFormatter, setup_logging
+from .adk_otel import (
+    AguiTraceMiddleware,
+    SAFE_ENV_KEYS,
+    init_adk_otel,
+    safe_env_snapshot,
+    scrub_url,
+    trace_agent,
+)
 
 # Re-export for convenience - MLflow
 from .mlflow_config import (
@@ -243,10 +250,10 @@ from .platform_tracer import (
 
 __all__ = [
     # ── T4 PlatformTracer facade (added 2026-07-09) ────────────────────
+    "AguiTraceMiddleware",
     "BackendState",
     "EXPERIMENTS",
     "DatadogAPMMiddleware",
-    "DatadogJSONFormatter",
     "EvaluationResult",
     "EvaluationSample",
     "GeminiLLMSpan",
@@ -258,6 +265,7 @@ __all__ = [
     "PlatformTracer",
     # Ragas
     "RagasEvaluator",
+    "SAFE_ENV_KEYS",
     "add_health_endpoints",
     "agent",
     "annotate_span",
@@ -267,11 +275,13 @@ __all__ = [
     "evaluate_curriculum_search",
     "evaluate_document_qa",
     "evaluate_rag_response",
+    "get_datadog_tracer",
     "get_experiment",
     "get_langfuse_client",
     # Structured Logging (structlog)
     "get_logger",
     "get_tracer",
+    "init_adk_otel",
     # Langfuse
     "init_langfuse",
     # MLflow
@@ -290,21 +300,24 @@ __all__ = [
     "log_model_to_registry",
     "log_operation",
     "log_search_metrics",
+    "logfire_log_llm_call",
     # ML Pipeline Metrics
     "ml_metrics",
     "mlflow_run",
     "observe",
+    "reset_tracer",
     "run_evaluation_suite",
+    "safe_env_snapshot",
     "score_trace",
+    "scrub_url",
     # Datadog FastAPI
     "setup_datadog_apm",
     "setup_experiment",
-    # Datadog Logging
-    "setup_logging",
     "setup_ml_metrics",
     "task",
-    # Datadog Agent tracing
+    # Agent tracing
     "trace_adk_agent",
+    "trace_agent",
     "trace_tool_call",
     # Datadog Tracer and decorators (may be None)
     "tracer",
@@ -315,7 +328,6 @@ __all__ = [
     "init_logfire",
     "ensure_initialized",
     "logfire_span",
-    "log_llm_call",
     "log_embedding_call",
     "instrument",
     "instrument_pydantic",
@@ -409,7 +421,7 @@ try:
     log_embedding_call = _log_embedding_call
     log_error = _log_error
     log_info = _log_info
-    log_llm_call = _log_llm_call
+    logfire_log_llm_call = _log_llm_call
     log_warning = _log_warning
     logfire_span = _logfire_span
     shutdown_logfire = _shutdown_logfire
@@ -424,7 +436,7 @@ except ImportError:
     log_embedding_call = lambda *a, **kw: None  # type: ignore[assignment]
     log_error = lambda *a, **kw: None  # type: ignore[assignment]
     log_info = lambda *a, **kw: None  # type: ignore[assignment]
-    log_llm_call = lambda *a, **kw: None  # type: ignore[assignment]
+    logfire_log_llm_call = lambda *a, **kw: None  # type: ignore[assignment]
     log_warning = lambda *a, **kw: None  # type: ignore[assignment]
     logfire_span = lambda *a, **kw: None  # type: ignore[assignment]
     shutdown_logfire = lambda: None  # type: ignore[assignment]
