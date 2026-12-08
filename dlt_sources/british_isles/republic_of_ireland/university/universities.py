@@ -60,6 +60,8 @@ from typing import Any
 import dlt_sources
 import structlog
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 logger = structlog.get_logger(__name__)
 
 UNIVERSITY_CACHE_DIR = Path(
@@ -318,24 +320,32 @@ def tertiary_university_faculties() -> Iterator[dict[str, Any]]:
 @dlt.source(name="ireland_tertiary_universities")
 def ireland_tertiary_universities_source(
     base_path: str | Path = UNIVERSITY_CACHE_DIR,
+    destination: DestinationChoice = "local",
 ) -> Iterator[Any]:
     """Ireland Tertiary (8 universities) DLT source.
 
     Args:
         base_path: Local cache root (default
             `/stedding/ingest_queue/university/universities/`).
+        destination: 3-way DuckLake destination (`local` | `motherduck` | `bonneagar`).
     """
+    get_destination(destination)
     yield tertiary_universities()
     yield tertiary_university_faculties()
 
 
 def create_ireland_tertiary_universities_pipeline(
-    destination: str = "duckdb",
+    destination: DestinationChoice | str = "local",
     dataset_name: str = "ireland_tertiary_universities",
 ) -> dlt.Pipeline:
+    target = (
+        get_destination(destination)
+        if destination in ("local", "motherduck", "bonneagar")
+        else destination
+    )
     return dlt.pipeline(
         pipeline_name="ireland_tertiary_universities_pipeline",
-        destination=destination,
+        destination=target,
         dataset_name=dataset_name,
     )
 

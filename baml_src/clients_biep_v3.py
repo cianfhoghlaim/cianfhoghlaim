@@ -1,86 +1,57 @@
-"""BIEP v3 canonical BAML clients.
+"""BIEP v3 canonical BAML clients (Google AI Ultra -> Vertex AI -> Unsloth Gemma 4).
 
-Per the 2026-08-07-biep-v3-hardening-v1 change + the
-2026-08-08-baml-clients-biep-v3-reconciliation-v1 follow-up + the
-2026-07-29-complete-remaining-model-registry-migrations-v1 follow-up.
+The 3 canonical clients are wired in `baml_src/clients.baml` and all active
+BIEP v3 jurisdiction functions route through them. Resolved from
+`cianfhoghlaim.model_registry.MODEL_REGISTRY` at import time:
 
-The 3 canonical clients are wired in `baml_src/clients.baml` and
-all active BIEP v3 jurisdiction functions route through them.
-The model strings here MUST match the `model` fields in
-`clients.baml` — the Python module is the spec, the BAML clients
-are the implementation.
-
-Per the centralized-model-registry openspec change, the 3 model
-strings below are resolved from MODEL_REGISTRY at import time:
-
-  BIEPV3Extract        → text_llm/default               → "minimax-m3"
-  BIEPV3ExtractStrong  → text_llm/default               → "minimax-m3"  (MINIMAX_API_KEY_V2)
-  BIEPV3Vision         → ocr_vision/gemma4_vision       → "gemma-4-26B-A4B-vision"
-                                                                (was qwen3-vl-8b before
-                                                                2026-08-31 v5 model priority change)
-
-The historical hardcoded fallbacks are preserved for minimal
-container builds where MODEL_REGISTRY (meaisinfhoghlaim) is
-unavailable.
-
-Historical note: an earlier version of this file declared
-Gemma 3 4B + 27B + qwen3-vl-8b (per the 2026-07-13 Gemma 3 launch
-announcement). The BAML clients were never updated to match;
-they remained on `minimax-m3` (the coding-plan API). This file
-was updated post-v8 to match the actual BAML wiring.
+  BIEPV3Extract        -> text_llm/default       -> "gemini-3.5-flash-aistudio"
+  BIEPV3ExtractStrong  -> text_llm/strong        -> "gemini-4-carbon-aistudio"
+  BIEPV3Vision         -> ocr_vision/gemma4_vision -> "local/ocr/gemma-4-26B-A4B-vision"
 """
 from __future__ import annotations
 
-# Historical hardcoded fallback chain — used when MODEL_REGISTRY is
-# unavailable. Per the centralized-model-registry contract, the
-# canonical source of truth is `meaisinfhoghlaim.models.MODEL_REGISTRY`.
-_BIEPV3_EXTRACT_FALLBACK = "minimax-m3"
-_BIEPV3_EXTRACT_STRONG_FALLBACK = "minimax-m3"
-# 2026-08-31: Qwen3-VL-8B replaced with Gemma 4 26B-A4B-vision per the
-# 2026-08-31-cianfhoghlaim-v5-opencode-model-priority-v1 change.
-_BIEPV3_VISION_FALLBACK = "local/vision/gemma-4-26B-A4B-vision"
+_BIEPV3_EXTRACT_FALLBACK = "gemini-3.5-flash-aistudio"
+_BIEPV3_EXTRACT_STRONG_FALLBACK = "gemini-4-carbon-aistudio"
+_BIEPV3_VISION_FALLBACK = "local/ocr/gemma-4-26B-A4B-vision"
 
 
 def _resolve_text_llm_default() -> str:
-    """Resolve text_llm/default from MODEL_REGISTRY (minimax-m3)."""
+    """Resolve text_llm/default from MODEL_REGISTRY."""
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
         return MODEL_REGISTRY.resolve("text_llm", "default")
-    except Exception:  # noqa: BLE001 — registry unavailable in dev
+    except Exception:  # noqa: BLE001
         return _BIEPV3_EXTRACT_FALLBACK
 
 
-def _resolve_ocr_vision_qwen3_vl_default() -> str:
-    """Resolve ocr_vision/qwen3_vl_default from MODEL_REGISTRY (qwen3-vl-8b).
-
-    The BAML routing layer expects the LiteLLM alias prefix
-    ``local/vision/`` so we reconstruct it from the registry key.
-    """
+def _resolve_text_llm_strong() -> str:
+    """Resolve text_llm/strong (Google AI Ultra Gemini 4 Carbon) from MODEL_REGISTRY."""
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
-        key = MODEL_REGISTRY.resolve("ocr_vision", "qwen3_vl_default")
-        return f"local/vision/{key}"
-    except Exception:  # noqa: BLE001 — registry unavailable in dev
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+        return MODEL_REGISTRY.resolve("text_llm", "strong")
+    except Exception:  # noqa: BLE001
+        return _BIEPV3_EXTRACT_STRONG_FALLBACK
+
+
+def _resolve_ocr_vision_default() -> str:
+    """Resolve canonical Gemma 4 26B-A4B vision OCR route from MODEL_REGISTRY."""
+    try:
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+        entry = MODEL_REGISTRY.get("comic-scholarship-vlm")
+        if entry is not None and entry.litellm_alias:
+            return entry.litellm_alias
+        return _BIEPV3_VISION_FALLBACK
+    except Exception:  # noqa: BLE001
         return _BIEPV3_VISION_FALLBACK
 
 
-# BIEPV3Extract — the canonical light-weight text client.
-# Routes through the minimax-m3 (coding-plan API).
 BIEPV3Extract = _resolve_text_llm_default()
+BIEPV3ExtractStrong = _resolve_text_llm_strong()
+BIEPV3Vision = _resolve_ocr_vision_default()
 
-# BIEPV3ExtractStrong — the canonical detail-rich text client.
-# Same model as BIEPV3Extract (both route through the same
-# minimax-m3 instance); the Strong variant uses higher max_tokens
-# + longer timeout per the CANONICAL_CLIENTS table below.
-BIEPV3ExtractStrong = _resolve_text_llm_default()
-
-# BIEPV3Vision — the canonical vision client for the 4-path OCR ensemble
-# Routes through LiteLLM to the local qwen3-vl-8b server.
-BIEPV3Vision = _resolve_ocr_vision_qwen3_vl_default()
-
-
-# The 3 canonical clients, with documented retry + timeout + max_tokens.
-# Per the 2026-08-07 hardening change.
 CANONICAL_CLIENTS = {
     "BIEPV3Extract": {
         "model": BIEPV3Extract,
@@ -101,7 +72,6 @@ CANONICAL_CLIENTS = {
         "max_tokens": 8192,
     },
 }
-
 
 __all__ = [
     "BIEPV3Extract",

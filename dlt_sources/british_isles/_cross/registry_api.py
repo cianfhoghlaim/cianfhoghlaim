@@ -36,7 +36,7 @@ Jurisdiction = Literal[
 
 EducationalStage = Literal[
     "early_years", "primary", "ks1", "ks2", "ks3", "junior_cycle",
-    "senior_cycle", "leaving_certificate", "gcse", "as_level", "a_level",
+    "transition_year", "senior_cycle", "leaving_certificate", "gcse", "as_level", "a_level",
     "cfe_early_second_primary", "cfe_third_fourth_bge",
     "national_3", "national_4", "national_5", "higher", "advanced_higher",
     "cfw_progression", "foundation",
@@ -146,6 +146,14 @@ def _ibis_conn():
     return conn
 
 
+def _jurisdiction_aliases(jurisdiction: str) -> list[str]:
+    if jurisdiction in ("ireland", "republic_of_ireland", "ie"):
+        return ["republic_of_ireland", "ireland"]
+    if jurisdiction in ("northern_ireland", "ni"):
+        return ["northern_ireland"]
+    return [jurisdiction]
+
+
 def query_by_jurisdiction(
     jurisdiction: Jurisdiction,
 ) -> list[SubjectRegistryRow]:
@@ -155,14 +163,16 @@ def query_by_jurisdiction(
     schema = os.getenv("BIEP_REGISTRY_SCHEMA", DEFAULT_REGISTRY_SCHEMA)
     use_catalog = schema.split(".")[0] if "." in schema and uri.startswith("ducklake:") else None
     conn = connect_ducklake(uri, read_only=True, use_catalog=use_catalog)
+    aliases = _jurisdiction_aliases(jurisdiction)
+    placeholders = ", ".join(["?"] * len(aliases))
     df = conn.execute(
         f"""
         SELECT *
         FROM {DEFAULT_SUBJECTS_TABLE}
-        WHERE jurisdiction = ?
+        WHERE jurisdiction IN ({placeholders})
         ORDER BY stage, subject_slug, board, qualification_level
         """,
-        [jurisdiction],
+        aliases,
     ).fetch_df()
     conn.close()
     return [_row_to_dataclass(row) for _, row in df.iterrows()]
@@ -198,14 +208,16 @@ def query_by_stage(
     schema = os.getenv("BIEP_REGISTRY_SCHEMA", DEFAULT_REGISTRY_SCHEMA)
     use_catalog = schema.split(".")[0] if "." in schema and uri.startswith("ducklake:") else None
     conn = connect_ducklake(uri, read_only=True, use_catalog=use_catalog)
+    aliases = _jurisdiction_aliases(jurisdiction)
+    placeholders = ", ".join(["?"] * len(aliases))
     df = conn.execute(
         f"""
         SELECT *
         FROM {DEFAULT_SUBJECTS_TABLE}
-        WHERE jurisdiction = ? AND stage = ?
+        WHERE jurisdiction IN ({placeholders}) AND stage = ?
         ORDER BY subject_slug, board, qualification_level
         """,
-        [jurisdiction, stage],
+        [*aliases, stage],
     ).fetch_df()
     conn.close()
     return [_row_to_dataclass(row) for _, row in df.iterrows()]

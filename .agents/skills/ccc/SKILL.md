@@ -1,19 +1,19 @@
 ---
 name: ccc
-description: "Semantic code search via CocoIndex Code (ccc CLI). Use when code search, file/directory summary lookup, or concept-guide lookup is needed, when indexing the codebase after changes, or when the user asks about ccc, cocoindex-code, or the codebase index. RETAINED by user direction past the 2026-07-15 retirement; canonical replacement is the v1 App `codebase_indexing` at cocoindex/codebase_indexing.py."
+description: "Semantic code search via CocoIndex Code (ccc CLI). Use when code search, file/directory summary lookup, or concept-guide lookup is needed, when indexing the codebase after changes, or when the user asks about ccc, cocoindex-code, or the codebase index. RETAINED by user direction past the 2026-07-15 retirement; canonical replacement is the v1 App `codebase_indexing` at `cocoindex_flows/infrastructure/codebase_indexing.py`."
 ---
 
 > **DEPRECATION NOTICE (2026-07-06):** This skill was scheduled to retire
 > 2026-07-15 but is retained by user direction. The replacement (CocoIndex
 > v1 App `codebase_indexing`) lives at
-> `cocoindex/codebase_indexing.py`. Use the v1 App for new
+> `cocoindex_flows/infrastructure/codebase_indexing.py`. Use the v1 App for new
 > work; this skill is retained for the `bun run ccc:init`,
 > `bun run ccc:index`, and `bun run ccc:search` developer shortcuts.
 
 # ccc - Semantic Code Search & Indexing
 
 > **Deprecation banner (2026-06-16, retires 2026-07-15):** The v1-native
-> replacement is `cocoindex/codebase_indexing.py` (a
+> replacement is `cocoindex_flows/infrastructure/codebase_indexing.py` (a
 > CocoIndex v1 App + Dagster asset group). It uses the same embedding
 > model (`BAAI/bge-m3`) and the same LanceDB HNSW index that the rest of
 > the data lakehouse uses, and it is registered in the Dagster UI under
@@ -212,7 +212,7 @@ continuously into `.cocoindex_code/target_sqlite.db`
 <10s on changed files; full rebuild ~2-5 min via
 `bun run ccc:init && bun run ccc:index`).
 
-The CCC MCP server is wired in `opencode.json` as
+The CCC MCP server is wired in `.gemini/mcp_config.template.json` as
 `cocoindex-code` (`ccc mcp`), exposing
 `cocoindex-code_search(query, limit, languages, paths)` to
 every agent. The tool returns ranked
@@ -275,7 +275,7 @@ the performance table, and the cross-references.
 
 ## MCP tool names
 
-When OpenCode loads the `cocoindex-code` MCP server, the following tools
+When Google Antigravity (`agy`) loads the `cocoindex-code` MCP server, the following tools
 appear in the system prompt with their short names:
 
 | Tool name | Purpose |
@@ -291,7 +291,7 @@ appear in the system prompt with their short names:
 | `cocoindex-code_mcp` | the MCP server itself (used internally) |
 
 Prefer the MCP tool (`cocoindex-code_search`) over the CLI wrapper
-(`bun run ccc:search`) inside an OpenCode session — the MCP tool runs
+(`bun run ccc:search`) inside an Antigravity (`agy`) session — the MCP tool runs
 in-process and avoids a bash subprocess spawn. Use the CLI from build
 pipelines + cron jobs.
 

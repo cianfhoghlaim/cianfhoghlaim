@@ -1,0 +1,12 @@
+# =============================================================================
+# ADK-WEB — Local Development Override
+# =============================================================================
+
+services:
+  adk-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ${ADK_DEV_REPO_PATH:-../../..}/agents:/app/agents:ro
+      - adk-web-data:/data

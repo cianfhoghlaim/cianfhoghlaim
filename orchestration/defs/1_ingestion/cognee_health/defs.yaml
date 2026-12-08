@@ -5,17 +5,22 @@
 # (Decision 5) + the indexing-and-cognition spec.
 type: orchestration.components.CelticIngestionComponent
 attributes:
-  asset_name: cognee_health_check
-  module: orchestration.defs.1_ingestion.cognee_health
-  polling_interval_seconds: 21600  # Every 6 hours
-  clusters:
-    - docs-data-eng
-    - docs-bonneagar
-    - docs-agents
-    - docs-ml
-    - docs-teanga
-    - docs-web
-    - docs-tuatha
-  alert_threshold: 1  # Alert if any cluster is down
-  automation_cron: "0 */6 * * *"  # Every 6 hours
-  conformance_required: true
+  source_id: cognee.health_check
+  domain: cognee
+  nation: ie
+  automation: on_cron
+  automation_cron: "0 */6 * * *"
+  metadata:
+    asset_name: cognee_health_check
+    module: orchestration.defs.1_ingestion.cognee_health
+    polling_interval_seconds: 21600
+    alert_threshold: 1
+    conformance_required: true
+    clusters:
+      - docs-data-eng
+      - docs-bonneagar
+      - docs-agents
+      - docs-ml
+      - docs-teanga
+      - docs-web
+      - docs-tuatha

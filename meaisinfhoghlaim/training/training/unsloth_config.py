@@ -1,11 +1,9 @@
 """
-Unsloth Training Configuration for Qwen2-VL Fine-tuning.
+Unsloth Training Configuration for Gemma 4 Vision/OCR QLoRA Fine-tuning.
 
-Hyperparameters optimized for Irish handwriting recognition based on:
-- taighde_teanga/Finetuning Qwen3-VL for Gaelic OCR.md
-- taighde_new/document-intelligence-ocr.md
-
-Key optimizations:
+Hyperparameters optimized for Irish handwriting & Gaelic script recognition:
+- Default primary model: `unsloth/gemma-4-26B-A4B-it-unsloth-bnb-4bit`
+- Lightweight quick-test model: `unsloth/gemma-4-E4B-it-unsloth-bnb-4bit`
 - High LoRA rank (64+) for visual nuances
 - Vision layer fine-tuning enabled
 - 4-bit quantization for memory efficiency
@@ -17,7 +15,7 @@ Usage:
     config = UnslothConfig.for_gaelic_ocr()
     # or
     config = UnslothConfig(
-        model_name="unsloth/Qwen2-VL-7B-Instruct-bnb-4bit",
+        model_name="unsloth/gemma-4-26B-A4B-it-unsloth-bnb-4bit",
         lora=LoRAConfig(r=64),
     )
 """
@@ -25,6 +23,17 @@ Usage:
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+DEFAULT_GEMMA4_VISION_QLORA_MODEL = "unsloth/gemma-4-26B-A4B-it-unsloth-bnb-4bit"
+LIGHTWEIGHT_GEMMA4_VISION_QLORA_MODEL = "unsloth/gemma-4-E4B-it-unsloth-bnb-4bit"
+MLX_GEMMA4_VISION_MODEL = "mlx-community/gemma-4-26b-a4b-it-4bit"
+
+# Back-compat model aliases mapping retired Qwen2-VL IDs to Gemma 4 QLoRA targets
+LEGACY_VISION_MODEL_ALIASES: dict[str, str] = {
+    "unsloth/Qwen2-VL-7B-Instruct-bnb-4bit": DEFAULT_GEMMA4_VISION_QLORA_MODEL,
+    "unsloth/Qwen2-VL-2B-Instruct-bnb-4bit": LIGHTWEIGHT_GEMMA4_VISION_QLORA_MODEL,
+    "mlx-community/Qwen2-VL-7B-Instruct-4bit": MLX_GEMMA4_VISION_MODEL,
+}
 
 
 @dataclass
@@ -139,7 +148,7 @@ class UnslothConfig:
     """
 
     # Model
-    model_name: str = "unsloth/Qwen2-VL-7B-Instruct-bnb-4bit"
+    model_name: str = DEFAULT_GEMMA4_VISION_QLORA_MODEL
     load_in_4bit: bool = True
     use_flash_attention: bool = True
 
@@ -174,7 +183,7 @@ class UnslothConfig:
         - 4-bit quantization for memory efficiency
         """
         return cls(
-            model_name="unsloth/Qwen2-VL-7B-Instruct-bnb-4bit",
+            model_name=DEFAULT_GEMMA4_VISION_QLORA_MODEL,
             lora=LoRAConfig(
                 r=64,
                 lora_alpha=64,
@@ -207,7 +216,7 @@ class UnslothConfig:
         Quick configuration for testing pipeline.
         """
         return cls(
-            model_name="unsloth/Qwen2-VL-2B-Instruct-bnb-4bit",
+            model_name=LIGHTWEIGHT_GEMMA4_VISION_QLORA_MODEL,
             lora=LoRAConfig(
                 r=16,
                 lora_alpha=16,
@@ -227,7 +236,7 @@ class UnslothConfig:
         Configuration for local Apple Silicon training.
         """
         return cls(
-            model_name="mlx-community/Qwen2-VL-7B-Instruct-4bit",
+            model_name=MLX_GEMMA4_VISION_MODEL,
             load_in_4bit=True,
             lora=LoRAConfig(
                 r=32,
@@ -246,7 +255,7 @@ class UnslothConfig:
         Configuration for Modal cloud GPU training.
         """
         return cls(
-            model_name="unsloth/Qwen2-VL-7B-Instruct-bnb-4bit",
+            model_name=DEFAULT_GEMMA4_VISION_QLORA_MODEL,
             lora=LoRAConfig(
                 r=64,
                 lora_alpha=64,
@@ -296,8 +305,10 @@ class UnslothConfig:
         with open(path) as f:
             data = yaml.safe_load(f)
 
+        raw_model = data.get("model_name", cls.model_name)
+        resolved_model = LEGACY_VISION_MODEL_ALIASES.get(raw_model, raw_model)
         return cls(
-            model_name=data.get("model_name", cls.model_name),
+            model_name=resolved_model,
             load_in_4bit=data.get("load_in_4bit", True),
             use_flash_attention=data.get("use_flash_attention", True),
             lora=LoRAConfig(**data.get("lora", {})),

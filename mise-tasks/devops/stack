@@ -2,8 +2,12 @@
 #MISE description="Per-stack lifecycle (up | down | logs) — usage: mise run devops:stack <name> <action>"
 set -euo pipefail
 
-ACTION="${1:?Usage: mise run devops:stack <name> <up|down|logs>}"
-NAME="${2:?Usage: mise run devops:stack <name> <up|down|logs>}"
+if [[ "${1:-}" == "--" ]]; then
+  shift
+fi
+
+NAME="${1:?Usage: mise run devops:stack <name> <up|down|logs>}"
+ACTION="${2:?Usage: mise run devops:stack <name> <up|down|logs>}"
 shift 2 || true
 
 cd bonneagar

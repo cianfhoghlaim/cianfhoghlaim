@@ -17,14 +17,13 @@ logger = structlog.get_logger()
 
 
 class LLMProvider(str, Enum):
-    """Supported LLM providers."""
+    """Supported LLM providers (canonical LiteLLM Gemini -> Vertex -> Unsloth Gemma 4 chain)."""
 
+    LITELLM_GEMINI = "gemini-3.5-flash-aistudio"
+    GEMINI_FLASH = "gemini-3.5-flash"
+    GEMINI_PRO = "gemini-2.5-pro"
+    UNSLOTH_GEMMA4 = "gemma-4-26b-a4b"
     GLM_4_6V = "glm-4.6v"
-    GEMINI_FLASH = "gemini-2.0-flash"
-    GEMINI_PRO = "gemini-2.0-pro"
-    OPENAI_GPT4O = "openai/gpt-4o"
-    OPENAI_GPT4O_MINI = "openai/gpt-4o-mini"
-    ANTHROPIC_CLAUDE = "anthropic/claude-3-5-sonnet"
 
 
 @dataclass
@@ -100,20 +99,22 @@ class LLMRouter:
         self._initialized = False
 
     async def initialize(self) -> None:
-        """Initialize available LLM clients."""
-        # Z.AI / GLM-4.6v
-        if self.config.zai_api_key:
-            self._clients[LLMProvider.GLM_4_6V] = httpx.AsyncClient(
-                base_url=self.config.zai_base_url,
-                headers={
-                    "Authorization": f"Bearer {self.config.zai_api_key}",
-                    "Content-Type": "application/json",
-                },
-                timeout=httpx.Timeout(60.0),
-            )
-            self._health[LLMProvider.GLM_4_6V] = ProviderHealth(LLMProvider.GLM_4_6V)
+        """Initialize available LLM clients via canonical LiteLLM gateway + Gemini."""
+        litellm_key = self.config.litellm_api_key or self.config.openai_api_key or "not-needed"
+        litellm_client = httpx.AsyncClient(
+            base_url=self.config.litellm_base_url,
+            headers={
+                "Authorization": f"Bearer {litellm_key}",
+                "Content-Type": "application/json",
+            },
+            timeout=httpx.Timeout(60.0),
+        )
+        self._clients[LLMProvider.LITELLM_GEMINI] = litellm_client
+        self._health[LLMProvider.LITELLM_GEMINI] = ProviderHealth(LLMProvider.LITELLM_GEMINI)
+        self._clients[LLMProvider.UNSLOTH_GEMMA4] = litellm_client
+        self._health[LLMProvider.UNSLOTH_GEMMA4] = ProviderHealth(LLMProvider.UNSLOTH_GEMMA4)
 
-        # Gemini
+        # Direct Gemini API fallback
         if self.config.gemini_api_key:
             self._clients[LLMProvider.GEMINI_FLASH] = httpx.AsyncClient(
                 base_url="https://generativelanguage.googleapis.com/v1beta",
@@ -121,36 +122,8 @@ class LLMRouter:
                 timeout=httpx.Timeout(60.0),
             )
             self._health[LLMProvider.GEMINI_FLASH] = ProviderHealth(LLMProvider.GEMINI_FLASH)
-
             self._clients[LLMProvider.GEMINI_PRO] = self._clients[LLMProvider.GEMINI_FLASH]
             self._health[LLMProvider.GEMINI_PRO] = ProviderHealth(LLMProvider.GEMINI_PRO)
-
-        # OpenAI
-        if self.config.openai_api_key:
-            self._clients[LLMProvider.OPENAI_GPT4O] = httpx.AsyncClient(
-                base_url="https://api.openai.com/v1",
-                headers={
-                    "Authorization": f"Bearer {self.config.openai_api_key}",
-                    "Content-Type": "application/json",
-                },
-                timeout=httpx.Timeout(60.0),
-            )
-            self._health[LLMProvider.OPENAI_GPT4O] = ProviderHealth(LLMProvider.OPENAI_GPT4O)
-
-        # Anthropic
-        if self.config.anthropic_api_key:
-            self._clients[LLMProvider.ANTHROPIC_CLAUDE] = httpx.AsyncClient(
-                base_url="https://api.anthropic.com/v1",
-                headers={
-                    "x-api-key": self.config.anthropic_api_key,
-                    "anthropic-version": "2023-06-01",
-                    "Content-Type": "application/json",
-                },
-                timeout=httpx.Timeout(60.0),
-            )
-            self._health[LLMProvider.ANTHROPIC_CLAUDE] = ProviderHealth(
-                LLMProvider.ANTHROPIC_CLAUDE
-            )
 
         self._initialized = True
         logger.info("llm_router_initialized", providers=list(self._clients.keys()))
@@ -190,9 +163,9 @@ class LLMRouter:
                     if health.is_available:
                         order.append(provider)
 
-        if prefer_vision and LLMProvider.GLM_4_6V in order:
-            order.remove(LLMProvider.GLM_4_6V)
-            order.insert(0, LLMProvider.GLM_4_6V)
+        if prefer_vision and LLMProvider.LITELLM_GEMINI in order:
+            order.remove(LLMProvider.LITELLM_GEMINI)
+            order.insert(0, LLMProvider.LITELLM_GEMINI)
 
         return order
 
@@ -396,6 +369,38 @@ class LLMRouter:
             raw_response=data,
         )
 
+    async def _call_litellm(
+        self,
+        provider: LLMProvider,
+        messages: list[dict[str, Any]],
+        model: str,
+        **kwargs,
+    ) -> LLMResponse:
+        """Call canonical LiteLLM OpenAI-compatible gateway."""
+        client = self._clients.get(provider)
+        if not client:
+            raise BackendError(f"LiteLLM client not initialized for {provider}")
+
+        start_time = time.perf_counter()
+        payload = {
+            "model": model,
+            "messages": messages,
+            **{k: v for k, v in kwargs.items() if k in ["max_tokens", "temperature", "tools"]},
+        }
+        response = await client.post("/chat/completions", json=payload)
+        response.raise_for_status()
+        data = response.json()
+        latency_ms = (time.perf_counter() - start_time) * 1000
+        return LLMResponse(
+            success=True,
+            content=data["choices"][0]["message"]["content"] or "",
+            provider=provider,
+            model=model,
+            latency_ms=latency_ms,
+            tokens_used=data.get("usage", {}).get("total_tokens"),
+            raw_response=data,
+        )
+
     async def _call_provider(
         self,
         provider: LLMProvider,
@@ -403,9 +408,14 @@ class LLMRouter:
         **kwargs,
     ) -> LLMResponse:
         """Call a specific provider."""
-        if provider == LLMProvider.GLM_4_6V:
-            model = kwargs.pop("model", self.config.zai_glm_model)
-            return await self._call_glm(messages, model, **kwargs)
+        if provider in (LLMProvider.LITELLM_GEMINI, LLMProvider.UNSLOTH_GEMMA4):
+            default_model = (
+                "gemini-3.5-flash-aistudio"
+                if provider == LLMProvider.LITELLM_GEMINI
+                else "gemma-4-26b-a4b"
+            )
+            model = kwargs.pop("model", default_model)
+            return await self._call_litellm(provider, messages, model, **kwargs)
 
         elif provider in (LLMProvider.GEMINI_FLASH, LLMProvider.GEMINI_PRO):
             if provider == LLMProvider.GEMINI_FLASH:
@@ -414,13 +424,9 @@ class LLMRouter:
                 model = kwargs.pop("model", self.config.gemini_pro_model)
             return await self._call_gemini(messages, model, **kwargs)
 
-        elif provider == LLMProvider.OPENAI_GPT4O:
-            model = kwargs.pop("model", "gpt-4o")
-            return await self._call_openai(messages, model, **kwargs)
-
-        elif provider == LLMProvider.ANTHROPIC_CLAUDE:
-            model = kwargs.pop("model", "claude-3-5-sonnet-20241022")
-            return await self._call_anthropic(messages, model, **kwargs)
+        elif provider == LLMProvider.GLM_4_6V:
+            model = kwargs.pop("model", self.config.zai_glm_model)
+            return await self._call_glm(messages, model, **kwargs)
 
         else:
             raise BackendError(f"Unknown provider: {provider}")

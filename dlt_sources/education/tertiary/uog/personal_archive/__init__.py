@@ -13,12 +13,16 @@ from __future__ import annotations
 
 import dlt
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 
 @dlt.source(name="uog_personal_archive")
 def uog_personal_archive_source(
     base_path: str = "stedding/ingest_queue/education/tertiary/uog/personal_archive",
+    destination: DestinationChoice = "local",
 ):
     """Yield one DLT resource per personal archive file."""
+    get_destination(destination)
 
     @dlt.resource(name="personal_archive", write_disposition="replace")
     def personal_archive():

@@ -427,9 +427,9 @@ gr.Interface(fn=generate, inputs="text", outputs="text").launch()
 - **Course**: https://huggingface.co/learn
 - **PEFT**: https://huggingface.co/docs/peft
 
-## MCP route (OpenCode agent sessions)
+## MCP route (Google Antigravity (agy) agent sessions)
 
-When an agent is running inside OpenCode with the `huggingface` MCP
+When an agent is running inside Google Antigravity (agy) with the `huggingface` MCP
 server loaded (`https://huggingface.co/mcp?login`), the following
 tools appear in the system prompt:
 
@@ -456,4 +456,4 @@ tools appear in the system prompt:
 
 Auth: the first tool call in a session triggers OAuth
 (`https://huggingface.co/mcp?login`). The token is cached in
-`~/.cache/huggingface/mcp-auth.json` per the OpenCode MCP auth cache.
+`~/.cache/huggingface/mcp-auth.json` per the Google Antigravity (agy) MCP auth cache.

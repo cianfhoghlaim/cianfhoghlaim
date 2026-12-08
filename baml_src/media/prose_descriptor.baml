@@ -85,8 +85,8 @@ class WheelOfTimeMediaDescriptor {
 }
 
 // Class B — Prose (Wheel of Time)
-// Default VLM: qwen3.6-27b-mtp (resolved via MODEL_REGISTRY
-// family=ocr_vision, role=prose_descriptor). No hardcoded
+// Default LLM: gemini-3.5-flash-aistudio -> gemma-4-26b-a4b (resolved via MODEL_REGISTRY
+// family=text_llm, role=default via MediaIntelPrimary). No hardcoded
 // model strings.
 
 function ExtractProseDescriptor(

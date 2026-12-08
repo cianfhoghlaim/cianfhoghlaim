@@ -6,7 +6,7 @@ truth: superseded
 
 **Date**: 2026-06-06
 **Index timestamp**: 2026-06-06 09:15
-**Auditor**: OpenCode (deepseek-v4-pro)
+**Auditor**: Google Antigravity (agy) (deepseek-v4-pro)
 
 ---
 

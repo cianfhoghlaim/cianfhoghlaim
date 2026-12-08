@@ -16,5 +16,7 @@
 directory_type = "project"
 
 [project]
-root_module = "cianfhoghlaim"
+root_module = "orchestration"
+defs_module = "orchestration.defs"
 code_location_target_module = "orchestration.definitions"
+registry_modules = ["orchestration.components"]

@@ -1,17 +1,13 @@
-"""
-Download all v4 Unsloth GGUFs to /models/unsloth/.
+"""Download active Unsloth Gemma 4 GGUFs to stedding/huggingface/gguf/.
 
-Per openspec/changes/2026-06-29-fix-ocr-vlm-registry-with-unsloth-priority,
-this is a one-time-per-machine operation that populates the GGUF cache
-for the llama-swap service.
+Populates the local GGUF cache (`UD-Q4_K_XL`, `Q4_K_M`, and `mmproj` vision
+projectors) for native macOS Unsloth Studio (`unsloth studio -p 8888`) and
+`llama-swap`. Tombstoned (`available=False`) legacy models are skipped.
 
 Usage:
-    python scripts/download_unsloth_models.py            # download all
-    python scripts/download_unsloth_models.py --dry-run # list only
-    python scripts/download_unsloth_models.py --key gemma-4-26B-A4B  # one model
-
-Note: requires the `huggingface-cli` (from the `huggingface_hub` package).
-For private/gated repos, set HF_TOKEN in the environment.
+    uv run python scripts/download_unsloth_models.py            # download active models
+    uv run python scripts/download_unsloth_models.py --dry-run  # list only
+    uv run python scripts/download_unsloth_models.py --key gemma-4-26B-A4B
 """
 
 from __future__ import annotations
@@ -23,62 +19,55 @@ import sys
 import warnings
 from pathlib import Path
 
-# Ensure the registry is importable
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 warnings.filterwarnings("ignore")
-# v4 home: cianfhoghlaim.meaisinfhoghlaim.models.registry
-# (the v4-consolidated path; the legacy cianfhoghlaim.ocr.models is
-# the pre-v4 home and is no longer importable).
-try:
-    from cianfhoghlaim.meaisinfhoghlaim.models.registry import VISION_MODELS  # noqa: E402
-except ImportError:
-    from cianfhoghlaim.ocr.models import VISION_MODELS  # noqa: E402  # legacy
 
-# Default cache dir is the host-path mount point for the llama-swap container
-# (per bonneagar/stacks/llama-swap/compose.yaml line ~21):
-#   ../../stedding/huggingface/gguf:/models/gguf:ro
-# Override via --cache-dir if needed (e.g. for an arm1-oci deploy).
+from meaisinfhoghlaim.models.registry import VISION_MODELS  # noqa: E402
+
 DEFAULT_CACHE_DIR = Path(
     os.environ.get(
         "LLAMA_SWAP_CACHE_DIR",
-        str(Path(__file__).resolve().parent.parent / "stedding" / "huggingface" / "gguf"),
+        str(_REPO_ROOT / "stedding" / "huggingface" / "gguf"),
     )
 )
 
 
 def download_model(model_id: str, cache_dir: Path, dry_run: bool = False) -> bool:
-    """Download a single Unsloth GGUF (mmproj + q4_k_m)."""
+    """Download a single Unsloth GGUF (`UD-Q4_K_XL` / `Q4_K_M` + `mmproj`)."""
     if dry_run:
-        print(f"  [DRY-RUN] would download: {model_id}")
+        print(f"  [DRY-RUN] would download: {model_id} (UD-Q4_K_XL / Q4_K_M + mmproj)")
         return True
 
-    # Build the target dir
     target = cache_dir / model_id.split("/")[-1]
     target.mkdir(parents=True, exist_ok=True)
 
-    # Download the Q4_K_M + mmproj variants
     patterns = [
-        f"{model_id}/*Q4_K_M*",
-        f"{model_id}/*q4_k_m*",
-        f"{model_id}/*mmproj*",
+        "*UD-Q4_K_XL*",
+        "*Q4_K_M*",
+        "*q4_k_m*",
+        "*mmproj*",
     ]
     env = os.environ.copy()
     env.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "600")
 
     for pattern in patterns:
         cmd = [
-            "huggingface-cli", "download", model_id,
-            "--local-dir", str(target),
-            "--include", pattern,
+            "huggingface-cli",
+            "download",
+            model_id,
+            "--local-dir",
+            str(target),
+            "--include",
+            pattern,
         ]
         print(f"  $ {' '.join(cmd)}")
         try:
             subprocess.run(cmd, check=True, env=env, capture_output=True, text=True)
-        except subprocess.CalledProcessError as e:
-            print(f"  WARNING: pattern '{pattern}' not found (this is OK if a different quant is preferred)")
+        except subprocess.CalledProcessError:
+            print(f"  NOTE: pattern '{pattern}' not matched in {model_id}")
     return True
 
 
@@ -97,11 +86,11 @@ def main() -> int:
     )
     parser.add_argument(
         "--key",
-        help="Only download this specific registry key (default: all Unsloth GGUFs)",
+        help="Only download this specific registry key (default: all active Unsloth GGUFs)",
     )
     args = parser.parse_args()
 
-    print(f"Downloading v4 Unsloth GGUFs to {args.cache_dir}")
+    print(f"Downloading active Unsloth GGUFs to {args.cache_dir}")
     if args.dry_run:
         print("(DRY-RUN mode)")
     print()
@@ -112,18 +101,20 @@ def main() -> int:
     for key, model in VISION_MODELS.items():
         if args.key and key != args.key:
             continue
+        if not model.available:
+            n_skip += 1
+            continue
         if not model.unsloth_id:
-            print(f"  [SKIP] {key} (no Unsloth variant)")
+            print(f"  [SKIP] {key} (no Unsloth GGUF variant)")
             n_skip += 1
             continue
         n_total += 1
-        print(f"[{n_total}] {key} → {model.unsloth_id}")
-        ok = download_model(model.unsloth_id, args.cache_dir, args.dry_run)
-        if ok:
+        print(f"[{n_total}] {key} -> {model.unsloth_id}")
+        if download_model(model.unsloth_id, args.cache_dir, args.dry_run):
             n_ok += 1
         print()
 
-    print(f"Summary: {n_ok}/{n_total} downloaded, {n_skip} skipped (no Unsloth variant)")
+    print(f"Summary: {n_ok}/{n_total} active Unsloth GGUFs processed, {n_skip} skipped")
     return 0
 
 

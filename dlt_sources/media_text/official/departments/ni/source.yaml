@@ -24,7 +24,7 @@ source:
     - body: education_ni
       title: Department of Education (Northern Ireland)
       url: "https://www.education-ni.gov.uk/"
-      rights_holder": "Department of Education (Northern Ireland)"
+      rights_holder: "Department of Education (Northern Ireland)"
     - body: economy_ni
       title: Department for the Economy (Northern Ireland)
       url: "https://www.economy-ni.gov.uk/"

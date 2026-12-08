@@ -61,7 +61,8 @@ from __future__ import annotations
 
 import os
 from datetime import datetime
-from typing import Any, Optional
+from pathlib import Path
+from typing import Any, Literal, Optional
 
 import dlt
 from dlt.destinations.impl.ducklake.configuration import DuckLakeCredentials
@@ -80,18 +81,51 @@ from ._common import DUCKLAKE_NAMESPACE
 # `ducklake.select/docs/stable/duckdb/usage/connecting`:
 # > "postgres: currently the only catalog that can be considered
 # >  production-grade with full parallelism support."
-DEFAULT_POSTGRES_CATALOG: str = os.getenv(
-    "CIANFHOGHLAIM_DUCKLAKE_POSTGRES",
-    "postgres://loader:pass@lakehouse-postgres:5433/dlt_data",
-)
+def _resolve_default_postgres_catalog() -> str:
+    """Resolve the canonical Postgres catalog URI for `ducklake_cianfhoghlaim`.
+
+    Honors `CIANFHOGHLAIM_DUCKLAKE_POSTGRES` first. Otherwise constructs the
+    URI from `DUCKLAKE_POSTGRES_HOST` / `DUCKLAKE_POSTGRES_PORT` /
+    `DUCKLAKE_POSTGRES_USER` / `DUCKLAKE_POSTGRES_PASSWORD` /
+    `DUCKLAKE_POSTGRES_DB`, auto-selecting container port `5432` when running
+    in Docker (or targeting `lakehouse-postgres`) and host port `5433` on host.
+    """
+    explicit = os.getenv("CIANFHOGHLAIM_DUCKLAKE_POSTGRES")
+    if explicit:
+        return explicit
+    in_docker = Path("/.dockerenv").exists() or os.getenv("IN_DOCKER") == "1"
+    default_host = "lakehouse-postgres" if in_docker else "localhost"
+    pg_host = os.getenv("DUCKLAKE_POSTGRES_HOST", default_host)
+    default_port = "5432" if pg_host in ("lakehouse-postgres", "postgres") else "5433"
+    pg_port = os.getenv("DUCKLAKE_POSTGRES_PORT", default_port)
+    pg_user = os.getenv("DUCKLAKE_POSTGRES_USER") or os.getenv("POSTGRES_USER", "lakekeeper")
+    pg_pass = os.getenv("DUCKLAKE_POSTGRES_PASSWORD") or os.getenv("POSTGRES_PASSWORD", "devpassword")
+    pg_db = os.getenv("DUCKLAKE_POSTGRES_DB", "ducklake_cianfhoghlaim")
+    double_prefix = "ducklake_" * 2
+    if pg_db.startswith(double_prefix):
+        pg_db = pg_db[len("ducklake_"):]
+    return f"postgres://{pg_user}:{pg_pass}@{pg_host}:{pg_port}/{pg_db}"
+
+
+def _resolve_default_garage_s3_storage() -> str:
+    """Resolve the canonical Garage S3 storage path (`s3://ducklake/`)."""
+    explicit = os.getenv("CIANFHOGHLAIM_DUCKLAKE_S3")
+    if explicit:
+        return explicit
+    bucket = (
+        os.getenv("CIANFHOGHLAIM_DUCKLAKE_BUCKET")
+        or os.getenv("DUCKLAKE_BUCKET")
+        or "ducklake"
+    )
+    return f"s3://{bucket}/"
+
+
+DEFAULT_POSTGRES_CATALOG: str = _resolve_default_postgres_catalog()
 """The canonical Postgres catalog URI for `ducklake_cianfhoghlaim`."""
 
 # The canonical Garage S3 storage path. Per the lakehouse stack
-# (`bonneagar/stacks/lakehouse`), this is `s3://ducklake-cianfhoghlaim/`.
-DEFAULT_GARAGE_S3_STORAGE: str = os.getenv(
-    "CIANFHOGHLAIM_DUCKLAKE_S3",
-    "s3://ducklake-cianfhoghlaim/",
-)
+# (`bonneagar/stacks/lakehouse`), the live-verified bucket is `s3://ducklake/`.
+DEFAULT_GARAGE_S3_STORAGE: str = _resolve_default_garage_s3_storage()
 """The canonical Garage S3 storage path for `ducklake_cianfhoghlaim`."""
 
 # DuckLake name (per dlt: the `ATTACH` alias).
@@ -1080,7 +1114,37 @@ def attach_as_iceberg_rest_sql(
     return f"ATTACH 'iceberg_rest://{endpoint}' AS {alias}"
 
 
+# ─── 3-Way Destination Switch (`epic-05` tertiary / BIEP unified helper) ───
+
+DestinationChoice = Literal["local", "motherduck", "bonneagar"]
+DESTINATION_CHOICES: tuple[DestinationChoice, ...] = (
+    "local",
+    "motherduck",
+    "bonneagar",
+)
+
+
+def resolve_ducklake_destination_switch(
+    destination: DestinationChoice | str | None = None,
+) -> Any:
+    """Resolve the 3-way `destination` switch (`local` | `motherduck` | `bonneagar`).
+
+    Delegates to `dlt_sources.lakehouse.destinations.get_destination` so
+    `local` returns a zero-network DuckDB target (`/tmp/cianfhoghlaim.duckdb`),
+    `motherduck` attaches `md:cianfhoghlaim` (raising `LakehouseConnectionError`
+    when `MOTHERDUCK_TOKEN` is missing/placeholder), and `bonneagar` attaches
+    the local/remote Lakekeeper+Postgres+Garage DuckLake stack.
+    """
+    from dlt_sources.lakehouse.destinations import get_destination
+
+    return get_destination(destination)
+
+
 __all__ = [
+    # 3-way switch
+    "DestinationChoice",
+    "DESTINATION_CHOICES",
+    "resolve_ducklake_destination_switch",
     # Constants
     "DEFAULT_POSTGRES_CATALOG",
     "DEFAULT_GARAGE_S3_STORAGE",

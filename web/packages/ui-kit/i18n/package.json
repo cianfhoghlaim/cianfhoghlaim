@@ -6,7 +6,7 @@
   "main": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "echo ok"
+    "lint": "biome check --formatter-enabled=false --diagnostic-level=error ."
   },
   "dependencies": {
     "i18next": "^25.3.0",

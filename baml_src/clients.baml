@@ -1,12 +1,14 @@
-// BAML Client Configuration for Cianfhoghlaim (Antigravity + Gemini -> Unsloth Gemma 4)
+// BAML Client Configuration for Cianfhoghlaim (Google AI Ultra -> Vertex AI -> Unsloth Gemma 4)
 //
 // ============================================================================
-// 2026-12-06: Canonical 3-Tier Gemini -> Vertex -> Unsloth Gemma 4 Chain
+// 2026-12-08: Canonical 3-Tier Google AI Ultra -> Vertex -> Unsloth Gemma 4 Chain
 // ============================================================================
-// Per ratified Wave 1.2 & Wave 1.3 architecture decisions:
-//   Tier 1: AIStudioGemini35Flash (GEMINI_API_KEY via Google AI Studio)
-//   Tier 2: VertexGemini35Flash   (GOOGLE_CLOUD_PROJECT + ADC via Vertex AI)
-//   Tier 3: UnslothGemma4 / UnslothGemma4Light (Local Unsloth Studio GGUF)
+//   Tier 1: GoogleAIUltraCarbon / GoogleAIUltraNeon / AIStudioGemini35Flash
+//           (GEMINI_API_KEY via Google AI Ultra / AI Studio)
+//   Tier 2: VertexGemini35Flash
+//           (GOOGLE_CLOUD_PROJECT + ADC via Vertex AI)
+//   Tier 3: UnslothGemma4 / UnslothGemma4Light
+//           (Local Unsloth Studio GGUF on Metal GPU :8888/v1)
 //
 // All canonical clients (`Primary`, `Default`, `BIEPV3Extract*`, `MediaIntelPrimary`)
 // and historical aliases route through this unified fallback chain.
@@ -57,15 +59,83 @@ retry_policy Tier3 {
 }
 
 // ----------------------------------------------------------------------------
-// Concrete Tier 1: Gemini API (AI Studio)
+// Concrete Tier 1: Google AI Ultra & AI Studio Gemini
 // ----------------------------------------------------------------------------
+
+client<llm> GoogleAIUltraCarbonEnv {
+  provider "openai-generic"
+  options {
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    env.GEMINI_STRONG_MODEL
+    temperature 0.2
+    top_p    0.95
+  }
+  retry_policy Tier1
+}
+
+client<llm> GoogleAIUltraCarbonDefault {
+  provider "openai-generic"
+  options {
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    "gemini-2.5-pro"
+    temperature 0.2
+    top_p    0.95
+  }
+  retry_policy Tier1
+}
+
+client<llm> GoogleAIUltraCarbon {
+  provider fallback
+  options {
+    strategy [
+      GoogleAIUltraCarbonEnv
+      GoogleAIUltraCarbonDefault
+    ]
+  }
+}
+
+client<llm> GoogleAIUltraNeonEnv {
+  provider "openai-generic"
+  options {
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    env.GEMINI_PRIMARY_MODEL
+    temperature 0.2
+    top_p    0.95
+  }
+  retry_policy Tier1
+}
 
 client<llm> AIStudioGemini35Flash {
   provider "openai-generic"
   options {
     base_url "https://generativelanguage.googleapis.com/v1beta/openai"
     api_key  env.GEMINI_API_KEY
-    model    "gemini-2.5-flash"
+    model    "gemini-3.5-flash"
+    temperature 0.2
+    top_p    0.95
+  }
+  retry_policy Tier1
+}
+
+client<llm> GoogleAIUltraNeon {
+  provider fallback
+  options {
+    strategy [
+      GoogleAIUltraNeonEnv
+      AIStudioGemini35Flash
+    ]
+  }
+}
+
+client<llm> AIStudioGemini35FlashLite {
+  provider "openai-generic"
+  options {
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    "gemini-3.5-flash-lite"
     temperature 0.2
     top_p    0.95
   }
@@ -117,11 +187,22 @@ client<llm> UnslothGemma4Light {
   retry_policy Tier3
 }
 
+client<llm> UnslothGemma4Vision {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-26B-A4B-it-GGUF"
+    temperature 0.1
+  }
+  retry_policy Tier3
+}
+
 // ----------------------------------------------------------------------------
-// OCR / VLM — Local Gemma 4 26B-A4B Vision (via LiteLLM / llama-swap)
+// OCR / VLM — Local Gemma 4 26B-A4B Vision (LiteLLM + Unsloth Studio fallback)
 // ----------------------------------------------------------------------------
 
-client<llm> LlamaSwapGemma4Vision {
+client<llm> LlamaSwapGemma4VisionLiteLLM {
   provider "openai"
   options {
     base_url env.LITELLM_BASE_URL
@@ -131,14 +212,24 @@ client<llm> LlamaSwapGemma4Vision {
   retry_policy Tier2
 }
 
-client<llm> LocalVision {
-  provider "openai"
+client<llm> LlamaSwapGemma4Vision {
+  provider fallback
   options {
-    base_url env.LITELLM_BASE_URL
-    api_key  env.LITELLM_API_KEY
-    model    "local/ocr/gemma-4-26B-A4B-vision"
+    strategy [
+      LlamaSwapGemma4VisionLiteLLM
+      UnslothGemma4Vision
+    ]
   }
-  retry_policy Simple
+}
+
+client<llm> LocalVision {
+  provider fallback
+  options {
+    strategy [
+      LlamaSwapGemma4VisionLiteLLM
+      UnslothGemma4Vision
+    ]
+  }
 }
 
 client<llm> LocalVisionGemma4 {
@@ -151,14 +242,15 @@ client<llm> LocalVisionGemma4 {
   retry_policy Simple
 }
 
+// Back-compat shim for ensembled_extraction.baml (routed to Gemma 4 26B-A4B Vision)
 client<llm> LocalVisionQwen3vl {
-  provider "openai"
+  provider fallback
   options {
-    base_url env.LITELLM_BASE_URL
-    api_key  env.LITELLM_API_KEY
-    model    "local/ocr/gemma-4-26B-A4B-vision"
+    strategy [
+      LlamaSwapGemma4VisionLiteLLM
+      UnslothGemma4Vision
+    ]
   }
-  retry_policy Simple
 }
 
 // ----------------------------------------------------------------------------
@@ -170,14 +262,14 @@ client<llm> TestMock {
   options {
     base_url "http://localhost:0"
     api_key  "test"
-    model    "gpt-4o-mini"
+    model    "gemma-4-e4b"
   }
   retry_policy Simple
 }
 
 // ----------------------------------------------------------------------------
 // PRIMARY — Canonical 3-Tier Fallback Chain
-// AI Studio Gemini -> Vertex AI Gemini -> Unsloth Gemma 4 -> Gemma 4 Light
+// Google AI Ultra / AI Studio Gemini -> Vertex AI Gemini -> Unsloth Gemma 4
 // ----------------------------------------------------------------------------
 
 client<llm> Primary {
@@ -236,6 +328,7 @@ client<llm> BIEPV3ExtractStrong {
   provider fallback
   options {
     strategy [
+      GoogleAIUltraCarbon
       AIStudioGemini35Flash
       VertexGemini35Flash
       UnslothGemma4
@@ -247,7 +340,7 @@ client<llm> BIEPV3Vision {
   provider fallback
   options {
     strategy [
-      AIStudioGemini35Flash
+      GoogleAIUltraNeon
       VertexGemini35Flash
       LlamaSwapGemma4Vision
     ]
@@ -258,7 +351,7 @@ client<llm> MediaIntelPrimary {
   provider fallback
   options {
     strategy [
-      AIStudioGemini35Flash
+      GoogleAIUltraNeon
       VertexGemini35Flash
       UnslothGemma4
     ]
@@ -276,27 +369,31 @@ client<llm> ExtractEn {
     ]
   }
 }
+
 client<llm> ExtractEnStrong {
   provider fallback
   options {
     strategy [
+      GoogleAIUltraCarbon
       AIStudioGemini35Flash
       VertexGemini35Flash
       UnslothGemma4
     ]
   }
 }
+
 client<llm> ArtworkAnalyzer {
   provider fallback
   options {
     strategy [
-      AIStudioGemini35Flash
+      GoogleAIUltraNeon
       VertexGemini35Flash
       LlamaSwapGemma4Vision
       UnslothGemma4
     ]
   }
 }
+
 client<llm> CelticContentFallback {
   provider fallback
   options {
@@ -307,16 +404,19 @@ client<llm> CelticContentFallback {
     ]
   }
 }
+
 client<llm> ClaudeHaiku {
   provider fallback
   options {
     strategy [
+      AIStudioGemini35FlashLite
       AIStudioGemini35Flash
       VertexGemini35Flash
       UnslothGemma4Light
     ]
   }
 }
+
 client<llm> Extractor {
   provider fallback
   options {
@@ -327,36 +427,43 @@ client<llm> Extractor {
     ]
   }
 }
+
 client<llm> ExtractorFast {
   provider fallback
   options {
     strategy [
+      AIStudioGemini35FlashLite
       AIStudioGemini35Flash
       VertexGemini35Flash
       UnslothGemma4Light
     ]
   }
 }
+
 client<llm> FastAnalyzer {
   provider fallback
   options {
     strategy [
+      AIStudioGemini35FlashLite
       AIStudioGemini35Flash
       VertexGemini35Flash
       UnslothGemma4Light
     ]
   }
 }
+
 client<llm> FastExtraction {
   provider fallback
   options {
     strategy [
+      AIStudioGemini35FlashLite
       AIStudioGemini35Flash
       VertexGemini35Flash
       UnslothGemma4Light
     ]
   }
 }
+
 client<llm> Gemini2FlashAlias {
   provider fallback
   options {
@@ -367,6 +474,7 @@ client<llm> Gemini2FlashAlias {
     ]
   }
 }
+
 client<llm> LiteLLM {
   provider fallback
   options {
@@ -377,6 +485,7 @@ client<llm> LiteLLM {
     ]
   }
 }
+
 client<llm> OideachaisDefault {
   provider fallback
   options {
@@ -387,11 +496,12 @@ client<llm> OideachaisDefault {
     ]
   }
 }
+
 client<llm> VisionExtractor {
   provider fallback
   options {
     strategy [
-      AIStudioGemini35Flash
+      GoogleAIUltraNeon
       VertexGemini35Flash
       LlamaSwapGemma4Vision
     ]
@@ -409,10 +519,12 @@ client<llm> MiniMaxPrimary {
     ]
   }
 }
+
 client<llm> MiniMaxPrimaryStrong {
   provider fallback
   options {
     strategy [
+      GoogleAIUltraCarbon
       AIStudioGemini35Flash
       VertexGemini35Flash
       UnslothGemma4

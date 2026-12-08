@@ -29,19 +29,45 @@ from __future__ import annotations
 # every legacy import path resolves transparently.
 from dlt_sources.destinations import (  # noqa: F401
     DESTINATIONS,
+    DESTINATION_CHOICES,
     DUCKLAKE_NAMESPACE,
+    LEGACY_DUCKLAKE_NAMESPACE_ALIASES,
+    OPTIONAL_ENV_VARS,
     QUADRANT_METADATA_SCHEMAS,
+    QUADRANT_TO_DUCKLAKE_KEY,
+    REQUIRED_ENV_VARS,
+    DestinationChoice,
     named_destinations,
+    resolve_ducklake_destination_switch,
+    validate_credentials,
 )
+from dlt_sources.destinations import _common as _common  # noqa: F401
 from dlt_sources.destinations import _common as _common_shim  # noqa: F401
+from dlt_sources.destinations import ducklake as ducklake  # noqa: F401
 from dlt_sources.destinations import ducklake as _ducklake_shim  # noqa: F401
+from dlt_sources.destinations import filesystem as filesystem  # noqa: F401
 from dlt_sources.destinations import filesystem as _filesystem_shim  # noqa: F401
+from dlt_sources.destinations import iceberg as iceberg  # noqa: F401
 from dlt_sources.destinations import iceberg as _iceberg_shim  # noqa: F401
+from dlt_sources.destinations import motherduck as motherduck  # noqa: F401
 from dlt_sources.destinations import motherduck as _motherduck_shim  # noqa: F401
 
 __all__ = [
     "DESTINATIONS",
+    "DESTINATION_CHOICES",
     "DUCKLAKE_NAMESPACE",
+    "LEGACY_DUCKLAKE_NAMESPACE_ALIASES",
+    "OPTIONAL_ENV_VARS",
     "QUADRANT_METADATA_SCHEMAS",
+    "QUADRANT_TO_DUCKLAKE_KEY",
+    "REQUIRED_ENV_VARS",
+    "DestinationChoice",
+    "_common",
+    "ducklake",
+    "filesystem",
+    "iceberg",
+    "motherduck",
     "named_destinations",
+    "resolve_ducklake_destination_switch",
+    "validate_credentials",
 ]

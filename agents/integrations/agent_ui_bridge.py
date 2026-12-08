@@ -26,6 +26,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
 
 # Lazy imports — Google ADK + ag-ui-adk are optional at type-check time
 try:
@@ -62,7 +64,7 @@ def make_planner_agent(
     name: str,
     description: str,
     *,
-    model: str = "minimax",
+    model: str | None = None,
     temperature: float = 0.3,
     max_output_tokens: int = 8192,
     instruction: str = "",
@@ -80,6 +82,12 @@ def make_planner_agent(
             "google-adk is required. Install with `uv add google-adk`."
         )
 
+    resolved_model = (
+        MODEL_REGISTRY.resolve("text_llm", "default")
+        if not model or model in {"minimax", "minimax-m3"}
+        else model
+    )
+
     config = {
         "temperature": temperature,
         "max_output_tokens": max_output_tokens,
@@ -88,7 +96,7 @@ def make_planner_agent(
     return LlmAgent(
         name=name,
         description=description,
-        model=model,
+        model=resolved_model,
         instruction=instruction,
         planner=BuiltInPlanner(
             thinking_config=genai_types.ThinkingConfig(include_thoughts=True),
@@ -145,7 +153,7 @@ def emit_agui_registration_event(
         "type": "ag-ui-agent-registered",
         "name": name,
         "description": agent.description,
-        "model": getattr(agent, "model", "minimax"),
+        "model": getattr(agent, "model", MODEL_REGISTRY.resolve("text_llm", "default")),
         "tools": [t.name for t in (getattr(agent, "tools", []) or []) if hasattr(t, "name")],
     }
 

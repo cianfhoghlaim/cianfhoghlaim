@@ -1,65 +1,31 @@
 """MotherDuck Dives for the Cianfhoghlaim lakehouse.
 
-The canonical BIEP v1 4-Dive registry is exposed here as
-``BIEP_DIVES``. Each Dive is a :class:`DiveSpec` dataclass that the
-MotherDuck ``save_dive`` MCP tool pushes to the workspace at
-``md:cianfhoghlaim`` (see :mod:`motherduck.dives.lc_syllabus_topics`).
-
-New Dives can be added by importing the DiveSpec from its module and
-appending the constant to ``BIEP_DIVES``. The
-:meth:`DiveRegistry.save_all` method iterates the registry and
-returns the count of Dives successfully serialised.
+Dynamically discovers and registers all active BIEP Dive modules under
+`motherduck/dives/` (cleanly deduplicating v1 stubs against their v2/v3
+successors), exposes the canonical `BIEP_DIVES`, `ALL_DIVES`, `DiveSpec`,
+`DiveRegistry`, and `save_dive` surfaces, and implements real artifact export
+to `stedding/motherduck_dives/` (or a configured `output_dir`) plus optional
+MotherDuck SQL sync in `DiveRegistry.save_all()`.
 """
 from __future__ import annotations
 
+import importlib
+import json
 import logging
+import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger("motherduck.dives")
 
-# Re-export the canonical BIEP v1 4 Dives (one per jurisdiction stage):
-#   1. lc_syllabus_topics    — topic frequency per LC subject per year
-#   2. lc_exam_difficulty    — average marks per question per paper
-#   3. lc_marking_complexity — descriptor word count per marking scheme
-#   4. gov_circulars_archive — gov.ie circulars + syllabus links
-from .lc_syllabus_topics import LC_SYLLABUS_TOPICS_DIVE
-from .lc_exam_difficulty import LC_EXAM_DIFFICULTY_DIVE
-from .lc_marking_complexity import LC_MARKING_COMPLEXITY_DIVE
-from .gov_circulars_archive import GOV_CIRCULARS_ARCHIVE_DIVE
-
-# Optional v3 successor Dives (BIEP v3 jurisdiction coverage).
-# These are exported but NOT in the canonical BIEP_DIVES tuple until
-# the v3 MotherDuck compute is provisioned (per
-# openspec/changes/2026-08-12-biep-v3-motherduck-flights-v1/).
-try:  # pragma: no cover — v3 optional
-    from .ireland_lc_syllabus_topics import IRELAND_LC_SYLLABUS_TOPICS_DIVE
-    _V3_DIVES = (IRELAND_LC_SYLLABUS_TOPICS_DIVE,)
-except ImportError:
-    _V3_DIVES = ()
-
-# The canonical BIEP v1 4-Dive registry.
-BIEP_DIVES: tuple["DiveSpec", ...] = (
-    LC_SYLLABUS_TOPICS_DIVE,
-    LC_EXAM_DIFFICULTY_DIVE,
-    LC_MARKING_COMPLEXITY_DIVE,
-    GOV_CIRCULARS_ARCHIVE_DIVE,
-)
-
-# All known Dives (v1 + v3 successors).
-ALL_DIVES: tuple["DiveSpec", ...] = BIEP_DIVES + _V3_DIVES
+_DIVES_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _DIVES_DIR.parents[1]
 
 
 @dataclass
 class DiveSpec:
-    """Minimal MotherDuck Dive spec (also re-defined here for back-compat).
-
-    Sub-package Dive files (e.g. ``lc_syllabus_topics.py``) declare
-    their own ``DiveSpec`` dataclass; this module-level class is the
-    one referenced by ``DiveRegistry``. The structural shape
-    (``name/description/sql/charts/filters``) matches every
-    per-Dive module.
-    """
+    """Canonical MotherDuck Dive specification."""
 
     name: str
     description: str
@@ -68,54 +34,322 @@ class DiveSpec:
     filters: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialise to a JSON-friendly dict (for ``save_dive`` MCP tool)."""
+        """Serialise to a JSON-friendly dict (for `save_dive` MCP / file export)."""
         return {
             "name": self.name,
             "description": self.description,
             "sql": self.sql,
-            "charts": self.charts,
-            "filters": self.filters,
+            "charts": list(self.charts),
+            "filters": list(self.filters),
         }
 
 
+_SAVED_DIVES_BUFFER: dict[str, DiveSpec] = {}
+
+
+def save_dive(
+    name: str,
+    sql: str,
+    description: str = "",
+    charts: list[dict[str, Any]] | None = None,
+    filters: list[dict[str, Any]] | None = None,
+) -> DiveSpec:
+    """Helper invoked by lightweight `build_*_dive()` modules to register a Dive."""
+    spec = DiveSpec(
+        name=name.strip(),
+        description=description.strip() or f"MotherDuck Dive: {name.strip()}",
+        sql=sql.strip(),
+        charts=list(charts or []),
+        filters=list(filters or []),
+    )
+    _SAVED_DIVES_BUFFER[spec.name] = spec
+    return spec
+
+
+# Canonical BIEP v1 4 Dives (explicitly re-exported for backward compatibility)
+from .gov_circulars_archive import GOV_CIRCULARS_ARCHIVE_DIVE  # noqa: E402
+from .lc_exam_difficulty import LC_EXAM_DIFFICULTY_DIVE  # noqa: E402
+from .lc_marking_complexity import LC_MARKING_COMPLEXITY_DIVE  # noqa: E402
+from .lc_syllabus_topics import LC_SYLLABUS_TOPICS_DIVE  # noqa: E402
+
+# Legacy v1 stub module stems superseded by richer v2/v3 DiveSpec modules
+_SUPERSEDED_V1_MODULES: frozenset[str] = frozenset(
+    {
+        "en_curriculum_dive",  # superseded by england_gcse_* & england_a_level_*
+        "guernsey_curriculum_dive",  # superseded by guernsey_curriculum_dive_v2
+        "isle_of_man_curriculum_dive",  # superseded by isle_of_man_curriculum_dive_v2
+        "jersey_curriculum_dive",  # superseded by jersey_curriculum_dive_v2
+        "ni_curriculum_dive",  # superseded by northern_ireland_exam_paper_dive
+        "sct_curriculum_dive",  # superseded by scotland_curriculum_dive
+        "wls_curriculum_dive",  # superseded by wales_curriculum_dive
+    }
+)
+
+
+def _coerce_dive_spec(obj: Any, fallback_name: str = "") -> DiveSpec | None:
+    if isinstance(obj, DiveSpec):
+        return obj
+    if hasattr(obj, "name") and hasattr(obj, "sql"):
+        return DiveSpec(
+            name=str(getattr(obj, "name")),
+            description=str(getattr(obj, "description", "")),
+            sql=str(getattr(obj, "sql")),
+            charts=list(getattr(obj, "charts", []) or []),
+            filters=list(getattr(obj, "filters", []) or []),
+        )
+    if isinstance(obj, dict) and ("sql" in obj or "query" in obj):
+        name = str(obj.get("name") or fallback_name)
+        if not name:
+            return None
+        return DiveSpec(
+            name=name,
+            description=str(obj.get("description", "")),
+            sql=str(obj.get("sql") or obj.get("query") or ""),
+            charts=list(obj.get("charts", []) or []),
+            filters=list(obj.get("filters", []) or []),
+        )
+    return None
+
+
+def _discover_all_dives() -> tuple[DiveSpec, ...]:
+    """Dynamically import all active Dive modules under `motherduck/dives/` and deduplicate."""
+    by_name: dict[str, DiveSpec] = {}
+
+    # Seed with the 4 canonical BIEP v1 Dives first so ordering starts predictably.
+    for core in (
+        LC_SYLLABUS_TOPICS_DIVE,
+        LC_EXAM_DIFFICULTY_DIVE,
+        LC_MARKING_COMPLEXITY_DIVE,
+        GOV_CIRCULARS_ARCHIVE_DIVE,
+    ):
+        coerced = _coerce_dive_spec(core)
+        if coerced is not None:
+            by_name[coerced.name] = coerced
+
+    # Sort so v2/v3 modules run after v1 modules and win any name collision.
+    module_paths = sorted(
+        p
+        for p in _DIVES_DIR.glob("*.py")
+        if p.name != "__init__.py" and not p.stem.startswith("_")
+    )
+
+    for py_path in module_paths:
+        stem = py_path.stem
+        if stem in _SUPERSEDED_V1_MODULES:
+            continue
+        try:
+            mod = importlib.import_module(f"{__name__}.{stem}")
+        except Exception as exc:  # pragma: no cover
+            logger.warning("dive_module_import_failed: %s — %s", stem, exc)
+            continue
+
+        found_in_module = False
+
+        # 1. Explicit `*_DIVE` DiveSpec instances
+        for attr_name, val in vars(mod).items():
+            if attr_name.endswith("_DIVE"):
+                spec = _coerce_dive_spec(val, fallback_name=stem)
+                if spec is not None and spec.sql.strip():
+                    by_name[spec.name] = spec
+                    found_in_module = True
+
+        if found_in_module:
+            continue
+
+        # 2. `get_dive_definition()` factory
+        get_def = getattr(mod, "get_dive_definition", None)
+        if callable(get_def):
+            try:
+                spec = _coerce_dive_spec(get_def(), fallback_name=stem)
+                if spec is not None and spec.sql.strip():
+                    by_name[spec.name] = spec
+                    continue
+            except Exception as exc:
+                logger.warning("dive_get_definition_failed: %s — %s", stem, exc)
+
+        # 3. `build_*_dive()` builders (either returning SQL string or calling `save_dive`)
+        builder_fns = [
+            val
+            for name, val in vars(mod).items()
+            if callable(val) and name.startswith("build_") and name.endswith("_dive")
+        ]
+        for fn in builder_fns:
+            before_keys = set(_SAVED_DIVES_BUFFER.keys())
+            try:
+                res = fn()
+            except TypeError:
+                continue
+            except Exception as exc:
+                logger.warning("dive_builder_failed: %s.%s — %s", stem, fn.__name__, exc)
+                continue
+
+            new_keys = set(_SAVED_DIVES_BUFFER.keys()) - before_keys
+            if new_keys:
+                for k in new_keys:
+                    spec = _SAVED_DIVES_BUFFER[k]
+                    if hasattr(mod, "DIVE_DESCRIPTION") and getattr(mod, "DIVE_DESCRIPTION"):
+                        spec.description = str(getattr(mod, "DIVE_DESCRIPTION"))
+                    by_name[spec.name] = spec
+                found_in_module = True
+            elif isinstance(res, str) and res.strip():
+                dive_name = str(getattr(mod, "DIVE_NAME", stem))
+                dive_desc = str(
+                    getattr(mod, "DIVE_DESCRIPTION", "")
+                    or (mod.__doc__ or "").strip().splitlines()[0]
+                    if (mod.__doc__ or "").strip()
+                    else f"MotherDuck Dive: {dive_name}"
+                )
+                kpi_charts: list[dict[str, Any]] = []
+                for k_attr, k_val in vars(mod).items():
+                    if k_attr.endswith("_KPI_QUERIES") and isinstance(k_val, dict):
+                        for kpi_name, kpi_sql in k_val.items():
+                            kpi_charts.append(
+                                {"id": str(kpi_name), "type": "table", "sql": str(kpi_sql).strip()}
+                            )
+                by_name[dive_name] = DiveSpec(
+                    name=dive_name,
+                    description=dive_desc,
+                    sql=res.strip(),
+                    charts=kpi_charts,
+                )
+                found_in_module = True
+
+    return tuple(by_name.values())
+
+
+ALL_DIVES: tuple[DiveSpec, ...] = _discover_all_dives()
+BIEP_DIVES: tuple[DiveSpec, ...] = ALL_DIVES
+
+
 class DiveRegistry:
-    """Aggregate registry of all BIEP Dives.
+    """Aggregate registry of all active BIEP Dives with file export & optional MotherDuck sync."""
 
-    Use :meth:`save_all` to iterate the registry and serialise each
-    Dive to JSON. In production, the returned payload is consumed by
-    the MotherDuck ``save_dive`` MCP tool via the
-    ``mcp-server-motherduck`` server. In dev / CI environments where
-    no MotherDuck token is available, :meth:`save_all` still returns
-    the count of Dives successfully serialised (it does not raise on
-    auth errors).
-    """
-
-    def __init__(self, dives: tuple[DiveSpec, ...] | None = None) -> None:
+    def __init__(
+        self,
+        dives: tuple[DiveSpec, ...] | None = None,
+        output_dir: Path | str | None = None,
+    ) -> None:
         self.dives: tuple[DiveSpec, ...] = dives if dives is not None else BIEP_DIVES
+        default_out = os.getenv(
+            "CIANFHOGHLAIM_DIVES_OUTPUT_DIR",
+            str(_REPO_ROOT / "stedding" / "motherduck_dives"),
+        )
+        self.output_dir: Path = Path(output_dir) if output_dir is not None else Path(default_out)
 
-    def save_all(self) -> int:
-        """Serialise every registered Dive to JSON.
+    def save_all(
+        self,
+        output_dir: Path | str | None = None,
+        *,
+        sync_motherduck: bool | None = None,
+    ) -> int:
+        """Export every registered Dive to disk (`.dive.json` + `.sql` + manifest) and optionally sync to MotherDuck."""
+        target_dir = Path(output_dir) if output_dir is not None else self.output_dir
+        target_dir.mkdir(parents=True, exist_ok=True)
 
-        Returns the count of Dives successfully serialised. In CI
-        environments without MotherDuck credentials, the JSON payload
-        is still produced (to stdout via :meth:`save_dive_definition`)
-        so callers can verify the registry shape without network I/O.
-        """
         saved = 0
+        manifest_entries: list[dict[str, Any]] = []
+
         for dive in self.dives:
             try:
                 payload = dive.to_dict()
-                logger.info("dive_serialised: %s (%d charts, %d filters)",
-                            payload["name"], len(payload["charts"]),
-                            len(payload["filters"]))
+                safe_slug = "".join(
+                    ch if (ch.isalnum() or ch in ("_", "-")) else "_"
+                    for ch in payload["name"]
+                ).strip("_") or f"dive_{saved}"
+
+                json_path = target_dir / f"{safe_slug}.dive.json"
+                sql_path = target_dir / f"{safe_slug}.sql"
+
+                json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+                sql_path.write_text(str(payload["sql"]).rstrip() + "\n", encoding="utf-8")
+
+                manifest_entries.append(
+                    {
+                        "name": payload["name"],
+                        "description": payload["description"],
+                        "json_file": json_path.name,
+                        "sql_file": sql_path.name,
+                        "chart_count": len(payload["charts"]),
+                        "filter_count": len(payload["filters"]),
+                    }
+                )
+                logger.info(
+                    "dive_exported: %s -> %s (%d charts, %d filters)",
+                    payload["name"],
+                    json_path,
+                    len(payload["charts"]),
+                    len(payload["filters"]),
+                )
                 saved += 1
-            except Exception as e:  # pragma: no cover
-                logger.warning("dive_serialise_failed: %s — %s", dive.name, e)
+            except Exception as exc:  # pragma: no cover
+                logger.warning("dive_export_failed: %s — %s", getattr(dive, "name", "?"), exc)
+
+        manifest_path = target_dir / "dives_manifest.json"
+        manifest_path.write_text(
+            json.dumps(
+                {
+                    "total_dives": saved,
+                    "output_dir": str(target_dir),
+                    "dives": manifest_entries,
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        should_sync = (
+            sync_motherduck
+            if sync_motherduck is not None
+            else os.getenv("MOTHERDUCK_SYNC_ON_SAVE", "").lower() in ("1", "true", "yes")
+        )
+        if should_sync:
+            self._sync_to_motherduck()
+
         return saved
 
+    def _sync_to_motherduck(self) -> int:
+        """Best-effort sync of Dive definitions to `md:cianfhoghlaim` when token is configured."""
+        token = os.getenv("CIANFHOGHLAIM_MOTHERDUCK_TOKEN") or os.getenv("MOTHERDUCK_TOKEN")
+        if not token or token == "fixture-only":
+            logger.info("motherduck_dive_sync_skipped: no live MOTHERDUCK_TOKEN configured")
+            return 0
+        try:
+            import duckdb
+
+            db_uri = os.getenv("CIANFHOGHLAIM_MOTHERDUCK_DB", "md:cianfhoghlaim")
+            con = duckdb.connect(f"{db_uri}?motherduck_token={token}")
+            con.execute("CREATE SCHEMA IF NOT EXISTS dives;")
+            con.execute(
+                """
+                CREATE TABLE IF NOT EXISTS dives.dive_registry (
+                    name VARCHAR PRIMARY KEY,
+                    description VARCHAR,
+                    sql VARCHAR,
+                    payload_json VARCHAR,
+                    updated_at TIMESTAMPTZ DEFAULT now()
+                );
+                """
+            )
+            synced = 0
+            for dive in self.dives:
+                payload = dive.to_dict()
+                con.execute(
+                    """
+                    INSERT OR REPLACE INTO dives.dive_registry (name, description, sql, payload_json, updated_at)
+                    VALUES (?, ?, ?, ?, now());
+                    """,
+                    [payload["name"], payload["description"], payload["sql"], json.dumps(payload)],
+                )
+                synced += 1
+            con.close()
+            return synced
+        except Exception as exc:  # pragma: no cover
+            logger.warning("motherduck_dive_sync_failed: %s", exc)
+            return 0
+
     def to_json(self) -> str:
-        """Return all Dives as a single JSON document (the MotherDuck workspace import payload)."""
-        import json
+        """Return all Dives as a single JSON document."""
         return json.dumps([d.to_dict() for d in self.dives], indent=2)
 
 
@@ -128,4 +362,5 @@ __all__ = [
     "LC_EXAM_DIFFICULTY_DIVE",
     "LC_MARKING_COMPLEXITY_DIVE",
     "LC_SYLLABUS_TOPICS_DIVE",
+    "save_dive",
 ]

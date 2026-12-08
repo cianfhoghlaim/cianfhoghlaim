@@ -247,3 +247,18 @@ def evaluate_ducklake_change_feed(context) -> Iterator[Any]:
 
 # Spelling guard for the lazy-loaded constant name.
 DEFAULT_LOOKBOOK_HOURS = DEFAULT_LOOKBACK_HOURS  # type: ignore[misc]
+
+try:
+    from dagster import DefaultSensorStatus, SensorEvaluationContext, sensor
+
+    @sensor(
+        name="ducklake_change_feed_sensor",
+        description="Polls ducklake_table_changes() every 5 minutes and triggers downstream cognify/syllabus refreshes.",
+        minimum_interval_seconds=POLL_INTERVAL_SECONDS,
+        default_status=DefaultSensorStatus.STOPPED,
+    )
+    def ducklake_change_feed_sensor(context: SensorEvaluationContext):
+        yield from evaluate_ducklake_change_feed(context)
+
+except ImportError:
+    ducklake_change_feed_sensor = None  # type: ignore[assignment]

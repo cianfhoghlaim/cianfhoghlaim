@@ -20,15 +20,15 @@ lightrag:
   # LLM configuration via LiteLLM
   llm:
     provider: litellm
-    model: ${LLM_MODEL:-gpt-4o-mini}
+    model: ${LLM_MODEL:-gemini-3.5-flash-aistudio}
     temperature: 0.0
     max_tokens: 4096
     timeout: ${LLM_TIMEOUT:-120}
 
   # Embedding configuration
   embedding:
-    model: ${EMBEDDING_MODEL:-text-embedding-3-small}
-    batch_size: 100  # Per CLAUDE.md requirements
+    model: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+    batch_size: 100  # Per GEMINI.md requirements
 
   # Chunking configuration
   chunking:

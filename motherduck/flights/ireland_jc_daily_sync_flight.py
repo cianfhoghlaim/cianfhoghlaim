@@ -7,7 +7,7 @@ Daily Python job that:
 1. Runs `mise run biep:v3:m2` to re-extract the 88 Ireland JC cohorts
    (36 specs + 16 short courses + 36 CBAs).
 2. Runs the 88 per-cohort CocoIndex v1 Apps to re-embed the
-   `cianhoghlaim.ireland.junior_cycle.<cohort>.<lang>_chunks`
+   `cianfhoghlaim.ireland.junior_cycle.<cohort>.<lang>_chunks`
    LanceDB tables.
 3. Writes a status row to
    `md:cianfhoghlaim.education.ireland._audit.daily_sync_status`.

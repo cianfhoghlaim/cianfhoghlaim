@@ -1,38 +1,40 @@
-# gcp-gemini-vertex — GCP Vertex AI Gemini 3.5 Flash mirror stack
+# gcp-gemini-vertex — GCP Vertex AI Gemini 4 & Gemini 3.5 Mirror Stack
 
-> **Phase 3** of the Cianfhoghlaim v5 refactor umbrella.
+> Mirrors the `cloud/terraform/modules/cloudrun_service/` pattern as a
+> 6-file Gold-Standard Docker Compose stack that runs locally on `bunchloch`
+> and via Komodo GitOps.
 >
-> Mirrors the `cloud/terraform/modules/cloudrun_service/` pattern from
-> the gemini_hackathon GCP-first IaC refactor (`2026-08-30-gcp-first-iac-refactor-v1`)
-> as a Docker Compose stack that runs locally + on bunchloch.
->
-> **Opensource counterpart:** `unsloth-studio` Gemma 4 (stays canonical
-> for local dev).
+> **Open-weights counterpart:** `gcp-gemma-unsloth` / local Unsloth Studio
+> **Gemma 4** (`gemma-4-26b-a4b` MoE & `gemma-4-e4b` multimodal).
 
 ## What this stack provides
 
-- **Vertex AI Express** mode for Gemini 3.5 Flash (the Tier 1 Google
-  fallback in the v5 model priority change).
-- **AI Studio** fallback for when Vertex credentials are missing.
-- **Stackdriver AI Agent ADK instrumentation** — the OTLP exporter
-  to the unified Telemetry API.
-- **Workload Identity Federation** — no JSON keys needed in the
-  container; the service account is bound at the GCP project level.
+- **Vertex AI Gemini 4 & Gemini 3.5** tier (`gemini-4-carbon`, `gemini-4-neon`,
+  `gemini-4-flash`, and `gemini-3.5-flash`) with regional EU data residency
+  (`europe-west1` / `us-central1`).
+- **Google AI Studio (`google-genai` 3.x)** primary / fallback routing via
+  `cianfhoghlaim.model_registry`.
+- **OpenTelemetry GenAI & Google ADK 2.16+ instrumentation** — exports spans to
+  Langfuse, Pydantic Logfire, and Google Cloud Trace.
+- **Workload Identity Federation** — zero static JSON service-account keys when
+  running on GCP; Locket hydrates Infisical `dev-baile` secrets on `bunchloch` / `arm1-oci`.
 
-## What this stack does NOT do
+## Canonical Model Fallback Chain (`cianfhoghlaim.model_registry`)
 
-- Replace the opensource `unsloth-studio` Gemma 4 path (that stays
-  canonical for local dev on bunchloch).
-- Replace the BIEP text-extraction chokepoint (which still routes
-  through `minimax-m3` via `BIEPV3Extract`).
+1. **Gemini API (Google AI Studio)** — Gemini 4 Carbon / Neon / Flash (`gemini-4-carbon-aistudio`, `gemini-4-neon-aistudio`, `gemini-3.5-flash-aistudio`)
+2. **Vertex AI Gemini (`gcp-gemini-vertex`)** — Managed enterprise quota & regional residency
+3. **Local Unsloth Studio Gemma 4 (`gcp-gemma-unsloth`)** — Sovereign open-weights fallback (`gemma-4-26b-a4b` 26B-A4B MoE & `gemma-4-e4b` multimodal)
 
 ## Deployment
 
 ```bash
-# Local dev (via the opensource stack)
-docker compose up -d
+# Validate Compose + Locket sidecar
+docker compose -f compose.yaml -f sidecar.yaml --env-file .env.example config -q
 
-# GCP deploy (via Komodo)
+# Local dev
+docker compose --env-file .env.example up -d
+
+# Production deploy via Komodo
 mise run stack:gcp-gemini-vertex
 ```
 
@@ -40,16 +42,15 @@ mise run stack:gcp-gemini-vertex
 
 | File | Purpose |
 |---|---|
-| `compose.yaml` | Base compose file (Vertex AI client + OTLP exporter) |
-| `sidecar.yaml` | Locket shim (infisical provider for secrets) |
-| `secrets.env` | Locket template (Google Cloud service-account URI + API key) |
-| `pangolin.yaml` | Pangolin labels (private resource — Vertex AI client is internal) |
+| `compose.yaml` | Base compose file (Vertex AI Gemini client + OTLP telemetry env) |
+| `sidecar.yaml` | Locket shim (Infisical `dev-baile` secret injection) |
+| `secrets.env` | Locket template (GCP Workload Identity / Gemini API credentials) |
+| `pangolin.yaml` | Pangolin labels (private resource) |
 | `blueprint.yaml` | Pangolin routing blueprint |
 | `.env.example` | Non-secret defaults for local development |
 
 ## See also
 
-- `openspec/changes/2026-08-31-gcp-mirror-stacks-v1/proposal.md`
-- `openspec/changes/2026-08-31-cianfhoghlaim-v5-opencode-model-priority-v1/proposal.md`
-- `gemini_hackathon/cloud/terraform/modules/cloudrun_service/`
-- `gemini_hackathon/cloud/terraform/cloud_run.tf`
+- `.agents/skills/antigravity-sdk/SKILL.md` — Google Antigravity SDK, `google-genai` 3.x, ADK 2.16+, and Gemma 4
+- `bonneagar/stacks/gcp-gemma-unsloth/README.md` — Open-weights Gemma 4 Unsloth Studio mirror stack
+- `bonneagar/stacks/adk-web/README.md` — Self-hosted Google DeepMind ADK Web Studio (`:8020`)

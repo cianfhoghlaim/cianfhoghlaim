@@ -1,37 +1,27 @@
 /**
- * router — the TanStack Start route registry.
- *
- * Phase 2 ADDS:
- * - 8 realm routes (`/realm/<subject>`) — the per-subject realm
- *   pages with the 2.5D PixiJS background + Convex quest list
- * - `/student/$id/mastery` — the cross-subject mastery dashboard
- *
- * The router is intentionally additive — existing routes are
- * preserved unchanged.
- *
- * The 9 routes are defined via `createFileRoute(...)` in their
- * respective files; the registry below re-exports the `Route`
- * constants for the route-tree wiring.
+ * router — the TanStack Router / Start route registry for Tuatha UI.
  */
 
-import { Route as MathematicsRoute } from "./routes/realm/mathematics";
+import {
+  Outlet,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Link,
+} from "@tanstack/react-router";
+
+import { Route as AnchorRoute } from "./routes/anchor/[date]";
+import { Route as CredentialRoute } from "./routes/credential/[badge_id]";
 import { Route as AppliedMathematicsRoute } from "./routes/realm/applied_mathematics";
 import { Route as ChemistryRoute } from "./routes/realm/chemistry";
-import { Route as GeographyRoute } from "./routes/realm/geography";
-import { Route as HistoryRoute } from "./routes/realm/history";
+import { Route as ComputerScienceRoute } from "./routes/realm/computer_science";
 import { Route as EnglishRoute } from "./routes/realm/english";
 import { Route as GaeilgeRoute } from "./routes/realm/gaeilge";
-import { Route as ComputerScienceRoute } from "./routes/realm/computer_science";
+import { Route as GeographyRoute } from "./routes/realm/geography";
+import { Route as HistoryRoute } from "./routes/realm/history";
+import { Route as MathematicsRoute } from "./routes/realm/mathematics";
 import { Route as StudentMasteryRoute } from "./routes/student/[id]/mastery";
-import { Route as CredentialRoute } from "./routes/credential/[badge_id]";
 
-/**
- * The 9 new Phase 2 routes + the Phase 5 credential verification
- * route. The consuming router file (or the generated
- * `routeTree.gen.ts` produced by the TanStack Router CLI from the
- * file-based convention) imports these and adds them to the route
- * tree.
- */
 export const phase2Routes = [
   MathematicsRoute,
   AppliedMathematicsRoute,
@@ -44,3 +34,77 @@ export const phase2Routes = [
   StudentMasteryRoute,
   CredentialRoute,
 ] as const;
+
+const rootRoute = createRootRoute({
+  component: () => (
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <Outlet />
+    </div>
+  ),
+});
+
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  component: () => (
+    <main className="mx-auto max-w-4xl p-8">
+      <h1 className="text-3xl font-bold">Túatha — Formative Assessment MMO</h1>
+      <p className="mt-2 text-slate-300">
+        Select a subject realm to launch the 2.5D PixiJS assessment canvas:
+      </p>
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          "mathematics",
+          "applied_mathematics",
+          "chemistry",
+          "geography",
+          "history",
+          "english",
+          "gaeilge",
+          "computer_science",
+        ].map((slug) => (
+          <li key={slug}>
+            <Link
+              to={`/realm/${slug}` as never}
+              className="block rounded-lg border border-slate-800 bg-slate-900 p-3 text-sm capitalize hover:border-indigo-500"
+            >
+              {slug.replace(/_/g, " ")}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  ),
+});
+
+function bindToRoot(
+  route: { update: (opts: { getParentRoute: () => typeof rootRoute; path: string }) => unknown },
+  path: string,
+) {
+  return route.update({
+    getParentRoute: () => rootRoute,
+    path,
+  });
+}
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  bindToRoot(MathematicsRoute as never, "/realm/mathematics") as never,
+  bindToRoot(AppliedMathematicsRoute as never, "/realm/applied_mathematics") as never,
+  bindToRoot(ChemistryRoute as never, "/realm/chemistry") as never,
+  bindToRoot(GeographyRoute as never, "/realm/geography") as never,
+  bindToRoot(HistoryRoute as never, "/realm/history") as never,
+  bindToRoot(EnglishRoute as never, "/realm/english") as never,
+  bindToRoot(GaeilgeRoute as never, "/realm/gaeilge") as never,
+  bindToRoot(ComputerScienceRoute as never, "/realm/computer_science") as never,
+  bindToRoot(StudentMasteryRoute as never, "/student/$id/mastery") as never,
+  bindToRoot(CredentialRoute as never, "/credential/$badge_id") as never,
+  bindToRoot(AnchorRoute as never, "/anchor/$date") as never,
+]);
+
+export function getRouter() {
+  return createRouter({
+    routeTree,
+    scrollRestoration: true,
+  });
+}

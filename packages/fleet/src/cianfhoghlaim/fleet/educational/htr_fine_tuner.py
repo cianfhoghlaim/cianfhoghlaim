@@ -1,4 +1,4 @@
-"""HTR-FineTuner — fine-tunes Gemma 4 4B / Qwen3-VL-8B on Dúchas transcriptions.
+"""HTR-FineTuner — fine-tunes Gemma 4 26B-A4B / E4B on Dúchas transcriptions.
 
 Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.
 Triggers QLoRA / LoRA fine-tuning via Unsloth + Modal H100. Outputs
@@ -20,16 +20,16 @@ config = TuathaConfig.from_env()
 
 htr_fine_tuner_agent = LlmAgent(
     name="htr_fine_tuner_agent",
-    model=config.litellm.resolve_model("text_llm", "coding"),
+    model=config.litellm.resolve_model("text_llm", "strong"),
     description=(
         "HTR-FineTuner triggers local (M4 Max) or cloud (Modal H100) fine-tuning "
-        "of Gemma 4 4B / Qwen3-VL-8B on the Dúchas transcriptions dataset. "
+        "of Gemma 4 (26B-A4B / E4B) on the Dúchas transcriptions dataset. "
         "Outputs adapters to HuggingFace Hub for Unsloth Studio loading."
     ),
     instruction=(
         "You are the HTR-FineTuner agent. When the user wants to fine-tune a model on "
         "Dúchas.ie manuscript transcriptions, invoke htr_finetune_unsloth_local.py with:\n"
-        "1. base_model='unsloth/gemma-4-E2B-it-GGUF' (default) OR 'unsloth/Qwen3-VL-8B-Instruct-GGUF'\n"
+        "1. base_model='unsloth/gemma-4-26B-A4B-it' (default) OR 'unsloth/gemma-4-E4B-it'\n"
         "2. dataset_path='oideachais.cultural_heritage.cbes'\n"
         "3. lora_r=8 (default fits in M4 Max 48 GB)\n"
         "4. epochs=3 (default)\n"
@@ -41,7 +41,7 @@ htr_fine_tuner_agent = LlmAgent(
 
 
 async def run_htr_finetune(
-    base_model: str = "unsloth/gemma-4-E2B-it-GGUF",
+    base_model: str = "unsloth/gemma-4-26B-A4B-it",
     dataset_path: str = "oideachais.cultural_heritage.cbes",
     lora_r: int = 8,
     epochs: int = 3,

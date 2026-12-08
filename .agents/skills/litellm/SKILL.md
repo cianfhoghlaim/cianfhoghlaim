@@ -13,9 +13,9 @@ description: Expert assistance for unified LLM access with LiteLLM v1.97 (per-mo
 The bump from v1.91.0 → v1.97.0 is per `2026-08-21-litellm-1.91-to-1.97-and-mcp-oauth-2.0-v1`. Highlights:
 
 - **MCP Gateway GA** (v1.85): the `/v1/mcp` endpoint is now stable. Expose MCP servers through the proxy.
-- **OAuth 2.0 v2** (v1.91): the v2 auth resolver replaces custom auth code. Hermes no longer needs its own `--auth` flag.
+- **OAuth 2.0 v2** (v1.91): the v2 auth resolver replaces custom auth code for Paseo (`agy acp`) and ADK Web consumers.
 - **DCR** (v1.95): Dynamic Client Registration support for MCP-OAuth clients.
-- **Rust `/v1/messages`** (v1.95): the Rust-based endpoint (used by Claude Code + Hermes). Routed via Pangolin `/v1/messages` path.
+- **Rust `/v1/messages`** (v1.95): the Rust-based endpoint (used by Antigravity `agy` + Paseo). Routed via Pangolin `/v1/messages` path.
 - **Tool-result guardrails** (v1.97): safety hooks around MCP tool invocations.
 
 ## 0. Versioning & cosign verification (v1.84.0+)

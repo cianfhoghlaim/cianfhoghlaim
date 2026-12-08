@@ -15,7 +15,7 @@ in sync:
 1. **openspec changes** (71 specs, 14 pending, 303 archived)
 2. **openspec specs** (71 capability specs)
 3. **agent skills** (57 SKILL.md files in `.agents/skills/`)
-4. **MCP servers** (14 servers wired in `opencode.json`)
+4. **MCP servers** (wired in `.gemini/mcp_config.template.json` for Google Antigravity `agy`)
 5. **Dagster assets** (~833 across the 5-layer defs/ tree)
 6. **CCC chunks** (257,957 / 8,845 files via CocoIndex Code)
 7. **Cognee docs** (1,743 .md files / 7 typed clusters)
@@ -35,8 +35,8 @@ explicitly.
 | 1. Path | `mise run sync:paths` | Detect pre-v7 path drift in source files (6 patterns) | `stedding/sync-reports/paths-{date}.md` |
 | 2. Index | `mise run sync:ccc` | Refresh CCC index + append the 20th concept guide | `stedding/sync-reports/ccc-{date}.md` |
 | 3. Graph | `mise run sync:cognee` | Ingest openspec + skills into 3 new Cognee clusters | `stedding/sync-reports/cognee-{date}.md` |
-| 4. Skills | `mise run sync:skills` | Run `lint-skills.sh` + `validate_skill_references.py` | `stedding/sync-reports/skills-{date}.md` |
-| 5. MCP | `mise run sync:mcp` | List all 14 MCP servers from `opencode.json` | `stedding/sync-reports/mcp-{date}.md` |
+| 4. Skills | `mise run sync:skills` | Run `scripts/lint_skills.sh` + `scripts/validate_skill_references.py` | `stedding/sync-reports/skills-{date}.md` |
+| 5. MCP | `mise run sync:mcp` | List all MCP servers from `.gemini/mcp_config.template.json` | `stedding/sync-reports/mcp-{date}.md` |
 | **Orchestrator** | `mise run sync:all` | Runs 1-5 in sequence | `stedding/sync-reports/all-{date}.md` |
 
 Each task writes its report to `stedding/sync-reports/` so the
@@ -79,16 +79,16 @@ implementation.
 ### Loop 3: MCP evolution
 
 ```
-MCP server config changes (in opencode.json)
+MCP server config changes (in .gemini/mcp_config.template.json)
   → sync:mcp detects the new server
   → Validates the server is reachable + responds to a healthcheck
   → Adds the server to the Cognee agent_skills cluster
   → The deployment control panel shows the new server
 ```
 
-**Growth trigger:** When `opencode.json` is modified with a new MCP
+**Growth trigger:** When `.gemini/mcp_config.template.json` is modified with a new MCP
 server, the loop validates + cognifies it. Over time, the graph
-keeps a complete inventory of all 14+ MCP servers + their health
+keeps a complete inventory of all MCP servers + their health
 state.
 
 ## Quick routing
@@ -100,7 +100,7 @@ state.
 | Check just the skills | `mise run sync:skills` |
 | Read the latest sync report | `cat stedding/sync-reports/all-$(date +%Y-%m-%d).md` |
 | See the canonical sync health | Open `notebooks/24_deployment_control_panel.py` in marimo |
-| Add a new MCP server to the loop | Edit `opencode.json` + run `mise run sync:mcp` |
+| Add a new MCP server to the loop | Edit `.gemini/mcp_config.template.json` + run `mise run sync:mcp` |
 | Add a new openspec change to the loop | `openspec archive <id> --yes` + run `mise run sync:all` |
 | Add a new skill to the loop | Edit `.agents/skills/<slug>/SKILL.md` + run `mise run sync:skills` |
 

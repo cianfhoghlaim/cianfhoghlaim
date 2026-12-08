@@ -170,14 +170,14 @@ def _status_grid(mo, statuses):
     # The MCP server inventory
     from pathlib import Path
     import json as _json
-    mcp_config = Path("opencode.json")
+    mcp_config = Path(".gemini/mcp_config.template.json")
     mcp_servers = {}
     if mcp_config.is_file():
         cfg = _json.loads(mcp_config.read_text())
-        mcp_servers = cfg.get("mcp", {})
+        mcp_servers = cfg.get("mcpServers", {})
 
-    mcp_md = "## 14 MCP Servers\n\n" + "\n".join(
-        f"- **{name}** ({srv.get('type', '?')})"
+    mcp_md = f"## {len(mcp_servers)} Antigravity MCP Servers\n\n" + "\n".join(
+        f"- **{name}** ({'streamable-http' if srv.get('url') else 'stdio'})"
         for name, srv in mcp_servers.items()
         if isinstance(srv, dict)
     )

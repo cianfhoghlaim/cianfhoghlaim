@@ -1,17 +1,14 @@
-// routes/(educator)/index.tsx — the educator route group landing
-// page in the consolidated cianfhoghlaim-nua app.
-//
-// Per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change.
-// Phase 4 ships the NCCE learning-graph showcase + pedagogy
-// overlay + cross-jurisdiction equivalencies into this route
-// group.
+// routes/(educator)/index.tsx — Educator route group landing page.
 
-import * as React from "react";
+import {
+  CurriculumCompare,
+  SubjectCardGrid,
+  type SubjectCardData,
+} from "@cianfhoghlaim/a2ui";
 import { createFileRoute } from "@tanstack/react-router";
+import * as React from "react";
 
-import { SubjectCardGrid, type SubjectCardData } from "@cianfhoghlaim/a2ui";
-
-export const Route = createFileRoute("/(educator)/")({
+export const Route = createFileRoute("/educator/")({
   component: EducatorLandingPage,
 });
 
@@ -54,7 +51,7 @@ const NCCA_LC_SUBJECTS: SubjectCardData[] = [
   {
     slug: "english",
     display_name: "English",
-    display_name_ga: "Bearla",
+    display_name_ga: "Béarla",
     stage: "lc",
     jurisdiction: "ireland",
     ncca_code: "LC-ENGL-LO",
@@ -90,40 +87,73 @@ const NCCA_LC_SUBJECTS: SubjectCardData[] = [
 ];
 
 function EducatorLandingPage(): React.ReactElement {
+  const [selectedSubject, setSelectedSubject] =
+    React.useState<SubjectCardData | null>(null);
+
   return (
     <section className="space-y-6">
       <header>
         <h2 className="text-2xl font-bold text-slate-900">
-          Educator — NCCA syllabus intelligence
+          Educator — NCCA & Cross-Jurisdiction Syllabus Intelligence
         </h2>
         <p className="mt-2 text-slate-600">
-          The NCCA syllabus intelligence surface for educators.
-          Phase 4 ships the NCCE learning-graph showcase + pedagogy
-          overlay + 48 cross-jurisdiction equivalencies. Phase 5
-          broadens the 4 Phase 1 subjects to the 8 NCCA LC subjects
-          + the 6 NCCA-adjacent subjects.
+          Explore NCCA Leaving Certificate learning outcomes, NCCE row × column
+          learning graphs, and cross-jurisdiction equivalencies across Ireland,
+          England, Scotland, Wales, Northern Ireland, and the Crown Dependencies.
         </p>
       </header>
 
       <SubjectCardGrid
         subjects={NCCA_LC_SUBJECTS}
-        onSelect={(slug) => {
-          window.location.href = `/educator/subject/${slug}`;
+        onSelect={(subject) => {
+          setSelectedSubject(subject);
         }}
       />
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-        <h3 className="text-sm font-semibold text-amber-900">
-          Phase 4 — coming soon
-        </h3>
-        <p className="mt-1 text-sm text-amber-800">
-          The NCCE learning-graph showcase (5 NCCE PDFs → row × column
-          graphs + equivalencies + pedagogy overlay) ships in Phase 4.
-          Tracked via
-          <code className="ml-1">2026-09-XX-biep-ncce-showcase-v1</code>
-          (to be authored).
-        </p>
-      </div>
+      <CurriculumCompare
+        componentId="educator-compare"
+        title={
+          selectedSubject
+            ? `Cross-Jurisdiction Alignment: ${selectedSubject.display_name ?? selectedSubject.slug}`
+            : "Cross-Jurisdiction Alignment: Computer Science (NCCA vs NCCE)"
+        }
+        items={[
+          {
+            title: selectedSubject
+              ? `Ireland NCCA Senior Cycle — ${selectedSubject.display_name ?? selectedSubject.slug}`
+              : "Ireland NCCA Leaving Certificate Computer Science",
+            nation: "Ireland",
+            level: "Senior Cycle (HL/OL)",
+            subject: selectedSubject?.display_name ?? "Computer Science",
+            learningOutcomes: [
+              "LO 1.1: Computational thinking, abstraction & algorithmic complexity",
+              "LO 2.4: Data modelling, ethics, and real-world simulation",
+              "LO 3.2: Applied practical coursework project (30% SEC weighting)",
+            ],
+          },
+          {
+            title: selectedSubject
+              ? `UK / Wales / SQA Equivalent — ${selectedSubject.display_name ?? selectedSubject.slug}`
+              : "England GCE A-Level & NCCE Key Stage 5 Computing",
+            nation: "England",
+            level: "GCE A-Level / KS5",
+            subject: selectedSubject?.display_name ?? "Computer Science",
+            learningOutcomes: [
+              "AO1: Demonstrate knowledge of fundamental computing principles",
+              "AO2: Apply computational concepts to problem decomposition",
+              "AO3: Design, program, and evaluate software systems (NEA 20%)",
+            ],
+          },
+        ]}
+        similarities={[
+          "Shared emphasis on algorithmic decomposition and Python data structures",
+          "Substantial practical programming coursework component",
+        ]}
+        differences={[
+          "NCCA embeds 4 Applied Learning Tasks (ALTs) collaboratively across 2 years",
+          "A-Level separates Paper 1 on-screen programming from Paper 2 theory",
+        ]}
+      />
     </section>
   );
 }

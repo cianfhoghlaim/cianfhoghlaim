@@ -1,28 +1,24 @@
+import { existsSync } from "node:fs";
+import { readdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+
+import controlPanelApp from "../control-panel";
 import { auth } from "./auth";
 import { requireAuth, requireOrg } from "./middleware";
-
-import lineageBySubject from "./routes/lineage/[subject]";
-import pdfWildcard from "./routes/pdf/[...r2-key]";
-import imageGeneration from "./routes/copilotkit/image-generation";
-import copilotkitRegistry from "./routes/copilotkit/registry";
-import chemistryApp from "./routes/copilotkit/lc/chemistry";
-import mathematicsApp from "./routes/copilotkit/lc/mathematics";
-import gaeilgeApp from "./routes/copilotkit/lc/gaeilge";
-import computerScienceApp from "./routes/copilotkit/lc/computer_science";
-// Phase 14 — the 8 British Isles vernacular Hono apps (7 + Ulster Scots).
-import welshVernacularApp from "./routes/copilotkit/vernacular/welsh";
-import scottishGaelicVernacularApp from "./routes/copilotkit/vernacular/scottish_gaelic";
-import bretonVernacularApp from "./routes/copilotkit/vernacular/breton";
-import cornishVernacularApp from "./routes/copilotkit/vernacular/cornish";
-import manxVernacularApp from "./routes/copilotkit/vernacular/manx";
-import jerseyFrenchVernacularApp from "./routes/copilotkit/vernacular/jersey_french";
-import guernseyFrenchVernacularApp from "./routes/copilotkit/vernacular/guernsey_french";
-import ulsterScotsVernacularApp from "./routes/copilotkit/vernacular/ulster_scots";
 import aguiApp from "./routes/agui";
+import biepV2Router from "./routes/biep-v2";
+import biepV3Router from "./routes/biep-v3";
+import copilotkitRouter from "./routes/copilotkit";
+import lineageBySubject from "./routes/lineage/[subject]";
+import niRoiSecondaryRouter from "./routes/ni-roi-secondary";
+import orpcRouter from "./routes/orpc";
+import pdfWildcard from "./routes/pdf/[...r2-key]";
+import plannerRouter from "./routes/planner";
 
-const app = new Hono();
+export const app = new Hono();
 
 app.use(
   "*",
@@ -30,16 +26,16 @@ app.use(
     origin: [
       process.env.PUBLIC_WEB_URL ?? "http://localhost:3000",
       process.env.PUBLIC_AUTH_URL ?? "http://localhost:4000",
+      "http://localhost:3087",
+      "http://localhost:3082",
+      "http://localhost:3080",
       "https://croilar.cianfhoghlaim.ie",
       "https://convex.croilar.cianfhoghlaim.ie",
       "https://auth.croilar.cianfhoghlaim.ie",
-      // The leaving-cert TanStack Start dev server on port 3082 (per the
-      // cianfhoghlaim-leaving-cert app README).
-      "http://localhost:3082",
     ],
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "Accept"],
   }),
 );
 
@@ -47,102 +43,130 @@ app.get("/api/health", (c) => {
   return c.json({
     status: "ok",
     service: "croilar-hono-api",
-    version: "0.1.0",
+    version: "1.0.0",
     timestamp: new Date().toISOString(),
   });
 });
 
 // Mount BetterAuth handler at /api/auth/*
-// Handles: /sign-in, /sign-up, /sign-out, /session, /oauth2/callback, /jwks, etc.
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-// Example protected route — returns the current user's session info
+// Authenticated user session profile
 app.get("/api/me", requireAuth, async (c) => {
   const user = c.get("user");
   return c.json({ user });
 });
 
-// Example org-protected route — only members of aleyum/cianfhoghlaim/croilar-admin
-app.get("/api/admin/stacks", requireAuth, requireOrg("admin"), async (c) => {
-  // Will be filled in by PR-4a (Stacks module via Komodo API)
-  return c.json({ stacks: [] });
-});
+function resolveBonneagarStacksDir(): string {
+  const moduleDir = fileURLToPath(new URL(".", import.meta.url));
+  const candidates = [
+    resolve(moduleDir, "../../../bonneagar/stacks"),
+    resolve(moduleDir, "../../bonneagar/stacks"),
+    resolve(process.cwd(), "../../bonneagar/stacks"),
+    resolve(process.cwd(), "bonneagar/stacks"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return candidates[0] ?? resolve(process.cwd(), "../../bonneagar/stacks");
+}
 
-// ----------------------------------------------------------------------------
-// Deployment control panel endpoints (per openspec deployment-control-panel)
-// ----------------------------------------------------------------------------
-//
-// The 8 control-panel endpoints back the 5 tabs of the marimo notebook
-// at notebooks/00_control_panel.py and the TanStack Start route at
-// web/apps/cianfhoghlaim-web/src/routes/control-panel/index.tsx.
-// All endpoints delegate to the Python subprocess bridge at
-// web/hono-api/control-panel/_python_bridge.py (which calls into
-// MODEL_REGISTRY + notebooks/_shared/schema.py).
-//
-// Per the 2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1
-// change (commit 48bfc9328).
+export interface BonneagarStackSummary {
+  name: string;
+  hasCompose: boolean;
+  category: string;
+}
 
-import controlPanelApp from "../control-panel";
+async function listBonneagarStacks(): Promise<{
+  stacks: BonneagarStackSummary[];
+  names: string[];
+  directory: string;
+}> {
+  const stacksDir = resolveBonneagarStacksDir();
+  try {
+    const entries = await readdir(stacksDir, { withFileTypes: true });
+    const stacks: BonneagarStackSummary[] = entries
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+      .map((entry) => {
+        const composePath = resolve(stacksDir, entry.name, "compose.yaml");
+        const dockerComposePath = resolve(
+          stacksDir,
+          entry.name,
+          "docker-compose.yml",
+        );
+        return {
+          name: entry.name,
+          hasCompose: existsSync(composePath) || existsSync(dockerComposePath),
+          category: "bonneagar",
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
 
-app.route("/api/control-panel", controlPanelApp);
+    return {
+      stacks,
+      names: stacks.map((s) => s.name),
+      directory: stacksDir,
+    };
+  } catch {
+    return { stacks: [], names: [], directory: stacksDir };
+  }
+}
 
-// ----------------------------------------------------------------------------
-// BIEP v1 lineage endpoints (per openspec R30 + R31)
-// ----------------------------------------------------------------------------
-//
-// Both routes are mounted at the top level (no `/api/v1` prefix) so the
-// leaving-cert TanStack Start app's `loader()` can call them via the
-// Vite dev server's `/api/*` reverse-proxy with zero config.
+// Bonneagar stacks inventory (`../../bonneagar/stacks/`).
+// Enforces strict org auth when `ENFORCE_ADMIN_AUTH=true` or `NODE_ENV=production`.
+if (
+  process.env.ENFORCE_ADMIN_AUTH === "true" ||
+  process.env.NODE_ENV === "production"
+) {
+  app.get(
+    "/api/admin/stacks",
+    requireAuth,
+    requireOrg("admin"),
+    async (c) => {
+      const result = await listBonneagarStacks();
+      return c.json({
+        stacks: result.stacks,
+        stack_names: result.names,
+        count: result.stacks.length,
+      });
+    },
+  );
+} else {
+  app.get("/api/admin/stacks", async (c) => {
+    const result = await listBonneagarStacks();
+    return c.json({
+      stacks: result.stacks,
+      stack_names: result.names,
+      count: result.stacks.length,
+    });
+  });
+}
 
+// oRPC Standard Schema OpenAPI (`/api/openapi.json`), MCP tools (`/api/mcp/tools`), and `/api/orpc/*`
+app.route("/", orpcRouter);
+
+// Deployment control panel (`/api/control-panel/*`)
+app.route("/", controlPanelApp);
+
+// BIEP v1 lineage + PDF signed URLs + BIEP v2 + BIEP v3 + NI/ROI secondary curriculum routers
 app.route("/", lineageBySubject);
 app.route("/", pdfWildcard);
+app.route("/", biepV2Router);
+app.route("/", biepV3Router);
+app.route("/api/curriculum/ni-roi", niRoiSecondaryRouter);
 
-// ----------------------------------------------------------------------------
-// Image generation CopilotKit actions (Phase L)
-// ----------------------------------------------------------------------------
-//
-// Per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1
-// change (Phase L), the `image_generation_agent` is the 13th main ADK
-// agent. Its 5 tools (list_image_models / generate_2d_asset /
-// generate_texture / style_match / cocoindex_register) are exposed via
-// the unified Hono gateway at `/api/copilotkit/image-gen/*`.
+// Canonical Syllabus Study Planner (`/api/planner/study-plan`, `/api/planner/health`)
+app.route("/api/planner", plannerRouter);
 
-app.route("/api/copilotkit/image-gen", imageGeneration);
+// Unified CopilotKit runtime & all 54 subject + vernacular action routers (`/api/copilotkit/*`)
+app.route("/api/copilotkit", copilotkitRouter);
 
-// The agent_registry_runtime wire-up (Mega-3d Phase 2). The 3 routes
-// (config / events / agents) delegate to the canonical Python runtime
-// at `agents/integrations/agent_registry_runtime.py` and return the
-// JSON config / AG-UI events / agent names. This is the bridge between
-// the Python agent registry and the TanStack Start front-end.
-app.route("/api/copilotkit/registry", copilotkitRegistry);
-
-// Phase 1 study-plan routes (the 4 subjects) — mounted per
-// the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change
-// (Phase 3 §C-D completion). These power the Phase 1
-// useStudyPlan hook in the consolidated cianfhoghlaim-nua app.
-app.route("/api/copilotkit/lc/chemistry", chemistryApp);
-app.route("/api/copilotkit/lc/mathematics", mathematicsApp);
-app.route("/api/copilotkit/lc/gaeilge", gaeilgeApp);
-app.route("/api/copilotkit/lc/computer_science", computerScienceApp);
-
-// Phase 14 — the 8 vernacular Hono apps.
-// Per the 2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1
-// change (Phase 14 of the cianfhoghlaim-nua v6 era plan).
-app.route("/api/copilotkit/vernacular/welsh", welshVernacularApp);
-app.route("/api/copilotkit/vernacular/scottish_gaelic", scottishGaelicVernacularApp);
-app.route("/api/copilotkit/vernacular/breton", bretonVernacularApp);
-app.route("/api/copilotkit/vernacular/cornish", cornishVernacularApp);
-app.route("/api/copilotkit/vernacular/manx", manxVernacularApp);
-app.route("/api/copilotkit/vernacular/jersey_french", jerseyFrenchVernacularApp);
-app.route("/api/copilotkit/vernacular/guernsey_french", guernseyFrenchVernacularApp);
-app.route("/api/copilotkit/vernacular/ulster_scots", ulsterScotsVernacularApp);
-
-// AG-UI SSE bridge (Phase 3 §B.9 + the 2026-09-01
-// cianfhoghlaim-nua-oral-study-plans-v1 change for Phase 6)
+// AG-UI 1.0 SSE & run router (`/api/agui/sse`, `/api/agui/run`, `/api/agui/threads`, `/api/agui/health`)
 app.route("/api/agui", aguiApp);
 
-const port = parseInt(process.env.PORT ?? "4000", 10);
-console.log(`[croilar-hono-api] Listening on port ${port}`);
+const port = Number.parseInt(process.env.PORT ?? "4000", 10);
 
 export default {
   port,

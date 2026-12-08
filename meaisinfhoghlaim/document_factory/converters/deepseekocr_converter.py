@@ -1,13 +1,17 @@
 """
-DeepSeek OCR Converter.
+Gemma 4 Vision / VLM OCR Converter (legacy key: `deepseekocr` / `DeepSeekOCRConverter`).
 
-VLM-based OCR using DeepSeek models for challenging documents.
+VLM-based OCR routed via `cianfhoghlaim.model_registry.MODEL_REGISTRY`
+(Unsloth Studio `gemma-4-26b-a4b` / LiteLLM `local/ocr/gemma-4-26B-A4B-vision`).
 Best for scanned documents with Irish text.
 """
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
+
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 from ..base import ExtractionResult
 from ..pdf_factory import PDFConverter
@@ -17,18 +21,15 @@ logger = logging.getLogger(__name__)
 
 class DeepSeekOCRConverter(PDFConverter):
     """
-    PDF converter using DeepSeek VLM for OCR.
+    PDF converter using Gemma 4 Vision VLM (via MODEL_REGISTRY) for OCR.
 
-    Characteristics:
-    - VLM-based understanding
-    - Excellent for scanned documents
-    - Good Irish text recognition
-    - Requires API key or local model
+    Retains the `DeepSeekOCRConverter` / `"deepseekocr"` class and converter key
+    for backward compatibility while routing all VLM calls through `MODEL_REGISTRY`.
     """
 
     def __init__(
         self,
-        model_name: str = "deepseek-vl2",
+        model_name: str | None = None,
         api_base: str | None = None,
         api_key: str | None = None,
     ):
@@ -36,14 +37,17 @@ class DeepSeekOCRConverter(PDFConverter):
         Initialize converter.
 
         Args:
-            model_name: DeepSeek model to use
-            api_base: API endpoint (optional, for remote inference)
+            model_name: VLM model key (defaults to `MODEL_REGISTRY.resolve("ocr_vision", "default")`)
+            api_base: API endpoint (defaults to `UNSLOTH_BASE_URL` or `LITELLM_BASE_URL`)
             api_key: API key (optional, for remote inference)
         """
         self._available: bool | None = None
-        self.model_name = model_name
-        self.api_base = api_base
-        self.api_key = api_key
+        self.model_name = model_name or MODEL_REGISTRY.resolve("ocr_vision", "default")
+        self.api_base = api_base or os.getenv(
+            "UNSLOTH_BASE_URL",
+            os.getenv("LITELLM_BASE_URL", "http://localhost:8888/v1"),
+        )
+        self.api_key = api_key or os.getenv("UNSLOTH_API_KEY", os.getenv("LITELLM_API_KEY", "unsloth"))
 
     @property
     def name(self) -> str:
@@ -114,7 +118,7 @@ class DeepSeekOCRConverter(PDFConverter):
             )
 
         except Exception as e:
-            logger.error(f"DeepSeek OCR extraction failed: {e}")
+            logger.error(f"Gemma 4 VLM OCR extraction failed: {e}")
             return ExtractionResult(
                 success=False,
                 error_message=str(e),
@@ -122,14 +126,23 @@ class DeepSeekOCRConverter(PDFConverter):
                 extraction_duration_ms=(time.time() - start_time) * 1000,
             )
 
+    def _resolve_litellm_model(self) -> str:
+        """Resolve the LiteLLM/OpenAI-compatible model string via MODEL_REGISTRY."""
+        entry = MODEL_REGISTRY.get(self.model_name)
+        if entry is not None and entry.available:
+            if self.api_base and (":8888" in self.api_base or "unsloth" in self.api_base.lower()):
+                return MODEL_REGISTRY.resolve("text_llm", "fallback")
+            if entry.litellm_alias:
+                return entry.litellm_alias
+        return f"openai/{MODEL_REGISTRY.resolve('text_llm', 'fallback')}"
+
     async def _ocr_page(self, img_b64: str, page_num: int) -> str:
-        """OCR a single page using DeepSeek VLM."""
+        """OCR a single page using Gemma 4 Vision via LiteLLM / Unsloth Studio."""
         try:
             import litellm
 
-            # Use LiteLLM for unified API access
             response = await litellm.acompletion(
-                model=f"deepseek/{self.model_name}",
+                model=self._resolve_litellm_model(),
                 messages=[
                     {
                         "role": "user",
@@ -176,3 +189,6 @@ class DeepSeekOCRConverter(PDFConverter):
         text = re.sub(r"^#+\s+", "", text, flags=re.MULTILINE)
         text = re.sub(r"\*+([^*]+)\*+", r"\1", text)
         return text
+
+
+Gemma4OCRConverter = DeepSeekOCRConverter

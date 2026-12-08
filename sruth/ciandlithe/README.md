@@ -4,7 +4,7 @@
 
 **The British-Isles civil-litigation open-source OSINT platform for self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, coroner's-court applicants, and legal-aid applicants.**
 
-Ciandlithe is a defensive OSINT (Open-Source Intelligence) data platform for civil-litigation preparation across the British Isles. It ingests public official-government sources — the Irish Statute Book, Courts.ie, NICTS, Scottish Courts and Tribunals Service, HMCTS for England & Wales, the Crown Dependencies courts, HSE + NHS complaints processes, WRC decisions, PIAB decisions, GMC FTPAN decisions, NHS Resolution, BAILII judgments, ICLR CaseMine, and the law-society / bar-council disciplinary registers — and routes them through a 4-tier model provider chain (Unsloth Studio → LiteLLM → MiniMax → Gemini) for BAML extraction, CocoIndex v1 embedding, LanceDB + DuckLake storage, and per-persona TanStack Start + Convex + AG-UI + CopilotKit dashboards.
+Ciandlithe is a defensive OSINT (Open-Source Intelligence) data platform for civil-litigation preparation across the British Isles (BLIG v1). It ingests public official-government sources — the Irish Statute Book, Courts.ie, NICTS, Scottish Courts and Tribunals Service, HMCTS for England & Wales, the Crown Dependencies courts, HSE + NHS complaints processes, WRC decisions, PIAB decisions, GMC FTPAN decisions, NHS Resolution, BAILII judgments, ICLR CaseMine, and the law-society / bar-council disciplinary registers — and routes them through the canonical Antigravity 3-tier model chain (**Google AI Ultra Gemini → Vertex AI Gemini → Local Unsloth Studio Gemma 4**) for BAML extraction, CocoIndex v1 embedding, LanceDB + DuckLake storage, RAGAS legal evaluation, and the unified root `web/apps/cianfhoghlaim-nua` TanStack Start + Convex + AG-UI + CopilotKit surface.
 
 ## Why does this exist?
 
@@ -12,7 +12,7 @@ Two reasons.
 
 **First — equalisation.** British-Isles self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, and legally-aided claimants should not have to negotiate a £30k+/year LexisNexis or Westlaw licence just to read public court judgments and statutes that their own government publishes for free. This platform ships a permissive-internal BUSL-1.1 v2 grant covering every court, tribunal, regulator, ombudsman, law society, bar council, legal-aid body, coroner, health-service complaints body, and registered claimant-representation clinic of the Republic of Ireland, the United Kingdom of Great Britain and Northern Ireland (including the devolved administrations of Scotland, Wales, and Northern Ireland), and the Crown Dependencies (Jersey, Guernsey, Isle of Man).
 
-**Second — open-source SOTA is good enough.** The platform is a case study that proves the open-source SOTA stack (Unsloth Studio for local fine-tuning, HuggingFace for OCR/VLM/embedding, LiteLLM + MiniMax + Gemini as fallback, BAML for typed extraction, CocoIndex v1 for embeddings, LanceDB + DuckLake + MotherDuck for storage, Dagster for orchestration, TanStack Start + Convex + AG-UI + CopilotKit for dashboards) is sufficient for British-Isles civil-litigation preparation. Without this stack, self-rep claimants and small legal-aid clinics fall behind well-funded commercial law firms that can afford proprietary AI; with this stack, they have parity.
+**Second — open-source SOTA is good enough.** The platform is a case study that proves the unified Antigravity + open-weights SOTA stack (Google AI Ultra Gemini → Vertex AI Gemini → local Unsloth Studio Gemma 4 `gemma-4-26b-a4b` / `gemma-4-e4b`, HuggingFace for OCR/VLM/embedding, BAML for typed extraction, RAGAS + MLflow 3 for legal evaluation, CocoIndex v1 for embeddings, LanceDB + DuckLake + MotherDuck for storage, Dagster for orchestration, and the unified `web/apps/cianfhoghlaim-nua` TanStack Start + Convex + AG-UI + CopilotKit surface) is sufficient for British-Isles civil-litigation preparation. Without this stack, self-rep claimants and small legal-aid clinics fall behind well-funded commercial law firms that can afford proprietary AI; with this stack, they have parity.
 
 ## The composite pilot (the canonical case study)
 
@@ -48,16 +48,21 @@ Each pilot party is **single-entity, allowlist-bounded**, mirroring how Reform U
 | **Statutes + SIs + court rules** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Court judgments + tribunal decisions** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-## The 4-tier model provider chain
+## The canonical 3-tier model chain
 
-Every LLM-touching surface in ciandlithe routes through `ModelProviderRouter` (`baml_src/_shared/provider_router.py`) with a 30-second timeout per provider and a 3-strike circuit-breaker:
+Every LLM-touching surface in `sruth/ciandlithe` routes through the unified platform `cianfhoghlaim.model_registry.MODEL_REGISTRY` and root `baml_src/clients.baml` fallback chain:
 
-| Tier | Provider | URL | Why |
+| Tier | Provider | Canonical Models | Role |
 |---|---|---|---|
-| 1 (PRIMARY) | Unsloth Studio (local API) | `http://unsloth-serve:8889/api/v1` (Pangolin ingress later) | Self-hosted, audited, no egress |
-| 2 | LiteLLM Proxy | `https://litellm.ciandlithe.ie` | Existing fallback |
-| 3 | MiniMax Token Plan | `https://api.minimax.io/v1` | Direct, metered |
-| 4 (LAST RESORT) | Gemini API | `https://generativelanguage.googleapis.com/v1beta` | Universal fallback |
+| 1 (PRIMARY) | Google AI Ultra / AI Studio | `gemini-4-carbon-aistudio`, `gemini-4-neon-aistudio`, `gemini-3.5-flash-aistudio` | Long-context statutory & case-law synthesis |
+| 2 | Vertex AI Gemini | `gemini-3.5-flash` | Cloud enterprise fallback |
+| 3 (LOCAL / PRIVATE) | Unsloth Studio Gemma 4 | `gemma-4-26b-a4b`, `gemma-4-e4b` | Local-first extraction, private vault processing, zero egress |
+
+Batch extraction and RAGAS legal evaluation over `/Users/cianmacandeisigh/dev/leabharlann/gemini_deep_research/{law,medical}` can be invoked via:
+
+```bash
+.venv/bin/python sruth/ciandlithe/scripts/run_leabharlann_corpus_extract.py --dry-run --limit 10
+```
 
 ## The licence
 
@@ -69,17 +74,19 @@ This repository is licensed under **Business Source License 1.1 — CIANDLITHE e
 
 The licence is the load-bearing architectural constraint. Every design decision is subordinate to it.
 
-## The 7 per-persona web surfaces
+## Unified web surface & persona views
 
-| Persona | App | Primary value |
+All seven claimant and counsel personas are served as role-scoped routes and AG-UI tabs inside the unified monorepo frontend at root **`web/apps/cianfhoghlaim-nua`** (rather than 7 separate standalone apps):
+
+| Persona | Route / View inside `web/apps/cianfhoghlaim-nua` | Primary value |
 |---|---|---|
-| Self-rep claimant | `web/apps/ciandlithe-self-rep/` | Circuit/District/High Court self-rep toolkit: generates the right pleading form, lists the relevant statutes + precedents, drafts the witness statement + affidavit of means |
-| WRC / Employment-Tribunal claimant | `web/apps/ciandlithe-wrc/` | Workplace Relations Commission / ET bundle: complaint drafting, precedent matching, hearing-day checklists |
-| HSE / NHS complainant | `web/apps/ciandlithe-health-complain/` | HSE / NHS complaint drafting + clinical-incident navigation + complaint escalation |
-| PIAB applicant | `web/apps/ciandlithe-piab/` | Personal Injuries Assessment Board application: PIAB form + book of documents + medical report collation |
-| Coroner's Court applicant | `web/apps/ciandlithe-coroner/` | Coroner's inquest bundle: notification of death, post-mortem request, inquest witness preparation |
-| Inquest counsel | `web/apps/ciandlithe-inquest/` | For solicitors/barristers preparing an inquest — article 2 ECHR framing, disclosure requests, interested-party status |
-| Legal-aid applicant | `web/apps/ciandlithe-legal-aid/` | Legal Aid Board (Ireland) + Legal Aid Agency (England & Wales) + SLAB (Scotland) + LSA (NI) eligibility + form drafting |
+| Self-rep claimant | `/ciandlithe/self-rep` | Circuit/District/High Court self-rep toolkit: generates the right pleading form, lists relevant statutes + precedents, drafts witness statement + affidavit of means |
+| WRC / Employment-Tribunal claimant | `/ciandlithe/wrc` | Workplace Relations Commission / ET bundle: complaint drafting, precedent matching, hearing-day checklists |
+| HSE / NHS complainant | `/ciandlithe/health-complain` | HSE / NHS complaint drafting + clinical-incident navigation + complaint escalation |
+| PIAB applicant | `/ciandlithe/piab` | Personal Injuries Assessment Board application: PIAB form + book of documents + medical report collation |
+| Coroner's Court applicant | `/ciandlithe/coroner` | Coroner's inquest bundle: notification of death, post-mortem request, inquest witness preparation |
+| Inquest counsel | `/ciandlithe/inquest` | For solicitors/barristers preparing an inquest — article 2 ECHR framing, disclosure requests, interested-party status |
+| Legal-aid applicant | `/ciandlithe/legal-aid` | Legal Aid Board (Ireland) + Legal Aid Agency (England & Wales) + SLAB (Scotland) + LSA (NI) eligibility + form drafting |
 
 ## The OSINT ceiling + the no-auto-submit constraint
 
@@ -108,18 +115,16 @@ openspec archive <change-id> --yes      # after deploy
 |:--|:--|
 | Data platform (DLT + Dagster + BAML + CocoIndex + MotherDuck + marimo) | `dlt_sources/`, `orchestration/`, `baml_src/`, `cocoindex_flows/`, `notebooks/` |
 | Agent fleet (12-agent + per-persona routing) | `agents/` |
-| Per-persona web surfaces (TanStack Start + Convex + AG-UI + CopilotKit) | `web/apps/<persona>/` |
+| Unified web surface (TanStack Start + Convex + AG-UI + CopilotKit) | `../../web/apps/cianfhoghlaim-nua/` |
 | OpenSpec changes + specs | `openspec/` |
 | MotherDuck Dives / Flights metadata | `motherduck/` |
 | IaC (Komodo + Pangolin + Infisical clients) | `bonneagar/iac/` |
 | Docker Compose stacks | `bonneagar/stacks/<name>/` |
 | Private case-study evidence (NOT in the open repo) | `stedding/private_case_evidence/` (gitignored) |
 
-## Cross-repo convention
+## Bounded flow convention
 
-Ciandlithe is a **sibling repo** to `cianfhoghlaim/cianfhoghlaim` (the education / long-distance learning platform) and `cianfhoghlaim/cianchosaint` (the defence / policing / intel-oversight platform). The three repos share the openspec workflow, the 14-layer knowledge sync loop, the 5 opencode subagents, the Infisical `dev-baile` vault (ciandlithe has its own `ciandlithe/` folder), and the Lakehouse stack.
-
-The three repos diverge on domain (education vs defence/policing/intel vs civil-litigation), licence posture (cultural grant vs British-Isles-only OSINT with warrant-to-enforce vs British-Isles-only OSINT with warrant-to-enforce + PoI clause + no-auto-submit constraint), provider chain (LiteLLM-primary vs Unsloth Studio primary + 3-tier fallback — same for ciandlithe), and persona surfaces (students/teachers/parents vs government analysts vs self-rep claimants / WRC claimants / HSE-NHS complainants / PIAB applicants / inquest parties / coroner's-court applicants / legal-aid applicants).
+`sruth/ciandlithe` is a bounded flow inside the unified `cianfhoghlaim` monorepo alongside `sruth/cianchosaint`, `sruth/ciancheiltis`, `sruth/tuatha`, and `sruth/gemini_hackathon`. All flows share Antigravity + Paseo orchestration, the root `baml_client` / `baml_client_ts` contracts, the canonical 3-tier Gemini → Vertex AI → Unsloth Gemma 4 model chain, the Infisical `dev-baile` vault, and the Lakehouse stack, while enforcing strict zero cross-`sruth` Python imports.
 
 ## Cross-references
 

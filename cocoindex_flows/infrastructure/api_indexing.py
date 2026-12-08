@@ -75,6 +75,8 @@ except ImportError as e:
 # =============================================================================
 
 
+from .._shared._lifespan import shared_lifespan  # noqa: F401
+
 LANCEDB_URI = os.getenv("LANCEDB_URI", "rest://lance-api.cianfhoghlaim.ie")
 # Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (per the
 # centralized-model-registry openspec change). The legacy API_EMBED_MODEL

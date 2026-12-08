@@ -33,7 +33,7 @@ export const protectedProcedure = publicProcedure.use(requireAuth);
 // tracing is a no-op (dev mode).
 
 interface LangfuseTrace {
-  createSpan: (name: string) {
+  createSpan: (name: string) => {
     end: (metadata?: Record<string, unknown>) => void;
   };
 }
@@ -45,12 +45,15 @@ async function getLangfuse(): Promise<LangfuseTrace | null> {
     return null;
   }
   try {
-    const { Langfuse } = await import("langfuse");
-    langfuseClient = new Langfuse({
+    const langfuseModuleName = "langfuse";
+    const mod = (await import(langfuseModuleName)) as {
+      Langfuse: new (opts: Record<string, unknown>) => LangfuseTrace;
+    };
+    langfuseClient = new mod.Langfuse({
       publicKey: process.env.LANGFUSE_PUBLIC_KEY,
       secretKey: process.env.LANGFUSE_SECRET_KEY,
       baseUrl: process.env.LANGFUSE_HOST,
-    }) as unknown as LangfuseTrace;
+    });
     return langfuseClient;
   } catch {
     return null;

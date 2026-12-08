@@ -13,7 +13,7 @@ try:
     from baml_src._shared.dltq_naming import to_dlq_lance_table
 except ImportError:  # baml_src not on sys.path in some test contexts
     def to_dlq_lance_table(lang, table):
-        return "ciianfhoghlaim.media_" + lang + "_" + table
+        return "cianfhoghlaim.media_" + lang + "_" + table
 
 
 CY_TABLE = to_dlq_lance_table("cymraeg", "image_gen_chunks")

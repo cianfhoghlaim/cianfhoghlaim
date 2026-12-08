@@ -127,14 +127,34 @@ def read_pdf_text(pdf_path: str | os.PathLike[str]) -> str:
     return "\n\n".join(chunks)
 
 
-def get_jurisdiction_baml_fn(jurisdiction: str) -> Any:
-    """Return ``b.Extract<Jurisdiction>SubjectSpec`` (or ``None`` if missing).
+JURISDICTION_BAML_FALLBACKS: dict[str, tuple[str, ...]] = {
+    "northern_ireland": (
+        "ExtractNorthernIrelandSubjectSpec",
+        "ExtractCCEASyllabus",
+        "ExtractNIKS3Curriculum",
+        "ExtractNorthernIrelandEducationDocument",
+    ),
+    "republic_of_ireland": (
+        "ExtractCurriculumSyllabus",
+        "ExtractLC6Syllabus",
+        "ExtractIrelandJCSyllabus",
+    ),
+    "ireland": (
+        "ExtractCurriculumSyllabus",
+        "ExtractLC6Syllabus",
+        "ExtractIrelandJCSyllabus",
+    ),
+}
 
-    This replaces the previous ``getattr(b, fn_name, None)`` fallback.
-    Raises ValueError for unknown jurisdictions.
-    """
-    fn_name = JURISDICTION_BAML_FUNCTIONS.get(jurisdiction.lower())
-    if not fn_name:
+
+def get_jurisdiction_baml_fn(jurisdiction: str) -> Any:
+    """Return canonical BAML extraction callable for a jurisdiction (with NI CCEA & ROI NCCA fallbacks)."""
+    jur_key = jurisdiction.lower()
+    candidates = list(JURISDICTION_BAML_FALLBACKS.get(jur_key, ()))
+    primary = JURISDICTION_BAML_FUNCTIONS.get(jur_key)
+    if primary and primary not in candidates:
+        candidates.insert(0, primary)
+    if not candidates:
         raise ValueError(f"unknown jurisdiction: {jurisdiction!r}")
     if not BAML_AVAILABLE or b is None:
         logger.warning(
@@ -142,14 +162,15 @@ def get_jurisdiction_baml_fn(jurisdiction: str) -> Any:
             "returning None for %s", jurisdiction,
         )
         return None
-    fn = getattr(b, fn_name, None)
-    if fn is None:
-        logger.warning(
-            "get_jurisdiction_baml_fn: b.%s is not registered in the "
-            "BAML client (baml-cli generate may be needed)",
-            fn_name,
-        )
-    return fn
+    for fn_name in candidates:
+        fn = getattr(b, fn_name, None)
+        if fn is not None:
+            return fn
+    logger.warning(
+        "get_jurisdiction_baml_fn: none of %s registered in BAML client",
+        candidates,
+    )
+    return None
 
 
 def serialise_spec(spec: Any) -> dict[str, Any]:

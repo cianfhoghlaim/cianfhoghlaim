@@ -7,7 +7,7 @@ description: Use the chrome MCP server (chrome-devtools-mcp) to verify deployed 
 
 Use the `chrome-devtools-mcp` server (`bunx -y chrome-devtools-mcp`,
 or the `npx chrome-devtools-mcp` variant) to drive a real
-Chromium browser from inside an MCP-aware agent (opencode, Cursor,
+Chromium browser from inside an MCP-aware agent (agy, Cursor,
 Claude Desktop, etc.). The server exposes 28+ tools that wrap the
 Chrome DevTools Protocol (CDP) so the agent can navigate, snapshot,
 interact, audit, and profile any reachable URL — without spinning
@@ -39,8 +39,8 @@ Protocol directly, so:
 | **Crawl4AI MCP** | When the agent is inside an MCP runtime but the page is purely static — Crawl4AI is faster (no JS round-trip). |
 
 **Cost / setup:** `$0` — the server runs locally, talks to a local
-Chromium instance. Wire it into opencode by adding it under
-`mcp.chrome` in `opencode.json`:
+Chromium instance. Wire it into agy by adding it under
+`mcp.chrome` in `.gemini/mcp_config.template.json`:
 
 ```json
 {
@@ -180,7 +180,7 @@ Cianfhoghlaim's `browser-tools` skill (`SKILL.md`) routes between
 **6 backends** for browser automation. The `chrome-devtools-mcp`
 backend slots in as a **7th** — the one to reach for when:
 
-- The agent already lives in an MCP-aware runtime (opencode,
+- The agent already lives in an MCP-aware runtime (agy,
   Cursor, Claude Desktop) and you don't want to spawn a Python
   subprocess to drive Playwright.
 - The task is **interactive verification** of an already-deployed

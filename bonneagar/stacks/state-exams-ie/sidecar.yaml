@@ -20,9 +20,7 @@ services:
       locket.inficorn.secret-prefix: "examinations-ie"
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
-      # The 2 Infisical secrets (injected by Locket at startup)
-      EXAMINATIONS_IE_USERNAME: "${infisical://dev-baile/cianfhoghlaim/examinations-ie/username}"
-      EXAMINATIONS_IE_PASSWORD: "${infisical://dev-baile/cianfhoghlaim/examinations-ie/password}"
+      # Secrets are resolved from ./secrets.env by the Locket sidecar at startup
     networks:
       - state-exams-ie-net
       - pangolin-private

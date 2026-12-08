@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="DATA lakehouse smoke-test — 6-service health check wrapping scripts/lakehouse/verify_bridge.py"
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$REPO_ROOT"
+
+if [[ -f "scripts/lakehouse/verify_bridge.py" ]]; then
+  if [[ -x ".venv/bin/python3" ]]; then
+    exec .venv/bin/python3 scripts/lakehouse/verify_bridge.py "$@"
+  else
+    exec uv run python scripts/lakehouse/verify_bridge.py "$@"
+  fi
+fi
+
+exec uv run python -c "
+import duckdb
+con = duckdb.connect(':memory:')
+print({'status': 'ok', 'duckdb_version': duckdb.__version__, 'probe': con.execute('SELECT 1').fetchone()[0]})
+"

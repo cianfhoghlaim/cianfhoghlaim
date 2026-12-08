@@ -1,10 +1,22 @@
 /**
- * Hono API barrel for BIEP v3 — re-exports the 5 jurisdiction endpoints.
- *
- * Per the 2026-08-03-biep-v3-web-app-routes-hono-endpoints-v1 change.
+ * Hono API barrel & combined router for BIEP v3 — mounts all 5 jurisdiction endpoints.
  */
-export { default as ireland } from "./ireland";
-export { default as england } from "./england";
-export { default as sct_wls_ni } from "./sct_wls_ni";
-export { default as crown } from "./crown";
-export { default as registry } from "./registry";
+
+import { Hono } from "hono";
+
+import crown from "./crown";
+import england from "./england";
+import ireland from "./ireland";
+import registry from "./registry";
+import sct_wls_ni from "./sct_wls_ni";
+
+export { crown, england, ireland, registry, sct_wls_ni };
+
+export const biepV3Router = new Hono()
+  .route("/", ireland)
+  .route("/", england)
+  .route("/", sct_wls_ni)
+  .route("/", crown)
+  .route("/", registry);
+
+export default biepV3Router;

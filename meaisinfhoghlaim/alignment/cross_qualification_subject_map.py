@@ -117,6 +117,35 @@ _PRE_LOADED: list = [
     # Coding (user-requested specific example)
     ("jc", "ireland", "coding", "none", "gcse", "england", "computer_science", "none", 0.70, "naming differs, content overlaps"),
     ("jc", "ireland", "coding", "none", "a_level", "england", "computer_science", "none", 0.65, "JC is more practical"),
+    # -----------------------------------------------------------------------
+    # Northern Ireland (CCEA KS3 / GCSE / GCE A-Level) <-> Republic of Ireland (NCCA JC / TY / LC)
+    # -----------------------------------------------------------------------
+    ("lc", "republic_of_ireland", "english", "none", "a_level", "northern_ireland", "english_literature", "ccea", 0.88, "Prescribed poetry, Shakespearean drama, and comparative literary study align closely"),
+    ("lc", "republic_of_ireland", "english", "none", "gcse", "northern_ireland", "english_language", "ccea", 0.82, "LC Paper 1 functional/creative writing & comprehension map to CCEA GCSE English Language Units 1 & 4"),
+    ("lc", "republic_of_ireland", "english", "none", "gcse", "northern_ireland", "english_literature", "ccea", 0.84, "LC Ordinary/Higher single text & unseen poetry map to CCEA GCSE English Literature"),
+    ("jc", "republic_of_ireland", "english", "none", "ks3", "northern_ireland", "language_and_literacy", "ccea", 0.91, "Lower-secondary oral communication (CBA1), reading & writing collection (CBA2) align with NI KS3 Language & Literacy"),
+    ("jc", "republic_of_ireland", "english", "none", "gcse", "northern_ireland", "english_language", "ccea", 0.78, "JC Year 3 written exam & spoken communication bridge into CCEA GCSE English Language"),
+    ("transition_year", "republic_of_ireland", "english", "none", "gcse", "northern_ireland", "english_literature", "ccea", 0.76, "TY extended reading, drama, journalism & portfolio bridge Year 11/12 CCEA GCSE Literature"),
+    ("lc", "republic_of_ireland", "mathematics", "none", "a_level", "northern_ireland", "mathematics", "ccea", 0.90, "Calculus, algebra, trigonometry & statistics parity across LC Higher & CCEA GCE Maths"),
+    ("lc", "republic_of_ireland", "applied_mathematics", "none", "a_level", "northern_ireland", "further_mathematics", "ccea", 0.92, "Mechanics, differential equations, matrices & discrete modeling"),
+    ("jc", "republic_of_ireland", "mathematics", "none", "gcse", "northern_ireland", "mathematics", "ccea", 0.80, "Core lower/mid-secondary number, geometry, algebra & probability"),
+    ("jc", "republic_of_ireland", "mathematics", "none", "ks3", "northern_ireland", "mathematics_and_numeracy", "ccea", 0.92, "Years 1-3 Junior Cycle Maths <-> NI KS3 Mathematics and Numeracy"),
+    ("lc", "republic_of_ireland", "biology", "none", "a_level", "northern_ireland", "biology", "ccea", 0.91, "Cell biology, genetics, physiology, ecology & practical coursework"),
+    ("lc", "republic_of_ireland", "chemistry", "none", "a_level", "northern_ireland", "chemistry", "ccea", 0.94, "Organic, physical & inorganic chemistry + titration/practical assessment"),
+    ("lc", "republic_of_ireland", "physics", "none", "a_level", "northern_ireland", "physics", "ccea", 0.92, "Mechanics, waves, electricity, particle/nuclear physics"),
+    ("jc", "republic_of_ireland", "science", "none", "gcse", "northern_ireland", "double_award_science", "ccea", 0.75, "Integrated biology, chemistry, physics & Earth/space investigations"),
+    ("lc", "republic_of_ireland", "computer_science", "none", "a_level", "northern_ireland", "digital_technology", "ccea", 0.86, "Python/software engineering, data structures, systems & coursework project"),
+    ("jc", "republic_of_ireland", "coding_short_course", "none", "gcse", "northern_ireland", "digital_technology", "ccea", 0.74, "Programming fundamentals & digital systems"),
+    ("lc", "republic_of_ireland", "history", "none", "a_level", "northern_ireland", "history", "ccea", 0.90, "Shared Modern Irish, Partition, Ulster, European & US historical document studies"),
+    ("jc", "republic_of_ireland", "history", "none", "gcse", "northern_ireland", "history", "ccea", 0.78, "20th-century Irish & international history source analysis"),
+    ("lc", "republic_of_ireland", "geography", "none", "a_level", "northern_ireland", "geography", "ccea", 0.89, "Physical processes, regional/human geography & fieldwork investigation"),
+    ("jc", "republic_of_ireland", "geography", "none", "gcse", "northern_ireland", "geography", "ccea", 0.77, "Geomorphology, weather, population & fieldwork"),
+    ("lc", "republic_of_ireland", "business", "none", "a_level", "northern_ireland", "business_studies", "ccea", 0.84, "Enterprise, marketing, finance & all-island trade context"),
+    ("lc", "republic_of_ireland", "economics", "none", "a_level", "northern_ireland", "economics", "ccea", 0.89, "Microeconomics, macroeconomics, trade & fiscal policy"),
+    ("lc", "republic_of_ireland", "art", "none", "a_level", "northern_ireland", "art_and_design", "ccea", 0.83, "Studio portfolio, contextual visual studies & practical examination"),
+    ("lc", "republic_of_ireland", "music", "none", "a_level", "northern_ireland", "music", "ccea", 0.82, "Performance, composition & set works"),
+    ("lc", "republic_of_ireland", "french", "none", "a_level", "northern_ireland", "french", "ccea", 0.87, "CEFR B1/B2 oral, aural, written & cultural comprehension"),
+    ("lc", "republic_of_ireland", "gaeilge", "none", "a_level", "northern_ireland", "irish", "ccea", 0.88, "All-island Gaeilge literature, oral & written competence"),
 ]
 
 

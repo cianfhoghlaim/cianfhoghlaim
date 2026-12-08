@@ -13,6 +13,17 @@ from agno.agent import Agent
 from agno.db.sqlite import SqliteDb
 from agno.models.openai import OpenAIChat
 
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+try:
+    from agno.models.google import Gemini
+except ImportError:
+    Gemini = None
+try:
+    from agno.models.litellm import LiteLLM
+except ImportError:
+    LiteLLM = None
+
 from ._junior_cycle import jc_subject_team, junior_cycle_team
 from ._primary import primary_subject_team, primary_team
 from ._senior_cycle import lc_subject_team, senior_cycle_team
@@ -42,9 +53,36 @@ STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def get_model(model_type: str = "default"):
+    """Resolve an Agno 3.3.1 model via MODEL_REGISTRY (Gemini -> LiteLLM -> Unsloth Gemma 4)."""
+    litellm_base_url = os.getenv("LITELLM_BASE_URL", "http://localhost:4000/v1")
+    litellm_api_key = os.getenv("LITELLM_API_KEY", "sk-litellm")
+    gemini_api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+
     if model_type == "irish":
-        return OpenAIChat(id=os.getenv("AGNO_IRISH_MODEL", "litellm/irish"))
-    return OpenAIChat(id=os.getenv("AGNO_DEFAULT_MODEL", "litellm/gemini-2.0-flash"))
+        irish_id = os.getenv(
+            "AGNO_IRISH_MODEL",
+            MODEL_REGISTRY.resolve("text_llm", "irish", language="ga"),
+        )
+        return OpenAIChat(id=irish_id, base_url=litellm_base_url, api_key=litellm_api_key)
+
+    if model_type == "local":
+        unsloth_base_url = os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
+        unsloth_api_key = os.getenv("UNSLOTH_API_KEY", "unsloth")
+        return OpenAIChat(
+            id=MODEL_REGISTRY.resolve("text_llm", "fallback"),
+            base_url=unsloth_base_url,
+            api_key=unsloth_api_key,
+        )
+
+    default_id = os.getenv(
+        "AGNO_DEFAULT_MODEL",
+        MODEL_REGISTRY.resolve("text_llm", "default"),
+    )
+    if gemini_api_key and Gemini is not None and not os.getenv("AGNO_DEFAULT_MODEL"):
+        return Gemini(id="gemini-2.5-flash", api_key=gemini_api_key)
+    if LiteLLM is not None and os.getenv("LITELLM_BASE_URL"):
+        return LiteLLM(id=default_id, api_base=litellm_base_url, api_key=litellm_api_key)
+    return OpenAIChat(id=default_id, base_url=litellm_base_url, api_key=litellm_api_key)
 
 
 # ── shared tools ──────────────────────────────────────────────────────────

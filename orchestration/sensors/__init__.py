@@ -61,8 +61,11 @@ from .jobs import (
     wjec_registry_change_job,
 )
 
-# 3 cross-cutting sensors
+# 3 cross-cutting sensors + 3 platform health/change-feed sensors
+from .cognee_health_check_sensor import cognee_health_check_sensor
+from .ducklake_change_feed_sensor import ducklake_change_feed_sensor
 from .garage_pdf_arrival_sensor import garage_pdf_arrival_job, garage_pdf_arrival_sensor
+from .meaisin_education_ops_sensor import meaisin_education_ops_sensor
 from .ocr_completion_sensor import ocr_completion_sensor
 from .upstream_breaking_change_sensor import upstream_breaking_change_sensor
 
@@ -86,9 +89,12 @@ __all__ = [
     "isle_of_man_registry_change_job",
     "jersey_registry_change_job",
     "guernsey_registry_change_job",
-    # 3 cross-cutting sensors
+    # 6 cross-cutting & platform sensors
+    "cognee_health_check_sensor",
+    "ducklake_change_feed_sensor",
     "garage_pdf_arrival_sensor",
     "garage_pdf_arrival_job",
+    "meaisin_education_ops_sensor",
     "ocr_completion_sensor",
     "upstream_breaking_change_sensor",
 ]

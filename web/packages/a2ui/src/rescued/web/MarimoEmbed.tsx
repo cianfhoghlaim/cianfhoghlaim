@@ -6,7 +6,6 @@
 // Per iximiuz Labs "Provisioned in seconds" model.
 
 import * as React from "react";
-import { CiSemanticPill } from "@cianfhoghlaim/ui";
 
 export interface MarimoEmbedProps {
   notebookPath: string;
@@ -23,9 +22,11 @@ export function MarimoEmbed({ notebookPath, title, subject, r2SignedUrl, full = 
   const fallback = r2SignedUrl ?? `/_notebooks/${notebookPath.split("/").pop()}`;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2" data-subject={subject}>
       <div className="flex items-center gap-2 text-sm">
-        <CiSemanticPill kind="eiraic" label="marimo" />
+        <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+          marimo
+        </span>
         <code className="text-xs text-slate-500 font-mono">{notebookPath}</code>
       </div>
       <div className={`${heightClass} w-full rounded-lg border border-slate-700 overflow-hidden`}>

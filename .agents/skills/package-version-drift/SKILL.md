@@ -1,24 +1,18 @@
-<!--
-CIANCHOSAINT canonical skill (NOT wholesale-copied from cianfhoghlaim).
-
-Original: this skill is cianchosaint-specific (the canonical version-drift audit surface).
-Created: 2026-09-26 by the openspec/changes/2026-09-26-package-version-drift-audit-v1/ change.
-
-Per the openspec/changes/2026-09-26-package-version-drift-audit-v1/specs/package-version-drift/spec.md,
-Requirement: The canonical skill.
-
-Licence: BUSL-1.1 (per LICENSE.md)
--->
 ---
 name: package-version-drift
-description: Canonical surface for tracking opensource package version drift across cianchosaint + cianfhoghlaim. Use when adding a new package to the canonical registry, bumping an existing package to latest, auditing drift, or asking "what's the upgrade plan?". Covers the 80+ opensource packages across both repos: 15 IaC stack Docker images (pangolin + newt + gerbil + infisical + litellm + langfuse + komodo + openchamber + crawl4ai + garage + etc.) + ~50 Python BIEP data platform deps (dagster + dlt + duckdb + cocoindex + baml-py + lancedb + google-adk + etc.) + ~15 TypeScript workspace deps + 79 skill version headers. Sourced from the 2026-09-26 Firecrawl MCP research; per the LiteLLM rolling-window policy (only 4 most recent minor lines supported), per the Langfuse v4 SDK ≥4.7.0 real-time requirement, per the Pangolin 1.23.0 "Newt → Pangolin Site" rename, per the MotherDuck DuckDB 1.5.5 CLI minimum.
+description: Canonical surface for tracking opensource package version drift across cianchosaint + cianfhoghlaim. Use when adding a new package to the canonical registry, bumping an existing package to latest, auditing drift, or asking "what's the upgrade plan?". Covers the 80+ opensource packages across both repos: 15 IaC stack Docker images (pangolin + newt + gerbil + infisical + litellm + langfuse + komodo + paseo + adk-web + crawl4ai + garage + etc.) + ~50 Python BIEP data platform deps (dagster + dlt + duckdb + cocoindex + baml-py + lancedb + google-adk + google-genai + etc.) + ~15 TypeScript workspace deps + skill version headers. Sourced from Firecrawl MCP research; per the LiteLLM rolling-window policy, Langfuse v4 SDK >=4.7.0 requirement, Pangolin 1.23.0 "Newt -> Pangolin Site" rename, and MotherDuck DuckDB 1.5.5 CLI minimum.
 ---
+
+<!--
+CIANCHOSAINT canonical skill (NOT wholesale-copied from cianfhoghlaim).
+Licence: BUSL-1.1 (per LICENSE.md)
+-->
 
 # Package Version Drift — Canonical Audit Surface
 
 ## Overview
 
-Per `openspec/changes/2026-09-26-package-version-drift-audit-v1/specs/package-version-drift/spec.md`, this skill is the canonical surface for tracking opensource package version drift across both repos. The drift table is at `bonneagar/stacks/PACKAGE-VERSIONS.md`; the runtime audit script is at `scripts/audit/audit_package_versions.py`; the 7-stage saga timeline is documented in the canonical `PACKAGE-VERSIONS.md`.
+Per `openspec/specs/package-version-drift/spec.md`, this skill is the canonical surface for tracking opensource package version drift across both repos. The runtime audit script lives at `sruth/cianchosaint/scripts/audit/audit_package_versions.py` alongside `bonneagar/stacks/GOLD_STANDARD.md`.
 
 ## When to use this skill
 
@@ -36,10 +30,10 @@ Use when:
 |---|---|---|---|
 | **1** | Foundation audit | `2026-09-26-package-version-drift-audit-v1/` | **SHIPPED 2026-09-26** |
 | 2a | Pangolin + Newt + Gerbil | `2026-09-26-pangolin-newt-v1.23-upgrade-v1/` | NEXT |
-| 2b | Litellm + Langfuse + Komodo + OpenChamber image | 3 changes | pending |
+| 2b | Litellm + Langfuse + Komodo + Paseo image | 3 changes | pending |
 | 2c | Crawl4AI + Garage + Infisical | `2026-09-26-loc-data-storage-stack-upgrade-v1/` | pending |
 | 3 | Python BIEP data platform deps | `2026-09-26-biep-data-platform-deps-bump-v1/` | pending |
-| 4 | OpenChamber major refactor (1.0 → 1.22) | `2026-09-26-openchamber-v1.22-major-upgrade-v1/` | pending |
+| 4 | Paseo + Antigravity ACP agent stack (`paseo` v0.20.1 + `adk-web`) | `paseo-antigravity-stack-replacement/` | **SHIPPED** |
 | 5 | LanceDB major refactor (Lance v1 → v2) | `2026-09-26-lancedb-v0.39-lance-v2-upgrade-v1/` | pending |
 | 6 | Skill version-header refresh (79 skills) | `2026-09-26-skill-version-header-refresh-v1/` | pending |
 | 7 | Continuous version drift monitoring | `2026-09-26-version-drift-monitoring-v1/` | pending |

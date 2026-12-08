@@ -16,7 +16,7 @@
 #                                                  the 2026-08-15-lakehouse-unified-data-plane-v1
 #                                                  change — see the lakehouse stack
 #                                                  compose.yaml for the 16 services)
-#   - hermes + openclaw + openchamber           (autonomous agent runtime + UI surfaces)
+#   - paseo + adk-web                           (Antigravity ACP workspace :6767 + ADK Web Studio :8020)
 #   - mailcow + browser + media                 (daily-driver stacks)
 #   - newt (Pangolin client) + komodo-periphery (operator-laptop site infrastructure)
 #
@@ -64,7 +64,8 @@ resource_path = [
   "bonneagar/komodo/stacks/bunchloch-media.toml",
   "bonneagar/komodo/stacks/bunchloch-support.toml",
   "bonneagar/komodo/stacks/croilar-bunchloch.toml",
-  "bonneagar/komodo/stacks/hermes-bunchloch.toml",
+  "bonneagar/komodo/stacks/paseo-bunchloch.toml",
+  "bonneagar/komodo/stacks/adk-web-bunchloch.toml",
   "bonneagar/komodo/stacks/mailcow-dockerized-bunchloch.toml",
   "bonneagar/komodo/stacks/cianfhoghlaim-bunchloch.toml",
   "bonneagar/komodo/stacks/newt-bunchloch.toml",
@@ -72,9 +73,6 @@ resource_path = [
   "bonneagar/komodo/stacks/codex-bunchloch.toml",
   "bonneagar/komodo/stacks/clu-bunchloch.toml",
   "bonneagar/komodo/stacks/qbittorrent-gluetun-bunchloch.toml",
-  "bonneagar/komodo/builds/openchamber-arm1-oci.toml",
-  "bonneagar/komodo/builds/openclaw-arm1-oci.toml",
-  "bonneagar/komodo/builds/hermes-arm1-oci.toml",
   "bonneagar/komodo/procedures/*.toml",
   "bonneagar/komodo/servers/*.toml",
 ]

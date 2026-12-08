@@ -303,8 +303,8 @@ year_partitions = StaticPartitionsDefinition(
 # Generic 2-axis `scope × year` partition (used by all 5 BIEP v3
 # jurisdiction pipelines)
 #
-# NOTE: The partition name was corrected from `cianhoghlaim_scope` (typo,
-# missing 'f') to `cianfhoghlaim_scope` as part of the
+# NOTE: The partition name was corrected from the historical missing-'f' typo
+# to `cianfhoghlaim_scope` as part of the
 # 2026-08-24-wave-0-cocoindex-module-path-repair-v1 openspec change.
 # Verified via `grep -rn "cianfhoghlaim_scope" orchestration` that no
 # `defs.yaml` file referenced the typo'd name (only `partitions_v2.py`

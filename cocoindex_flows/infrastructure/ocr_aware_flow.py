@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from typing import Annotated, Any
 
+from .._shared._lifespan import shared_lifespan
+
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
     COCOINDEX_AVAILABLE = True
@@ -29,7 +31,7 @@ if COCOINDEX_AVAILABLE:
     app = coco.App(
         coco.AppConfig(name="ocr_aware_flow"),
         ocr_aware_flow,
-        shared_lifespan=None,  # type: ignore[arg-type]
+        shared_lifespan=shared_lifespan,  # type: ignore[arg-type]
     )
 else:
     app = None  # type: ignore[assignment]

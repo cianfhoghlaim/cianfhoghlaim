@@ -5,7 +5,9 @@
   "type": "module",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "packages/ui-kit/*",
+    "hono-api"
   ],
   "scripts": {
     "dev": "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua",
@@ -13,7 +15,7 @@
     "typecheck": "bunx turbo run typecheck"
   },
   "devDependencies": {
-    "turbo": "^2.7.2",
+    "turbo": "^2.11.14",
     "typescript": "^5.8.3"
   },
   "engines": {

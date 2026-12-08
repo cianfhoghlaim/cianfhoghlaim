@@ -28,18 +28,58 @@ Reference: openspec/changes/2026-08-23-uog-exam-papers-sso-v1/
 from __future__ import annotations
 
 from collections.abc import Iterator
+from enum import Enum
+from pathlib import Path
+import sys
 from typing import Any
 
 import dlt
 import structlog
-from sruth_browser.core.secrets import UoGSsoConfig
-from sruth_browser.tools.uog_exam_scraper import (
-    DEFAULT_RATELIMIT_MS,
-    V1_SCHOOL_WHITELIST,
-    UoGExamMaterial,
-    UoGExamMaterialType,
-    UoGExamScraper,
-)
+
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
+_SRUTH_BROWSER_ROOT = Path(__file__).resolve().parents[6] / "bonneagar" / "stacks" / "browser"
+if _SRUTH_BROWSER_ROOT.is_dir() and str(_SRUTH_BROWSER_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SRUTH_BROWSER_ROOT))
+
+try:
+    from sruth_browser.core.secrets import UoGSsoConfig
+    from sruth_browser.tools.uog_exam_scraper import (
+        DEFAULT_RATELIMIT_MS,
+        V1_SCHOOL_WHITELIST,
+        UoGExamMaterial,
+        UoGExamMaterialType,
+        UoGExamScraper,
+    )
+    _SRUTH_BROWSER_AVAILABLE = True
+except ImportError:
+    _SRUTH_BROWSER_AVAILABLE = False
+    DEFAULT_RATELIMIT_MS = 1000
+    V1_SCHOOL_WHITELIST = (
+        "computer-science",
+        "mathematical-statistical-sciences",
+        "physics",
+        "education",
+        "business",
+        "languages-literatures",
+    )
+
+    class UoGExamMaterialType(str, Enum):  # type: ignore[no-redef]
+        PAPER = "paper"
+        MARKING_SCHEME = "marking_scheme"
+        MODEL_SOLUTION = "model_solution"
+        SUPPLEMENTARY_PAPER = "supplementary_paper"
+
+    class UoGSsoConfig:  # type: ignore[no-redef]
+        @classmethod
+        def from_resolver(cls) -> "UoGSsoConfig":
+            return cls()
+
+        def has_real_credentials(self) -> bool:
+            return False
+
+    UoGExamMaterial = Any  # type: ignore[assignment,misc]
+    UoGExamScraper = None  # type: ignore[assignment,misc]
 
 logger = structlog.get_logger(__name__)
 
@@ -66,6 +106,11 @@ def _skipped_fixture_row(material_type: str) -> dict[str, Any]:
 
 
 def _materal_to_row(material: UoGExamMaterial, status: str = "scraped") -> dict[str, Any]:
+    if isinstance(material, dict):
+        d = dict(material)
+        if hasattr(d.get("material_type"), "value"):
+            d["material_type"] = d["material_type"].value
+        return d
     d = material.to_dict()
     d["status"] = status
     return d
@@ -91,10 +136,16 @@ def _scrape_all_materials(
                 UoGExamMaterialType.MODEL_SOLUTION,
                 UoGExamMaterialType.SUPPLEMENTARY_PAPER,
             ):
-                fixture = UoGExamScraper(cfg)._fixture_material(
-                    module_code, material_type=material_type
-                )
-                yield fixture
+                if UoGExamScraper is not None:
+                    fixture = UoGExamScraper(cfg)._fixture_material(
+                        module_code, material_type=material_type
+                    )
+                    yield fixture
+                else:
+                    row = _skipped_fixture_row(material_type.value)
+                    row["module_code"] = module_code
+                    row["material_type"] = material_type
+                    yield row  # type: ignore[misc]
         return
 
     async def _collect() -> list[UoGExamMaterial]:
@@ -116,6 +167,7 @@ def uog_exam_papers_source(
     years: list[int] | None = None,
     school_slug: str | None = None,
     ratelimit_ms: int = DEFAULT_RATELIMIT_MS,
+    destination: DestinationChoice = "local",
 ):
     """DLT source for the authenticated University of Galway exam-paper corpus.
 
@@ -139,6 +191,7 @@ def uog_exam_papers_source(
     each resource yields a single `status="skipped_fixture"` row
     instead of an empty stream.
     """
+    get_destination(destination)
     cfg = UoGSsoConfig.from_resolver()
     if modules is None:
         modules = (
@@ -173,7 +226,8 @@ def uog_exam_papers_source(
             yield _skipped_fixture_row("paper")
             return
         for material in _scrape_all_materials(modules, years, school_slug):
-            if material.material_type == UoGExamMaterialType.PAPER:
+            m_type = material.get("material_type") if isinstance(material, dict) else material.material_type
+            if m_type == UoGExamMaterialType.PAPER:
                 yield _materal_to_row(material)
 
     # ------------------------------------------------------------------ #
@@ -200,7 +254,8 @@ def uog_exam_papers_source(
             yield _skipped_fixture_row("marking_scheme")
             return
         for material in _scrape_all_materials(modules, years, school_slug):
-            if material.material_type == UoGExamMaterialType.MARKING_SCHEME:
+            m_type = material.get("material_type") if isinstance(material, dict) else material.material_type
+            if m_type == UoGExamMaterialType.MARKING_SCHEME:
                 yield _materal_to_row(material)
 
     # ------------------------------------------------------------------ #
@@ -227,7 +282,8 @@ def uog_exam_papers_source(
             yield _skipped_fixture_row("model_solution")
             return
         for material in _scrape_all_materials(modules, years, school_slug):
-            if material.material_type == UoGExamMaterialType.MODEL_SOLUTION:
+            m_type = material.get("material_type") if isinstance(material, dict) else material.material_type
+            if m_type == UoGExamMaterialType.MODEL_SOLUTION:
                 yield _materal_to_row(material)
 
     # ------------------------------------------------------------------ #
@@ -254,7 +310,8 @@ def uog_exam_papers_source(
             yield _skipped_fixture_row("supplementary_paper")
             return
         for material in _scrape_all_materials(modules, years, school_slug):
-            if material.material_type == UoGExamMaterialType.SUPPLEMENTARY_PAPER:
+            m_type = material.get("material_type") if isinstance(material, dict) else material.material_type
+            if m_type == UoGExamMaterialType.SUPPLEMENTARY_PAPER:
                 yield _materal_to_row(material)
 
     # ------------------------------------------------------------------ #
@@ -300,12 +357,16 @@ def uog_exam_papers_source(
 
 
 @dlt.source(name="ie_msc_ai", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def msc_ai_source(years: list[int] | None = None) -> Any:
+def msc_ai_source(
+    years: list[int] | None = None,
+    destination: DestinationChoice = "local",
+) -> Any:
     """DLT source for the M.Sc. AI programme (CT5xx modules) only."""
     return uog_exam_papers_source(
         modules=["CT510", "CT511", "CT512", "CT513", "CT514", "CT515", "CT516"],
         years=years,
         school_slug="computer-science",
+        destination=destination,
     )
 
 
@@ -313,22 +374,27 @@ def msc_ai_source(years: list[int] | None = None) -> Any:
 def computer_science_source(
     years: list[int] | None = None,
     modules: list[str] | None = None,
+    destination: DestinationChoice = "local",
 ) -> Any:
     """DLT source for the School of Computer Science."""
     return uog_exam_papers_source(
         modules=modules,
         years=years,
         school_slug="computer-science",
+        destination=destination,
     )
 
 
 @dlt.source(name="ie_all_schools", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def all_schools_source() -> Any:
+def all_schools_source(
+    destination: DestinationChoice = "local",
+) -> Any:
     """DLT source for every school in the v1 whitelist (catch-all)."""
     return uog_exam_papers_source(
         modules=None,
         years=None,
         school_slug=None,
+        destination=destination,
     )
 
 

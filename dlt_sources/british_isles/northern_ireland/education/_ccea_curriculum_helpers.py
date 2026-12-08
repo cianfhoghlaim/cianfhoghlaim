@@ -12,12 +12,52 @@ from dlt_sources.common.firecrawl_source import crawl_website, scrape_page
 from dlt_sources.common.incremental import compute_content_hash
 
 CCEA_QUAL_URLS = {
-    "gcse": "https://ccea.org.uk/qualifications/gcse",
-    "a_level": "https://ccea.org.uk/qualifications/gce-a-level",
-    "as_level": "https://ccea.org.uk/qualifications/gce-as-level",
-    "entry_level": "https://ccea.org.uk/qualifications/entry-level",
-    "essential_skills": "https://ccea.org.uk/qualifications/essential-skills",
+    "gcse": "https://ccea.org.uk/key-stage-4/gcse/subjects",
+    "a_level": "https://ccea.org.uk/post-16/gce/subjects",
+    "as_level": "https://ccea.org.uk/post-16/gce/subjects",
+    "entry_level": "https://ccea.org.uk/key-stage-4/entry-level",
+    "essential_skills": "https://ccea.org.uk/post-16/essential-skills",
 }
+
+CCEA_SUBJECT_SLUGS: list[tuple[str, str]] = [
+    ("english-literature", "english_literature"),
+    ("english-language", "english_language"),
+    ("language-and-literacy", "language_and_literacy"),
+    ("further-mathematics", "further_mathematics"),
+    ("digital-technology", "digital_technology"),
+    ("double-award-science", "double_award_science"),
+    ("single-award-science", "single_award_science"),
+    ("business-studies", "business_studies"),
+    ("home-economics", "home_economics"),
+    ("art-and-design", "art_and_design"),
+    ("moving-image-arts", "moving_image_arts"),
+    ("software-systems-development", "software_systems_development"),
+    ("technology-and-design", "technology_and_design"),
+    ("health-and-social-care", "health_and_social_care"),
+    ("physical-education", "physical_education"),
+    ("religious-studies", "religious_studies"),
+    ("government-and-politics", "government_and_politics"),
+    ("performing-arts", "performing_arts"),
+    ("professional-business-services", "professional_business_services"),
+    ("environmental-technology", "environmental_technology"),
+    ("life-and-health-sciences", "life_and_health_sciences"),
+    ("journalism", "journalism"),
+    ("mathematics", "mathematics"),
+    ("chemistry", "chemistry"),
+    ("physics", "physics"),
+    ("biology", "biology"),
+    ("history", "history"),
+    ("geography", "geography"),
+    ("economics", "economics"),
+    ("sociology", "sociology"),
+    ("music", "music"),
+    ("drama", "drama"),
+    ("french", "french"),
+    ("german", "german"),
+    ("spanish", "spanish"),
+    ("irish", "irish"),
+    ("english", "english_language"),
+]
 
 NI_AREAS_OF_LEARNING = [
     "language_literacy",
@@ -77,13 +117,12 @@ def _crawl_ccea_qualifications(
             url = page.get("url", "")
             title = page.get("title", "")
 
-            # Try to extract subject
+            # Classify across full 35+ CCEA post-primary subject catalog
             subject = None
-            # CCEA offers Irish as a subject (unique to NI among UK nations)
-            for subj in ["mathematics", "english", "irish", "physics", "chemistry", "biology",
-                         "history", "geography", "technology", "home-economics"]:
-                if subj in url.lower() or subj in title.lower():
-                    subject = subj.replace("-", "_")
+            haystack = f"{url.lower()} {title.lower()}"
+            for token, canonical_slug in CCEA_SUBJECT_SLUGS:
+                if token in haystack or token.replace("-", " ") in haystack:
+                    subject = canonical_slug
                     break
 
             # Detect Irish subject content

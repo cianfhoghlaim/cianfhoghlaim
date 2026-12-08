@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import dlt
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 
 @dlt.source(name="nui_federation")
-def nui_federation_source():
+def nui_federation_source(destination: DestinationChoice = "local"):
     """Yield one DLT resource per NUI federation institution's official docs."""
+    get_destination(destination)
 
     @dlt.resource(name="nui_federation", write_disposition="replace")
     def nui_docs():

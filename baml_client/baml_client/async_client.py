@@ -6607,6 +6607,21 @@ class BamlAsyncClient:
                 "language": language,
             })
             return typing.cast(typing.List["types.Subject"], __result__.cast_to(types, types, stream_types, False, __runtime__))
+    async def IdentifyAndStudyComicCapture(self, image: baml_py.Image,capture_filename: str,capture_timestamp: str,measured_hex_palette: typing.List[str],session_neighbor_context: typing.Optional[str] = None,
+        baml_options: BamlCallOptions = {},
+    ) -> types.ComicCaptureStudyRecord:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            # Use streaming internally when on_tick is provided
+            __stream__ = self.stream.IdentifyAndStudyComicCapture(image=image,capture_filename=capture_filename,capture_timestamp=capture_timestamp,measured_hex_palette=measured_hex_palette,session_neighbor_context=session_neighbor_context,
+                baml_options=baml_options)
+            return await __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = await self.__options.merge_options(baml_options).call_function_async(function_name="IdentifyAndStudyComicCapture", args={
+                "image": image,"capture_filename": capture_filename,"capture_timestamp": capture_timestamp,"measured_hex_palette": measured_hex_palette,"session_neighbor_context": session_neighbor_context,
+            })
+            return typing.cast(types.ComicCaptureStudyRecord, __result__.cast_to(types, types, stream_types, False, __runtime__))
     async def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> str:
@@ -12616,6 +12631,18 @@ class BamlStreamClient:
           lambda x: typing.cast(typing.List["types.Subject"], x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def IdentifyAndStudyComicCapture(self, image: baml_py.Image,capture_filename: str,capture_timestamp: str,measured_hex_palette: typing.List[str],session_neighbor_context: typing.Optional[str] = None,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlStream[stream_types.ComicCaptureStudyRecord, types.ComicCaptureStudyRecord]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_async_stream(function_name="IdentifyAndStudyComicCapture", args={
+            "image": image,"capture_filename": capture_filename,"capture_timestamp": capture_timestamp,"measured_hex_palette": measured_hex_palette,"session_neighbor_context": session_neighbor_context,
+        })
+        return baml_py.BamlStream[stream_types.ComicCaptureStudyRecord, types.ComicCaptureStudyRecord](
+          __result__,
+          lambda x: typing.cast(stream_types.ComicCaptureStudyRecord, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.ComicCaptureStudyRecord, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlStream[str, str]:
@@ -16293,6 +16320,13 @@ class BamlHttpRequestClient:
             "language": language,
         }, mode="request")
         return __result__
+    async def IdentifyAndStudyComicCapture(self, image: baml_py.Image,capture_filename: str,capture_timestamp: str,measured_hex_palette: typing.List[str],session_neighbor_context: typing.Optional[str] = None,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyAndStudyComicCapture", args={
+            "image": image,"capture_filename": capture_filename,"capture_timestamp": capture_timestamp,"measured_hex_palette": measured_hex_palette,"session_neighbor_context": session_neighbor_context,
+        }, mode="request")
+        return __result__
     async def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -19708,6 +19742,13 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="GetSubjectList", args={
             "language": language,
+        }, mode="stream")
+        return __result__
+    async def IdentifyAndStudyComicCapture(self, image: baml_py.Image,capture_filename: str,capture_timestamp: str,measured_hex_palette: typing.List[str],session_neighbor_context: typing.Optional[str] = None,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = await self.__options.merge_options(baml_options).create_http_request_async(function_name="IdentifyAndStudyComicCapture", args={
+            "image": image,"capture_filename": capture_filename,"capture_timestamp": capture_timestamp,"measured_hex_palette": measured_hex_palette,"session_neighbor_context": session_neighbor_context,
         }, mode="stream")
         return __result__
     async def IdentifyMorphologicalClass(self, word: str,pos: types.PartOfSpeech,language: types.CelticLanguage,

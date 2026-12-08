@@ -8,7 +8,7 @@
 #   docker build -t aleyum-agentos -f agent_os/Dockerfile .
 #
 # RUN:
-#   docker run -p 7774:7777 -e OPENAI_API_KEY=... aleyum-agentos
+#   docker run -p 7774:7777 -e GEMINI_API_KEY=... -e UNSLOTH_BASE_URL=http://host.docker.internal:8888/v1 aleyum-agentos
 # =============================================================================
 
 FROM python:3.12-slim AS builder
@@ -28,9 +28,9 @@ ENV PATH="/root/.local/bin:$PATH"
 # Copy dependency files
 COPY pyproject.toml uv.lock* ./
 
-# Install dependencies (including research tools)
+# Install dependencies (Google AI Ultra Gemini + LiteLLM + Unsloth OpenAI-compat; no anthropic SDK)
 RUN uv pip install --system --no-cache -r pyproject.toml || \
-    uv pip install --system --no-cache agno openai anthropic pydantic fastapi uvicorn httpx PyJWT duckduckgo-search newspaper4k
+    uv pip install --system --no-cache agno google-genai litellm openai pydantic fastapi uvicorn httpx PyJWT duckduckgo-search newspaper4k
 
 # =============================================================================
 # Production Image

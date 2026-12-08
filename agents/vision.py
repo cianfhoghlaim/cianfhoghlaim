@@ -1,14 +1,15 @@
 """Vision Analysis Service.
 
-Analyzes album artwork using vision-language models via LiteLLM.
+Analyzes album artwork using vision-language models via Unsloth Studio / LiteLLM
+and Google AI Ultra Gemini 4 (`MODEL_REGISTRY`).
 Extracts style characteristics, mood, colors, and composition
 for use in style transfer and generation.
 
-Models (in fallback order):
-    1. local/vision/qwen3-vl - Best quality, 30B VLM
-    2. local/vision/glm-4.6v-flash - Fast with function calling
-    3. local/vision/moondream2 - Lightweight (1.8B)
-    4. gemini-1.5-pro - Cloud fallback
+Models (in fallback order, resolved via `MODEL_REGISTRY`):
+    1. gemma-4-26b-a4b (`local/ocr/gemma-4-26B-A4B-vision`) - Primary Unsloth Studio 26B-A4B MoE VLM
+    2. gemma-4-e4b (`local/unsloth/gemma-4-e4b`) - Fast lightweight Unsloth Studio E4B VLM
+    3. gemini-4-neon-aistudio - Google AI Ultra Tier 1 Multimodal
+    4. gemini-3.5-flash-aistudio - Google AI Ultra Tier 1 Flash fallback
 
 Usage:
     from services.vision import VisionService, analyze_artwork
@@ -32,17 +33,28 @@ from typing import Any
 import httpx
 from PIL import Image
 
-# LiteLLM configuration
-LITELLM_URL = os.environ.get("LITELLM_URL", "http://localhost:4000")
-LITELLM_API_KEY = os.environ.get("LITELLM_API_KEY", "sk-1234")
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+# Unsloth Studio / LiteLLM configuration
+LITELLM_URL = os.environ.get(
+    "UNSLOTH_BASE_URL",
+    os.environ.get("LITELLM_URL", os.environ.get("LITELLM_BASE_URL", "http://localhost:8888/v1")),
+)
+LITELLM_API_KEY = os.environ.get("UNSLOTH_API_KEY", os.environ.get("LITELLM_API_KEY", "unsloth"))
+
+
+def _resolve_vision_models() -> list[str]:
+    """Resolve canonical Gemma 4 + Gemini 4 vision fallback chain from MODEL_REGISTRY."""
+    return [
+        MODEL_REGISTRY.resolve("text_llm", "fallback"),        # gemma-4-26b-a4b
+        MODEL_REGISTRY.resolve("text_llm", "fallback_light"),  # gemma-4-e4b
+        MODEL_REGISTRY.resolve("text_llm", "multimodal"),      # gemini-4-neon-aistudio
+        MODEL_REGISTRY.resolve("text_llm", "default"),         # gemini-3.5-flash-aistudio
+    ]
+
 
 # Model preferences (fallback chain)
-VISION_MODELS = [
-    "local/vision/qwen3-vl",
-    "local/vision/glm-4.6v-flash",
-    "local/vision/moondream2",
-    "gemini-2.5-flash",
-]
+VISION_MODELS = _resolve_vision_models()
 
 
 class ArtStyle(StrEnum):
@@ -208,11 +220,16 @@ class VisionService:
 
         models_to_try = [model] if model else VISION_MODELS
 
+        chat_url = (
+            f"{self.api_url}/chat/completions"
+            if self.api_url.endswith("/v1")
+            else f"{self.api_url}/v1/chat/completions"
+        )
         last_error = None
         for current_model in models_to_try:
             try:
                 response = await self._client.post(
-                    f"{self.api_url}/v1/chat/completions",
+                    chat_url,
                     json={
                         "model": current_model,
                         "messages": [

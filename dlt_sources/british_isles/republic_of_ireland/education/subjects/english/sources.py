@@ -14,8 +14,10 @@ from typing import Any
 
 import dlt_sources
 
-CIANFHOGHLAIM_ROOT = Path(__file__).resolve().parents[3]
-ENGL_CORPUS = CIANFHOGHLAIM_ROOT / "leaving_certificate" / "english"
+REPO_ROOT = Path(__file__).resolve().parents[6]
+LC_ENGL_CORPUS = REPO_ROOT / "downloads" / "british_isles" / "republic_of_ireland" / "leaving_certificate" / "english"
+JC_CORPUS = REPO_ROOT / "downloads" / "british_isles" / "republic_of_ireland" / "junior_cycle"
+ENGL_CORPUS = LC_ENGL_CORPUS
 
 
 def _pdf_metadata(path: Path) -> dict[str, Any]:
@@ -24,7 +26,12 @@ def _pdf_metadata(path: Path) -> dict[str, Any]:
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(8192), b""):
             h.update(chunk)
-    return {"path": str(path.relative_to(CIANFHOGHLAIM_ROOT)), "filename": path.name, "sha256": h.hexdigest(), "size_bytes": size, "language": "en"}
+    try:
+        rel = str(path.relative_to(REPO_ROOT))
+    except ValueError:
+        rel = str(path)
+    stage = "junior_cycle" if "junior_cycle" in rel or path.name.lower().startswith("jc_") else "leaving_certificate"
+    return {"path": rel, "filename": path.name, "sha256": h.hexdigest(), "size_bytes": size, "language": "en", "stage": stage}
 
 
 @dlt.source(name="english_lc")
@@ -34,49 +41,60 @@ def engl_source(language: str | None = None, use_baml: bool = True) -> list[Any]
 
 def _list_pdfs(language: str | None) -> list[Path]:
     out: list[Path] = []
-    if not ENGL_CORPUS.exists():
-        return out
-    out.extend(sorted(ENGL_CORPUS.glob("*.pdf")))
+    if LC_ENGL_CORPUS.exists():
+        out.extend(sorted(LC_ENGL_CORPUS.glob("*.pdf")))
+    if JC_CORPUS.exists():
+        out.extend(sorted(p for p in JC_CORPUS.glob("*english*.pdf") if p.is_file()))
     return out
 
 
 @dlt.resource(name="engl_syllabus", primary_key=["sha256"])
 def _engl_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
-    syllabus_pdfs = [p for p in _list_pdfs(language) if "syllabus" in p.name.lower() or "SCSEC" in p.name.upper() or "Specification" in p.name]
+    from baml_client import b
+    syllabus_pdfs = [
+        p for p in _list_pdfs(language)
+        if any(tok in p.name.lower() for tok in ("syllabus", "scsec", "spec", "jc_english_20", "guidelines"))
+    ]
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
-            yield {**meta, "syllabus": None}
-            continue
         text = _pdf_to_text(pdf)
+        if not use_baml:
+            yield {**meta, "text_excerpt": text[:4000], "syllabus": None}
+            continue
         syllabus = b.ExtractCurriculumSyllabus(text)
         yield {**meta, "syllabus": syllabus.model_dump()}
 
 
 @dlt.resource(name="engl_past_papers", primary_key=["sha256"])
 def _engl_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
-    paper_pdfs = [p for p in _list_pdfs(language) if any(tag in p.name.upper() for tag in ("ALP", "GLP"))]
+    from baml_client import b
+    paper_pdfs = [
+        p for p in _list_pdfs(language)
+        if any(tag in p.name.upper() for tag in ("ALP", "GLP", "TASK"))
+    ]
     for pdf in paper_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
-            yield {**meta, "paper": None}
-            continue
         text = _pdf_to_text(pdf)
+        if not use_baml:
+            yield {**meta, "text_excerpt": text[:4000], "paper": None}
+            continue
         paper = b.ExtractExamPaperLayout(text)
         yield {**meta, "paper": paper.model_dump()}
 
 
 @dlt.resource(name="engl_marking_schemes", primary_key=["sha256"])
 def _engl_marking_schemes(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
-    for pdf in _list_pdfs(language):
+    from baml_client import b
+    scheme_pdfs = [
+        p for p in _list_pdfs(language)
+        if any(tok in p.name.lower() for tok in ("marking", "scheme", "examiner", "assessment_guidelines", "insights"))
+    ]
+    for pdf in scheme_pdfs:
         meta = _pdf_metadata(pdf)
-        if not use_baml:
-            yield {**meta, "marking_scheme": None}
-            continue
         text = _pdf_to_text(pdf)
+        if not use_baml:
+            yield {**meta, "text_excerpt": text[:4000], "marking_scheme": None}
+            continue
         scheme = b.ExtractMarkingSchemeGuideline(text)
         yield {**meta, "marking_scheme": scheme.model_dump()}
 

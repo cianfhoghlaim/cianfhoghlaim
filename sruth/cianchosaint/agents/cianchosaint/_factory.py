@@ -44,9 +44,19 @@ Usage:
 
 from __future__ import annotations
 
+import importlib
 import logging
 from dataclasses import dataclass
 from typing import Any, NamedTuple
+
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+from .security import (
+    ClearanceScope,
+    hitl_before_tool_callback,
+    normalize_clearance_scope,
+    resolve_model_for_clearance,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -87,23 +97,21 @@ class AgentWiring(NamedTuple):
 # ----------------------------------------------------------------------------
 
 
-def model_for(model_alias: str) -> str:
-    """Resolve a model alias to the canonical model string.
-
-    Mirrors cianfhoghlaim's `agents/adk/litellm_agent.py::litellm_model()`.
-    For now delegates to CianchosaintAgentBase.get_active_model(); the
-    Langfuse-aware variant lands in T1.2 (cianchosaint-agent-registry-runtime-v1).
-    """
+def model_for(
+    model_alias: str | None = None,
+    *,
+    clearance_scope: ClearanceScope | str | None = None,
+) -> str:
+    """Resolve a model alias to the canonical MODEL_REGISTRY key honoring `ClearanceScope`."""
     try:
-        from agents.cianchosaint._base import CianchosaintAgentBase
+        from ._base import CianchosaintAgentBase
 
-        # Per-attribute override (the canonical cianfhoghlaim pattern uses
-        # `model_for("name", "alias")` but the single-arg version is the
-        # canonical cianchosaint factory pattern).
-        return CianchosaintAgentBase(model_alias=model_alias).get_active_model()
+        return CianchosaintAgentBase(
+            model_alias=model_alias,
+            clearance_scope=clearance_scope,
+        ).get_active_model()
     except Exception:
-        # Fallback: cianchosaint's canonical default is "minimax-m3"
-        return "minimax-m3"
+        return resolve_model_for_clearance(clearance_scope, role=model_alias or "default")
 
 
 # ----------------------------------------------------------------------------
@@ -112,13 +120,9 @@ def model_for(model_alias: str) -> str:
 
 
 def _try_import_baml_function_tool() -> Any | None:
-    """Try to import `BAMLFunctionTool` from `agents.integrations.baml_function_tool`.
-
-    Returns None if the optional integration isn't installed (this is expected
-    in dev environments that don't have `baml-py` installed).
-    """
+    """Try to import `BAMLFunctionTool` from the cianchosaint integrations package."""
     try:
-        from agents.integrations.baml_function_tool import BAMLFunctionTool  # noqa: F401
+        from ..integrations.baml_function_tool import BAMLFunctionTool  # noqa: F401
 
         return BAMLFunctionTool
     except ImportError:
@@ -137,7 +141,8 @@ def make_cianchosaint_agent(
     *,
     sub_agents: list[Any] | None = None,
     tools: list[Any] | None = None,
-    model_alias: str = "minimax",
+    model_alias: str | None = None,
+    clearance_scope: ClearanceScope | str | None = None,
     temperature: float = 0.3,
     max_output_tokens: int = 8192,
     output_key: str | None = None,
@@ -174,24 +179,37 @@ def make_cianchosaint_agent(
     # and matches the cianfhoghlaim `agents/integrations/baml_function_tool.py`
     # pattern).
     wrapped_tools: list[Any] = []
+    has_hitl_tools = False
     for tool in tools or []:
+        requires_conf = bool(getattr(tool, "__hitl_confirmation_required__", False))
+        if requires_conf:
+            has_hitl_tools = True
         if callable(tool) and not isinstance(tool, type) and not hasattr(tool, "name"):
             try:
                 from google.adk.tools import FunctionTool
 
-                wrapped_tools.append(FunctionTool(func=tool))
+                wrapped_tools.append(
+                    FunctionTool(func=tool, require_confirmation=requires_conf)
+                )
             except Exception:
                 wrapped_tools.append(tool)
         else:
+            if getattr(getattr(tool, "func", None), "__hitl_confirmation_required__", False):
+                has_hitl_tools = True
             wrapped_tools.append(tool)
+
+    resolved_scope = normalize_clearance_scope(clearance_scope)
+    resolved_model = model_for(model_alias, clearance_scope=resolved_scope)
 
     kwargs: dict[str, Any] = dict(
         name=name,
-        model=model_for(model_alias),
+        model=resolved_model,
         description=description,
         instruction=instruction,
         generate_content_config=cfg,
     )
+    if has_hitl_tools:
+        kwargs["before_tool_callback"] = hitl_before_tool_callback
     if sub_agents:
         kwargs["sub_agents"] = list(sub_agents)
     if wrapped_tools:
@@ -214,43 +232,27 @@ def make_cianchosaint_agent(
 
 
 def _try_import_agent(name: str) -> Any | None:
-    """Try to import a canonical cianchosaint agent by name.
-
-    Mirrors cianfhoghlaim's `agents/adk/agent_registry.py::_try_import`.
-    Returns None if the import fails (this is expected for agents that
-    haven't been authored yet, e.g. the BIOD v1 / BIPP v2 specialists).
-
-    For root agents, the LLM agent instance is a module-level constant
-    (e.g. `ga_root_agent`), so we import the module and grab the attr.
-
-    For specialists, the module-level constant follows the same pattern.
-    """
-    # Root agents live at `agents.cianchosaint.<jurisdiction>_root_agent`
+    """Try to import a canonical cianchosaint agent by name (package-relative)."""
+    pkg = __package__ or "sruth.cianchosaint.agents.cianchosaint"
     if name in {"ga_root_agent", "met_root_agent", "psni_root_agent"}:
         jurisdiction = name.replace("_root_agent", "")
-        module_path = f"agents.cianchosaint.{jurisdiction}_root_agent"
         try:
-            module = __import__(module_path, fromlist=[name])
+            module = importlib.import_module(f".{jurisdiction}_root_agent", package=pkg)
             return getattr(module, name)
         except Exception:
             return None
 
-    # Specialists: try the natural mapping first (ga_crime_statistics_agent →
-    # ga_specialists.crime_statistics_agent), then each jurisdiction with the
-    # prefix stripped (the file-name convention), then the literal path (for
-    # non-prefixed names like `courts_ie_agent`).
     candidate_paths: list[str] = []
     for prefix in ("ga_", "met_", "psni_"):
         if name.startswith(prefix):
             jurisdiction = prefix.rstrip("_")
             candidate_paths.append(
-                f"agents.cianchosaint.{jurisdiction}_specialists.{name[len(prefix):]}"
+                f".{jurisdiction}_specialists.{name[len(prefix):]}"
             )
     for jurisdiction in ("ga", "met", "psni"):
         candidate_paths.append(
-            f"agents.cianchosaint.{jurisdiction}_specialists.{name}"
+            f".{jurisdiction}_specialists.{name}"
         )
-    # De-duplicate while preserving order
     seen: set[str] = set()
     paths: list[str] = []
     for p in candidate_paths:
@@ -259,7 +261,7 @@ def _try_import_agent(name: str) -> Any | None:
             paths.append(p)
     for path in paths:
         try:
-            module = __import__(path, fromlist=[name])
+            module = importlib.import_module(path, package=pkg)
             return getattr(module, name)
         except Exception:
             continue
@@ -267,38 +269,27 @@ def _try_import_agent(name: str) -> Any | None:
 
 
 def _eager_import_all_agents() -> None:
-    """Eagerly import all 18 agent modules so the registry's hydration step
-    can resolve the specialist instances without lazy-import misses.
-
-    The hydration step (`wiring.sub_agents[:] = [sub for sub_name ...]`) runs
-    at module load time when `_build_registry()` is invoked. If we lazy-import
-    the specialist modules, those imports happen at the moment the hydration
-    list-comp iterates — but Python's circular-import detection treats this as
-    a partially-initialised module and returns None. Eagerly importing all 18
-    modules BEFORE the registry is built sidesteps the cycle.
-    """
-    for name in (
-        # GA specialists
-        "agents.cianchosaint.ga_specialists.crime_statistics_agent",
-        "agents.cianchosaint.ga_specialists.traffic_law_agent",
-        "agents.cianchosaint.ga_specialists.foia_requests_agent",
-        "agents.cianchosaint.ga_specialists.irish_statute_book_agent",
-        "agents.cianchosaint.ga_specialists.courts_ie_agent",
-        # MET specialists
-        "agents.cianchosaint.met_specialists.crime_statistics_agent",
-        "agents.cianchosaint.met_specialists.stop_and_search_agent",
-        "agents.cianchosaint.met_specialists.met_press_releases_agent",
-        "agents.cianchosaint.met_specialists.met_public_contact_agent",
-        "agents.cianchosaint.met_specialists.crime_prevention_agent",
-        # PSNI specialists
-        "agents.cianchosaint.psni_specialists.crime_statistics_agent",
-        "agents.cianchosaint.psni_specialists.psni_press_releases_agent",
-        "agents.cianchosaint.psni_specialists.psni_public_contact_agent",
-        "agents.cianchosaint.psni_specialists.ni_justice_agent",
-        "agents.cianchosaint.psni_specialists.policing_board_agent",
+    """Eagerly import all 15 specialist modules relative to this package."""
+    pkg = __package__ or "sruth.cianchosaint.agents.cianchosaint"
+    for rel_name in (
+        ".ga_specialists.crime_statistics_agent",
+        ".ga_specialists.traffic_law_agent",
+        ".ga_specialists.foia_requests_agent",
+        ".ga_specialists.irish_statute_book_agent",
+        ".ga_specialists.courts_ie_agent",
+        ".met_specialists.crime_statistics_agent",
+        ".met_specialists.stop_and_search_agent",
+        ".met_specialists.met_press_releases_agent",
+        ".met_specialists.met_public_contact_agent",
+        ".met_specialists.crime_prevention_agent",
+        ".psni_specialists.crime_statistics_agent",
+        ".psni_specialists.psni_press_releases_agent",
+        ".psni_specialists.psni_public_contact_agent",
+        ".psni_specialists.ni_justice_agent",
+        ".psni_specialists.policing_board_agent",
     ):
         try:
-            __import__(name)
+            importlib.import_module(rel_name, package=pkg)
         except Exception:
             pass
 
@@ -813,22 +804,21 @@ def _resolve_tool(name: str) -> Any | None:
     # and are imported in `agents/cianchosaint/tools/__init__.py` (as
     # both the raw function AND the FunctionTool-wrapped version).
     try:
-        # Eagerly import the tool modules
-        from agents.cianchosaint.tools import (  # noqa: F401
-            cross_jurisdiction_query,  # module
-            foia_request,  # module
-            force_lookup,  # module
-            garda_form_fill,  # module
-            met_form_fill,  # module
-            psni_form_fill,  # module
-            statute_lookup,  # module
-            cyberchef_execute,  # module
-            stroom_query,  # module
-            ncsc_device_security_status,  # module
-            politician_account_resolver,  # module
-            adjacent_context_resolver,  # module
-            funder_network_graph,  # module
-            wikipedia_bridge,  # module
+        from .tools import (  # noqa: F401
+            adjacent_context_resolver,
+            cross_jurisdiction_query,
+            cyberchef_execute,
+            foia_request,
+            force_lookup,
+            funder_network_graph,
+            garda_form_fill,
+            met_form_fill,
+            ncsc_device_security_status,
+            politician_account_resolver,
+            psni_form_fill,
+            statute_lookup,
+            stroom_query,
+            wikipedia_bridge,
         )
     except Exception:
         return None

@@ -27,6 +27,8 @@ from typing import Any
 import dlt
 import structlog
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 logger = structlog.get_logger(__name__)
 
 
@@ -210,12 +212,17 @@ def nui_archive() -> Any:
 
 
 @dlt.source(name="nui_federation")
-def nui_federation_source():
+def nui_federation_source(
+    destination: DestinationChoice = "local",
+):
     """DLT source for the National University of Ireland federation.
+
+    Accepts the 3-way DuckLake destination switch (`local` | `motherduck` | `bonneagar`).
 
     Yields 3 @dlt.resource resources: `nui_members`,
     `nui_constituent_circulars`, `nui_archive`.
     """
+    get_destination(destination)
     return (
         nui_members,
         nui_constituent_circulars,

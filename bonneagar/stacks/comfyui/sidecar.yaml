@@ -1,9 +1,5 @@
 name: comfyui
-description: |
-  The Locket sidecar (per bonneagar/AGENTS.md § Locket sidecar
-  pattern) that injects the COMFYUI_HF_TOKEN + COMFYUI_API_KEY
-  secrets at runtime.
-version: "0.1.0"
+# Locket sidecar injecting COMFYUI_HF_TOKEN + COMFYUI_API_KEY at runtime
 services:
   comfyui-sidecar:
     image: ghcr.io/cianfhoghlaim/locket-sidecar:1.10.0
@@ -16,7 +12,3 @@ services:
       - /var/run/locket:/var/run/locket:ro
     networks:
       - comfyui-net
-networks:
-  comfyui-net:
-    external: true
-    name: comfyui_comfyui-net

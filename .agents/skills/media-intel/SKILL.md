@@ -18,9 +18,9 @@ Upstream sources:
 
 - [`openspec/plans/2026-10-10-tuatha-curriculum-media-saga-v1.md`](../../openspec/plans/2026-10-10-tuatha-curriculum-media-saga-v1.md)
   — the saga plan (Plans 1, 2, 2b, 2.5, 3, 3.5, 4, 5)
-- [`openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/proposal.md`](../../openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/proposal.md)
+- [`openspec/changes/archive/2026-12-06-consolidated-into-sruth-epics/cianfhoghlaim__2026-10-10-media-intel-and-curriculum-hydration-v1/proposal.md`](../../openspec/changes/archive/2026-12-06-consolidated-into-sruth-epics/cianfhoghlaim__2026-10-10-media-intel-and-curriculum-hydration-v1/proposal.md)
   — the change proposal
-- [`openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/specs/media-intel-and-curriculum-hydration/spec.md`](../../openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/specs/media-intel-and-curriculum-hydration/spec.md)
+- [`openspec/specs/media-intel-and-curriculum-hydration/spec.md`](../../openspec/specs/media-intel-and-curriculum-hydration/spec.md)
   — the canonical spec (8 Requirements)
 
 The companion skill at

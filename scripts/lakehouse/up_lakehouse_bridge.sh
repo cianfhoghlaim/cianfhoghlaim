@@ -18,7 +18,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-COMPOSE_FILE="${REPO_ROOT}/bonnegar/stacks/lakehouse/compose.yaml"
+COMPOSE_FILE="${REPO_ROOT}/bonneagar/stacks/lakehouse/compose.yaml"
 
 if ! command -v docker &> /dev/null; then
     echo "  ✗ docker not found"

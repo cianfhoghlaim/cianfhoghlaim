@@ -3,12 +3,12 @@
 Generates album artwork using local image models via InvokeAI.
 Supports style transfer, variations, and guided generation.
 
-Models (in fallback order):
-    1. FLUX.2-dev - Highest quality, slower
-    2. Z-Image-Turbo - Fast, good quality
-    3. Qwen-Image - Complex text rendering
-    4. SDXL - Reliable fallback
-    5. Fibo - Lightweight MLX
+Models (in fallback order, resolved via MODEL_REGISTRY):
+    1. DiffusionGemma 26B-A4B (`local/image/diffusiongemma-26b-a4b`) - Flagship diffusion MoE
+    2. FIBO (`local/image/fibo`) - Curriculum diagrams & textures
+    3. FLUX.2-dev (`local/image/flux2-dev`) - High quality illustration
+    4. Z-Image-Turbo (`local/image/z-image-turbo`) - Fast variant
+    5. SDXL (`local/image/sdxl`) - Legacy fallback
 
 Usage:
     from services.image_generation import ImageGenerationService, generate_artwork
@@ -45,34 +45,24 @@ LITELLM_API_KEY = os.environ.get("LITELLM_API_KEY", "sk-1234")
 
 # Model preferences (fallback chain)
 #
-# The canonical image_gen model keys are resolved from MODEL_REGISTRY
-# (the centralized-model-registry openspec change, 2026-08-15). The 5
-# LiteLLM image-gen aliases are:
-#   local/image/flux2-dev, local/image/z-image-turbo, local/image/qwen-image,
-#   local/image/sdxl, local/image/fibo
-#
-# We keep the historical hardcoded fallback chain for minimal container
-# builds where MODEL_REGISTRY (meaisinfhoghlaim) is unavailable.
+# The canonical image_gen model keys are resolved from MODEL_REGISTRY.
+# Active LiteLLM / Unsloth image-gen aliases:
+#   local/image/diffusiongemma-26b-a4b, local/image/fibo,
+#   local/image/flux2-dev, local/image/z-image-turbo, local/image/sdxl
 _IMAGE_MODEL_FALLBACK: list[str] = [
+    "local/image/diffusiongemma-26b-a4b",
+    "local/image/fibo",
     "local/image/flux2-dev",
     "local/image/z-image-turbo",
-    "local/image/qwen-image",
     "local/image/sdxl",
-    "local/image/fibo",
 ]
 
 
 def _image_model_keys() -> list[str]:
-    """Resolve the canonical image_gen fallback chain from MODEL_REGISTRY.
-
-    Per the centralized-model-registry openspec change. Returns the 5
-    image-gen entries sorted by their registry key (deterministic order).
-    Falls back to the historical hardcoded chain if MODEL_REGISTRY is
-    unavailable.
-    """
+    """Resolve the active image_gen fallback chain from MODEL_REGISTRY."""
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
-        return [e.key for e in MODEL_REGISTRY.filter(family="image_gen")]
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+        return [e.key for e in MODEL_REGISTRY.filter(family="image_gen", available=True)]
     except Exception:  # noqa: BLE001 — registry unavailable in dev
         return list(_IMAGE_MODEL_FALLBACK)
 

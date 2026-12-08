@@ -1,7 +1,7 @@
 """Test Stagehand backend integration with Stealth Grid and stagehand-proxy.
 
 Architecture:
-  Browser Grid (Patchright) → CDP → Stagehand SEA → /v1/responses → localhost:4005 → OpenCode Go
+  Browser Grid (Patchright) → CDP → Stagehand SEA → /v1/responses → localhost:4005 → LiteLLM (Gemini -> Gemma 4)
 
 Prerequisites:
   1. Browser grid running: docker compose up browser-grid -d
@@ -9,9 +9,9 @@ Prerequisites:
   3. CDP accessible: curl http://127.0.0.1:9223/json/version
 
 Environment:
-  OPENCODE_GO_API - Required. OpenCode Go API key for LLM calls.
+  LITELLM_API_KEY - Required. LiteLLM gateway API key for LLM calls.
   BROWSER_CDP_URL - CDP endpoint (default: http://127.0.0.1:9223)
-  STAGEHAND_MODEL - Model name (default: openai/deepseek-v4-pro)
+  STAGEHAND_MODEL - Model name (default: openai/gemini-3.5-flash-aistudio)
   STAGEHAND_PROXY_HOST - Proxy host (default: 127.0.0.1)
   STAGEHAND_PROXY_PORT - Proxy port (default: 4005)
 """
@@ -28,7 +28,7 @@ from sruth_browser.backends.selfhosted.stagehand_backend import StagehandBackend
 async def main():
     proxy_host = os.environ.get("STAGEHAND_PROXY_HOST", "127.0.0.1")
     proxy_port = os.environ.get("STAGEHAND_PROXY_PORT", "4005")
-    model = os.environ.get("STAGEHAND_MODEL", "openai/deepseek-v4-pro")
+    model = os.environ.get("STAGEHAND_MODEL", "openai/gemini-3.5-flash-aistudio")
 
     print(f"=== Stagehand Backend Integration Test ===")
     print(f"CDP URL:    {os.environ.get('BROWSER_CDP_URL', 'http://127.0.0.1:9223')}")
@@ -93,12 +93,11 @@ async def main():
 
 
 if __name__ == "__main__":
-    if not os.environ.get("OPENCODE_GO_API"):
-        print("ERROR: OPENCODE_GO_API environment variable is required.")
-        print("Set it to your OpenCode Go API key.")
+    if not (os.environ.get("LITELLM_API_KEY") or os.environ.get("LITELLM_MASTER_KEY")):
+        print("ERROR: LITELLM_API_KEY (or LITELLM_MASTER_KEY) environment variable is required.")
         sys.exit(1)
 
     os.environ.setdefault("BROWSER_CDP_URL", "http://127.0.0.1:9223")
-    os.environ.setdefault("STAGEHAND_MODEL", "openai/deepseek-v4-pro")
+    os.environ.setdefault("STAGEHAND_MODEL", "openai/gemini-3.5-flash-aistudio")
 
     asyncio.run(main())

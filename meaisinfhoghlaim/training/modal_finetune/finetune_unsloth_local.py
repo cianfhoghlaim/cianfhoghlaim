@@ -1,9 +1,9 @@
 """
-Local MacBook M4 Max 48 GB Fine-tune (v6 — Unsloth Qwen3.8-27B QLoRA r=8)
+Local MacBook M4 Max 48 GB Fine-tune (Unsloth Gemma 4 26B-A4B / E4B QLoRA r=8)
 
-The M4 Max 48 GB unified memory variant of the Qwen3.8-27B Irish
-fine-tune. Uses a smaller LoRA rank (r=8 vs r=16 in the Modal H100
-version) to fit the 27B model in 48 GB.
+The M4 Max 48 GB unified memory variant of the Gemma 4 Irish fine-tune
+(`unsloth/gemma-4-26B-A4B-it` primary, `unsloth/gemma-4-E4B-it` lightweight).
+Uses LoRA rank r=8 / alpha=16 to fit the 26B-A4B MoE model comfortably in 48 GB.
 
 Per the 2026-08-21-unsloth-v5-integration-v1 change:
 - Uses Unsloth's `FastVisionModel` (which also handles text-only models
@@ -44,17 +44,29 @@ from pathlib import Path
 # (matches the canonical Unsloth Studio CLI surface).
 os.environ.setdefault("UNSLOTH_VERSION", "2026.8.0")
 
+DEFAULT_BASE_MODEL = "unsloth/gemma-4-26B-A4B-it"
+LIGHTWEIGHT_BASE_MODEL = "unsloth/gemma-4-E4B-it"
+DEFAULT_HUB_MODEL_ID = "cianfhoghlaim/irish-gemma-4-26b-a4b-instruct"
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="finetune_unsloth_local",
-        description="Local M4 Max Unsloth Qwen3.8-27B Irish fine-tune (QLoRA r=8)",
+        description="Local M4 Max Unsloth Gemma 4 26B-A4B / E4B Irish fine-tune (QLoRA r=8)",
     )
     parser.add_argument(
         "--base-model",
         type=str,
-        default="unsloth/Qwen3.8-27B-GGUF",
-        help="Base model ID (default: unsloth/Qwen3.8-27B-GGUF).",
+        default=DEFAULT_BASE_MODEL,
+        help=(
+            f"Base model ID (default: {DEFAULT_BASE_MODEL}; "
+            f"lightweight edge variant: {LIGHTWEIGHT_BASE_MODEL})."
+        ),
+    )
+    parser.add_argument(
+        "--lightweight",
+        action="store_true",
+        help=f"Shortcut to fine-tune {LIGHTWEIGHT_BASE_MODEL} instead of {DEFAULT_BASE_MODEL}.",
     )
     parser.add_argument(
         "--dataset",
@@ -101,13 +113,13 @@ def main() -> int:
     parser.add_argument(
         "--output-dir",
         type=str,
-        default="./checkpoints/irish-qwen3.8",
-        help="Output directory (default: ./checkpoints/irish-qwen3.8).",
+        default="./checkpoints/irish-gemma4",
+        help="Output directory (default: ./checkpoints/irish-gemma4).",
     )
     parser.add_argument(
         "--hub-model-id",
         type=str,
-        default="cianfhoghlaim/irish-gemma-4-26b-a4b-instruct",
+        default=DEFAULT_HUB_MODEL_ID,
         help="HF Hub model ID for publishing.",
     )
     parser.add_argument(
@@ -121,6 +133,8 @@ def main() -> int:
         help="Run a 1-step training to verify the pipeline.",
     )
     args = parser.parse_args()
+    if args.lightweight and args.base_model == DEFAULT_BASE_MODEL:
+        args.base_model = LIGHTWEIGHT_BASE_MODEL
 
     # Per the v6 architecture: import the unsloth package lazily so the
     # --dry-run mode (which doesn't need the actual training stack) can
@@ -163,10 +177,8 @@ def main() -> int:
         print("✅ Smoke test passed (imports + config OK).")
         return 0
 
-    # The actual training loop (canonical Unsloth v2026.8.0 pattern).
-    # This is the canonical Unsloth notebook pattern for text-only
-    # models (the Qwen3.8 family). Mirrors the Modal H100 version but
-    # with LoRA r=8 / alpha=16 to fit on M4 Max 48 GB.
+    # The actual training loop (canonical Unsloth v2026.8.0 pattern for Gemma 4).
+    # Mirrors the Modal H100 version with LoRA r=8 / alpha=16 to fit on M4 Max 48 GB.
     from unsloth import FastLanguageModel
     from trl import SFTTrainer, SFTConfig
     from datasets import load_dataset

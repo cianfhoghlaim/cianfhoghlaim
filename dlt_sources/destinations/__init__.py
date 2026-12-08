@@ -69,6 +69,7 @@ from . import motherduck as _motherduck_mod
 # `md:cianfhoghlaim` catalog.
 DESTINATIONS: dict[str, Any] = {
     # The canonical consolidated DuckLake namespace
+    "cianfhoghlaim": _ducklake_mod.get_ducklake_destination,
     "ducklake_cianfhoghlaim": _ducklake_mod.get_ducklake_destination,
     # Per-quadrant registries (§7.1)
     "ducklake_oideachais_quadrant": _ducklake_mod.get_ducklake_destination_for_quadrant_oideachais,
@@ -139,6 +140,9 @@ def named_destinations(name: str) -> Any:
 __all__ = [
     "DESTINATIONS",
     "named_destinations",
+    "DestinationChoice",
+    "DESTINATION_CHOICES",
+    "resolve_ducklake_destination_switch",
     # Re-export from _common for convenience
     "DUCKLAKE_NAMESPACE",
     "QUADRANT_METADATA_SCHEMAS",
@@ -148,6 +152,10 @@ __all__ = [
     "OPTIONAL_ENV_VARS",
     "validate_credentials",
 ]
+
+DestinationChoice = _ducklake_mod.DestinationChoice
+DESTINATION_CHOICES = _ducklake_mod.DESTINATION_CHOICES
+resolve_ducklake_destination_switch = _ducklake_mod.resolve_ducklake_destination_switch
 
 # Re-export the canonical namespace constants + helpers from `_common`
 # for downstream code that imports them from this package.

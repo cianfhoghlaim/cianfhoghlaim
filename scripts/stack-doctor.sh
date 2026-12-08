@@ -167,6 +167,7 @@ audit_stack() {
 
 for stack in "$REPO_ROOT/$STACKS_DIR"/*/; do
   [ -d "$stack" ] || continue
+  case "$(basename "$stack")" in _*) continue ;; esac
   audit_stack "$stack"
 done
 
@@ -179,6 +180,7 @@ trap 'rm -f "$CRITICALS_FILE" "$WARNINGS_FILE" "$INFOS_FILE" "$DOCS_MISSING_FILE
 if [ "$CHECK_GRAMMAR" = "1" ]; then
   for stack in "$REPO_ROOT/$STACKS_DIR"/*/; do
     [ -d "$stack" ] || continue
+    case "$(basename "$stack")" in _*) continue ;; esac
     [ -f "$stack/secrets.env" ] || continue
     stack_name=$(basename "$stack")
     # Count bare-form lines (infisical://dev-baile/<svc>/<key>) — outside of
@@ -219,6 +221,7 @@ DEFERRED_MISSING_DOC_STACKS="browser chartdb komga ludusavi moonlight mylar3 sto
 for stack in "$REPO_ROOT/$STACKS_DIR"/*/; do
   [ -d "$stack" ] || continue
   stack_name=$(basename "$stack")
+  case "$stack_name" in _*) continue ;; esac
   if [ ! -f "$stack/README.md" ] && [ ! -f "$stack/$stack_name.md" ]; then
     case " $DEFERRED_MISSING_DOC_STACKS " in
       *" $stack_name "*)
@@ -263,6 +266,7 @@ if [ -n "$EMIT_MD" ]; then
     for stack in "$REPO_ROOT/$STACKS_DIR"/*/; do
       [ -d "$stack" ] || continue
       stack_name=$(basename "$stack")
+      case "$stack_name" in _*) continue ;; esac
       compose="❌"; [ -f "$stack/compose.yaml" ] && compose="✓"
       sidecar="❌"; [ -f "$stack/sidecar.yaml" ] && sidecar="✓"
       secrets="❌"; [ -f "$stack/secrets.env" ] && secrets="✓"

@@ -23,8 +23,11 @@ Usage::
 
 from __future__ import annotations
 
+import importlib
 import logging
 from typing import Any
+
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 logger = logging.getLogger(__name__)
 
@@ -107,32 +110,30 @@ def _resolve_agent(agent: Any) -> Any:
     try:
         name = getattr(agent, "name", None)
         if name:
-            # Map `name` back to the module-level instance
-            import importlib
-            # Try the canonical mapping (specialists + root agents)
+            pkg = (__package__ or "sruth.cianchosaint.agents.integrations").rsplit(".", 1)[0] + ".cianchosaint"
             module_map = {
-                "ga_root_agent": "agents.cianchosaint.ga_root_agent",
-                "met_root_agent": "agents.cianchosaint.met_root_agent",
-                "psni_root_agent": "agents.cianchosaint.psni_root_agent",
-                "ga_crime_statistics_agent": "agents.cianchosaint.ga_specialists.crime_statistics_agent",
-                "ga_traffic_law_agent": "agents.cianchosaint.ga_specialists.traffic_law_agent",
-                "ga_foia_requests_agent": "agents.cianchosaint.ga_specialists.foia_requests_agent",
-                "irish_statute_book_agent": "agents.cianchosaint.ga_specialists.irish_statute_book_agent",
-                "courts_ie_agent": "agents.cianchosaint.ga_specialists.courts_ie_agent",
-                "met_crime_statistics_agent": "agents.cianchosaint.met_specialists.crime_statistics_agent",
-                "met_stop_and_search_agent": "agents.cianchosaint.met_specialists.stop_and_search_agent",
-                "met_press_releases_agent": "agents.cianchosaint.met_specialists.met_press_releases_agent",
-                "met_public_contact_agent": "agents.cianchosaint.met_specialists.met_public_contact_agent",
-                "met_crime_prevention_agent": "agents.cianchosaint.met_specialists.crime_prevention_agent",
-                "psni_crime_statistics_agent": "agents.cianchosaint.psni_specialists.crime_statistics_agent",
-                "psni_press_releases_agent": "agents.cianchosaint.psni_specialists.psni_press_releases_agent",
-                "psni_public_contact_agent": "agents.cianchosaint.psni_specialists.psni_public_contact_agent",
-                "ni_justice_agent": "agents.cianchosaint.psni_specialists.ni_justice_agent",
-                "policing_board_agent": "agents.cianchosaint.psni_specialists.policing_board_agent",
+                "ga_root_agent": ".ga_root_agent",
+                "met_root_agent": ".met_root_agent",
+                "psni_root_agent": ".psni_root_agent",
+                "ga_crime_statistics_agent": ".ga_specialists.crime_statistics_agent",
+                "ga_traffic_law_agent": ".ga_specialists.traffic_law_agent",
+                "ga_foia_requests_agent": ".ga_specialists.foia_requests_agent",
+                "irish_statute_book_agent": ".ga_specialists.irish_statute_book_agent",
+                "courts_ie_agent": ".ga_specialists.courts_ie_agent",
+                "met_crime_statistics_agent": ".met_specialists.crime_statistics_agent",
+                "met_stop_and_search_agent": ".met_specialists.stop_and_search_agent",
+                "met_press_releases_agent": ".met_specialists.met_press_releases_agent",
+                "met_public_contact_agent": ".met_specialists.met_public_contact_agent",
+                "met_crime_prevention_agent": ".met_specialists.crime_prevention_agent",
+                "psni_crime_statistics_agent": ".psni_specialists.crime_statistics_agent",
+                "psni_press_releases_agent": ".psni_specialists.psni_press_releases_agent",
+                "psni_public_contact_agent": ".psni_specialists.psni_public_contact_agent",
+                "ni_justice_agent": ".psni_specialists.ni_justice_agent",
+                "policing_board_agent": ".psni_specialists.policing_board_agent",
             }
-            mod_path = module_map.get(name)
-            if mod_path:
-                mod = importlib.import_module(mod_path)
+            rel_path = module_map.get(name)
+            if rel_path:
+                mod = importlib.import_module(rel_path, package=pkg)
                 return getattr(mod, name, agent)
     except Exception as exc:  # noqa: BLE001
         logger.debug("_resolve_agent fallback failed: %s", exc)
@@ -143,25 +144,22 @@ def make_planner_agent(
     name: str,
     description: str,
     *,
-    model_alias: str = "minimax",
+    model_alias: str | None = None,
     temperature: float = 0.3,
     max_output_tokens: int = 8192,
     instruction: str = "",
     tools: list | None = None,
 ) -> Any:
-    """Create a planner-enabled LlmAgent using the canonical BuiltInPlanner helper.
+    """Create a planner-enabled LlmAgent using the canonical BuiltInPlanner helper."""
+    from ..cianchosaint._factory import make_cianchosaint_agent
 
-    Mirrors cianfhoghlaim's `make_planner_agent()` helper (per the ADK 2
-    codelab's `docs/copilotkit/examples/adk-dashboard` pattern).
-    """
-    from agents.cianchosaint._factory import make_cianchosaint_agent
-
+    resolved_alias = model_alias or MODEL_REGISTRY.resolve("text_llm", "default")
     return make_cianchosaint_agent(
         name=name,
         description=description,
         instruction=instruction or f"You are {name}.",
         tools=tools,
-        model_alias=model_alias,
+        model_alias=resolved_alias,
         temperature=temperature,
         max_output_tokens=max_output_tokens,
         enable_thinking=True,

@@ -142,7 +142,12 @@ if COCOINDEX_AVAILABLE:
     # Apps that delegate to the shared lifespan use this wrapper instead.
     shared_lifespan_ctx = asynccontextmanager(shared_lifespan)
 else:  # pragma: no cover
+    shared_lifespan = None  # type: ignore[assignment]
     shared_lifespan_ctx = None  # type: ignore[assignment]
+
+# Backwards-compat aliases exported by cocoindex_flows.__init__ and corpus flows
+lifespan = shared_lifespan
+RESOLVED_REGISTRY = RESOLVED_FILE_REGISTRY
 
 
 __all__ = [
@@ -150,9 +155,11 @@ __all__ = [
     "LANCE_DB",
     "EMBEDDER",
     "RESOLVED_FILE_REGISTRY",
+    "RESOLVED_REGISTRY",
     "LANCEDB_URI",
     "EMBED_MODEL",
     "EMBED_DIM",
+    "lifespan",
     "shared_lifespan",
     "shared_lifespan_ctx",
 ]

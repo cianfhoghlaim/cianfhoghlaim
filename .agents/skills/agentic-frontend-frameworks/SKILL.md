@@ -1,6 +1,6 @@
 ---
 name: agentic-frontend-frameworks
-description: The umbrella skill for building **agentic web frontends** in the Cianfhoghlaim stack — stitches TanStack Start + CopilotKit + AG-UI + Convex + Hono + oRPC + Cloudflare + BAML / Pydantic AI / Agno / Google ADK into a coherent agent-driven web app. Use when designing a new agentic web surface (a tutor, a research UI, a knowledge-graph explorer, a portfolio analyser), wiring the AG-UI protocol between an agent runtime and a CopilotKit React UI, picking the right backend (BAML for typed structured outputs, Pydantic AI for Pydantic-native agent graphs, Agno for multi-agent orchestration, Google ADK for Google-AI-native workflows), or asking "how do I add an agent to a cianfhoghlaim/ app?", "which CopilotKit component streams AG-UI events?", "what is the canonical 4-surface layout?". The 4 canonical surfaces are `web/apps/cianfhoghlaim-web/`, `web/apps/croilar-web/`, `web/apps/croilar-portal/`, and `web/apps/tuatha-ui/` — the same architecture diagram maps onto each. Plus a 5th cross-cutting **agent-IDE** surface: OpenChamber (`infrastructure/stacks/openchamber/`, OpenCode web/desktop UI with bundled `opencode-ai`, port 3000, deployed to `openchamber.cianfhoghlaim.ie` on `arm1-oci`).
+description: The umbrella skill for building **agentic web frontends** in the Cianfhoghlaim stack — stitches TanStack Start + CopilotKit + AG-UI + Convex + Hono + oRPC + Cloudflare + BAML / Pydantic AI / Agno / Google ADK into a coherent agent-driven web app. Use when designing a new agentic web surface (a tutor, a research UI, a knowledge-graph explorer, a portfolio analyser), wiring the AG-UI protocol between an agent runtime and a CopilotKit React UI, picking the right backend (BAML for typed structured outputs, Pydantic AI for Pydantic-native agent graphs, Agno for multi-agent orchestration, Google ADK for Google-AI-native workflows), or asking "how do I add an agent to a cianfhoghlaim/ app?", "which CopilotKit component streams AG-UI events?", "what is the canonical surface layout?". Consolidated into `web/apps/cianfhoghlaim-nua/` alongside two cross-cutting developer agent surfaces: **Paseo** (`bonneagar/stacks/paseo/`, `https://paseo.cianfhoghlaim.ie` on `:6767`, driving Google Antigravity `agy acp`) and **ADK Web Studio** (`bonneagar/stacks/adk-web/`, `https://adk.cianfhoghlaim.ie` on `:8020`).
 ---
 
 # Agentic Frontend Frameworks (umbrella skill)
@@ -205,38 +205,11 @@ re-renders the right component.
 - **Deployment:** Cloudflare Workers (TanStack Start SSR)
   + SpacetimeDB (the game state)
 
-### 5. OpenChamber (`infrastructure/stacks/openchamber/`)
+### 5. Paseo (`bonneagar/stacks/paseo/`) & ADK Web Studio (`bonneagar/stacks/adk-web/`)
 
-OpenChamber is the cross-cutting **agent-IDE surface** —
-a web/desktop UI that gives humans direct hands-on access to
-the `opencode-ai` runtime (the canonical Cianfhoghlaim agent harness).
-It is NOT a replacement for the 4 TanStack + CopilotKit +
-AG-UI surfaces above; it sits orthogonal to them as the
-**developer-facing workbench** for the 12-agent fleet.
-
-- **Stack:** Bun + React (built by the `openchamber`
-  upstream; 18+ themes; bundled `opencode-ai` runtime)
-- **Agent runtime:** `opencode-ai` bundled inside the
-  container (no `OPENCODE_HOST` override in v1)
-- **Backend:** `infrastructure/stacks/openclaw/` (the
-  channel-fanout gateway for messaging channels) +
-  `infrastructure/stacks/langfuse/` (the LLM
-  observability dashboard)
-- **Primary use cases:** hands-on agent debugging,
-  prompt engineering, single-pane-of-glass for the
-  12-agent meaisínfhoghlaim fleet, MCP server
-  configuration, skills curation
-- **Provider parity:** OpenAI + Anthropic + minimax
-  (graceful degradation if any are missing)
-- **Deployment:** Docker Compose on `arm1-oci`,
-  routed via Pangolin to `openchamber.cianfhoghlaim.ie`
-  (port 3000); 6-file GOLD_STANDARD pattern
-- **Auth:** Pangolin `tinyauth` + `secure-headers`
-  middlewares (Pocket ID OIDC) + the
-  `OPENCHAMBER_UI_PASSWORD` Locket-injected env var
-
-The full contract is in
-`openspec/changes/add-openchamber-stack-and-opencode-ui/specs/agentic-frontend-frameworks/spec.md`.
+Paseo (`https://paseo.sh/`) and Google DeepMind ADK Web Studio provide the cross-cutting **developer agent workbench surfaces**:
+- **Paseo (`bonneagar/stacks/paseo/`)**: Self-hosted web/mobile control plane (`ghcr.io/getpaseo/paseo:v0.20.1`, port `:6767`, `https://paseo.cianfhoghlaim.ie`) driving **Google Antigravity CLI** (`agy`) over the **Agent Client Protocol (`agy acp`)** with Git worktree isolation for parallel agent sessions. Authenticated via `PASEO_PASSWORD` (`infisical://dev-baile/paseo/password`) and Pangolin zero-trust routing.
+- **ADK Web Studio (`bonneagar/stacks/adk-web/`)**: Interactive workflow debugger and FastAPI AG-UI/A2A endpoint (`adk web` / `adk api_server` on `:8020`, `https://adk.cianfhoghlaim.ie`) wired to Gemini 4 (Carbon / Neon / Flash), Vertex AI Gemini, local Unsloth Studio Gemma 4 (`26B-A4B` MoE & `E4B`), and Langfuse/Logfire OTLP telemetry.
 
 ## The 3 backend options (under the AG-UI server)
 
@@ -318,21 +291,11 @@ The full contract is in
 - `web/apps/cianfhoghlaim-web/`, `web/apps/croilar-web/`,
   `web/apps/croilar-portal/`, `web/apps/tuatha-ui/` — the 4 canonical
   surfaces.
-- `infrastructure/stacks/openchamber/` — the 5th
-  cross-cutting agent-IDE surface (OpenCode web/desktop UI
-  with bundled `opencode-ai`, deployed on `arm1-oci`).
-- `infrastructure/stacks/openclaw/` — the inbound
-  channel-fanout gateway (the messaging-channel sibling
-  to OpenChamber; both share the `arm1-oci` control-plane
-  host tier and the Langfuse observability backplane).
-- `.agents/skills/infrastructure-stacks/SKILL.md` — the
-  6-file GOLD_STANDARD pattern that OpenChamber + OpenClaw
-  follow.
-- `.agents/skills/agent-fleet-orchestration/SKILL.md` —
-  the canonical skill for the 12-agent meaisínfhoghlaim
-  fleet that OpenChamber exposes as a workbench.
-- `infrastructure/komodo/procedures/deploy-openchamber-arm1-oci.toml`
-  — the 5-stage arm1-oci deploy procedure.
+- `bonneagar/stacks/paseo/` — the cross-cutting Paseo agent workspace surface (`paseo.cianfhoghlaim.ie` on `:6767`, driving Google Antigravity `agy acp`).
+- `bonneagar/stacks/adk-web/` — Google DeepMind ADK Web Studio (`adk.cianfhoghlaim.ie` on `:8020`).
+- `bonneagar/stacks/GOLD_STANDARD.md` — the 6-file GOLD_STANDARD pattern that `paseo` + `adk-web` follow.
+- `.agents/skills/agent-fleet-orchestration/SKILL.md` — the canonical skill for the 12-agent meaisínfhoghlaim fleet.
+- `bonneagar/komodo/procedures/deploy-paseo-bunchloch.toml` — Komodo deployment procedure for Paseo.
 
 ## MCP protocol
 
@@ -395,8 +358,8 @@ workflow.
 
 ## MCP servers
 
-The **9 MCP servers** wired in `opencode.json` for the
-Cianfhoghlaim agent layer (cognition, code search, tracing, web
+The **9 MCP servers** wired in `.gemini/mcp_config.template.json` for the
+Cianfhoghlaim Google Antigravity (`agy`) agent layer (cognition, code search, tracing, web
 scraping, browser automation, SQL analytics, secret
 management):
 
@@ -412,10 +375,10 @@ management):
 | `chrome` | — | `chrome-devtools-mcp` | `chrome_navigate_page`, `chrome_take_screenshot`, `chrome_take_snapshot` |
 | `infisical` | 8081 | `@infisical/mcp` | `infisical_get_secret`, `infisical_list_secrets`, `infisical_create_secret` |
 
-**MCP activation flow**: opencode starts → reads
-`opencode.json` → for each `"enabled": true` server →
+**MCP activation flow**: Antigravity (`agy` / `agy acp`) starts → reads
+`GEMINI.md` + hydrated `.gemini/mcp_config.template.json` → for each enabled server →
 resolves `infisical://dev-baile/...` URI refs →
-auto-installs package (bunx/uvx) → starts subprocess →
+starts subprocess →
 registers tools. All sensitive config uses the
 `infisical://dev-baile/...` pattern — never plain secrets
 on disk; mise directory hooks hydrate `INFISICAL_CLIENT_ID`,
@@ -423,11 +386,11 @@ on disk; mise directory hooks hydrate `INFISICAL_CLIENT_ID`,
 `.env`.
 
 **5-step procedure to add a new MCP server**:
-(1) add the block to `opencode.json` under `"mcp"`,
+(1) add the block to `.gemini/mcp_config.template.json` under `"mcpServers"`,
 (2) add secrets to Infisical vault,
 (3) add the Infisical reference to `.infisical.env`,
 (4) run `bun run secrets:init` to hydrate,
-(5) restart opencode to pick up the new server.
+(5) restart `agy` / Paseo daemon to pick up the new server.
 
 The 670-line canonical reference (`mcp-servers.md`,
 cleaner version selected over the 1,111-line

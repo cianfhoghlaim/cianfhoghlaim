@@ -47,7 +47,7 @@ fi
 if docker info >/dev/null 2>&1; then
   echo "  OK: Docker daemon reachable ($(docker info --format '{{.ServerVersion}}' 2>/dev/null || echo 'connected'))."
   echo "=== [2/5] Ensuring external Docker bridge networks ==="
-  for net in cianfhoghlaim bunchloch-infra pangolin; do
+  for net in cianfhoghlaim bunchloch-infra pangolin lakehouse_lakehouse; do
     if ! docker network inspect "$net" >/dev/null 2>&1; then
       docker network create --driver bridge "$net" >/dev/null
       echo "  Created Docker network: $net"
@@ -101,9 +101,13 @@ link_stack_dir() {
   echo "  Synced ~/.komodo-stacks/$stack_name -> bonneagar/stacks/$stack_name"
 }
 
-for s in infisical komodo langfuse litellm openchamber openclaw hermes mylar3 codex clu komga qbittorrent-gluetun; do
+for s in infisical komodo langfuse litellm openchamber openclaw hermes mylar3 codex clu komga qbittorrent-gluetun lakehouse docling-serve crawl4ai dagster marimo; do
   link_stack_dir "$s"
 done
+
+if [ -f "$LOCKET_HOME/infisical_secret" ]; then
+  ln -sfn "$LOCKET_HOME/infisical_secret" "$BONNEAGAR_DIR/stacks/lakehouse/infisical_secret"
+fi
 
 echo "=== [4/5] Preparing stedding comic & capture directories ==="
 mkdir -p \

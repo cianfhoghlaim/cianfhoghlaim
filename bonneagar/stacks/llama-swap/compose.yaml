@@ -47,9 +47,9 @@ services:
       - ../../../stedding/huggingface/unsloth:/models/unsloth:ro
       - ../../../stedding/huggingface/mlx-community:/models/mlx-community:ro
     environment:
-      # CPU-only (no Metal passthrough in Docker Desktop on macOS — see
-      # note above); 0 GPU layers offloaded.
-      - LLAMA_ARG_NGL=0
+      # Metal GPU layers when run natively (99); 0 inside Docker Desktop Linux VM
+      - LLAMA_NGL=${LLAMA_NGL:-0}
+      - LLAMA_ARG_NGL=${LLAMA_NGL:-0}
       - LLAMA_ARG_CTX_SIZE=32768
       # OpenTelemetry fan-out (per env-contract-and-observability-fanout-v1)
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://logfire-otel:4317

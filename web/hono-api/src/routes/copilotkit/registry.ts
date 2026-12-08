@@ -46,20 +46,25 @@ async function invokePythonRuntime<T>(pythonExpr: string): Promise<T> {
   const { promisify } = await import("node:util");
   const execFileAsync = promisify(execFile);
 
-  const repoRoot = process.env.REPO_ROOT ?? process.cwd();
+  const { existsSync } = await import("node:fs");
+  const { resolve } = await import("node:path");
+  const repoRoot = process.env.REPO_ROOT ?? resolve(import.meta.dir, "../../../..");
+  const pyBin = existsSync(resolve(repoRoot, ".venv/bin/python3"))
+    ? resolve(repoRoot, ".venv/bin/python3")
+    : "python3";
   const { stdout } = await execFileAsync(
-    "python",
+    pyBin,
     [
       "-c",
-      `import json, sys; sys.path.insert(0, '${repoRoot}'); ` +
+      `import json, sys; sys.path.insert(0, '${repoRoot}'); import agents.integrations.agent_registry_runtime; ` +
         `print(json.dumps(${pythonExpr}))`,
     ],
-    { maxBuffer: 10 * 1024 * 1024 },
+    { cwd: repoRoot, maxBuffer: 10 * 1024 * 1024 },
   );
   return JSON.parse(stdout) as T;
 }
 
-app.get("/api/copilotkit/registry/config", async (c) => {
+app.get("/config", async (c) => {
   try {
     const config = await invokePythonRuntime<{
       agents: unknown[];
@@ -77,7 +82,7 @@ app.get("/api/copilotkit/registry/config", async (c) => {
   }
 });
 
-app.get("/api/copilotkit/registry/events", async (c) => {
+app.get("/events", async (c) => {
   try {
     const events = await invokePythonRuntime<unknown[]>(
       "agents.integrations.agent_registry_runtime.collect_all_agui_events()",
@@ -91,7 +96,7 @@ app.get("/api/copilotkit/registry/events", async (c) => {
   }
 });
 
-app.get("/api/copilotkit/registry/agents", async (c) => {
+app.get("/agents", async (c) => {
   try {
     const config = await invokePythonRuntime<{
       agents: Array<{ name: string; description?: string }>;

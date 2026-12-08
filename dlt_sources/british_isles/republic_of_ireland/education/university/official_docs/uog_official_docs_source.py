@@ -24,12 +24,16 @@ The destination is one of `LocalDuckLakeDestination`,
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, Literal
 
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import DESTINATION_CHOICES, get_destination
+from dlt_sources.lakehouse.destinations import (
+    DESTINATION_CHOICES,
+    DestinationChoice,
+    get_destination,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -203,13 +207,12 @@ def exam_board_minutes():
 
 
 @dlt.source(name="uog_official_docs")
-def uog_official_docs_source():
+def uog_official_docs_source(
+    destination: DestinationChoice = "local",
+):
     """DLT source for UoG official documents (public side).
 
-    The destination (LocalDuckDB / MotherDuck / Bonneagar) is
-    selected at the pipeline level via
-    `dlt.pipeline(destination=...)` in the Dagster asset, not
-    inside the source wrapper.
+    Accepts the 3-way DuckLake destination switch (`local` | `motherduck` | `bonneagar`).
 
     Yields 5 @dlt.resource resources: `official_documents`,
     `key_pages`, `url_discovery_log`, `academic_register`,
@@ -219,6 +222,7 @@ def uog_official_docs_source():
     aren't configured, each resource yields a single
     `status="skipped_fixture"` row.
     """
+    _resolve_dlt_target(destination)
     return (
         official_documents,
         key_pages,

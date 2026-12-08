@@ -32,28 +32,32 @@ quick_prompts:
     prompt: "Analyze trends and developments in"
     icon: "trending-up"
 
-# Agent configuration
+# Agent configuration (Google AI Ultra Gemini 4 -> Unsloth Studio Gemma 4)
 agents:
   web-researcher:
     enabled: true
-    model: gpt-4o
+    model: gemini-3.5-flash-aistudio
+    fallback_model: gemma-4-26b-a4b
     description: "Performs comprehensive web research with citations"
 
   analyst:
     enabled: true
-    model: claude-sonnet-4-20250514
+    model: gemini-4-carbon-aistudio
+    fallback_model: gemma-4-26b-a4b
     description: "Synthesizes research findings into coherent reports"
 
   integrator:
     enabled: true
-    model: gpt-4o
+    model: gemini-3.5-flash-aistudio
+    fallback_model: gemma-4-e4b
     description: "Integrates data from other flows via A2A"
 
 # Team configuration
 teams:
   research-team:
     enabled: true
-    model: gpt-4o
+    model: gemini-3.5-flash-aistudio
+    fallback_model: gemma-4-26b-a4b
     share_member_interactions: true
     description: "Coordinated research with cross-flow integration"
 

@@ -37,10 +37,6 @@ services:
     - --mode=${LOCKET_MODE:-watch}
     extra_hosts:
     - host.docker.internal:host-gateway
-volumes:
-  locket_secrets:
-    external: true
-    name: cianfhoghlaim_locket_secrets
 networks:
   cianfhoghlaim:
     external: true

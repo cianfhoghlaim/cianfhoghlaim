@@ -22,7 +22,7 @@ The project has a fully documented Cognee integration pipeline, but **the knowle
 | **Cognee container** | Configured | Docker `cognee/cognee:latest` on port 8100, DeepSeek V4 Pro via OpenAI-compatible API |
 | **Neo4j** | Running (shared) | `bolt://localhost:7687`, shared with Graphiti temporal layer |
 | **LanceDB** | Configured | Vector storage for embeddings |
-| **MCP server** | Configured | `cognee-mcp` in `opencode.json`, exposes `cognee_search`, `cognee_cognify` etc. |
+| **MCP server** | Configured | `cognee-mcp` in `.gemini/mcp_config.template.json`, exposes `cognee_search`, `cognee_cognify` etc. |
 | **Dagster pipeline** | Defined | `docs_added_to_cognee → docs_cognified → graphiti_temporal_layer` asset chain in `COGNEE_INTEGRATION.md` |
 | **Batch strategy** | Defined | 6 datasets: `docs-agents`, `docs-bonneagar`, `docs-data-eng`, `docs-ml`, `docs-web`, `docs-context` |
 | **Knowledge graph** | **Empty** | `cognee_search()` returns `[]`; `cognee_cognify_status()` returns `{}`; no active jobs |

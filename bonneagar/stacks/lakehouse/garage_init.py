@@ -57,6 +57,7 @@ LAKEHOUSE_BUCKETS = [
     "langfuse-exports",                   # Langfuse batch exports
     "mlflow-artifacts",                   # MLflow experiment artifacts
     "tg4-media",                          # TG4 + Foghlaim multimodal corpus
+    "oideachais",                         # NI + ROI curriculum & exam PDF corpus
 ]
 
 MAX_RETRIES = 60

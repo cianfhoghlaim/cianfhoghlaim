@@ -96,19 +96,31 @@ class DuckLakeConfig:
             DeprecationWarning,
             stacklevel=2,
         )
+        in_docker = Path("/.dockerenv").exists() or os.environ.get("IN_DOCKER") == "1"
+        default_pg_host = "lakehouse-postgres" if in_docker else "localhost"
+        pg_host = os.environ.get("DUCKLAKE_POSTGRES_HOST", default_pg_host)
+        default_pg_port = "5432" if pg_host in ("lakehouse-postgres", "postgres") else "5433"
+        default_pg_db = (
+            namespace if namespace.startswith("ducklake_") else f"ducklake_{namespace}"
+        )
         return cls(
             s3_endpoint=os.environ.get("GARAGE_S3_ENDPOINT", "http://localhost:3900"),
-            s3_bucket=os.environ.get("GARAGE_BUCKET", f"ducklake-{namespace}"),
+            s3_bucket=(
+                os.environ.get("CIANFHOGHLAIM_DUCKLAKE_BUCKET")
+                or os.environ.get("DUCKLAKE_BUCKET")
+                or os.environ.get("GARAGE_BUCKET")
+                or "ducklake"
+            ),
             s3_region=os.environ.get("AWS_REGION", "garage"),
             s3_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID")
             or os.environ.get("GARAGE_ACCESS_KEY_ID", ""),
             s3_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY")
             or os.environ.get("GARAGE_SECRET_ACCESS_KEY", ""),
-            postgres_host=os.environ.get("DUCKLAKE_POSTGRES_HOST", "localhost"),
-            postgres_port=os.environ.get("DUCKLAKE_POSTGRES_PORT", "5433"),
-            postgres_db=os.environ.get("DUCKLAKE_POSTGRES_DB", f"ducklake_{namespace}"),
+            postgres_host=pg_host,
+            postgres_port=os.environ.get("DUCKLAKE_POSTGRES_PORT", default_pg_port),
+            postgres_db=os.environ.get("DUCKLAKE_POSTGRES_DB", default_pg_db),
             postgres_user=os.environ.get("DUCKLAKE_POSTGRES_USER", "lakekeeper"),
-            postgres_password=os.environ.get("DUCKLAKE_POSTGRES_PASSWORD", ""),
+            postgres_password=os.environ.get("DUCKLAKE_POSTGRES_PASSWORD", "devpassword"),
             namespace=namespace,
         )
 

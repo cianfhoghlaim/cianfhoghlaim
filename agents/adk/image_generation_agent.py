@@ -5,11 +5,11 @@ MODEL_REGISTRY entries.
 The agent generates 2D assets for the retro-game-asset-pipeline +
 textures for Babylon.js (the educational MMO). It consumes:
 
-  - ``local/image/flux2-dev`` (role: default)
-  - ``local/image/z-image-turbo`` (role: fast)
-  - ``local/image/qwen-image`` (role: bilingual)
-  - ``local/image/sdxl`` (role: legacy)
-  - ``local/image/fibo`` (role: diagrams)
+  - ``local/image/flux2-dev`` (role: flux / default)
+  - ``local/image/z-image-turbo`` (role: z_image / fast)
+  - ``local/image/diffusiongemma-26b-a4b`` (role: unsloth_diffusion / bilingual)
+  - ``local/image/sdxl`` (role: sdxl / legacy)
+  - ``local/image/fibo`` (role: fibo / diagrams)
 
 The agent NEVER hardcodes a model string. It routes via
 ``MODEL_REGISTRY.filter(family='image_gen')`` + ``model_for('image_gen', role)``.
@@ -34,9 +34,10 @@ from typing import Any
 
 from google.adk.agents import LlmAgent
 
-from .litellm_agent import litellm_model
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 from .config import config
+from .litellm_agent import litellm_model
 from .tools.image_generation import (
     COCOINDEX_REGISTER_TOOL,
     GENERATE_2D_ASSET_TOOL,
@@ -83,11 +84,11 @@ MODEL_REGISTRY entries.
    available. Gracefully fall back if a model is unavailable
    (``available: false``).
 2. **Choose the right model:**
-   - Subject illustration: ``flux2-dev`` (default)
-   - Fast iteration: ``z-image-turbo`` (fast)
-   - Bilingual EN/GA: ``qwen-image`` (bilingual)
-   - Legacy: ``sdxl`` (legacy)
-   - Diagrams + charts: ``fibo`` (diagrams)
+   - Subject illustration: ``flux2-dev`` (flux / default)
+   - Fast iteration: ``z-image-turbo`` (z_image / fast)
+   - Bilingual EN/GA & flagship diffusion: ``diffusiongemma-26b-a4b`` (unsloth_diffusion)
+   - Legacy: ``sdxl`` (sdxl / legacy)
+   - Diagrams + charts + PBR textures: ``fibo`` (fibo / diagrams)
 3. **Generate.** Call `generate_2d_asset` or `generate_texture` with
    the prompt + the role.
 4. **Register.** Always call `cocoindex_register` to register the
@@ -117,12 +118,12 @@ paths verbatim. Use Irish / Gaeilge where natural.
 
 image_generation_agent = LlmAgent(
     name="image_generation_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "default")),
     description=(
         "Generates 2D assets + Babylon.js textures for the educational "
-        "platform. Consumes the 5 image_gen MODEL_REGISTRY entries "
-        "(flux2-dev + z-image-turbo + qwen-image + sdxl + fibo). Routes "
-        "via model_for('image_gen', role) — never hardcodes a model."
+        "platform. Consumes the active image_gen MODEL_REGISTRY entries "
+        "(diffusiongemma-26b-a4b + fibo + flux2-dev + z-image-turbo + sdxl). "
+        "Routes via model_for('image_gen', role) — never hardcodes a model."
     ),
     instruction=IMAGE_GENERATION_INSTRUCTION,
     tools=[

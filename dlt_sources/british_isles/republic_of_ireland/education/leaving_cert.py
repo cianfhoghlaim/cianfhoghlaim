@@ -44,6 +44,7 @@ logger = structlog.get_logger(__name__)
 # ── Subject taxonomy ─────────────────────────────────────────────────────────
 
 SUBJECTS: list[str] = [
+    "english",
     "mathematics",
     "irish",
     "biology",
@@ -71,6 +72,7 @@ SUBJECTS: list[str] = [
 #                     `irish_lc_<subject>_<year>`
 #   - FALLBACK pattern: bare subject tokens in the filename
 SUBJECT_TOKENS: dict[str, list[str]] = {
+    "english": ["english", "lc002"],
     "mathematics": ["maths", "mathematics", "math_", "applied_math"],
     "irish": ["gaeilge"],
     "biology": ["biology", "biolog_"],

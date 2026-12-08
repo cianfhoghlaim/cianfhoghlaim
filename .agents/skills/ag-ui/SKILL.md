@@ -98,7 +98,7 @@ with these:
 The 17 events replace the 6-event legacy wire format. Existing agents
 that handle `token`/`tool_call` etc. should migrate to the explicit
 event names. See
-`.opencode/agents/copilotkit/skills/copilotkit-develop/SKILL.md` for
+`.agents/skills/copilotkit/skills/copilotkit-develop/SKILL.md` for
 the v2 import patterns + the migration table.
 
 ## Stack integration

@@ -1,47 +1,31 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": [
-    ".env",
-    ".env.locket",
-    ".infisical.env",
-    "mise.toml",
-    "pyproject.toml"
-  ],
   "globalEnv": [
-    "INFISICAL_*",
-    "BROWSERBASE_*",
-    "FIRECRAWL_*",
-    "MOTHERDUCK_*",
-    "GOOGLE_VERTEX_*",
-    "GEMINI_*",
-    "DAGSTER_HOME",
-    "LOCKET_*",
-    "KOMODO_*",
-    "PANGOLIN_*",
-    "PATH"
+    "NODE_ENV",
+    "CI",
+    "PORT",
+    "DATABASE_URL",
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "PUBLIC_WEB_URL",
+    "CONVEX_URL",
+    "LITELLM_URL",
+    "VITE_API_URL"
   ],
   "tasks": {
-    "postinstall": {
-      "cache": false
-    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".output/**", "build/**", ".vinxi/**"]
     },
-    "dev": {
-      "cache": false,
-      "persistent": true,
-      "dependsOn": ["^build"]
-    },
     "typecheck": {
+      "dependsOn": ["^build"],
       "outputs": []
     },
     "lint": {
       "outputs": []
     },
     "format": {
-      "outputs": [],
-      "cache": false
+      "outputs": []
     },
     "test": {
       "dependsOn": ["^build"],
@@ -50,28 +34,21 @@
     "clean": {
       "cache": false
     },
-    "ccc:index": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "postinstall": {
       "cache": false
     },
-    "spec:validate": {
-      "outputs": []
-    },
-    "validate-stacks": {
-      "cache": false,
-      "outputs": []
-    },
-    "validate:tenants": {
-      "cache": false,
-      "outputs": []
-    },
     "doctor": {
-      "cache": false,
-      "outputs": []
+      "cache": false
     },
-    "croilar:export:wasm": {
-      "cache": false,
-      "outputs": ["web/apps/croilar-portal/public/wasm/**"]
+    "schema:generate": {
+      "cache": false
+    },
+    "schema:validate": {
+      "cache": false
     }
-  },
-  "ui": "tui"
+  }
 }

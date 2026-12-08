@@ -22,7 +22,7 @@ else
     exit 1
 fi
 
-INIT_SQL="${INIT_SQL:-bonnegar/stacks/lakehouse/init-db.sql}"
+INIT_SQL="${INIT_SQL:-bonneagar/stacks/lakehouse/init-db.sql}"
 if [ ! -f "$INIT_SQL" ]; then
     echo "  ✗ ${INIT_SQL} not found"
     exit 1

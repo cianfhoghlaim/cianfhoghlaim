@@ -1,19 +1,28 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error("DATABASE_URL is required for BetterAuth Drizzle adapter");
+function resolveLakehouseDatabaseUrl(): string {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  const repoEnv = resolve(import.meta.dir, "../../../../.env");
+  let pw = process.env.POSTGRES_PASSWORD ?? process.env.DUCKLAKE_POSTGRES_PASSWORD ?? "devpassword";
+  if (existsSync(repoEnv)) {
+    const m = readFileSync(repoEnv, "utf8").match(/^POSTGRES_PASSWORD=(.+)$/m);
+    if (m?.[1]) pw = m[1].trim().replace(/^["']|["']$/g, "");
+  }
+  const user = process.env.POSTGRES_USER ?? "lakekeeper";
+  const host = process.env.DUCKLAKE_POSTGRES_HOST ?? "127.0.0.1";
+  const port = process.env.POSTGRES_PORT ?? "5433";
+  return `postgresql://${user}:${pw}@${host}:${port}/ducklake_cianfhoghlaim`;
 }
 
-// pgBouncer / PlanetScale-safe options:
-// - no_prepare: true  — required for transaction-mode pooling
-// - max: 1 per worker  — Hono runs single-threaded
-// - ssl: 'require'      — PlanetScale enforces TLS
+const connectionString = resolveLakehouseDatabaseUrl();
+
 export const client = postgres(connectionString, {
   prepare: false,
-  max: 1,
+  max: 4,
   ssl: connectionString.includes("psdb.cloud") ? "require" : false,
 });
 

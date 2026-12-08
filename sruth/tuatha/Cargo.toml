@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "rust_api",
+    "rust_crates/stdb-modules/shared-types",
+    "rust_crates/stdb-modules/tuath-game",
+    "rust_crates/wgpu/celtic-shaders",
+    "rust_crates/wgpu/particle-system",
+    "rust_crates/services/nft-relayer",
+    "rust_crates/solana/programs/celtic-nft",
+    "rust_crates/solana/programs/celtic-token",
+    "rust_crates/solana/programs/celtic-hooks",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "BUSL-1.1"
+authors = ["Cianfhoghlaim / Tuatha Engineering"]
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.40", features = ["full"] }
+async-trait = "0.1"
+futures = "0.3"
+
+# Web / API & x402 micropayments
+axum = "0.7"
+tower = "0.5"
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+x402-rs = "0.5"
+x402-axum = "0.5"
+
+# Serialization & errors
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Logging & HTTP
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+reqwest = { version = "0.12", features = ["json"] }
+url = "2.5"
+
+# Utilities
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.11", features = ["v4", "serde"] }
+
+# WebGPU / SpacetimeDB
+wgpu = "23.0"
+spacetimedb = "1.0"
+
+# Solana / Anchor / Metaplex
+anchor-lang = "0.30.1"
+anchor-spl = "0.30.1"
+anchor-client = "0.30.1"
+solana-program = "1.18"
+solana-sdk = "1.18"
+solana-client = "1.18"
+solana-program-test = "1.18"
+mpl-core = "0.8"
+spl-token-2022 = "3.0"
+spl-transfer-hook-interface = "0.6"
+spl-tlv-account-resolution = "0.6"

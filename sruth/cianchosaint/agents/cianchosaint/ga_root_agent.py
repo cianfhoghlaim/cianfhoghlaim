@@ -15,16 +15,16 @@ Orchestrates 5 specialist agents:
 - courts_ie_agent (courts.ie forms + judgements)
 """
 
-from agents.cianchosaint._factory import (
+from ._base import CianchosaintAgentBase
+from ._factory import (
     AGENT_FACTORY_REGISTRY,
     make_cianchosaint_agent,
 )
-from agents.cianchosaint._base import CianchosaintAgentBase
-from agents.cianchosaint.ga_specialists.courts_ie_agent import courts_ie_agent
-from agents.cianchosaint.ga_specialists.crime_statistics_agent import ga_crime_statistics_agent
-from agents.cianchosaint.ga_specialists.foia_requests_agent import ga_foia_requests_agent
-from agents.cianchosaint.ga_specialists.irish_statute_book_agent import irish_statute_book_agent
-from agents.cianchosaint.ga_specialists.traffic_law_agent import ga_traffic_law_agent
+from .ga_specialists.courts_ie_agent import courts_ie_agent
+from .ga_specialists.crime_statistics_agent import ga_crime_statistics_agent
+from .ga_specialists.foia_requests_agent import ga_foia_requests_agent
+from .ga_specialists.irish_statute_book_agent import irish_statute_book_agent
+from .ga_specialists.traffic_law_agent import ga_traffic_law_agent
 
 
 class GARootAgent(CianchosaintAgentBase):

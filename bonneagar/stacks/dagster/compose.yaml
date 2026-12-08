@@ -17,16 +17,15 @@ services:
   # DAGSTER WEBSERVER
   # ---------------------------------------------------------------------------
   dagster:
-    # CHANGED 2026-08-22 (lakehouse-observability-stacks-modernization-v1):
-    # Pinned to the OFFICIAL `dagster/dagster-webserver:1.13.18` (latest
-    # stable). Replaces the locally-built `dagster-local:latest` image (which
-    # required a separate Dockerfile build step). Dagster 1.13+ ships:
-    # - Components scaffolding pattern (per
-    #   https://docs.dagster.io/concepts/components)
-    # - Declarative Automation (per
-    #   https://docs.dagster.io/concepts/automation)
-    # - Improved OTel support
-    image: dagster/dagster-webserver:1.13.18
+    # CHANGED 2026-12-08 (Phase 7): Build from Dockerfile.dagster with workspace
+    # code + uv.lock pinned to Dagster 1.13.32 so orchestration.definitions
+    # loads directly in both webserver and daemon containers.
+    image: cianfhoghlaim/dagster:1.13.32
+    build:
+      context: ../../..
+      dockerfile: bonneagar/stacks/dagster/Dockerfile.dagster
+      args:
+        DAGSTER_VERSION: "1.13.32"
     container_name: dagster-unified
     restart: unless-stopped
     # ADDED 2026-08-22 (lakehouse-observability-stacks-modernization-v1):
@@ -38,6 +37,12 @@ services:
       - "${DAGSTER_PORT:-3335}:3000"
     environment:
       DAGSTER_HOME: /opt/dagster/home
+      # Dagster Postgres storage (lakehouse-postgres / dagster_local)
+      DAGSTER_PG_HOST: ${DAGSTER_PG_HOST:-lakehouse-postgres}
+      DAGSTER_PG_PORT: ${DAGSTER_PG_PORT:-5432}
+      DAGSTER_PG_USER: ${DAGSTER_PG_USER:-lakekeeper}
+      DAGSTER_PG_PASSWORD: ${DAGSTER_PG_PASSWORD:-devpassword}
+      DAGSTER_PG_DB: ${DAGSTER_PG_DB:-dagster_local}
       # ADDED 2026-08-22: Point Dagster at the lakehouse otel-collector for
       # OTel fan-out (was previously the logfire stack, now the unified collector).
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
@@ -93,12 +98,23 @@ services:
   # Pinned to OFFICIAL `dagster/dagster-daemon:1.13.18`. Dagster daemon is
   # OFFICIALLY SINGLETON (1 replica max). deploy.replicas: 1 is implicit.
   dagster-daemon:
-    image: dagster/dagster-daemon:1.13.18
+    image: cianfhoghlaim/dagster:1.13.32
+    build:
+      context: ../../..
+      dockerfile: bonneagar/stacks/dagster/Dockerfile.dagster
+      args:
+        DAGSTER_VERSION: "1.13.32"
     container_name: dagster-daemon
     restart: unless-stopped
     command: ["dagster-daemon", "run"]
     environment:
       DAGSTER_HOME: /opt/dagster/home
+      # Dagster Postgres storage (lakehouse-postgres / dagster_local)
+      DAGSTER_PG_HOST: ${DAGSTER_PG_HOST:-lakehouse-postgres}
+      DAGSTER_PG_PORT: ${DAGSTER_PG_PORT:-5432}
+      DAGSTER_PG_USER: ${DAGSTER_PG_USER:-lakekeeper}
+      DAGSTER_PG_PASSWORD: ${DAGSTER_PG_PASSWORD:-devpassword}
+      DAGSTER_PG_DB: ${DAGSTER_PG_DB:-dagster_local}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
       USE_DUCKLAKE: ${USE_DUCKLAKE:-true}
       DUCKLAKE_POSTGRES_HOST: ${DUCKLAKE_POSTGRES_HOST:-lakehouse-postgres}
@@ -148,7 +164,8 @@ volumes:
 
 networks:
   cianfhoghlaim:
-    driver: bridge
+    name: cianfhoghlaim
+    external: true
   lakehouse:
     name: lakehouse_lakehouse
     external: true

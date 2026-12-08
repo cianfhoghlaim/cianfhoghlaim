@@ -253,13 +253,39 @@ VISION_MODELS: dict[str, OCRModel] = {
         max_resolution=(1024, 1024),
         notes="8B, 5GB, 6 Celtic languages. Best mid-size VLM.",
     ),
+    "gemma-4-26B-A4B": OCRModel(
+        key="gemma-4-26B-A4B",
+        name="Gemma 4 26B-A4B MoE (M4 default)",
+        unsloth_id="unsloth/gemma-4-26B-A4B-it-GGUF",
+        mlx_id="mlx-community/gemma-4-26b-a4b-it-4bit",
+        upstream_id="google/gemma-4-26B-A4B-it",
+        backend=ModelBackend.UNSLOTH,
+        capabilities=[
+            ModelCapability.MULTILINGUAL,
+            ModelCapability.GAELIC,
+            ModelCapability.DENSE_OCR,
+            ModelCapability.REASONING,
+            ModelCapability.LATEX,
+            ModelCapability.MATH,
+            ModelCapability.DIAGRAM,
+            ModelCapability.TABLES,
+            ModelCapability.GROUNDING,
+        ],
+        unsloth_features=["moe_12x", "fast_inference", "imatrix"],
+        role="tier2_medium",
+        m4_max_48gb_fit=True,
+        arm1_oci_required=False,
+        available=True,
+        max_resolution=(2048, 2048),
+        notes="26.5B MoE / 4B active, 14GB. **M4 Max primary workhorse** via Unsloth Studio Metal GPU. **Diagram-aware for PDF & SEC exam processing**.",
+    ),
     "gemma-4-12B": OCRModel(
         key="gemma-4-12B",
         name="Gemma 4 12B Unified",
         unsloth_id="unsloth/gemma-4-12b-it-GGUF",
         mlx_id="mlx-community/gemma-4-12B-it-8bit",
         upstream_id="google/gemma-4-12B-it",
-        backend=ModelBackend.LLAMASWAP,
+        backend=ModelBackend.UNSLOTH,
         capabilities=[
             ModelCapability.MULTILINGUAL,
             ModelCapability.GAELIC,
@@ -274,37 +300,12 @@ VISION_MODELS: dict[str, OCRModel] = {
         arm1_oci_required=False,
         available=True,
         max_resolution=(1280, 1280),
-        notes="12B, 7GB, gemma4_unified arch. Crosses the 'thinking' threshold.",
+        notes="12B, 7GB, gemma4_unified arch. Mid-tier Gemma 4 workhorse via Unsloth Studio.",
     ),
-    "gemma-4-26B-A4B": OCRModel(
-        key="gemma-4-26B-A4B",
-        name="Gemma 4 26B-A4B MoE (M4 default)",
-        unsloth_id="unsloth/gemma-4-26B-A4B-it-GGUF",
-        mlx_id="mlx-community/gemma-4-26b-a4b-it-4bit",
-        upstream_id="google/gemma-4-26B-A4B-it",
-        backend=ModelBackend.LLAMASWAP,
-        capabilities=[
-            ModelCapability.MULTILINGUAL,
-            ModelCapability.GAELIC,
-            ModelCapability.DENSE_OCR,
-            ModelCapability.REASONING,
-            ModelCapability.LATEX,
-            ModelCapability.MATH,
-            ModelCapability.DIAGRAM,
-            ModelCapability.TABLES,
-        ],
-        unsloth_features=["moe_12x", "fast_inference", "imatrix"],
-        role="tier2_medium",
-        m4_max_48gb_fit=True,
-        arm1_oci_required=False,
-        available=True,
-        max_resolution=(2048, 2048),
-        notes="26.5B MoE / 4B active, 14GB. **M4 Max default**. 30.5M downloads. **Diagram-aware for PDF processing**.",
-     ),
-    # ─── GLM-4.6V Flash (zai-org, Dec 2025) — fast / low-cost ───
+    # ─── GLM-4.6V Flash (TOMBSTONED — replaced by Gemma 4) ───
     "glm-4.6v-flash-legacy": OCRModel(
         key="glm-4.6v-flash-legacy",
-        name="GLM-4.6V Flash (Z.ai)",
+        name="GLM-4.6V Flash (Z.ai) [TOMBSTONED]",
         unsloth_id="unsloth/GLM-4.6V-Flash-GGUF",
         mlx_id="mlx-community/GLM-4.6V-Flash-4bit",
         upstream_id="zai-org/GLM-4.6V-Flash",
@@ -318,17 +319,17 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.DIAGRAM,
         ],
         unsloth_features=["fast_inference", "imatrix"],
-        role="tier2_medium",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(2048, 2048),
-        notes="10.3B, 6GB, 128k context. Fast / low-cost. 746K downloads. **Diagram-aware** for marking-scheme figures.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 E4B / 26B-A4B.",
     ),
-    # ─── Qwen 3-VL (Alibaba, Oct 2025) — PRIMARY WORKHORSE ───
+    # ─── Qwen 3-VL (TOMBSTONED — replaced by Gemma 4) ───
     "qwen3-vl-4b": OCRModel(
         key="qwen3-vl-4b",
-        name="Qwen 3-VL 4B (mobile)",
+        name="Qwen 3-VL 4B (mobile) [TOMBSTONED]",
         unsloth_id="unsloth/Qwen3-VL-4B-Instruct-GGUF",
         mlx_id="mlx-community/Qwen3-VL-4B-Instruct-8bit",
         upstream_id="Qwen/Qwen3-VL-4B-Instruct",
@@ -343,16 +344,16 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.DIAGRAM,
         ],
         unsloth_features=["fast_inference", "imatrix"],
-        role="tier3_light",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(1280, 1280),
-        notes="4.4B, 3GB, 119 languages (Irish explicit), 256K context. Sweet spot for mobile.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 E2B / E4B.",
     ),
     "qwen3-vl-8b": OCRModel(
         key="qwen3-vl-8b",
-        name="Qwen 3-VL 8B (workhorse)",
+        name="Qwen 3-VL 8B (workhorse) [TOMBSTONED]",
         unsloth_id="unsloth/Qwen3-VL-8B-Instruct-GGUF",
         mlx_id="mlx-community/Qwen3-VL-8B-Instruct-4bit",
         upstream_id="Qwen/Qwen3-VL-8B-Instruct",
@@ -369,16 +370,16 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.DIAGRAM,
         ],
         unsloth_features=["fast_inference", "imatrix"],
-        role="tier2_medium",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(1280, 1280),
-        notes="8.8B, 5GB, 256K context, 256-token frame absorption. **Workhorse for syllabus/past-paper PDF processing**. 39M downloads.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 26B-A4B.",
     ),
     "qwen3-vl-30b-a3b": OCRModel(
         key="qwen3-vl-30b-a3b",
-        name="Qwen 3-VL 30B-A3B MoE (Modal burst)",
+        name="Qwen 3-VL 30B-A3B MoE (Modal burst) [TOMBSTONED]",
         unsloth_id="unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF",
         mlx_id="mlx-community/Qwen3-VL-30B-A3B-Instruct-4bit",
         upstream_id="Qwen/Qwen3-VL-30B-A3B-Instruct",
@@ -395,17 +396,17 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.DIAGRAM,
         ],
         unsloth_features=["moe_12x", "fast_inference", "imatrix"],
-        role="tier1_heavy",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(2048, 2048),
-        notes="31.1B MoE / 3B active, 18GB. Modal A100 burst for full-year exam corpora. 16.1M downloads.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 26B-A4B.",
     ),
-    # ─── Qwen 3.6 (Alibaba, Apr 2026) — MTP speculative decoding ───
+    # ─── Qwen 3.6 (TOMBSTONED — replaced by Gemma 4 26B-A4B) ───
     "qwen3.6-27b-mtp": OCRModel(
         key="qwen3.6-27b-mtp",
-        name="Qwen 3.6 27B MTP",
+        name="Qwen 3.6 27B MTP [TOMBSTONED]",
         unsloth_id="unsloth/Qwen3.6-27B-MTP-GGUF",
         mlx_id="unsloth/Qwen3.6-27B-UD-MLX-4bit",
         upstream_id="Qwen/Qwen3.6-27B",
@@ -417,17 +418,17 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.GAELIC,
         ],
         unsloth_features=["mtp_speculative", "fast_inference", "imatrix"],
-        role="tier1_heavy",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(2048, 2048),
-        notes="27.8B dense, ~16GB, **MTP speculative decoding**. Text-only but used for marking-scheme text post-processing. 1.8M downloads.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 26B-A4B / Google AI Ultra Gemini 4 Carbon.",
     ),
-    # ─── DeepSeek-OCR-2 (Feb 2026) — specialist OCR ───
+    # ─── DeepSeek-OCR-2 (TOMBSTONED) ───
     "deepseek-ocr-2-legacy": OCRModel(
         key="deepseek-ocr-2-legacy",
-        name="DeepSeek-OCR-2 (compressed-doc specialist)",
+        name="DeepSeek-OCR-2 (compressed-doc specialist) [TOMBSTONED]",
         unsloth_id="unsloth/DeepSeek-OCR-2",
         mlx_id="mlx-community/DeepSeek-OCR-bf16",
         upstream_id="deepseek-ai/DeepSeek-OCR-2",
@@ -438,12 +439,12 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.TABLES,
         ],
         unsloth_features=[],
-        role="specialist",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(1024, 1024),
-        notes="3.4B, deepseek_vl_v2 arch. Compressed-document specialist. 9.4M downloads. **Used for formula OCR in marking schemes**.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 26B-A4B / Granite-Docling.",
     ),
     # ─── olmOCR-2-7B-1025 (Oct 2025) — allenai specialist ───
     "olmocr-2-7b-1025": OCRModel(
@@ -651,17 +652,17 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.DIAGRAM,
         ],
         unsloth_features=["fast_inference", "imatrix"],
-        role="tier2_medium",
+        role="specialist",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
         available=True,
         max_resolution=(1280, 1280),
         notes="8.5B, internvl_chat arch. 688K downloads. **2D layout understanding for marking-scheme diagrams**.",
     ),
-    # ─── Llama 3.2 Vision (Dec 2024) — legacy ───
+    # ─── Llama 3.2 Vision (Dec 2024) — legacy tombstoned ───
     "llama-3.2-vision-11b": OCRModel(
         key="llama-3.2-vision-11b",
-        name="Llama 3.2 Vision 11B (legacy)",
+        name="Llama 3.2 Vision 11B (legacy) [TOMBSTONED]",
         unsloth_id="unsloth/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit",
         mlx_id=None,
         upstream_id="meta-llama/Llama-3.2-11B-Vision-Instruct",
@@ -674,9 +675,9 @@ VISION_MODELS: dict[str, OCRModel] = {
         role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(1120, 1120),
-        notes="10.7B, mllama arch, gated. Legacy — prefer Qwen 3VL 8B.",
+        notes="TOMBSTONED 2026-12-08: prefer Gemma 4 26B-A4B / E4B.",
     ),
     # ─── Gemma 3 (Mar 2025) — legacy, kept for back-compat ───
     "gemma-3-4b": OCRModel(
@@ -701,13 +702,10 @@ VISION_MODELS: dict[str, OCRModel] = {
         notes="4B. 6 Celtic languages. Legacy — prefer Gemma 4 E4B.",
     ),
 
-    # ─── v6 (Unsloth v5 integration) — added 2026-08-21 ───
-    # 4 new ocr_vision entries from the Unsloth catalog (per the 2026-08-21
-    # openspec change). All served via the unsloth-serve stack at :8889
-    # (Unsloth Studio headless OpenAI/Anthropic-compatible endpoint).
+    # ─── v6 (TOMBSTONED non-Gemma VLMs — replaced by Gemma 4 via Unsloth Studio) ───
     "qwen3-vl-8b-instruct": OCRModel(
         key="qwen3-vl-8b-instruct",
-        name="Qwen 3-VL 8B Instruct (Unsloth Studio, replacement)",
+        name="Qwen 3-VL 8B Instruct (Unsloth Studio) [TOMBSTONED]",
         unsloth_id="unsloth/Qwen3-VL-8B-Instruct-GGUF",
         mlx_id=None,
         upstream_id="Qwen/Qwen3-VL-8B-Instruct",
@@ -720,16 +718,16 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.MULTILINGUAL,
         ],
         unsloth_features=["dynamic_3_0_gguf", "fast_inference", "imatrix"],
-        role="tier2_medium",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(1280, 1280),
-        notes="8B Instruct, Qwen3-VL arch. Served via unsloth-serve. 256K context (extends to 1M). Replaces qwen3-vl-8b via llama-swap as the v6 default.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 26B-A4B.",
     ),
     "qwen3-vl-32b-instruct": OCRModel(
         key="qwen3-vl-32b-instruct",
-        name="Qwen 3-VL 32B Instruct (Unsloth Studio, strong)",
+        name="Qwen 3-VL 32B Instruct (Unsloth Studio) [TOMBSTONED]",
         unsloth_id="unsloth/Qwen3-VL-32B-Instruct-GGUF",
         mlx_id=None,
         upstream_id="Qwen/Qwen3-VL-32B-Instruct",
@@ -743,16 +741,16 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.MULTILINGUAL,
         ],
         unsloth_features=["dynamic_3_0_gguf", "fast_inference", "imatrix"],
-        role="tier1_heavy",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(2048, 2048),
-        notes="32B dense Instruct, Qwen3-VL arch. Strong tier. 256K context. Unsloth Dynamic 3.0 GGUF.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 26B-A4B.",
     ),
     "glm-4.6v-flash": OCRModel(
         key="glm-4.6v-flash",
-        name="GLM-4.6V-Flash (Unsloth Studio, fast)",
+        name="GLM-4.6V-Flash (Unsloth Studio) [TOMBSTONED]",
         unsloth_id="unsloth/GLM-4.6V-Flash-GGUF",
         mlx_id=None,
         upstream_id="zai-org/GLM-4.6V-Flash",
@@ -763,16 +761,16 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.TABLES,
         ],
         unsloth_features=["fast_inference", "imatrix"],
-        role="tier3_light",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(1280, 1280),
-        notes="GLM-4.6V-Flash (zai-org, Dec 2025). Fast / low-cost VLM. Served via unsloth-serve.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 E4B.",
     ),
     "deepseek-ocr-2": OCRModel(
         key="deepseek-ocr-2",
-        name="DeepSeek-OCR 2 (Unsloth Studio, OCR specialist)",
+        name="DeepSeek-OCR 2 (Unsloth Studio) [TOMBSTONED]",
         unsloth_id="unsloth/DeepSeek-OCR-2-GGUF",
         mlx_id=None,
         upstream_id="deepseek-ai/DeepSeek-OCR-2",
@@ -784,12 +782,12 @@ VISION_MODELS: dict[str, OCRModel] = {
             ModelCapability.TABLES,
         ],
         unsloth_features=["dynamic_3_0_gguf", "fast_inference", "imatrix"],
-        role="specialist",
+        role="legacy",
         m4_max_48gb_fit=True,
         arm1_oci_required=False,
-        available=True,
+        available=False,
         max_resolution=(2048, 2048),
-        notes="DeepSeek-OCR 2 (deepseek-ai, 2026). Layout specialist with grounding. Served via unsloth-serve.",
+        notes="TOMBSTONED 2026-12-08: replaced by Gemma 4 26B-A4B / Granite-Docling.",
     ),
 
     # ─── v5 (BIEP v2) — Unstract API + Docling HTTP API (added 2026-07-22) ───
@@ -1003,7 +1001,10 @@ CLASSICAL_OCR: dict[str, dict[str, Any]] = {
 
 
 TEXT_MODELS: dict[str, OCRModel] = {
-    "qwen3.6-27b-mtp": VISION_MODELS["qwen3.6-27b-mtp"],
+    "gemma-4-26B-A4B": VISION_MODELS["gemma-4-26B-A4B"],
+    "gemma-4-12B": VISION_MODELS["gemma-4-12B"],
+    "gemma-4-E4B": VISION_MODELS["gemma-4-E4B"],
+    "gemma-4-E2B": VISION_MODELS["gemma-4-E2B"],
     "uccix-mistral-24b": VISION_MODELS["uccix-mistral-24b"],
     "uccix-llama-3.1-8b": VISION_MODELS["uccix-llama-3.1-8b"],
 }
@@ -1125,14 +1126,14 @@ def select_ocr_backend(
 ) -> OCRAwareSelection:
     """Pick the best (model, backend) pair for a document.
 
-    Heuristic (extended in v4):
+    Heuristic (Gemma 4 + Specialist OCR):
     - Small text-first PDFs (<5 MB) → `gemma-4-E2B` (MLX, fast)
-    - Dense syllabi (5–20 MB) → `gemma-4-26B-A4B` (llama-swap, MoE)
-    - SEC exam papers (image-heavy) → `qwen3-vl-8b` (llama-swap)
-    - Old scanned Gaelic texts (pre-1922) → `glm-4.6v-flash` (MLX)
+    - Dense syllabi (5–20 MB) → `gemma-4-26B-A4B` (Unsloth Studio / llama-swap, MoE)
+    - SEC exam papers (image-heavy) → `gemma-4-26B-A4B` (Unsloth Studio / llama-swap)
+    - Old scanned Gaelic texts (pre-1922) → `gemma-4-E4B` (Unsloth Studio / llama-swap)
     - Marking-scheme image-heavy → `molmo2-8b` (transformers)
-    - New: page count >10 → prefer `qwen3-vl-8b`
-    - New: high image density → `molmo2-8b` (for diagram pointing)
+    - Multi-page >10 pages → prefer `gemma-4-26B-A4B`
+    - High image density → `molmo2-8b` (for diagram pointing)
     """
     size_mb = document_path.stat().st_size / (1024 * 1024)
     name = document_path.name.lower()
@@ -1146,25 +1147,25 @@ def select_ocr_backend(
             "Marking scheme / high image density → Molmo2-8B (transformers)",
         )
 
-    # SEC exam papers: image-heavy
+    # SEC exam papers: image-heavy -> Gemma 4 26B-A4B
     if "sec" in name or "examination" in name or "leaving_cert" in str(document_path):
         return OCRAwareSelection(
-            VISION_MODELS["qwen3-vl-8b"],
-            "SEC exam paper → Qwen 3-VL 8B (llama-swap)",
+            VISION_MODELS["gemma-4-26B-A4B"],
+            "SEC exam paper → Gemma 4 26B-A4B (Unsloth Studio)",
         )
 
-    # Pre-1922 scanned Gaelic manuscripts
+    # Pre-1922 scanned Gaelic manuscripts -> Gemma 4 E4B
     if any(year in name for year in ("1900", "1910", "1920", "1922")):
         return OCRAwareSelection(
-            VISION_MODELS["glm-4.6v-flash"],
-            "Pre-1922 manuscript → GLM-4.6V Flash (MLX)",
+            VISION_MODELS["gemma-4-E4B"],
+            "Pre-1922 manuscript → Gemma 4 E4B (Celtic VLM)",
         )
 
-    # Multi-page > 10 pages: prefer Qwen 3-VL 8B
+    # Multi-page > 10 pages: prefer Gemma 4 26B-A4B
     if page_count is not None and page_count > 10:
         return OCRAwareSelection(
-            VISION_MODELS["qwen3-vl-8b"],
-            f"Multi-page ({page_count} pages) → Qwen 3-VL 8B (llama-swap)",
+            VISION_MODELS["gemma-4-26B-A4B"],
+            f"Multi-page ({page_count} pages) → Gemma 4 26B-A4B (Unsloth Studio)",
         )
 
     # Dense syllabi: Gemma 4 26B-A4B

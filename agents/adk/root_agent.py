@@ -8,9 +8,9 @@ Routes queries to specialized domain agents:
 - Corpus Agent: Folklore and cultural content
 - Statistics Agent: Education statistics and comparisons
 
-Uses LiteLLM for unified LLM access with fallback chains:
-- Primary: gemini-2.0-flash
-- Fallback: gateway/claude-haiku, fast (local)
+Uses LiteLLM for unified LLM access with fallback chains (via MODEL_REGISTRY):
+- Primary: gemini-3.5-flash-aistudio (Google AI Ultra Tier 1)
+- Fallback: gemini-3.5-flash-lite, gemma-4-26b-a4b, gemma-4-e4b (Unsloth Studio)
 
 Observability:
 - Datadog LLMObs for agent tracing
@@ -32,6 +32,8 @@ import uuid
 from dataclasses import dataclass, field
 from enum import Enum, StrEnum
 from typing import Any
+
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 logger = logging.getLogger(__name__)
 
@@ -243,9 +245,13 @@ class QueryRouter:
         ],
     }
 
-    # LiteLLM routing model with fallbacks
-    ROUTING_MODEL = "gemini-2.5-flash"
-    ROUTING_FALLBACKS = ["gateway/claude-haiku", "fast"]
+    # LiteLLM routing model with fallbacks resolved via MODEL_REGISTRY
+    ROUTING_MODEL = MODEL_REGISTRY.resolve("text_llm", "default")
+    ROUTING_FALLBACKS = [
+        MODEL_REGISTRY.resolve("text_llm", "fast"),
+        MODEL_REGISTRY.resolve("text_llm", "fallback"),
+        MODEL_REGISTRY.resolve("text_llm", "fallback_light"),
+    ]
 
     def __init__(self):
         self._llm = None

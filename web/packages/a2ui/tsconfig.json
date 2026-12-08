@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
@@ -9,5 +10,13 @@
     "noEmit": true
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
-  "exclude": ["src/rescued/**"]
+  "exclude": [
+    "src/rescued/web/*.stories.tsx",
+    "src/rescued/web/chat/**",
+    "src/rescued/web/BIEPNavigationRail.tsx",
+    "src/rescued/web/BIEPSubjectPage.tsx",
+    "src/rescued/web/CianfhoghlaimOS.tsx",
+    "src/rescued/web/Header.tsx",
+    "src/rescued/web/Sidebar.tsx"
+  ]
 }

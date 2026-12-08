@@ -63,6 +63,8 @@ except ImportError as e:
     SentenceTransformerEmbedder = None  # type: ignore[assignment]
 
 
+from .._shared._lifespan import shared_lifespan  # noqa: F401
+
 # =============================================================================
 # Configuration
 # =============================================================================

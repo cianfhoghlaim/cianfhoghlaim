@@ -1,16 +1,10 @@
-// routes/(student)/index.tsx — the student route group landing page
-// in the consolidated cianfhoghlaim-nua app.
-//
-// Per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change
-// (Phase 3 of the cianfhoghlaim-nua v6 era plan). The Phase 1
-// study-plan routes are mounted under (student)/lc/<subject>/.
-
-import * as React from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+// routes/(student)/index.tsx — Student route group landing page.
 
 import { SubjectCardGrid, type SubjectCardData } from "@cianfhoghlaim/a2ui";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import * as React from "react";
 
-export const Route = createFileRoute("/(student)/")({
+export const Route = createFileRoute("/")({
   component: StudentLandingPage,
 });
 
@@ -66,37 +60,37 @@ const PHASE_1_SUBJECTS: SubjectCardData[] = [
 ];
 
 function StudentLandingPage(): React.ReactElement {
+  const navigate = useNavigate();
+
   return (
     <section className="space-y-6">
       <header>
         <h2 className="text-2xl font-bold text-slate-900">
-          Student — Leaving Certificate subjects
+          Student — Leaving Certificate & British Isles Syllabi
         </h2>
         <p className="mt-2 text-slate-600">
-          The chat-with-syllabus + oral study-plan surface for the 4
-          Phase 1 LC subjects (chemistry + mathematics + gaeilge +
-          computer_science). Phase 5 broadens to the 8 NCCA LC
-          subjects + the 6 NCCA-adjacent subjects.
+          Chat-with-syllabus and personalized study-plan surface for Leaving
+          Certificate subjects (Chemistry, Mathematics, Gaeilge, Computer
+          Science) across all 8 British Isles education jurisdictions.
         </p>
       </header>
 
       <SubjectCardGrid
         subjects={PHASE_1_SUBJECTS}
-        onSelect={(slug) => {
-          window.location.href = `/lc/${slug}/study-plan`;
+        onSelect={(subject) => {
+          void navigate({ to: `/lc/${subject.slug}/study-plan` as string });
         }}
       />
 
       <div className="rounded-lg border border-slate-200 bg-white p-4">
         <h3 className="text-sm font-semibold text-slate-800">
-          Phase 1 status
+          Platform capabilities
         </h3>
         <ul className="mt-2 space-y-1 text-sm text-slate-600">
-          <li>• Study-plan generator: live (canonical Phase 1 planner)</li>
-          <li>• Oral study plans: stub (Phase 6 wires Pipecat + Chatterbox)</li>
-          <li>• Quest packs: live (consolidated qpack template)</li>
-          <li>• Convex persistence: live (5 new tables)</li>
-          <li>• A2UI catalog: live (11 components via @cianfhoghlaim/a2ui)</li>
+          <li>• Live Hono `/api/planner/study-plan` syllabus planner with offline resilience</li>
+          <li>• AG-UI 1.0 SSE streaming via `/api/agui/sse` & `/api/agui/run`</li>
+          <li>• Canonical 14-table `@cianfhoghlaim/db` Convex persistence</li>
+          <li>• A2UI v1.0 catalog provided via `A2UICatalogContext`</li>
         </ul>
       </div>
     </section>

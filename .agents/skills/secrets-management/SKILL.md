@@ -263,17 +263,15 @@ infisical secrets delete OPENAI_API_KEY_OLD
 
 ---
 
-## Hermes + Apple Photos secret contracts (added 2026-06-30)
+## Paseo, ADK Web + Apple Photos secret contracts
 
-### Hermes secret contract
+### Paseo & Antigravity secret contract (`bonneagar/stacks/paseo/`)
 
-The `hermes` stack adds 9 `infisical://dev-baile/hermes/<key>` references:
-- `api_server_key` — admin API token
-- `openai_api_key` — LITELLM_MASTER_KEY (re-keyed at the Infisical layer)
-- `openai_base_url` — http://litellm:4000/v1
-- `langfuse_public_key` + `langfuse_secret_key` + `langfuse_base_url`
-- `telegram_bot_token` + `discord_bot_token` (separate from openclaw's)
-- `operator_pocket_id_subject` — the operator's Pocket ID subject for day-one allowlist population
+The `paseo` stack (`https://paseo.cianfhoghlaim.ie`, `:6767`, driving `/usr/local/bin/agy` via `agy acp`) and `adk-web` stack (`https://adk.cianfhoghlaim.ie`, `:8020`) hydrate secrets via Locket from Infisical (`dev-baile` vault):
+- `PASEO_PASSWORD` -> `infisical://dev-baile/paseo/password` — Paseo UI & daemon auth password
+- `GEMINI_API_KEY` -> `infisical://dev-baile/gemini/api_key` — Gemini 4 API key (Carbon / Neon / Flash)
+- `LITELLM_API_KEY` -> `infisical://dev-baile/litellm/master_key` — Unified LiteLLM gateway key for Gemini 4 / Vertex AI / Unsloth Studio Gemma 4
+- `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY` — OTLP trace ingestion keys
 
 ### Apple Photos secret contract
 
@@ -283,13 +281,9 @@ The `apple_photos` dlt source uses 1 Infisical reference:
 GPS coordinates are NOT a secret; they're gated by the
 `LEABHARLANN_PHOTOS_INCLUDE_GPS` env var (default `false`).
 
-### OpenClaw + OpenChamber LLM rewire
+### Unified Gemini 4 / Gemma 4 LLM routing
 
-Both stacks now route LLM through LiteLLM:
-- `openai_api_key` = `infisical://dev-baile/<stack>/openai_api_key` (resolves to `LITELLM_MASTER_KEY`)
-- `openai_base_url` = `infisical://dev-baile/<stack>/openai_base_url` (resolves to `http://litellm:4000/v1`)
-
-The previous `opencode-go` + `minimax-coding-plan` fallback chain is removed from `openclaw.json`.
+Both `paseo` (`agy acp`) and `adk-web` resolve LLM calls through `cianfhoghlaim.model_registry` and LiteLLM (`http://litellm:4000/v1`), cascading from Gemini 4 (AI Studio & Vertex AI) to local Unsloth Studio Gemma 4 (`26B-A4B` MoE & `E4B` multimodal).
 
 ## British-Isles Education pipeline (post-v4 secret contract)
 

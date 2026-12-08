@@ -75,13 +75,13 @@ function parseProcedureToml(filename: string, text: string): KomodoProcedure | n
   if (!proc) return null;
 
   const name: string = proc.name ?? filename.replace(/\.toml$/, "");
-  const description: string = proc.description ?? ;
+  const description: string = proc.description ?? "";
   const tags: string[] = proc.tags ?? ["iac:synced"];
 
   const stagesRaw = proc?.config?.stages ?? [];
   const stages: KomodoStage[] = (Array.isArray(stagesRaw) ? stagesRaw : [stagesRaw]).map(
     (s: any, i: number): KomodoStage => ({
-      name: s.name ?? ,
+      name: s.name ?? `stage-${i + 1}`,
       description: s.description,
       executions: parseExecutions(s.executions),
     })
@@ -101,7 +101,7 @@ function parseExecutions(raw: any): KomodoExecution[] {
   return arr.map((e: any, i: number): KomodoExecution => {
     const execType: string = e.execution_type ?? e.type ?? "BashCommand";
     const base: KomodoExecution = {
-      name: e.name ?? ,
+      name: e.name ?? `exec-${i + 1}`,
       execution_type: execType,
     };
     if (execType === "BashCommand") {

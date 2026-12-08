@@ -38,6 +38,8 @@ from pydantic import BaseModel, Field
 import dlt
 import structlog
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 logger = structlog.get_logger(__name__)
 
 
@@ -111,8 +113,8 @@ class UniversityPersonalArchiveConfig(BaseModel):
         ),
         description="Glob pattern that matches the lecture-notes directory.",
     )
-    ducklake_destination: str = Field(
-        default_factory=lambda: os.environ.get("DUCKLAKE_DESTINATION", "local"),
+    ducklake_destination: DestinationChoice = Field(
+        default_factory=lambda: os.environ.get("DUCKLAKE_DESTINATION", "local"),  # type: ignore[return-value]
         description="One of 'local', 'motherduck', 'bonneagar'.",
     )
 
@@ -124,36 +126,39 @@ class UniversityPersonalArchiveConfig(BaseModel):
 
 @dlt.source(name="ie_personal_archive", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def personal_archive_source(
-    university_config: UniversityPersonalArchiveConfig,
+    university_config: UniversityPersonalArchiveConfig | None = None,
     student_id: str | None = None,
+    *,
+    destination: DestinationChoice | None = None,
 ) -> Any:
-    """Build a DLT source for the given university personal-archive config.
+    """Build a DLT source for the given university personal-archive config."""
+    if university_config is None:
+        university_config = UniversityPersonalArchiveConfig()
+    effective_destination: DestinationChoice = (
+        destination or university_config.ducklake_destination
+    )
+    get_destination(effective_destination)
 
-    Args:
-        university_config: The 9-field config.
-        student_id: Optional kebab-case student id used in
-            ``student_transcripts``. Defaults to the institution id.
-
-    Returns:
-        A `@dlt.source(...)` with 8 resources, parameterised on the
-        given config (the same source as the UoG case study, but
-        with the institution_id + paths overridden).
-    """
     try:
-        from dlt_sources.filesystem.uog_personal_archive import (
+        from dlt_sources.raw_files.uog_personal_archive import (
             uog_personal_archive_source as _underlying,
         )
-    except ImportError as exc:  # pragma: no cover — defensive
-        raise ImportError(
-            "dlt_sources.filesystem.uog_personal_archive is not importable; "
-            "the personal-archive pipeline cannot start."
-        ) from exc
+    except ImportError:
+        try:
+            from dlt_sources.filesystem.uog_personal_archive import (
+                uog_personal_archive_source as _underlying,
+            )
+        except ImportError as exc:  # pragma: no cover — defensive
+            raise ImportError(
+                "dlt_sources.raw_files.uog_personal_archive is not importable; "
+                "the personal-archive pipeline cannot start."
+            ) from exc
 
     logger.info(
         "personal_archive_source_build",
         institution_id=university_config.institution_id,
         university_name=university_config.university_name,
-        destination=university_config.ducklake_destination,
+        destination=effective_destination,
         programme_code_regex=university_config.programme_code_regex,
     )
 
@@ -169,33 +174,28 @@ def personal_archive_source(
 
     source = _underlying(
         base_path=university_config.personal_archive_path,
-        destination=university_config.ducklake_destination,
+        destination=effective_destination,
         student_id=effective_student_id,
         include_transcripts=True,
     )
 
-    # Stamp the per-institution metadata on the source object so the
-    # marimo notebook + the cognify pass can distinguish per-institution
-    # runs without re-reading every row. The dlt Source's `name`
-    # property reads from `self._schema.name` (per dlt 1.x), so we
-    # attach the metadata as plain attributes for downstream consumers.
     setattr(source, "institution_id", university_config.institution_id)
     setattr(source, "university_name", university_config.university_name)
     setattr(source, "registry_url", university_config.registry_url)
-    setattr(source, "ducklake_destination", university_config.ducklake_destination)
+    setattr(source, "ducklake_destination", effective_destination)
     setattr(source, "student_id", effective_student_id)
 
     return source
 
 
-def uog_personal_archive_case_study() -> Any:
-    """The canonical UoG case-study config (the pre-baked default).
-
-    Equivalent to:
-
-        personal_archive_source(UniversityPersonalArchiveConfig())
-    """
-    return personal_archive_source(UniversityPersonalArchiveConfig())
+def uog_personal_archive_case_study(
+    destination: DestinationChoice = "local",
+) -> Any:
+    """The canonical UoG case-study config (the pre-baked default)."""
+    return personal_archive_source(
+        UniversityPersonalArchiveConfig(ducklake_destination=destination),
+        destination=destination,
+    )
 
 
 __all__ = [

@@ -1,0 +1,15 @@
+# =============================================================================
+# ADK-WEB — Pangolin Private Resource Blueprint
+# =============================================================================
+
+private-resources:
+  adk-web:
+    name: "Google ADK Web Studio"
+    full-domain: "adk.cianfhoghlaim.ie"
+    mode: http
+    destination-port: 8020
+    protocol: http
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    roles:
+      - Member

@@ -1,8 +1,5 @@
 name: libretro-retroarch
-description: |
-  The Locket sidecar that injects the LIBRETRO_API_KEY
-  (the netcommand auth secret) at runtime.
-version: "0.1.0"
+# Locket sidecar injecting LIBRETRO_API_KEY at runtime
 services:
   libretro-sidecar:
     image: ghcr.io/cianfhoghlaim/locket-sidecar:1.10.0
@@ -15,7 +12,3 @@ services:
       - /var/run/locket:/var/run/locket:ro
     networks:
       - libretro-net
-networks:
-  libretro-net:
-    external: true
-    name: libretro-retroarch_libretro-net

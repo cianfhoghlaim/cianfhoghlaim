@@ -11,7 +11,7 @@
 #
 # Pipeline kind: pipeline
 # Group name: 1_ingestion_education_cross_pipeline
-type: dagster_dlt.DltLoadCollectionComponent
+type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
     - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.british_isles.republic_of_ireland.university.qqi_awards

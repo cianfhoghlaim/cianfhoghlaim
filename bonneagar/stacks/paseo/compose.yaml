@@ -1,0 +1,64 @@
+# =============================================================================
+# PASEO — Self-Hosted Agent Workspace & ACP Orchestrator (:6767)
+# =============================================================================
+# Upstream: https://paseo.sh/ | Image: ghcr.io/getpaseo/paseo:v0.20.1
+# Drives Google Antigravity CLI via `agy acp` (Agent Client Protocol) with
+# Git worktree isolation for parallel agent fleets.
+#
+# USAGE:
+#   Local dev:   docker compose --env-file .env.example up -d
+#   Production:  docker compose -f compose.yaml -f sidecar.yaml -f pangolin.yaml up -d
+#   Host-native: see README.md (bunchloch macOS daemon driving /usr/local/bin/agy)
+# =============================================================================
+
+name: paseo
+
+services:
+  paseo:
+    image: ghcr.io/getpaseo/paseo:v0.20.1
+    container_name: ${COMPOSE_PROJECT_NAME:-paseo}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${PASEO_PORT:-6767}:6767"
+    environment:
+      PASEO_HOST: "0.0.0.0"
+      PASEO_PORT: "6767"
+      PASEO_PUBLIC_URL: ${PASEO_PUBLIC_URL:-https://paseo.cianfhoghlaim.ie}
+      PASEO_WORKSPACE_ROOT: /workspace
+      PASEO_WORKTREE_DIR: /home/paseo/worktrees
+      PASEO_DEFAULT_AGENT: ${PASEO_DEFAULT_AGENT:-antigravity}
+      PASEO_ACP_COMMAND: ${PASEO_ACP_COMMAND:-agy}
+      PASEO_ACP_ARGS: ${PASEO_ACP_ARGS:-acp}
+      MODEL_PROFILE: ${MODEL_PROFILE:-hackathon}
+      LITELLM_API_BASE: ${LITELLM_API_BASE:-http://host.docker.internal:4000/v1}
+      UNSLOTH_API_BASE: ${UNSLOTH_API_BASE:-http://host.docker.internal:8888/v1}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-paseo}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:3000/api/public/otel}
+    volumes:
+      - paseo-home:/home/paseo
+      - ${PASEO_WORKSPACE_MOUNT:-paseo-workspace}:/workspace
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6767/health >/dev/null 2>&1 || wget -q --spider http://127.0.0.1:6767/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - paseo-net
+
+volumes:
+  paseo-home:
+    driver: local
+  paseo-workspace:
+    driver: local
+
+networks:
+  paseo-net:
+    driver: bridge
+    name: ${COMPOSE_PROJECT_NAME:-paseo}_net

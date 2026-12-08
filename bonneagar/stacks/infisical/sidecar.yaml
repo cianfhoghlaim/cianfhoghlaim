@@ -21,8 +21,6 @@ services:
     cap_drop:
     - ALL
     read_only: true
-    tmpfs:
-    - /run/secrets/locket:size=1m,mode=0700,uid=65532,gid=65532
     command:
     - --mode=${LOCKET_MODE:-watch}
     secrets:

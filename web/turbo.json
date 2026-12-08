@@ -1,12 +1,12 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "https://turborepo.com/schema.json",
   "extends": ["//"],
   "globalDependencies": ["tsconfig.base.json"],
   "globalEnv": ["NODE_ENV", "CI", "CONVEX_URL", "LITELLM_URL"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", "build/**"]
+      "outputs": ["dist/**", ".output/**", "build/**", ".vinxi/**"]
     },
     "typecheck": {
       "dependsOn": ["^build"],

@@ -27,6 +27,7 @@ from pathlib import Path
 import marimo
 import uvicorn
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 
 
 # ---------------------------------------------------------------------------
@@ -133,6 +134,47 @@ async def status() -> dict:
         "version": "2026.08.21",
         "notebooks_dir": "/notebooks",
     }
+
+
+@api.get("/", response_class=HTMLResponse)
+async def root_index() -> str:
+    """Landing directory of all hosted Marimo notebooks."""
+    nbs = sorted(f.stem for f in notebooks_dir.iterdir() if is_marimo_notebook(f.name))
+    featured = [
+        ("22_ni_roi_english_secondary_lakehouse", "NI & ROI Secondary School English-Medium Lakehouse Console"),
+        ("19_ireland_pipeline_dashboard", "Republic of Ireland BIEP v3 Pipeline Dashboard (LC + JC)"),
+        ("21_sct_wls_ni_pipeline_dashboard", "Northern Ireland, Scotland & Wales Pipeline Dashboard"),
+    ]
+    feat_html = "".join(
+        f'<a class="feat" href="/apps/{slug}/"><strong>{title}</strong><span>/apps/{slug}/</span></a>'
+        for slug, title in featured
+        if slug in nbs
+    )
+    list_html = "".join(
+        f'<li><a href="/apps/{nb}/">{nb}</a></li>' for nb in nbs
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cianfhoghlaim Marimo Lakehouse Notebooks</title>
+<style>
+body {{ font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; margin: 0; padding: 32px; }}
+h1 {{ margin: 0 0 8px; color: #f8fafc; }}
+p.sub {{ color: #94a3b8; margin: 0 0 24px; }}
+.grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 28px; }}
+.feat {{ display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 12px; background: #1e293b; border: 1px solid #334155; color: #38bdf8; text-decoration: none; }}
+.feat:hover {{ border-color: #38bdf8; background: #1e3a5f; }}
+.feat span {{ font-size: 12px; color: #94a3b8; font-family: monospace; }}
+ul {{ columns: 3 260px; list-style: none; padding: 0; gap: 16px; }}
+li {{ margin-bottom: 8px; }}
+li a {{ color: #cbd5e1; text-decoration: none; font-family: monospace; font-size: 13px; }}
+li a:hover {{ color: #38bdf8; text-decoration: underline; }}
+</style></head>
+<body>
+<h1>Cianfhoghlaim Marimo Multi-Notebook Server</h1>
+<p class="sub">Serving {len(nbs)} interactive lakehouse notebooks connected to DuckLake, Lakehouse Postgres (:5433) &amp; Garage S3 (:3900)</p>
+<div class="grid">{feat_html}</div>
+<h2>All Notebooks ({len(nbs)})</h2>
+<ul>{list_html}</ul>
+</body></html>"""
 
 
 # ---------------------------------------------------------------------------

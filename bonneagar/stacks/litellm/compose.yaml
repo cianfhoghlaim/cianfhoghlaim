@@ -1,12 +1,12 @@
 name: litellm
 
 # =============================================================================
-# LITELLM - OpenAI-Compatible LLM Gateway
+# LITELLM - OpenAI-Compatible LLM Gateway (Google AI Ultra -> Vertex -> Gemma 4)
 # =============================================================================
-# Updated for the `centralise-data-plane` rewrite (2026-07-30):
-# - The standalone `db` (postgres) container is removed. LiteLLM now uses
-#   the centralised lakehouse-postgres (db=litellm).
-# - All other env vars remain unchanged.
+# Routes all platform and sruth/* requests across:
+#   1. Google AI Ultra / AI Studio (GEMINI_API_KEY)
+#   2. Vertex AI Gemini (GOOGLE_CLOUD_PROJECT + ADC)
+#   3. Native macOS Unsloth Studio Gemma 4 Metal GPU (host.docker.internal:8888/v1)
 #
 # USAGE:
 #   Production:  docker compose -f compose.yaml -f sidecar.yaml up -d
@@ -14,23 +14,10 @@ name: litellm
 # =============================================================================
 
 services:
-  # ---------------------------------------------------------------------------
-  # LITELLM GATEWAY
-  # ---------------------------------------------------------------------------
   litellm:
-    # Pinned 2026-07-06 (was `ghcr.io/berriai/litellm:main-stable` — bumped
-    # to the `:database` variant per the upgrade-4-stacks-with-litellm
-    # series. Upgraded v1.91.0 → v1.97.0 per
-    # openspec/changes/2026-08-22-litellm-1.91-to-1.97-image-bump-v1/
-    # (adds MCP Gateway GA + OAuth 2.0 v2 + tool-result guardrails;
-    #  implementation sibling of the archived
-    # 2026-08-21-litellm-1.91-to-1.97-and-mcp-oauth-2.0-v1/ proposal).
-    # The database variant bundles Prisma binaries required for the
-    # lakehouse-postgres (db=litellm) backend.
     image: ghcr.io/berriai/litellm-database:v1.109.1
     container_name: litellm
     restart: unless-stopped
-    # Command: load the model registry from /app/config/config.yaml
     command:
       - "--config=/app/config/config.yaml"
       - "--host=0.0.0.0"
@@ -40,13 +27,10 @@ services:
       - "--max_requests_before_restart=10000"
       - "--max_requests_before_restart_jitter=1000"
     ports:
-      - "4000:4000" # Map the container port to the host
+      - "4000:4000"
     volumes:
       - ./config:/app/config:ro
-      - ../../stedding/huggingface:/stedding/huggingface:ro  # shared HF cache (read-only)
-    # Per the 2026-08-21-unsloth-v5-architecture-refinement-v1 change:
-    # OrbStack does not auto-resolve host.docker.internal in /etc/hosts.
-    # We map it explicitly to the Docker host gateway IP.
+      - ../../../stedding/huggingface:/stedding/huggingface:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -57,40 +41,34 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lakekeeper}:${POSTGRES_PASSWORD:?must be set}@lakehouse-postgres:5432/litellm
       LITELLM_DATABASE_URL: postgresql://${POSTGRES_USER:-lakekeeper}:${POSTGRES_PASSWORD:?must be set}@lakehouse-postgres:5432/litellm
       STORE_MODEL_IN_DB: "True"
-      # v1.91 production hardening
       LITELLM_MODE: "PRODUCTION"
       USE_PRISMA_MIGRATE: "True"
       MAX_REQUESTS_BEFORE_RESTART: "10000"
       MAX_REQUESTS_BEFORE_RESTART_JITTER: "1000"
-      # Cloud LLM providers
+      # Tier 1: Google AI Ultra / AI Studio
       GEMINI_API_KEY: ${GEMINI_API_KEY}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      Z_AI_API_KEY: ${Z_AI_API_KEY}
-      ZAI_API_KEY: ${ZAI_API_KEY}
-      # OpenCode Go (per Go.md) — 3 parallel keys for slot rotation
-      OPENCODE_GO_API_KEY: ${OPENCODE_GO_API_KEY}
-      OPENCODE_GO_API_KEY_0: ${OPENCODE_GO_API_KEY_0:-}
-      OPENCODE_GO_API_KEY_1: ${OPENCODE_GO_API_KEY_1:-}
-      OPENCODE_GO_API_KEY_2: ${OPENCODE_GO_API_KEY_2:-}
-      OPENCODE_GO_BASE_URL: ${OPENCODE_GO_BASE_URL:-https://opencode.ai/zen/go/v1}
+      GEMINI_STRONG_MODEL: ${GEMINI_STRONG_MODEL:-gemini-2.5-pro}
+      GEMINI_PRIMARY_MODEL: ${GEMINI_PRIMARY_MODEL:-gemini-3.5-flash}
+      # Tier 2: Google Cloud Vertex AI
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-us-central1}
+      # Tier 3: Native macOS Unsloth Studio Gemma 4 (Metal GPU)
+      UNSLOTH_BASE_URL: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      UNSLOTH_API_KEY: ${UNSLOTH_API_KEY:-sk-unsloth-local}
       # HuggingFace
-      HF_TOKEN: ${HF_TOKEN}
-      HUGGINGFACE_HUB_TOKEN: ${HUGGINGFACE_HUB_TOKEN}
-      HUGGINGFACE_TOKEN: ${HUGGINGFACE_TOKEN}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HUGGINGFACE_HUB_TOKEN: ${HUGGINGFACE_HUB_TOKEN:-}
+      HUGGINGFACE_TOKEN: ${HUGGINGFACE_TOKEN:-}
       HF_HOME: /stedding/huggingface
       HF_HUB_CACHE: /stedding/huggingface/hub
       HF_HUB_DOWNLOAD_TIMEOUT: "600"
       # Observability
       LANGFUSE_HOST: ${LANGFUSE_HOST:-https://langfuse.cianfhoghlaim.ie}
-      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
-      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
       LANCEDB_API_KEY: ${LANCEDB_API_KEY:-}
-      # Feature flags
-      USE_GEMINI_3: ${USE_GEMINI_3:-false}
       LITELLM_LOG: ${LITELLM_LOG:-INFO}
-      # Python (LiteLLM's telemetry path)
       PYTHONUNBUFFERED: "1"
     healthcheck:
       test:
@@ -100,8 +78,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
-    # Cross-project deps are managed by Komodo's [stack.depends_on] in
-    # deploy-litellm-bunchloch.toml — see the file header.
     depends_on: []
     deploy:
       resources:
@@ -112,18 +88,6 @@ services:
       - cianfhoghlaim
       - lakehouse
 
-  # ---------------------------------------------------------------------------
-  # (db service REMOVED 2026-07-30 — uses centralised lakehouse-postgres)
-  # ---------------------------------------------------------------------------
-  # The standalone litellm-db container was removed in the
-  # centralise-data-plane rewrite. The litellm database now lives on
-  # the shared lakehouse-postgres (db=litellm).
-  # (Prometheus service removed in cleanup-and-boot-stacks change 2026-06-26;
-  # container exited 2026-06-23 with no downstream consumer; no Grafana /
-  # Alertmanager exists. Litellm's /metrics endpoint remains available for
-  # future scraping by a real observability stack.)
-  # ---------------------------------------------------------------------------
-
 networks:
   cianfhoghlaim:
     external: true
@@ -131,4 +95,3 @@ networks:
   lakehouse:
     name: lakehouse_lakehouse
     external: true
-

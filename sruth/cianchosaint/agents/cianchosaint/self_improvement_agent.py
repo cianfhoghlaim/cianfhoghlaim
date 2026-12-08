@@ -27,7 +27,9 @@ sensor (per Q14 = on-demand).
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 logger = logging.getLogger(__name__)
 
@@ -152,37 +154,13 @@ BUSL-1.1 v2 (British-Isles-only).
 # FunctionTool class.
 
 def build_function_tools() -> dict[str, Any]:
-    """Construct the 3 FunctionTools (lazy import of google.adk).
-
-    Returns:
-        A dict mapping tool name → FunctionTool instance.
-    """
+    """Construct the 3 FunctionTools (compatible with ADK 2.16 `FunctionTool(func=...)`)."""
     from google.adk.tools import FunctionTool
 
     return {
-        "analyze_codebase": FunctionTool(
-            func=analyze_codebase,
-            name="analyze_codebase",
-            description=(
-                "Analyze the cianchosaint codebase for feature gaps "
-                "via CCC + CocoIndex + the source catalogue."
-            ),
-        ),
-        "analyze_leabharlann": FunctionTool(
-            func=analyze_leabharlann,
-            name="analyze_leabharlann",
-            description=(
-                "Crawl leabharlann/gemini_deep_research/ "
-                "(READ-ONLY) for new research."
-            ),
-        ),
-        "propose_feature": FunctionTool(
-            func=propose_feature,
-            name="propose_feature",
-            description=(
-                "Propose a new openspec change based on the analysis."
-            ),
-        ),
+        "analyze_codebase": FunctionTool(func=analyze_codebase),
+        "analyze_leabharlann": FunctionTool(func=analyze_leabharlann),
+        "propose_feature": FunctionTool(func=propose_feature),
     }
 
 
@@ -222,7 +200,7 @@ def build_self_improvement_agent() -> "LlmAgent":
             "(per cianchosaint-provider-router)."
         ),
         tools=list(tools.values()),
-        model="minimax-m3",  # resolved via the ModelProviderRouter at runtime
+        model=MODEL_REGISTRY.resolve("text_llm", "strong"),
     )
 
 

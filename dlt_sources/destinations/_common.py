@@ -41,7 +41,7 @@ from collections.abc import Mapping
 try:
     from baml_src._shared.dltq_naming import DUCKLAKE_NAMESPACE
 except ImportError:  # baml_src not on sys.path in some test contexts
-    DUCKLAKE_NAMESPACE = "ciianfhoghlaim"  # type: ignore[assignment,misc]
+    DUCKLAKE_NAMESPACE = "cianfhoghlaim"  # type: ignore[assignment,misc]
 _LEGACY_DUCKLAKE_NAMESPACE = "ducklake_cianfhoghlaim"
 
 
@@ -107,13 +107,13 @@ LEGACY_DUCKLAKE_NAMESPACE_ALIASES: tuple[str, ...] = (
     "ducklake_meaisinfhoghlaim",
     "ducklake_aleyum",
     "ducklake_croilar",
-    "ducklake_cianfhoghlaim",  # NEW 2026-10-30 (the historical canonical form; superseded by `ciianfhoghlaim`)
+    "ducklake_cianfhoghlaim",  # NEW 2026-10-30 (the historical prefixed form; superseded by `cianfhoghlaim`)
 )
 """The 10 legacy DuckLake namespace names that pre-Wave-4 code paths
 still use. All are routed to `DUCKLAKE_NAMESPACE`
-(`"ducklake_cianfhoghlaim"`) via the `DESTINATIONS` registry.
+(`"cianfhoghlaim"`) via the `DESTINATIONS` registry.
 
-Note: the canonical spelling is `cianhoghlaim` (one `f`), per the
+Note: the canonical spelling is `cianfhoghlaim`, per the
 Phase A convergence work of the 2026-10 saga. The legacy aliases
 are preserved as historical spellings only — never use them in new code.
 """

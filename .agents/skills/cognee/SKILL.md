@@ -483,7 +483,7 @@ for ds in docs-agents docs-bonneagar docs-data-eng docs-ml docs-web docs-context
 done
 ```
 
-The **8 MCP servers** wired in `opencode.json` give every agent
+The **8 MCP servers** wired in `.gemini/mcp_config.template.json` give every agent
 read access to the cognition stack: `cognee`, `cocoindex-code`,
 `graphiti`, `langfuse`, `firecrawl`, `browserbase`, `chrome`,
 `motherduck`, `infisical`.
@@ -559,7 +559,7 @@ services:
 
 The 8 API endpoints (`/api/v1/{add,cognify,search,auth/...}`)
 accept multipart form uploads for batch ingestion. The MCP
-server is `cognee-mcp` in `opencode.json`, exposing
+server is `cognee-mcp` in `.gemini/mcp_config.template.json`, exposing
 `cognee_search` to every agent.
 
 Common failure modes: `LLMAPIKeyNotSetError` (check

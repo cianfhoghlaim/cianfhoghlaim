@@ -1,26 +1,25 @@
-"""UC 7: CrossLinguistic concept extraction (EN<->GA) via BAML + the bilingual_concept_registry.
+"""UC 7: CrossLinguistic concept extraction & alignment across Celtic + Channel Islands vernaculars.
 
-Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 7).
+Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2, UC 7) and `epic-09`.
 
 Wraps the existing BAML ExtractCrossLinguisticConcept function (at
 baml_src/british_isles/ireland/education/lc_extraction/cross_linguistic.baml)
 and persists the output to the bilingual_concept_registry (Plan 2 module 6).
 
 Architecture:
-  1. ExtractCrossLinguisticHandler.extract(page_text) calls the BAML function
-  2. The BAML function returns a list[CrossLinguisticConcept]
-  3. For each concept, the handler upserts a BilingualConcept row into
-     the bilingual_concept_registry
-  4. Returns the canonical BilingualConcept list to the caller
-
-Generalisable: same handler works for Wales (EN/CY) + Scotland (EN/GD)
-via the LanguagePair enum.
+  1. ExtractCrossLinguisticHandler.extract(page_text) / align_bilingual_pair(...)
+     calls the BAML function or parameterized alignment pipeline
+  2. Supports all 7 Celtic vernaculars + Channel Islands Norman-French:
+     GA (Irish), GD (Scottish Gaelic), CY (Welsh), GV (Manx), KW (Cornish),
+     BR (Breton), ULS (Ulster Scots), NRF-JE (Jèrriais), NRF-GG (Guernésiais)
+  3. Preserves full backward compatibility with legacy (english_text, irish_text)
+     callers and EN<->GA `LanguagePair` schemas.
 """
 
 from __future__ import annotations
 
-import asyncio
 import logging
+import uuid
 from typing import Any
 
 from meaisinfhoghlaim.alignment.schema import (
@@ -31,9 +30,57 @@ from meaisinfhoghlaim.alignment.schema import (
 
 logger = logging.getLogger(__name__)
 
+SUPPORTED_SOURCE_LANGUAGES: tuple[str, ...] = ("EN", "FR")
+SUPPORTED_TARGET_LANGUAGES: tuple[str, ...] = (
+    "GA",      # Irish (Gaeilge)
+    "GD",      # Scottish Gaelic (Gàidhlig)
+    "CY",      # Welsh (Cymraeg)
+    "GV",      # Manx (Gaelg)
+    "KW",      # Cornish (Kernewek)
+    "BR",      # Breton (Brezhoneg)
+    "ULS",     # Ulster Scots (Ulstèr-Scotch)
+    "NRF-JE",  # Jèrriais (Jersey)
+    "NRF-GG",  # Guernésiais (Guernsey)
+)
+
+_SCHEMA_PAIR_MAP: dict[tuple[str, str], LanguagePair] = {
+    ("EN", "GA"): LanguagePair.EN_GA,
+    ("EN", "CY"): LanguagePair.EN_CY,
+    ("EN", "GD"): LanguagePair.EN_GD,
+}
+
+
+def normalize_lang_code(code: str) -> str:
+    """Normalize ISO / BCP-47 vernacular codes to canonical uppercase form."""
+    normalized = code.strip().upper().replace("_", "-")
+    aliases = {
+        "GLE": "GA",
+        "IRISH": "GA",
+        "GLA": "GD",
+        "CYM": "CY",
+        "WELSH": "CY",
+        "MNX": "GV",
+        "MANX": "GV",
+        "COR": "KW",
+        "CORNISH": "KW",
+        "BRE": "BR",
+        "BRETON": "BR",
+        "ULSTER-SCOTS": "ULS",
+        "JER": "NRF-JE",
+        "JERRIAIS": "NRF-JE",
+        "GUE": "NRF-GG",
+        "GUERNESIAIS": "NRF-GG",
+    }
+    return aliases.get(normalized, normalized)
+
+
+def format_language_pair(source_lang: str = "EN", target_lang: str = "GA") -> str:
+    """Format a normalized language pair string such as ``en-ga`` or ``en-nrf-je``."""
+    return f"{normalize_lang_code(source_lang).lower()}-{normalize_lang_code(target_lang).lower()}"
+
 
 class ExtractCrossLinguisticHandler:
-    """The canonical handler for UC 7.
+    """The canonical handler for UC 7 across all Celtic + Channel Islands vernaculars.
 
     Wraps the BAML ExtractCrossLinguisticConcept function + the bilingual
     concept registry. Stateless beyond the optional BAML client injection.
@@ -63,36 +110,66 @@ class ExtractCrossLinguisticHandler:
         page_text: str,
         subject: str | None = None,
         concept_id: str | None = None,
-        language_pair: LanguagePair = LanguagePair.EN_GA,
+        language_pair: LanguagePair | str = LanguagePair.EN_GA,
+        target_text: str = "",
+        source_lang: str | None = None,
+        target_lang: str | None = None,
     ) -> list[CrossLinguisticConcept]:
         """Run the BAML ExtractCrossLinguisticConcept function.
 
         Args:
-            page_text: the page text (EN) to extract concepts from
-            subject: optional subject context (helps BAML filter)
-            concept_id: optional concept_id filter (BAML supports per-concept)
-            language_pair: default EN<->GA
+            page_text: Source-language text (EN by default) to extract concepts from.
+            subject: Optional subject context.
+            concept_id: Optional concept_id filter.
+            language_pair: ``LanguagePair`` enum or pair string (e.g. ``"en-kw"``).
+            target_text: Optional parallel target-language text.
+            source_lang: Optional explicit source language override.
+            target_lang: Optional explicit target language override.
 
         Returns:
-            list of CrossLinguisticConcept (the canonical BAML output schema)
-
-        Falls back to an empty list if the BAML client is unavailable.
+            list of CrossLinguisticConcept (empty list if BAML client unavailable).
         """
+        pair_str = (
+            language_pair.value
+            if isinstance(language_pair, LanguagePair)
+            else str(language_pair)
+        )
+        if source_lang is None or target_lang is None:
+            parts = pair_str.split("-", 1)
+            src = normalize_lang_code(source_lang or parts[0])
+            tgt = normalize_lang_code(target_lang or (parts[1] if len(parts) > 1 else "GA"))
+        else:
+            src = normalize_lang_code(source_lang)
+            tgt = normalize_lang_code(target_lang)
+
         baml = self._get_baml_client()
         if baml is None:
             logger.warning(
-                "BAML client unavailable; ExtractCrossLinguisticHandler returns empty list"
+                "BAML client unavailable; ExtractCrossLinguisticHandler returns empty list "
+                "(pair=%s-%s)",
+                src,
+                tgt,
             )
             return []
         try:
-            # The BAML function signature is documented in
-            # baml_src/british_isles/ireland/education/lc_extraction/cross_linguistic.baml
-            result = baml.ExtractCrossLinguisticConcept(
-                english_text=page_text,
-                irish_text="",  # BAML fills from cross-corpus if empty
-                subject=subject,
-                concept_id=concept_id,
-            )
+            # Prefer parameterized BAML extractor if generated; otherwise fall back
+            # to the canonical ExtractCrossLinguisticConcept(english_text, irish_text).
+            if hasattr(baml, "ExtractCrossLinguisticPair"):
+                result = baml.ExtractCrossLinguisticPair(
+                    source_text=page_text,
+                    target_text=target_text,
+                    source_lang=src,
+                    target_lang=tgt,
+                    subject=subject,
+                    concept_id=concept_id,
+                )
+            else:
+                result = baml.ExtractCrossLinguisticConcept(
+                    english_text=page_text,
+                    irish_text=target_text,
+                    subject=subject,
+                    concept_id=concept_id,
+                )
             if hasattr(result, "__iter__"):
                 return list(result)
             return [result]
@@ -108,19 +185,13 @@ class ExtractCrossLinguisticHandler:
         stage: Stage,
         topic_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        """Convert BAML output to bilingual_concept_registry-ready rows.
-
-        Returns:
-            list of dicts matching the bilingual_concept_registry schema
-            (each dict = 1 row to insert). The actual insertion is the
-            registry's responsibility (Plan 2 module 6).
-        """
+        """Convert BAML output to bilingual_concept_registry-ready rows."""
         rows: list[dict[str, Any]] = []
         for concept in concepts:
             if not concept.en_term or not concept.ga_term:
                 continue
             row = {
-                "pair_id": concept.concept_id,  # BAML output uses the canonical UUID
+                "pair_id": concept.concept_id,
                 "en_term": concept.en_term,
                 "ga_term": concept.ga_term,
                 "definition_en": concept.definition_en,
@@ -138,7 +209,113 @@ class ExtractCrossLinguisticHandler:
         return rows
 
 
+def align_bilingual_pair(
+    english_text: str | None = None,
+    irish_text: str | None = None,
+    *,
+    source_text: str | None = None,
+    target_text: str | None = None,
+    source_lang: str = "EN",
+    target_lang: str = "GA",
+    subject: str | None = None,
+    concept_id: str | None = None,
+    baml_client: Any | None = None,
+) -> dict[str, Any]:
+    """Align a bilingual text pair across all 7 Celtic vernaculars + Channel Islands.
+
+    Supports both:
+      - Parameterized multi-pair callers:
+        ``align_bilingual_pair(source_text=..., target_text=..., source_lang="EN", target_lang="KW")``
+      - Legacy EN<->GA callers:
+        ``align_bilingual_pair(english_text, irish_text)``
+        ``align_bilingual_pair(english_text=..., irish_text=...)``
+
+    Supported ``target_lang`` codes:
+      ``GA``, ``GD``, ``CY``, ``GV``, ``KW``, ``BR``, ``ULS``, ``NRF-JE``, ``NRF-GG``.
+    """
+    src_text = source_text if source_text is not None else (english_text or "")
+    tgt_text = target_text if target_text is not None else (irish_text or "")
+
+    src = normalize_lang_code(source_lang)
+    tgt = normalize_lang_code(target_lang)
+    if tgt not in SUPPORTED_TARGET_LANGUAGES:
+        raise ValueError(
+            f"Unsupported target_lang={target_lang!r} (normalized={tgt!r}). "
+            f"Supported vernaculars: {SUPPORTED_TARGET_LANGUAGES}"
+        )
+
+    pair_code = format_language_pair(src, tgt)
+    schema_pair = _SCHEMA_PAIR_MAP.get((src, tgt))
+    handler = ExtractCrossLinguisticHandler(baml_client=baml_client)
+    baml = handler._get_baml_client()
+
+    extracted_concepts: list[Any] = []
+    extraction_method = "lexical_alignment"
+
+    if baml is not None:
+        try:
+            if hasattr(baml, "ExtractCrossLinguisticPair"):
+                raw = baml.ExtractCrossLinguisticPair(
+                    source_text=src_text,
+                    target_text=tgt_text,
+                    source_lang=src,
+                    target_lang=tgt,
+                    subject=subject,
+                    concept_id=concept_id,
+                )
+            else:
+                raw = baml.ExtractCrossLinguisticConcept(
+                    english_text=src_text,
+                    irish_text=tgt_text,
+                    subject=subject,
+                    concept_id=concept_id,
+                )
+            extracted_concepts = list(raw) if hasattr(raw, "__iter__") else [raw]
+            extraction_method = "baml"
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "align_bilingual_pair: BAML call failed for %s (%s); returning structural alignment",
+                pair_code,
+                exc,
+            )
+
+    src_lines = [line.strip() for line in src_text.splitlines() if line.strip()]
+    tgt_lines = [line.strip() for line in tgt_text.splitlines() if line.strip()]
+    aligned_segments = [
+        {
+            "index": idx,
+            "source_lang": src,
+            "target_lang": tgt,
+            "source_text": s_line,
+            "target_text": t_line,
+        }
+        for idx, (s_line, t_line) in enumerate(zip(src_lines, tgt_lines))
+    ]
+
+    return {
+        "alignment_id": concept_id or str(uuid.uuid4()),
+        "source_lang": src,
+        "target_lang": tgt,
+        "language_pair": pair_code,
+        "schema_language_pair": schema_pair.value if schema_pair else None,
+        "subject": subject,
+        "source_text": src_text,
+        "target_text": tgt_text,
+        # Backward-compatible aliases for existing EN/GA callers
+        "english_text": src_text,
+        "irish_text": tgt_text,
+        "aligned_segments": aligned_segments,
+        "concepts": extracted_concepts,
+        "extraction_method": extraction_method,
+    }
+
+
 __all__ = [
+    "SUPPORTED_SOURCE_LANGUAGES",
+    "SUPPORTED_TARGET_LANGUAGES",
+    "normalize_lang_code",
+    "format_language_pair",
+    "align_bilingual_pair",
     "ExtractCrossLinguisticHandler",
     "CrossLinguisticConcept",
     "LanguagePair",

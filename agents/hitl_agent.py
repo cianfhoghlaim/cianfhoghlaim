@@ -103,15 +103,13 @@ if HAS_PYDANTIC_AI:
         """
         from pydantic_ai import Agent
 
-        # Resolve the default model via MODEL_REGISTRY (the
-        # centralized-model-registry openspec change; role="fast"
-        # maps to gpt-4o-mini). Falls back to the historical
-        # gpt-4o-mini default if the registry import fails.
+        # Resolve the default fast model via MODEL_REGISTRY
+        # (`gemini-3.5-flash-lite` -> local Unsloth `gemma-4-e4b`).
         try:
-            from meaisinfhoghlaim.models import MODEL_REGISTRY
+            from cianfhoghlaim.model_registry import MODEL_REGISTRY
             _default_model = MODEL_REGISTRY.resolve("text_llm", "fast")
         except Exception:  # noqa: BLE001 — registry unavailable in dev
-            _default_model = "gpt-4o-mini"
+            _default_model = "gemini-3.5-flash-lite"
 
         agent = Agent(
             _default_model,  # resolved via MODEL_REGISTRY.resolve("text_llm", "fast")
@@ -464,7 +462,7 @@ def create_hitl_app(
     Args:
         context: Approval workflow context
         model: LLM model to use. If None, resolved via MODEL_REGISTRY
-            (role="fast" → gpt-4o-mini).
+            (role="fast" -> gemini-3.5-flash-lite / gemma-4-e4b).
 
     Returns:
         AG-UI ASGI app
@@ -475,10 +473,10 @@ def create_hitl_app(
     # Resolve model via MODEL_REGISTRY when caller didn't pass one.
     if model is None:
         try:
-            from meaisinfhoghlaim.models import MODEL_REGISTRY
+            from cianfhoghlaim.model_registry import MODEL_REGISTRY
             model = MODEL_REGISTRY.resolve("text_llm", "fast")
         except Exception:  # noqa: BLE001 — registry unavailable in dev
-            model = "gpt-4o-mini"
+            model = "gemini-3.5-flash-lite"
 
     from .hitl_state import (
         create_content_curation_state,

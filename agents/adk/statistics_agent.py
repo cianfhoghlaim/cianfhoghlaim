@@ -47,7 +47,7 @@ class BenchmarkReport(BaseModel):
 # --- Statistics Agent ---
 statistics_agent = LlmAgent(
     name="statistics_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Analyzes education statistics across British Isles nations.",
     planner=BuiltInPlanner(
         thinking_config=genai_types.ThinkingConfig(include_thoughts=True)
@@ -122,7 +122,7 @@ statistics_agent = LlmAgent(
 
 trend_analyst = LlmAgent(
     name="trend_analyst",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Analyzes education trends over time.",
     instruction="""
     You analyze education statistics trends over time.
@@ -160,7 +160,7 @@ trend_analyst = LlmAgent(
 
 benchmarking_analyst = LlmAgent(
     name="benchmarking_analyst",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Benchmarks education performance across nations.",
     instruction="""
     You benchmark education performance across British Isles nations.
@@ -199,7 +199,7 @@ benchmarking_analyst = LlmAgent(
 
 data_gap_identifier = LlmAgent(
     name="data_gap_identifier",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Identifies gaps in education data availability.",
     instruction="""
     You identify gaps and limitations in education statistics.

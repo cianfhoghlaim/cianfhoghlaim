@@ -1,28 +1,52 @@
 // ciafagent-self-host/baml_src/clients.baml
-// Self-host uses ONLY local models. No external API calls.
-
-client<llm> SHLocalOllama {
-  provider "local"
-  options {
-    base_url "http://localhost:11434/v1"
-    model "llama3.1:8b-instruct-q5_K_M"
-    temperature 0.1
-  }
-}
-
-client<llm> SHLocalLlamaCpp {
-  provider "local"
-  options {
-    base_url "http://localhost:8080/v1"
-    model "gaicistral"
-    temperature 0.0
-  }
-}
+// SELF-HOST AIR-GAPPED CLEARANCE — Local-only Unsloth Studio Gemma 4. Zero external API calls.
 
 retry_policy SHRetry {
-  max_attempts 2
+  max_retries 2
   strategy {
-    type fixed_delay
+    type constant_delay
     delay_ms 1000
+  }
+}
+
+client<llm> UnslothGemma4 {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-26B-A4B-it-GGUF"
+    temperature 0.1
+  }
+  retry_policy SHRetry
+}
+
+client<llm> UnslothGemma4Light {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-E4B-it-GGUF"
+    temperature 0.0
+  }
+  retry_policy SHRetry
+}
+
+client<llm> Primary {
+  provider fallback
+  options {
+    strategy [
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
+  }
+}
+
+client<llm> SHLocalUnsloth {
+  provider fallback
+  options {
+    strategy [
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
   }
 }

@@ -144,7 +144,7 @@ curl -X POST http://localhost:8100/api/v1/search \
 
 ## MCP Server Setup
 
-The Cognee MCP server is configured in `opencode.json`:
+The Cognee MCP server is configured in `.gemini/mcp_config.template.json`:
 
 ```json
 {

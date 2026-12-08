@@ -93,6 +93,8 @@ except ImportError as e:
     FileLike = None  # type: ignore[assignment]
     PatternFilePathMatcher = None  # type: ignore[assignment]
 
+from .._shared._lifespan import shared_lifespan  # noqa: E402,F401
+
 
 # =============================================================================
 # Configuration

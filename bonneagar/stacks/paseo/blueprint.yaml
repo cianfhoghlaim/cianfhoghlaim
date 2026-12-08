@@ -1,0 +1,15 @@
+# =============================================================================
+# PASEO — Pangolin Private Resource Blueprint
+# =============================================================================
+
+private-resources:
+  paseo:
+    name: "Paseo Agent Workspace"
+    full-domain: "paseo.cianfhoghlaim.ie"
+    mode: http
+    destination-port: 6767
+    protocol: http
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    roles:
+      - Member

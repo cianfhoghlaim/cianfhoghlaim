@@ -11,9 +11,8 @@
 #   - komodo (orchestration core + periphery)
 #   - infisical (secrets vault)
 #   - backrest (restic backup server)
-#   - hermes + openclaw + openchamber (3 agent surfaces — see
-#     `komodo/stacks/hermes-arm1-oci.toml` + the existing
-#     `openchamber-arm1-oci.toml` + `openclaw-arm1-oci.toml`)
+#   - paseo + adk-web (2 agent workbench surfaces — see
+#     `komodo/stacks/paseo-arm1-oci.toml` + `adk-web-arm1-oci.toml`)
 #   - observability / logfire / dozzle / beszel
 #
 # Per the bonneagar-v5 drift refactor:
@@ -50,12 +49,8 @@ resource_path = [
   "bonneagar/komodo/stacks/arm1-oci-control-plane.toml",
   "bonneagar/komodo/stacks/arm1-oci-devtools.toml",
   "bonneagar/komodo/stacks/infisical-arm1-oci.toml",
-  "bonneagar/komodo/stacks/openclaw-arm1-oci.toml",
-  "bonneagar/komodo/stacks/openchamber-arm1-oci.toml",
-  "bonneagar/komodo/stacks/hermes-arm1-oci.toml",
-  "bonneagar/komodo/builds/openchamber-arm1-oci.toml",
-  "bonneagar/komodo/builds/openclaw-arm1-oci.toml",
-  "bonneagar/komodo/builds/hermes-arm1-oci.toml",
+  "bonneagar/komodo/stacks/paseo-arm1-oci.toml",
+  "bonneagar/komodo/stacks/adk-web-arm1-oci.toml",
   "bonneagar/komodo/procedures/*.toml",
   "bonneagar/komodo/servers/*.toml",
 ]

@@ -55,7 +55,11 @@ import structlog  # noqa: E402
 logger = structlog.get_logger(__name__)
 
 
-LC_PDF_ROOT = REPO_ROOT / "leaving_certificate"
+LC_PDF_ROOT = (
+    REPO_ROOT / "downloads" / "british_isles" / "republic_of_ireland" / "leaving_certificate"
+    if (REPO_ROOT / "downloads" / "british_isles" / "republic_of_ireland" / "leaving_certificate").exists()
+    else REPO_ROOT / "leaving_certificate"
+)
 GEOG_HANDMADE = REPO_ROOT / "stedding" / "geog.pdf"
 PAST_LC_DIR = (
     Path.home()

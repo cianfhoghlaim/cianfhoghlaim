@@ -21,12 +21,12 @@ first**; the rest of the file is the full 97-spec catalogue.
 | [`cianfhoghlaim-personal-archive-typed-modules`](specs/cianfhoghlaim-personal-archive-typed-modules/spec.md) | cianfhoghlaim | **NEW 2026-08-23**: F-granularity (per-question) typed pipeline that lifts `leabharlann/<university>/` to leaving-cycle feature parity — transferable to any user |
 | [`infrastructure-stacks`](specs/infrastructure-stacks/spec.md) | shared | 94 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor + Pangolin + Infisical + Locket + Komodo resource-syncs |
 | [`agent-memory-systems`](specs/agent-memory-systems/spec.md) | shared | Cognee + Graphiti + LanceDB + FalkorDB + Memgraph agent memory |
-| [`indexing-and-cognition`](specs/indexing-and-cognition/spec.md) | shared | CCC v1 code search + Cognee knowledge graph + OpenCode agent/MCP registry |
+| [`indexing-and-cognition`](specs/indexing-and-cognition/spec.md) | shared | CCC v1 code search + Cognee knowledge graph + Antigravity skill/rule/MCP registry |
 | [`knowledge-sync-loop`](specs/knowledge-sync-loop/spec.md) | shared | 5-layer pull-based sync (paths / CCC / Cognee / skills / MCP) + 6 `mise run sync:*` tasks + 3 feedback loops — keeps all 8 knowledge surfaces in sync |
 | [`retrospective-cleanup`](specs/retrospective-cleanup/spec.md) | shared | **NEW 2026-08-15**: Retroactive cleanup of the 1959 pre-v7 path drift occurrences (47 auto-fixable + 1912 manual) + the Layer 6 sync:dagster + the safe --fix mode |
 | [`dagger-pipelines`](specs/dagger-pipelines/spec.md) | shared | Polyglot CI/CD via Dagger (Python + TS) — 8-step GitOps |
-| [`dev-tooling-surfaces`](specs/dev-tooling-surfaces/spec.md) | shared | **NEW 2026-08-19**: The canonical 3-tool developer surface — opencode (4 primary + 9 domain agents) + mise (9 task namespaces + task_templates + file tasks) + openspec (8 subcommands + spec-driven schema). Drives .agents/skills/{opencode,mise,openspec}/, .cocoindex_code/guides.yml, and the openspec/AGENTS.md routing table. |
-| [`v5-model-priority`](openspec/changes/2026-08-31-cianfhoghlaim-v5-opencode-model-priority-v1/) | shared | **NEW 2026-08-31**: The v5 model priority refactor — qwen removed + MiniMax v2 key for build/plan + Gemma 4 + Gemini 3.5 Flash chain via the `Primary` BAML alias + 6 GCP mirror stacks |
+| [`dev-tooling-surfaces`](specs/dev-tooling-surfaces/spec.md) | shared | Canonical 3-tool developer surface — Antigravity + Paseo (`agy acp`) + `mise` (6 domain task namespaces) + `openspec` v2.3. |
+| [`v5-model-priority`](specs/centralized-model-registry/spec.md) | shared | Google AI Ultra (Gemini 4 Carbon / Neon / Flash) -> Vertex AI -> Local Unsloth Studio Gemma 4 (`26B-A4B` & `E4B`) via `Primary` BAML alias |
 | [`baml-primary-alias-fallback`](openspec/changes/2026-08-31-baml-primary-alias-and-fallback-v1/) | shared | **NEW 2026-08-31**: BAML switching strategy — 3-layer stack (env-driven Primary + per-function override + per-function fallback chain) + `baml:switch-primary` + `baml:list-models` mise tasks |
 | [`gcp-mirror-stacks`](openspec/changes/2026-08-31-gcp-mirror-stacks-v1/) | shared | **NEW 2026-08-31**: 6 new `bonneagar/stacks/gcp-*/` mirror stacks (opt-in via `deployment-choice.yaml`) — Vertex AI + Unsloth Studio + BigQuery + Cloud Storage + Secret Manager + Cloud Run |
 | [`sister-repo-gemini-lesson-transfer`](openspec/changes/2026-08-31-sister-repo-gemini-lesson-transfer-v1/) | shared | **NEW 2026-08-31**: Deep per-sister-repo transfer of the gemini_hackathon Gemma + Gemini + GCP + ADK 2 + AG-UI/A2UI/CopilotKit lessons to bonneagar + tuatha + ciancheiltis + ciandlithe + cianchosaint |
@@ -69,9 +69,9 @@ openspec archive <change-id> --yes        # after deploy
 | [`infrastructure-stacks`](../.agents/skills/infrastructure-stacks/SKILL.md) | The 6-file GOLD_STANDARD pattern for Docker Compose stacks |
 | [`agent-memory-systems`](../.agents/skills/agent-memory-systems/SKILL.md) | The 5 memory backends (Cognee + Graphiti + LanceDB + FalkorDB + Memgraph) |
 | [`oideachais-cocoindex-v1`](../.agents/skills/oideachais-cocoindex-v1/SKILL.md) | CocoIndex v1 App canonical pattern + 4-rule conformance contract + `_lifespan.py` shared home (REFACTORING.md item 12 enforcement precondition) |
-| [`indexing-and-cognition`](../.agents/skills/INDEXING_AND_COGNITION.md) | CCC code search + Cognee knowledge graph (7 clusters) + OpenCode agent/MCP registry (7 agents, 10 MCPs, 13 model-layer agents) |
-| [`mise`](../.agents/skills/mise/SKILL.md) | **NEW**: mise-en-place task authoring (TOML tasks + file tasks + task_templates + monorepo mode) |
-| [`opencode`](../.agents/skills/opencode/SKILL.md) | **NEW**: OpenCode agent configuration (primary/subagent modes + permission API + MCP providers) |
+| [`indexing-and-cognition`](../.agents/skills/INDEXING_AND_COGNITION.md) | CCC code search + Cognee knowledge graph + Antigravity skill/rule/MCP registry |
+| [`mise`](../.agents/skills/mise/SKILL.md) | `mise-en-place` task authoring (TOML tasks + monorepo mode) |
+| [`paseo`](../.agents/skills/paseo/SKILL.md) | Self-hosted Paseo (`paseo.sh`, `:6767`) orchestrating Antigravity CLI worktrees via `agy acp` |
 
 ### Priority mise tasks
 

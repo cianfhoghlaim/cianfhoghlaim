@@ -13,7 +13,7 @@
 # Mirrors the `dlt_sources.media_intel` source.
 # Pipeline kind: media
 # Group name: 1_ingestion_media_intel_cross_media
-type: dagster_dlt.DltLoadCollectionComponent
+type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
     - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.media_intel

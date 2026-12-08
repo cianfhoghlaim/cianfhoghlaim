@@ -1,6 +1,6 @@
 ---
 name: pangolin-cli
-description: Install + operate the Pangolin CLI for machine-client tunneling, the OpenCode/codex/claude-code wire-up, and the systemd/launchd service-install pattern. Use when the user asks to "tunnel to cianfhoghlaim.ie", "set up the Pangolin CLI", "run pangolin up", "configure opencode for the Pangolin gateway", or any task involving the Fosrl Pangolin CLI binary. Complements the macOS `Pangolin.app` WireGuard client (which is GUI-only); the CLI is what machines + daemons + bun scripts use.
+description: Install + operate the Pangolin CLI for machine-client tunneling, the Antigravity (`agy`) / Paseo / Gemini CLI wire-up, and the systemd/launchd service-install pattern. Use when the user asks to "tunnel to cianfhoghlaim.ie", "set up the Pangolin CLI", "run pangolin up", "configure Antigravity for the Pangolin gateway", or any task involving the Fosrl Pangolin CLI binary. Complements the macOS `Pangolin.app` WireGuard client (which is GUI-only); the CLI is what machines + daemons + bun scripts use.
 ---
 
 # Pangolin CLI
@@ -48,22 +48,18 @@ pangolin up \
 | `pangolin service install` | Installs as launchd (macOS) or systemd (Linux) service | Production / always-on host |
 | `pangolin service status` | Checks the service health | Post-deploy verify |
 
-### `pangolin configure opencode`
+### Configuring Google Antigravity (`agy`) & Paseo for Pangolin AI Gateway
 
-Writes the right entries into `opencode.json` + `~/.local/share/opencode/auth.json`
-so opencode points at a Pangolin AI Gateway resource. Example:
+Point Google Antigravity (`agy` / `.gemini/mcp_config.template.json`) and Paseo (`paseo.sh` on `:6767`) at the Pangolin AI Gateway resource (`https://ai.cianfhoghlaim.ie`):
 
 ```bash
-pangolin configure opencode --resource ai.cianfhoghlaim.ie
+pangolin configure gemini --resource ai.cianfhoghlaim.ie
 ```
 
 The `--resource` flag accepts either a `niceId` or a full FQDN. With no flag, the
-CLI prompts for org + resource + provider IDs (defaults to `anthropic,openai`).
+CLI prompts for org + resource + provider IDs (Gemini 4 / Vertex AI / local Unsloth Gemma 4).
 
-The CLI writes these entries into the **user-global** `opencode.json`
-(`~/.config/opencode/opencode.json`), not the repo-local one. To make the repo's
-checked-in `opencode.json` match, mirror the entries by hand or commit a diff after
-running the CLI.
+In the repository, MCP servers and agent settings live in `GEMINI.md` and `.gemini/mcp_config.template.json` (hydrated via Infisical), while model fallback chains resolve via `cianfhoghlaim.model_registry`.
 
 ## 4. Machine-client + service-install pattern
 
@@ -108,7 +104,7 @@ the sidecar pattern.
 Activate when the user asks about:
 - "set up Pangolin CLI"
 - "tunnel to *.cianfhoghlaim.ie"
-- "wire opencode / claude-code / codex to the AI Gateway"
+- "wire Antigravity (`agy`) / Paseo / Gemini CLI to the AI Gateway"
 - "set up the launchd / systemd service for the machine client"
 - "connect bunchloch services to the Pangolin control plane"
 - "deploy Pangolin CLI as a Docker sidecar / Kubernetes sidecar"

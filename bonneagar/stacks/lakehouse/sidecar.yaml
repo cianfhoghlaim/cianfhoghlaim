@@ -26,7 +26,7 @@ services:
     - infisical_secret
     volumes:
     - ./secrets.env:/templates/secrets.env:ro
-    - ${INFISICAL_FALLBACK_FILE:-./secrets.env}:/run/secrets/locket/env-fallback.env:ro
+    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
     - lakehouse-secrets:/run/secrets/locket
     healthcheck:
       test:
@@ -115,4 +115,4 @@ volumes:
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
+      o: uid=65532,gid=65532,mode=755

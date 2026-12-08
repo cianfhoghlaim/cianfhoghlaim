@@ -1,77 +1,26 @@
-"""ocr_qwen3_vl_8b — Unsloth Studio Qwen3-VL-8B-Instruct OCR tool.
+"""ocr_qwen3_vl_8b — DEPRECATED alias delegating to `ocr_gemma4_e4b`.
 
-Per the 2026-08-21-meaisinfhoghlaim-unsloth-agents-integration-v1 change.
-Routes through Hermes + litellm + Unsloth Studio (host.docker.internal:8888).
-
-Usage:
-    result = await ocr_qwen3_vl_8b(file_path="/path/to/paper.pdf", languages=["en", "ga"])
-    # Returns {"text": str, "regions": list[dict]}
+Qwen3-VL-8B-Instruct was retired in favor of Unsloth Studio Gemma 4
+(`gemma-4-26b-a4b` and `gemma-4-e4b`). This module delegates directly to
+`ocr_gemma4_e4b` while emitting a `DeprecationWarning` for legacy callers.
 """
 
 from __future__ import annotations
 
-import os
+import warnings
 from typing import Any
 
-import httpx
-
-
-LITELLM_URL = os.environ.get("LITELLM_URL", "http://localhost:4000")
-LITELLM_MASTER_KEY = os.environ.get("LITELLM_MASTER_KEY", "")
-UNSLOTH_STUDIO_MODEL = os.environ.get("UNSLOTH_MODEL", "local/unsloth/qwen3-vl-8b-instruct")
-TIMEOUT_SECONDS = int(os.environ.get("OCR_TIMEOUT_SECONDS", "300"))
+from .ocr_gemma4_e4b import ocr_gemma4_e4b
 
 
 async def ocr_qwen3_vl_8b(file_path: str, languages: list[str] | None = None) -> dict[str, Any]:
-    """OCR a PDF using Qwen3-VL-8B-Instruct via Unsloth Studio.
-
-    Args:
-        file_path: Absolute path to the PDF file.
-        languages: Optional list of expected languages (e.g., ["en", "ga"]).
-
-    Returns:
-        {"text": str, "regions": list[dict]} with per-region confidence.
-    """
-    if languages is None:
-        languages = ["en"]
-
-    with open(file_path, "rb") as fh:
-        import base64
-        b64_pdf = base64.b64encode(fh.read()).decode("ascii")
-
-    payload = {
-        "model": UNSLOTH_STUDIO_MODEL,
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": f"Extract all text from this PDF. Languages: {','.join(languages)}. Return as plain text with region bounding boxes."},
-                    {"type": "file_b64", "data": b64_pdf, "media_type": "application/pdf"},
-                ],
-            }
-        ],
-        "max_tokens": 8192,
-        "temperature": 0.0,
-    }
-
-    headers = {
-        "Authorization": f"Bearer {LITELLM_MASTER_KEY}",
-        "Content-Type": "application/json",
-    }
-
-    async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
-        resp = await client.post(
-            f"{LITELLM_URL}/v1/chat/completions",
-            json=payload,
-            headers=headers,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-
-    text = data["choices"][0]["message"]["content"]
-
-    # TODO: parse regions from text response (Qwen3-VL-8B doesn't return bounding boxes natively)
-    return {"text": text, "regions": [{"page": 0, "bbox": [0, 0, 0, 0], "confidence": 1.0, "text": text}]}
+    """Deprecated alias for `ocr_gemma4_e4b`."""
+    warnings.warn(
+        "`ocr_qwen3_vl_8b` is deprecated and routes to `ocr_gemma4_e4b` (Unsloth Studio Gemma 4 E4B).",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return await ocr_gemma4_e4b(file_path=file_path, languages=languages)
 
 
 __all__ = ["ocr_qwen3_vl_8b"]

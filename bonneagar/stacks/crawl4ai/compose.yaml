@@ -1,11 +1,12 @@
-version: '3.8'
+name: crawl4ai
 
 # Shared configuration for all environments
 x-base-config: &base-config
   ports:
     - "11235:11235"  # Gunicorn port
   env_file:
-    - .llm.env       # API keys (create from .llm.env.example)
+    - path: .llm.env
+      required: false
   environment:
     - OPENAI_API_KEY=${OPENAI_API_KEY:-}
     - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
@@ -25,7 +26,7 @@ x-base-config: &base-config
         memory: 1G
   restart: unless-stopped
   healthcheck:
-    test: ["CMD", "curl", "-f", "http://localhost:11235/health", "-o", "/dev/null", "-w", "%{http_code}", "|", "grep", "-qE", "^(200|401)$"]
+    test: ["CMD-SHELL", "curl -fsS http://localhost:11235/health >/dev/null || exit 1"]
     interval: 30s
     timeout: 10s
     retries: 3
@@ -40,17 +41,13 @@ x-base-config: &base-config
 
 services:
   crawl4ai:
-    # 1. Default: Pull multi-platform test image from Docker Hub
-    # 2. Override with local image via: IMAGE=local-test docker compose up
-    image: ${IMAGE:-unclecode/crawl4ai:${TAG:-v0.9.2}}
-    
-    # Local build config (used with --build)
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        INSTALL_TYPE: ${INSTALL_TYPE:-default}
-        ENABLE_GPU: ${ENABLE_GPU:-false}
-    
-    # Inherit shared config
+    image: ${IMAGE:-unclecode/crawl4ai:${TAG:-0.9.6}}
     <<: *base-config
+    container_name: crawl4ai
+    networks:
+      - cianfhoghlaim
+
+networks:
+  cianfhoghlaim:
+    name: cianfhoghlaim
+    external: true

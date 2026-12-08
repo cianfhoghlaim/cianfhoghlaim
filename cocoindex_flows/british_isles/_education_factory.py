@@ -31,6 +31,7 @@ class BIEducationFlowSpec:
     phase: str
     language: str
     description: str
+    subdir_filter: str | None = None
 
 
 @dataclass
@@ -47,6 +48,8 @@ class BIEducationChunk:
 def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
     table_name = f"cianfhoghlaim.{spec.subnation_slug}.education.{spec.phase}_{spec.language}_chunks"
     corpus_dir = pathlib.Path("downloads/british_isles") / spec.subnation_dir
+    if spec.subdir_filter and (corpus_dir / spec.subdir_filter).exists():
+        corpus_dir = corpus_dir / spec.subdir_filter
 
     @coco.fn(memo=True)
     async def _process_file(file: FileLike, table: lancedb.TableTarget) -> None:

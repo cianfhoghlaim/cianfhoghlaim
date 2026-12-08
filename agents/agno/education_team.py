@@ -22,16 +22,19 @@ from agno.agent import Agent
 from agno.db.sqlite import SqliteDb
 from agno.models.openai import OpenAIChat
 from agno.team import Team
+from pydantic import BaseModel, Field
 
-# Lazy imports for optional dependencies
-try:
-    from agno.models.anthropic import Claude
-except ImportError:
-    Claude = None
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+# Lazy imports for optional Agno 3.3 model & tool backends (anthropic removed)
 try:
     from agno.models.google import Gemini
 except ImportError:
     Gemini = None
+try:
+    from agno.models.litellm import LiteLLM
+except ImportError:
+    LiteLLM = None
 try:
     from agno.tools.duckduckgo import DuckDuckGoTools
 except ImportError:
@@ -40,7 +43,6 @@ try:
     from agno.tools.newspaper4k import Newspaper4kTools
 except ImportError:
     Newspaper4kTools = None
-from pydantic import BaseModel, Field
 
 # Session storage configuration
 STORAGE_DIR = Path(os.getenv("AGNO_STORAGE_DIR", "./storage/sessions"))
@@ -166,25 +168,21 @@ class EducationResponse(BaseModel):
 # Agent Definitions
 # =============================================================================
 
-# Model configuration — all resolved via MODEL_REGISTRY (the
-# centralized-model-registry openspec change). The role mapping:
-#   default → text_llm/default   (minimax-m3, the canonical M3 alias)
-#   gemini  → text_llm/strong    (gemini-2.5-pro, the Google strong path)
-#   claude  → text_llm/long_context (claude-sonnet-4-20250514, the Anthropic path)
-# The historical env-var overrides (AGNO_DEFAULT_MODEL etc.) are
-# preserved as fallback strings so a deployed container can still
-# override the model via env without re-resolving the registry.
+# Model configuration — all resolved via MODEL_REGISTRY (Google AI Ultra ->
+# Vertex AI -> Unsloth Studio Gemma 4). Agno 3.3.1 compatible:
+#   default      -> text_llm/default      (gemini-3.5-flash-aistudio / gemini-2.5-flash)
+#   strong       -> text_llm/strong       (gemini-4-carbon-aistudio / gemini-2.5-pro)
+#   long_context -> text_llm/long_context (gemini-4-carbon-aistudio / gemini-2.5-pro)
+#   local        -> text_llm/fallback     (gemma-4-26b-a4b via Unsloth Studio :8888/v1)
 def _default_text_llm_model() -> str:
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "default")
-    except Exception:  # noqa: BLE001 — registry unavailable in dev
-        return "gemini-3.5-flash-aistudio"
+    except Exception:  # noqa: BLE001
+        return "gemini-2.5-flash"
 
 
 def _strong_text_llm_model() -> str:
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "strong")
     except Exception:  # noqa: BLE001
         return "gemini-2.5-pro"
@@ -192,28 +190,80 @@ def _strong_text_llm_model() -> str:
 
 def _long_context_text_llm_model() -> str:
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "long_context")
     except Exception:  # noqa: BLE001
-        return "claude-sonnet-4-20250514"
+        return "gemini-2.5-pro"
+
+
+def _local_gemma4_model() -> str:
+    try:
+        return MODEL_REGISTRY.resolve("text_llm", "fallback")
+    except Exception:  # noqa: BLE001
+        return "gemma-4-26b-a4b"
 
 
 DEFAULT_MODEL = os.getenv("AGNO_DEFAULT_MODEL", _default_text_llm_model())
 GEMINI_MODEL = os.getenv("AGNO_GEMINI_MODEL", _strong_text_llm_model())
-CLAUDE_MODEL = os.getenv("AGNO_CLAUDE_MODEL", _long_context_text_llm_model())
+STRONG_MODEL = os.getenv("AGNO_STRONG_MODEL", _long_context_text_llm_model())
+LOCAL_GEMMA4_MODEL = os.getenv("AGNO_LOCAL_MODEL", _local_gemma4_model())
+
+
+def _gemini_sdk_model_id(registry_id: str, *, strong: bool = False) -> str:
+    """Map MODEL_REGISTRY keys to native google-genai model IDs for `agno.models.google.Gemini`."""
+    entry = MODEL_REGISTRY.get(registry_id)
+    if entry is not None and entry.upstream_id:
+        upstream = entry.upstream_id.removeprefix("google/")
+        if upstream in {"gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"}:
+            return "gemini-2.5-pro" if strong else ("gemini-2.5-flash" if "3.5" in upstream else upstream)
+    return "gemini-2.5-pro" if strong else "gemini-2.5-flash"
 
 
 def get_model(model_type: str = "default"):
-    """Get the appropriate model based on configuration.
+    """Build an Agno 3.3.1 Model routed through Gemini (`GEMINI_API_KEY`), LiteLLM, or Unsloth Studio Gemma 4.
 
-    Falls back to OpenAIChat (LiteLLM) when optional model packages (anthropic, google-genai) are not installed.
+    Never imports `agno.models.anthropic.Claude`.
     """
-    if model_type == "gemini" and Gemini is not None:
-        return Gemini(id=GEMINI_MODEL)
-    elif model_type == "claude" and Claude is not None:
-        return Claude(id=CLAUDE_MODEL)
-    else:
-        return OpenAIChat(id=DEFAULT_MODEL)
+    gemini_api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    litellm_base_url = os.getenv("LITELLM_BASE_URL", "http://localhost:4000/v1")
+    litellm_api_key = os.getenv("LITELLM_API_KEY", "sk-litellm")
+    unsloth_base_url = os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
+    unsloth_api_key = os.getenv("UNSLOTH_API_KEY", "unsloth")
+
+    if model_type in ("local", "fallback", "gemma4"):
+        return OpenAIChat(
+            id=LOCAL_GEMMA4_MODEL,
+            base_url=unsloth_base_url,
+            api_key=unsloth_api_key,
+        )
+
+    is_strong = model_type in ("gemini", "strong", "long_context", "claude")
+    target_registry_id = STRONG_MODEL if model_type in ("long_context", "claude") else (
+        GEMINI_MODEL if is_strong else DEFAULT_MODEL
+    )
+
+    if gemini_api_key and Gemini is not None:
+        return Gemini(
+            id=_gemini_sdk_model_id(target_registry_id, strong=is_strong),
+            api_key=gemini_api_key,
+        )
+
+    if LiteLLM is not None and os.getenv("LITELLM_BASE_URL"):
+        entry = MODEL_REGISTRY.get(target_registry_id)
+        alias = (entry.litellm_alias if entry and entry.litellm_alias else None) or target_registry_id
+        return LiteLLM(
+            id=alias,
+            api_base=litellm_base_url,
+            api_key=litellm_api_key,
+        )
+
+    if Gemini is not None and model_type == "gemini":
+        return Gemini(id=_gemini_sdk_model_id(target_registry_id, strong=True))
+
+    return OpenAIChat(
+        id=target_registry_id,
+        base_url=litellm_base_url,
+        api_key=litellm_api_key,
+    )
 
 
 # Curriculum Agent - Searches NCCA/SEC curriculum content
@@ -262,7 +312,7 @@ research_agent = Agent(
 # Translation Agent - Translates between Celtic languages
 translation_agent = Agent(
     name="Translation Agent",
-    model=get_model("claude"),  # Claude for nuanced translation
+    model=get_model("strong"),  # Strong Gemini / Gemma 4 model for nuanced translation
     role="Translates educational content between Celtic languages and English. "
     "Handles Irish (ga), Welsh (cy), Scottish Gaelic (gd), Manx (gv), "
     "Cornish (kw), and Breton (br). Preserves educational terminology.",

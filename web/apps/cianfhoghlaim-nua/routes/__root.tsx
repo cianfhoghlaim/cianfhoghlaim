@@ -1,57 +1,78 @@
 /**
- * Root layout for the consolidated cianfhoghlaim-nua TanStack Start app.
- *
- * Per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change
- * (Phase 3 completion) and the 2026-09-01-cianfhoghlaim-nua-a2ui-catalog-v1
- * change (Phase 2 — A2UI v0.9 catalog).
- *
- * Mounts:
- *   - CianfhoghlaimOS (the canonical app shell)
- *   - CopilotKitProvider (the A2UI catalog mount via createCatalog())
- *   - Convex client (the reactive schema)
+ * Root layout for the consolidated cianfhoghlaim-nua TanStack Start 1.0 app.
  */
 
-import * as React from "react";
-import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  HeadContent,
+  Outlet,
+  Scripts,
+  createRootRouteWithContext,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/router-devtools";
-import { Meta, Scripts } from "@tanstack/react-start";
+import * as React from "react";
 
 import { CianfhoghlaimOS } from "../src/components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "../src/copilot/CopilotKitProvider";
 
-export const Route = createRootRouteWithContext<{}>()({
+export type RouterAppContext = Record<string, never>;
+
+export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { title: "cianfhoghlaim-nua · v6 era" },
-      { name: "description", content: "The British Isles education platform — chat with your syllabus, get study plans, hear them spoken in your dialect." },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "cianfhoghlaim-nua · British Isles AI Education Platform" },
+      {
+        name: "description",
+        content:
+          "The British Isles education platform — chat with your syllabus, generate study plans, author BAML quest packs, and explore all 8 jurisdictions.",
+      },
     ],
   }),
   component: RootComponent,
 });
 
-function RootComponent() {
+function RootComponent(): React.ReactElement {
+  const [queryClient] = React.useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30_000,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
+
   return (
     <RootDocument>
-      <CopilotKitProvider>
-        <CianfhoghlaimOS>
-          <Outlet />
-        </CianfhoghlaimOS>
-      </CopilotKitProvider>
+      <QueryClientProvider client={queryClient}>
+        <CopilotKitProvider>
+          <CianfhoghlaimOS>
+            <Outlet />
+          </CianfhoghlaimOS>
+        </CopilotKitProvider>
+      </QueryClientProvider>
     </RootDocument>
   );
 }
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+function RootDocument({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactElement {
   return (
     <html lang="en">
       <head>
-        <Meta />
+        <HeadContent />
       </head>
       <body className="bg-slate-50 text-slate-900 antialiased">
         {children}
         <Scripts />
-        {process.env.NODE_ENV === "development" ? <TanStackRouterDevtools /> : null}
+        {import.meta.env.DEV ? <TanStackRouterDevtools /> : null}
       </body>
     </html>
   );

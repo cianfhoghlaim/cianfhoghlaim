@@ -1,49 +1,90 @@
 // ciafagent-ga-public/baml_src/clients.baml
-// Per-app BAML client for the ga_root_agent
-// Per the 4-tier provider chain spec:
-//   tier 1 — ga_root_agent (primary)
-//   tier 2 — GA specialists (IrishStatuteBookAgent, GATrafficLawAgent, etc.)
-//   tier 3 — cross_jurisdiction_query (GA ↔ MET ↔ PSNI)
-//   tier 4 — local fallback (offline / cached responses)
+// Public Garda guidance surface — Canonical Gemini -> Vertex -> Unsloth Gemma 4 chain.
 
-client<llm> GAOpenAI {
-  provider "openai"
-  options {
-    model "gpt-4o"
-    temperature 0.1
+retry_policy GARetry {
+  max_retries 3
+  strategy {
+    type exponential_backoff
+    delay_ms 500
+    multiplier 2
+    max_delay_ms 10000
   }
 }
 
-client<llm> GAAnthropic {
-  provider "anthropic"
+client<llm> AIStudioGemini35Flash {
+  provider "openai-generic"
   options {
-    model "claude-3.5-sonnet"
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    "gemini-3.5-flash"
     temperature 0.1
+  }
+  retry_policy GARetry
+}
+
+client<llm> VertexGemini35Flash {
+  provider "vertex-ai"
+  options {
+    model       env.GEMINI_MODEL
+    credentials env.GOOGLE_APPLICATION_CREDENTIALS
+    project     env.GOOGLE_CLOUD_PROJECT
+    location    env.GOOGLE_CLOUD_LOCATION
+    temperature 0.1
+  }
+  retry_policy GARetry
+}
+
+client<llm> UnslothGemma4 {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-26B-A4B-it-GGUF"
+    temperature 0.1
+  }
+  retry_policy GARetry
+}
+
+client<llm> UnslothGemma4Light {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-E4B-it-GGUF"
+    temperature 0.1
+  }
+  retry_policy GARetry
+}
+
+client<llm> Primary {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
   }
 }
 
 client<llm> GAGoogle {
-  provider "google"
+  provider fallback
   options {
-    model "gemini-1.5-pro"
-    temperature 0.1
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+    ]
   }
 }
 
 client<llm> GALocalFallback {
-  provider "local"
+  provider fallback
   options {
-    base_url "http://localhost:11434/v1"
-    model "llama3.1:8b"
-  }
-}
-
-// Retry policy: 3 attempts with exponential backoff
-retry_policy GARetry {
-  max_attempts 3
-  strategy {
-    type exponential_backoff
-    initial_interval 1000
-    max_interval 10000
+    strategy [
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
   }
 }

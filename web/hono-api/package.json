@@ -5,26 +5,35 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "build": "bun build src/index.ts --outdir dist",
+    "build": "bun build src/index.ts --outdir dist --target bun",
     "start": "bun run dist/index.js",
     "typecheck": "tsc --noEmit",
-    "lint": "echo ok",
+    "lint": "biome check --formatter-enabled=false --diagnostic-level=error .",
     "test": "echo ok",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run src/migrate.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
-    "@cianfhoghlaim/ui-kit": "workspace:*",
+    "@ag-ui/core": "^1.0.5",
+    "@ag-ui/encoder": "^1.0.5",
+    "@better-auth/passkey": "^1.7.30",
     "@cianfhoghlaim/auth": "workspace:*",
+    "@cianfhoghlaim/contracts": "workspace:*",
     "@cianfhoghlaim/db": "workspace:*",
-    "hono": "^4.8.0",
-    "better-auth": "^1.7.0",
+    "@cianfhoghlaim/ui-kit": "workspace:*",
+    "@orpc/openapi": "^1.17.3",
+    "@orpc/server": "^1.17.3",
+    "@orpc/zod": "^1.17.3",
+    "better-auth": "^1.7.30",
     "drizzle-orm": "^0.41.0",
+    "hono": "^4.13.0",
     "postgres": "^3.4.5",
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "@types/node": "^22.10.2",
     "typescript": "^5.8.3"
   }
 }

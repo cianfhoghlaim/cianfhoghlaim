@@ -193,7 +193,7 @@ docker compose logs -f cognee  # watch startup
 The Cognee MCP server (or the Cognee process) doesn't have the LLM
 key configured. Two places to check:
 
-1. **The Cognee MCP server** (`opencode.json`):
+1. **The Cognee MCP server** (`.gemini/mcp_config.template.json`):
    ```json
    "cognee": {
      "type": "local",
@@ -203,7 +203,7 @@ key configured. Two places to check:
      }
    }
    ```
-   The `${DEEPSEEK_API_KEY}` is expanded by OpenCode at subprocess
+   The `${DEEPSEEK_API_KEY}` is expanded by Google Antigravity (agy) at subprocess
    launch from the process environment. Verify that
    `DEEPSEEK_API_KEY` is in `.env` (mise-hydrated) and that
    `echo $DEEPSEEK_API_KEY` shows the key.

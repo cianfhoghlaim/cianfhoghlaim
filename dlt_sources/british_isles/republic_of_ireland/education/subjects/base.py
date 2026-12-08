@@ -35,7 +35,7 @@ from urllib.parse import urljoin, urlparse
 import dlt_sources
 import structlog
 
-from ..curriculum_registry import SubjectRegistry, URLResolver
+from dlt_sources.common.curriculum_registry import SubjectRegistry, URLResolver
 
 logger = structlog.get_logger(__name__)
 

@@ -64,21 +64,27 @@ A_LEVEL_SUBJECTS: tuple[str, ...] = (
     "history_of_art", "politics", "sociology",
 )
 
-# 3 GCSE / 3 A-Level boards (per official UK awarding bodies)
-BOARDS: tuple[str, ...] = ("aqa", "ocr", "edexcel")
+# 4 GCSE / A-Level boards (UK + Northern Ireland CCEA)
+BOARDS: tuple[str, ...] = ("aqa", "ocr", "edexcel", "ccea")
 
-# Total subjects across the 4 stages + 3 boards
-# 14 LC + 8 JC + 9 GCSE × 3 boards + 15 A-Level × 3 boards = 14 + 8 + 27 + 45 = 94
-TOTAL_SUBJECT_NAMES: int = 14 + 8 + 9 + 15
-TOTAL_DLT_FLOWS: int = 14 + 8 + 27 + 45  # 94 DLT sources total
+# Total subjects across the 4 stages + 4 boards
+TOTAL_SUBJECT_NAMES: int = len(LC_SUBJECTS) + len(JC_SUBJECTS) + len(GCSE_SUBJECTS) + len(A_LEVEL_SUBJECTS)
+TOTAL_DLT_FLOWS: int = len(LC_SUBJECTS) + len(JC_SUBJECTS) + (len(GCSE_SUBJECTS) * len(BOARDS)) + (len(A_LEVEL_SUBJECTS) * len(BOARDS))
 
 
 # ============================================================================
 # PDF source directories (the canonical paths)
 # ============================================================================
 
-PDF_ROOT = Path("leaving_certificate")  # Ireland LC
-JUNIOR_CYCLE_PDF_ROOT = Path("junior_cycle")  # Ireland JC — to be created
+PDF_ROOT = Path(
+    os.getenv("BIEP_LC_PDF_ROOT", "downloads/british_isles/republic_of_ireland/leaving_certificate")
+)
+JUNIOR_CYCLE_PDF_ROOT = Path(
+    os.getenv("BIEP_JC_PDF_ROOT", "downloads/british_isles/republic_of_ireland/junior_cycle")
+)
+NI_SECONDARY_PDF_ROOT = Path(
+    os.getenv("BIEP_NI_PDF_ROOT", "downloads/british_isles/northern_ireland")
+)
 ENGLAND_GCSE_PDF_ROOT = Path(
     os.getenv("BIEP_GCSE_PDF_ROOT", "stedding/site_scrape_samples/england/gcse")
 )

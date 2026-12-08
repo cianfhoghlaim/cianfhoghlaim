@@ -26,7 +26,7 @@ Usage::
     tool = BAMLFunctionTool("ExtractPoliticianFromWebPage")
     agent = LlmAgent(
         name="politician_resolver",
-        model="minimax-m3",
+        model=MODEL_REGISTRY.resolve("text_llm", "default"),
         tools=[tool],
     )
 """

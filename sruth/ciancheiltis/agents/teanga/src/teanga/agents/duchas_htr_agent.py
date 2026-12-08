@@ -1,9 +1,9 @@
 """ciancheiltis.agents.teanga.duchas_htr_agent — HTR for Duchas.ie manuscript transcriptions.
 
-Per the 2026-XX-XX-ciancheiltis-enrichment plan. Performs handwritten
-text recognition (HTR) on Duchas.ie IIIF manuscript images using
-Unsloth Qwen3-VL-8B-Instruct. Produces TEI-XML transcriptions aligned
-to the page bounding boxes.
+Per the 2026-XX-XX-ciancheiltis-enrichment plan and `epic-09`. Performs handwritten
+text recognition (HTR) on Duchas.ie IIIF manuscript images using Google AI Ultra
+Gemini + Unsloth Gemma 4 (`gemma-4-26b-a4b` / `gemma-4-e4b`) via `TeangaConfig`.
+Produces TEI-XML transcriptions aligned to the page bounding boxes.
 """
 from __future__ import annotations
 
@@ -22,9 +22,10 @@ duchas_htr_agent = LlmAgent(
     model=config.litellm.resolve_model("ocr_vision", "htr"),
     description=(
         "Duchas.ie HTR agent. Performs handwritten text recognition (HTR) "
-        "on Duchas.ie IIIF manuscript page images using Unsloth "
-        "Qwen3-VL-8B-Instruct. Produces TEI-XML transcriptions aligned "
-        "to page bounding boxes, with confidence scores per word."
+        "on Duchas.ie IIIF manuscript page images via TeangaConfig using "
+        "Google AI Ultra Gemini and Unsloth Gemma 4 (gemma-4-26b-a4b / "
+        "gemma-4-e4b). Produces TEI-XML transcriptions aligned to page "
+        "bounding boxes, with confidence scores per word."
     ),
     instruction=(
         "You are the Duchas HTR agent. When the user provides a Duchas.ie "

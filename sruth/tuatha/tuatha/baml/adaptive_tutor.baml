@@ -7,12 +7,6 @@
 //
 // Routes through `MODEL_REGISTRY.resolve("text_llm", "hackathon_agent")`.
 
-client<llm> hackathon_agent {
-  provider "openai-generic"
-  base_url env.LITELLM_URL
-  api_key  env.LITELLM_API_KEY
-  model_name env.TEXT_MODEL_HACKATHON_AGENT
-}
 
 // The 6 canonical jurisdictions (per the 2026-08-27 fix).
 // Standardised from DESC (deprecated) → IoM (per the

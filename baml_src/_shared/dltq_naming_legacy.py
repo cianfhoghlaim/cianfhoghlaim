@@ -9,7 +9,7 @@ dltq_naming.py:
   --------------------------------------  --------------------------------------
   oideachais_<agent>                       agents_<agent>          (Cognee)
   media.image_gen_chunks_<lang>            media_<lang>_image_gen_chunks  (LanceDB)
-  ciianfhoghlaim.<table>                   ciianfhoghlaim.<quadrant>_<table>  (DuckLake, by map)
+  cianfhoghlaim.<table>                    cianfhoghlaim.<quadrant>_<table>  (DuckLake, by map)
 
 Both forms are accepted by the production Cognee + LanceDB + DuckLake
 bridges during the grace period. After 6 months, the legacy form will
@@ -64,7 +64,7 @@ def legacy_to_dlq_table_name(legacy: str) -> str:
         raise ValueError(f"dltq_naming_legacy: legacy name must be non-empty string, got {legacy!r}")
 
     # Pass-through: already canonical
-    if legacy in _LEGACY_FORMS.values() or legacy.startswith("ciianfhoghlaim."):
+    if legacy in _LEGACY_FORMS.values() or legacy.startswith("cianfhoghlaim."):
         return legacy
 
     # Cognee legacy: `oideachais_<agent>`

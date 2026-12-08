@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import dlt
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 
 @dlt.source(name="uog_official_docs")
 def uog_official_docs_source(
     base_url: str = "https://www.universityofgalway.ie/",
+    destination: DestinationChoice = "local",
 ):
     """Yield one DLT resource per official documentation page."""
+    get_destination(destination)
 
     @dlt.resource(name="official_docs", write_disposition="replace")
     def official_docs():

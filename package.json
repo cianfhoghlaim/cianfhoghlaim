@@ -14,13 +14,15 @@
     "web/packages/*",
     "web/packages/ui-kit/*",
     "web/hono-api",
+    "bonneagar",
+    "bonneagar/iac",
     "sruth/cianchosaint/web/apps/*",
+    "sruth/cianchosaint/web/apps/*/apps/*",
     "sruth/cianchosaint/web/packages/*",
     "sruth/tuatha/tuatha/web/apps/*",
     "sruth/tuatha/tuatha/web/packages/*"
   ],
   "scripts": {
-    "postinstall": "turbo run postinstall --filter=./scripts/* || true",
     "setup": "mise install && bun install && uv sync && bun run secrets:env && bun run secrets:init",
     "doctor": "bunx turbo run doctor || mise run doctor",
     "build": "bunx turbo run build",
@@ -36,9 +38,8 @@
     "secrets:sync": "bun run scripts/init-vault.ts",
     "dagster:oideachais": "uv run dagster dev -m orchestration.definitions",
     "dagster:tuatha": "uv run dagster dev -m orchestration.definitions",
-    "komodo:sync": "mise run komodo:sync",
-    "pangolin:check": "mise run pangolin:check",
     "locket:exec": "mise run locket:exec",
+    "paseo": "bunx paseo",
     "iac": "bun run --cwd bonneagar iac",
     "iac:plan": "bun run --cwd bonneagar iac:plan",
     "iac:deploy": "bun run --cwd bonneagar iac:deploy",
@@ -92,10 +93,11 @@
     "dev:api": "bunx turbo run dev --filter=@cianfhoghlaim/hono-api"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.8",
+    "@biomejs/biome": "^2.6.10",
+    "@getpaseo/cli": "^0.20.1",
     "@types/bun": "^1.3.0",
     "prettier": "^3.4.0",
-    "turbo": "^2.7.2",
+    "turbo": "^2.11.14",
     "typescript": "^5.8.3"
   },
   "dependencies": {

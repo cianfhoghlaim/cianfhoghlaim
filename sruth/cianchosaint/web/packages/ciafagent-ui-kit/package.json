@@ -40,13 +40,13 @@
   ],
   "license": "BUSL-1.1 AND MIT AND OGL-3.0",
   "dependencies": {
-    "@ukic/web-components": "npm:@ukic/web-components@^4.0.0",
-    "@ukic/react": "npm:@ukic/react@^4.0.0",
-    "@ukic/fonts": "npm:@ukic/fonts@^4.0.0",
+    "@ukic/web-components": "^3.31.2",
+    "@ukic/react": "^3.31.2",
+    "@ukic/fonts": "^3.2.18",
     "@cianchosaint/ui-kit": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "stencil": "^4.20.0"
+    "@stencil/core": "^4.45.6"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

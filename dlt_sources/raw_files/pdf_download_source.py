@@ -69,7 +69,11 @@ _CIANFHOGHLAIM_ROOT = Path(
         os.path.expanduser("~/dev/cianfhoghlaim"),
     )
 )
-_LOCAL_PDF_CACHE = _CIANFHOGHLAIM_ROOT / "leaving_certificate"
+_LOCAL_PDF_CACHE = (
+    _CIANFHOGHLAIM_ROOT / "downloads" / "british_isles" / "republic_of_ireland" / "leaving_certificate"
+    if (_CIANFHOGHLAIM_ROOT / "downloads" / "british_isles" / "republic_of_ireland" / "leaving_certificate").exists()
+    else _CIANFHOGHLAIM_ROOT / "leaving_certificate"
+)
 """The local curated PDF corpus at `cianfhoghlaim/leaving_certificate/<subject>/`."""
 
 _LOCAL_SCRAPES = os.environ.get("USE_LOCAL_SCRAPES", "").lower() in (
@@ -91,11 +95,12 @@ def _s3_path(subject: str, language: str, year: int, filename: str) -> str:
 
 
 def _local_path(subject: str, language: str, filename: str) -> Path:
-    """Build the local cache path for an LC PDF.
-
-    Format: <root>/leaving_certificate/<subject>/<lang>/<filename>
-    """
-    return _LOCAL_PDF_CACHE / subject / language / filename
+    """Build the local cache path for an LC PDF."""
+    lang_path = _LOCAL_PDF_CACHE / subject / language / filename
+    if lang_path.exists():
+        return lang_path
+    flat_path = _LOCAL_PDF_CACHE / subject / filename
+    return flat_path if flat_path.exists() else lang_path
 
 
 def _compute_sha256(path: Path) -> str:

@@ -1,16 +1,13 @@
 """
-Unsloth Training Orchestration for Qwen2-VL Fine-tuning.
+Unsloth Training Orchestration for Gemma 4 Vision/OCR QLoRA Fine-tuning.
 
 Handles:
-- Model loading with 4-bit quantization
+- `FastVisionModel` loading with 4-bit quantization (`unsloth/gemma-4-26B-A4B-it-unsloth-bnb-4bit` /
+  `unsloth/gemma-4-E4B-it-unsloth-bnb-4bit`)
 - LoRA adapter application
 - Dataset preparation
 - Training with gradient checkpointing
 - MLflow experiment tracking
-
-Based on research in:
-- taighde_teanga/Finetuning Qwen3-VL for Gaelic OCR.md
-- taighde_new/document-intelligence-ocr.md
 
 Usage:
     from training import UnslothTrainer, UnslothConfig
@@ -33,7 +30,29 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from .unsloth_config import UnslothConfig
+from .unsloth_config import (
+    DEFAULT_GEMMA4_VISION_QLORA_MODEL,
+    LEGACY_VISION_MODEL_ALIASES,
+    LIGHTWEIGHT_GEMMA4_VISION_QLORA_MODEL,
+    UnslothConfig,
+)
+
+
+def _resolve_processor_model_id(model_name: str) -> str:
+    """Resolve upstream HuggingFace processor ID for a Gemma 4 Unsloth QLoRA model."""
+    canonical = LEGACY_VISION_MODEL_ALIASES.get(model_name, model_name)
+    processor_map = {
+        DEFAULT_GEMMA4_VISION_QLORA_MODEL: "google/gemma-4-26B-A4B-it",
+        LIGHTWEIGHT_GEMMA4_VISION_QLORA_MODEL: "google/gemma-4-E4B-it",
+        "unsloth/gemma-4-26B-A4B-it": "google/gemma-4-26B-A4B-it",
+        "unsloth/gemma-4-E4B-it": "google/gemma-4-E4B-it",
+    }
+    if canonical in processor_map:
+        return processor_map[canonical]
+    cleaned = canonical.replace("-unsloth-bnb-4bit", "").replace("-bnb-4bit", "")
+    if cleaned.startswith("unsloth/gemma-"):
+        return "google/" + cleaned.removeprefix("unsloth/")
+    return cleaned
 
 
 @dataclass
@@ -52,7 +71,7 @@ class TrainingState:
 
 class UnslothTrainer:
     """
-    Training orchestrator for Qwen2-VL fine-tuning with Unsloth.
+    Training orchestrator for Gemma 4 Vision QLoRA fine-tuning with Unsloth (`FastVisionModel`).
     """
 
     def __init__(
@@ -111,8 +130,11 @@ class UnslothTrainer:
                 "Unsloth package required. Install with: pip install unsloth"
             )
 
+        resolved_model_name = LEGACY_VISION_MODEL_ALIASES.get(
+            self.config.model_name, self.config.model_name
+        )
         model, tokenizer = FastVisionModel.from_pretrained(
-            self.config.model_name,
+            resolved_model_name,
             load_in_4bit=self.config.load_in_4bit,
             use_gradient_checkpointing=self.config.lora.use_gradient_checkpointing,
         )
@@ -137,7 +159,7 @@ class UnslothTrainer:
         from transformers import AutoProcessor
 
         processor = AutoProcessor.from_pretrained(
-            self.config.model_name.replace("-bnb-4bit", "").replace("unsloth/", ""),
+            _resolve_processor_model_id(resolved_model_name),
             min_pixels=self.config.vision.min_pixels,
             max_pixels=self.config.vision.max_pixels,
         )

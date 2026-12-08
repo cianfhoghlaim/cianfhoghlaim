@@ -66,8 +66,8 @@ incremental updates.
 ### 3. Five Dagster assets (in `apple_photos_assets.py`)
 
 - `apple_photos_raw` — dlt pipeline
-- `apple_photos_captioning` — vision captioning via
-  `minimax-m3-vision` via LiteLLM
+- `apple_photos_captioning` — multimodal vision captioning via
+  Gemini 4 Flash / local Unsloth Studio Gemma 4 `E4B` via LiteLLM
 - `apple_photos_cocoindex_metadata_update` — CocoIndex update
 - `apple_photos_cocoindex_chunks_update` — CocoIndex update
 - `apple_photos_cocoindex_geospatial_update` — CocoIndex
@@ -130,8 +130,8 @@ surface a `WARN:` log line.
 
 ## Reference
 
-- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/specs/cianfhoghlaim-leabharlann/spec.md`
-- `openspec/changes/2026-06-30-agent-platform-cluster-hermes-cocoindex/specs/cianfhoghlaim-cocoindex-v1-migration/spec.md`
+- `openspec/specs/cianfhoghlaim-leabharlann/spec.md`
+- `openspec/specs/cianfhoghlaim-cocoindex-v1-migration/spec.md`
 - `osxphotos` library: https://github.com/RhetTbull/osxphotos (MIT)
 - HMG-precedent cross-frame inference (out of scope; this
   skill mirrors the pattern from the user's prior

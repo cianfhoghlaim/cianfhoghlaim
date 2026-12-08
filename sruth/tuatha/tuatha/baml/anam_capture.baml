@@ -160,41 +160,9 @@ class BoundingBox {
 
 // The 4 client<llm> declarations — routed via MODEL_REGISTRY, never hardcoded.
 
-client<llm> HadesBoonClient {
-  provider      "openai-generic"
-  base_url      env.LLAMASWAP_URL
-  api_key       env.LLAMASWAP_API_KEY
-  model_name    env.VISION_MODEL_HADES    // resolves to MODEL_REGISTRY ocr_vision:tier2_medium
-  max_tokens    1024
-  temperature   0.0
-}
 
-client<llm> ComicParticleClient {
-  provider      "openai-generic"
-  base_url      env.LLAMASWAP_URL
-  api_key       env.LLAMASWAP_API_KEY
-  model_name    env.VISION_MODEL_COMIC    // resolves to MODEL_REGISTRY ocr_vision:tier2_medium
-  max_tokens    1024
-  temperature   0.0
-}
 
-client<llm> GbaMagicClient {
-  provider      "openai-generic"
-  base_url      env.LLAMASWAP_URL
-  api_key       env.LLAMASWAP_API_KEY
-  model_name    env.VISION_MODEL_GBA      // resolves to MODEL_REGISTRY ocr_vision:tier3_light
-  max_tokens    512
-  temperature   0.0
-}
 
-client<llm> AnamMapClient {
-  provider      "openai-generic"
-  base_url      env.LITELLM_URL
-  api_key       env.LITELLM_API_KEY
-  model_name    env.TEXT_MODEL_DEFAULT    // resolves to MODEL_REGISTRY text_llm:default
-  max_tokens    2048
-  temperature   0.2
-}
 
 // The 7 BAML functions the pipeline calls.
 
@@ -221,7 +189,6 @@ function ExtractHadesBoon(image: image) -> HadesBoon {
 
 function ExtractComicParticle(image: image, issue_context: string) -> ComicParticleFrame {
   client ComicParticleClient
-  client_resource_fallback
   prompt #"
     You are a comic-book panel visual analyst working on DC's Absolute
     Superman (Jason Aaron, 2024). {{ issue_context }}

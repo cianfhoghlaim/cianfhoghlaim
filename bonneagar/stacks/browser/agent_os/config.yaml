@@ -32,28 +32,28 @@ quick_prompts:
     prompt: "Crawl and extract from all pages at"
     icon: "layers"
 
-# Agent configuration
+# Agent configuration (routed via LiteLLM: Gemini -> Vertex -> Unsloth Gemma 4)
 agents:
   stagehand-agent:
     enabled: true
-    model: claude-sonnet-4-20250514
+    model: gemini-4-neon-aistudio
     description: "Vision-driven web automation using natural language"
 
   crawl4ai-agent:
     enabled: true
-    model: gpt-4o
+    model: gemini-3.5-flash-aistudio
     description: "High-performance web scraping with JavaScript rendering"
 
   skyvern-agent:
     enabled: true
-    model: gpt-4o
+    model: gemini-4-neon-aistudio
     description: "RPA-style browser workflows for complex tasks"
 
 # Team configuration
 teams:
   browser-orchestrator:
     enabled: true
-    model: gpt-4o
+    model: gemini-4-carbon-aistudio
     share_member_interactions: true
     description: "Routes to best backend for each task"
 

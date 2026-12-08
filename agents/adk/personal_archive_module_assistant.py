@@ -314,7 +314,7 @@ class PersonalArchiveSearchResult(BaseModel):
 
 personal_archive_module_assistant = LlmAgent(
     name="personal_archive_module_assistant",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description=(
         "Per-subject assistant for the UoG personal-archive pipeline. "
         "Talks over the 3 UoG courses' artefacts + transcript using "
@@ -384,7 +384,7 @@ Current date: {datetime.datetime.now().strftime("%Y-%m-%d")}
 
 personal_archive_extraction_specialist = LlmAgent(
     name="personal_archive_extraction_specialist",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Specialised in the 6 BAML extractions for the personal archive.",
     instruction="""
 You specialise in the 6 BAML extractions:
@@ -414,7 +414,7 @@ typed object; surface the count + IDs to the caller.
 
 personal_archive_semantic_search_specialist = LlmAgent(
     name="personal_archive_semantic_search_specialist",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description=(
         "Specialised in semantic search over the 4 personal-archive "
         "LanceDB tables (artefacts, questions, topics, lecture notes)."
@@ -439,7 +439,7 @@ Always surface the top-5 hits with their module_code + artefact_id.
 
 personal_archive_module_dossier_specialist = LlmAgent(
     name="personal_archive_module_dossier_specialist",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Builds the per-module dossier (artefacts + questions + topics + transcript).",
     instruction="""
 You specialise in the per-module dossier. For a `module_code`:

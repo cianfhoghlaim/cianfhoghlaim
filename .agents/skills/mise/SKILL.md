@@ -328,7 +328,7 @@ Mise 2026.5+ shipped two new top-level subcommands we use now:
 ## Skill pointers
 
 - `mise.toml` — canonical task catalogue
-- `.opencode/agents/mise.md` — the mise-aware subagent
+- `GEMINI.md` — repository-wide Google Antigravity (`agy`) task & toolchain conventions
 - `.cocoindex_code/guides.yml#mise-task-search` — CCC concept guide
 - `openspec/AGENTS.md` — references the priority tasks
 

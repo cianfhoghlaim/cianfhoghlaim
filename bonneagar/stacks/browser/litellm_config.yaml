@@ -1,6 +1,26 @@
 model_list:
-  - model_name: claude-3-5-sonnet-20241022
+  - model_name: default
     litellm_params:
-      model: openai/deepseek-v4-pro
-      api_base: https://opencode.ai/zen/go/v1
-      api_key: os.environ/OPENCODE_GO_API
+      model: gemini/gemini-3.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+  - model_name: gemini-3.5-flash-aistudio
+    litellm_params:
+      model: gemini/gemini-3.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+  - model_name: gemini-4-neon-aistudio
+    litellm_params:
+      model: gemini/gemini-3.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+  - model_name: gemma-4-26b-a4b
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
+
+router_settings:
+  fallbacks:
+    - default: [gemma-4-26b-a4b]
+    - gemini-3.5-flash-aistudio: [gemma-4-26b-a4b]

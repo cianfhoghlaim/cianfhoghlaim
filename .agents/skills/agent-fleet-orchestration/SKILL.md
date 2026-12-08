@@ -1,6 +1,6 @@
 ---
 name: agent-fleet-orchestration
-description: "The Cianfhoghlaim 12-agent fleet orchestration pattern in `agents/meaisinfhoghlaim/`. Covers 5 frameworks (Custom/ADK/Agno/Pipecat/CopilotKit), the 12 specialist agents (root, curriculum, translation, corpus, research, education_research, bunchloch_research, geospatial, statistics, curriculum_comparison, agui_curriculum, mcp_curriculum), the LiteLLM routing keyword map, the Letta memory layer, the RisingWave event streaming layer, the Langfuse + MLflow observability stack, the OpenClaw channel-fanout gateway (WebChat + Telegram + Slack + Discord + WhatsApp + Teams), the Firecrawl MCP external search surface (per the 2026-08-14-firecrawl-mcp-ccc-dual-search-v1 change), and the British-Isles Education pipeline use case. Use when adding a new agent, debugging routing, wiring Langfuse traces, integrating Letta, or asking 'how do I orchestrate the 12-agent fleet for the LC subjects?'"
+description: "The Cianfhoghlaim 12-agent fleet orchestration pattern in `agents/meaisinfhoghlaim/`. Covers 5 frameworks (Custom/ADK/Agno/Pipecat/CopilotKit), the 12 specialist agents (root, curriculum, translation, corpus, research, education_research, bunchloch_research, geospatial, statistics, curriculum_comparison, agui_curriculum, mcp_curriculum), the LiteLLM routing keyword map, the Letta memory layer, the RisingWave event streaming layer, the Langfuse + MLflow observability stack, Paseo (`paseo.sh` on `:6767`) driving Google Antigravity (`agy acp`) with Git worktree isolation, ADK Web Studio (`:8020`), the Firecrawl MCP external search surface, and the British-Isles Education pipeline use case. Use when adding a new agent, debugging routing, wiring Langfuse traces, integrating Letta, or orchestrating the 12-agent fleet."
 ---
 
 # Agent Fleet Orchestration
@@ -98,52 +98,21 @@ user query and routes to one of the 12 agents. The keyword map:
 
 The 12-bucket map is in `agents/root_agent.py:ROUTING_KEYWORDS`.
 
-## The OpenClaw channel-fanout gateway (the inbound surface)
+## Paseo ACP Orchestration & ADK Web Studio (inbound workbench surfaces)
 
-OpenClaw (the `infrastructure/stacks/openclaw/` stack at
-`openclaw.cianfhoghlaim.ie:18789`) sits **inbound** to the fleet —
-it is the channel-fanout gateway that delivers user messages from
-6 external channels into the 12-agent fleet:
+Paseo (`bonneagar/stacks/paseo/` at `paseo.cianfhoghlaim.ie:6767`) and Google DeepMind ADK Web Studio (`bonneagar/stacks/adk-web/` at `adk.cianfhoghlaim.ie:8020`) sit inbound to the agent platform:
 
-| Channel | Protocol | Default routing (configurable in `openclaw.json`) |
+| Surface | Protocol | Role |
 |:--|:--|:--|
-| WebChat | HTTP POST `/api/messages` | `curriculum_agent` (the canonical default) |
-| Telegram | Bot API long-poll | `curriculum_agent` |
-| Slack | Events API + Socket Mode | `research_agent` |
-| Discord | Discord Gateway | `mythology_narrator` (Tuatha-side) |
-| WhatsApp | WhatsApp Business Cloud API webhook | `curriculum_agent` |
-| Microsoft Teams | Bot Framework (port 3978) | `research_agent` |
+| **Paseo (`paseo.sh`)** | Agent Client Protocol (`agy acp`) + HTTP/WS `:6767` | Spawns parallel Google Antigravity (`agy`) coding & research agents in isolated Git worktrees |
+| **ADK Web Studio** | HTTP/SSE `:8020` (`adk web` / `adk api_server`) | Interactive multi-agent graph inspector, AG-UI streaming endpoint, and A2A (`/.well-known/agent.json`) host |
 
-OpenClaw's 3-layer auth:
+Model routing across both surfaces resolves via `cianfhoghlaim.model_registry`:
+1. **Gemini 4** (`gemini-4-carbon`, `gemini-4-neon`, `gemini-4-flash`) via Google AI Studio / `google-genai` 3.x
+2. **Vertex AI Gemini** (`bonneagar/stacks/gcp-gemini-vertex/`)
+3. **Local Unsloth Studio Gemma 4** (`gemma-4-26b-a4b` MoE & `gemma-4-e4b` multimodal)
 
-1. **Pangolin Traefik middleware** (`tinyauth` + `secure-headers`)
-   on `openclaw.cianfhoghlaim.ie` — Pocket ID OIDC
-2. **Per-channel `allow_from` ACLs** in `openclaw.json`
-   (empty by default → all senders must pair)
-3. **DM policy `pairing`** — each new sender must be approved via
-   `POST /api/pairing/approve` with the `OPENCLAW_GATEWAY_TOKEN`
-
-OpenClaw v1 uses the **OpenCode Go single-key** LLM provider
-chain (not LiteLLM); LiteLLM is a documented future-path triggered
-by an env-flag swap. The v1 LLM chain is:
-
-```
-primary:  OpenCode Go gateway (https://opencode.ai/zen/go/v1) — single OPENCODE_GO_API_KEY
-fallback: minimax-coding-plan/minimax-m3 — MINIMAX_API_KEY
-```
-
-OpenClaw's trace contract:
-
-- **Langfuse** at `langfuse.cianfhoghlaim.ie:3000` via
-  OTLP/HTTP (`OTEL_EXPORTER_OTLP_ENDPOINT`), with
-  `service.name=openclaw-gateway` and a `channel=<name>` span attribute
-- **LiteLLM** is NOT yet wired (in-flight openspec change
-  `litellm-minimax-vendor-derisking`); once that lands, swap
-  OpenClaw's provider to `litellm.cianfhoghlaim.ie:4000` via an
-  env-var override
-
-The full contract is in
-`openspec/changes/add-openclaw-stack-and-channel-fanout/specs/meaisinfhoghlaim-agent-frameworks/spec.md`.
+All sessions emit OTLP traces to **Langfuse** (`langfuse.cianfhoghlaim.ie`) and **Pydantic Logfire**.
 
 ## The Letta memory layer (the cross-agent state)
 
@@ -254,15 +223,15 @@ The contract is documented in
 - `.agents/skills/agentic-frontend-frameworks/SKILL.md` — the AG-UI + CopilotKit consumer
 - `.agents/skills/agent-observability/SKILL.md` — the Langfuse + MLflow + RAGAS + Logfire stack
 - `.agents/skills/agent-memory-systems/SKILL.md` — the Letta + Graphiti + Cognee + LanceDB + FalkorDB memory stack
-- `.agents/skills/infrastructure-stacks/SKILL.md` — the openclaw stack (6-file GOLD_STANDARD + arm1-oci deploy)
-- `.agents/skills/INDEXING_AND_COGNITION.md` §8 — the OpenCode agent + skill + MCP registry (7 agents, 10 MCPs, 13 model-layer agents; canonical home for `opencode.json` structure)
+- `.agents/skills/paseo/SKILL.md` — Paseo `:6767` daemon & `agy acp` Git worktree orchestration
+- `.agents/skills/antigravity-sdk/SKILL.md` — Google Antigravity SDK (`google.antigravity`), Gemini 4, ADK 2.16+, and Gemma 4
+- `.agents/skills/INDEXING_AND_COGNITION.md` §8 — Google Antigravity (`GEMINI.md` + `.gemini/mcp_config.template.json`) agent, skill, and MCP registry
 - `agents/__init__.py` — the 12-agent registry
-- `agents/root_agent.py` — the query router + LiteLLM
+- `agents/antigravity_sdk/` — typed Python `google.antigravity` bridge & Paseo client
 - `agents/letta_client.py` — the Letta memory layer
-- `agents/risingwave_publisher.py` — the RisingWave event stream
-- `agents/_shared/observability/tracing.py` — the Langfuse + MLflow traces
-- `infrastructure/stacks/openclaw/config/openclaw.json` — the channel + routing config
-- `infrastructure/komodo/procedures/deploy-openclaw-arm1-oci.toml` — the 5-stage arm1-oci deploy
+- `bonneagar/stacks/paseo/` — Paseo 6-file GOLD_STANDARD stack
+- `bonneagar/stacks/adk-web/` — ADK Web Studio 6-file GOLD_STANDARD stack
+- `bonneagar/komodo/procedures/deploy-paseo-bunchloch.toml` — Komodo deploy procedure for Paseo
 
 ## Email triage agent (2026-06-29)
 
@@ -284,33 +253,22 @@ the new `leabharlann_inbox_*` Dagster assets + the
 
 The agent is **not** registered in this skill's "12-agent registry"
 (it is an oideachais ADK agent, not a meaisínfhoghlaim agent). The
-full pipeline (BAML + Dagster + marimo + cognify + openclaw) is
+full pipeline (BAML + Dagster + marimo + cognify + ADK) is
 documented in
-[`.agents/skills/cianfhoghlaim-email-triage/SKILL.md`](../cianfhoghlaim-email-triage/SKILL.md).
+`.agents/skills/google-adk/SKILL.md`.
 
 
 ---
 
-## Hermes autonomous runtime (added 2026-06-30)
+## Paseo + Antigravity + ADK Web Runtime Cluster
 
-The agent-platform group is now 3 vertices (was 2):
+The agent-platform runtime cluster consists of two self-hosted Gold-Standard stacks plus the Python SDK bridge:
 
-1. **OpenClaw** — channel-fanout gateway (8 messaging channels + WebChat)
-2. **OpenChamber** — browser IDE (OpenCode UI)
-3. **Hermes** — autonomous long-running agent runtime (NousResearch/hermes-agent v0.17.0)
+1. **Paseo (`bonneagar/stacks/paseo/`)** — Multi-agent workspace & daemon (`ghcr.io/getpaseo/paseo:v0.20.1`, port `:6767`, `https://paseo.cianfhoghlaim.ie`) driving Google Antigravity CLI (`/usr/local/bin/agy`) via `agy acp` across isolated Git worktrees.
+2. **ADK Web Studio (`bonneagar/stacks/adk-web/`)** — Google DeepMind ADK Web UI & FastAPI server (`google-adk>=2.16.0`, port `:8020`, `https://adk.cianfhoghlaim.ie`) for visual graph inspection, A2A, and AG-UI streaming.
+3. **Antigravity SDK Bridge (`agents/antigravity_sdk/`)** — Typed Python wrappers around `google.antigravity` (`Agent`, `LocalAgentConfig`, `CapabilitiesConfig`) and `PaseoClient` integrated with `cianfhoghlaim.model_registry`.
 
-The Hermes stack lives at `bonneagar/stacks/hermes/` and is
-deployed on `bunchloch` (MacBook M4 Max, 32 GB headroom). The 3
-vertices share the same `litellm` LLM chokepoint (the M3 plan)
-and the same Langfuse observability destination.
-
-The Hermes 3-layer auth model (matches OpenClaw's):
-1. Pangolin TinyAuth (Pocket ID OIDC) at Traefik
-2. `users.allowlist` in `config/hermes.yaml` (Pocket ID subject allowlist, populated from day one with the operator's subject)
-3. `channels.<name>.allow_from` per channel
-
-The `hermes claw migrate` path (which retires OpenClaw) is NOT
-used in v1. The 3 vertices coexist.
+All three share the unified Gemini 4 (Carbon / Neon / Flash) + Vertex AI Gemini + local Unsloth Studio Gemma 4 (`26B-A4B` MoE & `E4B`) fallback chain and emit traces to Langfuse and Logfire.
 
 ## Migrated from (2026-07-06 spec-and-plans-consolidation)
 

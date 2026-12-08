@@ -37,7 +37,7 @@ Per the [Firecrawl MCP v3 Changelog](https://www.firecrawl.dev/changelog/firecra
 - **Antigravity** (`~/.gemini/config/mcp_config.json`, `.gemini/settings.json`, `.gemini/mcp.json`):
   - Local runner: `bunx -y firecrawl-mcp@latest` with `${FIRECRAWL_API_KEY}`
   - Remote endpoint: `https://mcp.firecrawl.dev/v2/mcp`
-- **OpenCode** (`opencode.json`):
+- **Google Antigravity (agy)** (`.gemini/mcp_config.template.json`):
   - Remote server (`type: "remote"`): `https://mcp.firecrawl.dev/v2/mcp` with `Authorization: Bearer {env:FIRECRAWL_API_KEY}`
   - Local server (`type: "local"`): `bunx -y firecrawl-mcp@latest` with `{env:FIRECRAWL_API_KEY}`
 

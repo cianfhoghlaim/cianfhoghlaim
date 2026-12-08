@@ -225,6 +225,13 @@ if COCOINDEX_AVAILABLE:
 
         return await EMBEDDER.embed(text)  # type: ignore[union-attr]
 
+    agents_md_app = coco.App(
+        coco.AppConfig(name="AgentsMd"),
+        _wave3_main_fn,
+    )
+else:
+    agents_md_app = None  # type: ignore[assignment]
+
 
 # =============================================================================
 # Query helpers (the public API)

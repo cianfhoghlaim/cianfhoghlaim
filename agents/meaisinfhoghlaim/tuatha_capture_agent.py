@@ -118,7 +118,7 @@ Status: {}""".format(
 def build_agent() -> LlmAgent:
     return LlmAgent(
         name="tuatha_capture_agent",
-        model=litellm_model("minimax"),
+        model=litellm_model(),
         description=(
             "Owns the Hermes Phase 2 control loop for the Tuatha capture "
             "pipeline. Drives the Swift capture daemon over JSON-RPC."

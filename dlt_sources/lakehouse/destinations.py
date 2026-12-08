@@ -25,7 +25,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import structlog
 
@@ -110,8 +110,12 @@ class MotherDuckLakeDestination:
     resolver: SecretsResolver | None = None
 
     def _token(self) -> str:
-        r = self.resolver or get_default_secrets_resolver()
-        token = r.get(self.mtoken_secret)
+        r = self.resolver or (
+            get_default_secrets_resolver()
+            if callable(get_default_secrets_resolver)
+            else None
+        )
+        token = r.get(self.mtoken_secret) if r is not None else os.environ.get(self.mtoken_secret)
         if not token or token == "fixture-only":
             raise LakehouseConnectionError(
                 f"{self.mtoken_secret} is a placeholder; set INFISICAL_TOKEN "
@@ -167,21 +171,29 @@ class BonneagarLakehouseDestination:
 
     DEFAULT_URI: str = (
         "ducklake:postgres:host=lakehouse-postgres port=5432 "
-        "dbname=ducklake_oideachais user=lakekeeper"
+        "dbname=ducklake_cianfhoghlaim user=lakekeeper"
     )
 
     def _uri(self) -> str:
         if self.uri is not None:
             return self.uri
-        r = self.resolver or get_default_secrets_resolver()
-        value = r.get(self.uri_secret)
+        r = self.resolver or (
+            get_default_secrets_resolver()
+            if callable(get_default_secrets_resolver)
+            else None
+        )
+        value = r.get(self.uri_secret) if r is not None else os.environ.get(self.uri_secret)
         if value:
             return value
         return os.environ.get("BONNEAGAR_LAKEHOUSE_URI", self.DEFAULT_URI)
 
     def _password(self) -> str:
-        r = self.resolver or get_default_secrets_resolver()
-        pw = r.get(self.password_secret)
+        r = self.resolver or (
+            get_default_secrets_resolver()
+            if callable(get_default_secrets_resolver)
+            else None
+        )
+        pw = r.get(self.password_secret) if r is not None else os.environ.get(self.password_secret)
         if not pw or pw == "fixture-only":
             raise LakehouseConnectionError(
                 f"{self.password_secret} is a placeholder; set "
@@ -218,7 +230,8 @@ class BonneagarLakehouseDestination:
 # --------------------------------------------------------------------------- #
 
 
-DESTINATION_CHOICES = ("local", "motherduck", "bonneagar")
+DestinationChoice = Literal["local", "motherduck", "bonneagar"]
+DESTINATION_CHOICES: tuple[DestinationChoice, ...] = ("local", "motherduck", "bonneagar")
 
 
 def get_destination(name: str | None = None) -> Any:
@@ -277,6 +290,7 @@ def _attach_to_dlt(uri: str, kind: str) -> Any:
 __all__ = [
     "DESTINATION_CHOICES",
     "BonneagarLakehouseDestination",
+    "DestinationChoice",
     "LakehouseConnectionError",
     "LocalDuckLakeDestination",
     "MotherDuckLakeDestination",
@@ -285,25 +299,20 @@ __all__ = [
 
 
 # === Wave 4 (2026-08-24-wave-4-ducklake-v1-hardening-v1) re-export ===
-# This file is now BOTH the legacy destination implementation AND a
-# re-export shim. The canonical home is
-# `dlt_sources.common.destinations.ducklake` (and the layer-grouped
-# `named_destinations()` factory in
-# `dlt_sources.common.destinations`). New code SHOULD import from the
-# canonical home.
-from dlt_sources.common.destinations import (  # noqa: E402,F401
-    named_destinations,
+# Re-exports from the canonical `dlt_sources.destinations` package.
+from dlt_sources.destinations import (  # noqa: E402,F401
     DESTINATIONS,
+    named_destinations,
 )
-from dlt_sources.common.destinations.ducklake import (  # noqa: E402,F401
-    get_ducklake_destination,
+from dlt_sources.destinations.ducklake import (  # noqa: E402,F401
+    DEFAULT_GARAGE_S3_STORAGE,
+    DEFAULT_POSTGRES_CATALOG,
+    DUCKLAKE_NAME,
+    apply_bucket_partitioning_to_table,
+    apply_data_inlining_to_table,
+    apply_sort_to_table,
     ducklake_cianfhoghlaim_at_timestamp,
     ducklake_cianfhoghlaim_at_version,
     ducklake_cianfhoghlaim_table_changes,
-    apply_sort_to_table,
-    apply_bucket_partitioning_to_table,
-    apply_data_inlining_to_table,
-    DEFAULT_POSTGRES_CATALOG,
-    DEFAULT_GARAGE_S3_STORAGE,
-    DUCKLAKE_NAME,
+    get_ducklake_destination,
 )

@@ -13,7 +13,7 @@
 # Mirrors the `dlt_sources.education.tertiary.uog.exam_papers` source.
 # Pipeline kind: exam_papers
 # Group name: 1_ingestion_education_ie_exam_papers
-type: dagster_dlt.DltLoadCollectionComponent
+type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
     - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.education.tertiary.uog.exam_papers

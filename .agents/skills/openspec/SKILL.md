@@ -164,7 +164,7 @@ declare an informational dependency.
 
 - `openspec/AGENTS.md` — root routing + priority commands
 - `openspec/project.md` — the capability list (8 quadrants)
-- `.opencode/agents/proposal-author.md` — the openspec-aware subagent
+- `GEMINI.md` — Google Antigravity (`agy`) OpenSpec change authoring guidelines
 - `.cocoindex_code/guides.yml#openspec-change-search` — CCC concept guide
 - `.cocoindex_code/guides.yml#openspec archive search` — prior-art
   search across pending + archived

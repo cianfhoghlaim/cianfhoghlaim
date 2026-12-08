@@ -23,9 +23,11 @@ logger = logging.getLogger(__name__)
 class DocumentSource(StrEnum):
     """Curriculum document source types."""
 
-    NCCA = "ncca"  # curriculumonline.ie
-    SEC = "sec"  # examinations.ie
-    CIRCULAR = "circular"  # Department of Education
+    NCCA = "ncca"  # curriculumonline.ie / ncca.ie (ROI)
+    SEC = "sec"  # examinations.ie (ROI)
+    CCEA = "ccea"  # ccea.org.uk (Northern Ireland KS3 / GCSE / GCE A-Level)
+    DENI = "deni"  # education-ni.gov.uk / etini.gov.uk (Northern Ireland Dept of Education)
+    CIRCULAR = "circular"  # Department of Education circulars (ROI & NI)
     TEXTBOOK = "textbook"  # Publisher content
     RESOURCE = "resource"  # Teacher resources
     UNKNOWN = "unknown"
@@ -35,6 +37,7 @@ class DocumentFormat(StrEnum):
     """Document file formats."""
 
     PDF = "pdf"
+    EPUB = "epub"
     HTML = "html"
     DOCX = "docx"
     PPTX = "pptx"
@@ -234,6 +237,7 @@ def detect_format(file_path: Path) -> DocumentFormat:
 
     format_map = {
         ".pdf": DocumentFormat.PDF,
+        ".epub": DocumentFormat.EPUB,
         ".html": DocumentFormat.HTML,
         ".htm": DocumentFormat.HTML,
         ".docx": DocumentFormat.DOCX,

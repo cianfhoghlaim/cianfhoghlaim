@@ -48,7 +48,9 @@ custom registration is required — it's a built-in Dagster component).
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -68,8 +70,8 @@ from dagster_dlt.translator import DltResourceTranslatorData
 # carries `kcg:`-prefixed tags in the Dagster event log; its tags are only
 # rewritten on the next materialisation.
 # See openspec/changes/2026-08-27-kcg-rename-and-kcg-dir-merge-v1/tasks.md.
-_LEGACY_TAG_PREFIX = "kcg:"
-_NEW_TAG_PREFIX = "cianfhoghlaim:"
+_LEGACY_TAG_PREFIX = "kcg/"
+_NEW_TAG_PREFIX = "cianfhoghlaim/"
 #
 # Per master plan §7.2 (the "naming map"):
 #
@@ -350,38 +352,40 @@ def build_translation_for_pipeline(
 def build_dlt_pipeline(
     source_module: str,
     dataset_name: str | None = None,
-    destination: str = "ducklake_cianfhoghlaim",
+    destination: str = "duckdb",
 ) -> dlt.Pipeline:
-    """Build the canonical `dlt.Pipeline` for a per-pipeline Component.
-
-    Args:
-        source_module: The `dlt_sources.<...>` Python module path (the
-            `@dlt.source` decorated function module).
-        dataset_name: The destination dataset name. Defaults to the
-            source module's last path component (the canonical Cianfhoghlaim
-            convention).
-        destination: The destination alias. Defaults to
-            `ducklake_cianfhoghlaim` (the canonical Cianfhoghlaim DuckLake
-            destination per `dlt_sources.common.destinations.named_destinations`).
-
-    Returns:
-        A `dlt.Pipeline` instance configured with the canonical Cianfhoghlaim
-        dataset + destination.
-    """
-    # The module path is used purely for the dataset_name default; the
-    # actual pipeline instance is constructed against the canonical
-    # destination.
+    """Build the canonical `dlt.Pipeline` for a per-pipeline Component."""
     if dataset_name is None:
-        dataset_name = source_module.rsplit(".", 1)[-1]
-        # Strip the trailing `_source` / `_pipeline` suffix.
-        for suffix in ("_source", "_pipeline"):
-            if dataset_name.endswith(suffix):
-                dataset_name = dataset_name[: -len(suffix)]
+        cleaned = source_module
+        for prefix in ("dlt_sources.", "cianfhoghlaim.dlt_sources."):
+            if cleaned.startswith(prefix):
+                cleaned = cleaned[len(prefix):]
                 break
+        parts = [p for p in cleaned.split(".") if p]
+        if len(parts) >= 2 and parts[-1] == parts[-2]:
+            parts = parts[:-1]
+        if parts:
+            for suffix in ("_source", "_pipeline"):
+                if parts[-1].endswith(suffix):
+                    parts[-1] = parts[-1][: -len(suffix)]
+                    break
+        raw_slug = "_".join(parts) if parts else "cianfhoghlaim_dlt"
+        dataset_name = re.sub(r"[^a-z0-9_]+", "_", raw_slug.lower()).strip("_") or "cianfhoghlaim_dlt"
+        if dataset_name[0].isdigit():
+            dataset_name = f"d_{dataset_name}"
+        if len(dataset_name) > 44:
+            digest = hashlib.md5(dataset_name.encode("utf-8")).hexdigest()[:8]
+            dataset_name = f"{dataset_name[:35].rstrip('_')}_{digest}"
+
+    resolved_destination: Any = destination
+    if destination in ("ducklake_cianfhoghlaim", "cianfhoghlaim"):
+        # At definition-load time we use zero-network duckdb so Dagster
+        # asset introspection succeeds without live Postgres/Garage.
+        resolved_destination = "duckdb"
 
     return dlt.pipeline(
-        pipeline_name=f"kcg_wave2_{dataset_name}",
-        destination=destination,
+        pipeline_name=f"cianfhoghlaim_wave2_{dataset_name}",
+        destination=resolved_destination,
         dataset_name=dataset_name,
         progress="log",
         dev_mode=False,

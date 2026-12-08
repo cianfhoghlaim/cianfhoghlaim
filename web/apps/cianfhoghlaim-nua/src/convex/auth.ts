@@ -1,15 +1,16 @@
 /**
- * Convex auth integration for the consolidated cianfhoghlaim-nua app.
- *
- * Per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change
- * (Phase 3 §B.6). The BetterAuth trigger syncs Better Auth users
- * → Convex `users` table.
- *
- * Lifted + simplified from the oideachais-dashboard
- * `convex/auth.ts`. Uses the canonical Convex auth pattern.
+ * Convex Better Auth user synchronization against the canonical
+ * `@cianfhoghlaim/db/convex/schema` 14-table schema.
  */
 
-import type { MutationCtx } from "../_generated/server";
+import type schema from "@cianfhoghlaim/db/convex/schema";
+import type {
+  DataModelFromSchemaDefinition,
+  GenericMutationCtx,
+} from "convex/server";
+
+type CianfhoghlaimDataModel = DataModelFromSchemaDefinition<typeof schema>;
+export type MutationCtx = GenericMutationCtx<CianfhoghlaimDataModel>;
 
 export async function syncBetterAuthUser(
   ctx: MutationCtx,
@@ -20,15 +21,15 @@ export async function syncBetterAuthUser(
     image?: string;
   },
 ) {
-  // Check if user already exists
   const existing = await ctx.db
     .query("users")
-    .withIndex("by_better_auth_id", (q) => q.eq("better_auth_id", args.better_auth_id))
+    .withIndex("by_better_auth_id", (q) =>
+      q.eq("better_auth_id", args.better_auth_id),
+    )
     .first();
   if (existing) {
     return existing._id;
   }
-  // Create new user
   return await ctx.db.insert("users", {
     better_auth_id: args.better_auth_id,
     email: args.email,

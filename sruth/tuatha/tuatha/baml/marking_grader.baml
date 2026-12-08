@@ -8,12 +8,6 @@
 //
 // Routes through `MODEL_REGISTRY.resolve("text_llm", "hackathon_agent")`.
 
-client<llm> hackathon_agent {
-  provider "openai-generic"
-  base_url env.LITELLM_URL
-  api_key  env.LITELLM_API_KEY
-  model_name env.TEXT_MODEL_HACKATHON_AGENT
-}
 
 // The canonical NCCA + adjacent grade bands.
 // HL = Higher Level, OL = Ordinary Level, FL = Foundation Level.

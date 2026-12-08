@@ -20,6 +20,8 @@ from google.adk.tools.agent_tool import AgentTool
 from google.genai import types as genai_types
 from pydantic import BaseModel, Field
 
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
 from .callbacks.citation_callbacks import (
     collect_education_sources_callback,
     format_education_citations_callback,
@@ -71,7 +73,7 @@ class ResearchEscalationChecker(BaseAgent):
 
 # Research planner
 education_research_planner = LlmAgent(
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "default")),
     name="education_research_planner",
     description="Plans education research across British Isles nations.",
     instruction=f"""
@@ -106,7 +108,7 @@ education_research_planner = LlmAgent(
 
 # Main researcher
 education_researcher = LlmAgent(
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "default")),
     name="education_researcher",
     description="Executes education research plan with web search.",
     planner=BuiltInPlanner(
@@ -146,7 +148,7 @@ education_researcher = LlmAgent(
 
 # Research evaluator
 education_research_evaluator = LlmAgent(
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "strong")),
     name="research_evaluator",
     description="Evaluates education research quality.",
     instruction=f"""
@@ -180,7 +182,7 @@ education_research_evaluator = LlmAgent(
 
 # Follow-up researcher
 follow_up_researcher = LlmAgent(
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "default")),
     name="follow_up_researcher",
     description="Executes follow-up research queries.",
     planner=BuiltInPlanner(
@@ -201,7 +203,7 @@ follow_up_researcher = LlmAgent(
 
 # Report composer
 education_report_composer = LlmAgent(
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "strong")),
     name="education_report_composer",
     include_contents="none",
     description="Composes final cited education research report.",
@@ -256,7 +258,7 @@ education_research_pipeline = SequentialAgent(
 # Main interactive agent
 education_research_agent = LlmAgent(
     name="education_research_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "default")),
     description="Interactive education research assistant for British Isles.",
     instruction=f"""
     You are an education research assistant specializing in British Isles education systems.

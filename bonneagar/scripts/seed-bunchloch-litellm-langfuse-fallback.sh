@@ -53,11 +53,11 @@ INFISICAL_USER_JWT="${INFISICAL_USER_JWT:?must be set (operator's org admin JWT 
 # script already uses for INFISICAL_USER_JWT just above, rather than
 # hardcoding it in a file committed to git.
 LAKEHOUSE_PG_PW="${LAKEHOUSE_PG_PW:?must be set (real Postgres password for lakehouse-postgres, not committed to git)}"
-LAKEHOUSE_REDIS_PW="c9f2e6ea1204a94234d7fba213dc7a7b"
-LAKEHOUSE_CH_PW="ae57586ac13250297988258bf39a0365"
-LAKEHOUSE_CH_USER="clickhouse"
-LAKEHOUSE_GARAGE_KEY="GK3b427f19ad3fd54647e9a1ac"
-LAKEHOUSE_GARAGE_SECRET="6fd34220da97ec87dcc8707e0b930f6d7a431df9742ccf556cc801c87e245435"
+LAKEHOUSE_REDIS_PW="${LAKEHOUSE_REDIS_PW:-$(openssl rand -hex 16 2>/dev/null || echo 'replace-me-redis-pw')}"
+LAKEHOUSE_CH_PW="${LAKEHOUSE_CH_PW:-$(openssl rand -hex 16 2>/dev/null || echo 'replace-me-ch-pw')}"
+LAKEHOUSE_CH_USER="${LAKEHOUSE_CH_USER:-clickhouse}"
+LAKEHOUSE_GARAGE_KEY="${LAKEHOUSE_GARAGE_KEY:?Set LAKEHOUSE_GARAGE_KEY}"
+LAKEHOUSE_GARAGE_SECRET="${LAKEHOUSE_GARAGE_SECRET:?Set LAKEHOUSE_GARAGE_SECRET}"
 
 # Litellm secrets (locally generated)
 LITELLM_MASTER_KEY="sk-litellm-master-$(openssl rand -hex 24 2>/dev/null || echo local-fallback)"
@@ -152,7 +152,7 @@ for spec in "${SECRETS[@]}"; do
   value="${rest#*|}"
 
   body=$(printf '{"workspaceId":"%s","environment":"%s","secretPath":"%s","type":"shared","secretValue":"%s"}' \
-    "$INFISICAL_WORKSPACE_ID" "$INFISUAL_ENV" "$folder" "$value")
+    "$INFISICAL_WORKSPACE_ID" "$INFISICAL_ENV" "$folder" "$value")
   # Note: printf %s is safe here — values are generated locally (no shell metas)
 
   RESULT=$(curl -ksS -X POST "${INFISICAL_URL}/api/v3/secrets/raw/${key}" \

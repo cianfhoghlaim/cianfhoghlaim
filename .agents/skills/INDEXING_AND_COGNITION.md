@@ -120,8 +120,8 @@ node_type=...)`.
 
 ### CCC MCP features (9 tools exposed via `ccc mcp`)
 
-The `cocoindex-code` MCP server (`opencode.json` → `ccc mcp`)
-exposes the following tools to every agent:
+The `cocoindex-code` MCP server (`.gemini/mcp_config.template.json` → `ccc mcp`)
+exposes the following tools to every Google Antigravity (`agy`) agent:
 
 | MCP tool | What it returns | When to use |
 |:--|:--|:--|
@@ -159,8 +159,8 @@ exposes the following tools to every agent:
 > **Status check:** On the local M4 (bunchloch), the cognee
 > container is **not currently running** — Docker daemon isn't
 > started. To bring it up, follow §2.1. The MCP server config
-> in `opencode.json` is already wired; once the container is
-> up, agents immediately gain access via `cognee` MCP.
+> in `.gemini/mcp_config.template.json` is already wired; once the container is
+> up, Antigravity (`agy`) agents immediately gain access via `cognee` MCP.
 
 ### 2.1 First-time setup
 
@@ -255,7 +255,7 @@ merged results by score. Total estimated cognify cost:
 
 ### 2.4 Cognee MCP features (10 tools exposed via `cognee-mcp`)
 
-The `cognee` MCP server (`opencode.json` → `uvx cognee-mcp`)
+The `cognee` MCP server (`.gemini/mcp_config.template.json` → `uvx cognee-mcp`)
 exposes the following tools to every agent:
 
 | MCP tool | What it returns | When to use |
@@ -277,7 +277,7 @@ exposes the following tools to every agent:
 
 ---
 
-## 3. The full MCP inventory (10 servers in `opencode.json`)
+## 3. The full MCP inventory (`.gemini/mcp_config.template.json`)
 
 | MCP server | Purpose | Tool count | Required? |
 |:--|:--|--:|:--|
@@ -291,10 +291,10 @@ exposes the following tools to every agent:
 | **motherduck** | DuckDB / MotherDuck analytics | 8 | ✅ Yes (always on) |
 | **infisical** | Secrets management | 10 | ✅ Yes (always on) |
 
-**Total: 15 MCP servers, 100+ tools** wired in `opencode.json`.
+**Total: MCP servers & 100+ tools** wired in `.gemini/mcp_config.template.json` for Google Antigravity (`agy`).
 
 All secrets are auto-hydrated from Infisical (`dev-baile`
-environment) — never hard-coded in `opencode.json`.
+environment) — never hard-coded in `.gemini/mcp_config.template.json`.
 
 ---
 
@@ -342,7 +342,7 @@ documented" — agent merges code (CCC) with architecture
 | `ccc:search` returns only old files | Run `bun run ccc:index` for incremental refresh |
 | Index DB corrupt (> 2 GB with stale data) | `bun run ccc:init && bun run ccc:index` (full rebuild) |
 | `ccc:search` is slow (>5s) | Check `ccc status` — chunk count should be < 500K; if higher, run `ccc reset && ccc init && ccc index` |
-| MCP server not connecting | Verify `opencode.json` has `"cocoindex-code": {"command": ["ccc", "mcp"], "enabled": true}` |
+| MCP server not connecting | Verify `.gemini/mcp_config.template.json` has `"cocoindex-code"` configured with `ccc mcp` |
 
 ### Cognee
 
@@ -354,13 +354,13 @@ documented" — agent merges code (CCC) with architecture
 | `RateLimitError` | Reduce concurrent cognify batches; DeepSeek has rate limits |
 | Search returns no results | Re-run `cognify()` after `add()` — search runs against the graph, not the raw docs |
 | Memory growing > 40 GB | `bun run prune` (or `curl -X POST .../prune`) and reduce concurrent cognify |
-| MCP server not connecting | Verify `opencode.json` `cognee.env.COGNEE_API_URL = http://localhost:8100` |
+| MCP server not connecting | Verify `.gemini/mcp_config.template.json` `cognee.env.COGNEE_API_URL = http://localhost:8100` |
 
 ### Both
 
 | Symptom | Fix |
 |:--|:--|
-| Agent doesn't see MCP tools | Restart opencode (the MCP servers reload on start). Verify `opencode.json` is valid JSON. |
+| Agent doesn't see MCP tools | Restart `agy` / Paseo daemon (MCP servers reload on start). Verify `.gemini/mcp_config.template.json` is valid JSON. |
 | Secrets not hydrating | `mise run secrets:env && mise run secrets:init` — never hand-edit `.env` |
 
 ---
@@ -389,62 +389,40 @@ documented" — agent merges code (CCC) with architecture
 - [`.agents/skills/graphiti/SKILL.md`](graphiti/SKILL.md) — Temporal knowledge graph (cognee's sibling)
 - [`.agents/skills/motherduck/SKILL.md`](motherduck/SKILL.md) — DuckDB / MotherDuck analytics
 - [`.agents/skills/agent-observability/SKILL.md`](agent-observability/SKILL.md) — Langfuse + MLflow + Ragas
-- [`.agents/skills/agent-fleet-orchestration/SKILL.md`](agent-fleet-orchestration/SKILL.md) — 12-agent fleet + OpenCode agent/skill/MCP registry
+- [`.agents/skills/agent-fleet-orchestration/SKILL.md`](agent-fleet-orchestration/SKILL.md) — 12-agent fleet + Antigravity/Paseo agent/skill/MCP registry
+- [`.agents/skills/paseo/SKILL.md`](paseo/SKILL.md) — Paseo (`paseo.sh`, `:6767`) & `agy acp` Git worktree orchestration
+- [`.agents/skills/antigravity-sdk/SKILL.md`](antigravity-sdk/SKILL.md) — Google Antigravity SDK, Gemini 4, ADK 2.16+, and Gemma 4
 - [`.agents/skills/media-intel/SKILL.md`](media-intel/SKILL.md) — Cross-media design-pattern catalogue (Hades / Avatar / X-Men / Wheel of Time) + per-chapter WoT schema + curriculum hydration CLI (`description_only`, `shippable = false`). Companion: [`.agents/skills/retro-gameplay/SKILL.md`](retro-gameplay/SKILL.md) (legacy retro tier, retained as the "where we came from" reference).
 
 ---
 
-## 8. OpenCode agent, skill, and MCP registry
+## 8. Google Antigravity (`agy`) & Paseo agent, skill, and MCP registry
 
 This section is the **single source of truth** for the three
-top-level registries wired into OpenCode. It was added in the
-`centralize-agent-context-and-automate` openspec change
-(2026-06-27) to give a one-glance view of the agent surface.
+top-level registries wired into Google Antigravity (`GEMINI.md` + `.gemini/mcp_config.template.json`) and orchestrated via Paseo (`paseo.sh` over `agy acp`).
 
-### 8.1 The 14 OpenCode agents (`opencode.json` → `agent`)
+### 8.1 Functional Antigravity Subagent Roles (`GEMINI.md` & `invoke_subagent`)
 
-| Agent | Type | Skill filter | Subagent? | Specialises in |
+| Role | Type | Core Skills | Subagent? | Specialises in |
 |:--|:--|:--|:--|:--|
-| `build` | Primary | (none — sees all 162 skills) | No | Default BUILD agent. Tools: bash, read, write, edit, glob, grep, webfetch, task, skill, todowrite |
-| `plan` | Primary | (none — sees all 162 skills) | No | Default PLAN agent. Read-only by design. |
-| `data-platform` | Subagent | 16 skills (dlt, dagster, baml, cognee, ccc, motherduck, lancedb, cocoindex, duckdb, ducklake, dlthub, ibis, marimo, langfuse, mlflow, centralized-registry) | Yes (`subagent_type: data-platform`) | Celtic education data platform (DLT + BAML + Dagster + CocoIndex + MotherDuck) |
-| `infrastructure` | Subagent | 16 skills (komodo, pangolin, pulumi, dagger, dagger-pipelines, secrets-management, cloudflare, ccc, dlthub, cocoindex, langfuse, mlflow, risingwave, olake, effect-ts, centralized-registry) | Yes (`subagent_type: infrastructure`) | 94-stack infrastructure mesh (Komodo + Pangolin + Locket + Infisical) |
-| `agent-platform` | Subagent | 24 skills (baml, litellm, agent-observability, agent-memory-systems, langfuse, mlflow, ragas, cognee, graphiti-core, lancedb, falkordb, memgraph, unsloth, huggingface, agno, google-adk, dignified-python, pydantic, ccc, dlthub, dagster, duckdb, cocoindex, centralized-registry) | Yes (`subagent_type: agent-platform`) | AI/ML services (agents, OCR, fine-tuning, BAML, LLM routing) |
-| `frontend-apps` | Subagent | 21 skills (tanstack-start, copilotkit, hono, convex, better-auth, baml, dagster, dlt, agentic-frontend-frameworks, babylonjs, orpc, effect-ts, cloudflare, ag-ui, marimo, dignified-python, pydantic, ccc, langfuse, cocoindex, centralized-registry) | Yes (`subagent_type: frontend-apps`) | Multi-persona portfolio + Tuatha MMO (Convex + Hono + TanStack + BetterAuth + Babylon.js) |
-| `research` | Subagent | 12 skills (browserbase, firecrawl, ccc, cognee, agent-observability, change-detection, crawl4ai, langfuse, mlflow, baml, cocoindex, centralized-registry) | Yes (`subagent_type: research`) | Browser-driven autonomous investigation (BrowserBase + Firecrawl + Cognee) |
-| `dev-env-demo` | Subagent | 8 tools | Yes | Dev-env demo agent |
-| `orchestrator` | Subagent | (none) | Yes | End-to-end BIEP orchestrator |
-| `deep-cuts` | Subagent | (none) | Yes | Structural analyser |
-| `notebooks` | Subagent | 5 | Yes | Marimo authoring |
-| `baml` | Subagent | 4 | Yes | BAML schema authoring |
-| `dagster` | Subagent | 6 | Yes | Dagster asset authoring |
-| `mise` | Subagent | 8 | Yes | mise.toml task authoring |
-| `proposal-author` | Subagent | 3 | Yes | OpenSpec change authoring |
+| `coordinator` | Primary (`agy`) | All skills in `.agents/skills/` | No | Default Antigravity coordinator / Paseo `agy acp` session owner |
+| `research` | Read-only subagent | ccc, cognee, firecrawl, agent-observability, change-detection | Yes | Sandboxed codebase & documentation research |
+| `browser` | Chrome DevTools subagent | chrome-devtools, browser-tools, ag-ui | Yes | Live web UI testing and Chrome DevTools automation |
+| `data-platform` | `self` subagent | dlt, dagster, baml, cognee, ccc, motherduck, lancedb, cocoindex, duckdb, ducklake, dlthub, ibis, marimo | Yes | Celtic education data platform (DLT + BAML + Dagster + CocoIndex + MotherDuck) |
+| `infrastructure` | `self` subagent | komodo, pangolin, pangolin-cli, pangolin-ai-gateway, secrets-management, paseo, cloudflare | Yes | Infrastructure mesh (Komodo + Pangolin + Locket + Infisical + Paseo) |
+| `agent-platform` | `self` subagent | antigravity-sdk, paseo, google-adk, baml, litellm, agent-observability, agent-memory-systems, unsloth, pydantic, agno | Yes | AI/ML services (Gemini 4, Gemma 4, ADK 2.16+, Paseo ACP, BAML, LLM routing) |
+| `frontend-apps` | `self` subagent | tanstack-start, copilotkit, hono, convex, better-auth, agentic-frontend-frameworks, ag-ui, marimo | Yes | Consolidated `cianfhoghlaim-nua` web app + Tuatha MMO |
 
 **Key invariants:**
 
-- **Primary agents (`build`, `plan`) keep no `skill_filter`** —
-  they need the full 162-skill surface to act as escape hatches
-  when a subagent's scoped skills turn out to be insufficient.
-- **Subagent `skill_filter` is opt-in** — a subagent without a
-  `skill_filter` falls back to the unfiltered default (all 162
-  skills), which preserves the legacy behaviour.
-- **Subagent `prompt` is required** — the skill_filter is paired
-  with a one-line role prompt that names the quadrant and its
-  primary tools.
-- **The 5 functional subagents are dispatched via the `task` tool**
-  with `subagent_type` set to one of `data-platform`,
-  `infrastructure`, `agent-platform`, `frontend-apps`, or
-  `research`. The `general` and
-  `explore` subagent types are reserved for OpenCode's own
-  background work.
+- **Instruction hierarchy**: Root `GEMINI.md` defines repository-wide architecture, model registry rules (`cianfhoghlaim.model_registry`), and directory ownership; `.agents/skills/*/SKILL.md` provides on-demand domain capabilities.
+- **Parallel isolation via Paseo**: External parallel tasks run via `paseo run --agent agy --worktree <branch>` (`https://paseo.cianfhoghlaim.ie`, `:6767`), spawning `/usr/local/bin/agy acp` in isolated Git worktrees.
 
 ### 8.2 The 13-agent model-layer registry (`agents/meaisinfhoghlaim/`)
 
 The Python-side agent inventory lives in
 `agents/meaisinfhoghlaim/agents/__init__.py` as a tuple
-constant. The 4 functional subagents in `opencode.json` dispatch
-to these modules via their prompts.
+constant, paired with `agents/antigravity_sdk/` for programmatic `google.antigravity` and Paseo dispatch.
 
 ```python
 # From agents/meaisinfhoghlaim/agents/__init__.py
@@ -468,15 +446,13 @@ MODEL_LAYER_AGENTS: tuple[str, ...] = (
 
 **Add a new model-layer agent** by (1) creating the new
 `<name>_agent.py` module, (2) appending the new name to
-`MODEL_LAYER_AGENTS` in `__init__.py`, and (3) if the agent
-needs new skills, adding them to the relevant `skill_filter`
-in `opencode.json`.
+`MODEL_LAYER_AGENTS` in `__init__.py`, and (3) documenting any new skills under `.agents/skills/`.
 
-### 8.3 The 15 MCP servers (`opencode.json` → `mcp`)
+### 8.3 The MCP servers (`.gemini/mcp_config.template.json`)
 
-See §3 for the full inventory. The 15 servers are:
+See §3 for the full inventory:
 
-**Always-on (9 — the canonical inventory):**
+**Core MCP servers:**
 
 1. `cocoindex-code` (semantic code search, 9 tools)
 2. `cognee` (knowledge graph over docs, 10 tools)
@@ -488,63 +464,30 @@ See §3 for the full inventory. The 15 servers are:
 8. `motherduck` (DuckDB / MotherDuck analytics, 8 tools)
 9. `infisical` (secrets management, 10 tools)
 
-**Conditionally enabled (6 — added by recent changes):**
+**Domain & workspace MCP servers:**
 
 10. `dlt-workspace-mcp` (DLT workspace operations)
-11. `hermes` (the multi-channel agent gateway)
+11. `paseo-acp` (Paseo `:6767` ACP session & worktree bridge)
 12. `agent-registry` (the 12-agent fleet registry)
-13. `agents-md` (AGENTS.md file registry)
+13. `agents-md` (GEMINI.md / AGENTS.md file registry)
 14. `apple-photos` (Apple Photos ingestion)
 15. `huggingface` (HuggingFace Hub operations)
 
-**Add a new MCP server** by appending an entry to `mcp` in
-`opencode.json` with `command` (the stdio entrypoint),
-optional `enabled: true` (default), and any required
-`env` (use the `infisical://dev-baile/<svc>/<key>` Locket-canonical
-form via the Locket sidecar, not raw values). Then add a 1-line
-row to the §3 table and bump the totals.
+**Add a new MCP server** by appending an entry to `mcpServers` in
+`.gemini/mcp_config.template.json` with `command` (the stdio entrypoint)
+and any required `env` hydrated via Infisical (`dev-baile`). Then add a 1-line
+row to the §3 table.
 
 ### 8.4 Registry health checks
 
 ```bash
-# 15 agents, 15 MCPs
-python3 -c "import json; cfg=json.load(open('opencode.json')); \
-print('MCPs:', len(cfg['mcp']), 'Agents:', len(cfg['agent']))"
-# Expected: MCPs: 15  Agents: 15
+# Validate MCP config template JSON + skills linter + skill references
+python3 -c "import json; cfg=json.load(open('.gemini/mcp_config.template.json')); print('MCPs:', len(cfg.get('mcpServers', cfg)))"
+bash scripts/lint_skills.sh
+python3 scripts/validate_skill_references.py
 
-# 5-layer sync health (knowledge-sync-loop, per 2026-08-15-knowledge-sync-loop-v1)
-# Layers: paths / ccc / cognee / skills / mcp
-# Orchestrator: mise run sync:all (writes stedding/sync-reports/all-{date}.md)
+# 5-layer sync health (knowledge-sync-loop)
 mise run sync:all
-# The deployment control panel (notebooks/00_control_panel.py)
-# consumes the per-layer reports.
-
-# Per-subagent skill counts
-python3 -c "import json; cfg=json.load(open('opencode.json')); \
-print({k: len(v.get('skill_filter', [])) \
-       for k, v in cfg['agent'].items()})"
-# Expected: build=0, plan=0, data-platform=16, infrastructure=16,
-#           agent-platform=24, frontend-apps=21, research=12
-
-# 13 model-layer agents
-python3 -c "
-import ast
-with open('agents/meaisinfhoghlaim/agents/__init__.py') as f:
-    tree = ast.parse(f.read())
-for node in ast.walk(tree):
-    if isinstance(node, ast.AnnAssign) \
-       and getattr(node.target, 'id', None) == 'MODEL_LAYER_AGENTS':
-        print('MODEL_LAYER_AGENTS has', len(node.value.elts), 'entries')
-"
-# Expected: 13 entries
-
-# 7 cognee graph model files
-ls cianfhoghlaim/cognify/cognee_integration/graph_models/*.py 2>/dev/null | wc -l
-# Expected: 7 (verify path exists; if not, the graph model files may still be at the legacy location)
-
-# CCC index age (CI gate)
-bun run validate-ccc-freshness
-# Exits 1 if >7d old on main / >24h on feature branches
 ```
 
 ### 8.5 Centralized registries (NEW 2026-08-15)
@@ -630,8 +573,8 @@ subagents were rewritten to align with the new tree.
 
 ### 9.2 Subagent migration map
 
-The 5 former quadrant subagents were replaced with **4 functional
-subagents + 1 research subagent** in `opencode.json`:
+The 5 former quadrant subagents were consolidated into **4 functional
+subagent domains + 1 research subagent** under `GEMINI.md` / Antigravity (`agy`):
 
 | Old subagent (pre-2026-06-28) | New subagent | Skill count | Routes to |
 |:--|:--|--:|:--|

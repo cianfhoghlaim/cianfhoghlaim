@@ -106,7 +106,7 @@ The cognition pipeline transforms scattered `.md` documentation into a queryable
 
 ## Agent Access
 
-All components are accessible to agents via MCP servers in `opencode.json`:
+All components are accessible to agents via MCP servers in `.gemini/mcp_config.template.json`:
 
 | Agent tool | Backend | MCP server |
 |:--|:--|:--|

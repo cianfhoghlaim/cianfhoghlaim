@@ -7,12 +7,16 @@ from __future__ import annotations
 
 import dlt
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 
 @dlt.source(name="uog_students_union")
 def uog_students_union_source(
     base_url: str = "https://www.universityofgalway.ie/students-union/",
+    destination: DestinationChoice = "local",
 ):
     """Yield one DLT resource per USU page."""
+    get_destination(destination)
 
     @dlt.resource(name="students_union", write_disposition="replace")
     def students_union():

@@ -5,18 +5,26 @@
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
+    "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "lint": "echo ok"
+    "lint": "biome check --formatter-enabled=false --diagnostic-level=error ."
   },
   "dependencies": {
-    "@ag-ui/client": "^0.0.58",
-    "@copilotkit/react-core": "^1.69.2",
-    "@copilotkit/runtime-client-gql": "^1.69.2",
-    "@tanstack/ai": "^0.1.0",
-    "@tanstack/db": "^0.1.0",
-    "@tanstack/react-form": "^1.0.0"
+    "@ag-ui/client": "^1.0.5",
+    "@ag-ui/core": "^1.0.5",
+    "@ag-ui/encoder": "^1.0.5",
+    "@copilotkit/react-core": "^1.69.3",
+    "@copilotkit/runtime-client-gql": "^1.69.3",
+    "@tanstack/ai": "^1.11.0",
+    "@tanstack/ai-react": "^1.3.0",
+    "@tanstack/db": "^1.0.0-rc.1.7",
+    "@tanstack/react-db": "^1.0.0-rc.1.7",
+    "@tanstack/react-form": "^1.33.6",
+    "@tanstack/react-query": "^5.108.0",
+    "@tanstack/react-table": "^9.3.0"
   },
   "devDependencies": {
+    "@types/react": "^19.0.0",
     "typescript": "^5.8.3"
   },
   "peerDependencies": {

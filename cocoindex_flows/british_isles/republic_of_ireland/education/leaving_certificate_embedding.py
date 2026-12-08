@@ -9,7 +9,8 @@ SPEC = BIEducationFlowSpec(
     subnation_slug="ie",
     phase="upper_secondary",
     language="en",
-    description="ROI NCCA/SEC Leaving Certificate (EN/GA)",
+    description="ROI NCCA/SEC Leaving Certificate & Transition Year (EN/GA)",
+    subdir_filter="leaving_certificate",
 )
 app = build_bi_education_app(SPEC)
 ie_leaving_certificate_embedding = app

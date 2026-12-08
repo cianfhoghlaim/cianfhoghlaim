@@ -6,7 +6,7 @@
   "main": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "echo ok"
+    "lint": "biome check --formatter-enabled=false --diagnostic-level=error ."
   },
   "devDependencies": {
     "typescript": "^5.8.3"

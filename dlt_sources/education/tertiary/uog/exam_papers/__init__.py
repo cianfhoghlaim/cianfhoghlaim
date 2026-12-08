@@ -16,13 +16,17 @@ from __future__ import annotations
 
 import dlt
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 
 @dlt.source(name="uog_exam_papers")
 def uog_exam_papers_source(
     base_url: str = "https://www.universityofgalway.ie/exams/",
     use_local_scrapes: bool = False,
+    destination: DestinationChoice = "local",
 ):
     """Yield one DLT resource per UoG exam paper."""
+    get_destination(destination)
     if use_local_scrapes:
         base = "stedding/ingest_queue/education/tertiary/uog/exam_papers"
     else:

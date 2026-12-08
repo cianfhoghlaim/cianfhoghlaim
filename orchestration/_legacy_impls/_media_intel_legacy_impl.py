@@ -30,10 +30,10 @@ from dagster import (
     AssetCheckSeverity,
     AssetExecutionContext,
     Definitions,
+    ScheduleDefinition,
     asset,
     asset_check,
     define_asset_job,
-    schedule,
 )
 
 # ============================================================================
@@ -770,7 +770,8 @@ media_intel_job = define_asset_job(
 )
 
 
-media_intel_daily = schedule(
+media_intel_daily = ScheduleDefinition(
+    name="media_intel_daily",
     cron_schedule="0 2 * * *",  # 02:00 UTC daily
     job=media_intel_job,
     execution_timezone="UTC",

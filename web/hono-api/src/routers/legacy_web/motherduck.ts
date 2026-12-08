@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { publicProcedure, protectedProcedure, o } from "../index";
+import { z } from "zod/v4";
+import { protectedProcedure } from "../../legacy_web/index";
 
 const MD_API = "https://api.motherduck.com";
 
@@ -22,14 +22,21 @@ async function mdFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const motherduckRouter = o.router({
+export const motherduckRouter = {
   embedSession: protectedProcedure
+    .route({
+      method: "POST",
+      path: "/motherduck/embed-session",
+      summary: "Mint an authenticated MotherDuck Dive embed session token",
+      tags: ["MotherDuck"],
+    })
     .input(
       z.object({
         username: z.string().default("cianfhoghlaim_service_user"),
         sessionHint: z.string().optional(),
       }),
     )
+    .output(z.object({ session: z.string() }))
     .handler(async ({ input }) => {
       const diveId = process.env.MOTHERDUCK_DIVE_ID;
       if (!diveId) throw new Error("MOTHERDUCK_DIVE_ID not configured");
@@ -40,4 +47,4 @@ export const motherduckRouter = o.router({
         body: JSON.stringify(body),
       });
     }),
-});
+};

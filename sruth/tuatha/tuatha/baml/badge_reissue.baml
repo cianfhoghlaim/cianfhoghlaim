@@ -16,15 +16,9 @@
 //
 // Routes through `MODEL_REGISTRY.resolve("text_llm", "subject_agent")`.
 // Cost-floor model — the re-issuance is a deterministic ID rewrite,
-// not an extraction; we deliberately use the gpt_4o_mini client
+// not an extraction; we deliberately use the subject_agent client
 // (the canonical non-critical-path fallback).
 
-client<llm> subject_agent {
-  provider "openai-generic"
-  base_url env.LITELLM_URL
-  api_key  env.LITELLM_API_KEY
-  model_name env.TEXT_MODEL_SUBJECT_AGENT
-}
 
 // ── Schema ────────────────────────────────────────────────────────────
 // The Badge class mirrors `tuatha.badges.schema.SkillTreeBadge` (the

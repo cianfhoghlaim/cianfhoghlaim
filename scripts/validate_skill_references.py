@@ -29,6 +29,9 @@ def is_checkable_path(token: str) -> bool:
     # - All-uppercase tokens (env var names, acronyms)
     if token.startswith("http"):
         return False
+    # Skip ephemeral / user-scaffolded / build-generated workspace paths
+    if token.startswith(("node_modules/", ".dlt/", ".schema/")) or ".gen." in token:
+        return False
     if "/" not in token and "\\" not in token:
         return False
     if token.isupper():
@@ -67,7 +70,11 @@ def main() -> int:
             total_refs += 1
             skill_refs += 1
             candidate = REPO_ROOT / token
-            if candidate.exists():
+            if (
+                candidate.exists()
+                or (skill_md.parent / token).exists()
+                or (SKILLS_DIR / token).exists()
+            ):
                 total_ok += 1
                 continue
             # Also check the basename only (some skills reference files

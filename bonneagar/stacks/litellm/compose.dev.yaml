@@ -45,16 +45,14 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-lakekeeper}:${POSTGRES_PASSWORD:?must be set}@lakehouse-postgres:5432/litellm
       LITELLM_DATABASE_URL: postgresql://${POSTGRES_USER:-lakekeeper}:${POSTGRES_PASSWORD:?must be set}@lakehouse-postgres:5432/litellm
       STORE_MODEL_IN_DB: "True"
-      # Stub out cloud-provider keys in dev
+      # Stub out cloud-provider + local Unsloth Studio keys in dev
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      Z_AI_API_KEY: ${Z_AI_API_KEY:-}
-      ZAI_API_KEY: ${ZAI_API_KEY:-}
-      OPENCODE_GO_API_KEY: ${OPENCODE_GO_API_KEY:-}
-      OPENCODE_GO_API_KEY_0: ${OPENCODE_GO_API_KEY_0:-}
-      OPENCODE_GO_API_KEY_1: ${OPENCODE_GO_API_KEY_1:-}
-      OPENCODE_GO_API_KEY_2: ${OPENCODE_GO_API_KEY_2:-}
+      GEMINI_STRONG_MODEL: ${GEMINI_STRONG_MODEL:-gemini-2.5-pro}
+      GEMINI_PRIMARY_MODEL: ${GEMINI_PRIMARY_MODEL:-gemini-3.5-flash}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-us-central1}
+      UNSLOTH_BASE_URL: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      UNSLOTH_API_KEY: ${UNSLOTH_API_KEY:-sk-unsloth-local}
       HF_TOKEN: ${HF_TOKEN:-}
       LANGFUSE_HOST: ${LANGFUSE_HOST:-}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}

@@ -65,32 +65,74 @@ def _dedupe_merge(base: dg.Definitions, extra: dg.Definitions) -> dg.Definitions
 
 _DEFS_LOADED_VIA = "unknown"
 _DEFS_AVAILABLE = False
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 try:
-    from orchestration import defs as _defs_pkg
-    defs = dg.load_defs(defs_root=_defs_pkg)
+    if hasattr(dg, "load_from_defs_folder"):
+        defs = dg.load_from_defs_folder(path_within_project=Path(__file__).resolve().parent)
+        _DEFS_LOADED_VIA = "dg.load_from_defs_folder (Dagster 1.13+ canonical)"
+    else:
+        from orchestration import defs as _defs_pkg
+
+        defs = dg.load_defs(defs_root=_defs_pkg)
+        _DEFS_LOADED_VIA = "dg.load_defs (legacy fallback)"
     _DEFS_AVAILABLE = True
-    _DEFS_LOADED_VIA = "dg.load_defs (Dagster 1.13+ canonical)"
 except Exception as _exc:
-    logger.warning("dg.load_defs_failed", error=str(_exc))
+    logger.warning("dg.load_from_defs_folder_failed", error=str(_exc))
     from orchestration._defs_walker import load_defs_via_walker
+
     defs = load_defs_via_walker(defs_root=Path(__file__).parent / "defs")
     _DEFS_AVAILABLE = True
     _DEFS_LOADED_VIA = f"walker_fallback ({_exc})"
 
 try:
+    from dagster.components.core.component_tree import ComponentTree
     from orchestration import pipelines as _pipelines_pkg
-    _pipe_defs = dg.load_defs(defs_root=_pipelines_pkg)
+
+    _pipe_defs = ComponentTree(
+        defs_module=_pipelines_pkg,
+        project_root=_PROJECT_ROOT,
+    ).build_defs()
     defs = _dedupe_merge(defs, _pipe_defs)
     _DEFS_LOADED_VIA = f"{_DEFS_LOADED_VIA} + pipelines"
 except Exception as _exc:
-    logger.warning("dg.load_defs_pipelines_partial", error=str(_exc))
+    logger.warning("dg.load_pipelines_partial", error=str(_exc))
 
 try:
-    from dagster_dlt import DagsterDltResource
-    defs = _dedupe_merge(defs, dg.Definitions(resources={"dlt": DagsterDltResource()}))
+    from orchestration.resources import all_resources
+
+    defs = _dedupe_merge(defs, dg.Definitions(resources=dict(all_resources)))
 except Exception as _exc:
-    logger.warning("dagster_dlt_resource_failed", error=str(_exc))
+    logger.warning("all_resources_bind_failed", error=str(_exc))
+    try:
+        from dagster_dlt import DagsterDltResource
+
+        defs = _dedupe_merge(defs, dg.Definitions(resources={"dlt": DagsterDltResource()}))
+    except Exception as _dlt_exc:
+        logger.warning("dagster_dlt_resource_failed", error=str(_dlt_exc))
+
+try:
+    import orchestration.sensors as _sensors_pkg
+
+    _sensor_objs = [
+        getattr(_sensors_pkg, _name)
+        for _name in getattr(_sensors_pkg, "__all__", [])
+        if isinstance(getattr(_sensors_pkg, _name, None), dg.SensorDefinition)
+    ]
+    _sensor_jobs = [
+        getattr(_sensors_pkg, _name)
+        for _name in getattr(_sensors_pkg, "__all__", [])
+        if not isinstance(getattr(_sensors_pkg, _name, None), dg.SensorDefinition)
+        and hasattr(getattr(_sensors_pkg, _name, None), "name")
+        and _name.endswith("_job")
+    ]
+    if _sensor_objs or _sensor_jobs:
+        defs = _dedupe_merge(
+            defs,
+            dg.Definitions(sensors=_sensor_objs, jobs=_sensor_jobs),
+        )
+except Exception as _exc:
+    logger.warning("sensors_load_failed", error=str(_exc))
 
 # Tier-1 Active vs Tier-2 Paused British Isles Schedules
 tier1_english_job = dg.define_asset_job(
@@ -133,6 +175,23 @@ biep_tier_schedules = dg.Definitions(
     ],
 )
 defs = _dedupe_merge(defs, biep_tier_schedules)
+
+try:
+    from orchestration import sensors as _sensors_pkg
+
+    _sensor_objs = [
+        getattr(_sensors_pkg, name)
+        for name in getattr(_sensors_pkg, "__all__", [])
+        if isinstance(getattr(_sensors_pkg, name, None), dg.SensorDefinition)
+    ]
+    _sensor_jobs = [
+        getattr(_sensors_pkg, name)
+        for name in getattr(_sensors_pkg, "__all__", [])
+        if hasattr(getattr(_sensors_pkg, name, None), "selection") or isinstance(getattr(_sensors_pkg, name, None), dg.JobDefinition)
+    ]
+    defs = _dedupe_merge(defs, dg.Definitions(sensors=_sensor_objs, jobs=_sensor_jobs))
+except Exception as _exc:
+    logger.warning("sensors_registration_warning", error=str(_exc))
 
 try:
     from orchestration.automation.sync_schedules import sync_schedules

@@ -31,7 +31,7 @@ right one for the task.
 |:--|:--|:--|
 | Bulk extraction from a single URL into markdown/JSON (Python pipeline) | **Crawl4AI REST** | `crawl4ai` |
 | Bulk extraction from many URLs (deep crawl) | **Crawl4AI REST** (BFS/DFS) | `crawl4ai` |
-| MCP-native bulk extraction (MCP client / OpenCode agent) | **Crawl4AI MCP** (v0.9.x) | n/a — `mcp:smoke:crawl4ai` |
+| MCP-native bulk extraction (MCP client / Google Antigravity (agy) agent) | **Crawl4AI MCP** (v0.9.x) | n/a — `mcp:smoke:crawl4ai` |
 | Agent-driven research + structured extraction | **Firecrawl** (MCP) or **CLI** | `firecrawl` / `firecrawl-cli` |
 | Cloud-based anti-bot + JS-rendered scraping | **Firecrawl** (MCP) | `firecrawl` |
 | Local Chromium / Firefox via Playwright | **Playwright** (via the `browser` stack) | `browser` |

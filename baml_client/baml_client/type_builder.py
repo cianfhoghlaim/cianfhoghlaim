@@ -20,13 +20,13 @@ from .globals import DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIM
 class TypeBuilder(type_builder.TypeBuilder):
     def __init__(self):
         super().__init__(classes=set(
-          ["ALevelAreaTopic","ALevelBilingualText","ALevelCrossSubjectTopics","ALevelExamPaper","ALevelGradeDescriptor","ALevelLearningOutcome","ALevelMarkAllocation","ALevelMarkingScheme","ALevelModule","ALevelQuestion","ALevelQuestionSection","ALevelSubjectPDFLink","ALevelSyllabusDiagram","ALevelSyllabusSpec","AQAExamPaper","AQAMarkingScheme","AQAQualSpec","AcademicHistorySnapshot","AcademicModuleDescriptor","AccountingMarkingScheme","AccountingSubjectDiscriminator","AdaptiveAssessment","AdaptiveQuestion","AdjacentContext","AdjectiveComparison","Advisor","AimsExpectations","AistearDocument","AistearFramework","AistearLearningGoal","AistearLearningGoalSimple","AistearPrinciple","AistearPrincipleSimple","AlgorithmComplexity","AnamParticle","AnimationMediaDescriptor","AnimationNarrativeBeat","AnimationPalette","AnimationPowerEvent","AnimationProvenance","AnimationTransferability","AnimationVfxVocabulary","AnimationVisualGrammar","AnnotatedLearningGraph","ApiChange","ApplicationTimeline","AppliedMathsMarkingScheme","AppliedMathsSubjectDiscriminator","Apprenticeship","AreaRanking","ArmourOfClochur","ArtMarkingScheme","ArtSubjectDiscriminator","ArtworkAnalysis","AssessmentBreakdown","AssessmentComponent","AssessmentComponentRubric","AssessmentComponentStrand","AssessmentCriteria","AssessmentInfo","AssessmentObjective","AssessmentQuestion","AssessmentStructure","AssetPrompt","AssignmentBrief","Author","AuthorArchiveBoundingBox","AvatarElement","Award","BailoModel","BendingSubdiscipline","BilingualPlaceTerm","BilingualText","BilingualTextIsles","BilingualTextRootPdf","BioProcess","BiologyLearningOutcome","BiologySyllabus","BlogPostMetadata","BoundingBox","Breakdown","BridgeEdge","BritishArmyDoctrinePublication","BritishIslesCurriculumProvenance","BusinessMarkingScheme","BusinessSubjectDiscriminator","CBATask","CCEAMarkingScheme","CCEASyllabusSpec","CSLearningGraph","CaliforniaOChoice","CaliforniaOCourse","CaliforniaOGradeProfile","CandidatePDF","CanuintLocation","CanuintRecording","CanuintSpeaker","CanuintTranscription","CaseParty","CellEquivalent","CelticAssetRecord","CelticContent","CelticCurriculumComparison","CelticCurriculumSpec","CelticExample","CelticForm","CelticGrammarPattern","CelticLearningOutcome","CelticMorphologySpec","CelticNamedEntity","CelticTerm","CelticWord","CertGuidance","CertificationCitation","ChangeEvent","CharacterRelationship","ChariotOfSidrach","ChemSubjectDiscriminator","ChemistryInvestigationReport","ChemistryLearningGraph","ChemistryLearningOutcome","ChemistryMarkingScheme","ChemistrySyllabus","CircularExtraction","CircularReference","CitedUrl","ClassifiedFolkloreRecord","Coefficient","ColorInfo","ComicParticleFrame","CommonIrishError","ComparativeStudyLens","CompetencyLink","CompositePilotDossier","ComputerScienceLearningOutcome","ComputerScienceMarkingScheme","ComputerScienceSyllabus","ConceptChain","CondensedPage","ContactInfo","CookingSpitOfInnisCera","CourseDescriptor","CoursePointsPrediction","CourseworkArtifactExtraction","CourtFee","CourtForm","CourtRule","CoverageCell","CoverageMatrix","CrimeStatistics","CrossJurisdictionBridge","CrossJurisdictionEquivalency","CrossNationComparison","CrossNationCurriculumSpec","CrossNationLearningOutcome","CrossNationLearningOutcomeIsles","CrossNationalUkrainianAssessment","CsSubjectDiscriminator","CultureHeritageClaim","CultureTopicProfile","CurriculumComparison","CurriculumDesigned","CurriculumExtraction","CurriculumJourney","CurriculumMapping","CurriculumSection","CurriculumSpecIsles","CurriculumSpecStrand","CurriculumStrand","CurriculumTopic","CurriculumUnit","CyberChefRecipe","DamagesEstimate","Density","DerivationClass","DeveloperProfile","DiagramCoordinate","DiagramEdge","DiagramNode","DiagramPayload","DialectAnalysis","DialectIndicator","DialectSimilarity","DialectVariant","DialogueLine","DisagreementVariant","DocSkillTag","DocumentMetadata","DocumentStructure","Donation","DuchasBoundingBox","DuchasFolkloreReference","DuchasLocation","DuchasManuscriptItem","DuchasManuscriptRecord","DuchasManuscriptVolume","DuchasPerson","DuchasPersonName","DuchasPersonNameExtraction","DuchasPhotograph","DuchasSchool","DuchasSchoolsItem","DuchasSchoolsPart","DuchasSchoolsTopic","DuchasSchoolsVolume","DuchasTranscription","DuchasTranscriptionLine","DuchasXMLRecord","EdexcelQualSpec","Education","EducationEntry","EducationalTerm","EiraicTitle","EiraicTreasures","Element","EmailClassificationResult","EmailThread","EngSubjectDiscriminator","EnglandAssessmentObjectiveWeighting","EnglandCanonicalQualSpec","EnglandEducationDocument","EnglandKS2SATsAssessmentPaper","EnglandKS3CurriculumSpec","EnglandKS3TopicStrand","EnglandLawDocument","EnglandMedicineDocument","EnglandPrimaryCurriculumSpec","EnglandProgrammeOfStudyDomain","EnglishLearningGraph","EnglishLearningOutcome","EnglishMarkingScheme","EnglishSyllabus","EnhancedLearningOutcome","EnsembleConsensus","EnsemblePathOutput","EquivalencyCell","EquivalencyGraph","EvidenceCitation","EvidenceLink","ExamAssessmentComponent","ExamPaperIsles","ExamPaperStrand","ExamQuestion","ExamQuestionIsles","ExamQuestionStrand","ExamSectionIsles","ExamSectionStrand","ExamStatistics","ExaminerCommentary","ExaminerReport","Example","ExitCardQuestion","ExitCardSet","Experience","ExtractedCurriculumDocument","ExtractedEntity","ExtractedRelationship","ExtractionBudget","FIBOConfig","FIBOSyllabusDiagram","FOIARequest","FadaError","FeatherOfBirdOfCrannog","FestivalEntity","FolkloreElement","ForceDiagram","FormulaRecord","Foundation","FrenchMarkingScheme","FrenchSubjectDiscriminator","Funder","GCSEAreaTopic","GCSEAssessmentObjective","GCSEBilingualText","GCSECrossSubjectTopics","GCSEExamPaper","GCSEMarkingScheme","GCSEPerQuestionScheme","GCSEQuestion","GCSEQuestionSection","GCSESubjectPDFLink","GCSESyllabusDiagram","GCSESyllabusSpec","GaeilgeLearningGraph","GaeilgeLearningOutcome","GaeilgeMarkingScheme","GaeilgeSyllabus","GaelSubjectDiscriminator","GafferRelationship","GameGenre","GameItem","GameLocation","GameProject","GameTechnology","GameplayMediaDescriptor","GameplayNarrativeBeat","GameplayPalette","GameplayPowerEvent","GameplayProvenance","GameplayTransferability","GameplayVfxVocabulary","GameplayVisualGrammar","GardaVetting","GbaMagicSystem","GeminiDeepResearchReport","GenerationSpec","GeoDistribution","GeoLocation","GeoPoint","GeoSubjectDiscriminator","GeographicUnit","GeographyLearningGraph","GeographyLearningOutcome","GeographyMarkingScheme","GeographySyllabus","GlossaryEntry","GlossaryReference","GradeBoundary","GradeLevel","GradingScale","GrammarError","GrammarPattern","GrammarProgress","GrammarTopic","GroundedElement","GuernseyAssessmentObjective","GuernseyEducationDocument","GuernseyLawDocument","GuernseySyllabusSpec","GuernseyTopic","HHTLocation","HHTTranscription","HadesBoon","HandwritingExtraction","HandwrittenEquation","HeaderElement","HeiferSkinOfDobar","HiddenHeritagesTale","HistoricalAssociation","HistoryMarkingScheme","HistorySubjectDiscriminator","HybridProfile","IDFPressRelease","IDFWhitePaper","IEBiologyMarkingScheme","IEBiologyQuestionScheme","IEJCCBASpec","IEJCCurriculumSyllabus","IEJCExamPaper","IEJCExamQuestion","IEJCFeatureOfQuality","IEJCLearningOutcome","IEJCShortCourseSpec","IEPrimaryCurriculumSpec","IEPrimaryLearningOutcome","IPCOReport","IPTDecision","ISCReport","ITTerm","IdentityDocument","ImageAssetMetadata","ImagePromptSpec","InformantDetails","IntelligenceCybersecurityDossier","InvestigationSectionMark","InvestigatoryPowersBillEvidence","IrishAdjectiveGrammar","IrishContentQuality","IrishCopulaPattern","IrishCourtJudgment","IrishGrammar","IrishNounGrammar","IrishStatuteReference","IrishVerbGrammar","IsleOfManAssessmentObjective","IsleOfManEducationDocument","IsleOfManLawDocument","IsleOfManSyllabusSpec","IsleOfManTopic","IterationStep","JCBilingualText","JCCBADescriptor","JCStrandRecord","JCSubjectPDFLink","JCSubjectSpecification","JDPDoctrinePublication","JSPDoctrinePublication","JcCurriculumStrand","JcLearningOutcome","JcRubricDescriptor","JerseyAssessmentObjective","JerseyEducationDocument","JerseyLawDocument","JerseySyllabusSpec","JerseyTopic","JsonSchema","Judgement","JudgmentReference","JuniorCycleExamPaper","JuniorCycleLearningOutcome","JuniorCycleQuestion","JuniorCycleQuestionSection","JuniorCycleShortCourse","JuniorCycleSubjectSpec","JuniorCycleWellbeingStatement","JurisdictionOverride","JurisdictionPair","KnowledgeTriple","L2LPOutcome","LCBilingualText","LCCircularDepartment","LCCircularToSyllabusLink","LCCrossLinguisticConcept","LCDiagramRegion","LCEducationCircular","LCEnglishEquivalent","LCExamPaper","LCGaelicTopic","LCGradeDescriptor","LCLearningOutcome","LCMarkAllocation","LCMarkingScheme","LCModule","LCModuleTopic","LCQuestion","LCQuestionSection","LCSubjectPDFLink","LCSyllabus","LCSyllabusDiagram","LCSyllabusDocument","LCTopicExtraction","LayoutFingerprint","LeabharlannDoc","LearnerMasteryRecord","LearningGraph","LearningGraphCell","LearningGraphColumn","LearningGraphCrossReference","LearningGraphPrerequisite","LearningGraphRow","LearningOutcome","LecturerInfo","LegalAidForm","LegalAidPage","LegalCaseProfile","LegalTerm","LineageTrace","LinkedInEducation","LinkedInExperience","LinkedInProfile","LocationFeature","LogainmCoordinates","LogainmDuchasLink","LogainmPlace","LogainmSearchResult","LowConfidenceSection","METPressRelease","MODPressRelease","MarkingAnnotation","MarkingBandDescriptor","MarkingCriteria","MarkingCriterion","MarkingLevel","MarkingPointStrand","MarkingSchemeDiff","MarkingSchemeShared","MarkingSchemeStrand","MarkingSchemeSummary","MarkingSection","MathSubjectDiscriminator","MathematicsMarkingScheme","MathsLearningGraph","MathsLearningOutcome","MathsSyllabus","MatriculationAudit","MatriculationRequirement","MediaDescriptor","MediaPowerDescriptor","MediaPowerProvenance","MediaVisualGrammar","MedicalCaseProfile","Metric","ModelComparisonResult","ModelResult","ModuleDescriptor","MoleculeDiagram","MorphologicalFeature","MotifAnalysis","MotifOccurrence","MusicMarkingScheme","MusicProducerProfile","MusicProfile","MusicRelease","MusicSubjectDiscriminator","MusicTrack","MutationTriggerPattern","MythologicalCharacter","MythologicalLocation","MythologicalStory","NCCAKeyCompetencyRootPdf","NCCAPolicyCriteria","NCCEComputingLessonPlan","NCSCConfigStatus","NIGaeloideachasSpec","NIJusticePublication","NIKS3SubjectSpec","NIPrimaryCurriculumSpec","NIPrimaryStrandOutcome","NIUlsterScotsCurriculumResource","NPC","NPCDialogue","NPCGreeting","Naionra","NameVariant","NarrativeBeat","NarrativeContext","NationComparison","NiPoliticalAccountabilityDossier","NonlinearSystemRecord","NorthernIrelandEducationDocument","NorthernIrelandExamPaper","NorthernIrelandLawDocument","NorthernIrelandMedicineDocument","NorthernIrelandQuestion","NorthernIrelandSection","Notebook","NounDeclension","NpcDialogue","NpcDialogueExchange","NumericalMethodRecord","OCRBackendV4","OCRModelV4","OCRQualSpec","OCRValidationResult","OfficialDocumentMediaDescriptor","OfficialDocumentType","OfficialMediaCategory","OfficialNarrativeBeat","OfficialPalette","OfficialPowerEvent","OfficialProvenance","OfficialTransferability","OfficialVfxVocabulary","OfficialVisualGrammar","OralStudyPlan","OralStudySegment","OutcomeAlignment","OutcomeAssessment","OutcomeQuestionMapping","PDFReference","PIABPage","PRIMMActivity","PSNIPressRelease","PackageRelease","PageDescription","Palette","PaletteSignature","ParentPlace","ParticleClass","PartyPressRelease","PastPaperRef","PastPaperStorage","PedagogyOverlay","PedagogyPrinciple","PedagogyPrincipleDetail","PedagogySet","PersonEntity","PhoneticFeature","PhysicsLearningOutcome","PhysicsMarkingScheme","PhysicsSubjectDiscriminator","PhysicsSyllabus","PigSkinBagOfHealingWell","PigSkinOfDobar","PlaceEntity","Placement","PlacementResponse","PlacementResult","PlacenameText","PlayerLanguageProfile","PlayerResponseAnalysis","PolicingBoardReport","PolicyCitation","PoliticalTopicProfile","Politician","PortfolioSkill","PossessionPattern","PowerEvent","PowerUseEvent","PracticeItem","PrepositionalPronoun","PrerequisiteEdge","PrimaryAreaSpecStage","PrimaryCurriculumArea","PrimaryLearningOutcome","PrimaryLearningOutcomeStage","PrimaryStrand","PrimaryStrandStage","ProfessionalExperience","ProfessionalRegistration","Programme","ProgrammeDescriptor","ProgressReport","ProgressStatistics","Project","ProsePalette","Provenance","PublicFollowerMetrics","Publication","QQIAward","QqiFetAward","QueryResult","Quest","QuestHint","QuestObjective","QuestPackBilingualText","QuestPackEvidenceLink","QuestPackFormativeItem","QuestPackScore","QuestReward","QuestionAnalysis","QuickAnalysis","RAFDoctrinePublication","ReadingListItem","Reference","ReformUkAccountabilityDossier","ReformUkDevolvedDossier","ReformUkDossier","RegionalMotif","RegressionDiagnostics","RelationshipExtractionResult","ResearchCitation","ResearchGateProfile","ResearchGatePublication","ResearchInteraction","ResearchLink","ResearchSiteMap","ResourceSharingRecommendation","ResponseAnalysis","RetroGameplayPattern","RoiPoliticalAccountabilityDossier","RoyalNavyDoctrinePublication","RubricDescriptor","RubricScore","SOLASCourse","SQAExamPaper","SQAExamQuestion","SQAMarkingInstructions","SamildanachOfLugh","ScaleTier","ScotlandAssessmentObjective","ScotlandCfECurriculumSpec","ScotlandCfEExperienceAndOutcome","ScotlandEducationDocument","ScotlandGMECurriculumSpec","ScotlandLawDocument","ScotlandMedicineDocument","ScotlandScotsLanguageSpec","ScotlandSyllabusSpec","ScotlandTopic","ScottishPoliticalAccountabilityDossier","ScrapingSession","ScriptStep","SearchFilter","SearchResult","SearchTelemetry","SevenPigsOfEasmal","SiteAnalysis","Skill","SkillAssessment","SkillCategoryCv","SkillExtractionResult","SkillRibbon","SocialHandle","SocialLink","SoftwareFingerprint","SolutionStep","SourcePalette","SourcePolicy","Speaker","SpeakerLineup","SpeakerTurn","SpearOfAssal","SpecialismRubric","SpellingError","StandardizationConfig","StandardizationDiff","StandardizationResult","StatisticMetadata","StatisticRecord","StatisticalProcedureRecord","StatisticsQuery","StatuteReference","StopAndSearchRecord","StoryEvent","StoryExtraction","StroomLog","StudentAnswerScript","StudentFeedback","StudentTranscriptRow","StudyPlan","StudyPlanBilingual","StudyPlanKeyCompetencyWeight","StudyPlanMilestone","StudyPlanWeek","StyleAnalysis","StyleBlend","StyleComparison","StyleEmbedding","StyleFeatures","StyleMatchVariant","StyleMatchVariants","StyleTransferSpec","Subject","SubjectIsles","SubjectMasteryRow","SubjectQuestPack","SubjectRegistryRow","SubjectRubric","SubjectSlug","SupernaturalEntity","SwordOfCaladbolg","TRLAssessment","TU","TableElement","TaleSummary","TaleType","TaleVariant","TaleVariantAnalysis","TalesListingPage","TeachingQualification","TeachingResource","TearmaDomainTerms","TearmaFolkloreLink","TearmaSearchResult","TearmaTerm","TechTopicProfile","TermDefinition","TermEntry","TermRelation","TermText","TertiaryExamPaper","TextConsensus","TextDisagreement","Tg4EpisodeClassification","TheoremRecord","ThreeApplesOfHesperides","TimelineEvent","TopicDistribution","TopicMapping","TranscriptQualityAudit","TranscriptionSegment","Transferability","TranslationRequest","TranslationResult","TrendAnalysis","TrendPoint","Triple","TriplesResult","UIComponentSuggestion","UKExamSection","UKQualificationSpec","UKQuestion","UiIndicator","UkraineEducationDocument","UnifiedSourceRecord","University","UniversityOfGalwayArtifact","UoGArtefactProvenanceMeta","UoGAssignment","UoGCaMark","UoGCodeCell","UoGExamPaper","UoGExamQuestionBloomTag","UoGLearningOutcome","UoGModuleCatalogueRow","UoGModuleSummary","UoGPersonalArchiveArtefact","UoGQuestion","UoGReadingItem","UoGSyllabusDescriptor","UoGTopic","UsageExample","VSOPattern","ValidationFinding","VerbConjugation","VerbForm","VerificationSummary","VernacularSubjectSpec","VfxVocabulary","VisualGrammar","VisualScene","VisualSequence","VocabularyNote","VocabularyNotePlayer","VocabularyProgress","VocabularySet","VolumeSummary","WalesAssessmentObjective","WalesCfWSpec","WalesEducationDocument","WalesLawDocument","WalesMedicineDocument","WalesSyllabusSpec","WalesTopic","WelshLondonPoliticalAccountabilityDossier","WheelOfTimeMediaDescriptor","WheelOfTimeNarrativeBeat","WheelOfTimePowerEvent","WheelOfTimeProvenance","WheelOfTimeTransferability","WheelOfTimeVfxVocabulary","WheelOfTimeVisualGrammar","WhelpOfIoruaidh","WikipediaArchives","Word","WorkedSolution","WorksheetAnswers","WorksheetQuestion","WotChapterSchema","WotCharacterMention","WotPowerUseEvent","ZoteroPaper",]
+          ["ALevelAreaTopic","ALevelBilingualText","ALevelCrossSubjectTopics","ALevelExamPaper","ALevelGradeDescriptor","ALevelLearningOutcome","ALevelMarkAllocation","ALevelMarkingScheme","ALevelModule","ALevelQuestion","ALevelQuestionSection","ALevelSubjectPDFLink","ALevelSyllabusDiagram","ALevelSyllabusSpec","AQAExamPaper","AQAMarkingScheme","AQAQualSpec","AcademicHistorySnapshot","AcademicModuleDescriptor","AccountingMarkingScheme","AccountingSubjectDiscriminator","AdaptiveAssessment","AdaptiveQuestion","AdjacentContext","AdjectiveComparison","Advisor","AimsExpectations","AistearDocument","AistearFramework","AistearLearningGoal","AistearLearningGoalSimple","AistearPrinciple","AistearPrincipleSimple","AlgorithmComplexity","AnamParticle","AnimationMediaDescriptor","AnimationNarrativeBeat","AnimationPalette","AnimationPowerEvent","AnimationProvenance","AnimationTransferability","AnimationVfxVocabulary","AnimationVisualGrammar","AnnotatedLearningGraph","ApiChange","ApplicationTimeline","AppliedMathsMarkingScheme","AppliedMathsSubjectDiscriminator","Apprenticeship","AreaRanking","ArmourOfClochur","ArtMarkingScheme","ArtSubjectDiscriminator","ArtworkAnalysis","AssessmentBreakdown","AssessmentComponent","AssessmentComponentRubric","AssessmentComponentStrand","AssessmentCriteria","AssessmentInfo","AssessmentObjective","AssessmentQuestion","AssessmentStructure","AssetPrompt","AssignmentBrief","Author","AuthorArchiveBoundingBox","AvatarElement","Award","BailoModel","BendingSubdiscipline","BilingualPlaceTerm","BilingualText","BilingualTextIsles","BilingualTextRootPdf","BioProcess","BiologyLearningOutcome","BiologySyllabus","BlogPostMetadata","BoundingBox","Breakdown","BridgeEdge","BritishArmyDoctrinePublication","BritishIslesCurriculumProvenance","BusinessMarkingScheme","BusinessSubjectDiscriminator","CBATask","CCEAMarkingScheme","CCEASyllabusSpec","CSLearningGraph","CaliforniaOChoice","CaliforniaOCourse","CaliforniaOGradeProfile","CandidatePDF","CanuintLocation","CanuintRecording","CanuintSpeaker","CanuintTranscription","CaseParty","CellEquivalent","CelticAssetRecord","CelticContent","CelticCurriculumComparison","CelticCurriculumSpec","CelticExample","CelticForm","CelticGrammarPattern","CelticLearningOutcome","CelticMorphologySpec","CelticNamedEntity","CelticTerm","CelticWord","CertGuidance","CertificationCitation","ChangeEvent","CharacterRelationship","ChariotOfSidrach","ChemSubjectDiscriminator","ChemistryInvestigationReport","ChemistryLearningGraph","ChemistryLearningOutcome","ChemistryMarkingScheme","ChemistrySyllabus","CircularExtraction","CircularReference","CitedUrl","ClassifiedFolkloreRecord","Coefficient","ColorInfo","ComicArtAndLayoutStudy","ComicCaptureStudyRecord","ComicCreatorCredits","ComicParticleFrame","ComicSeriesAttribution","CommonIrishError","ComparativeStudyLens","CompetencyLink","CompositePilotDossier","ComputerScienceLearningOutcome","ComputerScienceMarkingScheme","ComputerScienceSyllabus","ConceptChain","CondensedPage","ContactInfo","CookingSpitOfInnisCera","CourseDescriptor","CoursePointsPrediction","CourseworkArtifactExtraction","CourtFee","CourtForm","CourtRule","CoverageCell","CoverageMatrix","CrimeStatistics","CrossJurisdictionBridge","CrossJurisdictionEquivalency","CrossNationComparison","CrossNationCurriculumSpec","CrossNationLearningOutcome","CrossNationLearningOutcomeIsles","CrossNationalUkrainianAssessment","CsSubjectDiscriminator","CultureHeritageClaim","CultureTopicProfile","CurriculumComparison","CurriculumDesigned","CurriculumExtraction","CurriculumJourney","CurriculumMapping","CurriculumSection","CurriculumSpecIsles","CurriculumSpecStrand","CurriculumStrand","CurriculumTopic","CurriculumUnit","CyberChefRecipe","DamagesEstimate","Density","DerivationClass","DeveloperProfile","DiagramCoordinate","DiagramEdge","DiagramNode","DiagramPayload","DialectAnalysis","DialectIndicator","DialectSimilarity","DialectVariant","DialogueLine","DisagreementVariant","DocSkillTag","DocumentMetadata","DocumentStructure","Donation","DuchasBoundingBox","DuchasFolkloreReference","DuchasLocation","DuchasManuscriptItem","DuchasManuscriptRecord","DuchasManuscriptVolume","DuchasPerson","DuchasPersonName","DuchasPersonNameExtraction","DuchasPhotograph","DuchasSchool","DuchasSchoolsItem","DuchasSchoolsPart","DuchasSchoolsTopic","DuchasSchoolsVolume","DuchasTranscription","DuchasTranscriptionLine","DuchasXMLRecord","EdexcelQualSpec","Education","EducationEntry","EducationalTerm","EiraicTitle","EiraicTreasures","Element","EmailClassificationResult","EmailThread","EngSubjectDiscriminator","EnglandAssessmentObjectiveWeighting","EnglandCanonicalQualSpec","EnglandEducationDocument","EnglandKS2SATsAssessmentPaper","EnglandKS3CurriculumSpec","EnglandKS3TopicStrand","EnglandLawDocument","EnglandMedicineDocument","EnglandPrimaryCurriculumSpec","EnglandProgrammeOfStudyDomain","EnglishLearningGraph","EnglishLearningOutcome","EnglishMarkingScheme","EnglishSyllabus","EnhancedLearningOutcome","EnsembleConsensus","EnsemblePathOutput","EquivalencyCell","EquivalencyGraph","EvidenceCitation","EvidenceLink","ExamAssessmentComponent","ExamPaperIsles","ExamPaperStrand","ExamQuestion","ExamQuestionIsles","ExamQuestionStrand","ExamSectionIsles","ExamSectionStrand","ExamStatistics","ExaminerCommentary","ExaminerReport","Example","ExitCardQuestion","ExitCardSet","Experience","ExtractedCurriculumDocument","ExtractedEntity","ExtractedRelationship","ExtractionBudget","FIBOConfig","FIBOSyllabusDiagram","FOIARequest","FadaError","FeatherOfBirdOfCrannog","FestivalEntity","FolkloreElement","ForceDiagram","FormulaRecord","Foundation","FrenchMarkingScheme","FrenchSubjectDiscriminator","Funder","GCSEAreaTopic","GCSEAssessmentObjective","GCSEBilingualText","GCSECrossSubjectTopics","GCSEExamPaper","GCSEMarkingScheme","GCSEPerQuestionScheme","GCSEQuestion","GCSEQuestionSection","GCSESubjectPDFLink","GCSESyllabusDiagram","GCSESyllabusSpec","GaeilgeLearningGraph","GaeilgeLearningOutcome","GaeilgeMarkingScheme","GaeilgeSyllabus","GaelSubjectDiscriminator","GafferRelationship","GameGenre","GameItem","GameLocation","GameProject","GameTechnology","GameplayMediaDescriptor","GameplayNarrativeBeat","GameplayPalette","GameplayPowerEvent","GameplayProvenance","GameplayTransferability","GameplayVfxVocabulary","GameplayVisualGrammar","GardaVetting","GbaMagicSystem","GeminiDeepResearchReport","GenerationSpec","GeoDistribution","GeoLocation","GeoPoint","GeoSubjectDiscriminator","GeographicUnit","GeographyLearningGraph","GeographyLearningOutcome","GeographyMarkingScheme","GeographySyllabus","GlossaryEntry","GlossaryReference","GradeBoundary","GradeLevel","GradingScale","GrammarError","GrammarPattern","GrammarProgress","GrammarTopic","GroundedElement","GuernseyAssessmentObjective","GuernseyEducationDocument","GuernseyLawDocument","GuernseySyllabusSpec","GuernseyTopic","HHTLocation","HHTTranscription","HadesBoon","HandwritingExtraction","HandwrittenEquation","HeaderElement","HeiferSkinOfDobar","HiddenHeritagesTale","HistoricalAssociation","HistoryMarkingScheme","HistorySubjectDiscriminator","HybridProfile","IDFPressRelease","IDFWhitePaper","IEBiologyMarkingScheme","IEBiologyQuestionScheme","IEJCCBASpec","IEJCCurriculumSyllabus","IEJCExamPaper","IEJCExamQuestion","IEJCFeatureOfQuality","IEJCLearningOutcome","IEJCShortCourseSpec","IEPrimaryCurriculumSpec","IEPrimaryLearningOutcome","IPCOReport","IPTDecision","ISCReport","ITTerm","IdentityDocument","ImageAssetMetadata","ImagePromptSpec","InformantDetails","IntelligenceCybersecurityDossier","InvestigationSectionMark","InvestigatoryPowersBillEvidence","IrishAdjectiveGrammar","IrishContentQuality","IrishCopulaPattern","IrishCourtJudgment","IrishGrammar","IrishNounGrammar","IrishStatuteReference","IrishVerbGrammar","IsleOfManAssessmentObjective","IsleOfManEducationDocument","IsleOfManLawDocument","IsleOfManSyllabusSpec","IsleOfManTopic","IterationStep","JCBilingualText","JCCBADescriptor","JCStrandRecord","JCSubjectPDFLink","JCSubjectSpecification","JDPDoctrinePublication","JSPDoctrinePublication","JcCurriculumStrand","JcLearningOutcome","JcRubricDescriptor","JerseyAssessmentObjective","JerseyEducationDocument","JerseyLawDocument","JerseySyllabusSpec","JerseyTopic","JsonSchema","Judgement","JudgmentReference","JuniorCycleExamPaper","JuniorCycleLearningOutcome","JuniorCycleQuestion","JuniorCycleQuestionSection","JuniorCycleShortCourse","JuniorCycleSubjectSpec","JuniorCycleWellbeingStatement","JurisdictionOverride","JurisdictionPair","KnowledgeTriple","L2LPOutcome","LCBilingualText","LCCircularDepartment","LCCircularToSyllabusLink","LCCrossLinguisticConcept","LCDiagramRegion","LCEducationCircular","LCEnglishEquivalent","LCExamPaper","LCGaelicTopic","LCGradeDescriptor","LCLearningOutcome","LCMarkAllocation","LCMarkingScheme","LCModule","LCModuleTopic","LCQuestion","LCQuestionSection","LCSubjectPDFLink","LCSyllabus","LCSyllabusDiagram","LCSyllabusDocument","LCTopicExtraction","LayoutFingerprint","LeabharlannDoc","LearnerMasteryRecord","LearningGraph","LearningGraphCell","LearningGraphColumn","LearningGraphCrossReference","LearningGraphPrerequisite","LearningGraphRow","LearningOutcome","LecturerInfo","LegalAidForm","LegalAidPage","LegalCaseProfile","LegalTerm","LineageTrace","LinkedInEducation","LinkedInExperience","LinkedInProfile","LocationFeature","LogainmCoordinates","LogainmDuchasLink","LogainmPlace","LogainmSearchResult","LowConfidenceSection","METPressRelease","MODPressRelease","MarkingAnnotation","MarkingBandDescriptor","MarkingCriteria","MarkingCriterion","MarkingLevel","MarkingPointStrand","MarkingSchemeDiff","MarkingSchemeShared","MarkingSchemeStrand","MarkingSchemeSummary","MarkingSection","MathSubjectDiscriminator","MathematicsMarkingScheme","MathsLearningGraph","MathsLearningOutcome","MathsSyllabus","MatriculationAudit","MatriculationRequirement","MediaDescriptor","MediaPowerDescriptor","MediaPowerProvenance","MediaVisualGrammar","MedicalCaseProfile","Metric","ModelComparisonResult","ModelResult","ModuleDescriptor","MoleculeDiagram","MorphologicalFeature","MotifAnalysis","MotifOccurrence","MusicMarkingScheme","MusicProducerProfile","MusicProfile","MusicRelease","MusicSubjectDiscriminator","MusicTrack","MutationTriggerPattern","MythologicalCharacter","MythologicalLocation","MythologicalStory","NCCAKeyCompetencyRootPdf","NCCAPolicyCriteria","NCCEComputingLessonPlan","NCSCConfigStatus","NIGaeloideachasSpec","NIJusticePublication","NIKS3SubjectSpec","NIPrimaryCurriculumSpec","NIPrimaryStrandOutcome","NIUlsterScotsCurriculumResource","NPC","NPCDialogue","NPCGreeting","Naionra","NameVariant","NarrativeBeat","NarrativeContext","NationComparison","NiPoliticalAccountabilityDossier","NonlinearSystemRecord","NorthernIrelandEducationDocument","NorthernIrelandExamPaper","NorthernIrelandLawDocument","NorthernIrelandMedicineDocument","NorthernIrelandQuestion","NorthernIrelandSection","Notebook","NounDeclension","NpcDialogue","NpcDialogueExchange","NumericalMethodRecord","OCRBackendV4","OCRModelV4","OCRQualSpec","OCRValidationResult","OfficialDocumentMediaDescriptor","OfficialDocumentType","OfficialMediaCategory","OfficialNarrativeBeat","OfficialPalette","OfficialPowerEvent","OfficialProvenance","OfficialTransferability","OfficialVfxVocabulary","OfficialVisualGrammar","OralStudyPlan","OralStudySegment","OutcomeAlignment","OutcomeAssessment","OutcomeQuestionMapping","PDFReference","PIABPage","PRIMMActivity","PSNIPressRelease","PackageRelease","PageDescription","Palette","PaletteSignature","ParentPlace","ParticleClass","PartyPressRelease","PastPaperRef","PastPaperStorage","PedagogyOverlay","PedagogyPrinciple","PedagogyPrincipleDetail","PedagogySet","PersonEntity","PhoneticFeature","PhysicsLearningOutcome","PhysicsMarkingScheme","PhysicsSubjectDiscriminator","PhysicsSyllabus","PigSkinBagOfHealingWell","PigSkinOfDobar","PlaceEntity","Placement","PlacementResponse","PlacementResult","PlacenameText","PlayerLanguageProfile","PlayerResponseAnalysis","PolicingBoardReport","PolicyCitation","PoliticalTopicProfile","Politician","PortfolioSkill","PossessionPattern","PowerEvent","PowerUseEvent","PracticeItem","PrepositionalPronoun","PrerequisiteEdge","PrimaryAreaSpecStage","PrimaryCurriculumArea","PrimaryLearningOutcome","PrimaryLearningOutcomeStage","PrimaryStrand","PrimaryStrandStage","ProfessionalExperience","ProfessionalRegistration","Programme","ProgrammeDescriptor","ProgressReport","ProgressStatistics","Project","ProsePalette","Provenance","PublicFollowerMetrics","Publication","QQIAward","QqiFetAward","QueryResult","Quest","QuestHint","QuestObjective","QuestPackBilingualText","QuestPackEvidenceLink","QuestPackFormativeItem","QuestPackScore","QuestReward","QuestionAnalysis","QuickAnalysis","RAFDoctrinePublication","ReadingListItem","Reference","ReformUkAccountabilityDossier","ReformUkDevolvedDossier","ReformUkDossier","RegionalMotif","RegressionDiagnostics","RelationshipExtractionResult","ResearchCitation","ResearchGateProfile","ResearchGatePublication","ResearchInteraction","ResearchLink","ResearchSiteMap","ResourceSharingRecommendation","ResponseAnalysis","RetroGameplayPattern","RoiPoliticalAccountabilityDossier","RoyalNavyDoctrinePublication","RubricDescriptor","RubricScore","SOLASCourse","SQAExamPaper","SQAExamQuestion","SQAMarkingInstructions","SamildanachOfLugh","ScaleTier","ScotlandAssessmentObjective","ScotlandCfECurriculumSpec","ScotlandCfEExperienceAndOutcome","ScotlandEducationDocument","ScotlandGMECurriculumSpec","ScotlandLawDocument","ScotlandMedicineDocument","ScotlandScotsLanguageSpec","ScotlandSyllabusSpec","ScotlandTopic","ScottishPoliticalAccountabilityDossier","ScrapingSession","ScriptStep","SearchFilter","SearchResult","SearchTelemetry","SevenPigsOfEasmal","SiteAnalysis","Skill","SkillAssessment","SkillCategoryCv","SkillExtractionResult","SkillRibbon","SocialHandle","SocialLink","SoftwareFingerprint","SolutionStep","SourcePalette","SourcePolicy","Speaker","SpeakerLineup","SpeakerTurn","SpearOfAssal","SpecialismRubric","SpellingError","StandardizationConfig","StandardizationDiff","StandardizationResult","StatisticMetadata","StatisticRecord","StatisticalProcedureRecord","StatisticsQuery","StatuteReference","StopAndSearchRecord","StoryEvent","StoryExtraction","StroomLog","StudentAnswerScript","StudentFeedback","StudentTranscriptRow","StudyPlan","StudyPlanBilingual","StudyPlanKeyCompetencyWeight","StudyPlanMilestone","StudyPlanWeek","StyleAnalysis","StyleBlend","StyleComparison","StyleEmbedding","StyleFeatures","StyleMatchVariant","StyleMatchVariants","StyleTransferSpec","Subject","SubjectIsles","SubjectMasteryRow","SubjectQuestPack","SubjectRegistryRow","SubjectRubric","SubjectSlug","SupernaturalEntity","SwordOfCaladbolg","TRLAssessment","TU","TableElement","TaleSummary","TaleType","TaleVariant","TaleVariantAnalysis","TalesListingPage","TeachingQualification","TeachingResource","TearmaDomainTerms","TearmaFolkloreLink","TearmaSearchResult","TearmaTerm","TechTopicProfile","TermDefinition","TermEntry","TermRelation","TermText","TertiaryExamPaper","TextConsensus","TextDisagreement","Tg4EpisodeClassification","TheoremRecord","ThreeApplesOfHesperides","TimelineEvent","TopicDistribution","TopicMapping","TranscriptQualityAudit","TranscriptionSegment","Transferability","TranslationRequest","TranslationResult","TrendAnalysis","TrendPoint","Triple","TriplesResult","UIComponentSuggestion","UKExamSection","UKQualificationSpec","UKQuestion","UiIndicator","UkraineEducationDocument","UnifiedSourceRecord","University","UniversityOfGalwayArtifact","UoGArtefactProvenanceMeta","UoGAssignment","UoGCaMark","UoGCodeCell","UoGExamPaper","UoGExamQuestionBloomTag","UoGLearningOutcome","UoGModuleCatalogueRow","UoGModuleSummary","UoGPersonalArchiveArtefact","UoGQuestion","UoGReadingItem","UoGSyllabusDescriptor","UoGTopic","UsageExample","VSOPattern","ValidationFinding","VerbConjugation","VerbForm","VerificationSummary","VernacularSubjectSpec","VfxVocabulary","VisualGrammar","VisualScene","VisualSequence","VocabularyNote","VocabularyNotePlayer","VocabularyProgress","VocabularySet","VolumeSummary","WalesAssessmentObjective","WalesCfWSpec","WalesEducationDocument","WalesLawDocument","WalesMedicineDocument","WalesSyllabusSpec","WalesTopic","WelshLondonPoliticalAccountabilityDossier","WheelOfTimeMediaDescriptor","WheelOfTimeNarrativeBeat","WheelOfTimePowerEvent","WheelOfTimeProvenance","WheelOfTimeTransferability","WheelOfTimeVfxVocabulary","WheelOfTimeVisualGrammar","WhelpOfIoruaidh","WikipediaArchives","Word","WorkedSolution","WorksheetAnswers","WorksheetQuestion","WotChapterSchema","WotCharacterMention","WotPowerUseEvent","ZoteroPaper",]
         ), enums=set(
-          ["ALevelAQASubject","ALevelEdexcelSubject","ALevelExamBoard","ALevelGrade","ALevelLanguage","ALevelOCRSubject","ALevelStage","ALevelSubjectSlug","AccountingCommonMistake","AccountingQuestionType","AchievementLevel","ActiveLanguage","AdminUnitCategory","AggregationLevel","AistearAgeBand","AistearDialect","AistearLanguageMedium","AistearTheme","AlignmentMethod","AlignmentType","AnamSource","AppliedMathsCommonMistake","AppliedMathsQuestionType","ArtCommonMistake","ArtQuestionType","ArtStyle","ArtefactKind","ArtefactProvenance","AssessmentComponentType","AssessmentType","AssignmentKind","AuthorArchiveCivicCategory","AwardingBody","BiasMode","BifurcationType","BiologyBloomLevel","BiologyUnit","BlogPostType","BloomLevel","BloomsLevel","BoonSlot","BoonTier","BritishIslesLanguage","BritishIslesSubnation","BusinessCommonMistake","BusinessQuestionType","CAOField","CCEALevel","CCEASubject","CEFRLevel","CameraAngle","CaseCategory","CelticDeity","CelticEntityType","CelticLanguage","CelticTradition","ChangeSeverity","ChangeType","CharacterType","ChemCommonMistake","ChemExperimentType","ChemQuestionType","ChemistryBloomLevel","ChemistryInvestigationCriterion","ChemistryInvestigationStrand","ChemistryStrand","ColorScheme","ComicParticleForm","CompositionType","ComputerScienceBloomLevel","ComputerScienceStrand","ConvergenceRate","CourtLevel","CrossJurisdictionConcept","CsCommonMistake","CsNotationType","CsQuestionType","CultureTopic","CurriculumFramework","CurriculumLevel","DataSource","DiagramMode","DifficultyLevel","DistributionFamily","DocCategory","DocumentCategory","DocumentKind","DocumentType","DocumentTypeIsles","DocumentTypeOcr","DuchasCollection","EQFLevel","EditorialStatus","EducationLevel","EducationLevelCeltic","EducationLevelIsles","EducationPhase","EducationStage","EducationalStage","EiraicCapability","EiraicProvenance","EiraicSubject","ElementalAxis","EmailClass","EngCommonMistake","EngGenreType","EngSkillType","EnglandExamBoard","EnglandNationalCurriculumSubject","EnglandPrimaryStage","EnglandSecondaryQualLevel","EnglishBloomLevel","EnglishGenre","EnglishStrand","EntityConfidence","EntryPathway","EquationConfidence","EquivalencyJurisdiction","EvidenceQuality","ExamBoard","ExamLevel","FolkloreOccupation","FolkloreSource","FolkloreTopic","FrenchCommonMistake","FrenchQuestionType","GCSEAOLevel","GCSEAQASubject","GCSEAssessmentType","GCSEDexcelSubject","GCSEExamBoard","GCSEGrade","GCSEOCRSubject","GCSEStage","GCSESubjectSlug","GaeilgeBloomLevel","GaeilgeGenre","GaeilgeLanguage","GaeilgeSeimhiu","GaeilgeStrand","GaelCommonMistake","GaelRegister","GaelSkillType","GameZoneType","GbaElement","GbaGame","GeminiDomain","GeoCommonMistake","GeoFeatureCategory","GeoRegionalFocus","GeoSkillType","GeographicGranularity","GeographyBloomLevel","GeographyFeature","GeographyStrand","GeographyUnit","GodName","GrammarPatternType","GrammaticalGender","GuernseyLevel","GuernseySubject","HEIType","HTRBackend","HandbookTopicCode","HistoryCommonMistake","HistoryQuestionType","IEJCCBADescriptorBand","IEJCExamLevel","IEPrimaryCurriculumArea","IEPrimaryStage","ImagePurpose","InferenceProcedure","IrishCopulaType","IrishCountyCode","IrishDeclension","IrishDialect","IrishDialectOcr","IrishGender","IrishMutation","IrishOCRErrorType","IrishSpellingStandard","IsleOfManLevel","IsleOfManSubject","JCEducationStage","JCLanguage","JCStrand","JCSubjectSlug","JCYearBand","JerseyLevel","JerseySubject","JuniorCycleSubject","Jurisdiction","KeyCompetency","KnowledgeTripleKind","LC6Language","LC6Subject","LCEducationStage","LCQuestionType","LCSubject","LCSubjectSlug","Language","LanguageAssessmentSkill","LanguageCode","LanguageCodeOcr","LeabharlannDocKind","LeabharlannLanguage","LeabharlannSubcorpus","LearningGraphPedagogyPrinciple","LearningGraphSkillType","LeavingCertSubject","LegalAidCategory","LegalAidEligibilityOutcome","LightingStyle","MarkingBand","MathCommonMistake","MathContentLanguage","MathMarkingBand","MathQuestionType","MathsBloomLevel","MathsStrand","MediaMedium","MediaType","MediumOfInstruction","MetricCategory","Mood","MoodCategory","MusicCommonMistake","MusicGenre","MusicGenreArtwork","MusicGenrePortfolio","MusicQuestionType","MythologicalCycle","NCCAAwardDescriptor","NCCACertificationStage","NCCAKeyCompetency","NCCASubjectSlug","NFQLevel","NIAreaOfLearning","NIPrimaryStage","Nation","NationEducationLevel","NfqLevel","NonlinearSystemKind","NounDeclensionClass","NumericalMethod","OCRQuality","OralStudyPlanPhase","OralStudyPlanTTSProvider","PIABPageKind","PRIMMStage","Package","PaperKind","PartOfSpeech","PedagogySource","PhysicsBloomLevel","PhysicsCommonMistake","PhysicsQuestionType","PhysicsStrand","PlatformType","PoliticalTopic","PortfolioSkillCategory","PowerScaleTier","PowerSystemKind","PrimaryArea","PrimaryAreaCode","PrimaryMathsStrand","PrimaryStage","PrimaryYearLevel","PrioritySubject","ProficiencyLevel","ProfileType","ProgrammeStage","ProjectStatus","QQILevel","Quadrant","QualificationBoard","QualificationLevel","QuestDifficulty","QuestPackDifficulty","QuestPackFeedbackChannel","QuestPackItemType","QuestPackLanguage","QuestPackStage","QuestType","QuestionType","ReadingFormat","ReadingOrder","ReformUkJurisdiction","Region","RegistrySource","RegistryStatus","RegressionFamily","RelationshipType","RubricStyle","SCQFLevel","SCQFSubject","SOLASPath","ScotlandCfECurriculumArea","ScotlandCfELevel","ScotsDialectVariety","Semester","SkillCategory","SkillDomain","Specialism","StandardizationMode","StatisticsAgency","StudyMode","StudyPlanAssessmentType","StudyPlanIrishDialect","StudyPlanKeyCompetency","Subnation","SubnationVernacularDiscriminator","SupernaturalType","TechTopic","TermStatus","TerminologyDomain","TerminologySource","TertiaryMathTopic","TimeGranularity","TranscriptionConfidence","UIComponentKind","UKNCCESubjectSlug","UKNCCEYearLevel","UKQuestionType","UiType","UkrainianCurriculumSystem","UniversityType","UoGArtifactKind","UoGBloomLevel","UoGLanguage","UoGPaperFormat","UoGProvenanceKind","UoGSitting","UoGStage","ValidationSeverity","VerbConjugationClass","VernacularLanguage","VisualStyle","WJECLevel","WJECSubject","WalesAoLE","WalesProgressionStep","WotFlow","WotPowerSystem",]
+          ["ALevelAQASubject","ALevelEdexcelSubject","ALevelExamBoard","ALevelGrade","ALevelLanguage","ALevelOCRSubject","ALevelStage","ALevelSubjectSlug","AccountingCommonMistake","AccountingQuestionType","AchievementLevel","ActiveLanguage","AdminUnitCategory","AggregationLevel","AistearAgeBand","AistearDialect","AistearLanguageMedium","AistearTheme","AlignmentMethod","AlignmentType","AnamSource","AppliedMathsCommonMistake","AppliedMathsQuestionType","ArtCommonMistake","ArtQuestionType","ArtStyle","ArtefactKind","ArtefactProvenance","AssessmentComponentType","AssessmentType","AssignmentKind","AuthorArchiveCivicCategory","AwardingBody","BiasMode","BifurcationType","BiologyBloomLevel","BiologyUnit","BlogPostType","BloomLevel","BloomsLevel","BoonSlot","BoonTier","BritishIslesLanguage","BritishIslesSubnation","BusinessCommonMistake","BusinessQuestionType","CAOField","CCEALevel","CCEASubject","CEFRLevel","CameraAngle","CaseCategory","CelticDeity","CelticEntityType","CelticLanguage","CelticTradition","ChangeSeverity","ChangeType","CharacterType","ChemCommonMistake","ChemExperimentType","ChemQuestionType","ChemistryBloomLevel","ChemistryInvestigationCriterion","ChemistryInvestigationStrand","ChemistryStrand","ColorScheme","ComicPageFormat","ComicParticleForm","CompositionType","ComputerScienceBloomLevel","ComputerScienceStrand","ConvergenceRate","CourtLevel","CrossJurisdictionConcept","CsCommonMistake","CsNotationType","CsQuestionType","CultureTopic","CurriculumFramework","CurriculumLevel","DataSource","DiagramMode","DifficultyLevel","DistributionFamily","DocCategory","DocumentCategory","DocumentKind","DocumentType","DocumentTypeIsles","DocumentTypeOcr","DuchasCollection","EQFLevel","EditorialStatus","EducationLevel","EducationLevelCeltic","EducationLevelIsles","EducationPhase","EducationStage","EducationalStage","EiraicCapability","EiraicProvenance","EiraicSubject","ElementalAxis","EmailClass","EngCommonMistake","EngGenreType","EngSkillType","EnglandExamBoard","EnglandNationalCurriculumSubject","EnglandPrimaryStage","EnglandSecondaryQualLevel","EnglishBloomLevel","EnglishGenre","EnglishStrand","EntityConfidence","EntryPathway","EquationConfidence","EquivalencyJurisdiction","EvidenceQuality","ExamBoard","ExamLevel","FolkloreOccupation","FolkloreSource","FolkloreTopic","FrenchCommonMistake","FrenchQuestionType","GCSEAOLevel","GCSEAQASubject","GCSEAssessmentType","GCSEDexcelSubject","GCSEExamBoard","GCSEGrade","GCSEOCRSubject","GCSEStage","GCSESubjectSlug","GaeilgeBloomLevel","GaeilgeGenre","GaeilgeLanguage","GaeilgeSeimhiu","GaeilgeStrand","GaelCommonMistake","GaelRegister","GaelSkillType","GameZoneType","GbaElement","GbaGame","GeminiDomain","GeoCommonMistake","GeoFeatureCategory","GeoRegionalFocus","GeoSkillType","GeographicGranularity","GeographyBloomLevel","GeographyFeature","GeographyStrand","GeographyUnit","GodName","GrammarPatternType","GrammaticalGender","GuernseyLevel","GuernseySubject","HEIType","HTRBackend","HandbookTopicCode","HistoryCommonMistake","HistoryQuestionType","IEJCCBADescriptorBand","IEJCExamLevel","IEPrimaryCurriculumArea","IEPrimaryStage","ImagePurpose","InferenceProcedure","IrishCopulaType","IrishCountyCode","IrishDeclension","IrishDialect","IrishDialectOcr","IrishGender","IrishMutation","IrishOCRErrorType","IrishSpellingStandard","IsleOfManLevel","IsleOfManSubject","JCEducationStage","JCLanguage","JCStrand","JCSubjectSlug","JCYearBand","JerseyLevel","JerseySubject","JuniorCycleSubject","Jurisdiction","KeyCompetency","KnowledgeTripleKind","LC6Language","LC6Subject","LCEducationStage","LCQuestionType","LCSubject","LCSubjectSlug","Language","LanguageAssessmentSkill","LanguageCode","LanguageCodeOcr","LeabharlannDocKind","LeabharlannLanguage","LeabharlannSubcorpus","LearningGraphPedagogyPrinciple","LearningGraphSkillType","LeavingCertSubject","LegalAidCategory","LegalAidEligibilityOutcome","LightingStyle","MarkingBand","MathCommonMistake","MathContentLanguage","MathMarkingBand","MathQuestionType","MathsBloomLevel","MathsStrand","MediaMedium","MediaType","MediumOfInstruction","MetricCategory","Mood","MoodCategory","MusicCommonMistake","MusicGenre","MusicGenreArtwork","MusicGenrePortfolio","MusicQuestionType","MythologicalCycle","NCCAAwardDescriptor","NCCACertificationStage","NCCAKeyCompetency","NCCASubjectSlug","NFQLevel","NIAreaOfLearning","NIPrimaryStage","Nation","NationEducationLevel","NfqLevel","NonlinearSystemKind","NounDeclensionClass","NumericalMethod","OCRQuality","OralStudyPlanPhase","OralStudyPlanTTSProvider","PIABPageKind","PRIMMStage","Package","PaperKind","PartOfSpeech","PedagogySource","PhysicsBloomLevel","PhysicsCommonMistake","PhysicsQuestionType","PhysicsStrand","PlatformType","PoliticalTopic","PortfolioSkillCategory","PowerScaleTier","PowerSystemKind","PrimaryArea","PrimaryAreaCode","PrimaryMathsStrand","PrimaryStage","PrimaryYearLevel","PrioritySubject","ProficiencyLevel","ProfileType","ProgrammeStage","ProjectStatus","QQILevel","Quadrant","QualificationBoard","QualificationLevel","QuestDifficulty","QuestPackDifficulty","QuestPackFeedbackChannel","QuestPackItemType","QuestPackLanguage","QuestPackStage","QuestType","QuestionType","ReadingFormat","ReadingOrder","ReformUkJurisdiction","Region","RegistrySource","RegistryStatus","RegressionFamily","RelationshipType","RubricStyle","SCQFLevel","SCQFSubject","SOLASPath","ScotlandCfECurriculumArea","ScotlandCfELevel","ScotsDialectVariety","Semester","SkillCategory","SkillDomain","Specialism","StandardizationMode","StatisticsAgency","StudyMode","StudyPlanAssessmentType","StudyPlanIrishDialect","StudyPlanKeyCompetency","Subnation","SubnationVernacularDiscriminator","SupernaturalType","TechTopic","TermStatus","TerminologyDomain","TerminologySource","TertiaryMathTopic","TimeGranularity","TranscriptionConfidence","UIComponentKind","UKNCCESubjectSlug","UKNCCEYearLevel","UKQuestionType","UiType","UkrainianCurriculumSystem","UniversityType","UoGArtifactKind","UoGBloomLevel","UoGLanguage","UoGPaperFormat","UoGProvenanceKind","UoGSitting","UoGStage","ValidationSeverity","VerbConjugationClass","VernacularLanguage","VisualStyle","WJECLevel","WJECSubject","WalesAoLE","WalesProgressionStep","WotFlow","WotPowerSystem",]
         ), runtime=DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME)
 
     # #########################################################################
-    # Generated enums 344
+    # Generated enums 345
     # #########################################################################
 
     @property
@@ -296,6 +296,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def ColorScheme(self) -> "ColorSchemeViewer":
         return ColorSchemeViewer(self)
+
+    @property
+    def ComicPageFormat(self) -> "ComicPageFormatViewer":
+        return ComicPageFormatViewer(self)
 
     @property
     def ComicParticleForm(self) -> "ComicParticleFormViewer":
@@ -1407,7 +1411,7 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
     # #########################################################################
-    # Generated classes 823
+    # Generated classes 827
     # #########################################################################
 
     @property
@@ -1927,8 +1931,24 @@ class TypeBuilder(type_builder.TypeBuilder):
         return ColorInfoViewer(self)
 
     @property
+    def ComicArtAndLayoutStudy(self) -> "ComicArtAndLayoutStudyViewer":
+        return ComicArtAndLayoutStudyViewer(self)
+
+    @property
+    def ComicCaptureStudyRecord(self) -> "ComicCaptureStudyRecordViewer":
+        return ComicCaptureStudyRecordViewer(self)
+
+    @property
+    def ComicCreatorCredits(self) -> "ComicCreatorCreditsViewer":
+        return ComicCreatorCreditsViewer(self)
+
+    @property
     def ComicParticleFrame(self) -> "ComicParticleFrameViewer":
         return ComicParticleFrameViewer(self)
+
+    @property
+    def ComicSeriesAttribution(self) -> "ComicSeriesAttributionViewer":
+        return ComicSeriesAttributionViewer(self)
 
     @property
     def CommonIrishError(self) -> "CommonIrishErrorViewer":
@@ -4705,7 +4725,7 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
 # #########################################################################
-# Generated enums 344
+# Generated enums 345
 # #########################################################################
 
 class ALevelAQASubjectAst:
@@ -9450,6 +9470,64 @@ class ColorSchemeValues:
     @property
     def PASTEL(self) -> type_builder.EnumValueViewer:
         return type_builder.EnumValueViewer(self.__bldr.value("PASTEL"))
+    
+    
+
+
+class ComicPageFormatAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("ComicPageFormat")
+        self._values: typing.Set[str] = set([  "SinglePanelCrop",  "MultiPanelPage",  "DoublePageSpread",  "SplashPage",  "CoverArt",  "InfographicDataPage",  ])
+        self._vals = ComicPageFormatValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "ComicPageFormatValues":
+        return self._vals
+
+
+class ComicPageFormatViewer(ComicPageFormatAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class ComicPageFormatValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def SinglePanelCrop(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("SinglePanelCrop"))
+    
+    @property
+    def MultiPanelPage(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("MultiPanelPage"))
+    
+    @property
+    def DoublePageSpread(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DoublePageSpread"))
+    
+    @property
+    def SplashPage(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("SplashPage"))
+    
+    @property
+    def CoverArt(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CoverArt"))
+    
+    @property
+    def InfographicDataPage(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("InfographicDataPage"))
     
     
 
@@ -28590,7 +28668,7 @@ class WotPowerSystemValues:
 
 
 # #########################################################################
-# Generated classes 823
+# Generated classes 827
 # #########################################################################
 
 class ALevelAreaTopicAst:
@@ -36833,6 +36911,203 @@ class ColorInfoProperties:
     
 
 
+class ComicArtAndLayoutStudyAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("ComicArtAndLayoutStudy")
+        self._properties: typing.Set[str] = set([  "page_format",  "panel_count",  "gutter_and_border_style",  "line_and_inking_style",  "lighting_and_color_mood",  "palette",  "visual_grammar",  ])
+        self._props = ComicArtAndLayoutStudyProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "ComicArtAndLayoutStudyProperties":
+        return self._props
+
+
+class ComicArtAndLayoutStudyViewer(ComicArtAndLayoutStudyAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class ComicArtAndLayoutStudyProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def page_format(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("page_format"))
+    
+    @property
+    def panel_count(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("panel_count"))
+    
+    @property
+    def gutter_and_border_style(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("gutter_and_border_style"))
+    
+    @property
+    def line_and_inking_style(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("line_and_inking_style"))
+    
+    @property
+    def lighting_and_color_mood(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("lighting_and_color_mood"))
+    
+    @property
+    def palette(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("palette"))
+    
+    @property
+    def visual_grammar(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("visual_grammar"))
+    
+    
+
+
+class ComicCaptureStudyRecordAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("ComicCaptureStudyRecord")
+        self._properties: typing.Set[str] = set([  "capture_id",  "reading_session_id",  "attribution",  "art_study",  "narrative_and_mythology_notes",  "short_dialogue_quote",  "comparative_lens",  "power_event",  "vfx_particle_notes",  "tuatha_mmo_design_notes",  "provenance",  ])
+        self._props = ComicCaptureStudyRecordProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "ComicCaptureStudyRecordProperties":
+        return self._props
+
+
+class ComicCaptureStudyRecordViewer(ComicCaptureStudyRecordAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class ComicCaptureStudyRecordProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def capture_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("capture_id"))
+    
+    @property
+    def reading_session_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("reading_session_id"))
+    
+    @property
+    def attribution(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("attribution"))
+    
+    @property
+    def art_study(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("art_study"))
+    
+    @property
+    def narrative_and_mythology_notes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("narrative_and_mythology_notes"))
+    
+    @property
+    def short_dialogue_quote(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("short_dialogue_quote"))
+    
+    @property
+    def comparative_lens(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("comparative_lens"))
+    
+    @property
+    def power_event(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("power_event"))
+    
+    @property
+    def vfx_particle_notes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("vfx_particle_notes"))
+    
+    @property
+    def tuatha_mmo_design_notes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("tuatha_mmo_design_notes"))
+    
+    @property
+    def provenance(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("provenance"))
+    
+    
+
+
+class ComicCreatorCreditsAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("ComicCreatorCredits")
+        self._properties: typing.Set[str] = set([  "writer",  "penciler",  "inker",  "colorist",  "letterer",  ])
+        self._props = ComicCreatorCreditsProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "ComicCreatorCreditsProperties":
+        return self._props
+
+
+class ComicCreatorCreditsViewer(ComicCreatorCreditsAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class ComicCreatorCreditsProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def writer(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("writer"))
+    
+    @property
+    def penciler(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("penciler"))
+    
+    @property
+    def inker(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("inker"))
+    
+    @property
+    def colorist(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("colorist"))
+    
+    @property
+    def letterer(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("letterer"))
+    
+    
+
+
 class ComicParticleFrameAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -36908,6 +37183,85 @@ class ComicParticleFrameProperties:
     @property
     def captured_at(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("captured_at"))
+    
+    
+
+
+class ComicSeriesAttributionAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("ComicSeriesAttribution")
+        self._properties: typing.Set[str] = set([  "series_title",  "volume_start_year",  "issue_number_hint",  "story_arc",  "publisher",  "imprint",  "characters_present",  "creators",  "confidence",  "attribution_evidence",  "catalog_search_queries",  ])
+        self._props = ComicSeriesAttributionProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "ComicSeriesAttributionProperties":
+        return self._props
+
+
+class ComicSeriesAttributionViewer(ComicSeriesAttributionAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class ComicSeriesAttributionProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def series_title(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("series_title"))
+    
+    @property
+    def volume_start_year(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("volume_start_year"))
+    
+    @property
+    def issue_number_hint(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("issue_number_hint"))
+    
+    @property
+    def story_arc(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("story_arc"))
+    
+    @property
+    def publisher(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("publisher"))
+    
+    @property
+    def imprint(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("imprint"))
+    
+    @property
+    def characters_present(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("characters_present"))
+    
+    @property
+    def creators(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("creators"))
+    
+    @property
+    def confidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("confidence"))
+    
+    @property
+    def attribution_evidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("attribution_evidence"))
+    
+    @property
+    def catalog_search_queries(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("catalog_search_queries"))
     
     
 

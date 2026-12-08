@@ -1,0 +1,42 @@
+# =============================================================================
+# DEPLOY PASEO-BUNCHLOCH PROCEDURE
+# =============================================================================
+# Deploys the Paseo self-hosted agent workspace (`ghcr.io/getpaseo/paseo:v0.20.1`,
+# port 6767 -> paseo.cianfhoghlaim.ie) and ADK Web Studio (:8020 -> adk.cianfhoghlaim.ie)
+# on bunchloch (MacBook M4 Max), driving Google Antigravity via `agy acp`.
+#
+# Usage:
+#   km run procedure deploy-paseo-bunchloch
+# =============================================================================
+
+[[procedure]]
+name = "deploy-paseo-bunchloch"
+server_id = "bunchloch"
+description = "Deploy Paseo (:6767) & ADK Web Studio (:8020) to bunchloch — litellm + langfuse -> paseo + adk-web -> pangolin blueprint -> health checks"
+
+[[procedure.config.stages]]
+name = "dependency-services"
+
+[[procedure.config.stages.executions]]
+execution = { type = "RunProcedure", params = { procedure = "deploy-litellm-bunchloch" } }
+
+[[procedure.config.stages.executions]]
+execution = { type = "RunProcedure", params = { procedure = "deploy-langfuse-bunchloch" } }
+
+[[procedure.config.stages]]
+name = "paseo-and-adk-web-stacks"
+
+[[procedure.config.stages.executions]]
+execution = { type = "DeployStack", params = { stack = "paseo-bunchloch" } }
+
+[[procedure.config.stages.executions]]
+execution = { type = "DeployStack", params = { stack = "adk-web-bunchloch" } }
+
+[[procedure.config.stages]]
+name = "health-checks"
+
+[[procedure.config.stages.executions]]
+execution = { type = "RunShellCommand", params = { command = "curl -fsS -o /dev/null -w 'paseo: %{http_code}\\n' http://127.0.0.1:6767/", timeout_s = 30, description = "Verify Paseo :6767 HTTP endpoint" } }
+
+[[procedure.config.stages.executions]]
+execution = { type = "RunShellCommand", params = { command = "curl -fsS -o /dev/null -w 'adk-web: %{http_code}\\n' http://127.0.0.1:8020/list-apps", timeout_s = 30, description = "Verify ADK Web Studio :8020 /list-apps endpoint" } }

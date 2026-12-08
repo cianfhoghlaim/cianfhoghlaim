@@ -127,8 +127,8 @@ class MediaDescriptor {
 }
 
 // Class A — Comics (Hickman Marvel run)
-// Default VLM: qwen3-vl-8b (resolved via MODEL_REGISTRY
-// family=ocr_vision, role=media_descriptor). No hardcoded
+// Default VLM: gemini-4-neon-aistudio -> gemma-4-26B-A4B (resolved via MODEL_REGISTRY
+// family=ocr_vision, role=comic_scholarship via MediaIntelPrimary). No hardcoded
 // model strings.
 
 function ExtractComicDescriptor(

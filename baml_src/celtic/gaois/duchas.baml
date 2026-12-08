@@ -468,7 +468,7 @@ function ExtractDuchasImageBoundingBox(
 }
 
 // Extract a transcription line-by-line from a handwritten manuscript page
-// Uses `qwen3-vl-8b` (workhorse VLM) via LlamaSwap routing.
+// Uses `gemma-4-26B-A4B` (workhorse VLM) via ExtractEn / Unsloth Studio routing.
 function ExtractDuchasTranscription(
   handwritten_image: string,
   collection: DuchasCollection,

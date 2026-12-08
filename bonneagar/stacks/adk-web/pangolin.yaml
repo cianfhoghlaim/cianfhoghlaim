@@ -1,0 +1,13 @@
+# =============================================================================
+# ADK-WEB — Pangolin Private-Resource Discovery Labels
+# =============================================================================
+
+services:
+  adk-web:
+    labels:
+      - "pangolin.private-resources.adk-web.name=Google ADK Web Studio"
+      - "pangolin.private-resources.adk-web.mode=http"
+      - "pangolin.private-resources.adk-web.full-domain=adk.cianfhoghlaim.ie"
+      - "pangolin.private-resources.adk-web.destination-port=8020"
+      - "pangolin.private-resources.adk-web.protocol=http"
+      - "pangolin.private-resources.adk-web.roles[0]=Member"

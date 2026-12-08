@@ -14,7 +14,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "echo ok"
+    "lint": "biome check --formatter-enabled=false --diagnostic-level=error ."
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.4",

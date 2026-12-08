@@ -1,44 +1,56 @@
-# LiteLLM — dev config with working M3 chokepoint (replace config.yaml in dev mode)
+# LiteLLM — local dev config (Google AI Ultra -> Vertex AI -> Unsloth Studio Gemma 4)
 # ----------------------------------------------------------------------------
-# The production config.yaml has 24+ VISION_MODELS + 6 OCR + 4 TEXT_MODELS, but
-# the fallback_chain format fails litellm 1.x's validation. For the agent-platform
-# cluster bring-up on bunchloch, we need at minimum:
-#   - `minimax-m3` — the canonical LLM for hermes + openclaw + openchamber
-#   - `local/vision/gemma-4-E4B` — the local llama-swap model (when running)
-#   - `stub` — fallback when no upstream key works
-#
-# When llama-swap is not running (no local model loaded), the `local/*` entries
-# just route to a 502 — that's expected and non-fatal; the agent-platform
-# clusters will use minimax-m3 as the primary model.
+# Minimal dev bring-up config aligned with canonical 3-tier routing:
+#   - `default` / `gemini-3.5-flash-aistudio` -> Google AI Studio
+#   - `strong` / `gemini-4-carbon-aistudio`   -> Google AI Ultra Carbon
+#   - `gemma-4-26b-a4b` / `gemma-4-e4b`       -> Local Unsloth Studio (:8888/v1 Metal GPU)
+#   - `local/ocr/gemma-4-26B-A4B-vision`      -> Local Unsloth Studio Vision
 # ----------------------------------------------------------------------------
 
 model_list:
-  # The canonical chokepoint model — minimax M3 plan via OpenCode Go
-  - model_name: minimax-m3
+  - model_name: default
     litellm_params:
-      model: openai/minimax-m3
-      api_base: https://opencode.ai/zen/go/v1/
-      api_key: os.environ/OPENCODE_GO_API_KEY
+      model: gemini/gemini-3.5-flash
+      api_key: os.environ/GEMINI_API_KEY
     model_info:
-      description: "Canonical M3 plan via OpenCode Go gateway (3 keys, slot-rotation)"
-      tier: paid
+      description: "Dev default -> Google AI Studio Gemini 3.5 Flash"
+      tier: ultra
 
-  # Local vision fallback (only works if llama-swap is up + has a model loaded)
-  - model_name: local/vision/gemma-4-E4B
+  - model_name: gemini-3.5-flash-aistudio
     litellm_params:
-      model: openai/gemma-4-E4B-it-GGUF
-      api_base: http://llama-swap:8080/v1
-      api_key: not-needed
-    model_info:
-      description: "Local GGUF Q4_K_M via llama-swap (may 502 if no model loaded)"
-      tier: free
+      model: gemini/gemini-3.5-flash
+      api_key: os.environ/GEMINI_API_KEY
 
-  # Stub fallback for when everything else is down
-  - model_name: stub
+  - model_name: gemini-4-carbon-aistudio
     litellm_params:
-      model: openai/stub
-      api_base: http://localhost:9999/v1
-      api_key: not-needed
+      model: gemini/gemini-2.5-pro
+      api_key: os.environ/GEMINI_API_KEY
+
+  - model_name: gemma-4-26b-a4b
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
     model_info:
-      description: "Dev-only stub model; not for production use"
-      tier: free
+      description: "Local Unsloth Studio Gemma 4 26B-A4B on macOS Metal GPU"
+      tier: local
+
+  - model_name: gemma-4-e4b
+    litellm_params:
+      model: openai/unsloth/gemma-4-E4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
+    model_info:
+      description: "Local Unsloth Studio Gemma 4 E4B on macOS Metal GPU"
+      tier: local
+
+  - model_name: local/ocr/gemma-4-26B-A4B-vision
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
+
+router_settings:
+  num_retries: 2
+  fallbacks:
+    - default: [gemma-4-26b-a4b, gemma-4-e4b]

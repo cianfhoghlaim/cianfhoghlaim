@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ag-ui/client": "^0.5.0",
+    "@ag-ui/client": "^1.0.5",
     "@cianchosaint/ui-kit": "workspace:*",
     "@cianchosaint/auth": "workspace:*",
     "@cianchosaint/db": "workspace:*",

@@ -471,7 +471,7 @@ Or run `bun run mcp:smoke:crawl4ai` (the CI smoke task).
 ### When to choose MCP vs REST
 
 - **Use the MCP server** when the consumer is an MCP-native agent
-  (OpenCode, Claude Code, Cursor, AG-UI). The agent runtime
+  (Google Antigravity (agy), Claude Code, Cursor, AG-UI). The agent runtime
   discovers the 7 tools via the standard MCP `tools/list` handshake.
 - **Use the REST API** when the consumer is a Python pipeline
   (dlt + Dagster + CocoIndex flows). The Python SDK

@@ -24,11 +24,9 @@ name: marimo
 
 services:
   marimo:
-    # Built locally via Dockerfile.conda at multi-notebook-server/.
-    # The Dockerfile uses continuumio/miniconda3:latest as the base (no
-    # Docker Hub metadata stalls — miniconda is already cached locally).
-    # Replaces the previous single-notebook CMD (`marimo edit mission_control.py`)
-    # with a multi-notebook FastAPI server.
+    build:
+      context: ./multi-notebook-server
+      dockerfile: Dockerfile.conda
     image: marimo-multinb:latest
     container_name: marimo
     # No `build:` directive — operators must build the image manually:
@@ -38,12 +36,20 @@ services:
     restart: unless-stopped
     ports: ["2718:2718"]
     # No CMD override — the Dockerfile CMD is uvicorn main:api --host 0.0.0.0 --port 2718
+    environment:
+      POSTGRES_HOST: lakehouse-postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-lakekeeper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      GARAGE_ACCESS_KEY_ID: ${GARAGE_ACCESS_KEY_ID:-}
+      GARAGE_SECRET_ACCESS_KEY: ${GARAGE_SECRET_ACCESS_KEY:-}
     volumes:
       # Fixed volume path 2026-08-21 (was `../../notebooks` — that resolves
       # to `bonneagar/notebooks` which doesn't exist; the actual notebooks
       # are at the repo root. Per the v7-flatten layout, notebooks live
       # directly at /Users/cianmacandeisigh/dev/cianfhoghlaim/notebooks/).
       - ../../../notebooks:/notebooks:ro
+      - ../../../data:/data:ro
       - marimo_data:/home/marimo
     healthcheck:
       # The FastAPI server exposes /health (per the marimo canonical pattern;
@@ -71,5 +77,5 @@ volumes:
   marimo_data: {driver: local}
 
 networks:
-  cianfhoghlaim: {driver: bridge}
+  cianfhoghlaim: {name: cianfhoghlaim, external: true}
   lakehouse: {name: lakehouse_lakehouse, external: true}

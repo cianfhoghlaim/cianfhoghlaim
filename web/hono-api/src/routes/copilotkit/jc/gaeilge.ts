@@ -27,71 +27,71 @@ const gaeilgeApp = new Hono()
   ;
 
 // Stub handlers for the 13 actions
-const handlers = {
+export const handlers = {
   get_syllabus_topics: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:get_syllabus_topics()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "get_syllabus_topics", params });
   },
   get_exam_papers: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:get_exam_papers()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "get_exam_papers", params });
   },
   get_marking_schemes: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:get_marking_schemes()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "get_marking_schemes", params });
   },
   get_topic_detail: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:get_topic_detail()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "get_topic_detail", params });
   },
   get_cross_jurisdictional_equivalences: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:get_cross_jurisdictional_equivalences()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "get_cross_jurisdictional_equivalences", params });
   },
   semantic_search: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:semantic_search()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "semantic_search", params });
   },
   extract_syllabus_from_pdf: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:extract_syllabus_from_pdf()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "extract_syllabus_from_pdf", params });
   },
   save_annotation: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:save_annotation()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "save_annotation", params });
   },
   track_progress: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:track_progress()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "track_progress", params });
   },
   get_study_plan: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:get_study_plan()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "get_study_plan", params });
   },
   compare_curricula: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:compare_curricula()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "compare_curricula", params });
   },
   get_glossary_term: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:get_glossary_term()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "get_glossary_term", params });
   },
   extract_learning_outcome: async (params: unknown) => {
     // Forward to agents/adk/subjects/jc/gaeilge_agent.py:extract_learning_outcome()
     // In production, this calls the Python per-subject agent.
-    return JSON.stringify({ stub: true, subject: slug, stage: stage, action: a.name, params });
+    return JSON.stringify({ stub: true, subject: "gaeilge", stage: "jc", action: "extract_learning_outcome", params });
   }
 };
 

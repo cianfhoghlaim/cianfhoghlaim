@@ -27,19 +27,21 @@
  *            openspec/changes/archive/2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1/
  */
 
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { Hono } from "hono";
 
 const app = new Hono();
 
-const PYTHON_BRIDGE = "web/hono-api/control-panel/_python_bridge.py";
+const REPO_ROOT = resolve(import.meta.dir, "../../..");
+const PYTHON_BIN = existsSync(resolve(REPO_ROOT, ".venv/bin/python3"))
+  ? resolve(REPO_ROOT, ".venv/bin/python3")
+  : "python3";
+const PYTHON_BRIDGE = resolve(REPO_ROOT, "web/hono-api/control-panel/_python_bridge.py");
 
-/**
- * Helper: invoke a Python helper and return the parsed JSON result.
- * Uses a subprocess call to the Python bridge (avoids bundling
- * ibis + pyarrow + LanceDB on the TypeScript side).
- */
 async function invokePython(args: string[]): Promise<unknown> {
-  const proc = Bun.spawn(["python3", PYTHON_BRIDGE, ...args], {
+  const proc = Bun.spawn([PYTHON_BIN, PYTHON_BRIDGE, ...args], {
+    cwd: REPO_ROOT,
     stdout: "pipe",
     stderr: "pipe",
   });

@@ -66,13 +66,8 @@ zoxide = "latest"
 
 [settings]
 experimental = true
-# POST-2026-08-22: monorepo mode is now ACTIVE (was commented in the previous
-# refactor; activates now that mise is pinned to 2026.8.10+).
-# The subprojects below have their own mise.toml files and inherit tools/env
-# from this root. Root-level aliases (e.g. devops:health) route to the
-# subproject tasks via the mise monorepo path syntax.
-monorepo_root = true
 
+# Monorepo mode is active natively in mise 2026.12.5+ via [monorepo].config_roots.
 [monorepo]
 config_roots = [
   "bonneagar",
@@ -178,7 +173,7 @@ echo ''
 echo '=== Domain counts ==='
 echo 'mise tasks (6 namespaces):'
 mise tasks --all 2>/dev/null | wc -l
-echo 'opencode agents:' && python3 scripts/_opencode_validate.py 2>/dev/null | grep -c "mode=" || echo "n/a"
+echo 'antigravity config:' && python3 scripts/_antigravity_validate.py || echo "n/a"
 echo 'openspec specs:' && openspec list --specs 2>/dev/null | wc -l
 echo 'bonneagar stacks:' && ls bonneagar/stacks 2>/dev/null | wc -l
 echo 'agents files:' && find agents/ -name "*.py" 2>/dev/null | wc -l
@@ -198,7 +193,8 @@ run = "uv run python scripts/curriculum_hydrate.py --all"
 # Umbrella 1 PR is still open). The change count + skill count + spec
 # count is reported by `core:openspec:status` below.
 [tasks."core:lint:skills"]
-description = "Validate all 80 .agents/skills/<name>/SKILL.md files for frontmatter conformance"
+description = "Validate all .agents/skills/<name>/SKILL.md files for frontmatter conformance"
+alias = ["lint:skills"]
 depends = ["core:sync"]
 run = "bash scripts/lint_skills.sh"
 
@@ -307,9 +303,9 @@ echo "=== baml frontmatter lint ===" && ./.venv/bin/python scripts/lint_baml_fro
 echo "=== schema-naming round-trip test ===" && ./.venv/bin/python -c "
 import sys; sys.path.insert(0, 'baml_src')
 from _shared.dltq_naming import to_dlq_cognee_dataset, to_dlq_lance_table, DUCKLAKE_NAMESPACE
-assert to_dlq_cognee_dataset('root') == 'ciianfhoghlaim.agents_root'
-assert to_dlq_lance_table('gaeilge', 'image_gen_chunks') == 'ciianfhoghlaim.media_gaeilge_image_gen_chunks'
-assert DUCKLAKE_NAMESPACE == 'ciianfhoghlaim'
+assert to_dlq_cognee_dataset('root') == 'cianfhoghlaim.agents_root'
+assert to_dlq_lance_table('gaeilge', 'image_gen_chunks') == 'cianfhoghlaim.media_gaeilge_image_gen_chunks'
+assert DUCKLAKE_NAMESPACE == 'cianfhoghlaim'
 print('schema-naming round-trip: OK')
 "
 """
@@ -443,23 +439,23 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/agents && mise run ml:agents:reproduce"
 # subproject to verify nothing broke.
 [tasks."ml:agents:upgrade:pydantic-ai"]
 description = "ML agents upgrade pydantic-ai — bump pydantic-ai to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
-run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add pydantic-ai@latest && uv sync && mise run ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. pydantic-ai@latest && uv sync --directory .. && mise run ml:agents:smoke"
 
 [tasks."ml:agents:upgrade:google-adk"]
 description = "ML agents upgrade google-adk — bump google-adk to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
-run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add google-adk@latest && uv sync && mise run ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. google-adk@latest && uv sync --directory .. && mise run ml:agents:smoke"
 
 [tasks."ml:agents:upgrade:agno"]
 description = "ML agents upgrade agno — bump agno to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
-run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add agno@latest && uv sync && mise run ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. agno@latest && uv sync --directory .. && mise run ml:agents:smoke"
 
 [tasks."ml:agents:upgrade:pipecat"]
 description = "ML agents upgrade pipecat — bump pipecat-ai to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
-run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add pipecat-ai@latest && uv sync && mise run ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. pipecat-ai@latest && uv sync --directory .. && mise run ml:agents:smoke"
 
 [tasks."ml:agents:upgrade:copilotkit"]
 description = "ML agents upgrade copilotkit — bump copilotkit to latest + uv sync + ml:agents:smoke (per the 2026-08-23-agent-meaisinfhoghlaim-upgrade-cycle-v1 change)"
-run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add copilotkit@latest && uv sync && mise run ml:agents:smoke"
+run = "cd ${MISE_PROJECT_ROOT:-.}/agents && uv add --directory .. copilotkit@latest && uv sync --directory .. && mise run ml:agents:smoke"
 
 [tasks."ml:agents:upgrade:all"]
 description = "ML agents upgrade all — bump all 5 frameworks sequentially (pydantic-ai + google-adk + agno + pipecat + copilotkit). USE WITH CAUTION — each framework may have breaking changes."
@@ -625,10 +621,6 @@ description = "CORE uv format:check — CI gate (uv 0.12+; uv format --check)"
 alias = ["uv:format:check"]
 run = "uv format --check"
 
-[tasks."lint:skills"]
-description = "Validate the .agents/skills/ metadata (frontmatter, name match, description length, line count)"
-run = "bash .agents/skills/lint-skills.sh"
-
 # Per the 2026-08-22-agent-skill-refresh-and-dedup-v1 change: fail CI if any
 # DEPRECATED skill (marked in frontmatter description) is > 50 lines.
 # DEPRECATED skills must be redirect-only stubs (≤ 10 lines).
@@ -717,17 +709,8 @@ description = "Audit baml_src/**/*.baml for the literal stub string 'Auto-genera
 depends = ["sync"]
 run = ".venv/bin/python3 scripts/lint_baml_stub_prompts.py"
 
-[tasks."lint:copilotkit-actions-stubbed"]
-description = "Audit web/apps/cianfhoghlaim-leaving-cert/apps/api/src/copilotkit/actions.ts for 'TBD' placeholder returns (web domain)"
-depends = ["sync"]
-run = ".venv/bin/python3 scripts/lint_copilotkit_actions_stubbed.py"
-
-[tasks."lint:mcp-gateway"]
-description = "Verify phantom MCP gateway at web/apps/croilar-portal/src/routes/api/mcp.gateway.ts carries KNOWN-ISSUE + TODO(mcp-bridge) markers (shared domain)"
-run = "bash scripts/lint_mcp_gateway.sh"
-
 [tasks."lint:mcp-runtime"]
-description = "Verify every `enabled: true` MCP entry in opencode.json has a corresponding mcp:smoke:<name> task (data domain)"
+description = "Verify every enabled MCP entry in .gemini/mcp_config.template.json has a corresponding mcp:smoke:<name> task (data domain)"
 run = "bash scripts/lint_mcp_runtime.sh"
 
 # =============================================================================
@@ -830,8 +813,8 @@ depends = [
 run = "bash scripts/sync/all.sh"
 
 [tasks."sync:mcp-config"]
-description = "Regenerate ~/.config/opencode/opencode.jsonc mcp block + .mcp.json from canonical repo opencode.json (Layer 13 of the knowledge-sync-loop)"
-run = "bun run scripts/sync_mcp_config.ts"
+description = "Regenerate .mcp.json and Antigravity MCP config from canonical .gemini/mcp_config.template.json (Layer 13 of the knowledge-sync-loop)"
+run = "python3 scripts/sync_mcp_config.py"
 
 [tasks."sync:paths"]
 description = "Layer 1: detect pre-v7 path drift in source files"
@@ -1236,6 +1219,33 @@ description = "Per-stack lifecycle (up | down | logs) — usage: mise run devops
 alias = ["stack"]
 run = "bash mise-tasks/devops/stack -- ${@:?Usage: mise run devops:stack <name> <up|down|logs>}"
 
+[tasks."devops:paseo:up"]
+description = "DEVOPS paseo up — start the Paseo agent workspace stack (bonneagar/stacks/paseo on :6767)"
+alias = ["paseo:up"]
+run = """
+cd ${MISE_PROJECT_ROOT:-.}/bonneagar/stacks/paseo
+ENV_FILE=".env.example"
+[ -f ".env" ] && ENV_FILE=".env"
+docker compose -f compose.yaml -f compose.dev.yaml --env-file "$ENV_FILE" up -d
+"""
+
+[tasks."devops:paseo:down"]
+description = "DEVOPS paseo down — stop the Paseo agent workspace stack and any host daemon"
+alias = ["paseo:down"]
+run = """
+(cd ${MISE_PROJECT_ROOT:-.}/bonneagar/stacks/paseo && docker compose -f compose.yaml -f compose.dev.yaml down 2>/dev/null || true)
+(bunx paseo daemon stop 2>/dev/null || true)
+echo "Paseo stopped."
+"""
+
+[tasks."devops:paseo:status"]
+description = "DEVOPS paseo status — check Paseo daemon and container status"
+alias = ["paseo:status"]
+run = """
+bunx paseo daemon status 2>/dev/null || true
+(cd ${MISE_PROJECT_ROOT:-.}/bonneagar/stacks/paseo && docker compose ps 2>/dev/null || true)
+"""
+
 [tasks."devops:preflight:arm-oci"]
 description = "Pre-flight gate before any arm-oci stack deploy (Pangolin + Komodo + Infisical health + namespace isolation)"
 alias = ["preflight:arm-oci", "preflight-arm-oci"]
@@ -1358,54 +1368,53 @@ run = ".venv/bin/python3 scripts/biep_v3_status.py"
 # 2026-08-31: BAML switching strategy (per the v5 model priority change).
 # One-liner model switches via the `Primary` alias in baml_src/clients.baml.
 [tasks."baml:switch-primary"]
-description = "Switch BAML primary model — updates MODEL_BASE_URL + MODEL_API_KEY + MODEL_PRIMARY in .infisical.env via mise env set. Choices: minimax-m3 | gemma-4-26b-a4b | gemini-3.5-flash. Restart any running BAML daemons after."
+description = "Switch BAML primary model — updates MODEL_BASE_URL + MODEL_API_KEY + MODEL_PRIMARY in .infisical.env via mise env set. Choices: gemini-3.5-flash-aistudio | gemini-4-carbon-aistudio | gemma-4-26b-a4b. Restart any running BAML daemons after."
 depends = ["sync"]
 run = """
-case "{{arg(name="model",choices="minimax-m3,gemma-4-26b-a4b,gemini-3.5-flash")}}" in
-  minimax-m3)
-    mise env set MODEL_BASE_URL https://api.minimax.io/v1
-    mise env set MODEL_API_KEY MINIMAX_API_KEY
-    mise env set MODEL_PRIMARY minimax-m3
+case "{{arg(name="model",choices="gemini-3.5-flash-aistudio,gemini-4-carbon-aistudio,gemma-4-26b-a4b")}}" in
+  gemini-3.5-flash-aistudio)
+    mise env set MODEL_BASE_URL https://generativelanguage.googleapis.com/v1beta/openai
+    mise env set MODEL_API_KEY GEMINI_API_KEY
+    mise env set MODEL_PRIMARY gemini-3.5-flash
+    ;;
+  gemini-4-carbon-aistudio)
+    mise env set MODEL_BASE_URL https://generativelanguage.googleapis.com/v1beta/openai
+    mise env set MODEL_API_KEY GEMINI_API_KEY
+    mise env set MODEL_PRIMARY gemini-4-carbon
     ;;
   gemma-4-26b-a4b)
     mise env set MODEL_BASE_URL http://host.docker.internal:8888/v1/
     mise env set MODEL_API_KEY UNSLOTH_API_KEY
     mise env set MODEL_PRIMARY unsloth/gemma-4-26B-A4B-it-GGUF
     ;;
-  gemini-3.5-flash)
-    mise env set MODEL_BASE_URL https://generativelanguage.googleapis.com/v1beta/openai
-    mise env set MODEL_API_KEY GEMINI_API_KEY
-    mise env set MODEL_PRIMARY gemini-3.5-flash
-    ;;
 esac
 echo "Switched BAML primary to {{arg(name="model")}}. Restart any running BAML daemons."
 """
 
 [tasks."baml:list-models"]
-description = "List the 7 BAML concrete clients + their resolved base_url + model. Per the v5 BAML switching strategy."
+description = "List the BAML concrete clients + their resolved base_url + model."
 depends = ["sync"]
 run = '''
 .venv/bin/python3 -c "
 from baml_client import b
 clients = [
-    ('MiniMaxPrimary', 'minimax-m3', 'https://api.minimax.io/v1'),
-    ('MiniMaxPrimaryStrong', 'minimax-m3', 'https://api.minimax.io/v1'),
-    ('VertexGemini35Flash', 'gemini-3.5-flash', 'vertex-ai'),
     ('AIStudioGemini35Flash', 'gemini-3.5-flash', 'https://generativelanguage.googleapis.com/v1beta/openai'),
+    ('AIStudioGemini4Carbon', 'gemini-4-carbon', 'https://generativelanguage.googleapis.com/v1beta/openai'),
+    ('VertexGemini35Flash', 'gemini-3.5-flash', 'vertex-ai'),
     ('UnslothGemma4', 'unsloth/gemma-4-26B-A4B-it-GGUF', 'http://host.docker.internal:8888/v1/'),
     ('UnslothGemma4Light', 'unsloth/gemma-4-E4B-it-GGUF', 'http://host.docker.internal:8888/v1/'),
     ('LlamaSwapGemma4Vision', 'local/ocr/gemma-4-26B-A4B-vision', 'http://litellm:4000/v1'),
 ]
-print('BAML concrete clients (per the v5 model priority change):')
+print('BAML concrete clients:')
 print()
 print(f'  {\"name\":30s}  {\"model\":40s}  base_url')
 for name, model, base in clients:
     print(f'  {name:30s}  {model:40s}  {base}')
 print()
-print('Primary (env-driven, default = MiniMax):')
+print('Primary (env-driven, default = Gemini 3.5 Flash):')
 print(f'  {\"Primary\":30s}  {\"<MODEL_PRIMARY>\":40s}  <MODEL_BASE_URL>')
 print()
-print('Switch via: mise run baml:switch-primary --model minimax-m3|gemma-4-26b-a4b|gemini-3.5-flash')
+print('Switch via: mise run baml:switch-primary gemini-3.5-flash-aistudio|gemini-4-carbon-aistudio|gemma-4-26b-a4b')
 " 2>/dev/null || echo "baml_client not generated yet — run mise run baml:generate first"
 '''
 
@@ -1438,9 +1447,15 @@ run = "bash -c 'cat <<EOF\nkcg-components:\n  L1_ingestion: orchestration/compon
 
 [tasks."data:schema:generate"]
 description = "Regenerate the BIEP v1 lineage registry + Zod/TanStack DB collection schemas (committed artifacts)"
-alias = ["schema:generate", "baml:generate"]
+alias = ["schema:generate"]
 depends = ["ts:install"]
 run = "bun run schema:generate"
+
+[tasks."baml:generate"]
+description = "Generate BAML clients (Python + TS) and regenerate TypeScript/Zod collection schemas"
+alias = ["data:baml:generate"]
+depends = ["core:sync", "web:install"]
+run = "uv run baml-cli generate && bun run schema:generate"
 
 # Per the 2026-08-23-data-dlt-1-30-features-v1 change: 3 new tasks
 # wrapping the DLT 1.30+ `refresh` + `dlt[hub]` features.
@@ -1733,25 +1748,20 @@ depends = ["web:install"]
 run = "bunx turbo run test --parallel"
 
 [tasks."web:dev"]
-description = "Run a per-app dev server — usage: mise run web:dev <app> (e.g. cianfhoghlaim-web, tuatha-ui, croilar-web)"
+description = "Run a per-app dev server — usage: mise run web:dev [app] (e.g. @cianfhoghlaim/cianfhoghlaim-nua, @tuatha/tuatha-ui)"
 depends = ["web:install"]
-usage = 'arg "<app>" help="App name from web/apps/* (e.g. cianfhoghlaim-web, tuatha-ui, croilar-web)"'
-run = 'bunx turbo run dev --filter={{arg(app)}}'
+usage = 'arg "[app]" help="Workspace filter name (e.g. @cianfhoghlaim/cianfhoghlaim-nua, @tuatha/tuatha-ui)" default="@cianfhoghlaim/cianfhoghlaim-nua"'
+run = 'bunx turbo run dev --filter="{{arg(app)}}"'
 
-# Per the 2026-08-24-wave-6-frontend-tanstack-modernisation-v1 change (Wave 6.10):
-# Validates the canonical web stack shape — 5 apps + 5 packages + 1 hono-api
-# + no nested apps/api/ + no nested packages/ + canonical Convex location.
-[tasks."lint:web-stack"]
-description = "WEB stack lint — validate 5 apps + 5 packages + 1 hono-api, no nested apps/api/, no nested packages/, only the umbrella Convex at web/apps/oideachais-dashboard/convex/ (per 2026-08-24-wave-6-frontend-tanstack-modernisation-v1 + the 2026-08-24-wave-5-web-consolidation-v1 K.5 unification)."
-alias = ["web:stack:lint"]
-# Per Wave 5 K.5: the cianfhoghlaim/convex/ directory has been migrated to
-# the umbrella (see web/apps/oideachais-dashboard/convex/personalArchive.ts
-# + the 3 new archive_* tables in schema.ts). Drop the tolerance flag.
-run = "uv run python scripts/sync/lint_web_stack.py --strict"
+[tasks."web:dev:nua"]
+description = "Run dev server for @cianfhoghlaim/cianfhoghlaim-nua"
+depends = ["web:install"]
+run = "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua"
 
-[tasks."lint:web-stack:drift"]
-description = "WEB stack lint drift — same as lint:web-stack but exits 0 (for --dry-run CI checks)."
-run = "uv run python scripts/sync/lint_web_stack.py --dry-run"
+[tasks."web:dev:tuatha"]
+description = "Run dev server for @tuatha/tuatha-ui"
+depends = ["web:install"]
+run = "bunx turbo run dev --filter=@tuatha/tuatha-ui"
 
 
 # =============================================================================
@@ -1836,13 +1846,13 @@ cd cocoindex_flows/tuatha_media_intel/ingestors && uv run python anam_particles.
 [tasks."tuatha-media-intel:capture:doctor"]
 description = "Run the Swift capture daemon doctor (verify Screen Recording + HEVC encoder + write a test frame)"
 run = '''
-cd tuatha_media_intel/capture/tuatha-capture && swift build -c release && ./.build/release/tuatha-capture doctor
+cd sruth/tuatha/media_intel_capture/capture/tuatha-capture && swift build -c release && ./.build/release/tuatha-capture doctor
 '''
 
 [tasks."tuatha-media-intel:capture:build"]
 description = "Build the Swift capture daemon to ~/.tuatha/bin/tuatha-capture"
 run = '''
-cd tuatha_media_intel/capture/tuatha-capture
+cd sruth/tuatha/media_intel_capture/capture/tuatha-capture
 swift build -c release
 mkdir -p $HOME/.tuatha/bin
 cp .build/release/tuatha-capture $HOME/.tuatha/bin/
@@ -1852,7 +1862,7 @@ cp .build/release/tuatha-capture $HOME/.tuatha/bin/
 description = "Install the tuatha-capture LaunchAgent and load it via launchctl"
 depends = ["tuatha-media-intel:capture:build"]
 run = '''
-cp tuatha_media_intel/capture/LaunchAgent/com.ci.tuatha.capture.plist $HOME/Library/LaunchAgents/
+cp sruth/tuatha/media_intel_capture/capture/LaunchAgent/com.ci.tuatha.capture.plist $HOME/Library/LaunchAgents/
 launchctl load -w $HOME/Library/LaunchAgents/com.ci.tuatha.capture.plist
 launchctl start com.ci.tuatha.capture
 '''
@@ -1860,7 +1870,7 @@ launchctl start com.ci.tuatha.capture
 [tasks."tuatha-media-intel:capture:install-shims"]
 description = "Install the Python capture shims (tuatha-capture-python) for GBA + Comic flows"
 run = '''
-cd tuatha_media_intel/capture/python
+cd sruth/tuatha/media_intel_capture/capture/python
 uv pip install -e ".[gba,comic-ml]"
 '''
 
@@ -1948,15 +1958,15 @@ run = "mise run sync:all && bash scripts/verify-unsloth-serve.sh"
 # Tools + agents (per the 2026-08-21 umbrella change)
 [tasks."fleet:tools:list"]
 description = "List the 8 tools in the fleet tool registry"
-run = "uv run --package fleet python -c \"from cianfhoghlaim.fleet.tools import TOOL_REGISTRY; print('\\n'.join(f'{k}: {v[\\\"backend\\\"]}' for k,v in TOOL_REGISTRY.items()))\""
+run = "uv run --package cianfhoghlaim-fleet python -c \"from cianfhoghlaim.fleet.tools import TOOL_REGISTRY; print('\\n'.join(f'{k}: {v[\\\"backend\\\"]}' for k,v in TOOL_REGISTRY.items()))\""
 
 [tasks."fleet:agents:list"]
 description = "List the 5 educational agents"
-run = "uv run --package fleet python -c \"from cianfhoghlaim.fleet.educational import AGENT_REGISTRY; print('\\n'.join(AGENT_REGISTRY.keys()))\""
+run = "uv run --package cianfhoghlaim-fleet python -c \"from cianfhoghlaim.fleet.educational import AGENT_REGISTRY; print('\\n'.join(AGENT_REGISTRY.keys()))\""
 
 [tasks."fleet:ocr:eval"]
 description = "Run OCR-Router on a sample LC Gaeilge paper"
-run = "uv run --package fleet python -c \"from cianfhoghlaim.fleet.educational import run_ocr_router; import asyncio; print(asyncio.run(run_ocr_router('/path/to/paper.pdf')))\""
+run = "uv run --package cianfhoghlaim-fleet python -c \"from cianfhoghlaim.fleet.educational import run_ocr_router; import asyncio; print(asyncio.run(run_ocr_router('/path/to/paper.pdf')))\""
 
 
 # =============================================================================

@@ -14,7 +14,7 @@
  * ```
  */
 
-import React, { lazy, Suspense, ComponentType } from "react";
+import React, { lazy, Suspense, type ComponentType } from "react";
 import { Loader2, AlertCircle } from "lucide-react";
 import { cn } from "../../lib/utils";
 
@@ -55,9 +55,12 @@ export interface AgentComponentProps {
  * Add new components here as they are created.
  * The key must match the `component` field in GenerativeUIEvent.
  */
+// biome-ignore lint/suspicious/noExplicitAny: heterogeneous agent component props
+type AnyAgentComponent = ComponentType<any>;
+
 const COMPONENT_REGISTRY: Record<
   string,
-  React.LazyExoticComponent<ComponentType<AgentComponentProps>>
+  React.LazyExoticComponent<AnyAgentComponent>
 > = {
   // Curriculum components
   CurriculumCard: lazy(() => import("./components/CurriculumCard")),
@@ -233,7 +236,7 @@ export function getRegisteredComponents(): string[] {
  */
 export function registerComponent(
   name: string,
-  component: React.LazyExoticComponent<ComponentType<AgentComponentProps>>
+  component: React.LazyExoticComponent<AnyAgentComponent>
 ): void {
   COMPONENT_REGISTRY[name] = component;
 }

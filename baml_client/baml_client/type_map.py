@@ -403,8 +403,20 @@ type_map = {
     "types.ColorInfo": types.ColorInfo,
     "stream_types.ColorInfo": stream_types.ColorInfo,
 
+    "types.ComicArtAndLayoutStudy": types.ComicArtAndLayoutStudy,
+    "stream_types.ComicArtAndLayoutStudy": stream_types.ComicArtAndLayoutStudy,
+
+    "types.ComicCaptureStudyRecord": types.ComicCaptureStudyRecord,
+    "stream_types.ComicCaptureStudyRecord": stream_types.ComicCaptureStudyRecord,
+
+    "types.ComicCreatorCredits": types.ComicCreatorCredits,
+    "stream_types.ComicCreatorCredits": stream_types.ComicCreatorCredits,
+
     "types.ComicParticleFrame": types.ComicParticleFrame,
     "stream_types.ComicParticleFrame": stream_types.ComicParticleFrame,
+
+    "types.ComicSeriesAttribution": types.ComicSeriesAttribution,
+    "stream_types.ComicSeriesAttribution": stream_types.ComicSeriesAttribution,
 
     "types.CommonIrishError": types.CommonIrishError,
     "stream_types.CommonIrishError": stream_types.CommonIrishError,
@@ -2619,6 +2631,8 @@ type_map = {
     "types.ChemistryStrand": types.ChemistryStrand,
 
     "types.ColorScheme": types.ColorScheme,
+
+    "types.ComicPageFormat": types.ComicPageFormat,
 
     "types.ComicParticleForm": types.ComicParticleForm,
 

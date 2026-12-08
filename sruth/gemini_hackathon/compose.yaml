@@ -96,7 +96,6 @@ services:
       - gemini-themes:/app/themes
       - gemini-cache:/app/.cache
       - ./gemini_hackathon:/app/gemini_hackathon:ro
-      - ./baml_extracts:/app/baml_extracts:ro
       - ./dlt_pipelines:/app/dlt_pipelines:ro
     ports:
       # Host 8082 — this service and `llama-swap` both declared host 8080,
@@ -139,8 +138,8 @@ services:
     container_name: gemini-hackathon-llama-swap
     restart: unless-stopped
     volumes:
-      - ../cianfhoghlaim/bonneagar/stacks/llama-swap/config.yaml:/app/config.yaml:ro
-      - ${LLAMA_MODELS_DIR:-../cianfhoghlaim/stedding/models/llama}:/models:ro
+      - ../../bonneagar/stacks/llama-swap/config.yaml:/app/config.yaml:ro
+      - ${LLAMA_MODELS_DIR:-../../stedding/models/llama}:/models:ro
     ports:
       - "8080:8080"
     healthcheck:

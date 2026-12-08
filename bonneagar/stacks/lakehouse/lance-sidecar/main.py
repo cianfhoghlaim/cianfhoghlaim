@@ -32,6 +32,11 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 
+def _get_iceberg_warehouse() -> str:
+    """Return the configured Iceberg warehouse name (defaults to 'lakehouse')."""
+    return os.getenv("ICEBERG_WAREHOUSE", "lakehouse")
+
+
 def _build_iceberg_config() -> Dict[str, Any]:
     """Build the IcebergNamespace config dict from env vars.
 
@@ -143,9 +148,9 @@ async def list_namespaces(
         # Pass warehouse as first element of id, then optional parent namespace
         if parent:
             parent_parts = parent.split(".")
-            req_id = ["lakehouse"] + parent_parts
+            req_id = [_get_iceberg_warehouse()] + parent_parts
         else:
-            req_id = ["lakehouse"]
+            req_id = [_get_iceberg_warehouse()]
         req = ListNamespacesRequest(id=req_id, page_token=page_token)
         resp = iceberg_ns.list_namespaces(req)
         namespaces = []
@@ -169,7 +174,7 @@ async def create_namespace(body: Dict[str, Any]) -> Dict[str, Any]:
         ns_path = body.get("namespace", [])
         if not ns_path:
             raise HTTPException(status_code=400, detail="namespace required")
-        req_id = ["lakehouse"] + ns_path
+        req_id = [_get_iceberg_warehouse()] + ns_path
         req = CreateNamespaceRequest(id=req_id, properties=body.get("properties", {}))
         resp = iceberg_ns.create_namespace(req)
         return {"namespace": ns_path, "properties": resp.properties}
@@ -186,7 +191,7 @@ async def describe_namespace(namespace: str) -> Dict[str, Any]:
         raise HTTPException(status_code=503, detail="not initialized")
     try:
         ns_parts = namespace.split(".")
-        req_id = ["lakehouse"] + ns_parts
+        req_id = [_get_iceberg_warehouse()] + ns_parts
         req = DescribeNamespaceRequest(id=req_id)
         resp = iceberg_ns.describe_namespace(req)
         return {"namespace": ns_parts, "properties": resp.properties}
@@ -203,7 +208,7 @@ async def drop_namespace(namespace: str) -> Dict[str, Any]:
         raise HTTPException(status_code=503, detail="not initialized")
     try:
         ns_parts = namespace.split(".")
-        req_id = ["lakehouse"] + ns_parts
+        req_id = [_get_iceberg_warehouse()] + ns_parts
         req = DropNamespaceRequest(id=req_id)
         iceberg_ns.drop_namespace(req)
         return {"status": "dropped", "namespace": ns_parts}
@@ -231,7 +236,7 @@ async def list_tables(
         raise HTTPException(status_code=503, detail="not initialized")
     try:
         ns_parts = namespace.split(".")
-        req_id = ["lakehouse"] + ns_parts
+        req_id = [_get_iceberg_warehouse()] + ns_parts
         req = ListTablesRequest(id=req_id, page_token=page_token)
         resp = iceberg_ns.list_tables(req)
         # The official list_tables already filters by table_type=lance via
@@ -256,7 +261,7 @@ async def declare_lance_table(namespace: str, body: Dict[str, Any]) -> Dict[str,
         # Force table_type=lance on every declaration
         props = body.get("properties") or {}
         props[TABLE_TYPE_KEY] = TABLE_TYPE_LANCE
-        req_id = ["lakehouse"] + ns_parts + [table_name]
+        req_id = [_get_iceberg_warehouse()] + ns_parts + [table_name]
         req = DeclareTableRequest(
             id=req_id,
             location=body.get("location"),
@@ -283,7 +288,7 @@ async def describe_table(namespace: str, table: str) -> Dict[str, Any]:
         raise HTTPException(status_code=503, detail="not initialized")
     try:
         ns_parts = namespace.split(".")
-        req_id = ["lakehouse"] + ns_parts + [table]
+        req_id = [_get_iceberg_warehouse()] + ns_parts + [table]
         req = DescribeTableRequest(id=req_id)
         resp = iceberg_ns.describe_table(req)
         # Verify it's a Lance table (the official SDK raises InvalidInput
@@ -308,7 +313,7 @@ async def deregister_table(namespace: str, table: str) -> Dict[str, Any]:
         raise HTTPException(status_code=503, detail="not initialized")
     try:
         ns_parts = namespace.split(".")
-        req_id = ["lakehouse"] + ns_parts + [table]
+        req_id = [_get_iceberg_warehouse()] + ns_parts + [table]
         req = DeregisterTableRequest(id=req_id)
         iceberg_ns.deregister_table(req)
         return {"status": "dropped", "namespace": ns_parts, "table": table}

@@ -10,10 +10,10 @@
 //
 // All three extraction functions (`ExtractUoGExamPaper`
 // canonical `ExtractEn` LiteLLM client so the platform keeps one LLM
-// surface to operate. The image-mulitmodal path (VLM extraction when the
+// surface to operate. The image-multimodal path (VLM extraction when the
 // PDF has no embedded text layer — most UoG maths papers are scanned)
-// is fed via the `image_url` LiteLLM block on the same client, so swapping
-// `glm-4.6v-flash` ↔ `qwen3-vl-7b` is a single env-var change.
+// is fed via the `image_url` LiteLLM block on the same client, routing
+// through Google AI Ultra Gemini -> Unsloth Gemma 4 26B-A4B Vision.
 //
 // Reference: openspec/changes/2026-08-23-uog-exam-papers-sso-v1/
 

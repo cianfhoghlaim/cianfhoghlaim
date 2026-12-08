@@ -1,24 +1,17 @@
-// routes/(student)/lc/computer_science/study-plan.tsx — Computer Science
-// per-subject study plan page in the consolidated cianfhoghlaim-nua app.
-//
-// Migrated from web/apps/oideachais/routes/lc/computer_science/study-plan.tsx
-// per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change.
-
-import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
+// routes/(student)/lc/computer_science/study-plan.tsx — Computer Science study plan page.
 
 import {
+  ExamPaperCardGrid,
+  KCWeightsBar,
   StudyPlanCard,
   WeekTimeline,
-  KCWeightsBar,
-  ExamPaperCardGrid,
 } from "@cianfhoghlaim/a2ui";
+import { createFileRoute } from "@tanstack/react-router";
+import * as React from "react";
 
-import { useStudyPlan } from "../../../../hooks/useStudyPlan";
+import { useStudyPlan } from "../../../../src/hooks/useStudyPlan";
 
-export const Route = createFileRoute(
-  "/(student)/lc/computer_science/study-plan",
-)({
+export const Route = createFileRoute("/lc/computer_science/study-plan")({
   component: ComputerScienceStudyplanPage,
 });
 
@@ -30,19 +23,17 @@ function ComputerScienceStudyplanPage(): React.ReactElement {
         Computer Science — Study plan
       </h1>
       <p className="text-slate-600">
-        Computer Science study plan generator (LC Higher Level). Calls
-        the canonical Phase 1 planner at
-        <code> agents/adk/subjects/lc/planner.py::generate_study_plan</code>
-        via the Hono
-        <code> /api/copilotkit/lc/computer_science/get_study_plan </code>
-        endpoint.
+        Computer Science study plan generator (LC Higher Level) powered by{" "}
+        <code>/api/planner/study-plan</code> on the Hono API gateway.
       </p>
 
       <StudyPlanCard
         data={data}
         loading={loading}
         error={error}
-        onRequestPlan={() => request({ duration_weeks: 12, language: "en" })}
+        onRequestPlan={() => {
+          void request({ duration_weeks: 12, language: "en" });
+        }}
       />
 
       {data ? (

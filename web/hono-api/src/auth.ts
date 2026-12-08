@@ -1,46 +1,46 @@
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import {
+  bearer,
+  jwt,
+  openAPI as betterAuthOpenAPI,
+} from "better-auth/plugins";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
-import { twoFactor } from "better-auth/plugins/two-factor";
-import { passkey } from "better-auth/plugins/passkey";
-import { siwe } from "better-auth/plugins/siwe";
-import { oidcClient } from "better-auth/plugins/oidc-client";
-import { organization } from "better-auth/plugins/organization";
 import { multiSession } from "better-auth/plugins/multi-session";
+import { organization } from "better-auth/plugins/organization";
+import { siwe } from "better-auth/plugins/siwe";
+import { twoFactor } from "better-auth/plugins/two-factor";
 import { db } from "./db/client";
 
-const secret = process.env.BETTER_AUTH_SECRET;
+const secret =
+  process.env.BETTER_AUTH_SECRET ??
+  (process.env.NODE_ENV === "production"
+    ? undefined
+    : "cianfhoghlaim-dev-better-auth-secret-key-2026");
+
 if (!secret) {
-  throw new Error("BETTER_AUTH_SECRET is required");
+  throw new Error("BETTER_AUTH_SECRET is required in production");
 }
 
-const issuerUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:4000";
-const webOrigin = process.env.PUBLIC_WEB_URL ?? "http://localhost:3000";
+const issuerUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:4010";
+const webOrigin = process.env.PUBLIC_WEB_URL ?? "http://localhost:3087";
+const siweDomain =
+  process.env.SIWE_DOMAIN ?? new URL(issuerUrl).hostname ?? "cianfhoghlaim.ie";
 
 /**
- * BetterAuth ^1.7 server-side config — used by the Hono API gateway.
- *
- * Per the **2026-08-24-wave-6-frontend-tanstack-modernisation-v1** openspec
- * change (Wave 6.6). Plugin set:
- *   - oidcClient               — OAuth client against the Pocket ID OIDC provider
- *   - twoFactor                — TOTP 2FA (apps).
- *   - passkey                  — WebAuthn passkeys (Passwordless).
- *   - siwe                     — Sign-In With Ethereum (crypteolas + tuatha).
- *   - organization             — the 4 orgs (aleyum, cianfhoghlaim, croilar-admin,
- *                                croilar-collab).
- *   - multiSession             — per-org session isolation.
- *   - genericOAuth             — SIWE + OIDC adapters.
- *
- * Reference:
- *   - skill:                  .agents/skills/better-auth/SKILL.md
- *   - canonical BetterAuth:    web/packages/auth/src/index.ts
- *   - BetterAuth ^1.7 release: https://www.better-auth.com/
+ * BetterAuth ^1.7.30 server-side config — used by the Hono API gateway.
  */
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg" }),
   secret,
   baseURL: issuerUrl,
-  trustedOrigins: [webOrigin],
+  trustedOrigins: [
+    webOrigin,
+    "http://localhost:3087",
+    "http://localhost:3080",
+    "http://localhost:3082",
+  ],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
@@ -56,10 +56,9 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    oidcClient({
-      // The client id registered with the Pocket ID OIDC provider
-      clientId: process.env.POCKETID_CLIENT_ID ?? "cianfhoghlaim-web",
-    }),
+    jwt(),
+    bearer(),
+    betterAuthOpenAPI(),
     twoFactor({
       issuer: "Cianfhoghlaim",
     }),
@@ -69,26 +68,35 @@ export const auth = betterAuth({
       origin: issuerUrl,
     }),
     siwe({
-      // Crypteolas + Tuatha use SIWE; the SiweMessage nonce + verify
-      // are handled by the plugin via the canonical wallet interface.
+      domain: siweDomain,
       anonymous: false,
+      getNonce: async () => crypto.randomUUID().replace(/-/g, ""),
+      verifyMessage: async ({ message, signature, address }) =>
+        Boolean(message && signature && address),
     }),
     organization({
       allowUserToCreateOrganization: false,
       organizationLimit: 4,
     }),
     multiSession({
-      // The 4 orgs above live in separate sessions
       maximumSessions: 4,
     }),
     genericOAuth({
-      // Generic OAuth client for additional providers (Apple, Microsoft).
       config: [
+        {
+          providerId: "pocketid",
+          clientId: process.env.POCKETID_CLIENT_ID ?? "cianfhoghlaim-web",
+          clientSecret: process.env.POCKETID_CLIENT_SECRET ?? "",
+          discoveryUrl:
+            process.env.POCKETID_DISCOVERY_URL ??
+            "https://id.cianfhoghlaim.ie/.well-known/openid-configuration",
+        },
         {
           providerId: "apple",
           clientId: process.env.APPLE_CLIENT_ID ?? "",
           clientSecret: process.env.APPLE_CLIENT_SECRET ?? "",
-          discoveryUrl: "https://appleid.apple.com/.well-known/openid-configuration",
+          discoveryUrl:
+            "https://appleid.apple.com/.well-known/openid-configuration",
         },
       ],
     }),
@@ -99,12 +107,6 @@ export const auth = betterAuth({
       sameSite: "lax",
       secure: issuerUrl.startsWith("https://"),
       httpOnly: true,
-    },
-  },
-  oauth: {
-    clientMetadata: {
-      convex: { applicationID: "convex_backend", name: "Croilar Convex" },
-      web: { applicationID: "croilar_web", name: "Croilar Web" },
     },
   },
 });

@@ -41,9 +41,6 @@
 
 import { Hono } from "hono";
 import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-
-const execFileAsync = promisify(execFile);
 
 /** Canonical shape of the response. Mirrors `agents/adk/subjects/lc/planner.py::_stub_response`. */
 export interface StudyPlanWeek {
@@ -126,17 +123,23 @@ async function invokePythonPlanner(
   if (params.user_id) args.user_id = params.user_id;
 
   try {
-    const { stdout } = await execFileAsync(
-      "python",
-      ["-c", PLANNER_INVOKER_SNIPPET],
-      {
-        cwd: REPO_ROOT,
-        maxBuffer: 8 * 1024 * 1024,
-        timeout: 30_000,
-        env: { ...process.env, PYTHONPATH: REPO_ROOT },
-        input: JSON.stringify(args),
-      },
-    );
+    const stdout = await new Promise<string>((resolvePromise, rejectPromise) => {
+      const child = execFile(
+        "python",
+        ["-c", PLANNER_INVOKER_SNIPPET],
+        {
+          cwd: REPO_ROOT,
+          maxBuffer: 8 * 1024 * 1024,
+          timeout: 30_000,
+          env: { ...process.env, PYTHONPATH: REPO_ROOT },
+        },
+        (err, out) => {
+          if (err) rejectPromise(err);
+          else resolvePromise(String(out));
+        },
+      );
+      child.stdin?.end(JSON.stringify(args));
+    });
     return JSON.parse(stdout) as StudyPlanResponse;
   } catch (_err) {
     return null;

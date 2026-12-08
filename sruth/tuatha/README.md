@@ -13,15 +13,16 @@
 > invariant.
 
 This is the canonical implementation of the
-[`cianfhoghlaim-educational-mmo`](../../../../dev/cianfhoghlaim/openspec/specs/cianfhoghlaim-educational-mmo/spec.md)
-spec. It supersedes the deprecated `tuatha-platform` and
-`tuatha-mmo` skills. The legacy themes (Pent-Elemental Cosmology,
-Babylon.js 3D, SpacetimeDB v2, Crypteolas financial token, Anam
-Cara, Brown Ajah) are hard-archived; the technological choices
-(BAML extraction, DLT ingestion, Dagster asset graph, CocoIndex
-embedding, LiteLLM gateway, Cognee + Graphiti + LanceDB + Letta
-memory, Convex + Hono + TanStack Start + CopilotKit web stack)
-are kept.
+[`tuatha-educational-mmo`](../../openspec/specs/tuatha-educational-mmo/spec.md)
+spec (`epic-06` & `sruth/tuatha/GEMINI.md`). It combines 2.5D PixiJS
+(`@tuatha/realm-canvas`) + **active Babylon.js 3D rendering (`@tuatha/realm-3d`)**
+and **active SpacetimeDB / `wgpu` Rust crates (`sruth/tuatha/Cargo.toml`)**
+for real-time multiplayer state and 3D experimentation, alongside the
+platform data/agent stack (BAML extraction, DLT ingestion, Dagster asset
+graph, CocoIndex embedding, canonical 3-tier Google AI Ultra Gemini →
+Vertex AI Gemini → Unsloth Studio Gemma 4 routing, Cognee + Graphiti +
+LanceDB + Letta memory, and Convex + Hono + TanStack Start + CopilotKit
+web surfaces).
 
 ## The Evidence Ladder — the project's core invariant
 
@@ -106,10 +107,13 @@ tuatha/                              # GitHub: github.com/cianfhoghlaim/tuatha
 ├── docs/                            # ARCHITECTURE + AGENT_REGISTRY + THEMING + BIOGRAPHY
 ├── tests/                           # 4 test files
 ├── .venv/                           # the resolved environment
-└── old/                             # the hard-archive (preserved, read-only)
-    ├── prior_top_level_tuasha/      # the 12-item pre-skeleton
-    ├── scattered_agents_tuasha/     # the 61-file scattered state
-    └── legacy_theming/              # Babylon.js / SpacetimeDB / Pent-Elemental
+├── Cargo.toml                       # Active Rust workspace (SpacetimeDB, wgpu, Solana, rust_api)
+├── rust_api/                        # Axum API with x402 micropayments + shared-types
+├── rust_crates/                     # Active stdb-modules, wgpu shaders/particles, nft-relayer, solana
+└── tuatha/web/packages/
+    ├── realm-canvas/                # PixiJS v8 2.5D Hades-orthographic renderer
+    ├── realm-3d/                    # Active Babylon.js 3D renderer (FIBO PBR + AnamParticle)
+    └── mastery-chart/               # Learning-outcome mastery visualizations
 ```
 
 ## 218 real files (counted 2026-08-24)

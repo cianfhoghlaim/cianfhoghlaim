@@ -28,7 +28,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { api } from "../../../convex/_generated/api";
 
 // ── Prefix rewrite ───────────────────────────────────────────────────
 
@@ -91,7 +91,7 @@ export function isTransitionWindowOpen(now: Date = new Date()): boolean {
 
 // ── Route definition ─────────────────────────────────────────────────
 
-export const Route = createFileRoute("/credential/$badge_id")({
+export const Route = createFileRoute("/credential/$badge_id" as never)({
   component: CredentialPage,
 });
 

@@ -13,7 +13,7 @@ Every cognition operation involves LLM calls — entity extraction, relationship
 
 ## Setup
 
-### MCP Server (opencode.json)
+### MCP Server (.gemini/mcp_config.template.json)
 
 ```json
 "langfuse": {

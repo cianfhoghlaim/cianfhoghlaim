@@ -32,6 +32,10 @@ class DoclingConverter(PDFConverter):
     def __init__(self):
         """Initialize converter."""
         self._available: bool | None = None
+        self._use_http_service: bool = False
+        import os
+        raw_url = os.getenv("DOCLING_SERVE_URL", os.getenv("DOCLING_URL", "http://127.0.0.1:5001")).rstrip("/")
+        self._service_base = raw_url[:-3] if raw_url.endswith("/v1") else raw_url
 
     @property
     def name(self) -> str:
@@ -39,15 +43,30 @@ class DoclingConverter(PDFConverter):
 
     @property
     def available(self) -> bool:
-        """Check if docling is installed."""
+        """Check if docling Python library OR docling-serve HTTP service (:5001) is available."""
         if self._available is None:
             try:
-                from docling.document_converter import DocumentConverter
+                from docling.document_converter import DocumentConverter  # noqa: F401
 
                 self._available = True
+                self._use_http_service = False
             except ImportError:
-                self._available = False
-        return self._available
+                try:
+                    import urllib.request
+                    for hp in ("/health", "/v1/health"):
+                        try:
+                            with urllib.request.urlopen(f"{self._service_base}{hp}", timeout=1.5) as resp:
+                                if resp.status == 200:
+                                    self._available = True
+                                    self._use_http_service = True
+                                    break
+                        except Exception:
+                            continue
+                    if self._available is None:
+                        self._available = False
+                except Exception:
+                    self._available = False
+        return bool(self._available)
 
     def _get_converter(self):
         """Get or create the Docling converter."""
@@ -66,8 +85,51 @@ class DoclingConverter(PDFConverter):
         if not self.available:
             return ExtractionResult(
                 success=False,
-                error_message="docling not installed",
+                error_message="docling not installed and docling-serve unreachable",
             )
+
+        if self._use_http_service:
+            try:
+                import httpx
+
+                async with httpx.AsyncClient(timeout=120.0) as client:
+                    with open(file_path, "rb") as f:
+                        resp = await client.post(
+                            f"{self._service_base}/v1/convert/file",
+                            files={"files": (file_path.name, f, "application/pdf")},
+                            data={"to_formats": "md"},
+                        )
+                        if resp.status_code == 422:
+                            f.seek(0)
+                            resp = await client.post(
+                                f"{self._service_base}/v1/convert/file",
+                                files={"file": (file_path.name, f, "application/pdf")},
+                            )
+                        resp.raise_for_status()
+                        payload = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {"md_content": resp.text}
+                doc_obj = payload.get("document", payload) if isinstance(payload, dict) else {}
+                md_text = (
+                    doc_obj.get("md_content")
+                    or doc_obj.get("markdown")
+                    or doc_obj.get("text_content")
+                    or (resp.text if not isinstance(payload, dict) else "")
+                )
+                return ExtractionResult(
+                    success=bool(md_text),
+                    content_text=str(md_text),
+                    extraction_confidence=0.92,
+                    extractor_used="docling-serve",
+                    extraction_duration_ms=(time.time() - start_time) * 1000,
+                    metadata={"output_format": "markdown", "backend": self._service_base},
+                )
+            except Exception as e:
+                logger.warning(f"docling-serve HTTP extraction failed: {e}")
+                return ExtractionResult(
+                    success=False,
+                    error_message=str(e),
+                    extractor_used="docling-serve",
+                    extraction_duration_ms=(time.time() - start_time) * 1000,
+                )
 
         try:
             converter = self._get_converter()

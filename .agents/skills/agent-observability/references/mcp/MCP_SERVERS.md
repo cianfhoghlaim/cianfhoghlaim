@@ -1,6 +1,6 @@
 # MCP Servers — Full Configuration Reference
 
-All Model Context Protocol (MCP) servers configured in `opencode.json` for the Kings' College Galway project. These servers expose tools to agents for code search, knowledge graph queries, web scraping, browser automation, database queries, and secret management.
+All Model Context Protocol (MCP) servers configured in `.gemini/mcp_config.template.json` for the Kings' College Galway project. These servers expose tools to agents for code search, knowledge graph queries, web scraping, browser automation, database queries, and secret management.
 
 ## Server Inventory
 
@@ -16,7 +16,7 @@ All Model Context Protocol (MCP) servers configured in `opencode.json` for the K
 | `chrome` | local | — | Chrome DevTools | `chrome-devtools-mcp` |
 | `infisical` | local | 8081 | Secret management | `@infisical/mcp` |
 
-## Configuration — `opencode.json`
+## Configuration — `.gemini/mcp_config.template.json`
 
 ### Cognee — Document Cognition + GraphRAG
 
@@ -198,7 +198,7 @@ All Model Context Protocol (MCP) servers configured in `opencode.json` for the K
 ## MCP Activation Flow
 
 ```
-1. opencode starts → reads opencode.json
+1. agy starts → reads .gemini/mcp_config.template.json
 2. For each "enabled": true MCP server:
    a. Resolves Infisical URI references (infisical://...)
    b. Installs package if needed (bunx/uvx auto-install)
@@ -221,8 +221,8 @@ All Model Context Protocol (MCP) servers configured in `opencode.json` for the K
 }
 ```
 
-1. Add the block to `opencode.json` under `"mcp"`
+1. Add the block to `.gemini/mcp_config.template.json` under `"mcp"`
 2. Add any needed secrets to Infisical vault
 3. Add the Infisical reference to `.infisical.env`
 4. Run `bun run secrets:init` to hydrate
-5. Restart opencode to pick up the new server
+5. Restart agy to pick up the new server

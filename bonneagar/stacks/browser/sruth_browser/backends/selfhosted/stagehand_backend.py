@@ -1,7 +1,7 @@
 """Stagehand backend using the official Python SDK.
 
 Architecture:
-  Stagehand SEA binary → /v1/responses → stagehand-proxy → /v1/chat/completions → OpenCode Go
+  Stagehand SEA binary → /v1/responses → stagehand-proxy → /v1/chat/completions → LiteLLM (Gemini -> Gemma 4)
 
 The SEA binary inherits OPENAI_BASE_URL from os.environ, pointing to our local proxy
 that translates between OpenAI Responses API and Chat Completions format.
@@ -81,7 +81,7 @@ class StagehandBackend(BrowserBackend):
 
         # Point OPENAI_BASE_URL to the stagehand-proxy so the SEA binary routes
         # /v1/responses requests through our proxy which translates them to
-        # /v1/chat/completions for OpenCode Go.
+        # /v1/chat/completions for LiteLLM.
         proxy_host = os.environ.get("STAGEHAND_PROXY_HOST", PROXY_DEFAULT_HOST)
         proxy_port = os.environ.get("STAGEHAND_PROXY_PORT", str(PROXY_DEFAULT_PORT))
         proxy_url = f"http://{proxy_host}:{proxy_port}/v1"
@@ -167,9 +167,8 @@ class StagehandBackend(BrowserBackend):
                 else await self._context.new_page()
             )
 
-            # Use openai/ provider — the SEA binary will route through our proxy
-            # which translates Responses API → Chat Completions for OpenCode Go.
-            model_name = os.environ.get("STAGEHAND_MODEL", "openai/deepseek-v4-pro")
+            # Use openai/ provider — the SEA binary routes through stagehand-proxy -> LiteLLM.
+            model_name = os.environ.get("STAGEHAND_MODEL", "openai/gemini-3.5-flash-aistudio")
 
             self._session = await self._client.sessions.start(
                 model_name=model_name,

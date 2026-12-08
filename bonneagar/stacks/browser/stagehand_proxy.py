@@ -1,11 +1,8 @@
-"""Stagehand Proxy — bridges OpenAI Responses API to Chat Completions for OpenCode Go.
+"""Stagehand Proxy — bridges OpenAI Responses API to Chat Completions for LiteLLM (Gemini -> Gemma 4).
 
 Stagehand V3's SEA binary uses @ai-sdk/openai's OpenAIResponsesLanguageModel,
-which sends requests to /v1/responses. OpenCode Go only supports /v1/chat/completions.
-This proxy sits between them, converting request/response formats.
-
-Architecture:
-  Stagehand SEA binary → /v1/responses → [proxy] → /v1/chat/completions → OpenCode Go
+which sends requests to /v1/responses. This proxy converts request/response formats
+and forwards them to the canonical LiteLLM gateway (`http://litellm:4000/v1`).
 """
 
 import logging
@@ -27,10 +24,10 @@ logger = logging.getLogger("stagehand-proxy")
 
 app = FastAPI(title="Stagehand Responses Proxy")
 
-OPENCODE_API_KEY = os.environ.get("OPENCODE_GO_API", "")
-OPENCODE_BASE_URL = os.environ.get("OPENCODE_BASE_URL", "https://opencode.ai/zen/go/v1")
-OPENCODE_CHAT_URL = f"{OPENCODE_BASE_URL.rstrip('/')}/chat/completions"
-DEFAULT_MODEL = os.environ.get("PROXY_DEFAULT_MODEL", "deepseek-v4-pro")
+LITELLM_API_KEY = os.environ.get("LITELLM_API_KEY") or os.environ.get("LITELLM_MASTER_KEY") or ""
+LITELLM_BASE_URL = os.environ.get("LITELLM_BASE_URL", "http://litellm:4000/v1")
+LITELLM_CHAT_URL = f"{LITELLM_BASE_URL.rstrip('/')}/chat/completions"
+DEFAULT_MODEL = os.environ.get("PROXY_DEFAULT_MODEL", "gemini-3.5-flash-aistudio")
 REQUEST_TIMEOUT = int(os.environ.get("PROXY_REQUEST_TIMEOUT", "180"))
 
 
@@ -283,14 +280,14 @@ async def handle_responses(request: Request) -> Response:
         chat_payload["stream"] = True
 
     auth_key = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
-    api_key = auth_key or OPENCODE_API_KEY
+    api_key = auth_key or LITELLM_API_KEY
 
     logger.info(f"[responses→chat] model={model} msgs={len(messages)} tools={len(chat_tools)}")
 
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
         try:
             resp = await client.post(
-                OPENCODE_CHAT_URL,
+                LITELLM_CHAT_URL,
                 headers={
                     "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json",
@@ -347,14 +344,14 @@ async def handle_chat(request: Request) -> Response:
         data["model"] = DEFAULT_MODEL
 
     auth_key = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
-    api_key = auth_key or OPENCODE_API_KEY
+    api_key = auth_key or LITELLM_API_KEY
 
     logger.info(f"[chat passthrough] model={data['model']}")
 
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
         try:
             resp = await client.post(
-                OPENCODE_CHAT_URL,
+                LITELLM_CHAT_URL,
                 headers={
                     "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json",
@@ -379,7 +376,8 @@ async def handle_models() -> Response:
     return JSONResponse(content={
         "object": "list",
         "data": [
-            {"id": DEFAULT_MODEL, "object": "model", "owned_by": "opencode-go"},
+            {"id": DEFAULT_MODEL, "object": "model", "owned_by": "litellm"},
+            {"id": "gemma-4-26b-a4b", "object": "model", "owned_by": "unsloth-studio"},
         ],
     })
 
@@ -392,5 +390,5 @@ async def health() -> Response:
 if __name__ == "__main__":
     port = int(os.environ.get("PROXY_PORT", "4005"))
     host = os.environ.get("PROXY_HOST", "0.0.0.0")
-    logger.info(f"Stagehand proxy starting on {host}:{port} → {OPENCODE_CHAT_URL}")
+    logger.info(f"Stagehand proxy starting on {host}:{port} → {LITELLM_CHAT_URL}")
     uvicorn.run(app, host=host, port=port)

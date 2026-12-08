@@ -9,12 +9,6 @@
 //
 // Routes through `MODEL_REGISTRY.resolve("text_llm", "subject_agent")`.
 
-client<llm> subject_agent {
-  provider "openai-generic"
-  base_url env.LITELLM_URL
-  api_key  env.LITELLM_API_KEY
-  model_name env.TEXT_MODEL_SUBJECT_AGENT
-}
 
 class MathsSyllabusTopic {
   ncca_code       string

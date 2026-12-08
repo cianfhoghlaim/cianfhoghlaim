@@ -23,6 +23,8 @@ from typing import Any
 import dlt
 import structlog
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 logger = structlog.get_logger(__name__)
 
 
@@ -161,12 +163,17 @@ def class_rep_handbooks() -> Any:
 
 
 @dlt.source(name="uog_students_union")
-def uog_students_union_source():
+def uog_students_union_source(
+    destination: DestinationChoice = "local",
+):
     """DLT source for the UoG Students' Union (public side).
+
+    Accepts the 3-way DuckLake destination switch (`local` | `motherduck` | `bonneagar`).
 
     Yields 2 @dlt.resource resources: `students_union_documents`,
     `class_rep_handbooks`.
     """
+    get_destination(destination)
     return (
         students_union_documents,
         class_rep_handbooks,

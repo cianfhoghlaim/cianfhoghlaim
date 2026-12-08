@@ -4,7 +4,7 @@
 n8n is a fair-code workflow automation platform with a visual node editor that connects 400+ integrations. Created by n8n GmbH and pinned at version `1.94.1`, it provides a visual pipeline builder for automating complex multi-step processes. The stack runs in queue mode with a Postgres 16 backend, Redis 7 for job queuing, and an `n8n-init` one-shot container that seeds the 6 team workflows from the `workflows/` directory on first start.
 
 ## Why This Matters for Kings' College Galway
-n8n is the team collaboration workflow layer that glues together the Celtic education platform's operational tasks. It powers the scheduling pipeline that triggers Dagster curriculum extraction jobs, routes Vikunja task notifications to Slack, processes cal-diy booking webhooks for study session scheduling, and orchestrates LLM-powered content generation steps through the LiteLLM gateway. The 6 seeded workflows cover team operations (standup reports, PR review routing, curriculum ingestion triggers) using the OpenCode Go API as the unified LLM backbone for all AI-powered workflow steps.
+n8n is the team collaboration workflow layer that glues together the Celtic education platform's operational tasks. It powers the scheduling pipeline that triggers Dagster curriculum extraction jobs, routes Vikunja task notifications to Slack, processes cal-diy booking webhooks for study session scheduling, and orchestrates LLM-powered content generation steps through the LiteLLM gateway (`http://litellm:4000/v1`, routing Google AI Ultra Gemini -> Vertex AI -> Unsloth Studio Gemma 4).
 
 ## Key Features
 - Visual node editor with 400+ integrations and sub-workflow support

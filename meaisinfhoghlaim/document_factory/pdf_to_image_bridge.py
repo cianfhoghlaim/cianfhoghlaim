@@ -5,8 +5,8 @@ closing the gap documented in `tuatha/asset_generation/fibo/assets.py::
 fibo_configs_from_syllabus_diagrams` and fixed in
 `baml_src/british_isles/ireland/education/lc_extraction/
 syllabus_diagram.baml`: `ExtractSyllabusDiagram` is declared
-`client BIEPV3Vision` (a real vision client routing through litellm ->
-llama-swap -> qwen3-vl-8b) but previously had no `image` parameter at
+`client BIEPV3Vision` (a real vision client routing through litellm /
+Unsloth Studio -> gemma-4-26B-A4B) but previously had no `image` parameter at
 all, so "vision" extraction was actually text-only.
 
 Deliberately self-contained rather than importing
@@ -103,7 +103,7 @@ def render_pdf_page_to_data_uri(
     gateways) -- the same base64/data-URI construction
     `sruth/shared/extraction/docling_resource.py::ocr_page_vlm()` already
     does inline; factored out here so
-    `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py`'s `_call_qwen3_vl`
+    `meaisinfhoghlaim/ocr/ensemble/ensembled_extractor.py`'s `_call_gemma4_vision`
     doesn't need a 3rd copy of the same encoding logic (see the
     2026-08-08-lakehouse-extensive-hydration-v1 change).
     """

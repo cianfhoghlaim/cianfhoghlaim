@@ -25,8 +25,10 @@ import dlt_sources
 # We try both names so this works in CI (where `dlt_sources` is the
 # editable install) and in the monorepo (where the long path is
 # the canonical import).
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 try:
-    from dlt_sources._university_deep_factory import (
+    from ._university_deep_factory import (
         UniversityDeepExtractionConfig,
         create_university_deep_extraction_source,
     )
@@ -65,13 +67,11 @@ UOG_CONFIG = UniversityDeepExtractionConfig(
 @dlt.source(name="ie_university_of_galway_deep", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def university_of_galway_deep_source(
     config: UniversityDeepExtractionConfig | None = None,
+    *,
+    destination: DestinationChoice = "local",
 ):
-    """Return the canonical University of Galway DLT source.
-
-    Pass a custom `UniversityDeepExtractionConfig` to override the
-    default (e.g. for testing with a different `academic_year` or a
-    different `catalogue_paths`).
-    """
+    """Return the canonical University of Galway DLT source."""
+    get_destination(destination)
     cfg = config or UOG_CONFIG
     return create_university_deep_extraction_source(cfg)
 

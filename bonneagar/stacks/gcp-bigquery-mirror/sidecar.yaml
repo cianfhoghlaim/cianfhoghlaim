@@ -39,7 +39,7 @@ services:
       LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     extra_hosts:
     - host.docker.internal:host-gateway
-  vertex-gemini-client:
+  gcp-bigquery-mirror-service:
     depends_on:
       locket:
         condition: service_healthy

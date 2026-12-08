@@ -46,7 +46,7 @@ logger = structlog.get_logger(__name__)
 DEFAULT_LC_ROOT = Path(
     os.environ.get(
         "CIANFHOGHLAIM_LC_ROOT",
-        str(Path(__file__).resolve().parents[2] / "leaving_certificate"),
+        str(Path(__file__).resolve().parents[2] / "downloads" / "british_isles" / "republic_of_ireland" / "leaving_certificate"),
     )
 )
 

@@ -6,11 +6,12 @@
   "main": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "echo ok"
+    "lint": "biome check --formatter-enabled=false --diagnostic-level=error ."
   },
   "dependencies": {
+    "@better-auth/passkey": "^1.7.30",
     "@cianfhoghlaim/ui-kit": "workspace:*",
-    "better-auth": "^1.7.0"
+    "better-auth": "^1.7.30"
   },
   "devDependencies": {
     "typescript": "^5.8.3"

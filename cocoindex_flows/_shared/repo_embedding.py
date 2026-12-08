@@ -7,7 +7,7 @@ CocoIndex flow that indexes the cianfhoghlaim repository:
 3. Embeds chunks using BGE-M3
 4. Stores in LanceDB with FTS + vector indexes
 
-Critical constraints from CLAUDE.md:
+Critical constraints from GEMINI.md:
 - DuckDB: SINGLE-THREADED ONLY
 - Embeddings: BATCH MINIMUM 100
 - HNSW Index: DROP before bulk >50 rows
@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 # Default paths
 DEFAULT_REPO_PATH = os.getenv(
     "CODEOLAS_REPO_PATH",
-    str(Path(__file__).parent.parent.parent.parent.parent)  # cianfhoghlaim root
+    str(Path(__file__).resolve().parents[2])  # cianfhoghlaim root
 )
 DEFAULT_LANCEDB_URI = os.getenv("LANCEDB_URI", "./storage/data/lancedb")
 

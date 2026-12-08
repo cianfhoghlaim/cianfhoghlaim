@@ -1,33 +1,47 @@
 /**
- * CopilotKitProvider — the unified CopilotKit + A2UI provider for
- * the consolidated cianfhoghlaim-nua app.
+ * CopilotKitProvider — unified CopilotKit + A2UI catalog context provider
+ * for the consolidated cianfhoghlaim-nua app.
  *
- * Per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change.
- * Mounts `createCatalog()` from `@cianfhoghlaim/a2ui` (Phase 2)
- * so all 11 A2UI components are available to every route in the
- * 6 route groups.
+ * Provides the A2UI catalog metadata via `A2UICatalogContext` rather than
+ * rendering a raw plain JS object as a React child.
  */
 
-import * as React from "react";
+import { createCatalog, type A2UICatalog } from "@cianfhoghlaim/a2ui";
 import { CopilotKit } from "@copilotkit/react-core";
+import * as React from "react";
 
-import { createCatalog } from "@cianfhoghlaim/a2ui";
+const DEFAULT_CATALOG: A2UICatalog = createCatalog();
+
+export const A2UICatalogContext =
+  React.createContext<A2UICatalog>(DEFAULT_CATALOG);
+
+export function useA2UICatalog(): A2UICatalog {
+  return React.useContext(A2UICatalogContext);
+}
 
 export interface CopilotKitProviderProps {
   children: React.ReactNode;
   runtimeUrl?: string;
   agent?: string;
+  catalog?: A2UICatalog;
 }
 
 export function CopilotKitProvider({
   children,
   runtimeUrl = "/api/copilotkit",
   agent = "cianfhoghlaim",
+  catalog,
 }: CopilotKitProviderProps): React.ReactElement {
+  const resolvedCatalog = React.useMemo(
+    () => catalog ?? createCatalog(),
+    [catalog],
+  );
+
   return (
     <CopilotKit runtimeUrl={runtimeUrl} agent={agent}>
-      {createCatalog()}
-      {children}
+      <A2UICatalogContext.Provider value={resolvedCatalog}>
+        {children}
+      </A2UICatalogContext.Provider>
     </CopilotKit>
   );
 }

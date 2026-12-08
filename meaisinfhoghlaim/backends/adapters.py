@@ -398,13 +398,15 @@ class DoclingAdapter(OCRAdapter):
         try:
             client = await self._get_client()
 
-            # Docling expects file upload
-            files = {"file": ("image.png", image, "image/png")}
+            base_url = self.url.rstrip("/")
+            if base_url.endswith("/v1"):
+                base_url = base_url[:-3]
+            files = {"files": ("image.png", image, "image/png")}
 
             response = await client.post(
-                f"{self.url}/convert",
+                f"{base_url}/v1/convert/file",
                 files=files,
-                data={"output_format": "markdown"},
+                data={"to_formats": "md"},
             )
             response.raise_for_status()
             result = response.json()

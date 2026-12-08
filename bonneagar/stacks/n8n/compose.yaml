@@ -44,9 +44,9 @@ services:
       EXECUTIONS_MODE: queue
       QUEUE_BULL_REDIS_HOST: n8n-redis
       QUEUE_BULL_REDIS_PORT: "6379"
-      # OpenCode Go (LLM backbone)
+      # LiteLLM Gateway (Gemini -> Vertex -> Unsloth Gemma 4)
       OPENAI_API_KEY: ${OPENAI_API_KEY}
-      OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://litellm:4000/v1}
       # Outbound webhook secret
       N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET}
     volumes:

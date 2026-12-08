@@ -1,0 +1,27 @@
+# =============================================================================
+# PASEO-BUNCHLOCH — Komodo Stack (bunchloch workload host)
+# =============================================================================
+# Deploys the 6-file GOLD_STANDARD Paseo stack at bonneagar/stacks/paseo/
+# (`ghcr.io/getpaseo/paseo:v0.20.1` on 127.0.0.1:6767 -> paseo.cianfhoghlaim.ie)
+# driving Google Antigravity CLI via `agy acp`.
+# =============================================================================
+
+[[stack]]
+name = "paseo-bunchloch"
+description = "Paseo agent workspace & Antigravity ACP orchestrator on bunchloch (:6767 -> paseo.cianfhoghlaim.ie)"
+tags = [
+  "host:bunchloch",
+  "tier:application",
+  "type:agent-ui",
+  "stack:paseo",
+  "domain:paseo.cianfhoghlaim.ie",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/paseo"
+file_paths = [
+  "bonneagar/stacks/paseo/compose.yaml",
+  "bonneagar/stacks/paseo/sidecar.yaml",
+  "bonneagar/stacks/paseo/pangolin.yaml",
+]

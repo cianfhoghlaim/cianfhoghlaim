@@ -72,9 +72,12 @@ def _connect() -> Any | None:
                 )
                 pg_host = os.environ.get("DUCKLAKE_POSTGRES_HOST", "localhost")
                 pg_port = os.environ.get("DUCKLAKE_POSTGRES_PORT", "5433")
-                pg_db = os.environ.get(
-                    "DUCKLAKE_POSTGRES_DB", f"ducklake_{namespace}"
+                default_pg_db = (
+                    namespace
+                    if namespace.startswith("ducklake_")
+                    else f"ducklake_{namespace}"
                 )
+                pg_db = os.environ.get("DUCKLAKE_POSTGRES_DB", default_pg_db)
                 pg_user = os.environ.get("DUCKLAKE_POSTGRES_USER") or os.environ.get(
                     "POSTGRES_USER", "lakekeeper"
                 )

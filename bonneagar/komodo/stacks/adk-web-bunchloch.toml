@@ -1,0 +1,27 @@
+# =============================================================================
+# ADK-WEB-BUNCHLOCH — Komodo Stack (bunchloch workload host)
+# =============================================================================
+# Deploys Google DeepMind ADK Web Studio (`adk web` / `adk api_server` on
+# 127.0.0.1:8020 -> adk.cianfhoghlaim.ie) wired to Gemini 4, LiteLLM, local
+# Unsloth Studio Gemma 4, and Langfuse / Logfire OTLP telemetry.
+# =============================================================================
+
+[[stack]]
+name = "adk-web-bunchloch"
+description = "Google DeepMind ADK Web Studio on bunchloch (:8020 -> adk.cianfhoghlaim.ie)"
+tags = [
+  "host:bunchloch",
+  "tier:application",
+  "type:agent-ui",
+  "stack:adk-web",
+  "domain:adk.cianfhoghlaim.ie",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/etc/komodo/adk-web"
+file_paths = [
+  "bonneagar/stacks/adk-web/compose.yaml",
+  "bonneagar/stacks/adk-web/sidecar.yaml",
+  "bonneagar/stacks/adk-web/pangolin.yaml",
+]

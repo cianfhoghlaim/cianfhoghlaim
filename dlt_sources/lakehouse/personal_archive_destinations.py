@@ -360,8 +360,8 @@ __all__ = [
 # This file is now BOTH the legacy personal_archive implementation
 # AND a re-export shim for the layer-grouped destinations. New code
 # SHOULD import from `dlt_sources.common.destinations.filesystem`.
-from dlt_sources.common.destinations import (  # noqa: E402,F401
-    named_destinations,
+from dlt_sources.destinations import (  # noqa: E402,F401
     DESTINATIONS,
+    named_destinations,
 )
-from dlt_sources.common.destinations.filesystem import get_filesystem_destination  # noqa: E402,F401
+from dlt_sources.destinations.filesystem import get_filesystem_destination  # noqa: E402,F401

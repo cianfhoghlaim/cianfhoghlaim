@@ -139,6 +139,7 @@ class CelticModelLifecycleComponent(Component, Resolvable):
     graphiti_streams: Any = None
     falkordb_label: str | None = None
     ducklake_source: str | None = None
+    ducklake_sources: list[str] = field(default_factory=list)
     ocr_registry: str | None = None
     privacy_gate: str | None = None
     # `factory_pattern`/`factory_module` document that the `apps:` entry is a
@@ -154,7 +155,12 @@ class CelticModelLifecycleComponent(Component, Resolvable):
     expected_total_documents: int | None = None
     refresh_interval_secs: int | None = None
     frame_sample_fps: float | None = None
-    audio_leg: dict[str, Any] = field(default_factory=dict)
+    quality_audit_sample_rate: float | None = None
+    audio_leg: Any = None
+    baml_functions: list[str] = field(default_factory=list)
+    subtitle_canonical_source: str | None = None
+    audio_audit_source: str | None = None
+    infisical_secrets: list[str] = field(default_factory=list)
 
     def _iter_app_specs(self) -> list[dict[str, Any]]:
         """Normalise the THREE YAML shapes to a single list of app specs.

@@ -1,100 +1,114 @@
 """ciancheiltis.meaisinfhoghlaim.models.teanga_registry — the teanga-specific model registry.
 
-Per the 2026-XX-XX-ciancheiltis-enrichment plan. The teanga surface owns
-its own model registry (the 10+ teanga models) that complements the
-central cianfhoghlaim registry. The teanga models are loaded into Unsloth
-Studio on the bunchloch host and dispatched via the ciancheiltis agent
-fleet (Hermes + OpenClaw).
+Aligned with the canonical platform `cianfhoghlaim.model_registry`:
+  - Tier 1: Google AI Ultra (`gemini-4-carbon-aistudio`, `gemini-4-neon-aistudio`, `gemini-3.5-flash-aistudio`, `gemini-3.5-flash-lite`)
+  - Tier 2: Vertex AI Gemini (`gemini-3.5-flash`)
+  - Tier 3: Unsloth Studio Local Gemma 4 (`gemma-4-26b-a4b-it`, `gemma-4-12b-it`, `gemma-4-e4b-it`, `gemma-4-e2b-it`)
+  - Domain NLP specialists: UDPipe-2, fastText-176, MMS-300M Teanga
+
+All legacy Qwen (`qwen3.8-27b-instruct`, `qwen3-vl-8b-instruct`, `qwen3-vl-32b-instruct`)
+and `ministral-8b-instruct` entries have been retired in favor of Gemma 4 + Google AI Ultra.
 """
 from __future__ import annotations
 
-import os
 from typing import Any
 
+ALL_CELTIC_LANGS = ["en", "ga", "cy", "gd", "br", "kw", "gv", "uls"]
 
-# === TEANGA_MODEL_REGISTRY ===
-# Each entry: (model_key, model_id, backend, capabilities, hf_repo, unsloth_id, mlx_id)
 TEANGA_MODEL_REGISTRY: dict[str, dict[str, Any]] = {
-    # === Unsloth GGUF models (Qwen3 family) ===
-    "qwen3.8-27b-instruct": {
-        "model_key": "qwen3.8-27b-instruct",
-        "display_name": "Qwen 3.8 27B Instruct (Unsloth GGUF)",
-        "backend": "unsloth_studio",
-        "model_id": "unsloth/Qwen3.8-27B-Instruct-GGUF",
-        "gguf_variant": "UD-Q4_K_XL",
-        "context_length": 32768,
+    # === Tier 1: Google AI Ultra Gemini family ===
+    "gemini-4-carbon-aistudio": {
+        "model_key": "gemini-4-carbon-aistudio",
+        "display_name": "Gemini 4 Carbon (Google AI Ultra, Strong Reasoning)",
+        "backend": "aistudio",
+        "model_id": "gemini-2.5-pro",
+        "available": True,
+        "context_length": 1048576,
+        "capabilities": ["text", "chat", "reasoning", "bilingual_translation", "tool_calling"],
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "Deep philological reasoning, cross-Celtic grammar synthesis, long-context analysis",
+    },
+    "gemini-4-neon-aistudio": {
+        "model_key": "gemini-4-neon-aistudio",
+        "display_name": "Gemini 4 Neon (Google AI Ultra, Multimodal)",
+        "backend": "aistudio",
+        "model_id": "gemini-3.5-flash",
+        "available": True,
+        "context_length": 1048576,
+        "capabilities": ["vision", "ocr", "htr", "vqa", "multilingual", "audio"],
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "Cloud multimodal HTR & TG4 Foghlaim audio-visual extraction",
+    },
+    "gemini-3.5-flash-aistudio": {
+        "model_key": "gemini-3.5-flash-aistudio",
+        "display_name": "Gemini 3.5 Flash (Google AI Studio, Tier 1 Default)",
+        "backend": "aistudio",
+        "model_id": "gemini-3.5-flash",
+        "available": True,
+        "context_length": 1048576,
         "capabilities": ["text", "chat", "bilingual_translation", "tool_calling"],
-        "languages": ["en", "ga", "cy", "gd"],
-        "use_case": "Bilingual EN↔GA translation, general chat",
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "Primary cloud bilingual translation, terminology extraction, and agent chat",
     },
-    # === Unsloth GGUF models (Gemma 4 family) ===
-    "gemma-4-e4b-it": {
-        "model_key": "gemma-4-e4b-it",
-        "display_name": "Gemma 4 E4B IT (Unsloth GGUF)",
-        "backend": "unsloth_studio",
-        "model_id": "unsloth/gemma-4-E4B-it-GGUF",
-        "gguf_variant": "UD-Q4_K_XL",
-        "context_length": 8192,
-        "capabilities": ["text", "chat", "alignment_finetune"],
-        "languages": ["en", "ga", "cy", "gd"],
-        "use_case": "Bilingual alignment fine-tune (fast_align + eflomal)",
+    "gemini-3.5-flash-lite": {
+        "model_key": "gemini-3.5-flash-lite",
+        "display_name": "Gemini 3.5 Flash-Lite (Google AI Studio, Fast Sweep)",
+        "backend": "aistudio",
+        "model_id": "gemini-3.5-flash-lite",
+        "available": True,
+        "context_length": 1048576,
+        "capabilities": ["text", "chat", "bilingual_translation"],
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "High-throughput corpus normalization and glossary sweeps",
     },
-    "gemma-4-12b-it": {
-        "model_key": "gemma-4-12b-it",
-        "display_name": "Gemma 4 12B IT (Unsloth GGUF)",
-        "backend": "unsloth_studio",
-        "model_id": "unsloth/gemma-4-12B-it-GGUF",
-        "gguf_variant": "UD-Q4_K_XL",
-        "context_length": 8192,
-        "capabilities": ["text", "chat", "translation"],
-        "languages": ["en", "ga", "cy", "gd"],
-        "use_case": "Mid-size bilingual translation",
-    },
+    # === Tier 3: Unsloth Studio Gemma 4 GGUF family (Apple Metal GPU primary) ===
     "gemma-4-26b-a4b-it": {
         "model_key": "gemma-4-26b-a4b-it",
-        "display_name": "Gemma 4 26B-A4B IT (Unsloth GGUF MoE)",
+        "display_name": "Gemma 4 26B-A4B IT (Unsloth GGUF MoE, Text + Vision)",
         "backend": "unsloth_studio",
         "model_id": "unsloth/gemma-4-26B-A4B-it-GGUF",
         "gguf_variant": "UD-Q4_K_XL",
+        "available": True,
+        "context_length": 32768,
+        "capabilities": ["text", "chat", "vision", "ocr", "htr", "vqa", "translation", "bilingual_reasoning"],
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "Primary local bilingual translation, reasoning, and Duchas.ie manuscript HTR",
+    },
+    "gemma-4-12b-it": {
+        "model_key": "gemma-4-12b-it",
+        "display_name": "Gemma 4 12B IT (Unsloth GGUF, Unified Text + Vision)",
+        "backend": "unsloth_studio",
+        "model_id": "unsloth/gemma-4-12B-it-GGUF",
+        "gguf_variant": "UD-Q4_K_XL",
+        "available": True,
+        "context_length": 32768,
+        "capabilities": ["text", "chat", "vision", "ocr", "htr", "translation"],
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "Mid-size bilingual translation and manuscript VQA",
+    },
+    "gemma-4-e4b-it": {
+        "model_key": "gemma-4-e4b-it",
+        "display_name": "Gemma 4 E4B IT (Unsloth GGUF, Light Text + Vision)",
+        "backend": "unsloth_studio",
+        "model_id": "unsloth/gemma-4-E4B-it-GGUF",
+        "gguf_variant": "UD-Q4_K_XL",
+        "available": True,
+        "context_length": 32768,
+        "capabilities": ["text", "chat", "vision", "alignment_finetune"],
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "Bilingual alignment fine-tune (fast_align + eflomal) and low-latency local chat",
+    },
+    "gemma-4-e2b-it": {
+        "model_key": "gemma-4-e2b-it",
+        "display_name": "Gemma 4 E2B IT (Unsloth GGUF, Compact Edge)",
+        "backend": "unsloth_studio",
+        "model_id": "unsloth/gemma-4-E2B-it-GGUF",
+        "gguf_variant": "UD-Q4_K_XL",
+        "available": True,
         "context_length": 16384,
-        "capabilities": ["text", "chat", "translation", "bilingual_reasoning"],
-        "languages": ["en", "ga", "cy", "gd"],
-        "use_case": "High-quality bilingual translation + reasoning",
-    },
-    # === Unsloth Qwen3-VL (vision-language for HTR) ===
-    "qwen3-vl-8b-instruct": {
-        "model_key": "qwen3-vl-8b-instruct",
-        "display_name": "Qwen 3-VL 8B Instruct (Unsloth GGUF, vision)",
-        "backend": "unsloth_studio",
-        "model_id": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
-        "gguf_variant": "UD-Q4_K_XL",
-        "context_length": 32768,
-        "capabilities": ["vision", "ocr", "htr", "vqa", "multilingual"],
-        "languages": ["en", "ga", "cy", "gd", "br", "kw", "gv"],
-        "use_case": "HTR (handwritten text recognition) on Duchas.ie manuscripts",
-    },
-    "qwen3-vl-32b-instruct": {
-        "model_key": "qwen3-vl-32b-instruct",
-        "display_name": "Qwen 3-VL 32B Instruct (Unsloth GGUF, vision)",
-        "backend": "unsloth_studio",
-        "model_id": "unsloth/Qwen3-VL-32B-Instruct-GGUF",
-        "gguf_variant": "UD-Q4_K_XL",
-        "context_length": 32768,
-        "capabilities": ["vision", "ocr", "htr", "vqa"],
-        "languages": ["en", "ga", "cy", "gd"],
-        "use_case": "Higher-accuracy HTR on difficult manuscripts",
-    },
-    # === Unsloth Ministral (compact) ===
-    "ministral-8b-instruct": {
-        "model_key": "ministral-8b-instruct",
-        "display_name": "Ministral 8B Instruct (Unsloth GGUF, compact)",
-        "backend": "unsloth_studio",
-        "model_id": "unsloth/Ministral-8B-Instruct-GGUF",
-        "gguf_variant": "UD-Q4_K_XL",
-        "context_length": 8192,
         "capabilities": ["text", "chat", "bilingual_translation"],
-        "languages": ["en", "ga", "cy", "gd"],
-        "use_case": "Compact edge deployment for mobile/edge translation",
+        "languages": ALL_CELTIC_LANGS,
+        "use_case": "Compact edge deployment for mobile/offline Celtic translation",
     },
     # === UDPipe-2 (UD parsing) ===
     "udpipe-2-irish-gaeilge": {
@@ -102,6 +116,7 @@ TEANGA_MODEL_REGISTRY: dict[str, dict[str, Any]] = {
         "display_name": "UDPipe-2 Irish (Gaeilge)",
         "backend": "udpipe_2",
         "model_id": "irish-gaeilge",
+        "available": True,
         "context_length": 0,
         "capabilities": ["ud_parse", "pos_tag", "lemma", "dep_parse"],
         "languages": ["gle"],
@@ -112,6 +127,7 @@ TEANGA_MODEL_REGISTRY: dict[str, dict[str, Any]] = {
         "display_name": "UDPipe-2 Welsh (Cymraeg)",
         "backend": "udpipe_2",
         "model_id": "cym",
+        "available": True,
         "context_length": 0,
         "capabilities": ["ud_parse", "pos_tag", "lemma", "dep_parse"],
         "languages": ["cym"],
@@ -122,6 +138,7 @@ TEANGA_MODEL_REGISTRY: dict[str, dict[str, Any]] = {
         "display_name": "UDPipe-2 Scottish Gaelic (Gàidhlig)",
         "backend": "udpipe_2",
         "model_id": "gla",
+        "available": True,
         "context_length": 0,
         "capabilities": ["ud_parse", "pos_tag", "lemma", "dep_parse"],
         "languages": ["gla"],
@@ -132,10 +149,44 @@ TEANGA_MODEL_REGISTRY: dict[str, dict[str, Any]] = {
         "display_name": "UDPipe-2 Breton (Brezhoneg)",
         "backend": "udpipe_2",
         "model_id": "bre",
+        "available": True,
         "context_length": 0,
         "capabilities": ["ud_parse", "pos_tag", "lemma", "dep_parse"],
-        "languages": ["bre"],
+        "languages": ["bre", "br"],
         "use_case": "UD parsing for Breton text",
+    },
+    "udpipe-2-manx": {
+        "model_key": "udpipe-2-manx",
+        "display_name": "UDPipe-2 Manx (Gaelg)",
+        "backend": "udpipe_2",
+        "model_id": "manx-cadhan",
+        "available": True,
+        "context_length": 0,
+        "capabilities": ["ud_parse", "pos_tag", "lemma", "dep_parse"],
+        "languages": ["mnx", "gv"],
+        "use_case": "UD parsing for Manx Gaelic (Gaelg) text via Cadhan treebank",
+    },
+    "udpipe-2-cornish": {
+        "model_key": "udpipe-2-cornish",
+        "display_name": "UDPipe-2 Cornish (Kernewek)",
+        "backend": "udpipe_2",
+        "model_id": "cor-swff",
+        "available": True,
+        "context_length": 0,
+        "capabilities": ["ud_parse", "pos_tag", "lemma", "dep_parse"],
+        "languages": ["cor", "kw"],
+        "use_case": "UD parsing and morphological analysis for Standard Written Form Cornish (Kernewek)",
+    },
+    "nlp-ulster-scots": {
+        "model_key": "nlp-ulster-scots",
+        "display_name": "Ulster Scots (Ulstèr-Scotch) Lexicon & Morphology",
+        "backend": "unsloth_studio",
+        "model_id": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "available": True,
+        "context_length": 32768,
+        "capabilities": ["pos_tag", "lemma", "bilingual_translation", "glossary"],
+        "languages": ["uls"],
+        "use_case": "Ulster Scots (Ulstèr-Scotch) Northern Ireland curriculum & CCEA glossary normalization",
     },
     # === fastText language detection ===
     "fasttext-langdetect-176": {
@@ -143,21 +194,56 @@ TEANGA_MODEL_REGISTRY: dict[str, dict[str, Any]] = {
         "display_name": "fastText language identification (176 langs)",
         "backend": "fasttext",
         "model_id": "facebook/fasttext-language-identification",
+        "available": True,
         "context_length": 0,
         "capabilities": ["lang_detect"],
         "languages": ["all"],
-        "use_case": "Language detection for IR/EN/Cym/gla/bre/cor/mnx text",
+        "use_case": "Language detection for EN/GA/CY/GD/BR/KW/GV/ULS text",
     },
-    # === MMS multilingual speech ===
+    # === MMS multilingual speech (ASR / TTS across 7 vernaculars) ===
     "mms-300m-teanga": {
         "model_key": "mms-300m-teanga",
         "display_name": "MMS 300M Teanga (multilingual speech)",
         "backend": "transformers",
         "model_id": "facebook/mms-300m",
+        "available": True,
         "context_length": 0,
         "capabilities": ["asr", "tts", "lang_detect"],
-        "languages": ["gle", "cym", "gla", "bre", "cor", "mnx"],
-        "use_case": "ASR/TTS for the 6 Celtic languages",
+        "languages": ["gle", "ga", "cym", "cy", "gla", "gd", "bre", "br", "cor", "kw", "mnx", "gv", "uls"],
+        "use_case": "ASR/TTS backbone for the 7 British Isles & Breton vernaculars (ga, gd, cy, br, kw, gv, uls)",
+    },
+    "mms-tts-manx": {
+        "model_key": "mms-tts-manx",
+        "display_name": "MMS / Gemma 4 Manx Speech Adapter (Gaelg)",
+        "backend": "transformers",
+        "model_id": "facebook/mms-300m",
+        "available": True,
+        "context_length": 0,
+        "capabilities": ["asr", "tts"],
+        "languages": ["mnx", "gv"],
+        "use_case": "Manx (gv) pronunciation & oral assessment speech adapter",
+    },
+    "mms-tts-cornish": {
+        "model_key": "mms-tts-cornish",
+        "display_name": "MMS / Gemma 4 Cornish Speech Adapter (Kernewek)",
+        "backend": "transformers",
+        "model_id": "facebook/mms-300m",
+        "available": True,
+        "context_length": 0,
+        "capabilities": ["asr", "tts"],
+        "languages": ["cor", "kw"],
+        "use_case": "Cornish (kw) pronunciation & oral assessment speech adapter",
+    },
+    "mms-tts-ulster-scots": {
+        "model_key": "mms-tts-ulster-scots",
+        "display_name": "Ulster Scots Regional Speech Adapter (Ulstèr-Scotch)",
+        "backend": "transformers",
+        "model_id": "facebook/mms-300m",
+        "available": True,
+        "context_length": 0,
+        "capabilities": ["asr", "tts"],
+        "languages": ["uls"],
+        "use_case": "Ulster Scots (uls) Northern Ireland regional speech & oral assessment adapter",
     },
 }
 
@@ -168,12 +254,13 @@ def get_teanga_model(model_key: str) -> dict[str, Any] | None:
 
 
 def list_teanga_models(language: str | None = None) -> list[str]:
-    """List all teanga model keys, optionally filtered by language."""
+    """List all active teanga model keys, optionally filtered by language."""
+    active = {k: v for k, v in TEANGA_MODEL_REGISTRY.items() if v.get("available", True)}
     if language is None:
-        return list(TEANGA_MODEL_REGISTRY.keys())
+        return list(active.keys())
     return [
-        key for key, model in TEANGA_MODEL_REGISTRY.items()
-        if language in model.get("languages", [])
+        key for key, model in active.items()
+        if language in model.get("languages", []) or "all" in model.get("languages", [])
     ]
 
 

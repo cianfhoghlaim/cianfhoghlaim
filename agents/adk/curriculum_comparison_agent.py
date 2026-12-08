@@ -47,7 +47,7 @@ class SubjectComparison(BaseModel):
 # --- Curriculum Comparison Agent ---
 curriculum_comparison_agent = LlmAgent(
     name="curriculum_comparison_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Compares curricula and learning outcomes across British Isles nations.",
     planner=BuiltInPlanner(
         thinking_config=genai_types.ThinkingConfig(include_thoughts=True)
@@ -110,7 +110,7 @@ curriculum_comparison_agent = LlmAgent(
 
 learning_outcome_mapper = LlmAgent(
     name="learning_outcome_mapper",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Maps learning outcomes between national curricula.",
     instruction="""
     You map equivalent learning outcomes across national curricula.
@@ -136,7 +136,7 @@ learning_outcome_mapper = LlmAgent(
 
 assessment_comparator = LlmAgent(
     name="assessment_comparator",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Compares assessment approaches across nations.",
     instruction="""
     You compare assessment methods across British Isles education systems.
@@ -177,7 +177,7 @@ assessment_comparator = LlmAgent(
 
 bilingual_curriculum_expert = LlmAgent(
     name="bilingual_curriculum_expert",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Expert on bilingual and Celtic language education.",
     instruction="""
     You are an expert on bilingual education in the British Isles.

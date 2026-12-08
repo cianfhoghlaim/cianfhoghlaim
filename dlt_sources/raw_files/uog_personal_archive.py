@@ -60,6 +60,7 @@ from typing import Any
 import dlt
 import structlog
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
 from ._scanner import compute_file_hash
 
 logger = structlog.get_logger(__name__)
@@ -399,7 +400,7 @@ def _stable_id(prefix: str, content_hash: str) -> str:
 @dlt.source(name="uog_personal_archive")
 def uog_personal_archive_source(
     base_path: str | Path | None = None,
-    destination: str = "local",
+    destination: DestinationChoice = "local",
     student_id: str = "cian_mac_an_deisigh_ui_liathain",
     include_transcripts: bool = True,
 ):
@@ -416,6 +417,7 @@ def uog_personal_archive_source(
             ``cian_mac_an_déisigh_uí_liatháin/achievement/*transcript*.pdf``
             for the transcript resource.
     """
+    get_destination(destination)
     effective_base = (
         Path(base_path) if base_path is not None else _DEFAULT_PERSONAL_ARCHIVE_PATH
     )

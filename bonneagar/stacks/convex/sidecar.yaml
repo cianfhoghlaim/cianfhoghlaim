@@ -46,12 +46,6 @@ services:
         condition: service_healthy
     volumes:
     - convex-secrets:/run/secrets/locket:ro
-  dashboard:
-    depends_on:
-      locket:
-        condition: service_healthy
-    volumes:
-    - convex-secrets:/run/secrets/locket:ro
 secrets:
   infisical_secret:
     file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}

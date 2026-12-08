@@ -1,24 +1,16 @@
 """
-Modal GPU Job: Irish LLM Fine-tuning (v5 — Unsloth Qwen3.8-27B)
+Modal GPU Job: Irish LLM Fine-tuning (Unsloth Gemma 4 26B-A4B / E4B)
 
-Fine-tunes Qwen3.8-27B (Unsloth GGUF) on Irish curriculum data
-using Unsloth for 70% VRAM reduction.
+Fine-tunes Gemma 4 (`unsloth/gemma-4-26B-A4B-it` / `unsloth/gemma-4-E4B-it`)
+on Irish curriculum data using Unsloth QLoRA for 70% VRAM reduction.
 
-Per the 2026-08-21-unsloth-v5-integration-v1 change, the v5
-fine-tune target is Qwen3.8-27B (the new Unsloth flagship, 5.1M
-downloads in 5 days post-launch). The v4 target was Gemma 4 31B;
-Qwen3.8-27B is denser and more agentic-friendly for the Irish
-fine-tune use case.
+The Modal H100 80 GB server is the primary target for fine-tuning
+`unsloth/gemma-4-26B-A4B-it` at QLoRA r=16 (~30 GB VRAM) and publishing to
+`cianfhoghlaim/irish-gemma-4-26b-a4b-instruct`. For lighter edge runs use
+`base_model="unsloth/gemma-4-E4B-it"`.
 
-Per the 2026-06-29 v4 trim, the Modal GPU server is the primary
-target for fine-tuning the largest v4 models. The M4 Max 48 GB
-unified memory can serve Qwen3.8-27B at Q4_K_M (~16 GB resident
-plus 6 GB KV cache) for inference, but the full 27B is too tight
-for a 3-epoch Irish fine-tune (which needs ~30 GB at QLoRA r=16).
-Modal H100 80 GB is the right home for this fine-tune.
-
-For M4 Max 48 GB fine-tune, see finetune_unsloth_local.py (the
-v6 sibling that uses QLoRA r=8 to fit on 48 GB).
+For M4 Max 48 GB local fine-tuning, see `finetune_unsloth_local.py`
+(which uses QLoRA r=8 to fit on 48 GB unified memory).
 
 Usage:
     # Direct Modal execution
@@ -28,26 +20,27 @@ Usage:
     # Dagster orchestration (preferred)
     dagster asset materialize -m oideachais.dagster_defs --select modal_irish_llm_finetune
 
-Cost estimate: ~$30 for 8 hours on H100 GPU (was ~$100 on A10G
-for Llama-3.2-3B; H100 is faster per token despite higher $/hr)
-
 Observability:
     - WandB for training metrics
     - MLflow for experiment tracking and model registry
     - Dagster Pipes for asset materialization
-    - HuggingFace Hub for model publishing (Unsloth GGUF format)
+    - HuggingFace Hub for model publishing (`cianfhoghlaim/irish-gemma-4-26b-a4b-instruct`)
 
-Training Configuration (v5):
-    - Base model: unsloth/Qwen3.8-27B-GGUF (the v5 27B dense SOTA)
+Training Configuration:
+    - Base model: unsloth/gemma-4-26B-A4B-it (lightweight alt: unsloth/gemma-4-E4B-it)
     - Unsloth: 70% VRAM reduction, 2x faster training
     - LoRA: r=16, alpha=32 (optimal for Irish)
     - 4-bit quantization: QLoRA for memory efficiency
-    - 6 Celtic languages (per the v5 Qwen3.8 capability)
+    - 6 Celtic languages supported natively by Gemma 4
 """
 
 import time
 
 import modal
+
+DEFAULT_MODAL_BASE_MODEL = "unsloth/gemma-4-26B-A4B-it"
+LIGHTWEIGHT_MODAL_BASE_MODEL = "unsloth/gemma-4-E4B-it"
+DEFAULT_HUB_MODEL_ID = "cianfhoghlaim/irish-gemma-4-26b-a4b-instruct"
 
 # Modal app configuration
 app = modal.App("irish-llm-finetune")
@@ -92,7 +85,7 @@ model_volume = modal.Volume.from_name("irish-llm-checkpoints", create_if_missing
     volumes={"/checkpoints": model_volume},
 )
 def finetune_irish_llm(
-    base_model: str = "unsloth/Qwen3.8-27B-GGUF",  # v5 — was unsloth/gemma-4-31B-it-GGUF (v4)
+    base_model: str = DEFAULT_MODAL_BASE_MODEL,
     dataset_name: str = "cianfhoghlaim/sec-exam-irish",
     max_steps: int = 1000,
     learning_rate: float = 2e-4,
@@ -100,12 +93,12 @@ def finetune_irish_llm(
     gradient_accumulation_steps: int = 4,
     lora_r: int = 16,
     lora_alpha: int = 32,
-    output_dir: str = "/checkpoints/irish-llama",
-    hub_model_id: str = "cianfhoghlaim/irish-llama-3.2-3b-instruct",
+    output_dir: str = "/checkpoints/irish-gemma4",
+    hub_model_id: str = DEFAULT_HUB_MODEL_ID,
     dagster_pipes_context: str | None = None,
 ):
     """
-    Fine-tune Llama model on Irish educational data.
+    Fine-tune Gemma 4 model on Irish educational data.
 
     Uses Unsloth for 2x faster training and 70% less VRAM.
 
@@ -162,7 +155,7 @@ def finetune_irish_llm(
 
     # Start MLflow run
     if mlflow_enabled:
-        mlflow.start_run(run_name=f"llama-3.2-3b-irish-{max_steps}steps")
+        mlflow.start_run(run_name=f"gemma-4-26b-a4b-irish-{max_steps}steps")
         mlflow.log_params({
             "base_model": base_model,
             "dataset": dataset_name,
@@ -180,7 +173,7 @@ def finetune_irish_llm(
     # Initialize wandb (primary training logger)
     wandb.init(
         project="irish-llm-finetune",
-        name=f"llama-3.2-3b-irish-{max_steps}steps",
+        name=f"gemma-4-26b-a4b-irish-{max_steps}steps",
         config={
             "base_model": base_model,
             "dataset": dataset_name,
@@ -298,7 +291,7 @@ def finetune_irish_llm(
         try:
             mlflow.register_model(
                 f"runs:/{mlflow.active_run().info.run_id}/model",
-                "irish-llama-3.2-3b-instruct"
+                "irish-gemma-4-26b-a4b-instruct"
             )
             print("Model registered in MLflow Model Registry")
         except Exception as e:
@@ -362,7 +355,7 @@ def finetune_irish_llm(
     secrets=[modal.Secret.from_name("huggingface")],
 )
 def evaluate_model(
-    model_path: str = "/checkpoints/irish-llama/final",
+    model_path: str = "/checkpoints/irish-gemma4/final",
     test_prompts: list[str] | None = None,
 ):
     """

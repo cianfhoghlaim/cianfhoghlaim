@@ -1,144 +1,306 @@
-// tuatha/baml/clients.baml — the canonical BAML client registry.
+// tuatha/baml/clients.baml — canonical BAML client registry for sruth/tuatha.
 //
-// 4 model families (per the model registry + the G10 contract: no
-// hardcoded model strings anywhere; per-resolution via MODEL_REGISTRY):
-//   - minimax-3     → the canonical primary fallback (per the parent monorepo)
-//   - qwen3-vl-8b   → the per-medium extractor for visual sources (comic + animation + gameplay)
-//   - olmocr-2-7b  → the per-medium extractor for PDF sources (prose + official)
-//   - gpt-4o-mini   → the canonical cost-floor fallback for non-critical paths
-//
-// Operator overrides: set LITELLM_API_KEY + LITELLM_API_BASE in the
-// Locket-injected secrets surface. Local dev defaults to the parent's
-// litellm.cianfhoghlaim.ie proxy.
+// Aligned with root `baml_src/clients.baml` and `cianfhoghlaim.model_registry`:
+//   Tier 1: Google AI Ultra / AI Studio Gemini (`AIStudioGemini35Flash`, `GoogleAIUltraCarbon`, `GoogleAIUltraNeon`)
+//   Tier 2: Vertex AI Gemini (`VertexGemini35Flash`)
+//   Tier 3: Local Unsloth Studio Gemma 4 (`UnslothGemma4`, `UnslothGemma4Light`, `UnslothGemma4E2B`)
 
-client<llm> minimax {
-  provider "openai-generic"
-  options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "minimax-3"
-    max_input_tokens 32000
-    max_output_tokens 4096
+retry_policy TuathaTier1 {
+  max_retries 2
+  strategy {
+    type exponential_backoff
+    delay_ms 500
+    multiplier 2
+    max_delay_ms 10000
   }
 }
 
-client<llm> qwen3_vl_8b {
+retry_policy TuathaTier2 {
+  max_retries 2
+  strategy {
+    type constant_delay
+    delay_ms 1000
+  }
+}
+
+retry_policy TuathaTier3 {
+  max_retries 2
+  strategy {
+    type constant_delay
+    delay_ms 1500
+  }
+}
+
+client<llm> AIStudioGemini35Flash {
   provider "openai-generic"
   options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "qwen3-vl-8b"
-    max_input_tokens 32768
-    max_output_tokens 4096
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    "gemini-3.5-flash"
+    temperature 0.2
+    top_p    0.95
   }
+  retry_policy TuathaTier1
+}
+
+client<llm> GoogleAIUltraCarbon {
+  provider "openai-generic"
+  options {
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    "gemini-2.5-pro"
+    temperature 0.2
+    top_p    0.95
+  }
+  retry_policy TuathaTier1
+}
+
+client<llm> GoogleAIUltraNeon {
+  provider "openai-generic"
+  options {
+    base_url "https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key  env.GEMINI_API_KEY
+    model    "gemini-3.5-flash"
+    temperature 0.2
+    top_p    0.95
+  }
+  retry_policy TuathaTier1
+}
+
+client<llm> VertexGemini35Flash {
+  provider "vertex-ai"
+  options {
+    model       env.GEMINI_MODEL
+    credentials env.GOOGLE_APPLICATION_CREDENTIALS
+    project     env.GOOGLE_CLOUD_PROJECT
+    location    env.GOOGLE_CLOUD_LOCATION
+    temperature 0.2
+    top_p       0.95
+  }
+  retry_policy TuathaTier2
+}
+
+client<llm> UnslothGemma4 {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-26B-A4B-it-GGUF"
+    temperature 0.1
+    top_p    0.95
+  }
+  retry_policy TuathaTier3
+}
+
+client<llm> UnslothGemma4Light {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-E4B-it-GGUF"
+    temperature 0.1
+    top_p    0.95
+  }
+  retry_policy TuathaTier3
+}
+
+client<llm> UnslothGemma4E2B {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    "unsloth/gemma-4-E2B-it-GGUF"
+    temperature 0.0
+  }
+  retry_policy TuathaTier3
+}
+
+client<llm> LiteLLMGemma4Vision {
+  provider "openai-generic"
+  options {
+    base_url env.LITELLM_BASE_URL
+    api_key  env.LITELLM_API_KEY
+    model    "local/ocr/gemma-4-26B-A4B-vision"
+    temperature 0.0
+  }
+  retry_policy TuathaTier2
 }
 
 client<llm> olmocr_2_7b {
   provider "openai-generic"
   options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "olmocr-2-7b"
-    max_input_tokens 32768
-    max_output_tokens 8192
+    base_url env.LITELLM_BASE_URL
+    api_key  env.LITELLM_API_KEY
+    model    "local/vision/olmocr-2-7b-1025"
   }
+  retry_policy TuathaTier2
 }
 
-client<llm> gpt_4o_mini {
+client<llm> molmo2_8b {
   provider "openai-generic"
   options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "gpt-4o-mini"
-    max_input_tokens 16384
-    max_output_tokens 4096
+    base_url env.LITELLM_BASE_URL
+    api_key  env.LITELLM_API_KEY
+    model    "local/vision/molmo2-8b"
+  }
+  retry_policy TuathaTier2
+}
+
+// Canonical 3-tier primary chain
+client<llm> Primary {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
   }
 }
 
-client<llm> primary { provider "anthropic-generic" options { base_url "https://litellm.cianfhoghlaim.ie/v1" api_key "LITELLM_API_KEY" model "claude-haiku-4-5-20251001" max_input_tokens 200000 max_output_tokens 8192 } }
+client<llm> primary {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
+  }
+}
 
-// NEW 2026-08-27 — 2 ANAM capture clients (hades_boon + xmen_scene).
-// Routes through MODEL_REGISTRY via the env-var override.
+client<llm> ExtractEn {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
+  }
+}
+
+// Role-based agent clients
+client<llm> hackathon_agent {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
+  }
+}
+
+client<llm> subject_agent {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+      UnslothGemma4Light
+    ]
+  }
+}
+
+client<llm> educational_agent {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+    ]
+  }
+}
+
+client<llm> media_descriptor {
+  provider fallback
+  options {
+    strategy [
+      GoogleAIUltraNeon
+      VertexGemini35Flash
+      LiteLLMGemma4Vision
+      UnslothGemma4
+    ]
+  }
+}
+
+// ANAM capture clients (env-overridable vision & mapping roles)
+client<llm> HadesBoonClient {
+  provider fallback
+  options {
+    strategy [
+      GoogleAIUltraNeon
+      LiteLLMGemma4Vision
+      UnslothGemma4
+    ]
+  }
+}
+
+client<llm> ComicParticleClient {
+  provider fallback
+  options {
+    strategy [
+      GoogleAIUltraNeon
+      LiteLLMGemma4Vision
+      UnslothGemma4
+    ]
+  }
+}
+
+client<llm> GbaMagicClient {
+  provider fallback
+  options {
+    strategy [
+      UnslothGemma4E2B
+      UnslothGemma4Light
+      AIStudioGemini35Flash
+    ]
+  }
+}
+
+client<llm> AnamMapClient {
+  provider fallback
+  options {
+    strategy [
+      AIStudioGemini35Flash
+      VertexGemini35Flash
+      UnslothGemma4
+    ]
+  }
+}
+
+client<llm> XmenSceneClient {
+  provider fallback
+  options {
+    strategy [
+      GoogleAIUltraNeon
+      LiteLLMGemma4Vision
+      UnslothGemma4
+    ]
+  }
+}
+
 client<llm> hades_boon {
-  provider "openai-generic"
+  provider fallback
   options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "qwen3-vl-8b-hades-boon"
-    max_input_tokens 32768
-    max_output_tokens 4096
+    strategy [
+      HadesBoonClient
+    ]
   }
 }
 
 client<llm> xmen_scene {
-  provider "openai-generic"
+  provider fallback
   options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "qwen3-vl-8b-xmen-scene"
-    max_input_tokens 32768
-    max_output_tokens 4096
+    strategy [
+      XmenSceneClient
+    ]
   }
 }
-
-// NEW 2026-08-27 — Hackathon agent client (marking_grader +
-// adaptive_tutor + equivalency_generator + curriculum_change_sensor).
-// All 4 BIEP hackathon features route through one canonical
-// hackathon_agent role.
-client<llm> hackathon_agent {
-  provider "openai-generic"
-  options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "minimax-m3"
-    max_input_tokens 32768
-    max_output_tokens 4096
-  }
-}
-
-// NEW 2026-08-27 — Subject agent client (the 8 NCCA subject
-// agents: math + appm + chem + geog + hist + engl + gael + comp).
-// All 8 route through one canonical subject_agent role.
-client<llm> subject_agent {
-  provider "openai-generic"
-  options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "minimax-m3"
-    max_input_tokens 32768
-    max_output_tokens 4096
-  }
-}
-
-// NEW 2026-08-27 — Educational agent client (academic_history
-// + celtic_grammar + celtic_morphology). Routes through the
-// educational_agent role.
-client<llm> educational_agent {
-  provider "openai-generic"
-  options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "minimax-m3"
-    max_input_tokens 32768
-    max_output_tokens 4096
-  }
-}
-
-// NEW 2026-08-27 — Media descriptor client (the 10-tool
-// media_descriptor_agent). Routes through the media_descriptor
-// role (the only one that stays in ocr_vision family — it
-// actually needs a vision model).
-client<llm> media_descriptor {
-  provider "openai-generic"
-  options {
-    base_url "https://litellm.cianfhoghlaim.ie/v1"
-    api_key  "LITELLM_API_KEY"
-    model   "molmo2-8b"
-    max_input_tokens 32768
-    max_output_tokens 4096
-  }
-}
-
-// The 4 model clients + the abstract "primary" alt + 4 NEW
-// ANAM / agent clients are all that's needed for the current
-// Phase 3 surface.

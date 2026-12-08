@@ -17,11 +17,11 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { api } from "../../../convex/_generated/api";
 import type { AnchorPageResult } from "../../lib/merkle_verify";
 import { AnchorVerificationPanel } from "./_components/AnchorVerificationPanel";
 
-export const Route = createFileRoute("/anchor/$date")({
+export const Route = createFileRoute("/anchor/$date" as never)({
   component: AnchorPage,
   validateSearch: (search: Record<string, unknown>) => ({
     badgeId: typeof search.badgeId === "string" ? search.badgeId : undefined,
@@ -35,15 +35,15 @@ function AnchorPage() {
   const { badgeId, evidenceHash } = Route.useSearch();
 
   // Step 1: read the on-chain anchor (cheap Convex query).
-  const anchor = useQuery(api.anchor.getAnchorByDate, {
+  const anchor = useQuery(api.anchor.getAnchorByDate as never, {
     batchDate: date,
-  });
+  } as never);
 
   // Step 2: load the per-badge verification (only when we have a
   // single badge to verify OR when the user clicks "Verify all").
   const verification = useQuery(
-    api.anchor.verifyBatch,
-    anchor ? { batchDate: date } : "skip",
+    api.anchor.verifyBatch as never,
+    (anchor ? { batchDate: date } : "skip") as never,
   ) as AnchorPageResult | undefined | null;
 
   return (

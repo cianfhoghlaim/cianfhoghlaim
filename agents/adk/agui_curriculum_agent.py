@@ -265,7 +265,7 @@ Current date: {datetime.datetime.now().strftime("%Y-%m-%d")}
 
 agui_curriculum_agent = LlmAgent(
     name="agui_curriculum_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="AG-UI enabled curriculum assistant with real-time UI updates.",
     planner=BuiltInPlanner(
         thinking_config=genai_types.ThinkingConfig(include_thoughts=True)

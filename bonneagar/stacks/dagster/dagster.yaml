@@ -13,6 +13,21 @@ instance_class:
   module: dagster._core.instance.core
   class: DagsterInstance
 
+# Storage backend: unified PostgreSQL on lakehouse-postgres (dagster_local)
+storage:
+  postgres:
+    postgres_db:
+      hostname:
+        env: DAGSTER_PG_HOST
+      port:
+        env: DAGSTER_PG_PORT
+      username:
+        env: DAGSTER_PG_USER
+      password:
+        env: DAGSTER_PG_PASSWORD
+      db_name:
+        env: DAGSTER_PG_DB
+
 # Code servers: how user code is loaded and executed
 code_servers:
   local_startup_timeout: 120

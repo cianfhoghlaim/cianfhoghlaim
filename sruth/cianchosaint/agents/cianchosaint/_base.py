@@ -25,8 +25,8 @@ Provides:
 - `read_osint_allowlist()` — reads
   `dlt_sources/cianchosaint/common/osint_allowlist.yaml` (the canonical
   allowlist of OSINT domains the agents are permitted to consult).
-- `DEFAULT_MODEL` — the canonical default model alias
-  (`"minimax-m3"`).
+- `DEFAULT_MODEL` — the canonical default model resolved via
+  `cianfhoghlaim.model_registry.MODEL_REGISTRY` (`"gemini-3.5-flash-aistudio"`).
 - `OSINT_ALLOWLIST_PATH` — the on-disk path to the allowlist YAML.
 
 The OSINT allowlist is the security boundary for the cianchosaint
@@ -43,7 +43,11 @@ from typing import Any
 
 import yaml
 
-DEFAULT_MODEL = "minimax-m3"
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+from .security import ClearanceScope, normalize_clearance_scope, resolve_model_for_clearance
+
+DEFAULT_MODEL = MODEL_REGISTRY.resolve("text_llm", "default")
 
 OSINT_ALLOWLIST_PATH = Path(
     "dlt_sources/cianchosaint/common/osint_allowlist.yaml"
@@ -94,8 +98,16 @@ class CianchosaintAgentBase:
         openspec/changes/cianchosaint-per-constituency-agents-v1
     """
 
-    def __init__(self, provider_router: Any | None = None) -> None:
+    def __init__(
+        self,
+        provider_router: Any | None = None,
+        *,
+        model_alias: str | None = None,
+        clearance_scope: ClearanceScope | str | None = None,
+    ) -> None:
         self.provider_router = provider_router
+        self.model_alias = model_alias
+        self.clearance_scope = normalize_clearance_scope(clearance_scope)
         self.osint_allowlist = read_osint_allowlist()
 
     def check_osint_source(self, url: str) -> bool:
@@ -124,25 +136,31 @@ class CianchosaintAgentBase:
         return False
 
     def get_active_model(self) -> str:
-        """Return the active model for this agent.
+        """Return the active model for this agent honoring RBAC `ClearanceScope`.
 
-        Resolves through the `provider_router` if one was injected
-        at construction time. Falls back to `DEFAULT_MODEL` if no
-        router is present or the router raises.
-
-        Returns:
-            The active model alias (e.g. `"minimax-m3"`).
+        Resolves through `provider_router` when `clearance_scope == 'public'`,
+        or enforces local-only Tier 3 Unsloth Studio Gemma 4 when
+        `clearance_scope` is `'internal'` or `'restricted'`.
         """
-        if self.provider_router is None:
-            return DEFAULT_MODEL
-        try:
-            return self.provider_router.resolve()
-        except Exception:
-            return DEFAULT_MODEL
+        if self.clearance_scope in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED):
+            return resolve_model_for_clearance(
+                self.clearance_scope,
+                role=self.model_alias or "default",
+            )
+        if self.provider_router is not None:
+            try:
+                return self.provider_router.resolve()
+            except Exception:
+                pass
+        return resolve_model_for_clearance(
+            self.clearance_scope,
+            role=self.model_alias or "default",
+        )
 
 
 __all__ = [
     "CianchosaintAgentBase",
+    "ClearanceScope",
     "DEFAULT_MODEL",
     "OSINT_ALLOWLIST_PATH",
     "read_osint_allowlist",

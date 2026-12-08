@@ -21,13 +21,14 @@ from google.adk.tools import google_search
 from google.genai import types as genai_types
 from pydantic import BaseModel, Field
 
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
 from .callbacks.citation_callbacks import (
     citation_replacement_callback,
     collect_celtic_sources_callback,
 )
-from .litellm_agent import litellm_model
-
 from .config import config
+from .litellm_agent import litellm_model
 
 
 # Structured output models
@@ -57,7 +58,7 @@ class ResearchFeedback(BaseModel):
 # Research planner agent
 research_planner = LlmAgent(
     name="celtic_education_research_planner",
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "default")),
     description="Plans Celtic education research by generating targeted search queries.",
     instruction="""You are a Celtic education research planner.
 
@@ -86,7 +87,7 @@ Output your queries as a structured list.""",
 # Research executor agent
 researcher = LlmAgent(
     name="celtic_education_researcher",
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "default")),
     description="Executes Celtic education research using web search.",
     instruction="""You are a Celtic education researcher with expertise in:
 - Irish education system (Primary, Junior Cycle, Senior Cycle, Leaving Certificate)
@@ -124,7 +125,7 @@ Provide detailed research notes with source attributions.""",
 # Research evaluator agent
 evaluator = LlmAgent(
     name="celtic_education_research_evaluator",
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "strong")),
     description="Evaluates Celtic education research quality.",
     instruction="""You are a Celtic education research evaluator.
 
@@ -156,7 +157,7 @@ Consider Celtic education-specific aspects:
 # Research composer agent
 composer = LlmAgent(
     name="celtic_education_research_composer",
-    model=litellm_model("minimax"),
+    model=litellm_model(MODEL_REGISTRY.resolve("text_llm", "strong")),
     description="Composes final Celtic education research report with citations.",
     instruction="""You are a Celtic education research composer.
 

@@ -1,0 +1,66 @@
+# =============================================================================
+# ADK-WEB — Google DeepMind ADK Web Studio & API Server (:8020)
+# =============================================================================
+# Runs `adk web` (or `adk api_server`) for interactive multi-agent graph
+# debugging, A2A (/.well-known/agent.json), and AG-UI streaming wired to
+# Gemini 4 (Carbon / Neon / Flash), LiteLLM, local Unsloth Studio Gemma 4
+# (26B-A4B MoE & E4B), and Langfuse / Logfire OTLP telemetry.
+# =============================================================================
+
+name: adk-web
+
+services:
+  adk-web:
+    image: ${ADK_WEB_IMAGE:-ghcr.io/cianfhoghlaim/adk-web:v2.16.0}
+    container_name: ${COMPOSE_PROJECT_NAME:-adk-web}
+    restart: unless-stopped
+    user: "65532:65532"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:${ADK_WEB_PORT:-8020}:8020"
+    command:
+      - adk
+      - ${ADK_SERVER_SUBCOMMAND:-web}
+      - ${ADK_AGENTS_DIR:-/app/agents/adk}
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8020"
+    environment:
+      ADK_AGENTS_DIR: ${ADK_AGENTS_DIR:-/app/agents/adk}
+      MODEL_PROFILE: ${MODEL_PROFILE:-hackathon}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-flash}
+      GOOGLE_GENAI_USE_VERTEXAI: ${GOOGLE_GENAI_USE_VERTEXAI:-false}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-europe-west1}
+      LITELLM_API_BASE: ${LITELLM_API_BASE:-http://host.docker.internal:4000/v1}
+      UNSLOTH_API_BASE: ${UNSLOTH_API_BASE:-http://host.docker.internal:8888/v1}
+      UNSLOTH_GEMMA_MOE_MODEL: ${UNSLOTH_GEMMA_MOE_MODEL:-gemma-4-26b-a4b}
+      UNSLOTH_GEMMA_MULTIMODAL_MODEL: ${UNSLOTH_GEMMA_MULTIMODAL_MODEL:-gemma-4-e4b}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-adk-web}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:3000/api/public/otel}
+      OTEL_SEMCONV_STABILITY_OPT_IN: gen_ai_latest_experimental
+      ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS: ${ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS:-false}
+    volumes:
+      - adk-web-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8020/list-apps', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - adk-web-net
+
+volumes:
+  adk-web-data:
+    driver: local
+
+networks:
+  adk-web-net:
+    driver: bridge
+    name: ${COMPOSE_PROJECT_NAME:-adk-web}_net

@@ -68,11 +68,32 @@ echo "=== Lakehouse unified bring-up (16 services) ==="
 echo "  - 11 lakehouse data plane services (garage + postgres + clickhouse + redis + lakekeeper + lance-namespace + nimtable + olake + lancedb-viewer + garage-init + lakekeeper-migrate)"
 echo "  - 5 graph DB services (cognee + graphiti + falkordb + memgraph + memgraph-lab)"
 echo ""
-echo ">>> docker compose -f compose.yaml -f sidecar.yaml up -d"
+STACK_DIR="${REPO_ROOT}/bonneagar/stacks/lakehouse"
+cd "${STACK_DIR}"
+
+if ! docker network inspect lakehouse_lakehouse >/dev/null 2>&1; then
+  docker network create --driver bridge lakehouse_lakehouse >/dev/null
+fi
+if ! docker network inspect cianfhoghlaim >/dev/null 2>&1; then
+  docker network create --driver bridge cianfhoghlaim >/dev/null
+fi
+if [ -f "$HOME/.locket/infisical_secret" ]; then
+  ln -sfn "$HOME/.locket/infisical_secret" "${STACK_DIR}/infisical_secret"
+fi
+
+ENV_FILE_ARGS=()
+if [[ -f "${STACK_DIR}/.env.local" ]]; then
+  ENV_FILE_ARGS=(--env-file "${STACK_DIR}/.env.local")
+elif [[ -f "${REPO_ROOT}/.env" ]]; then
+  ENV_FILE_ARGS=(--env-file "${REPO_ROOT}/.env")
+fi
+
+echo ">>> docker compose ${ENV_FILE_ARGS[*]:-} -f compose.yaml -f sidecar.yaml up -d --build"
 docker compose \
+  "${ENV_FILE_ARGS[@]}" \
   -f compose.yaml \
   -f sidecar.yaml \
-  up -d
+  up -d --build
 
 if [[ $? -ne 0 ]]; then
   echo "ERROR: docker compose up failed."

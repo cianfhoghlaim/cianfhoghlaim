@@ -1,0 +1,65 @@
+# =============================================================================
+# adk-web — Locket Infisical-injection sidecar
+# =============================================================================
+
+services:
+  locket:
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
+    container_name: ${COMPOSE_PROJECT_NAME:-adk-web}-locket
+    restart: unless-stopped
+    user: "65532:65532"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      INFISICAL_URL: ${INFISICAL_URL:-https://infisical.cianfhoghlaim.ie}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev-baile}
+      INFISICAL_DEFAULT_PATH: /adk-web
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_SRC: /templates/secrets.env
+      LOCKET_DST: /run/secrets/locket
+      LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
+    secrets:
+      - infisical_secret
+    volumes:
+      - ./secrets.env:/templates/secrets.env:ro
+      - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+      - adk-web-secrets:/run/secrets/locket
+    command:
+      - --mode=${LOCKET_MODE:-watch}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /run/secrets/locket/secrets.env"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - adk-web-net
+
+  adk-web:
+    depends_on:
+      locket:
+        condition: service_healthy
+    volumes:
+      - adk-web-secrets:/run/secrets/locket:ro
+    env_file:
+      - path: /run/secrets/locket/secrets.env
+        required: false
+
+secrets:
+  infisical_secret:
+    file: ${INFISICAL_SECRET_FILE:-./.env.example}
+
+volumes:
+  adk-web-secrets:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=65532,gid=65532,mode=755

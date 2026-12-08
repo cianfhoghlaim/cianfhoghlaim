@@ -29,33 +29,30 @@ import os
 from dataclasses import dataclass, field
 
 
-# Resolve model defaults from the unified MODEL_REGISTRY (the single
-# source of truth, per the `centralized-model-registry` openspec
-# capability). Falls back to the historical gemini-2.0-flash default
-# if the registry import fails (e.g. optional-dep issues at import time).
+# Resolve model defaults from the unified MODEL_REGISTRY (Google AI Ultra ->
+# Vertex AI -> Unsloth Studio Gemma 4).
 def _default_text_llm_model() -> str:
     """Return the canonical default text LLM model from MODEL_REGISTRY."""
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "default")
     except Exception:
-        # Fallback: matches the historical pre-registry default.
-        return "gemini-2.0-flash"
+        return "gemini-3.5-flash-aistudio"
 
 
 def _default_irish_model() -> str:
     """Return the canonical Irish-language model from MODEL_REGISTRY."""
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "irish")
     except Exception:
-        return "gemini-2.0-flash"
+        return "gemma-4-26b-a4b"
 
 
 def _default_embedding_model() -> str:
     """Return the canonical embedder model from MODEL_REGISTRY."""
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("embedder", "default")
     except Exception:
         return "BAAI/bge-m3"
@@ -114,15 +111,18 @@ class AgentConfig:
     embedding_model: str = field(default_factory=_default_embedding_model)
     embedding_dim: int = 1024
 
-    # API keys (from environment)
+    # API keys & local endpoints (from environment — Google AI Ultra + Unsloth Studio Gemma 4)
+    gemini_api_key: str | None = field(
+        default_factory=lambda: os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    )
     google_api_key: str | None = field(
-        default_factory=lambda: os.getenv("GOOGLE_API_KEY")
+        default_factory=lambda: os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
     )
-    anthropic_api_key: str | None = field(
-        default_factory=lambda: os.getenv("ANTHROPIC_API_KEY")
+    unsloth_base_url: str = field(
+        default_factory=lambda: os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
     )
-    openai_api_key: str | None = field(
-        default_factory=lambda: os.getenv("OPENAI_API_KEY")
+    unsloth_api_key: str | None = field(
+        default_factory=lambda: os.getenv("UNSLOTH_API_KEY", "unsloth")
     )
 
     # Agent behavior

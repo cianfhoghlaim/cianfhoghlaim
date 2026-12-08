@@ -209,13 +209,14 @@ except ImportError as _exc:  # pragma: no cover - defensive
 
 
 VALID_JURISDICTIONS: tuple[str, ...] = (
-    "ireland", "england", "scotland", "wales",
+    "republic_of_ireland", "ireland", "england", "scotland", "wales",
     "northern_ireland", "jersey", "guernsey", "isle_of_man",
 )
 
 VALID_STAGES: tuple[str, ...] = (
-    "primary", "junior_cycle", "senior_cycle", "leaving_certificate",
-    "gcse", "as_level", "a_level", "national_5", "higher",
+    "early_years", "primary", "ks1", "ks2", "ks3",
+    "junior_cycle", "transition_year", "senior_cycle", "leaving_certificate",
+    "gcse", "as_level", "a_level", "national_3", "national_4", "national_5", "higher",
     "advanced_higher", "foundation",
     # Per the `2026-09-XX-cianchosaint-initial-carveout-v1` change +
     # the parent change `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`

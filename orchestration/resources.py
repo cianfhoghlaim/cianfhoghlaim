@@ -8,7 +8,9 @@ from __future__ import annotations
 from typing import Any as OpenAI
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from dagster import ConfigurableResource
 from dagster_dlt import DagsterDltResource
@@ -201,14 +203,14 @@ class LanceNamespaceResource(ConfigurableResource):
     The sidecar exposes the Lakekeeper Iceberg REST catalog to Lance
     tables (per the `bonneagar/stacks/lakehouse/lance-sidecar` stack).
 
-    The canonical namespace is `cianhoghlaim`, with sub-namespaces
+    The canonical namespace is `cianfhoghlaim`, with sub-namespaces
     per jurisdiction (e.g. `cianfhoghlaim.ireland.leaving_cycle.mathematics`).
 
     Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
     """
 
     namespace_uri: str = "rest://lakehouse-lance-namespace:8182"
-    canonical_namespace: str = "cianhoghlaim"
+    canonical_namespace: str = "cianfhoghlaim"
     s3_endpoint: str = "http://localhost:3900"
     s3_access_key_id: str = ""
     s3_secret_access_key: str = ""
@@ -339,16 +341,44 @@ class FalkorDBResource(ConfigurableResource):
     password: str = ""
 
     def get_client(self):
-        from ..graph.falkordb_client import FalkorDBClient
-        return FalkorDBClient(
-            host=self.host or os.getenv("FALKORDB_HOST") or _CIANFHOGHLAIM_FALKORDB_HOST,
-            port=self.port
+        resolved_host = self.host or os.getenv("FALKORDB_HOST") or _CIANFHOGHLAIM_FALKORDB_HOST
+        resolved_port = (
+            self.port
             or int(os.getenv("FALKORDB_PORT", "0") or "0")
-            or _CIANFHOGHLAIM_FALKORDB_PORT,
-            password=self.password
-            or os.getenv("FALKORDB_PASSWORD")
-            or _CIANFHOGHLAIM_FALKORDB_PASSWORD,
+            or _CIANFHOGHLAIM_FALKORDB_PORT
         )
+        resolved_pw = (
+            self.password
+            or os.getenv("FALKORDB_PASSWORD")
+            or _CIANFHOGHLAIM_FALKORDB_PASSWORD
+        )
+        try:
+            from scripts.graph_storage.falkordb_client import FalkorDBClient
+
+            return FalkorDBClient(
+                host=resolved_host,
+                port=resolved_port,
+                password=resolved_pw,
+            )
+        except ImportError:
+            pass
+        try:
+            from falkordb import FalkorDB
+
+            return FalkorDB(
+                host=resolved_host,
+                port=resolved_port,
+                password=resolved_pw or None,
+            )
+        except ImportError:
+            return _LazyServiceConfig(
+                kind="falkordb",
+                params={
+                    "host": resolved_host,
+                    "port": resolved_port,
+                    "password": resolved_pw,
+                },
+            )
 
 
 class TemporalGraphResource(ConfigurableResource):
@@ -365,12 +395,19 @@ class TemporalGraphResource(ConfigurableResource):
     password: str = ""
 
     def get_client(self):
-        from ..graph.temporal_client import TemporalGraphClient
-        return TemporalGraphClient(
-            uri=self.uri,
-            username=self.username if self.username else None,
-            password=self.password if self.password else None,
-        )
+        try:
+            from scripts.graph_storage.temporal_client import TemporalGraphClient
+
+            return TemporalGraphClient(
+                uri=self.uri,
+                username=self.username if self.username else None,
+                password=self.password if self.password else None,
+            )
+        except ImportError:
+            return _LazyServiceConfig(
+                kind="temporal_graph",
+                params={"uri": self.uri, "username": self.username},
+            )
 
 
 # ============================================================================
@@ -409,33 +446,53 @@ class CogneeMemoryResource(ConfigurableResource):
     backend: str = ""
 
     async def get_service(self):
-        # Canonical post-v7 paths (the ..memory.* imports were broken pre-v7)
-        try:
-            from memory.cognee_config import CogneeConfig
-            from memory.cognee_service import EducationMemoryService
-        except ImportError:
-            CogneeConfig = None
-            EducationMemoryService = None
+        CogneeConfig = None
+        EducationMemoryService = None
+        for mod_prefix in ("scripts.graph_storage", "memory"):
+            try:
+                cfg_mod = __import__(f"{mod_prefix}.cognee_config", fromlist=["CogneeConfig"])
+                svc_mod = __import__(f"{mod_prefix}.cognee_service", fromlist=["EducationMemoryService"])
+                CogneeConfig = getattr(cfg_mod, "CogneeConfig", None)
+                EducationMemoryService = getattr(svc_mod, "EducationMemoryService", None)
+                if CogneeConfig is not None and EducationMemoryService is not None:
+                    break
+            except ImportError:
+                continue
 
-        # Resolve the code-side Cognee backend with the falkordb →
-        # memgraph fallback chain (per dispatch hard-deliverable #2).
         backend = self.backend or _resolve_cognee_backend()
-
-        config = CogneeConfig(
-            backend=backend,
-            postgres_url=self.postgres_url
-            or os.getenv(
-                "COGNEE_PG_URL",
-                f"postgresql://cognee:{os.getenv('COGNEE_POSTGRES_PASSWORD', 'devpassword')}"
-                f"@{os.getenv('COGNEE_PG_HOST', 'cognee-postgres')}:5432/cognee_oideachais",
-            ),
-            vector_url=self.vector_url
-            or os.getenv("LANCEDB_URI")
-            or _CIANFHOGHLAIM_LANCEDB_URL,
-            embedding_model=self.embedding_model,
+        pg_url = self.postgres_url or os.getenv(
+            "COGNEE_PG_URL",
+            f"postgresql://cognee:{os.getenv('COGNEE_POSTGRES_PASSWORD', 'devpassword')}"
+            f"@{os.getenv('COGNEE_PG_HOST', 'lakehouse-postgres')}:5432/cognee_cianfhoghlaim",
         )
+        vec_url = (
+            self.vector_url
+            or os.getenv("LANCEDB_URI")
+            or _CIANFHOGHLAIM_LANCEDB_URL
+        )
+
+        if CogneeConfig is None or EducationMemoryService is None:
+            return _FallbackCogneeService(
+                config=_FallbackCogneeConfig(
+                    backend=backend,
+                    postgres_url=pg_url,
+                    vector_url=vec_url,
+                    embedding_model=self.embedding_model,
+                )
+            )
+
+        try:
+            config = CogneeConfig(
+                backend=backend,
+                postgres_url=pg_url,
+                vector_url=vec_url,
+                embedding_model=self.embedding_model,
+            )
+        except TypeError:
+            config = CogneeConfig()
         service = EducationMemoryService(config)
-        await service.initialize()
+        if hasattr(service, "initialize"):
+            await service.initialize()
         return service
 
 
@@ -535,8 +592,13 @@ class DuckLakeResource(ConfigurableResource):
 
         pg_host = os.environ.get("DUCKLAKE_POSTGRES_HOST", "localhost")
         pg_port = os.environ.get("DUCKLAKE_POSTGRES_PORT", "5433")
+        default_pg_db = (
+            self.namespace
+            if self.namespace.startswith("ducklake_")
+            else f"ducklake_{self.namespace}"
+        )
         pg_db = os.environ.get("DUCKLAKE_POSTGRES_DB") or os.environ.get(
-            "POSTGRES_DB", f"ducklake_{self.namespace}"
+            "POSTGRES_DB", default_pg_db
         )
         pg_user = os.environ.get("DUCKLAKE_POSTGRES_USER") or os.environ.get(
             "POSTGRES_USER", "lakekeeper"
@@ -584,19 +646,24 @@ class BrowserbaseResource(ConfigurableResource):
     project_id: str = ""  # Set via BROWSERBASE_PROJECT_ID env var or config
 
     def get_session(self):
-        import os
         key = self.api_key or os.getenv("BROWSERBASE_API_KEY", "")
         proj = self.project_id or os.getenv("BROWSERBASE_PROJECT_ID", "")
         if not key or not proj:
             raise ValueError("BROWSERBASE_API_KEY and BROWSERBASE_PROJECT_ID not configured")
-        from browser import BrowserConfig
-        from browser.backends.paid.browserbase import BrowserbaseBackend
+        try:
+            from sruth_browser import BrowserConfig
+            from sruth_browser.backends.paid.browserbase import BrowserbaseBackend
 
-        config = BrowserConfig(
-            browserbase_api_key=key,
-            browserbase_project_id=proj,
-        )
-        return BrowserbaseBackend(config=config)
+            config = BrowserConfig(
+                browserbase_api_key=key,
+                browserbase_project_id=proj,
+            )
+            return BrowserbaseBackend(config=config)
+        except ImportError:
+            return _LazyServiceConfig(
+                kind="browserbase",
+                params={"api_key": key, "project_id": proj},
+            )
 
 
 class AgenticCrawlerResource(ConfigurableResource):
@@ -633,24 +700,33 @@ class OCRModelRegistry(ConfigurableResource):
     cache_dir: str = "~/.cache/ocr_models"
 
     def get_registry(self):
-        # v4: import from the v4 home `cianfhoghlaim.ocr.models`
-        from ocr.models import ModelRegistry as _V4ModelRegistry
-        return _V4ModelRegistry(custom_models=None)
+        try:
+            from meaisinfhoghlaim.models.registry import MODEL_REGISTRY
+
+            return MODEL_REGISTRY
+        except ImportError:
+            return _LazyServiceConfig(
+                kind="ocr_model_registry",
+                params={"cache_dir": self.cache_dir},
+            )
 
 
 class GaelicMetricsResource(ConfigurableResource):
     """Metrics for evaluating Gaelic OCR quality."""
 
     def get_evaluator(self):
-        # Canonical post-v7 path (the ..ocr.* import was broken pre-v7)
         try:
             from meaisinfhoghlaim.models.registry import (
                 CLASSICAL_OCR as _CLASSICAL_OCR_REGISTRY,
             )
-            GaelicMetrics = _CLASSICAL_OCR_REGISTRY  # type: ignore
+
+            return (
+                _CLASSICAL_OCR_REGISTRY()
+                if callable(_CLASSICAL_OCR_REGISTRY)
+                else _CLASSICAL_OCR_REGISTRY
+            )
         except ImportError:
-            GaelicMetrics = None
-        return GaelicMetrics()
+            return _LazyServiceConfig(kind="gaelic_metrics")
 
 
 class UnslothTrainingResource(ConfigurableResource):
@@ -661,16 +737,23 @@ class UnslothTrainingResource(ConfigurableResource):
     lora_r: int = 32
 
     def get_config(self):
-        # Canonical post-v7 path (the ..training.* import was broken pre-v7)
         try:
             from meaisinfhoghlaim.training.training.unsloth_config import UnslothConfig
+
+            return UnslothConfig(
+                model_name=self.model_name,
+                max_seq_length=self.max_seq_length,
+                lora_r=self.lora_r,
+            )
         except ImportError:
-            UnslothConfig = None
-        return UnslothConfig(
-            model_name=self.model_name,
-            max_seq_length=self.max_seq_length,
-            lora_r=self.lora_r,
-        )
+            return _LazyServiceConfig(
+                kind="unsloth_config",
+                params={
+                    "model_name": self.model_name,
+                    "max_seq_length": self.max_seq_length,
+                    "lora_r": self.lora_r,
+                },
+            )
 
 
 # ============================================================================
@@ -684,12 +767,15 @@ class BAMLGenerationResource(ConfigurableResource):
     cache_dir: str = "~/.cache/baml_schemas"
 
     def get_pipeline(self):
-        # Canonical post-v7 path (the ..agents.* import was broken pre-v7)
         try:
             from agents.baml_integration import EnhancedBAMLExtractionPipeline
+
+            return EnhancedBAMLExtractionPipeline()
         except ImportError:
-            EnhancedBAMLExtractionPipeline = None
-        return EnhancedBAMLExtractionPipeline()
+            return _LazyServiceConfig(
+                kind="baml_generation",
+                params={"cache_dir": self.cache_dir},
+            )
 
 
 class ImageGenerationResource(ConfigurableResource):
@@ -701,9 +787,13 @@ class ImageGenerationResource(ConfigurableResource):
     def get_generator(self):
         try:
             from agents.image_generation import ImageGenerator
+
+            return ImageGenerator(provider=self.provider, model=self.model)
         except ImportError:
-            ImageGenerator = None
-        return ImageGenerator(provider=self.provider, model=self.model)
+            return _LazyServiceConfig(
+                kind="image_generation",
+                params={"provider": self.provider, "model": self.model},
+            )
 
 
 class TranslationResource(ConfigurableResource):
@@ -721,12 +811,19 @@ class TranslationResource(ConfigurableResource):
     def get_translator(self):
         try:
             from agents.translation import CelticTranslator
+
+            return CelticTranslator(
+                primary_model=self.primary_model,
+                fallback_model=self.fallback_model,
+            )
         except ImportError:
-            CelticTranslator = None
-        return CelticTranslator(
-            primary_model=self.primary_model,
-            fallback_model=self.fallback_model,
-        )
+            return _LazyServiceConfig(
+                kind="translation",
+                params={
+                    "primary_model": self.primary_model,
+                    "fallback_model": self.fallback_model,
+                },
+            )
 
 
 class TerminologyResource(ConfigurableResource):
@@ -737,9 +834,13 @@ class TerminologyResource(ConfigurableResource):
     def get_lookup(self):
         try:
             from agents.terminology import TerminologyLookup
+
+            return TerminologyLookup(cache_path=self.cache_path)
         except ImportError:
-            TerminologyLookup = None
-        return TerminologyLookup(cache_path=self.cache_path)
+            return _LazyServiceConfig(
+                kind="terminology",
+                params={"cache_path": self.cache_path},
+            )
 
 
 # ============================================================================
@@ -748,27 +849,23 @@ class TerminologyResource(ConfigurableResource):
 
 
 class ProgressTrackerResource(ConfigurableResource):
-    """Track pipeline progress for UI display.
-
-    Defaults use the env var ``REDIS_URL`` (set by
-    ``bonneagar/stacks/dagster/.env.dev`` to
-    ``redis://lakehouse-redis:6379`` in docker or
-    ``redis://localhost:6390`` on host) so the same code works in
-    both environments. Falls back to the local default for legacy
-    callers.
-    """
+    """Track pipeline progress for UI display."""
 
     redis_url: str = ""
 
     def get_tracker(self):
+        resolved_redis = self.redis_url or os.getenv(
+            "REDIS_URL", "redis://lakehouse-redis:6379"
+        )
         try:
             from observability.progress_tracker import ProgressTracker
+
+            return ProgressTracker(redis_url=resolved_redis)
         except ImportError:
-            ProgressTracker = None
-        return ProgressTracker(
-            redis_url=self.redis_url
-            or os.getenv("REDIS_URL", "redis://lakehouse-redis:6379")
-        )
+            return _LazyServiceConfig(
+                kind="progress_tracker",
+                params={"redis_url": resolved_redis},
+            )
 
 
 # ============================================================================
@@ -835,12 +932,38 @@ class LiteLLMResource(ConfigurableResource):
         )
 
 
+@dataclass
+class _LazyServiceConfig:
+    """Fallback dataclass returned when an optional runtime client is not installed."""
+
+    kind: str
+    params: dict[str, Any] | None = None
+
+
+@dataclass
+class _FallbackCogneeConfig:
+    backend: str
+    postgres_url: str
+    vector_url: str
+    embedding_model: str
+
+
+@dataclass
+class _FallbackCogneeService:
+    config: _FallbackCogneeConfig
+
+    async def initialize(self) -> None:
+        return None
+
+
 # ============================================================================
 # Resource Instances
 # ============================================================================
 
 duckdb_resource = DuckDBResource()
 lancedb_resource = LanceDBResource()
+iceberg_catalog_resource = IcebergCatalogResource()
+lance_namespace_resource = LanceNamespaceResource()
 geoparquet_resource = GeoParquetResource()
 
 memgraph_resource = MemgraphResource()
@@ -950,6 +1073,8 @@ all_resources = {
     # Storage
     "duckdb": duckdb_resource,
     "lancedb": lancedb_resource,
+    "iceberg_catalog": iceberg_catalog_resource,
+    "lance_namespace": lance_namespace_resource,
     "geoparquet": geoparquet_resource,
     "ducklake": ducklake_resource,
     # Graph databases

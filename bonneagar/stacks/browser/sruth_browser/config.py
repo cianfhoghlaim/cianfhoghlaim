@@ -41,16 +41,16 @@ class BrowserConfig(BaseSettings):
         description="Stagehand local server URL",
     )
     stagehand_model: str = Field(
-        default="openai/deepseek-v4-pro",
-        description="Default model for Stagehand (routed through stagehand-proxy)",
+        default="openai/gemini-3.5-flash-aistudio",
+        description="Default model for Stagehand (routed through stagehand-proxy -> LiteLLM)",
     )
     stagehand_vision_model: str = Field(
-        default="openai/deepseek-v4-pro",
-        description="Vision model for Stagehand (routed through stagehand-proxy)",
+        default="openai/gemini-4-neon-aistudio",
+        description="Vision model for Stagehand (routed through stagehand-proxy -> LiteLLM)",
     )
     stagehand_agent_model: str = Field(
-        default="openai/deepseek-v4-pro",
-        description="Model for Stagehand agent mode (routed through stagehand-proxy)",
+        default="openai/gemini-3.5-flash-aistudio",
+        description="Model for Stagehand agent mode (routed through stagehand-proxy -> LiteLLM)",
     )
     stagehand_auto_fallback: bool = Field(
         default=True,
@@ -115,28 +115,32 @@ class BrowserConfig(BaseSettings):
         description="Google Gemini API key",
     )
     gemini_flash_model: str = Field(
-        default="gemini-2.0-flash",
+        default="gemini-3.5-flash",
         description="Gemini Flash model for fast browsing",
     )
     gemini_pro_model: str = Field(
-        default="gemini-2.0-pro",
-        description="Gemini Pro model for planning",
+        default="gemini-2.5-pro",
+        description="Gemini Pro / Carbon model for planning",
     )
 
-    # LLM configuration (routed through stagehand-proxy for OpenCode Go)
+    # LLM configuration (routed through LiteLLM Gateway: Gemini -> Vertex -> Gemma 4)
+    litellm_base_url: str = Field(
+        default="http://litellm:4000/v1",
+        description="Canonical LiteLLM OpenAI-compatible gateway URL",
+    )
+    litellm_api_key: str | None = Field(
+        default=None,
+        description="LiteLLM API / master key",
+    )
     openai_api_key: str | None = Field(default=None)
     anthropic_api_key: str | None = Field(default=None)
-    opencode_go_api: str | None = Field(
-        default=None,
-        description="OpenCode Go API key for LLM calls through proxy",
-    )
     llm_provider: str = Field(
-        default="openai/deepseek-v4-pro",
-        description="Default LLM provider for extraction (routed through stagehand-proxy)",
+        default="gemini-3.5-flash-aistudio",
+        description="Default LLM model alias via LiteLLM",
     )
     llm_fallback_order: list[str] = Field(
-        default=["openai/deepseek-v4-pro", "openai/gpt-4o"],
-        description="LLM fallback order for provider failures",
+        default=["gemini-3.5-flash-aistudio", "gemini-3.5-flash", "gemma-4-26b-a4b"],
+        description="Canonical 3-tier LLM fallback order (Gemini -> Vertex -> Unsloth Gemma 4)",
     )
 
     # Visual Healing Configuration
@@ -145,8 +149,8 @@ class BrowserConfig(BaseSettings):
         description="Enable visual healing for selector failures",
     )
     visual_healing_model: str = Field(
-        default="glm-4.6v",
-        description="Vision model for visual grounding in healing workflow",
+        default="gemma-4-26b-a4b",
+        description="Vision model for visual grounding in healing workflow (Gemma 4 26B-A4B)",
     )
 
     # Circuit breaker settings

@@ -56,17 +56,11 @@ RUN pip install --upgrade pip uv
 # Layer 1: Dagster stack pin (the current public upstream release
 # is 1.13.x). Use the explicitly-versioned packages to match the
 # canonical `dagster` patterns from `examples/deploy_docker`.
-ARG DAGSTER_VERSION=1.13.11
-# Note: `dagster-postgres` is NOT installed in the dev image — it
-# uses independent semver from `dagster` (0.27.x for dagster 1.11.x;
-# 0.28+ for dagster 1.12+). For dev mode, dagster's own run/event/schedule
-# storage falls back to SQLite (the default in `DAGSTER_HOME=./dagster_home`),
-# which is sufficient for the 5 Cianfhoghlaim Components. Production deployments
-# would install `dagster-postgres` and use lakehouse-postgres for
-# run storage (handled in a separate ops change).
+ARG DAGSTER_VERSION=1.13.32
 RUN uv pip install --system \
     "dagster==${DAGSTER_VERSION}" \
     "dagster-webserver==${DAGSTER_VERSION}" \
+    "dagster-postgres" \
     "dagster-duckdb" \
     "dagster-k8s" \
     "dagster-aws" \
@@ -128,7 +122,8 @@ RUN uv pip install --system \
 # Runtime stage
 FROM --platform=$BUILDPLATFORM python:3.13-slim
 ENV DAGSTER_HOME=/opt/dagster/home PYTHONUNBUFFERED=1 \
-    DAGSTER_VERSION=1.13.11
+    DAGSTER_VERSION=1.13.32 \
+    PYTHONPATH=/opt/workspace
 
 # Runtime system deps (matching the builder stage where new)
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -159,13 +154,15 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 #
 # Instead, we manually create a .pth file pointing to the PARENT dir
 # (/opt/workspace) so Python can find `import cianfhoghlaim` correctly.
+COPY ./pyproject.toml ./uv.lock /opt/workspace/
+COPY ./orchestration /opt/workspace/orchestration
 COPY ./cianfhoghlaim /opt/workspace/cianfhoghlaim
 # Clean stale __pycache__ from previous builds
-RUN find /opt/workspace/cianfhoghlaim -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true && \
-    find /opt/workspace/cianfhoghlaim -name '*.pyc' -delete 2>/dev/null || true
-# Manual .pth for cianfhoghlaim (avoids the dagster/ subdir shadowing)
+RUN find /opt/workspace -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true && \
+    find /opt/workspace -name '*.pyc' -delete 2>/dev/null || true
+# Manual .pth for cianfhoghlaim + orchestration (avoids dagster/ subdir shadowing)
 RUN echo '/opt/workspace' > /usr/local/lib/python3.13/site-packages/cianfhoghlaim.pth && \
-    chown -R dagster:dagster /opt/workspace/cianfhoghlaim
+    chown -R dagster:dagster /opt/workspace
 
 USER dagster
 WORKDIR /opt/dagster

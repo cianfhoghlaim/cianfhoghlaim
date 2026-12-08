@@ -7,15 +7,15 @@ openspec/plans/2026-10-26-stage-8-fresh-slate-spec-handoff-v1.md),
 3 conflicting naming conventions co-exist today:
   - cognee_dataset field: `oideachais_<agent>` (per agents/agent_registry.py:AGENT_REGISTRY, 13 entries)
   - LanceDB table names: `media.image_gen_chunks_<lang>` (per cocoindex_flows/media/{gaeilge,cymraeg,...}/asset_index.py, 6 entries)
-  - DuckLake namespace: `ciianfhoghlaim` (per dlt_sources/destinations/_common.py:DUCKLAKE_NAMESPACE)
+  - DuckLake namespace: `cianfhoghlaim` (per dlt_sources/destinations/_common.py:DUCKLAKE_NAMESPACE)
 
 This helper introduces a single canonical pattern (`<quadrant>_<table>`)
 with a 6-month deprecation grace period for the legacy aliases (see
 baml_src/_shared/dltq_naming_legacy.py).
 
 Canonical pattern: <quadrant>_<table>
-  DuckLake:    ciianfhoghlaim.<quadrant>_<table>
-  LanceDB:     cianhoghlaim.media_<lang>_<table>
+  DuckLake:    cianfhoghlaim.<quadrant>_<table>
+  LanceDB:     cianfhoghlaim.media_<lang>_<table>
   Cognee:      <quadrant>_<agent>
 
 Usage (Python-side):
@@ -25,7 +25,7 @@ Usage (Python-side):
       to_dlq_lance_table,
   )
   name = to_dlq_table_name("media", "image_gen_chunks", language="gaeilge")
-  # => "ciianfhoghlaim.media_gaeilge_image_gen_chunks"
+  # => "cianfhoghlaim.media_gaeilge_image_gen_chunks"
 """
 from __future__ import annotations
 
@@ -74,8 +74,8 @@ def to_dlq_table_name(
     """Return the canonical table name for a (quadrant, table[, language]) tuple.
 
     The 3 surfaces this helper routes:
-      - DuckLake:    ciianfhoghlaim.<quadrant>_<table>[_<language>]
-      - LanceDB:     cianhoghlaim.<quadrant>_<language>_<table>  (only when language is set)
+      - DuckLake:    cianfhoghlaim.<quadrant>_<table>[_<language>]
+      - LanceDB:     cianfhoghlaim.<quadrant>_<language>_<table>  (only when language is set)
       - Cognee:      <quadrant>_<table>                          (datasets are namespace-local)
 
     Args:
@@ -97,8 +97,8 @@ def to_dlq_table_name(
     if language is not None:
         _validate_segment(language, "language")
     if language is not None:
-        return f"ciianfhoghlaim.{quadrant}_{language}_{table}"
-    return f"ciianfhoghlaim.{quadrant}_{table}"
+        return f"cianfhoghlaim.{quadrant}_{language}_{table}"
+    return f"cianfhoghlaim.{quadrant}_{table}"
 
 
 # Convenience wrappers for the 3 most common call sites (per the saga plan).
@@ -126,7 +126,7 @@ def to_dlq_lance_table(language: str, table: str) -> str:
 # These are kept here so other code can import from one place; the
 # `legacy_to_dlq_table_name` shim in dltq_naming_legacy.py maps the
 # historical names to the canonical form.
-DUCKLAKE_NAMESPACE: str = "ciianfhoghlaim"
+DUCKLAKE_NAMESPACE: str = "cianfhoghlaim"
 
 
 __all__ = [

@@ -67,10 +67,11 @@ class IrelandJurisdictionPipeline(JurisdictionPipelineBase):
         )
 
         for row in subjects:
-            yield self.subject_to_row(row, self.STAGE)
+            row_stage = getattr(row, "stage", None) or self.STAGE
+            yield self.subject_to_row(row, row_stage)
 
 
-ireland_jurisdiction_pipeline = IrelandJurisdictionPipeline("ireland")
+ireland_jurisdiction_pipeline = IrelandJurisdictionPipeline("republic_of_ireland")
 
 
 __all__ = [

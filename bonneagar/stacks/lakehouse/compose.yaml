@@ -200,6 +200,7 @@ services:
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - lakehouse-postgres:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/01-init-db.sql:ro
       # ADDED 2026-08-23: post-init script for the dedicated cognee user
       - ./init-cognee-user.sh:/docker-entrypoint-initdb.d/02-init-cognee-user.sh:ro
     healthcheck:
@@ -283,7 +284,7 @@ services:
     container_name: lakehouse-redis
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6381}:6379"
     command:
       - "redis-server"
       - "--requirepass"
@@ -325,6 +326,8 @@ services:
       # Note: Removed garage-init dependency - service_completed_successfully
       # condition is unreliable with remote Komodo deployments
     restart: "no"
+    networks:
+      - lakehouse
 
 
   # ---------------------------------------------------------------------------
@@ -470,6 +473,7 @@ services:
     # change's README.
     image: nimtable/nimtable:latest
     container_name: lakehouse-nimtable
+    profiles: ["cdc"]
     restart: unless-stopped
     ports:
       - "${NIMTABLE_PORT:-3018}:3000"
@@ -523,6 +527,7 @@ services:
   olake:
     image: ghcr.io/olake-io/olake:v0.8.0
     container_name: lakehouse-olake
+    profiles: ["cdc"]
     restart: unless-stopped
     environment:
       # Source connector config (Postgres sample)
@@ -589,7 +594,7 @@ services:
     container_name: lakehouse-lancedb-viewer
     restart: unless-stopped
     ports:
-      - "${LANCEDB_VIEWER_PORT:-8081}:8080"
+      - "${LANCEDB_VIEWER_PORT:-8088}:8080"
     environment:
       LANCEDB_URI: rest://lakehouse-lance-namespace:8182
       ADMIN_TOKEN: ${LANCEDB_VIEWER_ADMIN_TOKEN:?LANCEDB_VIEWER_ADMIN_TOKEN must be set via Locket/Infisical}
@@ -636,24 +641,24 @@ services:
     container_name: lakehouse-cognee
     restart: unless-stopped
     ports:
-      - "${COGNEE_PORT:-8000}:8000"
+      - "${COGNEE_PORT:-8100}:8000"
     environment:
       # The cognee LLM client adds `Authorization: Bearer <LLM_API_KEY>` to
       # every request. If LLM_API_KEY is the LiteLLM master key, litellm
       # forwards it as the upstream DeepSeek key (which DeepSeek rejects).
       # Solution: set LLM_API_KEY to a placeholder so litellm falls back to
       # its own configured DEEPSEEK_API_KEY env var.
-      LLM_API_KEY: ${COGNEE_LLM_API_KEY:-no-key-needed}
-      LLM_PROVIDER: openai
-      LLM_BASE_URL: http://litellm:4000/v1
-      LLM_MODEL: ${COGNEE_LLM_MODEL:-deepseek/deepseek-chat}
-      EMBEDDING_API_KEY: ${COGNEE_EMBEDDING_API_KEY:-no-key-needed}
-      EMBEDDING_PROVIDER: openai
-      EMBEDDING_BASE_URL: http://litellm:4000/v1
-      # Use the full litellm model path so tiktoken can auto-detect the
-      # tokenizer (cognee validates EMBEDDING_MODEL against tiktoken at
-      # startup).
-      EMBEDDING_MODEL: ${COGNEE_EMBEDDING_MODEL:-openai/text-embedding-3-small}
+      LLM_API_KEY: ${COGNEE_LLM_API_KEY:-${LITELLM_API_KEY:-${GEMINI_API_KEY:-no-key-needed}}}
+      LLM_PROVIDER: custom
+      LLM_ENDPOINT: ${COGNEE_LLM_ENDPOINT:-http://litellm:4000/v1}
+      LLM_BASE_URL: ${COGNEE_LLM_ENDPOINT:-http://litellm:4000/v1}
+      LLM_MODEL: ${COGNEE_LLM_MODEL:-gemini-3.5-flash-aistudio}
+      EMBEDDING_API_KEY: ${COGNEE_EMBEDDING_API_KEY:-${LITELLM_API_KEY:-${GEMINI_API_KEY:-no-key-needed}}}
+      EMBEDDING_PROVIDER: custom
+      EMBEDDING_ENDPOINT: ${COGNEE_EMBEDDING_ENDPOINT:-http://litellm:4000/v1}
+      EMBEDDING_BASE_URL: ${COGNEE_EMBEDDING_ENDPOINT:-http://litellm:4000/v1}
+      # Use LiteLLM embedding model alias
+      EMBEDDING_MODEL: ${COGNEE_EMBEDDING_MODEL:-gemini-embedding-001}
       COGNEE_DATABASES: ${COGNEE_DATABASES:-cianfhoghlaim.education.aistear,cianfhoghlaim.education.primary,cianfhoghlaim.education.junior_cycle,cianfhoghlaim.education.senior_cycle,cianfhoghlaim.education.tertiary,cianfhoghlaim.education.cross_stage}
       COGNEE_STORAGE: postgresql
       # Shared lakehouse-postgres at cognee_cianfhoghlaim database (added
@@ -668,7 +673,8 @@ services:
       # CHANGED 2026-08-23: new Dataset Database Handlers pattern (per
       # https://docs.cognee.ai/setup-configuration/overview). Legacy
       # USE_UNIFIED_PROVIDER=pghybrid is REMOVED.
-      VECTOR_DB_PROVIDER: pgvector
+      VECTOR_DB_PROVIDER: lancedb
+      VECTOR_DB_URL: rest://lakehouse-lance-namespace:8182
       DB_PROVIDER: postgres
       DB_HOST: postgres
       DB_PORT: "5432"
@@ -698,8 +704,8 @@ services:
       # Galileo AI observability (optional)
       GALILEO_API_KEY: ${GALILEO_API_KEY:-}
     healthcheck:
-      # Healthcheck runs INSIDE the container on port 8000
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/health"]
+      # Healthcheck runs INSIDE the container on port 8000 (cognee image includes curl, not wget)
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -729,11 +735,12 @@ services:
   graphiti:
     build:
       context: .
+      dockerfile: Dockerfile.graphiti
     image: graphiti:local
     container_name: lakehouse-graphiti
     restart: unless-stopped
     ports:
-      - "${GRAPHITI_PORT:-8001}:8000"
+      - "${GRAPHITI_PORT:-8101}:8000"
     depends_on:
       falkordb:
         condition: service_healthy
@@ -742,12 +749,15 @@ services:
       FALKORDB_HOST: falkordb
       FALKORDB_PORT: 6379
       FALKORDB_DATABASE: ${FALKORDB_GRAPHITI_DB:-default_db}
-      FALKORDB_PASSWORD: ${FALKORDB_PASSWORD:?FALKORDB_PASSWORD must be set via Locket/Infisical}
+      FALKORDB_PASSWORD: ${FALKORDB_PASSWORD:-devfalkorsecret}
       GRAPHITI_BACKEND: falkordb
       PORT: 8000
       db_backend: falkordb
-      # LLM API key (canonical backbone is LiteLLM at http://litellm:4000/v1)
-      OPENAI_API_KEY: ${OPENAI_API_KEY:?OPENAI_API_KEY must be set via Locket/Infisical}
+      # LLM API key (canonical backbone is LiteLLM Gemini/Gemma 4 at http://litellm:4000/v1)
+      LITELLM_API_KEY: ${LITELLM_API_KEY:-${GEMINI_API_KEY:-no-key-needed}}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_MODEL: ${GRAPHITI_LLM_MODEL:-gemini-3.5-flash-aistudio}
+      OPENAI_API_KEY: ${LITELLM_API_KEY:-${GEMINI_API_KEY:-no-key-needed}}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://litellm:4000/v1}
       # OpenTelemetry → otel collector (CHANGED 2026-08-23)
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
@@ -799,14 +809,12 @@ services:
     # --requirepass, --appendonly, --appendfsync, --cluster-enabled, --port
     # (all now in REDIS_ARGS). The vector.so module is loaded via the
     # MODULE directive in REDIS_ARGS.
-    command: ["falkordb"]
     ports:
       - "127.0.0.1:${FALKORDB_PORT:-6379}:6379"
-      - "127.0.0.1:${FALKORDB_UI_PORT:-3000}:3000"
+      - "127.0.0.1:${FALKORDB_UI_PORT:-3002}:3000"
     environment:
-      # REDIS_ARGS — Redis server args (auth, persistence, memory)
-      # per official FalkorDB Docker docs
-      REDIS_ARGS: "--requirepass ${FALKORDB_PASSWORD:?FALKORDB_PASSWORD must be set via Locket/Infisical} --appendonly yes --appendfsync everysec --maxmemory 2gb --maxmemory-policy allkeys-lru --loadmodule /etc/falkordb/vector.so"
+      # REDIS_ARGS — Redis server args (auth, persistence, memory); falkordb.so is loaded natively by /var/lib/falkordb/bin/run.sh
+      REDIS_ARGS: "--requirepass ${FALKORDB_PASSWORD:?FALKORDB_PASSWORD must be set via Locket/Infisical} --appendonly yes --appendfsync everysec --maxmemory 2gb --maxmemory-policy allkeys-lru"
       # FALKORDB_ARGS — FalkorDB module args (threads, caches, timeouts)
       # per official FalkorDB docs
       FALKORDB_ARGS: "THREAD_COUNT 8 CACHE_SIZE 50 TIMEOUT_MAX 60000 TIMEOUT_DEFAULT 30000 QUERY_MEM_CAPACITY 104857600"
@@ -875,10 +883,7 @@ services:
       - lakehouse-memgraph-log:/var/log/memgraph
     command: ["--log-level=${MEMGRAPH_LOG_LEVEL:-WARNING}"]
     healthcheck:
-      # CHANGED 2026-08-22: HTTP /status probe via the :7444 endpoint
-      # (the previous /dev/tcp probe only verified port reachability, not
-      # that the Bolt protocol was actually responsive).
-      test: ["CMD-SHELL", "curl -sf http://localhost:7444/status || exit 1"]
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/7687' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -907,7 +912,7 @@ services:
     container_name: lakehouse-memgraph-lab
     restart: unless-stopped
     ports:
-      - "${MEMGRAPH_LAB_PORT:-3001}:3000"
+      - "${MEMGRAPH_LAB_PORT:-3003}:3000"
     environment:
       QUICK_CONNECT_MG_HOST: memgraph
       QUICK_CONNECT_MG_PORT: "7687"

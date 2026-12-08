@@ -7,7 +7,7 @@ Yearly Python job that:
 1. Runs `mise run biep:v3:m4` to re-extract the 129 England GCSE
    cohorts (43 subjects × 3 boards).
 2. Runs the 129 per-cohort CocoIndex v1 Apps to re-embed the
-   `cianhoghlaim.england.gcse.<board>.<subject>_gcse_chunks`
+   `cianfhoghlaim.england.gcse.<board>.<subject>_gcse_chunks`
    LanceDB tables.
 3. Writes a status row to
    `md:cianfhoghlaim.education.england._audit.daily_sync_status`.

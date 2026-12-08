@@ -10,6 +10,7 @@ SPEC = BIEducationFlowSpec(
     phase="lower_secondary",
     language="en",
     description="ROI NCCA/SEC Junior Cycle (EN/GA)",
+    subdir_filter="junior_cycle",
 )
 app = build_bi_education_app(SPEC)
 ie_junior_cycle_embedding = app

@@ -1,13 +1,13 @@
 ---
 name: pangolin-ai-gateway
-description: The identity-aware AI Gateway contract from Pangolin (the 2026-Q3 feature). Covers the public + private resource distinction, the overlapping-FQDN pattern, Custom provider registration for non-Anthropic/non-OpenAI upstreams (e.g. unsloth-serve, invokeai, comfyui), per-role + global budget caps, and session-log forwarding to Langfuse/MLflow. Use when the user asks about "the AI gateway", "ai.cianfhoghlaim.ie", "self-hosted LLM proxy", "model routing with budgets", or any task involving forwarding Claude Code / Codex / OpenCode / Gemini CLI calls through one Pangolin-hosted URL.
+description: The identity-aware AI Gateway contract from Pangolin (the 2026-Q3 feature). Covers the public + private resource distinction, the overlapping-FQDN pattern, Custom provider registration for non-Anthropic/non-OpenAI upstreams (e.g. unsloth-serve Gemma 4, invokeai, comfyui), per-role + global budget caps, and session-log forwarding to Langfuse/MLflow. Use when the user asks about "the AI gateway", "ai.cianfhoghlaim.ie", "self-hosted LLM proxy", "model routing with budgets", or any task involving forwarding Google Antigravity (agy) / Paseo / Gemini CLI / ADK calls through one Pangolin-hosted URL.
 ---
 
 # Pangolin AI Gateway
 
 **Version**: 2026-Q3 launch | **Upstream**: https://pangolin.net/ai-gateway
-**Companion skill**: `pangolin-cli` (for the CLI that writes provider entries into
-opencode.json / auth.json). The `pangolin` skill covers the older SASE / ZTNA surface.
+**Companion skill**: `pangolin-cli` (for the CLI that writes provider entries for
+Google Antigravity `agy` and `.gemini/mcp_config.template.json`). The `pangolin` skill covers the older SASE / ZTNA surface.
 
 Pangolin's AI Gateway is an identity-aware LLM proxy. It speaks each upstream
 provider's native API format (OpenAI Chat Completions, Anthropic Messages, Gemini
@@ -107,15 +107,13 @@ to:
 
 ## 5. Wire-up per AI client
 
-### OpenCode
+### Google Antigravity (`agy`) & Paseo (`paseo.sh`)
 
 ```bash
-pangolin configure opencode --resource ai.cianfhoghlaim.ie
-# Writes ~/.config/opencode/opencode.json + auth.json
+pangolin configure gemini --resource ai.cianfhoghlaim.ie
 ```
 
-The repo's `opencode.json` already has a `pangolin-ai-gateway` provider configured
-manually with `baseURL: https://ai.cianfhoghlaim.ie/v1` and `apiKey: "none"`.
+Antigravity (`agy` / `agy acp` driven by Paseo on `:6767`) and ADK Web (`:8020`) connect to `https://ai.cianfhoghlaim.ie/v1` (or directly via `cianfhoghlaim.model_registry` across Gemini 4 Carbon/Neon/Flash, Vertex AI Gemini, and local Unsloth Studio Gemma 4 `26B-A4B` & `E4B`) with `Authorization: Bearer none` over the active Pangolin tunnel.
 
 ### Claude Code, Codex, Gemini CLI
 

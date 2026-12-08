@@ -10,7 +10,7 @@ Orchestrates multiple MCP tools for comprehensive curriculum research:
 
 Based on ADK patterns from:
 - taighde/agents/google-adk/
-- .claude/skills/agno/SKILL.md
+- .agents/skills/agno/SKILL.md
 
 Usage:
     from agents.adk.mcp_curriculum_agent import MCPCurriculumAgent

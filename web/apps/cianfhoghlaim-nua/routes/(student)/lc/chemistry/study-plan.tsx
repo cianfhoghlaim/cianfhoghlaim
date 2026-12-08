@@ -1,27 +1,17 @@
-// routes/(student)/lc/chemistry/study-plan.tsx — Chemistry per-subject
-// study plan page in the consolidated cianfhoghlaim-nua app.
-//
-// Migrated from web/apps/oideachais/routes/lc/chemistry/study-plan.tsx
-// per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change
-// (Phase 3 of the cianfhoghlaim-nua v6 era plan). Uses the canonical
-// @cianfhoghlaim/a2ui catalog (Phase 2) for the A2UI surfaces.
-
-import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
+// routes/(student)/lc/chemistry/study-plan.tsx — Chemistry study plan page.
 
 import {
+  ExamPaperCardGrid,
+  KCWeightsBar,
   StudyPlanCard,
   WeekTimeline,
-  MilestoneBadge,
-  KCWeightsBar,
-  ExamPaperCardGrid,
 } from "@cianfhoghlaim/a2ui";
+import { createFileRoute } from "@tanstack/react-router";
+import * as React from "react";
 
-import { useStudyPlan } from "../../../../hooks/useStudyPlan";
+import { useStudyPlan } from "../../../../src/hooks/useStudyPlan";
 
-export const Route = createFileRoute(
-  "/(student)/lc/chemistry/study-plan",
-)({
+export const Route = createFileRoute("/lc/chemistry/study-plan")({
   component: ChemistryStudyplanPage,
 });
 
@@ -33,19 +23,17 @@ function ChemistryStudyplanPage(): React.ReactElement {
         Chemistry — Study plan
       </h1>
       <p className="text-slate-600">
-        Chemistry study plan generator (LC Higher Level). Calls the
-        canonical Phase 1 planner at
-        <code> agents/adk/subjects/lc/planner.py::generate_study_plan</code>
-        via the Hono
-        <code> /api/copilotkit/lc/chemistry/get_study_plan </code>
-        endpoint.
+        Chemistry study plan generator (LC Higher Level) powered by{" "}
+        <code>/api/planner/study-plan</code> on the Hono API gateway.
       </p>
 
       <StudyPlanCard
         data={data}
         loading={loading}
         error={error}
-        onRequestPlan={() => request({ duration_weeks: 12, language: "en" })}
+        onRequestPlan={() => {
+          void request({ duration_weeks: 12, language: "en" });
+        }}
       />
 
       {data ? (

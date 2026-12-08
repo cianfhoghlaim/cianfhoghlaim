@@ -111,6 +111,7 @@ def export_notebook_to_wasm(notebook_path: Path, output_root: Path) -> dict[str,
     manifest = {
         "name": bundle_name,
         "path": str(notebook_path),
+        "bundle_dir": str(output_dir),
         "exported_at": datetime.now(UTC).isoformat(),
         "marimo_version": "0.13+",
         "real_export": used_real_export,
@@ -132,8 +133,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--output-root",
-        default="web/apps/cianfhoghlaim-web/public/notebooks",
-        help="Root directory for the WASM bundle output (default: cianfhoghlaim-web/public/notebooks)",
+        default="web/apps/cianfhoghlaim-nua/public/notebooks",
+        help="Root directory for the WASM bundle output (default: cianfhoghlaim-nua/public/notebooks)",
     )
     args = parser.parse_args(argv)
 

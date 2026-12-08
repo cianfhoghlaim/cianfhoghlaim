@@ -1,4 +1,4 @@
-# Agent-Fleet Pangolin site blueprint
+a# Agent-Fleet Pangolin site blueprint
 #
 # Bundles the 12 agent private resources + the 3 control-plane
 # surfaces (hermes + openclaw + openchamber) into a single

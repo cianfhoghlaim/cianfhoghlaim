@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .deepseekocr_converter import DeepSeekOCRConverter
+    from .deepseekocr_converter import DeepSeekOCRConverter, Gemma4OCRConverter
     from .docling_converter import DoclingConverter
     from .marker_converter import MarkerConverter
     from .pymupdf4llm_converter import PyMuPDF4LLMConverter
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 __all__ = [
     "DeepSeekOCRConverter",
     "DoclingConverter",
+    "Gemma4OCRConverter",
     "MarkerConverter",
     "PyMuPDF4LLMConverter",
     "UnstructuredConverter",

@@ -92,9 +92,8 @@ CREATE DATABASE cognee_cianfhoghlaim;  -- cognee KG + pgvector (was: dedicated c
 -- docker-entrypoint-initdb.d/ AFTER this main init-db.sql. The cognee service
 -- then reads COGNEE_POSTGRES_PASSWORD from the Locket-resolved env var.
 -- For dev: the placeholder password is the same as POSTGRES_PASSWORD.
-CREATE USER cognee;  -- password set later by init-cognee-user.sql
+CREATE USER cognee;  -- password set later by init-cognee-user.sh
 GRANT ALL PRIVILEGES ON DATABASE cognee_cianfhoghlaim TO cognee;
-GRANT ALL ON SCHEMA public TO cognee;
 
 -- ---------------------------------------------------------------------------
 -- Olake CDC source DB (added 2026-08-22-lakehouse-config-and-env-var-hardening-v1)
@@ -141,3 +140,22 @@ GRANT ALL PRIVILEGES ON DATABASE mlflow                  TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE litellm                 TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE cognee_cianfhoghlaim    TO lakekeeper;
 GRANT ALL PRIVILEGES ON DATABASE olake_source            TO lakekeeper;
+
+-- ---------------------------------------------------------------------------
+-- Per-database extensions and schema grants
+-- ---------------------------------------------------------------------------
+\c lakekeeper
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+CREATE EXTENSION IF NOT EXISTS "btree_gin";
+CREATE EXTENSION IF NOT EXISTS "btree_gist";
+CREATE EXTENSION IF NOT EXISTS "vector";
+
+\c cognee_cianfhoghlaim
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "vector";
+GRANT ALL ON SCHEMA public TO cognee;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO cognee;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO cognee;

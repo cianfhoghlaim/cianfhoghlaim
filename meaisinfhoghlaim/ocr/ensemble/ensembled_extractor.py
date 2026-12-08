@@ -1,10 +1,10 @@
 """EnsembledExtractor — the BIEP v2 4-path OCR/VLM extractor (Change 3).
 
 Runs 4 paths in parallel for any incoming PDF:
-  Path 1 (BAML):    Docling-serve -> text -> BAML function
-  Path 2 (Unstract): Docling-serve -> Unstract workflow -> JSON
-  Path 3 (qwen3-vl): gemma-4-26B-A4B-vision page-level image -> JSON
-  Path 4 (gemma4):  gemma-4-26B-A4B page-level image -> JSON
+  Path 1 (BAML):          Docling-serve -> text -> BAML function
+  Path 2 (Unstract):      Docling-serve -> Unstract workflow -> JSON
+  Path 3 (gemma4_vision): gemma-4-26B-A4B-vision (LiteLLM / Unsloth Studio) page-level image -> JSON
+  Path 4 (gemma4):        gemma-4-e4b (Unsloth Studio / llama-swap) page-level image -> JSON
 
 Each path output lands in its own per-jurisdiction DuckLake table.
 Then the RAGAS `biep_extraction_consensus` metric votes the canonical row.
@@ -50,9 +50,31 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
 logger = logging.getLogger(__name__)
 
-PathName = Literal["baml", "unstract", "gemma4_vision", "gemma4"]
+PathName = Literal["baml", "unstract", "gemma4_vision", "qwen3_vl", "gemma4"]
+
+
+def _resolve_gemma4_vision_model(endpoint: str) -> str:
+    """Resolve the canonical Gemma 4 26B-A4B Vision model identifier via MODEL_REGISTRY."""
+    vision_key = MODEL_REGISTRY.resolve("ocr_vision", "default")  # gemma-4-26B-A4B
+    fallback_key = MODEL_REGISTRY.resolve("text_llm", "fallback")  # gemma-4-26b-a4b
+    if "litellm" in endpoint or ":4000" in endpoint:
+        entry = MODEL_REGISTRY.get("comic-scholarship-vlm")
+        if entry and entry.litellm_alias:
+            return entry.litellm_alias  # local/ocr/gemma-4-26B-A4B-vision
+        v_entry = MODEL_REGISTRY.get(vision_key)
+        if v_entry and v_entry.litellm_alias:
+            return v_entry.litellm_alias
+        return f"local/ocr/{vision_key}-vision"
+    return fallback_key
+
+
+def _resolve_gemma4_light_model() -> str:
+    """Resolve the canonical Gemma 4 E4B model identifier via MODEL_REGISTRY."""
+    return MODEL_REGISTRY.resolve("text_llm", "fallback_light")  # gemma-4-e4b
 
 
 @dataclass
@@ -71,7 +93,7 @@ class EnsemblePathOutput:
     # BAML Collector observability fields (added by
     # 2026-08-17-hygiene-drift-cleanup-v1 P1.8). Populated when the
     # path's runtime supports BAML Collector (only the BAML path
-    # today; Unstract / qwen3-vl / gemma4 leave these None until
+    # today; Unstract / gemma4_vision / gemma4 leave these None until
     # their runtimes gain Collector parity).
     usage_input_tokens: int | None = None
     usage_output_tokens: int | None = None
@@ -98,8 +120,10 @@ class EnsembleResult:
     # Provenance trail (so the Change 4 audit notebook can show side-by-side)
     baml_canonical_id: str | None = None
     unstract_canonical_id: str | None = None
-    qwen3_vl_canonical_id: str | None = None
+    gemma4_vision_canonical_id: str | None = None
     gemma4_canonical_id: str | None = None
+    # Deprecated back-compat alias synced with gemma4_vision_canonical_id
+    qwen3_vl_canonical_id: str | None = None
 
     # Common metadata
     source_pdf: str | None = None
@@ -113,6 +137,17 @@ class EnsembleResult:
     # 0 if the landing did not run, so a caller can never report a row count
     # the store does not have.
     rows_landed: int = 0
+
+    def __post_init__(self) -> None:
+        if self.gemma4_vision_canonical_id and not self.qwen3_vl_canonical_id:
+            self.qwen3_vl_canonical_id = self.gemma4_vision_canonical_id
+        elif self.qwen3_vl_canonical_id and not self.gemma4_vision_canonical_id:
+            self.gemma4_vision_canonical_id = self.qwen3_vl_canonical_id
+
+    @property
+    def consensus_markdown(self) -> str | None:
+        """Voted consensus output (used by HTR multi-VLM consensus callers)."""
+        return self.voted_output
 
     @property
     def ragas_passed(self) -> bool:
@@ -133,12 +168,18 @@ class EnsembledExtractor:
     unstract_workflow_id : str | None
         The per-doc-type Unstract workflow ID (e.g. `aqa_gcse_spec`,
         `ncca_jc_cba`, `sec_lc_marking`). If None, falls back to BAML-only.
-    qwen3_vl_endpoint : str
-        The LiteLLM gateway endpoint for `gemma-4-26B-A4B-vision` (the workhorse VLM).
-    gemma4_endpoint : str
-        The llama-swap endpoint for `gemma-4-26B-A4B` (the M4 default MoE).
+    gemma4_vision_endpoint : str | None
+        The LiteLLM / Unsloth Studio endpoint for `gemma-4-26b-a4b` /
+        `local/ocr/gemma-4-26B-A4B-vision` (default: `UNSLOTH_BASE_URL` or
+        `LITELLM_BASE_URL` or `http://localhost:8888/v1`).
+    gemma4_endpoint : str | None
+        The Unsloth Studio / llama-swap endpoint for `gemma-4-e4b`
+        (default: `LLAMA_SWAP_BASE_URL` or `UNSLOTH_BASE_URL` or
+        `http://llama-swap:8080/v1`).
     ragas_threshold : float
         The production RAGAS score threshold (default: 0.70).
+    qwen3_vl_endpoint : str | None
+        Deprecated alias for `gemma4_vision_endpoint`.
     """
 
     def __init__(
@@ -146,15 +187,29 @@ class EnsembledExtractor:
         docling_url: str = "http://localhost:5001/v1",
         unstract_url: str = "http://localhost:8000/api/v1/deployment",
         unstract_workflow_id: str | None = None,
-        qwen3_vl_endpoint: str = "http://litellm:4000/v1",
-        gemma4_endpoint: str = "http://llama-swap:8080/v1",
+        gemma4_vision_endpoint: str | None = None,
+        gemma4_endpoint: str | None = None,
         ragas_threshold: float = 0.70,
+        qwen3_vl_endpoint: str | None = None,
     ) -> None:
         self.docling_url = docling_url
         self.unstract_url = unstract_url
         self.unstract_workflow_id = unstract_workflow_id
-        self.qwen3_vl_endpoint = qwen3_vl_endpoint
-        self.gemma4_endpoint = gemma4_endpoint
+        resolved_vision_ep = (
+            gemma4_vision_endpoint
+            or qwen3_vl_endpoint
+            or os.getenv("UNSLOTH_BASE_URL")
+            or os.getenv("LITELLM_BASE_URL")
+            or "http://litellm:4000/v1"
+        )
+        self.gemma4_vision_endpoint = resolved_vision_ep
+        self.qwen3_vl_endpoint = resolved_vision_ep
+        self.gemma4_endpoint = (
+            gemma4_endpoint
+            or os.getenv("LLAMA_SWAP_BASE_URL")
+            or os.getenv("UNSLOTH_BASE_URL")
+            or "http://llama-swap:8080/v1"
+        )
         self.ragas_threshold = ragas_threshold
         # Stashed observations from the most recent BAML Collector
         # invocation (Path 1). Read by _to_path_output after the
@@ -213,7 +268,7 @@ class EnsembledExtractor:
             asyncio.gather(
                 self._run_path_baml(pdf_path, baml_function),
                 self._run_path_unstract(pdf_path),
-                self._run_path_qwen3_vl(pdf_path),
+                self._run_path_gemma4_vision(pdf_path),
                 self._run_path_gemma4(pdf_path),
                 return_exceptions=True,
             )
@@ -221,18 +276,13 @@ class EnsembledExtractor:
 
         # Materialise as EnsemblePathOutputs (gracefully degrade on per-path
         # failures — the RAGAS vote still runs on whatever succeeded).
-        # Added by 2026-08-17-hygiene-drift-cleanup-v1 P1.8: the BAML
-        # path's collector observations are read from the closure-bound
-        # attribute set during _run_path_baml(); the other 3 paths leave
-        # the observation kwargs as None until their runtimes gain
-        # Collector parity.
-        paths = [
+        paths: list[EnsemblePathOutput] = [
             _to_path_output(
                 path_results[0], "baml",
                 collector_observations=self._last_baml_collector_observations,
             ),
             _to_path_output(path_results[1], "unstract"),
-            _to_path_output(path_results[2], "qwen3_vl"),
+            _to_path_output(path_results[2], "gemma4_vision"),
             _to_path_output(path_results[3], "gemma4"),
         ]
 
@@ -260,7 +310,8 @@ class EnsembledExtractor:
                 result.baml_canonical_id = cid
             elif path.path == "unstract":
                 result.unstract_canonical_id = cid
-            elif path.path == "qwen3_vl":
+            elif path.path == "gemma4_vision":
+                result.gemma4_vision_canonical_id = cid
                 result.qwen3_vl_canonical_id = cid
             elif path.path == "gemma4":
                 result.gemma4_canonical_id = cid
@@ -392,21 +443,25 @@ class EnsembledExtractor:
             logger.warning("unstract_call_failed", error=str(e))
             return f'[UNSTRACT_PATH] error={e}'
 
-    async def _run_path_qwen3_vl(self, pdf_path: Path) -> str:
-        """Path 3: gemma-4-26B-A4B-vision page-level image -> JSON."""
+    async def _run_path_gemma4_vision(self, pdf_path: Path) -> str:
+        """Path 3: Gemma 4 26B-A4B Vision (LiteLLM / Unsloth Studio) page-level image -> JSON."""
         try:
-            return await _call_qwen3_vl(pdf_path, self.qwen3_vl_endpoint)
+            return await _call_gemma4_vision(pdf_path, self.gemma4_vision_endpoint)
         except Exception as e:
-            logger.warning("qwen3_vl_call_failed", error=str(e))
-            return f'[QWEN3_VL_PATH] error={e}'
+            logger.warning("gemma4_vision_call_failed", error=str(e))
+            return f"[GEMMA4_VISION_PATH] error={e}"
+
+    async def _run_path_qwen3_vl(self, pdf_path: Path) -> str:
+        """Deprecated alias for `_run_path_gemma4_vision`."""
+        return await self._run_path_gemma4_vision(pdf_path)
 
     async def _run_path_gemma4(self, pdf_path: Path) -> str:
-        """Path 4: gemma-4-26B-A4B page-level image -> JSON."""
+        """Path 4: Gemma 4 E4B (Unsloth Studio / llama-swap) page-level image -> JSON."""
         try:
             return await _call_gemma4(pdf_path, self.gemma4_endpoint)
         except Exception as e:
             logger.warning("gemma4_call_failed", error=str(e))
-            return f'[GEMMA4_PATH] error={e}'
+            return f"[GEMMA4_PATH] error={e}"
 
     # ─── DuckLake landing (stub for now) ─────────────────────────────────
 
@@ -747,8 +802,11 @@ async def _call_docling(pdf_path: Path, docling_url: str) -> str:
             with open(pdf_path, "rb") as f:
                 files = {"file": (pdf_path.name, f, "application/pdf")}
                 params = {"to_formats": "doctags"}
+                base_docling = docling_url.rstrip("/")
+                if base_docling.endswith("/v1"):
+                    base_docling = base_docling[:-3]
                 resp = await client.post(
-                    f"{docling_url.rstrip('/')}/v1/convert/file",
+                    f"{base_docling}/v1/convert/file",
                     files=files,
                     params=params,
                 )
@@ -775,8 +833,11 @@ async def _call_unstract(pdf_path: Path, unstract_url: str, workflow_id: str) ->
         async with httpx.AsyncClient(timeout=timeout) as client:
             with open(pdf_path, "rb") as f:
                 files = {"file": (pdf_path.name, f, "application/pdf")}
+                base_unstract = unstract_url.rstrip("/")
+                if base_unstract.endswith("/api/v1/deployment"):
+                    base_unstract = base_unstract[: -len("/api/v1/deployment")]
                 resp = await client.post(
-                    f"{unstract_url.rstrip('/')}/api/v1/deployment/{workflow_id}/process",
+                    f"{base_unstract}/api/v1/deployment/{workflow_id}/process",
                     files=files,
                 )
                 resp.raise_for_status()
@@ -791,22 +852,15 @@ async def _call_unstract(pdf_path: Path, unstract_url: str, workflow_id: str) ->
         return f'[{{"workflow":"unstract","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
 
 
-async def _call_qwen3_vl(pdf_path: Path, endpoint: str) -> str:
-    """Call the gemma-4-26B-A4B-vision VLM via LiteLLM and return the JSON response.
+async def _call_gemma4_vision(pdf_path: Path, endpoint: str) -> str:
+    """Call Gemma 4 26B-A4B Vision via LiteLLM or Unsloth Studio and return JSON.
 
-    Per the 2026-08-08-lakehouse-extensive-hydration-v1 change: this used
-    to send `"content": f"Extract ... at {pdf_path}"` -- a plain text
-    string containing a local filesystem path, which a remote litellm/
-    llama-swap container obviously can't read. No image data ever left
-    the process despite the docstring claiming "page-level image -> JSON"
-    and a prior comment claiming "real httpx implementation". Now renders
-    page 1 (representative sample -- true all-page processing is future
-    work, not attempted here) via
-    `meaisinfhoghlaim.document_factory.pdf_to_image_bridge` and sends a
-    proper OpenAI-compatible `image_url` content block, matching the
-    already-correct pattern in
-    `sruth/shared/extraction/docling_resource.py::ocr_page_vlm()`.
+    Renders page 1 via `meaisinfhoghlaim.document_factory.pdf_to_image_bridge`
+    and sends an OpenAI-compatible `image_url` content block to either
+    Unsloth Studio (`UNSLOTH_BASE_URL`, model `gemma-4-26b-a4b`) or LiteLLM
+    (`LITELLM_BASE_URL`, model `local/ocr/gemma-4-26B-A4B-vision`).
     """
+    model_id = _resolve_gemma4_vision_model(endpoint)
     try:
         import httpx  # type: ignore[import-not-found]
 
@@ -821,20 +875,18 @@ async def _call_qwen3_vl(pdf_path: Path, endpoint: str) -> str:
                 {"type": "image_url", "image_url": {"url": image_url}},
             ]
             if image_url is not None
-            # Rendering failed (pymupdf missing, corrupt PDF, ...) --
-            # degrade to a text-only prompt rather than crashing, but
-            # never silently send a bare filesystem path as "content"
-            # again.
             else "Extract the structured content from this document. "
                  "(No page image was available to attach for this call.)"
         )
 
+        base = endpoint.rstrip("/")
+        chat_url = f"{base}/chat/completions" if base.endswith("/v1") else f"{base}/v1/chat/completions"
         timeout = httpx.Timeout(180.0)
         async with httpx.AsyncClient(timeout=timeout) as client:
             resp = await client.post(
-                f"{endpoint.rstrip('/')}/v1/chat/completions",
+                chat_url,
                 json={
-                    "model": "local/vision/gemma-4-26B-A4B-vision",
+                    "model": model_id,
                     "messages": [{"role": "user", "content": content}],
                     "max_tokens": 4096,
                 },
@@ -845,29 +897,26 @@ async def _call_qwen3_vl(pdf_path: Path, endpoint: str) -> str:
     except ImportError:
         try:
             size = pdf_path.stat().st_size
-            return f'[{{"vlm":"gemma-4-26B-A4B-vision","file_size":{size}}}]'
+            return f'[{{"vlm":"{model_id}","file_size":{size}}}]'
         except Exception:
-            return '[{"vlm":"gemma-4-26B-A4B-vision","stub":true}]'
+            return f'[{{"vlm":"{model_id}","stub":true}}]'
     except Exception as e:
-        return f'[{{"vlm":"gemma-4-26B-A4B-vision","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
+        return f'[{{"vlm":"{model_id}","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
+
+
+async def _call_qwen3_vl(pdf_path: Path, endpoint: str) -> str:
+    """Deprecated alias for `_call_gemma4_vision`."""
+    return await _call_gemma4_vision(pdf_path, endpoint)
 
 
 async def _call_gemma4(pdf_path: Path, endpoint: str) -> str:
-    """Call the gemma-4-26B-A4B MoE VLM via llama-swap and return the JSON response.
+    """Call Gemma 4 E4B (`gemma-4-e4b`) via Unsloth Studio or llama-swap and return JSON.
 
-    Per the 2026-08-08-lakehouse-extensive-hydration-v1 change: same fake
-    text-only-path bug as `_call_qwen3_vl` above, fixed the same way --
-    render page 1 and attach it. This endpoint is llama.cpp's own raw
-    `/completion` API (not litellm's OpenAI-compatible `/v1/chat/
-    completions`), so the multimodal contract is different: llama.cpp
-    server expects an `image_data: [{"data": <base64>, "id": <int>}]`
-    array alongside a prompt that references the image via a `[img-<id>]`
-    marker, per llama.cpp server's own documented multimodal API. This
-    has NOT been verified against a live llama-swap instance in this
-    environment (no live services running here) -- flagged explicitly
-    rather than silently assumed correct; verify against Phase D's live
-    stack before relying on it.
+    Uses OpenAI-compatible `/v1/chat/completions` when targeting Unsloth Studio
+    (`:8888/v1`) or LiteLLM, and llama.cpp `/completion` (`image_data`) when
+    targeting raw `llama-swap` (`:8080`).
     """
+    model_id = _resolve_gemma4_light_model()
     try:
         import base64 as _base64
 
@@ -875,8 +924,38 @@ async def _call_gemma4(pdf_path: Path, endpoint: str) -> str:
 
         from meaisinfhoghlaim.document_factory.pdf_to_image_bridge import (
             render_pdf_page_to_bytes,
+            render_pdf_page_to_data_uri,
         )
 
+        base = endpoint.rstrip("/")
+        timeout = httpx.Timeout(180.0)
+
+        # Unsloth Studio (:8888) or OpenAI-compatible v1 endpoint
+        if ":8888" in base or "unsloth" in base.lower() or "litellm" in base.lower():
+            image_url = render_pdf_page_to_data_uri(pdf_path, page_number=1)
+            content: Any = (
+                [
+                    {"type": "text", "text": "Extract the structured content from this document page."},
+                    {"type": "image_url", "image_url": {"url": image_url}},
+                ]
+                if image_url is not None
+                else "Extract structured content from this document. "
+                     "(No page image was available to attach for this call.)"
+            )
+            chat_url = f"{base}/chat/completions" if base.endswith("/v1") else f"{base}/v1/chat/completions"
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                resp = await client.post(
+                    chat_url,
+                    json={
+                        "model": model_id,
+                        "messages": [{"role": "user", "content": content}],
+                        "max_tokens": 4096,
+                    },
+                )
+                resp.raise_for_status()
+                return json.dumps(resp.json())
+
+        # llama-swap / llama.cpp `/completion` multimodal contract
         image_bytes = render_pdf_page_to_bytes(pdf_path, page_number=1)
         if image_bytes is not None:
             prompt = "Extract the structured content from this document page: [img-1]"
@@ -888,12 +967,12 @@ async def _call_gemma4(pdf_path: Path, endpoint: str) -> str:
             )
             image_data = []
 
-        timeout = httpx.Timeout(180.0)
+        completion_base = base[:-3] if base.endswith("/v1") else base
         async with httpx.AsyncClient(timeout=timeout) as client:
             resp = await client.post(
-                f"{endpoint.rstrip('/')}/completion",
+                f"{completion_base}/completion",
                 json={
-                    "model": "gemma-4-26B-A4B",
+                    "model": model_id,
                     "prompt": prompt,
                     "image_data": image_data,
                     "max_tokens": 4096,
@@ -905,11 +984,11 @@ async def _call_gemma4(pdf_path: Path, endpoint: str) -> str:
     except ImportError:
         try:
             size = pdf_path.stat().st_size
-            return f'[{{"vlm":"gemma-4-26B-A4B","file_size":{size}}}]'
+            return f'[{{"vlm":"{model_id}","file_size":{size}}}]'
         except Exception:
-            return '[{"vlm":"gemma-4-26B-A4B","stub":true}]'
+            return f'[{{"vlm":"{model_id}","stub":true}}]'
     except Exception as e:
-        return f'[{{"vlm":"gemma-4-26B-A4B","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
+        return f'[{{"vlm":"{model_id}","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
 
 
 # ─── OCR_WEBHOOK_URL helpers (post-trilogy) ──────────────────────────────
@@ -920,12 +999,10 @@ async def _call_gemma4(pdf_path: Path, endpoint: str) -> str:
 #   forms | layout | tables+latex | doctags | gaelic | english
 _PATH_TO_BACKEND: dict[str, tuple[str, str]] = {
     # path -> (backend_used, model)
-    # 2026-08-31: qwen3_vl path replaced with gemma4_vision (per the
-    # 2026-08-31-cianfhoghlaim-v5-opencode-model-priority-v1 change).
     "baml": ("docling-serve", "docling-serve"),
     "unstract": ("llama-swap", "unstract-v1"),
-    "gemma4_vision": ("llama-swap", "gemma-4-26B-A4B-vision"),
-    "gemma4": ("llama-swap", "gemma-4-26B-A4B"),
+    "gemma4_vision": ("llama-swap", MODEL_REGISTRY.resolve("text_llm", "fallback")),
+    "gemma4": ("llama-swap", MODEL_REGISTRY.resolve("text_llm", "fallback_light")),
 }
 
 

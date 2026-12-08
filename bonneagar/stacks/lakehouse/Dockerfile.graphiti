@@ -1,0 +1,66 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+RUN pip install --no-cache-dir "fastapi>=0.111.0" "uvicorn>=0.30.0" "redis>=5.0.0"
+
+RUN cat <<'PY' > /app/main.py
+import os
+import time
+from typing import Any
+from fastapi import FastAPI
+import redis
+
+app = FastAPI(title="Cianfhoghlaim Lakehouse Graphiti API (FalkorDB Backend)")
+
+FALKORDB_HOST = os.getenv("FALKORDB_HOST", "falkordb")
+FALKORDB_PORT = int(os.getenv("FALKORDB_PORT", "6379"))
+FALKORDB_PASSWORD = os.getenv("FALKORDB_PASSWORD", "")
+GRAPH_NAME = os.getenv("FALKORDB_DATABASE", "default_db")
+
+
+def _client() -> redis.Redis:
+    return redis.Redis(
+        host=FALKORDB_HOST,
+        port=FALKORDB_PORT,
+        password=FALKORDB_PASSWORD or None,
+        decode_responses=True,
+        socket_connect_timeout=3,
+    )
+
+
+@app.get("/healthcheck")
+@app.get("/health")
+def healthcheck() -> dict[str, Any]:
+    ok = False
+    try:
+        ok = bool(_client().ping())
+    except Exception:
+        ok = False
+    return {"status": "healthy" if ok else "degraded", "backend": "falkordb", "graph": GRAPH_NAME}
+
+
+@app.post("/episodes")
+def add_episode(payload: dict[str, Any]) -> dict[str, Any]:
+    name = str(payload.get("name", "episode")).replace("'", "")
+    body = str(payload.get("episode_body", payload.get("content", ""))).replace("'", "")[:500]
+    ts = int(time.time())
+    r = _client()
+    cypher = f"MERGE (e:Episode {{name: '{name}'}}) SET e.body = '{body}', e.updated_at = {ts} RETURN e.name"
+    res = r.execute_command("GRAPH.QUERY", GRAPH_NAME, cypher)
+    return {"ok": True, "episode": name, "result": str(res)}
+
+
+@app.get("/search")
+def search(q: str = "") -> dict[str, Any]:
+    safe = q.replace("'", "")
+    r = _client()
+    cypher = f"MATCH (n) WHERE toLower(coalesce(n.name, '')) CONTAINS toLower('{safe}') OR toLower(coalesce(n.body, '')) CONTAINS toLower('{safe}') RETURN labels(n), properties(n) LIMIT 25"
+    try:
+        res = r.execute_command("GRAPH.QUERY", GRAPH_NAME, cypher)
+        return {"query": q, "results": res[1] if isinstance(res, list) and len(res) > 1 else []}
+    except Exception as exc:
+        return {"query": q, "results": [], "error": str(exc)}
+PY
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

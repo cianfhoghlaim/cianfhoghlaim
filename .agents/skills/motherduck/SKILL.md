@@ -29,7 +29,7 @@ and best practices.
 
 MotherDuck ships an official **MCP server** (`mcp-server-motherduck`)
 that exposes DuckDB / MotherDuck SQL analytics to any MCP
-client (Cursor, VS Code, Claude Desktop, opencode). This
+client (Google Antigravity `agy`, Paseo, Cursor, VS Code, Claude Desktop). This
 is the cianfhoghlaim-preferred way to drive `oideachais` analytics
 from inside an IDE or agent runtime without leaving the
 DuckDB dialect.
@@ -162,10 +162,10 @@ for the full 457-line reference including all transport
 modes, the SaaS-mode security model, and the
 data-sharing semantics.
 
-## MCP route (OpenCode agent sessions)
+## MCP route (Google Antigravity `agy` & Paseo ACP sessions)
 
-When an agent is running inside OpenCode with the `motherduck` MCP
-server loaded (see `opencode.json`), the following tools appear in the
+When an agent is running inside Google Antigravity (`agy` / Paseo `agy acp`) with the `motherduck` MCP
+server loaded (see `.gemini/mcp_config.template.json`), the following tools appear in the
 system prompt:
 
 | Tool | Purpose |
@@ -181,7 +181,7 @@ system prompt:
 - One-shot analytical queries (e.g. "row count of
   `leaving_cert.mathematics.higher_en.syllabus_topics`")
 - Listing databases/tables when you don't know the schema
-- Working in an OpenCode session where you don't want to spawn a
+- Working in an Antigravity (`agy`) or Paseo session where you don't want to spawn a
   Python REPL
 
 **When to keep using Python:**

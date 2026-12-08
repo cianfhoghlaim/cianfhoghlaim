@@ -77,14 +77,37 @@ ModelRole = str  # Free-form within each family (e.g. "default", "diagram",
 # MiniMax-M3 chokepoint. Lifted from gemini_hackathon/model_registry.py
 # so cianfhoghlaim and gemini_hackathon share the same convention.
 
-ModelProfile = Literal["hackathon", "dev", "both"]
+ModelProfile = Literal["ultra", "hackathon", "dev", "both"]
 """Which `MODEL_PROFILE` exposes an entry.
 
+- ``ultra``     — canonical Google AI Ultra + Vertex AI + Unsloth Studio Gemma 4 profile.
 - ``hackathon`` — exposed when ``MODEL_PROFILE=hackathon`` (the
   Gemma-4 + Gemini-3.5 chain; mirrors gemini_hackathon profile).
 - ``dev``       — exposed only when ``MODEL_PROFILE=dev``. Never public.
-- ``both``      — exposed under either profile.
+- ``both``      — exposed under all profiles (``ultra``, ``hackathon``, ``dev``).
 """
+
+GOOGLE_AI_ULTRA_MODELS: tuple[str, ...] = (
+    "gemini-4-carbon-aistudio",
+    "gemini-4-neon-aistudio",
+    "gemini-3.5-flash-aistudio",
+    "gemini-3.5-flash-lite",
+    "gemini-embedding-2-preview",
+)
+
+FALLBACK_CHAIN_TEXT_LLM: tuple[str, ...] = (
+    "gemini-3.5-flash-aistudio",
+    "gemini-3.5-flash",
+    "gemma-4-26b-a4b",
+    "gemma-4-e4b",
+)
+
+FALLBACK_CHAIN_VISION_LLM: tuple[str, ...] = (
+    "gemini-3.5-flash-aistudio",
+    "gemini-3.5-flash",
+    "gemma-4-26b-a4b",
+    "gemma-4-e4b",
+)
 
 
 # ─── The unified entry dataclass ───────────────────────────────────────────
@@ -211,102 +234,140 @@ def _ocr_vision_entries() -> dict[str, ModelRegistryEntry]:
 #    re-exports of VISION_MODELS
 def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
     entries: dict[str, ModelRegistryEntry] = {
-        # The 5 M3 chokepoint keywords
+        # Tombstoned legacy OpenCode-Go M3 chokepoint keywords
         "kimi-k2.6": ModelRegistryEntry(
             key="kimi-k2.6",
             family="text_llm",
             role="kimi",
-            display_name="Kimi K2.6 (M3 chokepoint)",
+            display_name="Kimi K2.6 (M3 chokepoint) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="kimi-k2.6",
             backend="opencode_go",
-            available=True,
-            litellm_alias="kimi/k2",
+            available=False,
+            litellm_alias=None,
             env_var="KIMI_K2_MODEL",
             profile="dev",
-            notes="M3 chokepoint: Kimi K2.6 via OpenCode Go API. Dev profile only per the 2026-08-31 v5 model priority change.",
+            notes="TOMBSTONED 2026-12-08: OpenCode Go retired in favor of Google AI Ultra -> Vertex -> Unsloth Gemma 4.",
         ),
         "glm-5.1": ModelRegistryEntry(
             key="glm-5.1",
             family="text_llm",
             role="glm",
-            display_name="GLM 5.1 (M3 chokepoint)",
+            display_name="GLM 5.1 (M3 chokepoint) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="glm-5.1",
             backend="opencode_go",
-            available=True,
-            litellm_alias="glm/5.1",
+            available=False,
+            litellm_alias=None,
             env_var="GLM_5_MODEL",
             profile="dev",
-            notes="M3 chokepoint: GLM 5.1 via OpenCode Go API. Dev profile only.",
+            notes="TOMBSTONED 2026-12-08: OpenCode Go retired in favor of Google AI Ultra -> Vertex -> Unsloth Gemma 4.",
         ),
         "legacy-opencode-minimax-m2.5": ModelRegistryEntry(
             key="legacy-opencode-minimax-m2.5",
             family="text_llm",
             role="legacy_m2",
-            display_name="minimax M2.5 (M3 chokepoint)",
+            display_name="minimax M2.5 (M3 chokepoint) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="minimax-m2.5",
             backend="opencode_go",
-            available=True,
-            litellm_alias="minimax/m2.5",
+            available=False,
+            litellm_alias=None,
             env_var="MINIMAX_M2_MODEL",
             profile="dev",
-            notes="M3 chokepoint: minimax M2.5 via OpenCode Go API. Dev profile only.",
+            notes="TOMBSTONED 2026-12-08: OpenCode Go retired in favor of Google AI Ultra -> Vertex -> Unsloth Gemma 4.",
         ),
         "mimo-v2.5": ModelRegistryEntry(
             key="mimo-v2.5",
             family="text_llm",
             role="mimo",
-            display_name="MiMo v2.5 (M3 chokepoint)",
+            display_name="MiMo v2.5 (M3 chokepoint) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="mimo-v2.5",
             backend="opencode_go",
-            available=True,
-            litellm_alias="mimo/2.5",
+            available=False,
+            litellm_alias=None,
             env_var="MIMO_MODEL",
             profile="dev",
-            notes="M3 chokepoint: MiMo v2.5 via OpenCode Go API. Dev profile only.",
+            notes="TOMBSTONED 2026-12-08: OpenCode Go retired in favor of Google AI Ultra -> Vertex -> Unsloth Gemma 4.",
         ),
         "legacy-opencode-deepseek-v4-flash": ModelRegistryEntry(
             key="legacy-opencode-deepseek-v4-flash",
             family="text_llm",
             role="legacy_deepseek",
-            display_name="DeepSeek V4 Flash (M3 chokepoint)",
+            display_name="DeepSeek V4 Flash (M3 chokepoint) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="deepseek-v4-flash",
             backend="opencode_go",
-            available=True,
-            litellm_alias="deepseek/flash",
+            available=False,
+            litellm_alias=None,
             env_var="DEEPSEEK_MODEL",
             profile="dev",
-            notes="M3 chokepoint: DeepSeek V4 Flash via OpenCode Go API. Dev profile only.",
+            notes="TOMBSTONED 2026-12-08: OpenCode Go retired in favor of Google AI Ultra -> Vertex -> Unsloth Gemma 4.",
         ),
         "minimax-m3": ModelRegistryEntry(
             key="minimax-m3",
             family="text_llm",
             role="legacy_minimax",
-            display_name="minimax M3 (legacy container alias)",
+            display_name="minimax M3 (legacy container alias) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="minimax-m3",
             backend="opencode_go",
             available=False,
-            litellm_alias="minimax-m3",
+            litellm_alias=None,
             env_var="MINIMAX_BASE_URL",
             profile="dev",
             notes=(
-                "Legacy M3 alias retained only for optional openclaw/openchamber/hermes "
-                "container reference. Superseded as platform default by "
+                "TOMBSTONED 2026-12-08: Superseded by Google AI Ultra "
                 "gemini-3.5-flash-aistudio -> gemini-3.5-flash (Vertex) -> gemma-4-26b-a4b (Unsloth)."
             ),
         ),
-        # ── Canonical 3-Tier Chain (2026-12-06 Antigravity + Gemini -> Unsloth Gemma 4) ──
+        # ── Google AI Ultra Tier 1 + Canonical 3-Tier Chain (2026-12-08) ──
+        "gemini-4-carbon-aistudio": ModelRegistryEntry(
+            key="gemini-4-carbon-aistudio",
+            family="text_llm",
+            role="strong",
+            display_name="Gemini 4 Carbon (Google AI Ultra, Tier 1 Strong/Reasoning)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="google/gemini-2.5-pro",
+            backend="aistudio",
+            available=True,
+            litellm_alias="gemini-4-carbon-aistudio",
+            env_var="GEMINI_STRONG_MODEL",
+            profile="both",
+            notes=(
+                "Google AI Ultra Tier 1 flagship reasoning & long-context model "
+                "(backed by GEMINI_STRONG_MODEL / gemini-2.5-pro). Resolves "
+                "text_llm roles: strong, reasoning, long_context."
+            ),
+            capabilities=("chat", "reasoning", "function_calling", "json_mode", "long_context"),
+        ),
+        "gemini-4-neon-aistudio": ModelRegistryEntry(
+            key="gemini-4-neon-aistudio",
+            family="text_llm",
+            role="multimodal",
+            display_name="Gemini 4 Neon (Google AI Ultra, Tier 1 Multimodal)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="google/gemini-3.5-flash",
+            backend="aistudio",
+            available=True,
+            litellm_alias="gemini-4-neon-aistudio",
+            env_var="GEMINI_PRIMARY_MODEL",
+            profile="both",
+            notes=(
+                "Google AI Ultra Tier 1 native multimodal & agentic workhorse "
+                "(backed by GEMINI_PRIMARY_MODEL / gemini-3.5-flash)."
+            ),
+            capabilities=("chat", "vision", "multimodal", "function_calling", "json_mode", "long_context"),
+        ),
         "gemini-3.5-flash": ModelRegistryEntry(
             key="gemini-3.5-flash",
             family="text_llm",
@@ -317,11 +378,11 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             upstream_id="gemini-3.5-flash",
             backend="vertex",
             available=True,
-            litellm_alias="vertex_ai/gemini-3.5-flash",
+            litellm_alias="vertex/gemini-3.5-flash",
             env_var="GOOGLE_CLOUD_PROJECT",
             profile="both",
             notes=(
-                "Tier 2 in the canonical 3-step chain (AI Studio -> Vertex AI -> Unsloth Gemma 4)."
+                "Tier 2 in the canonical 3-step chain (Google AI Ultra -> Vertex AI -> Unsloth Gemma 4)."
             ),
             capabilities=("chat", "function_calling", "json_mode", "long_context"),
         ),
@@ -347,8 +408,8 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
         "gemini-3.5-flash-lite": ModelRegistryEntry(
             key="gemini-3.5-flash-lite",
             family="text_llm",
-            role="lite",
-            display_name="Gemini 3.5 Flash Lite (AI Studio, Tier 1 Lite)",
+            role="fast",
+            display_name="Gemini 3.5 Flash Lite / Gemini 4 Flash-Lite (AI Studio, Tier 1 Fast)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="gemini-3.5-flash-lite",
@@ -356,11 +417,10 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             available=True,
             litellm_alias="gemini/gemini-3.5-flash-lite",
             env_var="GEMINI_API_KEY",
-            profile="hackathon",
+            profile="both",
             notes=(
-                "Tier 1 lite. Lower cost / higher throughput than flash; "
-                "preferred for the high-volume NCCE BAML extraction sweeps "
-                "when MODEL_PROFILE=hackathon."
+                "Tier 1 fast/lite across all profiles. Lower cost / higher throughput "
+                "for high-volume BAML extraction sweeps and HITL fast paths."
             ),
             capabilities=("chat", "json_mode"),
         ),
@@ -374,13 +434,11 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             upstream_id="gemini-2.5-flash",
             backend="vertex",
             available=True,
-            litellm_alias="vertex_ai/gemini-2.5-flash",
+            litellm_alias="vertex/gemini-2.5-flash",
             env_var="GOOGLE_CLOUD_PROJECT",
             profile="both",
             notes=(
-                "Compatibility tier for docs/ideas/Agent Development Kit "
-                "examples that use MODEL_GEMINI_FLASH=gemini-2.5-flash. "
-                "Same Vertex AI backend as gemini-3.5-flash; slightly older weights."
+                "Compatibility tier for Agent Development Kit examples using gemini-2.5-flash."
             ),
             capabilities=("chat", "function_calling", "json_mode"),
         ),
@@ -388,7 +446,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             key="gemini-embedding-2-preview",
             family="text_llm",
             role="embedder_gemini",
-            display_name="Gemini Embedding 2 Preview (AI Studio)",
+            display_name="Gemini Embedding 2 Preview (AI Studio, All Profiles)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="gemini-embedding-2-preview",
@@ -396,30 +454,46 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             available=True,
             litellm_alias="gemini/gemini-embedding-2-preview",
             env_var="GEMINI_API_KEY",
-            profile="hackathon",
+            profile="both",
             notes=(
-                "Tier 1 embeddings. Replaces the prior BGE-M3 default for "
-                "the BAML ExtractCrossLinguisticConcept text path when "
-                "MODEL_PROFILE=hackathon."
+                "Tier 1 Google AI Ultra embeddings across all profiles."
             ),
             capabilities=("embed",),
         ),
-        # ── Tier 2 Gemma 4 (per the 2026-08-31 gemini_hackathon refocus) ──
+        # ── Tier 3 Gemma 4 (Unsloth Studio local Metal GPU primary) ──
         "gemma-4-26b-a4b": ModelRegistryEntry(
             key="gemma-4-26b-a4b",
             family="text_llm",
             role="fallback",
-            display_name="Gemma 4 26B-A4B (Unsloth Studio, Tier 2 primary)",
+            display_name="Gemma 4 26B-A4B (Unsloth Studio, Tier 3 primary)",
             unsloth_id="unsloth/gemma-4-26B-A4B-it-GGUF",
             mlx_id=None,
             upstream_id="google/gemma-4-26B-A4B-it",
             backend="unsloth_studio",
             available=True,
-            litellm_alias="openai/unsloth/gemma-4-26b-a4b",
+            litellm_alias="local/unsloth/gemma-4-26b-a4b",
             env_var="UNSLOTH_BASE_URL",
             profile="both",
             notes=(
-                "Tier 3 primary local fallback via Unsloth Studio (:8888 / :8889 OpenAI-compatible /v1)."
+                "Tier 3 primary local fallback & air-gapped primary via native macOS Unsloth Studio (:8888/v1 Metal GPU)."
+            ),
+            capabilities=("chat", "function_calling"),
+        ),
+        "gemma-4-12b": ModelRegistryEntry(
+            key="gemma-4-12b",
+            family="text_llm",
+            role="fallback_medium",
+            display_name="Gemma 4 12B (Unsloth Studio, Tier 3 medium)",
+            unsloth_id="unsloth/gemma-4-12B-it-GGUF",
+            mlx_id=None,
+            upstream_id="google/gemma-4-12B-it",
+            backend="unsloth_studio",
+            available=True,
+            litellm_alias="local/unsloth/gemma-4-12b",
+            env_var="UNSLOTH_BASE_URL",
+            profile="both",
+            notes=(
+                "Tier 3 medium 12B unified Gemma 4 via Unsloth Studio (:8888/v1 Metal GPU)."
             ),
             capabilities=("chat", "function_calling"),
         ),
@@ -433,12 +507,29 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             upstream_id="google/gemma-4-E4B-it",
             backend="unsloth_studio",
             available=True,
-            litellm_alias="openai/unsloth/gemma-4-e4b",
+            litellm_alias="local/unsloth/gemma-4-e4b",
             env_var="UNSLOTH_BASE_URL",
             profile="both",
             notes=(
-                "Tier 2 light. ~3GB on disk; much faster cold-start than "
-                "the 26B-A4B. Used for low-latency Tier-2 reads."
+                "Tier 3 light (~5GB UD-Q4_K_XL); fast cold-start local Gemma 4 via Unsloth Studio (:8888/v1)."
+            ),
+            capabilities=("chat",),
+        ),
+        "gemma-4-e2b": ModelRegistryEntry(
+            key="gemma-4-e2b",
+            family="text_llm",
+            role="fallback_edge",
+            display_name="Gemma 4 E2B (Unsloth Studio, Tier 3 edge)",
+            unsloth_id="unsloth/gemma-4-E2B-it-GGUF",
+            mlx_id=None,
+            upstream_id="google/gemma-4-E2B-it",
+            backend="unsloth_studio",
+            available=True,
+            litellm_alias="local/unsloth/gemma-4-e2b",
+            env_var="UNSLOTH_BASE_URL",
+            profile="both",
+            notes=(
+                "Tier 3 edge (~3GB); ultra-low-latency local Gemma 4 via Unsloth Studio (:8888/v1)."
             ),
             capabilities=("chat",),
         ),
@@ -536,19 +627,18 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
         "qwen3.6-27b-mtp": ModelRegistryEntry(
             key="qwen3.6-27b-mtp",
             family="text_llm",
-            role="strong",
+            role="legacy_qwen_strong",
             display_name="Qwen 3.6 27B MTP (local GGUF) [TOMBSTONED]",
             unsloth_id="unsloth/Qwen3.6-27B-MTP-GGUF",
             mlx_id=None,
             upstream_id="Qwen/Qwen3.6-27B",
             backend="llama-swap",
             available=False,
-            litellm_alias="local/vision/qwen3.6-27b-mtp",
+            litellm_alias=None,
             env_var=None,
-            profile="both",
+            profile="dev",
             notes=(
-                "TOMBSTONED 2026-08-31. Redirect: gemma-4-26b-a4b (text_llm/fallback). "
-                "Was used by LlamaSwapReasoningClient in baml_src/clients_llama_swap.baml."
+                "TOMBSTONED 2026-08-31 / 2026-12-08. Redirect: gemini-4-carbon-aistudio (text_llm/strong) / gemma-4-26b-a4b."
             ),
         ),
         "uccix-mistral-24b": ModelRegistryEntry(
@@ -610,35 +700,35 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
         "claude-sonnet-4-20250514": ModelRegistryEntry(
             key="claude-sonnet-4-20250514",
             family="text_llm",
-            role="long_context",
-            display_name="Claude Sonnet 4 (long-context)",
+            role="legacy_claude_long_context",
+            display_name="Claude Sonnet 4 (long-context) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="anthropic/claude-sonnet-4-20250514",
             backend="anthropic",
-            available=True,
-            litellm_alias="anthropic/claude-sonnet-4-20250514",
+            available=False,
+            litellm_alias=None,
             env_var="ANTHROPIC_API_KEY",
+            profile="dev",
             notes=(
-                "Long-context Anthropic model used by agents/letta_client.py. "
-                "Requires ANTHROPIC_API_KEY in .infisical.env."
+                "TOMBSTONED 2026-12-08: replaced by gemini-4-carbon-aistudio (Google AI Ultra)."
             ),
         ),
         "gpt-4o-mini": ModelRegistryEntry(
             key="gpt-4o-mini",
             family="text_llm",
-            role="fast",
-            display_name="GPT-4o-mini (fast)",
+            role="legacy_gpt4o_fast",
+            display_name="GPT-4o-mini (fast) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="openai/gpt-4o-mini",
             backend="openai",
-            available=True,
-            litellm_alias="openai/gpt-4o-mini",
+            available=False,
+            litellm_alias=None,
             env_var="OPENAI_API_KEY",
+            profile="dev",
             notes=(
-                "Fast OpenAI model used by the HITL agent. Requires "
-                "OPENAI_API_KEY in .infisical.env."
+                "TOMBSTONED 2026-12-08: replaced by gemini-3.5-flash-lite (Google AI Ultra)."
             ),
         ),
         "gemini-2.5-pro": ModelRegistryEntry(
@@ -735,35 +825,34 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             key="Qwen/Qwen2.5-7B-Instruct",
             family="text_llm",
             role="hackathon_primary",
-            display_name="Qwen 2.5 7B (hackathon HF primary)",
+            display_name="Qwen 2.5 7B (hackathon HF primary) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="Qwen/Qwen2.5-7B-Instruct",
             backend="hf_inference",
-            available=True,
+            available=False,
             litellm_alias=None,
             env_var="HACKATHON_PRIMARY_MODEL",
+            profile="dev",
             notes=(
-                "Hand-rolled HF Inference primary in the 2026-06 hackathon "
-                "chain (`spaces/_common/baml_client.py:69`). "
-                "Used only when the LiteLLM gateway is unreachable."
+                "TOMBSTONED 2026-12-08: replaced by gemini-3.5-flash-aistudio / gemma-4-e4b."
             ),
         ),
         "meta-llama/Llama-3.1-8B-Instruct": ModelRegistryEntry(
             key="meta-llama/Llama-3.1-8B-Instruct",
             family="text_llm",
             role="hackathon_fallback_1",
-            display_name="Llama 3.1 8B (hackathon HF fallback 1)",
+            display_name="Llama 3.1 8B (hackathon HF fallback 1) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="meta-llama/Llama-3.1-8B-Instruct",
             backend="hf_inference",
-            available=True,
+            available=False,
             litellm_alias=None,
             env_var="HACKATHON_FALLBACK_1_MODEL",
+            profile="dev",
             notes=(
-                "Hand-rolled HF Inference fallback 1 in the 2026-06 hackathon "
-                "chain (`spaces/_common/baml_client.py:70`)."
+                "TOMBSTONED 2026-12-08: replaced by gemma-4-e4b."
             ),
         ),
         "google/gemma-2-9b-it": ModelRegistryEntry(
@@ -783,185 +872,156 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
                 "chain (`spaces/_common/baml_client.py:71`)."
             ),
         ),
-        # ── v6 (Unsloth v5 integration) — 10 new text_llm entries (2026-08-21) ──
-        # All served via the unsloth-serve stack at :8889 (Unsloth Studio
-        # headless OpenAI/Anthropic-compatible endpoint). All entries use
-        # backend="unsloth" and litellm_alias="local/unsloth/<key>".
+        # ── v6 (TOMBSTONED non-Gemma Unsloth text_llm entries — replaced by Gemma 4) ──
         "qwen3.8-27b": ModelRegistryEntry(
             key="qwen3.8-27b",
             family="text_llm",
             role="unsloth_fallback",
-            display_name="Qwen 3.8 27B (Unsloth Studio, local coding fallback)",
+            display_name="Qwen 3.8 27B (Unsloth Studio) [TOMBSTONED]",
             unsloth_id="unsloth/Qwen3.8-27B-GGUF",
             mlx_id=None,
             upstream_id="Qwen/Qwen3.8-27B",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/qwen3.8-27b",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Qwen 3.8 27B Dynamic 3.0 GGUF, the new Unsloth flagship "
-                "(5.1M downloads in 5 days post-launch). Served via "
-                "unsloth-serve. Primary local fallback when the M3 plan "
-                "Kimi-K2.6 / GLM-5.1 / minimax-M2.5 quota is exhausted. "
-                "Reportedly rivals the U.S. frontier coding models on "
-                "agentic benchmarks. 21.8 GB Q4_K_M."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemma-4-26b-a4b.",
         ),
         "qwen3.8-2.4t-a95b": ModelRegistryEntry(
             key="qwen3.8-2.4t-a95b",
             family="text_llm",
             role="unsloth_heavy",
-            display_name="Qwen 3.8 2.4T-A95B (Unsloth Studio, MoE)",
+            display_name="Qwen 3.8 2.4T-A95B (Unsloth Studio, MoE) [TOMBSTONED]",
             unsloth_id="unsloth/Qwen3.8-2.4T-A95B-GGUF",
             mlx_id=None,
             upstream_id="Qwen/Qwen3.8-2.4T-A95B",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/qwen3.8-2.4t-a95b",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Qwen 3.8 2.4T-A95B MoE (2.4T total / 95B active). "
-                "Heavy reasoning tier. Served via unsloth-serve on arm1-oci."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemini-4-carbon-aistudio / gemma-4-26b-a4b.",
         ),
         "deepseek-v4-pro": ModelRegistryEntry(
             key="deepseek-v4-pro",
             family="text_llm",
             role="unsloth_reasoning",
-            display_name="DeepSeek V4 Pro (Unsloth Studio, local reasoning)",
+            display_name="DeepSeek V4 Pro (Unsloth Studio) [TOMBSTONED]",
             unsloth_id="unsloth/DeepSeek-V4-Pro-0813-GGUF",
             mlx_id=None,
             upstream_id="deepseek-ai/DeepSeek-V4-Pro-0813",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/deepseek-v4-pro",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "DeepSeek V4 Pro 0813 (deepseek-ai, 2026-08). Reasoning "
-                "specialist. Served via unsloth-serve. Local fallback "
-                "for the M3 chokepoint deepseek-v4-flash."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemini-4-carbon-aistudio / gemma-4-26b-a4b.",
         ),
         "deepseek-v4-flash": ModelRegistryEntry(
             key="deepseek-v4-flash",
             family="text_llm",
             role="unsloth_fast",
-            display_name="DeepSeek V4 Flash (Unsloth Studio, local fast)",
+            display_name="DeepSeek V4 Flash (Unsloth Studio, local fast) [TOMBSTONED]",
             unsloth_id="unsloth/DeepSeek-V4-Flash-0731",
             mlx_id=None,
             upstream_id="deepseek-ai/DeepSeek-V4-Flash-0731",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/deepseek-v4-flash",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "DeepSeek V4 Flash 0731 (deepseek-ai, 2026-07). "
-                "Fast reasoning tier. Served via unsloth-serve."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemini-3.5-flash-lite / gemma-4-e4b.",
         ),
         "kimi-k2.7-code": ModelRegistryEntry(
             key="kimi-k2.7-code",
             family="text_llm",
             role="unsloth_coding",
-            display_name="Kimi K2.7 Code (Unsloth Studio, coding)",
+            display_name="Kimi K2.7 Code (Unsloth Studio, coding) [TOMBSTONED]",
             unsloth_id="unsloth/Kimi-K2.7-Code-GGUF",
             mlx_id=None,
             upstream_id="moonshotai/Kimi-K2.7-Code",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/kimi-k2.7-code",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Kimi K2.7 Code (moonshotai, 2026-08). Coding specialist. "
-                "Served via unsloth-serve. Local fallback for the coding "
-                "agent when opencode-go Kimi-K2.6 quota is exhausted."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemma-4-26b-a4b.",
         ),
         "kimi-k3": ModelRegistryEntry(
             key="kimi-k3",
             family="text_llm",
             role="unsloth_kimi",
-            display_name="Kimi K3 (Unsloth Studio)",
+            display_name="Kimi K3 (Unsloth Studio) [TOMBSTONED]",
             unsloth_id="unsloth/Kimi-K3-GGUF",
             mlx_id=None,
             upstream_id="moonshotai/Kimi-K3",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/kimi-k3",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Kimi K3 (moonshotai, 2026-08). Served via unsloth-serve. "
-                "Latest moonshotai flagship."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemma-4-26b-a4b.",
         ),
         "nemotron-3.5-lightning-30b-a3b": ModelRegistryEntry(
             key="nemotron-3.5-lightning-30b-a3b",
             family="text_llm",
             role="unsloth_nemotron",
-            display_name="NVIDIA Nemotron 3.5 Lightning 30B-A3B (Unsloth Studio)",
+            display_name="NVIDIA Nemotron 3.5 Lightning 30B-A3B (Unsloth Studio) [TOMBSTONED]",
             unsloth_id="unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
             mlx_id=None,
             upstream_id="nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/nemotron-3.5-lightning-30b-a3b",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "NVIDIA Nemotron 3.5 Lightning 30B-A3B MoE (2026-08). "
-                "Served via unsloth-serve."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemma-4-26b-a4b.",
         ),
         "muse-glimmer-30b": ModelRegistryEntry(
             key="muse-glimmer-30b",
             family="text_llm",
             role="unsloth_muse",
-            display_name="Muse Glimmer 30B (Unsloth Studio, Meta)",
+            display_name="Muse Glimmer 30B (Unsloth Studio, Meta) [TOMBSTONED]",
             unsloth_id="unsloth/Muse-Glimmer-30B-GGUF",
             mlx_id=None,
             upstream_id="meta-muse/Muse-Glimmer-30B",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/muse-glimmer-30b",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Muse Glimmer 30B (Meta Muse, 2026-08). Served via "
-                "unsloth-serve. Open-source Muse-Glimmer variant."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemma-4-26b-a4b.",
         ),
         "minimax-m2.5": ModelRegistryEntry(
             key="minimax-m2.5",
             family="text_llm",
             role="unsloth_local_minimax",
-            display_name="minimax M2.5 (Unsloth Studio, local)",
+            display_name="minimax M2.5 (Unsloth Studio, local) [TOMBSTONED]",
             unsloth_id="unsloth/MiniMax-M2.5-GGUF",
             mlx_id=None,
             upstream_id="MiniMaxAI/MiniMax-M2.5",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/minimax-m2.5",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "minimax M2.5 (MiniMax, 2026-08). Served via unsloth-serve. "
-                "Local fallback for the M3 plan minimax-m3 chokepoint."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemma-4-26b-a4b.",
         ),
         "magistral-small-2509": ModelRegistryEntry(
             key="magistral-small-2509",
             family="text_llm",
             role="unsloth_magistral",
-            display_name="Magistral Small 2509 (Unsloth Studio, reasoning)",
+            display_name="Magistral Small 2509 (Unsloth Studio, reasoning) [TOMBSTONED]",
             unsloth_id="unsloth/Magistral-Small-2509-GGUF",
             mlx_id=None,
             upstream_id="mistralai/Magistral-Small-2509",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/magistral-small-2509",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Magistral Small 2509 (mistralai, 2026-09). Reasoning "
-                "specialist. Served via unsloth-serve."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by gemma-4-26b-a4b.",
         ),
     }
     return entries
@@ -1028,19 +1088,16 @@ def _embedder_entries() -> dict[str, ModelRegistryEntry]:
             key="qwen3-embedding-4b",
             family="embedder",
             role="unsloth_emb_qwen",
-            display_name="Qwen 3 Embedding 4B (Unsloth Studio)",
+            display_name="Qwen 3 Embedding 4B (Unsloth Studio) [TOMBSTONED]",
             unsloth_id="unsloth/Qwen3-Embedding-4B-unsloth-bnb-4bit",
             mlx_id=None,
             upstream_id="Qwen/Qwen3-Embedding-4B",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/qwen3-embedding-4b",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Qwen 3 Embedding 4B (Qwen, 2026-08). Unsloth BnB-4bit "
-                "fine-tuning-ready. Served via unsloth-serve. Local "
-                "embedder alternative to BGE-M3."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by embeddinggemma-300m / gemini-embedding-2-preview.",
         ),
         "embeddinggemma-300m": ModelRegistryEntry(
             key="embeddinggemma-300m",
@@ -1148,15 +1205,16 @@ def _image_gen_entries() -> dict[str, ModelRegistryEntry]:
             key="local/image/qwen-image",
             family="image_gen",
             role="qwen",
-            display_name="Qwen-Image (local image gen)",
+            display_name="Qwen-Image (local image gen) [TOMBSTONED]",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="Qwen/Qwen-Image",
             backend="local",
-            available=True,
-            litellm_alias="local/image/qwen-image",
+            available=False,
+            litellm_alias=None,
             env_var=None,
-            notes="Qwen-Image local image generation.",
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by local/image/diffusiongemma-26b-a4b / flux2-dev.",
         ),
         "local/image/sdxl": ModelRegistryEntry(
             key="local/image/sdxl",
@@ -1208,18 +1266,16 @@ def _image_gen_entries() -> dict[str, ModelRegistryEntry]:
             key="local/image/qwen-image-2512",
             family="image_gen",
             role="unsloth_qwen_image",
-            display_name="Qwen-Image 2512 (Unsloth Studio)",
+            display_name="Qwen-Image 2512 (Unsloth Studio) [TOMBSTONED]",
             unsloth_id="unsloth/Qwen-Image-2512-GGUF",
             mlx_id=None,
             upstream_id="Qwen/Qwen-Image-2512",
             backend="unsloth",
-            available=True,
-            litellm_alias="local/unsloth/qwen-image-2512",
+            available=False,
+            litellm_alias=None,
             env_var="UNSLOTH_API_KEY",
-            notes=(
-                "Qwen-Image 2512 (Qwen, 2026-08). Served via unsloth-serve. "
-                "Updated Qwen-Image model."
-            ),
+            profile="dev",
+            notes="TOMBSTONED 2026-12-08: replaced by local/image/diffusiongemma-26b-a4b.",
         ),
     }
 
@@ -1436,6 +1492,8 @@ class _ModelRegistry:
 
         seen: dict[tuple[str, str], str] = {}
         for entry in self._entries.values():
+            if not entry.available or entry.family == "ocr_vision":
+                continue
             fr = (entry.family, entry.role)
             if fr in seen:
                 logging.getLogger(__name__).warning(
@@ -1504,7 +1562,7 @@ class _ModelRegistry:
             MODEL_REGISTRY.filter(profile="hackathon")
         """
         if profile is None:
-            profile = os.environ.get("MODEL_PROFILE", "dev")
+            profile = os.environ.get("MODEL_PROFILE", "ultra")
         results: list[ModelRegistryEntry] = []
         for entry in self._entries.values():
             if family is not None and entry.family != family:
@@ -1518,6 +1576,48 @@ class _ModelRegistry:
             results.append(entry)
         return sorted(results, key=lambda e: (e.family, e.role, e.key))
 
+    _CANONICAL_ROLE_ALIASES: dict[tuple[str, str], str] = {
+        ("text_llm", "strong"): "gemini-4-carbon-aistudio",
+        ("text_llm", "reasoning"): "gemini-4-carbon-aistudio",
+        ("text_llm", "long_context"): "gemini-4-carbon-aistudio",
+        ("text_llm", "multimodal"): "gemini-4-neon-aistudio",
+        ("text_llm", "fast"): "gemini-3.5-flash-lite",
+        ("text_llm", "lite"): "gemini-3.5-flash-lite",
+        ("ocr_vision", "gemma4_vision"): "gemma-4-26b-a4b-vision",
+        ("ocr_vision", "qwen3_vl_default"): "gemma-4-26B-A4B",
+    }
+
+    _LEGACY_ROLE_REDIRECTS: dict[tuple[str, str], str] = {
+        ("text_llm", "kimi"): "gemini-3.5-flash-aistudio",
+        ("text_llm", "glm"): "gemini-3.5-flash-aistudio",
+        ("text_llm", "legacy_m2"): "gemini-3.5-flash-aistudio",
+        ("text_llm", "mimo"): "gemini-3.5-flash-aistudio",
+        ("text_llm", "legacy_deepseek"): "gemini-3.5-flash-lite",
+        ("text_llm", "legacy_minimax"): "gemini-3.5-flash-aistudio",
+        ("text_llm", "token_plan_primary"): "gemma-4-26b-a4b",
+        ("text_llm", "token_plan_coding"): "gemma-4-e4b",
+        ("text_llm", "legacy_qwen_strong"): "gemini-4-carbon-aistudio",
+        ("text_llm", "legacy_claude_long_context"): "gemini-4-carbon-aistudio",
+        ("text_llm", "legacy_gpt4o_fast"): "gemini-3.5-flash-lite",
+        ("text_llm", "hackathon_primary"): "gemini-3.5-flash-aistudio",
+        ("text_llm", "hackathon_fallback_1"): "gemma-4-e4b",
+        ("text_llm", "unsloth_fallback"): "gemma-4-26b-a4b",
+        ("text_llm", "unsloth_heavy"): "gemini-4-carbon-aistudio",
+        ("text_llm", "unsloth_reasoning"): "gemini-4-carbon-aistudio",
+        ("text_llm", "unsloth_fast"): "gemma-4-e4b",
+        ("text_llm", "unsloth_coding"): "gemma-4-26b-a4b",
+        ("text_llm", "unsloth_kimi"): "gemma-4-26b-a4b",
+        ("text_llm", "unsloth_nemotron"): "gemma-4-26b-a4b",
+        ("text_llm", "unsloth_muse"): "gemma-4-26b-a4b",
+        ("text_llm", "unsloth_local_minimax"): "gemma-4-26b-a4b",
+        ("text_llm", "unsloth_magistral"): "gemma-4-26b-a4b",
+        ("embedder", "unsloth_emb_qwen"): "embeddinggemma-300m",
+        ("image_gen", "qwen"): "local/image/diffusiongemma-26b-a4b",
+        ("image_gen", "unsloth_qwen_image"): "local/image/diffusiongemma-26b-a4b",
+        ("text_llm", "irish_legacy"): "uccix-mistral-24b",
+        ("ocr_vision", "legacy"): "gemma-4-26B-A4B",
+    }
+
     def resolve(
         self,
         family: ModelFamily,
@@ -1525,48 +1625,51 @@ class _ModelRegistry:
         *,
         language: str | None = None,
     ) -> str:
-        """Resolve a single model key for the given (family, role).
+        """Resolve a single active (`available=True`) model key for (family, role).
 
-        Args:
-            family: One of the 7 ModelFamily literals.
-            role: Free-form role string within the family.
-            language: Optional 2-letter language code (e.g. ``"ga"``).
-                If supplied and a language-specialized entry exists,
-                returns the language-specialized model. Otherwise
-                returns the language-agnostic entry.
-
-        Returns:
-            The canonical model key (e.g. ``"minimax-m3"``,
-            ``"molmo2-8b"``, ``"ResembleAI/chatterbox"``).
-
-        Raises:
-            KeyError: if no entry matches the (family, role) tuple.
+        NEVER resolves to an entry with ``available=False``.
         """
-        # First try: language-specialized match
+        # First try: language-specialized active match
         if language is not None:
             for entry in self._entries.values():
                 if (
-                    entry.family == family
+                    entry.available
+                    and entry.family == family
                     and entry.role == role
                     and entry.languages is not None
                     and language in entry.languages
                 ):
                     return entry.key
 
-        # Second try: language-agnostic match
+        # Canonical Google AI Ultra & Gemma 4 role mappings
+        alias_target = self._CANONICAL_ROLE_ALIASES.get((family, role))
+        if alias_target is not None:
+            target_entry = self._entries.get(alias_target)
+            if target_entry is not None and target_entry.available:
+                return target_entry.key
+
+        # Second try: language-agnostic active match
         for entry in self._entries.values():
             if (
-                entry.family == family
+                entry.available
+                and entry.family == family
                 and entry.role == role
                 and (entry.languages is None or language is None)
             ):
                 return entry.key
 
+        # Third try: redirect deprecated/tombstoned legacy roles to active replacements
+        redirect_target = self._LEGACY_ROLE_REDIRECTS.get((family, role))
+        if redirect_target is not None:
+            target_entry = self._entries.get(redirect_target)
+            if target_entry is not None and target_entry.available:
+                return target_entry.key
+
         raise KeyError(
-            f"No entry in MODEL_REGISTRY matches (family={family!r}, "
+            f"No active entry in MODEL_REGISTRY matches (family={family!r}, "
             f"role={role!r}, language={language!r}). Available roles "
             f"for family={family!r}: "
-            f"{sorted({e.role for e in self.filter(family=family)})}"
+            f"{sorted({e.role for e in self.filter(family=family, available=True)})}"
         )
 
     # ── Pretty-printing for the control-panel notebook + CLI ──
@@ -1623,9 +1726,13 @@ def filter_models(
 # Re-export the legacy VISION_MODELS so existing imports continue
 # to work. New code should use MODEL_REGISTRY.filter(family="ocr_vision").
 __all__ = [
+    "FALLBACK_CHAIN_TEXT_LLM",
+    "FALLBACK_CHAIN_VISION_LLM",
+    "GOOGLE_AI_ULTRA_MODELS",
     "MODEL_REGISTRY",
     "ModelRegistryEntry",
     "ModelFamily",
+    "ModelProfile",
     "ModelRole",
     "filter_models",
     "model_for",

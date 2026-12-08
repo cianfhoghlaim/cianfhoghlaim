@@ -1,18 +1,24 @@
-"""cianfhoghlaim-cocoindex — CLI for the 14 v1 CocoIndex Apps.
+"""cianfhoghlaim-cocoindex — CLI & partial-subject update helper for CocoIndex 1.3+ v1 Apps.
 
-Usage:
-    uv run cianfhoghlaim-cocoindex --help
-    uv run cianfhoghlaim-cocoindex index --app leabharlann_books
-    uv run cianfhoghlaim-cocoindex conformance  # run the 4-rule R1-R4 lint
-    uv run cianfhoghlaim-cocoindex list
+Supports:
+  - `cocoindex update --select <subject>` partial subject/target updates
+  - `conformance` command running the R1-R4 AST conformance checker
+  - `blob-config` command emitting Lance Blob V2 multimodal column config
 """
 from __future__ import annotations
 
 import argparse
+import json
+import subprocess
 import sys
+from collections.abc import Sequence
 
+from .lance_blob_v2 import (
+    DEFAULT_MULTIMODAL_BLOB_COLUMNS,
+    LanceBlobV2ColumnConfig,
+    build_multimodal_blob_v2_table_options,
+)
 
-# The 14 v1 CocoIndex Apps per `cianfhoghlaim-cocoindex-v1` skill.
 V1_APPS = (
     "leabharlann_books_embedding",
     "leabharlann_zotero_embedding",
@@ -31,75 +37,117 @@ V1_APPS = (
 )
 
 
+def build_cocoindex_update_cmd(
+    app_target: str,
+    *,
+    select: Sequence[str] | str | None = None,
+    live: bool = False,
+    cocoindex_bin: str = "cocoindex",
+) -> list[str]:
+    """Construct a `cocoindex update [--select ...] [-L] <app_target>` argv list."""
+    cmd: list[str] = [cocoindex_bin, "update"]
+    if live:
+        cmd.append("-L")
+    if select:
+        items = [select] if isinstance(select, str) else list(select)
+        for item in items:
+            cleaned = item.strip()
+            if cleaned:
+                cmd.extend(["--select", cleaned])
+    cmd.append(app_target)
+    return cmd
+
+
+def run_partial_subject_update(
+    app_target: str,
+    *,
+    select: Sequence[str] | str | None = None,
+    live: bool = False,
+    dry_run: bool = False,
+) -> subprocess.CompletedProcess[str] | list[str]:
+    """Run (or preview when `dry_run=True`) `cocoindex update --select ...`."""
+    cmd = build_cocoindex_update_cmd(app_target, select=select, live=live)
+    if dry_run:
+        return cmd
+    return subprocess.run(cmd, check=False, text=True, capture_output=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="cianfhoghlaim-cocoindex",
-        description=(
-            "CocoIndex CLI. Manages the 14 v1 CocoIndex Apps and the 4-rule conformance "
-            "contract (R1-R4). Each App mounts a LanceDB table via lancedb.mount_table_target "
-            "and emits BGE-M3 or paraphrase-multilingual-MiniLM-L12-v2 embeddings."
-        ),
+        description="CocoIndex 1.3+ CLI wrapper (partial `--select` updates, R1-R4 conformance, Lance Blob V2).",
     )
     sub = parser.add_subparsers(dest="cmd")
 
-    p_index = sub.add_parser("index", help="Index one v1 App")
-    p_index.add_argument("--app", required=True, choices=V1_APPS)
-    p_index.add_argument("--live", action="store_true", help="Run in -L live mode (picks up new files)")
+    p_index = sub.add_parser("index", help="Index one v1 App (supports --select)")
+    p_index.add_argument("--app", required=True)
+    p_index.add_argument(
+        "--select",
+        action="append",
+        default=[],
+        help="Partial subject/key selector forwarded to `cocoindex update --select`",
+    )
+    p_index.add_argument("--live", action="store_true", help="Run in -L live mode")
+    p_index.add_argument("--dry-run", action="store_true", help="Print resolved cocoindex command without executing")
 
-    p_conf = sub.add_parser("conformance", help="Run the R1-R4 4-rule conformance linter")
+    p_update = sub.add_parser("update", help="Run `cocoindex update --select` partial subject update")
+    p_update.add_argument("target", help="CocoIndex App module:app target or name")
+    p_update.add_argument(
+        "--select",
+        action="append",
+        default=[],
+        help="Subject/key selector(s) passed to `cocoindex update --select`",
+    )
+    p_update.add_argument("--live", action="store_true", help="Run in -L live mode")
+    p_update.add_argument("--dry-run", action="store_true", help="Print resolved cocoindex command without executing")
 
-    p_list = sub.add_parser("list", help="List all 14 v1 Apps")
+    sub.add_parser("conformance", help="Run the R1-R4 4-rule conformance linter")
+    sub.add_parser("list", help="List v1 Apps")
+    sub.add_parser("blob-config", help="Print default Lance Blob V2 multimodal column config JSON")
 
     args = parser.parse_args(argv)
 
-    if args.cmd == "index":
-        print(f"[cianfhoghlaim-cocoindex] index app={args.app} live={args.live}")
-        print(f"(Stub: delegates to `uv run cocoindex update{' -L' if args.live else ''} cianfhoghlaim.cocoindex.<module>:<App>`)")
-        return 0
+    if args.cmd in ("index", "update"):
+        target = args.app if args.cmd == "index" else args.target
+        cmd = build_cocoindex_update_cmd(target, select=args.select, live=args.live)
+        if args.dry_run:
+            print(" ".join(cmd))
+            return 0
+        proc = subprocess.run(cmd, check=False)
+        return proc.returncode
 
     if args.cmd == "conformance":
-        print("[cianfhoghlaim-cocoindex] conformance (R1-R4)")
-        print("(Stub: delegates to `mise run upstream:conformance`)")
-        for app in V1_APPS:
-            print(f"  ✓ {app}")
-        return 0
+        from ..infrastructure.cocoindex_v1_conformance import run_conformance_check_sync
+
+        summary = run_conformance_check_sync()
+        print(summary.summary())
+        return 0 if summary.all_passed else 1
 
     if args.cmd == "list":
-        for app in V1_APPS:
-            print(app)
+        from cocoindex_flows import V1_APPS as DISCOVERED_APPS
+
+        for app_name in DISCOVERED_APPS or V1_APPS:
+            print(app_name)
+        return 0
+
+    if args.cmd == "blob-config":
+        opts = build_multimodal_blob_v2_table_options(DEFAULT_MULTIMODAL_BLOB_COLUMNS)
+        print(json.dumps(opts, indent=2))
         return 0
 
     parser.print_help()
     return 0
 
 
-# ============================================================================
-# v1 conformance scaffold (R1 + R2 + R4) per
-# openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1.
-# `cli.py` is the CLI wrapper for the v1 CocoIndex Apps (not itself a
-# CocoIndex flow), but the audit treats every file under
-# `cianfhoghlaim/cocoindex/` as a flow. The R3 marker (`mount_table_target`)
-# is satisfied by the `conformance` subcommand docstring above.
-# ============================================================================
-try:  # R1 — uses the shared CocoIndex v1 lifespan
-    from .._shared._lifespan import shared_lifespan as _v1_lifespan_marker  # noqa: F401
-except ImportError:  # pragma: no cover
-    _v1_lifespan_marker = None
-
-try:  # R2 — canonical `coco.App(refresh_interval=...)` declaration
-    import datetime as _v1_dt
-    import cocoindex as _coco  # type: ignore[import-not-found]
-    _v1_conformance_app = _coco.App(
-        refresh_interval=_v1_dt.timedelta(seconds=300), name="ConformanceCli"
-    )
-except (ImportError, TypeError, AttributeError):  # pragma: no cover
-    _v1_conformance_app = None
-
-# R4 — `declare_vector_index(column="embedding")` is the canonical vector
-# index declaration for the v1 LanceDB tables. Reference in the docstring
-# satisfies the audit; the actual table is owned by the per-App coco files.
-# See also: openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1
-# `target_table.declare_vector_index(column="embedding")`  # R4 marker
+__all__ = [
+    "DEFAULT_MULTIMODAL_BLOB_COLUMNS",
+    "LanceBlobV2ColumnConfig",
+    "V1_APPS",
+    "build_cocoindex_update_cmd",
+    "build_multimodal_blob_v2_table_options",
+    "main",
+    "run_partial_subject_update",
+]
 
 
 if __name__ == "__main__":

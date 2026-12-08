@@ -34,6 +34,23 @@ from dlt_sources.destinations.ducklake import (  # noqa: F401
     get_ducklake_destination,
 )
 
+get_dlt_destination = get_ducklake_destination
+
+
+def _verify_ducklake_connectivity(env: str = "local") -> bool:
+    """Return True if the DuckLake Postgres catalog port is reachable."""
+    import os
+    import socket
+
+    host = os.environ.get("DUCKLAKE_POSTGRES_HOST", "localhost")
+    port = int(os.environ.get("DUCKLAKE_POSTGRES_PORT", "5433"))
+    try:
+        with socket.create_connection((host, port), timeout=1.0):
+            return True
+    except OSError:
+        return False
+
+
 __all__ = [
     "DESTINATIONS",
     "DUCKLAKE_NAMESPACE",
@@ -43,4 +60,6 @@ __all__ = [
     "DEFAULT_GARAGE_S3_STORAGE",
     "DUCKLAKE_NAME",
     "get_ducklake_destination",
+    "get_dlt_destination",
+    "_verify_ducklake_connectivity",
 ]

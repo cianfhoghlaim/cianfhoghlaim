@@ -1,7 +1,5 @@
 name: sam3-server
-description: |
-  The Locket sidecar that injects the SAM3_API_KEY at runtime.
-version: "0.1.0"
+# Locket sidecar injecting SAM3_API_KEY at runtime
 services:
   sam3-sidecar:
     image: ghcr.io/cianfhoghlaim/locket-sidecar:1.10.0
@@ -14,7 +12,3 @@ services:
       - /var/run/locket:/var/run/locket:ro
     networks:
       - sam3-net
-networks:
-  sam3-net:
-    external: true
-    name: sam3-server_sam3-net

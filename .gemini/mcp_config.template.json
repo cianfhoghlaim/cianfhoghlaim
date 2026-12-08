@@ -1,0 +1,133 @@
+{
+  "mcpServers": {
+    "dlt-workspace-mcp": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/Users/cianmacandeisigh/dev/cianfhoghlaim",
+        "dlthub",
+        "ai",
+        "mcp",
+        "--stdio"
+      ]
+    },
+    "firecrawl": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "firecrawl-mcp@latest"
+      ],
+      "env": {
+        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
+      }
+    },
+    "firecrawl-remote": {
+      "url": "https://mcp.firecrawl.dev/v2/mcp"
+    },
+    "crawl4ai": {
+      "url": "https://crawl4ai-mcp.cianfhoghlaim.ie/mcp"
+    },
+    "infisical": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "@infisical/mcp"
+      ],
+      "env": {
+        "INFISICAL_UNIVERSAL_AUTH_CLIENT_ID": "${INFISICAL_CLIENT_ID}",
+        "INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET": "${INFISICAL_SECRET}",
+        "INFISICAL_HOST_URL": "http://localhost:8081",
+        "INFISICAL_PROJECT_ID": "${INFISICAL_PROJECT_ID}"
+      }
+    },
+    "motherduck": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-motherduck",
+        "--db-path",
+        ":memory:",
+        "--read-write",
+        "--allow-switch-databases"
+      ],
+      "env": {
+        "MOTHERDUCK_TOKEN": "${MOTHERDUCK_TOKEN}"
+      }
+    },
+    "chrome": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp"
+      ]
+    },
+    "cocoindex-code": {
+      "command": "uv",
+      "args": [
+        "tool",
+        "run",
+        "--from",
+        "cocoindex-code",
+        "ccc",
+        "mcp"
+      ]
+    },
+    "cognee": {
+      "command": "uvx",
+      "args": [
+        "cognee-mcp"
+      ],
+      "env": {
+        "COGNEE_API_URL": "http://localhost:8000",
+        "LLM_PROVIDER": "custom",
+        "LLM_ENDPOINT": "http://localhost:4000/v1",
+        "LLM_MODEL": "gemini-3.5-flash-aistudio",
+        "LLM_API_KEY": "${LITELLM_API_KEY}"
+      }
+    },
+    "graphiti": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "graphiti-core[falkordb]",
+        "python",
+        "-m",
+        "graphiti_core.mcp"
+      ],
+      "env": {
+        "FALKORDB_HOST": "localhost",
+        "FALKORDB_PORT": "6380",
+        "FALKORDB_PASSWORD": "${FALKORDB_PASSWORD}",
+        "OPENAI_BASE_URL": "http://localhost:4000/v1",
+        "OPENAI_API_KEY": "${LITELLM_API_KEY}",
+        "MODEL_NAME": "gemini-3.5-flash-aistudio"
+      }
+    },
+    "langfuse": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "@langfuse/mcp"
+      ],
+      "env": {
+        "LANGFUSE_PUBLIC_KEY": "${LANGFUSE_PUBLIC_KEY}",
+        "LANGFUSE_SECRET_KEY": "${LANGFUSE_SECRET_KEY}",
+        "LANGFUSE_HOST": "http://localhost:3000"
+      }
+    },
+    "huggingface": {
+      "url": "https://huggingface.co/mcp?login"
+    },
+    "design-system": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/Users/cianmacandeisigh/dev/cianfhoghlaim",
+        "python",
+        "/Users/cianmacandeisigh/dev/cianfhoghlaim/scripts/mcp/design-system-server.py",
+        "--stdio"
+      ]
+    }
+  }
+}

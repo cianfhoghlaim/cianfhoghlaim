@@ -53,6 +53,26 @@ from .memory_bank import (
 from .memory_bank import state as memory_bank_state
 from .memory_bank import topics as memory_bank_topics
 
+from .security import (
+    CLEARANCE_SCOPE_VAR,
+    ClearancePolicy,
+    ClearanceScope,
+    ClearanceViolationError,
+    HITLConfirmationRequiredError,
+    clearance_context,
+    get_clearance_policy,
+    hitl_approved,
+    hitl_before_tool_callback,
+    is_local_unsloth_endpoint,
+    make_agno_clearance_guard,
+    make_clearance_scoped_agno_agent,
+    require_hitl_confirmation,
+    resolve_agno_model_for_clearance,
+    resolve_model_for_clearance,
+    validate_model_for_clearance,
+    wrap_adk_hitl_tool,
+)
+
 # === 7 tools (the FunctionTool-wrapped helpers) ===
 from .tools.cross_jurisdiction_query import (
     cross_jurisdiction_query,
@@ -147,4 +167,22 @@ __all__ = [
     # Fleet
     "CIANCHOSAINT_AGENT_FLEET",
     "CIANCHOSAINT_AGENT_FLEET_SIZE",
+    # epic-07 RBAC Clearance Scope & ADK 2.16 HITL Tool Confirmation
+    "CLEARANCE_SCOPE_VAR",
+    "ClearancePolicy",
+    "ClearanceScope",
+    "ClearanceViolationError",
+    "HITLConfirmationRequiredError",
+    "clearance_context",
+    "get_clearance_policy",
+    "hitl_approved",
+    "hitl_before_tool_callback",
+    "is_local_unsloth_endpoint",
+    "make_agno_clearance_guard",
+    "make_clearance_scoped_agno_agent",
+    "require_hitl_confirmation",
+    "resolve_agno_model_for_clearance",
+    "resolve_model_for_clearance",
+    "validate_model_for_clearance",
+    "wrap_adk_hitl_tool",
 ]

@@ -1,0 +1,16 @@
+# =============================================================================
+# PASEO — Local Development Override (builds extended Dockerfile with uv/bun/git)
+# =============================================================================
+# Usage:
+#   docker compose -f compose.yaml -f compose.dev.yaml --env-file .env.example up -d --build
+# =============================================================================
+
+services:
+  paseo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/cianfhoghlaim/paseo:v0.20.1-dev
+    volumes:
+      - paseo-home:/home/paseo
+      - ${PASEO_DEV_REPO_PATH:-../../..}:/workspace

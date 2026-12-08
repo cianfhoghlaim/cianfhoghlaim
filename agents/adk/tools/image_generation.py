@@ -4,11 +4,11 @@ Image Generation tools for the ``image_generation_agent``.
 Five ADK ``FunctionTool``-wrapped async functions that consume the 5
 ``image_gen`` MODEL_REGISTRY entries:
 
-  - ``flux2-dev`` (role: default) — the canonical subject-illustration model
-  - ``z-image-turbo`` (role: fast) — fast-iteration 2D assets
-  - ``qwen-image`` (role: bilingual) — bilingual EN/GA illustrations
-  - ``sdxl`` (role: legacy) — legacy SDXL generation
-  - ``fibo`` (role: diagrams) — diagrams + charts + textures
+  - ``flux2-dev`` (role: flux / default) — the canonical subject-illustration model
+  - ``z-image-turbo`` (role: z_image / fast) — fast-iteration 2D assets
+  - ``diffusiongemma-26b-a4b`` (role: unsloth_diffusion / bilingual) — bilingual EN/GA illustrations
+  - ``sdxl`` (role: sdxl / legacy) — legacy SDXL generation
+  - ``fibo`` (role: fibo / diagrams) — diagrams + charts + textures
 
 The tools are consumed by:
 
@@ -97,6 +97,15 @@ COCOINDEX_FLOW = "image_generation"
 # =============================================================================
 
 
+_IMAGE_ROLE_ALIASES: dict[str, str] = {
+    "default": "flux",
+    "fast": "z_image",
+    "bilingual": "unsloth_diffusion",
+    "legacy": "sdxl",
+    "diagrams": "fibo",
+}
+
+
 def _resolve_image_model(role: str = "default") -> dict[str, Any] | None:
     """Resolve an image_gen MODEL_REGISTRY entry by role.
 
@@ -105,14 +114,20 @@ def _resolve_image_model(role: str = "default") -> dict[str, Any] | None:
         or None if the model is unavailable.
     """
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY, filter_models
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY, filter_models
     except ImportError:
         logger.debug("_resolve_image_model: MODEL_REGISTRY not importable")
         return None
 
-    entries = filter_models(family="image_gen", role=role, available=True)
+    canonical_role = _IMAGE_ROLE_ALIASES.get(role, role)
+    entries = filter_models(family="image_gen", role=canonical_role, available=True)
     if not entries:
-        return None
+        try:
+            key = MODEL_REGISTRY.resolve("image_gen", canonical_role)
+            entry = MODEL_REGISTRY[key]
+            entries = [entry]
+        except KeyError:
+            return None
     entry = entries[0]
     return {
         "key": entry.key,
@@ -540,7 +555,7 @@ async def _generate_image(
     Args:
         prompt: The text prompt.
         litellm_alias: The litellm_alias from MODEL_REGISTRY (e.g.
-            `local/unsloth/qwen-image-2512`, `local/image/flux2-dev`).
+            `local/unsloth/diffusiongemma-26b-a4b`, `local/image/fibo`, `local/image/flux2-dev`).
         width: Image width.
         height: Image height.
         asset_id: The canonical asset UUID.
@@ -567,7 +582,10 @@ async def _generate_image(
         # which routes to the litellm config's openai/* entries pointing at
         # the unsloth-serve llama-server endpoint.
         api_model = litellm_alias
-        api_base = "http://192.168.148.5:8889/v1"
+        api_base = os.environ.get(
+            "UNSLOTH_BASE_URL",
+            os.environ.get("LITELLM_BASE_URL", "http://localhost:8888/v1"),
+        )
         api_key = os.environ.get("UNSLOTH_API_KEY", "sk-unsloth-dev-noop-key")
         if api_model.startswith("local/"):
             parts = api_model.split("/", 2)

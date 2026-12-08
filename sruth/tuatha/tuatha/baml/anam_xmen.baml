@@ -78,14 +78,6 @@ class BoundingBox {
 // The X-Men scene client — routed via MODEL_REGISTRY ocr_vision:xmen_scene
 // (the new role added by the 2026-08-27 centralized-model-registry delta).
 
-client<llm> XmenSceneClient {
-  provider      "openai-generic"
-  base_url      env.LLAMASWAP_URL
-  api_key       env.LLAMASWAP_API_KEY
-  model_name    env.VISION_MODEL_XMEN       // resolves to MODEL_REGISTRY ocr_vision:xmen_scene
-  max_tokens    1024
-  temperature   0.0
-}
 
 // The canonical X-Men: Evolution character roster (30+ characters).
 // Embedded in the prompt to give the VLM maximum context for

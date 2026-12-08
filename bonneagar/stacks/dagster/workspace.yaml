@@ -14,7 +14,7 @@
 # =============================================================================
 
 load_from:
-  - python_module: orchestration.defs
+  - python_module: orchestration.definitions
 
 # ADDED 2026-08-22 (PR #5): Additional code locations for BIEP v3 +
 # the legacy An_scruduain data sources.

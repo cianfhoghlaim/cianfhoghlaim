@@ -37,15 +37,21 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 from _shared.streams import Stream, get_stream, list_streams
 from agno.agent import Agent
 from agno.db.sqlite import SqliteDb
-from agno.models.anthropic import Claude
 from agno.models.openai import OpenAIChat
 from agno.os import AgentOS
 from agno.team import Team
 from agno.tools.duckduckgo import DuckDuckGoTools
 from agno.tools.newspaper4k import Newspaper4kTools
 from pydantic import BaseModel, Field
+
 from agents.api.agent_os.config import init_config
 from agents.api.agent_os.middleware import A2AAuthMiddleware, TinyAuthMiddleware
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+try:
+    from agno.models.google import Gemini
+except ImportError:
+    Gemini = None
 
 # Resolve default stream from CLI / env
 _DEFAULT_STREAM_ID = os.getenv("CROILAR_STREAM_ID", "music")
@@ -112,14 +118,36 @@ class ResearchResponse(BaseModel):
 # Agent Definitions
 # =============================================================================
 
-DEFAULT_MODEL = os.getenv("AGNO_DEFAULT_MODEL", "gpt-4o")
-CLAUDE_MODEL = os.getenv("AGNO_CLAUDE_MODEL", "claude-sonnet-4-20250514")
+DEFAULT_MODEL = os.getenv(
+    "AGNO_DEFAULT_MODEL",
+    MODEL_REGISTRY.resolve("text_llm", "default"),
+)
+STRONG_MODEL = os.getenv(
+    "AGNO_STRONG_MODEL",
+    MODEL_REGISTRY.resolve("text_llm", "strong"),
+)
+
+
+def _make_agent_os_model(model_id: str, *, strong: bool = False):
+    """Build an Agno 3.3.1 model routed via Gemini (`GEMINI_API_KEY`) or LiteLLM / Unsloth Gemma 4."""
+    gemini_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    if gemini_key and Gemini is not None:
+        return Gemini(
+            id="gemini-2.5-pro" if strong else "gemini-2.5-flash",
+            api_key=gemini_key,
+        )
+    base_url = os.getenv(
+        "LITELLM_BASE_URL",
+        os.getenv("UNSLOTH_BASE_URL", "http://localhost:4000/v1"),
+    )
+    api_key = os.getenv("LITELLM_API_KEY", os.getenv("UNSLOTH_API_KEY", "sk-litellm"))
+    return OpenAIChat(id=model_id, base_url=base_url, api_key=api_key)
 
 
 # Web Research Agent
 web_researcher = Agent(
     name="Web Researcher",
-    model=OpenAIChat(id=DEFAULT_MODEL),
+    model=_make_agent_os_model(DEFAULT_MODEL, strong=False),
     role=(
         "Performs comprehensive web research using search and article extraction. "
         "Synthesizes information from multiple sources with proper citations."
@@ -141,7 +169,7 @@ web_researcher = Agent(
 # Analysis Agent
 analyst = Agent(
     name="Research Analyst",
-    model=Claude(id=CLAUDE_MODEL),
+    model=_make_agent_os_model(STRONG_MODEL, strong=True),
     role=(
         "Analyzes research findings and synthesizes coherent reports. "
         "Identifies patterns, contradictions, and insights across sources."
@@ -162,7 +190,7 @@ analyst = Agent(
 # Cross-Stream Integration Agent
 integrator = Agent(
     name="Cross-Stream Integrator",
-    model=OpenAIChat(id=DEFAULT_MODEL),
+    model=_make_agent_os_model(DEFAULT_MODEL, strong=False),
     role=(
         "Integrates research with data from other streams (oideachais, crypteolas, browser). "
         "Calls remote agents via A2A for domain-specific information."
@@ -185,7 +213,7 @@ integrator = Agent(
 # Research Team
 research_team = Team(
     name="Research Team",
-    model=OpenAIChat(id=DEFAULT_MODEL),
+    model=_make_agent_os_model(DEFAULT_MODEL, strong=False),
     members=[web_researcher, analyst, integrator],
     db=team_storage,
     description=(

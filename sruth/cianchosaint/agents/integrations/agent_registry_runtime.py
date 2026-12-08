@@ -55,14 +55,8 @@ except ImportError:  # pragma: no cover
 
 # Lazy import the fleet (avoids the eager-import cycle with `_factory`)
 def _get_fleet() -> tuple:
-    """Get the 18-agent cianchosaint fleet tuple.
-
-    Lazy because importing the fleet at module-load time triggers the
-    `agents.cianchosaint` package's `__init__.py` chain which builds the
-    factory + registry. Lazy-loading here keeps this module independent
-    of the package's import order.
-    """
-    from agents.cianchosaint import CIANCHOSAINT_AGENT_FLEET
+    """Get the 18-agent cianchosaint fleet tuple."""
+    from ..cianchosaint import CIANCHOSAINT_AGENT_FLEET
 
     return CIANCHOSAINT_AGENT_FLEET
 

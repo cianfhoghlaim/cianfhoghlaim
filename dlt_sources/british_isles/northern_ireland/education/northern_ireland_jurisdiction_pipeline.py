@@ -48,8 +48,8 @@ NORTHERN_IRELAND_CACHE_ROOT = Path(
     os.getenv("STEDDING_INGEST_QUEUE", "/stedding/ingest_queue")
 ) / "northern_ireland"
 
-# The 2 CCEA qualification levels
-NORTHERN_IRELAND_LEVELS: tuple[str, ...] = ("gcse", "a_level")
+# The 3 CCEA secondary stages (KS3 + GCSE/KS4 + GCE A-Level/KS5)
+NORTHERN_IRELAND_LEVELS: tuple[str, ...] = ("ks3", "gcse", "a_level")
 
 # The 1 NI awarding body
 NORTHERN_IRELAND_BOARD: str = "ccea"
@@ -82,7 +82,8 @@ class NorthernIrelandJurisdictionPipeline(JurisdictionPipelineBase):
         )
 
         for row in subjects:
-            yield self.subject_to_row(row, self.STAGE)
+            row_stage = getattr(row, "stage", None) or getattr(row, "qualification_level", None) or self.STAGE
+            yield self.subject_to_row(row, row_stage)
 
 
 northern_ireland_jurisdiction_pipeline = NorthernIrelandJurisdictionPipeline("northern_ireland")

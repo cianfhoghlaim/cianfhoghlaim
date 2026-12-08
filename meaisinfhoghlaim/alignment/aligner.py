@@ -18,7 +18,10 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+try:
+    from sentence_transformers import SentenceTransformer
+except ImportError:
+    SentenceTransformer = None  # type: ignore[assignment,misc]
 
 
 class AlignmentMethod(StrEnum):

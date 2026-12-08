@@ -171,11 +171,6 @@ class CelticIngestionComponent(Component, Resolvable):
     def _build_default_defs(self, context: ComponentLoadContext) -> dg.Definitions:
         """The non-state-backed path: emit a single @asset with the
         canonical 5-layer group_name."""
-        from dlt_sources.common.destinations_cianfhoghlaim import (
-            get_dlt_destination,
-        )
-        from dlt_sources.common.safety import safe_dlt_run
-
         pipeline_name = f"sf_{self.source_id.replace('.', '_')}"
         dataset_name = self.source_id.replace(".", "_").replace("-", "_")
         group_name = f"1_ingestion_{self.domain}_{self.nation}"
@@ -190,9 +185,11 @@ class CelticIngestionComponent(Component, Resolvable):
             tags={t: "" for t in self.tags},
         )
         def _dlt_asset(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
+            from dlt_sources.destinations.ducklake import get_ducklake_destination
+
             os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
             dlt = __import__("dlt")
-            destination = get_dlt_destination()
+            destination = get_ducklake_destination()
             pipeline = dlt.pipeline(
                 pipeline_name=pipeline_name,
                 destination=destination,
@@ -200,7 +197,12 @@ class CelticIngestionComponent(Component, Resolvable):
                 dev_mode=False,
             )
             source_obj = self._resolve_dlt_source_callable()()
-            load_info = safe_dlt_run(pipeline, source_obj)
+            try:
+                from dlt_sources.common.safety import safe_dlt_run
+
+                load_info = safe_dlt_run(pipeline, source_obj)
+            except ImportError:
+                load_info = pipeline.run(source_obj)
             result_metadata: dict[str, Any] = {
                 "source_id": self.source_id,
                 "dataset_name": dataset_name,

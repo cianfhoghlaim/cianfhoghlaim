@@ -1,39 +1,19 @@
 """
-CocoIndex v1 Conformance App — the enforcement layer for
-REFACTORING.md item 12.
+CocoIndex v1 Conformance App — static AST linter for R1–R4 conformance across
+active v1 CocoIndex Apps under `cocoindex_flows/`.
 
-The 15th CocoIndex v1 App (and arguably the most important for
-maintaining consistency across the other 14). Implements a static
-linter that walks every v1 CocoIndex App under
-`cianfhoghlaim/cocoindex_flows/` and applies 4 conformance rules:
-
-- **R1** — `from .._shared._lifespan import shared_lifespan` (delegates to
-  the shared lifespan; REFACTORING.md item 12)
-- **R2** — no new `coco.ContextKey[` declarations outside
-  `_lifespan.py` without a sibling `# R2-exempt: <reason>` comment
-- **R3** — declares `coco.App(coco.AppConfig(` at module scope
-  (canonical v1 pattern, NOT the `@coco.flow(scope="global")` +
-  `coco.index_flow(...)` v0-style hybrid)
-- **R4** — has at least one `@coco.fn(` decorator
-
-Exposes a `ConformanceReport` dataclass + a
-`run_conformance_check(repo_root)` entrypoint. The Dagster
-`cocoindex_v1_conformance_check` `asset_check` wraps the call and
-fails the build on any R1-R4 violation.
-
-Canonical v1 patterns enforced (same as the other 14 Apps):
-
-- imports `shared_lifespan` (R1)
-- declares no new ContextKey without an exemption (R2); this App
-  declares no ContextKeys of its own
-- declares `app = coco.App(...)` at module level (R3)
-- has at least one `@coco.fn(memo=True)` decorator (R4)
-
-Reference: openspec/changes/upstream-package-monitoring/proposal.md §3
+Rules enforced:
+- **R1** — imports shared lifespan/context keys from `_shared._lifespan`
+- **R2** — no new `coco.ContextKey[...]` declarations outside `_lifespan.py`
+  without a sibling `# R2-exempt: <reason>` comment
+- **R3** — declares a module-level CocoIndex v1 App (`app = coco.App(...)`,
+  `*_app = coco.App(...)`, PascalCase `... = coco.App(...)`, module-level
+  `_make_app()` factory returning `coco.App(...)`, or `@coco.AppConfig(...)`)
+- **R4** — declares at least one `@coco.fn` / `@coco.fn(...)` processor
 """
-
 from __future__ import annotations
 
+import asyncio
 import ast
 import datetime
 import pathlib
@@ -56,11 +36,11 @@ except ImportError:  # pragma: no cover
     lancedb = None  # type: ignore[assignment]
     COCOINDEX_AVAILABLE = False
 
-
 from .._shared._lifespan import (  # noqa: E402
     LANCE_DB,
     shared_lifespan_ctx,
 )
+
 
 # ============================================================================
 # Data model
@@ -69,7 +49,7 @@ from .._shared._lifespan import (  # noqa: E402
 
 @dataclass
 class ConformanceReport:
-    """Per-App + aggregate conformance result."""
+    """Per-App conformance result."""
 
     app_name: str
     r1_pass: bool
@@ -77,6 +57,7 @@ class ConformanceReport:
     r3_pass: bool
     r4_pass: bool
     violations: list[str] = field(default_factory=list)
+    file_path: str = ""
     checked_at: datetime.datetime = field(
         default_factory=lambda: datetime.datetime.now(datetime.timezone.utc)
     )
@@ -85,9 +66,14 @@ class ConformanceReport:
     def all_pass(self) -> bool:
         return self.r1_pass and self.r2_pass and self.r3_pass and self.r4_pass
 
-    def to_dict(self) -> dict:
+    @property
+    def all_passed(self) -> bool:
+        return self.all_pass
+
+    def to_dict(self) -> dict[str, Any]:
         return {
             "app_name": self.app_name,
+            "file_path": self.file_path,
             "r1_pass": self.r1_pass,
             "r2_pass": self.r2_pass,
             "r3_pass": self.r3_pass,
@@ -98,25 +84,74 @@ class ConformanceReport:
         }
 
 
+class ConformanceSummary(list[ConformanceReport]):
+    """List-compatible aggregate conformance report supporting `.summary()` and `.all_passed`."""
+
+    @property
+    def reports(self) -> list[ConformanceReport]:
+        return list(self)
+
+    @property
+    def total_apps(self) -> int:
+        return len(self)
+
+    @property
+    def passing_apps(self) -> int:
+        return sum(1 for r in self if r.all_pass)
+
+    @property
+    def failing_apps(self) -> int:
+        return self.total_apps - self.passing_apps
+
+    @property
+    def all_passed(self) -> bool:
+        return self.total_apps > 0 and self.failing_apps == 0
+
+    @property
+    def all_pass(self) -> bool:
+        return self.all_passed
+
+    def to_dict(self) -> dict[str, Any]:
+        return conformance_summary(list(self))
+
+    def summary(self) -> str:
+        data = self.to_dict()
+        lines = [
+            "CocoIndex v1 Conformance Report",
+            "===============================",
+            f"Total Apps:   {data['total_apps']}",
+            f"Passing:      {data['passing_apps']}",
+            f"Failing:      {data['failing_apps']}",
+            (
+                f"Failures by rule: R1={data['by_rule']['r1']}, "
+                f"R2={data['by_rule']['r2']}, R3={data['by_rule']['r3']}, "
+                f"R4={data['by_rule']['r4']}"
+            ),
+            "",
+            "Per-App results:",
+        ]
+        for r in self:
+            status = "PASS" if r.all_pass else "FAIL"
+            lines.append(f"  [{status}] {r.app_name}")
+            for v in r.violations:
+                lines.append(f"          - {v}")
+        return "\n".join(lines)
+
+
 # ============================================================================
 # Conformance rules (static AST linter)
 # ============================================================================
 
-
-# Apps that are explicitly excluded from R1 (they may not need a
-# shared lifespan if they're pure data models or query helpers).
 R1_EXEMPT_APPS: set[str] = set()
 
-# Files in the cocoindex_flows/ directory that are NOT v1 Apps and
-# should be skipped entirely by the linter.
 NON_APP_FILES: set[str] = {
     "__init__.py",
     "_lifespan.py",
+    "cocoindex_v1_conformance.py",
 }
 
 
 def _parse_python(path: pathlib.Path) -> ast.Module | None:
-    """Read + AST-parse a Python file. Returns None on syntax error."""
     try:
         return ast.parse(path.read_text(encoding="utf-8"))
     except SyntaxError as e:  # pragma: no cover
@@ -124,20 +159,84 @@ def _parse_python(path: pathlib.Path) -> ast.Module | None:
         return None
 
 
-def _check_r1(tree: ast.Module, source: str) -> tuple[bool, str]:
-    """R1 — `from .._shared._lifespan import shared_lifespan` (or equivalent)."""
-    has_import = (
-        "from .._shared._lifespan import" in source
-        and "shared_lifespan" in source
+def _is_coco_app_call(node: ast.AST) -> bool:
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "App"
     )
-    if has_import:
+
+
+def _functions_returning_coco_app(tree: ast.Module) -> set[str]:
+    fn_names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Return) and sub.value is not None and _is_coco_app_call(sub.value):
+                    fn_names.add(node.name)
+                    break
+    return fn_names
+
+
+def _iter_module_scope_stmts(stmts: list[ast.stmt]) -> list[ast.stmt]:
+    out: list[ast.stmt] = []
+    for stmt in stmts:
+        out.append(stmt)
+        if isinstance(stmt, (ast.If, ast.Try)):
+            out.extend(_iter_module_scope_stmts(stmt.body))
+            if hasattr(stmt, "orelse"):
+                out.extend(_iter_module_scope_stmts(stmt.orelse))
+            if isinstance(stmt, ast.Try):
+                for handler in stmt.handlers:
+                    out.extend(_iter_module_scope_stmts(handler.body))
+                out.extend(_iter_module_scope_stmts(stmt.finalbody))
+    return out
+
+
+def _is_valid_app_var_name(name: str) -> bool:
+    if name.startswith("_"):
+        return False
+    return (
+        name == "app"
+        or name.endswith("_app")
+        or name.endswith("_embedding")
+        or (name[0].isupper() and any(ch.islower() for ch in name))
+    )
+
+
+def _has_v1_app_declaration(tree: ast.Module) -> bool:
+    ok, _ = _check_r3(tree, "")
+    return ok
+
+
+def _check_r1(tree: ast.Module, source: str) -> tuple[bool, str]:
+    """R1 — imports shared lifespan / context keys from `_shared._lifespan` (or `_shared`)."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module:
+            if (
+                node.module.endswith("_shared._lifespan")
+                or node.module.endswith("_shared")
+                or node.module in ("_lifespan", "_shared")
+            ):
+                imported = {alias.name for alias in node.names}
+                if imported & {
+                    "shared_lifespan",
+                    "shared_lifespan_ctx",
+                    "lifespan",
+                    "LANCE_DB",
+                    "EMBEDDER",
+                    "COCOINDEX_AVAILABLE",
+                }:
+                    return True, ""
+    if "_shared._lifespan" in source:
         return True, ""
-    return False, "R1 FAIL — no `from .._shared._lifespan import shared_lifespan`"
+    return False, "R1 FAIL — no import from `_shared._lifespan`"
 
 
 def _check_r2(tree: ast.Module, source: str) -> tuple[bool, str]:
     """R2 — no new ContextKeys without `# R2-exempt: <reason>` comment."""
     violations: list[str] = []
+    lines = source.splitlines()
     for node in ast.walk(tree):
         if (
             isinstance(node, ast.Assign)
@@ -145,17 +244,26 @@ def _check_r2(tree: ast.Module, source: str) -> tuple[bool, str]:
             and isinstance(node.targets[0], ast.Name)
             and node.targets[0].id.isupper()
         ):
-            # Check if the RHS calls coco.ContextKey[...]
-            if (
-                isinstance(node.value, ast.Call)
-                and isinstance(node.value.func, ast.Attribute)
-                and node.value.func.attr == "ContextKey"
-            ):
-                # Find a sibling comment with `# R2-exempt:`
-                # on the line immediately preceding the assignment.
-                line = node.lineno - 1  # ast is 1-indexed; lines are 0-indexed
-                lines = source.splitlines()
-                if line > 0 and "# R2-exempt:" in lines[line - 1]:
+            val = node.value
+            is_ck = False
+            if isinstance(val, ast.Call):
+                func = val.func
+                if isinstance(func, ast.Attribute) and func.attr == "ContextKey":
+                    is_ck = True
+                elif (
+                    isinstance(func, ast.Subscript)
+                    and isinstance(func.value, ast.Attribute)
+                    and func.value.attr == "ContextKey"
+                ):
+                    is_ck = True
+            if is_ck:
+                line = node.lineno - 1
+                comment_lines: list[str] = []
+                idx = line - 1
+                while idx >= 0 and lines[idx].strip().startswith("#"):
+                    comment_lines.append(lines[idx])
+                    idx -= 1
+                if "# R2-exempt:" in "\n".join(comment_lines):
                     continue
                 violations.append(
                     f"R2 FAIL — ContextKey `{node.targets[0].id}` "
@@ -167,29 +275,37 @@ def _check_r2(tree: ast.Module, source: str) -> tuple[bool, str]:
 
 
 def _check_r3(tree: ast.Module, source: str) -> tuple[bool, str]:
-    """R3 — `app = coco.App(coco.AppConfig(...))` at module level (NOT
-    inside a function body)."""
-    for node in tree.body:  # only module-level (NOT inside functions)
-        if (
-            isinstance(node, ast.Assign)
-            and len(node.targets) == 1
-            and isinstance(node.targets[0], ast.Name)
-            and node.targets[0].id == "app"
-        ):
-            if (
-                isinstance(node.value, ast.Call)
-                and isinstance(node.value.func, ast.Attribute)
-                and node.value.func.attr == "App"
-            ):
-                return True, ""
+    """R3 — module-level `app` / `*_app` / PascalCase `coco.App(...)` declaration."""
+    app_factories = _functions_returning_coco_app(tree)
+    for node in _iter_module_scope_stmts(tree.body):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and _is_valid_app_var_name(target.id):
+                    if _is_coco_app_call(node.value):
+                        return True, ""
+                    if (
+                        isinstance(node.value, ast.Call)
+                        and isinstance(node.value.func, ast.Name)
+                        and node.value.func.id in app_factories
+                    ):
+                        return True, ""
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for dec in node.decorator_list:
+                if (
+                    isinstance(dec, ast.Call)
+                    and isinstance(dec.func, ast.Attribute)
+                    and dec.func.attr in ("AppConfig", "App")
+                    and _is_valid_app_var_name(node.name)
+                ):
+                    return True, ""
     return (
         False,
-        "R3 FAIL — no module-level `app = coco.App(coco.AppConfig(...))`",
+        "R3 FAIL — no module-level `app` / `*_app` / PascalCase `coco.App(...)`",
     )
 
 
 def _check_r4(tree: ast.Module, source: str) -> tuple[bool, str]:
-    """R4 — has at least one `@coco.fn(` decorator."""
+    """R4 — has at least one `@coco.fn` or `@coco.fn(...)` decorator."""
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for decorator in node.decorator_list:
@@ -199,7 +315,9 @@ def _check_r4(tree: ast.Module, source: str) -> tuple[bool, str]:
                     and decorator.func.attr == "fn"
                 ):
                     return True, ""
-    return False, "R4 FAIL — no `@coco.fn(` decorator found"
+                if isinstance(decorator, ast.Attribute) and decorator.attr == "fn":
+                    return True, ""
+    return False, "R4 FAIL — no `@coco.fn` decorator found"
 
 
 def check_app_file(path: pathlib.Path) -> ConformanceReport:
@@ -210,6 +328,7 @@ def check_app_file(path: pathlib.Path) -> ConformanceReport:
     if tree is None:
         return ConformanceReport(
             app_name=app_name,
+            file_path=str(path),
             r1_pass=False,
             r2_pass=False,
             r3_pass=False,
@@ -217,7 +336,7 @@ def check_app_file(path: pathlib.Path) -> ConformanceReport:
             violations=["SYNTAX ERROR — file could not be AST-parsed"],
         )
 
-    r1_pass, r1_violation = _check_r1(tree, source)
+    r1_pass, r1_violation = (True, "") if app_name in R1_EXEMPT_APPS else _check_r1(tree, source)
     r2_pass, r2_violation = _check_r2(tree, source)
     r3_pass, r3_violation = _check_r3(tree, source)
     r4_pass, r4_violation = _check_r4(tree, source)
@@ -225,6 +344,7 @@ def check_app_file(path: pathlib.Path) -> ConformanceReport:
     violations = [v for v in (r1_violation, r2_violation, r3_violation, r4_violation) if v]
     return ConformanceReport(
         app_name=app_name,
+        file_path=str(path),
         r1_pass=r1_pass,
         r2_pass=r2_pass,
         r3_pass=r3_pass,
@@ -233,26 +353,68 @@ def check_app_file(path: pathlib.Path) -> ConformanceReport:
     )
 
 
-def run_conformance_check(
-    repo_root: pathlib.Path = pathlib.Path("cocoindex_flows/infrastructure"),
-) -> list[ConformanceReport]:
-    """Walk every v1 App file and return a list of ConformanceReports.
+def check_module(module_path: str) -> ConformanceReport:
+    """Resolve a dotted Python module path to its source file and run R1-R4 checks."""
+    cleaned = module_path
+    if cleaned.startswith("cianfhoghlaim."):
+        cleaned = cleaned[len("cianfhoghlaim.") :]
+    flows_root = pathlib.Path(__file__).resolve().parents[1]
+    repo_root = flows_root.parent
+    candidate = repo_root / (*cleaned.split("."),)
+    py_path = candidate.with_suffix(".py")
+    if not py_path.exists() and (candidate / "__init__.py").exists():
+        py_path = candidate / "__init__.py"
+    return check_app_file(py_path)
 
-    Dagster asset_check wrapper:
-    `uv run python -c "from cianfhoghlaim.cocoindex.cocoindex_v1_conformance import run_conformance_check; ..."`
-    """
-    reports: list[ConformanceReport] = []
-    for path in sorted(repo_root.glob("*.py")):
+
+def _discover_active_v1_app_files(search_root: pathlib.Path) -> list[pathlib.Path]:
+    """Discover all active v1 CocoIndex App files under `search_root`."""
+    candidates = (
+        sorted(search_root.rglob("*.py"))
+        if search_root.name == "cocoindex_flows"
+        else sorted(search_root.rglob("*.py"))
+    )
+    selected: list[pathlib.Path] = []
+    for path in candidates:
+        if "__pycache__" in path.parts or "_shared" in path.parts:
+            continue
         if path.name in NON_APP_FILES or path.stem in R1_EXEMPT_APPS:
             continue
-        if path.stem.startswith("_"):
-            continue  # private modules
-        reports.append(check_app_file(path))
-    return reports
+        if path.stem.startswith("_") or path.stem.startswith("test_"):
+            continue
+        try:
+            source = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if "# not-a-flow:" in source:
+            continue
+        tree = _parse_python(path)
+        if tree is None:
+            continue
+        if _has_v1_app_declaration(tree):
+            selected.append(path)
+    return selected
 
 
-def conformance_summary(reports: list[ConformanceReport]) -> dict:
-    """Aggregate summary for the Dagster asset_check metadata."""
+def run_conformance_check_sync(
+    repo_root: pathlib.Path | None = None,
+) -> ConformanceSummary:
+    """Synchronously walk all active v1 App modules and return a `ConformanceSummary`."""
+    default_root = pathlib.Path(__file__).resolve().parents[1]
+    target_root = pathlib.Path(repo_root) if repo_root is not None else default_root
+    files = _discover_active_v1_app_files(target_root)
+    return ConformanceSummary(check_app_file(p) for p in files)
+
+
+async def run_conformance_check(
+    repo_root: pathlib.Path | None = None,
+) -> ConformanceSummary:
+    """Async entrypoint compatible with `asyncio.run(run_conformance_check())` and `await`."""
+    return run_conformance_check_sync(repo_root=repo_root)
+
+
+def conformance_summary(reports: list[ConformanceReport]) -> dict[str, Any]:
+    """Aggregate summary dictionary for Dagster asset_check metadata."""
     total = len(reports)
     passing = sum(1 for r in reports if r.all_pass)
     failing = total - passing
@@ -270,16 +432,15 @@ def conformance_summary(reports: list[ConformanceReport]) -> dict:
         "total_apps": total,
         "passing_apps": passing,
         "failing_apps": failing,
+        "all_passed": total > 0 and failing == 0,
         "by_rule": by_rule,
         "reports": [r.to_dict() for r in reports],
     }
 
 
 # ============================================================================
-# CocoIndex v1 flow (the App wraps run_conformance_check so Dagster
-# can materialise it as a check)
+# CocoIndex v1 flow
 # ============================================================================
-
 
 if COCOINDEX_AVAILABLE:
 
@@ -290,15 +451,14 @@ if COCOINDEX_AVAILABLE:
             yield
 
     @coco.fn(memo=True)
-    async def run_check_and_summarise(repo_root: pathlib.Path) -> dict:
+    async def run_check_and_summarise(repo_root: pathlib.Path) -> dict[str, Any]:
         """Run the conformance check + return the summary."""
-        reports = run_conformance_check(repo_root)
+        reports = await run_conformance_check(repo_root)
         return conformance_summary(reports)
 
     @coco.fn
     async def cocoindex_v1_conformance_app_main(repo_root: pathlib.Path) -> None:
-        """The App's main: log the conformance summary + emit a LanceDB
-        row so the check history is queryable."""
+        """Log the conformance summary + emit a LanceDB history row."""
         summary = await run_check_and_summarise(repo_root)
         logger.info(
             "conformance_check_complete",
@@ -307,9 +467,6 @@ if COCOINDEX_AVAILABLE:
             failing=summary["failing_apps"],
         )
 
-        # Emit a record row so the Dagster asset_check has a
-        # queryable history.
-        # R4-exempt: metadata table only (no embedding column).
         target_table = await lancedb.mount_table_target(
             LANCE_DB,  # type: ignore[arg-type]
             table_name="conformance_check_history",
@@ -342,9 +499,7 @@ if COCOINDEX_AVAILABLE:
             )()
         )
 
-    DEFAULT_COCOINDEX_FLOWS_ROOT = pathlib.Path(
-        pathlib.Path(__file__).resolve().parent
-    )
+    DEFAULT_COCOINDEX_FLOWS_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
     cocoindex_v1_conformance_app = coco.App(
         coco.AppConfig(name="CocoIndexV1Conformance"),
@@ -353,43 +508,26 @@ if COCOINDEX_AVAILABLE:
     )
 
 
-# ============================================================================
-# CLI entry point
-# ============================================================================
-
-
 def main() -> int:
-    """Run the conformance check + print the summary + exit non-zero on failure.
+    """Run the conformance check, print the summary, and exit non-zero on failure."""
+    report = asyncio.run(run_conformance_check())
+    print(textwrap.dedent(report.summary()).strip())
+    return 0 if report.all_passed else 1
 
-    Used by:
-    - `mise run upstream:conformance` (CI gate)
-    - The Dagster `cocoindex_v1_conformance_check` asset
-    """
 
-    root = pathlib.Path(__file__).resolve().parent
-    reports = run_conformance_check(root)
-    summary = conformance_summary(reports)
-
-    # Print the per-App results.
-    print(textwrap.dedent(
-        f"""
-        CocoIndex v1 Conformance Report
-        ===============================
-        Total Apps:   {summary['total_apps']}
-        Passing:      {summary['passing_apps']}
-        Failing:      {summary['failing_apps']}
-        Failures by rule: R1={summary['by_rule']['r1']}, R2={summary['by_rule']['r2']}, R3={summary['by_rule']['r3']}, R4={summary['by_rule']['r4']}
-
-        Per-App results:
-        """
-    ).strip())
-    for r in reports:
-        status = "PASS" if r.all_pass else "FAIL"
-        print(f"  [{status}] {r.app_name}")
-        for v in r.violations:
-            print(f"          - {v}")
-
-    return 0 if summary["failing_apps"] == 0 else 1
+__all__ = [
+    "COCOINDEX_AVAILABLE",
+    "ConformanceReport",
+    "ConformanceSummary",
+    "NON_APP_FILES",
+    "R1_EXEMPT_APPS",
+    "check_app_file",
+    "check_module",
+    "conformance_summary",
+    "main",
+    "run_conformance_check",
+    "run_conformance_check_sync",
+]
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -1,7 +1,7 @@
 """OCR sub-package (back-compat shim home).
 
 The OCR sub-package houses the BIEP v2 4-path ensemble
-(``baml + unstract + qwen3_vl + gemma4``) plus the back-compat
+(``baml + unstract + gemma4_vision + gemma4``) plus the back-compat
 shims for ``meaisinfhoghlaim.ocr.models``. The canonical home for
 the OCR/VLM model registry is the **outer**
 ``meaisinfhoghlaim.models`` package; this nested ``ocr/`` package

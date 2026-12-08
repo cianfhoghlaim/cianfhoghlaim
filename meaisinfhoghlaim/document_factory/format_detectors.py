@@ -72,6 +72,25 @@ class FormatDetector:
             r"Total Marks?:\s*\d+",
             r"Answer (?:all|any) \d+ questions?",
         ],
+        DocumentSource.CCEA: [
+            r"ccea\.org\.uk",
+            r"\bCCEA\b",
+            r"Council for the Curriculum,\s*Examinations and Assessment",
+            r"CCEA GCSE",
+            r"CCEA GCE",
+            r"(?:GCSE|GCE)\s+(?:English Language|English Literature|Specification)",
+            r"Northern Ireland Curriculum",
+            r"Key Stage [34]",
+            r"Area of Learning:\s*Language and Literacy",
+            r"Specimen Assessment Materials",
+        ],
+        DocumentSource.DENI: [
+            r"education-ni\.gov\.uk",
+            r"etini\.gov\.uk",
+            r"Department of Education\s*\(?(?:Northern Ireland|NI)\)?",
+            r"Education and Training Inspectorate",
+            r"DE Circular\s+\d{4}/\d+",
+        ],
         DocumentSource.CIRCULAR: [
             r"Circular\s+\d+/\d+",
             r"Department of Education",
@@ -105,6 +124,9 @@ class FormatDetector:
         r"curriculumonline\.ie": DocumentSource.NCCA,
         r"ncca\.ie": DocumentSource.NCCA,
         r"examinations\.ie": DocumentSource.SEC,
+        r"ccea\.org\.uk": DocumentSource.CCEA,
+        r"education-ni\.gov\.uk": DocumentSource.DENI,
+        r"etini\.gov\.uk": DocumentSource.DENI,
         r"gov\.ie/(?:en/)?(?:circular|publication)": DocumentSource.CIRCULAR,
         r"gov\.ie/education": DocumentSource.CIRCULAR,
         r"education\.ie": DocumentSource.CIRCULAR,
@@ -113,6 +135,10 @@ class FormatDetector:
     # Filename-based detection
     FILENAME_PATTERNS: dict[str, DocumentSource] = {
         r"specification": DocumentSource.NCCA,
+        r"ccea": DocumentSource.CCEA,
+        r"gcse": DocumentSource.CCEA,
+        r"gce": DocumentSource.CCEA,
+        r"deni": DocumentSource.DENI,
         r"syllabus": DocumentSource.NCCA,
         r"marking.?scheme": DocumentSource.SEC,
         r"exam.?paper": DocumentSource.SEC,
@@ -125,7 +151,12 @@ class FormatDetector:
     SUBJECT_PATTERNS: list[tuple[str, str]] = [
         # Irish patterns
         (r"(?:Mathematics|Mata(?:maitic)?)", "Mathematics"),
+        (r"English\s+Literature", "English Literature"),
+        (r"English\s+Language", "English Language"),
+        (r"Language\s+and\s+Literacy", "Language and Literacy"),
         (r"(?:English|Béarla)", "English"),
+        (r"(?:Digital\s+Technology|Computer\s+Science|Ríomheolaíocht)", "Computer Science"),
+        (r"(?:Further\s+Mathematics|Applied\s+Mathematics)", "Applied Mathematics"),
         (r"(?:Irish|Gaeilge)", "Irish"),
         (r"(?:History|Stair)", "History"),
         (r"(?:Geography|Tíreolaíocht)", "Geography"),
@@ -146,6 +177,10 @@ class FormatDetector:
     # Level extraction patterns
     LEVEL_PATTERNS: dict[str, str] = {
         r"Junior\s+(?:Cycle|Certificate|Cert)": "junior",
+        r"Transition\s+Year|\bTY\b": "transition_year",
+        r"Key\s+Stage\s+3|\bKS3\b": "ks3",
+        r"\bGCSE\b|Key\s+Stage\s+4|\bKS4\b": "gcse",
+        r"\bGCE\b|\bA[\s-]?Level\b|\bAS[\s-]?Level\b|Key\s+Stage\s+5|\bKS5\b": "a_level",
         r"Senior\s+(?:Cycle|Certificate)": "senior",
         r"Leaving\s+Cert(?:ificate)?": "senior",
         r"Primary": "primary",
@@ -344,6 +379,7 @@ def detect_format(file_path: Path) -> DocumentFormat:
 
     format_map = {
         ".pdf": DocumentFormat.PDF,
+        ".epub": DocumentFormat.EPUB,
         ".html": DocumentFormat.HTML,
         ".htm": DocumentFormat.HTML,
         ".docx": DocumentFormat.DOCX,

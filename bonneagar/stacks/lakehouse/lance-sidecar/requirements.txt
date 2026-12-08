@@ -19,7 +19,7 @@
 lance-namespace>=0.11.1
 lance-namespace-urllib3-client>=0.11.1
 lance-namespace-impls[iceberg]>=0.4.1
-pylance>=7.0.0
+pylance>=2.0.0
 pyarrow>=15.0.0
 
 # HTTP client (used internally by lance-namespace-urllib3-client)

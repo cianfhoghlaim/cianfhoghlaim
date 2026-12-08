@@ -1,49 +1,77 @@
 /**
- * CianfhoghlaimOS — the unified app shell for the consolidated
- * cianfhoghlaim-nua web app.
- *
- * Per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change.
- * Combines the 5 previous app shells (oideachais Header/Sidebar +
- * cianfhoghlaimOS + croilar Header + tuatha MMO shell + admin
- * dashboard sidebar) into one.
+ * CianfhoghlaimOS — unified app shell for the consolidated cianfhoghlaim-nua web app.
+ * Connects all 6 audience tabs (Student, Educator, Researcher, Author, MMO, Admin)
+ * with TanStack Router navigation and the 8-subnation StageOverview bar.
  */
 
+import {
+  DEFAULT_BRITISH_ISLES_STAGES,
+  StageOverview,
+} from "@cianfhoghlaim/a2ui";
+import { Link, useRouterState } from "@tanstack/react-router";
 import * as React from "react";
 
-import { StageOverview, DEFAULT_BRITISH_ISLES_STAGES } from "@cianfhoghlaim/a2ui";
+import { useA2UICatalog } from "../copilot/CopilotKitProvider";
+
+export type AudienceGroup =
+  | "student"
+  | "educator"
+  | "researcher"
+  | "author"
+  | "mmo"
+  | "admin";
 
 export interface CianfhoghlaimOSProps {
   children: React.ReactNode;
-  activeRouteGroup?: "student" | "educator" | "researcher" | "author" | "mmo" | "admin";
-  onSelectRouteGroup?: (group: "student" | "educator" | "researcher" | "author" | "mmo" | "admin") => void;
+  activeRouteGroup?: AudienceGroup;
+  onSelectRouteGroup?: (group: AudienceGroup) => void;
 }
 
-const ROUTE_GROUP_LABELS: Record<string, string> = {
-  student: "Student",
-  educator: "Educator",
-  researcher: "Researcher",
-  author: "Author",
-  mmo: "MMO",
-  admin: "Admin",
-};
+const AUDIENCE_TABS: ReadonlyArray<{
+  group: AudienceGroup;
+  label: string;
+  to: string;
+}> = [
+  { group: "student", label: "Student", to: "/" },
+  { group: "educator", label: "Educator", to: "/educator" },
+  { group: "researcher", label: "Researcher", to: "/researcher" },
+  { group: "author", label: "Author", to: "/author" },
+  { group: "mmo", label: "MMO", to: "/mmo" },
+  { group: "admin", label: "Admin", to: "/admin" },
+];
+
+function inferAudienceFromPathname(pathname: string): AudienceGroup {
+  if (pathname.startsWith("/educator")) return "educator";
+  if (pathname.startsWith("/researcher")) return "researcher";
+  if (pathname.startsWith("/author")) return "author";
+  if (pathname.startsWith("/mmo")) return "mmo";
+  if (pathname.startsWith("/admin")) return "admin";
+  return "student";
+}
 
 export function CianfhoghlaimOS({
   children,
-  activeRouteGroup = "student",
+  activeRouteGroup,
   onSelectRouteGroup,
 }: CianfhoghlaimOSProps): React.ReactElement {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const catalog = useA2UICatalog();
+  const [selectedStage, setSelectedStage] = React.useState<string>("ie-lc");
+  const resolvedActive =
+    activeRouteGroup ?? inferAudienceFromPathname(pathname);
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
-      <header
-        className="border-b border-slate-200 bg-white px-6 py-3 shadow-sm"
-        role="banner"
-      >
+      <header className="border-b border-slate-200 bg-white px-6 py-3 shadow-sm">
         <div className="mx-auto flex max-w-7xl items-baseline justify-between gap-4">
           <h1 className="text-xl font-bold text-slate-900">
             cianfhoghlaim-nua
           </h1>
           <span className="text-xs text-slate-500">
-            consolidated platform · v6 era · 2026-09-01
+            TanStack Start 1.0 · AG-UI 1.0 · {catalog.components.length} A2UI
+            surfaces
           </span>
         </div>
       </header>
@@ -53,43 +81,46 @@ export function CianfhoghlaimOS({
         aria-label="Audience route groups"
       >
         <ol className="mx-auto flex max-w-7xl flex-wrap gap-2">
-          {(Object.keys(ROUTE_GROUP_LABELS) as Array<keyof typeof ROUTE_GROUP_LABELS>).map(
-            (group) => (
-              <li key={group}>
-                <button
-                  type="button"
-                  onClick={onSelectRouteGroup ? () => onSelectRouteGroup(group) : undefined}
-                  aria-pressed={group === activeRouteGroup}
+          {AUDIENCE_TABS.map((tab) => {
+            const isActive = tab.group === resolvedActive;
+            return (
+              <li key={tab.group}>
+                <Link
+                  to={tab.to}
+                  onClick={
+                    onSelectRouteGroup
+                      ? () => onSelectRouteGroup(tab.group)
+                      : undefined
+                  }
+                  aria-current={isActive ? "page" : undefined}
                   className={
-                    "rounded-md border px-3 py-1.5 text-sm transition " +
-                    (group === activeRouteGroup
+                    "inline-block rounded-md border px-3 py-1.5 text-sm transition " +
+                    (isActive
                       ? "border-indigo-500 bg-indigo-50 font-medium text-indigo-700"
                       : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50")
                   }
                 >
-                  {ROUTE_GROUP_LABELS[group]}
-                </button>
+                  {tab.label}
+                </Link>
               </li>
-            ),
-          )}
+            );
+          })}
         </ol>
       </nav>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6" role="main">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
         <StageOverview
           stages={DEFAULT_BRITISH_ISLES_STAGES}
-          selectedStage="leaving_cert"
+          selectedStage={selectedStage}
+          onSelectStage={setSelectedStage}
         />
         <div className="mt-6">{children}</div>
       </main>
 
-      <footer
-        className="border-t border-slate-200 bg-white px-6 py-3 text-xs text-slate-500"
-        role="contentinfo"
-      >
+      <footer className="border-t border-slate-200 bg-white px-6 py-3 text-xs text-slate-500">
         <div className="mx-auto max-w-7xl">
-          Cianfhoghlaim v6 era · Phase 3 web consolidation · A2UI v0.9
-          catalog mounted via <code>@cianfhoghlaim/a2ui/createCatalog()</code>
+          Cianfhoghlaim v6 · A2UI catalog v{catalog.version} mounted via{" "}
+          <code>A2UICatalogContext</code> · 8 British Isles jurisdictions
         </div>
       </footer>
     </div>

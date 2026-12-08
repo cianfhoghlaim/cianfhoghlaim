@@ -2633,6 +2633,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GetSubjectList", llm_response=llm_response, mode="request")
         return typing.cast(typing.List["types.Subject"], __result__)
 
+    def IdentifyAndStudyComicCapture(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.ComicCaptureStudyRecord:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyAndStudyComicCapture", llm_response=llm_response, mode="request")
+        return typing.cast(types.ComicCaptureStudyRecord, __result__)
+
     def IdentifyMorphologicalClass(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> str:
@@ -5562,6 +5568,12 @@ class LlmStreamParser:
     ) -> typing.List["stream_types.Subject"]:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GetSubjectList", llm_response=llm_response, mode="stream")
         return typing.cast(typing.List["stream_types.Subject"], __result__)
+
+    def IdentifyAndStudyComicCapture(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.ComicCaptureStudyRecord:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="IdentifyAndStudyComicCapture", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.ComicCaptureStudyRecord, __result__)
 
     def IdentifyMorphologicalClass(
         self, llm_response: str, baml_options: BamlCallOptions = {},

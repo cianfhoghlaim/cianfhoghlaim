@@ -12,7 +12,7 @@
 // or fonts.
 
 import * as React from "react";
-import { cn } from "../../../packages/ui/src/utils";
+import { cn } from "../../lib/utils";
 
 export interface PdfAssetRef {
   /** R2 key (e.g. "oideachais/leaving_cert/mathematics/en/2024/Q1.pdf") */

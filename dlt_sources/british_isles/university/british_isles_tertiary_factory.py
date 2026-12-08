@@ -33,6 +33,8 @@ import dlt
 import structlog
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 logger = structlog.get_logger(__name__)
 
 
@@ -217,24 +219,17 @@ def _bitertiary_exam_papers() -> Iterator[dict[str, Any]]:
 # --------------------------------------------------------------------------- #
 
 
-def bitertiary_universities_factory(config: BITertiaryDeepExtractionConfig):
-    """Build the 5-6 resource DLT source for any British Isles university.
-
-    5 resources always emitted:
-      - `course_pages`
-      - `module_pages`
-      - `programme_pages`
-      - `handbook_pdfs`
-      - `official_documents` (the audit-discovered UoG/NUI/SU doc surface)
-
-    Optional 6th resource (`exam_papers`) emitted only when
-    `sso_required=True`. Off-by-default; CI runs only see 5
-    resources.
-    """
+def bitertiary_universities_factory(
+    config: BITertiaryDeepExtractionConfig,
+    *,
+    destination: DestinationChoice = "local",
+):
+    """Build the 5-6 resource DLT source for any British Isles university."""
     safe_id = config.university_id.replace("-", "_")
 
     @dlt.source(name=f"bitertiary_{safe_id}")
-    def _source():
+    def _source(destination: DestinationChoice = destination):
+        get_destination(destination)
         yield _bitertiary_course_pages
         yield _bitertiary_module_pages
         yield _bitertiary_programme_pages
@@ -246,8 +241,7 @@ def bitertiary_universities_factory(config: BITertiaryDeepExtractionConfig):
     return _source
 
 
-@dlt.source(name="bi_bitertiary_qub", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def bitertiary_qub_source():
+def bitertiary_qub_source(destination: DestinationChoice = "local"):
     """Queen's University Belfast — Northern Ireland."""
     return bitertiary_universities_factory(
         BITertiaryDeepExtractionConfig(
@@ -261,12 +255,12 @@ def bitertiary_qub_source():
             exam_papers_paths=["/exams/past-papers/"],
             sso_required=True,
             sso_secret_keys={"SSO_LOGIN": "QUB_SSO_STUDENT_ID"},
-        )
+        ),
+        destination=destination,
     )
 
 
-@dlt.source(name="bi_bitertiary_ulster", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def bitertiary_ulster_source():
+def bitertiary_ulster_source(destination: DestinationChoice = "local"):
     """Ulster University — Northern Ireland."""
     return bitertiary_universities_factory(
         BITertiaryDeepExtractionConfig(
@@ -278,7 +272,8 @@ def bitertiary_ulster_source():
             school_subdomain_paths=["/faculties/**"],
             official_docs_paths=["/about/", "/policies/"],
             sso_required=False,
-        )
+        ),
+        destination=destination,
     )
 
 

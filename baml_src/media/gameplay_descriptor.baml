@@ -95,8 +95,8 @@ class GameplayMediaDescriptor {
 }
 
 // Class D — Games (Hades + WoW + Golden Sun + Pokémon)
-// Default VLM: qwen3-vl-8b (resolved via MODEL_REGISTRY
-// family=ocr_vision, role=gameplay_descriptor). No
+// Default VLM: gemini-4-neon-aistudio -> gemma-4-26B-A4B (resolved via MODEL_REGISTRY
+// via MediaIntelPrimary). No
 // hardcoded model strings.
 
 function ExtractGameplayDescriptor(

@@ -122,7 +122,7 @@ def _build_embedding_text(row: RetroPatternRow) -> str:
     return " | ".join(p for p in parts if p)
 
 
-@coco.AppConfig(name="cianhoghlaim_media_retro_design_embedding")
+@coco.AppConfig(name="cianfhoghlaim_media_retro_design_embedding")
 @coco.fn
 def retro_design_app() -> None:
     """The canonical CocoIndex App for retro gameplay design patterns.

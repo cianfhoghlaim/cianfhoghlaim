@@ -90,6 +90,10 @@ from orchestration.components.kcg_cognify_component import (
 # the new names without breaking).
 
 # Wave 2 — vertical pipelines (2026-08-24-wave-2-orchestration-vertical-pipelines-v1)
+from orchestration.components.dlt_load_collection import (
+    CelticDltLoadCollectionComponent,
+    CelticDltLoadSpecModel,
+)
 from orchestration.components.pipeline_factory import (
     PipelineFactoryComponent,
 )
@@ -112,6 +116,8 @@ __all__ = [
     "BIEPSubjectComponent",
     "CelticAgentOpsComponent",
     "CelticAssetGenerationComponent",
+    "CelticDltLoadCollectionComponent",
+    "CelticDltLoadSpecModel",
     "CelticFederatedOcrComponent",
     "CelticIngestionComponent",
     "CelticMaterialsComponent",

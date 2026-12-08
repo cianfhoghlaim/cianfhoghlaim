@@ -16,6 +16,17 @@ export const api = {
     listBadgesByStudent: {
       _type: "query" as const,
     },
+    getBadgeById: {
+      _type: "query" as const,
+    },
+  },
+  anchor: {
+    getAnchorByDate: {
+      _type: "query" as const,
+    },
+    verifyBatch: {
+      _type: "query" as const,
+    },
   },
   emblem: {
     getEmblem: {

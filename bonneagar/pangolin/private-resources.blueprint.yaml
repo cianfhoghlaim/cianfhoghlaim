@@ -60,40 +60,44 @@
 
 private-resources:
   # ---------------------------------------------------------------------------
-  # OpenChamber — OpenCode web/desktop UI running on the workload host.
+  # Paseo — Self-hosted agent workspace & Antigravity ACP orchestrator (:6767)
   # ---------------------------------------------------------------------------
-  # Reached from the phone/laptop Pangolin (Olm) client at
-  # https://openchamber.cianfhoghlaim.ie. Newt terminates TLS on the alias
-  # address using a Pangolin-issued certificate, then proxies plain HTTP to
-  # the destination.
-  #
-  # destination `host.docker.internal` is deliberate: OpenChamber is the native
-  # macOS app bound to 127.0.0.1 only, and newt runs in Docker. OrbStack maps
-  # host.docker.internal to the macOS host loopback, so the app is reachable
-  # from the container WITHOUT binding 0.0.0.0 and exposing it on the LAN.
-  # On a Linux workload host where the service is a sibling container, use the
-  # container name instead. Verify before applying:
-  #   docker exec newt wget -qO- http://<destination>:<port>/ | head -c 100
-  #
-  # destination-port 57123 is OpenChamber's `desktopLocalPort`, persisted in
-  # ~/.config/openchamber/settings.json. It is stable across restarts but is
-  # NOT a documented contract — if it changes, this file must follow or the
-  # resource 502s.
-  openchamber:
-    name: OpenChamber
+  # Reached from the laptop/phone Pangolin client at
+  # https://paseo.cianfhoghlaim.ie. Drives Google Antigravity CLI (`/usr/local/bin/agy`)
+  # over `agy acp` (Agent Client Protocol) with Git worktree isolation.
+  # Bound to 127.0.0.1:6767 on the workload host (containerized or host-native
+  # `@getpaseo/cli@0.20.1` daemon) and reached via OrbStack `host.docker.internal`.
+  paseo:
+    name: Paseo
     mode: http
     scheme: http
     ssl: true
     sites:
-      # niceId of site "macbook" (siteId 6) — the MacBook workload host.
-      # NB: the site *named* "bunchloch" (siteId 8,
-      # well-worn-middle-east-blind-mole-rat) is a separate, dead registration.
-      # Despite "bunchloch" being the name used throughout these docs for this
-      # machine, it is NOT the site that serves it.
       - worried-upper-galilee-mountains-blind-mole-rat
     destination: host.docker.internal
-    destination-port: 57123
-    full-domain: openchamber.cianfhoghlaim.ie
+    destination-port: 6767
+    full-domain: paseo.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - cian.deacy@icloud.com
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # ADK Web Studio — Google DeepMind Agent Development Kit UI & API (:8020)
+  # ---------------------------------------------------------------------------
+  # Interactive multi-agent workflow studio (`adk web` / `adk api_server`)
+  # wired to Gemini 4, LiteLLM, local Unsloth Studio Gemma 4, and Langfuse/Logfire.
+  adk-web:
+    name: ADK Web Studio
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - worried-upper-galilee-mountains-blind-mole-rat
+    destination: host.docker.internal
+    destination-port: 8020
+    full-domain: adk.cianfhoghlaim.ie
     enabled: true
     users:
       - cian.deacy@icloud.com
@@ -109,7 +113,7 @@ private-resources:
   #
   # This one matters more than its size suggests: Locket sidecars resolve
   # secrets from Infisical, so while it is unreachable, stacks that depend on
-  # it start without secrets (hermes and openclaw are both in that state).
+  # it rely on LOCKET_FALLBACK_FILE until connectivity recovers.
   infisical:
     name: Infisical
     mode: http
@@ -129,7 +133,7 @@ private-resources:
   # ---------------------------------------------------------------------------
   # Unsloth Studio — local model server, first tier of the fallback chain.
   # ---------------------------------------------------------------------------
-  # Runs natively on the host (not a container), same pattern as OpenChamber.
+  # Runs natively on the host (not a container), same pattern as Paseo host-native mode.
   # UNAUTHENTICATED: anything reaching this can run inference and read loaded
   # models. Access control is the tunnel plus the grant below.
   unsloth:
@@ -244,29 +248,6 @@ private-resources:
     machines: []
 
   # ---------------------------------------------------------------------------
-  # OpenClaw — agent gateway (WebSocket RPC + HTTP API).
-  # ---------------------------------------------------------------------------
-  # The gateway MUST be started with `--bind lan` (set in the openclaw stack's
-  # sidecar.yaml command). Its default binds container loopback, which Docker
-  # cannot port-forward to — the port looks published on the host while every
-  # connection is refused, and this resource would 502.
-  openclaw:
-    name: OpenClaw Gateway
-    mode: http
-    scheme: http
-    ssl: true
-    sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
-    destination: host.docker.internal
-    destination-port: 18789
-    full-domain: openclaw.cianfhoghlaim.ie
-    enabled: true
-    users:
-      - cian.deacy@icloud.com
-    roles: []
-    machines: []
-
-  # ---------------------------------------------------------------------------
   # Mylar3 (powered by Issuarr) — automated comic acquisition & CBL wanted queue
   # ---------------------------------------------------------------------------
   mylar3:
@@ -322,15 +303,6 @@ private-resources:
       - cian.deacy@icloud.com
     roles: []
     machines: []
-
-  # ---------------------------------------------------------------------------
-  # NOT YET DECLARED: hermes
-  # ---------------------------------------------------------------------------
-  # hermes.cianfhoghlaim.ie -> host.docker.internal:9119 is the intended entry,
-  # but the container does not currently serve. Declaring a resource whose
-  # destination is dead produces exactly the silent failure this whole exercise
-  # was about, so it stays out until `curl 127.0.0.1:9119/api/health` returns
-  # 200. See stacks/hermes/README.md for the current state.
 
   # ---------------------------------------------------------------------------
   # TEMPLATE — copy, rename the key, and verify before applying.

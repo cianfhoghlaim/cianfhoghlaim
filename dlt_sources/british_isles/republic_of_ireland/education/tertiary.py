@@ -14,6 +14,8 @@ from pathlib import Path
 
 import dlt_sources
 
+from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 TERTIARY_CACHE_DIR = Path(os.getenv("STEDDING_INGEST_QUEUE", "/stedding/ingest_queue")) / "tertiary"
 
 
@@ -82,8 +84,9 @@ def application_timelines():
 
 
 @dlt.source(name="tertiary_courses")
-def tertiary_courses():
+def tertiary_courses(destination: DestinationChoice = "local"):
     """Tertiary DLT source — CAO + matriculation + QQI + Apprenticeships + timeline."""
+    get_destination(destination)
     yield cao_courses
     yield matriculation_rules
     yield qqi_fet_awards

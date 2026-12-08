@@ -9,7 +9,7 @@ jurisdiction pipeline run:
 2. `baml_codegen_gate` — `mise run baml:generate` exits 0
 3. `registry_seed_count` — ≥210 rows in
    `cianfhoghlaim.education._registry.subjects`
-4. `lance_namespace_ready` — the `cianhoghlaim` Lance namespace exists
+4. `lance_namespace_ready` — the `cianfhoghlaim` Lance namespace exists
    in Lakekeeper
 
 Per the 5-layer convention
@@ -247,7 +247,7 @@ def registry_seed_check(context, registry_seed_count: dict[str, Any]) -> AssetCh
 @asset(
     group_name=M0_FOUNDATION_GROUP,
     description=(
-        "Check that the `cianhoghlaim` Lance namespace exists in the Lakekeeper "
+        "Check that the `cianfhoghlaim` Lance namespace exists in the Lakekeeper "
         "Iceberg REST catalog. Asset check `lance_namespace_check` asserts the "
         "namespace is registered. "
         "Triggers weekly (Monday 06:00 UTC) per the BIEP v3 scheduling policy."
@@ -255,28 +255,28 @@ def registry_seed_check(context, registry_seed_count: dict[str, Any]) -> AssetCh
     automation_condition=make_weekly_smoke_test_automation(),
 )
 def lance_namespace_ready(context) -> dict[str, Any]:
-    """Check the `cianhoghlaim` Lance namespace exists in Lakekeeper."""
+    """Check the `cianfhoghlaim` Lance namespace exists in Lakekeeper."""
     catalog_uri = os.environ.get("LAKEKEEPER_URI", "http://localhost:8181")
     try:
         import httpx
 
         response = httpx.get(
-            f"{catalog_uri}/v1/namespaces/cianhoghlaim",
+            f"{catalog_uri}/v1/namespaces/cianfhoghlaim",
             timeout=10.0,
         )
         ok = response.status_code == 200
         return {
-            "namespace": "cianhoghlaim",
+            "namespace": "cianfhoghlaim",
             "status_code": response.status_code,
             "ok": ok,
         }
     except Exception as exc:  # noqa: BLE001
-        return {"namespace": "cianhoghlaim", "ok": False, "error": str(exc)}
+        return {"namespace": "cianfhoghlaim", "ok": False, "error": str(exc)}
 
 
 @asset_check(asset=lance_namespace_ready)
 def lance_namespace_check(context, lance_namespace_ready: dict[str, Any]) -> AssetCheckResult:
-    """Assert the `cianhoghlaim` Lance namespace exists in Lakekeeper."""
+    """Assert the `cianfhoghlaim` Lance namespace exists in Lakekeeper."""
     return AssetCheckResult(
         passed=lance_namespace_ready.get("ok", False),
         metadata={

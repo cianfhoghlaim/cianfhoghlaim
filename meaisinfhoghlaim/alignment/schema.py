@@ -53,10 +53,11 @@ class Stage(str, Enum):
 
     PRIMARY = "primary"
     JC = "jc"  # Junior Cycle (Ireland)
-    KS3 = "ks3"  # England (Key Stage 3)
-    GCSE = "gcse"  # England
+    TY = "transition_year"  # Transition Year (Ireland)
+    KS3 = "ks3"  # Northern Ireland & England (Key Stage 3)
+    GCSE = "gcse"  # Northern Ireland & England
     LC = "lc"  # Leaving Cert (Ireland)
-    A_LEVEL = "a_level"  # England
+    A_LEVEL = "a_level"  # Northern Ireland & England
     NAT_5 = "national_5"  # Scotland
     HIGHER = "higher"
     ADV_HIGHER = "advanced_higher"
@@ -346,6 +347,7 @@ class QualificationLevel(str, Enum):
 
     PRIMARY = "primary"
     JC = "jc"
+    TY = "transition_year"
     KS3 = "ks3"
     GCSE = "gcse"
     LC = "lc"

@@ -121,6 +121,37 @@ def load_republic_of_ireland_subjects() -> list[SubjectRegistryRow]:
                 )
             )
 
+    # 2b. Transition Year (Senior Cycle Year 4 — English-medium & bilingual Programme Statement + core modules)
+    ty_modules = [
+        ("programme_statement", "TY-PROG-2024", "Transition Year Programme Statement", "Ráiteas Chlár na hIdirbhliana", "https://ncca.ie/en/senior-cycle/programmes-and-key-skills/transition-year/"),
+        ("english", "TY-ENG", "Transition Year English (Literature, Media, Drama & Extended Writing)", "Béarla na hIdirbhliana", "https://curriculumonline.ie/senior-cycle/transition-year/"),
+        ("mathematics", "TY-MAT", "Transition Year Mathematics & Applied Problem Solving", "Matamaitic na hIdirbhliana", "https://curriculumonline.ie/senior-cycle/transition-year/"),
+        ("science_stem", "TY-STEM", "Transition Year STEM & Scientific Inquiry", "Eolaíocht & STEM na hIdirbhliana", "https://curriculumonline.ie/senior-cycle/transition-year/"),
+        ("digital_literacy_ai", "TY-DIG", "Transition Year Digital Literacy, Coding & Data", "Litearthacht Dhigiteach na hIdirbhliana", "https://curriculumonline.ie/senior-cycle/transition-year/"),
+        ("work_enterprise_civic", "TY-WORK", "Transition Year Work Experience, Enterprise & Civic Engagement", "Taithí Oibre & Fiontraíocht na hIdirbhliana", "https://curriculumonline.ie/senior-cycle/transition-year/"),
+    ]
+    for slug, code, name_en, name_ga, url in ty_modules:
+        rows.append(
+            SubjectRegistryRow(
+                jurisdiction="republic_of_ireland",
+                stage="transition_year",
+                subject_slug=slug,
+                board="none",
+                qualification_level="ty",
+                language="en",
+                display_name_en=name_en,
+                display_name_local=name_ga,
+                concept=f"TY_{slug.upper()}",
+                source_url=url,
+                ncca_spec_code=code,
+                baml_function="b.ExtractCurriculumSyllabus",
+                source="NCCA_OFFICIAL",
+                status="ACTIVE",
+                first_introduced="2024-09",
+                last_verified="2026-12-08",
+            )
+        )
+
     # 3. Senior Cycle / Leaving Certificate (Core + STEM + Humanities + Languages + Ukrainian 570, HL & OL, EN & GA)
     lc_subjects = [
         ("english", "LC002", "English", "Béarla"),

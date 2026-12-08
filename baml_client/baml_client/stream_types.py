@@ -23,7 +23,7 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (823)
+# Generated classes (827)
 # #########################################################################
 
 class ALevelAreaTopic(BaseModel):
@@ -1212,6 +1212,35 @@ class ColorInfo(BaseModel):
     name: typing.Optional[str] = Field(default=None, description='Common color name if applicable')
     percentage: typing.Optional[float] = Field(default=None, description='Percentage of image area')
 
+class ComicArtAndLayoutStudy(BaseModel):
+    page_format: typing.Optional[types.ComicPageFormat] = None
+    panel_count: typing.Optional[int] = Field(default=None, description='Number of distinct panels visible in the capture')
+    gutter_and_border_style: typing.Optional[str] = Field(default=None, description='e.g. \'wide horizontal cinematic letterbox gutters\', \'frameless bleed\', \'9-panel grid\'')
+    line_and_inking_style: typing.Optional[str] = Field(default=None, description='e.g. \'textured dry-brush ink, fine architectural cross-hatching, stark black spotting\'')
+    lighting_and_color_mood: typing.Optional[str] = Field(default=None, description='How colorist hues, temperature contrast, and value separation establish atmosphere')
+    palette: typing.Optional["PaletteSignature"] = None
+    visual_grammar: typing.Optional["MediaVisualGrammar"] = None
+
+class ComicCaptureStudyRecord(BaseModel):
+    capture_id: typing.Optional[str] = Field(default=None, description='Deterministic sha256[:16] of the source capture file')
+    reading_session_id: typing.Optional[str] = Field(default=None, description='Chronological reading-session cluster identifier')
+    attribution: typing.Optional["ComicSeriesAttribution"] = None
+    art_study: typing.Optional["ComicArtAndLayoutStudy"] = None
+    narrative_and_mythology_notes: typing.Optional[str] = Field(default=None, description='Story beat, mythological/historical motifs, and thematic commentary')
+    short_dialogue_quote: typing.Optional[str] = Field(default=None, description='Optional brief speech/caption excerpt (short fair-use citation only)')
+    comparative_lens: typing.Optional["ComparativeStudyLens"] = None
+    power_event: typing.Optional["PowerUseEvent"] = Field(default=None, description='Populated when supernatural, mutant, divine, or cosmic powers/VFX are depicted')
+    vfx_particle_notes: typing.Optional[str] = Field(default=None, description='Line, glow, and particle rendering notes for Tuatha ANAM VFX design')
+    tuatha_mmo_design_notes: typing.Optional[str] = Field(default=None, description='1-3 sentences on how art, palette, world-building, or power staging informs Tuatha MMO')
+    provenance: typing.Optional["MediaPowerProvenance"] = Field(default=None, description='ALWAYS shippable=false, derivation_class=\'description_only\'')
+
+class ComicCreatorCredits(BaseModel):
+    writer: typing.Optional[str] = Field(default=None, description='Credited or stylistically inferred writer, e.g. \'Jeff Lemire\', \'Jonathan Hickman\'')
+    penciler: typing.Optional[str] = Field(default=None, description='Credited or stylistically inferred penciler/artist, e.g. \'Greg Smallwood\', \'Pepe Larraz\'')
+    inker: typing.Optional[str] = Field(default=None, description='Credited or inferred inker (may match penciler)')
+    colorist: typing.Optional[str] = Field(default=None, description='Credited or stylistically inferred colorist, e.g. \'Jordie Bellaire\', \'Marte Gracia\'')
+    letterer: typing.Optional[str] = Field(default=None, description='Credited or inferred letterer, if identifiable')
+
 class ComicParticleFrame(BaseModel):
     issue_id: typing.Optional[str] = Field(default=None, description='e.g. \'absolute-superman-2024-001\'')
     page_number: typing.Optional[int] = None
@@ -1224,6 +1253,19 @@ class ComicParticleFrame(BaseModel):
     run_id: typing.Optional[str] = None
     frame_index: typing.Optional[int] = None
     captured_at: typing.Optional[str] = None
+
+class ComicSeriesAttribution(BaseModel):
+    series_title: typing.Optional[str] = Field(default=None, description='Canonical comic series title, e.g. \'Moon Knight\', \'House of X\'')
+    volume_start_year: typing.Optional[int] = Field(default=None, description='Volume start year, e.g. 2016, 2019')
+    issue_number_hint: typing.Optional[str] = Field(default=None, description='Estimated issue number or range, e.g. \'1\' or \'1-5\'')
+    story_arc: typing.Optional[str] = Field(default=None, description='Story arc or collected edition title, e.g. \'Lunatic\'')
+    publisher: typing.Optional[str] = Field(default=None, description='Publisher, e.g. \'Marvel Comics\', \'DC Comics\', \'Image Comics\'')
+    imprint: typing.Optional[str] = Field(default=None, description='Imprint if applicable, e.g. \'Vertigo\', \'Black Label\'')
+    characters_present: typing.List[str] = Field(description='Named characters, deities, or factions visible in the capture')
+    creators: typing.Optional["ComicCreatorCredits"] = None
+    confidence: typing.Optional[float] = Field(default=None, description='Attribution confidence from 0.0 to 1.0')
+    attribution_evidence: typing.Optional[str] = Field(default=None, description='Concrete costume, architecture, brushwork, palette, or caption clues supporting attribution')
+    catalog_search_queries: typing.List[str] = Field(description='2-4 deterministic search strings for Metron, ComicVine, and Codex lookup')
 
 class CommonIrishError(BaseModel):
     error_type: typing.Optional[types.IrishOCRErrorType] = Field(default=None, description='Type of error')
@@ -8089,7 +8131,7 @@ TopicExtraction: typing_extensions.TypeAlias = typing.Optional["LCTopicExtractio
 
 
 # #########################################################################
-# Model rebuilds (817)
+# Model rebuilds (821)
 # #########################################################################
 # Resolve string forward references now that every model above is defined so
 # class declaration order never breaks Pydantic construction (issue #793).
@@ -8224,7 +8266,11 @@ CitedUrl.model_rebuild()
 ClassifiedFolkloreRecord.model_rebuild()
 Coefficient.model_rebuild()
 ColorInfo.model_rebuild()
+ComicArtAndLayoutStudy.model_rebuild()
+ComicCaptureStudyRecord.model_rebuild()
+ComicCreatorCredits.model_rebuild()
 ComicParticleFrame.model_rebuild()
+ComicSeriesAttribution.model_rebuild()
 CommonIrishError.model_rebuild()
 ComparativeStudyLens.model_rebuild()
 CompetencyLink.model_rebuild()

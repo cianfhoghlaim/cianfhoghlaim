@@ -42,6 +42,7 @@ services:
     depends_on:
       locket:
         condition: service_healthy
+    environment:
       PANGOLIN_ENDPOINT: ${PANGOLIN_ENDPOINT:-https://pangolin.cianfhoghlaim.ie}
       OLM_ID_FILE: /run/secrets/locket/olm_id
       OLM_SECRET_FILE: /run/secrets/locket/olm_secret

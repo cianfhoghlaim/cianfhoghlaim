@@ -1,17 +1,16 @@
-"""
-Validate the v4 litellm/config/config.yaml structure.
+"""Validate bonneagar/stacks/litellm/config/config.yaml structure.
 
-Per the 2026-06-29 OCR/VLM registry change, the litellm config MUST
-have:
-- 24+ model_list entries
-- 9+ v4 aliases (vision, ocr, diagram, gaelic, irish, default, math, extract, embedding-bge-m3)
-- No references to v3 model names (qwen2.5-vl, gemma-3-vision, deepseek-ocr, uccix-13b)
-- Each v4 Unsloth model with a valid api_base (llama-swap, mlx-omni, or transformers)
+Enforces the canonical 3-tier Google AI Ultra -> Vertex AI -> Unsloth Studio Gemma 4
+LiteLLM configuration:
+- Google AI Ultra / AI Studio primary routes present
+- Vertex AI cloud fallback routes present
+- Unsloth Studio Gemma 4 (`${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}`) routes present
+- All canonical aliases (`default`, `strong`, `fast`, `vision`, `ocr`, `extract`, `math`, `diagram`, `gaelic`, `irish`, `embedding-bge-m3`) present
+- Zero legacy OpenCode Go (`opencode.ai/zen/go/v1`, `OPENCODE_GO_`), Qwen, MiniMax, DeepSeek, Kimi, GLM, OpenAI GPT, or Anthropic Claude routes
+- Deterministic match with `scripts/generate_litellm_config.py`
 
 Usage:
-    python scripts/validate_litellm_config.py
-
-Exit code 0 on success, 1 on any validation error.
+    uv run python scripts/validate_litellm_config.py
 """
 
 from __future__ import annotations
@@ -24,41 +23,81 @@ from pathlib import Path
 CONFIG_PATH = Path("bonneagar/stacks/litellm/config/config.yaml")
 
 REQUIRED_ALIASES = {
-    "vision", "ocr", "diagram", "gaelic", "irish",
-    "default", "math", "extract", "embedding-bge-m3",
+    "default",
+    "strong",
+    "fast",
+    "vision",
+    "ocr",
+    "extract",
+    "math",
+    "diagram",
+    "gaelic",
+    "irish",
+    "embedding-bge-m3",
 }
 
-V3_FORBIDDEN_KEYS = {
-    "qwen2.5-vl", "qwen25-vl", "gemma-3-vision", "gemma3-vision",
-    "deepseek-ocr", "qwen2.5-math", "qwen25-math", "uccix-13b",
-}
-
-V4_REQUIRED_MODELS = {
-    "local/vision/gemma-4-26B-A4B",  # M4 default
-    "local/vision/qwen3-vl-8b",        # workhorse
-    "local/vision/glm-4.6v-flash",     # realtime
-    "local/vision/olmocr-2-7b-1025",   # allenai specialist
-    "local/vision/deepseek-ocr-2",     # formula OCR
+REQUIRED_MODELS = {
+    # Google AI Ultra / AI Studio
+    "gemini-4-carbon-aistudio",
+    "gemini-4-neon-aistudio",
+    "gemini-3.5-flash-aistudio",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
+    "gemini-embedding-2-preview",
+    # Vertex AI
+    "vertex/gemini-3.5-flash",
+    "vertex/gemini-2.5-pro",
+    "vertex/gemini-2.5-flash",
+    # Unsloth Studio Gemma 4
+    "gemma-4-26b-a4b",
+    "gemma-4-12b",
+    "gemma-4-e4b",
+    "gemma-4-e2b",
+    "local/unsloth/gemma-4-26b-a4b",
+    "local/unsloth/gemma-4-e4b",
+    "local/vision/gemma-4-26B-A4B",
+    "local/ocr/gemma-4-26B-A4B-vision",
+    "embeddinggemma-300m",
+    # Specialists
+    "local/vision/olmocr-2-7b-1025",
     "local/vision/granite-docling-258M",
     "local/vision/molmo2-8b",
-    "local/vision/uccix-mistral-24b",  # Irish language
-    "local/vision/qwen3-vl-30b-a3b",
-    # qwen3-vl-235b-a22b removed (130GB; doesn't fit on M4 48GB)
+    "local/vision/uccix-mistral-24b",
 }
 
+FORBIDDEN_SUBSTRINGS = (
+    "opencode.ai/zen/go",
+    "OPENCODE_GO_",
+    "api.minimax",
+    "minimax-m3",
+    "minimax-m2.5",
+    "dashscope",
+    "qwen3",
+    "qwen2",
+    "Qwen3",
+    "Qwen-Image",
+    "deepseek-v4",
+    "deepseek-ocr",
+    "DeepSeek-",
+    "kimi-k2",
+    "kimi-k3",
+    "Kimi-K",
+    "glm-4.6",
+    "glm-5.1",
+    "GLM-4.6",
+    "claude-sonnet",
+    "claude-3",
+    "gpt-4o",
+)
+
 ALLOWED_API_BASES = {
+    "${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}",
     "http://llama-swap:8080/v1",
     "http://mlx-omni:10240/v1",
     "http://transformers:5000/v1",
-    "http://192.168.148.5:8889/v1",    # unsloth-serve container on the bunchloch docker network (per 2026-09-25-pangolin-aware-bunchloch-vlm-deploy-v1)
     "http://docling-serve:5001/v1",
-    "http://olmocr:8003/v1",
-    # M3 chokepoint (OpenCode Go) — pre-existing, added 2026-07-08
-    "${OPENCODE_GO_BASE_URL:-https://opencode.ai/zen/go/v1}",
-    # Token-plan direct endpoints — added 2026-08-07, see
-    # openspec/changes/2026-08-06-token-plan-apis-lc-doc-pipeline-and-edge-tls-remediation-v1
-    "${MINIMAX_BASE_URL:-https://api.minimax.io/v1}",
-    "${DASHSCOPE_BASE_URL:-https://coding.dashscope.aliyuncs.com/v1}",
 }
 
 
@@ -76,43 +115,51 @@ def main() -> int:
         print(f"FAIL: {args.config} does not exist")
         return 1
 
-    text = args.config.read_text()
+    text = args.config.read_text(encoding="utf-8")
     errors: list[str] = []
 
-    # Check 1: no v3 forbidden model names (use word boundaries to avoid false positives)
-    for v3_key in V3_FORBIDDEN_KEYS:
-        # Look for v3_key as a whole model_name (after "  - model_name: " or in api path)
-        pattern = rf"model_name:\s*{re.escape(v3_key)}\b"
-        if re.search(pattern, text):
-            errors.append(f"Found v3 model name '{v3_key}' as a model_name (should be v4)")
-        # Also check for the qwen25- (no dot) variants and similar
-        # Allow v4 names that *contain* the v3 string (e.g. deepseek-ocr-2 contains deepseek-ocr)
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#") or stripped.startswith("description:"):
+            continue
+        for forbidden in FORBIDDEN_SUBSTRINGS:
+            if forbidden in stripped:
+                errors.append(f"Forbidden legacy provider/model token {forbidden!r} in: {stripped}")
 
-    # Check 2: required v4 models present
-    for v4_key in V4_REQUIRED_MODELS:
-        if v4_key not in text:
-            errors.append(f"Missing required v4 model: {v4_key}")
+    for req_key in sorted(REQUIRED_MODELS):
+        if f"  - model_name: {req_key}\n" not in text:
+            errors.append(f"Missing required model route: {req_key}")
 
-    # Check 3: required aliases present
-    for alias in REQUIRED_ALIASES:
-        # Look for "  - model_name: <alias>" (top-level, not local/vision/...)
-        if f"  - model_name: {alias}\n" not in text and f"  - model_name: {alias} " not in text:
-            errors.append(f"Missing required alias: {alias}")
+    for alias in sorted(REQUIRED_ALIASES):
+        if f"  - model_name: {alias}\n" not in text:
+            errors.append(f"Missing required canonical alias: {alias}")
 
-    # Check 4: all api_base values are allowed
     api_bases = set(re.findall(r"api_base:\s*(\S+)", text))
-    for api_base in api_bases:
+    for api_base in sorted(api_bases):
         if api_base not in ALLOWED_API_BASES:
             errors.append(f"Unexpected api_base: {api_base}")
 
-    # Count
+    # Verify deterministic non-destructive regeneration
+    if args.config.resolve() == CONFIG_PATH.resolve():
+        try:
+            from generate_litellm_config import generate_config
+
+            expected = generate_config()
+            if text != expected:
+                errors.append(
+                    "Config differs from generate_litellm_config.py output "
+                    "(run `uv run python scripts/generate_litellm_config.py --write`)"
+                )
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"Could not verify deterministic generation: {exc}")
+
     n_models = len(re.findall(r"^  - model_name:", text, re.MULTILINE))
     n_aliases = sum(1 for alias in REQUIRED_ALIASES if f"  - model_name: {alias}\n" in text)
 
     print(f"Config: {args.config}")
     print(f"  Total model_name entries: {n_models}")
-    print(f"  v4 aliases found: {n_aliases}/{len(REQUIRED_ALIASES)}")
-    print(f"  api_base values: {api_bases}")
+    print(f"  Canonical aliases found: {n_aliases}/{len(REQUIRED_ALIASES)}")
+    print(f"  api_base values: {sorted(api_bases)}")
     print()
 
     if errors:
@@ -120,7 +167,7 @@ def main() -> int:
         for e in errors:
             print(f"  - {e}")
         return 1
-    print("OK: config is valid v4")
+    print("OK: LiteLLM config is valid and 100% deterministic (Google AI Ultra -> Vertex -> Unsloth Gemma 4)")
     return 0
 
 

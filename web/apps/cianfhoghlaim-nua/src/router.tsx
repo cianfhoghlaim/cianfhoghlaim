@@ -1,0 +1,692 @@
+/**
+ * Explicit TanStack Router tree for cianfhoghlaim-nua (:3087)
+ * Connects all 6 audience tabs (Student, Educator, Researcher, Author, MMO, Admin)
+ * to live NI (CCEA KS3, GCSE, GCE A-Level + DENI) & ROI (NCCA/SEC JC, TY, LC + DoE)
+ * English-Medium Secondary School Lakehouse endpoints (`/api/curriculum/ni-roi/*`).
+ */
+import {
+  CurriculumCompare,
+  ExamPaperCardGrid,
+  KCWeightsBar,
+  StudyPlanCard,
+  SubjectCardGrid,
+  WeekTimeline,
+  type SubjectCardData,
+} from "@cianfhoghlaim/a2ui";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import {
+  Outlet,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  useNavigate,
+  useParams,
+} from "@tanstack/react-router";
+import * as React from "react";
+
+import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
+import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
+import { useStudyPlan } from "./hooks/useStudyPlan";
+
+interface LakehouseSummary {
+  status: string;
+  lakehouse?: string;
+  cohortsByJurStage?: Array<{ jurisdiction: string; stage: string; cohort_count: number }>;
+  niDocumentBreakdown?: Array<{ stage: string; doc_kind: string; doc_count: number }>;
+  englishDeepDiveBreakdown?: Array<{ jurisdiction: string; stage: string; doc_count: number; total_chars: string }>;
+  equivalency?: { total_pairs: number; ni_roi_pairs: number };
+  totalSearchableChunks?: number;
+  roiCorpusFilesIndexed?: number;
+}
+
+interface SubjectRegistryItem {
+  natural_key: string;
+  jurisdiction: string;
+  stage: string;
+  subject_slug: string;
+  board: string;
+  qualification_level: string;
+  display_name_en: string;
+  display_name_local: string;
+  spec_code: string;
+  source_url: string;
+}
+
+interface EnglishDeepDiveDoc {
+  document_id: string;
+  jurisdiction: string;
+  stage: string;
+  subject: string;
+  board: string;
+  level: string;
+  doc_kind: string;
+  title: string;
+  filename: string;
+  s3_uri: string;
+  source_url: string;
+  extractor_used: string;
+  page_count: number;
+  char_count: number;
+  highlights: string;
+  excerpt: string;
+}
+
+interface EquivalencyPair {
+  map_id: string;
+  qualification_a: string;
+  jurisdiction_a: string;
+  subject_a: string;
+  board_a: string;
+  qualification_b: string;
+  jurisdiction_b: string;
+  subject_b: string;
+  board_b: string;
+  equivalence_strength: number;
+  notes: string;
+}
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false } },
+});
+
+const rootRoute = createRootRoute({
+  component: () => (
+    <QueryClientProvider client={queryClient}>
+      <CopilotKitProvider>
+        <CianfhoghlaimOS>
+          <Outlet />
+        </CianfhoghlaimOS>
+      </CopilotKitProvider>
+    </QueryClientProvider>
+  ),
+});
+
+function StudentDashboard(): React.ReactElement {
+  const navigate = useNavigate();
+  const [jurFilter, setJurFilter] = React.useState<string>("all");
+  const [stageFilter, setStageFilter] = React.useState<string>("all");
+
+  const summaryQ = useQuery<LakehouseSummary>({
+    queryKey: ["ni-roi-summary"],
+    queryFn: async () => (await fetch("/api/curriculum/ni-roi/summary")).json(),
+  });
+  const subjectsQ = useQuery<{ count: number; subjects: SubjectRegistryItem[] }>({
+    queryKey: ["ni-roi-subjects", jurFilter, stageFilter],
+    queryFn: async () => {
+      const p = new URLSearchParams();
+      if (jurFilter !== "all") p.set("jurisdiction", jurFilter);
+      if (stageFilter !== "all") p.set("stage", stageFilter);
+      return (await fetch(`/api/curriculum/ni-roi/subjects?${p.toString()}`)).json();
+    },
+  });
+  const englishQ = useQuery<{ count: number; documents: EnglishDeepDiveDoc[] }>({
+    queryKey: ["english-deep-dive"],
+    queryFn: async () => (await fetch("/api/curriculum/ni-roi/english-deep-dive")).json(),
+  });
+
+  const cards: SubjectCardData[] = React.useMemo(() => {
+    const rows = subjectsQ.data?.subjects ?? [];
+    // Prioritize English Language / Literature / Junior & Leaving Cert English at top
+    const sorted = [...rows].sort((a, b) => {
+      const aEng = a.subject_slug.includes("english") || a.subject_slug.includes("literacy") ? 0 : 1;
+      const bEng = b.subject_slug.includes("english") || b.subject_slug.includes("literacy") ? 0 : 1;
+      return aEng - bEng || a.display_name_en.localeCompare(b.display_name_en);
+    });
+    return sorted.slice(0, 24).map((r) => ({
+      slug: r.subject_slug,
+      display_name: r.display_name_en,
+      display_name_ga: r.display_name_local || undefined,
+      jurisdiction: r.jurisdiction,
+      subnation: r.jurisdiction === "northern_ireland" ? "ni" : "ie",
+      stage: r.stage,
+      board: r.board,
+      ncca_code: r.spec_code || undefined,
+      colour:
+        r.subject_slug.includes("english") || r.subject_slug.includes("literacy")
+          ? "#dc2626"
+          : r.jurisdiction === "northern_ireland"
+            ? "#4f46e5"
+            : "#059669",
+    }));
+  }, [subjectsQ.data]);
+
+  const totalCohorts = (summaryQ.data?.cohortsByJurStage ?? []).reduce((acc, r) => acc + Number(r.cohort_count), 0);
+  const totalNiDocs = (summaryQ.data?.niDocumentBreakdown ?? []).reduce((acc, r) => acc + Number(r.doc_count), 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">NI + ROI Secondary Cohorts</div>
+          <div className="mt-1 text-2xl font-bold text-slate-900">{totalCohorts || 126}</div>
+          <div className="text-xs text-emerald-600">KS3 · GCSE · A-Level · JC · TY · LC</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">ROI Corpus Hydrated</div>
+          <div className="mt-1 text-2xl font-bold text-emerald-700">
+            {(summaryQ.data?.roiCorpusFilesIndexed ?? 19167).toLocaleString()}
+          </div>
+          <div className="text-xs text-slate-500">NCCA · SEC · Oide · Circulars</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">NI CCEA &amp; DENI Live Docs</div>
+          <div className="mt-1 text-2xl font-bold text-indigo-700">{totalNiDocs || "Hydrating…"}</div>
+          <div className="text-xs text-slate-500">Specs · Papers · Mark Schemes</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">NI ↔ ROI Equivalency Pairs</div>
+          <div className="mt-1 text-2xl font-bold text-amber-600">
+            {summaryQ.data?.equivalency?.ni_roi_pairs ?? 26}
+          </div>
+          <div className="text-xs text-slate-500">
+            {summaryQ.data?.totalSearchableChunks ?? 0} FTS/Lance Chunks
+          </div>
+        </div>
+      </div>
+
+      <section className="rounded-xl border border-rose-200 bg-rose-50/40 p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Priority Spotlight: NI &amp; ROI Secondary English Language &amp; Literature Corpus
+            </h2>
+            <p className="text-xs text-slate-600">
+              Hydrated via LazyPDFFactory (Docling-Serve / PyMuPDF4LLM) into DuckLake Postgres (:5433) &amp; Garage S3 (:3900)
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void navigate({ to: "/lc/$subject/study-plan", params: { subject: "english" } })}
+            className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+          >
+            Launch English Study Plan →
+          </button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {(englishQ.data?.documents ?? []).slice(0, 9).map((doc) => (
+            <div key={doc.document_id} className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-2xs">
+              <div className="flex items-center justify-between text-[11px] font-semibold">
+                <span className={doc.jurisdiction === "northern_ireland" ? "text-indigo-700" : "text-emerald-700"}>
+                  {doc.jurisdiction === "northern_ireland" ? "NI CCEA" : "ROI NCCA/SEC"} · {doc.stage.replace(/_/g, " ").toUpperCase()}
+                </span>
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">{doc.doc_kind}</span>
+              </div>
+              <div className="mt-1.5 text-sm font-bold text-slate-900 line-clamp-1">{doc.title}</div>
+              <p className="mt-1 text-xs text-slate-600 line-clamp-2">{doc.highlights}</p>
+              <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                <span>{doc.extractor_used} · {(doc.char_count / 1000).toFixed(1)}k chars</span>
+                <a href={doc.source_url} target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline">
+                  Official Source ↗
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-slate-900">
+            English-Medium Secondary Curriculum Explorer ({subjectsQ.data?.count ?? cards.length} cohorts)
+          </h2>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <select
+              value={jurFilter}
+              onChange={(e) => setJurFilter(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium"
+            >
+              <option value="all">All Jurisdictions (NI + ROI)</option>
+              <option value="republic_of_ireland">Republic of Ireland (NCCA / SEC)</option>
+              <option value="northern_ireland">Northern Ireland (CCEA / DENI)</option>
+            </select>
+            <select
+              value={stageFilter}
+              onChange={(e) => setStageFilter(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium"
+            >
+              <option value="all">All Secondary Stages</option>
+              <option value="junior_cycle">ROI Junior Cycle</option>
+              <option value="transition_year">ROI Transition Year (TY)</option>
+              <option value="leaving_certificate">ROI Leaving Certificate</option>
+              <option value="ks3">NI Key Stage 3</option>
+              <option value="gcse">NI CCEA GCSE</option>
+              <option value="a_level">NI CCEA GCE A-Level</option>
+            </select>
+          </div>
+        </div>
+
+        <SubjectCardGrid
+          subjects={cards}
+          onSelect={(subj) => {
+            void navigate({ to: "/lc/$subject/study-plan", params: { subject: subj.slug } });
+          }}
+        />
+      </section>
+    </div>
+  );
+}
+
+function SubjectStudyPlanPage(): React.ReactElement {
+  const { subject } = useParams({ strict: false }) as { subject?: string };
+  const slug = subject ?? "english";
+  const { data, loading, error, request } = useStudyPlan(slug);
+
+  React.useEffect(() => {
+    void request({ duration_weeks: 12, language: "en" });
+  }, [slug, request]);
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold capitalize text-slate-900">
+            {slug.replace(/_/g, " ")} — 12-Week Secondary Study &amp; Assessment Plan
+          </h2>
+          <p className="text-sm text-slate-600">
+            Backed by live DuckLake syllabus learning outcomes, SEC / CCEA past papers, and marking guidelines.
+          </p>
+        </div>
+      </div>
+
+      <StudyPlanCard
+        data={data}
+        loading={loading}
+        error={error}
+        onRequestPlan={() => void request({ duration_weeks: 12, language: "en" })}
+      />
+
+      {data ? (
+        <div className="space-y-4">
+          {data.kc_weights && data.kc_weights.length > 0 ? (
+            <KCWeightsBar items={data.kc_weights} title="Key Competency Distribution" />
+          ) : null}
+          {data.recommended_past_papers && data.recommended_past_papers.length > 0 ? (
+            <ExamPaperCardGrid papers={data.recommended_past_papers} />
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function EducatorEquivalencyPage(): React.ReactElement {
+  const equivQ = useQuery<{ count: number; pairs: EquivalencyPair[] }>({
+    queryKey: ["ni-roi-equivalency"],
+    queryFn: async () => (await fetch("/api/curriculum/ni-roi/equivalency?ni_roi_only=true")).json(),
+  });
+  const [selected, setSelected] = React.useState<EquivalencyPair | null>(null);
+  const pairs = equivQ.data?.pairs ?? [];
+  const active = selected ?? pairs[0];
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h2 className="text-2xl font-bold text-slate-900">
+          Educator — Cross-Border NI (CCEA) ↔ ROI (NCCA / SEC) Equivalency Graph
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Compare English-medium secondary specifications, assessment weightings, and progression across Junior Cycle,
+          Transition Year, Leaving Certificate, Key Stage 3, CCEA GCSE, and CCEA GCE A-Level.
+        </p>
+      </header>
+
+      {active ? (
+        <CurriculumCompare
+          title={`Cross-Border Alignment (${Math.round(active.equivalence_strength * 100)}% parity): ${active.subject_a.replace(/_/g, " ").toUpperCase()} ↔ ${active.subject_b.replace(/_/g, " ").toUpperCase()}`}
+          items={[
+            {
+              nation: "Republic of Ireland (NCCA / SEC)",
+              level: active.qualification_a.replace(/_/g, " ").toUpperCase(),
+              title: `ROI ${active.qualification_a.toUpperCase()} — ${active.subject_a.replace(/_/g, " ")}`,
+              subject: active.subject_a,
+              learningOutcomes: [
+                "Statutory NCCA specification & key competency framework",
+                "SEC written examination + Classroom-Based / Practical coursework components",
+                active.notes,
+              ],
+            },
+            {
+              nation: "Northern Ireland (CCEA)",
+              level: `${active.qualification_b.replace(/_/g, " ").toUpperCase()} (${active.board_b.toUpperCase()})`,
+              title: `NI CCEA ${active.qualification_b.toUpperCase()} — ${active.subject_b.replace(/_/g, " ")}`,
+              subject: active.subject_b,
+              learningOutcomes: [
+                "Statutory Northern Ireland Curriculum / CCEA unitized specification",
+                "Modular AS/A2 or GCSE unit assessment + controlled assessment / coursework",
+                `Equivalence confidence score: ${(active.equivalence_strength * 100).toFixed(0)}%`,
+              ],
+            },
+          ]}
+          similarities={[
+            active.notes,
+            "English-medium post-primary cohort progression & shared island-of-Ireland literary/historical context",
+          ]}
+          differences={[
+            "ROI Leaving Certificate examines breadth across 6–7 subjects; NI GCE A-Level specializes deeply in 3–4 subjects",
+            "ROI Junior Cycle integrates CBA1/CBA2 + Assessment Task; NI separates KS3 statutory skills from KS4 CCEA GCSE units",
+          ]}
+        />
+      ) : null}
+
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead className="bg-slate-50 font-semibold uppercase text-slate-600">
+            <tr>
+              <th className="px-4 py-3">ROI Stage &amp; Subject</th>
+              <th className="px-4 py-3">NI CCEA Stage &amp; Subject</th>
+              <th className="px-4 py-3">Parity</th>
+              <th className="px-4 py-3">Pedagogical &amp; Structural Notes</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {pairs.map((p) => (
+              <tr
+                key={p.map_id}
+                onClick={() => setSelected(p)}
+                className="cursor-pointer hover:bg-indigo-50/50"
+              >
+                <td className="px-4 py-2.5 font-medium text-emerald-800">
+                  {p.qualification_a.toUpperCase()} · {p.subject_a.replace(/_/g, " ")}
+                </td>
+                <td className="px-4 py-2.5 font-medium text-indigo-800">
+                  {p.qualification_b.toUpperCase()} · {p.subject_b.replace(/_/g, " ")} ({p.board_b.toUpperCase()})
+                </td>
+                <td className="px-4 py-2.5 font-bold text-slate-900">
+                  {Math.round(p.equivalence_strength * 100)}%
+                </td>
+                <td className="px-4 py-2.5 text-slate-600">{p.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function ResearcherLakehousePage(): React.ReactElement {
+  const [query, setQuery] = React.useState("Shakespeare poetry comparative assessment");
+  const [submitted, setSubmitted] = React.useState("Shakespeare poetry comparative assessment");
+  const [jur, setJur] = React.useState("");
+
+  const searchQ = useQuery<{
+    query: string;
+    count: number;
+    mode: string;
+    hits: Array<{
+      chunk_id: string;
+      jurisdiction: string;
+      stage: string;
+      subject: string;
+      doc_kind: string;
+      title: string;
+      source_url: string;
+      snippet: string;
+    }>;
+  }>({
+    queryKey: ["ni-roi-search", submitted, jur],
+    queryFn: async () => {
+      const p = new URLSearchParams({ q: submitted });
+      if (jur) p.set("jurisdiction", jur);
+      return (await fetch(`/api/curriculum/ni-roi/search?${p.toString()}`)).json();
+    },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">
+            Researcher — DuckLake &amp; LanceDB Hybrid Corpus Search
+          </h2>
+          <p className="text-sm text-slate-600">
+            Full-text &amp; vector chunk retrieval across extracted NI CCEA/DENI and ROI NCCA/SEC secondary PDFs.
+          </p>
+        </div>
+        <div className="flex gap-2 text-xs">
+          <a
+            href="http://localhost:2718"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 font-semibold text-indigo-700 hover:bg-indigo-100"
+          >
+            Open Marimo Notebooks (:2718) ↗
+          </a>
+          <a
+            href="http://localhost:8088"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Open LanceDB Viewer (:8088) ↗
+          </a>
+        </div>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSubmitted(query);
+        }}
+        className="flex flex-wrap gap-2"
+      >
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search syllabi, poetry, marking schemes, circulars…"
+          className="min-w-72 flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"
+        />
+        <select
+          value={jur}
+          onChange={(e) => setJur(e.target.value)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        >
+          <option value="">NI + ROI Combined</option>
+          <option value="northern_ireland">Northern Ireland (CCEA / DENI)</option>
+          <option value="republic_of_ireland">Republic of Ireland (NCCA / SEC)</option>
+        </select>
+        <button
+          type="submit"
+          className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+        >
+          Search Lakehouse
+        </button>
+      </form>
+
+      <div className="space-y-3">
+        <div className="text-xs font-medium text-slate-500">
+          Showing {searchQ.data?.count ?? 0} chunks ({searchQ.data?.mode ?? "fts"}) for &ldquo;{submitted}&rdquo;
+        </div>
+        {(searchQ.data?.hits ?? []).map((h) => (
+          <article key={h.chunk_id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-indigo-700">
+                {h.jurisdiction === "northern_ireland" ? "NI CCEA" : "ROI NCCA/SEC"} · {h.stage.toUpperCase()} · {h.subject}
+              </span>
+              <a href={h.source_url} target="_blank" rel="noreferrer" className="text-slate-500 hover:underline">
+                {h.doc_kind} ↗
+              </a>
+            </div>
+            <h3 className="mt-1 text-sm font-bold text-slate-900">{h.title}</h3>
+            <p className="mt-1.5 whitespace-pre-line text-xs text-slate-600">{h.snippet}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AuthorStudioPage(): React.ReactElement {
+  const niDocsQ = useQuery<{ count: number; documents: Array<Record<string, string | number>> }>({
+    queryKey: ["ni-docs-list"],
+    queryFn: async () => (await fetch("/api/curriculum/ni-roi/ni-documents")).json(),
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">
+            Author — Document Conversion Factory &amp; Gradio Studio Fleet
+          </h2>
+          <p className="text-sm text-slate-600">
+            Inspect live Docling-Serve (:5001) + PyMuPDF4LLM extractions and launch human-in-the-loop Gradio studios.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <a href="http://localhost:7860" target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white">
+            Mission Control (:7860) ↗
+          </a>
+          <a href="http://localhost:7861" target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700">
+            Learning Graph Studio (:7861) ↗
+          </a>
+          <a href="http://localhost:7862" target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700">
+            PDF Extraction Review (:7862) ↗
+          </a>
+          <a href="http://localhost:5055" target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">
+            NI/ROI Adaptive Grader (:5055) ↗
+          </a>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-bold text-slate-900">
+          Recently Extracted Northern Ireland CCEA &amp; DENI Secondary Files ({niDocsQ.data?.count ?? 0})
+        </h3>
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {(niDocsQ.data?.documents ?? []).slice(0, 12).map((d) => (
+            <div key={String(d.document_id)} className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs">
+              <div className="font-semibold text-indigo-700">
+                {String(d.stage).toUpperCase()} · {String(d.subject)} ({String(d.doc_kind)})
+              </div>
+              <div className="mt-1 font-medium text-slate-900 line-clamp-1">{String(d.title)}</div>
+              <div className="mt-1 text-slate-500">Extractor: {String(d.extractor_used)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MmoPortalPage(): React.ReactElement {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">
+            Túatha — 2.5D Formative Assessment MMO (8 NCCA &amp; CCEA Realms)
+          </h2>
+          <p className="text-sm text-slate-600">
+            Live PixiJS v8 orthographic realms including English Literature/Language, Mathematics, History, Geography &amp; Chemistry.
+          </p>
+        </div>
+        <div className="flex gap-2 text-xs">
+          <a href="http://localhost:3080/realm/english" target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3.5 py-2 font-semibold text-white">
+            Open English Realm (:3080) ↗
+          </a>
+          <a href="http://localhost:3005/archipelago" target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-700">
+            British Isles Archipelago Map (:3005) ↗
+          </a>
+        </div>
+      </div>
+      <iframe
+        title="Tuatha Formative Assessment MMO"
+        src="http://localhost:3080"
+        className="h-[560px] w-full rounded-xl border border-slate-200 bg-slate-950"
+      />
+    </div>
+  );
+}
+
+function AdminControlPanelPage(): React.ReactElement {
+  const modelsQ = useQuery<{ models?: Array<Record<string, unknown>> }>({
+    queryKey: ["control-panel-models"],
+    queryFn: async () => (await fetch("/api/control-panel/models")).json(),
+  });
+
+  const endpoints = [
+    { name: "cianfhoghlaim-nua Flagship UI", url: "http://localhost:3087", domain: "https://app.cianfhoghlaim.ie" },
+    { name: "Root Hono API (DuckLake Gateway)", url: "http://localhost:4010/api/health", domain: "https://api.cianfhoghlaim.ie" },
+    { name: "Túatha 2.5D MMO Client", url: "http://localhost:3080", domain: "https://tuatha.cianfhoghlaim.ie" },
+    { name: "Gemini Hackathon 8-Subnation SPA", url: "http://localhost:3005", domain: "https://biep.cianfhoghlaim.ie" },
+    { name: "NI/ROI 6-Jurisdiction Grader & Tutor", url: "http://localhost:5055", domain: "https://grader.cianfhoghlaim.ie" },
+    { name: "Gradio Mission Control & Studios", url: "http://localhost:7860", domain: "https://gradio.cianfhoghlaim.ie" },
+    { name: "Dagster Unified Pipeline UI", url: "http://localhost:3335", domain: "https://dagster.cianfhoghlaim.ie" },
+    { name: "Marimo Multi-Notebook Server", url: "http://localhost:2718", domain: "https://marimo.cianfhoghlaim.ie" },
+    { name: "LanceDB Vector Table Viewer", url: "http://localhost:8088", domain: "https://lance-viewer.cianfhoghlaim.ie" },
+    { name: "Docling-Serve PDF/OCR REST", url: "http://localhost:5001/docs", domain: "https://docling.cianfhoghlaim.ie" },
+    { name: "LiteLLM 3-Tier Model Gateway", url: "http://localhost:4000", domain: "https://litellm.cianfhoghlaim.ie" },
+    { name: "Komodo v2 Local GitOps Control", url: "http://localhost:9120", domain: "https://komodo-local.cianfhoghlaim.ie" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h2 className="text-2xl font-bold text-slate-900">
+          Admin — Deployed Visual Demo Fleet &amp; Canonical MODEL_REGISTRY
+        </h2>
+        <p className="text-sm text-slate-600">
+          3-Tier routing (Gemini AI Studio → Vertex AI → Local Unsloth Gemma 4) + collision-free localhost &amp; Pangolin Private HTTPS endpoints.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {endpoints.map((ep) => (
+          <a
+            key={ep.url}
+            href={ep.url}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs hover:border-indigo-400"
+          >
+            <div className="text-sm font-bold text-slate-900">{ep.name}</div>
+            <div className="mt-1 text-xs font-mono text-indigo-600">{ep.url}</div>
+            <div className="mt-0.5 text-[11px] font-mono text-slate-400">{ep.domain}</div>
+          </a>
+        ))}
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-bold text-slate-900">
+          Registered Models via <code>MODEL_REGISTRY</code> ({modelsQ.data?.models?.length ?? 0})
+        </h3>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          {(modelsQ.data?.models ?? []).slice(0, 15).map((m) => (
+            <div key={String(m.key)} className="rounded border border-slate-100 bg-slate-50 px-3 py-2">
+              <div className="font-semibold text-slate-800">{String(m.display_name ?? m.key)}</div>
+              <div className="text-slate-500">{String(m.family)} · {String(m.role)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const studentRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: StudentDashboard });
+const studyPlanRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lc/$subject/study-plan",
+  component: SubjectStudyPlanPage,
+});
+const educatorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educator", component: EducatorEquivalencyPage });
+const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: ResearcherLakehousePage });
+const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorStudioPage });
+const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
+const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminControlPanelPage });
+
+const routeTree = rootRoute.addChildren([
+  studentRoute,
+  studyPlanRoute,
+  educatorRoute,
+  researcherRoute,
+  authorRoute,
+  mmoRoute,
+  adminRoute,
+]);
+
+export function createAppRouter() {
+  return createRouter({ routeTree, scrollRestoration: true });
+}

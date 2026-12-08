@@ -50,13 +50,15 @@ x-browser-env: &browser-env
   BROWSER_FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
 
 x-llm-env: &llm-env
-  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-  ZAI_API_KEY: ${ZAI_API_KEY:-}
-  GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
-  OPENCODE_GO_API: ${OPENCODE_GO_API:-}
-  MODEL_API_KEY: ${OPENCODE_GO_API:-${OPENAI_API_KEY:-}}
-  LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GOOGLE_API_KEY: ${GOOGLE_API_KEY:-${GEMINI_API_KEY:-}}
+  LITELLM_API_KEY: ${LITELLM_MASTER_KEY:-${LITELLM_API_KEY:-}}
+  LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://litellm:4000/v1}
+  UNSLOTH_BASE_URL: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+  UNSLOTH_API_KEY: ${UNSLOTH_API_KEY:-sk-unsloth-local}
+  MODEL_API_KEY: ${LITELLM_MASTER_KEY:-${GEMINI_API_KEY:-}}
+  LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+  OPENAI_API_KEY: ${LITELLM_MASTER_KEY:-${LITELLM_API_KEY:-}}
   OPENAI_BASE_URL: http://stagehand-proxy:4005/v1
 
 services:
@@ -273,11 +275,8 @@ services:
       - browser-net
 
   # ===========================================================================
-  # STAGEHAND PROXY - Translates OpenAI Responses API → Chat Completions
+  # STAGEHAND PROXY - Translates OpenAI Responses API → LiteLLM Chat Completions
   # ===========================================================================
-  # Stagehand V3's SEA binary uses @ai-sdk/openai's OpenAIResponsesLanguageModel
-  # which sends requests to /v1/responses. OpenCode Go only supports
-  # /v1/chat/completions. This proxy converts between the two formats.
   stagehand-proxy:
     build:
       context: .
@@ -287,9 +286,9 @@ services:
     ports:
       - "4005:4005"
     environment:
-      OPENCODE_GO_API: ${OPENCODE_GO_API:-}
-      OPENCODE_BASE_URL: https://opencode.ai/zen/go/v1
-      PROXY_DEFAULT_MODEL: ${PROXY_DEFAULT_MODEL:-deepseek-v4-flash}
+      LITELLM_API_KEY: ${LITELLM_MASTER_KEY:-${LITELLM_API_KEY:-}}
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://litellm:4000/v1}
+      PROXY_DEFAULT_MODEL: ${PROXY_DEFAULT_MODEL:-gemini-3.5-flash-aistudio}
       PROXY_PORT: "4005"
       PROXY_HOST: "0.0.0.0"
     healthcheck:
@@ -302,7 +301,7 @@ services:
       - browser-net
 
   # ===========================================================================
-  # LITELLM - Model Proxy for Stagehand
+  # LITELLM - Local Model Proxy for Stagehand (Gemini -> Unsloth Gemma 4)
   # ===========================================================================
   litellm:
     image: ghcr.io/berriai/litellm-database:v1.109.1
@@ -310,9 +309,13 @@ services:
     restart: unless-stopped
     ports:
       - "4001:4000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
-      OPENCODE_GO_API: ${OPENCODE_GO_API:-}
-      LITELLM_MASTER_KEY: sk-1234
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      UNSLOTH_BASE_URL: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      UNSLOTH_API_KEY: ${UNSLOTH_API_KEY:-sk-unsloth-local}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-1234}
     volumes:
       - ./litellm_config.yaml:/app/config.yaml:ro
     command: [ "--config", "/app/config.yaml", "--port", "4000" ]

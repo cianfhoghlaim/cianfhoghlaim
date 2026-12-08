@@ -1,5 +1,5 @@
 import type { Context as HonoContext } from "hono";
-import { auth } from "@cianfhoghlaim/auth";
+import { auth } from "../auth";
 
 export interface SessionData {
   user: {

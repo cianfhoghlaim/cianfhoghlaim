@@ -1,0 +1,37 @@
+# =============================================================================
+# PASEO-ARM1-OCI — Komodo Stack (arm1-oci control plane)
+# =============================================================================
+# Deploys `ghcr.io/getpaseo/paseo:v0.20.1` on 127.0.0.1:6767 with Locket
+# Infisical secret injection (`PASEO_PASSWORD`, `GEMINI_API_KEY`) and
+# private Pangolin routing (`paseo.cianfhoghlaim.ie`).
+# =============================================================================
+
+[[stack]]
+name = "paseo-arm1-oci"
+description = "Paseo agent workspace & Antigravity ACP orchestrator on arm1-oci (ghcr.io/getpaseo/paseo:v0.20.1, :6767, paseo.cianfhoghlaim.ie)"
+tags = [
+  "host:arm1-oci",
+  "tier:control-plane",
+  "type:agent-ui",
+  "stack:paseo",
+  "domain:paseo.cianfhoghlaim.ie",
+]
+
+[stack.config]
+server_id = "arm1-oci"
+run_directory = "/etc/komodo/sruth/bonneagar/stacks/paseo"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+  "pangolin.yaml",
+  "blueprint.yaml",
+]
+environment = """
+LOCKET_MODE=watch
+INFISICAL_URL=https://infisical.cianfhoghlaim.ie
+INFISICAL_CLIENT_ID=infisical-machine-identity-paseo
+INFISICAL_ENV=dev-baile
+INFISICAL_SECRET_FILE=/etc/komodo/secrets/infisical_secret
+PASEO_PORT=6767
+PASEO_PUBLIC_URL=https://paseo.cianfhoghlaim.ie
+"""

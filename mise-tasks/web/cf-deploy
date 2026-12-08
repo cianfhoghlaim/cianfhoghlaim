@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="WEB Cloudflare Pages deploy — deploy oideachais + croilar to CF Pages (the canonical CF deploy entry)"
+#MISE description="WEB Cloudflare Pages deploy — deploy @cianfhoghlaim/cianfhoghlaim-nua + @tuatha/tuatha-ui to CF Pages"
 set -euo pipefail
 
 (cd bonneagar && bash scripts/deploy-cf.sh --all) || \

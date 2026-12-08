@@ -34,68 +34,77 @@ from pathlib import Path
 
 
 _KNOWN_MODEL_KEYS: set[str] = {
-    # OCR / Vision
-    "deepseek-ocr-2", "docling-serve", "dots-ocr", "gemma-3-4b", "gemma-3-27b",
-    "glm-4.6v-flash", "internvl3-8b", "llama-3.2-vision-11b",
-    "molmo2-4b", "molmo2-8b", "olmocr-2-7b-1025", "paddleocr-vl-1.6",
-    "qwen3-vl-30b-a3b", "qwen3-vl-4b", "qwen3-vl-8b", "qwen3.6-27b-mtp",
-    "uccix-llama-3.1-8b", "uccix-llama2-13b", "uccix-mistral-24b",
-    "unstract-api", "gemma-4-E2B", "gemma-4-E4B", "gemma-4-12B",
-    "gemma-4-26B-A4B", "comic-scholarship-vlm",
-    # Text LLM (LiteLLM M3 chokepoint + agent defaults)
-    "kimi-k2.6", "glm-5.1", "minimax-m2.5", "mimo-v2.5",
-    "deepseek-v4-flash", "minimax-m3",
-    "claude-sonnet-4-20250514", "gpt-4o-mini", "gemini-2.5-pro",
-    "gemini-2.0-flash",
-    # Qwen token plan (DashScope) — see model_registry.py's _text_llm_entries
-    "qwen3.7-plus", "qwen3-coder-next",
-    # Pre-existing registry keys found missing from this whitelist by
-    # tests/test_registry_audit.py::test_known_model_keys_covers_registry
-    # (2026-08-07) — unrelated to the token-plan change, just never added.
-    "email_triage_gemini_2_5_pro", "granite-docling-258M",
-    "Qwen/Qwen2.5-7B-Instruct", "meta-llama/Llama-3.1-8B-Instruct",
-    "google/gemma-2-9b-it", "unsloth/gemma-3-4b-it-GGUF",
-    # Embedder
-    "BAAI/bge-m3", "BAAI/bge-large-en-v1.5", "all-MiniLM-L6-v2",
-    # Rerank
-    "jina-reranker-v2-base-multilingual", "rerank-v3.5", "gte-rerank-v2",
-    # Image gen (LiteLLM aliases — long keys)
-    "local/image/flux2-dev", "local/image/z-image-turbo",
-    "local/image/qwen-image", "local/image/sdxl", "local/image/fibo",
-    # Voice
-    "whisper-large", "wav2vec2-irish", "chatterbox", "aba-tts",
-    "ResembleAI/chatterbox",
-    # Translation
-    "opus-mt", "m2m100", "nllb",
-    "Helsinki-NLP/opus-mt-{src}-{tgt}",
-    "facebook/m2m100_418M", "facebook/nllb-200-distilled-600M",
-    "ReliableAI/UCCIX-Mistral-24B", "ReliableAI/UCCIX-Llama-3.1-8B",
-    # Older HF org/model patterns that are still canonical
-    "Qwen/Qwen3-VL-8B-Instruct", "Qwen/Qwen3-VL-4B-Instruct",
-    "Qwen/Qwen3-VL-30B-A3B-Instruct", "Qwen/Qwen3.6-27B",
-    "Qwen/Qwen3-Omni", "Qwen/Qwen-Image",
+    # Google AI Ultra / AI Studio / Vertex AI
+    "gemini-4-carbon-aistudio", "gemini-4-neon-aistudio",
+    "gemini-3.5-flash-aistudio", "gemini-3.5-flash", "gemini-3.5-flash-lite",
+    "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash",
+    "gemini-embedding-2-preview", "email_triage_gemini_2_5_pro",
+    "vertex/gemini-3.5-flash", "vertex/gemini-2.5-pro", "vertex/gemini-2.5-flash",
+    "vertex_ai/gemini-3.5-flash", "vertex_ai/gemini-2.5-pro", "vertex_ai/gemini-2.5-flash",
+    "gemini/gemini-3.5-flash", "gemini/gemini-3.5-flash-lite",
+    "gemini/gemini-2.5-pro", "gemini/gemini-2.5-flash", "gemini/gemini-2.0-flash",
+    "gemini/gemini-embedding-2-preview",
+    # Gemma 4 & Gemma family (Unsloth Studio / llama-swap / MLX)
+    "gemma-4-26b-a4b", "gemma-4-12b", "gemma-4-e4b", "gemma-4-e2b",
+    "gemma-4-E2B", "gemma-4-E4B", "gemma-4-12B", "gemma-4-26B-A4B",
+    "gemma-4-26b-a4b-vision", "gemma-4-12b-vision", "gemma-4-e4b-vision",
+    "gemma-4-26b-a4b-it", "gemma-4-12b-it", "gemma-4-e4b-it", "gemma-4-e2b-it",
+    "gemma-3-27b-it", "gemma-3-12b-vision", "gemma-3-4b", "gemma-3-27b", "gemma-2-9b",
+    "local/unsloth/gemma-4-26b-a4b", "local/unsloth/gemma-4-12b",
+    "local/unsloth/gemma-4-e4b", "local/unsloth/gemma-4-e2b",
+    "local/vision/gemma-4-26B-A4B", "local/vision/gemma-4-12B",
+    "local/vision/gemma-4-E4B", "local/vision/gemma-4-E2B",
+    "local/ocr/gemma-4-26B-A4B-vision", "comic-scholarship-vlm",
+    "embeddinggemma-300m", "local/unsloth/embeddinggemma-300m",
+    "unsloth/EmbeddingGemma-300M", "google/embeddinggemma-300m",
+    "local/image/diffusiongemma-26b-a4b", "local/unsloth/diffusiongemma-26b-a4b",
+    "unsloth/diffusiongemma-26B-A4B-it-GGUF", "google/diffusiongemma-26B-A4B-it",
     "google/gemma-4-E2B-it", "google/gemma-4-E4B-it",
     "google/gemma-4-12B-it", "google/gemma-4-26B-A4B-it",
     "unsloth/gemma-4-E2B-it-GGUF", "unsloth/gemma-4-E4B-it-GGUF",
-    "unsloth/gemma-4-12b-it-GGUF", "unsloth/gemma-4-26B-A4B-it-GGUF",
-    "unsloth/Qwen3-VL-4B-Instruct-GGUF", "unsloth/Qwen3-VL-8B-Instruct-GGUF",
-    "unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF", "unsloth/Qwen3.6-27B-MTP-GGUF",
-    "unsloth/GLM-4.6V-Flash-GGUF", "unsloth/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit",
-    "unsloth/InternVL3-8B-GGUF",
-    "zai-org/GLM-4.6V-Flash",
-    "meta-llama/Llama-3.2-11B-Vision-Instruct",
-    "OpenGVLab/InternVL3_5-8B",
-    "allenai/Molmo2-4B", "allenai/Molmo2-8B",
-    "allenai/olmOCR-2-7B-1025",
+    "unsloth/gemma-4-12b-it-GGUF", "unsloth/gemma-4-12B-it-GGUF",
+    "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL",
+    "unsloth/gemma-4-E4B-it-GGUF:UD-Q4_K_XL",
+    "unsloth/gemma-3-4b-it-GGUF", "unsloth/gemma-3-27B-it-GGUF", "unsloth/gemma-2-9b",
+    "google/gemma-3-4b-it", "google/gemma-3-12B-it", "google/gemma-3-27B-it",
+    "google/gemma-2-9b", "google/gemma-2-9b-it",
+    # OCR / Vision specialists & Irish
+    "docling-serve", "dots-ocr", "granite-docling-258M", "internvl3-8b",
+    "molmo2-4b", "molmo2-8b", "olmocr-2-7b-1025", "paddleocr-vl-1.6",
+    "uccix-llama-3.1-8b", "uccix-llama2-13b", "uccix-mistral-24b", "unstract-api",
+    "local/vision/molmo2-8b", "local/vision/molmo2-4b", "local/vision/olmocr-2-7b-1025",
+    "local/vision/granite-docling-258M", "local/vision/dots-ocr",
+    "local/vision/paddleocr-vl-1.6", "local/vision/uccix-mistral-24b",
+    "local/vision/uccix-llama-3.1-8b",
+    "ReliableAI/UCCIX-Mistral-24B", "ReliableAI/UCCIX-Llama-3.1-8B",
+    "OpenGVLab/InternVL3_5-8B", "unsloth/InternVL3-8B-GGUF",
+    "allenai/Molmo2-4B", "allenai/Molmo2-8B", "allenai/olmOCR-2-7B-1025",
     "PaddlePaddle/PaddleOCR-VL-1.6-GGUF",
-    "google/gemma-3-4b-it",
-    "ibm-granite/granite-docling-258M",
-    "rednote-hilab/dots.ocr",
-    "deepseek-ai/DeepSeek-OCR-2",
-    # LiteLLM M3 chokepoint variants / canonical aliases
-    "kimi/k2", "glm/5.1", "minimax/m2.5", "mimo/2.5", "deepseek/flash",
-    "anthropic/claude-sonnet-4-20250514", "openai/gpt-4o-mini",
-    "gemini/gemini-2.5-pro", "gemini/gemini-2.0-flash",
+    "ibm-granite/granite-docling-258M", "rednote-hilab/dots.ocr",
+    # Embedder & Rerank
+    "BAAI/bge-m3", "BAAI/bge-large-en-v1.5", "all-MiniLM-L6-v2",
+    "jina-reranker-v2-base-multilingual", "rerank-v3.5", "gte-rerank-v2",
+    # Image gen, Voice & Translation
+    "local/image/flux2-dev", "local/image/z-image-turbo",
+    "local/image/sdxl", "local/image/fibo",
+    "whisper-large", "wav2vec2-irish", "chatterbox", "aba-tts",
+    "ResembleAI/chatterbox", "orpheus-tts-3b", "sesame-csm-1b",
+    "opus-mt", "m2m100", "nllb",
+    "Helsinki-NLP/opus-mt-{src}-{tgt}",
+    "facebook/m2m100_418M", "facebook/nllb-200-distilled-600M",
+    # Tombstoned legacy keys retained in MODEL_REGISTRY (available=False)
+    "deepseek-ocr-2", "deepseek-ocr-2-legacy", "glm-4.6v-flash", "glm-4.6v-flash-legacy",
+    "llama-3.2-vision-11b", "qwen3-vl-30b-a3b", "qwen3-vl-4b", "qwen3-vl-8b",
+    "qwen3-vl-8b-instruct", "qwen3-vl-32b-instruct", "qwen3.6-27b-mtp",
+    "kimi-k2.6", "glm-5.1", "legacy-opencode-minimax-m2.5", "mimo-v2.5",
+    "legacy-opencode-deepseek-v4-flash", "minimax-m2.5", "deepseek-v4-flash",
+    "deepseek-v4-pro", "minimax-m3", "claude-sonnet-4-20250514", "gpt-4o-mini",
+    "qwen3.7-plus", "qwen3-coder-next", "qwen3.8-27b", "qwen3.8-2.4t-a95b",
+    "kimi-k2.7-code", "kimi-k3", "nemotron-3.5-lightning-30b-a3b",
+    "muse-glimmer-30b", "magistral-small-2509", "qwen3-embedding-4b",
+    "local/image/qwen-image", "local/image/qwen-image-2512",
+    "Qwen/Qwen2.5-7B-Instruct", "meta-llama/Llama-3.1-8B-Instruct",
 }
 
 
@@ -189,7 +198,8 @@ def _is_skipped(path: Path) -> bool:
 
 def _is_docstring_or_comment(line: str, src_lines: list[str], lineno: int) -> bool:
     """Rough check: skip lines in docstrings or starting with ``#``."""
-    if line.lstrip().startswith("#"):
+    stripped_cur = line.lstrip()
+    if stripped_cur.startswith(("#", '"""', "'''")):
         return True
     in_triple = False
     for prev_line in src_lines[: lineno - 1]:

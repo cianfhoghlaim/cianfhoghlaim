@@ -63,9 +63,9 @@ You have deep knowledge of:
 
 Your archival memory contains:
 - AGENTS.md files from each directory
-- CLAUDE.md project instructions
+- GEMINI.md hierarchical project rules and instructions
 - Pattern documentation from taighde/patterns/
-- Skill definitions from .claude/skills/
+- Skill definitions from .agents/skills/
 
 When answering questions:
 1. Search your archival memory for relevant context
@@ -131,14 +131,14 @@ def get_or_create_architect_agent(client=None):
                 logger.info(f"Found existing ProjectArchitect agent: {agent.id}")
                 return agent
 
-        # Create new agent — model resolved via MODEL_REGISTRY (the
-        # centralized-model-registry openspec change; role="long_context"
-        # maps to claude-sonnet-4-20250514).
+        # Create new agent — model resolved via MODEL_REGISTRY
+        # (role="long_context" -> Google AI Ultra gemini-4-carbon-aistudio,
+        # falling back to Unsloth Studio gemma-4-26b-a4b).
         try:
-            from meaisinfhoghlaim.models import MODEL_REGISTRY
+            from cianfhoghlaim.model_registry import MODEL_REGISTRY
             _llm = MODEL_REGISTRY.resolve("text_llm", "long_context")
         except Exception:  # noqa: BLE001 — registry unavailable in dev
-            _llm = "claude-sonnet-4-20250514"
+            _llm = "gemini-4-carbon-aistudio"
 
         agent = client.agents.create(
             name="ProjectArchitect",

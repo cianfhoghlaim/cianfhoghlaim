@@ -46,7 +46,7 @@ class SchoolAccessAnalysis(BaseModel):
 # --- Geospatial Agent ---
 geospatial_agent = LlmAgent(
     name="geospatial_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Analyzes education data at LSOA/Data Zone level.",
     planner=BuiltInPlanner(
         thinking_config=genai_types.ThinkingConfig(include_thoughts=True)
@@ -127,7 +127,7 @@ geospatial_agent = LlmAgent(
 
 deprivation_analyst = LlmAgent(
     name="deprivation_analyst",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Analyzes links between deprivation and education.",
     instruction="""
     You analyze relationships between socioeconomic deprivation and education outcomes.
@@ -175,7 +175,7 @@ deprivation_analyst = LlmAgent(
 
 school_accessibility_analyst = LlmAgent(
     name="school_accessibility_analyst",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Analyzes school accessibility and provision.",
     instruction="""
     You analyze school accessibility and geographic provision.
@@ -225,7 +225,7 @@ school_accessibility_analyst = LlmAgent(
 
 regional_comparison_analyst = LlmAgent(
     name="regional_comparison_analyst",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description="Compares education metrics across regions.",
     instruction="""
     You compare education metrics across regions and local authorities.

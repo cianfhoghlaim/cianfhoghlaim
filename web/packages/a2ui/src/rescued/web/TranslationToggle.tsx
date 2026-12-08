@@ -6,7 +6,6 @@
 // crosses the esker from Connacht to Munster.
 
 import * as React from "react";
-import { CiButton } from "@cianfhoghlaim/ui";
 
 export interface TranslationToggleProps {
   language: "en" | "ga";
@@ -17,6 +16,7 @@ export function TranslationToggle({ language, onChange }: TranslationToggleProps
   return (
     <div className="flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-full border border-slate-700">
       <button
+        type="button"
         onClick={() => onChange("en")}
         className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
           language === "en"
@@ -29,6 +29,7 @@ export function TranslationToggle({ language, onChange }: TranslationToggleProps
         EN
       </button>
       <button
+        type="button"
         onClick={() => onChange("ga")}
         className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
           language === "ga"

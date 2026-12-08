@@ -15,16 +15,16 @@ Orchestrates 5 specialist agents:
 - policing_board_agent (NI Policing Board oversight reports)
 """
 
-from agents.cianchosaint._factory import (
+from ._base import CianchosaintAgentBase
+from ._factory import (
     AGENT_FACTORY_REGISTRY,
     make_cianchosaint_agent,
 )
-from agents.cianchosaint._base import CianchosaintAgentBase
-from agents.cianchosaint.psni_specialists.crime_statistics_agent import psni_crime_statistics_agent
-from agents.cianchosaint.psni_specialists.ni_justice_agent import ni_justice_agent
-from agents.cianchosaint.psni_specialists.policing_board_agent import policing_board_agent
-from agents.cianchosaint.psni_specialists.psni_press_releases_agent import psni_press_releases_agent
-from agents.cianchosaint.psni_specialists.psni_public_contact_agent import psni_public_contact_agent
+from .psni_specialists.crime_statistics_agent import psni_crime_statistics_agent
+from .psni_specialists.ni_justice_agent import ni_justice_agent
+from .psni_specialists.policing_board_agent import policing_board_agent
+from .psni_specialists.psni_press_releases_agent import psni_press_releases_agent
+from .psni_specialists.psni_public_contact_agent import psni_public_contact_agent
 
 
 class PSNIRootAgent(CianchosaintAgentBase):

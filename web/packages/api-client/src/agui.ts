@@ -1,36 +1,32 @@
 /**
- * AG-UI client — the Agent-User Interaction protocol.
- *
- * Per the **2026-08-24-wave-6-frontend-tanstack-modernisation-v1** openspec
- * change. The 5 consolidated web apps subscribe to AG-UI events from
- * the hono-api gateway (`web/hono-api/src/routes/agui/index.ts`) via
- * the canonical HttpAgent (see `./copilotkit.ts`).
- *
- * The AG-UI protocol supports:
- *   - Streaming chat tokens
- *   - Multimodality (files, images, audio, transcripts)
- *   - Generative UI (static + declarative)
- *   - Shared state (read-only & read-write)
- *   - Thinking steps
- *   - Frontend tool calls
- *   - Backend tool rendering
- *   - Interrupts (human in the loop)
- *   - Sub-agents and composition
- *   - Agent steering
- *   - Tool output streaming
- *   - Custom events
- *
- * Reference: https://docs.ag-ui.com/
+ * AG-UI 1.0 client — the Agent-User Interaction protocol.
  */
 
 export {
-  HttpAgent,
   EventType,
+  HttpAgent,
   type AgentSubscriber,
-  type RunAgentInput,
+  type BaseEvent,
   type Message,
-  type ToolCall,
+  type RunAgentInput,
+  type RunErrorEvent,
+  type RunFinishedEvent,
+  type RunStartedEvent,
   type State,
+  type StateDeltaEvent,
+  type TextMessageContentEvent,
+  type TextMessageEndEvent,
+  type TextMessageStartEvent,
+  type ToolCall,
 } from "@ag-ui/client";
 
-export { createCianfhoghlaimAgent, CIANFHOGHLAIM_RUNTIME_URL } from "./copilotkit";
+export { PROTOCOL_VERSION } from "@ag-ui/core";
+
+export { EventEncoder, AGUI_MEDIA_TYPE } from "@ag-ui/encoder";
+
+export {
+  AGUI_PROTOCOL_VERSION,
+  CIANFHOGHLAIM_API_BASE_URL,
+  CIANFHOGHLAIM_RUNTIME_URL,
+  createCianfhoghlaimAgent,
+} from "./copilotkit";

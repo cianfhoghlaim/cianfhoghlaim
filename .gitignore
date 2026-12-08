@@ -17,7 +17,9 @@ stedding/
 .dlt
 infisical_secret
 dlthub
-.gemini
+.gemini/*
+!.gemini/mcp_config.template.json
+.antigravitycli/
 .DS_Store
 
 # NEW 2026-10-30 (per the 2026-10-30-housekeeping-sprawl-cleanup-v1 umbrella):

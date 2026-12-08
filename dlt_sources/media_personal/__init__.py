@@ -11,5 +11,15 @@ from __future__ import annotations
 from . import document_scans  # noqa: F401
 from . import library_export  # noqa: F401
 from . import vehicles  # noqa: F401
+from .document_scans import apple_photos_documents_source  # noqa: F401
+from .library_export import apple_photos_source  # noqa: F401
+from .vehicles import apple_photos_vehicles_source  # noqa: F401
 
-__all__ = ['document_scans', 'library_export', 'vehicles']
+__all__ = [
+    "apple_photos_documents_source",
+    "apple_photos_source",
+    "apple_photos_vehicles_source",
+    "document_scans",
+    "library_export",
+    "vehicles",
+]

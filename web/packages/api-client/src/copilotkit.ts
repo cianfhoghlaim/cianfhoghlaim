@@ -1,41 +1,35 @@
 /**
- * CopilotKit v2 — the agent chat + generative UI runtime client.
- *
- * Per the **2026-08-24-wave-6-frontend-tanstack-modernisation-v1** openspec
- * change. The 5 consolidated web apps (`cianfhoghlaim`, `oideachais`,
- * `croilar`, `tuatha`, `game_showcase`) all import from this module
- * instead of installing CopilotKit independently.
+ * CopilotKit + AG-UI 1.0 — the agent chat + generative UI runtime client.
  */
 
-import { HttpAgent } from "@ag-ui/client";
-import type { AgentSubscriber } from "@ag-ui/client";
+import { HttpAgent, type AgentSubscriber } from "@ag-ui/client";
+import { PROTOCOL_VERSION } from "@ag-ui/core";
+
+/**
+ * The canonical Cianfhoghlaim Hono API base URL.
+ */
+export const CIANFHOGHLAIM_API_BASE_URL: string =
+  (typeof process !== "undefined" && process.env?.VITE_HONO_API_URL) ||
+  (typeof process !== "undefined" && process.env?.CIANFHOGHLAIM_RUNTIME_URL) ||
+  "http://localhost:4000";
 
 /**
  * The canonical Cianfhoghlaim CopilotKit runtime URL.
- * Per the master plan, every frontend app talks to the SAME hono-api
- * gateway at `web/hono-api/src/routes/copilotkit/index.ts`.
  */
-export const CIANFHOGHLAIM_RUNTIME_URL: string =
-  (typeof process !== "undefined" && process.env?.CIANFHOGHLAIM_RUNTIME_URL) ||
-  (typeof window !== "undefined" && (window as any).CIANFHOGHLAIM_RUNTIME_URL) ||
-  "http://localhost:4000/copilotkit";
+export const CIANFHOGHLAIM_RUNTIME_URL = `${CIANFHOGHLAIM_API_BASE_URL.replace(/\/$/, "")}/api/copilotkit`;
 
 /**
- * Build the canonical AG-UI HttpAgent that all 5 web apps use to talk
- * to the hono-api gateway. Per the AG-UI spec, the agent exposes
- * Server-Sent Events (SSE) at `${runtime}/agui/sse`.
+ * Build the canonical AG-UI 1.0 HttpAgent pointing at Hono `/api/agui/sse`.
  */
-export function createCianfhoghlaimAgent(): HttpAgent {
+export function createCianfhoghlaimAgent(threadId?: string): HttpAgent {
   return new HttpAgent({
-    url: `${CIANFHOGHLAIM_RUNTIME_URL.replace(/\/$/, "")}/agui/sse`,
-    threadId: `thread-${Date.now()}`,
+    url: `${CIANFHOGHLAIM_API_BASE_URL.replace(/\/$/, "")}/api/agui/sse`,
+    threadId: threadId ?? `thread-${Date.now()}`,
   });
 }
 
-/**
- * Subscribe a callback to AG-UI events from the canonical runtime.
- * This is the type-safe entry point for the 5 web apps.
- */
+export const AGUI_PROTOCOL_VERSION: string = PROTOCOL_VERSION;
+
 export type CianfhoghlaimSubscriber = AgentSubscriber;
 
-export type { HttpAgent, AgentSubscriber };
+export type { AgentSubscriber, HttpAgent };

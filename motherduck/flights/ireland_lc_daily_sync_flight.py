@@ -7,7 +7,7 @@ Daily Python job that:
 1. Runs `mise run biep:v3:m1` to re-extract the 12 Ireland LC cohorts
    (6 subjects × 2 languages).
 2. Runs the 6 per-subject CocoIndex v1 Apps to re-embed the
-   `cianhoghlaim.ireland.leaving_cycle.<subject>.<level>_<lang>_chunks`
+   `cianfhoghlaim.ireland.leaving_cycle.<subject>.<level>_<lang>_chunks`
    LanceDB tables.
 3. Writes a status row to
    `md:cianfhoghlaim.education.ireland._audit.daily_sync_status`.

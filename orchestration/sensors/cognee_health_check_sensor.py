@@ -125,3 +125,19 @@ def evaluate_cognee_health(context) -> Any:
             yield skip
             continue
         yield _make_run_request(cluster, status, check_time)
+
+
+try:
+    from dagster import DefaultSensorStatus, SensorEvaluationContext, sensor
+
+    @sensor(
+        name="cognee_health_check_sensor",
+        description="Polls the 7 typed Cognee clusters every 6 hours and emits RunRequests on health changes.",
+        minimum_interval_seconds=POLL_INTERVAL_SECONDS,
+        default_status=DefaultSensorStatus.STOPPED,
+    )
+    def cognee_health_check_sensor(context: SensorEvaluationContext):
+        yield from evaluate_cognee_health(context)
+
+except ImportError:
+    cognee_health_check_sensor = None  # type: ignore[assignment]

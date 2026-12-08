@@ -351,8 +351,10 @@ canonical platform registries.""",
 
 
 if __name__ == "__main__":
+    import os
+
     app = build_app()
-    app.launch(server_name="0.0.0.0", server_port=7860)
+    app.launch(server_name="0.0.0.0", server_port=int(os.environ.get("GRADIO_SERVER_PORT", "7860")))
 
 
 __all__ = ["build_app"]

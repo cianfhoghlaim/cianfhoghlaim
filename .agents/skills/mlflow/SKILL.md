@@ -430,7 +430,7 @@ mlflow ui --port 5000
 - **`mlflow.create_external_model()`** — register models trained outside MLflow
 - **`models:/<model_id>` URI** — direct ID-based model loading (replaces `runs:/<run_id>/path`)
 - **Checkpoint-aware `log_metric`** — `step=`, `model_id=`, `dataset=` args
-- **`mlflow agent setup`** — installs `.agents/skills` for Claude Code / Codex / OpenCode
+- **`mlflow agent setup`** — installs `.agents/skills` for Claude Code / Codex / Google Antigravity (agy)
 - **`@mlflow.test`** — pytest marker for GenAI regression tests
 - **Review Queues** — assign traces to reviewers, collect structured feedback
 - **LLM Playground** — browser iteration over AI Gateway + Prompt Registry

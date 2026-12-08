@@ -139,7 +139,7 @@ Go n-éirí an t-ádh leat! (Good luck!)
 
 dev_env_demo_agent = LlmAgent(
     name="dev_env_demo_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model(),
     description=(
         "Demonstrates the 8 dev-env tools (ccc_search, ccc_index, "
         "drift_detect, firecrawl_refactor_discover, hf_best_model, "

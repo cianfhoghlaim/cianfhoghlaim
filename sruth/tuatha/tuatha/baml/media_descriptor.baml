@@ -8,8 +8,6 @@
 //
 // Used by the 10-tool agents/media_intel/media_descriptor_agent.py.
 
-client minimax
-
 class MediaDescriptor {
   work         string
   medium       string
@@ -37,7 +35,7 @@ function ExtractComicDescriptor(
   rung1_sha256: string,
   rung2_excerpt: string,
 ) -> MediaDescriptor {
-  client minimax
+  client Primary
   prompt #"
     You are the canonical BAML extractor for comic panels.
     Given the panel image (base64) and caption text:
@@ -59,7 +57,7 @@ function ExtractProseDescriptor(
   rung1_sha256: string,
   rung2_excerpt: string,
 ) -> MediaDescriptor {
-  client minimax
+  client Primary
   prompt #"
     You are the canonical BAML extractor for prose passages.
     Given the text:
@@ -83,7 +81,7 @@ function ExtractAnimationDescriptor(
   rung1_sha256: string,
   rung2_excerpt: string,
 ) -> MediaDescriptor {
-  client minimax
+  client Primary
   prompt #"
     You are the canonical BAML extractor for animation frames.
     Given the frame image (base64) with audio (base64, optional) and subtitle:
@@ -106,7 +104,7 @@ function ExtractGameplayDescriptor(
   rung1_sha256: string,
   rung2_excerpt: string,
 ) -> MediaDescriptor {
-  client minimax
+  client Primary
   prompt #"
     You are the canonical BAML extractor for gameplay screenshots.
     Given the frame image (base64) and session log:
@@ -129,7 +127,7 @@ function ExtractOfficialDocumentDescriptor(
   rung1_sha256: string,
   rung2_excerpt: string,
 ) -> MediaDescriptor {
-  client minimax
+  client Primary
   prompt #"
     You are the canonical BAML extractor for official documents.
     Given the PDF pages:

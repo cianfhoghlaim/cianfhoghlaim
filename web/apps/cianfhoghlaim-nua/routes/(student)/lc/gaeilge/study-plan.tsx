@@ -1,24 +1,17 @@
-// routes/(student)/lc/gaeilge/study-plan.tsx — Gaeilge per-subject
-// study plan page in the consolidated cianfhoghlaim-nua app.
-//
-// Migrated from web/apps/oideachais/routes/lc/gaeilge/study-plan.tsx
-// per the 2026-09-01-cianfhoghlaim-nua-web-consolidation-v1 change.
-// Threads the Irish dialect through the planner (Phase 1 forwards;
-// Phase 6 wires the oral-plan companion call).
-
-import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
+// routes/(student)/lc/gaeilge/study-plan.tsx — Gaeilge study plan page.
 
 import {
+  ExamPaperCardGrid,
+  KCWeightsBar,
   StudyPlanCard,
   WeekTimeline,
-  KCWeightsBar,
-  ExamPaperCardGrid,
 } from "@cianfhoghlaim/a2ui";
+import { createFileRoute } from "@tanstack/react-router";
+import * as React from "react";
 
-import { useStudyPlan } from "../../../../hooks/useStudyPlan";
+import { useStudyPlan } from "../../../../src/hooks/useStudyPlan";
 
-export const Route = createFileRoute("/(student)/lc/gaeilge/study-plan")({
+export const Route = createFileRoute("/lc/gaeilge/study-plan")({
   component: GaeilgeStudyplanPage,
 });
 
@@ -30,26 +23,22 @@ function GaeilgeStudyplanPage(): React.ReactElement {
         Gaeilge — Study plan
       </h1>
       <p className="text-slate-600">
-        Gaeilge study plan generator (LC Higher Level). Calls the
-        canonical Phase 1 planner at
-        <code> agents/adk/subjects/lc/planner.py::generate_study_plan</code>
-        via the Hono
-        <code> /api/copilotkit/lc/gaeilge/get_study_plan </code>
-        endpoint. Dialect dispatch (Connacht / Munster / Ulster /
-        Standard) is threaded through the planner.
+        Gaeilge study plan generator (LC Higher Level) with Irish dialect
+        dispatch (Connacht / Munster / Ulster / Standard) via{" "}
+        <code>/api/planner/study-plan</code>.
       </p>
 
       <StudyPlanCard
         data={data}
         loading={loading}
         error={error}
-        onRequestPlan={() =>
-          request({
+        onRequestPlan={() => {
+          void request({
             duration_weeks: 16,
             dialect: "connacht",
             language: "en_and_ga",
-          })
-        }
+          });
+        }}
       />
 
       {data ? (

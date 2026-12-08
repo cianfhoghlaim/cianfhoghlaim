@@ -1,11 +1,5 @@
 name: comfyui
-description: |
-  ComfyUI node-graph image gen wired to unsloth-serve + HF
-  models from the same providers as the OCR_VISION-24 family.
-  Part of the reference-corpus spine for the
-  2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
-  change.
-version: "0.1.0"
+# ComfyUI node-graph image gen wired to unsloth-serve + HF models
 services:
   comfyui:
     image: yanwk/comfyui-boot:latest

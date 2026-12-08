@@ -1,12 +1,5 @@
 name: sam3-server
-description: |
-  Facebook SAM3 image segmentation (Apache 2.0). The sprite
-  segmentation surface for the Djinn sprites (Golden Sun)
-  + the boon-orb icons (Hades) + the type-chart icons
-  (Pokémon). Part of the reference-corpus spine for the
-  2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
-  change.
-version: "0.1.0"
+# Facebook SAM3 image segmentation (Apache 2.0) for sprite segmentation
 services:
   sam3-server:
     image: ghcr.io/facebookresearch/sam3:latest

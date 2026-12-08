@@ -10,11 +10,11 @@
 // `client` for any BAML function (e.g. `client Docling` or `client Unstract`)
 // to invoke the upstream OCR/IE service.
 //
-// Per the BIEP v2 4-path ensemble:
-//   Path 1 (BAML):    client Default (or per-jurisdiction ExtractEn/ExtractEnStrong)
+// Per the BIEP v3 4-path ensemble:
+//   Path 1 (BAML):    client Default (Google AI Ultra Gemini -> Vertex -> Gemma 4)
 //   Path 2 (Unstract): client Unstract  — non-engineer-authored workflow
-//   Path 3 (qwen3-vl): client ExtractEnStrong (Qwen 3-VL 8B workhorse)
-//   Path 4 (gemma4):   client ExtractEnStrong (gemma-4-26B-A4B M4 default MoE)
+//   Path 3 (Docling):  client Docling   — DocTags XML layout specialist
+//   Path 4 (Gemma 4):  client BIEPV3Vision (Gemma 4 26B-A4B Vision workhorse)
 //
 // MODEL_REGISTRY canonical home:
 // Per the centralized-model-registry openspec change (2026-08-15)

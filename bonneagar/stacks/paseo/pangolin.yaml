@@ -1,0 +1,13 @@
+# =============================================================================
+# PASEO — Pangolin Private-Resource Discovery Labels
+# =============================================================================
+
+services:
+  paseo:
+    labels:
+      - "pangolin.private-resources.paseo.name=Paseo Agent Workspace"
+      - "pangolin.private-resources.paseo.mode=http"
+      - "pangolin.private-resources.paseo.full-domain=paseo.cianfhoghlaim.ie"
+      - "pangolin.private-resources.paseo.destination-port=6767"
+      - "pangolin.private-resources.paseo.protocol=http"
+      - "pangolin.private-resources.paseo.roles[0]=Member"

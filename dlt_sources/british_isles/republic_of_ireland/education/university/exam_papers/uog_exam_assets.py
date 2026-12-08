@@ -22,16 +22,25 @@ Reference: openspec/changes/2026-08-23-uog-exam-papers-sso-v1/
 from __future__ import annotations
 
 import os
+import sys
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 
 import structlog
 from dagster import AssetKey, AssetSpec, MaterializeResult, MetadataValue, asset
-from sruth_browser.core.secrets import UoGSsoConfig
-from sruth_browser.tools.uog_exam_scraper import (
-    UoGExamScraper,
-)
+
+_SRUTH_BROWSER_ROOT = Path(__file__).resolve().parents[6] / "bonneagar" / "stacks" / "browser"
+if _SRUTH_BROWSER_ROOT.is_dir() and str(_SRUTH_BROWSER_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SRUTH_BROWSER_ROOT))
+
+try:
+    from sruth_browser.core.secrets import UoGSsoConfig
+    from sruth_browser.tools.uog_exam_scraper import (
+        UoGExamScraper,
+    )
+except ImportError:
+    from .uog_exam_papers_source import UoGExamScraper, UoGSsoConfig  # type: ignore[assignment]
 
 from .uog_exam_papers_source import (
     V1_SCHOOL_WHITELIST,

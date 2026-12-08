@@ -1,7 +1,7 @@
 // BAML client for the Irish-language LC subject pilot (per the 2026-08-10-baml-extraction-completion-v1 change).
 //
 // Routes through LiteLLM `uccix-mistral-24b` (the Modern Irish language path
-// from MODEL_REGISTRY), not MiniMax-M3 (the default for English).
+// from MODEL_REGISTRY), complementing the Gemini -> Gemma 4 English/multilingual chain.
 //
 // Use this client for any BAML function invoked from the gaeilge subject
 // pilot (or any other Irish-language extraction).

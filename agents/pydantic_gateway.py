@@ -28,6 +28,8 @@ import logging
 import os
 from dataclasses import dataclass, field
 
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
 logger = logging.getLogger(__name__)
 
 # Check for required dependencies
@@ -74,10 +76,22 @@ class GatewayConfig:
     max_cost_per_request: str = "$1.00"  # Per-request cost limit
     max_cost_per_session: str = "$10.00"  # Per-session cost limit
 
-    # Default model settings
-    default_model: str = "gateway/anthropic:claude-sonnet-4-20250514"
-    fallback_model: str = "gateway/google:gemini-2.0-flash"
-    irish_model: str = "gateway/openai:gpt-4o"  # Best for Irish content
+    # Default model settings (Google AI Ultra -> Vertex AI -> Unsloth Studio Gemma 4 via MODEL_REGISTRY)
+    default_model: str = field(
+        default_factory=lambda: f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'default')}"
+    )
+    strong_model: str = field(
+        default_factory=lambda: f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'strong')}"
+    )
+    fallback_model: str = field(
+        default_factory=lambda: f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback')}"
+    )
+    light_fallback_model: str = field(
+        default_factory=lambda: f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback_light')}"
+    )
+    irish_model: str = field(
+        default_factory=lambda: f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback')}"
+    )
 
     # Request settings
     max_tokens: int = 8192
@@ -125,38 +139,37 @@ def setup_observability() -> None:
 # =============================================================================
 
 MODEL_CAPABILITIES = {
-    # Claude models - best for complex reasoning
-    "gateway/anthropic:claude-opus-4-5-20251101": {
-        "strengths": ["complex_reasoning", "code", "long_context"],
+    # Google AI Ultra Gemini 4 Tier 1
+    f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'strong')}": {
+        "strengths": ["complex_reasoning", "code", "long_context", "analysis"],
         "cost_tier": "high",
-        "max_tokens": 16384,
+        "max_tokens": 32768,
     },
-    "gateway/anthropic:claude-sonnet-4-20250514": {
-        "strengths": ["balanced", "code", "analysis"],
-        "cost_tier": "medium",
-        "max_tokens": 8192,
-    },
-    # Gemini models - good for grounding
-    "gateway/google:gemini-2.0-flash": {
-        "strengths": ["speed", "grounding", "multimodal"],
-        "cost_tier": "low",
-        "max_tokens": 8192,
-    },
-    "gateway/google:gemini-2.5-pro": {
-        "strengths": ["reasoning", "long_context", "multimodal"],
+    f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'multimodal')}": {
+        "strengths": ["multimodal", "vision", "grounding", "balanced"],
         "cost_tier": "medium",
         "max_tokens": 32768,
     },
-    # OpenAI models - good for Irish language
-    "gateway/openai:gpt-4o": {
-        "strengths": ["multilingual", "irish", "curriculum"],
-        "cost_tier": "medium",
-        "max_tokens": 16384,
-    },
-    "gateway/openai:gpt-4o-mini": {
-        "strengths": ["speed", "cost_effective", "extraction"],
+    f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'default')}": {
+        "strengths": ["speed", "grounding", "curriculum", "balanced"],
         "cost_tier": "low",
         "max_tokens": 16384,
+    },
+    f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'fast')}": {
+        "strengths": ["speed", "cost_effective", "extraction"],
+        "cost_tier": "low",
+        "max_tokens": 8192,
+    },
+    # Unsloth Studio Gemma 4 Tier 3 (local Metal GPU)
+    f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback')}": {
+        "strengths": ["multilingual", "irish", "celtic", "local_airgapped"],
+        "cost_tier": "local",
+        "max_tokens": 16384,
+    },
+    f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback_light')}": {
+        "strengths": ["speed", "irish", "edge", "local_airgapped"],
+        "cost_tier": "local",
+        "max_tokens": 8192,
     },
 }
 
@@ -167,29 +180,34 @@ def select_model_for_task(
     cost_priority: str = "balanced",
 ) -> str:
     """
-    Select optimal model for a task.
+    Select optimal model for a task from the canonical Gemini 4 -> Gemma 4 chain.
 
     Args:
         task_type: Type of task (curriculum, translation, extraction, etc.)
         language: Target language (ga=Irish, en=English, etc.)
-        cost_priority: Cost priority (low, balanced, high)
+        cost_priority: Cost priority (low, balanced, high, local)
 
     Returns:
-        Model identifier with gateway/ prefix
+        Model identifier routed via MODEL_REGISTRY
     """
-    # Irish language tasks prefer GPT-4o
+    if cost_priority == "local":
+        if task_type in ("extraction", "classification", "summarization"):
+            return f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback_light')}"
+        return f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback')}"
+
+    # Celtic language tasks use Gemma 4 26B-A4B (6 Celtic languages) or Gemini 4 Carbon
     if language in ("ga", "gd", "cy") or task_type == "translation":
-        return "gateway/openai:gpt-4o"
+        if cost_priority == "high":
+            return f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'strong')}"
+        return f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback')}"
 
     # Complex reasoning tasks
     if task_type in ("curriculum_analysis", "exam_validation", "research"):
-        if cost_priority == "high":
-            return "gateway/anthropic:claude-opus-4-5-20251101"
-        return "gateway/anthropic:claude-sonnet-4-20250514"
+        return f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'strong')}"
 
     # Fast extraction tasks
     if task_type in ("extraction", "classification", "summarization"):
-        return "gateway/google:gemini-2.0-flash"
+        return f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'fast')}"
 
     # Default balanced choice
     return gateway_config.default_model
@@ -437,14 +455,14 @@ def estimate_request_cost(
 
     Note: This is an approximation. Actual costs may vary.
     """
-    # Approximate pricing per 1M tokens (as of 2024)
+    # Approximate pricing per 1M tokens (local Unsloth Studio Gemma 4 = $0.00)
     pricing = {
-        "gateway/anthropic:claude-opus-4-5-20251101": {"input": 15.0, "output": 75.0},
-        "gateway/anthropic:claude-sonnet-4-20250514": {"input": 3.0, "output": 15.0},
-        "gateway/google:gemini-2.0-flash": {"input": 0.075, "output": 0.30},
-        "gateway/google:gemini-2.5-pro": {"input": 1.25, "output": 5.0},
-        "gateway/openai:gpt-4o": {"input": 2.50, "output": 10.0},
-        "gateway/openai:gpt-4o-mini": {"input": 0.15, "output": 0.60},
+        f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'strong')}": {"input": 1.25, "output": 5.0},
+        f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'multimodal')}": {"input": 0.30, "output": 1.20},
+        f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'default')}": {"input": 0.15, "output": 0.60},
+        f"gateway/google:{MODEL_REGISTRY.resolve('text_llm', 'fast')}": {"input": 0.075, "output": 0.30},
+        f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback')}": {"input": 0.0, "output": 0.0},
+        f"local/unsloth:{MODEL_REGISTRY.resolve('text_llm', 'fallback_light')}": {"input": 0.0, "output": 0.0},
     }
 
     model_pricing = pricing.get(model, {"input": 1.0, "output": 5.0})

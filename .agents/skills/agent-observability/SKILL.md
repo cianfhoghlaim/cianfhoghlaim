@@ -350,7 +350,7 @@ LanceDB. Typical runtime: 2-5 min/domain, 10-15 min for
 
 **Common failures**:
 `ConnectionRefusedError` (Cognee not up), `LLMAPIKeyNotSetError`
-(check both `opencode.json` cognee env and the container
+(check both `.gemini/mcp_config.template.json` cognee env and the container
 env — Locket sidecar should hydrate from Infisical),
 `graph database error` (Neo4j down), `cognify() hangs >15min`
 on `docs-ai-ml` is normal; on smaller datasets, check LLM
@@ -410,7 +410,7 @@ needed), `cognify_latency > 300s` (overloaded LLM API or
 Neo4j connection issues).
 
 See `references/langfuse/LANGFUSE_OBSERVABILITY.md` for
-the full 189-line reference: the `opencode.json` MCP
+the full 189-line reference: the `.gemini/mcp_config.template.json` MCP
 config, the 3-span trace template, the
 `track_cognify_costs()` aggregation function, the CCC
 indexing trace pattern, the 6 key metrics table, the web
@@ -418,8 +418,8 @@ UI trace view, the dashboard view, and the 3 alerts.
 
 ## Cianfhoghlaim MCP inventory
 
-9 MCP servers are wired in `opencode.json` to give every
-agent a tool surface covering cognition, code search,
+9 MCP servers are wired in `.gemini/mcp_config.template.json` to give every
+Google Antigravity (`agy`) agent a tool surface covering cognition, code search,
 tracing, web scraping, browser automation, SQL analytics,
 and secret management:
 
@@ -441,19 +441,19 @@ secrets on disk. The mise directory hooks hydrate
 `INFISICAL_CLIENT_ID`, `INFISICAL_CLIENT_SECRET`,
 `INFISICAL_PROJECT_ID` from `.env`.
 
-**Activation flow**: opencode starts → reads
-`opencode.json` → for each `"enabled": true` server, resolves
+**Activation flow**: Antigravity (`agy`) starts → reads
+`GEMINI.md` and hydrated `.gemini/mcp_config.template.json` → for each enabled server, resolves
 Infisical URI refs → installs package if needed (bunx/uvx
 auto-install) → starts subprocess → registers tools.
 
 **Adding a new MCP server**: 5 steps — add the block to
-`opencode.json` under `"mcp"`, add secrets to Infisical
+`.gemini/mcp_config.template.json` under `"mcpServers"`, add secrets to Infisical
 vault, add the Infisical reference to `.infisical.env`,
-run `bun run secrets:init` to hydrate, restart opencode.
+run `bun run secrets:init` to hydrate, restart `agy` / Paseo daemon.
 
 See `references/mcp/MCP_SERVERS.md` for the full 228-line
 reference: the server inventory table, the per-server
-`opencode.json` config (cognee, CCC, Graphiti, Langfuse,
+`.gemini/mcp_config.template.json` config (cognee, CCC, Graphiti, Langfuse,
 MotherDuck, Firecrawl, Browserbase, Chrome, Infisical), the
 per-server tool listing, the MCP activation flow, and the
 5-step "add a new server" procedure.
@@ -635,19 +635,13 @@ Pydantic Logfire now ships an MCP server that exposes traces to the agent runtim
 
 ---
 
-## Agent-platform cluster (added 2026-06-30)
+## Agent-platform cluster (Paseo + ADK Web Studio)
 
-The agent-platform group now has 3 agent surfaces that all
-trace to Langfuse:
+The agent-platform group runs 2 self-hosted Gold-Standard agent surfaces that emit OTLP traces to Langfuse and Logfire:
 
 | Surface | Stack | Stack port | Trace |
 |:--|:--|:--|:--|
-| Channel-fanout gateway | openclaw | 18789 | via OTLP/HTTP to `langfuse.cianfhoghlaim.ie` |
-| Browser IDE | openchamber | 3000 | via OTLP/HTTP to `langfuse.cianfhoghlaim.ie` |
-| Autonomous agent runtime | hermes | 9119 | via OTLP/HTTP to `langfuse.cianfhoghlaim.ie` |
+| Paseo ACP orchestrator (`agy acp`) | `bonneagar/stacks/paseo/` | 6767 | via OTLP/HTTP to `langfuse.cianfhoghlaim.ie` |
+| Google DeepMind ADK Web Studio | `bonneagar/stacks/adk-web/` | 8020 | via OTLP/HTTP to `langfuse.cianfhoghlaim.ie` + Logfire |
 
-All 3 surfaces route LLM through `litellm` (port 4000). The
-`embedding_model_health` asset check polls LiteLLM's
-`/health/liveliness` every 5 min and fails when the rolling avg
-completion latency > 500 ms (degraded LiteLLM is the canary for
-all 3 surfaces).
+Both surfaces resolve Gemini 4 (Carbon / Neon / Flash), Vertex AI Gemini, and local Unsloth Studio Gemma 4 (`26B-A4B` & `E4B`) through `cianfhoghlaim.model_registry` and `litellm` (port 4000). The `embedding_model_health` asset check polls LiteLLM's `/health/liveliness` every 5 min.

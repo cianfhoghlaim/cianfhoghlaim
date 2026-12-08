@@ -42,7 +42,7 @@ dotenvy = "0.15"
 chrono = { workspace = true }
 
 # Shared Types
-cianfhoghlaim-shared-types = { path = "../../../crates/stdb-modules/shared-types" }
+cianfhoghlaim-shared-types = { path = "../rust_crates/stdb-modules/shared-types" }
 
 [features]
 default = []
