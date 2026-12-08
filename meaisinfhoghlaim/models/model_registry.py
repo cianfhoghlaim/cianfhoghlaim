@@ -1027,24 +1027,64 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
     return entries
 
 
-# 3. embedder — the 3 sentence-transformer models
+# 3. embedder — EmbeddingGemma 2 (default 768-d MRL multimodal) + BGE-M3 Celtic fallback
+EMBEDDING_GEMMA_2_SPEC: dict[str, object] = {
+    "id": "google/embeddinggemma-2",
+    "dims": 768,
+    "matryoshka_dims": (768, 512, 256, 128),
+    "max_tokens": 8192,
+    "dtype": "bfloat16",  # CRITICAL: fp16 overflows to NaN
+    "modalities": ("text", "code", "image", "video", "audio"),
+    "prompts": {"query": "SearchQuery", "document": "Document"},
+}
+
+TEANGA_VERNACULAR_MODELS: dict[str, dict[str, str]] = {
+    "ga": {"udpipe": "irish-gaeilge", "tts": "facebook/mms-300m", "llm": "gemma-4-26b-a4b"},
+    "gd": {"udpipe": "gla", "tts": "facebook/mms-300m", "llm": "gemma-4-26b-a4b"},
+    "cy": {"udpipe": "cym", "tts": "facebook/mms-300m", "llm": "gemma-4-26b-a4b"},
+    "gv": {"udpipe": "manx-cadhan", "tts": "mms-tts-manx", "llm": "gemma-4-26b-a4b"},
+    "kw": {"udpipe": "cor-swff", "tts": "mms-tts-cornish", "llm": "gemma-4-26b-a4b"},
+    "br": {"udpipe": "bre", "tts": "facebook/mms-300m", "llm": "gemma-4-26b-a4b"},
+    "uls": {"udpipe": "en-ewt", "tts": "mms-tts-ulster-scots", "llm": "gemma-4-26b-a4b"},
+}
+
+
 def _embedder_entries() -> dict[str, ModelRegistryEntry]:
     return {
+        "google/embeddinggemma-2": ModelRegistryEntry(
+            key="google/embeddinggemma-2",
+            family="embedder",
+            role="default",
+            display_name="EmbeddingGemma 2 (768-d MRL multimodal, canonical default)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="google/embeddinggemma-2",
+            backend="sentence-transformers",
+            available=True,
+            litellm_alias="embedding-gemma-2",
+            env_var="CIANFHOGHLAIM_EMBED_MODEL",
+            notes=(
+                "Canonical 768-d Matryoshka (768/512/256/128d) multimodal embedder "
+                "(text, code, image, video, audio; 8K context; 100+ languages). "
+                "MUST run in bfloat16 or float32 (fp16 causes NaN overflow). "
+                "Use prompt_name='SearchQuery' / 'Document'."
+            ),
+        ),
         "BAAI/bge-m3": ModelRegistryEntry(
             key="BAAI/bge-m3",
             family="embedder",
-            role="default",
-            display_name="BGE-M3 (1024-d, canonical embedder)",
+            role="celtic_fallback",
+            display_name="BGE-M3 (1024-d, multilingual/Celtic fallback)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="BAAI/bge-m3",
             backend="sentence-transformers",
             available=True,
             litellm_alias="embedding-bge-m3",
-            env_var="CIANFHOGHLAIM_EMBED_MODEL",
+            env_var="CIANFHOGHLAIM_CELTIC_EMBED_MODEL",
             notes=(
-                "Canonical 1024-d embedder. Used by cocoindex_flows/_shared/_lifespan.py "
-                "and shared across all CocoIndex v1 Apps. Default."
+                "1024-d multilingual fallback embedder retained for legacy Celtic "
+                "LanceDB tables during transition to google/embeddinggemma-2."
             ),
         ),
         "BAAI/bge-large-en-v1.5": ModelRegistryEntry(

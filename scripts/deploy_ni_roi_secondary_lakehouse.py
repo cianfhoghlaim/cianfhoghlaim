@@ -525,11 +525,7 @@ def _persist_to_duckdb_and_postgres(
             norm = float(np.linalg.norm(vec)) or 1.0
             lance_rows.append({**ch, "vector": (vec / norm).tolist()})
         if lance_rows:
-            tbl = ldb.create_table("ni_roi_secondary_chunks", data=lance_rows, mode="overwrite")
-            try:
-                tbl.create_fts_index("content", replace=True)
-            except Exception:
-                pass
+            ldb.create_table("ni_roi_secondary_chunks", data=lance_rows, mode="overwrite")
             lance_synced = True
             # Also sync Lance table into Garage S3 (`s3://lance/ni_roi_secondary_chunks.lance`) for Lance Namespace / Viewer
             s3_access = os.environ.get("GARAGE_ACCESS_KEY_ID") or os.environ.get("AWS_ACCESS_KEY_ID", "")

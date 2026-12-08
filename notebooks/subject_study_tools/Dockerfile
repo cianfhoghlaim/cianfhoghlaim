@@ -15,14 +15,14 @@
 # On Cloudflare Workers + Container, the container is bound to TCP 8080;
 # wrangler.jsonc declares `port: 8080`.
 
-ARG NOTEBOOK_PATH=notebooks/12_subject_study_tools/mathematics.py
+ARG NOTEBOOK_PATH=notebooks/lc/mathematics.py
 ARG SUBJECT=mathematics
 
 # ---------- builder stage: install uv + the marimo + BIEP dependencies ----------
-FROM python:3.12-slim AS builder
+FROM python:3.13-slim AS builder
 
 # Install uv
-RUN pip install --no-cache-dir uv==0.4.18
+RUN pip install --no-cache-dir uv==0.13.5
 
 WORKDIR /app
 
@@ -46,7 +46,7 @@ RUN uv venv /app/.venv && \
         "altair>=5.0.0"
 
 # ---------- runtime stage: minimal image with just marimo + uv ----------
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 
 ARG NOTEBOOK_PATH
 ARG SUBJECT
@@ -57,7 +57,7 @@ ENV MARIMO_SERVER_HOST=0.0.0.0
 ENV MARIMO_SERVER_PORT=8080
 
 # Install uv + copy the prebuilt venv from the builder
-RUN pip install --no-cache-dir uv==0.4.18
+RUN pip install --no-cache-dir uv==0.13.5
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app /app
 WORKDIR /app

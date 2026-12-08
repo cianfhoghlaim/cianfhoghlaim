@@ -32,11 +32,10 @@ enabled_models:
   claude-sonnet-4-20250514: true
   gpt-4o-mini: true
   gemini-2.5-pro: true
-  gemini-3.5-flash: false          # 2026-08-31: new Tier 1 Google stack (opt-in via MODEL_PROFILE=hackathon)
-  gemini-3.5-flash-lite: false     # 2026-08-31: Tier 1 Lite (opt-in via MODEL_PROFILE=hackathon)
-  gemma-4-26b-a4b: true           # 2026-08-31: Gemma 4 26B-A4B via Unsloth Studio (Tier 2 primary)
-  gemma-4-e4b: true               # 2026-08-31: Gemma 4 E4B via Unsloth Studio (Tier 2 light)
-  BAAI/bge-m3: true
+  gemini-3.5-flash: true           # Tier 1 Google AI Ultra primary
+  gemini-3.5-flash-lite: true      # Tier 1 Lite
+  google/embeddinggemma-2: true    # Default 768d multimodal Matryoshka embedder (bfloat16)
+  BAAI/bge-m3: true                # Multilingual/Celtic fallback embedder (1024d)
   BAAI/bge-large-en-v1.5: true
   all-MiniLM-L6-v2: true
   jina-reranker-v2-base-multilingual: true
@@ -113,13 +112,13 @@ enabled_stacks:
   sam3_server: false              # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   sam3d_objects_server: false     # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   # 2026-08-31: 6 GCP mirror stacks per the v5 model priority change.
-  # Opt-in (false by default). Enable when deploying to GCP via Komodo.
-  gcp-gemini-vertex: true
-  gcp-gemma-unsloth: true
-  gcp-bigquery-mirror: true
-  gcp-gcs-bucket: true
-  gcp-secret-manager: true
-  gcp-cloud-run: true
+  # Opt-in (false by default — local-first DuckDB/DuckLake/LanceDB priority).
+  gcp-gemini-vertex: false
+  gcp-gemma-unsloth: false
+  gcp-bigquery-mirror: false
+  gcp-gcs-bucket: false
+  gcp-secret-manager: false
+  gcp-cloud-run: false
 monitoring:
   registry_audit: true
   baml_ts_codegen: true

@@ -218,8 +218,7 @@ def try_init_adk_otel() -> Any:
         return None
 
 
-def try_init_cloud_logging() -> Any:  # type: ignore[no-redef]
-    return None
+# (Removed shadowed try_init_cloud_logging() stub that overwrote the import from gemini_hackathon.observability.)
 
 
 # ---------------------------------------------------------------------------

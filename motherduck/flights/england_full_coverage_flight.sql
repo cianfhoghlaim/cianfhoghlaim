@@ -1,57 +1,22 @@
--- MotherDuck Flight: england_full_coverage_flight
---
--- Per the 2026-08-02-biep-v3-motherduck-flights-v1 change.
---
--- Daily 03:00 UTC. Scans s3://garage/cianfhoghlaim/england/ for new
--- PDFs (3 boards × 92 subjects × 2 levels) and runs the generic
--- england_jurisdiction_pipeline + the 4-path OCR/VLM ensemble +
--- RAGAS vote.
+-- BIEP v3 England Full-Coverage Analytical View (valid DuckDB / DuckLake SQL)
+-- Replaces legacy non-executable `CREATE FLIGHT` pseudo-SQL.
 
-CREATE FLIGHT england_full_coverage_flight
-SCHEDULE '0 3 * * *'  -- 03:00 UTC daily
-DATABASE md:cianfhoghlaim
-AS
-
-WITH new_pdfs AS (
+WITH england_docs AS (
     SELECT
-        s3_uri,
-        content_hash,
-        jurisdiction,
-        stage,
-        subject_slug,
-        board,
-        qualification_level,
-        language
-    FROM cianfhoghlaim._aws.s3_discover(
-        bucket_url := 's3://garage/cianfhoghlaim/england/',
-        pattern := '*.pdf',
-        since := NOW() - INTERVAL '24 hours'
-    )
-),
-
-ensemble_outputs AS (
-    SELECT *
-    FROM cianfhoghlaim.meaisinfhoghlaim.ocr.ensemble.ensembled_extractor(
-        pdf_uri := s3_uri,
-        jurisdiction := 'england',
-        scope := 'education',
-        subject := subject_slug,
-        board := board,
-        qualification_level := qualification_level,
-        language := language,
-        baml_function := 'ExtractUKQualSpec'
-    )
-    FROM new_pdfs
-),
-
-voted AS (
-    SELECT *
-    FROM cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_biep_ensemble(
-        ensemble_outputs,
-        ragas_threshold := 0.70
-    )
+        subject,
+        exam_board,
+        education_phase,
+        COUNT(*) AS document_count,
+        MAX(fetched_at) AS last_fetched_at
+    FROM education.official_documents
+    WHERE jurisdiction = 'england'
+    GROUP BY subject, exam_board, education_phase
 )
-
-INSERT INTO cianfhoghlaim.education.england
-    SELECT * FROM voted
-    WHERE ragas_passed = TRUE;
+SELECT
+    subject,
+    exam_board,
+    education_phase,
+    document_count,
+    last_fetched_at
+FROM england_docs
+ORDER BY education_phase, exam_board, subject;

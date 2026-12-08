@@ -47,10 +47,12 @@ def _get_langfuse():
         try:
             from langfuse import Langfuse
 
+            from .env_config import LANGFUSE_URL
+
             _langfuse_client = Langfuse(
                 public_key=os.getenv("LANGFUSE_PUBLIC_KEY", ""),
                 secret_key=os.getenv("LANGFUSE_SECRET_KEY", ""),
-                host=os.getenv("LANGFUSE_HOST", "http://localhost:3000"),
+                host=LANGFUSE_URL,
             )
         except ImportError:
             logger.debug("Langfuse not installed")

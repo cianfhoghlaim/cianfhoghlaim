@@ -159,6 +159,31 @@ niRoiSecondaryRouter.get("/search", async (c) => {
     if (rows.length > 0) {
       return c.json({ query: q, count: rows.length, mode: "fts_tsvector", hits: rows });
     }
+    const orQuery = q
+      .split(/\s+/)
+      .map((t) => t.replace(/[^\w-]/g, ""))
+      .filter((t) => t.length >= 3)
+      .join(" OR ");
+    if (orQuery.includes(" OR ")) {
+      const orRows = await client`
+        SELECT
+          chunk_id, document_id, jurisdiction, stage, subject, doc_kind, title, source_url,
+          LEFT(content, 650) AS snippet,
+          ts_rank_cd(
+            to_tsvector('english', coalesce(title, '') || ' ' || coalesce(content, '')),
+            websearch_to_tsquery('english', ${orQuery})
+          ) AS rank
+        FROM oideachais.document_chunks
+        WHERE to_tsvector('english', coalesce(title, '') || ' ' || coalesce(content, ''))
+              @@ websearch_to_tsquery('english', ${orQuery})
+          AND (${jur ?? null}::text IS NULL OR jurisdiction = ${jur ?? ""})
+        ORDER BY rank DESC
+        LIMIT 25
+      `;
+      if (orRows.length > 0) {
+        return c.json({ query: q, count: orRows.length, mode: "fts_or_ranked", hits: orRows });
+      }
+    }
     const fallback = await client`
       SELECT
         chunk_id, document_id, jurisdiction, stage, subject, doc_kind, title, source_url,

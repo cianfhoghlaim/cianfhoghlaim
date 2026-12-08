@@ -5,12 +5,16 @@ All resource classes and instances are defined here to avoid circular imports.
 Both definitions.py and asset files should import from this module.
 """
 from __future__ import annotations
-from typing import Any as OpenAI
 
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from openai import OpenAI
+else:
+    OpenAI = Any
 
 from dagster import ConfigurableResource
 from dagster_dlt import DagsterDltResource
@@ -738,7 +742,7 @@ class UnslothTrainingResource(ConfigurableResource):
 
     def get_config(self):
         try:
-            from meaisinfhoghlaim.training.training.unsloth_config import UnslothConfig
+            from meaisinfhoghlaim.training.local.unsloth_config import UnslothConfig
 
             return UnslothConfig(
                 model_name=self.model_name,

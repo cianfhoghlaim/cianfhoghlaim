@@ -1,0 +1,52 @@
+# =============================================================================
+# DEPLOY NI-ROI-LAKEHOUSE-BUNCHLOCH PROCEDURE
+# =============================================================================
+# End-to-end staged deployment of the Northern Ireland (CCEA KS3/GCSE/GCE A-Level
+# + DENI) & Republic of Ireland (NCCA/SEC Junior Cycle/Transition Year/Leaving Cert)
+# English-medium secondary school data engineering lakehouse, file-processing stack,
+# and visual web demo fleet on bunchloch (Apple Silicon Mac).
+#
+# Usage:
+#   km run procedure deploy-ni-roi-lakehouse-bunchloch
+# =============================================================================
+
+[[procedure]]
+name = "deploy-ni-roi-lakehouse-bunchloch"
+server_id = "bunchloch"
+description = "Deploy Unified Lakehouse + Docling-Serve + Crawl4AI + LiteLLM + Marimo, hydrate NI & ROI English-medium secondary corpus, and launch visual demo fleet"
+
+[[procedure.config.stages]]
+name = "lakehouse-and-file-processing-stacks"
+
+[[procedure.config.stages.executions]]
+execution = { type = "DeployStack", params = { stack = "lakehouse-bunchloch" } }
+
+[[procedure.config.stages.executions]]
+execution = { type = "DeployStack", params = { stack = "docling-serve-bunchloch" } }
+
+[[procedure.config.stages.executions]]
+execution = { type = "DeployStack", params = { stack = "crawl4ai-bunchloch" } }
+
+[[procedure.config.stages.executions]]
+execution = { type = "DeployStack", params = { stack = "litellm-bunchloch" } }
+
+[[procedure.config.stages.executions]]
+execution = { type = "DeployStack", params = { stack = "marimo-bunchloch" } }
+
+[[procedure.config.stages]]
+name = "hydrate-ni-roi-secondary-lakehouse"
+
+[[procedure.config.stages.executions]]
+execution = { type = "RunShellCommand", params = { command = "cd /Users/cianmacandeisigh/dev/cianfhoghlaim && uv run python scripts/deploy_ni_roi_secondary_lakehouse.py --cached-ni", timeout_s = 600, description = "Hydrate NI CCEA & ROI NCCA/SEC secondary tables into Lakehouse Postgres (:5433), Garage S3 (:3900), LanceDB, and Graphiti" } }
+
+[[procedure.config.stages]]
+name = "launch-visual-demo-fleet"
+
+[[procedure.config.stages.executions]]
+execution = { type = "RunShellCommand", params = { command = "cd /Users/cianmacandeisigh/dev/cianfhoghlaim && bash scripts/deploy_web_demos.sh up", timeout_s = 120, description = "Launch Cianfhoghlaim Nua (:3087), Hono API (:4010), Tuatha MMO (:3080/:4011), Gemini Hackathon (:3005/:8005), 4 Gradio Studios (:7860-7863), BIEP (:5055), and Dagster (:3335)" } }
+
+[[procedure.config.stages]]
+name = "health-checks"
+
+[[procedure.config.stages.executions]]
+execution = { type = "RunShellCommand", params = { command = "curl -fsS http://127.0.0.1:4010/api/curriculum/ni-roi/summary && curl -fsS -o /dev/null http://127.0.0.1:3087/ && curl -fsS -o /dev/null http://127.0.0.1:2718/health && curl -fsS -o /dev/null http://127.0.0.1:5001/health && curl -fsS -o /dev/null http://127.0.0.1:8181/health", timeout_s = 60, description = "Verify NI/ROI Lakehouse API, Web UI, Marimo, Docling-Serve, and Lakekeeper HTTP health" } }

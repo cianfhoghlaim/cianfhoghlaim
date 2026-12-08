@@ -35,11 +35,11 @@
   "containers": [
     {
       "class_name": "PortalMarimoSubjectContainer",
-      "image": "../Dockerfile",
+      "image": "./Dockerfile",
       "max_instances": 3,
       "env": {
         "SUBJECT": "mathematics",
-        "NOTEBOOK_PATH": "notebooks/12_subject_study_tools/mathematics.py"
+        "NOTEBOOK_PATH": "notebooks/lc/mathematics.py"
       },
       "constraints": {
         "tier": "basic"

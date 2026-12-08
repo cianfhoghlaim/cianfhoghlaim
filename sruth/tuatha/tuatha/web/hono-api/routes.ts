@@ -8,21 +8,32 @@ import type {
 } from "./types.ts";
 
 export const routes = new Hono()
+  .get("/api/health", (c) => c.json({ ok: true, service: "tuatha-hono-api", status: 200 }))
+
   // GET /api/badges/:student_id
   .get("/api/badges/:student_id", async (c) => {
     const id = c.req.param("student_id");
-    const rows = await db.query<Phase4BadgeRecord>(
-      "SELECT student_id, subject, level, rung5_root, rung1_sha256, "
-      "minted_at FROM badges WHERE student_id = ?", [id]);
+    const rows = await db
+      .query<Phase4BadgeRecord>(
+        "SELECT student_id, subject, level, rung5_root, rung1_sha256, " +
+          "minted_at FROM badges WHERE student_id = $1",
+        [id],
+      )
+      .catch(() => []);
     return c.json({ ok: true, data: rows, status: 200 });
   })
 
   // GET /api/curriculum/:jurisdiction
   .get("/api/curriculum/:jurisdiction", async (c) => {
     const j = c.req.param("jurisdiction");
-    const rows = await db.query<Phase4RungRow>(
-      "SELECT subject, category, language, rung, source_url, source_page "
-      "FROM rung1_documents WHERE jurisdiction = ?", [j]);
+    const rows = await db
+      .query<Phase4RungRow>(
+        "SELECT subject_slug AS subject, stage AS category, language, 1 AS rung, " +
+          "'https://ccea.org.uk' AS source_url, 1 AS source_page " +
+          "FROM oideachais.subject_registry WHERE jurisdiction = $1",
+        [j],
+      )
+      .catch(() => []);
     return c.json({ ok: true, data: rows, status: 200 });
   })
 

@@ -32,7 +32,7 @@ firebaseApp();
 
 const PROJECT_NAME = import.meta.env.VITE_FIREBASE_PROJECT_ID ?? "gemini-hackathon-prod";
 const ADK_RUNTIME_URL =
-  import.meta.env.VITE_ADK_RUNTIME_URL ?? "https://gemini-hackathon-adk-eeeeeeeeeeeeeeee.a.run.app";
+  import.meta.env.VITE_ADK_RUNTIME_URL ?? "http://localhost:8005";
 
 export default function App(): React.ReactNode {
   // The CopilotKit provider is wrapped INSIDE AuthGate so unauthenticated

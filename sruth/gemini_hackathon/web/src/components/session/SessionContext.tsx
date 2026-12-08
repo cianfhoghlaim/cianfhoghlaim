@@ -24,7 +24,7 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { doc, onSnapshot, type DocumentData } from "firebase/firestore";
 import type { ActiveSubnation, Role, Cycle, SubnationMeta } from "../../types/session";
 import { SUBNATIONS } from "../../types/session";
-import { firebaseAuth, firebaseDb } from "~/src/lib/firebase";
+import { IS_LOCAL_DEMO, firebaseAuth, firebaseDb } from "~/src/lib/firebase";
 import { logStructured } from "~/src/lib/observability-browser";
 
 export interface SessionState {
@@ -72,10 +72,22 @@ const SessionContext = createContext<SessionContextValue>({
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [session, setSessionState] = useState<SessionState | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [session, setSessionState] = useState<SessionState | null>(
+    IS_LOCAL_DEMO
+      ? {
+          uid: "demo-bunchloch-user",
+          email: "demo@cianfhoghlaim.ie",
+          isAnonymous: false,
+          ...DEFAULT_SESSION,
+          selectedSubjects: ["english"],
+          onboarded: true,
+        }
+      : null,
+  );
+  const [hydrated, setHydrated] = useState(IS_LOCAL_DEMO);
 
   useEffect(() => {
+    if (IS_LOCAL_DEMO) return;
     const unsubAuth = onAuthStateChanged(firebaseAuth(), (u) => {
       setUser(u);
       if (!u) {
@@ -131,13 +143,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       session,
       user,
       setSession: (s) => {
-        if (!user) return;
+        if (!user && !IS_LOCAL_DEMO) return;
         setSessionState((prev) => prev ? { ...prev, ...s } : null);
         // The onboarding flow writes to Firestore via the authOnCreate
         // → use the patchDoc helper from lib/firestore.ts
         logStructured("info", {
           event: "session_updated",
-          uid: user.uid,
+          uid: user?.uid ?? "demo-bunchloch-user",
           ...s,
         });
       },

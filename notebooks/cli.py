@@ -35,7 +35,7 @@ from pathlib import Path
 
 
 NB_ROOT = Path(__file__).resolve().parent
-REPO_ROOT = NB_ROOT.parents[1]
+REPO_ROOT = NB_ROOT.parent
 """The repo root (post-v7 flattening — notebooks/ is directly under the repo root)."""
 
 
@@ -58,16 +58,16 @@ def find_notebook(name: str) -> Path | None:
     if candidate.exists():
         return candidate
 
-    # Fall back to glob for partial matches (post-v7 flat layout)
+    # Fall back to recursive glob for partial matches (includes lc/, jc/, gcse/, a_level/, dashboards/)
     candidates = []
-    for p in NB_ROOT.glob(f"{name}*.py"):
-        if p.name.startswith("_"):
+    for p in sorted(NB_ROOT.rglob("*.py")):
+        rel = p.relative_to(NB_ROOT)
+        if any(part.startswith("_") or part in {"__pycache__", "legacy"} for part in rel.parts):
             continue
-        if "__pycache__" in str(p):
+        if p.name == "cli.py":
             continue
-        if "legacy" in str(p):
-            continue
-        candidates.append(p)
+        if p.stem.startswith(name) or str(rel).removesuffix(".py").startswith(name):
+            candidates.append(p)
 
     if not candidates:
         return None
@@ -88,16 +88,15 @@ def list_notebooks(pattern: str | None = None) -> list[str]:
     Returns paths relative to NB_ROOT.
     """
     paths = []
-    for p in sorted(NB_ROOT.glob("*.py")):
-        if p.name.startswith("_"):
+    for p in sorted(NB_ROOT.rglob("*.py")):
+        rel = p.relative_to(NB_ROOT)
+        if any(part.startswith("_") or part in {"__pycache__", "legacy"} for part in rel.parts):
             continue
-        if "__pycache__" in str(p):
+        if p.name == "cli.py":
             continue
-        if "legacy" in str(p):
+        if pattern and not (p.stem.startswith(pattern) or str(rel).startswith(pattern)):
             continue
-        if pattern and not p.stem.startswith(pattern):
-            continue
-        paths.append(str(p.relative_to(NB_ROOT)))
+        paths.append(str(rel))
     return paths
 
 

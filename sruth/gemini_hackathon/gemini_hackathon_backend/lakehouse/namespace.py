@@ -154,9 +154,9 @@ def connect_lance_namespace(
 
     namespace_instance = lance_namespace.connect(backend, properties)
     logger.info(
-        "lance_namespace.connected",
-        backend=backend,
-        properties=list(properties.keys()),
+        "lance_namespace.connected backend=%s properties=%s",
+        backend,
+        list(properties.keys()),
     )
     return namespace_instance
 

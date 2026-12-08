@@ -17,13 +17,15 @@ import { getStorage, type FirebaseStorage } from "firebase/storage";
 import { getPerformance, type FirebasePerformance } from "firebase/performance";
 import { initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from "firebase/app-check";
 
+export const IS_LOCAL_DEMO = !import.meta.env.VITE_FIREBASE_API_KEY;
+
 const firebaseConfig = {
-  apiKey:            import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain:        import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId:         import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket:     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId:             import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey:            import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyLocalBunchlochDemoKey00000000000000",
+  authDomain:        import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "gemini-hackathon-local.firebaseapp.com",
+  projectId:         import.meta.env.VITE_FIREBASE_PROJECT_ID || "gemini-hackathon-local",
+  storageBucket:     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "gemini-hackathon-local.appspot.com",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "100000000000",
+  appId:             import.meta.env.VITE_FIREBASE_APP_ID || "1:100000000000:web:0000000000000000000000",
 };
 
 const REGION = "europe-west1";

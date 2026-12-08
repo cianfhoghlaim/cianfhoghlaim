@@ -596,9 +596,11 @@ services:
     ports:
       - "${LANCEDB_VIEWER_PORT:-8088}:8080"
     environment:
-      LANCEDB_URI: rest://lakehouse-lance-namespace:8182
+      DATA_PATH: /data
       ADMIN_TOKEN: ${LANCEDB_VIEWER_ADMIN_TOKEN:?LANCEDB_VIEWER_ADMIN_TOKEN must be set via Locket/Infisical}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ../../../data/lancedb:/data:ro
     depends_on:
       lance-namespace:
         condition: service_healthy

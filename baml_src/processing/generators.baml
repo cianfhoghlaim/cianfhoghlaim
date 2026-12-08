@@ -4,13 +4,13 @@
 generator target_py {
   output_type python/pydantic
   output_dir "../baml_client"
-  version "0.226.1"
+  version "0.226.3"
   default_client_mode async
 }
 
 generator target_ts {
   output_type typescript
   output_dir "../baml_client_ts"
-  version "0.226.1"
+  version "0.226.3"
   default_client_mode async
 }
