@@ -11,12 +11,16 @@ Reference: openspec/changes/2026-08-23-uog-personal-archive-tertiary-modules-v1/
 
 from .uog_personal_archive_source import (
     UniversityPersonalArchiveConfig,
+    create_uog_personal_archive_pipeline,
     personal_archive_source,
+    run_uog_personal_archive_pipeline,
     uog_personal_archive_case_study,
 )
 
 __all__ = [
     "UniversityPersonalArchiveConfig",
+    "create_uog_personal_archive_pipeline",
     "personal_archive_source",
+    "run_uog_personal_archive_pipeline",
     "uog_personal_archive_case_study",
 ]

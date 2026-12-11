@@ -22,12 +22,12 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.lakehouse.destinations import get_destination
 
 logger = structlog.get_logger(__name__)
 
@@ -213,7 +213,7 @@ def nui_archive() -> Any:
 
 @dlt.source(name="nui_federation")
 def nui_federation_source(
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ):
     """DLT source for the National University of Ireland federation.
 
@@ -230,12 +230,43 @@ def nui_federation_source(
     )
 
 
+def create_nui_federation_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "nui_federation",
+    pipeline_name: str = "nui_federation_pipeline",
+) -> dlt.Pipeline:
+    """Resolve ``destination`` via ``get_destination`` and return a bound ``dlt.Pipeline``."""
+    resolved_dest = get_destination(destination)
+    return dlt.pipeline(
+        pipeline_name=pipeline_name,
+        destination=resolved_dest,
+        dataset_name=dataset_name,
+    )
+
+
+def run_nui_federation_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "nui_federation",
+    pipeline_name: str = "nui_federation_pipeline",
+) -> tuple[dlt.Pipeline, Any]:
+    """Bind ``dlt.pipeline(..., destination=resolved_dest)`` and run ``nui_federation_source``."""
+    pipeline = create_nui_federation_pipeline(
+        destination=destination,
+        dataset_name=dataset_name,
+        pipeline_name=pipeline_name,
+    )
+    load_info = pipeline.run(nui_federation_source(destination=destination))
+    return pipeline, load_info
+
+
 __all__ = [
     "NUI_CURRENT_CONSTITUENTS",
     "NUI_HISTORICAL_MEMBERS",
     "NUI_PORTAL_URLS",
+    "create_nui_federation_pipeline",
     "nui_archive",
     "nui_constituent_circulars",
     "nui_federation_source",
     "nui_members",
+    "run_nui_federation_pipeline",
 ]

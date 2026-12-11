@@ -4,7 +4,7 @@
 
 > **Wordplay (canonical):** *Cianchosaint* = Irish Gaelic *cian* (long/far/longing) + *chosaint* (defence/protection) → "distant defence". Mirrors the structure of [cianfhoghlaim](https://github.com/cianfhoghlaim/cianfhoghlaim) (the sibling-repo education platform).
 
-Cianchosaint is a defensive OSINT (Open-Source Intelligence) data platform for public-sector bodies of the British Isles. It ingests public official-government sources — government press releases, court judgments, NAO / C&AG reports, intelligence oversight reports, police force statistics, defence doctrine PDFs, procurement contracts, FOI responses — and routes them through a 4-tier model provider chain (Unsloth Studio → LiteLLM → Qwen3.7-Plus hosted tier → Gemini) for BAML extraction, CocoIndex v1 embedding, LanceDB + DuckLake storage, TanStack Start + Convex + AG-UI + CopilotKit dashboards. Every model choice resolves via the centralised `MODEL_REGISTRY` (52 entries across 7 families, wholesale-copied from `cianfhoghlaim/meaisinfhoghlaim/models/`).
+Cianchosaint is the defensive OSINT (Open-Source Intelligence) bounded vertical (`sruth/cianchosaint/`) inside the `cianfhoghlaim` monorepo for public-sector bodies of the British Isles. It ingests public official-government sources — government press releases, court judgments, NAO / C&AG reports, intelligence oversight reports, police force statistics, defence doctrine PDFs, procurement contracts, FOI responses — and routes them through the canonical 3-tier model chain (**Google AI Ultra Carbon / Neon / Hydrogen → Vertex AI → local Tier 3 Unsloth Studio Gemma 4**) for BAML extraction, CocoIndex v1 embedding (`google/embeddinggemma-2`), LanceDB + DuckLake storage, and TanStack Start + Convex + AG-UI + CopilotKit dashboards. Internal and restricted clearance tiers (`idf_root_agent`, `mod_root_agent`, `intel_root_agent`, `*_internal_root_agent`) execute exclusively on local Unsloth Studio Gemma 4 (`:8888`) with zero external cloud egress and ADK 2.16 HITL confirmation gates. Every model choice resolves via the centralised `MODEL_REGISTRY` in `meaisinfhoghlaim/models/model_registry.py`.
 
 It ships a permissive-internal BUSL-1.1 grant covering every governmental body of the Republic of Ireland, the United Kingdom, and the Crown Dependencies (Jersey, Guernsey, Isle of Man).
 
@@ -31,7 +31,7 @@ It ships a permissive-internal BUSL-1.1 grant covering every governmental body o
 - [10 case studies — concrete files + commands + output](#10-case-studies--concrete-files--commands--output)
 - [File & function quick lookup](#file--function-quick-lookup)
 - [§11 — Hardware footprint + cloud options](#11--hardware-footprint--cloud-options)
-- [§12 — The dev environment: OpenSpec + openchamber.dev + mise](#12--the-dev-environment-openspec--openchamberdev--mise)
+- [§12 — The dev environment: OpenSpec + Antigravity / Paseo + mise](#12--the-dev-environment-openspec--antigravity--paseo--mise)
 - [The licence](#the-licence)
 - [HMGCC + GCHQ + NCSC + UKRI + Imperial College integration](#hmgcc--gchq--ncsc--ukri--imperial-college-integration)
 
@@ -94,9 +94,9 @@ print('Funder network ready:', graph_f is not None)
 - Try `agents/cianchosaint/tools/funder_network_graph.py` for cross-source donor discovery
 - Read `baml_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical FOI extraction pattern
 - Extend `dlt_sources/cianchosaint/ireland/garda/` with a new PULSE table you need
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG) + MiniMax Token Plan; see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG) + 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4; see [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the OpenSpec + Antigravity (`agy`) / Paseo + mise workflow
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG) + MiniMax Token Plan; see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG) + 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4; see [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the OpenSpec + Antigravity (`agy`) / Paseo + mise workflow
 
 ### 2. Active PSNI officer (`CIANCHOSAINT-PSNI`)
 
@@ -135,7 +135,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/ni/` with a new PSNI source you need
 - Read `tests/agents/cianchosaint/test_plugin.py` to understand the PanelPlugin narration pattern (per monstertix `concert/panel.py`)
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** + Oracle ARM 24 GB (PAYG); see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 3. Welsh / English / Scottish police analyst (`CIANCHOSAINT-POLICING`)
 
@@ -176,7 +176,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/uk/policing/` with new force-specific sources
 - Read `agents/cianchosaint/long_running.py` to understand the LongRunningFunctionTool pattern (per monstertix `concert/budget.py`)
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M5 Air 16 GB** covers all 3 flagship pipelines + Oracle ARM 24 GB; see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 4. Irish Defence Forces member (`CIANCHOSAINT-IDF`)
 
@@ -184,7 +184,7 @@ print(result)
 
 **Where to start:**
 
-1. `agents/cianchosaint/idf_root_agent.py` — your entry point (Irish Defence Forces root agent — wholesale-copied from cianfhoghlaim)
+1. `sruth/cianchosaint/agents/cianchosaint/idf_root_agent.py` — Irish Defence Forces root agent (`ClearanceScope.INTERNAL` default, `RESTRICTED` option, local Gemma 4 zero cloud egress + HITL guards)
 2. `dlt_sources/cianchosaint/ireland/defence_forces/` — the IDF doctrine + capability DLT sources
 3. `agents/cianchosaint/politicians/` — for any cross-border defence coordination
 
@@ -216,7 +216,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/ireland/defence_forces/` with new IDF sources
 - Read `agents/cianchosaint/idf_specialists/` to understand the per-persona agent pattern
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M5 Air 16 GB** covers all 3 flagship pipelines + Oracle ARM 24 GB; see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 5. UK MoD policy analyst (`CIANCHOSAINT-MOD`)
 
@@ -224,7 +224,7 @@ print(result)
 
 **Where to start:**
 
-1. `agents/cianchosaint/mod_root_agent.py` — your entry point (UK MoD analyst surface — wholesale-copied)
+1. `sruth/cianchosaint/agents/cianchosaint/mod_root_agent.py` — UK MoD analyst root agent (`ClearanceScope.INTERNAL` default, `RESTRICTED` option, CyberChef + HMGCC TRL-6 + local Gemma 4 zero cloud egress)
 2. `dlt_sources/cianchosaint/uk/military/` — the doctrine PDFs (JSP/JDP + NAO)
 3. `agents/cianchosaint/uk_specialists/cyberchef_execute_tool.py` — for deobfuscating redacted doctrine PDFs
 
@@ -257,7 +257,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/uk/military/` with new procurement PDFs
 - Read `agents/cianchosaint/plugins/panel_plugin.py` to understand the activity-narration pattern
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** for the political-accountability pipeline + Oracle ARM 24 GB (PAYG); see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 6. MI5 / SIS / GCHQ engineer (`CIANCHOSAINT-INTEL`)
 
@@ -265,7 +265,7 @@ print(result)
 
 **Where to start:**
 
-1. `agents/cianchosaint/intel_root_agent.py` — your entry point (wholesale-copied from cianfhoghlaim)
+1. `sruth/cianchosaint/agents/cianchosaint/intel_root_agent.py` — MI5 / SIS / GCHQ oversight root agent (`ClearanceScope.RESTRICTED` default, Stroom + CyberChef + local Gemma 4 zero cloud egress + HITL)
 2. `dlt_sources/cianchosaint/uk/intelligence_oversight/` — the oversight body DLT sources
 3. `agents/cianchosaint/tools/ncsc_device_security_status.py` — for device-security compliance checks
 
@@ -298,7 +298,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/uk/intelligence_oversight/` with a new oversight body
 - Read `agents/cianchosaint/memory_bank/` (per T2.3) for cross-session learning
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** for the political-accountability pipeline + Oracle ARM 24 GB (PAYG); see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 7. NI Justice practitioner (`CIANCHOSAINT-NI-JUSTICE`)
 
@@ -336,7 +336,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/ni/justice_ni.py` with new NICTS case types
 - Read `baml_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical extraction pattern
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M5 Air 16 GB** covers all 3 flagship pipelines + Oracle ARM 24 GB; see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 8. Parliamentary researcher (`CIANCHOSAINT-PARLIAMENT`)
 
@@ -373,7 +373,7 @@ PYTHONPATH=. python3 scripts/politician_optimize.py --budget=100
 - Try `scripts/politician_send_traffic.py` to send real traffic
 - Read `agents/cianchosaint/politicians/README.md` (when added) for the canonical parliament pipeline
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M5 Air 16 GB** + Oracle ARM 24 GB (PAYG); see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 9. Journalist doing OSINT (`CIANCHOSAINT-OSINT`)
 
@@ -413,7 +413,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/common/osint_allowlist.yaml` with new sources
 - Read `dlt_sources/cianchosaint/common/osint_allowlist.yaml` to understand the OSINT compliance gate
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M4 Max 48 GB** for the full political-accountability pipeline + Oracle ARM 24 GB (PAYG); see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 10. Academic researcher using the RAGAS eval (`CIANCHOSAINT-EVAL`)
 
@@ -456,7 +456,7 @@ PYTHONPATH=. python3 scripts/politician_optimize.py --budget=100
 - Run `PYTHONPATH=. python3 scripts/politician_reward_hacking_study.py --runs=4`
 - Read `openspec/changes/cianchosaint-ragas-eval-dataset-v1/` to understand the canonical judge contract
 
-- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) — recommended: **M5 Air 16 GB** (cheapest new) or **M1 Air 8 GB** (used market) for the self-host citizen footprint; see [§12](#12--the-dev-environment-openspec--openchamberdev--mise) for the openchamber.dev + OpenSpec + mise workflow
+- **Hardware + dev environment:** See [§11](#11--hardware-footprint--cloud-options) and [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise) for the 3-tier Google AI Ultra / Vertex / Unsloth Gemma 4 + OpenSpec + Antigravity (`agy`) / Paseo + mise workflow.
 
 ### 11. Citizen (self-host) (`CIANCHOSAINT-CITIZEN`)
 
@@ -592,17 +592,16 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 │  cianchosaint-policing  cianchosaint-ni-justice  + self-host + nua  │
 │                                                                            │
 │  ↑                                                                   │
-│  │ ADK agents (per-persona)                                            │
-│  │ ──────────────────────────────────────────────────────              │
-│  │ ga_root_agent + 5 GA specialists                                 │
-│  │ met_root_agent + 5 MET specialists                                │
-│  │ psni_root_agent + 5 PSNI specialists                              │
-│  │ idf_root_agent + 5 IDF specialists (wholesale-copied)         │
-│  │ mod_root_agent + 5 MOD specialists (wholesale-copied)         │
-│  │ intel_root_agent + 5 intel specialists (wholesale-copied)     │
-│  │ + 7 politician pipelines (T1.1: make_cianchosaint_agent())  │
-│  │ + 5 future officer dossiers (BIOD v1)                       │
-│  │ All built via make_cianchosaint_agent() factory (T1.1)        │
+│  │ sruth/cianchosaint/agents/cianchosaint/ (per-persona + RBAC)       │
+│  │ ──────────────────────────────────────────────────────────────────── │
+│  │ ga_root_agent (public) + ga_internal_root_agent + 5 GA specialists   │
+│  │ met_root_agent (public) + met_internal_root_agent + 5 MET specialists│
+│  │ psni_root_agent (public) + psni_internal_root_agent + 5 PSNI specs   │
+│  │ idf_root_agent (internal) + idf_restricted_root_agent                │
+│  │ mod_root_agent (internal) + mod_restricted_root_agent                │
+│  │ intel_root_agent (restricted) + intel_internal_root_agent            │
+│  │ + 7 politician pipelines (make_cianchosaint_agent())                 │
+│  │ All enforce ClearanceScope RBAC + Agno 3.x + ADK 2.16 HITL gates     │
 ├────────────────────────────────────────────────────────────────────────────┤
 │                                                                            │
 │  agents/integrations/   T1.2: AGENT_REGISTRY + ag-ui-adk bridge       │
@@ -639,11 +638,11 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 │    season_known_issue                                              │
 ├────────────────────────────────────────────────────────────────────────────┤
 │                                                                            │
-│  4-tier model provider chain (Unsloth → LiteLLM → MiniMax → Gemini)  │
-│  ──────────────────────────────────────────────────────                  │
-│  - ModelProviderRouter (baml_src/_shared/provider_router.py)          │
-│  - Bailo model registry (per HMGCC integration)                    │
-│  - 30s timeout + 3-strike circuit-breaker per provider             │
+│  3-tier Google AI Ultra (Carbon/Neon/Hydrogen) → Vertex → Unsloth Gemma4│
+│  ──────────────────────────────────────────────────────────────────────── │
+│  - Centralised MODEL_REGISTRY (`meaisinfhoghlaim/models/model_registry.py`)│
+│  - `ClearanceScope` zero-egress RBAC (`internal`/`restricted` -> Gemma 4)│
+│  - Typed cross-sruth contract in `baml_src/sruth/_shared_sruth_types.baml`│
 ├────────────────────────────────────────────────────────────────────────────┤
 │                                                                            │
 │  DLT sources (per vertical) + CocoIndex embedding + LanceDB storage  │
@@ -667,7 +666,7 @@ Cianchosaint has 7 pipelines (3 flagship + 4 added in the Tier 1-4 refactor). Ea
 
 ## 10 case studies — concrete files + commands + output
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 1: Garda detective investigates a cross-border fraud case involving a UK politician
 
@@ -719,7 +718,7 @@ print(result)
 - Extend `tests/evals/politician/world.py::POLITICIANS` with new politicians
 - Read `baml_src/cianchosaint/politics/politician_extraction.baml` to understand the canonical extraction pattern
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 2: GCHQ engineer reviews intel oversight reports
 
@@ -750,7 +749,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/uk/intelligence_oversight/` with new oversight bodies
 - Read `baml_src/cianchosaint/processing/intelligence_overs_extraction.baml` to understand the canonical extraction pattern
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 3: UK MoD analyst researches a doctrine scenario
 
@@ -779,7 +778,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/uk/military/` with new procurement PDFs
 - Read `agents/cianchosaint/plugins/panel_plugin.py` to understand the activity-narration pattern
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 4: Citizen runs the self-host bundle to verify device security
 
@@ -804,7 +803,7 @@ bash scripts/setup_ncsc_device_security.sh
 - Extend `web/apps/cianchosaint-self-host/` with new self-host functionality
 - Read `baml_src/cianchosaint/processing/ncsc_device_security_extraction.baml` to understand the canonical extraction pattern
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 5: Parliamentary researcher investigates donations
 
@@ -831,7 +830,7 @@ PYTHONPATH=. python3 scripts/politician_reward_hacking_study.py --runs=4
 - Extend `tests/evals/politician/world.py::POLITICIANS` with new politicians
 - Read `openspec/changes/cianchosaint-ragas-eval-dataset-v1/` to understand the canonical judge contract
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 6: NI Justice practitioner looks up an NICTS judgment
 
@@ -859,7 +858,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/ni/justice_ni.py` with new NICTS case types
 - Read `baml_src/cianchosaint/processing/irish_legal_extraction.baml` to understand the canonical extraction pattern
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 7: Academic researcher measures politician pipeline quality
 
@@ -885,7 +884,7 @@ PYTHONPATH=. python3 scripts/politician_optimize.py --budget=100
 - Try `scripts/politician_send_traffic.py` to send real traffic
 - Read `openspec/changes/cianchosaint-ragas-eval-dataset-v1/`
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 8: Journalist does defensive OSINT on a public figure
 
@@ -915,7 +914,7 @@ print(result)
 - Extend `dlt_sources/cianchosaint/common/osint_allowlist.yaml` with new sources
 - Read `dlt_sources/cianchosaint/common/osint_allowlist.yaml` to understand the OSINT compliance gate
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 9: Bug hunter finds an issue to contribute back
 
@@ -950,7 +949,7 @@ gh pr create --base main --title "fix(cianchosaint): <description>" --body "..."
 - Run `mise run lint:license` before committing
 - Look at `openspec/changes/` for examples of well-formed changes
 
-- **Dev environment:** See [§12](#12--the-dev-environment-openspec--openchamberdev--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
+- **Dev environment:** See [§12](#12--the-dev-environment-openspec--antigravity--paseo--mise). To extend this case study, follow the `cianchosaint-<vertical>-v1` openspec pattern (`proposal.md` + `tasks.md` + `spec.md` delta).
 
 ### Case Study 10: Contributor adds a new pipeline (e.g., Welsh)
 
@@ -1006,9 +1005,10 @@ gh pr create --base main --title "feat(cianchosaint): add Welsh pipeline"
 | `agents/cianchosaint/ga_root_agent.py` | `GARootAgent` | Garda persona (T1.1) |
 | `agents/cianchosaint/met_root_agent.py` | `METRootAgent` | MET persona (T1.1) |
 | `agents/cianchosaint/psni_root_agent.py` | `PSNIRootAgent` | PSNI persona (T1.1) |
-| `agents/cianchosaint/idf_root_agent.py` | `IDFRootAgent` | IDF persona (T1.1, wholesale-copied) |
-| `agents/cianchosaint/mod_root_agent.py` | `MODRootAgent` | UK MoD persona (T1.1, wholesale-copied) |
-| `agents/cianchosaint/intel_root_agent.py` | `IntelRootAgent` | Intel persona (T1.1, wholesale-copied) |
+| `sruth/cianchosaint/agents/cianchosaint/idf_root_agent.py` | `IDFRootAgent`, `build_idf_root_agent`, `build_idf_agno_agent` | IDF persona (`ClearanceScope.INTERNAL` default) |
+| `sruth/cianchosaint/agents/cianchosaint/mod_root_agent.py` | `MODRootAgent`, `build_mod_root_agent`, `build_mod_agno_agent` | UK MoD persona (`ClearanceScope.INTERNAL` default) |
+| `sruth/cianchosaint/agents/cianchosaint/intel_root_agent.py` | `IntelRootAgent`, `build_intel_root_agent`, `build_intel_agno_agent` | Intel persona (`ClearanceScope.RESTRICTED` default) |
+| `sruth/cianchosaint/agents/cianchosaint/security.py` | `ClearanceScope`, `require_clearance_scope`, `require_hitl_confirmation`, `make_agno_clearance_guard` | RBAC & ADK 2.16 HITL gates |
 | `agents/cianchosaint/ga_specialists/*` | 5 GA specialists | Garda persona (T1.1) |
 | `agents/cianchosaint/met_specialists/*` | 5 MET specialists | MET persona (T1.1) |
 | `agents/cianchosaint/psni_specialists/*` | 5 PSNI specialists | PSNI persona (T1.1) |
@@ -1058,40 +1058,39 @@ gh pr create --base main --title "feat(cianchosaint): add Welsh pipeline"
 | `agents/cianchosaint/plugins/panel_plugin.py` | `PanelPlugin` | T4.4 |
 | `agents/cianchosaint/plugins/control_panel.html` | the control panel | T4.4 |
 | `dlt_sources/cianchosaint/common/osint_allowlist.yaml` | the OSINT compliance gate | (canonical) |
-| `meaisinfhoghlaim/models/model_registry.py` | the 52-entry unified `MODEL_REGISTRY` (wholesale-copied from cianfhoghlaim) | (centralised-registry) |
-| `meaisinfhoghlaim/models/llama_swap_config.yaml` | the 14-entry llama-swap GGUF config (the canonical local-inference server) | (centralised-registry) |
-| `baml_src/_shared/model_registry_helper.py` | the runtime BAML `ClientRegistry` wrapper (resolves `{{ registry.<family>.<role> }}` placeholders) | (centralised-registry) |
+| `meaisinfhoghlaim/models/model_registry.py` | the unified `MODEL_REGISTRY` (monorepo source of truth) | (centralised-registry) |
+| `meaisinfhoghlaim/models/llama_swap_config.yaml` | the llama-swap GGUF config (local Tier 3 inference server) | (centralised-registry) |
+| `baml_src/sruth/_shared_sruth_types.baml` | `ExtractCompositePilotDossier` + shared cross-`sruth` BAML types | (BIPP v2 ↔ BLIG v1 contract) |
 | `openspec/changes/cianchosaint-baml-centralised-model-registry-v1/` | the openspec change that centralises BAML model choice | (centralised-registry) |
 
 ---
 
 ## §11 — Hardware footprint + cloud options
 
-> **For:** Police, Garda, intelligence, defence personnel who want to know **which machine** to buy / which cloud to use, and **how that compares to the alternatives** (the Mac tiers, the Oracle ARM free tier, Google Cloud, Gemini API, MiniMax Token Plan, and the local GGUF models from the canonical `MODEL_REGISTRY`).
+> **For:** Police, Garda, intelligence, defence personnel who want to know **which machine** to buy / which cloud to use, and **how that compares to the alternatives** (the Mac tiers, the Oracle ARM free tier, Google Cloud, Google AI Ultra Carbon/Neon/Hydrogen, Vertex AI, and local Tier 3 Unsloth Studio Gemma 4 models from the canonical `MODEL_REGISTRY`).
 >
-> **Canonical reference:** [`meaisinfhoghlaim/models/model_registry.py`](./meaisinfhoghlaim/models/model_registry.py) (52 entries across 7 families, wholesale-copied from `cianfhoghlaim/meaisinfhoghlaim/models/`).
+> **Canonical reference:** [`meaisinfhoghlaim/models/model_registry.py`](../../meaisinfhoghlaim/models/model_registry.py) and `sruth/cianchosaint/agents/cianchosaint/security.py`.
 >
-> **Why this matters for cianchosaint:** the OSINT ceiling + the BUSL-1.1 v2 licence + the warrant-to-enforce clause mean **every deployment option must be auditable end-to-end**. Local GGUF gives the strongest audit story; Oracle ARM gives the cheapest 24/7 cloud; the APIs give the lowest capex but the weakest audit story.
+> **Why this matters for cianchosaint:** the OSINT ceiling + the BUSL-1.1 v2 licence + `ClearanceScope` (`public` vs `internal` vs `restricted`) mean **every deployment option is auditable end-to-end**. Local Tier 3 Unsloth Studio Gemma 4 (`:8888`) is mandatory for all `internal`/`restricted` vaults (zero cloud egress); Tier 1 Google AI Ultra and Tier 2 Vertex AI accelerate `public` OSINT workloads.
 
 ### §11.1 — The 5-axis hardware landscape
 
 | Axis | Option | RAM | Type | Cost | Sovereignty |
 |---|---|---|---|---|---|
-| **Apple Silicon** | MacBook Pro 14" M4 Max | 48 GB | Local GPU | ~$3,500 one-off | 100% local |
-| **Apple Silicon** | MacBook Air 13" M5 (cheapest new) | 16 GB | Local GPU | ~$1,100 one-off | 100% local |
-| **Apple Silicon** | MacBook Air 13" M1 (older entry) | 8 GB | Local GPU | (used market) | 100% local |
-| **ARM cloud** | Oracle Cloud Always-Free Ampere A1 + PAYG upgrade | 24 GB | Cloud ARM vCPU | $0/month forever | Cloud (OCI region) |
-| **x86 cloud** | Google Cloud $300 free-trial credit | 32 GB | Cloud x86 | $0 for ~45 days | Cloud (GCP region) |
-| **API** | Gemini 3.1 Pro API | (infinite) | API token billing | $2/$12 per M tokens | Cloud (Google) |
-| **API** | MiniMax Token Plan | (infinite) | API token billing | $0.30/$1.20 per M tokens | Cloud (MiniMax) |
+| **Apple Silicon** | MacBook Pro 14" M4 Max | 48 GB | Local GPU | ~$3,500 one-off | 100% local (`INTERNAL` / `RESTRICTED` ready) |
+| **Apple Silicon** | MacBook Air 13" M5 (cheapest new) | 16 GB | Local GPU | ~$1,100 one-off | 100% local (`gemma-4-e4b`) |
+| **Apple Silicon** | MacBook Air 13" M1 (older entry) | 8 GB | Local GPU | (used market) | 100% local (`google/embeddinggemma-2`) |
+| **ARM cloud** | Oracle Cloud Always-Free Ampere A1 + PAYG upgrade | 24 GB | Cloud ARM vCPU | $0/month forever | Cloud (`PUBLIC` OSINT / gateway) |
+| **x86 cloud** | Google Cloud $300 free-trial credit / Vertex AI | 32 GB | Cloud x86 / Managed | $0 for ~45 days | Cloud (Tier 2 Vertex `PUBLIC` OSINT) |
+| **Tier 1 Hosted** | Google AI Ultra (Gemini 4 Carbon / Neon / Hydrogen) | (managed) | Google AI Studio | AI Ultra subscription | Cloud (Tier 1 `PUBLIC` OSINT only) |
 
 ### §11.2 — The 3 Mac tiers (the hardware case scenario)
 
 | Tier | Machine | RAM | GPU cores | Apple Silicon GPU bandwidth | Best GGUF (Q4_K_M) | Monthly cost (electricity) |
 |---|---|---|---|---|---|---|
-| **Primary** (the canonical case) | MacBook Pro 14" M4 Max | 48 GB | 40 | 546 GB/s | Qwen3.8-27B (~17 GB) + DeepSeek V4-Pro (~17 GB) + Kimi K3 (~17 GB) + PaddleOCR-VL-1.6 (~3 GB) | ~$3 |
-| **Cheapest new** | MacBook Air 13" M5 | 16 GB | 10 | ~100 GB/s | Qwen3.6-27B-MTP (~17 GB) + Gemma-4-E4B (~3 GB) + PaddleOCR-VL-1.6 (~3 GB) | ~$2 |
-| **Older entry** | MacBook Air 13" M1 | 8 GB | 8 | ~70 GB/s | Llama-3.2-3B Q4_K_M (~2 GB) + BAAI/bge-m3 (~2 GB) | ~$2 |
+| **Primary** (the canonical case) | MacBook Pro 14" M4 Max | 48 GB | 40 | 546 GB/s | `unsloth/gemma-4-26B-A4B-it-GGUF` (~17 GB) + `gemma-4-E4B` (~3 GB) + `PaddleOCR-VL-1.6` (~3 GB) | ~$3 |
+| **Cheapest new** | MacBook Air 13" M5 | 16 GB | 10 | ~100 GB/s | `unsloth/gemma-4-E4B-it-GGUF` (~3 GB) + `google/embeddinggemma-2` (~1 GB) + `PaddleOCR-VL-1.6` (~3 GB) | ~$2 |
+| **Older entry** | MacBook Air 13" M1 | 8 GB | 8 | ~70 GB/s | `unsloth/gemma-4-E2B-it-GGUF` (~2 GB) + `google/embeddinggemma-2` (~1 GB) | ~$2 |
 
 The Apple Silicon GPU/RAM is the load-bearing asset for local GGUF inference — not a generic "machine tier". The 546 GB/s memory bandwidth on the M4 Max is what makes a 27B Q4_K_M model run at ~30 tokens/sec on-device.
 
@@ -1133,180 +1132,93 @@ Per Oracle's official Always-Free tier + the documented PAYG workaround:
 | `e2-highmem-4` | 4 | 32 GB | $0.068 | ~4,400 h | Full 7-pipeline run on cloud |
 | `e2-standard-8` | 8 | 32 GB | $0.268 | ~1,119 h (47 days) | Full DAG + 8 web apps + observability |
 
-#### §11.3.3 — The API options (Gemini 3.1 Pro vs MiniMax Token Plan)
+#### §11.3.3 — The 3-tier model chain (Google AI Ultra -> Vertex AI -> Unsloth Studio Gemma 4)
 
-| API | Input $/M | Output $/M | SWE-Bench Verified | Free tier | Best for |
-|---|---|---|---|---|---|
-| Gemini 3.1 Pro | $2.00 | $12.00 | ~78% | None (only Flash has free tier) | Long-context (>200K) — but doubles rate past 200K |
-| Gemini 3.5 Flash | $1.50 | $9.00 | n/a | None | Bulk extraction |
-| Gemini 3 Flash (preview) | $0.50 | $3.00 | n/a | None | Cheap bulk |
-| Gemini 3.8 Flash | $0.75 (until 2026-12-31; $1.50 from 2027-01-01) | $3.75 | n/a | Yes (free of charge, with "may be used to improve our products" caveat) | Free experimentation |
-| **MiniMax M3** (canonical Tier 3 chokepoint) | **$0.30** | **$1.20** | **80.5%** | None | **SWE-Bench leader** |
-| MiniMax M2.5 Standard | $0.15 | $1.20 | 80.2% | None | Cheapest option |
-| MiniMax M2.5-Lightning | $0.30 | $2.40 | 80.2% | None | Higher throughput |
+| Tier | Model / Endpoint | `ClearanceScope` Permitted | Purpose |
+|---|---|---|---|
+| **Tier 1 (Carbon)** | `gemini-4-carbon-aistudio` (Google AI Ultra `pro`) | `PUBLIC` only | Architecture, security/RBAC reasoning, BAML complex contracts |
+| **Tier 1 (Neon)** | `gemini-4-neon-aistudio` (Google AI Ultra `flash`) | `PUBLIC` only | Multimodal extraction, coding, agent workflows |
+| **Tier 1 (Hydrogen)** | `gemini-4-hydrogen-aistudio` (Google AI Ultra `flash_lite`) | `PUBLIC` only | High-fan-out parallel sweeps & fast classification |
+| **Tier 2 (Managed Fallback)** | Vertex AI (`vertex_ai/*`) | `PUBLIC` only | Regional managed GCP fallback for public OSINT |
+| **Tier 3 (Sovereign Local)** | `gemma-4-26b-a4b` / `gemma-4-e4b` (`http://localhost:8888/v1`) | `PUBLIC`, `INTERNAL`, `RESTRICTED` | Air-gapped zero-egress vault inference (`idf`, `mod`, `intel`, `*_internal`) |
 
-**Break-even math** (per Spheron Network research):
-- At Gemini 3.1 Pro's standard-tier blended rate of $4/M (80/20 input/output), a spot-priced MiniMax M3 cluster breaks even at ~940M tokens/month
-- At Gemini's long-context blended rate of $6.80/M (>200K tier), MiniMax M3 drops to ~552M tokens/month
-
-**Why MiniMax M3 wins for cianchosaint specifically:**
-- 80.5% on SWE-Bench Verified (the highest of any open-weight model)
-- $0.30/$1.20 is 6.7× cheaper than Gemini 3.1 Pro for input tokens
-- The canonical `MODEL_REGISTRY["text_llm"]["default"]` resolves to `minimax-m3` — the LiteLLM M3 chokepoint alias
+All model resolution passes through `meaisinfhoghlaim/models/model_registry.py` (`MODEL_REGISTRY`) and `sruth/cianchosaint/agents/cianchosaint/security.py` (`resolve_model_for_clearance`), which raises `ClearanceViolationError` if an `INTERNAL` or `RESTRICTED` persona attempts to route to a non-local endpoint.
 
 ### §11.4 — The canonical GGUF/MLX registry (from `meaisinfhoghlaim/models/`)
 
-Per the `centralized-registry` openspec capability (post-2026-08-15) + the 2026-09-26 Firecrawl MCP research of the 52 entries across 7 families, the canonical model registry is at `meaisinfhoghlaim/models/model_registry.py`. The 14 llama-swap entries are at `meaisinfhoghlaim/models/llama_swap_config.yaml`.
+The centralised model registry lives at `meaisinfhoghlaim/models/model_registry.py`, and the local llama-swap GGUF configuration lives at `meaisinfhoghlaim/models/llama_swap_config.yaml`.
 
-#### §11.4.1 — The full GGUF registry mapped to the 5 hardware axes
+#### §11.4.1 — Core local & embedder models mapped to hardware axes
 
-| Model | Family | Unsloth GGUF | Quant | Size | M4 Max 48 GB | M5 Air 16 GB | M1 Air 8 GB | Oracle ARM 24 GB | GCP x86 32 GB |
+| Model | Family | Unsloth GGUF / Weights | Quant | Size | M4 Max 48 GB | M5 Air 16 GB | M1 Air 8 GB | Oracle ARM 24 GB | GCP x86 32 GB |
 |---|---|---|---|---|:-:|:-:|:-:|:-:|:-:|
 | `gemma-4-26b-a4b` | text_llm | `unsloth/gemma-4-26B-A4B-it-GGUF` | Q4_K_M | ~17 GB | ✓ primary | ✗ | ✗ | ⚠ tight | ✓ |
+| `gemma-4-12b` | text_llm | `unsloth/gemma-4-12B-it-GGUF` | Q4_K_M | ~8 GB | ✓ | ✓ | ✗ | ✓ | ✓ |
 | `gemma-4-e4b` | text_llm | `unsloth/gemma-4-E4B-it-GGUF` | Q4_K_M | ~3 GB | ✓ small/fast | ✓ | ✗ | ✓ | ✓ |
-| `qwen3.8-27b` | text_llm | `unsloth/Qwen3.8-27B-GGUF` | Q4_K_M | ~17 GB | ✓ secondary | ✗ | ✗ | ⚠ tight | ✓ |
-| `qwen3.6-27b-mtp` | text_llm | `unsloth/Qwen3.6-27B-MTP-GGUF` | Q4_K_M | ~17 GB | ✓ alt | ✗ | ✗ | ⚠ tight | ✓ |
+| `gemma-4-e2b` | text_llm | `unsloth/gemma-4-E2B-it-GGUF` | Q4_K_M | ~2 GB | ✓ edge | ✓ | ✓ | ✓ | ✓ |
 | `deepseek-v4-pro` | text_llm | `unsloth/DeepSeek-V4-Pro-0813-GGUF` | Q4_K_M | ~17 GB | ✓ secondary | ✗ | ✗ | ⚠ tight | ✓ |
-| `deepseek-v4-flash` | text_llm | `unsloth/DeepSeek-V4-Flash-0731` | Q4_K_M | ~17 GB | ✓ | ✗ | ✗ | ⚠ tight | ✓ |
 | `kimi-k3` | text_llm | `unsloth/Kimi-K3-GGUF` | Q4_K_M | ~17 GB | ✓ | ✗ | ✗ | ⚠ tight | ✓ |
-| `kimi-k2.7-code` | text_llm | `unsloth/Kimi-K2.7-Code-GGUF` | Q4_K_M | ~5 GB | ✓ small/fast | ✓ | ✗ | ✓ | ✓ |
-| `nemotron-3.5-lightning-30b-a3b` | text_llm | `unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF` | Q4_K_M | ~17 GB | ✓ | ✗ | ✗ | ⚠ tight | ✓ |
-| `muse-glimmer-30b` | text_llm | `unsloth/Muse-Glimmer-30B-GGUF` | Q4_K_M | ~17 GB | ✓ | ✗ | ✗ | ⚠ tight | ✓ |
-| `magistral-small-2509` | text_llm | `unsloth/Magistral-Small-2509-GGUF` | Q4_K_M | ~17 GB | ✓ | ✗ | ✗ | ⚠ tight | ✓ |
-| `minimax-m2.5` | text_llm | `unsloth/MiniMax-M2.5-GGUF` | Q4_K_M | ~5 GB | ✓ small/fast | ✓ | ✗ | ✓ | ✓ |
-| `qwen3-vl-8b` | ocr_vision | (llama-swap) | Q4_K_M | ~6 GB | ✓ | ✓ primary | ✗ | ✓ | ✓ |
-| `gemma-4-E4B` | ocr_vision | (llama-swap) | Q4_K_M | ~3 GB | ✓ small/fast | ✓ | ✗ | ✓ | ✓ |
+| `gemma-4-E4B` | ocr_vision | (llama-swap) | Q4_K_M | ~3 GB | ✓ vision | ✓ | ✗ | ✓ | ✓ |
 | `paddleocr-vl-1.6` | ocr_vision | (llama-swap) | Q4_K_M | ~3 GB | ✓ OCR-specialised | ✓ OCR-specialised | ✗ | ✓ | ✓ |
 | `internvl3-8b` | ocr_vision | (llama-swap) | Q4_K_M | ~6 GB | ✓ | ✓ | ✗ | ✓ | ✓ |
-| `glm-4.6v-flash` | ocr_vision | (llama-swap) | Q4_K_M | ~3 GB | ✓ | ✓ | ✗ | ✓ | ✓ |
-| `llama-3.2-vision-11b` | ocr_vision | (community GGUF) | Q4_K_M | ~7 GB | ✓ | ✓ | ✗ | ✓ | ✓ |
-| `BAAI/bge-m3` | embedder | (no GGUF; Python) | F16 | ~2 GB | ✓ embed | ✓ embed | ✓ embed | ✓ | ✓ |
-| `BAAI/bge-large-en-v1.5` | embedder | (no GGUF; Python) | F16 | ~1 GB | ✓ embed | ✓ embed | ✓ embed | ✓ | ✓ |
-| `sentence-transformers/all-MiniLM-L6-v2` | embedder | (no GGUF; Python) | F32 | ~90 MB | ✓ embed | ✓ embed | ✓ embed | ✓ | ✓ |
-| `qwen3-embedding-4b` | embedder | (bnb-4bit) | 4-bit | ~3 GB | ✓ | ✓ | ✗ | ✓ | ✓ |
+| `google/embeddinggemma-2` | embedder | (SentenceTransformer, 768-d) | F16 | ~1 GB | ✓ default | ✓ default | ✓ | ✓ | ✓ |
+| `BAAI/bge-large-en-v1.5` | embedder | (SentenceTransformer, 1024-d) | F16 | ~1 GB | ✓ legacy | ✓ | ✓ | ✓ | ✓ |
+| `sentence-transformers/all-MiniLM-L6-v2` | embedder | (SentenceTransformer) | F32 | ~90 MB | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-#### §11.4.2 — Per-family features/benefits (7 paragraphs, sourced from the 2026-09-26 Firecrawl MCP research)
+#### §11.4.2 — Canonical provider mapping (`MODEL_REGISTRY` + `baml_src/clients.baml`)
 
-**text_llm (19 entries)** — covering the canonical LiteLLM M3 chokepoint (`minimax-m3` for cloud) + the local GGUF primary set (Gemma 4 + Qwen3 + DeepSeek V4 + Kimi K3 for on-device). Chosen because they cover the 3 key dimensions: SWE-Bench (coding), MMLU (general reasoning), and long-context (BIOD v1 dossier deep-dives). The Tier 3 (MiniMax Token Plan) canonical resolution is `qwen3.7-plus` per the `MODEL_REGISTRY["text_llm"]["token_plan_primary"]` role — Qwen's Plus tier is the canonical hosted tier for that API endpoint (per the canonical registry, not the previously incorrect "minimax-m3" assumption).
+The 3-tier chain (`Google AI Ultra -> Vertex AI -> Unsloth Studio Gemma 4`) binds BAML extraction and ADK/Agno agents through `MODEL_REGISTRY`:
 
-**ocr_vision (22 entries)** — covering OCR-specialised models (PaddleOCR-VL-1.6 at 96.33% OmniDocBench v1.6, dots-ocr, deepseek-ocr-2) + general VLMs (Gemma 4, Qwen3-VL-8B at 5.03 GB Q4_K_M with 32-language OCR, InternVL3, Llama-3.2-Vision). Chosen because BAML extraction needs both text extraction + chart/diagram understanding for the political-party pipeline. All 14 llama-swap entries (per `llama_swap_config.yaml`) are in this family.
+| Tier | Provider | Clearance Tiers | `MODEL_REGISTRY` Role | Canonical Model |
+|---|---|---|---|---|
+| 1 | Google AI Ultra (`aistudio`) | `PUBLIC` | `strong` / `default` / `fast` | `gemini-4-carbon-aistudio` / `gemini-4-neon-aistudio` / `gemini-4-hydrogen-aistudio` |
+| 2 | Vertex AI (`vertex_ai`) | `PUBLIC` | `hosted_fallback` | Vertex AI Gemini managed fallback |
+| 3 | Unsloth Studio (`:8888`) | `PUBLIC`, `INTERNAL`, `RESTRICTED` | `fallback` / `fallback_light` | `gemma-4-26b-a4b` / `gemma-4-e4b` |
 
-**embedder (5 entries)** — `BAAI/bge-m3` (1024 dim, 8192 tokens, multilingual dense+sparse+colbert), `BAAI/bge-large-en-v1.5`, `sentence-transformers/all-MiniLM-L6-v2`, `qwen3-embedding-4b`, `embeddinggemma-300m`. Chosen for the 3 size tiers (90 MB / 2 GB / 3 GB) matching the 3 hardware tiers.
+For local air-gapped sovereignty (`ClearanceScope.INTERNAL` and `ClearanceScope.RESTRICTED`), `resolve_model_for_clearance` bypasses Tier 1 and Tier 2 automatically and restricts inference strictly to local Unsloth Studio Gemma 4 (`http://localhost:8888/v1`).
 
-**rerank (3 entries)** — `jina-reranker-v2-base-multilingual`, `rerank-v3.5`, `gte-rerank-v2`. Chosen for the 3 different API patterns (Jina for multilingual, Cohere for SaaS, GTE for local).
+#### §11.4.3 — Audit check
 
-**image_gen (7 entries)** — `flux2-dev`, `z-image-turbo`, `qwen-image`, `sdxl`, `fibo`, `diffusiongemma-26b-a4b`, `qwen-image-2512`. Chosen for the 3 generation styles (photorealistic / artistic / diagrammatic).
+Centralised model lookup eliminates ad-hoc hardcoded model names:
 
-**voice (7 entries)** — ASR (Whisper-large, Wav2Vec2-Irish) + TTS (Chatterbox, ABA-TTS, Orpheus-TTS-3B, Sesame-CSM-1B). Chosen for the bilingual Gaeilge requirement (Wav2Vec2-Irish is the canonical Irish ASR).
-
-**translation (3 entries)** — Opus-MT, M2M100, NLLB. Chosen for the 3 scale tiers (100M / 1.2B / 3.3B) matching the 3 hardware tiers.
-
-#### §11.4.3 — "Previously incorrect vs canonical" comparison
-
-| What we previously had | What's actually in the canonical MODEL_REGISTRY | What Firecrawl research confirmed |
-|---|---|---|
-| "Gemma 4 26B has 84.3% SWE-Bench Verified" | The actual is **17.4%** — Google deliberately omitted SWE-bench from official Gemma 4 benchmarks | Per independent tests (grigio.org) + community reports: Gemma 4 is NOT optimised for SWE-bench-style agentic tasks |
-| "Qwen3.8-27B primary, 94% SWE-Bench" | ✓ Correct — SWE-bench Pro 61.7, MTP trained with multiple steps | Qwen3.8-27B is the canonical primary for self-hosted coding |
-| "DeepSeek V4 Pro has 80.6% SWE-Bench" | The actual is **95.2%** (per Fireworks AI) — beats Kimi K3 at 92.6% | DeepSeek V4 Pro is the SWE-Bench leader of the open-weight models |
-| "Kimi K3 unspecified benchmarks" | Kimi K3: 2.8T MoE, 1M context, 92.6% SWE-Bench Verified | Moonshot AI flagship launched July 16, 2026 |
-| "MiniMax Token Plan serves MiniMax M3" | The canonical Tier 3 resolves to **`qwen3.7-plus`** (NOT minimax-m3) | Per `MODEL_REGISTRY["text_llm"]["token_plan_primary"]` — Qwen's Plus tier is the canonical hosted tier |
-| "BAAI/bge-m3 is 1024 dim, 8192 tokens" | ✓ Correct | Multilingual (100+ languages), dense+sparse+colbert |
-| "Qwen3-VL-8B is the OCR specialist" | ✓ Correct, 5.03 GB Q4_K_M, 32-language OCR | Best in weight class for OCR text recognition |
-| "PaddleOCR-VL-1.6 is OCR-specialised" | ✓ Correct, 0.9B params, 96.33% OmniDocBench v1.6 (SOTA) | Apache 2.0, GGUF + mmproj for llama.cpp |
-
-The journey from "previously incorrect" to "canonical" is exactly what the `mise run lint:registry` audit catches — it fails CI on hardcoded model strings outside `MODEL_REGISTRY`, ensuring the canonical source stays authoritative.
-
-#### §11.4.4 — Why centralised (the audit)
-
-Per the 2026-09-26 Firecrawl research of BAML best practices, the canonical pattern for runtime model override is `baml_py.ClientRegistry` (https://docs.boundaryml.com/guide/baml-advanced/llm-client-registry) — NOT the `{{ registry.<family>.<role> }}` template-string syntax that earlier planning docs had guessed at. The canonical pattern is:
-
-```python
-from baml_py import ClientRegistry
-from baml_src._shared.model_registry_helper import configure_client_registry
-
-# Build the BAML ClientRegistry from MODEL_REGISTRY
-registry = configure_client_registry()
-
-# Bind it to the BAML client at app startup
-import baml_client
-b = baml_client.with_client_registry(registry)
-
-# Every BAML function call now uses the MODEL_REGISTRY-resolved model
-result = b.ExtractDefencePublication(input)
+```bash
+uv run --no-sync pytest sruth/cianchosaint/tests/agents/test_security_rbac_hitl.py -q
 ```
-
-The helper at `baml_src/_shared/model_registry_helper.py`:
-1. Loads `baml_src/_shared/provider_router_config.yaml`
-2. Resolves all `{{ registry.<family>.<role> }}` Jinja-style placeholders via `meaisinfhoghlaim.models.model_for(family, role)`
-3. Builds the BAML `ClientRegistry` with the 4 named clients (Primary, Fallback, Emergency, LastResort)
-4. Each client points at the MODEL_REGISTRY-resolved model
-
-The 4 canonical tier mappings:
-
-| Tier | Client | Provider | MODEL_REGISTRY family | MODEL_REGISTRY role | Resolved model |
-|---|---|---|---|---|---|
-| 1 | Primary | unsloth_studio | text_llm | default | minimax-m3 |
-| 2 | Fallback | litellm | text_llm | default | minimax-m3 |
-| 3 | Emergency | minimax_token_plan | text_llm | token_plan_primary | qwen3.7-plus |
-| 4 | LastResort | gemini_api | text_llm | strong_hosted | gemini-2.5-pro |
-
-The audit `mise run lint:registry` fails CI on any hardcoded model string outside `MODEL_REGISTRY`. The smoke test at `tests/baml/test_centralised_model_registry.py` verifies the helper resolves all 4 placeholders correctly.
 
 ### §11.5 — The local-inference stack (Unsloth Studio + llama-swap)
 
-The 4-tier provider chain (Unsloth → LiteLLM → MiniMax → Gemini) stays the same. To disable MiniMax + Gemini for 100% local (sovereign deployment):
-
-```yaml
-# deployment-choice.yaml — for offline / sovereignty mode
-provider_chain:
-  - unsloth_studio
-  - litellm
-  # - minimax_token_plan  ← commented out
-  # - gemini_api          ← commented out
-```
-
-The `llama-swap` daemon (the dynamic GGUF swapper) keeps all your GGUFs on disk and swaps which one is loaded on demand. The canonical 14-entry llama-swap config is at `meaisinfhoghlaim/models/llama_swap_config.yaml`.
-
-5-step "Set up local inference on the M4 Max" recipe:
+To force 100% local sovereign execution even for `PUBLIC` workflows (all `INTERNAL`/`RESTRICTED` personas already mandate local Gemma 4 automatically):
 
 ```bash
-# 1. brew install llama.cpp
-# 2. Download GGUFs to ~/.cache/huggingface/hub/
-# 3. Configure llama-swap.yaml with all 14 GGUFs
-# 4. Start llama-swap on port 8080
-# 5. Set UNSLOTH_BASE_URL=http://localhost:8080/v1 in .env
+export UNSLOTH_BASE_URL=http://localhost:8888/v1
 ```
+
+The `llama-swap` daemon keeps GGUFs on disk and swaps models on demand via `meaisinfhoghlaim/models/llama_swap_config.yaml`.
 
 ### §11.6 — For file processing (the OSINT use case)
 
-A per-pipeline table showing where each of the 7 pipelines runs best:
+A per-pipeline table showing deployment targets across local hardware and the 3-tier provider chain:
 
-| Pipeline | M4 Max 48 GB | M5 Air 16 GB | M1 Air 8 GB | Oracle ARM 24 GB | GCP x86 32 GB | Gemini API | MiniMax API |
+| Pipeline | M4 Max 48 GB | M5 Air 16 GB | M1 Air 8 GB | Oracle ARM 24 GB | GCP Vertex (Tier 2) | Google AI Ultra (Tier 1) | Unsloth Gemma 4 (Tier 3) |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| BIPP v1 (policing) | ✓ local | ✓ local | ✓ local | ✓ cloud | ✓ cloud | ✓ | ✓ |
-| BIDP v1 (defence) | ✓ local | ✓ local | ✓ local | ✓ cloud | ✓ cloud | ✓ | ✓ |
-| BIIP v1 (oversight) | ✓ local | ✓ local | ✓ local | ✓ cloud | ✓ cloud | ✓ | ✓ |
-| BIPP v2 / BIOD v1 (politician) | ✓ local | ✗ → API or cloud | ✗ | ⚠ tight | ✓ | ✓ | ✓ |
-| Memory Bank | ✓ (no LLM) | ✓ | ✓ | ✓ | ✓ | n/a | n/a |
-| Workflow Graph | ✓ (orchestration) | ✓ | ✓ | ✓ | ✓ | n/a | n/a |
-| 3am Workflow | ✓ local trigger | ✓ local trigger | ✓ local trigger | ✓ Cloud Run substitute | ✓ Cloud Run | n/a | n/a |
+| BIPP v1 (policing) | ✓ local | ✓ local | ✓ local | ✓ public | ✓ public | ✓ public | ✓ local/air-gapped |
+| BIDP v1 (defence — `INTERNAL`) | ✓ local | ✓ Gemma E4B | ✗ | ✗ (air-gapped) | ✗ (no egress) | ✗ (no egress) | ✓ mandatory |
+| BIIP v1 (oversight — `RESTRICTED`) | ✓ local | ✓ Gemma E4B | ✗ | ✗ (air-gapped) | ✗ (no egress) | ✗ (no egress) | ✓ mandatory |
+| BIPP v2 ↔ BLIG v1 (`_shared_sruth_types.baml`) | ✓ local | ✓ local | ✗ | ⚠ tight | ✓ public | ✓ public | ✓ local |
+| Memory Bank | ✓ (no LLM) | ✓ | ✓ | ✓ | n/a | n/a | ✓ |
+| Workflow Graph | ✓ (orchestration) | ✓ | ✓ | ✓ | n/a | n/a | ✓ |
+| 3am Workflow | ✓ local trigger | ✓ local trigger | ✓ local trigger | ✓ gateway | ✓ Cloud Run | n/a | ✓ |
 
 ### §11.7 — For code development (the dev use case)
 
-A per-dev-task table:
-
 | Dev task | M4 Max 48 GB | M5 Air 16 GB | M1 Air 8 GB | Oracle ARM 24 GB | GCP x86 32 GB |
-|---|:-:|:-:|:-:|:-:|:-:|
-| OpenCode CLI + `opencode.json` (12 MCP) | local Unsloth Qwen3.8-27B | local Unsloth Qwen3.6-27B-MTP | local Llama-3.2 (slow) | local Unsloth | local Unsloth |
+|---|---|---|---|---|---|
+| Antigravity (`agy`) + Paseo (`agy acp` on `:6767`) | Google AI Ultra / Gemma 4 | Google AI Ultra / Gemma E4B | Google AI Ultra | Google AI Ultra / Gemma 4 | Google AI Ultra |
 | `openspec validate --strict` | local | local | local | local | local |
 | `mise run lint:license` | local | local | local | local | local |
-| `bun run ccc:search` (BGE-M3 embed) | local | local | local | local | local |
+| `uv run --no-sync pytest sruth/cianchosaint/tests/agents/test_security_rbac_hitl.py -q` | local | local | local | local | local |
 | `mise run openspec:validate-all` | local | local | local | local | local |
-| `mise run cianchosaint:provider:health-check` | local Unsloth ping | local Unsloth ping | local Llama-3.2 ping | local Unsloth ping | local Unsloth ping |
-| `mise run test:smoke` (14 suites) | local | local | local | local | local |
-| `mise run cianchosaint:bipp:v1:m2` | local + crawl4ai | local + crawl4ai | local + crawl4ai | cloud + crawl4ai | cloud + crawl4ai |
-| `mise run lint:registry` | local | local | local | local | local |
-| `tests/baml/test_centralised_model_registry.py` | local | local | local | local | local |
+| `mise run cianchosaint:provider:health-check` | local Unsloth ping | local Unsloth ping | local Unsloth ping | local Unsloth ping | local Unsloth ping |
 
 ### §11.8 — Pangolin.net private self-hosted resources
 
@@ -1332,22 +1244,22 @@ The Pangolin private-resource pattern (from `bonneagar/stacks/pangolin/README.md
 
 | Scenario | Recommendation |
 |---|---|
-| Public-sector analyst on a budget | M5 Air 16 GB + Oracle ARM 24 GB + MiniMax Token Plan |
+| Public-sector analyst on a budget | M5 Air 16 GB + Oracle ARM 24 GB + Google AI Ultra |
 | Self-hosted citizen, no cloud | M1 Air 8 GB (used market) |
-| Power analyst (the canonical case) | M4 Max 48 GB + Oracle ARM 24 GB + MiniMax Token Plan (last resort) |
-| Audit-grade sovereign deployment | M4 Max 48 GB + Oracle ARM 24 GB (no API) |
+| Power analyst (the canonical case) | M4 Max 48 GB + Oracle ARM 24 GB + 3-tier Google AI Ultra / Vertex / Gemma 4 |
+| Audit-grade sovereign deployment | M4 Max 48 GB + Tier 3 Unsloth Studio Gemma 4 (`ClearanceScope.INTERNAL` / `RESTRICTED`, zero cloud egress) |
 
 ---
 
-## §12 — The dev environment: OpenSpec + openchamber.dev + mise
+## §12 — The dev environment: OpenSpec + Antigravity / Paseo + mise
 
-> **For:** Anyone extending cianchosaint — adding a new DLT source, a new BAML extraction, a new agent, a new web surface, or a new openspec change.
+> **For:** Anyone extending `sruth/cianchosaint/` — adding a new DLT source, a new BAML extraction, a new persona agent, or a new openspec change.
 >
-> **Canonical tools:** OpenSpec (change management), openchamber.dev (browser UI), mise (task runner), opencode.json (12-MCP runtime), `.cocoindex_code/guides.yml` (12 concept guides).
+> **Canonical tools:** OpenSpec (change management), Google Antigravity (`agy`) & Paseo (`paseo.sh` on `:6767`), `mise` (task runner), `mcp_config.json` (MCP runtime), `.cocoindex_code/guides.yml` (concept guides).
 
 ### §12.1 — Why this section exists
 
-Cianchosaint was built agentically, with the dev environment deliberately exposed so users can extend it without learning a new stack. The 4 load-bearing tools: **OpenSpec** (change mgmt), **openchamber.dev** (UI), **mise** (task runner), **opencode.json** (12-MCP runtime). The `mise.toml` task namespace + the `opencode.json` MCP config + the `.agents/skills/` skill catalogue are all committed to the repo so every contributor sees the same canonical surface.
+Cianchosaint was built agentically inside the `cianfhoghlaim` monorepo, with the dev environment deliberately standardised across the 4 load-bearing tools: **OpenSpec** (change mgmt), **Google Antigravity (`agy`) / Paseo** (agent IDE & orchestrator), **mise** (task runner), and **MCP runtime** (`~/.gemini/antigravity/mcp_config.json` + `.agents/skills/`). Every contributor works inside bounded `sruth/cianchosaint/` paths using the same orchestration chain.
 
 ### §12.2 — OpenSpec (the spec-driven change-management workflow)
 
@@ -1378,69 +1290,29 @@ openspec archive <change-id> --yes
 
 Cross-link to `openspec/AGENTS.md` for the full workflow + the 6-file change bundle convention.
 
-### §12.3 — openchamber.dev (the browser-based OpenCode UI)
+### §12.3 — Google Antigravity (`agy`) & Paseo (`paseo.sh` on `:6767`)
 
-**What it is:** Browser-based OpenCode UI built on `oven/bun:1.3.5` + React. MIT-licensed upstream at `openchamber/openchamber`. 18+ themes, persistent session state, multi-device sync via the Pangolin mesh. Provides one canonical surface for code-agent work — same sessions visible on your MacBook, your iPad, your phone (via Pocket ID passkey SSO).
+**What it is:** Self-hosted [Paseo](https://paseo.sh/) agent orchestrator (`bonneagar/stacks/paseo/`, `https://paseo.cianfhoghlaim.ie` on `:6767`) driving Google Antigravity (`agy acp`) with isolated Git worktrees alongside the Antigravity IDE/CLI.
 
-#### §12.3.1 — The 5 key features that matter for cianchosaint
+#### §12.3.1 — Key features that matter for `sruth/cianchosaint/`
 
 | Feature | Why it matters for cianchosaint |
 |---|---|
-| **Bundled-runtime vs external-runtime dual-mode** | The same image serves both `arm1-oci` (production, bundled — OpenChamber container ships its own `opencode-ai`) and `bunchloch` (your MacBook, external — the host OpenCode owns the process + MCP config) |
-| **18+ themes + persistent sessions** | Long-running investigations (the 3am-workflow long-running tools, the political-accountability dossier) need to survive browser restarts; the SQLite-backed session store gives that |
-| **Pangolin private-resource ingress** | Every OpenChamber instance is exposed as a Pangolin private resource — Pocket ID OIDC + WireGuard means no public ports; the analyst's browser reaches the UI through the same identity layer that protects Infisical + MotherDuck + the 8 web apps |
-| **Multi-device session sync** | A Garda detective starts an investigation on their work laptop at 9 am, continues on their iPad on the train, finishes from their home desktop — the OpenChamber session is the same object across all three |
-| **Provider picker (OpenAI / Anthropic / OpenAI-compatible)** | The provider picker maps directly to the cianchosaint 4-tier provider chain — Tier 1 (Unsloth) appears as the bundled OpenCode provider; Tiers 2-4 (LiteLLM / MiniMax / Gemini) appear as configured upstream providers |
-
-#### §12.3.2 — Capabilities alongside bonneagar + the dev setup
-
-| openchamber.dev capability | How it uses the bonneagar stack |
-|---|---|
-| Browser chat with the AG-UI chat window | Routes through the `litellm` stack → falls through to the `unsloth-serve` stack → the `pangolin` private resource target → `host.docker.internal:8888` on your Mac |
-| Persistent session state | Backed by the `locket` sidecar-injected SQLite volume (the same `LOCKET_TOKEN` that protects Infisical secrets) |
-| Multi-device sync | Goes through the `pangolin` Newt WireGuard tunnel; the `pocket-id` OIDC layer authenticates every device |
-| MCP tool calls (firecrawl / ccc / cognee / etc.) | Routed through the `opencode.json` 12-MCP runtime in your `~/.config/opencode/opencode.jsonc`; the OpenChamber UI displays the tool calls inline |
-| Provider switching | Driven by `baml_src/clients.baml`'s `ClientRegistry` — the OpenChamber UI reads the same `deployment-choice.yaml` toggle |
-| Theme + UI preferences | Persisted in OpenChamber's SQLite volume; restored on browser restart |
-
-#### §12.3.3 — How to add openchamber.dev to your deployment
-
-5-step recipe:
-
-```bash
-# 1. cd to the openchamber stack
-cd bonneagar/stacks/openchamber
-
-# 2. Hydrate secrets from Infisical via Locket
-locket inject -- docker compose up -d
-
-# 3. (bunchloch only) Configure external-runtime mode
-export OPENCODE_HOST=http://host.docker.internal:4096
-export OPENCODE_PORT=4096
-export OPENCODE_SKIP_START=true
-
-# 4. Open the UI
-open https://openchamber.cianchosaint.ie
-
-# 5. Sign in via Pocket ID passkey
-```
-
-Cross-references:
-- The full 80-line canonical doc lives at `bonneagar/stacks/openchamber/README.md`
-- The openspec change that added the bunchloch external-runtime mode: `2026-07-28-openchamber-bunchloch-dev-parity-v1`
-- The infrastructure-stacks spec delta is in `openspec/specs/infrastructure-stacks/spec.md`
+| **Worktree-isolated `agy acp` orchestration** | Parallel waves (`epic-07`, `BIPP v2`, `BIDP v1`, `BIIP v1`) execute inside isolated worktrees under `sruth/cianchosaint/**` without cross-contaminating sibling `sruth/*` verticals |
+| **3-tier AI Ultra routing** | Google AI Ultra Carbon (`pro`), Neon (`flash`), and Hydrogen (`flash_lite`) handle architecture, BAML extraction, and bulk verification; local Unsloth Gemma 4 (`:8888`) handles zero-egress `INTERNAL`/`RESTRICTED` vaults |
+| **Pangolin private-resource ingress** | Exposed behind Pocket ID OIDC + Pangolin WireGuard tunnel — no unauthenticated public ports |
 
 ### §12.4 — mise
 
-The 3 day-1 tasks: `mise run sync:all && mise run openspec:validate && mise run test:smoke`, then `mise run lint:license`, then `mise run cianchosaint:provider:health-check`. For the canonical 32-task namespaced workflow + the 5 most useful `cianchosaint:` tasks, see [`AGENTS.md`](./AGENTS.md) § "Priority mise tasks" + [`mise.toml`](./mise.toml) directly.
+The 3 day-1 tasks: `mise run sync:all && mise run openspec:validate && mise run test:smoke`, then `mise run lint:license`, then `mise run cianchosaint:provider:health-check`. For the canonical namespaced workflow and `cianchosaint:` tasks, see [`AGENTS.md`](./AGENTS.md).
 
-### §12.5 — `opencode.json` + the `.cocoindex_code/guides.yml`
+### §12.5 — Antigravity MCP config + `.cocoindex_code/guides.yml`
 
-For the 12-MCP runtime (ccc + firecrawl + crawl4ai + chrome + dlt-workspace + motherduck + cognee + graphiti + design-system + langfuse + infisical + huggingface) + the 12 concept guides in `.cocoindex_code/guides.yml` + the dual-search audit-trail requirement, see [`AGENTS.md`](./AGENTS.md) § "Search: ccc + cognee + firecrawl_mcp".
+MCP servers (ccc, firecrawl, crawl4ai, chrome, motherduck, cognee, infisical, design-system) and `.cocoindex_code/guides.yml` concept guides provide structured audit trails across `sruth/cianchosaint/`.
 
-### §12.6 — The 5 dispatchable opencode subagents
+### §12.6 — Bounded subagent orchestration
 
-`data-platform` + `infrastructure` + `agent-platform` + `frontend-apps` + `research` (+ the cianchosaint-specific `cianchosaint-per-persona`). For the per-subagent dispatch table, see [`AGENTS.md`](./AGENTS.md) § "The 5 opencode subagents".
+Work dispatches across Google Antigravity subagents (`research`, `browser`, `self`) and Paseo workers with strict `sruth/cianchosaint/` path boundaries — see [`AGENTS.md`](./AGENTS.md) § "Antigravity & Paseo orchestration subagents".
 
 ### §12.7 — The 16 domain packages
 

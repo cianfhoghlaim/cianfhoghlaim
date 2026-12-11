@@ -1,60 +1,51 @@
-# CIANCHOSAINT — Agent Routing
+# CIANCHOSAINT — Agent Routing (`sruth/cianchosaint/`)
 
-> **Wordplay (canonical):** *Cianchosaint* = Irish Gaelic "cian" (long/far/longing) + "chosaint" (defence/protection) → "distant defence" / "far protection". Mirrors *Cianfhoghlaim* = "cian" + "fhoghlaim" (learning).
+> **Wordplay (canonical):** *Cianchosaint* = Irish Gaelic "cian" (long/far/longing) + "chosaint" (defence/protection) -> "distant defence" / "far protection". Bounded vertical inside `cianfhoghlaim` alongside education (*Cianfhoghlaim*) and litigation (*Ciandlíthe*).
 >
-> **Scope (per `LICENSE.md`):** OSINT-only British Isles defence / policing / intelligence-oversight data platform. **Strictly restricted** to public-sector bodies of the Republic of Ireland, the United Kingdom of Great Britain and Northern Ireland, the Crown Dependencies (Jersey, Guernsey, Isle of Man), and their respective defence, security, intelligence, and policing bodies. Foreign use requires satisfaction of the 3-step gate (Explain → Do us a favour → Maybe). The warrant-to-enforce is held by every licencee named in `LICENSE.md § Additional Use Grant`.
+> **Scope (per `LICENSE.md`):** OSINT-only British Isles defence / policing / intelligence-oversight vertical. **Strictly restricted** to public-sector bodies of the Republic of Ireland, the United Kingdom of Great Britain and Northern Ireland, the Crown Dependencies (Jersey, Guernsey, Isle of Man), and their respective defence, security, intelligence, and policing bodies. Foreign use requires satisfaction of the 3-step gate (Explain -> Do us a favour -> Maybe). The warrant-to-enforce is held by every licencee named in `LICENSE.md § Additional Use Grant`.
 
 ## Priority quick reference
 
 ### What cianchosaint IS
 
-- A sibling repo to `cianfhoghlaim/cianfhoghlaim` (the education / long-distance learning platform)
-- A defensive OSINT pipeline: ingest public official-government sources (CSO Ireland, data.police.uk, gov.uk, MoD corporate reports, court judgments, NAO/C&AG reports, Public Inquiries, ISC/IPC/IPT reports) → BAML extraction → CocoIndex v1 embeddings → LanceDB + DuckLake + MotherDuck → TanStack Start + Convex + AG-UI + CopilotKit dashboards for per-persona analysts
-- A case study that proves open-source SOTA (Unsloth Studio + LiteLLM + MiniMax + Gemini + HuggingFace) is sufficient for British Isles official government use
+- A bounded vertical under `sruth/cianchosaint/` inside the `cianfhoghlaim` monorepo (sharing typed BAML contracts via `baml_src/sruth/_shared_sruth_types.baml`, never cross-importing Python modules across `sruth/*`)
+- A defensive OSINT pipeline: ingest public official-government sources (CSO Ireland, data.police.uk, gov.uk, MoD corporate reports, court judgments, NAO/C&AG reports, Public Inquiries, ISC/IPC/IPT reports) -> BAML extraction -> CocoIndex v1 embeddings (`google/embeddinggemma-2`) -> LanceDB + DuckLake + MotherDuck -> TanStack Start + Convex + AG-UI + CopilotKit dashboards for per-persona analysts
+- Powered by the canonical 3-tier model chain: **Tier 1 Google AI Ultra** (`gemini-4-carbon-aistudio` / `gemini-4-neon-aistudio` / `gemini-4-hydrogen-aistudio`) -> **Tier 2 Vertex AI** -> **Tier 3 local Unsloth Studio Gemma 4** (`gemma-4-26b-a4b` / `gemma-4-e4b` on `:8888`)
+- Air-gapped RBAC enforcement via `ClearanceScope` (`public` vs `internal` vs `restricted`): `internal` and `restricted` persona agents (`idf_root_agent`, `mod_root_agent`, `intel_root_agent`, `*_internal_root_agent`) strictly forbid external cloud egress and execute only on local Tier 3 Unsloth Studio Gemma 4 with ADK 2.16 HITL confirmation gates
 - A defensible answer to the question: *"why are we behind organised criminals who can afford proprietary AI?"*
 
 ### What cianchosaint IS NOT
 
-- A platform for classified data (Official-Sensitive or above). The DLT sources are URL-allowlisted; CI gates on asset_check per source.
+- A platform for classified data on cloud APIs. Public DLT sources are URL-allowlisted; any `internal` or `restricted` vault analysis (`stedding/chosaint_vault/`) MUST run exclusively on local Tier 3 Unsloth Studio Gemma 4 with zero cloud egress.
 - A platform for foreign intelligence agencies. `LICENSE.md` explicitly bans them.
-- A platform for academic / cultural / journalistic / research use. Use `cianfhoghlaim/cianfhoghlaim` for those purposes.
-- A CLI for ingesting Person-of-Interest data. The OSINT ceiling is enforced at the source-URL allowlist layer.
+- A platform for academic / cultural / journalistic / research use outside British Isles public-sector OSINT governance.
+- Allowed to import Python modules directly from sibling `sruth/*` verticals (always bridge via `baml_src/sruth/_shared_sruth_types.baml`).
 
-## Routing table — "where do I do X in cianchosaint?"
+## Routing table — "where do I do X in `sruth/cianchosaint/`?"
 
 | I want to... | Look at... |
 |:--|:--|
-| Add a new DLT source for a British Isles official source | `dlt_sources/cianchosaint/<vertical>/<jurisdiction>/<source>.py` — mirror the existing `dlt_sources/official_media/<sub>/sources.py` pattern |
-| Add a new BAML extraction function | `baml_src/cianchosaint/processing/official_media.baml` (extend) or `baml_src/cianchosaint/processing/<new>.baml` (new file) |
-| Configure the 4-tier provider chain | `baml_src/clients.baml` + `baml_src/_shared/provider_router.py` |
-| Add a new per-persona web surface | `web/apps/cianchosaint-<persona>/` — TanStack Start + Convex + AG-UI + CopilotKit |
-| Add a new openspec change | `openspec/changes/<change-id>/{proposal.md, tasks.md, cross-repo-sync.md}` + `openspec/changes/<change-id>/specs/<spec-name>/spec.md` |
-| Add a new capability spec | `openspec/specs/<spec-name>/spec.md` + sibling `AGENTS.md` (≤30 lines) |
-| Run the openspec validation gate | `openspec validate <change-id> --strict` (MUST pass before commit) |
-| Run the licence audit | `mise run lint:license` (NEW) — verifies every DLT source URL is in the OSINT allowlist AND every allowlist entry points at a British Isles body |
-| Run the provider health check | `mise run cianchosaint:provider:health-check` (NEW) — pings each of the 4 providers, returns health table |
+| Add a new DLT source for a British Isles official source | `sruth/cianchosaint/dlt_sources/cianchosaint/<vertical>/<jurisdiction>/<source>.py` — enforce `osint_allowlist.yaml` |
+| Add a new BAML extraction function | `baml_src/sruth/cianchosaint/processing/*.baml` or shared cross-`sruth` contracts in `baml_src/sruth/_shared_sruth_types.baml` |
+| Inspect model & clearance routing | `meaisinfhoghlaim/models/model_registry.py` (`MODEL_REGISTRY`) + `sruth/cianchosaint/agents/cianchosaint/security.py` (`ClearanceScope` + HITL) |
+| Wire persona root agents & ADK/Agno guards | `sruth/cianchosaint/agents/cianchosaint/{ga,psni,met,idf,mod,intel}_root_agent.py` + `_factory.py` |
+| Add a new per-persona web surface | `web/apps/` consolidated surfaces + `sruth/cianchosaint/agents/integrations/` (TanStack Start + Convex + AG-UI + CopilotKit) |
+| Run the RBAC & HITL security tests | `uv run --no-sync pytest sruth/cianchosaint/tests/agents/test_security_rbac_hitl.py -q` |
+| Run the licence audit | `mise run lint:license` — verifies every DLT source URL is in the OSINT allowlist and British Isles scope |
+| Run the provider health check | `mise run cianchosaint:provider:health-check` — checks Google AI Ultra / Vertex / local Unsloth Gemma 4 readiness |
 
-## Cross-repo convention
+## Bounded monorepo conventions (`sruth/cianchosaint/`)
 
-Cianchosaint is a sibling repo to `cianfhoghlaim/cianfhoghlaim`. The two repos share:
+`sruth/cianchosaint/` lives inside the `cianfhoghlaim` monorepo and shares:
 
-- The openspec workflow (same `openspec/` layout, same `spec-driven` schema, same `proposal.md` + `tasks.md` + spec delta format)
-- The 14-layer knowledge sync loop (per the `knowledge-sync-loop` spec — adopted into cianchosaint P0)
-- The 5 dispatchable opencode subagents (`data-platform`, `infrastructure`, `agent-platform`, `frontend-apps`, `research`)
-- The `mise.toml` task namespace convention
-- The Infisical `dev-baile` vault (cianchosaint lives in its own `cianchosaint/` folder within the vault)
-- The MotherDuck + Lakehouse + LanceDB stack (cianchosaint uses the `md:cianchosaint` database namespace, parallel to `md:cianfhoghlaim`)
+- The unified OpenSpec workflow (`openspec/` specs + `openspec validate <change-id> --strict`)
+- The knowledge sync loop across skills, MCP servers, CCC, Cognee, BAML, DLT, and Dagster
+- The 3-tier AI Ultra orchestration policy (`pro` / Carbon for architecture & RBAC security; `flash` / Neon for multimodal/coding/BAML; `flash_lite` / Hydrogen for parallel sweeps; local Unsloth Gemma 4 on `:8888` for air-gapped vault work)
+- The shared typed BAML contract at `baml_src/sruth/_shared_sruth_types.baml` (linking BIPP v2 political accountability nodes and BLIG v1 civil/statutory nodes via `ExtractCompositePilotDossier` without Python cross-imports)
+- The Infisical `dev-baile` vault (`infisical://dev-baile/cianchosaint/...`) and Locket sidecar injection
+- MotherDuck + DuckLake (`md:cianchosaint`) and LanceDB (`google/embeddinggemma-2`, 768-d)
 
-The two repos diverge on:
-
-- Domain (education vs defence/policing/intel oversight)
-- Licence (Cianfhoghlaim: broader cultural grant; Cianchosaint: tighter British-Isles-only OSINT grant with warrant-to-enforce)
-- Persona surfaces (Cianfhoghlaim: students + teachers + parents; Cianchosaint: government analysts)
-- Provider chain (Cianfhoghlaim: LiteLLM-primary; Cianchosaint: Unsloth Studio primary + 3-tier fallback)
-
-Cross-repo changes use the `cross-repo-sync.md` convention — see `openspec/changes/cianchosaint-repo-foundation-v1/cross-repo-sync.md` for the wholesale-migration plan.
-
-## Priority mise tasks (cianchosaint ns.)
+## Priority mise tasks (`cianchosaint` namespace)
 
 ```bash
 # P1a — Policing Pipeline
@@ -63,52 +54,52 @@ mise run cianchosaint:bipp:v1:m2         # UK-wide (data.police.uk + 43 forces) 
 mise run cianchosaint:bipp:v1:m3         # Crown Dependencies — 21 cohorts
 
 # P1b — Defence Pipeline
-mise run cianchosaint:bidp:v1:m1        # UK MoD + RAF + RN + Army — 32 cohorts
-mise run cianchosaint:bidp:v1:m2        # Irish Defence Forces — 16 cohorts
-mise run cianchosaint:bidp:v1:m3        # Doctrine series (JSP/JDP/AP/BR) — 16 cohorts
+mise run cianchosaint:bidp:v1:m1         # UK MoD + RAF + RN + Army — 32 cohorts
+mise run cianchosaint:bidp:v1:m2         # Irish Defence Forces — 16 cohorts
+mise run cianchosaint:bidp:v1:m3         # Doctrine series (JSP/JDP/AP/BR) — 16 cohorts
 
 # P1c — Intelligence Oversight Pipeline
-mise run cianchosaint:biip:v1:m1        # UK ISC + IPCO + IPT — 24 cohorts
-mise run cianchosaint:biip:v1:m2        # ROI oversight bodies — 12 cohorts
-mise run cianchosaint:biip:v1:m3        # NI Policing Board + Garda Inspectorate — 12 cohorts
+mise run cianchosaint:biip:v1:m1         # UK ISC + IPCO + IPT — 24 cohorts
+mise run cianchosaint:biip:v1:m2         # ROI oversight bodies — 12 cohorts
+mise run cianchosaint:biip:v1:m3         # NI Policing Board + Garda Inspectorate — 12 cohorts
 
 # Cross-cutting
-mise run cianchosaint:provider:health-check   # 4-tier provider health
+mise run cianchosaint:provider:health-check   # 3-tier Google AI Ultra / Vertex / Gemma 4 health
 mise run lint:license                          # OSINT allowlist + British Isles body check
 mise run openspec:validate                     # CI gate for all openspec changes
 ```
 
 ## Skill pointers
 
-- `openspec` — the openspec workflow (see `.agents/skills/openspec/SKILL.md`)
-- `motherduck` — the MotherDuck storage pattern
-- `ccc` — semantic code search
-- `firecrawl` — live web scraping for OSINT refresh
+- `openspec` — spec-driven change workflow (`.agents/skills/openspec/SKILL.md`)
+- `motherduck` — MotherDuck + DuckLake analytics (`.agents/skills/motherduck/SKILL.md`)
+- `ccc` — semantic code search (`.agents/skills/ccc/SKILL.md`)
+- `firecrawl` — live web scraping for OSINT refresh (`.agents/skills/firecrawl/SKILL.md`)
+- `paseo` — Paseo agent orchestrator on `:6767` driving Antigravity (`agy acp`) with worktree isolation
 
-## The 5 opencode subagents
+## Antigravity & Paseo orchestration subagents
 
-This repo mirrors Cianfhoghlaim's 5 functional subagents (`data-platform`, `infrastructure`, `agent-platform`, `frontend-apps`, `research`) plus 1 new cianchosaint-specific subagent:
+Work across `sruth/cianchosaint/` dispatches through **Google Antigravity (`agy`)** and **Paseo (`paseo.sh` on `:6767` via `agy acp`)** using explicit tier assignment:
 
-| Subagent | Skill filter | When to dispatch |
+| Workstream | Model tier | Scope inside `sruth/cianchosaint/` |
 |:--|:--|:--|
-| `data-platform` | 16 skills | DLT + Dagster + BAML + CocoIndex + MotherDuck + marimo tasks |
-| `infrastructure` | 16 skills | Komodo + Pangolin + Locket + Infisical + 94-stack IaC |
-| `agent-platform` | 24 skills | BAML + LiteLLM + Langfuse + MLflow + RAGAS + Graphiti + Cognee + 12-agent fleet |
-| `frontend-apps` | 21 skills | TanStack Start + Convex + Hono + CopilotKit + AG-UI + marimo + Babylon.js |
-| `research` | 12 skills | BrowserBase + Firecrawl + CCC + Cognee + change-detection |
-| **`cianchosaint-per-persona`** | NEW | Persona surfaces + per-British-Isles-sub-nation routing |
+| RBAC security, clearance & architecture | Gemini 4 Carbon (`pro`) | `agents/cianchosaint/{security,_factory,_base}.py`, `baml_src/sruth/_shared_sruth_types.baml` |
+| Persona agents, DLT, Dagster, BAML extraction | Gemini 4 Neon (`flash`) | `agents/cianchosaint/*_root_agent.py`, `dlt_sources/`, `orchestration/`, `cocoindex_flows/` |
+| Parallel doc/test/YAML sweeps | Gemini 4 Hydrogen (`flash_lite`) | `docs/`, `tests/`, config validation |
+| Air-gapped internal/restricted vault runtime | Unsloth Studio Gemma 4 (`:8888`) | `ClearanceScope.INTERNAL` / `ClearanceScope.RESTRICTED`, `stedding/chosaint_vault/` |
+| Read-only exploration & browser verification | `research` / `browser` subagents | Codebase inspection and live UI checks |
 
 ## DO NOT
 
-- Ingest a source URL outside the OSINT allowlist. The DLT source layer MUST refuse to add an unallowlisted URL.
-- Allow foreign intelligence agency access without satisfying the 3-step gate (`LICENSE.md` § Conditional foreign use).
-- Treat person-of-interest data as in-scope. OSINT only.
-- Bypass the openspec validation gate. `openspec validate --strict` MUST pass before commit.
-- Use LiteLLM-primary in production. Unsloth Studio is the primary provider; LiteLLM is fallback #1 only.
+- Ingest a source URL outside `dlt_sources/cianchosaint/common/osint_allowlist.yaml`. The DLT source layer MUST refuse unallowlisted URLs.
+- Route `internal` or `restricted` clearance workloads (`idf_root_agent`, `mod_root_agent`, `intel_root_agent`, `*_internal_root_agent`, `stedding/chosaint_vault/`) to cloud providers (`ClearanceViolationError` must fire fail-closed).
+- Execute statutory form fills, FOIA drafts, CyberChef recipes, collaboration workspace writes, or Stroom queries without ADK 2.16 HITL operator confirmation.
+- Cross-import Python modules from sibling `sruth/*` verticals; share types/functions strictly via `baml_src/sruth/_shared_sruth_types.baml`.
+- Bypass `openspec validate --strict`.
 
 ## The licence is the load-bearing constraint
 
-Every architectural decision in cianchosaint is subordinate to the
+Every architectural decision in `sruth/cianchosaint/` is subordinate to the
 licence in `LICENSE.md`. If a decision would violate the licence, the
 decision is wrong. If a decision would require a licence amendment,
 the decision is wrong. The licence is the contract between the

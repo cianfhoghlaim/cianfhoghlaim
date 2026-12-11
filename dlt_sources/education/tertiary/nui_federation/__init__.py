@@ -1,34 +1,30 @@
 """dlt_sources.education.tertiary.nui_federation — NUI Federation.
 
-DLT source for the National University of Ireland federation (UoG,
-UCD, UCC, NUIM). Aggregates official docs across all 4 member
-institutions.
+Delegating re-export of the canonical source at
+`dlt_sources.british_isles.republic_of_ireland.education.university.official_docs.nui_federation_source`.
 """
 from __future__ import annotations
 
-import dlt
+from dlt_sources.british_isles.republic_of_ireland.education.university.official_docs.nui_federation_source import (
+    nui_federation_source,
+    NUI_CURRENT_CONSTITUENTS,
+    NUI_HISTORICAL_MEMBERS,
+    NUI_PORTAL_URLS,
+    create_nui_federation_pipeline,
+    nui_archive,
+    nui_constituent_circulars,
+    nui_members,
+    run_nui_federation_pipeline,
+)
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
-
-
-@dlt.source(name="nui_federation")
-def nui_federation_source(destination: DestinationChoice = "local"):
-    """Yield one DLT resource per NUI federation institution's official docs."""
-    get_destination(destination)
-
-    @dlt.resource(name="nui_federation", write_disposition="replace")
-    def nui_docs():
-        """One row per NUI federation institution's official doc."""
-        for institution, url in [
-            ("university_of_galway", "https://www.universityofgalway.ie/"),
-            ("university_college_dublin", "https://www.ucd.ie/"),
-            ("university_college_cork", "https://www.ucc.ie/"),
-            ("maynooth_university", "https://www.maynoothuniversity.ie/"),
-        ]:
-            yield {
-                "institution": institution,
-                "url": url,
-                "federation": "nui",
-            }
-
-    return nui_docs
+__all__ = [
+    "NUI_CURRENT_CONSTITUENTS",
+    "NUI_HISTORICAL_MEMBERS",
+    "NUI_PORTAL_URLS",
+    "create_nui_federation_pipeline",
+    "nui_archive",
+    "nui_constituent_circulars",
+    "nui_federation_source",
+    "nui_members",
+    "run_nui_federation_pipeline",
+]

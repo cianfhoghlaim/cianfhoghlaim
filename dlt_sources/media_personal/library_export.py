@@ -30,7 +30,6 @@ gives us idempotent incremental updates.
 from __future__ import annotations
 
 import hashlib
-import logging
 import os
 import pathlib
 import re
@@ -420,9 +419,9 @@ __all__ = [
     "DEFAULT_PHOTOS_ROOT",
     "IMAGE_EXTENSIONS",
     "PRIVACY_GATE",
-    "_read_exif",
     "_classify_document_scan",
     "_has_vehicle_hint",
     "_is_screenshot",
+    "_read_exif",
     "apple_photos_source",
 ]

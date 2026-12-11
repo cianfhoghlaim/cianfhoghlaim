@@ -12,9 +12,16 @@ Does NOT submit — the citizen reviews and submits at
 psni.police.uk themselves.
 """
 
-from google.adk.tools import FunctionTool
+from ..security import require_hitl_confirmation, wrap_adk_hitl_tool
 
 
+@require_hitl_confirmation(
+    action_label="Draft PSNI Non-Emergency Report",
+    reason=(
+        "Drafts a non-emergency PSNI report payload for human review. "
+        "Requires explicit operator confirmation and never auto-submits externally."
+    ),
+)
 async def psni_form_fill(
     incident_type: str,
     location: str,
@@ -96,7 +103,7 @@ async def psni_form_fill(
     return form
 
 
-psni_form_fill_tool = FunctionTool(func=psni_form_fill)
+psni_form_fill_tool = wrap_adk_hitl_tool(psni_form_fill)
 
 
 __all__ = ["psni_form_fill", "psni_form_fill_tool"]

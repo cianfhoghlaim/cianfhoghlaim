@@ -106,6 +106,37 @@ class CompositePilotDossier {
   @@stream.done
 }
 
+// Shared cross-sruth contract linking BIPP v2 (cianchosaint political accountability)
+// and BLIG v1 (ciandlithe civil/statutory litigation) without cross-importing Python modules.
+function ExtractCompositePilotDossier(source_text: string, jurisdiction: string) -> CompositePilotDossier {
+  client Primary
+  // resolver: langfuse
+  // resolver_args: { prompt_name "extract_composite_pilot_dossier" }
+  prompt #"
+    {{ _.role("user") }}
+    You are a British Isles public-sector legal and accountability analyst producing a shared cross-sruth `CompositePilotDossier` contract linking BIPP v2 political accountability nodes and BLIG v1 civil/statutory nodes.
+
+    Jurisdiction context: {{ jurisdiction }}
+
+    Extract all explicitly documented fields from the source text below:
+    - case_id, cohort, jurisdiction, court_level
+    - parties (set `is_public_official = true` for public officials; keep private individuals strictly protected per LICENSE.md PoI rules)
+    - timeline events, statute_references, precedent_judgments
+    - damages_estimate, burden_of_proof, limitation_period_years, filing_form, filing_fee_eur, next_steps
+    - source_pdf_urls, extraction_confidence
+    - Enforce `osint_ceiling_enforced = true` and `analyst_review_required = true`.
+
+    Conservative posture:
+    - Only extract facts explicitly grounded in the source text; never fabricate statutory citations or private personal data.
+
+    {{ ctx.output_format }}
+
+    Source text:
+    ---
+    {{ source_text }}
+  "#
+}
+
 // Rescued from extract_equivalency.baml
 class TopicMapping {
   source_topic        string                @description("Canonical topic name in the source jurisdiction")

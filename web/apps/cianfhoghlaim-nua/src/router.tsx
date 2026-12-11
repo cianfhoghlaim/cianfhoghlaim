@@ -15,6 +15,7 @@ import {
 } from "@cianfhoghlaim/a2ui";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
+  Link,
   Outlet,
   createRootRoute,
   createRoute,
@@ -24,6 +25,8 @@ import {
 } from "@tanstack/react-router";
 import * as React from "react";
 
+import { CianchosaintHubPage } from "../routes/(researcher)/cianchosaint";
+import { CiandlitheHubPage } from "../routes/(researcher)/ciandlithe";
 import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
@@ -443,7 +446,19 @@ function ResearcherLakehousePage(): React.ReactElement {
             Full-text &amp; vector chunk retrieval across extracted NI CCEA/DENI and ROI NCCA/SEC secondary PDFs.
           </p>
         </div>
-        <div className="flex gap-2 text-xs">
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link
+            to="/ciandlithe"
+            className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 font-semibold text-indigo-700 hover:bg-indigo-100"
+          >
+            BLIG v1 Legal OSINT (/ciandlithe)
+          </Link>
+          <Link
+            to="/cianchosaint"
+            className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-semibold text-emerald-700 hover:bg-emerald-100"
+          >
+            Cianchosaint OSINT (/cianchosaint)
+          </Link>
           <a
             href="http://localhost:2718"
             target="_blank"
@@ -675,6 +690,8 @@ const educatorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/edu
 const educatorsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educators", component: EducatorEquivalencyPage });
 const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: ResearcherLakehousePage });
 const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: ResearcherLakehousePage });
+const ciandlitheRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciandlithe", component: CiandlitheHubPage });
+const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cianchosaint", component: CianchosaintHubPage });
 const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorStudioPage });
 const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminControlPanelPage });
@@ -686,6 +703,8 @@ const routeTree = rootRoute.addChildren([
   educatorsAliasRoute,
   researcherRoute,
   researchersAliasRoute,
+  ciandlitheRoute,
+  cianchosaintRoute,
   authorRoute,
   mmoRoute,
   adminRoute,

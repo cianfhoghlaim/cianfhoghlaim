@@ -42,7 +42,13 @@ const AUDIENCE_TABS: ReadonlyArray<{
 
 function inferAudienceFromPathname(pathname: string): AudienceGroup {
   if (pathname.startsWith("/educator")) return "educator";
-  if (pathname.startsWith("/researcher")) return "researcher";
+  if (
+    pathname.startsWith("/researcher") ||
+    pathname.startsWith("/ciandlithe") ||
+    pathname.startsWith("/cianchosaint")
+  ) {
+    return "researcher";
+  }
   if (pathname.startsWith("/author")) return "author";
   if (pathname.startsWith("/mmo")) return "mmo";
   if (pathname.startsWith("/admin")) return "admin";

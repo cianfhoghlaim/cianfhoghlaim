@@ -27,13 +27,13 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 import dlt
 import structlog
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.lakehouse.destinations import get_destination
 
 logger = structlog.get_logger(__name__)
 
@@ -222,13 +222,13 @@ def _bitertiary_exam_papers() -> Iterator[dict[str, Any]]:
 def bitertiary_universities_factory(
     config: BITertiaryDeepExtractionConfig,
     *,
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ):
     """Build the 5-6 resource DLT source for any British Isles university."""
     safe_id = config.university_id.replace("-", "_")
 
     @dlt.source(name=f"bitertiary_{safe_id}")
-    def _source(destination: DestinationChoice = destination):
+    def _source(destination: Literal["local", "motherduck", "bonneagar"] = destination):
         get_destination(destination)
         yield _bitertiary_course_pages
         yield _bitertiary_module_pages
@@ -241,7 +241,9 @@ def bitertiary_universities_factory(
     return _source
 
 
-def bitertiary_qub_source(destination: DestinationChoice = "local"):
+def bitertiary_qub_source(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+):
     """Queen's University Belfast — Northern Ireland."""
     return bitertiary_universities_factory(
         BITertiaryDeepExtractionConfig(
@@ -260,7 +262,9 @@ def bitertiary_qub_source(destination: DestinationChoice = "local"):
     )
 
 
-def bitertiary_ulster_source(destination: DestinationChoice = "local"):
+def bitertiary_ulster_source(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+):
     """Ulster University — Northern Ireland."""
     return bitertiary_universities_factory(
         BITertiaryDeepExtractionConfig(
@@ -277,6 +281,48 @@ def bitertiary_ulster_source(destination: DestinationChoice = "local"):
     )
 
 
+def create_bitertiary_pipeline(
+    config: BITertiaryDeepExtractionConfig | None = None,
+    *,
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str | None = None,
+    pipeline_name: str | None = None,
+) -> dlt.Pipeline:
+    """Resolve ``destination`` via ``get_destination`` and return a bound ``dlt.Pipeline``."""
+    safe_id = config.university_id.replace("-", "_") if config is not None else "british_isles"
+    resolved_dataset = dataset_name or f"bitertiary_{safe_id}"
+    resolved_pipeline = pipeline_name or f"bitertiary_{safe_id}_pipeline"
+    resolved_dest = get_destination(destination)
+    return dlt.pipeline(
+        pipeline_name=resolved_pipeline,
+        destination=resolved_dest,
+        dataset_name=resolved_dataset,
+    )
+
+
+def run_bitertiary_pipeline(
+    config: BITertiaryDeepExtractionConfig | None = None,
+    *,
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str | None = None,
+    pipeline_name: str | None = None,
+) -> tuple[dlt.Pipeline, Any]:
+    """Bind ``dlt.pipeline(..., destination=resolved_dest)`` and run the British Isles tertiary source."""
+    pipeline = create_bitertiary_pipeline(
+        config=config,
+        destination=destination,
+        dataset_name=dataset_name,
+        pipeline_name=pipeline_name,
+    )
+    source_factory = (
+        bitertiary_universities_factory(config, destination=destination)
+        if config is not None
+        else bitertiary_qub_source(destination=destination)
+    )
+    load_info = pipeline.run(source_factory())
+    return pipeline, load_info
+
+
 __all__ = [
     "NATION_TO_LEVEL_SYSTEM",
     "BINation",
@@ -284,4 +330,6 @@ __all__ = [
     "bitertiary_qub_source",
     "bitertiary_ulster_source",
     "bitertiary_universities_factory",
+    "create_bitertiary_pipeline",
+    "run_bitertiary_pipeline",
 ]

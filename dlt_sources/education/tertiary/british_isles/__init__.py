@@ -1,27 +1,39 @@
 """dlt_sources.education.tertiary.british_isles — British Isles tertiary.
 
-DLT source for the British Isles (UK + IE) tertiary education sector.
-Aggregates official docs across all universities.
+Delegating re-export of the canonical factory at
+`dlt_sources.british_isles.university.british_isles_tertiary_factory`.
 """
 from __future__ import annotations
 
-import dlt
+from typing import Literal
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.british_isles.university.british_isles_tertiary_factory import (
+    NATION_TO_LEVEL_SYSTEM,
+    BINation,
+    BITertiaryDeepExtractionConfig,
+    bitertiary_qub_source,
+    bitertiary_ulster_source,
+    bitertiary_universities_factory,
+    create_bitertiary_pipeline,
+    run_bitertiary_pipeline,
+)
 
 
-@dlt.source(name="british_isles_tertiary")
-def british_isles_tertiary_source(destination: DestinationChoice = "local"):
-    """Yield one DLT resource per UK/IE university."""
-    get_destination(destination)
+def british_isles_tertiary_source(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+):
+    """Delegate to the canonical British Isles tertiary factory (QUB default)."""
+    return bitertiary_qub_source(destination=destination)()
 
-    @dlt.resource(name="british_isles_tertiary", write_disposition="replace")
-    def unis():
-        """One row per British Isles university."""
-        yield {
-            "institution": "university_of_galway",
-            "country": "ie",
-            "url": "https://www.universityofgalway.ie/",
-        }
 
-    return unis
+__all__ = [
+    "BINation",
+    "BITertiaryDeepExtractionConfig",
+    "NATION_TO_LEVEL_SYSTEM",
+    "bitertiary_qub_source",
+    "bitertiary_ulster_source",
+    "bitertiary_universities_factory",
+    "british_isles_tertiary_source",
+    "create_bitertiary_pipeline",
+    "run_bitertiary_pipeline",
+]

@@ -1,116 +1,58 @@
-# `@sruth/croilar/hono-api` — BetterAuth + Hono
+# `@cianfhoghlaim/hono-api` — Canonical Hono API Gateway (Dec 2026)
 
-Self-hosted BetterAuth OIDC issuer for the Croílár multi-persona platform.
-
-## What this does
-
-Hosts BetterAuth at `auth.croilar.cianfhoghlaim.ie` (or `localhost:4000` in dev).
-Issues JWTs to:
-
-- **Convex** (`convex.croilar.cianfhoghlaim.ie`) — audience `convex_backend`
-- **Web app** (`croilar.cianfhoghlaim.ie`) — audience `croilar_web`
-- **Portal** — same as web, with org-scope checks
-
-Validates JWTs in middleware for protected routes (`/api/me`, `/api/admin/*`).
+Unified Hono + oRPC + BetterAuth + AG-UI + CopilotKit API gateway serving `web/apps/cianfhoghlaim-nua/` (`:3087`) and platform surfaces.
 
 ## Architecture
 
 ```
-Browser                    Hono (this)                   Convex
-   │                          │                            │
-   ├──── GET /api/auth/sign-in/email ──▶ BetterAuth         │
-   │                          │                            │
-   ├──── POST email + password ──▶│                          │
-   │                          │ issue JWT                  │
-   │◀── Set-Cookie + JWT ──────┤ (RS256, jwks_uri=/.well-known/jwks.json)
-   │                          │                            │
-   ├──── Authorization: Bearer JWT ────────▶                │
-   │                                                       validate via jwks
-   │                                                  ctx.auth.getUserIdentity()
-   │                                                       │
-   ├── requireOrg("aleyum") middleware ──▶ auth.api.listOrganizations
-   │     (checks membership)            (Drizzle → Postgres)
-   │◀── 403 Forbidden if not member ◀───┤
+Browser (cianfhoghlaim-nua :3087)
+   │
+   ├── /api/auth/* & /api/me ──────▶ BetterAuth ^1.7 (Drizzle → Postgres)
+   ├── /api/agui/*           ──────▶ AG-UI 1.0 SSE & run bridge
+   ├── /api/copilotkit/*     ──────▶ Unified CopilotKit runtime routers
+   ├── /api/planner/*        ──────▶ Syllabus study-plan generator
+   ├── /api/curriculum/ni-roi/* ───▶ NI (CCEA) & ROI (NCCA/SEC) DuckLake gateway
+   ├── /api/control-panel/*  ──────▶ MODEL_REGISTRY & deployment control panel
+   ├── /api/admin/stacks     ──────▶ Bonneagar v5 stack inventory (org-guarded in prod)
+   └── /api/openapi.json, /api/mcp/tools, /api/orpc/* ──▶ oRPC Standard Schema
 ```
 
-## Endpoints
+## Mounted Endpoint Groups (`src/index.ts`)
 
-### Public
-
-| Method | Path | Purpose |
+| Path Prefix | Module | Purpose |
 |:--|:--|:--|
-| `GET` | `/.well-known/openid-configuration` | OIDC discovery |
-| `GET` | `/.well-known/jwks.json` | JWKS public keys (Convex validates with these) |
-| `GET` | `/api/health` | Health check |
-| `ALL` | `/api/auth/*` | BetterAuth handler (sign-in, sign-up, sign-out, session, oauth2/callback, etc.) |
+| `/api/health` | `src/index.ts` | Health probe (`croilar-hono-api`) |
+| `/api/auth/*`, `/api/me` | `src/auth.ts`, `src/middleware.ts` | BetterAuth OIDC/session handler & profile |
+| `/api/admin/stacks` | `src/index.ts` | Bonneagar stack discovery (`ENFORCE_ADMIN_AUTH` / prod org guard) |
+| `/api/openapi.json`, `/api/mcp/tools`, `/api/orpc/*` | `src/routes/orpc/` | oRPC OpenAPI spec & MCP tool schemas |
+| `/api/control-panel/*` | `control-panel/` | `MODEL_REGISTRY` & control-panel endpoints |
+| `/api/curriculum/ni-roi/*` | `src/routes/ni-roi-secondary.ts` | NI & ROI secondary curriculum summary, subjects, equivalency, search |
+| `/api/planner/*` | `src/routes/planner/` | 12-week syllabus study planner |
+| `/api/copilotkit/*` | `src/routes/copilotkit/` | Unified CopilotKit action & subject routers |
+| `/api/agui/*` | `src/routes/agui/` | AG-UI 1.0 SSE streaming (`/sse`, `/run`, `/threads`, `/health`) |
+| BIEP v1/v2/v3, lineage, PDF | `src/routes/{lineage,pdf,biep-v2,biep-v3}/` | Lineage deep-links, R2 PDF signed URLs, BIEP v2/v3 routes |
 
-### Protected (require Bearer JWT)
+## Database & Migrations
 
-| Method | Path | Org guard | Purpose |
-|:--|:--|:--|:--|
-| `GET` | `/api/me` | (any auth) | Current user session |
-| `GET` | `/api/admin/stacks` | `croilar-admin` | (PR-4a) Komodo stack health |
-
-## Database
-
-Uses Drizzle against the local `croilar-postgres` stack (or PlanetScale in prod).
-Schema:
-
-- `better_auth.user` — user identity
-- `better_auth.session` — active sessions
-- `better_auth.account` — provider accounts (email, github, google)
-- `better_auth.verification` — email verification tokens
-- `better_auth.organization` — the 4 orgs (aleyum, cianfhoghlaim, croilar-admin, croilar-collab)
-- `better_auth.member` — user ↔ org membership with role
-- `better_auth.invitation` — pending invites
-- `better_auth.jwks` — RS256 signing keys for OIDC
-
-Schemas are auto-created in `better_auth` namespace on first migrate.
-
-## Migrations
+Uses Drizzle ORM (`drizzle-orm`) + `postgres` (`drizzle.config.ts`, `src/db/schema.ts`, `src/db/client.ts`) for BetterAuth tables (`user`, `session`, `account`, `verification`, `organization`, `member`, `invitation`, `jwks`) alongside `@cianfhoghlaim/db` Convex contracts.
 
 ```bash
-# Generate from schema
-bun run db:generate
-
-# Apply against local Postgres
-bun run db:migrate
-
-# Push schema without migrations (dev only)
-bun run db:push
+bun run db:generate   # Generate Drizzle migrations
+bun run db:migrate    # Run migrations (src/migrate.ts)
+bun run db:push       # Push schema directly (dev)
 ```
 
-## Local development
+## Local Development
+
+Default listen port is `4010` (overridable via `PORT`; Vite in `web/apps/cianfhoghlaim-nua` proxies `/api` to `http://127.0.0.1:4010` by default).
 
 ```bash
-# 1. Start the local Postgres stack
-docker compose -f infrastructure/stacks/croilar-postgres/compose.yaml \
-               -f infrastructure/stacks/croilar-postgres/sidecar.yaml \
-               --env-file infrastructure/stacks/croilar-postgres/secrets.env \
-               up -d
+# From repo root
+bun run dev:api
 
-# 2. Set up env
-cp .env.example .env
-# Edit .env with real values
-
-# 3. Migrate
-bun run db:migrate
-
-# 4. Run
-bun run dev
+# Or from web/hono-api/
+bun run dev           # bun run --watch src/index.ts
+bun run typecheck     # tsc --noEmit
+bun run lint          # biome check --formatter-enabled=false --diagnostic-level=error .
+bun run build         # bun build src/index.ts --outdir dist --target bun
 ```
-
-The API will be at `http://localhost:4000`.
-
-## Multi-tenant org model
-
-The 4 orgs are created on first login via `auth.api.createOrganization`:
-
-| Slug | Visibility | Who can join |
-|:--|:--|:--|
-| `aleyum` | Public | Author + invited collaborators |
-| `cianfhoghlaim` | Public | Author + invited collaborators |
-| `croilar-admin` | Private | Author only (portal write access) |
-| `croilar-collab` | Private | Invited collaborators (portal read-only) |
-
-Membership is enforced at the API layer via `requireOrg()` middleware. The Convex layer enforces it again via `requireOrg()` in `convex/helpers.ts`.

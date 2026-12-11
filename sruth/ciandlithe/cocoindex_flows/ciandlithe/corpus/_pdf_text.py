@@ -30,11 +30,15 @@ logger = logging.getLogger(__name__)
 
 # PyMuPDF is optional — degrade gracefully if not installed
 try:
-    import fitz  # PyMuPDF
+    import pymupdf as fitz  # PyMuPDF (canonical module name)
     PYMUPDF_AVAILABLE = True
 except ImportError:
-    fitz = None  # type: ignore[assignment]
-    PYMUPDF_AVAILABLE = False
+    try:
+        import fitz  # type: ignore[no-redef]
+        PYMUPDF_AVAILABLE = True
+    except ImportError:
+        fitz = None  # type: ignore[assignment]
+        PYMUPDF_AVAILABLE = False
 
 
 @dataclass(frozen=True)

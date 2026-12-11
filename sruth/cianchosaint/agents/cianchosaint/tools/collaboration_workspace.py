@@ -311,11 +311,27 @@ __all__ = [
 ]
 
 
+from ..security import (
+    ClearanceScope,
+    require_clearance_scope,
+    require_hitl_confirmation,
+    wrap_adk_hitl_tool,
+)
+
 # ---------------------------------------------------------------------------
 # ADK FunctionTool wrapper
 # ---------------------------------------------------------------------------
 
-def collaboration_workspace_tool(
+
+@require_clearance_scope(ClearanceScope.INTERNAL)
+@require_hitl_confirmation(
+    action_label="Manage Multi-Agency Collaboration Workspace",
+    reason=(
+        "Creates or modifies multi-agency British Isles collaboration workspaces, memberships, "
+        "or shared intelligence dossiers. Requires internal clearance and operator confirmation."
+    ),
+)
+def collaboration_workspace_action(
     action: str,
     workspace_id: str | None = None,
     name: str | None = None,
@@ -364,13 +380,16 @@ def collaboration_workspace_tool(
     raise ValueError(f"Unknown action: {action}")
 
 
-# Wrap as an ADK FunctionTool
+# Wrap as an ADK HITL + clearance-scoped FunctionTool
 try:
-    collaboration_workspace_tool = FunctionTool(func=collaboration_workspace_tool)
+    collaboration_workspace_tool = wrap_adk_hitl_tool(
+        collaboration_workspace_action,
+        clearance_scope=ClearanceScope.INTERNAL,
+    )
 except Exception:
     # If the wrapper fails (e.g. ADK not installed at runtime), keep
-    # the raw callable as a fallback so the module still imports.
-    pass
+    # the guarded callable as a fallback so the module still imports.
+    collaboration_workspace_tool = collaboration_workspace_action  # type: ignore[assignment]
 
 
 if __name__ == "__main__":

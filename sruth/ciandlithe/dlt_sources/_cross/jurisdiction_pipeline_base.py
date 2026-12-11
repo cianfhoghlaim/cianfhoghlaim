@@ -34,9 +34,17 @@ from datetime import UTC, datetime
 from typing import Any, ClassVar
 
 import dlt
-import dlt_sources
 
-from dlt_sources.common.destinations_ciandlithe_compat_cianfhoghlaim import get_dlt_destination
+try:
+    from ..common.destinations_ciandlithe_compat_cianfhoghlaim import (  # type: ignore[import-not-found]
+        get_dlt_destination,
+    )
+except ImportError:
+    from ..common.named_destinations import named_destination
+
+    def get_dlt_destination(*, use_ducklake: bool = True) -> Any:
+        """Resolve the configured DLT destination via local named_destinations."""
+        return named_destination("lakehouse" if use_ducklake else "local_duckdb")
 
 
 VALID_JURISDICTIONS: tuple[str, ...] = (

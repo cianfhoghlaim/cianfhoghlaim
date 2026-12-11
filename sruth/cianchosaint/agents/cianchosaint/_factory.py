@@ -53,7 +53,8 @@ from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 from .security import (
     ClearanceScope,
-    hitl_before_tool_callback,
+    get_clearance_policy,
+    make_adk_security_before_tool_callback,
     normalize_clearance_scope,
     resolve_model_for_clearance,
 )
@@ -150,14 +151,15 @@ def make_cianchosaint_agent(
 ) -> Any:
     """The canonical cianchosaint agent factory.
 
-    Mirrors the cianfhoghlaim `make_litellm_agent()` helper. Returns a
+    Mirrors cianfhoghlaim's `make_litellm_agent()` helper. Returns a
     `google.adk.agents.LlmAgent` instance with:
-    - The canonical model resolved via `model_for(model_alias)`
+    - The canonical model resolved via `model_for(model_alias, clearance_scope=...)`
+    - RBAC `clearance_scope` (`public` | `internal` | `restricted`) enforced via
+      local-only Gemma 4 routing + `make_adk_security_before_tool_callback`
+    - Preserved `@require_hitl_confirmation` & `@require_clearance_scope` metadata
+      when wrapping callables in ADK 2.16 `FunctionTool`
     - A `BuiltInPlanner` if `enable_thinking=True` (default: no planning)
     - The `output_key` set if supplied (else `None`)
-    - The instruction is the caller's verbatim string (no template
-      interpolation — call `agents.cianchosaint._base.CianchosaintAgentBase`
-      for instruction templates that resolve {state} keys)
 
     Returns None if `google.adk` is not installed (the agent surface is
     optional at type-check time but always present at runtime in the
@@ -179,26 +181,43 @@ def make_cianchosaint_agent(
     # and matches the cianfhoghlaim `agents/integrations/baml_function_tool.py`
     # pattern).
     wrapped_tools: list[Any] = []
-    has_hitl_tools = False
     for tool in tools or []:
-        requires_conf = bool(getattr(tool, "__hitl_confirmation_required__", False))
-        if requires_conf:
-            has_hitl_tools = True
+        func_obj = getattr(tool, "func", None)
+        requires_conf = bool(
+            getattr(tool, "__hitl_confirmation_required__", False)
+            or getattr(func_obj, "__hitl_confirmation_required__", False)
+            or getattr(tool, "_require_confirmation", False)
+        )
+        req_scope = getattr(tool, "__required_clearance_scope__", None) or getattr(
+            func_obj, "__required_clearance_scope__", None
+        )
         if callable(tool) and not isinstance(tool, type) and not hasattr(tool, "name"):
             try:
                 from google.adk.tools import FunctionTool
 
-                wrapped_tools.append(
-                    FunctionTool(func=tool, require_confirmation=requires_conf)
-                )
+                ft = FunctionTool(func=tool, require_confirmation=requires_conf)
+                for attr in (
+                    "__required_clearance_scope__",
+                    "__hitl_confirmation_required__",
+                    "__hitl_reason__",
+                    "__hitl_action_label__",
+                ):
+                    val = getattr(tool, attr, None)
+                    if val is not None:
+                        setattr(ft, attr, val)
+                wrapped_tools.append(ft)
             except Exception:
                 wrapped_tools.append(tool)
         else:
-            if getattr(getattr(tool, "func", None), "__hitl_confirmation_required__", False):
-                has_hitl_tools = True
+            if req_scope is not None and getattr(tool, "__required_clearance_scope__", None) is None:
+                setattr(tool, "__required_clearance_scope__", req_scope)
+            if requires_conf and not getattr(tool, "__hitl_confirmation_required__", False):
+                setattr(tool, "__hitl_confirmation_required__", True)
             wrapped_tools.append(tool)
 
     resolved_scope = normalize_clearance_scope(clearance_scope)
+    if resolved_scope in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED):
+        get_clearance_policy(resolved_scope, role=model_alias or "default")
     resolved_model = model_for(model_alias, clearance_scope=resolved_scope)
 
     kwargs: dict[str, Any] = dict(
@@ -207,9 +226,8 @@ def make_cianchosaint_agent(
         description=description,
         instruction=instruction,
         generate_content_config=cfg,
+        before_tool_callback=make_adk_security_before_tool_callback(resolved_scope),
     )
-    if has_hitl_tools:
-        kwargs["before_tool_callback"] = hitl_before_tool_callback
     if sub_agents:
         kwargs["sub_agents"] = list(sub_agents)
     if wrapped_tools:
@@ -367,7 +385,7 @@ def _build_registry() -> dict[str, AgentWiring]:
             "irish_statute_book_agent",
             "courts_ie_agent",
         ],
-        factory_kwargs={"output_key": "ga_response"},
+        factory_kwargs={"output_key": "ga_response", "clearance_scope": "public"},
     )
 
     registry["met_root_agent"] = AgentWiring(
@@ -404,7 +422,7 @@ def _build_registry() -> dict[str, AgentWiring]:
             "met_public_contact_agent",
             "met_crime_prevention_agent",
         ],
-        factory_kwargs={"output_key": "met_response"},
+        factory_kwargs={"output_key": "met_response", "clearance_scope": "public"},
     )
 
     registry["psni_root_agent"] = AgentWiring(
@@ -438,7 +456,7 @@ def _build_registry() -> dict[str, AgentWiring]:
             "ni_justice_agent",
             "policing_board_agent",
         ],
-        factory_kwargs={"output_key": "psni_response"},
+        factory_kwargs={"output_key": "psni_response", "clearance_scope": "public"},
     )
 
     # -- 15 specialists ----------------------------------------------------

@@ -4,7 +4,6 @@ from __future__ import annotations
 import io
 
 from PIL import Image, ImageDraw
-
 from sruth.cianchosaint.dlt_sources.road_safety.kinematics import (
     cluster_media_into_bursts,
     compute_focal_length_px,

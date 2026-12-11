@@ -23,7 +23,7 @@ class StreamState(BaseModel, typing.Generic[StreamStateValueT]):
     value: StreamStateValueT
     state: typing_extensions.Literal["Pending", "Incomplete", "Complete"]
 # #########################################################################
-# Generated classes (827)
+# Generated classes (833)
 # #########################################################################
 
 class ALevelAreaTopic(BaseModel):
@@ -3199,6 +3199,12 @@ class HHTTranscription(BaseModel):
     reviewer: typing.Optional[str] = Field(default=None, description='Who reviewed')
     corrections_made: typing.Optional[int] = Field(default=None, description='Number of corrections')
 
+class HMGCCVehiclePartObservation(BaseModel):
+    part_category: typing.Optional[str] = Field(default=None, description='External component category: lamp_assembly, plate_mount, bumper_bodywork, exhaust, glazing_tint, roof_or_antenna_attachment, wheel_tyre')
+    observation_detail: typing.Optional[str] = Field(default=None, description='Observed state, aftermarket modification, attachment, or defect')
+    anomaly_or_modification_flag: typing.Optional[bool] = Field(default=None, description='True if non-factory modification, illegal tint/lamp, damage, or unusual attachment')
+    confidence: typing.Optional[float] = Field(default=None, description='Component observation confidence in [0.0, 1.0]')
+
 class HadesBoon(BaseModel):
     boon_id: typing.Optional[str] = Field(default=None, description='Deterministic id, e.g. \'hades:athena:divine_strike\'')
     god: typing.Optional[types.GodName] = None
@@ -4708,6 +4714,17 @@ class MotifOccurrence(BaseModel):
     occurrence_count: typing.Optional[int] = Field(default=None, description='How many tales contain it')
     occurrence_rate: typing.Optional[float] = Field(default=None, description='Percentage of tales')
 
+class MultiFrameLightingAndMotionAssessment(BaseModel):
+    burst_id: typing.Optional[str] = None
+    same_primary_vehicle_tracked: typing.Optional[bool] = Field(default=None, description='True if the primary vehicle appears across 2 or more frames in the sequence')
+    best_resolved_plate_normalized: typing.Optional[str] = Field(default=None, description='Highest-confidence registration plate read synthesized across all frames')
+    best_plate_confidence: typing.Optional[float] = Field(default=None, description='Synthesized multi-frame plate confidence in [0.0, 1.0]')
+    motion_pattern: typing.Optional[types.RoadVehicleOrientation] = None
+    constant_brake_lights_while_moving: typing.Optional[bool] = Field(default=None, description='True if brake lamps remain continuously lit across frames while vehicle moves/recedes')
+    flashing_fog_or_headlights_detected: typing.Optional[bool] = Field(default=None, description='True if fog lights or headlights toggle/flash between consecutive frames')
+    temporal_evidence_summary: typing.Optional[str] = Field(default=None, description='Factual cross-frame comparison of vehicle displacement, lamp persistence/flashing, and plate legibility')
+    analyst_review_required: typing.Optional[bool] = None
+
 class MusicMarkingScheme(BaseModel):
     subject: typing.Optional[str] = Field(default=None, description='Always \'music\'')
     scheme_code: typing.Optional[str] = None
@@ -5019,6 +5036,12 @@ class NonlinearSystemRecord(BaseModel):
     lyapunov_exponent: typing.Optional[float] = Field(default=None, description='Lyapunov exponent, if computed')
     module_code: typing.Optional[str] = Field(default=None, description='Module code if known')
     confidence: typing.Optional[float] = None
+
+class NormalizedBBox(BaseModel):
+    x_min: typing.Optional[float] = Field(default=None, description='Normalized left coordinate in [0.0, 1.0]')
+    y_min: typing.Optional[float] = Field(default=None, description='Normalized top coordinate in [0.0, 1.0]')
+    x_max: typing.Optional[float] = Field(default=None, description='Normalized right coordinate in [0.0, 1.0]')
+    y_max: typing.Optional[float] = Field(default=None, description='Normalized bottom coordinate in [0.0, 1.0]')
 
 class NorthernIrelandEducationDocument(BaseModel):
     url: typing.Optional[str] = Field(default=None, description='Canonical syllabus / document URL')
@@ -5488,6 +5511,14 @@ class PhoneticFeature(BaseModel):
     description: typing.Optional[str] = Field(default=None, description='Description of the phonetic trait')
     examples: typing.List[str] = Field(description='Examples from the recording')
     typical_of: typing.List[types.IrishDialect] = Field(description='Which dialects show this feature')
+
+class PhotoGateDecision(BaseModel):
+    scene_category: typing.Optional[types.RoadSceneTriageCategory] = None
+    contains_motor_vehicle: typing.Optional[bool] = Field(default=None, description='True if one or more road motor vehicles are visible')
+    contains_license_plate_candidate: typing.Optional[bool] = Field(default=None, description='True if a rear or front registration plate region is visible')
+    contains_illuminated_vehicle_lamps: typing.Optional[bool] = Field(default=None, description='True if headlights, fog lights, brake lights, or light bars are lit')
+    confidence: typing.Optional[float] = Field(default=None, description='Gate confidence in [0.0, 1.0]')
+    brief_reason: typing.Optional[str] = Field(default=None, description='1-sentence reason for triage routing')
 
 class PhysicsLearningOutcome(BaseModel):
     base: typing.Optional["LCLearningOutcome"] = None
@@ -6239,6 +6270,37 @@ class RetroGameplayPattern(BaseModel):
     source_rom_sha256: typing.Optional[str] = Field(default=None, description='The ROM SHA-256')
     extracted_at: typing.Optional[str] = Field(default=None, description='ISO 8601 timestamp of extraction')
     stub: typing.Optional[bool] = Field(default=None, description='True when running offline')
+
+class RoadVehicleExtractionResult(BaseModel):
+    scene_category: typing.Optional[types.RoadSceneTriageCategory] = None
+    visibility_condition: typing.Optional[types.RoadVisibilityCondition] = None
+    vehicles: typing.List["RoadVehicleObservation"]
+    requires_live_photo_mov_keyframes: typing.Optional[bool] = Field(default=None, description='True if motion blur, partial plate, or suspected flashing/brake-riding warrants .MOV keyframe extraction')
+    statutory_contravention_suspected: typing.Optional[bool] = Field(default=None, description='True if illegal daytime/clear-visibility fog lights, plate obfuscation, or hazardous lighting is observed')
+    osint_ceiling_enforced: typing.Optional[bool] = Field(default=None, description='Always true: strictly local/evidential photo analysis, zero private profile scraping')
+    analyst_review_required: typing.Optional[bool] = Field(default=None, description='Always true: human citizen or police analyst review required prior to any report submission')
+
+class RoadVehicleObservation(BaseModel):
+    vehicle_index: typing.Optional[int] = Field(default=None, description='0-based index of the vehicle within the photograph')
+    vehicle_class: typing.Optional[types.RoadVehicleClass] = None
+    orientation: typing.Optional[types.RoadVehicleOrientation] = None
+    make: typing.Optional[str] = Field(default=None, description='Inferred vehicle manufacturer, e.g. \'Volkswagen\', \'BMW\', \'Ford\', \'Audi\'')
+    model: typing.Optional[str] = Field(default=None, description='Inferred model & generation if identifiable, e.g. \'Golf Mk7\', \'3 Series F30\'')
+    colour_primary: typing.Optional[str] = Field(default=None, description='Primary exterior bodywork colour')
+    vehicle_bbox: typing.Optional["NormalizedBBox"] = Field(default=None, description='Tight normalized [0..1] bounding box around the vehicle body')
+    plate_bbox: typing.Optional["NormalizedBBox"] = Field(default=None, description='Tight normalized [0..1] bounding box around the license plate if visible')
+    plate_text_raw: typing.Optional[str] = Field(default=None, description='Exact characters read from the registration plate, preserving spacing/hyphens')
+    plate_text_normalized: typing.Optional[str] = Field(default=None, description='Upper-case alphanumeric normalized registration mark (no spaces/hyphens)')
+    plate_format: typing.Optional[types.RoadPlateFormat] = None
+    plate_confidence: typing.Optional[float] = Field(default=None, description='OCR confidence for plate_text_normalized in [0.0, 1.0]')
+    obfuscation_types: typing.List[types.RoadPlateObfuscationType]
+    front_fog_lights_illuminated: typing.Optional[bool] = Field(default=None, description='True if lower bumper front fog lamps are illuminated')
+    rear_fog_light_illuminated: typing.Optional[bool] = Field(default=None, description='True if high-intensity rear fog lamp is illuminated')
+    brake_lights_illuminated: typing.Optional[bool] = Field(default=None, description='True if left/right/centre high-level brake lamps are illuminated')
+    dazzling_high_beam_or_lightbar: typing.Optional[bool] = Field(default=None, description='True if main/high beams or auxiliary LED bars are dazzling camera/traffic')
+    lighting_anomalies: typing.List[types.RoadLightingAnomalyType]
+    hmgcc_part_observations: typing.List["HMGCCVehiclePartObservation"] = Field(description='Structured external vehicle part & attachment inventory for HMGCC offline VLM dataset')
+    evidential_notes: typing.Optional[str] = Field(default=None, description='Concise factual description of vehicle, plate legibility, lamp state, and road context')
 
 class RoiPoliticalAccountabilityDossier(BaseModel):
     dossier_id: str
@@ -8131,7 +8193,7 @@ TopicExtraction: typing_extensions.TypeAlias = typing.Optional["LCTopicExtractio
 
 
 # #########################################################################
-# Model rebuilds (821)
+# Model rebuilds (827)
 # #########################################################################
 # Resolve string forward references now that every model above is defined so
 # class declaration order never breaks Pydantic construction (issue #793).
@@ -8468,6 +8530,7 @@ GuernseySyllabusSpec.model_rebuild()
 GuernseyTopic.model_rebuild()
 HHTLocation.model_rebuild()
 HHTTranscription.model_rebuild()
+HMGCCVehiclePartObservation.model_rebuild()
 HadesBoon.model_rebuild()
 HandwritingExtraction.model_rebuild()
 HandwrittenEquation.model_rebuild()
@@ -8625,6 +8688,7 @@ MoleculeDiagram.model_rebuild()
 MorphologicalFeature.model_rebuild()
 MotifAnalysis.model_rebuild()
 MotifOccurrence.model_rebuild()
+MultiFrameLightingAndMotionAssessment.model_rebuild()
 MusicMarkingScheme.model_rebuild()
 MusicProducerProfile.model_rebuild()
 MusicProfile.model_rebuild()
@@ -8655,6 +8719,7 @@ NarrativeContext.model_rebuild()
 NationComparison.model_rebuild()
 NiPoliticalAccountabilityDossier.model_rebuild()
 NonlinearSystemRecord.model_rebuild()
+NormalizedBBox.model_rebuild()
 NorthernIrelandEducationDocument.model_rebuild()
 NorthernIrelandExamPaper.model_rebuild()
 NorthernIrelandLawDocument.model_rebuild()
@@ -8704,6 +8769,7 @@ PedagogyPrincipleDetail.model_rebuild()
 PedagogySet.model_rebuild()
 PersonEntity.model_rebuild()
 PhoneticFeature.model_rebuild()
+PhotoGateDecision.model_rebuild()
 PhysicsLearningOutcome.model_rebuild()
 PhysicsMarkingScheme.model_rebuild()
 PhysicsSubjectDiscriminator.model_rebuild()
@@ -8776,6 +8842,8 @@ ResearchSiteMap.model_rebuild()
 ResourceSharingRecommendation.model_rebuild()
 ResponseAnalysis.model_rebuild()
 RetroGameplayPattern.model_rebuild()
+RoadVehicleExtractionResult.model_rebuild()
+RoadVehicleObservation.model_rebuild()
 RoiPoliticalAccountabilityDossier.model_rebuild()
 RoyalNavyDoctrinePublication.model_rebuild()
 RubricDescriptor.model_rebuild()

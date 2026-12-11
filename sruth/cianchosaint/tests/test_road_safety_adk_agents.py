@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from sruth.cianchosaint.agents.cianchosaint.ga_root_agent import ga_root_agent
 from sruth.cianchosaint.agents.cianchosaint.met_root_agent import met_root_agent
 from sruth.cianchosaint.agents.cianchosaint.psni_root_agent import psni_root_agent
@@ -279,13 +278,15 @@ async def test_hitl_checkpoint_and_dual_citizen_vs_police_dossier_generation(tmp
         assert "42.5 km/h" in Path(dossier["saved_markdown_path"]).read_text(encoding="utf-8")
 
         # 3. Calling internal force 5x5x5 tool under PUBLIC clearance MUST fail closed with ClearanceViolationError
-        with clearance_context(ClearanceScope.PUBLIC):
-            with pytest.raises(ClearanceViolationError):
-                await ingest_force_watchlist_observation(
-                    observation_id="obs_psni_daytime_fog_01",
-                    clearance_scope="public",
-                    vault_dir_override=str(tmp_path),
-                )
+        with (
+            clearance_context(ClearanceScope.PUBLIC),
+            pytest.raises(ClearanceViolationError),
+        ):
+            await ingest_force_watchlist_observation(
+                observation_id="obs_psni_daytime_fog_01",
+                clearance_scope="public",
+                vault_dir_override=str(tmp_path),
+            )
 
         # 4. Calling internal force 5x5x5 tool under INTERNAL clearance writes 5x5x5 intelligence packet
         intel = await ingest_force_watchlist_observation(

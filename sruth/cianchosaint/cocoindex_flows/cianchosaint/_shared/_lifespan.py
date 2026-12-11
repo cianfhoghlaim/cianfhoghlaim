@@ -136,7 +136,7 @@ async def shared_lifespan() -> AsyncIterator[None]:
             try:
                 model_name = os.environ.get(
                     "CIANCHOSAINT_EMBED_MODEL",
-                    os.environ.get("CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3"),
+                    os.environ.get("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2"),
                 )
                 _state.embedder = SentenceTransformerEmbedder(model=model_name)
                 logger.debug("EMBEDDER initialized with model=%s", model_name)

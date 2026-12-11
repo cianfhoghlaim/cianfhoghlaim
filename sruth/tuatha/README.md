@@ -167,19 +167,18 @@ PDF metadata (rung 2).
 | **4** | W6 assets + W7 web + W8 fleet/credentials | a playable run where every element is inspectable |
 | **5** | openspec specs, gate wiring, docs | docs describe only what exists |
 
-## Cross-repo surface
+## Monorepo & bounded-flow surface
 
-- The monorepo `cianfhoghlaim` is at `~/dev/cianfhoghlaim/`
-  (branch `token-plan-lc-pipeline-2026-08`); the
-  `tuatha-british-isles-mmo-consolidation-v1` change lives
-  there and references this repo as the implementation surface.
-- The sibling `gemini_hackathon` (at `~/dev/gemini_hackathon/`)
-  is **NOT cross-referenced** per the user's decision; this repo
-  independently implements the theming + asset-gen + fleet
-  patterns it was modelled on.
-- The sibling `cianchosaint` + `ciandlithe` provide the
-  `ragas-eval-pipeline` + `langfuse-prompt-management` reference
-  design patterns that the W2 provable-extraction work will port.
+- `sruth/tuatha/` is a bounded vertical inside the `cianfhoghlaim` monorepo
+  (`../../openspec/specs/tuatha-educational-mmo/spec.md`), sharing root
+  infrastructure (`bonneagar/`), Python packages (`packages/*`), and
+  `MODEL_REGISTRY` routing without cross-`sruth` imports.
+- `sruth/gemini_hackathon/` is an isolated bounded flow under `sruth/`
+  (not imported directly by `sruth/tuatha/`); shared contracts and
+  document/theming primitives live in root `packages/*` and `baml_src/`.
+- `sruth/cianchosaint/` and `sruth/ciandlithe/` remain separate `sruth/*`
+  OSINT/legal flows whose RAGAS evaluation and Langfuse prompt-management
+  patterns align with root `packages/observability/` and `packages/fleet/`.
 
 ## Licence
 

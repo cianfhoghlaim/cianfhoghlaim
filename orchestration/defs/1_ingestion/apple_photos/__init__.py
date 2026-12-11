@@ -41,12 +41,11 @@ The `apple_photos_geospatial_index` asset enforces the
 the gate is off, the asset records `GPS_GATE=off` in the
 Materialization metadata AND skips the GeoParquet emission.
 """
-from __future__ import annotations
-
 import os
 from datetime import datetime, timezone
 
 import dagster as dg
+from dagster import AssetCheckExecutionContext
 
 # DLT sources — the 3 sources we wrap as L1 ingestion assets.
 from dlt_sources.apple_photos import (
@@ -60,21 +59,21 @@ from dlt_sources.apple_photos import (
 # imported even when CocoIndex is not installed locally (the v1
 # Apps degrade gracefully when CocoIndex is unavailable).
 try:
-    from cocoindex.media.apple_photos_metadata import (
+    from cocoindex_flows.media.apple_photos_metadata import (
         search_apple_photos as _search_metadata,
     )
 except ImportError:
     _search_metadata = None  # type: ignore[assignment]
 
 try:
-    from cocoindex.media.apple_photos_chunks import (
+    from cocoindex_flows.media.apple_photos_chunks import (
         ApplePhotoChunkRecord as _ApplePhotoChunkRecord,
     )
 except ImportError:
     _ApplePhotoChunkRecord = None  # type: ignore[assignment]
 
 try:
-    from cocoindex.media.apple_photos_geospatial import (
+    from cocoindex_flows.media.apple_photos_geospatial import (
         PRIVACY_GATE as _GEOSPATIAL_PRIVACY_GATE,
     )
 except ImportError:
@@ -323,7 +322,7 @@ def apple_photos_geospatial_index(
     ),
 )
 def apple_photos_metadata_check(
-    context: dg.AssetCheckExecutionContext,
+    context: AssetCheckExecutionContext,
     apple_photos_metadata_index: dg.MaterializeResult,  # type: ignore[valid-type]
 ) -> dg.AssetCheckResult:
     """Assert apple_photos_metadata LanceDB table is non-empty."""
@@ -356,7 +355,7 @@ def apple_photos_metadata_check(
     ),
 )
 def apple_photos_chunks_check(
-    context: dg.AssetCheckExecutionContext,
+    context: AssetCheckExecutionContext,
     apple_photos_chunks_index: dg.MaterializeResult,  # type: ignore[valid-type]
 ) -> dg.AssetCheckResult:
     """Assert apple_photos_chunks LanceDB table is non-empty."""

@@ -18,12 +18,12 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.lakehouse.destinations import get_destination
 
 logger = structlog.get_logger(__name__)
 
@@ -164,7 +164,7 @@ def class_rep_handbooks() -> Any:
 
 @dlt.source(name="uog_students_union")
 def uog_students_union_source(
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ):
     """DLT source for the UoG Students' Union (public side).
 
@@ -180,10 +180,41 @@ def uog_students_union_source(
     )
 
 
+def create_uog_students_union_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_students_union",
+    pipeline_name: str = "uog_students_union_pipeline",
+) -> dlt.Pipeline:
+    """Resolve ``destination`` via ``get_destination`` and return a bound ``dlt.Pipeline``."""
+    resolved_dest = get_destination(destination)
+    return dlt.pipeline(
+        pipeline_name=pipeline_name,
+        destination=resolved_dest,
+        dataset_name=dataset_name,
+    )
+
+
+def run_uog_students_union_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_students_union",
+    pipeline_name: str = "uog_students_union_pipeline",
+) -> tuple[dlt.Pipeline, Any]:
+    """Bind ``dlt.pipeline(..., destination=resolved_dest)`` and run ``uog_students_union_source``."""
+    pipeline = create_uog_students_union_pipeline(
+        destination=destination,
+        dataset_name=dataset_name,
+        pipeline_name=pipeline_name,
+    )
+    load_info = pipeline.run(uog_students_union_source(destination=destination))
+    return pipeline, load_info
+
+
 __all__ = [
     "UOG_SU_BASE",
     "UOG_SU_CANONICAL_POLICIES",
     "class_rep_handbooks",
+    "create_uog_students_union_pipeline",
+    "run_uog_students_union_pipeline",
     "students_union_documents",
     "uog_students_union_source",
 ]

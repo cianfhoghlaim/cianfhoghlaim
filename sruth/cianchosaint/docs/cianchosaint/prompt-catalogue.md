@@ -31,9 +31,9 @@ Every cohort BAML file declares `resolver "langfuse"` + `resolver_args { prompt_
 
 This is the registry that `scripts/sync_langfuse_prompts.py` bulk-pushes to Langfuse.
 
-| Prompt name | BAML function | Source file | Cross-repo? |
+| Prompt name | BAML function | Source file | Shared cross-sruth? |
 |---|---|---|:--:|
-| `extract_composite_pilot_dossier` | `ExtractCompositePilotDossier` | `baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml` | ✓ |
+| `extract_composite_pilot_dossier` | `ExtractCompositePilotDossier` | `baml_src/sruth/_shared_sruth_types.baml` | ✓ |
 | `extract_court_judgment` | `ExtractCourtJudgment` | `baml_src/cianchosaint/processing/irish_legal_extraction.baml` |  |
 | `extract_foia_request` | `ExtractFOIARequest` | `baml_src/cianchosaint/processing/irish_legal_extraction.baml` |  |
 | `extract_ipb_evidence` | `ExtractInvestigatoryPowersBillEvidence` | `baml_src/cianchosaint/processing/intelligence_oversight_extraction.baml` |  |
@@ -44,7 +44,7 @@ This is the registry that `scripts/sync_langfuse_prompts.py` bulk-pushes to Lang
 | `extract_met_police_record` | `ExtractMetPoliceRecord` | `baml_src/cianchosaint/processing/met_police_extraction.baml` |  |
 | `extract_political_party_dossier` | `ExtractPoliticalPartyDossier` | `baml_src/cianchosaint/political_parties/political_party_extraction.baml` |  |
 | `extract_psni_record` | `ExtractPSNIRecord` | `baml_src/cianchosaint/processing/psni_extraction.baml` |  |
-| `extract_reform_uk_dossier` | `ExtractReformUkDossier` | `baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml` |  |
+| `extract_reform_uk_dossier` | `ExtractReformUkDossier` | `baml_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.baml` |  |
 | `extract_source_policy` | `ExtractSourcePolicy` | `baml_src/cianchosaint/processing/source_policy_extraction.baml` |  |
 | `extract_statute_reference` | `ExtractStatuteReference` | `baml_src/cianchosaint/processing/irish_legal_extraction.baml` |  |
 | `extract_uk_military_publication` | `ExtractUKMilitaryPublication` | `baml_src/cianchosaint/processing/uk_military_extraction.baml` |  |

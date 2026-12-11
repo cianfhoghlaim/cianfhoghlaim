@@ -15,6 +15,8 @@ import { Route as AuthorIndexRouteImport } from './../routes/(author)/index'
 import { Route as EducatorIndexRouteImport } from './../routes/(educator)/index'
 import { Route as MmoIndexRouteImport } from './../routes/(mmo)/index'
 import { Route as ResearcherIndexRouteImport } from './../routes/(researcher)/index'
+import { Route as CiandlitheRouteImport } from './../routes/(researcher)/ciandlithe'
+import { Route as CianchosaintRouteImport } from './../routes/(researcher)/cianchosaint'
 import { Route as LcChemistryStudyPlanRouteImport } from './../routes/(student)/lc/chemistry/study-plan'
 import { Route as LcComputer_scienceStudyPlanRouteImport } from './../routes/(student)/lc/computer_science/study-plan'
 import { Route as LcGaeilgeStudyPlanRouteImport } from './../routes/(student)/lc/gaeilge/study-plan'
@@ -50,6 +52,16 @@ const ResearcherIndexRoute = ResearcherIndexRouteImport.update({
   path: '/researcher/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CiandlitheRoute = CiandlitheRouteImport.update({
+  id: '/ciandlithe',
+  path: '/ciandlithe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CianchosaintRoute = CianchosaintRouteImport.update({
+  id: '/cianchosaint',
+  path: '/cianchosaint',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LcChemistryStudyPlanRoute = LcChemistryStudyPlanRouteImport.update({
   id: '/lc/chemistry/study-plan',
   path: '/lc/chemistry/study-plan',
@@ -79,6 +91,8 @@ export interface FileRoutesByFullPath {
   '/educator/': typeof EducatorIndexRoute
   '/mmo/': typeof MmoIndexRoute
   '/researcher/': typeof ResearcherIndexRoute
+  '/ciandlithe': typeof CiandlitheRoute
+  '/cianchosaint': typeof CianchosaintRoute
   '/lc/chemistry/study-plan': typeof LcChemistryStudyPlanRoute
   '/lc/computer_science/study-plan': typeof LcComputer_scienceStudyPlanRoute
   '/lc/gaeilge/study-plan': typeof LcGaeilgeStudyPlanRoute
@@ -91,6 +105,8 @@ export interface FileRoutesByTo {
   '/educator': typeof EducatorIndexRoute
   '/mmo': typeof MmoIndexRoute
   '/researcher': typeof ResearcherIndexRoute
+  '/ciandlithe': typeof CiandlitheRoute
+  '/cianchosaint': typeof CianchosaintRoute
   '/lc/chemistry/study-plan': typeof LcChemistryStudyPlanRoute
   '/lc/computer_science/study-plan': typeof LcComputer_scienceStudyPlanRoute
   '/lc/gaeilge/study-plan': typeof LcGaeilgeStudyPlanRoute
@@ -104,6 +120,8 @@ export interface FileRoutesById {
   '/educator/': typeof EducatorIndexRoute
   '/mmo/': typeof MmoIndexRoute
   '/researcher/': typeof ResearcherIndexRoute
+  '/ciandlithe': typeof CiandlitheRoute
+  '/cianchosaint': typeof CianchosaintRoute
   '/lc/chemistry/study-plan': typeof LcChemistryStudyPlanRoute
   '/lc/computer_science/study-plan': typeof LcComputer_scienceStudyPlanRoute
   '/lc/gaeilge/study-plan': typeof LcGaeilgeStudyPlanRoute
@@ -118,6 +136,8 @@ export interface FileRouteTypes {
     | '/educator/'
     | '/mmo/'
     | '/researcher/'
+    | '/ciandlithe'
+    | '/cianchosaint'
     | '/lc/chemistry/study-plan'
     | '/lc/computer_science/study-plan'
     | '/lc/gaeilge/study-plan'
@@ -130,6 +150,8 @@ export interface FileRouteTypes {
     | '/educator'
     | '/mmo'
     | '/researcher'
+    | '/ciandlithe'
+    | '/cianchosaint'
     | '/lc/chemistry/study-plan'
     | '/lc/computer_science/study-plan'
     | '/lc/gaeilge/study-plan'
@@ -142,6 +164,8 @@ export interface FileRouteTypes {
     | '/educator/'
     | '/mmo/'
     | '/researcher/'
+    | '/ciandlithe'
+    | '/cianchosaint'
     | '/lc/chemistry/study-plan'
     | '/lc/computer_science/study-plan'
     | '/lc/gaeilge/study-plan'
@@ -155,6 +179,8 @@ export interface RootRouteChildren {
   EducatorIndexRoute: typeof EducatorIndexRoute
   MmoIndexRoute: typeof MmoIndexRoute
   ResearcherIndexRoute: typeof ResearcherIndexRoute
+  CiandlitheRoute: typeof CiandlitheRoute
+  CianchosaintRoute: typeof CianchosaintRoute
   LcChemistryStudyPlanRoute: typeof LcChemistryStudyPlanRoute
   LcComputer_scienceStudyPlanRoute: typeof LcComputer_scienceStudyPlanRoute
   LcGaeilgeStudyPlanRoute: typeof LcGaeilgeStudyPlanRoute
@@ -205,6 +231,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearcherIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ciandlithe': {
+      id: '/ciandlithe'
+      path: '/ciandlithe'
+      fullPath: '/ciandlithe'
+      preLoaderRoute: typeof CiandlitheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cianchosaint': {
+      id: '/cianchosaint'
+      path: '/cianchosaint'
+      fullPath: '/cianchosaint'
+      preLoaderRoute: typeof CianchosaintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lc/chemistry/study-plan': {
       id: '/lc/chemistry/study-plan'
       path: '/lc/chemistry/study-plan'
@@ -243,6 +283,8 @@ const rootRouteChildren: RootRouteChildren = {
   EducatorIndexRoute: EducatorIndexRoute,
   MmoIndexRoute: MmoIndexRoute,
   ResearcherIndexRoute: ResearcherIndexRoute,
+  CiandlitheRoute: CiandlitheRoute,
+  CianchosaintRoute: CianchosaintRoute,
   LcChemistryStudyPlanRoute: LcChemistryStudyPlanRoute,
   LcComputer_scienceStudyPlanRoute: LcComputer_scienceStudyPlanRoute,
   LcGaeilgeStudyPlanRoute: LcGaeilgeStudyPlanRoute,

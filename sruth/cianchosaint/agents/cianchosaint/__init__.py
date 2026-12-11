@@ -18,10 +18,31 @@ Plus 7 cross-cutting tools shared by all 3 root agents.
 
 from __future__ import annotations
 
-# === 3 root agents ===
-from .ga_root_agent import ga_root_agent
-from .met_root_agent import met_root_agent
-from .psni_root_agent import psni_root_agent
+# === 3 canonical public root agents + extended internal/restricted persona roots ===
+from .ga_root_agent import (
+    ga_internal_root_agent,
+    ga_root_agent,
+)
+from .idf_root_agent import (
+    idf_restricted_root_agent,
+    idf_root_agent,
+)
+from .intel_root_agent import (
+    intel_internal_root_agent,
+    intel_root_agent,
+)
+from .met_root_agent import (
+    met_internal_root_agent,
+    met_root_agent,
+)
+from .mod_root_agent import (
+    mod_restricted_root_agent,
+    mod_root_agent,
+)
+from .psni_root_agent import (
+    psni_internal_root_agent,
+    psni_root_agent,
+)
 
 # === 5 GA specialists (built via the canonical make_cianchosaint_agent factory) ===
 from .ga_specialists.courts_ie_agent import courts_ie_agent
@@ -54,21 +75,31 @@ from .memory_bank import state as memory_bank_state
 from .memory_bank import topics as memory_bank_topics
 
 from .security import (
+    CLEARANCE_RANK,
     CLEARANCE_SCOPE_VAR,
     ClearancePolicy,
     ClearanceScope,
     ClearanceViolationError,
     HITLConfirmationRequiredError,
     clearance_context,
+    clearance_satisfies,
+    enforce_minimum_clearance,
+    get_agent_clearance_scope,
     get_clearance_policy,
     hitl_approved,
     hitl_before_tool_callback,
     is_local_unsloth_endpoint,
+    make_adk_security_before_tool_callback,
     make_agno_clearance_guard,
+    make_agno_tool_guard,
     make_clearance_scoped_agno_agent,
+    min_clearance_scope,
+    require_clearance_scope,
     require_hitl_confirmation,
     resolve_agno_model_for_clearance,
+    resolve_effective_clearance_scope,
     resolve_model_for_clearance,
+    select_tools_for_clearance,
     validate_model_for_clearance,
     wrap_adk_hitl_tool,
 )
@@ -115,6 +146,21 @@ CIANCHOSAINT_AGENT_FLEET: tuple = (
 
 CIANCHOSAINT_AGENT_FLEET_SIZE = len(CIANCHOSAINT_AGENT_FLEET)
 
+EXTENDED_PERSONA_ROOT_AGENTS: tuple = (
+    ga_root_agent,
+    ga_internal_root_agent,
+    met_root_agent,
+    met_internal_root_agent,
+    psni_root_agent,
+    psni_internal_root_agent,
+    idf_root_agent,
+    idf_restricted_root_agent,
+    mod_root_agent,
+    mod_restricted_root_agent,
+    intel_root_agent,
+    intel_internal_root_agent,
+)
+
 
 # Hydrate the AGENT_FACTORY_REGISTRY's `sub_agents` + `tools` strings into
 # actual LlmAgent + FunctionTool instances. Runs AFTER all 18 specialist
@@ -125,10 +171,19 @@ _post_load_hydration()
 
 
 __all__ = [
-    # 3 root agents
+    # 3 canonical public root agents + extended internal/restricted persona roots
     "ga_root_agent",
+    "ga_internal_root_agent",
     "met_root_agent",
+    "met_internal_root_agent",
     "psni_root_agent",
+    "psni_internal_root_agent",
+    "idf_root_agent",
+    "idf_restricted_root_agent",
+    "mod_root_agent",
+    "mod_restricted_root_agent",
+    "intel_root_agent",
+    "intel_internal_root_agent",
     # 5 GA specialists (instances only — the *ClassName* exports are dropped
     # in the factory refactor; the agent instances are the canonical surface)
     "ga_crime_statistics_agent",
@@ -167,22 +222,33 @@ __all__ = [
     # Fleet
     "CIANCHOSAINT_AGENT_FLEET",
     "CIANCHOSAINT_AGENT_FLEET_SIZE",
+    "EXTENDED_PERSONA_ROOT_AGENTS",
     # epic-07 RBAC Clearance Scope & ADK 2.16 HITL Tool Confirmation
+    "CLEARANCE_RANK",
     "CLEARANCE_SCOPE_VAR",
     "ClearancePolicy",
     "ClearanceScope",
     "ClearanceViolationError",
     "HITLConfirmationRequiredError",
     "clearance_context",
+    "clearance_satisfies",
+    "enforce_minimum_clearance",
+    "get_agent_clearance_scope",
     "get_clearance_policy",
     "hitl_approved",
     "hitl_before_tool_callback",
     "is_local_unsloth_endpoint",
+    "make_adk_security_before_tool_callback",
     "make_agno_clearance_guard",
+    "make_agno_tool_guard",
     "make_clearance_scoped_agno_agent",
+    "min_clearance_scope",
+    "require_clearance_scope",
     "require_hitl_confirmation",
     "resolve_agno_model_for_clearance",
+    "resolve_effective_clearance_scope",
     "resolve_model_for_clearance",
+    "select_tools_for_clearance",
     "validate_model_for_clearance",
     "wrap_adk_hitl_tool",
 ]

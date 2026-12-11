@@ -20,13 +20,13 @@ from .globals import DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIM
 class TypeBuilder(type_builder.TypeBuilder):
     def __init__(self):
         super().__init__(classes=set(
-          ["ALevelAreaTopic","ALevelBilingualText","ALevelCrossSubjectTopics","ALevelExamPaper","ALevelGradeDescriptor","ALevelLearningOutcome","ALevelMarkAllocation","ALevelMarkingScheme","ALevelModule","ALevelQuestion","ALevelQuestionSection","ALevelSubjectPDFLink","ALevelSyllabusDiagram","ALevelSyllabusSpec","AQAExamPaper","AQAMarkingScheme","AQAQualSpec","AcademicHistorySnapshot","AcademicModuleDescriptor","AccountingMarkingScheme","AccountingSubjectDiscriminator","AdaptiveAssessment","AdaptiveQuestion","AdjacentContext","AdjectiveComparison","Advisor","AimsExpectations","AistearDocument","AistearFramework","AistearLearningGoal","AistearLearningGoalSimple","AistearPrinciple","AistearPrincipleSimple","AlgorithmComplexity","AnamParticle","AnimationMediaDescriptor","AnimationNarrativeBeat","AnimationPalette","AnimationPowerEvent","AnimationProvenance","AnimationTransferability","AnimationVfxVocabulary","AnimationVisualGrammar","AnnotatedLearningGraph","ApiChange","ApplicationTimeline","AppliedMathsMarkingScheme","AppliedMathsSubjectDiscriminator","Apprenticeship","AreaRanking","ArmourOfClochur","ArtMarkingScheme","ArtSubjectDiscriminator","ArtworkAnalysis","AssessmentBreakdown","AssessmentComponent","AssessmentComponentRubric","AssessmentComponentStrand","AssessmentCriteria","AssessmentInfo","AssessmentObjective","AssessmentQuestion","AssessmentStructure","AssetPrompt","AssignmentBrief","Author","AuthorArchiveBoundingBox","AvatarElement","Award","BailoModel","BendingSubdiscipline","BilingualPlaceTerm","BilingualText","BilingualTextIsles","BilingualTextRootPdf","BioProcess","BiologyLearningOutcome","BiologySyllabus","BlogPostMetadata","BoundingBox","Breakdown","BridgeEdge","BritishArmyDoctrinePublication","BritishIslesCurriculumProvenance","BusinessMarkingScheme","BusinessSubjectDiscriminator","CBATask","CCEAMarkingScheme","CCEASyllabusSpec","CSLearningGraph","CaliforniaOChoice","CaliforniaOCourse","CaliforniaOGradeProfile","CandidatePDF","CanuintLocation","CanuintRecording","CanuintSpeaker","CanuintTranscription","CaseParty","CellEquivalent","CelticAssetRecord","CelticContent","CelticCurriculumComparison","CelticCurriculumSpec","CelticExample","CelticForm","CelticGrammarPattern","CelticLearningOutcome","CelticMorphologySpec","CelticNamedEntity","CelticTerm","CelticWord","CertGuidance","CertificationCitation","ChangeEvent","CharacterRelationship","ChariotOfSidrach","ChemSubjectDiscriminator","ChemistryInvestigationReport","ChemistryLearningGraph","ChemistryLearningOutcome","ChemistryMarkingScheme","ChemistrySyllabus","CircularExtraction","CircularReference","CitedUrl","ClassifiedFolkloreRecord","Coefficient","ColorInfo","ComicArtAndLayoutStudy","ComicCaptureStudyRecord","ComicCreatorCredits","ComicParticleFrame","ComicSeriesAttribution","CommonIrishError","ComparativeStudyLens","CompetencyLink","CompositePilotDossier","ComputerScienceLearningOutcome","ComputerScienceMarkingScheme","ComputerScienceSyllabus","ConceptChain","CondensedPage","ContactInfo","CookingSpitOfInnisCera","CourseDescriptor","CoursePointsPrediction","CourseworkArtifactExtraction","CourtFee","CourtForm","CourtRule","CoverageCell","CoverageMatrix","CrimeStatistics","CrossJurisdictionBridge","CrossJurisdictionEquivalency","CrossNationComparison","CrossNationCurriculumSpec","CrossNationLearningOutcome","CrossNationLearningOutcomeIsles","CrossNationalUkrainianAssessment","CsSubjectDiscriminator","CultureHeritageClaim","CultureTopicProfile","CurriculumComparison","CurriculumDesigned","CurriculumExtraction","CurriculumJourney","CurriculumMapping","CurriculumSection","CurriculumSpecIsles","CurriculumSpecStrand","CurriculumStrand","CurriculumTopic","CurriculumUnit","CyberChefRecipe","DamagesEstimate","Density","DerivationClass","DeveloperProfile","DiagramCoordinate","DiagramEdge","DiagramNode","DiagramPayload","DialectAnalysis","DialectIndicator","DialectSimilarity","DialectVariant","DialogueLine","DisagreementVariant","DocSkillTag","DocumentMetadata","DocumentStructure","Donation","DuchasBoundingBox","DuchasFolkloreReference","DuchasLocation","DuchasManuscriptItem","DuchasManuscriptRecord","DuchasManuscriptVolume","DuchasPerson","DuchasPersonName","DuchasPersonNameExtraction","DuchasPhotograph","DuchasSchool","DuchasSchoolsItem","DuchasSchoolsPart","DuchasSchoolsTopic","DuchasSchoolsVolume","DuchasTranscription","DuchasTranscriptionLine","DuchasXMLRecord","EdexcelQualSpec","Education","EducationEntry","EducationalTerm","EiraicTitle","EiraicTreasures","Element","EmailClassificationResult","EmailThread","EngSubjectDiscriminator","EnglandAssessmentObjectiveWeighting","EnglandCanonicalQualSpec","EnglandEducationDocument","EnglandKS2SATsAssessmentPaper","EnglandKS3CurriculumSpec","EnglandKS3TopicStrand","EnglandLawDocument","EnglandMedicineDocument","EnglandPrimaryCurriculumSpec","EnglandProgrammeOfStudyDomain","EnglishLearningGraph","EnglishLearningOutcome","EnglishMarkingScheme","EnglishSyllabus","EnhancedLearningOutcome","EnsembleConsensus","EnsemblePathOutput","EquivalencyCell","EquivalencyGraph","EvidenceCitation","EvidenceLink","ExamAssessmentComponent","ExamPaperIsles","ExamPaperStrand","ExamQuestion","ExamQuestionIsles","ExamQuestionStrand","ExamSectionIsles","ExamSectionStrand","ExamStatistics","ExaminerCommentary","ExaminerReport","Example","ExitCardQuestion","ExitCardSet","Experience","ExtractedCurriculumDocument","ExtractedEntity","ExtractedRelationship","ExtractionBudget","FIBOConfig","FIBOSyllabusDiagram","FOIARequest","FadaError","FeatherOfBirdOfCrannog","FestivalEntity","FolkloreElement","ForceDiagram","FormulaRecord","Foundation","FrenchMarkingScheme","FrenchSubjectDiscriminator","Funder","GCSEAreaTopic","GCSEAssessmentObjective","GCSEBilingualText","GCSECrossSubjectTopics","GCSEExamPaper","GCSEMarkingScheme","GCSEPerQuestionScheme","GCSEQuestion","GCSEQuestionSection","GCSESubjectPDFLink","GCSESyllabusDiagram","GCSESyllabusSpec","GaeilgeLearningGraph","GaeilgeLearningOutcome","GaeilgeMarkingScheme","GaeilgeSyllabus","GaelSubjectDiscriminator","GafferRelationship","GameGenre","GameItem","GameLocation","GameProject","GameTechnology","GameplayMediaDescriptor","GameplayNarrativeBeat","GameplayPalette","GameplayPowerEvent","GameplayProvenance","GameplayTransferability","GameplayVfxVocabulary","GameplayVisualGrammar","GardaVetting","GbaMagicSystem","GeminiDeepResearchReport","GenerationSpec","GeoDistribution","GeoLocation","GeoPoint","GeoSubjectDiscriminator","GeographicUnit","GeographyLearningGraph","GeographyLearningOutcome","GeographyMarkingScheme","GeographySyllabus","GlossaryEntry","GlossaryReference","GradeBoundary","GradeLevel","GradingScale","GrammarError","GrammarPattern","GrammarProgress","GrammarTopic","GroundedElement","GuernseyAssessmentObjective","GuernseyEducationDocument","GuernseyLawDocument","GuernseySyllabusSpec","GuernseyTopic","HHTLocation","HHTTranscription","HadesBoon","HandwritingExtraction","HandwrittenEquation","HeaderElement","HeiferSkinOfDobar","HiddenHeritagesTale","HistoricalAssociation","HistoryMarkingScheme","HistorySubjectDiscriminator","HybridProfile","IDFPressRelease","IDFWhitePaper","IEBiologyMarkingScheme","IEBiologyQuestionScheme","IEJCCBASpec","IEJCCurriculumSyllabus","IEJCExamPaper","IEJCExamQuestion","IEJCFeatureOfQuality","IEJCLearningOutcome","IEJCShortCourseSpec","IEPrimaryCurriculumSpec","IEPrimaryLearningOutcome","IPCOReport","IPTDecision","ISCReport","ITTerm","IdentityDocument","ImageAssetMetadata","ImagePromptSpec","InformantDetails","IntelligenceCybersecurityDossier","InvestigationSectionMark","InvestigatoryPowersBillEvidence","IrishAdjectiveGrammar","IrishContentQuality","IrishCopulaPattern","IrishCourtJudgment","IrishGrammar","IrishNounGrammar","IrishStatuteReference","IrishVerbGrammar","IsleOfManAssessmentObjective","IsleOfManEducationDocument","IsleOfManLawDocument","IsleOfManSyllabusSpec","IsleOfManTopic","IterationStep","JCBilingualText","JCCBADescriptor","JCStrandRecord","JCSubjectPDFLink","JCSubjectSpecification","JDPDoctrinePublication","JSPDoctrinePublication","JcCurriculumStrand","JcLearningOutcome","JcRubricDescriptor","JerseyAssessmentObjective","JerseyEducationDocument","JerseyLawDocument","JerseySyllabusSpec","JerseyTopic","JsonSchema","Judgement","JudgmentReference","JuniorCycleExamPaper","JuniorCycleLearningOutcome","JuniorCycleQuestion","JuniorCycleQuestionSection","JuniorCycleShortCourse","JuniorCycleSubjectSpec","JuniorCycleWellbeingStatement","JurisdictionOverride","JurisdictionPair","KnowledgeTriple","L2LPOutcome","LCBilingualText","LCCircularDepartment","LCCircularToSyllabusLink","LCCrossLinguisticConcept","LCDiagramRegion","LCEducationCircular","LCEnglishEquivalent","LCExamPaper","LCGaelicTopic","LCGradeDescriptor","LCLearningOutcome","LCMarkAllocation","LCMarkingScheme","LCModule","LCModuleTopic","LCQuestion","LCQuestionSection","LCSubjectPDFLink","LCSyllabus","LCSyllabusDiagram","LCSyllabusDocument","LCTopicExtraction","LayoutFingerprint","LeabharlannDoc","LearnerMasteryRecord","LearningGraph","LearningGraphCell","LearningGraphColumn","LearningGraphCrossReference","LearningGraphPrerequisite","LearningGraphRow","LearningOutcome","LecturerInfo","LegalAidForm","LegalAidPage","LegalCaseProfile","LegalTerm","LineageTrace","LinkedInEducation","LinkedInExperience","LinkedInProfile","LocationFeature","LogainmCoordinates","LogainmDuchasLink","LogainmPlace","LogainmSearchResult","LowConfidenceSection","METPressRelease","MODPressRelease","MarkingAnnotation","MarkingBandDescriptor","MarkingCriteria","MarkingCriterion","MarkingLevel","MarkingPointStrand","MarkingSchemeDiff","MarkingSchemeShared","MarkingSchemeStrand","MarkingSchemeSummary","MarkingSection","MathSubjectDiscriminator","MathematicsMarkingScheme","MathsLearningGraph","MathsLearningOutcome","MathsSyllabus","MatriculationAudit","MatriculationRequirement","MediaDescriptor","MediaPowerDescriptor","MediaPowerProvenance","MediaVisualGrammar","MedicalCaseProfile","Metric","ModelComparisonResult","ModelResult","ModuleDescriptor","MoleculeDiagram","MorphologicalFeature","MotifAnalysis","MotifOccurrence","MusicMarkingScheme","MusicProducerProfile","MusicProfile","MusicRelease","MusicSubjectDiscriminator","MusicTrack","MutationTriggerPattern","MythologicalCharacter","MythologicalLocation","MythologicalStory","NCCAKeyCompetencyRootPdf","NCCAPolicyCriteria","NCCEComputingLessonPlan","NCSCConfigStatus","NIGaeloideachasSpec","NIJusticePublication","NIKS3SubjectSpec","NIPrimaryCurriculumSpec","NIPrimaryStrandOutcome","NIUlsterScotsCurriculumResource","NPC","NPCDialogue","NPCGreeting","Naionra","NameVariant","NarrativeBeat","NarrativeContext","NationComparison","NiPoliticalAccountabilityDossier","NonlinearSystemRecord","NorthernIrelandEducationDocument","NorthernIrelandExamPaper","NorthernIrelandLawDocument","NorthernIrelandMedicineDocument","NorthernIrelandQuestion","NorthernIrelandSection","Notebook","NounDeclension","NpcDialogue","NpcDialogueExchange","NumericalMethodRecord","OCRBackendV4","OCRModelV4","OCRQualSpec","OCRValidationResult","OfficialDocumentMediaDescriptor","OfficialDocumentType","OfficialMediaCategory","OfficialNarrativeBeat","OfficialPalette","OfficialPowerEvent","OfficialProvenance","OfficialTransferability","OfficialVfxVocabulary","OfficialVisualGrammar","OralStudyPlan","OralStudySegment","OutcomeAlignment","OutcomeAssessment","OutcomeQuestionMapping","PDFReference","PIABPage","PRIMMActivity","PSNIPressRelease","PackageRelease","PageDescription","Palette","PaletteSignature","ParentPlace","ParticleClass","PartyPressRelease","PastPaperRef","PastPaperStorage","PedagogyOverlay","PedagogyPrinciple","PedagogyPrincipleDetail","PedagogySet","PersonEntity","PhoneticFeature","PhysicsLearningOutcome","PhysicsMarkingScheme","PhysicsSubjectDiscriminator","PhysicsSyllabus","PigSkinBagOfHealingWell","PigSkinOfDobar","PlaceEntity","Placement","PlacementResponse","PlacementResult","PlacenameText","PlayerLanguageProfile","PlayerResponseAnalysis","PolicingBoardReport","PolicyCitation","PoliticalTopicProfile","Politician","PortfolioSkill","PossessionPattern","PowerEvent","PowerUseEvent","PracticeItem","PrepositionalPronoun","PrerequisiteEdge","PrimaryAreaSpecStage","PrimaryCurriculumArea","PrimaryLearningOutcome","PrimaryLearningOutcomeStage","PrimaryStrand","PrimaryStrandStage","ProfessionalExperience","ProfessionalRegistration","Programme","ProgrammeDescriptor","ProgressReport","ProgressStatistics","Project","ProsePalette","Provenance","PublicFollowerMetrics","Publication","QQIAward","QqiFetAward","QueryResult","Quest","QuestHint","QuestObjective","QuestPackBilingualText","QuestPackEvidenceLink","QuestPackFormativeItem","QuestPackScore","QuestReward","QuestionAnalysis","QuickAnalysis","RAFDoctrinePublication","ReadingListItem","Reference","ReformUkAccountabilityDossier","ReformUkDevolvedDossier","ReformUkDossier","RegionalMotif","RegressionDiagnostics","RelationshipExtractionResult","ResearchCitation","ResearchGateProfile","ResearchGatePublication","ResearchInteraction","ResearchLink","ResearchSiteMap","ResourceSharingRecommendation","ResponseAnalysis","RetroGameplayPattern","RoiPoliticalAccountabilityDossier","RoyalNavyDoctrinePublication","RubricDescriptor","RubricScore","SOLASCourse","SQAExamPaper","SQAExamQuestion","SQAMarkingInstructions","SamildanachOfLugh","ScaleTier","ScotlandAssessmentObjective","ScotlandCfECurriculumSpec","ScotlandCfEExperienceAndOutcome","ScotlandEducationDocument","ScotlandGMECurriculumSpec","ScotlandLawDocument","ScotlandMedicineDocument","ScotlandScotsLanguageSpec","ScotlandSyllabusSpec","ScotlandTopic","ScottishPoliticalAccountabilityDossier","ScrapingSession","ScriptStep","SearchFilter","SearchResult","SearchTelemetry","SevenPigsOfEasmal","SiteAnalysis","Skill","SkillAssessment","SkillCategoryCv","SkillExtractionResult","SkillRibbon","SocialHandle","SocialLink","SoftwareFingerprint","SolutionStep","SourcePalette","SourcePolicy","Speaker","SpeakerLineup","SpeakerTurn","SpearOfAssal","SpecialismRubric","SpellingError","StandardizationConfig","StandardizationDiff","StandardizationResult","StatisticMetadata","StatisticRecord","StatisticalProcedureRecord","StatisticsQuery","StatuteReference","StopAndSearchRecord","StoryEvent","StoryExtraction","StroomLog","StudentAnswerScript","StudentFeedback","StudentTranscriptRow","StudyPlan","StudyPlanBilingual","StudyPlanKeyCompetencyWeight","StudyPlanMilestone","StudyPlanWeek","StyleAnalysis","StyleBlend","StyleComparison","StyleEmbedding","StyleFeatures","StyleMatchVariant","StyleMatchVariants","StyleTransferSpec","Subject","SubjectIsles","SubjectMasteryRow","SubjectQuestPack","SubjectRegistryRow","SubjectRubric","SubjectSlug","SupernaturalEntity","SwordOfCaladbolg","TRLAssessment","TU","TableElement","TaleSummary","TaleType","TaleVariant","TaleVariantAnalysis","TalesListingPage","TeachingQualification","TeachingResource","TearmaDomainTerms","TearmaFolkloreLink","TearmaSearchResult","TearmaTerm","TechTopicProfile","TermDefinition","TermEntry","TermRelation","TermText","TertiaryExamPaper","TextConsensus","TextDisagreement","Tg4EpisodeClassification","TheoremRecord","ThreeApplesOfHesperides","TimelineEvent","TopicDistribution","TopicMapping","TranscriptQualityAudit","TranscriptionSegment","Transferability","TranslationRequest","TranslationResult","TrendAnalysis","TrendPoint","Triple","TriplesResult","UIComponentSuggestion","UKExamSection","UKQualificationSpec","UKQuestion","UiIndicator","UkraineEducationDocument","UnifiedSourceRecord","University","UniversityOfGalwayArtifact","UoGArtefactProvenanceMeta","UoGAssignment","UoGCaMark","UoGCodeCell","UoGExamPaper","UoGExamQuestionBloomTag","UoGLearningOutcome","UoGModuleCatalogueRow","UoGModuleSummary","UoGPersonalArchiveArtefact","UoGQuestion","UoGReadingItem","UoGSyllabusDescriptor","UoGTopic","UsageExample","VSOPattern","ValidationFinding","VerbConjugation","VerbForm","VerificationSummary","VernacularSubjectSpec","VfxVocabulary","VisualGrammar","VisualScene","VisualSequence","VocabularyNote","VocabularyNotePlayer","VocabularyProgress","VocabularySet","VolumeSummary","WalesAssessmentObjective","WalesCfWSpec","WalesEducationDocument","WalesLawDocument","WalesMedicineDocument","WalesSyllabusSpec","WalesTopic","WelshLondonPoliticalAccountabilityDossier","WheelOfTimeMediaDescriptor","WheelOfTimeNarrativeBeat","WheelOfTimePowerEvent","WheelOfTimeProvenance","WheelOfTimeTransferability","WheelOfTimeVfxVocabulary","WheelOfTimeVisualGrammar","WhelpOfIoruaidh","WikipediaArchives","Word","WorkedSolution","WorksheetAnswers","WorksheetQuestion","WotChapterSchema","WotCharacterMention","WotPowerUseEvent","ZoteroPaper",]
+          ["ALevelAreaTopic","ALevelBilingualText","ALevelCrossSubjectTopics","ALevelExamPaper","ALevelGradeDescriptor","ALevelLearningOutcome","ALevelMarkAllocation","ALevelMarkingScheme","ALevelModule","ALevelQuestion","ALevelQuestionSection","ALevelSubjectPDFLink","ALevelSyllabusDiagram","ALevelSyllabusSpec","AQAExamPaper","AQAMarkingScheme","AQAQualSpec","AcademicHistorySnapshot","AcademicModuleDescriptor","AccountingMarkingScheme","AccountingSubjectDiscriminator","AdaptiveAssessment","AdaptiveQuestion","AdjacentContext","AdjectiveComparison","Advisor","AimsExpectations","AistearDocument","AistearFramework","AistearLearningGoal","AistearLearningGoalSimple","AistearPrinciple","AistearPrincipleSimple","AlgorithmComplexity","AnamParticle","AnimationMediaDescriptor","AnimationNarrativeBeat","AnimationPalette","AnimationPowerEvent","AnimationProvenance","AnimationTransferability","AnimationVfxVocabulary","AnimationVisualGrammar","AnnotatedLearningGraph","ApiChange","ApplicationTimeline","AppliedMathsMarkingScheme","AppliedMathsSubjectDiscriminator","Apprenticeship","AreaRanking","ArmourOfClochur","ArtMarkingScheme","ArtSubjectDiscriminator","ArtworkAnalysis","AssessmentBreakdown","AssessmentComponent","AssessmentComponentRubric","AssessmentComponentStrand","AssessmentCriteria","AssessmentInfo","AssessmentObjective","AssessmentQuestion","AssessmentStructure","AssetPrompt","AssignmentBrief","Author","AuthorArchiveBoundingBox","AvatarElement","Award","BailoModel","BendingSubdiscipline","BilingualPlaceTerm","BilingualText","BilingualTextIsles","BilingualTextRootPdf","BioProcess","BiologyLearningOutcome","BiologySyllabus","BlogPostMetadata","BoundingBox","Breakdown","BridgeEdge","BritishArmyDoctrinePublication","BritishIslesCurriculumProvenance","BusinessMarkingScheme","BusinessSubjectDiscriminator","CBATask","CCEAMarkingScheme","CCEASyllabusSpec","CSLearningGraph","CaliforniaOChoice","CaliforniaOCourse","CaliforniaOGradeProfile","CandidatePDF","CanuintLocation","CanuintRecording","CanuintSpeaker","CanuintTranscription","CaseParty","CellEquivalent","CelticAssetRecord","CelticContent","CelticCurriculumComparison","CelticCurriculumSpec","CelticExample","CelticForm","CelticGrammarPattern","CelticLearningOutcome","CelticMorphologySpec","CelticNamedEntity","CelticTerm","CelticWord","CertGuidance","CertificationCitation","ChangeEvent","CharacterRelationship","ChariotOfSidrach","ChemSubjectDiscriminator","ChemistryInvestigationReport","ChemistryLearningGraph","ChemistryLearningOutcome","ChemistryMarkingScheme","ChemistrySyllabus","CircularExtraction","CircularReference","CitedUrl","ClassifiedFolkloreRecord","Coefficient","ColorInfo","ComicArtAndLayoutStudy","ComicCaptureStudyRecord","ComicCreatorCredits","ComicParticleFrame","ComicSeriesAttribution","CommonIrishError","ComparativeStudyLens","CompetencyLink","CompositePilotDossier","ComputerScienceLearningOutcome","ComputerScienceMarkingScheme","ComputerScienceSyllabus","ConceptChain","CondensedPage","ContactInfo","CookingSpitOfInnisCera","CourseDescriptor","CoursePointsPrediction","CourseworkArtifactExtraction","CourtFee","CourtForm","CourtRule","CoverageCell","CoverageMatrix","CrimeStatistics","CrossJurisdictionBridge","CrossJurisdictionEquivalency","CrossNationComparison","CrossNationCurriculumSpec","CrossNationLearningOutcome","CrossNationLearningOutcomeIsles","CrossNationalUkrainianAssessment","CsSubjectDiscriminator","CultureHeritageClaim","CultureTopicProfile","CurriculumComparison","CurriculumDesigned","CurriculumExtraction","CurriculumJourney","CurriculumMapping","CurriculumSection","CurriculumSpecIsles","CurriculumSpecStrand","CurriculumStrand","CurriculumTopic","CurriculumUnit","CyberChefRecipe","DamagesEstimate","Density","DerivationClass","DeveloperProfile","DiagramCoordinate","DiagramEdge","DiagramNode","DiagramPayload","DialectAnalysis","DialectIndicator","DialectSimilarity","DialectVariant","DialogueLine","DisagreementVariant","DocSkillTag","DocumentMetadata","DocumentStructure","Donation","DuchasBoundingBox","DuchasFolkloreReference","DuchasLocation","DuchasManuscriptItem","DuchasManuscriptRecord","DuchasManuscriptVolume","DuchasPerson","DuchasPersonName","DuchasPersonNameExtraction","DuchasPhotograph","DuchasSchool","DuchasSchoolsItem","DuchasSchoolsPart","DuchasSchoolsTopic","DuchasSchoolsVolume","DuchasTranscription","DuchasTranscriptionLine","DuchasXMLRecord","EdexcelQualSpec","Education","EducationEntry","EducationalTerm","EiraicTitle","EiraicTreasures","Element","EmailClassificationResult","EmailThread","EngSubjectDiscriminator","EnglandAssessmentObjectiveWeighting","EnglandCanonicalQualSpec","EnglandEducationDocument","EnglandKS2SATsAssessmentPaper","EnglandKS3CurriculumSpec","EnglandKS3TopicStrand","EnglandLawDocument","EnglandMedicineDocument","EnglandPrimaryCurriculumSpec","EnglandProgrammeOfStudyDomain","EnglishLearningGraph","EnglishLearningOutcome","EnglishMarkingScheme","EnglishSyllabus","EnhancedLearningOutcome","EnsembleConsensus","EnsemblePathOutput","EquivalencyCell","EquivalencyGraph","EvidenceCitation","EvidenceLink","ExamAssessmentComponent","ExamPaperIsles","ExamPaperStrand","ExamQuestion","ExamQuestionIsles","ExamQuestionStrand","ExamSectionIsles","ExamSectionStrand","ExamStatistics","ExaminerCommentary","ExaminerReport","Example","ExitCardQuestion","ExitCardSet","Experience","ExtractedCurriculumDocument","ExtractedEntity","ExtractedRelationship","ExtractionBudget","FIBOConfig","FIBOSyllabusDiagram","FOIARequest","FadaError","FeatherOfBirdOfCrannog","FestivalEntity","FolkloreElement","ForceDiagram","FormulaRecord","Foundation","FrenchMarkingScheme","FrenchSubjectDiscriminator","Funder","GCSEAreaTopic","GCSEAssessmentObjective","GCSEBilingualText","GCSECrossSubjectTopics","GCSEExamPaper","GCSEMarkingScheme","GCSEPerQuestionScheme","GCSEQuestion","GCSEQuestionSection","GCSESubjectPDFLink","GCSESyllabusDiagram","GCSESyllabusSpec","GaeilgeLearningGraph","GaeilgeLearningOutcome","GaeilgeMarkingScheme","GaeilgeSyllabus","GaelSubjectDiscriminator","GafferRelationship","GameGenre","GameItem","GameLocation","GameProject","GameTechnology","GameplayMediaDescriptor","GameplayNarrativeBeat","GameplayPalette","GameplayPowerEvent","GameplayProvenance","GameplayTransferability","GameplayVfxVocabulary","GameplayVisualGrammar","GardaVetting","GbaMagicSystem","GeminiDeepResearchReport","GenerationSpec","GeoDistribution","GeoLocation","GeoPoint","GeoSubjectDiscriminator","GeographicUnit","GeographyLearningGraph","GeographyLearningOutcome","GeographyMarkingScheme","GeographySyllabus","GlossaryEntry","GlossaryReference","GradeBoundary","GradeLevel","GradingScale","GrammarError","GrammarPattern","GrammarProgress","GrammarTopic","GroundedElement","GuernseyAssessmentObjective","GuernseyEducationDocument","GuernseyLawDocument","GuernseySyllabusSpec","GuernseyTopic","HHTLocation","HHTTranscription","HMGCCVehiclePartObservation","HadesBoon","HandwritingExtraction","HandwrittenEquation","HeaderElement","HeiferSkinOfDobar","HiddenHeritagesTale","HistoricalAssociation","HistoryMarkingScheme","HistorySubjectDiscriminator","HybridProfile","IDFPressRelease","IDFWhitePaper","IEBiologyMarkingScheme","IEBiologyQuestionScheme","IEJCCBASpec","IEJCCurriculumSyllabus","IEJCExamPaper","IEJCExamQuestion","IEJCFeatureOfQuality","IEJCLearningOutcome","IEJCShortCourseSpec","IEPrimaryCurriculumSpec","IEPrimaryLearningOutcome","IPCOReport","IPTDecision","ISCReport","ITTerm","IdentityDocument","ImageAssetMetadata","ImagePromptSpec","InformantDetails","IntelligenceCybersecurityDossier","InvestigationSectionMark","InvestigatoryPowersBillEvidence","IrishAdjectiveGrammar","IrishContentQuality","IrishCopulaPattern","IrishCourtJudgment","IrishGrammar","IrishNounGrammar","IrishStatuteReference","IrishVerbGrammar","IsleOfManAssessmentObjective","IsleOfManEducationDocument","IsleOfManLawDocument","IsleOfManSyllabusSpec","IsleOfManTopic","IterationStep","JCBilingualText","JCCBADescriptor","JCStrandRecord","JCSubjectPDFLink","JCSubjectSpecification","JDPDoctrinePublication","JSPDoctrinePublication","JcCurriculumStrand","JcLearningOutcome","JcRubricDescriptor","JerseyAssessmentObjective","JerseyEducationDocument","JerseyLawDocument","JerseySyllabusSpec","JerseyTopic","JsonSchema","Judgement","JudgmentReference","JuniorCycleExamPaper","JuniorCycleLearningOutcome","JuniorCycleQuestion","JuniorCycleQuestionSection","JuniorCycleShortCourse","JuniorCycleSubjectSpec","JuniorCycleWellbeingStatement","JurisdictionOverride","JurisdictionPair","KnowledgeTriple","L2LPOutcome","LCBilingualText","LCCircularDepartment","LCCircularToSyllabusLink","LCCrossLinguisticConcept","LCDiagramRegion","LCEducationCircular","LCEnglishEquivalent","LCExamPaper","LCGaelicTopic","LCGradeDescriptor","LCLearningOutcome","LCMarkAllocation","LCMarkingScheme","LCModule","LCModuleTopic","LCQuestion","LCQuestionSection","LCSubjectPDFLink","LCSyllabus","LCSyllabusDiagram","LCSyllabusDocument","LCTopicExtraction","LayoutFingerprint","LeabharlannDoc","LearnerMasteryRecord","LearningGraph","LearningGraphCell","LearningGraphColumn","LearningGraphCrossReference","LearningGraphPrerequisite","LearningGraphRow","LearningOutcome","LecturerInfo","LegalAidForm","LegalAidPage","LegalCaseProfile","LegalTerm","LineageTrace","LinkedInEducation","LinkedInExperience","LinkedInProfile","LocationFeature","LogainmCoordinates","LogainmDuchasLink","LogainmPlace","LogainmSearchResult","LowConfidenceSection","METPressRelease","MODPressRelease","MarkingAnnotation","MarkingBandDescriptor","MarkingCriteria","MarkingCriterion","MarkingLevel","MarkingPointStrand","MarkingSchemeDiff","MarkingSchemeShared","MarkingSchemeStrand","MarkingSchemeSummary","MarkingSection","MathSubjectDiscriminator","MathematicsMarkingScheme","MathsLearningGraph","MathsLearningOutcome","MathsSyllabus","MatriculationAudit","MatriculationRequirement","MediaDescriptor","MediaPowerDescriptor","MediaPowerProvenance","MediaVisualGrammar","MedicalCaseProfile","Metric","ModelComparisonResult","ModelResult","ModuleDescriptor","MoleculeDiagram","MorphologicalFeature","MotifAnalysis","MotifOccurrence","MultiFrameLightingAndMotionAssessment","MusicMarkingScheme","MusicProducerProfile","MusicProfile","MusicRelease","MusicSubjectDiscriminator","MusicTrack","MutationTriggerPattern","MythologicalCharacter","MythologicalLocation","MythologicalStory","NCCAKeyCompetencyRootPdf","NCCAPolicyCriteria","NCCEComputingLessonPlan","NCSCConfigStatus","NIGaeloideachasSpec","NIJusticePublication","NIKS3SubjectSpec","NIPrimaryCurriculumSpec","NIPrimaryStrandOutcome","NIUlsterScotsCurriculumResource","NPC","NPCDialogue","NPCGreeting","Naionra","NameVariant","NarrativeBeat","NarrativeContext","NationComparison","NiPoliticalAccountabilityDossier","NonlinearSystemRecord","NormalizedBBox","NorthernIrelandEducationDocument","NorthernIrelandExamPaper","NorthernIrelandLawDocument","NorthernIrelandMedicineDocument","NorthernIrelandQuestion","NorthernIrelandSection","Notebook","NounDeclension","NpcDialogue","NpcDialogueExchange","NumericalMethodRecord","OCRBackendV4","OCRModelV4","OCRQualSpec","OCRValidationResult","OfficialDocumentMediaDescriptor","OfficialDocumentType","OfficialMediaCategory","OfficialNarrativeBeat","OfficialPalette","OfficialPowerEvent","OfficialProvenance","OfficialTransferability","OfficialVfxVocabulary","OfficialVisualGrammar","OralStudyPlan","OralStudySegment","OutcomeAlignment","OutcomeAssessment","OutcomeQuestionMapping","PDFReference","PIABPage","PRIMMActivity","PSNIPressRelease","PackageRelease","PageDescription","Palette","PaletteSignature","ParentPlace","ParticleClass","PartyPressRelease","PastPaperRef","PastPaperStorage","PedagogyOverlay","PedagogyPrinciple","PedagogyPrincipleDetail","PedagogySet","PersonEntity","PhoneticFeature","PhotoGateDecision","PhysicsLearningOutcome","PhysicsMarkingScheme","PhysicsSubjectDiscriminator","PhysicsSyllabus","PigSkinBagOfHealingWell","PigSkinOfDobar","PlaceEntity","Placement","PlacementResponse","PlacementResult","PlacenameText","PlayerLanguageProfile","PlayerResponseAnalysis","PolicingBoardReport","PolicyCitation","PoliticalTopicProfile","Politician","PortfolioSkill","PossessionPattern","PowerEvent","PowerUseEvent","PracticeItem","PrepositionalPronoun","PrerequisiteEdge","PrimaryAreaSpecStage","PrimaryCurriculumArea","PrimaryLearningOutcome","PrimaryLearningOutcomeStage","PrimaryStrand","PrimaryStrandStage","ProfessionalExperience","ProfessionalRegistration","Programme","ProgrammeDescriptor","ProgressReport","ProgressStatistics","Project","ProsePalette","Provenance","PublicFollowerMetrics","Publication","QQIAward","QqiFetAward","QueryResult","Quest","QuestHint","QuestObjective","QuestPackBilingualText","QuestPackEvidenceLink","QuestPackFormativeItem","QuestPackScore","QuestReward","QuestionAnalysis","QuickAnalysis","RAFDoctrinePublication","ReadingListItem","Reference","ReformUkAccountabilityDossier","ReformUkDevolvedDossier","ReformUkDossier","RegionalMotif","RegressionDiagnostics","RelationshipExtractionResult","ResearchCitation","ResearchGateProfile","ResearchGatePublication","ResearchInteraction","ResearchLink","ResearchSiteMap","ResourceSharingRecommendation","ResponseAnalysis","RetroGameplayPattern","RoadVehicleExtractionResult","RoadVehicleObservation","RoiPoliticalAccountabilityDossier","RoyalNavyDoctrinePublication","RubricDescriptor","RubricScore","SOLASCourse","SQAExamPaper","SQAExamQuestion","SQAMarkingInstructions","SamildanachOfLugh","ScaleTier","ScotlandAssessmentObjective","ScotlandCfECurriculumSpec","ScotlandCfEExperienceAndOutcome","ScotlandEducationDocument","ScotlandGMECurriculumSpec","ScotlandLawDocument","ScotlandMedicineDocument","ScotlandScotsLanguageSpec","ScotlandSyllabusSpec","ScotlandTopic","ScottishPoliticalAccountabilityDossier","ScrapingSession","ScriptStep","SearchFilter","SearchResult","SearchTelemetry","SevenPigsOfEasmal","SiteAnalysis","Skill","SkillAssessment","SkillCategoryCv","SkillExtractionResult","SkillRibbon","SocialHandle","SocialLink","SoftwareFingerprint","SolutionStep","SourcePalette","SourcePolicy","Speaker","SpeakerLineup","SpeakerTurn","SpearOfAssal","SpecialismRubric","SpellingError","StandardizationConfig","StandardizationDiff","StandardizationResult","StatisticMetadata","StatisticRecord","StatisticalProcedureRecord","StatisticsQuery","StatuteReference","StopAndSearchRecord","StoryEvent","StoryExtraction","StroomLog","StudentAnswerScript","StudentFeedback","StudentTranscriptRow","StudyPlan","StudyPlanBilingual","StudyPlanKeyCompetencyWeight","StudyPlanMilestone","StudyPlanWeek","StyleAnalysis","StyleBlend","StyleComparison","StyleEmbedding","StyleFeatures","StyleMatchVariant","StyleMatchVariants","StyleTransferSpec","Subject","SubjectIsles","SubjectMasteryRow","SubjectQuestPack","SubjectRegistryRow","SubjectRubric","SubjectSlug","SupernaturalEntity","SwordOfCaladbolg","TRLAssessment","TU","TableElement","TaleSummary","TaleType","TaleVariant","TaleVariantAnalysis","TalesListingPage","TeachingQualification","TeachingResource","TearmaDomainTerms","TearmaFolkloreLink","TearmaSearchResult","TearmaTerm","TechTopicProfile","TermDefinition","TermEntry","TermRelation","TermText","TertiaryExamPaper","TextConsensus","TextDisagreement","Tg4EpisodeClassification","TheoremRecord","ThreeApplesOfHesperides","TimelineEvent","TopicDistribution","TopicMapping","TranscriptQualityAudit","TranscriptionSegment","Transferability","TranslationRequest","TranslationResult","TrendAnalysis","TrendPoint","Triple","TriplesResult","UIComponentSuggestion","UKExamSection","UKQualificationSpec","UKQuestion","UiIndicator","UkraineEducationDocument","UnifiedSourceRecord","University","UniversityOfGalwayArtifact","UoGArtefactProvenanceMeta","UoGAssignment","UoGCaMark","UoGCodeCell","UoGExamPaper","UoGExamQuestionBloomTag","UoGLearningOutcome","UoGModuleCatalogueRow","UoGModuleSummary","UoGPersonalArchiveArtefact","UoGQuestion","UoGReadingItem","UoGSyllabusDescriptor","UoGTopic","UsageExample","VSOPattern","ValidationFinding","VerbConjugation","VerbForm","VerificationSummary","VernacularSubjectSpec","VfxVocabulary","VisualGrammar","VisualScene","VisualSequence","VocabularyNote","VocabularyNotePlayer","VocabularyProgress","VocabularySet","VolumeSummary","WalesAssessmentObjective","WalesCfWSpec","WalesEducationDocument","WalesLawDocument","WalesMedicineDocument","WalesSyllabusSpec","WalesTopic","WelshLondonPoliticalAccountabilityDossier","WheelOfTimeMediaDescriptor","WheelOfTimeNarrativeBeat","WheelOfTimePowerEvent","WheelOfTimeProvenance","WheelOfTimeTransferability","WheelOfTimeVfxVocabulary","WheelOfTimeVisualGrammar","WhelpOfIoruaidh","WikipediaArchives","Word","WorkedSolution","WorksheetAnswers","WorksheetQuestion","WotChapterSchema","WotCharacterMention","WotPowerUseEvent","ZoteroPaper",]
         ), enums=set(
-          ["ALevelAQASubject","ALevelEdexcelSubject","ALevelExamBoard","ALevelGrade","ALevelLanguage","ALevelOCRSubject","ALevelStage","ALevelSubjectSlug","AccountingCommonMistake","AccountingQuestionType","AchievementLevel","ActiveLanguage","AdminUnitCategory","AggregationLevel","AistearAgeBand","AistearDialect","AistearLanguageMedium","AistearTheme","AlignmentMethod","AlignmentType","AnamSource","AppliedMathsCommonMistake","AppliedMathsQuestionType","ArtCommonMistake","ArtQuestionType","ArtStyle","ArtefactKind","ArtefactProvenance","AssessmentComponentType","AssessmentType","AssignmentKind","AuthorArchiveCivicCategory","AwardingBody","BiasMode","BifurcationType","BiologyBloomLevel","BiologyUnit","BlogPostType","BloomLevel","BloomsLevel","BoonSlot","BoonTier","BritishIslesLanguage","BritishIslesSubnation","BusinessCommonMistake","BusinessQuestionType","CAOField","CCEALevel","CCEASubject","CEFRLevel","CameraAngle","CaseCategory","CelticDeity","CelticEntityType","CelticLanguage","CelticTradition","ChangeSeverity","ChangeType","CharacterType","ChemCommonMistake","ChemExperimentType","ChemQuestionType","ChemistryBloomLevel","ChemistryInvestigationCriterion","ChemistryInvestigationStrand","ChemistryStrand","ColorScheme","ComicPageFormat","ComicParticleForm","CompositionType","ComputerScienceBloomLevel","ComputerScienceStrand","ConvergenceRate","CourtLevel","CrossJurisdictionConcept","CsCommonMistake","CsNotationType","CsQuestionType","CultureTopic","CurriculumFramework","CurriculumLevel","DataSource","DiagramMode","DifficultyLevel","DistributionFamily","DocCategory","DocumentCategory","DocumentKind","DocumentType","DocumentTypeIsles","DocumentTypeOcr","DuchasCollection","EQFLevel","EditorialStatus","EducationLevel","EducationLevelCeltic","EducationLevelIsles","EducationPhase","EducationStage","EducationalStage","EiraicCapability","EiraicProvenance","EiraicSubject","ElementalAxis","EmailClass","EngCommonMistake","EngGenreType","EngSkillType","EnglandExamBoard","EnglandNationalCurriculumSubject","EnglandPrimaryStage","EnglandSecondaryQualLevel","EnglishBloomLevel","EnglishGenre","EnglishStrand","EntityConfidence","EntryPathway","EquationConfidence","EquivalencyJurisdiction","EvidenceQuality","ExamBoard","ExamLevel","FolkloreOccupation","FolkloreSource","FolkloreTopic","FrenchCommonMistake","FrenchQuestionType","GCSEAOLevel","GCSEAQASubject","GCSEAssessmentType","GCSEDexcelSubject","GCSEExamBoard","GCSEGrade","GCSEOCRSubject","GCSEStage","GCSESubjectSlug","GaeilgeBloomLevel","GaeilgeGenre","GaeilgeLanguage","GaeilgeSeimhiu","GaeilgeStrand","GaelCommonMistake","GaelRegister","GaelSkillType","GameZoneType","GbaElement","GbaGame","GeminiDomain","GeoCommonMistake","GeoFeatureCategory","GeoRegionalFocus","GeoSkillType","GeographicGranularity","GeographyBloomLevel","GeographyFeature","GeographyStrand","GeographyUnit","GodName","GrammarPatternType","GrammaticalGender","GuernseyLevel","GuernseySubject","HEIType","HTRBackend","HandbookTopicCode","HistoryCommonMistake","HistoryQuestionType","IEJCCBADescriptorBand","IEJCExamLevel","IEPrimaryCurriculumArea","IEPrimaryStage","ImagePurpose","InferenceProcedure","IrishCopulaType","IrishCountyCode","IrishDeclension","IrishDialect","IrishDialectOcr","IrishGender","IrishMutation","IrishOCRErrorType","IrishSpellingStandard","IsleOfManLevel","IsleOfManSubject","JCEducationStage","JCLanguage","JCStrand","JCSubjectSlug","JCYearBand","JerseyLevel","JerseySubject","JuniorCycleSubject","Jurisdiction","KeyCompetency","KnowledgeTripleKind","LC6Language","LC6Subject","LCEducationStage","LCQuestionType","LCSubject","LCSubjectSlug","Language","LanguageAssessmentSkill","LanguageCode","LanguageCodeOcr","LeabharlannDocKind","LeabharlannLanguage","LeabharlannSubcorpus","LearningGraphPedagogyPrinciple","LearningGraphSkillType","LeavingCertSubject","LegalAidCategory","LegalAidEligibilityOutcome","LightingStyle","MarkingBand","MathCommonMistake","MathContentLanguage","MathMarkingBand","MathQuestionType","MathsBloomLevel","MathsStrand","MediaMedium","MediaType","MediumOfInstruction","MetricCategory","Mood","MoodCategory","MusicCommonMistake","MusicGenre","MusicGenreArtwork","MusicGenrePortfolio","MusicQuestionType","MythologicalCycle","NCCAAwardDescriptor","NCCACertificationStage","NCCAKeyCompetency","NCCASubjectSlug","NFQLevel","NIAreaOfLearning","NIPrimaryStage","Nation","NationEducationLevel","NfqLevel","NonlinearSystemKind","NounDeclensionClass","NumericalMethod","OCRQuality","OralStudyPlanPhase","OralStudyPlanTTSProvider","PIABPageKind","PRIMMStage","Package","PaperKind","PartOfSpeech","PedagogySource","PhysicsBloomLevel","PhysicsCommonMistake","PhysicsQuestionType","PhysicsStrand","PlatformType","PoliticalTopic","PortfolioSkillCategory","PowerScaleTier","PowerSystemKind","PrimaryArea","PrimaryAreaCode","PrimaryMathsStrand","PrimaryStage","PrimaryYearLevel","PrioritySubject","ProficiencyLevel","ProfileType","ProgrammeStage","ProjectStatus","QQILevel","Quadrant","QualificationBoard","QualificationLevel","QuestDifficulty","QuestPackDifficulty","QuestPackFeedbackChannel","QuestPackItemType","QuestPackLanguage","QuestPackStage","QuestType","QuestionType","ReadingFormat","ReadingOrder","ReformUkJurisdiction","Region","RegistrySource","RegistryStatus","RegressionFamily","RelationshipType","RubricStyle","SCQFLevel","SCQFSubject","SOLASPath","ScotlandCfECurriculumArea","ScotlandCfELevel","ScotsDialectVariety","Semester","SkillCategory","SkillDomain","Specialism","StandardizationMode","StatisticsAgency","StudyMode","StudyPlanAssessmentType","StudyPlanIrishDialect","StudyPlanKeyCompetency","Subnation","SubnationVernacularDiscriminator","SupernaturalType","TechTopic","TermStatus","TerminologyDomain","TerminologySource","TertiaryMathTopic","TimeGranularity","TranscriptionConfidence","UIComponentKind","UKNCCESubjectSlug","UKNCCEYearLevel","UKQuestionType","UiType","UkrainianCurriculumSystem","UniversityType","UoGArtifactKind","UoGBloomLevel","UoGLanguage","UoGPaperFormat","UoGProvenanceKind","UoGSitting","UoGStage","ValidationSeverity","VerbConjugationClass","VernacularLanguage","VisualStyle","WJECLevel","WJECSubject","WalesAoLE","WalesProgressionStep","WotFlow","WotPowerSystem",]
+          ["ALevelAQASubject","ALevelEdexcelSubject","ALevelExamBoard","ALevelGrade","ALevelLanguage","ALevelOCRSubject","ALevelStage","ALevelSubjectSlug","AccountingCommonMistake","AccountingQuestionType","AchievementLevel","ActiveLanguage","AdminUnitCategory","AggregationLevel","AistearAgeBand","AistearDialect","AistearLanguageMedium","AistearTheme","AlignmentMethod","AlignmentType","AnamSource","AppliedMathsCommonMistake","AppliedMathsQuestionType","ArtCommonMistake","ArtQuestionType","ArtStyle","ArtefactKind","ArtefactProvenance","AssessmentComponentType","AssessmentType","AssignmentKind","AuthorArchiveCivicCategory","AwardingBody","BiasMode","BifurcationType","BiologyBloomLevel","BiologyUnit","BlogPostType","BloomLevel","BloomsLevel","BoonSlot","BoonTier","BritishIslesLanguage","BritishIslesSubnation","BusinessCommonMistake","BusinessQuestionType","CAOField","CCEALevel","CCEASubject","CEFRLevel","CameraAngle","CaseCategory","CelticDeity","CelticEntityType","CelticLanguage","CelticTradition","ChangeSeverity","ChangeType","CharacterType","ChemCommonMistake","ChemExperimentType","ChemQuestionType","ChemistryBloomLevel","ChemistryInvestigationCriterion","ChemistryInvestigationStrand","ChemistryStrand","ColorScheme","ComicPageFormat","ComicParticleForm","CompositionType","ComputerScienceBloomLevel","ComputerScienceStrand","ConvergenceRate","CourtLevel","CrossJurisdictionConcept","CsCommonMistake","CsNotationType","CsQuestionType","CultureTopic","CurriculumFramework","CurriculumLevel","DataSource","DiagramMode","DifficultyLevel","DistributionFamily","DocCategory","DocumentCategory","DocumentKind","DocumentType","DocumentTypeIsles","DocumentTypeOcr","DuchasCollection","EQFLevel","EditorialStatus","EducationLevel","EducationLevelCeltic","EducationLevelIsles","EducationPhase","EducationStage","EducationalStage","EiraicCapability","EiraicProvenance","EiraicSubject","ElementalAxis","EmailClass","EngCommonMistake","EngGenreType","EngSkillType","EnglandExamBoard","EnglandNationalCurriculumSubject","EnglandPrimaryStage","EnglandSecondaryQualLevel","EnglishBloomLevel","EnglishGenre","EnglishStrand","EntityConfidence","EntryPathway","EquationConfidence","EquivalencyJurisdiction","EvidenceQuality","ExamBoard","ExamLevel","FolkloreOccupation","FolkloreSource","FolkloreTopic","FrenchCommonMistake","FrenchQuestionType","GCSEAOLevel","GCSEAQASubject","GCSEAssessmentType","GCSEDexcelSubject","GCSEExamBoard","GCSEGrade","GCSEOCRSubject","GCSEStage","GCSESubjectSlug","GaeilgeBloomLevel","GaeilgeGenre","GaeilgeLanguage","GaeilgeSeimhiu","GaeilgeStrand","GaelCommonMistake","GaelRegister","GaelSkillType","GameZoneType","GbaElement","GbaGame","GeminiDomain","GeoCommonMistake","GeoFeatureCategory","GeoRegionalFocus","GeoSkillType","GeographicGranularity","GeographyBloomLevel","GeographyFeature","GeographyStrand","GeographyUnit","GodName","GrammarPatternType","GrammaticalGender","GuernseyLevel","GuernseySubject","HEIType","HTRBackend","HandbookTopicCode","HistoryCommonMistake","HistoryQuestionType","IEJCCBADescriptorBand","IEJCExamLevel","IEPrimaryCurriculumArea","IEPrimaryStage","ImagePurpose","InferenceProcedure","IrishCopulaType","IrishCountyCode","IrishDeclension","IrishDialect","IrishDialectOcr","IrishGender","IrishMutation","IrishOCRErrorType","IrishSpellingStandard","IsleOfManLevel","IsleOfManSubject","JCEducationStage","JCLanguage","JCStrand","JCSubjectSlug","JCYearBand","JerseyLevel","JerseySubject","JuniorCycleSubject","Jurisdiction","KeyCompetency","KnowledgeTripleKind","LC6Language","LC6Subject","LCEducationStage","LCQuestionType","LCSubject","LCSubjectSlug","Language","LanguageAssessmentSkill","LanguageCode","LanguageCodeOcr","LeabharlannDocKind","LeabharlannLanguage","LeabharlannSubcorpus","LearningGraphPedagogyPrinciple","LearningGraphSkillType","LeavingCertSubject","LegalAidCategory","LegalAidEligibilityOutcome","LightingStyle","MarkingBand","MathCommonMistake","MathContentLanguage","MathMarkingBand","MathQuestionType","MathsBloomLevel","MathsStrand","MediaMedium","MediaType","MediumOfInstruction","MetricCategory","Mood","MoodCategory","MusicCommonMistake","MusicGenre","MusicGenreArtwork","MusicGenrePortfolio","MusicQuestionType","MythologicalCycle","NCCAAwardDescriptor","NCCACertificationStage","NCCAKeyCompetency","NCCASubjectSlug","NFQLevel","NIAreaOfLearning","NIPrimaryStage","Nation","NationEducationLevel","NfqLevel","NonlinearSystemKind","NounDeclensionClass","NumericalMethod","OCRQuality","OralStudyPlanPhase","OralStudyPlanTTSProvider","PIABPageKind","PRIMMStage","Package","PaperKind","PartOfSpeech","PedagogySource","PhysicsBloomLevel","PhysicsCommonMistake","PhysicsQuestionType","PhysicsStrand","PlatformType","PoliticalTopic","PortfolioSkillCategory","PowerScaleTier","PowerSystemKind","PrimaryArea","PrimaryAreaCode","PrimaryMathsStrand","PrimaryStage","PrimaryYearLevel","PrioritySubject","ProficiencyLevel","ProfileType","ProgrammeStage","ProjectStatus","QQILevel","Quadrant","QualificationBoard","QualificationLevel","QuestDifficulty","QuestPackDifficulty","QuestPackFeedbackChannel","QuestPackItemType","QuestPackLanguage","QuestPackStage","QuestType","QuestionType","ReadingFormat","ReadingOrder","ReformUkJurisdiction","Region","RegistrySource","RegistryStatus","RegressionFamily","RelationshipType","RoadLightingAnomalyType","RoadPlateFormat","RoadPlateObfuscationType","RoadSceneTriageCategory","RoadVehicleClass","RoadVehicleOrientation","RoadVisibilityCondition","RubricStyle","SCQFLevel","SCQFSubject","SOLASPath","ScotlandCfECurriculumArea","ScotlandCfELevel","ScotsDialectVariety","Semester","SkillCategory","SkillDomain","Specialism","StandardizationMode","StatisticsAgency","StudyMode","StudyPlanAssessmentType","StudyPlanIrishDialect","StudyPlanKeyCompetency","Subnation","SubnationVernacularDiscriminator","SupernaturalType","TechTopic","TermStatus","TerminologyDomain","TerminologySource","TertiaryMathTopic","TimeGranularity","TranscriptionConfidence","UIComponentKind","UKNCCESubjectSlug","UKNCCEYearLevel","UKQuestionType","UiType","UkrainianCurriculumSystem","UniversityType","UoGArtifactKind","UoGBloomLevel","UoGLanguage","UoGPaperFormat","UoGProvenanceKind","UoGSitting","UoGStage","ValidationSeverity","VerbConjugationClass","VernacularLanguage","VisualStyle","WJECLevel","WJECSubject","WalesAoLE","WalesProgressionStep","WotFlow","WotPowerSystem",]
         ), runtime=DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME)
 
     # #########################################################################
-    # Generated enums 345
+    # Generated enums 352
     # #########################################################################
 
     @property
@@ -1206,6 +1206,34 @@ class TypeBuilder(type_builder.TypeBuilder):
         return RelationshipTypeViewer(self)
 
     @property
+    def RoadLightingAnomalyType(self) -> "RoadLightingAnomalyTypeViewer":
+        return RoadLightingAnomalyTypeViewer(self)
+
+    @property
+    def RoadPlateFormat(self) -> "RoadPlateFormatViewer":
+        return RoadPlateFormatViewer(self)
+
+    @property
+    def RoadPlateObfuscationType(self) -> "RoadPlateObfuscationTypeViewer":
+        return RoadPlateObfuscationTypeViewer(self)
+
+    @property
+    def RoadSceneTriageCategory(self) -> "RoadSceneTriageCategoryViewer":
+        return RoadSceneTriageCategoryViewer(self)
+
+    @property
+    def RoadVehicleClass(self) -> "RoadVehicleClassViewer":
+        return RoadVehicleClassViewer(self)
+
+    @property
+    def RoadVehicleOrientation(self) -> "RoadVehicleOrientationViewer":
+        return RoadVehicleOrientationViewer(self)
+
+    @property
+    def RoadVisibilityCondition(self) -> "RoadVisibilityConditionViewer":
+        return RoadVisibilityConditionViewer(self)
+
+    @property
     def RubricStyle(self) -> "RubricStyleViewer":
         return RubricStyleViewer(self)
 
@@ -1411,7 +1439,7 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
     # #########################################################################
-    # Generated classes 827
+    # Generated classes 833
     # #########################################################################
 
     @property
@@ -2759,6 +2787,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return HHTTranscriptionViewer(self)
 
     @property
+    def HMGCCVehiclePartObservation(self) -> "HMGCCVehiclePartObservationViewer":
+        return HMGCCVehiclePartObservationViewer(self)
+
+    @property
     def HadesBoon(self) -> "HadesBoonViewer":
         return HadesBoonViewer(self)
 
@@ -3387,6 +3419,10 @@ class TypeBuilder(type_builder.TypeBuilder):
         return MotifOccurrenceViewer(self)
 
     @property
+    def MultiFrameLightingAndMotionAssessment(self) -> "MultiFrameLightingAndMotionAssessmentViewer":
+        return MultiFrameLightingAndMotionAssessmentViewer(self)
+
+    @property
     def MusicMarkingScheme(self) -> "MusicMarkingSchemeViewer":
         return MusicMarkingSchemeViewer(self)
 
@@ -3505,6 +3541,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def NonlinearSystemRecord(self) -> "NonlinearSystemRecordViewer":
         return NonlinearSystemRecordViewer(self)
+
+    @property
+    def NormalizedBBox(self) -> "NormalizedBBoxViewer":
+        return NormalizedBBoxViewer(self)
 
     @property
     def NorthernIrelandEducationDocument(self) -> "NorthernIrelandEducationDocumentViewer":
@@ -3701,6 +3741,10 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def PhoneticFeature(self) -> "PhoneticFeatureViewer":
         return PhoneticFeatureViewer(self)
+
+    @property
+    def PhotoGateDecision(self) -> "PhotoGateDecisionViewer":
+        return PhotoGateDecisionViewer(self)
 
     @property
     def PhysicsLearningOutcome(self) -> "PhysicsLearningOutcomeViewer":
@@ -3989,6 +4033,14 @@ class TypeBuilder(type_builder.TypeBuilder):
     @property
     def RetroGameplayPattern(self) -> "RetroGameplayPatternViewer":
         return RetroGameplayPatternViewer(self)
+
+    @property
+    def RoadVehicleExtractionResult(self) -> "RoadVehicleExtractionResultViewer":
+        return RoadVehicleExtractionResultViewer(self)
+
+    @property
+    def RoadVehicleObservation(self) -> "RoadVehicleObservationViewer":
+        return RoadVehicleObservationViewer(self)
 
     @property
     def RoiPoliticalAccountabilityDossier(self) -> "RoiPoliticalAccountabilityDossierViewer":
@@ -4725,7 +4777,7 @@ class TypeBuilder(type_builder.TypeBuilder):
 
 
 # #########################################################################
-# Generated enums 345
+# Generated enums 352
 # #########################################################################
 
 class ALevelAQASubjectAst:
@@ -25028,6 +25080,412 @@ class RelationshipTypeValues:
     
 
 
+class RoadLightingAnomalyTypeAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("RoadLightingAnomalyType")
+        self._values: typing.Set[str] = set([  "DAYTIME_FRONT_FOG_LIGHTS",  "DAYTIME_OR_CLEAR_REAR_FOG_LIGHT",  "CONSTANT_BRAKE_LIGHTS_IN_MOTION",  "FLASHING_FOG_OR_HEADLIGHTS",  "DAZZLING_HIGH_BEAM_OR_LIGHTBAR",  "DEFECTIVE_SINGLE_HEADLIGHT_OR_TAILLIGHT",  "ILLEGAL_COLOURED_EMISSIVE_LAMP",  ])
+        self._vals = RoadLightingAnomalyTypeValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "RoadLightingAnomalyTypeValues":
+        return self._vals
+
+
+class RoadLightingAnomalyTypeViewer(RoadLightingAnomalyTypeAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class RoadLightingAnomalyTypeValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def DAYTIME_FRONT_FOG_LIGHTS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DAYTIME_FRONT_FOG_LIGHTS"))
+    
+    @property
+    def DAYTIME_OR_CLEAR_REAR_FOG_LIGHT(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DAYTIME_OR_CLEAR_REAR_FOG_LIGHT"))
+    
+    @property
+    def CONSTANT_BRAKE_LIGHTS_IN_MOTION(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CONSTANT_BRAKE_LIGHTS_IN_MOTION"))
+    
+    @property
+    def FLASHING_FOG_OR_HEADLIGHTS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("FLASHING_FOG_OR_HEADLIGHTS"))
+    
+    @property
+    def DAZZLING_HIGH_BEAM_OR_LIGHTBAR(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DAZZLING_HIGH_BEAM_OR_LIGHTBAR"))
+    
+    @property
+    def DEFECTIVE_SINGLE_HEADLIGHT_OR_TAILLIGHT(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DEFECTIVE_SINGLE_HEADLIGHT_OR_TAILLIGHT"))
+    
+    @property
+    def ILLEGAL_COLOURED_EMISSIVE_LAMP(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ILLEGAL_COLOURED_EMISSIVE_LAMP"))
+    
+    
+
+
+class RoadPlateFormatAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("RoadPlateFormat")
+        self._values: typing.Set[str] = set([  "UK_NI",  "UK_GB",  "IE_ROI",  "EU_OTHER",  "DIPLOMATIC_OR_TRADE",  "OBFUSCATED_ILLEGAL",  "PARTIAL_BLURRED",  "NONE_VISIBLE",  ])
+        self._vals = RoadPlateFormatValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "RoadPlateFormatValues":
+        return self._vals
+
+
+class RoadPlateFormatViewer(RoadPlateFormatAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class RoadPlateFormatValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def UK_NI(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("UK_NI"))
+    
+    @property
+    def UK_GB(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("UK_GB"))
+    
+    @property
+    def IE_ROI(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("IE_ROI"))
+    
+    @property
+    def EU_OTHER(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("EU_OTHER"))
+    
+    @property
+    def DIPLOMATIC_OR_TRADE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DIPLOMATIC_OR_TRADE"))
+    
+    @property
+    def OBFUSCATED_ILLEGAL(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("OBFUSCATED_ILLEGAL"))
+    
+    @property
+    def PARTIAL_BLURRED(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("PARTIAL_BLURRED"))
+    
+    @property
+    def NONE_VISIBLE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("NONE_VISIBLE"))
+    
+    
+
+
+class RoadPlateObfuscationTypeAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("RoadPlateObfuscationType")
+        self._values: typing.Set[str] = set([  "ALTERED_FONT_OR_SPACING",  "TINTED_OR_REFLECTIVE_COVER",  "PHYSICAL_OBSTRUCTION_MUD_TAPE",  "MISSING_FRONT_OR_REAR_PLATE",  "MOTION_BLUR_ONLY",  "NONE",  ])
+        self._vals = RoadPlateObfuscationTypeValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "RoadPlateObfuscationTypeValues":
+        return self._vals
+
+
+class RoadPlateObfuscationTypeViewer(RoadPlateObfuscationTypeAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class RoadPlateObfuscationTypeValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def ALTERED_FONT_OR_SPACING(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ALTERED_FONT_OR_SPACING"))
+    
+    @property
+    def TINTED_OR_REFLECTIVE_COVER(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("TINTED_OR_REFLECTIVE_COVER"))
+    
+    @property
+    def PHYSICAL_OBSTRUCTION_MUD_TAPE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("PHYSICAL_OBSTRUCTION_MUD_TAPE"))
+    
+    @property
+    def MISSING_FRONT_OR_REAR_PLATE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("MISSING_FRONT_OR_REAR_PLATE"))
+    
+    @property
+    def MOTION_BLUR_ONLY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("MOTION_BLUR_ONLY"))
+    
+    @property
+    def NONE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("NONE"))
+    
+    
+
+
+class RoadSceneTriageCategoryAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("RoadSceneTriageCategory")
+        self._values: typing.Set[str] = set([  "ROAD_VEHICLE_ACTIVE",  "PARKED_VEHICLE",  "DOCUMENT_OR_SIGN",  "SCREENSHOT_UI",  "NON_ROAD_PERSONAL",  ])
+        self._vals = RoadSceneTriageCategoryValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "RoadSceneTriageCategoryValues":
+        return self._vals
+
+
+class RoadSceneTriageCategoryViewer(RoadSceneTriageCategoryAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class RoadSceneTriageCategoryValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def ROAD_VEHICLE_ACTIVE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("ROAD_VEHICLE_ACTIVE"))
+    
+    @property
+    def PARKED_VEHICLE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("PARKED_VEHICLE"))
+    
+    @property
+    def DOCUMENT_OR_SIGN(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("DOCUMENT_OR_SIGN"))
+    
+    @property
+    def SCREENSHOT_UI(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("SCREENSHOT_UI"))
+    
+    @property
+    def NON_ROAD_PERSONAL(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("NON_ROAD_PERSONAL"))
+    
+    
+
+
+class RoadVehicleClassAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("RoadVehicleClass")
+        self._values: typing.Set[str] = set([  "HATCHBACK_SALOON",  "SUV_CROSSOVER",  "VAN_LCV",  "HGV_BUS",  "MOTORCYCLE",  "UNKNOWN_VEHICLE",  ])
+        self._vals = RoadVehicleClassValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "RoadVehicleClassValues":
+        return self._vals
+
+
+class RoadVehicleClassViewer(RoadVehicleClassAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class RoadVehicleClassValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def HATCHBACK_SALOON(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("HATCHBACK_SALOON"))
+    
+    @property
+    def SUV_CROSSOVER(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("SUV_CROSSOVER"))
+    
+    @property
+    def VAN_LCV(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("VAN_LCV"))
+    
+    @property
+    def HGV_BUS(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("HGV_BUS"))
+    
+    @property
+    def MOTORCYCLE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("MOTORCYCLE"))
+    
+    @property
+    def UNKNOWN_VEHICLE(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("UNKNOWN_VEHICLE"))
+    
+    
+
+
+class RoadVehicleOrientationAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("RoadVehicleOrientation")
+        self._values: typing.Set[str] = set([  "RECEDING_DRIVING_AWAY",  "APPROACHING",  "LATERAL_CROSSING",  "PARKED_STATIONARY",  ])
+        self._vals = RoadVehicleOrientationValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "RoadVehicleOrientationValues":
+        return self._vals
+
+
+class RoadVehicleOrientationViewer(RoadVehicleOrientationAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class RoadVehicleOrientationValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def RECEDING_DRIVING_AWAY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("RECEDING_DRIVING_AWAY"))
+    
+    @property
+    def APPROACHING(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("APPROACHING"))
+    
+    @property
+    def LATERAL_CROSSING(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("LATERAL_CROSSING"))
+    
+    @property
+    def PARKED_STATIONARY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("PARKED_STATIONARY"))
+    
+    
+
+
+class RoadVisibilityConditionAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.enum("RoadVisibilityCondition")
+        self._values: typing.Set[str] = set([  "CLEAR_GOOD_VISIBILITY",  "LIGHT_RAIN_OR_OVERCAST",  "HEAVY_RAIN_OR_SPRAY",  "FOG_OR_FALLING_SNOW_UNDER_100M",  "NIGHT_STREET_LIT",  "NIGHT_UNLIT",  ])
+        self._vals = RoadVisibilityConditionValues(self._bldr, self._values)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def values(self) -> "RoadVisibilityConditionValues":
+        return self._vals
+
+
+class RoadVisibilityConditionViewer(RoadVisibilityConditionAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_values(self) -> typing.List[typing.Tuple[str, type_builder.EnumValueViewer]]:
+        return [(name, type_builder.EnumValueViewer(self._bldr.value(name))) for name in self._values]
+    
+
+class RoadVisibilityConditionValues:
+    def __init__(self, enum_bldr: baml_py.EnumBuilder, values: typing.Set[str]):
+        self.__bldr = enum_bldr
+        self.__values = values # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def CLEAR_GOOD_VISIBILITY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("CLEAR_GOOD_VISIBILITY"))
+    
+    @property
+    def LIGHT_RAIN_OR_OVERCAST(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("LIGHT_RAIN_OR_OVERCAST"))
+    
+    @property
+    def HEAVY_RAIN_OR_SPRAY(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("HEAVY_RAIN_OR_SPRAY"))
+    
+    @property
+    def FOG_OR_FALLING_SNOW_UNDER_100M(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("FOG_OR_FALLING_SNOW_UNDER_100M"))
+    
+    @property
+    def NIGHT_STREET_LIT(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("NIGHT_STREET_LIT"))
+    
+    @property
+    def NIGHT_UNLIT(self) -> type_builder.EnumValueViewer:
+        return type_builder.EnumValueViewer(self.__bldr.value("NIGHT_UNLIT"))
+    
+    
+
+
 class RubricStyleAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -28668,7 +29126,7 @@ class WotPowerSystemValues:
 
 
 # #########################################################################
-# Generated classes 827
+# Generated classes 833
 # #########################################################################
 
 class ALevelAreaTopicAst:
@@ -50474,6 +50932,57 @@ class HHTTranscriptionProperties:
     
 
 
+class HMGCCVehiclePartObservationAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("HMGCCVehiclePartObservation")
+        self._properties: typing.Set[str] = set([  "part_category",  "observation_detail",  "anomaly_or_modification_flag",  "confidence",  ])
+        self._props = HMGCCVehiclePartObservationProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "HMGCCVehiclePartObservationProperties":
+        return self._props
+
+
+class HMGCCVehiclePartObservationViewer(HMGCCVehiclePartObservationAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class HMGCCVehiclePartObservationProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def part_category(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("part_category"))
+    
+    @property
+    def observation_detail(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("observation_detail"))
+    
+    @property
+    def anomaly_or_modification_flag(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("anomaly_or_modification_flag"))
+    
+    @property
+    def confidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("confidence"))
+    
+    
+
+
 class HadesBoonAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -60762,6 +61271,77 @@ class MotifOccurrenceProperties:
     
 
 
+class MultiFrameLightingAndMotionAssessmentAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("MultiFrameLightingAndMotionAssessment")
+        self._properties: typing.Set[str] = set([  "burst_id",  "same_primary_vehicle_tracked",  "best_resolved_plate_normalized",  "best_plate_confidence",  "motion_pattern",  "constant_brake_lights_while_moving",  "flashing_fog_or_headlights_detected",  "temporal_evidence_summary",  "analyst_review_required",  ])
+        self._props = MultiFrameLightingAndMotionAssessmentProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "MultiFrameLightingAndMotionAssessmentProperties":
+        return self._props
+
+
+class MultiFrameLightingAndMotionAssessmentViewer(MultiFrameLightingAndMotionAssessmentAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class MultiFrameLightingAndMotionAssessmentProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def burst_id(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("burst_id"))
+    
+    @property
+    def same_primary_vehicle_tracked(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("same_primary_vehicle_tracked"))
+    
+    @property
+    def best_resolved_plate_normalized(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("best_resolved_plate_normalized"))
+    
+    @property
+    def best_plate_confidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("best_plate_confidence"))
+    
+    @property
+    def motion_pattern(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("motion_pattern"))
+    
+    @property
+    def constant_brake_lights_while_moving(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("constant_brake_lights_while_moving"))
+    
+    @property
+    def flashing_fog_or_headlights_detected(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("flashing_fog_or_headlights_detected"))
+    
+    @property
+    def temporal_evidence_summary(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("temporal_evidence_summary"))
+    
+    @property
+    def analyst_review_required(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("analyst_review_required"))
+    
+    
+
+
 class MusicMarkingSchemeAst:
     def __init__(self, tb: type_builder.TypeBuilder):
         _tb = tb._tb # type: ignore (we know how to use this private attribute)
@@ -62816,6 +63396,57 @@ class NonlinearSystemRecordProperties:
     @property
     def confidence(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("confidence"))
+    
+    
+
+
+class NormalizedBBoxAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("NormalizedBBox")
+        self._properties: typing.Set[str] = set([  "x_min",  "y_min",  "x_max",  "y_max",  ])
+        self._props = NormalizedBBoxProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "NormalizedBBoxProperties":
+        return self._props
+
+
+class NormalizedBBoxViewer(NormalizedBBoxAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class NormalizedBBoxProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def x_min(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("x_min"))
+    
+    @property
+    def y_min(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("y_min"))
+    
+    @property
+    def x_max(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("x_max"))
+    
+    @property
+    def y_max(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("y_max"))
     
     
 
@@ -66015,6 +66646,65 @@ class PhoneticFeatureProperties:
     @property
     def typical_of(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("typical_of"))
+    
+    
+
+
+class PhotoGateDecisionAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("PhotoGateDecision")
+        self._properties: typing.Set[str] = set([  "scene_category",  "contains_motor_vehicle",  "contains_license_plate_candidate",  "contains_illuminated_vehicle_lamps",  "confidence",  "brief_reason",  ])
+        self._props = PhotoGateDecisionProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "PhotoGateDecisionProperties":
+        return self._props
+
+
+class PhotoGateDecisionViewer(PhotoGateDecisionAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class PhotoGateDecisionProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def scene_category(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("scene_category"))
+    
+    @property
+    def contains_motor_vehicle(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("contains_motor_vehicle"))
+    
+    @property
+    def contains_license_plate_candidate(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("contains_license_plate_candidate"))
+    
+    @property
+    def contains_illuminated_vehicle_lamps(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("contains_illuminated_vehicle_lamps"))
+    
+    @property
+    def confidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("confidence"))
+    
+    @property
+    def brief_reason(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("brief_reason"))
     
     
 
@@ -70963,6 +71653,184 @@ class RetroGameplayPatternProperties:
     @property
     def stub(self) -> type_builder.ClassPropertyViewer:
         return type_builder.ClassPropertyViewer(self.__bldr.property("stub"))
+    
+    
+
+
+class RoadVehicleExtractionResultAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("RoadVehicleExtractionResult")
+        self._properties: typing.Set[str] = set([  "scene_category",  "visibility_condition",  "vehicles",  "requires_live_photo_mov_keyframes",  "statutory_contravention_suspected",  "osint_ceiling_enforced",  "analyst_review_required",  ])
+        self._props = RoadVehicleExtractionResultProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "RoadVehicleExtractionResultProperties":
+        return self._props
+
+
+class RoadVehicleExtractionResultViewer(RoadVehicleExtractionResultAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class RoadVehicleExtractionResultProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def scene_category(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("scene_category"))
+    
+    @property
+    def visibility_condition(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("visibility_condition"))
+    
+    @property
+    def vehicles(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("vehicles"))
+    
+    @property
+    def requires_live_photo_mov_keyframes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("requires_live_photo_mov_keyframes"))
+    
+    @property
+    def statutory_contravention_suspected(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("statutory_contravention_suspected"))
+    
+    @property
+    def osint_ceiling_enforced(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("osint_ceiling_enforced"))
+    
+    @property
+    def analyst_review_required(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("analyst_review_required"))
+    
+    
+
+
+class RoadVehicleObservationAst:
+    def __init__(self, tb: type_builder.TypeBuilder):
+        _tb = tb._tb # type: ignore (we know how to use this private attribute)
+        self._bldr = _tb.class_("RoadVehicleObservation")
+        self._properties: typing.Set[str] = set([  "vehicle_index",  "vehicle_class",  "orientation",  "make",  "model",  "colour_primary",  "vehicle_bbox",  "plate_bbox",  "plate_text_raw",  "plate_text_normalized",  "plate_format",  "plate_confidence",  "obfuscation_types",  "front_fog_lights_illuminated",  "rear_fog_light_illuminated",  "brake_lights_illuminated",  "dazzling_high_beam_or_lightbar",  "lighting_anomalies",  "hmgcc_part_observations",  "evidential_notes",  ])
+        self._props = RoadVehicleObservationProperties(self._bldr, self._properties)
+
+    def type(self) -> baml_py.FieldType:
+        return self._bldr.field()
+
+    @property
+    def props(self) -> "RoadVehicleObservationProperties":
+        return self._props
+
+
+class RoadVehicleObservationViewer(RoadVehicleObservationAst):
+    def __init__(self, tb: type_builder.TypeBuilder):
+        super().__init__(tb)
+
+    
+    def list_properties(self) -> typing.List[typing.Tuple[str, type_builder.ClassPropertyViewer]]:
+        return [(name, type_builder.ClassPropertyViewer(self._bldr.property(name))) for name in self._properties]
+    
+
+
+class RoadVehicleObservationProperties:
+    def __init__(self, bldr: baml_py.ClassBuilder, properties: typing.Set[str]):
+        self.__bldr = bldr
+        self.__properties = properties # type: ignore (we know how to use this private attribute) # noqa: F821
+
+    
+    
+    @property
+    def vehicle_index(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("vehicle_index"))
+    
+    @property
+    def vehicle_class(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("vehicle_class"))
+    
+    @property
+    def orientation(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("orientation"))
+    
+    @property
+    def make(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("make"))
+    
+    @property
+    def model(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("model"))
+    
+    @property
+    def colour_primary(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("colour_primary"))
+    
+    @property
+    def vehicle_bbox(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("vehicle_bbox"))
+    
+    @property
+    def plate_bbox(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("plate_bbox"))
+    
+    @property
+    def plate_text_raw(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("plate_text_raw"))
+    
+    @property
+    def plate_text_normalized(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("plate_text_normalized"))
+    
+    @property
+    def plate_format(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("plate_format"))
+    
+    @property
+    def plate_confidence(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("plate_confidence"))
+    
+    @property
+    def obfuscation_types(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("obfuscation_types"))
+    
+    @property
+    def front_fog_lights_illuminated(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("front_fog_lights_illuminated"))
+    
+    @property
+    def rear_fog_light_illuminated(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("rear_fog_light_illuminated"))
+    
+    @property
+    def brake_lights_illuminated(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("brake_lights_illuminated"))
+    
+    @property
+    def dazzling_high_beam_or_lightbar(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("dazzling_high_beam_or_lightbar"))
+    
+    @property
+    def lighting_anomalies(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("lighting_anomalies"))
+    
+    @property
+    def hmgcc_part_observations(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("hmgcc_part_observations"))
+    
+    @property
+    def evidential_notes(self) -> type_builder.ClassPropertyViewer:
+        return type_builder.ClassPropertyViewer(self.__bldr.property("evidential_notes"))
     
     
 

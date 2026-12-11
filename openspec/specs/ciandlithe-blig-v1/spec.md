@@ -38,6 +38,6 @@ The system SHALL provide the BLIG v1 graph that composes the BLIP v1 + BIPP v2 v
 
 ## Cross-references
 
-- [`../../../cianchosaint/openspec/specs/cianchosaint-bipp-v2/spec.md`](../../../cianchosaint/openspec/specs/cianchosaint-bipp-v2/spec.md) — the BIPP v2 vertical
-- [`../ciandlithe-pipeline/spec.md`](../../specs/ciandlithe-pipeline/spec.md) — the BLIP v1 pipeline
-- [`../../docs/case-study/composite-pilot.md`](../../docs/case-study/composite-pilot.md) — the canonical pilot narrative
+- [`../cianchosaint-bipp-v2/spec.md`](../cianchosaint-bipp-v2/spec.md) — the BIPP v2 vertical
+- [`../ciandlithe-pipeline/spec.md`](../ciandlithe-pipeline/spec.md) — the BLIP v1 pipeline
+- [`../../../sruth/ciandlithe/docs/case-study/composite-pilot.md`](../../../sruth/ciandlithe/docs/case-study/composite-pilot.md) — the canonical pilot narrative

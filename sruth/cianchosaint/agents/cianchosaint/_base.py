@@ -37,7 +37,6 @@ not on the allowlist.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +44,17 @@ import yaml
 
 from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
-from .security import ClearanceScope, normalize_clearance_scope, resolve_model_for_clearance
+from .security import (
+    ClearancePolicy,
+    ClearanceScope,
+    ClearanceViolationError,
+    clearance_satisfies,
+    get_clearance_policy,
+    make_agno_clearance_guard,
+    make_clearance_scoped_agno_agent,
+    normalize_clearance_scope,
+    resolve_model_for_clearance,
+)
 
 DEFAULT_MODEL = MODEL_REGISTRY.resolve("text_llm", "default")
 
@@ -155,6 +164,51 @@ class CianchosaintAgentBase:
         return resolve_model_for_clearance(
             self.clearance_scope,
             role=self.model_alias or "default",
+        )
+
+    @property
+    def allow_cloud_egress(self) -> bool:
+        """Return True iff this agent's clearance tier allows external cloud egress."""
+        return self.clearance_scope == ClearanceScope.PUBLIC
+
+    def get_clearance_policy(self) -> ClearancePolicy:
+        """Return the evaluated RBAC `ClearancePolicy` for this agent's scope."""
+        return get_clearance_policy(
+            self.clearance_scope,
+            role=self.model_alias or "default",
+        )
+
+    def validate_clearance(self, required_scope: ClearanceScope | str) -> None:
+        """Raise `ClearanceViolationError` if this agent lacks `required_scope`."""
+        if not clearance_satisfies(self.clearance_scope, required_scope):
+            req = normalize_clearance_scope(required_scope)
+            raise ClearanceViolationError(
+                f"{type(self).__name__} holds ClearanceScope.{self.clearance_scope.name}, "
+                f"which cannot access ClearanceScope.{req.name}."
+            )
+
+    def build_agno_clearance_guard(self) -> Any:
+        """Build an Agno 3.x `pre_hooks` clearance guardrail bound to this agent's scope."""
+        return make_agno_clearance_guard(self.clearance_scope)
+
+    def build_agno_agent(
+        self,
+        name: str,
+        *,
+        description: str = "",
+        instructions: list[str] | str | None = None,
+        tools: list[Any] | None = None,
+        **kwargs: Any,
+    ) -> Any:
+        """Construct an Agno 3.x Agent bound to this persona's RBAC clearance scope."""
+        return make_clearance_scoped_agno_agent(
+            name=name,
+            clearance_scope=self.clearance_scope,
+            role=self.model_alias or "default",
+            description=description,
+            instructions=instructions,
+            tools=tools,
+            **kwargs,
         )
 
 

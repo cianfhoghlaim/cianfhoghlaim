@@ -54,8 +54,8 @@ For prod, see `cloud/terraform/envs/{dev,prod}/` (12 Terraform modules per `clou
 ## Subagent dispatch map
 
 When the user asks a question that requires more than one skill
-load, dispatch to the appropriate subagent. The subagents are
-defined in `.opencode/agents/` and have their own tools.
+load, dispatch to the appropriate subagent or bounded flow under
+`gemini_hackathon/agents/` and root `agents/`.
 
 | Subagent | Dispatch keywords | Routes to |
 |----------|-------------------|-----------|

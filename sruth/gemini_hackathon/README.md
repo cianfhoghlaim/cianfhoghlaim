@@ -443,7 +443,7 @@ The dev demo runs against a 5-stack substrate on `bunchloch` (the M4 MacBook):
 
 | Stack | Port | Role in the demo | Source |
 |---|---|---|---|
-| **litellm** | 4000 | The 46-model OpenAI-compatible gateway (Kimi-K2.6 + GLM-5.1 + minimax-m3 + 22 local/unsloth/* GGUF routes + OpenCode Go fallback) | `bonneagar/stacks/litellm/` (cianfhoghlaim monorepo) |
+| **litellm** | 4000 | The unified OpenAI-compatible gateway (3-tier Google AI Studio Gemini → Vertex AI Gemini → Unsloth Studio Gemma 4 local GGUF routes) | `bonneagar/stacks/litellm/` (cianfhoghlaim monorepo) |
 | **langfuse** | 3001 | LLM observability — traces every `litellm` call into ClickHouse; the unified dashboard for cost + latency + prompt management | `bonneagar/stacks/langfuse/` |
 | **mlflow** | 5000 | Experiment tracking — the BAML extraction runs, the cross-jurisdiction equivalency sweeps, the Gemini-vs-Gemma4 harness | `bonneagar/stacks/mlflow/` |
 | **llama-swap** | 8080 | GGUF model swapper — 12 vision + text GGUFs (qwen3-vl-8b, gemma-4-26B-A4B, internvl3-8b, paddleocr-vl-1.6) for the Tier-2 Gemma 4 route | `bonneagar/stacks/llama-swap/` |

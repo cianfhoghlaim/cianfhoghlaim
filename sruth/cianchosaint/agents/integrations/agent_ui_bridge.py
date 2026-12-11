@@ -113,8 +113,17 @@ def _resolve_agent(agent: Any) -> Any:
             pkg = (__package__ or "sruth.cianchosaint.agents.integrations").rsplit(".", 1)[0] + ".cianchosaint"
             module_map = {
                 "ga_root_agent": ".ga_root_agent",
+                "ga_internal_root_agent": ".ga_root_agent",
                 "met_root_agent": ".met_root_agent",
+                "met_internal_root_agent": ".met_root_agent",
                 "psni_root_agent": ".psni_root_agent",
+                "psni_internal_root_agent": ".psni_root_agent",
+                "idf_root_agent": ".idf_root_agent",
+                "idf_restricted_root_agent": ".idf_root_agent",
+                "mod_root_agent": ".mod_root_agent",
+                "mod_restricted_root_agent": ".mod_root_agent",
+                "intel_root_agent": ".intel_root_agent",
+                "intel_internal_root_agent": ".intel_root_agent",
                 "ga_crime_statistics_agent": ".ga_specialists.crime_statistics_agent",
                 "ga_traffic_law_agent": ".ga_specialists.traffic_law_agent",
                 "ga_foia_requests_agent": ".ga_specialists.foia_requests_agent",

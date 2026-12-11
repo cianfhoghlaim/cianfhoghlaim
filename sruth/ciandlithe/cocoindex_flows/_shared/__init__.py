@@ -35,14 +35,15 @@ import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
 
 
 try:
-    from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
     import cocoindex as coco  # type: ignore[import-not-found]
+    from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
     from cocoindex.ops.sentence_transformers import (  # type: ignore[import-not-found]
         SentenceTransformerEmbedder,
     )
@@ -61,9 +62,10 @@ LANCE_DB = coco.ContextKey[Any]("lance_db", detect_change=True) if COCOINDEX_AVA
 RESOLVED_FILE_REGISTRY = coco.ContextKey[Any]("resolved_file_registry", detect_change=True) if COCOINDEX_AVAILABLE else "resolved_file_registry"
 
 
-# The canonical BAAI/bge-m3 1024-d embedder (per the cianfhoghlaim convention;
-# multilingual, supports English + Irish + Scots + Welsh + French).
-DEFAULT_EMBED_MODEL = "BAAI/bge-m3"
+# The canonical google/embeddinggemma-2 768-d Matryoshka embedder (per the
+# cianfhoghlaim substrate convention; supports English + Irish + Scots + Welsh + French).
+DEFAULT_EMBED_MODEL = os.environ.get("CIANDLITHE_EMBED_MODEL", "google/embeddinggemma-2")
+DEFAULT_EMBED_DIM = int(os.environ.get("CIANDLITHE_EMBED_DIM", "768"))
 
 
 # Where the LanceDB store sits on disk (per-flow; defaults to a project-local
@@ -75,9 +77,9 @@ DEFAULT_LANCE_DIR = os.environ.get("CIANDLITHE_LANCE_DIR", "./.lance")
 async def shared_lifespan(builder: Any) -> AsyncIterator[None]:
     """R1 contract: the canonical CocoIndex lifespan.
 
-    Provides the shared embedder (BGE-M3 1024-d) + the LanceDB connection.
-    Per-flow callers receive these via `coco.use_context(EMBEDDER)` /
-    `coco.use_context(LANCE_DB)`.
+    Provides the shared embedder (google/embeddinggemma-2 768-d) + the LanceDB
+    connection. Per-flow callers receive these via ``coco.use_context(EMBEDDER)``
+    / ``coco.use_context(LANCE_DB)``.
 
     If CocoIndex is not installed, the yield still proceeds (the per-flow
     code paths that do not touch CocoIndex continue to work; the flows that
@@ -90,12 +92,13 @@ async def shared_lifespan(builder: Any) -> AsyncIterator[None]:
         return
 
     # The local embedder (instantiated once, shared across flows)
-    embedder = SentenceTransformerEmbedder(model=DEFAULT_EMBED_MODEL)
+    embedder = SentenceTransformerEmbedder(model_name_or_path=DEFAULT_EMBED_MODEL)
     builder.provide(EMBEDDER, embedder)
 
     # The local LanceDB connection (instantiated once, shared across flows)
     import lancedb  # the second time
-    os.makedirs(DEFAULT_LANCE_DIR, exist_ok=True)
+
+    Path(DEFAULT_LANCE_DIR).mkdir(parents=True, exist_ok=True)
     lancedb_conn = await lancedb.connect_async(f"{DEFAULT_LANCE_DIR}/ciandlithe.lance")
     builder.provide(LANCE_DB, lancedb_conn)
 
@@ -104,6 +107,7 @@ async def shared_lifespan(builder: Any) -> AsyncIterator[None]:
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
+    "DEFAULT_EMBED_DIM",
     "DEFAULT_EMBED_MODEL",
     "DEFAULT_LANCE_DIR",
     "EMBEDDER",

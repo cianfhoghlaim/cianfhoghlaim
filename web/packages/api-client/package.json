@@ -28,7 +28,7 @@
     "typescript": "^5.8.3"
   },
   "peerDependencies": {
-    "convex": "^1.19.0",
+    "convex": "^1.40.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   }

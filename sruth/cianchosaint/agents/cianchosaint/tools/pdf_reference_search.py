@@ -44,6 +44,8 @@ from typing import Any
 
 from google.adk.tools import FunctionTool
 
+from ..security import ClearanceScope, require_clearance_scope
+
 logger = logging.getLogger(__name__)
 
 # -----------------------------------------------------------------------------
@@ -143,6 +145,7 @@ def _score_keyword_match(text: str, query: str) -> list[str]:
 # -----------------------------------------------------------------------------
 # Public FunctionTool
 # -----------------------------------------------------------------------------
+@require_clearance_scope(ClearanceScope.INTERNAL)
 async def pdf_reference_search(
     query: str,
     max_results: int = 10,
@@ -211,6 +214,7 @@ async def pdf_reference_search(
 
 
 pdf_reference_search_tool = FunctionTool(func=pdf_reference_search)
+pdf_reference_search_tool.__required_clearance_scope__ = ClearanceScope.INTERNAL  # type: ignore[attr-defined]
 
 
 __all__ = [

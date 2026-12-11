@@ -134,18 +134,34 @@ def test_factory_specialists_have_resolved_tools() -> None:
 
 
 def test_factory_makes_agent_with_model_resolution() -> None:
-    """The factory resolves the model_alias via model_for()."""
+    """The factory resolves the model_alias via model_for() and enforces ClearanceScope."""
     from agents.cianchosaint._factory import make_cianchosaint_agent
+    from agents.cianchosaint.security import ClearanceScope
+    from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
-    agent = make_cianchosaint_agent(
+    public_agent = make_cianchosaint_agent(
         name="test_agent",
         description="Test agent for factory model resolution.",
         instruction="You are a test agent.",
-        model_alias="minimax",
+        model_alias="default",
+        clearance_scope=ClearanceScope.PUBLIC,
     )
-    # Default model_alias is "minimax" → resolved to "minimax-m3"
-    assert agent.model == "minimax-m3", f"Expected minimax-m3, got {agent.model}"
-    print(f"  ✓ model_alias=minimax resolved to model={agent.model}")
+    expected_public = MODEL_REGISTRY.resolve("text_llm", "default")
+    assert public_agent.model == expected_public, (
+        f"Expected {expected_public}, got {public_agent.model}"
+    )
+
+    internal_agent = make_cianchosaint_agent(
+        name="test_internal_agent",
+        description="Test agent for internal Gemma 4 routing.",
+        instruction="You are a local internal test agent.",
+        clearance_scope=ClearanceScope.INTERNAL,
+    )
+    expected_local = MODEL_REGISTRY.resolve("text_llm", "fallback")
+    assert internal_agent.model == expected_local, (
+        f"Expected {expected_local}, got {internal_agent.model}"
+    )
+    print(f"  ✓ model resolution: public={public_agent.model}, internal={internal_agent.model}")
 
 
 def test_factory_makes_agent_with_output_key() -> None:

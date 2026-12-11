@@ -37,19 +37,7 @@ import dlt
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
-
-from dlt_sources.common.site_crawler import crawl_site
-
-def _crawl_source(*args, **kwargs):
-    # The legacy _crawl_source took (source_name, base_url, ...) — source_name
-    # was used only for logging in the legacy helper. The new crawl_site
-    # primitive has no source_name, so we drop it if present.
-    if args and isinstance(args[0], str) and args[0] == kwargs.get("source_name"):
-        args = args[1:]
-    kwargs.pop("source_name", None)
-    for page in crawl_site(*args, **kwargs):
-        yield page.to_dict()
+from ._crawl import _crawl_source
 
 DOJ_URLS = {
     "department": "https://www.gov.ie/en/organisation/department-of-justice/",

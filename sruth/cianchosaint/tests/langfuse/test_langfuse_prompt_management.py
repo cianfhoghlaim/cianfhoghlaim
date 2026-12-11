@@ -118,24 +118,24 @@ class TestCanonicalPromptsRegistry:
         assert meta["baml_function"] == "ExtractISCReport"
 
     def test_extract_composite_pilot_dossier_registered(self) -> None:
-        # The ciandlithe composite pilot is included for the BIPP v2 mirror.
-        # This is a cross-repo entry — its BAML file lives in the
-        # `ciandlithe` sister repo, NOT in this `cianchosaint` checkout.
+        # The composite pilot dossier lives in the shared cross-sruth BAML contract
+        # linking BIPP v2 political accountability and BLIG v1 civil/statutory nodes.
         assert "extract_composite_pilot_dossier" in sync_mod.CANONICAL_PROMPTS
         meta = sync_mod.CANONICAL_PROMPTS["extract_composite_pilot_dossier"]
-        assert meta["file"].startswith("baml_src/ciandlithe/")
+        assert meta["file"] == "baml_src/sruth/_shared_sruth_types.baml"
+        assert meta["baml_function"] == "ExtractCompositePilotDossier"
+        shared_baml = sync_mod.resolve_baml_file_path(meta["file"])
+        assert shared_baml.is_file(), f"Shared BAML contract missing at {shared_baml}"
+        prompt_text = sync_mod.extract_baml_prompt_text(shared_baml, meta["baml_function"])
+        assert prompt_text is not None
+        assert "CompositePilotDossier" in prompt_text
 
     def test_local_files_exist_on_disk(self) -> None:
-        # Every LOCAL canonical prompt (excluding the cross-repo
-        # ciandlithe composite pilot) must point at a real .baml file
-        # on disk. The cross-repo entry is intentionally skipped —
-        # it is a `ciandlithe` sister-repo concern, validated in its
-        # own smoke suite.
+        # Every canonical prompt must resolve to an existing .baml file under
+        # sruth/cianchosaint or baml_src/sruth/.
         missing = []
         for prompt_name, meta in sync_mod.CANONICAL_PROMPTS.items():
-            if meta["file"].startswith("baml_src/ciandlithe/"):
-                continue  # cross-repo, validated separately
-            file_path = REPO_ROOT / meta["file"]
+            file_path = sync_mod.resolve_baml_file_path(meta["file"])
             if not file_path.is_file():
                 missing.append(f"{prompt_name}: {file_path}")
         assert missing == [], f"missing canonical prompt files: {missing}"

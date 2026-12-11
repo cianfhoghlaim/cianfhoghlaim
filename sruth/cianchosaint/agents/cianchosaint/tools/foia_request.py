@@ -12,9 +12,16 @@ Information Act 2000) and ROI (Freedom of Information Act
 2014) public bodies.
 """
 
-from google.adk.tools import FunctionTool
+from ..security import require_hitl_confirmation, wrap_adk_hitl_tool
 
 
+@require_hitl_confirmation(
+    action_label="Draft Statutory FOIA Request",
+    reason=(
+        "Drafts a statutory Freedom of Information request (UK FOIA 2000 / ROI FOI Act 2014). "
+        "Requires explicit operator confirmation before generating correspondence."
+    ),
+)
 async def foia_request(
     public_body: str,
     jurisdiction: str,
@@ -75,7 +82,7 @@ async def foia_request(
     return letter
 
 
-foia_request_tool = FunctionTool(func=foia_request)
+foia_request_tool = wrap_adk_hitl_tool(foia_request)
 
 
 __all__ = ["foia_request", "foia_request_tool"]

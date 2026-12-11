@@ -35,7 +35,12 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from google.adk.tools import FunctionTool
+from ..security import (
+    ClearanceScope,
+    require_clearance_scope,
+    require_hitl_confirmation,
+    wrap_adk_hitl_tool,
+)
 
 CYBERCHEF_BASE_URL: str = os.environ.get(
     "CYBERCHEF_BASE_URL", "http://localhost:8080"
@@ -76,6 +81,14 @@ VALID_OPERATIONS: frozenset[str] = frozenset(
 MAX_INPUT_BYTES: int = 1_048_576
 
 
+@require_clearance_scope(ClearanceScope.INTERNAL)
+@require_hitl_confirmation(
+    action_label="Execute GCHQ CyberChef Recipe",
+    reason=(
+        "Executes a local GCHQ CyberChef transformation recipe under internal zero-egress "
+        "clearance. Requires explicit operator confirmation."
+    ),
+)
 async def cyberchef_execute(
     operations: list[str],
     input_text: str,
@@ -183,7 +196,10 @@ async def cyberchef_execute(
     }
 
 
-cyberchef_execute_tool = FunctionTool(func=cyberchef_execute)
+cyberchef_execute_tool = wrap_adk_hitl_tool(
+    cyberchef_execute,
+    clearance_scope=ClearanceScope.INTERNAL,
+)
 
 
 __all__ = [

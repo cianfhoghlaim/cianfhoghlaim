@@ -26,6 +26,43 @@ This ``__init__.py`` is the canonical 1-line re-export of the
 """
 from __future__ import annotations
 
-from dlt_sources.law.ireland._factory import ireland_law_source
+from ._factory import IrelandLawJurisdictionPipeline, ireland_law_source
+from .sources import (
+    ALL_IRELAND_LAW_SOURCES,
+    IRELAND_LAW_SOURCE_FACTORIES,
+    OPERATIONAL_SOURCE_NAMES,
+    STATUTORY_SOURCE_NAMES,
+    citizensinformation_law_source,
+    courts_ie_law_source,
+    doj_law_source,
+    enforce_osint_ceiling,
+    gov_ie_law_source,
+    injuries_ie_law_source,
+    ireland_all_law_source,
+    ireland_operational_law_source,
+    ireland_statutory_law_source,
+    irish_statute_book_law_source,
+    lawreform_law_source,
+    workplace_relations_law_source,
+)
 
-__all__ = ["ireland_law_source"]
+__all__ = [
+    "ALL_IRELAND_LAW_SOURCES",
+    "IRELAND_LAW_SOURCE_FACTORIES",
+    "IrelandLawJurisdictionPipeline",
+    "OPERATIONAL_SOURCE_NAMES",
+    "STATUTORY_SOURCE_NAMES",
+    "citizensinformation_law_source",
+    "courts_ie_law_source",
+    "doj_law_source",
+    "enforce_osint_ceiling",
+    "gov_ie_law_source",
+    "injuries_ie_law_source",
+    "ireland_all_law_source",
+    "ireland_law_source",
+    "ireland_operational_law_source",
+    "ireland_statutory_law_source",
+    "irish_statute_book_law_source",
+    "lawreform_law_source",
+    "workplace_relations_law_source",
+]

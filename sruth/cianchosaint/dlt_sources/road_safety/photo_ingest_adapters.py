@@ -135,7 +135,7 @@ def _normalize_timestamp(raw_val: Any, fallback_mtime: float) -> tuple[str, floa
         txt = raw_val.strip()
         for fmt in ("%Y:%m:%d %H:%M:%S.%f", "%Y:%m:%d %H:%M:%S", "%Y-%m-%d %H:%M:%S %z"):
             try:
-                parsed = dt.datetime.strptime(txt, fmt)
+                parsed = dt.datetime.strptime(txt, fmt)  # noqa: DTZ007
                 aware = parsed.astimezone(dt.UTC) if parsed.tzinfo else parsed.replace(tzinfo=dt.UTC)
                 return aware.isoformat(), aware.timestamp(), ("." in txt)
             except ValueError:
@@ -476,8 +476,9 @@ class GoogleDriveFolderAdapter:
 
         gdrive_bin = shutil.which("gdrive")
         if gdrive_bin is None:
+            msg = f"Google Drive target {self.target!r} is not a local mount and `gdrive` CLI is not on PATH."
             raise FileNotFoundError(
-                f"Google Drive target {self.target!r} is not a local mount and `gdrive` CLI is not on PATH."
+                msg
             )
 
         self.staging_dir.mkdir(parents=True, exist_ok=True)

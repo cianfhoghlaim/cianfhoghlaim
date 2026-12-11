@@ -12,9 +12,16 @@ Does NOT submit — the citizen reviews and submits at garda.ie
 themselves.
 """
 
-from google.adk.tools import FunctionTool
+from ..security import require_hitl_confirmation, wrap_adk_hitl_tool
 
 
+@require_hitl_confirmation(
+    action_label="Draft An Garda Síochána Non-Emergency Report",
+    reason=(
+        "Drafts a non-emergency An Garda Síochána report payload for human review. "
+        "Requires explicit operator confirmation and never auto-submits externally."
+    ),
+)
 async def garda_form_fill(
     location: str,
     time: str,
@@ -66,7 +73,7 @@ async def garda_form_fill(
     return form
 
 
-garda_form_fill_tool = FunctionTool(func=garda_form_fill)
+garda_form_fill_tool = wrap_adk_hitl_tool(garda_form_fill)
 
 
 __all__ = ["garda_form_fill", "garda_form_fill_tool"]

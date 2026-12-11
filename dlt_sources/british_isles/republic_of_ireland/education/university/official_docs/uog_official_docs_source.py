@@ -31,7 +31,6 @@ import structlog
 
 from dlt_sources.lakehouse.destinations import (
     DESTINATION_CHOICES,
-    DestinationChoice,
     get_destination,
 )
 
@@ -208,7 +207,7 @@ def exam_board_minutes():
 
 @dlt.source(name="uog_official_docs")
 def uog_official_docs_source(
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ):
     """DLT source for UoG official documents (public side).
 
@@ -230,6 +229,35 @@ def uog_official_docs_source(
         academic_register,
         exam_board_minutes,
     )
+
+
+def create_uog_official_docs_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_official_docs",
+    pipeline_name: str = "uog_official_docs_pipeline",
+) -> dlt.Pipeline:
+    """Resolve ``destination`` via ``get_destination`` and return a bound ``dlt.Pipeline``."""
+    resolved_dest = _resolve_dlt_target(destination)
+    return dlt.pipeline(
+        pipeline_name=pipeline_name,
+        destination=resolved_dest,
+        dataset_name=dataset_name,
+    )
+
+
+def run_uog_official_docs_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_official_docs",
+    pipeline_name: str = "uog_official_docs_pipeline",
+) -> tuple[dlt.Pipeline, Any]:
+    """Bind ``dlt.pipeline(..., destination=resolved_dest)`` and run ``uog_official_docs_source``."""
+    pipeline = create_uog_official_docs_pipeline(
+        destination=destination,
+        dataset_name=dataset_name,
+        pipeline_name=pipeline_name,
+    )
+    load_info = pipeline.run(uog_official_docs_source(destination=destination))
+    return pipeline, load_info
 
 
 # --------------------------------------------------------------------------- #
@@ -345,9 +373,11 @@ def _recent_minutes_dates() -> list[str]:
 __all__ = [
     "UOG_OFFICIAL_HOMEPAGES",
     "academic_register",
+    "create_uog_official_docs_pipeline",
     "exam_board_minutes",
     "key_pages",
     "official_documents",
+    "run_uog_official_docs_pipeline",
     "uog_official_docs_source",
     "url_discovery_log",
 ]

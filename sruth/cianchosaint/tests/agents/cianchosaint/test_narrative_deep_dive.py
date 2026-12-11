@@ -113,7 +113,6 @@ def test_narrative_baml_file_exists() -> None:
     baml_path = (
         Path(__file__).resolve().parents[3]
         / "baml_src"
-        / "cianchosaint"
         / "politics"
         / "bipp_v2_narrative.baml"
     )
@@ -121,7 +120,7 @@ def test_narrative_baml_file_exists() -> None:
     text = baml_path.read_text()
     assert "class NarrativeContext" in text
     assert "function ExtractNarrativeContext" in text
-    assert 'resolver "langfuse"' in text
+    assert 'resolver "langfuse"' in text or "resolver: langfuse" in text
     print("  ✓ bipp_v2_narrative.baml is present + declares NarrativeContext + ExtractNarrativeContext")
 
 

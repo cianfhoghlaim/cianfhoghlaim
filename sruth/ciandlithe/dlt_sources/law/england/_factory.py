@@ -22,13 +22,12 @@ from __future__ import annotations
 from typing import ClassVar
 
 import dlt
-import dlt_sources
 
-from dlt_sources._cross.jurisdiction_pipeline_base import (
+from ..._cross.jurisdiction_pipeline_base import (
     JurisdictionPipelineBase,
     get_dlt_destination,
 )
-from dlt_sources.law.england.schema import (
+from .schema import (
     BritishIslesLegislationRow,
     legislation_rows,
 )

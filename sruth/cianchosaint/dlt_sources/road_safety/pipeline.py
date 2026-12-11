@@ -35,7 +35,6 @@ from typing import Any
 
 import dlt
 import httpx
-
 from cianfhoghlaim.model_registry import MODEL_REGISTRY
 from sruth.cianchosaint.agents.cianchosaint.security import (
     ClearanceScope,
@@ -288,8 +287,9 @@ def _try_vlm_endpoint_extract(
     unsloth_url = os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
     if clearance in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED):
         if not is_local_unsloth_endpoint(unsloth_url):
+            msg = f"ClearanceScope.{clearance.value} forbids non-local VLM endpoint: {unsloth_url!r}"
             raise ClearanceViolationError(
-                f"ClearanceScope.{clearance.value} forbids non-local VLM endpoint: {unsloth_url!r}"
+                msg
             )
         target_url = f"{unsloth_url.rstrip('/')}/chat/completions"
         api_key = os.getenv("UNSLOTH_API_KEY", "unsloth")
@@ -383,8 +383,9 @@ def run_road_safety_extraction(
     if resolved_clearance in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED):
         unsloth_url = os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
         if not is_local_unsloth_endpoint(unsloth_url):
+            msg = f"ClearanceScope.{resolved_clearance.value} prohibits external cloud UNSLOTH_BASE_URL={unsloth_url!r}"
             raise ClearanceViolationError(
-                f"ClearanceScope.{resolved_clearance.value} prohibits external cloud UNSLOTH_BASE_URL={unsloth_url!r}"
+                msg
             )
 
     adapter = (
@@ -733,7 +734,12 @@ def persist_road_artifacts_via_dlt(
     vault_dir.mkdir(parents=True, exist_ok=True)
     db_path = vault_dir / "cianchosaint_road_lakehouse.duckdb"
 
-    @dlt.resource(name="road_media_manifest", write_disposition="merge", primary_key="media_id")
+    @dlt.resource(
+        name="road_media_manifest",
+        write_disposition="merge",
+        primary_key="media_id",
+        columns={"companion_aae_uri": {"data_type": "text"}, "companion_mov_uri": {"data_type": "text"}},
+    )
     def _res_manifest():
         yield from artifacts.manifest_rows
 
@@ -741,6 +747,13 @@ def persist_road_artifacts_via_dlt(
         name="road_vehicle_observations",
         write_disposition="merge",
         primary_key="observation_id",
+        columns={
+            "vehicle_make": {"data_type": "text"},
+            "vehicle_model": {"data_type": "text"},
+            "plate_text_raw": {"data_type": "text"},
+            "plate_text_normalized": {"data_type": "text"},
+            "companion_mov_uri": {"data_type": "text"},
+        },
     )
     def _res_observations():
         yield from artifacts.observation_rows
@@ -765,6 +778,11 @@ def persist_road_artifacts_via_dlt(
         name="hmgcc_vehicle_dataset_records",
         write_disposition="merge",
         primary_key="sample_id",
+        columns={
+            "vehicle_make": {"data_type": "text"},
+            "vehicle_model": {"data_type": "text"},
+            "companion_mov_uri": {"data_type": "text"},
+        },
     )
     def _res_hmgcc():
         yield from artifacts.hmgcc_dataset_rows

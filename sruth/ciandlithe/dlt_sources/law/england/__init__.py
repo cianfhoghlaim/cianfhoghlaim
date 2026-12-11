@@ -23,6 +23,6 @@ of the moved legislation crawler.
 """
 from __future__ import annotations
 
-from dlt_sources.law.england._factory import england_law_source
+from ._factory import england_law_source
 
 __all__ = ["england_law_source"]

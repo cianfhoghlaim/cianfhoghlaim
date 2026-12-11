@@ -31,14 +31,14 @@ from __future__ import annotations
 import os
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.lakehouse.destinations import get_destination
 
 logger = structlog.get_logger(__name__)
 
@@ -113,7 +113,7 @@ class UniversityPersonalArchiveConfig(BaseModel):
         ),
         description="Glob pattern that matches the lecture-notes directory.",
     )
-    ducklake_destination: DestinationChoice = Field(
+    ducklake_destination: Literal["local", "motherduck", "bonneagar"] = Field(
         default_factory=lambda: os.environ.get("DUCKLAKE_DESTINATION", "local"),  # type: ignore[return-value]
         description="One of 'local', 'motherduck', 'bonneagar'.",
     )
@@ -129,12 +129,12 @@ def personal_archive_source(
     university_config: UniversityPersonalArchiveConfig | None = None,
     student_id: str | None = None,
     *,
-    destination: DestinationChoice | None = None,
+    destination: Literal["local", "motherduck", "bonneagar"] | None = None,
 ) -> Any:
     """Build a DLT source for the given university personal-archive config."""
     if university_config is None:
         university_config = UniversityPersonalArchiveConfig()
-    effective_destination: DestinationChoice = (
+    effective_destination: Literal["local", "motherduck", "bonneagar"] = (
         destination or university_config.ducklake_destination
     )
     get_destination(effective_destination)
@@ -189,7 +189,7 @@ def personal_archive_source(
 
 
 def uog_personal_archive_case_study(
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ) -> Any:
     """The canonical UoG case-study config (the pre-baked default)."""
     return personal_archive_source(
@@ -198,8 +198,52 @@ def uog_personal_archive_case_study(
     )
 
 
+def create_uog_personal_archive_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_personal_archive",
+    pipeline_name: str = "uog_personal_archive_pipeline",
+) -> dlt.Pipeline:
+    """Resolve ``destination`` via ``get_destination`` and return a bound ``dlt.Pipeline``."""
+    resolved_dest = get_destination(destination)
+    return dlt.pipeline(
+        pipeline_name=pipeline_name,
+        destination=resolved_dest,
+        dataset_name=dataset_name,
+    )
+
+
+def run_uog_personal_archive_pipeline(
+    university_config: UniversityPersonalArchiveConfig | None = None,
+    student_id: str | None = None,
+    *,
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_personal_archive",
+    pipeline_name: str = "uog_personal_archive_pipeline",
+) -> tuple[dlt.Pipeline, Any]:
+    """Bind ``dlt.pipeline(..., destination=resolved_dest)`` and run ``personal_archive_source``."""
+    effective_destination = (
+        destination
+        if university_config is None
+        else (destination or university_config.ducklake_destination)
+    )
+    pipeline = create_uog_personal_archive_pipeline(
+        destination=effective_destination,
+        dataset_name=dataset_name,
+        pipeline_name=pipeline_name,
+    )
+    source = personal_archive_source(
+        university_config=university_config,
+        student_id=student_id,
+        destination=effective_destination,
+    )
+    load_info = pipeline.run(source)
+    return pipeline, load_info
+
+
 __all__ = [
     "UniversityPersonalArchiveConfig",
+    "create_uog_personal_archive_pipeline",
     "personal_archive_source",
+    "run_uog_personal_archive_pipeline",
     "uog_personal_archive_case_study",
 ]

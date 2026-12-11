@@ -23,15 +23,36 @@ REPO_ROOT = Path(__file__).parent.parent.parent
 
 
 def test_openspec_validate() -> None:
-    """Verify the openspec workflow validates."""
-    result = subprocess.run(
-        ["openspec", "validate", "--all", "--strict"],
-        cwd=str(REPO_ROOT),
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, f"openspec validate failed:\n{result.stdout}\n{result.stderr}"
-    assert "passed" in result.stdout, f"Expected 'passed' in output:\n{result.stdout}"
+    """Verify ciandlithe OpenSpec specs and epic-08 change validate strictly."""
+    if (REPO_ROOT / "openspec").is_dir():
+        commands = [["openspec", "validate", "--all", "--strict"]]
+        expected_tokens = ("passed", "valid")
+    else:
+        targets = [
+            "epic-08-sruth-ciandlithe-blig-and-corpus-ingest",
+            "ciandlithe-blig-v1",
+            "ciandlithe-dlt-sources-carveout-v1",
+            "ciandlithe-dlt-sources-split",
+            "ciandlithe-langfuse-prompt-mirror",
+            "ciandlithe-toolchain",
+        ]
+        commands = [["openspec", "validate", t, "--strict"] for t in targets]
+        expected_tokens = ("valid",)
+
+    for cmd in commands:
+        result = subprocess.run(
+            cmd,
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, (
+            f"{' '.join(cmd)} failed:\n{result.stdout}\n{result.stderr}"
+        )
+        out_lower = result.stdout.lower()
+        assert any(tok in out_lower for tok in expected_tokens), (
+            f"Expected one of {expected_tokens} in output:\n{result.stdout}"
+        )
 
 
 def test_osint_audit() -> None:

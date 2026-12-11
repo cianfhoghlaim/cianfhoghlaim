@@ -472,6 +472,20 @@ class BamlSyncClient:
                 "year_a": year_a,"year_b": year_b,"scheme_a": scheme_a,"scheme_b": scheme_b,"subject": subject,
             })
             return typing.cast(types.MarkingSchemeDiff, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    def CompareMultiFrameVehicleBurst(self, frames: typing.List[baml_py.Image],frame_timestamps_iso: typing.List[str],exif_focal_35mm: float,burst_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.MultiFrameLightingAndMotionAssessment:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            __stream__ = self.stream.CompareMultiFrameVehicleBurst(frames=frames,frame_timestamps_iso=frame_timestamps_iso,exif_focal_35mm=exif_focal_35mm,burst_id=burst_id,
+                baml_options=baml_options)
+            return __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="CompareMultiFrameVehicleBurst", args={
+                "frames": frames,"frame_timestamps_iso": frame_timestamps_iso,"exif_focal_35mm": exif_focal_35mm,"burst_id": burst_id,
+            })
+            return typing.cast(types.MultiFrameLightingAndMotionAssessment, __result__.cast_to(types, types, stream_types, False, __runtime__))
     def CompareNationStatistics(self, metric_name: str,category: types.MetricCategory,academic_year: str,statistics: typing.List["types.StatisticRecord"],
         baml_options: BamlCallOptions = {},
     ) -> types.NationComparison:
@@ -1718,6 +1732,20 @@ class BamlSyncClient:
                 "text": text,"language": language,
             })
             return typing.cast(types.LCSyllabus, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    def ExtractCompositePilotDossier(self, source_text: str,jurisdiction: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.CompositePilotDossier:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            __stream__ = self.stream.ExtractCompositePilotDossier(source_text=source_text,jurisdiction=jurisdiction,
+                baml_options=baml_options)
+            return __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="ExtractCompositePilotDossier", args={
+                "source_text": source_text,"jurisdiction": jurisdiction,
+            })
+            return typing.cast(types.CompositePilotDossier, __result__.cast_to(types, types, stream_types, False, __runtime__))
     def ExtractComputerScienceLearningGraph(self, pdf_text: str,year_level: types.UKNCCEYearLevel,source_pdf: str,
         baml_options: BamlCallOptions = {},
     ) -> types.LearningGraph:
@@ -4574,6 +4602,20 @@ class BamlSyncClient:
                 "publication_text": publication_text,
             })
             return typing.cast(types.ResearchGatePublication, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    def ExtractRoadVehicleIntelligence(self, img: baml_py.Image,exif_context: str,solar_phase: str,jurisdiction: str,emissive_lamp_metrics: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.RoadVehicleExtractionResult:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            __stream__ = self.stream.ExtractRoadVehicleIntelligence(img=img,exif_context=exif_context,solar_phase=solar_phase,jurisdiction=jurisdiction,emissive_lamp_metrics=emissive_lamp_metrics,
+                baml_options=baml_options)
+            return __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="ExtractRoadVehicleIntelligence", args={
+                "img": img,"exif_context": exif_context,"solar_phase": solar_phase,"jurisdiction": jurisdiction,"emissive_lamp_metrics": emissive_lamp_metrics,
+            })
+            return typing.cast(types.RoadVehicleExtractionResult, __result__.cast_to(types, types, stream_types, False, __runtime__))
     def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> types.RoiPoliticalAccountabilityDossier:
@@ -5624,6 +5666,20 @@ class BamlSyncClient:
                 "term": term,"duchas_search_results": duchas_search_results,
             })
             return typing.cast(types.TearmaFolkloreLink, __result__.cast_to(types, types, stream_types, False, __runtime__))
+    def GatePhotoForRoadIntelligence(self, img: baml_py.Image,exif_summary: str,
+        baml_options: BamlCallOptions = {},
+    ) -> types.PhotoGateDecision:
+        # Check if on_tick is provided
+        if 'on_tick' in baml_options:
+            __stream__ = self.stream.GatePhotoForRoadIntelligence(img=img,exif_summary=exif_summary,
+                baml_options=baml_options)
+            return __stream__.get_final_response()
+        else:
+            # Original non-streaming code
+            __result__ = self.__options.merge_options(baml_options).call_function_sync(function_name="GatePhotoForRoadIntelligence", args={
+                "img": img,"exif_summary": exif_summary,
+            })
+            return typing.cast(types.PhotoGateDecision, __result__.cast_to(types, types, stream_types, False, __runtime__))
     def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,
         baml_options: BamlCallOptions = {},
     ) -> types.AdaptiveAssessment:
@@ -7259,6 +7315,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.MarkingSchemeDiff, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def CompareMultiFrameVehicleBurst(self, frames: typing.List[baml_py.Image],frame_timestamps_iso: typing.List[str],exif_focal_35mm: float,burst_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlSyncStream[stream_types.MultiFrameLightingAndMotionAssessment, types.MultiFrameLightingAndMotionAssessment]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="CompareMultiFrameVehicleBurst", args={
+            "frames": frames,"frame_timestamps_iso": frame_timestamps_iso,"exif_focal_35mm": exif_focal_35mm,"burst_id": burst_id,
+        })
+        return baml_py.BamlSyncStream[stream_types.MultiFrameLightingAndMotionAssessment, types.MultiFrameLightingAndMotionAssessment](
+          __result__,
+          lambda x: typing.cast(stream_types.MultiFrameLightingAndMotionAssessment, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.MultiFrameLightingAndMotionAssessment, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def CompareNationStatistics(self, metric_name: str,category: types.MetricCategory,academic_year: str,statistics: typing.List["types.StatisticRecord"],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlSyncStream[stream_types.NationComparison, types.NationComparison]:
@@ -8325,6 +8393,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.LCSyllabus, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.LCSyllabus, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def ExtractCompositePilotDossier(self, source_text: str,jurisdiction: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlSyncStream[types.CompositePilotDossier, types.CompositePilotDossier]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="ExtractCompositePilotDossier", args={
+            "source_text": source_text,"jurisdiction": jurisdiction,
+        })
+        return baml_py.BamlSyncStream[types.CompositePilotDossier, types.CompositePilotDossier](
+          __result__,
+          lambda x: typing.cast(types.CompositePilotDossier, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.CompositePilotDossier, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def ExtractComputerScienceLearningGraph(self, pdf_text: str,year_level: types.UKNCCEYearLevel,source_pdf: str,
@@ -10775,6 +10855,18 @@ class BamlStreamClient:
           lambda x: typing.cast(types.ResearchGatePublication, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
+    def ExtractRoadVehicleIntelligence(self, img: baml_py.Image,exif_context: str,solar_phase: str,jurisdiction: str,emissive_lamp_metrics: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlSyncStream[stream_types.RoadVehicleExtractionResult, types.RoadVehicleExtractionResult]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="ExtractRoadVehicleIntelligence", args={
+            "img": img,"exif_context": exif_context,"solar_phase": solar_phase,"jurisdiction": jurisdiction,"emissive_lamp_metrics": emissive_lamp_metrics,
+        })
+        return baml_py.BamlSyncStream[stream_types.RoadVehicleExtractionResult, types.RoadVehicleExtractionResult](
+          __result__,
+          lambda x: typing.cast(stream_types.RoadVehicleExtractionResult, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.RoadVehicleExtractionResult, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
     def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.BamlSyncStream[types.RoiPoliticalAccountabilityDossier, types.RoiPoliticalAccountabilityDossier]:
@@ -11673,6 +11765,18 @@ class BamlStreamClient:
           __result__,
           lambda x: typing.cast(stream_types.TearmaFolkloreLink, x.cast_to(types, types, stream_types, True, __runtime__)),
           lambda x: typing.cast(types.TearmaFolkloreLink, x.cast_to(types, types, stream_types, False, __runtime__)),
+          __ctx__,
+        )
+    def GatePhotoForRoadIntelligence(self, img: baml_py.Image,exif_summary: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.BamlSyncStream[stream_types.PhotoGateDecision, types.PhotoGateDecision]:
+        __ctx__, __result__ = self.__options.merge_options(baml_options).create_sync_stream(function_name="GatePhotoForRoadIntelligence", args={
+            "img": img,"exif_summary": exif_summary,
+        })
+        return baml_py.BamlSyncStream[stream_types.PhotoGateDecision, types.PhotoGateDecision](
+          __result__,
+          lambda x: typing.cast(stream_types.PhotoGateDecision, x.cast_to(types, types, stream_types, True, __runtime__)),
+          lambda x: typing.cast(types.PhotoGateDecision, x.cast_to(types, types, stream_types, False, __runtime__)),
           __ctx__,
         )
     def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,
@@ -12988,6 +13092,13 @@ class BamlHttpRequestClient:
             "year_a": year_a,"year_b": year_b,"scheme_a": scheme_a,"scheme_b": scheme_b,"subject": subject,
         }, mode="request")
         return __result__
+    def CompareMultiFrameVehicleBurst(self, frames: typing.List[baml_py.Image],frame_timestamps_iso: typing.List[str],exif_focal_35mm: float,burst_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="CompareMultiFrameVehicleBurst", args={
+            "frames": frames,"frame_timestamps_iso": frame_timestamps_iso,"exif_focal_35mm": exif_focal_35mm,"burst_id": burst_id,
+        }, mode="request")
+        return __result__
     def CompareNationStatistics(self, metric_name: str,category: types.MetricCategory,academic_year: str,statistics: typing.List["types.StatisticRecord"],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -13609,6 +13720,13 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractCompSyllabus", args={
             "text": text,"language": language,
+        }, mode="request")
+        return __result__
+    def ExtractCompositePilotDossier(self, source_text: str,jurisdiction: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractCompositePilotDossier", args={
+            "source_text": source_text,"jurisdiction": jurisdiction,
         }, mode="request")
         return __result__
     def ExtractComputerScienceLearningGraph(self, pdf_text: str,year_level: types.UKNCCEYearLevel,source_pdf: str,
@@ -15039,6 +15157,13 @@ class BamlHttpRequestClient:
             "publication_text": publication_text,
         }, mode="request")
         return __result__
+    def ExtractRoadVehicleIntelligence(self, img: baml_py.Image,exif_context: str,solar_phase: str,jurisdiction: str,emissive_lamp_metrics: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractRoadVehicleIntelligence", args={
+            "img": img,"exif_context": exif_context,"solar_phase": solar_phase,"jurisdiction": jurisdiction,"emissive_lamp_metrics": emissive_lamp_metrics,
+        }, mode="request")
+        return __result__
     def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -15562,6 +15687,13 @@ class BamlHttpRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="FindFolkloreUsage", args={
             "term": term,"duchas_search_results": duchas_search_results,
+        }, mode="request")
+        return __result__
+    def GatePhotoForRoadIntelligence(self, img: baml_py.Image,exif_summary: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="GatePhotoForRoadIntelligence", args={
+            "img": img,"exif_summary": exif_summary,
         }, mode="request")
         return __result__
     def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,
@@ -16412,6 +16544,13 @@ class BamlHttpStreamRequestClient:
             "year_a": year_a,"year_b": year_b,"scheme_a": scheme_a,"scheme_b": scheme_b,"subject": subject,
         }, mode="stream")
         return __result__
+    def CompareMultiFrameVehicleBurst(self, frames: typing.List[baml_py.Image],frame_timestamps_iso: typing.List[str],exif_focal_35mm: float,burst_id: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="CompareMultiFrameVehicleBurst", args={
+            "frames": frames,"frame_timestamps_iso": frame_timestamps_iso,"exif_focal_35mm": exif_focal_35mm,"burst_id": burst_id,
+        }, mode="stream")
+        return __result__
     def CompareNationStatistics(self, metric_name: str,category: types.MetricCategory,academic_year: str,statistics: typing.List["types.StatisticRecord"],
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -17033,6 +17172,13 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractCompSyllabus", args={
             "text": text,"language": language,
+        }, mode="stream")
+        return __result__
+    def ExtractCompositePilotDossier(self, source_text: str,jurisdiction: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractCompositePilotDossier", args={
+            "source_text": source_text,"jurisdiction": jurisdiction,
         }, mode="stream")
         return __result__
     def ExtractComputerScienceLearningGraph(self, pdf_text: str,year_level: types.UKNCCEYearLevel,source_pdf: str,
@@ -18463,6 +18609,13 @@ class BamlHttpStreamRequestClient:
             "publication_text": publication_text,
         }, mode="stream")
         return __result__
+    def ExtractRoadVehicleIntelligence(self, img: baml_py.Image,exif_context: str,solar_phase: str,jurisdiction: str,emissive_lamp_metrics: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="ExtractRoadVehicleIntelligence", args={
+            "img": img,"exif_context": exif_context,"solar_phase": solar_phase,"jurisdiction": jurisdiction,"emissive_lamp_metrics": emissive_lamp_metrics,
+        }, mode="stream")
+        return __result__
     def ExtractRoiPoliticalAccountabilityDossier(self, input: str,target_entity: str,focus: str,
         baml_options: BamlCallOptions = {},
     ) -> baml_py.baml_py.HTTPRequest:
@@ -18986,6 +19139,13 @@ class BamlHttpStreamRequestClient:
     ) -> baml_py.baml_py.HTTPRequest:
         __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="FindFolkloreUsage", args={
             "term": term,"duchas_search_results": duchas_search_results,
+        }, mode="stream")
+        return __result__
+    def GatePhotoForRoadIntelligence(self, img: baml_py.Image,exif_summary: str,
+        baml_options: BamlCallOptions = {},
+    ) -> baml_py.baml_py.HTTPRequest:
+        __result__ = self.__options.merge_options(baml_options).create_http_request_sync(function_name="GatePhotoForRoadIntelligence", args={
+            "img": img,"exif_summary": exif_summary,
         }, mode="stream")
         return __result__
     def GenerateAdaptiveAssessment(self, player_profile: types.PlayerLanguageProfile,focus_areas: typing.List[types.SkillDomain],question_count: int,

@@ -4,9 +4,9 @@
 Per the openspec/changes/cianchosaint-langfuse-prompt-management-v1/
 specs/cianchosaint-langfuse-prompt-management/spec.md.
 
-Reads every canonical BAML prompt from `baml_src/cianchosaint/**/*.baml`
-+ the ciandlithe composite pilot BAML prompt, and bulk-pushes them
-to Langfuse as versioned prompts.
+Reads every canonical BAML prompt from `baml_src/sruth/cianchosaint/**/*.baml`
+and the shared cross-`sruth` contract at `baml_src/sruth/_shared_sruth_types.baml`,
+and bulk-pushes them to Langfuse as versioned prompts.
 
 Usage:
 
@@ -33,10 +33,29 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Add the project root to sys.path so we can import baml_src._shared.langfuse_client
+# Add the project and monorepo roots to sys.path so we can resolve shared BAML schemas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
+MONOREPO_ROOT = PROJECT_ROOT.parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
+
+
+def resolve_baml_file_path(rel_path: str) -> Path:
+    """Resolve a BAML file path against `sruth/cianchosaint/` or the monorepo root."""
+    candidates = [
+        PROJECT_ROOT / rel_path,
+        MONOREPO_ROOT / rel_path,
+    ]
+    if rel_path.startswith("baml_src/cianchosaint/"):
+        candidates.append(
+            MONOREPO_ROOT / rel_path.replace("baml_src/cianchosaint/", "baml_src/sruth/cianchosaint/", 1)
+        )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    if rel_path.startswith("baml_src/sruth/"):
+        return MONOREPO_ROOT / rel_path
+    return PROJECT_ROOT / rel_path
 
 logging.basicConfig(
     level=logging.INFO,
@@ -52,9 +71,9 @@ CANONICAL_PROMPTS: dict[str, dict[str, str]] = {
         "baml_function": "ExtractPoliticalPartyDossier",
         "description": "Extracts structured political-party dossier metadata (per cianchosaint-political-party-pipeline spec)",
     },
-    # --- cianchosaint/politics/reform_uk_pilot_extraction.baml ---
+    # --- baml_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.baml ---
     "extract_reform_uk_dossier": {
-        "file": "baml_src/cianchosaint/politics/reform_uk_pilot_extraction.baml",
+        "file": "baml_src/sruth/cianchosaint/politics/reform_uk_dossier_extraction.baml",
         "baml_function": "ExtractReformUkDossier",
         "description": "Extracts the Reform UK pilot investigation dossier (Q12 = B case study)",
     },
@@ -125,11 +144,11 @@ CANONICAL_PROMPTS: dict[str, dict[str, str]] = {
         "baml_function": "ExtractInvestigatoryPowersBillEvidence",
         "description": "Extracts Investigatory Powers Bill evidence submission metadata",
     },
-    # --- ciandlithe/case_studies/reform_civil_suit_dossier.baml ---
+    # --- baml_src/sruth/_shared_sruth_types.baml ---
     "extract_composite_pilot_dossier": {
-        "file": "baml_src/ciandlithe/case_studies/reform_civil_suit_dossier.baml",
+        "file": "baml_src/sruth/_shared_sruth_types.baml",
         "baml_function": "ExtractCompositePilotDossier",
-        "description": "Extracts the ciandlithe composite pilot dossier (7 pilot parties)",
+        "description": "Shared cross-sruth BIPP v2 / BLIG v1 composite pilot dossier contract",
     },
 }
 
@@ -298,7 +317,7 @@ def main() -> int:
         success_count = 0
         fail_count = 0
         for prompt_name, meta in CANONICAL_PROMPTS.items():
-            file_path = PROJECT_ROOT / meta["file"]
+            file_path = resolve_baml_file_path(meta["file"])
             prompt_text = extract_baml_prompt_text(file_path, meta["baml_function"])
             if prompt_text is None:
                 logger.warning(

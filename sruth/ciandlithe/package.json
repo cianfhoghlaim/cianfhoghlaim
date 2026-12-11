@@ -4,10 +4,6 @@
   "private": true,
   "description": "British Isles civil-litigation open-source OSINT data platform",
   "license": "BUSL-1.1",
-  "workspaces": [
-    "web/apps/*",
-    "web/packages/*"
-  ],
   "scripts": {
     "ci:openspec:validate-all": "openspec validate --all --strict",
     "ci:lint:license": "uv run python scripts/lint_license.py",

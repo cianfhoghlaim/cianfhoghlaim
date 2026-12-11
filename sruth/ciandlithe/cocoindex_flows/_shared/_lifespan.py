@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from . import (  # noqa: F401  (re-export)
     COCOINDEX_AVAILABLE,
+    DEFAULT_EMBED_DIM,
     DEFAULT_EMBED_MODEL,
     DEFAULT_LANCE_DIR,
     EMBEDDER,
@@ -31,6 +32,7 @@ from . import (  # noqa: F401  (re-export)
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
+    "DEFAULT_EMBED_DIM",
     "DEFAULT_EMBED_MODEL",
     "DEFAULT_LANCE_DIR",
     "EMBEDDER",

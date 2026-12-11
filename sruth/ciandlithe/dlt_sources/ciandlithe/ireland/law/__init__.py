@@ -34,7 +34,7 @@ sources added in `2026-07-06-ireland-legal-pipeline` (`injuries_ie`,
 """
 from __future__ import annotations
 
-from dlt_sources.cianchosaint.ireland.law import (
+from . import (
     citizensinformation,
     courts_ie,
     doj,
@@ -44,14 +44,30 @@ from dlt_sources.cianchosaint.ireland.law import (
     lawreform,
     workplace_relations,
 )
+from .citizensinformation import citizensinformation_source
+from .courts_ie import courts_ie_source
+from .doj import doj_source
+from .gov_ie_law import gov_ie_law_source
+from .injuries_ie import injuries_ie_source
+from .irish_statute_book import irish_statute_book_source
+from .lawreform import lawreform_source
+from .workplace_relations import workplace_relations_source
 
 __all__ = [
     "citizensinformation",
+    "citizensinformation_source",
     "courts_ie",
+    "courts_ie_source",
     "doj",
+    "doj_source",
     "gov_ie_law",
+    "gov_ie_law_source",
     "injuries_ie",
+    "injuries_ie_source",
     "irish_statute_book",
+    "irish_statute_book_source",
     "lawreform",
+    "lawreform_source",
     "workplace_relations",
+    "workplace_relations_source",
 ]

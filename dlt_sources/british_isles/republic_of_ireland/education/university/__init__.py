@@ -14,4 +14,4 @@ Hosts the per-university ingestion layers. v1 covers:
 """
 from __future__ import annotations
 
-__all__: list[str] = ["exam_papers", "official_docs"]
+__all__: list[str] = ["exam_papers", "official_docs", "personal_archive"]

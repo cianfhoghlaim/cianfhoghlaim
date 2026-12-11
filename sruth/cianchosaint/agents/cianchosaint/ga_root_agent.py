@@ -15,6 +15,11 @@ Orchestrates 5 specialist agents:
 - courts_ie_agent (courts.ie forms + judgements)
 """
 
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Any
+
 from ._base import CianchosaintAgentBase
 from ._factory import (
     AGENT_FACTORY_REGISTRY,
@@ -25,15 +30,148 @@ from .ga_specialists.crime_statistics_agent import ga_crime_statistics_agent
 from .ga_specialists.foia_requests_agent import ga_foia_requests_agent
 from .ga_specialists.irish_statute_book_agent import irish_statute_book_agent
 from .ga_specialists.traffic_law_agent import ga_traffic_law_agent
-from .road_policing_specialist import ga_roads_policing_agent
+from .road_policing_specialist import (
+    build_internal_force_road_intel_agent,
+    ga_roads_policing_agent,
+)
+from .security import (
+    ClearanceScope,
+    make_clearance_scoped_agno_agent,
+    normalize_clearance_scope,
+    select_tools_for_clearance,
+)
+from .tools.collaboration_workspace import (
+    collaboration_workspace_action,
+    collaboration_workspace_tool,
+)
+from .tools.cross_jurisdiction_query import (
+    cross_jurisdiction_query,
+    cross_jurisdiction_query_tool,
+)
+from .tools.cyberchef_execute import cyberchef_execute, cyberchef_execute_tool
+from .tools.foia_request import foia_request, foia_request_tool
+from .tools.garda_form_fill import garda_form_fill, garda_form_fill_tool
+from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
+from .tools.road_traffic_report_tools import ingest_force_watchlist_observation
+from .tools.statute_lookup import statute_lookup, statute_lookup_tool
+from .tools.stroom_query import stroom_query, stroom_query_tool
+
+_GA_PUBLIC_ADK_TOOLS = [
+    garda_form_fill_tool,
+    foia_request_tool,
+    statute_lookup_tool,
+    cross_jurisdiction_query_tool,
+]
+_GA_INTERNAL_ADK_TOOLS = [
+    cyberchef_execute_tool,
+    pdf_reference_search_tool,
+    collaboration_workspace_tool,
+]
+_GA_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
+
+_GA_PUBLIC_AGNO_TOOLS = [
+    garda_form_fill,
+    foia_request,
+    statute_lookup,
+    cross_jurisdiction_query,
+]
+_GA_INTERNAL_AGNO_TOOLS = [
+    cyberchef_execute,
+    pdf_reference_search,
+    collaboration_workspace_action,
+    ingest_force_watchlist_observation,
+]
+_GA_RESTRICTED_AGNO_TOOLS = [stroom_query]
+
+
+def build_ga_root_agent(
+    clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+    *,
+    model_alias: str | None = None,
+) -> Any:
+    """Build an ADK 2.16 An Garda Síochána root agent scoped to `clearance_scope`."""
+    resolved = normalize_clearance_scope(clearance_scope)
+    tools = select_tools_for_clearance(
+        resolved,
+        public_tools=_GA_PUBLIC_ADK_TOOLS,
+        internal_tools=_GA_INTERNAL_ADK_TOOLS,
+        restricted_tools=_GA_RESTRICTED_ADK_TOOLS,
+    )
+    sub_agents = (
+        [build_internal_force_road_intel_agent("GA")]
+        if resolved in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED)
+        else []
+    )
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
+    scope_suffix = "" if resolved == ClearanceScope.PUBLIC else f"_{resolved.value}"
+    return make_cianchosaint_agent(
+        name=f"ga{scope_suffix}_root_agent",
+        description=AGENT_FACTORY_REGISTRY["ga_root_agent"].description,
+        instruction=(
+            f"You are the An Garda Síochána Root Agent operating under "
+            f"ClearanceScope.{resolved.name}.\n"
+            "Enforce the British Isles OSINT allowlist and ADK 2.16 HITL confirmation gates "
+            "before any external form draft or sensitive intelligence action.\n"
+            f"Current date: {today}"
+        ),
+        sub_agents=sub_agents,
+        tools=tools,
+        model_alias=model_alias,
+        clearance_scope=resolved,
+        enable_thinking=resolved != ClearanceScope.PUBLIC,
+        output_key=f"ga{scope_suffix}_response",
+    )
+
+
+def build_ga_agno_agent(
+    clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+    *,
+    role: str = "default",
+    unsloth_base_url: str | None = None,
+    **kwargs: Any,
+) -> Any:
+    """Build an Agno 3.x An Garda Síochána agent with RBAC pre_hooks and tool_hooks."""
+    resolved = normalize_clearance_scope(clearance_scope)
+    tools = select_tools_for_clearance(
+        resolved,
+        public_tools=_GA_PUBLIC_AGNO_TOOLS,
+        internal_tools=_GA_INTERNAL_AGNO_TOOLS,
+        restricted_tools=_GA_RESTRICTED_AGNO_TOOLS,
+    )
+    return make_clearance_scoped_agno_agent(
+        name=f"ga_{resolved.value}_agno_agent",
+        clearance_scope=resolved,
+        role=role,
+        description=f"An Garda Síochána Agno specialist ({resolved.value} tier).",
+        instructions=(
+            f"You are the An Garda Síochána analyst agent ({resolved.value} clearance). "
+            "Require explicit human confirmation before drafting statutory forms or watchlist records."
+        ),
+        tools=tools,
+        unsloth_base_url=unsloth_base_url,
+        **kwargs,
+    )
 
 
 class GARootAgent(CianchosaintAgentBase):
-    """An Garda Síochána root agent — orchestrates 6 GA specialists."""
+    """An Garda Síochána root agent — supports public and air-gapped internal/restricted tiers."""
 
-    def __init__(self, provider_router=None) -> None:
-        super().__init__(provider_router=provider_router)
-        self.root_agent = ga_root_agent
+    def __init__(
+        self,
+        provider_router: Any | None = None,
+        *,
+        clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+    ) -> None:
+        super().__init__(provider_router=provider_router, clearance_scope=clearance_scope)
+        self.root_agent = (
+            ga_root_agent
+            if self.clearance_scope == ClearanceScope.PUBLIC
+            else build_ga_root_agent(clearance_scope=self.clearance_scope)
+        )
+
+    def as_agno_agent(self, **kwargs: Any) -> Any:
+        """Instantiate the Agno 3.x persona agent bound to this instance's clearance scope."""
+        return build_ga_agno_agent(clearance_scope=self.clearance_scope, **kwargs)
 
 
 ga_root_agent = make_cianchosaint_agent(
@@ -48,5 +186,18 @@ ga_root_agent = make_cianchosaint_agent(
         courts_ie_agent,
         ga_roads_policing_agent,
     ],
+    tools=_GA_PUBLIC_ADK_TOOLS,
+    clearance_scope=ClearanceScope.PUBLIC,
     output_key="ga_response",
 )
+
+ga_internal_root_agent = build_ga_root_agent(ClearanceScope.INTERNAL)
+
+
+__all__ = [
+    "GARootAgent",
+    "build_ga_agno_agent",
+    "build_ga_root_agent",
+    "ga_internal_root_agent",
+    "ga_root_agent",
+]

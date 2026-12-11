@@ -34,7 +34,12 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from google.adk.tools import FunctionTool
+from ..security import (
+    ClearanceScope,
+    require_clearance_scope,
+    require_hitl_confirmation,
+    wrap_adk_hitl_tool,
+)
 
 STROOM_BASE_URL: str = os.environ.get(
     "STROOM_BASE_URL", "http://localhost:8080/stroom"
@@ -65,6 +70,14 @@ ALLOWED_EVENT_TYPES: frozenset[str] = frozenset(
 MAX_QUERY_LENGTH: int = 4_096
 
 
+@require_clearance_scope(ClearanceScope.RESTRICTED)
+@require_hitl_confirmation(
+    action_label="Execute GCHQ Stroom Event Query",
+    reason=(
+        "Queries structured GCHQ Stroom security/observability event logs under restricted "
+        "zero-egress clearance. Requires explicit operator confirmation."
+    ),
+)
 async def stroom_query(
     query: str,
     analyst_user_id: str | None = None,
@@ -182,7 +195,10 @@ async def stroom_query(
     }
 
 
-stroom_query_tool = FunctionTool(func=stroom_query)
+stroom_query_tool = wrap_adk_hitl_tool(
+    stroom_query,
+    clearance_scope=ClearanceScope.RESTRICTED,
+)
 
 
 __all__ = [

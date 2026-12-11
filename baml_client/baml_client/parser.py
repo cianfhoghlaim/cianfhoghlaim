@@ -185,6 +185,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareMarkingSchemes", llm_response=llm_response, mode="request")
         return typing.cast(types.MarkingSchemeDiff, __result__)
 
+    def CompareMultiFrameVehicleBurst(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.MultiFrameLightingAndMotionAssessment:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareMultiFrameVehicleBurst", llm_response=llm_response, mode="request")
+        return typing.cast(types.MultiFrameLightingAndMotionAssessment, __result__)
+
     def CompareNationStatistics(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.NationComparison:
@@ -718,6 +724,12 @@ class LlmResponseParser:
     ) -> types.LCSyllabus:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCompSyllabus", llm_response=llm_response, mode="request")
         return typing.cast(types.LCSyllabus, __result__)
+
+    def ExtractCompositePilotDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.CompositePilotDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCompositePilotDossier", llm_response=llm_response, mode="request")
+        return typing.cast(types.CompositePilotDossier, __result__)
 
     def ExtractComputerScienceLearningGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -1943,6 +1955,12 @@ class LlmResponseParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractResearchGatePublication", llm_response=llm_response, mode="request")
         return typing.cast(types.ResearchGatePublication, __result__)
 
+    def ExtractRoadVehicleIntelligence(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.RoadVehicleExtractionResult:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRoadVehicleIntelligence", llm_response=llm_response, mode="request")
+        return typing.cast(types.RoadVehicleExtractionResult, __result__)
+
     def ExtractRoiPoliticalAccountabilityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.RoiPoliticalAccountabilityDossier:
@@ -2392,6 +2410,12 @@ class LlmResponseParser:
     ) -> types.TearmaFolkloreLink:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="FindFolkloreUsage", llm_response=llm_response, mode="request")
         return typing.cast(types.TearmaFolkloreLink, __result__)
+
+    def GatePhotoForRoadIntelligence(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.PhotoGateDecision:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GatePhotoForRoadIntelligence", llm_response=llm_response, mode="request")
+        return typing.cast(types.PhotoGateDecision, __result__)
 
     def GenerateAdaptiveAssessment(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -3121,6 +3145,12 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareMarkingSchemes", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.MarkingSchemeDiff, __result__)
 
+    def CompareMultiFrameVehicleBurst(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.MultiFrameLightingAndMotionAssessment:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="CompareMultiFrameVehicleBurst", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.MultiFrameLightingAndMotionAssessment, __result__)
+
     def CompareNationStatistics(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> stream_types.NationComparison:
@@ -3654,6 +3684,12 @@ class LlmStreamParser:
     ) -> stream_types.LCSyllabus:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCompSyllabus", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.LCSyllabus, __result__)
+
+    def ExtractCompositePilotDossier(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> types.CompositePilotDossier:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractCompositePilotDossier", llm_response=llm_response, mode="stream")
+        return typing.cast(types.CompositePilotDossier, __result__)
 
     def ExtractComputerScienceLearningGraph(
         self, llm_response: str, baml_options: BamlCallOptions = {},
@@ -4879,6 +4915,12 @@ class LlmStreamParser:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractResearchGatePublication", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.ResearchGatePublication, __result__)
 
+    def ExtractRoadVehicleIntelligence(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.RoadVehicleExtractionResult:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="ExtractRoadVehicleIntelligence", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.RoadVehicleExtractionResult, __result__)
+
     def ExtractRoiPoliticalAccountabilityDossier(
         self, llm_response: str, baml_options: BamlCallOptions = {},
     ) -> types.RoiPoliticalAccountabilityDossier:
@@ -5328,6 +5370,12 @@ class LlmStreamParser:
     ) -> stream_types.TearmaFolkloreLink:
         __result__ = self.__options.merge_options(baml_options).parse_response(function_name="FindFolkloreUsage", llm_response=llm_response, mode="stream")
         return typing.cast(stream_types.TearmaFolkloreLink, __result__)
+
+    def GatePhotoForRoadIntelligence(
+        self, llm_response: str, baml_options: BamlCallOptions = {},
+    ) -> stream_types.PhotoGateDecision:
+        __result__ = self.__options.merge_options(baml_options).parse_response(function_name="GatePhotoForRoadIntelligence", llm_response=llm_response, mode="stream")
+        return typing.cast(stream_types.PhotoGateDecision, __result__)
 
     def GenerateAdaptiveAssessment(
         self, llm_response: str, baml_options: BamlCallOptions = {},

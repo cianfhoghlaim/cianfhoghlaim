@@ -37,7 +37,7 @@ def get_checks(checks: typing.Dict[CheckName, Check]) -> typing.List[Check]:
 def all_succeeded(checks: typing.Dict[CheckName, Check]) -> bool:
     return all(check.status == "succeeded" for check in get_checks(checks))
 # #########################################################################
-# Generated enums (345)
+# Generated enums (352)
 # #########################################################################
 
 class ALevelAQASubject(str, Enum):
@@ -3204,6 +3204,62 @@ class RelationshipType(str, Enum):
     ENABLES = "ENABLES"
     CONTRASTS_WITH = "CONTRASTS_WITH"
 
+class RoadLightingAnomalyType(str, Enum):
+    DAYTIME_FRONT_FOG_LIGHTS = "DAYTIME_FRONT_FOG_LIGHTS"
+    DAYTIME_OR_CLEAR_REAR_FOG_LIGHT = "DAYTIME_OR_CLEAR_REAR_FOG_LIGHT"
+    CONSTANT_BRAKE_LIGHTS_IN_MOTION = "CONSTANT_BRAKE_LIGHTS_IN_MOTION"
+    FLASHING_FOG_OR_HEADLIGHTS = "FLASHING_FOG_OR_HEADLIGHTS"
+    DAZZLING_HIGH_BEAM_OR_LIGHTBAR = "DAZZLING_HIGH_BEAM_OR_LIGHTBAR"
+    DEFECTIVE_SINGLE_HEADLIGHT_OR_TAILLIGHT = "DEFECTIVE_SINGLE_HEADLIGHT_OR_TAILLIGHT"
+    ILLEGAL_COLOURED_EMISSIVE_LAMP = "ILLEGAL_COLOURED_EMISSIVE_LAMP"
+
+class RoadPlateFormat(str, Enum):
+    UK_NI = "UK_NI"
+    UK_GB = "UK_GB"
+    IE_ROI = "IE_ROI"
+    EU_OTHER = "EU_OTHER"
+    DIPLOMATIC_OR_TRADE = "DIPLOMATIC_OR_TRADE"
+    OBFUSCATED_ILLEGAL = "OBFUSCATED_ILLEGAL"
+    PARTIAL_BLURRED = "PARTIAL_BLURRED"
+    NONE_VISIBLE = "NONE_VISIBLE"
+
+class RoadPlateObfuscationType(str, Enum):
+    ALTERED_FONT_OR_SPACING = "ALTERED_FONT_OR_SPACING"
+    TINTED_OR_REFLECTIVE_COVER = "TINTED_OR_REFLECTIVE_COVER"
+    PHYSICAL_OBSTRUCTION_MUD_TAPE = "PHYSICAL_OBSTRUCTION_MUD_TAPE"
+    MISSING_FRONT_OR_REAR_PLATE = "MISSING_FRONT_OR_REAR_PLATE"
+    MOTION_BLUR_ONLY = "MOTION_BLUR_ONLY"
+    NONE = "NONE"
+
+class RoadSceneTriageCategory(str, Enum):
+    ROAD_VEHICLE_ACTIVE = "ROAD_VEHICLE_ACTIVE"
+    PARKED_VEHICLE = "PARKED_VEHICLE"
+    DOCUMENT_OR_SIGN = "DOCUMENT_OR_SIGN"
+    SCREENSHOT_UI = "SCREENSHOT_UI"
+    NON_ROAD_PERSONAL = "NON_ROAD_PERSONAL"
+
+class RoadVehicleClass(str, Enum):
+    HATCHBACK_SALOON = "HATCHBACK_SALOON"
+    SUV_CROSSOVER = "SUV_CROSSOVER"
+    VAN_LCV = "VAN_LCV"
+    HGV_BUS = "HGV_BUS"
+    MOTORCYCLE = "MOTORCYCLE"
+    UNKNOWN_VEHICLE = "UNKNOWN_VEHICLE"
+
+class RoadVehicleOrientation(str, Enum):
+    RECEDING_DRIVING_AWAY = "RECEDING_DRIVING_AWAY"
+    APPROACHING = "APPROACHING"
+    LATERAL_CROSSING = "LATERAL_CROSSING"
+    PARKED_STATIONARY = "PARKED_STATIONARY"
+
+class RoadVisibilityCondition(str, Enum):
+    CLEAR_GOOD_VISIBILITY = "CLEAR_GOOD_VISIBILITY"
+    LIGHT_RAIN_OR_OVERCAST = "LIGHT_RAIN_OR_OVERCAST"
+    HEAVY_RAIN_OR_SPRAY = "HEAVY_RAIN_OR_SPRAY"
+    FOG_OR_FALLING_SNOW_UNDER_100M = "FOG_OR_FALLING_SNOW_UNDER_100M"
+    NIGHT_STREET_LIT = "NIGHT_STREET_LIT"
+    NIGHT_UNLIT = "NIGHT_UNLIT"
+
 class RubricStyle(str, Enum):
     PCLM = "PCLM"
     SRP = "SRP"
@@ -3783,7 +3839,7 @@ class WotPowerSystem(str, Enum):
     Other = "Other"
 
 # #########################################################################
-# Generated classes (827)
+# Generated classes (833)
 # #########################################################################
 
 class ALevelAreaTopic(BaseModel):
@@ -6959,6 +7015,12 @@ class HHTTranscription(BaseModel):
     reviewer: typing.Optional[str] = Field(default=None, description='Who reviewed')
     corrections_made: typing.Optional[int] = Field(default=None, description='Number of corrections')
 
+class HMGCCVehiclePartObservation(BaseModel):
+    part_category: str = Field(description='External component category: lamp_assembly, plate_mount, bumper_bodywork, exhaust, glazing_tint, roof_or_antenna_attachment, wheel_tyre')
+    observation_detail: str = Field(description='Observed state, aftermarket modification, attachment, or defect')
+    anomaly_or_modification_flag: bool = Field(description='True if non-factory modification, illegal tint/lamp, damage, or unusual attachment')
+    confidence: float = Field(description='Component observation confidence in [0.0, 1.0]')
+
 class HadesBoon(BaseModel):
     boon_id: str = Field(description='Deterministic id, e.g. \'hades:athena:divine_strike\'')
     god: GodName
@@ -8468,6 +8530,17 @@ class MotifOccurrence(BaseModel):
     occurrence_count: int = Field(description='How many tales contain it')
     occurrence_rate: float = Field(description='Percentage of tales')
 
+class MultiFrameLightingAndMotionAssessment(BaseModel):
+    burst_id: str
+    same_primary_vehicle_tracked: bool = Field(description='True if the primary vehicle appears across 2 or more frames in the sequence')
+    best_resolved_plate_normalized: typing.Optional[str] = Field(default=None, description='Highest-confidence registration plate read synthesized across all frames')
+    best_plate_confidence: float = Field(description='Synthesized multi-frame plate confidence in [0.0, 1.0]')
+    motion_pattern: RoadVehicleOrientation
+    constant_brake_lights_while_moving: bool = Field(description='True if brake lamps remain continuously lit across frames while vehicle moves/recedes')
+    flashing_fog_or_headlights_detected: bool = Field(description='True if fog lights or headlights toggle/flash between consecutive frames')
+    temporal_evidence_summary: str = Field(description='Factual cross-frame comparison of vehicle displacement, lamp persistence/flashing, and plate legibility')
+    analyst_review_required: bool
+
 class MusicMarkingScheme(BaseModel):
     subject: str = Field(description='Always \'music\'')
     scheme_code: str
@@ -8779,6 +8852,12 @@ class NonlinearSystemRecord(BaseModel):
     lyapunov_exponent: typing.Optional[float] = Field(default=None, description='Lyapunov exponent, if computed')
     module_code: typing.Optional[str] = Field(default=None, description='Module code if known')
     confidence: float
+
+class NormalizedBBox(BaseModel):
+    x_min: float = Field(description='Normalized left coordinate in [0.0, 1.0]')
+    y_min: float = Field(description='Normalized top coordinate in [0.0, 1.0]')
+    x_max: float = Field(description='Normalized right coordinate in [0.0, 1.0]')
+    y_max: float = Field(description='Normalized bottom coordinate in [0.0, 1.0]')
 
 class NorthernIrelandEducationDocument(BaseModel):
     url: str = Field(description='Canonical syllabus / document URL')
@@ -9248,6 +9327,14 @@ class PhoneticFeature(BaseModel):
     description: str = Field(description='Description of the phonetic trait')
     examples: typing.List[str] = Field(description='Examples from the recording')
     typical_of: typing.List[IrishDialect] = Field(description='Which dialects show this feature')
+
+class PhotoGateDecision(BaseModel):
+    scene_category: RoadSceneTriageCategory
+    contains_motor_vehicle: bool = Field(description='True if one or more road motor vehicles are visible')
+    contains_license_plate_candidate: bool = Field(description='True if a rear or front registration plate region is visible')
+    contains_illuminated_vehicle_lamps: bool = Field(description='True if headlights, fog lights, brake lights, or light bars are lit')
+    confidence: float = Field(description='Gate confidence in [0.0, 1.0]')
+    brief_reason: str = Field(description='1-sentence reason for triage routing')
 
 class PhysicsLearningOutcome(BaseModel):
     base: "LCLearningOutcome"
@@ -9999,6 +10086,37 @@ class RetroGameplayPattern(BaseModel):
     source_rom_sha256: str = Field(description='The ROM SHA-256')
     extracted_at: str = Field(description='ISO 8601 timestamp of extraction')
     stub: bool = Field(description='True when running offline')
+
+class RoadVehicleExtractionResult(BaseModel):
+    scene_category: RoadSceneTriageCategory
+    visibility_condition: RoadVisibilityCondition
+    vehicles: typing.List["RoadVehicleObservation"]
+    requires_live_photo_mov_keyframes: bool = Field(description='True if motion blur, partial plate, or suspected flashing/brake-riding warrants .MOV keyframe extraction')
+    statutory_contravention_suspected: bool = Field(description='True if illegal daytime/clear-visibility fog lights, plate obfuscation, or hazardous lighting is observed')
+    osint_ceiling_enforced: bool = Field(description='Always true: strictly local/evidential photo analysis, zero private profile scraping')
+    analyst_review_required: bool = Field(description='Always true: human citizen or police analyst review required prior to any report submission')
+
+class RoadVehicleObservation(BaseModel):
+    vehicle_index: int = Field(description='0-based index of the vehicle within the photograph')
+    vehicle_class: RoadVehicleClass
+    orientation: RoadVehicleOrientation
+    make: typing.Optional[str] = Field(default=None, description='Inferred vehicle manufacturer, e.g. \'Volkswagen\', \'BMW\', \'Ford\', \'Audi\'')
+    model: typing.Optional[str] = Field(default=None, description='Inferred model & generation if identifiable, e.g. \'Golf Mk7\', \'3 Series F30\'')
+    colour_primary: str = Field(description='Primary exterior bodywork colour')
+    vehicle_bbox: "NormalizedBBox" = Field(description='Tight normalized [0..1] bounding box around the vehicle body')
+    plate_bbox: typing.Optional["NormalizedBBox"] = Field(default=None, description='Tight normalized [0..1] bounding box around the license plate if visible')
+    plate_text_raw: typing.Optional[str] = Field(default=None, description='Exact characters read from the registration plate, preserving spacing/hyphens')
+    plate_text_normalized: typing.Optional[str] = Field(default=None, description='Upper-case alphanumeric normalized registration mark (no spaces/hyphens)')
+    plate_format: RoadPlateFormat
+    plate_confidence: float = Field(description='OCR confidence for plate_text_normalized in [0.0, 1.0]')
+    obfuscation_types: typing.List[RoadPlateObfuscationType]
+    front_fog_lights_illuminated: bool = Field(description='True if lower bumper front fog lamps are illuminated')
+    rear_fog_light_illuminated: bool = Field(description='True if high-intensity rear fog lamp is illuminated')
+    brake_lights_illuminated: bool = Field(description='True if left/right/centre high-level brake lamps are illuminated')
+    dazzling_high_beam_or_lightbar: bool = Field(description='True if main/high beams or auxiliary LED bars are dazzling camera/traffic')
+    lighting_anomalies: typing.List[RoadLightingAnomalyType]
+    hmgcc_part_observations: typing.List["HMGCCVehiclePartObservation"] = Field(description='Structured external vehicle part & attachment inventory for HMGCC offline VLM dataset')
+    evidential_notes: str = Field(description='Concise factual description of vehicle, plate legibility, lamp state, and road context')
 
 class RoiPoliticalAccountabilityDossier(BaseModel):
     dossier_id: str
@@ -11891,7 +12009,7 @@ TopicExtraction: typing_extensions.TypeAlias = "LCTopicExtraction"
 
 
 # #########################################################################
-# Model rebuilds (821)
+# Model rebuilds (827)
 # #########################################################################
 # Resolve string forward references now that every model above is defined so
 # class declaration order never breaks Pydantic construction (issue #793).
@@ -12228,6 +12346,7 @@ GuernseySyllabusSpec.model_rebuild()
 GuernseyTopic.model_rebuild()
 HHTLocation.model_rebuild()
 HHTTranscription.model_rebuild()
+HMGCCVehiclePartObservation.model_rebuild()
 HadesBoon.model_rebuild()
 HandwritingExtraction.model_rebuild()
 HandwrittenEquation.model_rebuild()
@@ -12385,6 +12504,7 @@ MoleculeDiagram.model_rebuild()
 MorphologicalFeature.model_rebuild()
 MotifAnalysis.model_rebuild()
 MotifOccurrence.model_rebuild()
+MultiFrameLightingAndMotionAssessment.model_rebuild()
 MusicMarkingScheme.model_rebuild()
 MusicProducerProfile.model_rebuild()
 MusicProfile.model_rebuild()
@@ -12415,6 +12535,7 @@ NarrativeContext.model_rebuild()
 NationComparison.model_rebuild()
 NiPoliticalAccountabilityDossier.model_rebuild()
 NonlinearSystemRecord.model_rebuild()
+NormalizedBBox.model_rebuild()
 NorthernIrelandEducationDocument.model_rebuild()
 NorthernIrelandExamPaper.model_rebuild()
 NorthernIrelandLawDocument.model_rebuild()
@@ -12464,6 +12585,7 @@ PedagogyPrincipleDetail.model_rebuild()
 PedagogySet.model_rebuild()
 PersonEntity.model_rebuild()
 PhoneticFeature.model_rebuild()
+PhotoGateDecision.model_rebuild()
 PhysicsLearningOutcome.model_rebuild()
 PhysicsMarkingScheme.model_rebuild()
 PhysicsSubjectDiscriminator.model_rebuild()
@@ -12536,6 +12658,8 @@ ResearchSiteMap.model_rebuild()
 ResourceSharingRecommendation.model_rebuild()
 ResponseAnalysis.model_rebuild()
 RetroGameplayPattern.model_rebuild()
+RoadVehicleExtractionResult.model_rebuild()
+RoadVehicleObservation.model_rebuild()
 RoiPoliticalAccountabilityDossier.model_rebuild()
 RoyalNavyDoctrinePublication.model_rebuild()
 RubricDescriptor.model_rebuild()

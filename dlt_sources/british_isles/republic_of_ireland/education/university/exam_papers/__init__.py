@@ -26,7 +26,9 @@ from .uog_exam_papers_source import (
     V1_SCHOOL_WHITELIST,
     all_schools_source,
     computer_science_source,
+    create_uog_exam_papers_pipeline,
     msc_ai_source,
+    run_uog_exam_papers_pipeline,
     uog_exam_papers_source,
 )
 from .uog_exam_vlm import (
@@ -47,9 +49,11 @@ __all__ = [
     "UoGExamVLMConfig",
     "all_schools_source",
     "computer_science_source",
+    "create_uog_exam_papers_pipeline",
     "msc_ai_source",
     "pdf_to_images",
     "run_thesis_eval",
+    "run_uog_exam_papers_pipeline",
     "run_vlm_eval",
     # Dagster assets
     "uog_exam_assets",

@@ -1024,6 +1024,9 @@ type_map = {
     "types.HHTTranscription": types.HHTTranscription,
     "stream_types.HHTTranscription": stream_types.HHTTranscription,
 
+    "types.HMGCCVehiclePartObservation": types.HMGCCVehiclePartObservation,
+    "stream_types.HMGCCVehiclePartObservation": stream_types.HMGCCVehiclePartObservation,
+
     "types.HadesBoon": types.HadesBoon,
     "stream_types.HadesBoon": stream_types.HadesBoon,
 
@@ -1495,6 +1498,9 @@ type_map = {
     "types.MotifOccurrence": types.MotifOccurrence,
     "stream_types.MotifOccurrence": stream_types.MotifOccurrence,
 
+    "types.MultiFrameLightingAndMotionAssessment": types.MultiFrameLightingAndMotionAssessment,
+    "stream_types.MultiFrameLightingAndMotionAssessment": stream_types.MultiFrameLightingAndMotionAssessment,
+
     "types.MusicMarkingScheme": types.MusicMarkingScheme,
     "stream_types.MusicMarkingScheme": stream_types.MusicMarkingScheme,
 
@@ -1584,6 +1590,9 @@ type_map = {
 
     "types.NonlinearSystemRecord": types.NonlinearSystemRecord,
     "stream_types.NonlinearSystemRecord": stream_types.NonlinearSystemRecord,
+
+    "types.NormalizedBBox": types.NormalizedBBox,
+    "stream_types.NormalizedBBox": stream_types.NormalizedBBox,
 
     "types.NorthernIrelandEducationDocument": types.NorthernIrelandEducationDocument,
     "stream_types.NorthernIrelandEducationDocument": stream_types.NorthernIrelandEducationDocument,
@@ -1731,6 +1740,9 @@ type_map = {
 
     "types.PhoneticFeature": types.PhoneticFeature,
     "stream_types.PhoneticFeature": stream_types.PhoneticFeature,
+
+    "types.PhotoGateDecision": types.PhotoGateDecision,
+    "stream_types.PhotoGateDecision": stream_types.PhotoGateDecision,
 
     "types.PhysicsLearningOutcome": types.PhysicsLearningOutcome,
     "stream_types.PhysicsLearningOutcome": stream_types.PhysicsLearningOutcome,
@@ -1947,6 +1959,12 @@ type_map = {
 
     "types.RetroGameplayPattern": types.RetroGameplayPattern,
     "stream_types.RetroGameplayPattern": stream_types.RetroGameplayPattern,
+
+    "types.RoadVehicleExtractionResult": types.RoadVehicleExtractionResult,
+    "stream_types.RoadVehicleExtractionResult": stream_types.RoadVehicleExtractionResult,
+
+    "types.RoadVehicleObservation": types.RoadVehicleObservation,
+    "stream_types.RoadVehicleObservation": stream_types.RoadVehicleObservation,
 
     "types.RoiPoliticalAccountabilityDossier": types.RoiPoliticalAccountabilityDossier,
     "stream_types.RoiPoliticalAccountabilityDossier": stream_types.RoiPoliticalAccountabilityDossier,
@@ -3085,6 +3103,20 @@ type_map = {
     "types.RegressionFamily": types.RegressionFamily,
 
     "types.RelationshipType": types.RelationshipType,
+
+    "types.RoadLightingAnomalyType": types.RoadLightingAnomalyType,
+
+    "types.RoadPlateFormat": types.RoadPlateFormat,
+
+    "types.RoadPlateObfuscationType": types.RoadPlateObfuscationType,
+
+    "types.RoadSceneTriageCategory": types.RoadSceneTriageCategory,
+
+    "types.RoadVehicleClass": types.RoadVehicleClass,
+
+    "types.RoadVehicleOrientation": types.RoadVehicleOrientation,
+
+    "types.RoadVisibilityCondition": types.RoadVisibilityCondition,
 
     "types.RubricStyle": types.RubricStyle,
 

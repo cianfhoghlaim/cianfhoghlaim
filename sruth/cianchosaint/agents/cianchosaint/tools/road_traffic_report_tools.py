@@ -18,17 +18,27 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import os
-
 import duckdb
-
 from sruth.cianchosaint.cocoindex_flows.cianchosaint.road_safety_index import (
     search_road_observations_hybrid,
 )
+
+from ..security import (
+    ClearanceScope,
+    ClearanceViolationError,
+    normalize_clearance_scope,
+    require_clearance_scope,
+    require_hitl_confirmation,
+)
+from .garda_form_fill import garda_form_fill
+from .long_running import LongRunningStore
+from .met_form_fill import met_form_fill
+from .psni_form_fill import psni_form_fill
 
 DEFAULT_ROAD_VAULT_DIR = Path(
     os.getenv(
@@ -36,17 +46,6 @@ DEFAULT_ROAD_VAULT_DIR = Path(
         "/Users/cianmacandeisigh/dev/stedding/chosaint_vault/road_safety",
     )
 )
-
-from ..security import (
-    ClearanceScope,
-    ClearanceViolationError,
-    normalize_clearance_scope,
-    require_hitl_confirmation,
-)
-from .garda_form_fill import garda_form_fill
-from .long_running import LongRunningStore
-from .met_form_fill import met_form_fill
-from .psni_form_fill import psni_form_fill
 
 _HYDRATION_TICKET_STORE: LongRunningStore | None = None
 
@@ -225,6 +224,7 @@ async def draft_public_road_traffic_report(
             vehicle_reg=str(plate_display),
             reporter_name=reporter_name,
             reporter_contact=reporter_contact,
+            hitl_confirmed=True,
         )
     elif force == "MET_POLICE":
         portal_form = await met_form_fill(
@@ -235,6 +235,7 @@ async def draft_public_road_traffic_report(
             vehicle_details=veh_desc,
             reporter_name=reporter_name,
             reporter_contact=reporter_contact,
+            hitl_confirmed=True,
         )
     else:
         portal_form = await psni_form_fill(
@@ -246,6 +247,7 @@ async def draft_public_road_traffic_report(
             reporter_name=reporter_name,
             reporter_contact=reporter_contact,
             near_border=bool(obs.get("near_ni_roi_border")),
+            hitl_confirmed=True,
         )
 
     dossier_dir = vault / "dossiers" / "public"
@@ -288,6 +290,7 @@ async def draft_public_road_traffic_report(
     return packet
 
 
+@require_clearance_scope(ClearanceScope.INTERNAL)
 @require_hitl_confirmation(
     action_label="Record Internal Police 5x5x5 Watchlist & Gaffer Intelligence Entry",
     reason=(
@@ -308,9 +311,12 @@ async def ingest_force_watchlist_observation(
     """Case-study tool for PSNI, An Garda Siochana, or Met Police officers operating air-gapped."""
     active_scope = normalize_clearance_scope(clearance_scope)
     if active_scope == ClearanceScope.PUBLIC:
-        raise ClearanceViolationError(
+        msg = (
             "ingest_force_watchlist_observation requires ClearanceScope.INTERNAL or RESTRICTED "
             "(100% air-gapped local Gemma 4 / DPA 2018 Part 3 & NPCC OSINT guardrails)."
+        )
+        raise ClearanceViolationError(
+            msg
         )
 
     vault = Path(vault_dir_override) if vault_dir_override else DEFAULT_ROAD_VAULT_DIR
@@ -348,6 +354,7 @@ async def ingest_force_watchlist_observation(
     return record
 
 
+@require_clearance_scope(ClearanceScope.INTERNAL)
 async def query_hmgcc_vehicle_dataset(
     only_anomalies: bool = False,
     limit: int = 20,

@@ -16,70 +16,189 @@ Orchestrates 5 specialist agents:
 - crime_prevention_agent (NPCC crime prevention advice)
 """
 
-import datetime
+from __future__ import annotations
 
-from google.adk.agents import LlmAgent
+from datetime import UTC, datetime
+from typing import Any
 
-from ._base import CianchosaintAgentBase, DEFAULT_MODEL
+from ._base import CianchosaintAgentBase
+from ._factory import AGENT_FACTORY_REGISTRY, make_cianchosaint_agent
 from .met_specialists.crime_prevention_agent import met_crime_prevention_agent
 from .met_specialists.crime_statistics_agent import met_crime_statistics_agent
 from .met_specialists.met_press_releases_agent import met_press_releases_agent
 from .met_specialists.met_public_contact_agent import met_public_contact_agent
 from .met_specialists.stop_and_search_agent import met_stop_and_search_agent
-from .road_policing_specialist import met_roads_policing_agent
+from .road_policing_specialist import (
+    build_internal_force_road_intel_agent,
+    met_roads_policing_agent,
+)
+from .security import (
+    ClearanceScope,
+    make_clearance_scoped_agno_agent,
+    normalize_clearance_scope,
+    select_tools_for_clearance,
+)
+from .tools.collaboration_workspace import (
+    collaboration_workspace_action,
+    collaboration_workspace_tool,
+)
+from .tools.cross_jurisdiction_query import (
+    cross_jurisdiction_query,
+    cross_jurisdiction_query_tool,
+)
+from .tools.cyberchef_execute import cyberchef_execute, cyberchef_execute_tool
+from .tools.foia_request import foia_request, foia_request_tool
+from .tools.force_lookup import force_lookup, force_lookup_tool
+from .tools.met_form_fill import met_form_fill, met_form_fill_tool
+from .tools.pdf_reference_search import pdf_reference_search, pdf_reference_search_tool
+from .tools.road_traffic_report_tools import ingest_force_watchlist_observation
+from .tools.statute_lookup import statute_lookup, statute_lookup_tool
+from .tools.stroom_query import stroom_query, stroom_query_tool
+
+_MET_PUBLIC_ADK_TOOLS = [
+    met_form_fill_tool,
+    foia_request_tool,
+    force_lookup_tool,
+    statute_lookup_tool,
+    cross_jurisdiction_query_tool,
+]
+_MET_INTERNAL_ADK_TOOLS = [
+    cyberchef_execute_tool,
+    pdf_reference_search_tool,
+    collaboration_workspace_tool,
+]
+_MET_RESTRICTED_ADK_TOOLS = [stroom_query_tool]
+
+_MET_PUBLIC_AGNO_TOOLS = [
+    met_form_fill,
+    foia_request,
+    force_lookup,
+    statute_lookup,
+    cross_jurisdiction_query,
+]
+_MET_INTERNAL_AGNO_TOOLS = [
+    cyberchef_execute,
+    pdf_reference_search,
+    collaboration_workspace_action,
+    ingest_force_watchlist_observation,
+]
+_MET_RESTRICTED_AGNO_TOOLS = [stroom_query]
+
+
+def build_met_root_agent(
+    clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+    *,
+    model_alias: str | None = None,
+) -> Any:
+    """Build an ADK 2.16 Metropolitan Police + 43 UK forces root agent scoped to `clearance_scope`."""
+    resolved = normalize_clearance_scope(clearance_scope)
+    tools = select_tools_for_clearance(
+        resolved,
+        public_tools=_MET_PUBLIC_ADK_TOOLS,
+        internal_tools=_MET_INTERNAL_ADK_TOOLS,
+        restricted_tools=_MET_RESTRICTED_ADK_TOOLS,
+    )
+    sub_agents = (
+        [build_internal_force_road_intel_agent("MET")]
+        if resolved in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED)
+        else []
+    )
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
+    scope_suffix = "" if resolved == ClearanceScope.PUBLIC else f"_{resolved.value}"
+    return make_cianchosaint_agent(
+        name=f"met{scope_suffix}_root_agent",
+        description=AGENT_FACTORY_REGISTRY["met_root_agent"].description,
+        instruction=(
+            f"You are the MET Root Agent operating under ClearanceScope.{resolved.name} "
+            "for the Metropolitan Police Service and the 43 UK territorial forces.\n"
+            "Enforce NPCC OSINT guardrails, the British Isles allowlist, and ADK 2.16 HITL "
+            "confirmation gates.\n"
+            f"Current date: {today}"
+        ),
+        sub_agents=sub_agents,
+        tools=tools,
+        model_alias=model_alias,
+        clearance_scope=resolved,
+        enable_thinking=resolved != ClearanceScope.PUBLIC,
+        output_key=f"met{scope_suffix}_response",
+    )
+
+
+def build_met_agno_agent(
+    clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+    *,
+    role: str = "default",
+    unsloth_base_url: str | None = None,
+    **kwargs: Any,
+) -> Any:
+    """Build an Agno 3.x MET agent with RBAC pre_hooks and tool_hooks."""
+    resolved = normalize_clearance_scope(clearance_scope)
+    tools = select_tools_for_clearance(
+        resolved,
+        public_tools=_MET_PUBLIC_AGNO_TOOLS,
+        internal_tools=_MET_INTERNAL_AGNO_TOOLS,
+        restricted_tools=_MET_RESTRICTED_AGNO_TOOLS,
+    )
+    return make_clearance_scoped_agno_agent(
+        name=f"met_{resolved.value}_agno_agent",
+        clearance_scope=resolved,
+        role=role,
+        description=f"MET + 43 UK forces Agno specialist ({resolved.value} tier).",
+        instructions=(
+            f"You are the Metropolitan Police analyst agent ({resolved.value} clearance). "
+            "Require explicit human confirmation before drafting MET forms or watchlist entries."
+        ),
+        tools=tools,
+        unsloth_base_url=unsloth_base_url,
+        **kwargs,
+    )
 
 
 class METRootAgent(CianchosaintAgentBase):
-    """Metropolitan Police + 43 UK forces root agent."""
+    """Metropolitan Police + 43 UK forces root agent — public and air-gapped tiers."""
 
-    def __init__(self, provider_router=None) -> None:
-        super().__init__(provider_router=provider_router)
-
-        self.root_agent = LlmAgent(
-            name="met_root_agent",
-            model=self.get_active_model() or DEFAULT_MODEL,
-            description=(
-                "MET Root — Metropolitan Police Service + 43 UK "
-                "territorial forces. Routes queries to crime stats, "
-                "stop & search, press releases, public contact, and "
-                "crime prevention specialists."
-            ),
-            instruction=f"""
-            You are the MET Root Agent for the Metropolitan Police
-            Service and the 43 UK territorial forces (England + Wales).
-
-            **YOUR ROLE:**
-            Route queries to the appropriate MET specialist and
-            synthesize responses. Always cite the specific force
-            (e.g. "Metropolitan Police", "West Midlands Police")
-            when answering force-specific questions.
-
-            **SPECIALIST AGENTS:**
-            1. crime_statistics_agent — data.police.uk crime data
-            2. stop_and_search_agent — data.police.uk stop & search
-            3. met_press_releases_agent — met.police.uk press releases
-            4. met_public_contact_agent — MET non-emergency form filler
-            5. crime_prevention_agent — NPCC crime prevention advice
-
-            **JURISDICTION:** England + Wales (43 forces).
-            **OSINT GATE:** All external sources must be on the
-            cianchosaint OSINT allowlist.
-
-            Current date: {datetime.datetime.now().strftime("%Y-%m-%d")}
-            """,
-            sub_agents=[
-                met_crime_statistics_agent,
-                met_stop_and_search_agent,
-                met_press_releases_agent,
-                met_public_contact_agent,
-                met_crime_prevention_agent,
-                met_roads_policing_agent,
-            ],
-            output_key="met_response",
+    def __init__(
+        self,
+        provider_router: Any | None = None,
+        *,
+        clearance_scope: ClearanceScope | str = ClearanceScope.PUBLIC,
+    ) -> None:
+        super().__init__(provider_router=provider_router, clearance_scope=clearance_scope)
+        self.root_agent = (
+            met_root_agent
+            if self.clearance_scope == ClearanceScope.PUBLIC
+            else build_met_root_agent(clearance_scope=self.clearance_scope)
         )
 
+    def as_agno_agent(self, **kwargs: Any) -> Any:
+        """Instantiate the Agno 3.x persona agent bound to this instance's clearance scope."""
+        return build_met_agno_agent(clearance_scope=self.clearance_scope, **kwargs)
 
-met_root_agent = METRootAgent().root_agent
+
+met_root_agent = make_cianchosaint_agent(
+    name="met_root_agent",
+    description=AGENT_FACTORY_REGISTRY["met_root_agent"].description,
+    instruction=AGENT_FACTORY_REGISTRY["met_root_agent"].instruction,
+    sub_agents=[
+        met_crime_statistics_agent,
+        met_stop_and_search_agent,
+        met_press_releases_agent,
+        met_public_contact_agent,
+        met_crime_prevention_agent,
+        met_roads_policing_agent,
+    ],
+    tools=_MET_PUBLIC_ADK_TOOLS,
+    clearance_scope=ClearanceScope.PUBLIC,
+    output_key="met_response",
+)
+
+met_internal_root_agent = build_met_root_agent(ClearanceScope.INTERNAL)
 
 
-__all__ = ["METRootAgent", "met_root_agent"]
+__all__ = [
+    "METRootAgent",
+    "build_met_agno_agent",
+    "build_met_root_agent",
+    "met_internal_root_agent",
+    "met_root_agent",
+]

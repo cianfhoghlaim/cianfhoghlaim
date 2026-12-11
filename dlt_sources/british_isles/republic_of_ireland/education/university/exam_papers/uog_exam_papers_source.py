@@ -31,12 +31,12 @@ from collections.abc import Iterator
 from enum import Enum
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, Literal
 
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.lakehouse.destinations import get_destination
 
 _SRUTH_BROWSER_ROOT = Path(__file__).resolve().parents[6] / "bonneagar" / "stacks" / "browser"
 if _SRUTH_BROWSER_ROOT.is_dir() and str(_SRUTH_BROWSER_ROOT) not in sys.path:
@@ -167,7 +167,7 @@ def uog_exam_papers_source(
     years: list[int] | None = None,
     school_slug: str | None = None,
     ratelimit_ms: int = DEFAULT_RATELIMIT_MS,
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ):
     """DLT source for the authenticated University of Galway exam-paper corpus.
 
@@ -359,7 +359,7 @@ def uog_exam_papers_source(
 @dlt.source(name="ie_msc_ai", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def msc_ai_source(
     years: list[int] | None = None,
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ) -> Any:
     """DLT source for the M.Sc. AI programme (CT5xx modules) only."""
     return uog_exam_papers_source(
@@ -374,7 +374,7 @@ def msc_ai_source(
 def computer_science_source(
     years: list[int] | None = None,
     modules: list[str] | None = None,
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ) -> Any:
     """DLT source for the School of Computer Science."""
     return uog_exam_papers_source(
@@ -387,7 +387,7 @@ def computer_science_source(
 
 @dlt.source(name="ie_all_schools", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def all_schools_source(
-    destination: DestinationChoice = "local",
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
 ) -> Any:
     """DLT source for every school in the v1 whitelist (catch-all)."""
     return uog_exam_papers_source(
@@ -398,10 +398,53 @@ def all_schools_source(
     )
 
 
+def create_uog_exam_papers_pipeline(
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_exam_papers",
+    pipeline_name: str = "uog_exam_papers_pipeline",
+) -> dlt.Pipeline:
+    """Resolve ``destination`` via ``get_destination`` and return a bound ``dlt.Pipeline``."""
+    resolved_dest = get_destination(destination)
+    return dlt.pipeline(
+        pipeline_name=pipeline_name,
+        destination=resolved_dest,
+        dataset_name=dataset_name,
+    )
+
+
+def run_uog_exam_papers_pipeline(
+    modules: list[str] | None = None,
+    years: list[int] | None = None,
+    school_slug: str | None = None,
+    ratelimit_ms: int = DEFAULT_RATELIMIT_MS,
+    destination: Literal["local", "motherduck", "bonneagar"] = "local",
+    dataset_name: str = "uog_exam_papers",
+    pipeline_name: str = "uog_exam_papers_pipeline",
+) -> tuple[dlt.Pipeline, Any]:
+    """Bind ``dlt.pipeline(..., destination=resolved_dest)`` and run ``uog_exam_papers_source``."""
+    pipeline = create_uog_exam_papers_pipeline(
+        destination=destination,
+        dataset_name=dataset_name,
+        pipeline_name=pipeline_name,
+    )
+    load_info = pipeline.run(
+        uog_exam_papers_source(
+            modules=modules,
+            years=years,
+            school_slug=school_slug,
+            ratelimit_ms=ratelimit_ms,
+            destination=destination,
+        )
+    )
+    return pipeline, load_info
+
+
 __all__ = [
     "V1_SCHOOL_WHITELIST",
     "all_schools_source",
     "computer_science_source",
+    "create_uog_exam_papers_pipeline",
     "msc_ai_source",
+    "run_uog_exam_papers_pipeline",
     "uog_exam_papers_source",
 ]

@@ -17,7 +17,7 @@
 #             + notebooks + observability (the 5 Cianfhoghlaim Component layers)
 #   ml      — meaisinfhoghlaim (OCR/HTR/Alignment/Celtic) + 12-agent fleet +
 #             MODEL_REGISTRY + HF watchdog
-#   web     — web/apps (12 apps) + web/packages (3 shared) + web/hono-api + Turborepo
+#   web     — web/apps (1 unified app) + web/packages (6 shared) + web/hono-api + Turborepo
 #
 # See .agents/skills/mise/SKILL.md + openspec/specs/dev-tooling-surfaces/spec.md.
 
@@ -506,9 +506,9 @@ alias = ["bun:dedupe"]
 run = "bun dedupe"
 
 [tasks."core:bun:format"]
-description = "CORE bun format — the missing formatter (bunx prettier --write .)"
+description = "CORE bun format — format workspace with Biome (bunx biome format --write .)"
 alias = ["bun:format"]
-run = "bunx prettier --write ."
+run = "bunx biome format --write ."
 
 [tasks."core:bun:parallel"]
 description = "CORE bun parallel — run scripts in parallel (bun 1.4+; bun run --parallel)"
@@ -1134,7 +1134,7 @@ run = "echo 'devops omnibus complete (4 IaC gates passed).'"
 # devops:deploy, devops:teardown have moved to bonneagar/mise.toml (subproject).
 # The old names are no longer accessible from the root mise.toml — use
 # `cd bonneagar && mise run devops:health` instead. (Full monorepo_root
-# integration requires mise >= 2026.7.17; we run 2026.5.6.)
+# integration requires mise >= 2026.7.17; we run 2026.12.5+.)
 
 [tasks."devops:validate-stacks"]
 description = "Validate all 89 Docker Compose stacks under bonneagar/stacks/ against the 6-file GOLD_STANDARD pattern (the canonical CI gate)"
@@ -1710,7 +1710,7 @@ run = "bash -c 'echo \"=== LiteLLM OAuth 2.0 v2 (DCR) ===\"; echo \"Enable in co
 # NOTE: ml:agents:smoke, ml:agents:audit, ml:agents:reproduce have moved to
 # agents/mise.toml (subproject). The old names are no longer accessible from
 # the root mise.toml — use `cd agents && mise run ml:agents:audit` instead.
-# (Full monorepo_root integration requires mise >= 2026.7.17; we run 2026.5.6.)
+# (Full monorepo_root integration requires mise >= 2026.7.17; we run 2026.12.5+.)
 
 
 # =============================================================================
@@ -1764,9 +1764,9 @@ depends = ["web:install"]
 run = "bunx turbo run lint"
 
 [tasks."web:format"]
-description = "Format all web packages via Prettier"
+description = "Format all web packages via Biome"
 depends = ["web:install"]
-run = "bunx prettier --write ."
+run = "bunx biome format --write ."
 
 [tasks."web:test:parallel"]
 description = "WEB test parallel — run all web tests in parallel (turbo --parallel; bun 1.4+)"
@@ -1871,34 +1871,34 @@ cd cocoindex_flows/tuatha_media_intel/ingestors && uv run python anam_particles.
 '''
 
 [tasks."tuatha-media-intel:capture:doctor"]
-description = "Run the Swift capture daemon doctor (verify Screen Recording + HEVC encoder + write a test frame)"
+description = "Run the Python capture CLI doctor (verify GBA + comic pipeline dependencies)"
 run = '''
-cd sruth/tuatha/media_intel_capture/capture/tuatha-capture && swift build -c release && ./.build/release/tuatha-capture doctor
+PYTHONPATH=meaisinfhoghlaim/media_studio/capture uv run python -m tuatha_capture.cli doctor
 '''
 
 [tasks."tuatha-media-intel:capture:build"]
-description = "Build the Swift capture daemon to ~/.tuatha/bin/tuatha-capture"
+description = "Install the tuatha-capture-python CLI from meaisinfhoghlaim/media_studio/capture"
 run = '''
-cd sruth/tuatha/media_intel_capture/capture/tuatha-capture
-swift build -c release
-mkdir -p $HOME/.tuatha/bin
-cp .build/release/tuatha-capture $HOME/.tuatha/bin/
+cd meaisinfhoghlaim/media_studio/capture && uv pip install -e .
 '''
 
 [tasks."tuatha-media-intel:capture:install-agent"]
-description = "Install the tuatha-capture LaunchAgent and load it via launchctl"
+description = "Install the tuatha-capture LaunchAgent from meaisinfhoghlaim/media_studio/capture when present"
 depends = ["tuatha-media-intel:capture:build"]
 run = '''
-cp sruth/tuatha/media_intel_capture/capture/LaunchAgent/com.ci.tuatha.capture.plist $HOME/Library/LaunchAgents/
-launchctl load -w $HOME/Library/LaunchAgents/com.ci.tuatha.capture.plist
-launchctl start com.ci.tuatha.capture
+if [ -f meaisinfhoghlaim/media_studio/capture/LaunchAgent/com.ci.tuatha.capture.plist ]; then
+  cp meaisinfhoghlaim/media_studio/capture/LaunchAgent/com.ci.tuatha.capture.plist $HOME/Library/LaunchAgents/
+  launchctl load -w $HOME/Library/LaunchAgents/com.ci.tuatha.capture.plist
+  launchctl start com.ci.tuatha.capture
+else
+  echo "Swift LaunchAgent plist not present in meaisinfhoghlaim/media_studio/capture; Python CLI installed."
+fi
 '''
 
 [tasks."tuatha-media-intel:capture:install-shims"]
 description = "Install the Python capture shims (tuatha-capture-python) for GBA + Comic flows"
 run = '''
-cd sruth/tuatha/media_intel_capture/capture/python
-uv pip install -e ".[gba,comic-ml]"
+cd meaisinfhoghlaim/media_studio/capture && uv pip install -e ".[gba,comic-ml]"
 '''
 
 [tasks."tuatha-media-intel:stack:up"]

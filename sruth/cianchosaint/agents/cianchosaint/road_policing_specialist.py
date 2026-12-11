@@ -147,7 +147,8 @@ def build_road_photo_evidence_workflow(
 ) -> Any:
     """Build an ADK 2.16 3-stage `SequentialAgent` workflow from lakehouse search -> kinematics -> dossier."""
     if SequentialAgent is None:
-        raise ImportError("google-adk SequentialAgent is required.")
+        msg = "google-adk SequentialAgent is required."
+        raise ImportError(msg)
 
     stage1 = make_cianchosaint_agent(
         name="road_stage1_lakehouse_locator",

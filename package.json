@@ -16,9 +16,6 @@
     "web/hono-api",
     "bonneagar",
     "bonneagar/iac",
-    "sruth/cianchosaint/web/apps/*",
-    "sruth/cianchosaint/web/apps/*/apps/*",
-    "sruth/cianchosaint/web/packages/*",
     "sruth/tuatha/tuatha/web/apps/*",
     "sruth/tuatha/tuatha/web/packages/*"
   ],
@@ -96,7 +93,6 @@
     "@biomejs/biome": "^2.6.10",
     "@getpaseo/cli": "^0.20.1",
     "@types/bun": "^1.3.0",
-    "prettier": "^3.4.0",
     "turbo": "^2.11.14",
     "typescript": "^5.8.3"
   },

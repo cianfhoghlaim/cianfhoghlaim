@@ -10,7 +10,7 @@ source: ``IrishStatuteBookRow``, ``DOJRow``, ``LawReformRow``,
 """
 from __future__ import annotations
 
-from dlt_sources.law.england.schema import (
+from ..england.schema import (
     BritishIslesLegislationRow,
     legislation_rows,
 )

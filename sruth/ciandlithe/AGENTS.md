@@ -10,7 +10,7 @@
 
 - A sibling repo to `cianfhoghlaim/cianfhoghlaim` (the education / long-distance learning platform) and `cianfhoghlaim/cianchosaint` (the defence / policing / intelligence-oversight platform).
 - A defensive OSINT pipeline: ingest public official-government sources (Irish Statute Book, Courts.ie, NICTS, scotcourts.gov.uk, judiciary.uk, Crown Dependencies courts, HSE, NHS, GMC, WRC, PIAB, NHS Resolution, courtserve.net, BAILII, ICLR CaseMine) → BAML extraction → CocoIndex v1 embeddings → LanceDB + DuckLake + MotherDuck → TanStack Start + Convex + AG-UI + CopilotKit per-persona dashboards for self-representing claimants, WRC claimants, HSE/NHS complainants, PIAB applicants, inquest parties, coroner's-court applicants, and legal-aid applicants.
-- A case study that proves open-source SOTA (Unsloth Studio + LiteLLM + MiniMax + Gemini + HuggingFace) is sufficient for British-Isles litigation preparation by self-represented and legally-aided claimants.
+- A case study that proves open-source SOTA (Unsloth Studio Gemma 4 + LiteLLM + Google AI Ultra Gemini 4 + Vertex AI + HuggingFace) is sufficient for British-Isles litigation preparation by self-represented and legally-aided claimants.
 - A defensible answer to the question: *"why do self-rep claimants and small legal-aid clinics have to pay LexisNexis / Westlaw when the official sources are public?"*
 
 ### What ciandlithe IS NOT
@@ -44,7 +44,7 @@ Ciandlithe is a sibling repo to `cianfhoghlaim/cianfhoghlaim` and `cianfhoghlaim
 
 - The openspec workflow (same `openspec/` layout, same `spec-driven` schema, same `proposal.md` + `tasks.md` + spec delta format)
 - The 14-layer knowledge sync loop (per the `knowledge-sync-loop` spec — adopted from cianfhoghlaim)
-- The 5 dispatchable opencode subagents (`data-platform`, `infrastructure`, `agent-platform`, `frontend-apps`, `research`)
+- The 5 Antigravity / Paseo orchestrated subagent roles (`data-platform`, `infrastructure`, `agent-platform`, `frontend-apps`, `research`)
 - The `mise.toml` task namespace convention
 - The Infisical `dev-baile` vault (ciandlithe lives in its own `ciandlithe/` folder within the vault)
 - The MotherDuck + Lakehouse + LanceDB stack (ciandlithe uses the `md:ciandlithe` database namespace, parallel to `md:cianchosaint` and `md:cianfhoghlaim`)

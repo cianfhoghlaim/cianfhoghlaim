@@ -23,7 +23,7 @@ from __future__ import annotations
 #
 # For now this module is a no-op re-export of the canonical factory
 # binding exposed at __init__.py level.
-from dlt_sources.law.england._factory import (
+from ._factory import (
     EnglandLawJurisdictionPipeline,
     england_law_source,
 )

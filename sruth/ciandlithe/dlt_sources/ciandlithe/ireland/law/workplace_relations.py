@@ -49,13 +49,9 @@ from typing import Any
 
 import structlog
 
-import dlt_sources
+from ._crawl import _crawl_source
 
 logger = structlog.get_logger(__name__)
-
-from dlt_sources.british_isles.ireland.education.curriculum import (  # type: ignore[import-not-found]
-    _crawl_source,
-)
 
 WRC_BASE = "https://workplacerelations.ie/en"
 
