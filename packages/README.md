@@ -1,0 +1,60 @@
+# `packages/` — Shared Python Workspace Packages
+
+> **Shared `cianfhoghlaim.*` substrate consumed across the root Education platform and isolated `sruth/*` verticals.**
+
+Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`[tool.uv.workspace] members = ["packages/*"]`), these six namespace packages (`version = "0.4.0"`, `requires-python = ">=3.13,<3.15"`) enforce the monorepo isolation rule: **`sruth/<flow_A>/` never imports from `sruth/<flow_B>/`**—shared primitives live here instead.
+
+---
+
+## Package Inventory
+
+| Workspace Package | Import Namespace | Key Exports & Purpose | Definition |
+|:--|:--|:--|:--|
+| `cianfhoghlaim-model-registry` | `cianfhoghlaim.model_registry` | Re-exports `MODEL_REGISTRY`, `VISION_MODELS`, `CLASSICAL_OCR`, `TEXT_MODELS`, `GOOGLE_AI_ULTRA_MODELS`, `FALLBACK_CHAIN_TEXT_LLM`, `FALLBACK_CHAIN_VISION_LLM`, `EMBEDDING_GEMMA_2_SPEC`, `TEANGA_VERNACULAR_MODELS`, `filter_models`, and `model_for` from `meaisinfhoghlaim.models.model_registry`. Canonical 3-tier Gemini → Vertex AI → Unsloth Studio Gemma 4 routing plus `google/embeddinggemma-2` (`768-d` `bfloat16`) / `BAAI/bge-m3`. | [`model-registry/pyproject.toml`](model-registry/pyproject.toml) |
+| `cianfhoghlaim-dlt-common` | `cianfhoghlaim.dlt_common` | Shared `dlt` 1.33+ destination factories (`get_duckdb_destination`, `get_motherduck_destination`, `get_filesystem_destination`, `get_iceberg_destination`), DuckLake + Lance Namespace federation (`attach_ducklake`, `attach_lance_namespace`, `connect_lance_namespace`, `lakehouse_connection`), Parquet manifest access (`read_manifest_rows`, `STANDARD_BI_SCHEMA_CONTRACT`), and cache-first HTTP helpers (`build_http_client`, `use_local_scrapes`, `local_ingest_cache_dir`). | [`dlt-common/pyproject.toml`](dlt-common/pyproject.toml) |
+| `cianfhoghlaim-agui-bridge` | `cianfhoghlaim.agui_bridge` | Shared AG-UI 1.0 streaming bridge: all 17 `AGUIEventType` variants + `GENERATIVE_UI` (`protocol.py`), `EventTranslator` / `AgentEvent` (`event_translator.py`), `SessionManager` / `Session` (`session_manager.py`), and FastAPI SSE streaming models (`AGUIMessage`, `AGUIRequest` in `streaming.py`). | [`agui-bridge/pyproject.toml`](agui-bridge/pyproject.toml) |
+| `cianfhoghlaim-observability` | `cianfhoghlaim.observability` | Bridge package extending `__path__` to root [`observability/`](../observability/README.md) (`init_observability`, `init_all_observability`, `get_tracer`, `get_langfuse_client`, `get_logger`) plus `env_config` (`ENV_VAR_MATRIX`, `LITELLM_URL`, `LANGFUSE_URL`, `MLFLOW_URL`, `FALKORDB_URL`, `LANCEDB_URL`, `LOGFIRE_TOKEN`, `resolve_cognee_backend_with_fallback`). | [`observability/pyproject.toml`](observability/pyproject.toml) |
+| `cianfhoghlaim-theming` | `cianfhoghlaim.theming` | British Isles 8-subnation & awarding-body palette registry (`JURISDICTIONS`, `BOARDS`, `SAFEGUARDING_BODIES`, `CANONICAL_SUBNATION_SLUGS`, `list_theme_names`, `load_theme` over `themes/*.json`) and CIE-Lab perceptual color math (`hex_to_rgb`, `rgb_to_lab`, `delta_e`, `is_valid_hex`, `DELTA_E_JND`, `DELTA_E_PERCEPTIBLE`). | [`theming/pyproject.toml`](theming/pyproject.toml) |
+| `cianfhoghlaim-fleet` | `cianfhoghlaim.fleet` | `MODEL_REGISTRY`-backed `TuathaConfig`, 5 Google ADK `2.16+` educational agents (`ocr_router_agent`, `htr_fine_tuner_agent`, `schema_extractor_agent`, `eval_orchestrator_agent`, `alignment_worker_agent`), and OCR/VLM/HTR tools (`ocr_gemma4_26b`, `ocr_gemma4_e4b`, `ocr_docling`, `ocr_unstract`, `bilingual_align`, `eval_orchestrator`, `htr_finetune_unsloth_local`). | [`fleet/pyproject.toml`](fleet/pyproject.toml) |
+
+---
+
+## Layout
+
+```text
+packages/
+├── agui-bridge/src/cianfhoghlaim/agui_bridge/      # AG-UI 1.0 protocol, translator, sessions, SSE streaming
+├── dlt-common/src/cianfhoghlaim/dlt_common/        # dlt destinations, DuckLake/LanceDB attach, cache-first HTTP
+├── fleet/src/cianfhoghlaim/fleet/                  # TuathaConfig, ADK educational agents, Gemma 4 / Docling tools
+├── model-registry/src/cianfhoghlaim/model_registry/# Bridge re-export of meaisinfhoghlaim.models.model_registry
+├── observability/src/cianfhoghlaim/observability/  # Root observability bridge + CIANFHOGHLAIM_* env_config
+└── theming/src/cianfhoghlaim/theming/              # Jurisdictional palettes (themes/*.json) + CIE-Lab color math
+```
+
+---
+
+## Usage & Verification
+
+Install all workspace members in editable mode via `uv sync` (configured in [`pyproject.toml`](../pyproject.toml) under `[tool.uv.sources]`), then verify imports:
+
+```bash
+uv run python -c "
+from cianfhoghlaim.model_registry import MODEL_REGISTRY, GOOGLE_AI_ULTRA_MODELS
+from cianfhoghlaim.dlt_common import use_local_scrapes, get_duckdb_destination
+from cianfhoghlaim.agui_bridge import AGUIEventType
+from cianfhoghlaim.observability import env_config
+from cianfhoghlaim.theming import list_theme_names
+from cianfhoghlaim.fleet.config import TuathaConfig
+print('models:', len(GOOGLE_AI_ULTRA_MODELS), 'themes:', len(list_theme_names()), 'litellm:', env_config.LITELLM_URL)
+"
+mise run ml:registry:audit
+mise run core:validate-env
+```
+
+---
+
+## Related Docs
+
+- [Root `README.md`](../README.md) · [Documentation Hub](../docs/README.md)
+- [`meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md) · [`dlt_sources/README.md`](../dlt_sources/README.md) · [`agents/README.md`](../agents/README.md)
+- [`docs/CHOP_AND_CHANGE_GUIDE.md`](../docs/CHOP_AND_CHANGE_GUIDE.md) · [`docs/operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md`](../docs/operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md)

@@ -1,176 +1,61 @@
-# Cianfhoghlaim Educational MMO
+# Cianfhoghlaim Documentation Hub
 
-> The 8-subject formative-assessment MMO for the Republic of
-> Ireland's NCCA Junior Cycle + Leaving Certificate curriculum.
+> **Canonical Documentation Router across the 4 Architectural Pillars (Dec 2026).**
+> Start with [`NEW-USER-ONBOARDING.md`](NEW-USER-ONBOARDING.md) for local setup, [`CHEATSHEET.md`](CHEATSHEET.md) for 60-second commands, and [`../README.md`](../README.md) for the monorepo overview.
 
-## What is it?
+---
 
-The Cianfhoghlaim Educational MMO is a TanStack Start 2D game client
-+ Google ADK agent fleet + hybrid x402 educational credential
-backed by 8 per-subject NCCA pipelines.
+## Start Here (Onboarding & Operations)
 
-It delivers **continuous formative feedback** to students
-completing formative quest packs mapped to the NCCA learning
-outcomes for each LC subject.
+| Guide | Audience | Focus |
+|:--|:--|:--|
+| [`NEW-USER-ONBOARDING.md`](NEW-USER-ONBOARDING.md) | New operators & contributors | 5-minute setup, sibling `../stedding` & `../leabharlann` boundaries, Antigravity validation, Infisical secrets |
+| [`CHEATSHEET.md`](CHEATSHEET.md) | Daily developers & agents | `mise run` omnibus domains, diagnostics, 3-tier model env vars, OpenSpec v2.3 quick commands |
+| [`operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md`](operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md) | Contributors & AI-workflow users | Gemini 4 Carbon / Neon / Hydrogen + Local Gemma 4 tier matrix, `run_workflow` Python patterns, Paseo `agy acp`, BAML/LiteLLM tier switching |
+| [`CHOP_AND_CHANGE_GUIDE.md`](CHOP_AND_CHANGE_GUIDE.md) | Forkers & domain retargeters | Keep vs. prune matrix, spinning up a new `sruth/<domain>/` vertical, `DocumentSource` retargeting |
+| [`../openspec/ACTIVE_ROADMAP.md`](../openspec/ACTIVE_ROADMAP.md) | Architects & maintainers | Consolidated OpenSpec v2.3 roadmap (`epic-01`..`epic-10`) |
 
-The 8 NCCA Leaving Certificate subjects:
+---
 
-| # | Subject (EN) | Subject (GA) | Realm code | Levels |
-|:--|:--|:--|:--|:--|
-| 1 | Mathematics | Matamaitic | `MATH` | FL / OL / HL |
-| 2 | Applied Mathematics | Matamaitic Fheidhmeach | `APPM` | HL only |
-| 3 | Chemistry | Ceimic | `CHEM` | OL / HL |
-| 4 | Geography | Tíreolaíocht | `GEOG` | OL / HL |
-| 5 | History | Stair | `HIST` | OL / HL |
-| 6 | English | Béarla | `ENGL` | OL / HL |
-| 7 | Gaeilge | Gaeilge | `GAEL` | FL / OL / HL |
-| 8 | Computer Science | Ríomheolaíocht | `COMP` | OL / HL |
+## Pillar 1 — Self-Hosted Zero-Trust Infrastructure (`bonneagar/`)
 
-## Quick links
+- **[`../bonneagar/README.md`](../bonneagar/README.md):** Two-host topology (`arm1-oci` Pangolin EE `1.25.3` + Gerbil + Pocket ID + TinyAuth + Komodo Core ↔ `bunchloch` Apple Silicon OrbStack + Unsloth Studio `:8888`), IaC CLI, and Komodo v2 Ed25519 PKI GitOps.
+- **[`../bonneagar/stacks/GOLD_STANDARD.md`](../bonneagar/stacks/GOLD_STANDARD.md):** Mandatory 6-file stack contract (`compose.yaml`, `sidecar.yaml`, `secrets.env`, `pangolin.yaml`, `blueprint.yaml`, `.env.example`) for all 108+ Docker Compose stacks and Locket `v0.2.2` `tmpfs` secret mounts.
+- **[`../bonneagar/komodo/README.md`](../bonneagar/komodo/README.md):** Komodo v2 resource-sync and Periphery layout.
+- **[`DEPLOYMENT-PLAYBOOK.md`](DEPLOYMENT-PLAYBOOK.md) & [`PANGOLIN_OIDC_CONFIG.md`](PANGOLIN_OIDC_CONFIG.md):** Cold-cluster bringup notes and Pocket ID OIDC configuration.
+- **[`deploy-runbooks/`](deploy-runbooks/) & [`user-guide.md`](user-guide.md):** Host-specific bootstrap notes (`bunchloch-bootstrap.md`, `infisical.md`, `komodo.md`, `pangolin.md`) and team-productivity service URLs.
 
-- [Source code README](../README.md)
-- [OpenSpec change `cianfhoghlaim-educational-mmo-v1`](../../../openspec/changes/cianfhoghlaim-educational-mmo-v1/proposal.md)
-- [OpenSpec spec `cianfhoghlaim-educational-mmo`](../../../openspec/specs/cianfhoghlaim-educational-mmo/spec.md)
-- [Skill `.agents/skills/cianfhoghlaim-mmo/`](../../../.agents/skills/cianfhoghlaim-mmo/SKILL.md)
-- [Skill `.agents/skills/ncca-formative-assessment/`](../../../.agents/skills/ncca-formative-assessment/SKILL.md)
-- [Solidity contract `infrastructure/contracts/CredAnchor.sol`](../../../infrastructure/contracts/CredAnchor.sol)
-- [2D game client `web/apps/cianfhoghlaim-mmo/`](../../../web/apps/cianfhoghlaim-mmo/README.md)
-- [Hybrid x402 credential `badges/`](../badges/README.md)
+---
 
-## Architecture
+## Pillar 2 — Transferable File Processing, Data Engineering & Web
 
-```
-                          Cianfhoghlaim Educational MMO v1
-                                       │
-   ┌───────────────────────────────────┼───────────────────────────────────┐
-   │                                   │                                   │
-   ▼                                   ▼                                   ▼
-┌──────────────┐                ┌──────────────┐                   ┌──────────────────┐
-│  8 NCCA      │                │  8 ADK       │                   │  TanStack Start  │
-│  Subject     │ ──── feeds ──▶│  Specialist  │ ──── streams ───▶│  2D Game Client  │
-│  Pipelines   │                │  Agents      │                   │  (port 3080)     │
-└──────────────┘                └──────────────┘                   └──────────────────┘
-       │                                  │                                 │
-       │                                  │ routes via                      │
-       │                                  ▼                                 │
-       │                         ┌──────────────────┐                        │
-       │                         │  Root Orchestrator│                       │
-       │                         │  (cianfhoghlaim.   │                       │
-       │                         │   agents.adk.      │                       │
-       │                         │   root_agent)     │                       │
-       │                         └──────────────────┘                        │
-       │                                                                   │
-       │                                                                   │
-       │  ┌─────────────────────────┐                                     │
-       └─▶│  BAML QPack Generation   │                                     │
-          │  qpack_<subject>.baml   │                                     │
-          │  per-subject enums +     │                                     │
-          │  classes + 5 functions   │                                     │
-          └─────────────────────────┘                                     │
-                     │                                                       │
-                     ▼                                                       │
-       ┌─────────────────────────────────────────────────────┐             │
-       │  Hybrid x402 Educational Credential                  │             │
-       │  cianfhoghlaim/badges/                              │             │
-       │   - Off-chain SkillTreeBadge in Convex +             │             │
-       │     FalkorDB + LanceDB (BGE-M3 1024-dim)            │             │
-       │   - Daily Merkle anchor on Base L2 via               │             │
-       │     CredAnchor.sol (≤ $0.01/anchor)                  │             │
-       │   - Public /anchor/<date> verifier on the 2D client │             │
-       └─────────────────────────────────────────────────────┘             │
-                                                                            │
-       ┌─────────────────────────────────────────────────────┐             │
-       │  Per-subject marimo notebooks (teacher view)          │◀────────────┘
-       │  cianfhoghlaim/notebooks/leaving_cert/<subject>.py  │  badge wallet,
-       └─────────────────────────────────────────────────────┘  cross-subject mastery
-```
+- **[`../packages/README.md`](../packages/README.md):** Shared Python `uv` workspace packages (`model-registry`, `dlt-common`, `agui-bridge`, `observability`, `theming`, `fleet`).
+- **[`../meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md):** Transferable `LazyPDFFactory` (`DocumentSource`), 24-model VLM/OCR registry (`MODEL_REGISTRY`), 4-path OCR ensemble, alignment, and Unsloth fine-tuning.
+- **[`../dlt_sources/README.md`](../dlt_sources/README.md):** `dlt` `1.33+` ingestion pipelines, cache-first `USE_LOCAL_SCRAPES=true` workflow, and DuckLake/MotherDuck destinations.
+- **[`../baml_src/README.md`](../baml_src/README.md):** BAML `0.226.3` extraction schemas, 3-tier `clients.baml` routing, and [`baml/biep-v3-client-canon.md`](baml/biep-v3-client-canon.md).
+- **[`../cocoindex_flows/README.md`](../cocoindex_flows/README.md):** CocoIndex `1.3` indexing flows (`google/embeddinggemma-2` 768-d `bfloat16` / `BAAI/bge-m3` fallback) and R1–R4 conformance checks.
+- **[`../orchestration/README.md`](../orchestration/README.md):** Dagster `dg` `1.13+` definitions (`dg.toml`), YAML Components, 5-stage `defs/` pipeline, and sensors.
+- **[`../motherduck/README.md`](../motherduck/README.md) & [`../notebooks/README.md`](../notebooks/README.md):** MotherDuck analytical Dives/Flights and dual-mode reactive Marimo `0.26+` notebooks.
+- **[`../web/README.md`](../web/README.md):** Unified TanStack Start `1.0` app (`web/apps/cianfhoghlaim-nua/`), Hono + oRPC gateway (`web/hono-api/`), CopilotKit + AG-UI `1.0`, and 6 shared `web/packages/*`.
+- **[`observability/env-var-contract.md`](observability/env-var-contract.md) & [`observability/lakehouse-otel-fanout.md`](observability/lakehouse-otel-fanout.md):** Unified `CIANFHOGHLAIM_*` runtime contract and Langfuse / Logfire / MLflow OTLP telemetry fan-out.
+- **[`BRITISH_ISLES_PARALLEL_CURRICULUM_INDEXING_AND_DEPLOYMENT.md`](BRITISH_ISLES_PARALLEL_CURRICULUM_INDEXING_AND_DEPLOYMENT.md):** Parallel curriculum indexing, 19,915-file local lakehouse hydration, NCCE Computing, 60/40 Chemistry, and Ukrainian qualification cross-referencing.
 
-## Per-subject pipeline (the canonical 9-file template)
+---
 
-For each of the 8 NCCA subjects:
+## Pillar 3 — Core Bounded Domain Verticals (Root Education + `sruth/*`)
 
-```
-baml/qpack_<subject>.baml                    # BAML quest-pack generator (5 functions)
-dlt/subjects/<subject>/{__init__,sources,schema}.py
-dagster/assets/<subject>_assets.py            # 6 Dagster assets per subject
-cocoindex/<subject>_embedding.py              # v1 CocoIndex App (BGE-M3 1024-dim)
-agents/meaisinfhoghlaim/educational/<subject>_agent.py + tools/
-notebooks/leaving_cert/<subject>.py           # marimo teacher dashboard
-```
+- **Education (Root):** Flagship BIEP v3 8-nation K-12 curriculum + University of Galway / NUI tertiary archive ([`per-subject-pipeline.md`](per-subject-pipeline.md), [`../dlt_sources/README.md`](../dlt_sources/README.md), [`../_dormant_international/README.md`](../_dormant_international/README.md) quarantine).
+- **Defence, Cyber & Policing — [`../sruth/cianchosaint/README.md`](../sruth/cianchosaint/README.md):** Clearance-scoped ADK/Agno OSINT, HITL gates, HMGCC / CyberChef integrations, and BIPP v2 political accountability.
+- **Courts, Statutory Law & Civil Suits — [`../sruth/ciandlithe/README.md`](../sruth/ciandlithe/README.md):** BLIG v1 statutory/court OSINT graph, `leabharlann` law/medical PDF BAML→DuckDB extraction, and RAGAS legal evaluations.
+- **Celtic Vernaculars — [`../sruth/ciancheiltis/README.md`](../sruth/ciancheiltis/README.md):** 7 Celtic & insular vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `br`, `uls`), TG4 Foghlaim, CLARIN, Gaois/Crúbadán NLP, and HTR.
+- **Formative Assessment MMO — [`../sruth/tuatha/README.md`](../sruth/tuatha/README.md):** Evidence-anchored MMO (`PixiJS` + `Babylon.js` + `SpacetimeDB`/`wgpu`), FIBO asset generation, and description-only `media_intel`.
+- **Public NCCE & Equivalency Studios — [`../sruth/gemini_hackathon/README.md`](../sruth/gemini_hackathon/README.md):** Gradio studios, HuggingFace Spaces, Pedagogy Overlay, and Cross-Jurisdiction Equivalency Graph.
 
-The Mathematics subject is fully built; the other 7 subjects apply
-the same template.
+---
 
-## Hybrid x402 educational credential
+## Pillar 4 — Antigravity, Paseo, Agents & Examples
 
-**Educational, not financial.** Students do not buy anything with
-real money.
-
-- **Off-chain `SkillTreeBadge`** stored in Convex + FalkorDB + LanceDB.
-- **Daily Merkle anchor** on Base L2 via `CredAnchor.sol` (the
-  32-byte Merkle root + YYYY-MM-DD batch ID).
-- **Verifiable by any third party** (employer, university, parent)
-  via the public `/anchor/<date>` page on the 2D client.
-- **Educational credit tokens** are issued by the platform itself as
-  quest-completion rewards; not a financial instrument.
-- **Annual cost** ≈ $3.65/year (Base L2 ≈ $0.01/anchor × 365 days).
-
-## Cross-subject agent routing
-
-The root orchestrator (`cianfhoghlaim.agents.adk.root_agent`) routes
-keyword-level traffic to the 8 NCCA subject specialists:
-
-| Keyword bucket | Subject agent |
-|:--|:--|
-| math, algebra, calculus, differentiation, integration, probability, geometry, statistics, trigonometry | `math_agent` |
-| mechanics, dynamics, applied, vectors, projectile, moment of inertia | `appm_agent` |
-| chemistry, molecule, reaction, equilibrium, organic, periodic table | `chem_agent` |
-| geography, map, climate, tectonic, population, economic | `geog_agent` |
-| history, 1916, european, irish history, cold war, modern ireland | `hist_agent` |
-| english, poetry, shakespeare, comparative, unseen, composition | `engl_agent` |
-| gaeilge, irish, gramadach, litríocht, filíocht, béaloideas | `gael_agent` |
-| computer science, algorithm, data structure, python, complexity, sorting | `comp_agent` |
-
-## Formative feedback philosophy
-
-The MMO is **formative, not summative**. It gives continuous feedback
-during learning, not a final grade. The Leaving Certificate as a
-graded product is **out of scope**.
-
-- **4 graduated hint levels** per item (Level 1 nudge → Level 4
-  step-by-step)
-- **SkillTreeBadge** issued when partial_credit_pct >= 80%
-- **Bilingual EN + GA** on every user-facing string; Gaeilge taught in
-  Irish (text_ga canonical, text_en optional helper)
-- **8 specialist agents** mirror the 4 formative feedback channels
-  (subject tutor + quest guide + curriculum lookup + research
-  assistant) + the 5th Gaeilge-specific channel (grammar review)
-
-## NCCA-only scope (narrowed from the historic 5-framework design)
-
-The historic `.agents/skills_backup/british-isles-formative-assessment/`
-skill covered NCCA (IE) + CfE (SCT) + CfW (WLS) + CCEA (NI) +
-SQA (SCT-post-16). The v1 of Cianfhoghlaim narrows to **NCCA only**
-(per the user's explicit decision on 2026-06-30).
-
-## Quality gates
-
-| Gate | Status |
-|:--|:--|
-| `openspec validate cianfhoghlaim-educational-mmo-v1 --strict` | ✅ PASS |
-| Skill lint | ✅ 62/62 pass |
-| TypeScript typecheck (`cianfhoghlaim-mmo`) | ✅ Exit 0 |
-| `tests/_badges/` (18 tests) | ✅ 18/18 pass |
-| `tests/_educational_mmo/` (52 tests) | ✅ 52/52 pass |
-| Total MMO test suite | ✅ 70/70 pass |
-
-## Reference
-
-- `openspec/changes/cianfhoghlaim-educational-mmo-v1/` (the active change)
-- `openspec/specs/cianfhoghlaim-educational-mmo/` (the canonical spec)
-- `.agents/skills/cianfhoghlaim-mmo/SKILL.md` (the canonical skill)
-- `.agents/skills/ncca-formative-assessment/SKILL.md`
-- `infrastructure/contracts/CredAnchor.sol`
-- `infrastructure/contracts/README.md`
-- `web/apps/cianfhoghlaim-mmo/README.md`
-- `badges/README.md`
+- **Workspace Rules & Agent Runtime:** [`../GEMINI.md`](../GEMINI.md) · [`../AGENTS.md`](../AGENTS.md) · [`../agents/README.md`](../agents/README.md)
+- **AI Ultra Playbook & Skills:** [`operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md`](operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md) · [`.agents/skills/`](../.agents/skills/INDEXING_AND_COGNITION.md)
+- **Upstream Example Mirrors ([`examples/`](examples/)):** Directory for upstream reference submodules (`baml/`, `cocoindex/`, `copilotkit/`, `google_examples/`, `marimo-examples/`, `tanstack_ai/`).
+- **Historical & Audit Archive:** [`archive/`](archive/), [`audits/`](audits/), [`research/`](research/), [`lakehouse/`](lakehouse/), and [`../LICENSE.md`](../LICENSE.md).

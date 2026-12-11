@@ -1,56 +1,65 @@
-"""Cianfhoghlaim — consolidated Celtic education + multi-nation + multi-language data platform.
+"""Cianfhoghlaim — Dec 2026 flattened polyglot monorepo root package.
 
-Plan 1 (active): Ireland (early childhood / primary / junior cycle / senior cycle / Leaving Cert)
-in EN + GA, plus the leabharlann corpus (6 subdirs, 216 documents).
+The repository root IS the canonical ``cianfhoghlaim`` Python package (paired with
+the 6 shared ``uv`` workspace packages under ``packages/*`` and strictly isolated
+domain verticals under ``sruth/*``).
 
-Plan 2 (preserved as stubs): UK 4-nation + Isle of Man — full education sources.
+Canonical Layout
+----------------
 
-Plan 3 (preserved as stubs): UK 4-nation + IoM — 7 domains (law, medicine, culture,
-government, intelligence, statistics, geospatial).
-
-Legacy (preserved as stubs): Jersey + Guernsey (Crown Dependencies).
-
-The package is the single workspace root after the v4 consolidation
-(see openspec/changes/2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4/).
-The 5 former quadrants (oideachais, meaisinfhoghlaim, tuatha, croilar, crypteolas)
-are now sub-trees under cianfhoghlaim/{core,pipelines,sources,assets,agents,notebooks,
-stacks,web,ocr,embeddings,cognify,leabharlann,libraries,docs/legacy}/.
-
-Layout
-------
-
-* ``core/``          — 16 first-class stack packages (dlt, duckdb, ducklake, lancedb,
-  motherduck, cocoindex, baml, marimo, browser, cognee, obs, rag, search,
-  curriculum, config, memory).
-* ``pipelines/``     — 5-stage pipeline spine (browser → ingest → distribute → process
-  → expose + sensors/).
-* ``sources/``       — language-first + nation-only source files (7 languages × 6 active
-  nations × 8 domains).
-* ``assets/``        — Dagster assets, ConfigurableResources, and 4 successive
-  independent asset gen pipelines.
-* ``agents/``        — 12-agent fleet + ADK + MCP + API + image pipeline + language.
-* ``notebooks/``     — marimo reactive notebooks.
-* ``stacks/``        — 33 user-pre-selected selfhosted Docker stacks.
-* ``web/``           — TanStack Start + Hono + Bun frontends.
-* ``ocr/``           — 11 vision models + 4 classical Docker OCR + evaluation harness.
-* ``embeddings/``    — embedding pipelines (legacy + v1).
-* ``cognify/``       — Cognee cognitive graph rules.
-* ``leabharlann/``   — Personal archive corpus (6 subdirs × 216 docs).
-* ``libraries/``     — Publishable sub-packages (codelas).
-* ``docs/legacy/``   — Frozen snapshots (crypteolas, WoW, Hades II, _game).
-* ``tests/``         — Test suites.
-* ``scripts/``       — Build / lint / utility scripts.
-
-NOTE: Source schema layout is provisional — refactor after Plan 1 informs best
-CocoIndex + DLT + DuckDB + DuckLake + Lance patterns.
+* ``packages/``           — Shared ``cianfhoghlaim.*`` Python workspace packages
+  (``model-registry``, ``dlt-common``, ``agui-bridge``, ``observability``,
+  ``theming``, ``fleet``).
+* ``meaisinfhoghlaim/``   — Transferable ``LazyPDFFactory`` (``DocumentSource``),
+  24-model VLM/OCR registry (``MODEL_REGISTRY``), 4-path OCR ensemble, alignment,
+  and Unsloth training.
+* ``dlt_sources/``        — ``dlt`` 1.33+ cache-first ingestion sources and
+  DuckLake/MotherDuck/filesystem destinations.
+* ``baml_src/``           — BAML 0.226.3 extraction contracts and 3-tier
+  Gemini -> Vertex -> Unsloth Gemma 4 client routing (``baml_client/``,
+  ``baml_client_ts/``).
+* ``cocoindex_flows/``    — CocoIndex 1.3 vector/graph apps using
+  ``google/embeddinggemma-2`` (768-d Matryoshka, ``bfloat16``) with ``BAAI/bge-m3``
+  Celtic fallback.
+* ``orchestration/``      — Dagster ``dg`` 1.13+ definitions (``dg.toml``),
+  YAML Components, 5-stage ``defs/`` pipeline, and sensors.
+* ``agents/``             — Google ADK 2.16+, Agno 3.3+, Antigravity SDK &
+  Paseo client (``agents/antigravity_sdk/``), and runtime APIs.
+* ``notebooks/``          — Dual-mode reactive Marimo 0.26+ notebooks and
+  ``00_control_panel.py``.
+* ``motherduck/``         — MotherDuck analytical SQL Dives and scheduled Flights.
+* ``observability/``      — Langfuse v4, Logfire, MLflow 3, and structured logging.
+* ``web/``                — Unified TanStack Start 1.0 app
+  (``web/apps/cianfhoghlaim-nua/``), Hono + oRPC gateway, and ``web/packages/*``.
+* ``bonneagar/``          — Two-host GitOps IaC, 108+ ``GOLD_STANDARD`` Docker
+  Compose stacks, Komodo v2 Ed25519 PKI, Pangolin EE, and Infisical + Locket.
+* ``sruth/``              — Bounded verticals (``cianchosaint``, ``ciandlithe``,
+  ``ciancheiltis``, ``tuatha``, ``gemini_hackathon``); zero cross-``sruth`` imports.
+* ``_dormant_international/`` — Quarantined non-British-Isles trees excluded from
+  active BAML, Dagster, Hatch, Ruff/Mypy, and CocoIndex passes.
 """
 
 __path__ = __import__("pkgutil").extend_path(__path__, __name__)
 
 __version__ = "0.4.0"
-__plan__ = "v4-consolidation (Plan 1: Ireland + leabharlann active)"
-__openspec_change__ = "2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4"
-__active_nations__ = ("ie", "en", "ni", "wls", "sct", "iom")  # 6 active; +2 legacy (jey, ggy)
-__active_languages__ = ("english", "gaeilge")  # Plan 1 active; +5 Celtic (cymraeg, gaidhlig, gaelg, kernewek, brezhoneg)
-__active_surfaces__ = ("ireland_education", "leabharlann")  # Plan 1; +Plan 2 UK nations + Plan 3 domains (preserved as stubs)
-__status__ = "in-progress (consolidation complete, Plan 1 not yet launched)"
+__plan__ = "dec-2026-4-pillar-monorepo (epics 01-10)"
+__openspec_change__ = "epic-01-antigravity-gemini-gemma4-substrate"
+__active_nations__ = ("ie", "en", "ni", "wls", "sct", "im", "je", "gg")
+__active_languages__ = ("english", "gaeilge", "gaidhlig", "cymraeg", "gaelg", "kernewek", "brezhoneg", "ulster_scots")
+__active_surfaces__ = (
+    "education_biep_v3",
+    "sruth/cianchosaint",
+    "sruth/ciandlithe",
+    "sruth/ciancheiltis",
+    "sruth/tuatha",
+    "sruth/gemini_hackathon",
+)
+__packages__ = (
+    "cianfhoghlaim-model-registry",
+    "cianfhoghlaim-dlt-common",
+    "cianfhoghlaim-agui-bridge",
+    "cianfhoghlaim-observability",
+    "cianfhoghlaim-theming",
+    "cianfhoghlaim-fleet",
+)
+__status__ = "active (4-pillar monorepo; sruth/* bounded; _dormant_international quarantined)"

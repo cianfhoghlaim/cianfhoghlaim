@@ -92,7 +92,7 @@ class HermesClient:
         self._state = HermesRunState(
             run_id=run_id,
             window_title=window_title,
-            capture_dir=f"/Users/cianmacandeisigh/.tuatha/captures/{run_id}/",
+            capture_dir=f"~/.tuatha/captures/{run_id}/",
             status="running",
         )
         return self._state

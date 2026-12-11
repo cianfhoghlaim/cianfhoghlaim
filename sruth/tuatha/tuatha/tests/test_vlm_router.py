@@ -308,7 +308,7 @@ def test_no_hardcoded_model_strings_in_router_module() -> None:
     from pathlib import Path
 
     src_path = Path(
-        "/Users/cianmacandeisigh/dev/tuatha/tuatha/asset_generation/vlm/router.py"
+        str(Path(__file__).resolve().parents[1] / "asset_generation" / "vlm" / "router.py")
     )
     text = src_path.read_text()
     # STUB_VLM_MODEL_KEY is the only allowed literal.

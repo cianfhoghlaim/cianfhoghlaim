@@ -1,6 +1,6 @@
 """Unit test for the Phase 5 5-agent dispatcher."""
 import sys
-sys.path.insert(0, '/Users/cianmacadeisigh/dev/tuatha')
+from pathlib import Path as _Path; sys.path.insert(0, str(_Path(__file__).resolve().parents[3]))
 
 from tuatha.education import (
     AgentKind, Phase5AgentQuery, query_agent, dispatch_agent,

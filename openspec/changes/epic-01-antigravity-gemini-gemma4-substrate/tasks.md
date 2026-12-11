@@ -4,4 +4,4 @@
 - [x] Retire `opencode.json` and `.opencode/` across monorepo in favour of `GEMINI.md` + `.agents/`
 - [x] Configure `baml_src/clients.baml` `Primary` 3-tier fallback (AI Studio Gemini -> Vertex AI -> Unsloth Gemma 4)
 - [x] Restore `packages/model-registry` and switch `MODEL_REGISTRY` default to `gemini-3.5-flash-aistudio`
-- [ ] Run full `lint:skills` and verify all MCP servers in `.gemini/settings.json`
+- [x] Run full `lint:skills` and verify all MCP servers in `.gemini/settings.json`
