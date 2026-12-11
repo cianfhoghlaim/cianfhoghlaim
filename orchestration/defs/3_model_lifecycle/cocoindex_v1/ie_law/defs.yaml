@@ -26,7 +26,7 @@ attributes:
       module: cianfhoghlaim.cocoindex_flows.british_isles.republic_of_ireland.ie_law_legal_aid
       source: legal_aid
       lance_table: cianfhoghlaim.law.ie.legal_aid_chunks
-  embedding_model: BAAI/bge-m3
+  embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
   automation: on_cron

@@ -170,29 +170,29 @@ class EducationResponse(BaseModel):
 
 # Model configuration — all resolved via MODEL_REGISTRY (Google AI Ultra ->
 # Vertex AI -> Unsloth Studio Gemma 4). Agno 3.3.1 compatible:
-#   default      -> text_llm/default      (gemini-3.5-flash-aistudio / gemini-2.5-flash)
-#   strong       -> text_llm/strong       (gemini-4-carbon-aistudio / gemini-2.5-pro)
-#   long_context -> text_llm/long_context (gemini-4-carbon-aistudio / gemini-2.5-pro)
+#   default      -> text_llm/default      (gemini-4-neon-aistudio)
+#   strong       -> text_llm/strong       (gemini-4-carbon-aistudio)
+#   long_context -> text_llm/long_context (gemini-4-carbon-aistudio)
 #   local        -> text_llm/fallback     (gemma-4-26b-a4b via Unsloth Studio :8888/v1)
 def _default_text_llm_model() -> str:
     try:
         return MODEL_REGISTRY.resolve("text_llm", "default")
     except Exception:  # noqa: BLE001
-        return "gemini-2.5-flash"
+        return "gemini-4-neon-aistudio"
 
 
 def _strong_text_llm_model() -> str:
     try:
         return MODEL_REGISTRY.resolve("text_llm", "strong")
     except Exception:  # noqa: BLE001
-        return "gemini-2.5-pro"
+        return "gemini-4-carbon-aistudio"
 
 
 def _long_context_text_llm_model() -> str:
     try:
         return MODEL_REGISTRY.resolve("text_llm", "long_context")
     except Exception:  # noqa: BLE001
-        return "gemini-2.5-pro"
+        return "gemini-4-carbon-aistudio"
 
 
 def _local_gemma4_model() -> str:
@@ -209,13 +209,16 @@ LOCAL_GEMMA4_MODEL = os.getenv("AGNO_LOCAL_MODEL", _local_gemma4_model())
 
 
 def _gemini_sdk_model_id(registry_id: str, *, strong: bool = False) -> str:
-    """Map MODEL_REGISTRY keys to native google-genai model IDs for `agno.models.google.Gemini`."""
-    entry = MODEL_REGISTRY.get(registry_id)
-    if entry is not None and entry.upstream_id:
-        upstream = entry.upstream_id.removeprefix("google/")
-        if upstream in {"gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"}:
-            return "gemini-2.5-pro" if strong else ("gemini-2.5-flash" if "3.5" in upstream else upstream)
-    return "gemini-2.5-pro" if strong else "gemini-2.5-flash"
+    """Resolve a canonical MODEL_REGISTRY ID for ``agno.models.google.Gemini``."""
+    if registry_id:
+        entry = MODEL_REGISTRY.get(registry_id)
+        if entry is not None:
+            return entry.key
+        return registry_id
+    try:
+        return MODEL_REGISTRY.resolve("text_llm", "strong" if strong else "default")
+    except Exception:  # noqa: BLE001
+        return "gemini-4-carbon-aistudio" if strong else "gemini-4-neon-aistudio"
 
 
 def get_model(model_type: str = "default"):

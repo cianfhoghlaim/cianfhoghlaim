@@ -110,6 +110,16 @@ RECOMMENDED_CONVERTERS: dict[DocumentSource, list[str]] = {
     DocumentSource.CIRCULAR: ["pymupdf4llm", "docling"],  # Simple text docs
     DocumentSource.TEXTBOOK: ["docling", "marker", "pymupdf4llm"],  # Complex layouts
     DocumentSource.RESOURCE: ["pymupdf4llm", "docling"],
+    # Domain-agnostic & sruth/* verticals (ciandlithe, cianchosaint, archives, media)
+    DocumentSource.GENERIC: ["docling", "pymupdf4llm", "marker"],
+    DocumentSource.STATUTE: ["docling", "pymupdf4llm", "marker"],
+    DocumentSource.COURT_JUDGMENT: ["docling", "pymupdf4llm", "marker"],
+    DocumentSource.CIVIL_PLEADING: ["docling", "pymupdf4llm", "marker"],
+    DocumentSource.REGULATORY_FILING: ["docling", "pymupdf4llm", "marker"],
+    DocumentSource.POLICE_OSINT: ["docling", "pymupdf4llm", "gemma4ocr"],
+    DocumentSource.CYBER_ADVISORY: ["pymupdf4llm", "docling", "marker"],
+    DocumentSource.ACADEMIC_ARCHIVE: ["docling", "marker", "pymupdf4llm"],
+    DocumentSource.MEDIA_CAPTURE: ["gemma4ocr", "docling", "pymupdf4llm"],
     DocumentSource.UNKNOWN: ["pymupdf4llm", "docling", "marker"],
 }
 

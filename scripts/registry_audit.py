@@ -36,6 +36,7 @@ from pathlib import Path
 _KNOWN_MODEL_KEYS: set[str] = {
     # Google AI Ultra / AI Studio / Vertex AI
     "gemini-4-carbon-aistudio", "gemini-4-neon-aistudio",
+    "gemini-4-hydrogen-aistudio",
     "gemini-3.5-flash-aistudio", "gemini-3.5-flash", "gemini-3.5-flash-lite",
     "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash",
     "gemini-embedding-2-preview", "email_triage_gemini_2_5_pro",
@@ -57,6 +58,7 @@ _KNOWN_MODEL_KEYS: set[str] = {
     "local/ocr/gemma-4-26B-A4B-vision", "comic-scholarship-vlm",
     "embeddinggemma-300m", "local/unsloth/embeddinggemma-300m",
     "unsloth/EmbeddingGemma-300M", "google/embeddinggemma-300m",
+    "google/embeddinggemma-2",
     "local/image/diffusiongemma-26b-a4b", "local/unsloth/diffusiongemma-26b-a4b",
     "unsloth/diffusiongemma-26B-A4B-it-GGUF", "google/diffusiongemma-26B-A4B-it",
     "google/gemma-4-E2B-it", "google/gemma-4-E4B-it",

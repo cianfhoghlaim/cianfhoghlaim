@@ -254,7 +254,7 @@ docs_collected ─────┐
                     │                          (sidecar)
                     ▼
               docs_cognified  ◀──── cognify via HTTP API
-                    │             (DeepSeek V4 Pro entity
+                    │             (gemini-4-carbon-aistudio entity
                     ▼              extraction + relationship
               graphiti_temporal_layer   inference)
                     │             (Neo4j + LanceDB)
@@ -342,7 +342,7 @@ V4 Pro. The `docs-ai-ml` domain alone is ~$0.40 (6 MB);
 all others are $0.01-0.04.
 
 The 4-stage cognify process is: (1) chunk by `##` headings,
-(2) extract entities with DeepSeek V4 Pro, (3) infer
+(2) extract entities with gemini-4-carbon-aistudio, (3) infer
 relationships from explicit "A depends on B" prose, (4)
 embed with `text-embedding-3-small`, (5) store in Neo4j +
 LanceDB. Typical runtime: 2-5 min/domain, 10-15 min for

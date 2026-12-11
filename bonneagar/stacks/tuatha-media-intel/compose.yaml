@@ -4,7 +4,7 @@ services:
   # The CocoIndex runner — runs the 4 v1 flows (hades/comic/gba/anam)
   # on a schedule (event-driven for hades, weekly for comic, on-demand gba).
   cocoindex-runner:
-    image: docker.io/cianhoghlaim/cocoindex-runner:1.0.14
+    image: docker.io/cianfhoghlaim/cocoindex-runner:1.0.14
     restart: unless-stopped
     volumes:
       - ${TUATHA_MONOREPO_ROOT}:/monorepo:ro
@@ -43,7 +43,7 @@ services:
 
   # The BAML codegen sidecar — regenerates baml_client/ from .baml sources.
   baml-codegen:
-    image: docker.io/cianhoghlaim/baml-codegen:0.200.0
+    image: docker.io/cianfhoghlaim/baml-codegen:0.200.0
     restart: on-failure
     volumes:
       - ${TUATHA_MONOREPO_ROOT}:/monorepo:ro
@@ -62,7 +62,7 @@ services:
 
   # The RAGAS evaluator — runs nightly quality checks + logs to MLflow.
   ragas-evaluator:
-    image: docker.io/cianhoghlaim/ragas-evaluator:0.2.10
+    image: docker.io/cianfhoghlaim/ragas-evaluator:0.2.10
     restart: on-failure
     volumes:
       - tuatha_lance_data:/root/.lance:ro
@@ -84,7 +84,7 @@ services:
 
   # The MLflow sidecar — proxies metrics to the central MLflow.
   mlflow-sidecar:
-    image: docker.io/cianhoghlaim/locket-sidecar:0.7.0
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     restart: unless-stopped
     environment:
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}

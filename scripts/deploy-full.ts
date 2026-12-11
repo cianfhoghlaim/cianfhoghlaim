@@ -86,17 +86,17 @@ interface Phase {
   postCommand?: string;
 }
 
-// The 7 data-stacks (Lakehouse owns its own phase). Order matters: litellm must
+// The 4 data-stacks (Lakehouse owns its own phase). Order matters: litellm must
 // come up first (it's the chokepoint every agent surface talks to).
-const DATA_STACKS = ["litellm", "langfuse", "mlflow", "logfire", "cognee", "graphiti", "lancedb"] as const;
+const DATA_STACKS = ["litellm", "langfuse", "mlflow", "logfire"] as const;
 
-// The 7 OCR backends (added in 2026-08-02 post-trilogy-cleanup). Order matters:
+// The 6 OCR backends (added in 2026-08-02 post-trilogy-cleanup). Order matters:
 // llama-swap is last because it holds the heavy on-device GGUF reservation
 // (32-48 GB RAM); running it first can starve the rest.
 const OCR_STACKS = ["paddleocr", "dots-ocr", "olmocr", "docling-serve", "mlx-omni", "llama-swap"] as const;
 
-// The 3 agent surfaces + the new ocr-router from Change 2.
-const AGENT_STACKS = ["openclaw", "openchamber", "hermes", "ocr-router"] as const;
+// The agent surfaces (paseo + adk-web) + ocr-router.
+const AGENT_STACKS = ["paseo", "adk-web", "ocr-router"] as const;
 
 const PHASES: Phase[] = [
   {

@@ -26,6 +26,7 @@ from .met_specialists.crime_statistics_agent import met_crime_statistics_agent
 from .met_specialists.met_press_releases_agent import met_press_releases_agent
 from .met_specialists.met_public_contact_agent import met_public_contact_agent
 from .met_specialists.stop_and_search_agent import met_stop_and_search_agent
+from .road_policing_specialist import met_roads_policing_agent
 
 
 class METRootAgent(CianchosaintAgentBase):
@@ -72,6 +73,7 @@ class METRootAgent(CianchosaintAgentBase):
                 met_press_releases_agent,
                 met_public_contact_agent,
                 met_crime_prevention_agent,
+                met_roads_policing_agent,
             ],
             output_key="met_response",
         )

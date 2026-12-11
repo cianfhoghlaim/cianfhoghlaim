@@ -4,7 +4,7 @@ Per the 2026-08-18-mega-3-fast-follow-v1 change (FF.5) + the
 2026-11-25-mega-3c-marimo-and-integration-v1 change.
 
 The helper wraps `lancedb.Table.search` with the canonical
-`BAAI/bge-m3` embedder. Replaces the 47 ad-hoc
+`google/embeddinggemma-2` embedder. Replaces the 47 ad-hoc
 `lancedb.connect(CIANFHOGHLAIM_LANCEDB_URL)` calls scattered
 across notebooks, agents, and web apps.
 
@@ -93,18 +93,17 @@ def get_table(connection: Any, table_name: str) -> Any:
 def get_search(
     app_name: str,
     *,
-    embedder: str = "BAAI/bge-m3",
+    embedder: str = "google/embeddinggemma-2",
     top_k: int = 5,
 ) -> Callable[..., list[dict[str, Any]]]:
     """Get a search() closure for a specific CocoIndex App.
 
     The closure wraps `lancedb.Table.search` with the canonical
-    BAAI/bge-m3 embedder.
+    google/embeddinggemma-2 embedder.
 
     Args:
         app_name: The CocoIndex App name (e.g., "ireland_lc_mathematics_embedding")
-        embedder: The embedder name (default: "BAAI/bge-m3" per the
-            BIEP v3 spec)
+        embedder: The embedder name (default: "google/embeddinggemma-2")
         top_k: The default number of results to return
 
     Returns:

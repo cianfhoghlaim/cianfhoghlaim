@@ -38,9 +38,8 @@ except ImportError:
     httpx = None  # type: ignore[assignment, misc]
     _HTTPX_AVAILABLE = False
 
-# The two canonical Unsloth endpoints. The hostname is
-# `unsloth.cianfhoghlaim.ie` per the 2026-08-25 BonDI stack.
-DEFAULT_BASE_URL = "http://unsloth.cianfhoghlaim.ie:8889"
+# Canonical local Unsloth Studio Metal GPU OpenAI-compatible endpoint (:8888/v1).
+DEFAULT_BASE_URL = os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
 IMAGES_ENDPOINT = "/v1/images/generations"
 CHAT_ENDPOINT = "/v1/chat/completions"
 
@@ -91,6 +90,9 @@ class UnslothClient:
             )
 
         self._base_url = base_url.rstrip("/")
+        http_base_url = (
+            self._base_url[:-3] if self._base_url.endswith("/v1") else self._base_url
+        )
         self._api_key = api_key
         self._timeout = timeout
         self._max_retries = max_retries
@@ -99,7 +101,7 @@ class UnslothClient:
         # pooling. The client is closed when the user explicitly
         # calls close() or the object is GC'd.
         self._http = httpx.Client(
-            base_url=self._base_url,
+            base_url=http_base_url,
             headers={
                 "Authorization": f"Bearer {self._api_key}",
                 "Content-Type": "application/json",

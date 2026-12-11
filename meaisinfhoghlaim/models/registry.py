@@ -961,7 +961,7 @@ CLASSICAL_OCR: dict[str, dict[str, Any]] = {
     "paddleocr": {
         "stack": "bonneagar/stacks/ocr-classical/paddleocr/",
         "image": "docker.io/paddlepaddle/paddleocr:latest",
-        "port": 8888,
+        "port": 8891,
         "notes": "PaddlePaddle OCR — multilingual, first-party GGUF.",
     },
     "tesseract": {

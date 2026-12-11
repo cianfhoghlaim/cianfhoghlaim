@@ -10,7 +10,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_group: lc_subjects
-  embedding_model: BAAI/bge-m3
+  embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
   subjects:

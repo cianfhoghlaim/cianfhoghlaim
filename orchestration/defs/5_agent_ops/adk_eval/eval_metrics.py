@@ -84,7 +84,7 @@ class TrajectoryScore:
 def _resolve_judge_model() -> str:
     """Resolve the LLM-as-judge model via the centralized registry.
 
-    Falls back to the canonical `minimax-m3` if the registry is
+    Falls back to the canonical `gemini-4-carbon-aistudio` if the registry is
     not importable.
     """
     if _MODEL_FOR_AVAILABLE and model_for is not None:
@@ -92,7 +92,7 @@ def _resolve_judge_model() -> str:
             return model_for("text_llm", "judge")
         except KeyError:
             pass
-    return os.environ.get("TEXT_MODEL_JUDGE", "minimax-m3")
+    return os.environ.get("TEXT_MODEL_JUDGE", "gemini-4-carbon-aistudio")
 
 
 # === Eval 1: ANAM colour anchor ============================================

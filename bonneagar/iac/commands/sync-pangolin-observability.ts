@@ -26,10 +26,18 @@ export async function syncPangolinObservability() {
     throw new Error(`Manifest not found: ${manifestPath}`);
   }
 
-  const manifest = YAML.parse(readFileSync(manifestPath, "utf-8")) as ObservabilityManifest;
+  const rawYaml = readFileSync(manifestPath, "utf-8").replace(
+    /\$\{([A-Z0-9_]+):-([^}]*)\}/g,
+    (_m, name: string, fallback: string) => process.env[name] ?? fallback,
+  );
+  const manifest = YAML.parse(rawYaml) as ObservabilityManifest;
   const checks = manifest["health-checks"] ?? [];
   const rules = manifest["alert-rules"] ?? [];
-  const siteNiceId = manifest["site-nice-id"] ?? CONFIG.pangolinMacbookSiteNiceId;
+  const rawSiteNiceId = manifest["site-nice-id"];
+  const siteNiceId =
+    !rawSiteNiceId || rawSiteNiceId === "your-site-nice-id"
+      ? CONFIG.pangolinMacbookSiteNiceId
+      : rawSiteNiceId;
 
   log(`  manifest: ${checks.length} standalone health check(s), ${rules.length} alert rule(s) on site '${siteNiceId}'`);
 

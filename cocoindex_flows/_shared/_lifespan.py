@@ -55,6 +55,19 @@ except ImportError:  # pragma: no cover - the env-config module ships in the sam
 
 logger = structlog.get_logger(__name__)
 
+# Canonical EmbeddingGemma 2 embedder (with graceful fallback to CocoIndex's SentenceTransformerEmbedder).
+try:
+    from cocoindex_flows._shared.embedder import (
+        EmbedderConfig,
+        EmbeddingGemma2Embedder,
+    )
+
+    _GEMMA2_AVAILABLE = True
+except ImportError:
+    EmbedderConfig = None  # type: ignore[assignment,misc]
+    EmbeddingGemma2Embedder = None  # type: ignore[assignment,misc]
+    _GEMMA2_AVAILABLE = False
+
 # CocoIndex is optional — degrade gracefully if not installed.
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
@@ -111,24 +124,70 @@ EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "768"))
 
 if COCOINDEX_AVAILABLE:
 
+    class _CocoEmbeddingGemma2Embedder(SentenceTransformerEmbedder):  # type: ignore[misc]
+        """CocoIndex VectorSchemaProvider delegating to ``EmbeddingGemma2Embedder``."""
+
+        def __init__(
+            self,
+            model_name_or_path: str = EMBED_MODEL,
+            *,
+            dims: int = EMBED_DIM,
+            embedder: EmbeddingGemma2Embedder | None = None,
+        ) -> None:
+            super().__init__(model_name_or_path=model_name_or_path)
+            self._dims = dims
+            self._gemma2 = embedder or EmbeddingGemma2Embedder(
+                EmbedderConfig(model_id=model_name_or_path, dims=dims)
+            )
+
+        def _get_model(self):  # type: ignore[override]
+            return self._gemma2._ensure_loaded()
+
+        @coco.fn(memo=True, version=1, logic_tracking="self")
+        async def embed(  # type: ignore[override]
+            self,
+            text: str,
+            prompt_name: str | None = None,
+            normalize_embeddings: bool = True,
+        ):
+            import numpy as np
+
+            role = "query" if prompt_name == "SearchQuery" else "document"
+            vec = self._gemma2.embed(text, role=role)
+            return np.asarray(vec, dtype=np.float32)
+
+        @coco.fn.as_async(runner=coco.GPU, memo=True)
+        def dimension(self) -> int:  # type: ignore[override]
+            return int(self._gemma2.dims)
+
+        def __coco_memo_key__(self) -> object:
+            return ("EmbeddingGemma2Embedder", self._model_name_or_path, self._dims)
+
+    def _build_embedder() -> SentenceTransformerEmbedder:
+        if (
+            EMBED_MODEL == "google/embeddinggemma-2"
+            and _GEMMA2_AVAILABLE
+            and EmbeddingGemma2Embedder is not None
+        ):
+            try:
+                return _CocoEmbeddingGemma2Embedder(EMBED_MODEL, dims=EMBED_DIM)
+            except ImportError as exc:
+                logger.warning("embeddinggemma2_deps_unavailable_falling_back: %s", exc)
+        return SentenceTransformerEmbedder(EMBED_MODEL)
+
     @coco.lifespan
     async def shared_lifespan(builder: coco.EnvironmentBuilder) -> AsyncIterator[None]:  # type: ignore[no-redef]
-        """Shared lifespan for all 9 oideachais v1 CocoIndex Apps.
-
-        The original leabharlann lifespan is
-        `cianfhoghlaim/cocoindex_flows/leabharlann_embedding.py:236-249`.
-        This generalised form is the canonical home and is imported
-        by all 9 v1 Apps.
-        """
+        """Shared lifespan for all oideachais / cianfhoghlaim v1 CocoIndex Apps."""
         # 1. LanceDB connection (shared).
         conn = await coco_lancedb.connect_async(LANCEDB_URI)  # type: ignore[arg-type]
         builder.provide(LANCE_DB, conn)  # type: ignore[arg-type]
 
         # 2. Embedder (re-used; detect_change=True so a model swap
-        #    auto-re-embeds).
+        #    auto-re-embeds). Uses EmbeddingGemma2Embedder for google/embeddinggemma-2
+        #    with graceful fallback to SentenceTransformerEmbedder.
         builder.provide(  # type: ignore[arg-type]
             EMBEDDER,
-            SentenceTransformerEmbedder(EMBED_MODEL),
+            _build_embedder(),
         )
 
         # 3. Resolved file registry (the in-memory cache used by

@@ -6,12 +6,9 @@ import { discoverResources } from "../sources/discover-resources.ts";
 import { ensurePangolinAuth } from "../auth.ts";
 import { CLI_FLAGS } from "../cli.ts";
 
-// The 4 manually-created resources that override the blueprints (per
-// DEPLOYMENT-STRATEGY.md blocker #2). `openchamber` added 2026-08-07 — same
-// shadowing pattern (existing resource skips the create path, so a stale
-// site/destination binding never gets corrected without an explicit
-// delete+recreate).
-const MANUAL_OVERRIDE_NICE_IDS = new Set(["komodo", "cal-diy", "infisical", "openchamber"]);
+// The 3 manually-created resources that override the blueprints (per
+// DEPLOYMENT-STRATEGY.md blocker #2).
+const MANUAL_OVERRIDE_NICE_IDS = new Set(["komodo", "cal-diy", "infisical"]);
 
 export async function syncResources() {
   logStep("sync-resources");

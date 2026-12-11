@@ -29,10 +29,9 @@ DEFAULT_REPO_PATH = os.getenv(
 )
 DEFAULT_LANCEDB_URI = os.getenv("LANCEDB_URI", "./storage/data/lancedb")
 
-# Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (per the
-# centralized-model-registry openspec change). The previous hardcoded
-# "BAAI/bge-m3" string was replaced with the env-driven default.
-EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3")
+# Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (defaults to
+# google/embeddinggemma-2 768-d Matryoshka).
+EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2")
 
 # File patterns to index
 INCLUDE_PATTERNS = [
@@ -248,9 +247,16 @@ async def search_code(
         return []
 
     # Generate query embedding (canonical env knob CIANFHOGHLAIM_EMBED_MODEL
-    # is honoured; previous hardcoded "BAAI/bge-m3" was replaced).
-    model = SentenceTransformer(EMBED_MODEL)
-    query_embedding = model.encode(query).tolist()
+    # is honoured; defaults to google/embeddinggemma-2).
+    if EMBED_MODEL == "google/embeddinggemma-2":
+        from .embedder import EmbedderConfig, EmbeddingGemma2Embedder
+
+        query_embedding = EmbeddingGemma2Embedder(
+            EmbedderConfig(model_id=EMBED_MODEL)
+        ).embed(query, role="query")
+    else:
+        model = SentenceTransformer(EMBED_MODEL)
+        query_embedding = model.encode(query).tolist()
 
     # Build search
     search = table.search(query_embedding).limit(limit)

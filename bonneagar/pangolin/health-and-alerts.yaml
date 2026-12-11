@@ -2,14 +2,17 @@
 # Pangolin 1.18+ Standalone Health Checks & Alert Rules — Declarative Manifest
 # =============================================================================
 # Reconciled via:
+#   export PANGOLIN_SITE_NICE_ID=<your-site-niceId> ADMIN_EMAIL=<your-email>
 #   bun run iac:sync:pangolin-observability [--dry-run]
 #
-# Probes local bunchloch services directly from the `macbook` site connector
-# (worried-upper-galilee-mountains-blind-mole-rat) and fires alerts on state
+# Probes local bunchloch services directly from the host site connector
+# (${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}) and fires alerts on state
 # changes without exposing any private workload to the public internet.
+# Template placeholders `${PANGOLIN_SITE_NICE_ID:-...}` and `${ADMIN_EMAIL:-...}`
+# are resolved from environment variables at reconciliation time.
 # =============================================================================
 
-site-nice-id: worried-upper-galilee-mountains-blind-mole-rat
+site-nice-id: ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
 
 health-checks:
   - name: bunchloch-infisical-vault
@@ -54,12 +57,12 @@ health-checks:
 alert-rules:
   - name: macbook-site-offline
     sourceType: site
-    sourceNiceId: worried-upper-galilee-mountains-blind-mole-rat
+    sourceNiceId: ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     trigger: down
     actions:
       - type: email
         emails:
-          - cian.deacy@icloud.com
+          - ${ADMIN_EMAIL:-admin@example.com}
 
   - name: comic-stack-health-alert
     sourceType: health-check
@@ -68,6 +71,6 @@ alert-rules:
     actions:
       - type: email
         emails:
-          - cian.deacy@icloud.com
+          - ${ADMIN_EMAIL:-admin@example.com}
       - type: webhook
         url: http://host.docker.internal:9120/listener/pangolin-alert

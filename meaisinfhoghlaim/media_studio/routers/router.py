@@ -76,7 +76,7 @@ class UnslothImageGenBackend(ImageGenBackend):
         # LBYL: defer the import so the image_gen surface
         # doesn't crash on import in envs that haven't installed
         # httpx yet (unit-test isolation).
-        from tuatha.asset_generation.image_gen.unsloth_client import (
+        from .unsloth_client import (
             DEFAULT_BASE_URL,
             UnslothClient,
         )

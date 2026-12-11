@@ -31,9 +31,16 @@ from agents.meaisinfhoghlaim._shared import (
 
 MAX_DEPTH = 2  # recursion bound (per the L4b_recursion pattern)
 
+try:
+    from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+    MODEL = MODEL_REGISTRY.resolve("text_llm", "default")
+except Exception:
+    MODEL = "gemini-4-neon-aistudio"
+
 
 decompose_agent = Agent(
-    name="tertiary_decompose_agent", model="gemini-2.5-flash",
+    name="tertiary_decompose_agent", model=MODEL,
     output_schema=DecomposerOutput,
     instruction="""You are a research coordinator for UoG tertiary questions
 (across 4 colleges + 18 schools + ~1500 modules). Break the user's
@@ -43,7 +50,7 @@ university topics.""",
 )
 
 research_agent = Agent(
-    name="tertiary_research_agent", model="gemini-2.5-flash",
+    name="tertiary_research_agent", model=MODEL,
     output_schema=ResearchFinding,
     instruction="""You are a UoG tertiary research specialist. Given ONE specific
 research question, produce a finding with a 2-3 sentence summary + 3-5
@@ -52,7 +59,7 @@ when the topic aligns with a module.""",
 )
 
 synthesize_agent = Agent(
-    name="tertiary_synthesize_agent", model="gemini-2.5-flash",
+    name="tertiary_synthesize_agent", model=MODEL,
     output_schema=DeepResearchBriefing,
     instruction="""You are the UoG tertiary synthesizer. Merge the findings into
 one briefing: 1-sentence headline + 3-7 sections. Use snake_case module_ids

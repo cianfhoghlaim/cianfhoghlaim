@@ -13,13 +13,14 @@ Based on patterns from sruth/browser/core/llm_router.py (current: meaisinfhoghla
 from __future__ import annotations
 
 import logging
+import os
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-from meaisinfhoghlaim.models import model_for
+from meaisinfhoghlaim.models import MODEL_REGISTRY, model_for
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +150,42 @@ class LLMResponse:
     tool_calls: list[dict[str, Any]] | None = None
 
 
+def _resolve_litellm_model(provider: LLMProvider, model: str) -> str:
+    """Resolve a registry key or raw model name into a valid LiteLLM model string.
+
+    Avoids wrapping Gemini / Gemma / already-qualified registry keys with broken
+    ``anthropic/`` or ``openai/`` provider prefixes.
+    """
+    entry = MODEL_REGISTRY.get(model) if MODEL_REGISTRY is not None else None
+    if entry is not None:
+        alias = entry.litellm_alias
+        if entry.backend in ("aistudio", "google"):
+            if provider.base_url:
+                return alias or model
+            if alias and alias.startswith("gemini/"):
+                return alias
+            bare = entry.upstream_id.removeprefix("google/").removeprefix("gemini/")
+            return f"gemini/{bare}"
+        if entry.backend == "vertex":
+            if provider.base_url:
+                return alias or model
+            return f"vertex_ai/{entry.upstream_id}"
+        if entry.backend == "unsloth_studio":
+            return f"openai/{entry.unsloth_id or entry.key}" if provider.base_url else (alias or model)
+        if alias:
+            return alias
+
+    if "/" in model:
+        if provider.name == "huggingface" and not model.startswith("huggingface/"):
+            return f"huggingface/{model}"
+        return model
+
+    if model.startswith(("gemini", "gemma")):
+        return model if provider.base_url else f"gemini/{model}"
+
+    return model if provider.name in ("openai", "litellm") else f"{provider.name}/{model}"
+
+
 class LLMRouter:
     """
     Routes LLM requests to available providers with fallback.
@@ -207,20 +244,24 @@ class LLMRouter:
         request: LLMRequest,
     ) -> LLMResponse:
         """Make request to a specific provider."""
-        import os
+        model = request.model or provider.default_model
+        litellm_model = _resolve_litellm_model(provider, model)
 
         api_key = os.environ.get(provider.api_key_env, "")
+        if not api_key and (
+            provider.api_key_env in ("GEMINI_API_KEY", "GOOGLE_API_KEY")
+            or litellm_model.startswith("gemini/")
+        ):
+            api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY", "")
         if not api_key:
             raise ValueError(f"API key not found: {provider.api_key_env}")
-
-        model = request.model or provider.default_model
 
         # Use litellm for unified interface
         try:
             import litellm
 
             response = await litellm.acompletion(
-                model=f"{provider.name}/{model}" if provider.name != "openai" else model,
+                model=litellm_model,
                 messages=request.messages,
                 temperature=request.temperature,
                 max_tokens=request.max_tokens or provider.max_tokens,
@@ -309,6 +350,41 @@ class LLMRouter:
 # ============================================================================
 
 
+GEMINI_PROVIDER = LLMProvider(
+    name="gemini",
+    api_key_env="GEMINI_API_KEY",
+    default_model=model_for("text_llm", "default"),
+    capabilities={
+        LLMCapability.TEXT_GENERATION,
+        LLMCapability.CHAT,
+        LLMCapability.VISION,
+        LLMCapability.FUNCTION_CALLING,
+        LLMCapability.STREAMING,
+    },
+    cost_per_1k_tokens=0.001,
+    max_tokens=8192,
+    priority=15,
+)
+
+
+LITELLM_PROVIDER = LLMProvider(
+    name="litellm",
+    api_key_env="LITELLM_MASTER_KEY",
+    base_url=os.environ.get("LITELLM_BASE_URL", "http://127.0.0.1:4000/v1"),
+    default_model=model_for("text_llm", "default"),
+    capabilities={
+        LLMCapability.TEXT_GENERATION,
+        LLMCapability.CHAT,
+        LLMCapability.VISION,
+        LLMCapability.FUNCTION_CALLING,
+        LLMCapability.STREAMING,
+    },
+    cost_per_1k_tokens=0.001,
+    max_tokens=8192,
+    priority=12,
+)
+
+
 ANTHROPIC_PROVIDER = LLMProvider(
     name="anthropic",
     api_key_env="ANTHROPIC_API_KEY",
@@ -322,7 +398,7 @@ ANTHROPIC_PROVIDER = LLMProvider(
     },
     cost_per_1k_tokens=0.003,
     max_tokens=4096,
-    priority=10,
+    priority=2,
 )
 
 
@@ -339,7 +415,7 @@ OPENAI_PROVIDER = LLMProvider(
     },
     cost_per_1k_tokens=0.005,
     max_tokens=4096,
-    priority=5,
+    priority=1,
 )
 
 
@@ -359,30 +435,14 @@ HUGGINGFACE_IRISH_PROVIDER = LLMProvider(
 )
 
 
-GEMINI_PROVIDER = LLMProvider(
-    name="gemini",
-    api_key_env="GOOGLE_API_KEY",
-    default_model=model_for("text_llm", "fast"),
-    capabilities={
-        LLMCapability.TEXT_GENERATION,
-        LLMCapability.CHAT,
-        LLMCapability.VISION,
-        LLMCapability.FUNCTION_CALLING,
-        LLMCapability.STREAMING,
-    },
-    cost_per_1k_tokens=0.001,
-    max_tokens=8192,
-    priority=3,
-)
-
-
 def get_default_router() -> LLMRouter:
     """Get router with default provider configuration."""
     return LLMRouter([
-        ANTHROPIC_PROVIDER,
-        HUGGINGFACE_IRISH_PROVIDER,
-        OPENAI_PROVIDER,
         GEMINI_PROVIDER,
+        LITELLM_PROVIDER,
+        HUGGINGFACE_IRISH_PROVIDER,
+        ANTHROPIC_PROVIDER,
+        OPENAI_PROVIDER,
     ])
 
 
@@ -390,6 +450,6 @@ def get_irish_router() -> LLMRouter:
     """Get router optimized for Irish language content."""
     return LLMRouter([
         HUGGINGFACE_IRISH_PROVIDER,
-        ANTHROPIC_PROVIDER,
-        OPENAI_PROVIDER,
+        GEMINI_PROVIDER,
+        LITELLM_PROVIDER,
     ])

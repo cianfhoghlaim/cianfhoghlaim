@@ -42,9 +42,8 @@ PRIORITY_DOMAINS=(
 SECONDARY_DOMAINS=(
   "tinyauth.cianfhoghlaim.ie"
   "auth.cianfhoghlaim.ie"
-  "openchamber.cianfhoghlaim.ie"
-  "openclaw.cianfhoghlaim.ie"
-  "hermes.cianfhoghlaim.ie"
+  "paseo.cianfhoghlaim.ie"
+  "adk.cianfhoghlaim.ie"
   "vikunja.cianfhoghlaim.ie"
   "calcom.cianfhoghlaim.ie"
   "n8n.cianfhoghlaim.ie"

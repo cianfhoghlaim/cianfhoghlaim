@@ -27,7 +27,7 @@ services:
   # LOCKET - Secrets Management Sidecar
   # ---------------------------------------------------------------------------
   locket:
-    image: ghcr.io/bpbradley/locket:infisical
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: bunchloch-locket
     user: "65532:65532"
     restart: unless-stopped
@@ -116,7 +116,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /proc:/proc
-      - /Users/cianmacandeisigh/.local/komodo-periphery:/etc/komodo
+      - ${HOME}/.local/komodo-periphery:/etc/komodo
       - secrets-store:/run/secrets/locket:ro
     networks:
       - pangolin

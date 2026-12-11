@@ -12,7 +12,19 @@ from pathlib import Path
 from typing import Any
 
 
-WORKSPACE_ROOT = Path(os.environ.get("WORKSPACE_ROOT", "/Users/cianmacandeisigh/dev/ciancheiltis"))
+def _default_workspace_root() -> Path:
+    resolved = Path(__file__).resolve()
+    if len(resolved.parents) > 6:
+        repo_root = resolved.parents[6]
+        ciancheiltis_dir = repo_root / "sruth" / "ciancheiltis"
+        if ciancheiltis_dir.is_dir():
+            return ciancheiltis_dir
+        if (repo_root / "meaisinfhoghlaim").is_dir():
+            return repo_root
+    return Path.cwd()
+
+
+WORKSPACE_ROOT = Path(os.environ.get("WORKSPACE_ROOT") or _default_workspace_root())
 FAST_ALIGN_BIN = os.environ.get("FAST_ALIGN_BIN", "fast_align")
 EFLOMAL_BIN = os.environ.get("EFLOMAL_BIN", "atools")
 

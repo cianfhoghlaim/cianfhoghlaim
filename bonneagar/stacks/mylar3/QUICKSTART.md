@@ -2,7 +2,7 @@
 
 ## TL;DR
 ```bash
-cd /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/stacks/mylar3
+cd ${CIANFHOGHLAIM_ROOT:-../../..}/bonneagar/stacks/mylar3
 ./start.sh                # both stacks in dev mode
 ```
 
@@ -33,10 +33,10 @@ After both stacks are up, in the Mylar3 WebUI:
 After both stacks are running, apply the blueprints to Pangolin Core:
 ```bash
 export PANGOLIN_API_KEY='<apiKeyId>.<apiKeySecret>'
-/Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/pangolin/apply-blueprint.sh \
-  /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/stacks/mylar3/blueprint.yaml
-/Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/pangolin/apply-blueprint.sh \
-  /Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/stacks/qbittorrent-gluetun/blueprint.yaml
+${CIANFHOGHLAIM_ROOT:-../../..}/bonneagar/pangolin/apply-blueprint.sh \
+  ${CIANFHOGHLAIM_ROOT:-../../..}/bonneagar/stacks/mylar3/blueprint.yaml
+${CIANFHOGHLAIM_ROOT:-../../..}/bonneagar/pangolin/apply-blueprint.sh \
+  ${CIANFHOGHLAIM_ROOT:-../../..}/bonneagar/stacks/qbittorrent-gluetun/blueprint.yaml
 ```
 
 Then `https://mylar3.cianfhoghlaim.ie` and `https://qbittorrent.cianfhoghlaim.ie`

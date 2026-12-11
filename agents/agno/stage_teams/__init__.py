@@ -79,7 +79,7 @@ def get_model(model_type: str = "default"):
         MODEL_REGISTRY.resolve("text_llm", "default"),
     )
     if gemini_api_key and Gemini is not None and not os.getenv("AGNO_DEFAULT_MODEL"):
-        return Gemini(id="gemini-2.5-flash", api_key=gemini_api_key)
+        return Gemini(id=default_id, api_key=gemini_api_key)
     if LiteLLM is not None and os.getenv("LITELLM_BASE_URL"):
         return LiteLLM(id=default_id, api_base=litellm_base_url, api_key=litellm_api_key)
     return OpenAIChat(id=default_id, base_url=litellm_base_url, api_key=litellm_api_key)

@@ -400,7 +400,7 @@ use **Agno** for multi-agent teams with Z.ai GLM-4.6
 
 ## Cianfhoghlaim LiteLLM wire-up (Agent 63 — 2026-06-29)
 
-**Historical drift (RESOLVED 2026-08-15)**: the 32 `LlmAgent(model=config.model_name)` constructors historically hardcoded `"gemini-2.0-flash"`, BYPASSING the Cianfhoghlaim `minimax` 7-tier LiteLLM fallback alias (Agent 06 P0-#1 drift finding). As of `2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1`, all 32 sites now resolve through the unified `MODEL_REGISTRY` (`meaisinfhoghlaim.models.MU_REGISTRY.resolve("text_llm", "default")`), so the default flows through the LiteLLM alias without further code changes.
+**Historical drift (RESOLVED 2026-08-15)**: the 32 `LlmAgent(model=config.model_name)` constructors historically hardcoded `"gemini-2.0-flash"`, BYPASSING the Cianfhoghlaim `gemini-4-neon-aistudio` 7-tier LiteLLM fallback alias (Agent 06 P0-#1 drift finding). As of `2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1`, all 32 sites now resolve through the unified `MODEL_REGISTRY` (`meaisinfhoghlaim.models.MU_REGISTRY.resolve("text_llm", "default")`), so the default flows through the LiteLLM alias without further code changes.
 
 For new agent code, prefer the `LiteLlm` model wrapper (ADK 1.5+) to make the LiteLLM routing explicit:
 
@@ -408,10 +408,10 @@ For new agent code, prefer the `LiteLlm` model wrapper (ADK 1.5+) to make the Li
 from google.adk.models.lite_llm import LiteLlm
 from collections.abc import Callable
 
-def _minimax_model() -> LiteLlm:
-    """Resolve the Cianfhoghlaim `minimax` 7-tier LiteLLM alias at agent-construction time."""
+def _gemini-4-neon-aistudio_model() -> LiteLlm:
+    """Resolve the Cianfhoghlaim `gemini-4-neon-aistudio` 7-tier LiteLLM alias at agent-construction time."""
     return LiteLlm(
-        model="minimax",                                                  # Cianfhoghlaim canonical alias
+        model="gemini-4-neon-aistudio",                                                  # Cianfhoghlaim canonical alias
         api_base=os.getenv("LITELLM_API_BASE", "https://litellm.cianfhoghlaim.ie"),
     )
 
@@ -419,17 +419,17 @@ def _minimax_model() -> LiteLlm:
 from google.adk.models.lite_llm import LiteLlm
 from collections.abc import Callable
 
-def _minimax_model() -> LiteLlm:
-    """Resolve the Cianfhoghlaim `minimax` 7-tier LiteLLM alias at agent-construction time."""
+def _gemini-4-neon-aistudio_model() -> LiteLlm:
+    """Resolve the Cianfhoghlaim `gemini-4-neon-aistudio` 7-tier LiteLLM alias at agent-construction time."""
     return LiteLlm(
-        model="minimax",                                                  # Cianfhoghlaim canonical alias
+        model="gemini-4-neon-aistudio",                                                  # Cianfhoghlaim canonical alias
         api_base=os.getenv("LITELLM_API_BASE", "https://litellm.cianfhoghlaim.ie"),
     )
 
 # In each LlmAgent constructor:
 agent = LlmAgent(
     name="celtic_education_research_planner",
-    model=LiteLlm(model="minimax", api_base="https://litellm.cianfhoghlaim.ie"),
+    model=LiteLlm(model="gemini-4-neon-aistudio", api_base="https://litellm.cianfhoghlaim.ie"),
     description="...",
     instruction="...",
 )
@@ -449,3 +449,7 @@ Protocol) are reused as-is — see
 [`.agents/skills/cianfhoghlaim-email-triage/SKILL.md`](../cianfhoghlaim-email-triage/SKILL.md)
 for the full BAML + Dagster + marimo + cognify wiring.
 
+
+
+> [!NOTE]
+> Dec 2026 Baseline: `Gemini 4 Carbon` (`gemini-4-carbon-aistudio`), `Gemini 4 Neon` (`gemini-4-neon-aistudio` default), `Gemini 4 Hydrogen` (`gemini-4-hydrogen-aistudio` fast), Tier-2 Vertex AI `gemini-3.5-flash`, Tier-3 Local Unsloth Studio `Gemma 4` on `:8888`, default embedder `google/embeddinggemma-2` 768-d bfloat16, Antigravity `GEMINI.md` + Paseo `agy acp` `:6767` + `adk-web` `:8020`.

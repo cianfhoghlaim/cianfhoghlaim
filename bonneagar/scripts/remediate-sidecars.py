@@ -36,8 +36,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 BONNEAGAR_DIR = SCRIPT_DIR.parent
 STACKS_DIR = BONNEAGAR_DIR / "stacks"
 
-DEFAULT_SECRET_PATH = "/Users/cianmacandeisigh/.locket/infisical_secret"
-DEFAULT_PROJECT_ID = "d900f50a-acbf-446b-b4f6-e439710253e4"
+DEFAULT_SECRET_PATH = "${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}"
+DEFAULT_PROJECT_ID = "${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}"
 TARGET_LOCKET_IMAGE = "${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}"
 
 INFRA_AUX_SERVICES = {
@@ -127,7 +127,7 @@ def remediate_sidecar_file(sidecar_path: Path) -> tuple[bool, list[str], str]:
             "LOCKET_FALLBACK_FILE": "/run/secrets/locket/env-fallback.env",
             "INFISICAL_URL": "${INFISICAL_URL:-http://host.docker.internal:8081}",
             "INFISICAL_CLIENT_ID": "${INFISICAL_CLIENT_ID:-}",
-            "INFISICAL_DEFAULT_PROJECT_ID": f"${{INFISICAL_PROJECT_ID:-{DEFAULT_PROJECT_ID}}}",
+            "INFISICAL_DEFAULT_PROJECT_ID": DEFAULT_PROJECT_ID,
             "INFISICAL_DEFAULT_ENVIRONMENT": "${INFISICAL_ENV:-dev}",
             "INFISICAL_DEFAULT_PATH": f"/{stack_name.lower()}",
             "LOCKET_MODE": "${LOCKET_MODE:-watch}",
@@ -237,7 +237,7 @@ def remediate_sidecar_file(sidecar_path: Path) -> tuple[bool, list[str], str]:
     if isinstance(secrets_block, dict) and isinstance(secrets_block.get("infisical_secret"), dict):
         sec_file = str(secrets_block["infisical_secret"].get("file", ""))
         desired_sec_file = f"${{INFISICAL_SECRET_FILE:-{DEFAULT_SECRET_PATH}}}"
-        if "$$" in sec_file or "../../infisical_secret" in sec_file or "../../../../infisical_secret" in sec_file:
+        if "$$" in sec_file or "../../infisical_secret" in sec_file or "../../../../infisical_secret" in sec_file or "/Users/cianmacandeisigh" in sec_file:
             secrets_block["infisical_secret"]["file"] = desired_sec_file
             reasons.append("secret-file->single-dollar-default")
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Codex** (`ghcr.io/ajslater/codex`) is the primary Western comic library server and web reader in `bonneagar/`. Paired directly with **Issuarr** (`stacks/mylar3/`) over `/Users/cianmacandeisigh/dev/stedding/comics`, Codex parses `ComicInfo.xml` and `MetronInfo.xml` schemas, watches `/comics` via `inotify`, imports crowdsourced `.cbl` reading lists from `DieselTech/CBL-ReadingLists`, **Metron**, **VerseDB**, and **ComicVine**, tracks missing unowned issues in sequence order, writes Story Arcs back into `.cbz` archives via embedded `comicbox`, and exposes OPDS v1.2 + OPDS-PSE feeds to iPadOS/iOS tablet readers.
+**Codex** (`ghcr.io/ajslater/codex`) is the primary Western comic library server and web reader in `bonneagar/`. Paired directly with **Issuarr** (`stacks/mylar3/`) over `${STEDDING_DIR:-../../../stedding}/comics`, Codex parses `ComicInfo.xml` and `MetronInfo.xml` schemas, watches `/comics` via `inotify`, imports crowdsourced `.cbl` reading lists from `DieselTech/CBL-ReadingLists`, **Metron**, **VerseDB**, and **ComicVine**, tracks missing unowned issues in sequence order, writes Story Arcs back into `.cbz` archives via embedded `comicbox`, and exposes OPDS v1.2 + OPDS-PSE feeds to iPadOS/iOS tablet readers.
 
 ## Endpoints
 

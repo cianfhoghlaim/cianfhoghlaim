@@ -1,5 +1,5 @@
 # Pangolin 1.18+ Private HTTPS resource blueprint for Mylar3 (Issuarr)
-# Active site: macbook (worried-upper-galilee-mountains-blind-mole-rat)
+# Active site: macbook (${PANGOLIN_SITE_NICE_ID:-your-site-nice-id})
 
 private-resources:
   mylar3:
@@ -12,8 +12,8 @@ private-resources:
     full-domain: "mylar3.cianfhoghlaim.ie"
     enabled: true
     users:
-      - "cian.deacy@icloud.com"
+      - "${ADMIN_EMAIL:-admin@example.com}"
     roles: []
     machines: []
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

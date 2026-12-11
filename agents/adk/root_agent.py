@@ -266,8 +266,8 @@ class QueryRouter:
         # Fallback to direct Gemini if LiteLLM not available
         if self._llm is None:
             try:
-                import google.generativeai as genai
-                self._llm = genai.GenerativeModel("gemini-2.5-flash")
+                from google import genai
+                self._llm = genai.Client()
             except Exception:
                 self._llm = None
         return self._llm
@@ -352,10 +352,11 @@ Respond with just the domain name (lowercase, one word).
             else:
                 # Fallback to direct Gemini
                 response = await asyncio.to_thread(
-                    llm.generate_content,
-                    prompt.format(query=query),
+                    llm.models.generate_content,
+                    model=self.ROUTING_MODEL,
+                    contents=prompt.format(query=query),
                 )
-                domain_str = response.text.strip().lower()
+                domain_str = (response.text or "").strip().lower()
 
             for domain in AgentDomain:
                 if domain.value == domain_str:
@@ -648,12 +649,13 @@ class RootAgent:
         try:
             # Execute with observability tracing
             if HAS_OBSERVABILITY:
+                _active_model = MODEL_REGISTRY.resolve("text_llm", "default")
                 with langfuse_trace(
                     name="root_agent_process",
                     user_id=context.metadata.get("user_id"),
                     session_id=session_id,
                     metadata={"domain": domain.value, "query_id": query_id}
-                ) as trace, GeminiLLMSpan("gemini-2.5-flash", context.query) as span:
+                ) as trace, GeminiLLMSpan(_active_model, context.query) as span:
                     response = await agent.process(context)
                     response.domain = domain
 
@@ -662,7 +664,7 @@ class RootAgent:
                     create_generation(
                         trace,
                         name=f"{domain.value}_agent",
-                        model="gemini-2.5-flash",
+                        model=_active_model,
                         input_messages=[{"role": "user", "content": context.query}],
                         output=response.content,
                         usage={

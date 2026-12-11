@@ -8,7 +8,7 @@
 
 pangolin.private-resources.agent-fleet.curriculum_agent:
   subdomain: curriculum.cianfhoghlaim.ie
-  target: hermes:8001
+  target: adk-web:8001
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -20,7 +20,7 @@ pangolin.private-resources.agent-fleet.curriculum_agent:
 
 pangolin.private-resources.agent-fleet.translation_agent:
   subdomain: translation.cianfhoghlaim.ie
-  target: hermes:8002
+  target: adk-web:8002
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -32,7 +32,7 @@ pangolin.private-resources.agent-fleet.translation_agent:
 
 pangolin.private-resources.agent-fleet.corpus_agent:
   subdomain: corpus.cianfhoghlaim.ie
-  target: hermes:8003
+  target: adk-web:8003
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -44,7 +44,7 @@ pangolin.private-resources.agent-fleet.corpus_agent:
 
 pangolin.private-resources.agent-fleet.research_agent:
   subdomain: research.cianfhoghlaim.ie
-  target: hermes:8004
+  target: adk-web:8004
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -56,7 +56,7 @@ pangolin.private-resources.agent-fleet.research_agent:
 
 pangolin.private-resources.agent-fleet.geospatial_agent:
   subdomain: geospatial.cianfhoghlaim.ie
-  target: hermes:8005
+  target: adk-web:8005
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -68,7 +68,7 @@ pangolin.private-resources.agent-fleet.geospatial_agent:
 
 pangolin.private-resources.agent-fleet.statistics_agent:
   subdomain: statistics.cianfhoghlaim.ie
-  target: hermes:8006
+  target: adk-web:8006
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -80,7 +80,7 @@ pangolin.private-resources.agent-fleet.statistics_agent:
 
 pangolin.private-resources.agent-fleet.curriculum_comparison_agent:
   subdomain: curriculum-comparison.cianfhoghlaim.ie
-  target: hermes:8007
+  target: adk-web:8007
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -92,7 +92,7 @@ pangolin.private-resources.agent-fleet.curriculum_comparison_agent:
 
 pangolin.private-resources.agent-fleet.mcp_curriculum_agent:
   subdomain: mcp-curriculum.cianfhoghlaim.ie
-  target: hermes:8008
+  target: adk-web:8008
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -104,7 +104,7 @@ pangolin.private-resources.agent-fleet.mcp_curriculum_agent:
 
 pangolin.private-resources.agent-fleet.agui_curriculum_agent:
   subdomain: agui-curriculum.cianfhoghlaim.ie
-  target: openclaw:8009
+  target: paseo:8009
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -116,7 +116,7 @@ pangolin.private-resources.agent-fleet.agui_curriculum_agent:
 
 pangolin.private-resources.agent-fleet.education_research_agent:
   subdomain: education-research.cianfhoghlaim.ie
-  target: openclaw:8010
+  target: paseo:8010
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -128,7 +128,7 @@ pangolin.private-resources.agent-fleet.education_research_agent:
 
 pangolin.private-resources.agent-fleet.bunchloch_research_agent:
   subdomain: bunchloch-research.cianfhoghlaim.ie
-  target: openclaw:8011
+  target: paseo:8011
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"
@@ -140,7 +140,7 @@ pangolin.private-resources.agent-fleet.bunchloch_research_agent:
 
 pangolin.private-resources.agent-fleet.root_agent:
   subdomain: root.cianfhoghlaim.ie
-  target: openclaw:8012
+  target: paseo:8012
   auth: pocket-id-sso
   labels:
     - "komodo.skip=true"

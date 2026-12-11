@@ -11,7 +11,7 @@ that every agent consumes via MCP:
 | Surface | What it indexes | Backend | MCP server | Use for |
 |:--|:--|:--|:--|:--|
 | **CCC** (CocoIndex Code) | 8,845 source files / 257,957 chunks | SQLite + BGE-M3 embeddings | `cocoindex-code` (`ccc mcp`) | "Where is BAML extraction implemented?" "What calls `run_conformance_check`?" |
-| **Cognee** | Docs (1,743 `.md` files, ~2,242 docs across 7 typed clusters) | Neo4j graph + LanceDB vectors + DeepSeek V4 Pro | `cognee` (`cognee-mcp`) | "What is the architecture pattern for the agent fleet?" "How does the cognify pipeline differ across stages?" |
+| **Cognee** | Docs (1,743 `.md` files, ~2,242 docs across 7 typed clusters) | Neo4j graph + LanceDB vectors + gemini-4-carbon-aistudio | `cognee` (`cognee-mcp`) | "What is the architecture pattern for the agent fleet?" "How does the cognify pipeline differ across stages?" |
 | **Pangolin** (2026-09-25) | 1 self-hosted Pangolin EE instance (fosrl/pangolin:ee-1.21.1) on arm1-oci + ~50 private resources + 1 AI Gateway (`ai.cianfhoghlaim.ie`) with 1 Custom provider (`unsloth-local`) + 2 overlapping resources (private + public) | The self-hosted Pangolin control plane + WireGuard tunnel to bunchloch | n/a (no MCP yet — use `scripts/pangolin/provision_ai_gateway.py` + `curl https://pangolin.cianfhoghlaim.ie/api/v1/...`) | "What private resources are reachable from this device?" "What's the model catalogue at `ai.cianfhoghlaim.ie`?" "What are the per-role + global budgets on the AI Gateway?" |
 | **Firecrawl MCP** | Live web (search / scrape / crawl / map / agent / interact / batch / parse / research / developer) | Firecrawl SaaS + 12 MCP tools + 43M-paper Research Index | `firecrawl` (the platform-level MCP) | "What does upstream say about X right now?" "Find the GitHub issue about this bug" "Find papers on BAML / OCR / curriculum" |
 
@@ -151,7 +151,7 @@ exposes the following tools to every Google Antigravity (`agy`) agent:
 | Container | `cognee/cognee:latest` (v1.1.2), port 8100 → 8000 |
 | Graph backend | Neo4j (from `bonneagar/stacks/graphiti/`) |
 | Vector store | LanceDB (Cognee local mode) |
-| LLM | DeepSeek V4 Pro via `https://api.deepseek.com/v1` (OpenAI-compatible) |
+| LLM | gemini-4-carbon-aistudio via `https://api.deepseek.com/v1` (OpenAI-compatible) |
 | Embedding | OpenAI `text-embedding-3-small` |
 | Auth | `ENABLE_BACKEND_ACCESS_CONTROL=false` (local dev), `CACHING=false` |
 | Datasets | 7 typed clusters (see §2.3) |
@@ -251,7 +251,7 @@ updates. The 7 clusters + their `graph_model_file`:
 
 A federated search layer queries all 7 datasets and re-ranks
 merged results by score. Total estimated cognify cost:
-**~$6 for 2,242 documents on DeepSeek V4 Pro**.
+**~$6 for 2,242 documents on gemini-4-carbon-aistudio**.
 
 ### 2.4 Cognee MCP features (10 tools exposed via `cognee-mcp`)
 

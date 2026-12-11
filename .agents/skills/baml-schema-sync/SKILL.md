@@ -1,6 +1,6 @@
 ---
 name: baml-schema-sync
-description: "Layer 7 of the knowledge-sync-loop — the BAML schema surface validator. Use when the user asks 'are the BAML schemas healthy', 'is the baml-cli test passing', 'what BAML functions exist', 'is the baml_schemas Cognee cluster populated', 'how many BAML clients do we have', or 'what does sync:baml do'. Per the 2026-08-15-baml-sync-loop-v1 change. Triggers: 'sync:baml', 'sync:baml-drift', 'sync:baml-ccc', 'sync:baml-cognee', 'sync:baml-test', 'sync:baml-lint', 'baml_schemas', 'baml-function-search', 'baml_client', 'minimax-m3', 'clients.baml', 'clients_biep_v3.py'."
+description: "Layer 7 of the knowledge-sync-loop — the BAML schema surface validator. Use when the user asks 'are the BAML schemas healthy', 'is the baml-cli test passing', 'what BAML functions exist', 'is the baml_schemas Cognee cluster populated', 'how many BAML clients do we have', or 'what does sync:baml do'. Per the 2026-08-15-baml-sync-loop-v1 change. Triggers: 'sync:baml', 'sync:baml-drift', 'sync:baml-ccc', 'sync:baml-cognee', 'sync:baml-test', 'sync:baml-lint', 'baml_schemas', 'baml-function-search', 'baml_client', 'gemini-4-neon-aistudio', 'clients.baml', 'clients_biep_v3.py'."
 ---
 
 # BAML Schema Sync (Layer 7 of the knowledge-sync-loop)
@@ -91,3 +91,6 @@ feedback loop:
 - `scripts/sync/` (the 8 sync scripts)
 - `.agents/skills/knowledge-sync-loop/SKILL.md` (the parent sync loop skill)
 - `.agents/skills/dagster-asset-sync/SKILL.md` (the Layer 6 skill)
+
+> [!NOTE]
+> Dec 2026 Baseline: `Gemini 4 Carbon` (`gemini-4-carbon-aistudio`), `Gemini 4 Neon` (`gemini-4-neon-aistudio` default), `Gemini 4 Hydrogen` (`gemini-4-hydrogen-aistudio` fast), Tier-2 Vertex AI `gemini-3.5-flash`, Tier-3 Local Unsloth Studio `Gemma 4` on `:8888`, default embedder `google/embeddinggemma-2` 768-d bfloat16, Antigravity `GEMINI.md` + Paseo `agy acp` `:6767` + `adk-web` `:8020`.

@@ -15,7 +15,7 @@ services:
       - "127.0.0.1:${KOMGA_PORT:-25600}:25600"
     volumes:
       - komga-config:/config
-      - ${COMICS_PATH:-/Users/cianmacandeisigh/dev/stedding/comics}:/data
+      - ${COMICS_PATH:-${STEDDING_DIR:-../../../stedding}/comics}:/data
     environment:
       - TZ=${TZ:-Europe/Dublin}
       - JAVA_OPTS=-Xmx1g

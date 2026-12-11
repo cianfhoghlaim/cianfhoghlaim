@@ -54,7 +54,7 @@ function resolveSiteId(siteName: string | undefined, siteIdsByName: Record<strin
   if (id === undefined) {
     // FAIL LOUDLY. The previous behavior silently defaulted every
     // resource to siteId 1 regardless of what `site:` (if any) was
-    // declared — that's exactly how infisical/openchamber/komodo ended up
+    // declared — that's exactly how infisical/komodo ended up
     // bound to offline sites with no error anywhere. An unresolvable site
     // name is a real authoring mistake and must stop the sync, not
     // silently land on the wrong site.

@@ -1,78 +1,101 @@
-# Locket / Pangolin / Komodo - Deployment Gold Standard
+# Bonneagar Stacks — Deployment Gold Standard (Dec 2026)
 
-When converting a repository to our standard deployment format, generate the following 5 files in `infrastructure/stacks/<repo_name>/`:
+Every stack under `bonneagar/stacks/<stack_name>/` follows the **6-file GOLD_STANDARD contract** (plus a companion `README.md` verified by `scripts/stack-doctor.sh`):
 
-## 1. compose.yaml
+1. `compose.yaml` — Base application services
+2. `sidecar.yaml` — Locket Infisical-injection sidecar + service overrides
+3. `secrets.env` — Infisical URI template (`infisical://dev-baile/<stack>/<key>`)
+4. `pangolin.yaml` — Pangolin routing/access labels (private by default)
+5. `blueprint.yaml` — Declarative Pangolin private/public resource blueprint
+6. `.env.example` — Non-secret local dev defaults (never commit `.env` or `.env.local`)
+
+---
+
+## 1. `compose.yaml`
 
 Base compose file containing the application services.
 
 **Rules:**
-- MUST NOT contain any Locket references natively
-- MUST NOT contain `env_file: .env` (secrets come from Locket via `sidecar.yaml`)
+- MUST NOT contain Locket service definitions or Infisical references natively
+- MUST NOT contain host-parsed `env_file: /run/secrets/locket/secrets.env` (Docker Compose evaluates `env_file:` on the host *before* containers start, failing with `stat /run/secrets/locket/secrets.env: no such file or directory`). Runtime secrets live inside the shared `stack-secrets` tmpfs mounted at `/run/secrets/locket:ro`.
+- MUST NOT require an untracked `.env.dev` or `.env` file (`env_file` entries, if any, MUST set `required: false`)
 - Use `${VAR:-default}` for non-secret env vars with sensible defaults
 - Use `depends_on: locket: condition: service_healthy` only in `sidecar.yaml`, NOT here
-- Define all non-secret environment variables inline in `environment:` blocks
+- Never use `:latest` image tags in production stacks; pin semantic tags or `@sha256:` digests
 
-**Local dev workflow:** Create a `.env.example` with defaults. Developers copy to `.env.local`:
+**Local dev workflow:**
 ```bash
 cp .env.example .env.local
 # Edit .env.local with dev values
-docker compose up -d
+docker compose --env-file .env.local up -d
 ```
 
-**Production workflow (via Komodo or CLI):** No `.env` file needed. Locket + sidecar.yaml inject secrets:
+**Production workflow (via Komodo or CLI):**
 ```bash
 docker compose -f compose.yaml -f sidecar.yaml up -d
 ```
 
-## 2. sidecar.yaml
+---
 
-The Locket sidecar definition and service override. Uses the **Infisical provider** (not 1Password Connect):
+## 2. `sidecar.yaml`
+
+The Locket sidecar definition and consumer service overrides. Uses the canonical Infisical shim image (`${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}`), single-dollar `${INFISICAL_*}` Compose interpolation, read-only zero-churn healthcheck, and `mode=755` tmpfs permissions so non-`65532` containers can read `/run/secrets/locket/secrets.env`.
 
 ```yaml
+# =============================================================================
+# <stack_name> — Locket Infisical-injection sidecar (v0.2.2 / v0.18.0-rc.1)
+# =============================================================================
 services:
   locket:
-    image: ghcr.io/bpbradley/locket:infisical
-    container_name: ${COMPOSE_PROJECT_NAME:-stack}-locket
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
+    container_name: ${COMPOSE_PROJECT_NAME:-<stack_name>}-locket
     restart: unless-stopped
     user: "65532:65532"
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    command:
-      - "--provider=infisical"
-      - "--infisical-client-id=$${INFISICAL_CLIENT_ID}"
-      - "--infisical-client-secret=file:/run/secrets/infisical_secret"
-      - "--map=/templates:/run/secrets/locket"
-      - "--mode=${LOCKET_MODE:-watch}"
+    read_only: true
     secrets:
       - infisical_secret
+    environment:
+      LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
+      INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
+      INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}
+      INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
+      INFISICAL_DEFAULT_PATH: /<stack_name>
+      LOCKET_MODE: ${LOCKET_MODE:-watch}
+      LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
+    command:
+      - "--mode=${LOCKET_MODE:-watch}"
     volumes:
       - ./secrets.env:/templates/secrets.env:ro
+      - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
       - stack-secrets:/run/secrets/locket
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      test: ["CMD-SHELL", "test -s /run/secrets/locket/secrets.env"]
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
       start_period: 5s
     networks:
       - stack
 
-  # Override each service that needs secrets
-  main-service:
+  # Override each service that consumes secrets (never use main-service placeholder
+  # and never use host-parsed `env_file: /run/secrets/locket/secrets.env`)
+  <app_service>:
     depends_on:
       locket:
         condition: service_healthy
     volumes:
       - stack-secrets:/run/secrets/locket:ro
-    env_file:
-      - /run/secrets/locket/secrets.env
 
 secrets:
   infisical_secret:
-    file: $${INFISICAL_SECRET_FILE:-../../infisical_secret}
+    file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}
 
 volumes:
   stack-secrets:
@@ -80,172 +103,96 @@ volumes:
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
+      o: rw,noexec,nosuid,size=1m,uid=65532,gid=65532,mode=755
 ```
 
-**Important for self-hosted Infisical:** You MUST include `--infisical-url`, `--infisical-default-environment`, and `--infisical-default-project-id` flags. Without these, Locket defaults to `https://app.infisical.com` (Infisical Cloud) which will fail against a self-hosted instance.
+**Critical rules:**
+- **Single-dollar `${INFISICAL_*}` only**: Never write `$${INFISICAL_*}` double-dollar escapes; Docker Compose passes literal `${...}` strings into the container when escaped.
+- **No host-parsed `env_file: /run/secrets/locket/secrets.env`**: Mount `stack-secrets:/run/secrets/locket:ro` (or `/run/secrets/locket:rw,noexec,nosuid,size=1m,mode=755` for inline tmpfs) and source `/run/secrets/locket/secrets.env` inside the container entrypoint if the app does not read it directly.
+- **No hardcoded `/Users/<user>` or personal UUIDs**: Always use `${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}` and `${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}`.
+- **Read-only healthcheck**: Never run `--mode one-shot` in a healthcheck (atomic temp-file writes every 10s leak dentry/inode slab). Always probe with `test -s /run/secrets/locket/secrets.env`.
 
-**Template format**: Use `{{ infisical:///<key> }}` (triple-slash) for secrets stored at the root level, or `{{ infisical:///<key>?path=/folder }}` to specify a folder path. Environment and project ID should come from the CLI flags, not from individual template references.
+---
 
-**Locket v0.17.3 caveat**: Template substitution for `?path=` query parameters may not resolve correctly. If Locket's `policy=passthrough` fallback copies raw templates to the output, use the `render-secrets.py` helper script at `scripts/render-secrets.py` to generate resolved `.env` files directly from the Infisical API. See `scripts/render-secrets.py` for usage.
+## 3. `secrets.env`
 
-## 3. secrets.env
+Locket template file using Infisical URI references. Do NOT mix bare `infisical://dev-baile/...` and Jinja `{{ infisical:///... }}` forms in the same file (`scripts/stack-doctor.sh --check-grammar` flags mixed grammar).
 
-Locket template file using Infisical URI references. The reference syntax is:
+Preferred canonical bare form (resolved by `locket-shim:infisical-0.2.2`):
 
-```
-{{ infisical:///<secret-key>?env=<env-slug>&project_id=<project-uuid> }}
-```
-
-The simplest form (uses defaults from the Locket configuration):
 ```env
 # =============================================================================
 # <STACK_NAME> - Locket Secrets Template
 # =============================================================================
-# These infisical:// references are resolved by Locket at runtime.
-# Vault: dev-baile
+# Resolved at runtime by Locket from Infisical vault `dev-baile`.
 
-DATABASE_URL={{ infisical:///database_url }}
-POSTGRES_PASSWORD={{ infisical:///postgres_password }}
-API_KEY={{ infisical:///api_key }}
+DATABASE_URL=infisical://dev-baile/<stack_name>/database_url
+POSTGRES_PASSWORD=infisical://dev-baile/<stack_name>/postgres_password
+API_KEY=infisical://dev-baile/<stack_name>/api_key
 ```
 
-With explicit project and environment:
-```env
-DATABASE_URL={{ infisical:///database_url?env=prod&project_id=abc123-def456 }}
-```
+---
 
-## 4. pangolin.yaml
+## 4. `pangolin.yaml`
 
-Pangolin labels for service discovery. **Private resources are the default** — use zero-trust access via Pangolin client (WireGuard tunnel).
-
-### Private resource (default for internal services):
+Pangolin labels for service discovery. **Private resources are the default** — zero-trust access via Pangolin client (WireGuard tunnel).
 
 ```yaml
 services:
-  main-service:
+  <app_service>:
     labels:
-      - "pangolin.private-resources.<repo_name>.name=<Repo Name>"
-      - "pangolin.private-resources.<repo_name>.mode=http"
-      - "pangolin.private-resources.<repo_name>.full-domain=<repo>.cianfhoghlaim.ie"
-      - "pangolin.private-resources.<repo_name>.destination-port=<Internal Port>"
-      - "pangolin.private-resources.<repo_name>.protocol=http"
-      - "pangolin.private-resources.<repo_name>.roles[0]=Member"
+      - "pangolin.private-resources.<stack_name>.name=<Stack Name>"
+      - "pangolin.private-resources.<stack_name>.mode=http"
+      - "pangolin.private-resources.<stack_name>.full-domain=<stack>.cianfhoghlaim.ie"
+      - "pangolin.private-resources.<stack_name>.destination-port=<Internal Port>"
+      - "pangolin.private-resources.<stack_name>.protocol=http"
+      - "pangolin.private-resources.<stack_name>.roles[0]=Member"
 ```
 
-### Public resource (only for services that need internet exposure):
+Only mark services `public-resources` when internet exposure is strictly required (e.g. `git.cianfhoghlaim.ie`, `auth.cianfhoghlaim.ie`, `pangolin.cianfhoghlaim.ie`).
 
-```yaml
-services:
-  main-service:
-    labels:
-      - "pangolin.public-resources.<repo_name>.name=<Repo Name>"
-      - "pangolin.public-resources.<repo_name>.full-domain=<repo>.cianfhoghlaim.ie"
-      - "pangolin.public-resources.<repo_name>.protocol=http"
-      - "pangolin.public-resources.<repo_name>.targets[0].method=http"
-      - "pangolin.public-resources.<repo_name>.targets[0].port=<Internal Port>"
-```
+---
 
-**Guidelines:**
-- Most services should be **private** (databases, ML tools, admin panels, internal APIs)
-- Only make services public if they need internet exposure (git servers, auth providers, admin dashboards accessed without VPN)
-- Public services should add SSO auth via `auth:` section
-- Private resources require users to connect via Pangolin client (Olm) and are granted access via roles
+## 5. `blueprint.yaml`
 
-### Services that should stay PUBLIC:
-- Forgejo (`git.cianfhoghlaim.ie`) — public git access
-- Pocket ID (`auth.cianfhoghlaim.ie`) — SSO authentication provider
-- Pangolin admin — network management
-- Dozzle — container log viewer (debugging)
-- S3 APIs (Garage, Lakehouse S3) — programmatic access needs public endpoint
-
-## 5. blueprint.yaml
-
-Pangolin routing blueprint. **Private resources are the default.**
-
-### Private resource blueprint (default):
+Declarative Pangolin routing blueprint. Parameterize personal site `niceId` and email addresses using `${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}` and `${ADMIN_EMAIL:-admin@example.com}`.
 
 ```yaml
 private-resources:
-  <repo_name>:
-    name: "<Repo Name>"
-    full-domain: "<repo>.cianfhoghlaim.ie"
+  <stack_name>:
+    name: "<Stack Name>"
     mode: http
+    scheme: http
+    ssl: true
+    destination: host.docker.internal
     destination-port: <Internal Port>
-    protocol: http
+    full-domain: "<stack>.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
     sites:
-      - arm1-oci
-    roles:
-      - Member
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
 ```
 
-### Public resource blueprint (only for internet-facing services):
+---
 
-```yaml
-public-resources:
-  <repo_name>:
-    name: "<Repo Name>"
-    full-domain: "<repo>.cianfhoghlaim.ie"
-    protocol: "http"
-    auth:
-      sso-enabled: true
-      sso-roles:
-        - Member
-    targets:
-      - site: "arm1-oci"
-        hostname: "<repo_name>-main"
-        method: "http"
-        port: <Internal Port>
-```
+## 6. `.env.example`
 
-### TCP resource blueprint (for databases, brokers):
+Non-secret local development defaults so `docker compose -f compose.yaml --env-file .env.example config --quiet` succeeds cleanly on a fresh clone.
 
-```yaml
-private-resources:
-  kafka-broker:
-    name: "Kafka Broker"
-    mode: host
-    destination: "127.0.0.1"
-    tcp-ports: "9094"
-    sites:
-      - arm1-oci
-    roles:
-      - Member
-```
+- Never commit `.env`, `.env.local`, `.env.dev`, or `infisical_secret` tokens
+- Use `${STEDDING_DIR:-../../../stedding}` / `${CIANFHOGHLAIM_ROOT:-../../..}` rather than hardcoded `/Users/...` home paths
 
-## Deployment Workflows
+---
 
-### Local Development
+## Verification Gates
+
+Run before committing any stack change:
 
 ```bash
-cp .env.example .env.local
-# Edit .env.local with dev values (no real secrets needed)
-docker compose up -d
+bash scripts/stack-doctor.sh --check-grammar
+uv run python scripts/lint_locket_version.py
+python3 bonneagar/scripts/remediate-sidecars.py --check
 ```
-
-### Production via CLI (with Locket)
-
-```bash
-docker compose -f compose.yaml -f sidecar.yaml -f pangolin.yaml up -d
-```
-
-### Production via Komodo
-
-Komodo deploys using `compose.yaml` + `sidecar.yaml`. No `.env` file is needed — Locket resolves all secrets from Infisical at runtime. Pangolin labels are applied via `pangolin.yaml`.
-
-Key points for Komodo:
-- **Don't add `.env` file in Komodo UI** — secrets come from Locket via `sidecar.yaml`
-- **Don't configure secrets in Komodo** — Locket + Infisical handles this
-- Komodo just needs `compose.yaml` + `sidecar.yaml` as compose files
-- Environment variables with `${VAR:-default}` get defaults from the compose file
-
-## Checklist
-
-When processing a repo:
-1. Identify its services, ports, and required environment variables from its original `docker-compose.yml`
-2. Map required secrets into `secrets.env` using `{{ infisical:///<key> }}` references
-3. Create the 5 standard files: `compose.yaml`, `sidecar.yaml`, `secrets.env`, `pangolin.yaml`, `blueprint.yaml`
-4. Create `.env.example` with non-secret defaults for local development
-5. Make services **private by default** in `pangolin.yaml` and `blueprint.yaml`
-6. Only mark services public if they genuinely need internet exposure
-7. NEVER commit `.env` files, real secrets, or the `infisical_secret` token file

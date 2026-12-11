@@ -4,42 +4,34 @@
 // at bonneagar/stacks/<name>/.
 
 export const KEY_STACKS_5_GROUP_MODEL = [
-  // ============================ infrastructure (9) ============================
+  // ============================ infrastructure (7) ============================
   // All on arm1-oci. The IaC deploys these first (the mesh backbone).
   "pangolin",
   "pocket-id",       // was: "pocketid" (missing hyphen; didn't match dir name)
   "komodo",
   "infisical",
   "backrest",
-  "openclaw",
-  "openchamber",
   "olake",           // will be deleted in Phase 5; placeholder for now
   "stack-doctor",    // placeholder; the real stack is the IaC `stack-doctor` lint
 
-  // ============================ data-engineering (12) ============================
+  // ============================ data-engineering (8) ============================
   // All on bunchloch. The IaC deploys these second (the lakehouse data plane).
   "dagster",
   "lakehouse",
   "marimo",
-  "cognee",
   "langfuse",
   "llama-swap",
-  "falkordb",
-  "graphiti",
   "litellm",
   "logfire",
-  "lancedb",
   "qdrant",
 
-  // ============================ agent-platform (7) ============================
+  // ============================ agent-platform (5) ============================
   // All on bunchloch. The IaC deploys these third.
   "agent-os",
-  "openclaw",        // duplicated from infrastructure; deduplicated at runtime
-  "openchamber",     // duplicated from infrastructure; deduplicated at runtime
-  "memgraph",
+  "paseo",
+  "adk-web",
   "mlx-omni",
   "lmnr",
-  "hermes",
 
   // ============================ language-model (6) ============================
   // All on bunchloch. The IaC deploys these fourth.
@@ -78,9 +70,9 @@ export function getKeyStacks(): string[] {
  */
 export function getKeyStacksByGroup(): Record<string, string[]> {
   return {
-    infrastructure: ["pangolin", "pocket-id", "komodo", "infisical", "backrest", "openclaw", "openchamber", "olake", "stack-doctor"],
-    "data-engineering": ["dagster", "lakehouse", "marimo", "cognee", "langfuse", "llama-swap", "falkordb", "graphiti", "litellm", "logfire", "lancedb", "qdrant"],
-    "agent-platform": ["agent-os", "openclaw", "openchamber", "memgraph", "mlx-omni", "lmnr", "hermes"],
+    infrastructure: ["pangolin", "pocket-id", "komodo", "infisical", "backrest", "olake", "stack-doctor"],
+    "data-engineering": ["dagster", "lakehouse", "marimo", "langfuse", "llama-swap", "litellm", "logfire", "qdrant"],
+    "agent-platform": ["agent-os", "paseo", "adk-web", "mlx-omni", "lmnr"],
     "language-model": ["mlflow", "motherduck", "nimtable", "invokeai", "r2", "mlx-omni"],
     "user-facing-web": ["cianfhoghlaim", "ci/hf-watchdog"],
     ci: ["ci/hf-watchdog"],

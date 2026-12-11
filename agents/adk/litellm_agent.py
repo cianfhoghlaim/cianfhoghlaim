@@ -25,10 +25,32 @@ except ImportError:
 
 _LEGACY_ALIASES = {"minimax", "minimax-m3", "minimax/m2.5", "openai/o4-mini"}
 
+_CANONICAL_ALIASES: dict[str, str] = {
+    "carbon": "gemini-4-carbon-aistudio",
+    "strong": "gemini-4-carbon-aistudio",
+    "neon": "gemini-4-neon-aistudio",
+    "default": "gemini-4-neon-aistudio",
+    "multimodal": "gemini-4-neon-aistudio",
+    "hydrogen": "gemini-4-hydrogen-aistudio",
+    "fast": "gemini-4-hydrogen-aistudio",
+    "lite": "gemini-4-hydrogen-aistudio",
+}
+
+
+def _litellm_api_base() -> str:
+    raw = os.getenv("LITELLM_API_BASE", "http://localhost:4000/v1").rstrip("/")
+    return raw if raw.endswith("/v1") else f"{raw}/v1"
+
 
 def _resolve_canonical_alias(model_alias: str | None) -> str:
     if not model_alias or model_alias in _LEGACY_ALIASES:
-        return MODEL_REGISTRY.resolve("text_llm", "default")
+        try:
+            return MODEL_REGISTRY.resolve("text_llm", "default")
+        except Exception:
+            return "gemini-4-neon-aistudio"
+    normalized = model_alias.strip().lower()
+    if normalized in _CANONICAL_ALIASES:
+        return _CANONICAL_ALIASES[normalized]
     return model_alias
 
 
@@ -49,7 +71,7 @@ def make_litellm_agent(
         )
 
     resolved = _resolve_canonical_alias(model_alias)
-    api_base = os.getenv("LITELLM_API_BASE", "https://litellm.cianfhoghlaim.ie")
+    api_base = _litellm_api_base()
     api_key = os.getenv("LITELLM_API_KEY", "")
 
     model = LiteLlm(
@@ -77,7 +99,7 @@ def litellm_model(model_alias: str | None = None) -> Any:
             "google-adk + litellm are required. Install with `uv add google-adk litellm`."
         )
     resolved = _resolve_canonical_alias(model_alias)
-    api_base = os.getenv("LITELLM_API_BASE", "https://litellm.cianfhoghlaim.ie")
+    api_base = _litellm_api_base()
     api_key = os.getenv("LITELLM_API_KEY", "")
     return LiteLlm(
         model=resolved,

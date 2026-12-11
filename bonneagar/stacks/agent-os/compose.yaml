@@ -52,9 +52,8 @@ services:
       CRYPTEOLAS_AGENT_OS_URL: http://crypteolas-agentos:7777
       BROWSER_AGENT_OS_URL: http://browser-agentos:7777
       # ContextEnvelope cross-agent mesh (per 2026-07-31-agentic-mesh-and-ocr-pipeline-coherence-v1)
-      OPENCLAW_URL: ${OPENCLAW_URL}
-      OPENCHAMBER_URL: ${OPENCHAMBER_URL}
-      HERMES_URL: ${HERMES_URL}
+      PASEO_URL: ${PASEO_URL:-http://paseo:6767}
+      ADK_WEB_URL: ${ADK_WEB_URL:-http://adk-web:8020}
       CONTEXT_ENVELOPE_BRIDGE_TOKEN: ${CONTEXT_ENVELOPE_BRIDGE_TOKEN}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
@@ -112,9 +111,8 @@ services:
       OIDEACHAIS_AGENT_OS_URL: http://cianfhoghlaim-agentos:7777
       BROWSER_AGENT_OS_URL: http://browser-agentos:7777
       # ContextEnvelope cross-agent mesh
-      OPENCLAW_URL: ${OPENCLAW_URL}
-      OPENCHAMBER_URL: ${OPENCHAMBER_URL}
-      HERMES_URL: ${HERMES_URL}
+      PASEO_URL: ${PASEO_URL:-http://paseo:6767}
+      ADK_WEB_URL: ${ADK_WEB_URL:-http://adk-web:8020}
       CONTEXT_ENVELOPE_BRIDGE_TOKEN: ${CONTEXT_ENVELOPE_BRIDGE_TOKEN}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
@@ -172,9 +170,8 @@ services:
       OIDEACHAIS_AGENT_OS_URL: http://cianfhoghlaim-agentos:7777
       CRYPTEOLAS_AGENT_OS_URL: http://crypteolas-agentos:7777
       # ContextEnvelope cross-agent mesh
-      OPENCLAW_URL: ${OPENCLAW_URL}
-      OPENCHAMBER_URL: ${OPENCHAMBER_URL}
-      HERMES_URL: ${HERMES_URL}
+      PASEO_URL: ${PASEO_URL:-http://paseo:6767}
+      ADK_WEB_URL: ${ADK_WEB_URL:-http://adk-web:8020}
       CONTEXT_ENVELOPE_BRIDGE_TOKEN: ${CONTEXT_ENVELOPE_BRIDGE_TOKEN}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
@@ -226,9 +223,8 @@ services:
       OIDEACHAIS_AGENT_OS_URL: http://cianfhoghlaim-agentos:7777
       CRYPTEOLAS_AGENT_OS_URL: http://crypteolas-agentos:7777
       # ContextEnvelope cross-agent mesh
-      OPENCLAW_URL: ${OPENCLAW_URL}
-      OPENCHAMBER_URL: ${OPENCHAMBER_URL}
-      HERMES_URL: ${HERMES_URL}
+      PASEO_URL: ${PASEO_URL:-http://paseo:6767}
+      ADK_WEB_URL: ${ADK_WEB_URL:-http://adk-web:8020}
       CONTEXT_ENVELOPE_BRIDGE_TOKEN: ${CONTEXT_ENVELOPE_BRIDGE_TOKEN}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}

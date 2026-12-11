@@ -9,8 +9,8 @@ private-resources:
     full-domain: "clu.cianfhoghlaim.ie"
     enabled: true
     users:
-      - "cian.deacy@icloud.com"
+      - "${ADMIN_EMAIL:-admin@example.com}"
     roles: []
     machines: []
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

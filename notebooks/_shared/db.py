@@ -256,7 +256,7 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
         return ibis.duckdb.connect(":memory:", read_only=False)
 
 
-def connect_lance(*, namespace: str = "cianhoghlaim") -> Any:
+def connect_lance(*, namespace: str = "cianfhoghlaim") -> Any:
     """Return a ``lancedb.connect`` handle to the BIEP Lance namespace.
 
     Honours the ``LANCEDB_URI`` env var (default:
@@ -267,7 +267,7 @@ def connect_lance(*, namespace: str = "cianhoghlaim") -> Any:
     Parameters
     ----------
     namespace : str
-        The canonical Lance namespace (default: `cianhoghlaim`).
+        The canonical Lance namespace (default: `cianfhoghlaim`).
     """
     try:
         import lancedb  # type: ignore[import-not-found]

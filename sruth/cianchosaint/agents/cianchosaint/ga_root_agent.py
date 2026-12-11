@@ -25,10 +25,11 @@ from .ga_specialists.crime_statistics_agent import ga_crime_statistics_agent
 from .ga_specialists.foia_requests_agent import ga_foia_requests_agent
 from .ga_specialists.irish_statute_book_agent import irish_statute_book_agent
 from .ga_specialists.traffic_law_agent import ga_traffic_law_agent
+from .road_policing_specialist import ga_roads_policing_agent
 
 
 class GARootAgent(CianchosaintAgentBase):
-    """An Garda Síochána root agent — orchestrates 5 GA specialists."""
+    """An Garda Síochána root agent — orchestrates 6 GA specialists."""
 
     def __init__(self, provider_router=None) -> None:
         super().__init__(provider_router=provider_router)
@@ -45,6 +46,7 @@ ga_root_agent = make_cianchosaint_agent(
         ga_foia_requests_agent,
         irish_statute_book_agent,
         courts_ie_agent,
+        ga_roads_policing_agent,
     ],
     output_key="ga_response",
 )

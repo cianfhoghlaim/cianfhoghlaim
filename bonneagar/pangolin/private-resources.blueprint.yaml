@@ -2,7 +2,11 @@
 # Pangolin private (client) resources — declarative source of truth
 # =============================================================================
 # Applied with:
-#   bash bonneagar/pangolin/apply-blueprint.sh
+#   export PANGOLIN_SITE_NICE_ID=<your-site-niceId> ADMIN_EMAIL=<your-email>
+#   envsubst < bonneagar/pangolin/private-resources.blueprint.yaml > /tmp/bp.yaml
+#   bash bonneagar/pangolin/apply-blueprint.sh /tmp/bp.yaml
+# (Placeholders `${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}` and
+#  `${ADMIN_EMAIL:-admin@example.com}` keep personal site IDs and emails out of Git.)
 # or manually:
 #   curl -X PUT "$PANGOLIN_API/v1/org/$ORG_ID/blueprint" \
 #     -H "Authorization: Bearer $PANGOLIN_API_KEY" \
@@ -73,13 +77,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 6767
     full-domain: paseo.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -94,13 +98,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 8020
     full-domain: adk.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -120,13 +124,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat   # site "macbook"
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}   # site "macbook"
     destination: host.docker.internal
     destination-port: 8081
     full-domain: infisical.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -142,13 +146,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 8888
     full-domain: unsloth.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -175,13 +179,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 2718
     full-domain: marimo.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -194,13 +198,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 8088
     full-domain: lance-viewer.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -216,13 +220,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 4000
     full-domain: litellm.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -237,13 +241,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 8080
     full-domain: llama-swap.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -256,13 +260,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 8090
     full-domain: mylar3.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -275,13 +279,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 9810
     full-domain: codex.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -294,13 +298,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 9120
     full-domain: komodo-local.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -313,13 +317,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 3087
     full-domain: app.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -332,13 +336,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 4010
     full-domain: api.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -351,13 +355,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 3080
     full-domain: tuatha.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -370,13 +374,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 3005
     full-domain: archipelago.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -389,13 +393,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 5055
     full-domain: biep.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -408,13 +412,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 7860
     full-domain: gradio.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -424,13 +428,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 7861
     full-domain: learning-graph.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -440,13 +444,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 7863
     full-domain: grader.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -459,13 +463,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 3335
     full-domain: dagster.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -475,13 +479,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 5001
     full-domain: docling.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -491,13 +495,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 3002
     full-domain: falkordb.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 
@@ -507,13 +511,13 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 3003
     full-domain: memgraph.cianfhoghlaim.ie
     enabled: true
     users:
-      - cian.deacy@icloud.com
+      - ${ADMIN_EMAIL:-admin@example.com}
     roles: []
     machines: []
 

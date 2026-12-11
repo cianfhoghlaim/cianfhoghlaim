@@ -219,3 +219,7 @@ fine-tuning stack is:
 - **HuggingFace Skills:** `hf-llm-trainer` for full training guide
 - **MLflow Tracking:** `mlflow` skill for experiment logging
 - **Related Skills:** peft, trl, ragas, modal, huggingface, mlflow, litellm
+
+
+> [!NOTE]
+> Dec 2026 Baseline: `Gemini 4 Carbon` (`gemini-4-carbon-aistudio`), `Gemini 4 Neon` (`gemini-4-neon-aistudio` default), `Gemini 4 Hydrogen` (`gemini-4-hydrogen-aistudio` fast), Tier-2 Vertex AI `gemini-3.5-flash`, Tier-3 Local Unsloth Studio `Gemma 4` on `:8888`, default embedder `google/embeddinggemma-2` 768-d bfloat16, Antigravity `GEMINI.md` + Paseo `agy acp` `:6767` + `adk-web` `:8020`.

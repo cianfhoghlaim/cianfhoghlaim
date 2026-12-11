@@ -21,7 +21,7 @@ services:
     volumes:
       - clu-config:/config
       - clu-cache:/cache
-      - ${COMICS_PATH:-/Users/cianmacandeisigh/dev/stedding/comics}:/data
+      - ${COMICS_PATH:-${STEDDING_DIR:-../../../stedding}/comics}:/data
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:5577/ >/dev/null || wget -q --spider http://localhost:5577/ || exit 1"]
       interval: 30s

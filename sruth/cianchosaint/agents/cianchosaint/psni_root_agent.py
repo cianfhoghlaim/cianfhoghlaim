@@ -25,6 +25,7 @@ from .psni_specialists.ni_justice_agent import ni_justice_agent
 from .psni_specialists.policing_board_agent import policing_board_agent
 from .psni_specialists.psni_press_releases_agent import psni_press_releases_agent
 from .psni_specialists.psni_public_contact_agent import psni_public_contact_agent
+from .road_policing_specialist import psni_roads_policing_agent
 
 
 class PSNIRootAgent(CianchosaintAgentBase):
@@ -45,6 +46,7 @@ psni_root_agent = make_cianchosaint_agent(
         psni_public_contact_agent,
         ni_justice_agent,
         policing_board_agent,
+        psni_roads_policing_agent,
     ],
     output_key="psni_response",
 )

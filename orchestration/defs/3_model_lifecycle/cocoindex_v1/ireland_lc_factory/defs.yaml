@@ -20,7 +20,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_group: ireland_lc_factory
-  embedding_model: BAAI/bge-m3
+  embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
   factory_module: cianfhoghlaim.cocoindex_flows.biep_parity.ireland_lc_factory

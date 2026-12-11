@@ -16,7 +16,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BONNEAGAR_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$BONNEAGAR_DIR/.." && pwd)"
-STEDDING_ROOT="${STEDDING_ROOT:-/Users/cianmacandeisigh/dev/stedding}"
+STEDDING_ROOT="${STEDDING_ROOT:-$(cd "$REPO_ROOT/.." && pwd)/stedding}"
 KOMODO_STACKS_HOME="${KOMODO_STACKS_HOME:-$HOME/.komodo-stacks}"
 LOCKET_HOME="${LOCKET_HOME:-$HOME/.locket}"
 

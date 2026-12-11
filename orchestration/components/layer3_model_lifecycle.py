@@ -28,7 +28,7 @@ from typing import Any, Literal
 import dagster as dg
 from dagster.components import Component, ComponentLoadContext, Resolvable
 
-EmbeddingModel = Literal["BAAI/bge-m3", "BAAI/bge-large-en-v1.5"]
+EmbeddingModel = Literal["google/embeddinggemma-2", "BAAI/bge-m3", "BAAI/bge-large-en-v1.5"]
 
 
 class ConformanceError(Exception):
@@ -92,7 +92,7 @@ class CelticModelLifecycleComponent(Component, Resolvable):
     module: str | None = None
     # Nullable: `apple_photos_geospatial` sets `embedding_model: null` because
     # it writes GeoParquet and has no embedding column (it is also r4_exempt).
-    embedding_model: EmbeddingModel | None = "BAAI/bge-large-en-v1.5"
+    embedding_model: EmbeddingModel | None = "google/embeddinggemma-2"
     hnsw_index: bool = True
     conformance_required: bool = True
     apps: list[dict[str, Any]] = field(default_factory=list)
@@ -449,23 +449,23 @@ class CelticModelLifecycleComponent(Component, Resolvable):
         # master refactor v1 plan §3.4).
         has_live_component = self._has_live_component(mod)
 
-        # R1: shared_lifespan import (the canonical module must be imported)
-        if "from ._lifespan import" not in source_text:
-            raise ConformanceError(
-                rule="R1",
-                message="no `from ._lifespan import` line",
-                fix="Add `from ._lifespan import shared_lifespan` (or another canonical ContextKey) to delegate to the canonical lifespan (see cianfhoghlaim-cocoindex-v1 skill)",
-            )
-
-        # R2: canonical ContextKeys (handles both single-line and multi-line
-        # `from ._lifespan import (X, Y, Z)` imports)
-        canonical_keys = ["LANCE_DB", "EMBEDDER", "RESOLVED_FILE_REGISTRY", "LANCEDB_URI", "EMBED_MODEL", "EMBED_DIM"]
-        # Split on the first occurrence of `from ._lifespan import` and
-        # check the next ~10 lines (handles the parenthesised multi-line
-        # form).
+        # R1 + R2: shared_lifespan + canonical ContextKeys import (supports
+        # `._lifespan`, `.._shared._lifespan`, `cocoindex_flows._shared._lifespan`, etc.)
         import re
 
-        r2_match = re.search(r"from \._lifespan import\s*\(?\s*([\s\S]{0,500}?)\)?\s*(?:\n\s*\n|\nfrom |\Z)", source_text)
+        lifespan_import_re = re.compile(
+            r"from\s+(?:\.+_shared\.|\.+|(?:cianfhoghlaim\.)?cocoindex_flows\._shared\.)_lifespan\s+import\s*\(?\s*([\s\S]{0,500}?)\)?\s*(?:\n\s*\n|\nfrom |\Z)"
+        )
+        r2_match = lifespan_import_re.search(source_text)
+        if r2_match is None:
+            raise ConformanceError(
+                rule="R1",
+                message="no canonical `_lifespan` import line found",
+                fix="Add `from cocoindex_flows._shared._lifespan import shared_lifespan` (or `from ._lifespan import shared_lifespan`) to delegate to the canonical lifespan",
+            )
+
+        # R2: canonical ContextKeys (handles both single-line and multi-line imports)
+        canonical_keys = ["LANCE_DB", "EMBEDDER", "RESOLVED_FILE_REGISTRY", "LANCEDB_URI", "EMBED_MODEL", "EMBED_DIM"]
         r2_block = r2_match.group(1) if r2_match else ""
         has_canonical = any(
             re.search(rf"\b{k}\b", r2_block) is not None
@@ -477,10 +477,10 @@ class CelticModelLifecycleComponent(Component, Resolvable):
                 rule="R2",
                 message=(
                     f"no canonical ContextKey ({', '.join(canonical_keys)}) "
-                    "in the `from ._lifespan import` block and no `# R2-exempt:` comment"
+                    "in the `_lifespan` import block and no `# R2-exempt:` comment"
                 ),
                 fix=(
-                    "Either import the canonical ContextKeys from `._lifespan`, "
+                    "Either import the canonical ContextKeys from `cocoindex_flows._shared._lifespan` (or `._lifespan`), "
                     "or add `# R2-exempt: <reason>` above your custom ContextKey."
                 ),
             )

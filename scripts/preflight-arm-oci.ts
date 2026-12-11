@@ -25,7 +25,7 @@ interface CheckResult {
 }
 
 const FORBIDDEN_CONTAINERS = [
-  "openchamber", "openclaw", "hermes", "komodo", "pangolin", "infisical",
+  "paseo", "adk-web", "komodo", "pangolin", "infisical",
 ];
 
 /** Check 1: Pangolin health */
@@ -132,9 +132,9 @@ async function checkInfisical(): Promise<CheckResult> {
 
 /** Check 4: Process namespace isolation
  *
- * Refuses to proceed if the current opencode session PID shares a
- * PID namespace with any forbidden container (openchamber, openclaw,
- * hermes, komodo, pangolin, infisical).
+ * Refuses to proceed if the current session PID shares a
+ * PID namespace with any forbidden container (paseo, adk-web,
+ * komodo, pangolin, infisical).
  */
 async function checkProcessNamespace(): Promise<CheckResult> {
   const start = Date.now();

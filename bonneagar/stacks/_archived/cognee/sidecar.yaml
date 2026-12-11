@@ -47,7 +47,7 @@ services:
     - host.docker.internal:host-gateway
 secrets:
   infisical_secret:
-    file: /Users/cianmacandeisigh/.locket/infisical_secret
+    file: ${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}
 networks:
   lakehouse:
     name: lakehouse_lakehouse

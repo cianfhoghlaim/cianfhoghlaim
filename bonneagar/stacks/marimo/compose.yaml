@@ -47,7 +47,7 @@ services:
       # Fixed volume path 2026-08-21 (was `../../notebooks` — that resolves
       # to `bonneagar/notebooks` which doesn't exist; the actual notebooks
       # are at the repo root. Per the v7-flatten layout, notebooks live
-      # directly at /Users/cianmacandeisigh/dev/cianfhoghlaim/notebooks/).
+      # directly at ${CIANFHOGHLAIM_ROOT:-../../..}/notebooks/).
       - ../../../notebooks:/notebooks:ro
       - ../../../data:/data:ro
       - marimo_data:/home/marimo

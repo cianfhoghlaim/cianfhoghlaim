@@ -218,14 +218,23 @@ class CurriculumAgent:
         self._llm = None
 
     def _get_llm(self):
-        """Lazy-load LLM for response generation."""
+        """Lazy-load ``google.genai.Client`` for response generation."""
         if self._llm is None:
             try:
-                import google.generativeai as genai
-                self._llm = genai.GenerativeModel("gemini-2.5-flash")
+                from google import genai
+                self._llm = genai.Client()
             except Exception:
                 self._llm = None
         return self._llm
+
+    @staticmethod
+    def _default_model() -> str:
+        """Resolve the default text LLM via ``MODEL_REGISTRY``."""
+        try:
+            from cianfhoghlaim.model_registry import MODEL_REGISTRY
+            return MODEL_REGISTRY.resolve("text_llm", "default")
+        except Exception:
+            return "gemini-4-neon-aistudio"
 
     def _extract_filters(self, query: str) -> dict[str, str | None]:
         """Extract filters from query."""
@@ -340,8 +349,9 @@ Reference specific curriculum documents or learning outcomes where relevant.
 
             try:
                 response = await asyncio.to_thread(
-                    llm.generate_content,
-                    prompt,
+                    llm.models.generate_content,
+                    model=self._default_model(),
+                    contents=prompt,
                 )
                 content = response.text
             except Exception:

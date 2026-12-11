@@ -34,7 +34,7 @@ services:
   # cannot start.
   # ---------------------------------------------------------------------------
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: tinyauth-locket
     restart: unless-stopped
     user: "65532:65532"
@@ -48,7 +48,7 @@ services:
     command:
       - "--provider=infisical"
       - "--infisical-url=${INFISICAL_URL:-https://infisical.cianfhoghlaim.ie}"
-      - "--infisical-client-id=$${INFISICAL_CLIENT_ID}"
+      - "--infisical-client-id=${INFISICAL_CLIENT_ID:-}"
       - "--infisical-client-secret=file:/run/secrets/infisical_secret"
       - "--infisical-default-environment=${INFISICAL_ENVIRONMENT:-dev}"
       - "--infisical-default-project-id=${INFISICAL_PROJECT_ID:-f3cff583-b74b-4804-b9d3-db8b68885236}"
@@ -92,9 +92,8 @@ services:
       TINYAUTH_OAUTH_PROVIDERS_POCKETID_USERINFOURL: ${PROVIDERS_POCKETID_USER_INFO_URL:-https://auth.cianfhoghlaim.ie/api/oidc/userinfo}
       TINYAUTH_OAUTH_PROVIDERS_POCKETID_REDIRECTURL: ${PROVIDERS_POCKETID_REDIRECT_URL:-https://tinyauth.cianfhoghlaim.ie/api/oauth/callback/pocketid}
       TINYAUTH_OAUTH_PROVIDERS_POCKETID_SCOPES: "openid email profile groups"
-    env_file:
-      - /run/secrets/locket/secrets.env
     volumes:
+      - stack-secrets:/run/secrets/locket:ro
       - tinyauth-data:/data
     networks:
       - stack

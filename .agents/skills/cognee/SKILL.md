@@ -459,7 +459,7 @@ await cognee.prune.prune_data()
 
 ## Cianfhoghlaim Quick Start
 
-The Cianfhoghlaim deployment of Cognee is a **Docker container on port 8100**, using **DeepSeek V4 Pro** (via the OpenAI-compatible API), **Neo4j** for the graph backend, and **LanceDB** for vector storage:
+The Cianfhoghlaim deployment of Cognee is a **Docker container on port 8100**, using **gemini-4-carbon-aistudio** (via the OpenAI-compatible API), **Neo4j** for the graph backend, and **LanceDB** for vector storage:
 
 ```bash
 # 1. Start the cognition infrastructure (Neo4j, Graphiti, FalkorDB)
@@ -475,7 +475,7 @@ curl -s http://localhost:8100/docs | head -5  # Swagger HTML
 # 3. Index the codebase
 bun run ccc:index
 
-# 4. Cognify the docs (6 datasets, ~$6 total on DeepSeek V4 Pro)
+# 4. Cognify the docs (6 datasets, ~$6 total on gemini-4-carbon-aistudio)
 for ds in docs-agents docs-bonneagar docs-data-eng docs-ml docs-web docs-context; do
   curl -X POST http://localhost:8100/api/v1/cognify \
     -H "Content-Type: application/json" \
@@ -499,7 +499,7 @@ queryable knowledge graph, accessible to agents via MCP and
 applications via REST:
 
 ```
-.md documentation  ──────▶  Cognee (port 8100, DeepSeek V4 Pro)
+.md documentation  ──────▶  Cognee (port 8100, gemini-4-carbon-aistudio)
 docs/agents/                       │ ingest + KG
 docs/bonneagar/                    │
 docs/data_engineering/             ▼
@@ -548,7 +548,7 @@ services:
     environment:
       LLM_API_KEY: ${DEEPSEEK_API_KEY}      # hydrated from Infisical
       LLM_PROVIDER: openai                  # DeepSeek is OpenAI-compatible
-      LLM_MODEL: deepseek-chat              # DeepSeek V4 Pro
+      LLM_MODEL: deepseek-chat              # gemini-4-carbon-aistudio
       LLM_ENDPOINT: https://api.deepseek.com/v1
       EMBEDDING_PROVIDER: openai
       EMBEDDING_MODEL: text-embedding-3-small
@@ -595,7 +595,7 @@ modules:
 
 A federated search layer queries all 7 datasets and re-ranks
 merged results by score. Total estimated cognify cost: **~$6
-for 2,242 documents on DeepSeek V4 Pro**.
+for 2,242 documents on gemini-4-carbon-aistudio**.
 
 The **5 rules of cognify-clean docs** (entity density 15+ per
 100 words, relationship verbs, section boundaries, tables for

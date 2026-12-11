@@ -91,8 +91,7 @@ services:
     # and the env file is loaded.
     # depends_on: # locket sidecar is injected at deploy time via -f sidecar.yaml
     # (no other dependencies)
-    env_file:
-      - /run/secrets/locket/secrets.env
+    # Secrets injected at runtime via shared locket_secrets tmpfs volume.
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:3000/server_info', timeout=3).status == 200 else 1)\""]
       interval: 30s
@@ -171,8 +170,7 @@ services:
     # and the env file is loaded.
     # depends_on: # locket sidecar is injected at deploy time via -f sidecar.yaml
     # (no other dependencies)
-    env_file:
-      - /run/secrets/locket/secrets.env
+    # Secrets injected at runtime via shared locket_secrets tmpfs volume.
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)\""]
       interval: 15s
@@ -219,8 +217,7 @@ services:
     # and the env file is loaded.
     # depends_on: # locket sidecar is injected at deploy time via -f sidecar.yaml
     # (no other dependencies)
-    env_file:
-      - /run/secrets/locket/secrets.env
+    # Secrets injected at runtime via shared locket_secrets tmpfs volume.
     volumes:
       - locket_secrets:/run/secrets/locket:ro
     healthcheck:
@@ -269,8 +266,7 @@ services:
       start_period: 60s
     # depends_on: # locket sidecar is injected at deploy time via -f sidecar.yaml
     # (no other dependencies)
-    env_file:
-      - /run/secrets/locket/secrets.env
+    # Secrets injected at runtime via shared locket_secrets tmpfs volume.
     volumes:
       - locket_secrets:/run/secrets/locket:ro
     networks:
@@ -313,8 +309,7 @@ services:
       start_period: 60s
     # depends_on: # locket sidecar is injected at deploy time via -f sidecar.yaml
     # (no other dependencies)
-    env_file:
-      - /run/secrets/locket/secrets.env
+    # Secrets injected at runtime via shared locket_secrets tmpfs volume.
     volumes:
       - locket_secrets:/run/secrets/locket:ro
     networks:

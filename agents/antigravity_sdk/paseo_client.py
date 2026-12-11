@@ -91,11 +91,12 @@ class PaseoClient:
             or shutil.which("paseo")
             or "paseo"
         )
+        local_agy = Path.home() / ".local" / "bin" / "agy"
         self.agy_binary = (
             agy_binary
             or os.environ.get("AGY_BINARY")
             or shutil.which("agy")
-            or "/usr/local/bin/agy"
+            or (str(local_agy) if local_agy.exists() else "/usr/local/bin/agy")
         )
         self.workspace_root = (
             Path(workspace_root).resolve() if workspace_root else Path.cwd().resolve()
@@ -187,7 +188,7 @@ class PaseoClient:
                     "args": ["acp"],
                     "env": {
                         "ANTIGRAVITY_MODEL": model,
-                        "MODEL_PROFILE": os.environ.get("MODEL_PROFILE", "hackathon"),
+                        "MODEL_PROFILE": os.environ.get("MODEL_PROFILE", "ultra"),
                     },
                 }
             },

@@ -98,13 +98,14 @@ def _resolve_default_postgres_catalog() -> str:
     pg_host = os.getenv("DUCKLAKE_POSTGRES_HOST", default_host)
     default_port = "5432" if pg_host in ("lakehouse-postgres", "postgres") else "5433"
     pg_port = os.getenv("DUCKLAKE_POSTGRES_PORT", default_port)
-    pg_user = os.getenv("DUCKLAKE_POSTGRES_USER") or os.getenv("POSTGRES_USER", "lakekeeper")
-    pg_pass = os.getenv("DUCKLAKE_POSTGRES_PASSWORD") or os.getenv("POSTGRES_PASSWORD", "devpassword")
+    pg_user = os.getenv("DUCKLAKE_POSTGRES_USER") or os.getenv("POSTGRES_USER") or "lakekeeper"
+    pg_pass = os.getenv("DUCKLAKE_POSTGRES_PASSWORD") or os.getenv("POSTGRES_PASSWORD") or ""
     pg_db = os.getenv("DUCKLAKE_POSTGRES_DB", "ducklake_cianfhoghlaim")
     double_prefix = "ducklake_" * 2
     if pg_db.startswith(double_prefix):
         pg_db = pg_db[len("ducklake_"):]
-    return f"postgres://{pg_user}:{pg_pass}@{pg_host}:{pg_port}/{pg_db}"
+    auth = f"{pg_user}:{pg_pass}" if pg_pass else pg_user
+    return f"postgres://{auth}@{pg_host}:{pg_port}/{pg_db}"
 
 
 def _resolve_default_garage_s3_storage() -> str:
@@ -1130,10 +1131,10 @@ def resolve_ducklake_destination_switch(
     """Resolve the 3-way `destination` switch (`local` | `motherduck` | `bonneagar`).
 
     Delegates to `dlt_sources.lakehouse.destinations.get_destination` so
-    `local` returns a zero-network DuckDB target (`/tmp/cianfhoghlaim.duckdb`),
-    `motherduck` attaches `md:cianfhoghlaim` (raising `LakehouseConnectionError`
-    when `MOTHERDUCK_TOKEN` is missing/placeholder), and `bonneagar` attaches
-    the local/remote Lakekeeper+Postgres+Garage DuckLake stack.
+    `local` returns a zero-network DuckDB target (`./stedding/lakehouse/cianfhoghlaim.duckdb`),
+    `motherduck` routes to `get_motherduck_destination()` (raising `LakehouseConnectionError`
+    when `MOTHERDUCK_TOKEN` is missing/placeholder), and `bonneagar` routes to
+    `get_ducklake_destination()` for the Lakekeeper+Postgres+Garage DuckLake stack.
     """
     from dlt_sources.lakehouse.destinations import get_destination
 

@@ -10,6 +10,6 @@ private-resources:
     destination-port: 8020
     protocol: http
     sites:
-      - worried-upper-galilee-mountains-blind-mole-rat
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     roles:
       - Member

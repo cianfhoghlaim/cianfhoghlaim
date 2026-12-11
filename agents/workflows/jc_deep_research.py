@@ -31,7 +31,12 @@ JC_SUBJECTS = [
     "Applied Technology", "Religious Education",
 ]
 
-MODEL = "gemini-2.5-flash"
+try:
+    from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+    MODEL = MODEL_REGISTRY.resolve("text_llm", "default")
+except Exception:
+    MODEL = "gemini-4-neon-aistudio"
 
 
 decompose_agent = Agent(

@@ -21,8 +21,9 @@ logger = logging.getLogger(__name__)
 
 
 class DocumentSource(StrEnum):
-    """Curriculum document source types."""
+    """Document source types across education, courts, defence, archive, and media."""
 
+    # Education (ROI & British Isles)
     NCCA = "ncca"  # curriculumonline.ie / ncca.ie (ROI)
     SEC = "sec"  # examinations.ie (ROI)
     CCEA = "ccea"  # ccea.org.uk (Northern Ireland KS3 / GCSE / GCE A-Level)
@@ -30,6 +31,18 @@ class DocumentSource(StrEnum):
     CIRCULAR = "circular"  # Department of Education circulars (ROI & NI)
     TEXTBOOK = "textbook"  # Publisher content
     RESOURCE = "resource"  # Teacher resources
+
+    # Domain-agnostic & sruth/* verticals (ciandlithe, cianchosaint, media_studio, archives)
+    GENERIC = "generic"
+    STATUTE = "statute"
+    COURT_JUDGMENT = "court_judgment"
+    CIVIL_PLEADING = "civil_pleading"
+    REGULATORY_FILING = "regulatory_filing"
+    POLICE_OSINT = "police_osint"
+    CYBER_ADVISORY = "cyber_advisory"
+    ACADEMIC_ARCHIVE = "academic_archive"
+    MEDIA_CAPTURE = "media_capture"
+
     UNKNOWN = "unknown"
 
 

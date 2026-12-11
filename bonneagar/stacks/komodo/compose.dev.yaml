@@ -55,12 +55,12 @@ services:
       PERIPHERY_STATS_POLL_INTERVAL: "10s"
       PERIPHERY_ROOT_DIRECTORY: /etc/komodo
     volumes:
-      - ${DOCKER_SOCK:-/Users/cianmacandeisigh/.orbstack/run/docker.sock}:/var/run/docker.sock
+      - ${DOCKER_SOCK:-${HOME}/.orbstack/run/docker.sock}:/var/run/docker.sock
       - keys:/config/keys
       - komodo-periphery-root:/etc/komodo
-      - ${CIANFHOGHLAIM_ROOT:-/Users/cianmacandeisigh/dev/cianfhoghlaim}:/workspace/cianfhoghlaim
-      - /Users/cianmacandeisigh/dev/stedding:/Users/cianmacandeisigh/dev/stedding
-      - /Users/cianmacandeisigh/.locket:/Users/cianmacandeisigh/.locket:ro
+      - ${CIANFHOGHLAIM_ROOT:-../../..}:/workspace/cianfhoghlaim
+      - ${STEDDING_DIR:-../../../stedding}:/stedding
+      - ${HOME}/.locket:/root/.locket:ro
     healthcheck:
       test: ["CMD-SHELL", "periphery --version >/dev/null 2>&1 || exit 1"]
       interval: 30s

@@ -231,7 +231,7 @@ flow = Flow("text_embedding")
 # 2. Document knowledge graph (LLM-extracted → Neo4j)
 flow = Flow("docs_kg")
     .source(DocumentSource("./docs/**/*.md"))
-    .transform(LLMExtraction(model="deepseek-v4-pro",
+    .transform(LLMExtraction(model="gemini-4-carbon-aistudio",
                              schema=KnowledgeGraphSchema))
     .sink(Neo4jSink("bolt://localhost:7687"))
 

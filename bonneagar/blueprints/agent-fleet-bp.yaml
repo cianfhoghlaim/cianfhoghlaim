@@ -1,13 +1,13 @@
-a# Agent-Fleet Pangolin site blueprint
+# Agent-Fleet Pangolin site blueprint
 #
-# Bundles the 12 agent private resources + the 3 control-plane
-# surfaces (hermes + openclaw + openchamber) into a single
+# Bundles the 12 agent private resources + the control-plane
+# surfaces (paseo + adk-web) into a single
 # blueprint that `km apply blueprint` mounts in one shot.
 #
 # Reference: openspec/changes/2026-08-14-agents-fleet-wiring-parity-v1
 
 name: agent-fleet-bp
-description: The Cianfhoghlaim agent-fleet blueprint — bundles 12 main agents + 8 NCCA subjects + 3 educational agents + 3 control-plane surfaces.
+description: The Cianfhoghlaim agent-fleet blueprint — bundles 12 main agents + 8 NCCA subjects + 3 educational agents + Paseo & ADK Web surfaces.
 
 resources:
   - pangolin.private-resources.agent-fleet.curriculum_agent
@@ -23,12 +23,11 @@ resources:
   - pangolin.private-resources.agent-fleet.bunchloch_research_agent
   - pangolin.private-resources.agent-fleet.root_agent
 
-# The 3 control-plane surfaces are existing resources that this
+# The control-plane surfaces are existing resources that this
 # blueprint depends on (but does NOT redeclare).
 depends_on:
-  - pangolin.private-resources.hermes-arm1-oci
-  - pangolin.private-resources.openclaw-arm1-oci
-  - pangolin.private-resources.openchamber-arm1-oci
+  - pangolin.private-resources.paseo
+  - pangolin.private-resources.adk-web
 
 labels:
   - "komodo.skip=true"

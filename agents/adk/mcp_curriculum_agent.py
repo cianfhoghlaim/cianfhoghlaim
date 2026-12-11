@@ -29,6 +29,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, StrEnum
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -49,12 +50,21 @@ class MCPTool(StrEnum):
     BROWSERBASE = "browserbase"  # Browser automation
 
 
+def _default_mcp_model() -> str:
+    """Resolve the default MCP curriculum agent model via MODEL_REGISTRY."""
+    try:
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+        return MODEL_REGISTRY.resolve("text_llm", "default")
+    except Exception:
+        return "gemini-4-neon-aistudio"
+
+
 @dataclass
 class MCPAgentConfig:
     """Configuration for MCP-enabled curriculum agent."""
 
     # Model settings
-    model_name: str = "gemini-2.5-flash"
+    model_name: str = field(default_factory=_default_mcp_model)
     max_tokens: int = 8192
     temperature: float = 0.7
 
@@ -81,7 +91,7 @@ class MCPAgentConfig:
     chunkhound_config: str = field(
         default_factory=lambda: os.getenv(
             "CHUNKHOUND_CONFIG",
-            "/Users/cliste/dev/cianfhoghlaim/.chunkhound.json"
+            str(Path(__file__).resolve().parents[2] / ".chunkhound.json"),
         )
     )
 

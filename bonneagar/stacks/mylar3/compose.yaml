@@ -27,9 +27,9 @@ services:
 
     volumes:
       - mylar3-config:/config
-      - ${COMICS_PATH:-/Users/cianmacandeisigh/dev/stedding/comics}:/comics
-      - ${DOWNLOADS_PATH:-/Users/cianmacandeisigh/dev/stedding/downloads/comics}:/downloads
-      - ${CBL_PATH:-/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists}:/cbl:ro
+      - ${COMICS_PATH:-${STEDDING_DIR:-../../../stedding}/comics}:/comics
+      - ${DOWNLOADS_PATH:-${STEDDING_DIR:-../../../stedding}/downloads/comics}:/downloads
+      - ${CBL_PATH:-${STEDDING_DIR:-../../../stedding}/cbl-reading-lists}:/cbl:ro
 
     environment:
       - PUID=${PUID:-1000}

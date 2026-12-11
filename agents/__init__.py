@@ -61,8 +61,8 @@ All agents integrate with:
 """
 from __future__ import annotations
 
-# ADK imports are optional (deprecated, migrating to Agno)
-# Catch all exceptions since ADK has pydantic/validation issues with newer versions
+# ADK imports are optional; wrap in try/except so slim environments without
+# google-adk still import cleanly without failing package initialization.
 try:
     from .adk.root_agent import (
         AgentContext,
@@ -200,7 +200,7 @@ __all__ = [
     "AgentResponse",
     "GeneralAgent",
     "QueryRouter",
-    # ADK Core agent classes (deprecated, optional)
+    # ADK Core agent classes (optional)
     "RootAgent",
     "corpus_agent",
     "create_root_agent",

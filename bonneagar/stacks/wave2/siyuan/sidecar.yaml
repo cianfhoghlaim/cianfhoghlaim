@@ -41,7 +41,7 @@ services:
     - host.docker.internal:host-gateway
 secrets:
   infisical_secret:
-    file: ${CIANFHOGHLAIM_INFISICAL_SECRET_PATH:-/Users/cianmacandeisigh/dev/cianfhoghlaim/bonneagar/stacks/infisical/infisical_secret}
+    file: ${CIANFHOGHLAIM_INFISICAL_SECRET_PATH:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}
 volumes:
   stack-secrets:
     driver: local

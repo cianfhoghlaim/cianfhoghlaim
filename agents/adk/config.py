@@ -20,8 +20,7 @@ def _default_text_llm_model() -> str:
         from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "default")
     except Exception:
-        # Fallback: matches the historical pre-registry default.
-        return "gemini-2.5-flash"
+        return "gemini-4-neon-aistudio"
 
 
 def _default_irish_model() -> str:
@@ -30,7 +29,7 @@ def _default_irish_model() -> str:
         from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("text_llm", "irish")
     except Exception:
-        return "gemini-2.5-flash"
+        return "gemini-4-neon-aistudio"
 
 
 def _default_embedding_model() -> str:

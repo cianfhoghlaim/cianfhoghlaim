@@ -1,51 +1,12 @@
 """Cross-agent context envelope protocol.
 
-Defines the canonical handoff envelope that the 3 agent surfaces
-(openclaw, openchamber, hermes) use to hand context to each other.
+Defines the canonical handoff envelope that the agent surfaces
+(``antigravity``, ``paseo``, ``adk``, ``agno``, plus ``ocr-router`` and
+legacy aliases) use to hand context to each other.
 
-Per the 2026-07-31-agentic-mesh-and-ocr-pipeline-coherence-v1 openspec
-change (spec delta on `agent-platform-cluster`):
-
-  "The system MUST provide a typed context-envelope protocol that any
-   of the 3 agent surfaces (openclaw + openchamber + hermes) MUST use
-   to hand context to any other agent surface."
-
-The Pydantic v2 model `ContextEnvelope` is the single source of truth
-for the envelope shape. The 3 handler modules
-(openclaw_handler.py, openchamber_handler.py, hermes_handler.py)
-implement the per-surface unpacking logic.
-
-Design principles:
-
-1. The envelope is **content-agnostic**. The `context_payload` is a
-   `dict[str, Any]` so each surface can put whatever it needs
-   (channel metadata, IDE/CLI session state, agent run params).
-
-2. The envelope carries a **trace correlation handle** via
-   `parent_trace_id`. Every downstream LLM call inside the receiving
-   surface attaches this as a span attribute so the trace correlates
-   across surfaces (one span tree spans openclaw → hermes → openchamber).
-
-3. The envelope carries an **`agent_run_id`** for run-level correlation.
-   Multiple envelopes from the same logical workflow share the same
-   `agent_run_id` (e.g. a multi-step BIEP v3 ingestion that hands off
-   3 times).
-
-4. The envelope carries an **`mtls_subject`** so the receiving surface
-   can verify the sender's identity. In dev this is a plain string; in
-   prod it's the CN of the mTLS client cert.
-
-5. The envelope is **time-bounded** via `expires_at`. Receiving
-   surfaces MUST reject envelopes where `expires_at < now()`.
-
-6. The envelope has **`sender` + `recipient`** for routing. A surface
-   that receives an envelope not addressed to it MUST return
-   `{"status": "rejected", "reason": "wrong_recipient"}`.
-
-7. The envelope is **JSON-serializable** end-to-end (Pydantic v2 with
-   `model_dump_json()`). It travels over the wire as a UTF-8 JSON
-   string with HTTP Basic auth (the receiving surface's `BRIDGE_TOKEN`
-   per the openclaw/openchamber/hermes `.env.example`).
+The Pydantic v2 model ``ContextEnvelope`` is the single source of truth
+for the envelope shape, paired with the shared ``receive_envelope``
+unpacker.
 """
 
 from __future__ import annotations
@@ -56,24 +17,39 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-AgentSurface = Literal["openclaw", "openchamber", "hermes", "ocr-router"]
+AgentSurface = Literal[
+    "antigravity",
+    "paseo",
+    "adk",
+    "agno",
+    "ocr-router",
+    # Back-compat surface aliases retained after retiring legacy handler modules
+    "openclaw",
+    "openchamber",
+    "hermes",
+]
+
+LEGACY_SURFACE_ALIASES: dict[str, AgentSurface] = {
+    "openclaw": "antigravity",
+    "openchamber": "paseo",
+    "hermes": "adk",
+}
 
 
 class ContextEnvelope(BaseModel):
     """Canonical cross-agent context envelope.
 
     Every handoff from one agent surface to another MUST use this shape.
-    Direct HTTP `POST` of an untyped JSON body is forbidden (per spec).
     """
 
     # --- Routing ---
     sender: AgentSurface = Field(
         ...,
-        description="The surface that produced this envelope. One of: openclaw, openchamber, hermes, ocr-router.",
+        description="The surface that produced this envelope (e.g. antigravity, paseo, adk, agno).",
     )
     recipient: AgentSurface = Field(
         ...,
-        description="The surface that should receive this envelope. Must match the receiving surface's local config; otherwise the surface returns rejected/wrong_recipient.",
+        description="The surface that should receive this envelope.",
     )
 
     # --- Correlation ---
@@ -158,7 +134,7 @@ class ContextEnvelope(BaseModel):
         Example::
 
             payload = envelope.to_json()
-            # → '{"sender":"openclaw","recipient":"hermes",...}'
+            # → '{"sender":"antigravity","recipient":"paseo",...}'
 
             # Rehydrate on the receiving surface:
             envelope = ContextEnvelope.from_json(payload)
@@ -180,4 +156,47 @@ class ContextEnvelope(BaseModel):
         return cls.model_validate_json(json_str)
 
 
-__all__ = ["ContextEnvelope", "AgentSurface"]
+def receive_envelope(
+    envelope: ContextEnvelope,
+    expected_recipient: AgentSurface,
+) -> dict[str, Any]:
+    """Validate recipient + expiry and unpack ``envelope`` for ``expected_recipient``."""
+    canonical_recipient = LEGACY_SURFACE_ALIASES.get(envelope.recipient, envelope.recipient)
+    canonical_expected = LEGACY_SURFACE_ALIASES.get(expected_recipient, expected_recipient)
+    if canonical_recipient != canonical_expected:
+        return {
+            "status": "rejected",
+            "recipient": expected_recipient,
+            "agent_run_id": envelope.agent_run_id,
+            "parent_trace_id": envelope.parent_trace_id,
+            "reason": f"wrong_recipient: envelope.addressed_to={envelope.recipient}",
+        }
+    if envelope.is_expired(datetime.now(timezone.utc)):
+        return {
+            "status": "expired",
+            "recipient": expected_recipient,
+            "agent_run_id": envelope.agent_run_id,
+            "parent_trace_id": envelope.parent_trace_id,
+            "reason": f"expired_at={envelope.expires_at.isoformat()}",
+        }
+    return {
+        "status": "received",
+        "recipient": expected_recipient,
+        "agent_run_id": envelope.agent_run_id,
+        "parent_trace_id": envelope.parent_trace_id,
+        "run_scope": {
+            "run_id": envelope.agent_run_id,
+            "parent_trace_id": envelope.parent_trace_id,
+            "sender": envelope.sender,
+            "context": dict(envelope.context_payload),
+            "received_at": datetime.now(timezone.utc).isoformat(),
+        },
+    }
+
+
+__all__ = [
+    "AgentSurface",
+    "ContextEnvelope",
+    "LEGACY_SURFACE_ALIASES",
+    "receive_envelope",
+]

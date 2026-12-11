@@ -105,19 +105,17 @@ class LanceDBResource(ConfigurableResource):
     - oileain.*: legacy British Isles curriculum and policy (pre-v7)
     - teanga.*: Celtic language and folklore
 
-    The canonical embedder is `BAAI/bge-m3` (1024-d, multilingual)
-    per the BIEP v3 hardening change. The legacy
-    `paraphrase-multilingual-MiniLM-L12-v2` (384-d) embedder is
+    The canonical embedder is `google/embeddinggemma-2` (768-d Matryoshka)
+    with `BAAI/bge-m3` (1024-d, multilingual) retained as Celtic fallback.
+    The legacy `paraphrase-multilingual-MiniLM-L12-v2` (384-d) embedder is
     preserved as a fallback for backwards compatibility with existing
     pre-v3 tables (call `get_db_legacy()` to use it).
     """
 
     database_path: str = str(LANCEDB_PATH)
-    # BIEP v3 canonical embedder (1024-d, multilingual). Per the
-    # 2026-08-07-biep-v3-hardening-v1 change, the legacy 384-d MiniLM
-    # embedder is retired in favour of BGE-M3.
-    embedding_model: str = "BAAI/bge-m3"
-    embedding_dim: int = 1024
+    # Canonical EmbeddingGemma 2 embedder (768-d Matryoshka).
+    embedding_model: str = "google/embeddinggemma-2"
+    embedding_dim: int = 768
     # Legacy embedder (for backwards compat with pre-v3 tables).
     legacy_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     legacy_embedding_dim: int = 384
@@ -705,7 +703,7 @@ class OCRModelRegistry(ConfigurableResource):
 
     def get_registry(self):
         try:
-            from meaisinfhoghlaim.models.registry import MODEL_REGISTRY
+            from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
             return MODEL_REGISTRY
         except ImportError:
@@ -736,7 +734,7 @@ class GaelicMetricsResource(ConfigurableResource):
 class UnslothTrainingResource(ConfigurableResource):
     """Unsloth configuration for efficient model fine-tuning."""
 
-    model_name: str = "unsloth/Qwen2.5-7B-Instruct"
+    model_name: str = "unsloth/gemma-4-E4B-it-GGUF"
     max_seq_length: int = 4096
     lora_r: int = 32
 

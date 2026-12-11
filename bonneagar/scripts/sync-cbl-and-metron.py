@@ -4,7 +4,7 @@ bonneagar/scripts/sync-cbl-and-metron.py
 
 End-to-end Crowdsourced Reading Order & Metron Metadata Automation CLI:
   1. `sync-cbl`: Shallow-clones / updates `DieselTech/CBL-ReadingLists` into
-     `/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists/` and parses `.cbl`
+     `${STEDDING_DIR:-../stedding}/cbl-reading-lists/` and parses `.cbl`
      XML reading lists (extracting Book entries, Series, Volume, Number, and
      deterministic ComicVine/Metron database IDs).
   2. `push-mylar`: Feeds matched `.cbl` series/volumes into Issuarr/Mylar3
@@ -32,8 +32,13 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_CBL_DIR = Path("/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists")
-DEFAULT_COMICS_DIR = Path("/Users/cianmacandeisigh/dev/stedding/comics")
+DEFAULT_STEDDING_DIR = Path(
+    os.environ.get("STEDDING_DIR")
+    or os.environ.get("STEDDING_ROOT")
+    or Path(__file__).resolve().parents[3] / "stedding"
+)
+DEFAULT_CBL_DIR = DEFAULT_STEDDING_DIR / "cbl-reading-lists"
+DEFAULT_COMICS_DIR = DEFAULT_STEDDING_DIR / "comics"
 DIESELTECH_REPO = "https://github.com/DieselTech/CBL-ReadingLists.git"
 
 

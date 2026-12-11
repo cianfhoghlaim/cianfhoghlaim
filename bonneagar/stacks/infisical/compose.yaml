@@ -36,7 +36,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-    env_file: .env.dev
+    env_file:
+      - path: .env.dev
+        required: false
     ports:
       - "8081:8080"  # host:container — expose UI on bunchloch only
     environment:
@@ -72,7 +74,9 @@ services:
     container_name: infisical-redis
     image: redis:8.8.3-alpine
     restart: unless-stopped
-    env_file: .env.dev
+    env_file:
+      - path: .env.dev
+        required: false
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
     command:
@@ -98,7 +102,9 @@ services:
     container_name: infisical-db
     image: postgres:16.15-alpine3.23
     restart: unless-stopped
-    env_file: .env.dev
+    env_file:
+      - path: .env.dev
+        required: false
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:

@@ -51,7 +51,7 @@ services:
     network_mode: host
 secrets:
   infisical_secret:
-    file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
+    file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}
 volumes:
   olm-oracle-secrets:
     driver: local

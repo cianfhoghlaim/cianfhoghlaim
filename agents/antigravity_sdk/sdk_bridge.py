@@ -49,7 +49,7 @@ ANTIGRAVITY_INSTALL_INSTRUCTIONS = (
 _DEFAULT_FALLBACK_CHAIN: tuple[str, ...] = (
     "gemini-4-neon-aistudio",
     "gemini-4-carbon-aistudio",
-    "gemini-3.5-flash-aistudio",
+    "gemini-4-hydrogen-aistudio",
     "gemini-3.5-flash",
     "gemma-4-26b-a4b",
     "gemma-4-e4b",
@@ -225,11 +225,12 @@ class AntigravityBridge:
         self.name = name
         self.config = config or AntigravityLocalConfig()
         self.allow_cli_fallback = allow_cli_fallback
+        local_agy = Path.home() / ".local" / "bin" / "agy"
         self.agy_binary = (
             agy_binary
             or os.environ.get("AGY_BINARY")
             or shutil.which("agy")
-            or "/usr/local/bin/agy"
+            or (str(local_agy) if local_agy.exists() else "/usr/local/bin/agy")
         )
 
     @classmethod

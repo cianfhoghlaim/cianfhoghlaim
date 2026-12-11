@@ -9,7 +9,7 @@ description: Cianfhoghlaim 5 frontend workspaces (cianfhoghlaim-web, cianfhoghla
 server: arm1-oci
 compose:
   path: ./compose.yaml
-  run_docker_tag: ghcr.io/bpbradley/locket:infisical
+  run_docker_tag: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2
 resources:
   - name: cianfhoghlaim-web
     kind: stack

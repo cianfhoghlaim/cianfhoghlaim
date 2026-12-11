@@ -484,3 +484,24 @@ run = "python3 -c \"from agents.cianchosaint.tools.wikipedia_bridge import wikip
 usage = '''
 arg "<canonical_name>" help="The politician's canonical name (e.g. 'Nigel Farage', 'Zack Polanski', 'John O''Dowd')"
 '''
+
+
+# ---------------------------------------------------------------------------
+# 20. cianchosaint:road — Road-Safety, License-Plate, Illegal-Lighting & HMGCC Vehicle Pipeline
+# ---------------------------------------------------------------------------
+
+[tasks."cianchosaint:road:triage"]
+description = "Run 100-file zero-egress dry-run triage over the macOS Image Capture iPhone export (/Users/cianmacandeisigh/Documents/iphone)"
+run = "uv run --directory ../.. python sruth/cianchosaint/scripts/road_safety_hydrate.py --sample 100 --dry-run"
+
+[tasks."cianchosaint:road:hydrate-pilot"]
+description = "Hydrate 100-file stratified pilot into stedding/chosaint_vault/road_safety/ (DuckDB + Lance Namespace + Gaffer + HMGCC dataset)"
+run = "uv run --directory ../.. python sruth/cianchosaint/scripts/road_safety_hydrate.py --sample 100"
+
+[tasks."cianchosaint:road:hydrate-all"]
+description = "Hydrate full 41 GB macOS Image Capture export into stedding/chosaint_vault/road_safety/"
+run = "uv run --directory ../.. python sruth/cianchosaint/scripts/road_safety_hydrate.py --all"
+
+[tasks."cianchosaint:road:dashboard"]
+description = "Launch the reactive Marimo CIANCHOSAINT Road-Safety & HMGCC Vehicle Explorer"
+run = "uv run --directory ../.. marimo edit notebooks/dashboards/cianchosaint_road_safety_explorer.py"

@@ -73,7 +73,7 @@ The 3 app services consume:
 
 ```bash
 # 1. Hydrate the local .env via mise
-cd /Users/cianmacandeisigh/dev/cianfhoghlaim
+cd ${CIANFHOGHLAIM_ROOT:-../../..}
 mise trust  # accept mise.toml
 
 # 2. Start the stack

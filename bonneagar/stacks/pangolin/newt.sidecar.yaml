@@ -12,7 +12,7 @@ services:
   # LOCKET - Secrets Management Sidecar
   # ---------------------------------------------------------------------------
   locket:
-    image: ghcr.io/bpbradley/locket:infisical
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: newt-locket
     user: "65532:65532"
     restart: unless-stopped
@@ -37,7 +37,7 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     healthcheck:
-      test: ["CMD", "/locket", "healthcheck"]
+      test: ["CMD-SHELL", "test -s /run/secrets/locket/secrets.env"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -72,4 +72,4 @@ volumes:
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
+      o: uid=65532,gid=65532,mode=755

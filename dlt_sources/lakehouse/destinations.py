@@ -12,11 +12,11 @@ factory turns the keyword into a concrete `dlt.Destination` via
 `destination_class().dlt_target()`.
 
 Priority:
-  - `local`  — `/tmp/cianfhoghlaim.duckdb`. No network. The default.
-  - `motherduck` — Production DuckDB-via-MotherDuck. Requires
+  - `local`  — `./stedding/lakehouse/cianfhoghlaim.duckdb` (overridable via `CIANFHOGHLAIM_DUCKDB_PATH`). No network.
+  - `motherduck` — Production DuckDB-via-MotherDuck via `dlt_sources.destinations.get_motherduck_destination()`. Requires
     `MOTHERDUCK_TOKEN` resolved via the Infisical→.env→op chain.
   - `bonneagar` — Full DuckLake stack (Garage S3 + Lakekeeper
-    Postgres). Requires `BONNEAGAR_LAKEHOUSE_URI` +
+    Postgres) via `dlt_sources.destinations.get_ducklake_destination()`. Requires `BONNEAGAR_LAKEHOUSE_URI` +
     `DUCKLAKE_POSTGRES_PASSWORD`.
 """
 
@@ -56,13 +56,48 @@ class LakehouseConnectionError(RuntimeError):
 # --------------------------------------------------------------------------- #
 
 
+DEFAULT_LOCAL_DUCKDB_PATH = "./stedding/lakehouse/cianfhoghlaim.duckdb"
+
+
+def _resolve_local_duckdb_path() -> str:
+    """Resolve local DuckDB path via CIANFHOGHLAIM_DUCKDB_PATH (then OOG_LOCAL_DUCKDB_PATH)."""
+    return (
+        os.environ.get("CIANFHOGHLAIM_DUCKDB_PATH")
+        or os.environ.get("OOG_LOCAL_DUCKDB_PATH")
+        or DEFAULT_LOCAL_DUCKDB_PATH
+    )
+
+
+def _to_postgres_catalog_uri(uri: str, password: str) -> str | None:
+    """Convert a Bonneagar ducklake/postgres URI into a Postgres catalog URI."""
+    if uri.startswith(("postgres://", "postgresql://")):
+        return uri
+    if not uri.startswith("ducklake:postgres:"):
+        return None
+    kv: dict[str, str] = {}
+    for token in uri.removeprefix("ducklake:postgres:").split():
+        if "=" in token:
+            k, v = token.split("=", 1)
+            kv[k.strip()] = v.strip()
+    if "host" not in kv and "dbname" not in kv:
+        return None
+    host = kv.get("host", "lakehouse-postgres")
+    port = kv.get("port", "5432")
+    dbname = kv.get("dbname", "ducklake_cianfhoghlaim")
+    user = kv.get("user", "lakekeeper")
+    pw = kv.get("password") or password
+    auth = f"{user}:{pw}" if pw else user
+    return f"postgres://{auth}@{host}:{port}/{dbname}"
+
+
 @dataclass
 class LocalDuckLakeDestination:
     """Write to a local DuckDB file (no network, no external service).
 
-    Default path: `/tmp/cianfhoghlaim.duckdb` (overridable by the
-    `OOG_LOCAL_DUCKDB_PATH` env var, exposed here so the same
-    convention the BAML consumer uses applies).
+    Backward-compatible class wrapper; defaults to `OOG_LOCAL_DUCKDB_PATH`
+    (`/tmp/cianfhoghlaim.duckdb`) when instantiated directly, while
+    `get_destination("local")` uses `CIANFHOGHLAIM_DUCKDB_PATH` defaulting to
+    `./stedding/lakehouse/cianfhoghlaim.duckdb`.
     """
 
     path: Path | None = None
@@ -79,13 +114,14 @@ class LocalDuckLakeDestination:
 
     def dlt_target(self) -> Any:
         """Return the canonical `dlt.destinations.duckdb(...)` wrapper."""
+        from dlt_sources.destinations import get_duckdb_destination
+
         try:
-            import dlt
-        except ImportError as exc:  # pragma: no cover
+            return get_duckdb_destination(database=str(self.path))
+        except Exception as exc:  # pragma: no cover
             raise LakehouseConnectionError(
-                "dlt is not installed; run `uv add dlt[duckdb]` first"
+                f"Local DuckDB destination init failed: {exc}"
             ) from exc
-        return dlt.destinations.duckdb(str(self.path))
 
     def __str__(self) -> str:
         return f"local:{self.path}"
@@ -98,11 +134,10 @@ class LocalDuckLakeDestination:
 
 @dataclass
 class MotherDuckLakeDestination:
-    """Write to MotherDuck via the DuckDB `md:` URI.
+    """Write to MotherDuck via `dlt_sources.destinations.get_motherduck_destination()`.
 
-    Requires `MOTHERDUCK_TOKEN`. The connection string is
-    `md:cianfhoghlaim` (the canonical MotherDuck Postgres
-    endpoint, shared with the existing marimo notebooks).
+    Requires `MOTHERDUCK_TOKEN` (or `CIANFHOGHLAIM_MOTHERDUCK_TOKEN`). The
+    connection string defaults to `md:cianfhoghlaim`.
     """
 
     uri: str = "md:cianfhoghlaim"
@@ -115,7 +150,14 @@ class MotherDuckLakeDestination:
             if callable(get_default_secrets_resolver)
             else None
         )
-        token = r.get(self.mtoken_secret) if r is not None else os.environ.get(self.mtoken_secret)
+        token = (
+            r.get(self.mtoken_secret)
+            if r is not None
+            else (
+                os.environ.get("CIANFHOGHLAIM_MOTHERDUCK_TOKEN")
+                or os.environ.get(self.mtoken_secret)
+            )
+        )
         if not token or token == "fixture-only":
             raise LakehouseConnectionError(
                 f"{self.mtoken_secret} is a placeholder; set INFISICAL_TOKEN "
@@ -126,23 +168,7 @@ class MotherDuckLakeDestination:
 
     def dlt_target(self) -> Any:
         token = self._token()
-        try:
-            import duckdb
-        except ImportError as exc:  # pragma: no cover
-            raise LakehouseConnectionError("duckdb is not installed") from exc
-        try:
-            duckdb.execute("INSTALL motherduck; LOAD motherduck;")
-            duckdb.execute(
-                "SET motherduck_token = ?; ATTACH 'md:cianfhoghlaim' "
-                "AS motherduck;",
-                [token],
-            )
-        except Exception as exc:
-            raise LakehouseConnectionError(
-                f"MotherDuck ATTACH failed: {exc}"
-            ) from exc
-        # dlt accepts the bare duckdb destination plus a custom attach
-        return _attach_to_dlt(uri="motherduck", kind="duckdb")
+        return _attach_to_dlt(uri=self.uri, kind="motherduck", token=token)
 
     def __str__(self) -> str:
         return f"motherduck:{self.uri}"
@@ -155,11 +181,8 @@ class MotherDuckLakeDestination:
 
 @dataclass
 class BonneagarLakehouseDestination:
-    """Write to the full DuckLake stack.
+    """Write to the full DuckLake stack via `dlt_sources.destinations.get_ducklake_destination()`.
 
-    The default URI matches the canonical `mise.toml
-    BIEP_REGISTRY_URI` so the same MotherDuck Postgres endpoint
-    serves both the BIEP pipeline and this tertiary pipeline.
     Password is read via `SecretsResolver` so the same
     Infisical → .env → op priority chain applies.
     """
@@ -204,25 +227,10 @@ class BonneagarLakehouseDestination:
     def dlt_target(self) -> Any:
         uri = self._uri()
         pw = self._password()
-        try:
-            import duckdb
-        except ImportError as exc:  # pragma: no cover
-            raise LakehouseConnectionError("duckdb is not installed") from exc
-        # Set the password then ATTACH the DuckLake URI.
-        try:
-            duckdb.execute("INSTALL ducklake; LOAD ducklake;")
-            # The URI's `password=…` placeholder is replaced with the
-            # actual secrets-resolved password.
-            passworded_uri = uri.replace("user=lakekeeper", f"user=lakekeeper password={pw}")
-            duckdb.execute(f"ATTACH '{passworded_uri}' AS lakehouse;")
-        except Exception as exc:
-            raise LakehouseConnectionError(
-                f"Bonneagar DuckLake ATTACH failed: {exc}"
-            ) from exc
-        return _attach_to_dlt(uri="lakehouse", kind="ducklake")
+        return _attach_to_dlt(uri=uri, kind="ducklake", password=pw)
 
     def __str__(self) -> str:
-        return f"bonneagar:{self.uri[:60]}..."
+        return f"bonneagar:{(self.uri or self.DEFAULT_URI)[:60]}..."
 
 
 # --------------------------------------------------------------------------- #
@@ -249,7 +257,7 @@ def get_destination(name: str | None = None) -> Any:
             f"{DESTINATION_CHOICES}"
         )
     if name == "local":
-        return LocalDuckLakeDestination().dlt_target()
+        return _attach_to_dlt(uri=_resolve_local_duckdb_path(), kind="local")
     if name == "motherduck":
         return MotherDuckLakeDestination().dlt_target()
     if name == "bonneagar":
@@ -258,33 +266,50 @@ def get_destination(name: str | None = None) -> Any:
     raise ValueError(name)  # pragma: no cover
 
 
-def _attach_to_dlt(uri: str, kind: str) -> Any:
-    """Bridge the duckdb ATTACH into a `dlt.Destination` object.
+def _attach_to_dlt(
+    uri: str,
+    kind: str,
+    *,
+    token: str | None = None,
+    password: str | None = None,
+) -> Any:
+    """Route a destination URI + kind to the canonical ``dlt_sources.destinations`` target."""
+    from dlt_sources.destinations import (
+        get_duckdb_destination,
+        get_ducklake_destination,
+        get_motherduck_destination,
+    )
 
-    dlt accepts a custom destination factory that returns a
-    duckdb connection. We return a simple `dlt.destinations.duckdb`
-    pointed at the attached alias as a simplification; production
-    code can override via `dlt.destination(..., loader=...)`.
-    """
-    try:
-        import dlt
-    except ImportError as exc:  # pragma: no cover
-        raise LakehouseConnectionError("dlt is not installed") from exc
-    # The minimum viable: return the local DuckDB destination with a
-    # warning that the wrapper has to call out to the attached alias.
-    logger.info(
-        "ducklake_destination_attached",
-        uri=uri,
-        kind=kind,
-        note=(
-            "dlt writes to local DuckDB at /tmp/cianfhoghlaim.duckdb; "
-            "the attached DuckLake alias receives the same rows via "
-            "duckdb ATTACH during the materialise"
-        ),
+    if kind in ("motherduck", "md") or uri == "motherduck" or uri.startswith("md:"):
+        db_uri = uri if uri.startswith("md:") else None
+        try:
+            return get_motherduck_destination(database=db_uri, token=token)
+        except LakehouseConnectionError:
+            raise
+        except Exception as exc:
+            raise LakehouseConnectionError(f"MotherDuck destination failed: {exc}") from exc
+
+    if (
+        kind in ("ducklake", "bonneagar")
+        or uri == "lakehouse"
+        or uri.startswith(("ducklake:", "postgres://", "postgresql://"))
+    ):
+        catalog_uri = _to_postgres_catalog_uri(uri, password or "")
+        try:
+            return get_ducklake_destination(catalog=catalog_uri)
+        except LakehouseConnectionError:
+            raise
+        except Exception as exc:
+            raise LakehouseConnectionError(f"Bonneagar DuckLake destination failed: {exc}") from exc
+
+    db_path = (
+        uri
+        if uri and uri not in ("local", "duckdb")
+        else _resolve_local_duckdb_path()
     )
-    return dlt.destinations.duckdb(
-        os.environ.get("OOG_LOCAL_DUCKDB_PATH", "/tmp/cianfhoghlaim.duckdb")
-    )
+    if db_path != ":memory:":
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+    return get_duckdb_destination(database=db_path)
 
 
 __all__ = [

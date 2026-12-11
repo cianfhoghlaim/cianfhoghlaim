@@ -38,8 +38,8 @@ services:
 
     volumes:
       - codex-config:/config
-      - ${COMICS_PATH:-/Users/cianmacandeisigh/dev/stedding/comics}:/comics
-      - ${CBL_PATH:-/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists}:/cbl:ro
+      - ${COMICS_PATH:-${STEDDING_DIR:-../../../stedding}/comics}:/comics
+      - ${CBL_PATH:-${STEDDING_DIR:-../../../stedding}/cbl-reading-lists}:/cbl:ro
 
     healthcheck:
       test: ["CMD-SHELL", "curl --fail -fsS http://localhost:9810/health >/dev/null || wget -q --spider http://localhost:9810/ || exit 1"]

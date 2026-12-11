@@ -21,8 +21,8 @@ try:
     _DEFAULT_IRISH = MODEL_REGISTRY.resolve("text_llm", "irish")
     _DEFAULT_EMBEDDER = MODEL_REGISTRY.resolve("embedder", "default")
 except Exception:
-    _DEFAULT_TEXT_LLM = "gemini-2.5-flash"
-    _DEFAULT_IRISH = "gemini-2.5-flash"
+    _DEFAULT_TEXT_LLM = "gemini-4-neon-aistudio"
+    _DEFAULT_IRISH = "gemini-4-neon-aistudio"
     _DEFAULT_EMBEDDER = "BAAI/bge-m3"
 
 

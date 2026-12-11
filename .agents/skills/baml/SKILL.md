@@ -690,7 +690,7 @@ client<llm> ExtractChemPrimary {
   options {
     base_url env.LITELLM_BASE_URL
     api_key env.LITELLM_API_KEY
-    model "minimax-m3"
+    model "gemini-4-neon-aistudio"
   }
 }
 
@@ -726,7 +726,7 @@ All 6 LC subject extractors MUST declare a `ClientRegistry`:
 
 | Subject | Primary client | Fallback chain |
 |:--|:--|:--|
-| Chemistry | `ExtractChemPrimary` (minimax-m3) | `ExtractChemFallback` (qwen3.7-plus) |
+| Chemistry | `ExtractChemPrimary` (gemini-4-neon-aistudio) | `ExtractChemFallback` (qwen3.7-plus) |
 | Mathematics | `ExtractMathPrimary` | `ExtractMathFallback` |
 | Geography | `ExtractGeoPrimary` | `ExtractGeoFallback` |
 | Gaeilge | `ExtractGaeilgePrimary` (uccix-mistral-24b) | `ExtractGaeilgeFallback` (claude-sonnet-4-5) |
@@ -818,3 +818,7 @@ strictly compliant with 343+ parser errors fixed. Key changes:
 
 See `openspec/changes/2026-09-01-baml-regeneration-blocker-v1/` for
 the full diff (16 mechanical scripts, 0 manual edits).
+
+
+> [!NOTE]
+> Dec 2026 Baseline: `Gemini 4 Carbon` (`gemini-4-carbon-aistudio`), `Gemini 4 Neon` (`gemini-4-neon-aistudio` default), `Gemini 4 Hydrogen` (`gemini-4-hydrogen-aistudio` fast), Tier-2 Vertex AI `gemini-3.5-flash`, Tier-3 Local Unsloth Studio `Gemma 4` on `:8888`, default embedder `google/embeddinggemma-2` 768-d bfloat16, Antigravity `GEMINI.md` + Paseo `agy acp` `:6767` + `adk-web` `:8020`.

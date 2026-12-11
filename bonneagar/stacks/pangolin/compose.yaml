@@ -212,7 +212,7 @@ services:
   # LOCKET — Infisical secret injection sidecar
   # ---------------------------------------------------------------------------
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.1
+    image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
     container_name: pangolin-locket
     user: "65532:65532"
     restart: unless-stopped
@@ -252,7 +252,7 @@ volumes:
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
+      o: uid=65532,gid=65532,mode=755
 
 secrets:
   infisical_secret:

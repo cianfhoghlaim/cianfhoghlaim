@@ -132,8 +132,11 @@ def _make_agent_os_model(model_id: str, *, strong: bool = False):
     """Build an Agno 3.3.1 model routed via Gemini (`GEMINI_API_KEY`) or LiteLLM / Unsloth Gemma 4."""
     gemini_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
     if gemini_key and Gemini is not None:
+        resolved_id = model_id or MODEL_REGISTRY.resolve(
+            "text_llm", "strong" if strong else "default"
+        )
         return Gemini(
-            id="gemini-2.5-pro" if strong else "gemini-2.5-flash",
+            id=resolved_id,
             api_key=gemini_key,
         )
     base_url = os.getenv(

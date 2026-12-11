@@ -28,8 +28,9 @@ enabled_models:
   minimax-m2.5: true
   mimo-v2.5: true
   deepseek-v4-flash: true
-  minimax-m3: true
-  claude-sonnet-4-20250514: true
+  gemini-4-carbon-aistudio: true    # Tier 1 Architecture & OpenSpec
+  gemini-4-neon-aistudio: true      # Tier 1 Default multimodal & coding
+  gemini-4-hydrogen-aistudio: true  # Tier 1 High-fan-out sweeps
   gpt-4o-mini: true
   gemini-2.5-pro: true
   gemini-3.5-flash: true           # Tier 1 Google AI Ultra primary
@@ -105,8 +106,12 @@ enabled_stacks:
   cognee: true
   graphiti: true
   lakehouse: true
-  openclaw: true
-  openchamber: true
+  paseo: true
+  adk_web: true
+  unsloth: true
+  mylar3: true
+  codex: true
+  clu: true
   comfyui: false                  # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   libretro_retroarch: false       # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   sam3_server: false              # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1

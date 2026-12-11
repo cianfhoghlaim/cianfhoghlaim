@@ -505,3 +505,7 @@ Z.ai GLM-4.6 (cost-effective, the Cianfhoghlaim default); use
 **Google ADK** for Gemini-heavy workflows (Live API, A2A,
 Agent Engine); use **Pydantic AI** for type-safe I/O with
 Pydantic models (the Cianfhoghlaim standard).
+
+
+> [!NOTE]
+> Dec 2026 Baseline: `Gemini 4 Carbon` (`gemini-4-carbon-aistudio`), `Gemini 4 Neon` (`gemini-4-neon-aistudio` default), `Gemini 4 Hydrogen` (`gemini-4-hydrogen-aistudio` fast), Tier-2 Vertex AI `gemini-3.5-flash`, Tier-3 Local Unsloth Studio `Gemma 4` on `:8888`, default embedder `google/embeddinggemma-2` 768-d bfloat16, Antigravity `GEMINI.md` + Paseo `agy acp` `:6767` + `adk-web` `:8020`.

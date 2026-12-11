@@ -49,12 +49,11 @@ def _email_triage_model() -> str:
     """Resolve the email-triage LLM via MODEL_REGISTRY (the
     centralized-model-registry openspec change). The role
     ``email_triage_strong`` is the disambiguated lookup that maps to
-    ``gemini-2.5-pro`` (the Google ADK strong path). Falls back to
+    the strong Gemini path. Falls back to
     ``MODEL_REGISTRY.resolve("text_llm", "strong")`` for back-compat,
-    and to the historical ``gemini-2.5-pro`` hardcoded string when
-    the registry is unavailable. The env var
-    ``EMAIL_TRIAGE_MODEL`` overrides the registry lookup for prod /
-    dev convenience.
+    and to ``gemini-4-carbon-aistudio`` when the registry is unavailable.
+    The env var ``EMAIL_TRIAGE_MODEL`` overrides the registry lookup for
+    prod / dev convenience.
     """
     override = os.environ.get("EMAIL_TRIAGE_MODEL")
     if override:
@@ -67,9 +66,9 @@ def _email_triage_model() -> str:
             from meaisinfhoghlaim.models import MODEL_REGISTRY
             return MODEL_REGISTRY.resolve("text_llm", "strong")
         except Exception:  # noqa: BLE001
-            return "gemini-2.5-pro"
+            return "gemini-4-carbon-aistudio"
     except Exception:  # noqa: BLE001 — registry unavailable in dev
-        return "gemini-2.5-pro"
+        return "gemini-4-carbon-aistudio"
 
 
 # =============================================================================

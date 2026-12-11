@@ -3,16 +3,18 @@
 # Source this to load all env vars the bons IaC needs to talk to arm1-oci.
 # Usage: source ./setup-iac-env.sh
 
-# The .env at ${CIANFHOGHLAIM_ROOT:-/Users/cianmacandeisigh/dev/cianfhoghlaim}/.env has the bulk
+# The .env at ${CIANFHOGHLAIM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}/.env has the bulk
 # of the credentials already. We just need to override the URLs to point to arm1-oci.
 
+CIANFHOGHLAIM_ROOT="${CIANFHOGHLAIM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
 # The cianfhoghlaim root .env (shared with all bons worktrees)
-if [ -f ${CIANFHOGHLAIM_ROOT:-/Users/cianmacandeisigh/dev/cianfhoghlaim}/.env ]; then
+if [ -f "${CIANFHOGHLAIM_ROOT}/.env" ]; then
   set -a
-  source ${CIANFHOGHLAIM_ROOT:-/Users/cianmacandeisigh/dev/cianfhoghlaim}/.env
+  source "${CIANFHOGHLAIM_ROOT}/.env"
   set +a
 else
-  echo "ERROR: ${CIANFHOGHLAIM_ROOT:-/Users/cianmacandeisigh/dev/cianfhoghlaim}/.env not found" >&2
+  echo "ERROR: ${CIANFHOGHLAIM_ROOT}/.env not found" >&2
   return 1 2>/dev/null || exit 1
 fi
 

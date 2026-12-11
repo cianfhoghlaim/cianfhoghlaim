@@ -54,7 +54,7 @@ services:
     - lancedb-secrets:/run/secrets/locket:ro
 secrets:
   infisical_secret:
-    file: ${INFISICAL_SECRET_FILE:-/Users/cianmacandeisigh/.locket/infisical_secret}
+    file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}
 volumes:
   lancedb-secrets:
     driver: local

@@ -11,6 +11,6 @@ type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: IrelandLegalEmbedding
   module: cianfhoghlaim.cocoindex_flows.british_isles.republic_of_ireland.ireland_legal_embedding
-  embedding_model: BAAI/bge-m3
+  embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

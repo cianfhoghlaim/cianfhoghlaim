@@ -7,6 +7,7 @@ based on pdfstract DatabaseService pattern with WAL mode for concurrency.
 from __future__ import annotations
 
 import logging
+import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -19,7 +20,12 @@ logger = logging.getLogger(__name__)
 
 
 # Default database path
-DEFAULT_DB_PATH = Path(__file__).parents[4] / "storage" / "data" / "extraction_metrics.db"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_DATA_DIR = Path(
+    os.environ.get("CIANFHOGHLAIM_DATA_DIR")
+    or str(_REPO_ROOT / "stedding" / "lakehouse")
+)
+DEFAULT_DB_PATH = _DATA_DIR / "extraction_metrics.db"
 
 
 @dataclass

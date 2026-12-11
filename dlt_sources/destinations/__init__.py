@@ -148,6 +148,12 @@ __all__ = [
     "DestinationChoice",
     "DESTINATION_CHOICES",
     "resolve_ducklake_destination_switch",
+    # Direct destination factory exports
+    "get_duckdb_destination",
+    "get_ducklake_destination",
+    "get_motherduck_destination",
+    "get_filesystem_destination",
+    "get_iceberg_destination",
     # Re-export from _common for convenience
     "DUCKLAKE_NAMESPACE",
     "QUADRANT_METADATA_SCHEMAS",
@@ -158,6 +164,10 @@ __all__ = [
     "validate_credentials",
 ]
 
+get_ducklake_destination = _ducklake_mod.get_ducklake_destination
+get_motherduck_destination = _motherduck_mod.get_motherduck_destination
+get_filesystem_destination = _filesystem_mod.get_filesystem_destination
+get_iceberg_destination = _iceberg_mod.get_iceberg_destination
 DestinationChoice = _ducklake_mod.DestinationChoice
 DESTINATION_CHOICES = _ducklake_mod.DESTINATION_CHOICES
 resolve_ducklake_destination_switch = _ducklake_mod.resolve_ducklake_destination_switch

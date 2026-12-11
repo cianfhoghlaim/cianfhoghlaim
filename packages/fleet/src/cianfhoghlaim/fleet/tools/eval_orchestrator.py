@@ -13,7 +13,16 @@ from pathlib import Path
 from typing import Any
 
 
-WORKSPACE_ROOT = Path(os.environ.get("WORKSPACE_ROOT", "/Users/cianmacandeisigh/dev/cianfhoghlaim"))
+def _default_workspace_root() -> Path:
+    resolved = Path(__file__).resolve()
+    if len(resolved.parents) > 6:
+        candidate = resolved.parents[6]
+        if (candidate / "meaisinfhoghlaim").is_dir():
+            return candidate
+    return Path.cwd()
+
+
+WORKSPACE_ROOT = Path(os.environ.get("WORKSPACE_ROOT") or _default_workspace_root())
 
 
 async def eval_orchestrator(

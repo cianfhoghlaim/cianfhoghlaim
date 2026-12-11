@@ -29,7 +29,7 @@ the 2026-08-15 audit found.
 | Family | Count | Examples |
 |:--|--:|:--|
 | `ocr_vision` | 20 | `qwen3-vl-8b`, `molmo2-8b`, `gemma-4-26B-A4B`, `dots-ocr`, `unstract-api` |
-| `text_llm` | 13 | `minimax-m3`, `qwen3.6-27b-mtp`, `uccix-mistral-24b`, `claude-sonnet-4-20250514` |
+| `text_llm` | 13 | `gemini-4-neon-aistudio`, `qwen3.6-27b-mtp`, `uccix-mistral-24b`, `claude-sonnet-4-20250514` |
 | `embedder` | 3 | `BAAI/bge-m3`, `BAAI/bge-large-en-v1.5`, `all-MiniLM-L6-v2` |
 | `rerank` | 3 | `jina-reranker-v2-base-multilingual`, `rerank-v3.5`, `gte-rerank-v2` |
 | `image_gen` | 5 | `local/image/flux2-dev`, `local/image/z-image-turbo`, `local/image/qwen-image`, `local/image/sdxl`, `local/image/fibo` |
@@ -46,7 +46,7 @@ from meaisinfhoghlaim.models import (
 )
 
 # Resolve a single model
-default = model_for("text_llm", "default")              # → "minimax-m3"
+default = model_for("text_llm", "default")              # → "gemini-4-neon-aistudio"
 irish  = model_for("text_llm", "irish", language="ga")  # → "uccix-mistral-24b"
 embed  = model_for("embedder", "default")               # → "BAAI/bge-m3"
 voice  = model_for("voice", "tts")                      # → "chatterbox"
@@ -57,7 +57,7 @@ for e in embedders:
     print(f"{e.key} ({e.upstream_id}) — {e.role}")
 
 # Direct registry access
-entry = MODEL_REGISTRY["minimax-m3"]
+entry = MODEL_REGISTRY["gemini-4-neon-aistudio"]
 print(f"family={entry.family}, role={entry.role}, upstream={entry.upstream_id}")
 ```
 
@@ -181,7 +181,7 @@ The notebook reads/writes `deployment-choice.yaml` at the repo root:
 version: 1
 
 enabled_models:
-  minimax-m3: true
+  gemini-4-neon-aistudio: true
   uccix-mistral-24b: true
   qwen3-vl-8b: true
   # ... 50+ entries ...
@@ -207,7 +207,7 @@ issue #143) and the CLI (deferred to issue #146).
 ## 5. ADK agent construction (LiteLlm migration)
 
 After the 2026-08-15 drift fix, every ADK agent routes through the
-LiteLLM gateway via the canonical `litellm_model("minimax")` helper:
+LiteLLM gateway via the canonical `litellm_model("gemini-4-neon-aistudio")` helper:
 
 ```python
 from agents.adk.litellm_agent import make_litellm_agent, litellm_model
@@ -216,7 +216,7 @@ from agents.adk.litellm_agent import make_litellm_agent, litellm_model
 agent = make_litellm_agent(
     name="my_agent",
     description="Routes through the Cianfhoghlaim LiteLLM gateway.",
-    model_alias="minimax",
+    model_alias="gemini-4-neon-aistudio",
     tools=[my_tool],
     instruction="...",
 )
@@ -225,7 +225,7 @@ agent = make_litellm_agent(
 from google.adk.agents import LlmAgent
 agent = LlmAgent(
     name="my_agent",
-    model=litellm_model("minimax"),
+    model=litellm_model("gemini-4-neon-aistudio"),
     description="...",
 )
 ```
@@ -679,3 +679,6 @@ federates `firecrawl_search` + Cognee + Graphiti + LanceDB over the
 
 **Last updated**: 2026-08-13 (added §11.12 image_generation_agent consumer row + the 5 `image_gen` BAML clients + the CocoIndex flow + the 5 tools; updated the routing table with the image_gen entry).
 **Owner**: Build agent.
+
+> [!NOTE]
+> Dec 2026 Baseline: `Gemini 4 Carbon` (`gemini-4-carbon-aistudio`), `Gemini 4 Neon` (`gemini-4-neon-aistudio` default), `Gemini 4 Hydrogen` (`gemini-4-hydrogen-aistudio` fast), Tier-2 Vertex AI `gemini-3.5-flash`, Tier-3 Local Unsloth Studio `Gemma 4` on `:8888`, default embedder `google/embeddinggemma-2` 768-d bfloat16, Antigravity `GEMINI.md` + Paseo `agy acp` `:6767` + `adk-web` `:8020`.

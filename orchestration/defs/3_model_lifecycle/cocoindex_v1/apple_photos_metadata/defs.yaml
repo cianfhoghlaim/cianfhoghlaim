@@ -9,7 +9,7 @@ type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: ApplePhotosMetadata
   module: cianfhoghlaim.cocoindex_flows.media_personal.apple_photos_metadata
-  embedding_model: BAAI/bge-m3
+  embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
   privacy_gate: LEABHARLANN_PHOTOS_INCLUDE_GPS

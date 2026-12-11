@@ -53,7 +53,9 @@ Usage from an ADK agent::
         ...
     )
 
-    agent = LlmAgent(name="my_agent", model="gemini-2.5-flash",
+    from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+    agent = LlmAgent(name="my_agent", model=MODEL_REGISTRY.resolve("text_llm", "default"),
                      tools=[DRIFT_DETECT_TOOL, CCC_SEARCH_TOOL, ...])
 
 Reference:
