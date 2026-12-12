@@ -1,9 +1,11 @@
 # Mirror: tuatha ADK + Gemini Deep Research
 
+## Purpose
+
 Per the parent openspec change
 `2026-09-06-adk-gemini-deep-research-control-plane-v1`. Adds
 cross-jurisdiction Deep Research to the 14-subject formative
-assessment surface.
+assessment surface and integrates interactions into rung-3 evidence.
 
 ## Requirements
 

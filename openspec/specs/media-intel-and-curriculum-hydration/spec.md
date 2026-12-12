@@ -14,7 +14,7 @@ Per the 2026-10-10-media-intel-and-curriculum-hydration-v1 saga change
 (Plan 1 + Plan 2 + Plan 2.5 of
 openspec/plans/2026-10-10-tuatha-curriculum-media-saga-v1.md).
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Cross-media power descriptor schema
 

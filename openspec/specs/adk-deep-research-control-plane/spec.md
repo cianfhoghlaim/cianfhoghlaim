@@ -1,8 +1,11 @@
 # Mirror: ciancheiltis ADK + Gemini Deep Research
 
+## Purpose
+
 Per the parent openspec change
 `2026-09-06-adk-gemini-deep-research-control-plane-v1`. Adds a
-cross-Celtic-language research capability.
+cross-Celtic-language research capability for `ciancheiltis` with shared
+embedding handoff into `cianfhoghlaim`.
 
 ## Requirements
 

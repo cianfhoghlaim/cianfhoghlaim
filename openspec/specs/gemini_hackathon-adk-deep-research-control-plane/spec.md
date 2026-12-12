@@ -1,10 +1,12 @@
 # Mirror: gemini_hackathon ADK + Gemini Deep Research
 
+## Purpose
+
 Per the parent openspec change
 `2026-09-06-adk-gemini-deep-research-control-plane-v1`. Brings the
 gemini_hackathon backend into feature parity with the parent's
 browser-stack backends (Firecrawl + Crawl4AI + Stagehand + Skyvern
-+ Browserbase + Z.AI vision).
++ Browserbase + Z.AI vision) and exposes Gemini Deep Research over ADK + AG-UI.
 
 ## Requirements
 

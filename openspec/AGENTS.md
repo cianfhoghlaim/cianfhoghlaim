@@ -2,11 +2,12 @@
 
 ## Priority quick reference
 
-The 13 priority specs, the 8 priority commands, the 9 priority
-skills, and the 4 priority mise tasks at a glance. **Read this
-first**; the rest of the file is the full 97-spec catalogue.
+The priority specs, commands, skills, and mise tasks at a glance
+(`openspec 2.3.0`: **217 specs**, **10 active epics**, **589 archived changes**,
+**109 stacks** in `bonneagar/stacks/`). **Read this first**; the rest of the
+file is the capability catalogue and workflow reference.
 
-### Priority specs (14 of 97)
+### Priority specs (of 217)
 
 | Spec | Quadrant | One-liner |
 |:--|:--|:--|
@@ -19,7 +20,7 @@ first**; the rest of the file is the full 97-spec catalogue.
 | [`oideachais-pipeline`](specs/oideachais-pipeline/spec.md) | oideachais | Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + BAML) |
 | [`oideachais-university-deep-extraction`](specs/oideachais-university-deep-extraction/spec.md) | oideachais | Per-university website deep extraction (BAML + DLT + Dagster + CocoIndex v1 + marimo + Cognee cross-archive) — the reusable template for any British Isles university |
 | [`cianfhoghlaim-personal-archive-typed-modules`](specs/cianfhoghlaim-personal-archive-typed-modules/spec.md) | cianfhoghlaim | **NEW 2026-08-23**: F-granularity (per-question) typed pipeline that lifts `leabharlann/<university>/` to leaving-cycle feature parity — transferable to any user |
-| [`infrastructure-stacks`](specs/infrastructure-stacks/spec.md) | shared | 94 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor + Pangolin + Infisical + Locket + Komodo resource-syncs |
+| [`infrastructure-stacks`](specs/infrastructure-stacks/spec.md) | shared | 109 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor + Pangolin + Infisical + Locket + Komodo resource-syncs |
 | [`agent-memory-systems`](specs/agent-memory-systems/spec.md) | shared | Cognee + Graphiti + LanceDB + FalkorDB + Memgraph agent memory |
 | [`indexing-and-cognition`](specs/indexing-and-cognition/spec.md) | shared | CCC v1 code search + Cognee knowledge graph + Antigravity skill/rule/MCP registry |
 | [`knowledge-sync-loop`](specs/knowledge-sync-loop/spec.md) | shared | 5-layer pull-based sync (paths / CCC / Cognee / skills / MCP) + 6 `mise run sync:*` tasks + 3 feedback loops — keeps all 8 knowledge surfaces in sync |
@@ -39,8 +40,8 @@ first**; the rest of the file is the full 97-spec catalogue.
 ### Priority commands
 
 ```bash
-openspec list --specs              # list all 97 capability specs (was 96; +1 for dev-tooling-surfaces)
-openspec list                      # list all pending changes
+openspec list --specs              # list all 217 capability specs
+openspec list                      # list all active changes (10 active epics; 589 archived)
 openspec view                      # NEW 1.4: interactive dashboard of all specs + changes
 openspec status <change-id>        # NEW 1.4: per-artifact completion check
 openspec show <change-id|spec>     # NEW 1.4: formatted view of one item
@@ -80,11 +81,11 @@ The mise.toml task catalogue is now organized by **6 domain namespaces**
 For openspec work specifically:
 
 ```bash
-mise run openspec:validate-all     # the canonical CI gate — validate every change + every spec in strict mode (163 items)
+mise run openspec:validate-all     # the canonical CI gate — validate every change + every spec in strict mode (openspec 2.3.0)
 mise run openspec:validate <id>   # validate one change with --strict (MUST pass before commit)
 mise run openspec:archive <id>    # archive a deployed change (merges deltas into canonical specs)
-mise run openspec:view            # interactive dashboard of all specs + changes (1.4+)
-mise run openspec:list-specs       # list all 97 capability specs
+mise run openspec:view            # interactive dashboard of all specs + changes
+mise run openspec:list-specs       # list all 217 capability specs
 mise run lint:skills               # validate .agents/skills/ metadata (172 skills pass)
 mise run lint:drift-docs           # validate every AGENTS.md number claim against ground truth
 mise run sync:all                  # run all 14 sync layers (paths + ccc + cognee + skills + mcp + dagster + drift-docs + spec-agents + baml + stacks + dlt + agents + notebooks + firecrawl)
@@ -94,13 +95,13 @@ mise run sync:all                  # run all 14 sync layers (paths + ccc + cogne
 > `sync:all`, `dagster:dev`, `cic:stack-doctor`, `iac:health`) remain
 > valid for 1 release cycle as aliases.
 
-### OPSX vs legacy schema (NEW 2026-08-19)
+### OPSX vs legacy schema (`openspec 2.3.0`)
 
-OpenSpec 1.4 ships **two schemas**:
+OpenSpec `2.3.0` ships **two schemas**:
 
-- **Legacy `spec-driven` schema** (used by this repo) — proposal.md +
-  tasks.md + spec deltas under `openspec/changes/<id>/`. All 78 pending
-  + 96 archived changes use this format. Migration would require
+- **Legacy `spec-driven` schema** (used by this repo) — `proposal.md` +
+  `tasks.md` + spec deltas under `openspec/changes/<id>/`. All 10 active
+  epics + 589 archived changes use this format. Migration would require
   re-archiving every change; not worth the cost.
 - **Experimental `OPSX` schema** — external YAML + Markdown templates,
   DAG dependencies, `openspec status <id>` command. Available via
@@ -189,10 +190,11 @@ The system SHALL provide...
 **Migration**: [How to handle]
 ```
 
-## Capability Specs (37)
+## Capability Specs (217 live)
 
-The Cianfhoghlaim platform has **48 capability specs** organised into
-**8 groups** by quadrant. Each spec is a thin capability pointer; the
+The Cianfhoghlaim platform has **217 capability specs** (run
+`openspec list --specs` for the full live list). Below is a core subset
+organised by quadrant; each spec is a thin capability pointer while the
 **authoritative details** live in the corresponding
 `.agents/skills/<skill>/SKILL.md` and the source code.
 
@@ -220,7 +222,7 @@ The Cianfhoghlaim platform has **48 capability specs** organised into
 | `agent-observability` | shared | Langfuse + MLflow + RAGAS + Logfire |
 | `agentic-frontend-frameworks` | shared | TanStack Start + CopilotKit + AG-UI + Hono + Convex |
 | `dagger-pipelines` | shared | Polyglot CI/CD via Dagger (Python + TS) — 8-step GitOps |
-| `infrastructure-stacks` | shared | 94 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor.sh + Pangolin + Infisical + Locket |
+| `infrastructure-stacks` | shared | 109 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor.sh + Pangolin + Infisical + Locket |
 | `data-engineering-pipeline-documentation` | shared | STATUS.md + REFACTORING.md + per-area READMEs |
 | `british-isles-education-pipeline` | cianfhoghlaim | 6 Irish LC priority subjects (Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science) + gov.ie circulars — NCCA + SEC + gov.ie DLT + BAML + 7 v1 CocoIndex flows + 42 Dagster assets + 6 marimo notebooks + 4 MotherDuck Dives + daily Flight |
 | `agent-platform-cluster` | shared | 8-stack cluster (lakehouse + litellm + langfuse + mlflow + logfire + cognee + graphiti + lancedb) + 3 agent surfaces (openclaw + openchamber + hermes); LiteLLM is the M3 chokepoint |

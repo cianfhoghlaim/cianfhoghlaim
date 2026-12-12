@@ -65,7 +65,7 @@ culture, government, intelligence, statistics, geospatial).
 > **NOTE:** Source schema layout is provisional — refactor after Plan 1 informs
 > best CocoIndex + DLT + DuckDB + DuckLake + Lance patterns.
 
-## Capability Areas (101 specs live per `openspec list --specs`, 2026-08-26 — the "38 specs, 8 groups" grouping below is the original pre-v7 categorisation and has not been reconciled against the current 101; treat group membership as approximate)
+## Capability Areas (217 specs live per `openspec list --specs`, `openspec 2.3.0`; 10 active epics, 589 archived changes — the grouping below is a curated high-level index; run `openspec list --specs` for the live canonical list)
 
 ### Cianfhoghlaim core (14 specs — Plan 1 active)
 
@@ -127,7 +127,7 @@ culture, government, intelligence, statistics, geospatial).
 
 | Capability | Description | Status |
 |:--|:--|:--|
-| `infrastructure-stacks` | **88 selfhosted Docker stacks at `bonneagar/stacks/`** (the 6-file GOLD_STANDARD pattern: `compose.yaml` + `sidecar.yaml` + `secrets.env` + `pangolin.yaml` + `blueprint.yaml` + `.env.example`) + the unified IaC TypeScript client at `bonneagar/iac/` (Komodo + Pangolin Integrations API + Infisical) + the root manifest at `bonneagar/package.json` + the 5-group model (infrastructure / data-engineering / agent-platform / language-model / user-facing-web / ci) + stack-doctor (the CI gate) + Pangolin + Infisical + Locket + Komodo | Active |
+| `infrastructure-stacks` | **109 selfhosted Docker stacks at `bonneagar/stacks/`** (the 6-file GOLD_STANDARD pattern: `compose.yaml` + `sidecar.yaml` + `secrets.env` + `pangolin.yaml` + `blueprint.yaml` + `.env.example`) + the unified IaC TypeScript client at `bonneagar/iac/` (Komodo + Pangolin Integrations API + Infisical) + the root manifest at `bonneagar/package.json` + the 5-group model (infrastructure / data-engineering / agent-platform / language-model / user-facing-web / ci) + stack-doctor (the CI gate) + Pangolin + Infisical + Locket + Komodo | Active |
 | `infrastructure-stacks-documentation` | Per-stack docs at `docs/stacks/<name>.md` (the 4-section template: Purpose + Why-GitOps + Cross-references + Tags); the contract is enforced by `scripts/stack-doctor.sh` (the CI gate fails if a stack is missing its doc); the `infrastructure-stacks-documentation` SKILL.md is the agent entry point | Active |
 | `data-engineering-pipeline-documentation` | The 4 canonical ops dirs (bonneagar/, cianfhoghlaim/assets/, docs/stacks/, bonneagar/komodo/) + the per-area READMEs | Active |
 | `bonneagar-iac-merge` | The unified TypeScript IaC at `bonneagar/iac/` that orchestrates the 3 systems (Komodo + Pangolin + Infisical) into a single codebase; 3 typed clients (KomodoClient 18 methods, PangolinClient 12 methods using the Enterprise Edition **Integrations API** at `${PANGOLIN_URL}/v1` + `/api/v1/integration/...`, InfisicalClient 10 methods using `@infisical/sdk`); 4 source-discoverers (auto-derive from the 91 stacks); 15 CLI commands (plan, deploy, bootstrap, teardown, health + 10 sync commands); fixes the 4 known blockers from `DEPLOYMENT-STRATEGY.md` (Newt-Pangolin version mismatch, 3 manual Pangolin resources, 401 PANGOLIN_API_KEY, locket `${INFISICAL_CLIENT_ID}` literal); the `iac:bootstrap` flag `--with-blueprint-import` uses the Pangolin bulk-import API for the initial resource creation | Active |
@@ -178,12 +178,12 @@ All specs MUST respect constraints from `docs/context/00-core/CONSTRAINTS.md`:
 
 ## File Locations
 
-- Specs: `openspec/specs/<capability>/spec.md` (48 canonical specs)
-- Changes: `openspec/changes/<change-id>/`
-- Archives: `openspec/changes/archive/YYYY-MM-DD-<change-id>/`
+- Specs: `openspec/specs/<capability>/spec.md` (217 canonical specs)
+- Changes: `openspec/changes/<change-id>/` (10 active epics)
+- Archives: `openspec/changes/archive/YYYY-MM-DD-<change-id>/` (589 archived changes)
 - Historical research: `docs/openspec/` (point-in-time, do not edit)
 - Agent skills: `.agents/skills/<skill-name>/SKILL.md`
-- Docker stacks: `infrastructure/stacks/<category>/<name>/`
+- Docker stacks: `bonneagar/stacks/<category>/<name>/` (109 stacks)
 - Canonical docs: `docs/0*-<domain>/<topic>.md` (frontmatter required)
 - Doc index: `docs/00_index.md`
 - Doc archive: `docs/archive/YYYY-MM-DD-<subtree>/`
@@ -212,4 +212,3 @@ uv run openspec list --specs   # all specs + requirement counts
 See also `openspec/ACTIVE_ROADMAP.md` for the curated summary (also
 subject to the same staleness risk — check its own "Status" line's
 date against today before trusting it).
-| `rewrite-cianfhoghlaim-leaving-cert-v2` | umbrella in-flight (55/206 tasks) |

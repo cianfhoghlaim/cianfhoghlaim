@@ -21,6 +21,8 @@
 #
 # See .agents/skills/mise/SKILL.md + openspec/specs/dev-tooling-surfaces/spec.md.
 
+redactions = ["*_KEY", "*_TOKEN", "*_SECRET", "*_PASSWORD", "PGPASSWORD"]
+
 [tools]
 # Per Wave 6 (2026-08-26): pin Node 22 to unblock `wrangler deploy --dry-run`
 # (wrangler requires Node 22+ for the Workers deployment preview).
@@ -72,12 +74,12 @@ experimental = true
 config_roots = [
   "bonneagar",
   "agents",
+  "sruth/*",
 ]
 
 [env]
 _.python.venv = { path = ".venv" }
 _.file = '.env'
-MISE_ENV_FILE = ".env"
 PYTHONPATH = "."
 UV_PROJECT_ENVIRONMENT = ".venv"
 STEDDING_INGEST_QUEUE = "{{config_root}}/stedding/site_scrape_samples"
@@ -88,6 +90,9 @@ PGUSER = "{{env.DUCKLAKE_POSTGRES_USER}}"
 PGPASSWORD = "{{env.DUCKLAKE_POSTGRES_PASSWORD}}"
 DUCKLAKE_BUCKET = "ducklake"
 CIANFHOGHLAIM_PYPROJECT_GENERATED_AT = "2026-07-17T00:00:00Z"
+CIANFHOGHLAIM_DEPLOY_TARGET = "oci"
+CIANFHOGHLAIM_GCP_PROJECT_ID = "biiep-hackathon-2026-08"
+CIANFHOGHLAIM_GCP_REGION = "europe-west2"
 # LOCKET_TOKEN, KOMODO_URL, PANGOLIN_URL are set per-environment (not required here)
 # They are provided by the Locket sidecar in production or by the user's shell in dev.
 
@@ -935,9 +940,14 @@ run = "bash -c 'ls cocoindex_flows/biep_parity/ 2>/dev/null && echo \"---\" && l
 
 [tasks."data:cocoindex:flows:status"]
 description = "DATA cocoindex flows-status — check the freshness + last-run timestamp of a named v1 App. Usage: mise run data:cocoindex:flows:status -- <app_name>. Per the 2026-08-23-data-cocoindex-v1-0-14-features-v1 change."
-usage = 'app_name "<name>" help="The BIEP v1 App name (e.g. ireland_lc_mathematics)"'
+usage = 'arg "[app_name]" help="The BIEP v1 App name (e.g. ireland_lc_mathematics)" default="ireland_lc_mathematics"'
 alias = ["cocoindex:flows:status"]
-run = "bash -c 'APP=${1:-ireland_lc_mathematics}; echo \"=== CocoIndex Flow Status: $APP ===\"; echo \"Last refresh: $(stat -f %Sm cocoindex_flows/biep_parity/${APP}* 2>/dev/null | head -1)\"; echo \"File count: $(ls cocoindex_flows/biep_parity/${APP}* 2>/dev/null | wc -l)\"'"
+run = '''
+APP="${usage_app_name:-ireland_lc_mathematics}"
+echo "=== CocoIndex Flow Status: $APP ==="
+echo "Last refresh: $(stat -f %Sm cocoindex_flows/biep_parity/${APP}* 2>/dev/null | head -1)"
+echo "File count: $(ls cocoindex_flows/biep_parity/${APP}* 2>/dev/null | wc -l)"
+'''
 
 [tasks."sync:agents"]
 description = "Layer 12: agent definitions sync orchestrator (drift + ccc + cognee + test + lint)"
@@ -1214,10 +1224,7 @@ description = "DEVOPS locket audit — query the locket_audit.scrapes DuckLake t
 alias = ["locket:audit"]
 run = "bash -c 'echo \"=== Locket Audit (last 100 fetches per service) ===\"; uv run python -c \"from duckdb import connect; conn = connect(\\\"md:cianfhoghlaim\\\"); print(conn.execute(\\\"SELECT service, COUNT(*) AS fetches, MAX(fetched_at) AS last_fetch FROM cianfhoghlaim.locket_audit.scrapes WHERE fetched_at > now() - INTERVAL \\x27 7 days\\x27 GROUP BY service ORDER BY fetches DESC LIMIT 20\\\").fetchdf().to_string())\" 2>/dev/null || echo \"(locket_audit.scrapes table not yet provisioned — schema is per the v0.3 migration)\"'"
 
-[tasks."devops:stack"]
-description = "Per-stack lifecycle (up | down | logs) — usage: mise run devops:stack <name> <action>"
-alias = ["stack"]
-run = "bash mise-tasks/devops/stack -- ${@:?Usage: mise run devops:stack <name> <up|down|logs>}"
+# NOTE: `devops:stack` is provided directly as a file task at `mise-tasks/devops/stack`.
 
 [tasks."devops:paseo:up"]
 description = "DEVOPS paseo up — start the Paseo agent workspace stack (bonneagar/stacks/paseo on :6767)"
@@ -1323,14 +1330,8 @@ description = "Lint the unified lakehouse stack — 17 services + 14 DBs + 10 pr
 alias = ["lakehouse:stack-doctor"]
 run = "bash scripts/lakehouse-stack-doctor.sh"
 
-# Wave 4 §4.11 — the canonical 6-service lakehouse smoke-test.
-# Probes Lakekeeper + Postgres + Garage + LanceDB + DuckLake +
-# Iceberg REST and emits a JSON-ready status report. Used by the
-# `lakehouse:smoke-test` legacy alias for back-compat.
-[tasks."data:lakehouse-smoke-test"]
-description = "DATA lakehouse smoke-test — the 6-service health check (Lakekeeper + Postgres + Garage + LanceDB + DuckLake + Iceberg REST). Per Wave 4 §4.11 of the 2026-08-24 master refactor plan."
-alias = ["lakehouse:smoke-test"]
-run = "bash mise-tasks/data/lakehouse-smoke-test"
+# Wave 4 §4.11 — `data:lakehouse-smoke-test` is provided directly as a file task
+# at `mise-tasks/data/lakehouse-smoke-test`.
 
 # NEW 2026-10-30 (per the 2026-10-30-lakehouse-bridge-bring-up-v1 umbrella
 # of openspec/plans/2026-10-30-platform-reset-saga-v1.md, Umbrella 3):
@@ -1370,8 +1371,13 @@ run = ".venv/bin/python3 scripts/biep_v3_status.py"
 [tasks."baml:switch-primary"]
 description = "Switch BAML primary model — updates MODEL_BASE_URL + MODEL_API_KEY + MODEL_PRIMARY in .infisical.env via mise env set. Choices: gemini-3.5-flash-aistudio | gemini-4-carbon-aistudio | gemma-4-26b-a4b. Restart any running BAML daemons after."
 depends = ["sync"]
+usage = '''
+arg "<model>" help="Primary BAML model" {
+  choices "gemini-3.5-flash-aistudio" "gemini-4-carbon-aistudio" "gemma-4-26b-a4b"
+}
+'''
 run = """
-case "{{arg(name="model",choices="gemini-3.5-flash-aistudio,gemini-4-carbon-aistudio,gemma-4-26b-a4b")}}" in
+case "${usage_model}" in
   gemini-3.5-flash-aistudio)
     mise env set MODEL_BASE_URL https://generativelanguage.googleapis.com/v1beta/openai
     mise env set MODEL_API_KEY GEMINI_API_KEY
@@ -1388,7 +1394,7 @@ case "{{arg(name="model",choices="gemini-3.5-flash-aistudio,gemini-4-carbon-aist
     mise env set MODEL_PRIMARY unsloth/gemma-4-26B-A4B-it-GGUF
     ;;
 esac
-echo "Switched BAML primary to {{arg(name="model")}}. Restart any running BAML daemons."
+echo "Switched BAML primary to ${usage_model}. Restart any running BAML daemons."
 """
 
 [tasks."baml:list-models"]
@@ -1461,10 +1467,10 @@ run = "uv run dagster asset list --output json 2>/dev/null | head -200 || uv run
 
 [tasks."data:dagster:materialize"]
 description = "DATA dagster materialize — materialize a named asset via the dg CLI (e.g., mise run data:dagster:materialize -- lc5_mathematics_ingested). Per the 2026-08-23-data-dagster-1-13-features-v1 change."
-usage = 'asset_key "<key>" help="The asset key to materialize (e.g. lc5_mathematics_ingested)"'
+usage = 'arg "[asset_key]" help="The asset key to materialize (e.g. lc5_mathematics_ingested)" default="lc5_mathematics_ingested"'
 alias = ["dagster:materialize"]
 depends = ["sync"]
-run = "uv run dagster asset materialize --asset-key ${1:-lc5_mathematics_ingested} 2>&1 | tail -30"
+run = 'uv run dagster asset materialize --asset-key "${usage_asset_key:-lc5_mathematics_ingested}" 2>&1 | tail -30'
 
 [tasks."data:dagster:cli-info"]
 description = "DATA dagster cli-info — emit the 5 Cianfhoghlaim component paths (YAML output). Per the 2026-08-23-data-dagster-1-13-features-v1 change."
@@ -1488,9 +1494,9 @@ run = "uv run baml-cli generate && bun run schema:generate"
 # wrapping the DLT 1.30+ `refresh` + `dlt[hub]` features.
 [tasks."data:dlt:refresh"]
 description = "DATA dlt refresh — trigger an incremental refresh of a named pipeline (supplants `replace`; DLT 1.30+). Usage: mise run data:dlt:refresh -- <pipeline_name>. Per the 2026-08-23-data-dlt-1-30-features-v1 change."
-usage = 'pipeline "<name>" help="The DLT pipeline to refresh"'
+usage = 'arg "[pipeline]" help="The DLT pipeline to refresh" default="ireland_jurisdiction_pipeline"'
 alias = ["dlt:refresh"]
-run = "uv run python -m dlt_sources.cli refresh ${1:-ireland_jurisdiction_pipeline}"
+run = 'uv run python -m dlt_sources.cli refresh "${usage_pipeline:-ireland_jurisdiction_pipeline}"'
 
 [tasks."data:dlt:hub:install"]
 description = "DATA dlt hub install — add the dlthub plugin (DLT 1.30+; for deployment workflows). Per the 2026-08-23-data-dlt-1-30-features-v1 change."
@@ -1499,9 +1505,12 @@ run = "uv add dlt[hub] 2>&1 | tail -5"
 
 [tasks."data:dlt:hub:deploy"]
 description = "DATA dlt hub deploy — scaffold a deployment manifest for a named pipeline (DLT 1.30+; supports github_actions / airflow / kubernetes). Usage: mise run data:dlt:hub:deploy -- <pipeline> <destination>. Per the 2026-08-23-data-dlt-1-30-features-v1 change."
-usage = 'args "<pipeline> <destination>" help="The pipeline + destination (github_actions/airflow/kubernetes)"'
+usage = '''
+arg "[pipeline]" help="The DLT pipeline to deploy" default="ireland_jurisdiction_pipeline"
+arg "[destination]" help="Deployment target (github_actions/airflow/kubernetes)" default="github_actions"
+'''
 alias = ["dlt:hub:deploy"]
-run = "uv run dlt deploy ${1:-ireland_jurisdiction_pipeline} ${2:-github_actions} 2>&1 | tail -20"
+run = 'uv run dlt deploy "${usage_pipeline:-ireland_jurisdiction_pipeline}" "${usage_destination:-github_actions}" 2>&1 | tail -20'
 
 # Per the 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 change (Phase 0.1):
 # 2 new tasks wrapping the `tests/dlt/test_imports.py` smoke test that walks
@@ -1521,9 +1530,15 @@ run = "uv run pytest tests/dlt/test_imports.py -q"
 # task is the operator-facing CLI wrapper that POSTs the sensor tick
 # (the actual canonical execution is via Dagster).
 [tasks."dlt:mirror-merge:nightly"]
-description = "Nightly mirror-merge tick — invokes the `dlt_nightly_mirror_merge_sensor` against the accumulated `dlt_sources/_sister_refs/<repo>/...` diff. Per Phase 2.5 (cron 02:30 UTC)."
+description = "Nightly mirror-merge tick — validates `dlt_nightly_mirror_merge.py` if present (or reports retired status when consolidated). Per Phase 2.5 (cron 02:30 UTC)."
 alias = ["dlt:mirror-merge"]
-run = "python3 -c 'import ast; ast.parse(open(\"orchestration/defs/2_materials/dlt_nightly_mirror_merge.py\").read()); print(\"OK: dlt_nightly_mirror_merge.py parses\")' && echo 'Cron: 30 2 * * * UTC (per tasks.md §17.3); canonical execution via Dagster sensor (sensor name: dlt_nightly_mirror_merge_sensor, default_status=STOPPED).'"
+run = '''
+if [ -f orchestration/defs/2_materials/dlt_nightly_mirror_merge.py ]; then
+  .venv/bin/python3 -c 'import ast; ast.parse(open("orchestration/defs/2_materials/dlt_nightly_mirror_merge.py").read()); print("OK: dlt_nightly_mirror_merge.py parses")'
+else
+  echo "INFO: orchestration/defs/2_materials/dlt_nightly_mirror_merge.py is retired after sruth consolidation; skipping parse."
+fi
+'''
 
 [tasks."dlt:smoke-all-dev"]
 description = "DLT smoke-all-dev — same as `dlt:smoke-all` but with `-v --no-header` for human inspection (shows per-test status + the inline [dlt:smoke-all] summary line). Per the 2026-08-24-dlt-sources-to-multi-repo-scaffold-v1 change (Phase 0.1)."
@@ -1554,9 +1569,9 @@ alias = [
   "biep:v3:m10",
 ]
 depends = ["sync"]
-usage = 'arg "<n>" help="Milestone number 0-10" default="0"'
+usage = 'arg "[n]" help="Milestone number 0-10" default="0"'
 run = '''
-N="{{arg(n)}}"
+N="${usage_n:-0}"
 SCRIPT="scripts/m${N}_*.py"
 shopt -s nullglob
 CANDIDATES=($SCRIPT)
@@ -1603,67 +1618,67 @@ run = ".venv/bin/python3 -c 'import asyncio; from cocoindex_flows.infrastructure
 [tasks."data:media-intel:comics-hickman"]
 description = "Class A — Ingest the Jonathan Hickman Marvel run (FF 570-611 → Krakoa crossovers) via the marvel_hickman_panel_descriptors DLT resource. Plan A keyless Firecrawl (Wikipedia + Marvel wiki transcripts). Routes through ExtractComicDescriptor BAML (qwen3-vl-8b default via MODEL_REGISTRY)."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.comics.hickman_marvel.scrape import marvel_hickman_panel_descriptors; rows = list(marvel_hickman_panel_descriptors()); print(f\"marvel_hickman_panel_descriptors: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_comics.comics.hickman_marvel.scrape import marvel_hickman_panel_descriptors; rows = list(marvel_hickman_panel_descriptors()); print(f\"marvel_hickman_panel_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:prose-wot"]
 description = "Class B — Ingest The Wheel of Time passages (the 0-pixel control group) via the wheel_of_time_passage_descriptors DLT resource. Plan A keyless Firecrawl (Wikisource + Wikipedia). Routes through ExtractProseDescriptor BAML (qwen3.6-27b-mtp default via MODEL_REGISTRY). vfx_vocabulary.particle_class defaults to 'ink' for prose-as-medium."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.prose.wheel_of_time.scrape import wheel_of_time_passage_descriptors; rows = list(wheel_of_time_passage_descriptors()); print(f\"wheel_of_time_passage_descriptors: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.prose.wheel_of_time.scrape import wheel_of_time_passage_descriptors; rows = list(wheel_of_time_passage_descriptors()); print(f\"wheel_of_time_passage_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:animation-atla"]
 description = "Class C — Ingest Avatar: The Last Airbender + The Legend of Korra + the Aang-film continuity frames via the avatar_frame_descriptors DLT resource. Plan A keyless Firecrawl (Wikipedia + Avatar wiki concept-art thumbs). Routes through ExtractAnimationDescriptor BAML (molmo2-8b default via MODEL_REGISTRY). The 4+1 element vocabulary (air / water / fire / earth / spirit) is captured via the power_event.element field."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.animation.atla_korra_aang_film.scrape import avatar_frame_descriptors; rows = list(avatar_frame_descriptors()); print(f\"avatar_frame_descriptors: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.animation.atla_korra_aang_film.scrape import avatar_frame_descriptors; rows = list(avatar_frame_descriptors()); print(f\"avatar_frame_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:games-capture"]
 description = "Class D — Local-capture only (no Firecrawl). Ingests the deterministic libretro headless capture for Golden Sun + the sunshine stream capture for Hades 1/2 + WoW + the libretro gambatte capture for Pokémon. Stored in stedding/ingest_queue/retro/ per the retro-game-design-catalogue spec. Routes through ExtractGameplayDescriptor BAML (qwen3-vl-8b default via MODEL_REGISTRY). The descriptor is description-only — no copyrighted game screenshots in the shippable asset output."
 depends = ["sync"]
-run = ".venv/bin/python3 -c 'from dlt_sources.media.games.hades_wow_golden_sun_pokemon.capture import gameplay_capture_descriptors; rows = list(gameplay_capture_descriptors()); print(f\"gameplay_capture_descriptors: {len(rows)} rows\")'"
+run = ".venv/bin/python3 -c 'from dlt_sources.media_games.games.hades_wow_golden_sun_pokemon.capture import gameplay_capture_descriptors; rows = list(gameplay_capture_descriptors()); print(f\"gameplay_capture_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:educational-bodies"]
-description = "Class E (educational body sub-bucket) — Ingest the 2 NCCA research PDFs (leaving_certificate/the-potential-of-online-learning-environments_en.pdf + leaving_certificate/key-competencies-in-senior-cycle_en.pdf) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity) via the ncca_sec_dfe_sqa_wjec_desc_source DLT resource. Plan A keyless Firecrawl (firecrawl_parse). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 2 user-named NCCA research PDFs at the root of leaving_certificate/ are the canonical sources for what NCCA says about certificates and online learning. The 12 Wikipedia entries were MOVED to dlt_sources/media/celtic_history_research/ (gated for the downstream theming change)."
+description = "Class E (educational body sub-bucket) — Ingest the 2 NCCA research PDFs (leaving_certificate/the-potential-of-online-learning-environments_en.pdf + leaving_certificate/key-competencies-in-senior-cycle_en.pdf) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity) via the ncca_sec_dfe_sqa_wjec_desc_source DLT resource. Plan A keyless Firecrawl (firecrawl_parse). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 2 user-named NCCA research PDFs at the root of leaving_certificate/ are the canonical sources for what NCCA says about certificates and online learning. The 12 Wikipedia entries were MOVED to dlt_sources/media_text/celtic_history_research/ (gated for the downstream theming change)."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.ncca_sec_celt_duchas_wikipedia.scrape import ncca_sec_dfe_sqa_wjec_desc_source; src = ncca_sec_dfe_sqa_wjec_desc_source(); rows = [r for s in src for r in s]; print(f\"ncca_sec_dfe_sqa_wjec_desc: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.ncca_sec_celt_duchas_wikipedia.scrape import ncca_sec_dfe_sqa_wjec_desc_source; src = ncca_sec_dfe_sqa_wjec_desc_source(); rows = [r for s in src for r in s]; print(f\"ncca_sec_dfe_sqa_wjec_desc: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:uk-government"]
 description = "Class E (UK government sub-bucket) — Ingest the UK police (Met + BTP + PSNI) + UK defence (MoD + British Army + Royal Navy + RAF) + UK Home Office + FCDO + MoJ + DoH + 7 UK Acts + Treaties via the uk_government_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape + firecrawl_parse). OGL v3.0. Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 18 records emit across 3 @dlt.resource (uk_police_defence_army_pages + uk_departments_pages + uk_acts_treaties_pages)."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.government.uk.scrape import uk_government_source; src = uk_government_source(); rows = [r for s in src for r in s]; print(f\"uk_government: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.uk.scrape import uk_government_source; src = uk_government_source(); rows = [r for s in src for r in s]; print(f\"uk_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:ie-government"]
 description = "Class E (Éire government sub-bucket) — Ingest An Garda Síochána + Irish Defence Forces + Naval + Air Corps + DoD + DoJ + DFA + Oireachtas + Office of the President + 6 Acts + Treaties via the ie_government_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape + firecrawl_parse). PSI (or OGL-3.0 for the Acts). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 15 records emit across 3 @dlt.resource (ie_police_defence_pages + ie_departments_pages + ie_acts_treaties_pages)."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.government.ie.scrape import ie_government_source; src = ie_government_source(); rows = [r for s in src for r in s]; print(f\"ie_government: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.ie.scrape import ie_government_source; src = ie_government_source(); rows = [r for s in src for r in s]; print(f\"ie_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:crown-deps-government"]
 description = "Class E (Crown Dependencies government sub-bucket) — Ingest Isle of Man Government + IoM Constabulary + Tynwald + IoM Courts + States of Jersey + States of Jersey Police + States of Guernsey + Guernsey Police via the crown_dependencies_government_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The 3 British Crown Dependencies (IoM + Jersey + Guernsey) are self-governing Crown Dependencies of the UK Crown."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.government.crown_dependencies.scrape import crown_dependencies_government_source; src = crown_dependencies_government_source(); rows = [r for s in src for r in s]; print(f\"crown_dependencies_government: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.crown_dependencies.scrape import crown_dependencies_government_source; src = crown_dependencies_government_source(); rows = [r for s in src for r in s]; print(f\"crown_dependencies_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:uk-departments"]
 description = "Class E (UK departments sub-bucket) — Ingest NHS England + DWP + Transport + Education + DEFRA via the uk_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The non-police / non-defence departmental surface; the police + defence + MoD + Home Office + FCDO + MoJ + DoH surface lives at data:media-intel:uk-government."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.departments.uk.scrape import uk_departments_source; src = uk_departments_source(); rows = [r for s in src for r in s]; print(f\"uk_departments: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.uk.scrape import uk_departments_source; src = uk_departments_source(); rows = [r for s in src for r in s]; print(f\"uk_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:ie-departments"]
 description = "Class E (Éire departments sub-bucket) — Ingest DoH (IE) + DoEdu (IE) + HSE via the ie_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). PSI. The non-police / non-defence departmental surface; the Garda + Defence + DoD + DoJ + DFA + Oireachtas + President surface lives at data:media-intel:ie-government."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.departments.ie.scrape import ie_departments_source; src = ie_departments_source(); rows = [r for s in src for r in s]; print(f\"ie_departments: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.ie.scrape import ie_departments_source; src = ie_departments_source(); rows = [r for s in src for r in s]; print(f\"ie_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:sct-departments"]
 description = "Class E (Scotland departments sub-bucket) — Ingest NHS Scotland + Education Scotland + Scottish Government via the sct_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The devolved Scottish departmental surface."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.departments.sct.scrape import sct_departments_source; src = sct_departments_source(); rows = [r for s in src for r in s]; print(f\"sct_departments: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.sct.scrape import sct_departments_source; src = sct_departments_source(); rows = [r for s in src for r in s]; print(f\"sct_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:wls-departments"]
 description = "Class E (Wales departments sub-bucket) — Ingest NHS Wales + HEIW + Welsh Government via the wls_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The devolved Welsh departmental surface."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.departments.wls.scrape import wls_departments_source; src = wls_departments_source(); rows = [r for s in src for r in s]; print(f\"wls_departments: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.wls.scrape import wls_departments_source; src = wls_departments_source(); rows = [r for s in src for r in s]; print(f\"wls_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:ni-departments"]
 description = "Class E (Northern Ireland departments sub-bucket) — Ingest DoH (NI) + DE (NI) + DfE (NI) + nidirect via the ni_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The devolved NI departmental surface."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media.official.departments.ni.scrape import ni_departments_source; src = ni_departments_source(); rows = [r for s in src for r in s]; print(f\"ni_departments: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.ni.scrape import ni_departments_source; src = ni_departments_source(); rows = [r for s in src for r in s]; print(f\"ni_departments: {len(rows)} rows\")'"
 
 
 # =============================================================================
@@ -1770,15 +1785,14 @@ run = "bunx biome format --write ."
 
 [tasks."web:test:parallel"]
 description = "WEB test parallel — run all web tests in parallel (turbo --parallel; bun 1.4+)"
-alias = ["web:test:parallel"]
 depends = ["web:install"]
 run = "bunx turbo run test --parallel"
 
 [tasks."web:dev"]
-description = "Run a per-app dev server — usage: mise run web:dev [app] (e.g. @cianfhoghlaim/cianfhoghlaim-nua, @tuatha/tuatha-ui)"
+description = "Run a per-app dev server — usage: mise run web:dev [app] (default: @cianfhoghlaim/cianfhoghlaim-nua)"
 depends = ["web:install"]
-usage = 'arg "[app]" help="Workspace filter name (e.g. @cianfhoghlaim/cianfhoghlaim-nua, @tuatha/tuatha-ui)" default="@cianfhoghlaim/cianfhoghlaim-nua"'
-run = 'bunx turbo run dev --filter="{{arg(app)}}"'
+usage = 'arg "[app]" help="Workspace filter name (e.g. @cianfhoghlaim/cianfhoghlaim-nua)" default="@cianfhoghlaim/cianfhoghlaim-nua"'
+run = 'bunx turbo run dev --filter="${usage_app:-@cianfhoghlaim/cianfhoghlaim-nua}"'
 
 [tasks."web:dev:nua"]
 description = "Run dev server for @cianfhoghlaim/cianfhoghlaim-nua"
@@ -1786,9 +1800,9 @@ depends = ["web:install"]
 run = "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua"
 
 [tasks."web:dev:tuatha"]
-description = "Run dev server for @tuatha/tuatha-ui"
+description = "Run dev server for Tuatha routes (consolidated into @cianfhoghlaim/cianfhoghlaim-nua)"
 depends = ["web:install"]
-run = "bunx turbo run dev --filter=@tuatha/tuatha-ui"
+run = "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua"
 
 
 # =============================================================================
@@ -1796,28 +1810,28 @@ run = "bunx turbo run dev --filter=@tuatha/tuatha-ui"
 # =============================================================================
 
 [task_templates."ml:ocr:test"]
-description = "Run meaisinfhoghlaim OCR entrypoint for {{arg(name=model)}}"
+description = "Run meaisinfhoghlaim OCR entrypoint for a named model"
 usage = 'arg "<model>" help="OCR model key (e.g. qwen3-vl-8b, deepseek-ocr-2)"'
 depends = ["sync"]
 run = '''
-SAFE_NAME=$(echo "{{arg(model)}}" | tr '.-' '__')
+SAFE_NAME=$(echo "${usage_model}" | tr '.-' '__')
 uv run python "scripts/meaisin_ocr_htr_tests/ocr_model_${SAFE_NAME}_extract.py" "$@"
 '''
 
 [task_templates."ml:converter:test"]
-description = "Run meaisinfhoghlaim converter entrypoint for {{arg(name=converter)}}"
+description = "Run meaisinfhoghlaim converter entrypoint for a named converter"
 usage = 'arg "<converter>" help="Converter key (e.g. docling, marker, unstructured)"'
 depends = ["sync"]
 run = '''
-uv run python "scripts/meaisin_ocr_htr_tests/converter_{{arg(converter)}}_extract.py" "$@"
+uv run python "scripts/meaisin_ocr_htr_tests/converter_${usage_converter}_extract.py" "$@"
 '''
 
 [task_templates."ml:agent:test"]
-description = "Run meaisinfhoghlaim Agent entrypoint for {{arg(name=agent)}}"
+description = "Run meaisinfhoghlaim Agent entrypoint for a named agent"
 usage = 'arg "<agent>" help="Agent key (e.g. root, curriculum, translation)"'
 depends = ["sync"]
 run = '''
-uv run python "scripts/meaisin_ocr_htr_tests/agent_{{arg(agent)}}_extract.py" "$@"
+uv run python "scripts/meaisin_ocr_htr_tests/agent_${usage_agent}_extract.py" "$@"
 '''
 
 
@@ -1826,16 +1840,16 @@ uv run python "scripts/meaisin_ocr_htr_tests/agent_{{arg(agent)}}_extract.py" "$
 # =============================================================================
 
 [tasks."tuatha-media-intel:baml:codegen"]
-description = "Generate BAML clients (Python + TS) from baml_src/tuatha_media_intel.baml"
+description = "Generate BAML clients (Python + TS) from baml_src/media/tuatha_media_intel.baml"
 run = '''
 uv run baml-cli generate
 '''
 
 [tasks."tuatha-media-intel:baml:test"]
-description = "Run the BAML tests for the tuatha_media_intel.baml schema"
+description = "Run the BAML tests for the baml_src/media/tuatha_media_intel.baml schema"
 depends = ["tuatha-media-intel:baml:codegen"]
 run = '''
-uv run baml-cli test baml_src/tuatha_media_intel.baml
+uv run baml-cli test baml_src/media/tuatha_media_intel.baml
 '''
 
 [tasks."tuatha-media-intel:cocoindex:update:hades"]
@@ -1923,7 +1937,7 @@ docker compose down -v
 '''
 
 [tasks."tuatha-media-intel:smoke"]
-description = "End-to-end smoke test: BAML codegen + CocoIndex flows + RAGAS asset_check"
+description = "End-to-end smoke test: BAML codegen + CocoIndex flows + Dagster definitions check"
 depends = [
   "tuatha-media-intel:baml:codegen",
   "tuatha-media-intel:baml:test",
@@ -1934,7 +1948,7 @@ depends = [
 ]
 run = '''
 mise run lint:registry --strict
-mise run dagster:check ragas_anam_color_anchor
+uv run dg check defs
 '''
 
 [tasks."tuatha-media-intel:notebook"]
@@ -1997,43 +2011,16 @@ run = "uv run --package cianfhoghlaim-fleet python -c \"from cianfhoghlaim.fleet
 
 
 # =============================================================================
-# GCP NAMESPACE (5 tasks) — Phase 0 BIEP-on-GCP bootstrap
-# Per the openspec/changes/2026-08-30-cieanfhoghlaim-biep-on-gcp-v1/ umbrella.
-# See cloud/README.md for the user-side gcloud commands that precede
-# `mise run gcp:terraform-apply`.
+# GCP NAMESPACE — opt-in mirror stacks at bonneagar/stacks/gcp-*
+# (CIANFHOGHLAIM_DEPLOY_TARGET / CIANFHOGHLAIM_GCP_* consolidated into [env].)
 # =============================================================================
 
-[env.CIANFHOGHLAIM_DEPLOY_TARGET]
-description = "Where services run: oci | gcp | mix_and_match"
-value = "oci"
-
-[env.CIANFHOGHLAIM_GCP_PROJECT_ID]
-description = "The GCP project ID"
-value = "biiep-hackathon-2026-08"
-
-[env.CIANFHOGHLAIM_GCP_REGION]
-description = "The GCP region"
-value = "europe-west2"
-
-[tasks."gcp:bootstrap"]
-description = "Run the Phase 0 GCP bootstrap (after gcloud + terraform installed)"
-run = "echo 'Phase 0 bootstrap script goes here. See cloud/README.md for the user-side gcloud commands.'"
-
-[tasks."gcp:terraform-init"]
-description = "Initialize the Terraform backend (GCS bucket)"
-run = "cd cloud/terraform && terraform init -backend-config='bucket=biiep-tf-state'"
-
-[tasks."gcp:terraform-plan"]
-description = "Plan the Terraform changes"
-run = "cd cloud/terraform && terraform plan -var-file=environments/biiep-hackathon-2026-08.tfvars"
-
-[tasks."gcp:terraform-apply"]
-description = "Apply the Terraform changes"
-run = "cd cloud/terraform && terraform apply -var-file=environments/biiep-hackathon-2026-08.tfvars"
-
 [tasks."gcp:runtime-check"]
-description = "Verify gcloud + terraform + project setup"
-run = "bash cloud/runtime-env-check.sh"
+description = "Verify gcloud + GCP mirror stack directories under bonneagar/stacks/gcp-*"
+run = '''
+command -v gcloud >/dev/null && gcloud --version | head -1 || echo "gcloud not installed"
+ls -d bonneagar/stacks/gcp-* 2>/dev/null || echo "No bonneagar/stacks/gcp-* mirror stacks found"
+'''
 
 # =============================================================================
 # LOCAL-FIRST BONNEAGAR, COMIC STACK (ISSUARR + CODEX) & COMIC INTEL HYDRATION

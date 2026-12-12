@@ -11,10 +11,6 @@ project:
     - sruth/tuatha
     - sruth/gemini_hackathon
 
-lifecycle:
-  before_create:
-    - action: suggest
-      prompt: "Check openspec/specs/ and active epic-01..epic-10 changes first so no duplicate spec or parallel change is opened."
-  before_archive:
-    - action: suggest
-      prompt: "Verify referenced file paths exist on disk and run pytest + openspec validate --strict before archiving."
+# Lifecycle guidance (OpenSpec 2.3.0 lifecycle supports `actions` / `triggers` hooks):
+# - Before creating a change: check openspec/specs/ and active epic-01..epic-10 changes first so no duplicate spec or parallel change is opened.
+# - Before archiving: verify referenced file paths exist on disk and run pytest + openspec validate --strict.
