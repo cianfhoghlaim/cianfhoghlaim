@@ -15,5 +15,5 @@ type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
     - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.lexicographic.tearma_search
-      source: dlt_sources.lexicographic.tearma_search
+      source: dlt_sources.lexicographic.tearma_search:tearma_search_source|oideachas
       translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

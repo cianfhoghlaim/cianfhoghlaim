@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: LeabharlannFlow
-  module: cianfhoghlaim.cocoindex_flows.corpus.leabharlann_embedding
+  module: cocoindex_flows.corpus.leabharlann_embedding
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

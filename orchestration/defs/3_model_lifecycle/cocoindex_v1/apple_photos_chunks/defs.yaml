@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: ApplePhotosChunks
-  module: cianfhoghlaim.cocoindex_flows.media_personal.apple_photos_chunks
+  module: cocoindex_flows.media.apple_photos_chunks
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

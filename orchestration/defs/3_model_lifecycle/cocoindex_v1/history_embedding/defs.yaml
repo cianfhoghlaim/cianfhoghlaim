@@ -7,7 +7,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: HistoryEmbedding
-  module: cianfhoghlaim.cocoindex_flows.cultural_heritage.embedding
+  module: cocoindex_flows.cultural_heritage.embedding
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

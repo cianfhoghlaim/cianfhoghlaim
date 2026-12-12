@@ -55,7 +55,7 @@ from dagster import (
     ),
 )
 def marvel_hickman_comics_l1(context) -> dict:
-    from dlt_sources.media.comics.hickman_marvel.scrape import (  # type: ignore
+    from dlt_sources.media_comics.comics.hickman_marvel.scrape import (  # type: ignore
         marvel_hickman_panel_descriptors,
     )
 
@@ -78,7 +78,7 @@ def marvel_hickman_comics_l1(context) -> dict:
     ),
 )
 def wheel_of_time_prose_l1(context) -> dict:
-    from dlt_sources.media.prose.wheel_of_time.scrape import (  # type: ignore
+    from dlt_sources.media_text.prose.wheel_of_time.scrape import (  # type: ignore
         wheel_of_time_passage_descriptors,
     )
 
@@ -101,7 +101,7 @@ def wheel_of_time_prose_l1(context) -> dict:
     ),
 )
 def avatar_animation_l1(context) -> dict:
-    from dlt_sources.media.animation.atla_korra_aang_film.scrape import (  # type: ignore
+    from dlt_sources.media_text.animation.atla_korra_aang_film.scrape import (  # type: ignore
         avatar_frame_descriptors,
     )
 
@@ -127,7 +127,7 @@ def avatar_animation_l1(context) -> dict:
     ),
 )
 def gameplay_capture_l1(context) -> dict:
-    from dlt_sources.media.games.hades_wow_golden_sun_pokemon.capture import (  # type: ignore
+    from dlt_sources.media_games.games.hades_wow_golden_sun_pokemon.capture import (  # type: ignore
         gameplay_capture_descriptors,
     )
 
@@ -154,7 +154,7 @@ def gameplay_capture_l1(context) -> dict:
     ),
 )
 def ncca_sec_dfe_sqa_wjec_desc_l1(context) -> dict:
-    from dlt_sources.media.official.ncca_sec_celt_duchas_wikipedia.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.ncca_sec_celt_duchas_wikipedia.scrape import (  # type: ignore
         ncca_sec_dfe_sqa_wjec_desc_source,
     )
 
@@ -179,7 +179,7 @@ def ncca_sec_dfe_sqa_wjec_desc_l1(context) -> dict:
     ),
 )
 def uk_government_l1(context) -> dict:
-    from dlt_sources.media.official.government.uk.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.government.uk.scrape import (  # type: ignore
         uk_government_source,
     )
 
@@ -204,7 +204,7 @@ def uk_government_l1(context) -> dict:
     ),
 )
 def ie_government_l1(context) -> dict:
-    from dlt_sources.media.official.government.ie.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.government.ie.scrape import (  # type: ignore
         ie_government_source,
     )
 
@@ -229,7 +229,7 @@ def ie_government_l1(context) -> dict:
     ),
 )
 def crown_dependencies_government_l1(context) -> dict:
-    from dlt_sources.media.official.government.crown_dependencies.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.government.crown_dependencies.scrape import (  # type: ignore
         crown_dependencies_government_source,
     )
 
@@ -252,7 +252,7 @@ def crown_dependencies_government_l1(context) -> dict:
     ),
 )
 def uk_departments_l1(context) -> dict:
-    from dlt_sources.media.official.departments.uk.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.departments.uk.scrape import (  # type: ignore
         uk_departments_source,
     )
 
@@ -275,7 +275,7 @@ def uk_departments_l1(context) -> dict:
     ),
 )
 def ie_departments_l1(context) -> dict:
-    from dlt_sources.media.official.departments.ie.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.departments.ie.scrape import (  # type: ignore
         ie_departments_source,
     )
 
@@ -298,7 +298,7 @@ def ie_departments_l1(context) -> dict:
     ),
 )
 def sct_departments_l1(context) -> dict:
-    from dlt_sources.media.official.departments.sct.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.departments.sct.scrape import (  # type: ignore
         sct_departments_source,
     )
 
@@ -321,7 +321,7 @@ def sct_departments_l1(context) -> dict:
     ),
 )
 def wls_departments_l1(context) -> dict:
-    from dlt_sources.media.official.departments.wls.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.departments.wls.scrape import (  # type: ignore
         wls_departments_source,
     )
 
@@ -344,7 +344,7 @@ def wls_departments_l1(context) -> dict:
     ),
 )
 def ni_departments_l1(context) -> dict:
-    from dlt_sources.media.official.departments.ni.scrape import (  # type: ignore
+    from dlt_sources.media_text.official.departments.ni.scrape import (  # type: ignore
         ni_departments_source,
     )
 

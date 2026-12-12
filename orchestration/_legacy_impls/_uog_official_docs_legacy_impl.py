@@ -134,7 +134,7 @@ def uog_official_docs_baml_extract(context) -> MaterializeResult:
     ],
 )
 def uog_official_docs_embed_lance(context) -> MaterializeResult:
-    from cocoindex_flows.british_isles.ireland.education.university.uog_official_docs_embedding import (
+    from cocoindex_flows.british_isles.republic_of_ireland.education.university.uog_official_docs_embedding import (
         UoGOfficialDocsApp,
     )
     if UoGOfficialDocsApp is None:  # pragma: no cover

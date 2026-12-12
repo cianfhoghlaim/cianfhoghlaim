@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
     description="Scotland (Scottish Parliament) official-media cohorts",
 )
 def scotland_official_media_ingested(context) -> dict[str, Any]:
-    from dlt_sources.official_media.sct.sources import fetch_scotland_sources
+    from dlt_sources.official_media.british_crown.sct.sources import fetch_scotland_sources
     import asyncio
     rows = asyncio.run(fetch_scotland_sources())
     context.add_output_metadata({"row_count": len(rows), "jurisdiction": "scotland"})
@@ -29,7 +29,7 @@ def scotland_official_media_ingested(context) -> dict[str, Any]:
     description="Wales (Senedd Cymru) official-media cohorts",
 )
 def wales_official_media_ingested(context) -> dict[str, Any]:
-    from dlt_sources.official_media.wls.sources import fetch_wales_sources
+    from dlt_sources.official_media.british_crown.wls.sources import fetch_wales_sources
     import asyncio
     rows = asyncio.run(fetch_wales_sources())
     context.add_output_metadata({"row_count": len(rows), "jurisdiction": "wales"})
@@ -41,7 +41,7 @@ def wales_official_media_ingested(context) -> dict[str, Any]:
     description="Isle of Man (Tynwald) official-media cohorts",
 )
 def isle_of_man_official_media_ingested(context) -> dict[str, Any]:
-    from dlt_sources.official_media.iom.sources import fetch_iom_sources
+    from dlt_sources.official_media.channel_islands.iom.sources import fetch_iom_sources
     import asyncio
     rows = asyncio.run(fetch_iom_sources())
     context.add_output_metadata({"row_count": len(rows), "jurisdiction": "isle_of_man"})
@@ -53,7 +53,7 @@ def isle_of_man_official_media_ingested(context) -> dict[str, Any]:
     description="Jersey (States of Jersey) official-media cohorts",
 )
 def jersey_official_media_ingested(context) -> dict[str, Any]:
-    from dlt_sources.official_media.jsy.sources import fetch_jersey_sources
+    from dlt_sources.official_media.channel_islands.jsy.sources import fetch_jersey_sources
     import asyncio
     rows = asyncio.run(fetch_jersey_sources())
     context.add_output_metadata({"row_count": len(rows), "jurisdiction": "jersey"})
@@ -65,7 +65,7 @@ def jersey_official_media_ingested(context) -> dict[str, Any]:
     description="Guernsey (States of Guernsey) official-media cohorts",
 )
 def guernsey_official_media_ingested(context) -> dict[str, Any]:
-    from dlt_sources.official_media.ggy.sources import fetch_guernsey_sources
+    from dlt_sources.official_media.channel_islands.ggy.sources import fetch_guernsey_sources
     import asyncio
     rows = asyncio.run(fetch_guernsey_sources())
     context.add_output_metadata({"row_count": len(rows), "jurisdiction": "guernsey"})
@@ -89,7 +89,7 @@ def hmgcc_rolling_window_ingested(context) -> dict[str, Any]:
     description="Companies House Crown body filter (re-identification)",
 )
 def companies_house_crown_filter_ingested(context) -> dict[str, Any]:
-    from dlt_sources.official_media.companies_house.crown_filter import (
+    from dlt_sources.official_media.companies.companies_house.crown_filter import (
         CANONICAL_CROWN_BODIES, filter_crown_bodies,
     )
     # Stub: a real impl would fetch from Companies House API

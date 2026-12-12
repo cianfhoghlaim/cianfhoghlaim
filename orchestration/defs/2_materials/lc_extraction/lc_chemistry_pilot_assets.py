@@ -82,22 +82,12 @@ from dagster import (  # noqa: E402
 )
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]  # noqa: E402
+    from baml_client.sync_client import b  # type: ignore[import-not-found]  # noqa: E402
 
     BAML_AVAILABLE = True
 except ImportError:
-    # The generated client may live under the baml_client.baml_client
-    # namespace package instead (same two-step fallback as
-    # dlt_sources/filesystem/lc6_cross_check.py:_load_baml).
-    try:
-        from baml_client.baml_client.sync_client import (  # type: ignore[import-not-found]  # noqa: E402
-            b,
-        )
-
-        BAML_AVAILABLE = True
-    except ImportError:
-        BAML_AVAILABLE = False
-        b = None  # type: ignore[assignment]
+    BAML_AVAILABLE = False
+    b = None  # type: ignore[assignment]
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -160,11 +150,11 @@ LOADER_TAIL_CHARS = 2000
 def lc_chem_pilot_ingested(context) -> dict[str, Any]:
     """Layer 1 — filesystem scan of the chemistry pilot cohort."""
     try:
-        from dlt_sources.filesystem.leaving_cert_source import lc5_documents
+        from dlt_sources.raw_files.leaving_cert_source import lc5_documents
     except ImportError as exc:
         raise Failure(
             description=(
-                "dlt_sources.filesystem.leaving_cert_source is not "
+                "dlt_sources.raw_files.leaving_cert_source is not "
                 f"importable: {exc}"
             )
         ) from exc
@@ -245,7 +235,7 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
         }
 
     try:
-        from dlt_sources.filesystem.lc6_cross_check import (
+        from dlt_sources.raw_files.lc6_cross_check import (
             MAX_TEXT_CHARS,
             CrossCheckResult,
             _call_baml,

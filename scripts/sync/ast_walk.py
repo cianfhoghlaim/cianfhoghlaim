@@ -49,7 +49,7 @@ def walk() -> dict:
     layer_dirs = sorted(DEFS_ROOT.iterdir()) if DEFS_ROOT.is_dir() else []
 
     for layer_dir in layer_dirs:
-        if not layer_dir.is_dir():
+        if not layer_dir.is_dir() or layer_dir.name == "__pycache__":
             continue
         layer_name = layer_dir.name
         layer_counts: Counter = Counter()

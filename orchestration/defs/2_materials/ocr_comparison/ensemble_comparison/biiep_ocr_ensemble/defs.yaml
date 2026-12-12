@@ -13,8 +13,8 @@ type: orchestration.components.BIEPOCREnsembleComponent
 
 attributes:
   asset_key: biep_ocr_ensemble
-  ensemble_extractor_class: cianfhoghlaim.meaisinfhoghlaim.ocr.ensemble.ensembled_extractor.EnsembledExtractor
-  ragas_metric_class: cianfhoghlaim.meaisinfhoghlaim.evaluation.ragas_biep_ensemble.evaluate_ensemble
+  ensemble_extractor_class: meaisinfhoghlaim.ocr.ensemble.ensembled_extractor.EnsembledExtractor
+  ragas_metric_class: meaisinfhoghlaim.evaluation.ragas_biep_ensemble.evaluate_ensemble
   unstract_workflows:
     - name: aqa_gcse_spec
       file: bonneagar/stacks/unstract/workflow_data/aqa_gcse_spec.json

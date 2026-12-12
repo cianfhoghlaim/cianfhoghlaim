@@ -15,7 +15,7 @@ type: orchestration.components.CelticAgentOpsComponent
 attributes:
   agent_name: academic_history_agent
   framework: custom
-  module: cianfhoghlaim.agents.meaisinfhoghlaim.educational.academic_history_agent
+  module: agents.meaisinfhoghlaim.educational.academic_history_agent
   routing_keywords:
     - my history
     - my notes

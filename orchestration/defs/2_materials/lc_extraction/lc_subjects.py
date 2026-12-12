@@ -129,7 +129,7 @@ def _call_baml(pdf_text: str, baml_function: str, subject: str = "") -> dict[str
     Routes through `gaeilge_lc_client` for Irish-language subjects.
     """
     try:
-        from baml_client.baml_client.sync_client import b  # type: ignore[import-not-found]
+        from baml_client.sync_client import b  # type: ignore[import-not-found]
 
         baml_fn = getattr(b, baml_function, None)
         if baml_fn is None:

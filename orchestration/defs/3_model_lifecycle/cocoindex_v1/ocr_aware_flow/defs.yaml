@@ -8,9 +8,9 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: IrelandSyllabusOCRFflow
-  module: cianfhoghlaim.cocoindex_flows.infrastructure.ocr_aware_flow
+  module: cocoindex_flows.media.ocr_aware_flow
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
   table_name: ireland_syllabus_chunks
-  ocr_registry: cianfhoghlaim.ocr.models.registry.OCR_VISION_REGISTRY
+  ocr_registry: meaisinfhoghlaim.ocr.models.registry.OCR_VISION_REGISTRY

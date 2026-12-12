@@ -38,7 +38,8 @@ Reference: Wave 4 §4.5 + §4.6 + §4.7 of the 2026-08-24 master
 refactor plan.
 """
 
-from __future__ import annotations
+# NOTE: `from __future__ import annotations` is intentionally omitted because
+# Dagster's `@asset` decorator checks `AssetExecutionContext` by runtime identity.
 
 import logging
 import os
@@ -291,13 +292,7 @@ def ducklake_iceberg_rest_attach_verify_asset(
     )
 
 
-__all__ = [
-    "LAKEHOUSE_WAVE4_MAINTENANCE_GROUP",
-    "ducklake_expire_snapshots_multi_quadrant_asset",
-    "ducklake_encryption_audit_asset",
-    "ducklake_iceberg_rest_attach_verify_asset",
-    "DAGSTER_AVAILABLE",
-]
+# (Exports consolidated in bottom __all__.)
 
 
 # =============================================================================
@@ -455,6 +450,11 @@ def register_all_asset_tables() -> list[dict[str, Any]]:
 
 
 __all__ = [
+    "LAKEHOUSE_WAVE4_MAINTENANCE_GROUP",
+    "ducklake_expire_snapshots_multi_quadrant_asset",
+    "ducklake_encryption_audit_asset",
+    "ducklake_iceberg_rest_attach_verify_asset",
+    "DAGSTER_AVAILABLE",
     "ASSET_TABLES_FOR_DUCKLAKE",
     "create_ducklake_assets_database",
     "register_asset_table",

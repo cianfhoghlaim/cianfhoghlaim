@@ -70,7 +70,7 @@ def _make_agent_assets(agent_name: str) -> Any:
     def agent_ingested(context) -> dict[str, Any]:
         """Surface the agent's configuration for the operator."""
         try:
-            from agents.meaisinfhoghlaim.registry import AGENTS
+            from agents.agent_registry import AGENT_REGISTRY as AGENTS
             agent = AGENTS.get(agent_name)
             if agent is None:
                 return {"agent_name": agent_name, "available": False}
@@ -105,7 +105,7 @@ def _make_agent_assets(agent_name: str) -> Any:
     def agent_embeddings(context) -> dict[str, Any]:
         """Verify the agent is in the meaisinfhoghlaim 12-agent framework."""
         try:
-            from agents.meaisinfhoghlaim.registry import AGENTS
+            from agents.agent_registry import AGENT_REGISTRY as AGENTS
             return {"agent_name": agent_name, "in_registry": agent_name in AGENTS}
         except Exception as exc:  # noqa: BLE001
             return {"agent_name": agent_name, "in_registry": False, "error": str(exc)}

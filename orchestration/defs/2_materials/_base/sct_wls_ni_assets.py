@@ -14,7 +14,7 @@ from .jurisdiction_assets_base import make_jurisdiction_assets
 
 def _pipeline_factory():
     """Lazy-imported factory for the sct_wls_ni pipeline."""
-    from dlt_sources.british_isles.sct_wls_ni.education.sct_wls_ni_jurisdiction_pipeline import (
+    from dlt_sources.education.sct_wls_ni.british_isles.sct_wls_ni_jurisdiction_pipeline import (
         sct_wls_ni_jurisdiction_pipeline,
     )
     return sct_wls_ni_jurisdiction_pipeline()

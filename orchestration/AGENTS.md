@@ -44,7 +44,7 @@ orchestration/defs/
 └── 5_agent_ops/                                ─── the agent-ops layer (L5; nightly maintenance + observability)
 ```
 
-190 assets across 192 `defs.yaml` files + 145 Python `@asset` decorators + 8 `@sensor` + 1 `@schedule` + 54 `@asset_check` (auto-detected by `mise run sync:dagster`).
+141 `defs.yaml` files under `orchestration/defs/` (308 total YAML files across `orchestration/`, including 163 per-pipeline `defs.yaml` files under `orchestration/pipelines/`) + Python `@asset` / `@sensor` / `@schedule` / `@asset_check` decorators (auto-detected by `mise run sync:dagster`).
 
 ### 2. The vertical `pipelines/` tree (per-pipeline Component, Wave 2)
 
@@ -81,7 +81,7 @@ orchestration/pipelines/
 └── crypteolas_defi/                            ─── the crypteolas DeFi tree
 ```
 
-609 per-pipeline `defs.yaml` files as of Wave 2 (canonical `dagster_dlt.DltLoadCollectionComponent` + `translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation`).
+163 per-pipeline `defs.yaml` files under `orchestration/pipelines/` (308 YAML files total across `orchestration/`, using `orchestration.components.CelticDltLoadCollectionComponent` + `translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation`).
 
 ## The canonical per-pipeline Component shape
 
@@ -108,8 +108,8 @@ The 5 high-churn sources (NCCA + SEC + CCEA + SQA + WJEC) default to `LOCAL_FILE
 | Path | Why it matters |
 |:--|:--|
 | `orchestration/definitions.py` | The consolidated code-location entry-point (loads both `defs/` + `pipelines/` + `_shared/` helpers + 8 deprecation shims at `defs/uog_*.py` + `defs/{nui_federation,british_isles_tertiary,media_intel}.py`) |
-| `orchestration/defs/` | The horizontal 5-layer `defs/` tree (192 defs.yaml files; the Wave 0+1 legacy surface) |
-| `orchestration/pipelines/` | The vertical per-pipeline Component tree (609 defs.yaml files; the Wave 2 canonical surface) |
+| `orchestration/defs/` | The horizontal 5-layer `defs/` tree (141 `defs.yaml` files) |
+| `orchestration/pipelines/` | The vertical per-pipeline Component tree (163 `defs.yaml` files; 308 YAML files total across `orchestration/`) |
 | `orchestration/pipelines/_shared/dagster_dlt_integration.py` | The canonical `translation:` callable (the Cianfhoghlaim `kcg_default_translation` per master plan §7.2) |
 | `orchestration/pipelines/_shared/state_helpers.py` | The canonical `StateBackedComponent` wrapper (`KCGStateBackedDltComponent`) + the `LOCAL_FILESYSTEM_DEFAULTS` set (the 5 high-churn sources) |
 | `orchestration/pipelines/_shared/group_name_lint.py` | The canonical `dg check yaml`-style linter for the `{layer}_{domain}_{nation}_{kind}` group_name shape |

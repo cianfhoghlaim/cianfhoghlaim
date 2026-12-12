@@ -37,7 +37,7 @@ attributes:
     spec: british-isles-education-pipeline
     lc_subject: gaeilge
     partitions: subject × language (gaeilge × en + ga = 2 partitions; default `ga`)
-    dlt_source: cianfhoghlaim.dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline
+    dlt_source: dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline
     # UPDATED 2026-08-15: stale v7 path replaced with the live
     # ireland_jurisdiction_pipeline registry runner (post-v7 flattening)
     baml_extractor: b.ExtractLC6Syllabus(subject="gaeilge", ...)

@@ -56,7 +56,7 @@ def uog_personal_archive_stage0_audit(
     context,
 ) -> MaterializeResult:
     try:
-        from dlt_sources.filesystem.uog_personal_archive import (
+        from dlt_sources.raw_files.uog_personal_archive import (
             _classify_file,
         )
     except ImportError as exc:
@@ -106,7 +106,7 @@ def uog_personal_archive_stage1_collect(
     context,
 ) -> MaterializeResult:
     try:
-        from dlt_sources.filesystem.uog_personal_archive import (
+        from dlt_sources.raw_files.uog_personal_archive import (
             uog_personal_archive_source,
         )
     except ImportError as exc:
@@ -247,7 +247,7 @@ def uog_personal_archive_embed_lance(
     context,
 ) -> MaterializeResult:
     try:
-        from cocoindex_flows.british_isles.ireland.education.university.personal_archive_embedding import (  # noqa: E501
+        from cocoindex_flows.british_isles.republic_of_ireland.education.university.personal_archive_embedding import (  # noqa: E501
             UoGPersonalArchiveArtefactsApp,
             UoGPersonalArchiveLectureNotesApp,
             UoGPersonalArchiveQuestionsApp,

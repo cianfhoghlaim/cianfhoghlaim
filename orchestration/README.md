@@ -94,17 +94,14 @@ that bug.
 
 ```bash
 mise run dagster:dev          # http://localhost:3000 — the real entry point
+uv run dg check yaml          # validate all Dagster Component YAML definitions
+uv run dg check defs          # validate the full Dagster 1.13+ Definitions graph
+uv run dg list defs           # inspect loaded assets, checks, jobs, sensors, schedules
 uv run python -m orchestration.cli list-assets
 uv run python -m orchestration.cli materialise-leabharlann
 ```
 
-**Note on `dg`**: earlier docs (and this file, before 2026-08) described
-a `dg list components` / `dg scaffold defs` workflow. `dagster-dg-cli`
-is not an installed dependency — `dg` is not available as a command in
-this environment. The real, working entry points are `orchestration/cli.py`
-and `uv run dagster dev -m orchestration.definitions` (what
-`mise run dagster:dev` calls). `dg.toml` still declares the workspace
-shape Dagster's own tooling reads, even without the `dg` CLI installed.
+`dagster-dg-cli` (`dg` 1.13+) is installed in the workspace `.venv` alongside `orchestration/cli.py` and `dg.toml` at the repository root.
 
 ## Take it independently
 
@@ -117,15 +114,7 @@ for the fuller per-area breakdown.
 
 ## Known gaps
 
-- The `dg` CLI workflow this README used to document isn't installed
-  — see "Run it" above.
 - Two sensor homes (`defs/sensors/` and `sensors/`) rather than one.
-- `defs.yaml` files under `defs/3_model_lifecycle/cocoindex_v1/*/`
-  still reference pre-v7 `cianfhoghlaim.cocoindex.<nation>_education_embedding`
-  module paths — doubly stale after the 2026-08-19 `cocoindex/` →
-  `cocoindex_flows/` rename. Not yet fixed; needs a live Dagster smoke
-  test before repointing, since several adjacent modules turned out to
-  have deeper bugs once their imports actually resolved this session.
 - `orchestration/defs/1_ingestion/` has empty placeholder YAMLs under
   paths that don't correspond to any currently-loaded pipeline
   (nations already absorbed into the v3 generic jurisdiction pattern);

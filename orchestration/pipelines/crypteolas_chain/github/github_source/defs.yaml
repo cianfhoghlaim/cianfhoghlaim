@@ -15,5 +15,5 @@ type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
     - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.crypteolas_chain.github.github_source
-      source: dlt_sources.crypteolas_chain.github.github_source
+      source: dlt_sources.crypteolas_chain.github.github_source:github_source|cianmacandeisigh/cianfhoghlaim
       translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

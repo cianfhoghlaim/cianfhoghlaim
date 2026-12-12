@@ -197,12 +197,7 @@ class CelticIngestionComponent(Component, Resolvable):
                 dev_mode=False,
             )
             source_obj = self._resolve_dlt_source_callable()()
-            try:
-                from dlt_sources.common.safety import safe_dlt_run
-
-                load_info = safe_dlt_run(pipeline, source_obj)
-            except ImportError:
-                load_info = pipeline.run(source_obj)
+            load_info = pipeline.run(source_obj)
             result_metadata: dict[str, Any] = {
                 "source_id": self.source_id,
                 "dataset_name": dataset_name,

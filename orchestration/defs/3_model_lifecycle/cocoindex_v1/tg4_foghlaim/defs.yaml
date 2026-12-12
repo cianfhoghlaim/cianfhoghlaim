@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: Tg4FoghlaimEmbedding
-  module: cianfhoghlaim.cocoindex_flows.media.tg4_foghlaim_embedding
+  module: cocoindex_flows.media.tg4_foghlaim_embedding
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
@@ -35,7 +35,7 @@ attributes:
     caption: qwen3-vl-8b
     diagram_pointing: molmo2-8b
   # Audio transcription routes through the existing WhisperX aligner.
-  audio_leg: cianfhoghlaim.meaisinfhoghlaim.process.transcript_aligner.WhisperXAligner
+  audio_leg: meaisinfhoghlaim.process.transcript_aligner.WhisperXAligner
   # The 4 BAML fns called per episode (per the cost-ordering):
   baml_functions:
     - ClassifyTg4Episode

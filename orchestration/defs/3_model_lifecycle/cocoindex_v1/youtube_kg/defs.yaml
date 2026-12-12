@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: YoutubeKgEmbedding
-  module: cianfhoghlaim.cocoindex_flows.knowledge_graph.youtube_kg_embedding
+  module: cocoindex_flows.knowledge_graph.youtube_kg_embedding
   embedding_model: BAAI/bge-large-en-v1.5
   hnsw_index: true
   conformance_required: true
@@ -31,4 +31,4 @@ attributes:
     diagram_pointing: molmo2-8b
     text_leg: qwen3.6-27b-mtp
   # Audio transcription routes through the existing WhisperX aligner.
-  audio_leg: cianfhoghlaim.meaisinfhoghlaim.process.transcript_aligner.WhisperXAligner
+  audio_leg: meaisinfhoghlaim.process.transcript_aligner.WhisperXAligner

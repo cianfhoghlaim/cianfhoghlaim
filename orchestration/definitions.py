@@ -124,8 +124,11 @@ try:
         getattr(_sensors_pkg, _name)
         for _name in getattr(_sensors_pkg, "__all__", [])
         if not isinstance(getattr(_sensors_pkg, _name, None), dg.SensorDefinition)
-        and hasattr(getattr(_sensors_pkg, _name, None), "name")
-        and _name.endswith("_job")
+        and (
+            hasattr(getattr(_sensors_pkg, _name, None), "selection")
+            or isinstance(getattr(_sensors_pkg, _name, None), dg.JobDefinition)
+            or (hasattr(getattr(_sensors_pkg, _name, None), "name") and _name.endswith("_job"))
+        )
     ]
     if _sensor_objs or _sensor_jobs:
         defs = _dedupe_merge(
@@ -179,21 +182,17 @@ defs = _dedupe_merge(defs, biep_tier_schedules)
 del biep_tier_schedules
 
 try:
-    from orchestration import sensors as _sensors_pkg
+    from orchestration.assets import (
+        WAVE4_MAINTENANCE_ASSETS,
+        configure_otel_sdk,
+    )
 
-    _sensor_objs = [
-        getattr(_sensors_pkg, name)
-        for name in getattr(_sensors_pkg, "__all__", [])
-        if isinstance(getattr(_sensors_pkg, name, None), dg.SensorDefinition)
-    ]
-    _sensor_jobs = [
-        getattr(_sensors_pkg, name)
-        for name in getattr(_sensors_pkg, "__all__", [])
-        if hasattr(getattr(_sensors_pkg, name, None), "selection") or isinstance(getattr(_sensors_pkg, name, None), dg.JobDefinition)
-    ]
-    defs = _dedupe_merge(defs, dg.Definitions(sensors=_sensor_objs, jobs=_sensor_jobs))
+    if WAVE4_MAINTENANCE_ASSETS:
+        defs = _dedupe_merge(defs, dg.Definitions(assets=WAVE4_MAINTENANCE_ASSETS))
+    if configure_otel_sdk and Path("/run/secrets/locket/secrets.env").exists():
+        configure_otel_sdk()
 except Exception as _exc:
-    logger.warning("sensors_registration_warning", error=str(_exc))
+    logger.warning("wave4_assets_load_failed", error=str(_exc))
 
 try:
     from orchestration.automation.sync_schedules import sync_schedules

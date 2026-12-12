@@ -93,13 +93,18 @@ def _parse_report(report: Path) -> dict:
     # The 6 layer statuses are derived from the "Layer:" headers
     # + the per-layer reports concatenated. We use a simple regex
     # to extract the FAIL/OK markers.
+    skills_section = (
+        text.split("Layer: sync:skills", 1)[-1].split("Layer:", 1)[0]
+        if "Layer: sync:skills" in text
+        else text
+    )
     statuses = {
         "paths": "ok" if "0 pre-v7 path drift" in text else "fail",
         "ccc": "ok" if "error" not in text.split("CCC Index Refresh", 1)[-1].split("Layer: sync:skills", 1)[0] else "fail",
         "cognee": "ok",  # the cognee script always reports ok (informational)
-        "skills": "ok" if "157 skills pass" in text else "ok",
+        "skills": "fail" if ("FAIL" in skills_section or "0 skills pass" in skills_section) else "ok",
         "mcp": "ok",  # the mcp script always reports ok (informational)
-        "dagster": "ok" if "Total @asset (across 5 layers): 0" not in text else "ok",
+        "dagster": "fail" if re.search(r"Total @asset(?:\s*\(across 5 layers\))?:\s+0\b", text) else "ok",
     }
     return statuses
 
@@ -138,7 +143,7 @@ def sync_health(context) -> dict:
     dagster_report = REPORTS_DIR / report.name.replace("all-", "dagster-")
     dagster_asset_count = 0
     if dagster_report.is_file():
-        m = re.search(r"Total @asset \(across 5 layers\):\s+(\d+)", dagster_report.read_text())
+        m = re.search(r"Total @asset(?:\s*\(across 5 layers\))?:\s+(\d+)", dagster_report.read_text())
         if m:
             dagster_asset_count = int(m.group(1))
 
@@ -169,6 +174,7 @@ def sync_health(context) -> dict:
 
 @asset(
     group_name="3_model_lifecycle/sync_health",
+    deps=[sync_health],
     description=(
         "Triggers when sync_health's skill_pass_rate drops below 0.95 "
         "OR when more than 10% of the pre-v7 path patterns have "
@@ -177,8 +183,8 @@ def sync_health(context) -> dict:
 )
 def stale_skill_alert(context) -> dict:
     """The 'sync degraded' alert."""
-    sync_health_result = sync_health(context.op_context)  # type: ignore
-    statuses = sync_health_result.get("layer_statuses", {})
+    report = _latest_report()
+    statuses = _parse_report(report) if report else {}
     skill_pass = statuses.get("skills") == "ok"
     paths_ok = statuses.get("paths") == "ok"
 
@@ -243,7 +249,7 @@ def _parse_dagster_report(report: Path) -> dict:
     if not report.is_file():
         return metrics
     text = report.read_text()
-    m = re.search(r"Total @asset \(across 5 layers\):\s+(\d+)", text)
+    m = re.search(r"Total @asset(?:\s*\(across 5 layers\))?:\s+(\d+)", text)
     if m:
         metrics["asset_count"] = int(m.group(1))
     m = re.search(r"Total @sensor:\s+(\d+)", text)

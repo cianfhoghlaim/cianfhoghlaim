@@ -53,17 +53,12 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]
+    from baml_client.sync_client import b  # type: ignore[import-not-found]
 
     BAML_AVAILABLE = True
 except ImportError:
-    try:
-        from baml_client.baml_client.sync_client import b  # type: ignore[import-not-found]
-
-        BAML_AVAILABLE = True
-    except ImportError:
-        BAML_AVAILABLE = False
-        b = None  # type: ignore[assignment]
+    BAML_AVAILABLE = False
+    b = None  # type: ignore[assignment]
 
 try:
     from pypdf import PdfReader  # type: ignore[import-not-found]

@@ -35,10 +35,10 @@ except ImportError:
     b = None
 
 try:
-    from cianfhoghlaim.cocoindex import root_pdfs_embedding
-    from cianfhoghlaim.cocoindex import cross_subject_competency_embedding
+    from cocoindex_flows.corpus import root_pdfs_embedding
+    from cocoindex_flows.biep_parity import cross_subject_competency_embedding
     COCOINDEX_AVAILABLE = True
-except ImportError:
+except Exception:
     COCOINDEX_AVAILABLE = False
     root_pdfs_embedding = None
     cross_subject_competency_embedding = None

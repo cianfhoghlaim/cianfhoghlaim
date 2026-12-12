@@ -23,7 +23,7 @@ attributes:
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
-  factory_module: cianfhoghlaim.cocoindex_flows.biep_parity.ireland_lc_factory
+  factory_module: cocoindex_flows.biep_parity.ireland_lc_factory
   factory_pattern: true
   apps:
     # 11 CocoIndex Apps (6 subjects × 2 langs minus Gaeilge-en):
@@ -39,7 +39,7 @@ attributes:
     #   ireland_lc_geography_untiered_ga_embedding
     #   ireland_lc_gaeilge_untiered_ga_embedding
     - app_name: ireland_lc_factory
-      module: cianfhoghlaim.cocoindex_flows.biep_parity.ireland_lc_factory
+      module: cocoindex_flows.biep_parity.ireland_lc_factory
       source: ireland_lc
       description: |
         The 11 CocoIndex Apps from cocoindex_flows/biep_parity/ireland_lc_factory.py.

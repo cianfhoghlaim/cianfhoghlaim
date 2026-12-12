@@ -48,27 +48,14 @@ from typing import Any
 from dagster import AssetExecutionContext, asset
 
 try:
-    from baml_client import b  # type: ignore[import-not-found]
+    from baml_client.sync_client import b  # type: ignore[import-not-found]
     BAML_AVAILABLE = True
 except ImportError:
-    try:
-        # Per the 2026-08-08-lakehouse-extensive-hydration-v1 change:
-        # the bare `from baml_client import b` form above doesn't
-        # resolve in every environment (the generated client's actual
-        # importable path is `baml_client.baml_client.sync_client`) --
-        # matching the fallback already used by the sibling
-        # quest_pack_assets.py and tuatha/asset_generation/fibo/assets.py
-        # in this same codebase, rather than leaving BAML_AVAILABLE
-        # permanently False (and every one of these 24 assets a
-        # permanent stub) whenever only the first form fails.
-        from baml_client.baml_client.sync_client import b  # type: ignore[import-not-found]
-        BAML_AVAILABLE = True
-    except ImportError:
-        BAML_AVAILABLE = False
-        b = None
+    BAML_AVAILABLE = False
+    b = None
 
 try:
-    from dlt_sources.filesystem.leaving_cert_source import lc5_documents
+    from dlt_sources.raw_files.leaving_cert_source import lc5_documents
     DLT_AVAILABLE = True
 except ImportError:
     DLT_AVAILABLE = False

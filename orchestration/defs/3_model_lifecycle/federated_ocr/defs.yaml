@@ -8,7 +8,7 @@
 # 30-minute cron cadence to keep the federated simulator warm.
 type: orchestration.components.CelticFederatedOcrComponent
 attributes:
-  source_module: cianfhoghlaim.meaisinfhoghlaim.federated
+  source_module: meaisinfhoghlaim.federated
   model_name: gemma-3-4b
   num_rounds: 10
   data_dir: /tmp/irish_htr_dataset_dummy

@@ -98,7 +98,7 @@ def celtic_characters(context) -> dict:
 
     # Import from DLT source if available
     try:
-        from dlt_sources.language.mythology.celtic_mythology import celtic_mythology_source
+        from dlt_sources.cultural_heritage.celtic_mythology import celtic_mythology_source
 
         source = celtic_mythology_source(
             tradition=tradition,
@@ -149,7 +149,7 @@ def celtic_stories(context) -> dict:
     cycles = config.get("cycles", MYTHOLOGY_CYCLES.get(tradition, []))
 
     try:
-        from dlt_sources.language.mythology.celtic_mythology import celtic_mythology_source
+        from dlt_sources.cultural_heritage.celtic_mythology import celtic_mythology_source
 
         source = celtic_mythology_source(
             tradition=tradition,
@@ -195,7 +195,7 @@ def celtic_locations(context) -> dict:
     )
 
     try:
-        from dlt_sources.language.mythology.celtic_mythology import celtic_mythology_source
+        from dlt_sources.cultural_heritage.celtic_mythology import celtic_mythology_source
 
         source = celtic_mythology_source(
             tradition=tradition,

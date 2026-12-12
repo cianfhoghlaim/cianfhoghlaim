@@ -703,7 +703,7 @@ class OCRModelRegistry(ConfigurableResource):
 
     def get_registry(self):
         try:
-            from cianfhoghlaim.model_registry import MODEL_REGISTRY
+            from meaisinfhoghlaim.models.model_registry import MODEL_REGISTRY
 
             return MODEL_REGISTRY
         except ImportError:
@@ -835,9 +835,9 @@ class TerminologyResource(ConfigurableResource):
 
     def get_lookup(self):
         try:
-            from agents.terminology import TerminologyLookup
+            from agents.tools import terminology
 
-            return TerminologyLookup(cache_path=self.cache_path)
+            return terminology
         except ImportError:
             return _LazyServiceConfig(
                 kind="terminology",

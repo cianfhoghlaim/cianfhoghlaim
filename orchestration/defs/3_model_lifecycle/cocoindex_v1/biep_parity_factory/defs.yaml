@@ -23,7 +23,7 @@ attributes:
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true
-  factory_module: cianfhoghlaim.cocoindex_flows.biep_parity.bi_factory
+  factory_module: cocoindex_flows.biep_parity.bi_factory
   factory_pattern: true
   apps:
     # 8 CocoIndex Apps (one per BI jurisdiction):
@@ -36,7 +36,7 @@ attributes:
     #   jersey_education_embedding
     #   guernsey_education_embedding
     - app_name: biep_parity_factory
-      module: cianfhoghlaim.cocoindex_flows.biep_parity.bi_factory
+      module: cocoindex_flows.biep_parity.bi_factory
       source: biep_parity
       description: |
         The 8 CocoIndex Apps from cocoindex_flows/biep_parity/bi_factory.py.

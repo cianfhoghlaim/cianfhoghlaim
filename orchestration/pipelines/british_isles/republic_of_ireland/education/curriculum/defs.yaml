@@ -15,5 +15,5 @@ type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
     - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.british_isles.republic_of_ireland.education.curriculum
-      source: dlt_sources.british_isles.republic_of_ireland.education.curriculum
+      source: dlt_sources.british_isles.republic_of_ireland.education.curriculum:curriculum_source|senior_cycle
       translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

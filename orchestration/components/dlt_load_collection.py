@@ -22,6 +22,7 @@ from typing import Annotated, Any
 
 import dagster as dg
 import dlt
+import structlog
 from dagster import (
     AssetExecutionContext,
     AssetKey,
@@ -56,6 +57,8 @@ from orchestration.pipelines._shared.dagster_dlt_integration import (
     build_dlt_pipeline,
     kcg_default_translation,
 )
+
+logger = structlog.get_logger(__name__)
 
 
 def _sanitize_identifier(raw: str, max_len: int = 56) -> str:
@@ -110,7 +113,12 @@ def _import_symbol_or_module(
     return importlib.import_module(target_spec)
 
 
-def _make_placeholder_source(module_path: str) -> DltSource:
+def _make_placeholder_source(module_path: str, reason: str | None = None) -> DltSource:
+    logger.warning(
+        "dlt_load_collection_placeholder_source",
+        module_path=module_path,
+        reason=reason or "unresolved_dlt_source",
+    )
     cleaned = module_path
     for prefix in ("dlt_sources.", "cianfhoghlaim.dlt_sources."):
         if cleaned.startswith(prefix):
@@ -153,10 +161,11 @@ def _can_call_without_args(fn: Callable[..., Any]) -> bool:
 
 
 def _stamp_source_module(src: DltSource, module_path: str) -> DltSource:
+    clean_mod = module_path.split(":", 1)[0]
     try:
         for res in src.resources.values():
             if not getattr(res, "_factory_module", None):
-                res._factory_module = module_path  # type: ignore[attr-defined]
+                res._factory_module = clean_mod  # type: ignore[attr-defined]
     except Exception:
         pass
     return src
@@ -235,20 +244,33 @@ def _coerce_to_dlt_source(
 
             return _stamp_source_module(_mod_resources_source(), mod_name)
 
-        return _make_placeholder_source(mod_name)
+        return _make_placeholder_source(mod_name, reason="no_callable_dlt_source_in_module")
 
     if callable(obj):
         try:
-            built = obj(*args)
-            if callable(built) and not isinstance(built, (DltSource, DltResource)):
-                if _can_call_without_args(built):
-                    built = built()
-            if isinstance(built, (DltSource, DltResource)):
-                return _coerce_to_dlt_source(built, spec_path)
+            call_variants: list[tuple[Any, ...]] = [tuple(args)]
+            if args:
+                try:
+                    first_param = next(iter(inspect.signature(obj).parameters.values()), None)
+                    ann = str(first_param.annotation) if first_param is not None else ""
+                    if "list" in ann.lower() or "sequence" in ann.lower():
+                        call_variants.insert(0, (list(args),))
+                except (TypeError, ValueError):
+                    pass
+            for variant in call_variants:
+                try:
+                    built = obj(*variant)
+                    if callable(built) and not isinstance(built, (DltSource, DltResource)):
+                        if _can_call_without_args(built):
+                            built = built()
+                    if isinstance(built, (DltSource, DltResource)):
+                        return _coerce_to_dlt_source(built, spec_path)
+                except Exception:
+                    continue
         except Exception:
             pass
 
-    return _make_placeholder_source(spec_path)
+    return _make_placeholder_source(spec_path, reason="callable_failed_to_produce_dlt_source")
 
 
 def _resolve_dlt_pipeline(resolution_context: ResolutionContext, spec: str) -> Pipeline:
@@ -271,8 +293,8 @@ def _resolve_dlt_source(resolution_context: ResolutionContext, spec: str) -> Dlt
             target_spec,
             prefer_module=(":" not in target_spec),
         )
-    except Exception:
-        return _make_placeholder_source(target_spec)
+    except Exception as exc:
+        return _make_placeholder_source(target_spec, reason=f"{type(exc).__name__}: {exc}")
     return _coerce_to_dlt_source(obj, target_spec, args)
 
 
@@ -344,8 +366,11 @@ class CelticDltLoadCollectionComponent(DltLoadCollectionComponent, Resolvable):
             try:
                 mod = importlib.import_module(self.dlt_source_module)
                 src = _coerce_to_dlt_source(mod, self.dlt_source_module)
-            except Exception:
-                src = _make_placeholder_source(self.dlt_source_module)
+            except Exception as exc:
+                src = _make_placeholder_source(
+                    self.dlt_source_module,
+                    reason=f"{type(exc).__name__}: {exc}",
+                )
             return (
                 CelticDltLoadSpecModel(
                     pipeline=build_dlt_pipeline(self.dlt_source_module),

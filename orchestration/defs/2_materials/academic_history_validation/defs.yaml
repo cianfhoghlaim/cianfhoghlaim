@@ -8,7 +8,7 @@
 # Per openspec/changes/2026-07-11-uog-math-statistics-academic-history-v1/
 type: orchestration.components.CelticMaterialsComponent
 attributes:
-  baml_function: cianfhoghlaim.baml.education.university.math_validation.validate_formula_record
+  baml_function: baml_src.education.university.math_validation.validate_formula_record
   source_asset: 2_materials/baml_extraction/uog_math_coursework
   partition_strategy: by_subject
   asset_check_kind: validation_findings
