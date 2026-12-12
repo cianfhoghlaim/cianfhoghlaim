@@ -11,18 +11,24 @@ REPORT="stedding/sync-reports/agents-$(date +%Y-%m-%d).md"
   echo "## Per-Subdir Breakdown"
   echo ""
   total_files=0
-  for subdir in agents agents/adk agents/agno agents/api agents/tools agents/tuatha agents/meaisinfhoghlaim; do
+  root_files=$(find agents -maxdepth 1 -name "*.py" -type f 2>/dev/null | wc -l | tr -d ' ')
+  root_md=$(find agents -maxdepth 1 -name "AGENTS.md" -type f 2>/dev/null | wc -l | tr -d ' ')
+  printf "| %-30s | %s .py | %s AGENTS.md |\n" "agents (root)" "$root_files" "$root_md"
+  total_files=$((total_files + root_files))
+  subdir_count=1
+  for subdir in agents/adk agents/agno agents/antigravity_sdk agents/api agents/contracts agents/integrations agents/meaisinfhoghlaim agents/tools agents/workflows; do
     if [ -d "$subdir" ]; then
       files=$(find "$subdir" -name "*.py" -type f 2>/dev/null | wc -l | tr -d ' ')
       agents_md=$(find "$subdir" -name "AGENTS.md" 2>/dev/null | wc -l | tr -d ' ')
       printf "| %-30s | %s .py | %s AGENTS.md |\n" "$subdir" "$files" "$agents_md"
       total_files=$((total_files + files))
+      subdir_count=$((subdir_count + 1))
     fi
   done
   echo ""
-  echo "## The 5 AGENTS.md Files"
+  echo "## AGENTS.md Files"
   echo ""
-  for f in agents/AGENTS.md agents/tuatha/AGENTS.md agents/api/AGENTS.md agents/meaisinfhoghlaim/AGENTS.md agents/adk/AGENTS.md agents/agno/AGENTS.md; do
+  for f in agents/AGENTS.md agents/adk/AGENTS.md agents/agno/AGENTS.md agents/api/AGENTS.md agents/meaisinfhoghlaim/AGENTS.md agents/tools/AGENTS.md; do
     if [ -f "$f" ]; then
       lines=$(wc -l < "$f" | tr -d ' ')
       echo "- $f ($lines lines)"
@@ -34,7 +40,7 @@ REPORT="stedding/sync-reports/agents-$(date +%Y-%m-%d).md"
   echo "- Total .py files: $total_files"
   echo ""
   if [ "$total_files" -gt 0 ]; then
-    echo "OK: $total_files .py files registered across 7 agent subdirs"
+    echo "OK: $total_files .py files registered across $subdir_count agent subdirs"
   else
     echo "FAIL: 0 .py files detected (suspicious)"
   fi

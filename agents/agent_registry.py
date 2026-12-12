@@ -16,7 +16,7 @@ The 13 main agents are:
 - ``geospatial_agent`` (ADK) — LSOA / Data Zone spatial analysis
 - ``statistics_agent`` (ADK) — education metrics + benchmarking
 - ``curriculum_comparison_agent`` (ADK) — cross-nation mapping
-- ``agui_curriculum_agent`` (Agno) — AG-UI streaming (CopilotKit consumer)
+- ``agui_curriculum_agent`` (ADK) — AG-UI streaming (CopilotKit consumer)
 - ``mcp_curriculum_agent`` (ADK) — MCP-server-bridged curriculum agent
 - ``image_generation_agent`` (ADK) — consumes the 5 ``image_gen``
   MODEL_REGISTRY entries for 2D assets + Babylon.js textures
@@ -50,7 +50,7 @@ try:
     from baml_src._shared.dltq_naming import to_dlq_cognee_dataset
 except ImportError:  # baml_src not on sys.path in some test contexts
     def to_dlq_cognee_dataset(agent: str) -> str:  # type: ignore[no-redef]
-        return f"ciianfhoghlaim.agents_{agent}"
+        return f"cianfhoghlaim.agents_{agent}"
 
 # 2026-08-27 Cianfhoghlaim rename — old `kcg-*-agent` Letta IDs are now
 # archived. Any persisted Letta agent state keyed on the old IDs is orphaned
@@ -182,7 +182,7 @@ AGENT_REGISTRY: dict[str, AgentFleetWiring] = {
         agent_name="agui_curriculum_agent",
         module_slug="agui_curriculum",
         module_path="cianfhoghlaim.agents.adk.agui_curriculum_agent",
-        framework=AgentFramework.AGNO,
+        framework=AgentFramework.ADK,
         display_name="AG-UI Curriculum Agent",
         baml_prefix="AGUICurr",
         langfuse_trace_name="agent.agui_curriculum.stream",

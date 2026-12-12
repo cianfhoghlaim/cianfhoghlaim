@@ -20,8 +20,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from ..litellm_agent import litellm_model
-from .base import SubjectAgentBase
+from ..base import SubjectAgentBase
 
 logger = logging.getLogger(__name__)
 
@@ -90,4 +89,4 @@ async def get_study_plan(parameters: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-__all__ = ["chemistry_agent", "CHEMISTRY_ACTIONS", "get_study_plan"]
+__all__ = ["CHEMISTRY_ACTIONS", "chemistry_agent", "get_study_plan"]

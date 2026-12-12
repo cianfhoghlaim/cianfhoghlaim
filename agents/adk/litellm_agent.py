@@ -1,8 +1,8 @@
 """Shared LiteLlm-wrapped LlmAgent constructor for Google ADK agents.
 
 Routes every ADK agent through the canonical 3-tier model chain in MODEL_REGISTRY:
-  1. Gemini API (AI Studio: ``gemini-3.5-flash-aistudio``)
-  2. Vertex AI Gemini (``gemini-3.5-flash``)
+  1. Gemini API (AI Studio: ``gemini-4-neon-aistudio`` / ``gemini-4-carbon-aistudio`` / ``gemini-4-hydrogen-aistudio``)
+  2. Vertex AI Gemini (``gemini-4-neon`` / ``gemini-4-carbon``)
   3. Local Unsloth Studio Gemma 4 (``gemma-4-26b-a4b`` / ``gemma-4-e4b``)
 """
 
@@ -38,7 +38,13 @@ _CANONICAL_ALIASES: dict[str, str] = {
 
 
 def _litellm_api_base() -> str:
-    raw = os.getenv("LITELLM_API_BASE", "http://localhost:4000/v1").rstrip("/")
+    try:
+        from cianfhoghlaim.observability import env_config
+
+        default_base = env_config.LITELLM_URL
+    except Exception:
+        default_base = "http://localhost:4000"
+    raw = os.getenv("LITELLM_API_BASE", default_base).rstrip("/")
     return raw if raw.endswith("/v1") else f"{raw}/v1"
 
 

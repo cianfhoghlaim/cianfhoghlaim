@@ -23,9 +23,7 @@ import hashlib
 import json
 import logging
 import os
-import time
-import uuid
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -188,12 +186,21 @@ class CITEDINEdge:
 # =============================================================================
 
 
+def _default_model_alias() -> str:
+    try:
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+        return MODEL_REGISTRY.resolve("text_llm", "default")
+    except Exception:
+        return "gemini-4-neon-aistudio"
+
+
 def link_briefing_to_cognee(
     briefing: dict[str, Any],
     subject: str,
     language: str,
     source_pipeline: str = "pillar3_deep_research",
-    model: str = "gemini-3.5-flash-aistudio",
+    model: str | None = None,
 ) -> dict[str, Any]:
     """Write the Pillar 3 briefing as a Cognee LearningEpisode.
 
@@ -202,11 +209,12 @@ def link_briefing_to_cognee(
         subject: The NCCA subject (e.g. "history")
         language: en | ga
         source_pipeline: The pipeline name (for provenance)
-        model: The model used (for provenance)
+        model: The model used (for provenance; defaults to MODEL_REGISTRY default)
 
     Returns:
         Dict with `episode_id`, `created`, `stub`.
     """
+    model = model or _default_model_alias()
     headline = briefing.get("headline", "")
     sections = briefing.get("sections", []) or []
 
@@ -402,12 +410,12 @@ def link_entities_to_assets(
 
 
 __all__ = [
-    "Entity",
-    "Relationship",
-    "LearningEpisode",
-    "CITEDINEdge",
-    "link_briefing_to_cognee",
-    "extract_entities",
-    "link_entities_to_assets",
     "COGNEE_API",
+    "CITEDINEdge",
+    "Entity",
+    "LearningEpisode",
+    "Relationship",
+    "extract_entities",
+    "link_briefing_to_cognee",
+    "link_entities_to_assets",
 ]

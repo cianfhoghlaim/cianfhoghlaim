@@ -64,11 +64,17 @@ class GraphResponse(BaseModel):
 def _get_falkordb_client() -> Any:
     """Return a FalkorDBClient or None when falkordb is unavailable."""
     try:
-        from cianfhoghlaim.observability.falkordb_client import get_graph_cache
-    except ImportError:
-        return None
-    try:
+        from cianfhoghlaim.observability.falkordb_client import (  # type: ignore[import-not-found]
+            get_graph_cache,
+        )
+
         return get_graph_cache().client
+    except Exception:
+        pass
+    try:
+        from scripts.graph_storage.falkordb_client import FalkorDBClient  # type: ignore[import-not-found]
+
+        return FalkorDBClient()
     except Exception:
         return None
 

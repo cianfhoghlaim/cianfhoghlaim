@@ -10,7 +10,21 @@ import os
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
-from ..services.mythology_service import MythologyService
+try:
+    from ..services.mythology_service import MythologyService  # type: ignore[import-not-found]
+except ImportError:
+
+    class MythologyService:  # type: ignore[no-redef]
+        """Fallback stub when the optional LanceDB MythologyService is unavailable."""
+
+        def __init__(self, uri: str = "storage/lance/tuath") -> None:
+            self.uri = uri
+
+        def __getattr__(self, name: str):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"MythologyService backend unavailable (attempted {name})",
+            )
 
 router = APIRouter()
 

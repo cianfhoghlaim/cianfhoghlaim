@@ -26,26 +26,7 @@ from .agui_curriculum_agent import (
 from .agui_curriculum_agent import (
     TranslationRequest as AGUITranslationRequest,
 )
-
-# Stage agents (4-stage plane per the 2026-08-26-mega-3a-baml-and-adk-v1
-# change). Each agent is auto-generated from the corresponding BAML
-# stage template + uses `BAMLFunctionTool` to wire the per-stage
-# extraction functions.
-from .lc_subject_agent import lc_subject_agent, LC_SUBJECT_FUNCTIONS
-from .jc_subject_agent import jc_subject_agent, JC_SUBJECT_FUNCTIONS
-from .alevel_subject_agent import alevel_subject_agent, ALEVEL_FUNCTIONS
-from .gcse_subject_agent import gcse_subject_agent, GCSE_FUNCTIONS
-
-__all__ = [
-    "lc_subject_agent",
-    "LC_SUBJECT_FUNCTIONS",
-    "jc_subject_agent",
-    "JC_SUBJECT_FUNCTIONS",
-    "alevel_subject_agent",
-    "ALEVEL_FUNCTIONS",
-    "gcse_subject_agent",
-    "GCSE_FUNCTIONS",
-]
+from .alevel_subject_agent import ALEVEL_FUNCTIONS, alevel_subject_agent
 from .callbacks import (
     citation_replacement_callback,
     classify_celtic_source,
@@ -128,6 +109,7 @@ from .enhanced_orchestrator import (
     enhance_root_agent,
     get_enhanced_orchestrator,
 )
+from .gcse_subject_agent import GCSE_FUNCTIONS, gcse_subject_agent
 from .geospatial_agent import (
     SchoolAccessAnalysis,
     SpatialAnalysis,
@@ -140,6 +122,13 @@ from .image_generation_agent import (
     image_generation_agent,
     wire_image_generation_agent,
 )
+from .jc_subject_agent import JC_SUBJECT_FUNCTIONS, jc_subject_agent
+
+# Stage agents (4-stage plane per the 2026-08-26-mega-3a-baml-and-adk-v1
+# change). Each agent is auto-generated from the corresponding BAML
+# stage template + uses `BAMLFunctionTool` to wire the per-stage
+# extraction functions.
+from .lc_subject_agent import LC_SUBJECT_FUNCTIONS, lc_subject_agent
 from .mythology_narrator_agent import mythology_narrator_agent
 from .quest_guide_agent import quest_guide_agent
 from .research_agent import (
@@ -167,6 +156,15 @@ from .translation_agent import (
 from .tuatha_root_agent import root_agent as tuatha_root_agent
 
 __all__ = [
+    # Stage agents (Mega-3a 4-stage plane)
+    "ALEVEL_FUNCTIONS",
+    "GCSE_FUNCTIONS",
+    "JC_SUBJECT_FUNCTIONS",
+    "LC_SUBJECT_FUNCTIONS",
+    "alevel_subject_agent",
+    "gcse_subject_agent",
+    "jc_subject_agent",
+    "lc_subject_agent",
     "CURRICULUM_DOMAINS",
     "CURRICULUM_FRAMEWORKS",
     "EDUCATION_LEVELS",

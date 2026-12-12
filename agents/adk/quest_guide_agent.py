@@ -11,10 +11,10 @@ Tracks learning outcomes and provides hints.
 
 import datetime
 
-from .litellm_agent import litellm_model
 from google.adk.agents import LlmAgent
 from google.adk.tools import FunctionTool
 
+from .litellm_agent import litellm_model
 from .tools.tuatha_curriculum_search import get_learning_outcomes, search_curriculum
 from .tools.tuatha_player_progress import get_player_progress, get_quest_hints
 from .tuatha_config import config
@@ -100,7 +100,7 @@ outcomes_tool = FunctionTool(func=get_learning_outcomes_for_quest)
 # Quest Guide Agent
 quest_guide_agent = LlmAgent(
     name="quest_guide_agent",
-    model=config.worker_model,
+    model=litellm_model(config.worker_model),
     description="Quest guidance with learning outcome tracking for educational quests.",
     instruction=f"""
     You are a Quest Guide for the Tuath educational MMO, helping players

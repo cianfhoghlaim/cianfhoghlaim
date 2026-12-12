@@ -20,7 +20,7 @@ from __future__ import annotations
 import logging
 import os
 
-from google.adk import Agent, Event, Workflow
+from google.adk import Event, Workflow
 from google.adk.workflow import START
 
 logger = logging.getLogger(__name__)
@@ -35,24 +35,22 @@ def load_subjects(_ctx, _node_input):
     })
 
 
-def _homework():
-    from agents.meaisinfhoghlaim.educational.students_jc.homework_tracker_agent import homework_tracker_agent
-    return homework_tracker_agent
+def _jc_subject():
+    from agents.adk.jc_subject_agent import jc_subject_agent
+
+    return jc_subject_agent
 
 
-def _cba():
-    from agents.meaisinfhoghlaim.educational.students_jc.cba_planner_agent import cba_planner_agent
-    return cba_planner_agent
+def _lc_subject():
+    from agents.adk.lc_subject_agent import lc_subject_agent
+
+    return lc_subject_agent
 
 
-def _study_plan():
-    from agents.meaisinfhoghlaim.educational.students_jc.study_plan_agent import study_plan_agent
-    return study_plan_agent
+def _curriculum():
+    from agents.adk.curriculum_agent import curriculum_agent
 
-
-def _exam_tt():
-    from agents.meaisinfhoghlaim.educational.students_jc.exam_timetable_agent import exam_timetable_agent
-    return exam_timetable_agent
+    return curriculum_agent
 
 
 def build_student_secondary_workflow() -> Workflow:
@@ -60,12 +58,21 @@ def build_student_secondary_workflow() -> Workflow:
         name="student_secondary_workflow",
         description=(
             "JC + LC + TY student workflow (Pillar 1 graph): "
-            "load_subjects (0 LLM) → homework_tracker → cba_planner → study_plan → exam_timetable."
+            "load_subjects (0 LLM) → jc_subject_agent → lc_subject_agent → curriculum_agent."
         ),
         edges=[
-            (START, load_subjects, _homework(), _cba(), _study_plan(), _exam_tt()),
+            (START, load_subjects, _jc_subject(), _lc_subject(), _curriculum()),
         ],
     )
 
 
-student_secondary_workflow = build_student_secondary_workflow()
+_workflow_cache: Workflow | None = None
+
+
+def __getattr__(name: str):
+    global _workflow_cache
+    if name == "student_secondary_workflow":
+        if _workflow_cache is None:
+            _workflow_cache = build_student_secondary_workflow()
+        return _workflow_cache
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

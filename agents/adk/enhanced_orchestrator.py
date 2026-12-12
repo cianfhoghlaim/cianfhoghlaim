@@ -408,17 +408,11 @@ class EnhancedOrchestrator:
         """Get memory service lazily."""
         if self._memory_service is None:
             try:
-                # Try Cognee first (from oideachas)
-                from ...memory.cognee_service import get_memory_service
-                self._memory_service = get_memory_service()
-                await self._memory_service.initialize()
+                from agents.memory_layer import get_memory_layer
+
+                self._memory_service = get_memory_layer()
             except ImportError:
-                try:
-                    # Fall back to LanceDB memory
-                    from ...memory import get_memory_store
-                    self._memory_service = get_memory_store()
-                except ImportError:
-                    logger.debug("Memory service not available")
+                logger.debug("Memory service not available")
         return self._memory_service
 
     async def process_with_events(

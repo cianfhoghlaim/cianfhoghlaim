@@ -10,10 +10,10 @@ Deep research on Celtic topics:
 
 import datetime
 
-from .litellm_agent import litellm_model
 from google.adk.agents import LlmAgent
 from google.adk.tools import FunctionTool
 
+from .litellm_agent import litellm_model
 from .tools.tuatha_curriculum_search import search_curriculum
 from .tools.tuatha_mythology_query import search_mythology
 from .tuatha_config import config
@@ -102,7 +102,7 @@ language_comparison = FunctionTool(func=compare_languages)
 # Research Assistant Agent
 research_assistant_agent = LlmAgent(
     name="research_assistant_agent",
-    model=config.worker_model,
+    model=litellm_model(config.worker_model),
     description="Deep research on Celtic languages, culture, and history.",
     instruction=f"""
     You are a Celtic Studies Research Assistant, providing scholarly

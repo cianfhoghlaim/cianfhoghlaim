@@ -2,8 +2,7 @@
 
 Public surface:
 
-- ``ContextEnvelope`` — the Pydantic v2 model (defined in ``context_envelope.py``;
-  ``context-envelope.py`` is a thin re-export shim)
+- ``ContextEnvelope`` — the Pydantic v2 model (defined in ``context_envelope.py``)
 - ``AgentSurface`` — Literal type enumerating active surfaces
   (``antigravity``, ``paseo``, ``adk``, ``agno``, ``ocr-router``, plus
   back-compat aliases)
@@ -21,8 +20,8 @@ from .context_envelope import (
 )
 
 __all__ = [
+    "LEGACY_SURFACE_ALIASES",
     "AgentSurface",
     "ContextEnvelope",
-    "LEGACY_SURFACE_ALIASES",
     "receive_envelope",
 ]

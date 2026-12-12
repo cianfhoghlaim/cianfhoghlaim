@@ -145,7 +145,7 @@ async def generate_study_plan(
     )
 
     try:
-        from baml_client import b as baml_client
+        from baml_client.async_client import b as baml_client
     except ImportError:
         baml_client = None
 
@@ -164,6 +164,16 @@ async def generate_study_plan(
             reason="baml_client_unavailable",
         )
 
+    resolved_trace_id, langfuse_span = _start_langfuse_span(
+        subject_slug=subject_slug,
+        lo_codes=normalised_lo_codes,
+        duration_weeks=duration_weeks,
+        dialect=resolved_dialect,
+        language=resolved_language,
+        user_id=user_id,
+        trace_id=trace_id,
+    )
+
     try:
         response = await baml_client.GenerateStudyPlanAssets(
             subject=subject_slug,
@@ -178,6 +188,7 @@ async def generate_study_plan(
             "planner.generate_study_plan: baml_client.GenerateStudyPlanAssets failed: %s",
             exc,
         )
+        _end_langfuse_span(langfuse_span, error=exc)
         return _stub_response(
             subject_slug=subject_slug,
             duration_weeks=duration_weeks,
@@ -185,7 +196,7 @@ async def generate_study_plan(
             language=resolved_language,
             normalised_lo_codes=normalised_lo_codes,
             user_id=user_id,
-            trace_id=trace_id,
+            trace_id=resolved_trace_id,
             reason=f"baml_call_failed:{type(exc).__name__}",
         )
 
@@ -194,7 +205,8 @@ async def generate_study_plan(
     serialised["dialect"] = resolved_dialect
     serialised["language"] = resolved_language
     serialised["user_id"] = user_id
-    serialised["langfuse_trace_id"] = trace_id or _resolve_langfuse_trace_id()
+    serialised["langfuse_trace_id"] = resolved_trace_id
+    _end_langfuse_span(langfuse_span, output={"weeks": len(serialised.get("weeks_plan", []))})
     return serialised
 
 
@@ -244,6 +256,76 @@ def _serialise_response(response: Any) -> dict[str, Any]:
     if isinstance(response, dict):
         return dict(response)
     return {}
+
+
+def _start_langfuse_span(
+    *,
+    subject_slug: str,
+    lo_codes: list[str],
+    duration_weeks: int,
+    dialect: str | None,
+    language: str,
+    user_id: str | None,
+    trace_id: str | None,
+) -> tuple[str, Any]:
+    """Start a real Langfuse span via `cianfhoghlaim.observability.get_langfuse_client()`.
+
+    Falls back gracefully to `LC_TRACE_ID` or a generated UUID when Langfuse
+    is unconfigured or unreachable in local dev.
+    """
+    resolved_id = trace_id or _resolve_langfuse_trace_id()
+    try:
+        from cianfhoghlaim.observability import get_langfuse_client
+
+        client = get_langfuse_client()
+        if client is None:
+            return resolved_id, None
+
+        metadata = {
+            "subject": subject_slug,
+            "lo_count": len(lo_codes),
+            "duration_weeks": duration_weeks,
+            "dialect": dialect,
+            "language": language,
+        }
+        if hasattr(client, "start_span"):
+            span = client.start_span(
+                name=_CONFIG.langfuse_trace_name,
+                input=metadata,
+            )
+            span_trace_id = getattr(span, "trace_id", None) or resolved_id
+            return str(span_trace_id), span
+        if hasattr(client, "trace"):
+            trace = client.trace(
+                id=resolved_id,
+                name=_CONFIG.langfuse_trace_name,
+                user_id=user_id,
+                metadata=metadata,
+            )
+            return str(getattr(trace, "id", None) or resolved_id), trace
+    except Exception:
+        logger.debug("planner: Langfuse span creation skipped (unavailable)", exc_info=True)
+    return resolved_id, None
+
+
+def _end_langfuse_span(
+    span: Any,
+    *,
+    output: dict[str, Any] | None = None,
+    error: Exception | None = None,
+) -> None:
+    """Close a Langfuse span/trace safely if one was opened."""
+    if span is None:
+        return
+    try:
+        if error is not None and hasattr(span, "update"):
+            span.update(level="ERROR", status_message=str(error))
+        elif output is not None and hasattr(span, "update"):
+            span.update(output=output)
+        if hasattr(span, "end"):
+            span.end()
+    except Exception:
+        logger.debug("planner: Langfuse span close failed", exc_info=True)
 
 
 def _resolve_langfuse_trace_id() -> str:

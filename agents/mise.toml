@@ -21,4 +21,4 @@ run = 'cd "{{config_root}}/.." && bash scripts/reproducers/agents-fleet-reproduc
 [tasks."ml:agents:upgrade"]
 description = "ML agents upgrade — bump a package in the root pyproject.toml via uv add --directory .. and run smoke tests"
 usage = 'arg "<pkg>" help="Package name to upgrade (e.g. google-adk, agno, pipecat-ai)"'
-run = 'uv add --directory "{{config_root}}/.." "{{arg(pkg)}}@latest" && uv sync --directory "{{config_root}}/.." && mise run ml:agents:smoke'
+run = 'uv add --directory "{{config_root}}/.." "${usage_pkg}@latest" && uv sync --directory "{{config_root}}/.." && mise run ml:agents:smoke'

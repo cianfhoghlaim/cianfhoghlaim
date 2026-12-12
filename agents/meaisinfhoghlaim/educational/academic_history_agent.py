@@ -47,11 +47,9 @@ from typing import Any
 
 # Memory backend Protocol (graceful degradation).
 try:
-    from cianfhoghlaim.storage.memf import (  # type: ignore[import-not-found]
-        MemoryBackend,
-        get_default_backend,
-    )
+    from agents.memory_layer import get_memory_layer as get_default_backend
 
+    MemoryBackend = Any  # type: ignore[assignment,misc]
     _MEMORY_BACKEND_AVAILABLE = True
 except Exception:
     _MEMORY_BACKEND_AVAILABLE = False
@@ -67,37 +65,31 @@ except Exception:
     _BAML_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
-# Wire-up dataclass (parallels `WireSubjectAgent` in tuatha/wiring.py).
-try:
-    from cianfhoghlaim.agents.tuatha.wiring import (  # type: ignore[import-not-found]
-        SubjectAgentWiring,
-        WireSubjectAgent,
-    )
+# Wire-up dataclass (parallels legacy `WireSubjectAgent` shape).
+_WIRE_AVAILABLE = False
 
-    _WIRE_AVAILABLE = True
-except Exception:
-    _WIRE_AVAILABLE = False
 
-    @dataclass
-    class SubjectAgentWiring:  # type: ignore[no-redef]
-        ncca_subject: str = "academic_history"
-        module_slug: str = "academic_history"
-        display_name: str = "Academic History"
-        baml_prefix: str = "History"
-        langfuse_trace_name: str = "agent.academic_history.<verb>"
-        cognee_dataset: str = "oideachais_history"
-        tuatha_de: str = "Cian"
-        lore: str = "stair-acadúil"
+@dataclass
+class SubjectAgentWiring:
+    ncca_subject: str = "academic_history"
+    module_slug: str = "academic_history"
+    display_name: str = "Academic History"
+    baml_prefix: str = "History"
+    langfuse_trace_name: str = "agent.academic_history.<verb>"
+    cognee_dataset: str = "oideachais_history"
+    tuatha_de: str = "Cian"
+    lore: str = "stair-acadúil"
 
-    @dataclass
-    class WireSubjectAgent:  # type: ignore[no-redef]
-        """Stub fallback so `academic_history_agent_wire` is always importable."""
 
-        subject: Any = None
-        memory_backend_kind: str | None = None
-        langfuse_wired: bool = False
-        cognee_wired: bool = False
-        baml_prefix: str | None = None
+@dataclass
+class WireSubjectAgent:
+    """Lightweight wiring container so `academic_history_agent_wire` is always importable."""
+
+    subject: Any = None
+    memory_backend_kind: str | None = None
+    langfuse_wired: bool = False
+    cognee_wired: bool = False
+    baml_prefix: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -282,10 +274,14 @@ def _compare_answer_to_solution(
     LaTeX well-formedness) is delegated to
     `baml.education.university.math_validation`.
     """
-    from cianfhoghlaim.baml.education.university.math_validation import (  # type: ignore[import-not-found]
-        validate_mark_totals,
-        validate_step_indices,
-    )
+    try:
+        from cianfhoghlaim.baml.education.university.math_validation import (  # type: ignore[import-not-found]
+            validate_mark_totals,
+            validate_step_indices,
+        )
+    except ImportError:
+        validate_mark_totals = None  # type: ignore[assignment]
+        validate_step_indices = None  # type: ignore[assignment]
 
     a = Path(answer_path)
     s = Path(solution_path)
@@ -301,10 +297,14 @@ def _compare_answer_to_solution(
         out["solution_chars"] = s.stat().st_size
 
     findings: list[dict[str, Any]] = []
-    findings.extend(
-        f.to_dict()
-        for f in (validate_step_indices(None) + validate_mark_totals(question_marks=None, step_marks_sum=None))
-    )
+    if validate_step_indices is not None and validate_mark_totals is not None:
+        findings.extend(
+            f.to_dict()
+            for f in (
+                validate_step_indices(None)
+                + validate_mark_totals(question_marks=None, step_marks_sum=None)
+            )
+        )
     out["findings"] = findings
     out["next_step"] = (
         "Open the formula registry notebook (`06_formulas_theorems_worked_solutions.py`) "

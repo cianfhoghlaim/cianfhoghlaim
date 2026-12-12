@@ -24,13 +24,13 @@ services:
     command:
       - adk
       - ${ADK_SERVER_SUBCOMMAND:-web}
-      - ${ADK_AGENTS_DIR:-/app/agents/adk}
+      - ${ADK_AGENTS_DIR:-/app/agents/adk/apps}
       - --host
       - "0.0.0.0"
       - --port
       - "8020"
     environment:
-      ADK_AGENTS_DIR: ${ADK_AGENTS_DIR:-/app/agents/adk}
+      ADK_AGENTS_DIR: ${ADK_AGENTS_DIR:-/app/agents/adk/apps}
       MODEL_PROFILE: ${MODEL_PROFILE:-hackathon}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-flash}
       GOOGLE_GENAI_USE_VERTEXAI: ${GOOGLE_GENAI_USE_VERTEXAI:-false}

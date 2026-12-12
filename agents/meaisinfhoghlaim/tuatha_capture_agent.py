@@ -13,13 +13,12 @@ the key `"tuatha_capture_agent"`.
 from __future__ import annotations
 
 import os
-import pathlib
 
 import structlog
 from google.adk.agents import LlmAgent
 
-from meaisinfhoghlaim.models import model_for, filter_models
-from meaisinfhoghlaim.agents.adk.litellm_agent import litellm_model
+from agents.adk.litellm_agent import litellm_model
+from meaisinfhoghlaim.models import model_for
 
 log = structlog.get_logger("tuatha_capture_agent")
 
@@ -104,7 +103,7 @@ Assessment MMO pipeline. When TUATHA_HERMES_ENABLED=true (Phase 2), you
 drive the screen via the Swift capture daemon while it records frames.
 
 Phase 1 (current): the user plays manually; you return
-{"status": "phase_1"} on any capture request.
+{{"status": "phase_1"}} on any capture request.
 
 Phase 2: you call tuatha_capture_start / stop / mark_event to drive the
 capture loop. Always emit a mark_event before interacting with a game

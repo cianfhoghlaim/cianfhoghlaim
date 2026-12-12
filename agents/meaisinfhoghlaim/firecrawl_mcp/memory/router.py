@@ -75,13 +75,13 @@ def _detect_intent(query: str) -> str:
 
 
 def _embed_query(query: str) -> list[float]:
-    """Embed a query using the shared BGE-M3 embedder (1024-d)."""
+    """Embed a query using the shared EmbeddingGemma-2 / CocoIndex lifespan embedder."""
     try:
-        from cianfhoghlaim.cocoindex._lifespan import embed as lifespan_embed
+        from cocoindex_flows._shared._lifespan import embed as lifespan_embed
 
         return lifespan_embed(query)
-    except ImportError:  # pragma: no cover
-        return [0.0] * 1024
+    except (ImportError, AttributeError):  # pragma: no cover
+        return [0.0] * 768
 
 
 class MemoryRouter:
@@ -185,4 +185,4 @@ class MemoryRouter:
         ]
 
 
-__all__ = ["MemoryRouter", "MemoryRouterResult", "_embed_query", "_detect_intent"]
+__all__ = ["MemoryRouter", "MemoryRouterResult", "_detect_intent", "_embed_query"]

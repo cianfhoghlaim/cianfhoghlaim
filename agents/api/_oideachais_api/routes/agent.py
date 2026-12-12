@@ -134,7 +134,7 @@ def clear_session(session_id: str) -> bool:
 def get_education_team():
     """Lazy-load the education team to avoid circular imports."""
     try:
-        from ...agents.agno.education_team import EducationResponse, education_team
+        from agents.agno.education_team import EducationResponse, education_team
         return education_team, EducationResponse
     except ImportError as e:
         logger.warning(f"Failed to import education_team: {e}")
@@ -430,11 +430,44 @@ async def agent_health() -> dict[str, Any]:
 # =============================================================================
 
 
-from api.middleware.agui import (
-    AgentEvent,
-    AGUIStreamingAgent,
-    encode_sse_event,
-)
+try:
+    from api.middleware.agui import (  # type: ignore[import-not-found]
+        AgentEvent,
+        AGUIMessage,
+        AGUIRequest,
+        AGUIStreamingAgent,
+        encode_sse_event,
+    )
+except ImportError:
+    AgentEvent = dict[str, Any]  # type: ignore[misc,assignment]
+
+    class AGUIMessage(BaseModel):  # type: ignore[no-redef]
+        role: str = "user"
+        content: str = ""
+
+    class AGUIRequest(BaseModel):  # type: ignore[no-redef]
+        thread_id: str | None = None
+        run_id: str | None = None
+        messages: list[Any] = Field(default_factory=list)
+        state: dict[str, Any] | None = None
+        tools: list[Any] | None = None
+        language: str = "en"
+
+    def encode_sse_event(event: Any) -> str:  # type: ignore[misc]
+        payload = event.model_dump() if hasattr(event, "model_dump") else event
+        return f"data: {json.dumps(payload, default=str)}\n\n"
+
+    class AGUIStreamingAgent:  # type: ignore[no-redef]
+        def __init__(self, agent_callable: Any, **_kwargs: Any) -> None:
+            self._callable = agent_callable
+
+        async def run(self, request: AGUIRequest) -> AsyncGenerator[Any]:
+            last_msg = ""
+            if request.messages:
+                m = request.messages[-1]
+                last_msg = m.content if hasattr(m, "content") else str(m)
+            async for event in self._callable(last_msg, {"language": request.language}):
+                yield event
 
 
 async def curriculum_agent_agui(
@@ -685,7 +718,7 @@ async def agui_stream_endpoint(request: Request) -> StreamingResponse:
     Receives messages and streams AG-UI events back via SSE.
     Supports all 17 AG-UI event types for full protocol compliance.
     """
-    from api.middleware.agui import AGUIMessage, AGUIRequest
+    # Uses AGUIMessage / AGUIRequest imported (or stubbed) above.
 
     try:
         body = await request.json()

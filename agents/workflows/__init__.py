@@ -19,24 +19,27 @@ Licence: BUSL-1.1 Cianfhoghlaim edition (per LICENSE.md).
 """
 from __future__ import annotations
 
+import importlib
+from typing import Any
 
-from .teacher_daily_workflow import teacher_daily_workflow
-from .student_secondary_workflow import student_secondary_workflow
-from .tertiary_personal_workflow import tertiary_personal_workflow
-from .aistear_deep_research import aistear_deep_research
-from .primary_deep_research import primary_deep_research
-from .jc_deep_research import jc_deep_research
-from .sc_deep_research import sc_deep_research
-from .tertiary_deep_research import tertiary_deep_research
+_LAZY_WORKFLOWS: dict[str, tuple[str, str]] = {
+    "teacher_daily_workflow": (".teacher_daily_workflow", "teacher_daily_workflow"),
+    "student_secondary_workflow": (".student_secondary_workflow", "student_secondary_workflow"),
+    "tertiary_personal_workflow": (".tertiary_personal_workflow", "tertiary_personal_workflow"),
+    "aistear_deep_research": (".aistear_deep_research", "aistear_deep_research"),
+    "primary_deep_research": (".primary_deep_research", "primary_deep_research"),
+    "jc_deep_research": (".jc_deep_research", "jc_deep_research"),
+    "sc_deep_research": (".sc_deep_research", "sc_deep_research"),
+    "tertiary_deep_research": (".tertiary_deep_research", "tertiary_deep_research"),
+}
 
 
-__all__ = [
-    "teacher_daily_workflow",
-    "student_secondary_workflow",
-    "tertiary_personal_workflow",
-    "aistear_deep_research",
-    "primary_deep_research",
-    "jc_deep_research",
-    "sc_deep_research",
-    "tertiary_deep_research",
-]
+def __getattr__(name: str) -> Any:
+    if name in _LAZY_WORKFLOWS:
+        mod_path, attr = _LAZY_WORKFLOWS[name]
+        mod = importlib.import_module(mod_path, __name__)
+        return getattr(mod, attr)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = list(_LAZY_WORKFLOWS)

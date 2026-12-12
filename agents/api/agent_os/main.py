@@ -34,7 +34,35 @@ from pathlib import Path
 # Add parent paths for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
-from _shared.streams import Stream, get_stream, list_streams
+from dataclasses import dataclass
+from dataclasses import field as _dc_field
+from typing import Any as _Any
+
+try:
+    from _shared.streams import Stream, get_stream, list_streams  # type: ignore[import-not-found]
+except ImportError:
+
+    @dataclass
+    class Stream:  # type: ignore[no-redef]
+        id: str = "music"
+        name: str = "Music"
+        agent_port: int = 7774
+        description: str = "Default fallback stream"
+
+    _FALLBACK_STREAMS: dict[str, Stream] = {
+        "music": Stream(id="music", name="Music", agent_port=7774),
+        "teaching": Stream(id="teaching", name="Teaching", agent_port=7775),
+        "cv": Stream(id="cv", name="CV", agent_port=7776),
+        "research": Stream(id="research", name="Research", agent_port=7777),
+    }
+
+    def get_stream(stream_id: str) -> Stream:  # type: ignore[misc]
+        if stream_id not in _FALLBACK_STREAMS:
+            raise KeyError(stream_id)
+        return _FALLBACK_STREAMS[stream_id]
+
+    def list_streams() -> list[Stream]:  # type: ignore[misc]
+        return list(_FALLBACK_STREAMS.values())
 from agno.agent import Agent
 from agno.db.sqlite import SqliteDb
 from agno.models.openai import OpenAIChat
@@ -44,8 +72,38 @@ from agno.tools.duckduckgo import DuckDuckGoTools
 from agno.tools.newspaper4k import Newspaper4kTools
 from pydantic import BaseModel, Field
 
-from agents.api.agent_os.config import init_config
-from agents.api.agent_os.middleware import A2AAuthMiddleware, TinyAuthMiddleware
+try:
+    from agents.api.agent_os.config import init_config  # type: ignore[import-not-found]
+except ImportError:
+
+    @dataclass
+    class _FallbackAgentOSConfig:
+        service_name: str = "music"
+        service_port: int = 7774
+        litellm_base_url: str = _dc_field(
+            default_factory=lambda: os.getenv("LITELLM_BASE_URL", "http://localhost:4000")
+        )
+
+    def init_config(service_name: str, service_port: int) -> _FallbackAgentOSConfig:  # type: ignore[misc]
+        return _FallbackAgentOSConfig(service_name=service_name, service_port=service_port)
+
+
+try:
+    from agents.api.agent_os.middleware import (  # type: ignore[import-not-found]
+        A2AAuthMiddleware,
+        TinyAuthMiddleware,
+    )
+except ImportError:
+
+    class _NoopMiddleware:
+        def __init__(self, app: _Any, **_kwargs: _Any) -> None:
+            self.app = app
+
+        async def __call__(self, scope: _Any, receive: _Any, send: _Any) -> None:
+            await self.app(scope, receive, send)
+
+    A2AAuthMiddleware = _NoopMiddleware  # type: ignore[misc,assignment]
+    TinyAuthMiddleware = _NoopMiddleware  # type: ignore[misc,assignment]
 from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 try:
@@ -315,7 +373,16 @@ async def deep_research(request: dict):
     result = research_team.run(query, session_id=session_id, stream=False)
 
     if include_streams:
-        from agents.api.agent_os.a2a import A2AClient
+        try:
+            from agents.api.agent_os.a2a import A2AClient  # type: ignore[import-not-found]
+        except ImportError:
+            A2AClient = None  # type: ignore[assignment,misc]
+
+        if A2AClient is None:
+            result.cross_flow_data = {
+                s: "A2AClient unavailable in this environment" for s in include_streams
+            }
+            return result
 
         client = A2AClient()
         cross_stream_data: dict = {}

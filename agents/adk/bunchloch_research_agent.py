@@ -23,6 +23,7 @@ from google.adk.tools import FunctionTool
 from pydantic import BaseModel, Field
 
 from .config import config
+from .litellm_agent import litellm_model
 
 # =============================================================================
 # Response Models
@@ -339,7 +340,7 @@ learning_path_tool = FunctionTool(func=get_learning_path)
 
 hunter_agent = LlmAgent(
     name="bunchloch_hunter",
-    model=config.worker_model,
+    model=litellm_model(config.worker_model),
     description="Discovers relevant sources from bunchloch academic collection.",
     instruction=f"""
     You are the Hunter agent specialized in finding relevant research sources
@@ -380,7 +381,7 @@ hunter_agent = LlmAgent(
 
 gatherer_agent = LlmAgent(
     name="bunchloch_gatherer",
-    model=config.worker_model,
+    model=litellm_model(config.worker_model),
     description="Extracts structured information and learning paths.",
     instruction=f"""
     You are the Gatherer agent specialized in extracting and organizing
@@ -416,7 +417,7 @@ gatherer_agent = LlmAgent(
 
 analyst_agent = LlmAgent(
     name="bunchloch_analyst",
-    model=config.coordinator_model,  # Use stronger model for synthesis
+    model=litellm_model(config.coordinator_model),  # Use stronger model for synthesis
     description="Synthesizes findings into comprehensive research reports.",
     instruction=f"""
     You are the Analyst agent specialized in synthesizing research findings

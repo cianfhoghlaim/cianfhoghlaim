@@ -26,14 +26,21 @@ from pydantic import BaseModel, Field
 
 from ..ag_ui_protocol import (
     AGUIEventEmitter,
-    GameProgressState,
+)
+from ..ag_ui_protocol import (
+    DagsterProgressState as GameProgressState,
 )
 from .auth import get_session_from_header
 from .payments import check_payment_or_free, create_402_response
 
 # Import orchestrator for actual LLM-powered responses
 try:
-    from ...agents.orchestrator import TuathAgentOrchestrator, get_orchestrator
+    from agents.adk.enhanced_orchestrator import (
+        EnhancedOrchestrator as TuathAgentOrchestrator,
+    )
+    from agents.adk.enhanced_orchestrator import (
+        get_enhanced_orchestrator as get_orchestrator,
+    )
 
     ORCHESTRATOR_AVAILABLE = True
 except ImportError:

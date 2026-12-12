@@ -61,12 +61,16 @@ ROUTING_KEYWORDS: dict[str, list[str]] = {
     ],
     "agui_curriculum_agent": ["ag-ui", "streaming", "copilot", "react"],
     "mcp_curriculum_agent": ["mcp", "model context protocol", "tool"],
-    # T4 (2026-07-09) — the 8 NCCA subject agents from
-    # `cianfhoghlaim/agents/tuatha/<slug>_agent.py`. The full keyword
-    # bucket is appended by `CelticAgentOpsComponent._append_routing_keywords`
-    # at scaffold time; this seed contains only the cross-subject
-    # canonical name(s) so the root_agent can route to the right
-    # specialist before scaffold runs.
+    "image_generation_agent": [
+        "generate image", "diagram", "illustration", "sprite", "flux", "fibo",
+    ],
+    "media_descriptor_agent": [
+        "media descriptor", "media intel", "comparative study", "hades",
+        "wheel of time", "avatar", "x-men", "design pattern",
+    ],
+    # Leaving Certificate subject specialist buckets (routed via
+    # `agents/adk/subjects/lc/` and `lc_subject_agent`). The full keyword
+    # bucket is extended at scaffold time by `CelticAgentOpsComponent`.
     "gael_agent": ["gaeilge", "irish", "gaelic"],
     "math_agent": ["mathematics", "maths", "lc maths"],
     "appm_agent": ["applied mathematics", "applied maths"],

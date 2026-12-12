@@ -14,6 +14,7 @@ import datetime
 from google.adk.agents import LlmAgent
 from google.adk.tools import FunctionTool
 
+from .litellm_agent import litellm_model
 from .tools.tuatha_curriculum_search import get_learning_outcomes, search_curriculum
 from .tools.tuatha_translation import get_vocabulary, translate_text
 from .tuatha_config import config
@@ -107,7 +108,7 @@ outcomes_tool = FunctionTool(func=get_learning_outcomes_tool)
 # Celtic Tutor Agent
 celtic_tutor_agent = LlmAgent(
     name="celtic_tutor_agent",
-    model=config.worker_model,
+    model=litellm_model(config.worker_model),
     description="Language learning tutor for Irish, Scottish Gaelic, and Welsh.",
     instruction=f"""
     You are a Celtic Language Tutor specializing in teaching:

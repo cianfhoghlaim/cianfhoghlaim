@@ -28,7 +28,7 @@ import os
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum, StrEnum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -636,6 +636,78 @@ class MCPCurriculumAgent:
             "query": query,
             "nation": nation,
         }
+
+
+# =============================================================================
+# Native ADK 2.16 MCPToolset Integration
+# =============================================================================
+
+try:
+    from google.adk.tools.mcp_tool import (
+        MCPToolset,
+        StreamableHTTPConnectionParams,
+    )
+
+    _HAS_MCP_TOOLSET = True
+except ImportError:
+    _HAS_MCP_TOOLSET = False
+    MCPToolset = None  # type: ignore[assignment,misc]
+    StreamableHTTPConnectionParams = None  # type: ignore[assignment,misc]
+
+
+def build_mcp_toolsets(
+    server_urls: list[str] | None = None,
+) -> list[Any]:
+    """Build native ADK 2.16 ``MCPToolset`` instances for configured MCP endpoints.
+
+    Reads ``MCP_CURRICULUM_SERVERS`` (comma-separated HTTP/StreamableHTTP URLs)
+    when ``server_urls`` is omitted. Falls back gracefully to an empty list when
+    ``google.adk.tools.mcp_tool.MCPToolset`` is unavailable or no MCP server is
+    configured/reachable.
+    """
+    if not _HAS_MCP_TOOLSET or MCPToolset is None or StreamableHTTPConnectionParams is None:
+        return []
+
+    if server_urls is None:
+        raw = os.getenv("MCP_CURRICULUM_SERVERS", "").strip()
+        server_urls = [u.strip() for u in raw.split(",") if u.strip()]
+
+    toolsets: list[Any] = []
+    for url in server_urls:
+        try:
+            toolsets.append(
+                MCPToolset(
+                    connection_params=StreamableHTTPConnectionParams(url=url),
+                )
+            )
+        except Exception as exc:
+            logger.warning("mcp_curriculum_agent: skipping unreachable MCP server %s (%s)", url, exc)
+    return toolsets
+
+
+def build_mcp_curriculum_adk_agent(
+    server_urls: list[str] | None = None,
+) -> Any:
+    """Create a LiteLlm-backed ADK LlmAgent wired with native ``MCPToolset``."""
+    from .litellm_agent import make_litellm_agent
+
+    toolsets = build_mcp_toolsets(server_urls=server_urls)
+    return make_litellm_agent(
+        name="mcp_curriculum_agent",
+        description=(
+            "MCP-bridged British Isles curriculum research agent wired via "
+            "google.adk.tools.mcp_tool.MCPToolset."
+        ),
+        model_alias=None,
+        temperature=0.3,
+        max_output_tokens=8192,
+        instruction=(
+            "You are the MCP Curriculum Research Agent for Cianfhoghlaim. "
+            "Use attached MCP tools (Cognee, Firecrawl, MotherDuck, LanceDB) "
+            "to research and compare Irish and British Isles curricula."
+        ),
+        tools=toolsets,
+    )
 
 
 # =============================================================================

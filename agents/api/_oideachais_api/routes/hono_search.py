@@ -92,17 +92,28 @@ def _parse_filter_string(s: str) -> dict[str, list[Any]]:
         return out
 
 
+def _load_semantic_search_module() -> Any:
+    """Resolve the optional semantic_search backend, returning None if unavailable."""
+    try:
+        from cianfhoghlaim.storage.cognify.rules import (  # type: ignore[import-not-found]
+            semantic_search as mod,
+        )
+
+        return mod
+    except ImportError:
+        return None
+
+
 def _filters_dict_to_envelope(
     filters_dict: dict[str, list[Any]],
 ) -> Any:
     """Map a JSON-style filter dict to a `SearchFilter` dataclass."""
     if not FASTAPI_AVAILABLE:
         return None
-    from cianfhoghlaim.storage.cognify.rules.semantic_search import (  # type: ignore[import-not-found]
-        SearchFilter,
-    )
-
-    return SearchFilter(
+    mod = _load_semantic_search_module()
+    if mod is None:
+        return filters_dict
+    return mod.SearchFilter(
         corpora=tuple(filters_dict.get("corpora", [])),
         subjects=tuple(filters_dict.get("subjects", [])),
         levels=tuple(filters_dict.get("levels", [])),
@@ -140,11 +151,15 @@ if router is not None:
         ),
     ) -> SemanticSearchResponse:
         """`GET /search/semantic?q=irish+gaelic` — returns top-10 results."""
-        from cianfhoghlaim.storage.cognify.rules.semantic_search import (  # type: ignore[import-not-found]
-            SearchResult as _SR,
-            semantic_search as _do_search,
-            ingest_search_telemetry,
-        )
+        mod = _load_semantic_search_module()
+        if mod is None:
+            raise HTTPException(  # type: ignore[misc]
+                status_code=503,
+                detail="semantic_search backend is not installed in this environment",
+            )
+        _SR = mod.SearchResult
+        _do_search = mod.semantic_search
+        ingest_search_telemetry = mod.ingest_search_telemetry
 
         if not q.strip():
             raise HTTPException(status_code=400, detail="query parameter `q` is required")  # type: ignore[misc]
@@ -160,7 +175,7 @@ if router is not None:
                 window_size=window_size,
                 version=version,
             )
-        except Exception as e:  # noqa: BLE001 — degrade gracefully
+        except Exception as e:
             logger.error("api_search_failed", err=str(e), q=q)
             raise HTTPException(status_code=500, detail=str(e))  # type: ignore[misc]
 
@@ -193,11 +208,14 @@ if router is not None:
         body: SemanticSearchRequest,
     ) -> SemanticSearchResponse:
         """`POST /search/semantic` — JSON body variant of the same search."""
-        from cianfhoghlaim.storage.cognify.rules.semantic_search import (  # type: ignore[import-not-found]
-            SearchFilter as _SF,
-            semantic_search as _do_search,
-            ingest_search_telemetry,
-        )
+        mod = _load_semantic_search_module()
+        if mod is None:
+            raise HTTPException(  # type: ignore[misc]
+                status_code=503,
+                detail="semantic_search backend is not installed in this environment",
+            )
+        _SF = mod.SearchFilter
+        _do_search = mod.semantic_search
 
         envelope = _SF(
             corpora=tuple(body.filters.get("corpora", [])),
@@ -240,8 +258,8 @@ if router is not None:
 
 
 __all__ = [
-    "router",
-    "SemanticSearchResponse",
-    "SemanticSearchRequest",
     "FASTAPI_AVAILABLE",
+    "SemanticSearchRequest",
+    "SemanticSearchResponse",
+    "router",
 ]

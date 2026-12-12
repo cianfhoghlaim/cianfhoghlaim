@@ -20,8 +20,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from ..litellm_agent import litellm_model
-from .base import SubjectAgentBase
+from ..base import SubjectAgentBase
 
 logger = logging.getLogger(__name__)
 
@@ -69,7 +68,9 @@ mathematics_agent = SubjectAgentBase(
 # The per-subject action handlers (the 13 actions)
 async def get_syllabus_topics(parameters: dict[str, Any]) -> dict[str, Any]:
     """Get the Ireland LC Mathematics syllabus topics + learning outcomes."""
-    from dlt_sources.british_isles.republic_of_ireland.education.curriculum import get_syllabus_topics
+    from dlt_sources.british_isles.republic_of_ireland.education.curriculum import (
+        get_syllabus_topics,
+    )
     return await get_syllabus_topics(
         subject="mathematics",
         level=parameters.get("level"),
@@ -79,7 +80,9 @@ async def get_syllabus_topics(parameters: dict[str, Any]) -> dict[str, Any]:
 
 async def get_exam_papers(parameters: dict[str, Any]) -> dict[str, Any]:
     """Get the Ireland LC Mathematics exam papers."""
-    from dlt_sources.british_isles.republic_of_ireland.education.examinations_papers import get_exam_papers
+    from dlt_sources.british_isles.republic_of_ireland.education.examinations_papers import (
+        get_exam_papers,
+    )
     return await get_exam_papers(
         subject="mathematics",
         year=parameters["year"],
@@ -89,7 +92,9 @@ async def get_exam_papers(parameters: dict[str, Any]) -> dict[str, Any]:
 
 async def get_marking_schemes(parameters: dict[str, Any]) -> dict[str, Any]:
     """Get the Ireland LC Mathematics marking schemes."""
-    from dlt_sources.british_isles.republic_of_ireland.education.examinations_marking_schemes import get_marking_schemes
+    from dlt_sources.british_isles.republic_of_ireland.education.examinations_marking_schemes import (
+        get_marking_schemes,
+    )
     return await get_marking_schemes(
         subject="mathematics",
         year=parameters["year"],
@@ -201,7 +206,7 @@ async def extract_learning_outcome(parameters: dict[str, Any]) -> dict[str, Any]
 
 async def init_mathematics_agent() -> None:
     """Wire the Mathematics agent through the canonical 5-layer observability stack."""
-    from .wiring import wire_agent
+    from agents.wiring import wire_agent
     global _wire
     _wire = wire_agent(mathematics_agent)
 
@@ -211,19 +216,19 @@ _wire = None
 
 
 __all__ = [
-    "mathematics_agent",
     "MATHEMATICS_ACTIONS",
-    "get_syllabus_topics",
-    "get_exam_papers",
-    "get_marking_schemes",
-    "get_topic_detail",
-    "get_cross_jurisdictional_equivalences",
-    "semantic_search",
-    "extract_syllabus_from_pdf",
-    "save_annotation",
-    "track_progress",
-    "get_study_plan",
     "compare_curricula",
-    "get_glossary_term",
     "extract_learning_outcome",
+    "extract_syllabus_from_pdf",
+    "get_cross_jurisdictional_equivalences",
+    "get_exam_papers",
+    "get_glossary_term",
+    "get_marking_schemes",
+    "get_study_plan",
+    "get_syllabus_topics",
+    "get_topic_detail",
+    "mathematics_agent",
+    "save_annotation",
+    "semantic_search",
+    "track_progress",
 ]

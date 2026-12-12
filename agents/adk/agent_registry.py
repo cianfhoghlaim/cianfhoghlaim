@@ -20,6 +20,7 @@ Usage:
 """
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from typing import NamedTuple
 
 
@@ -43,22 +44,19 @@ def _try_import(name: str, module_path: str, attr: str) -> object | None:
 
 
 def _build_registry() -> dict[str, AgentWiring]:
-    """Build the canonical 15-agent registry (4 stage + 11 baseline).
+    """Build the canonical ADK agent registry (4 stage + 13 baseline).
 
-    The 4 stage agents are the canonical Mega-3a output. The 11 baseline
-    agents are the original agents.adk/*.py that have consistent
-    `<name> = LlmAgent(...)` export patterns.
-
-    `image_generation_agent` is excluded (the original file has known
-    import issues with `agents.adk.image_generation_tools`; it lands
-    in a separate follow-up).
+    The 4 stage agents are the canonical Mega-3a output. The baseline
+    agents are the agents.adk/*.py modules with consistent
+    `<name> = LlmAgent(...)` export patterns (including
+    `image_generation_agent`).
     """
-    from .lc_subject_agent import lc_subject_agent, LC_SUBJECT_TOOLS
-    from .jc_subject_agent import jc_subject_agent, JC_SUBJECT_TOOLS
-    from .alevel_subject_agent import alevel_subject_agent, ALEVEL_FUNCTIONS
-    from .gcse_subject_agent import gcse_subject_agent, GCSE_FUNCTIONS
-
     from agents.integrations.baml_function_tool import BAMLFunctionTool
+
+    from .alevel_subject_agent import ALEVEL_FUNCTIONS, alevel_subject_agent
+    from .gcse_subject_agent import GCSE_FUNCTIONS, gcse_subject_agent
+    from .jc_subject_agent import JC_SUBJECT_TOOLS, jc_subject_agent
+    from .lc_subject_agent import LC_SUBJECT_TOOLS, lc_subject_agent
 
     registry: dict[str, AgentWiring] = {
         # === 4 stage agents (per the 4-stage plane architecture) ===
@@ -132,6 +130,12 @@ def _build_registry() -> dict[str, AgentWiring]:
             "LSOA / Data Zone spatial analysis.",
         ),
         (
+            "image_generation_agent",
+            "agents.adk.image_generation_agent",
+            "image_generation_agent",
+            "2D educational diagrams and asset generation via MODEL_REGISTRY image_gen models.",
+        ),
+        (
             "mythology_narrator_agent",
             "agents.adk.mythology_narrator_agent",
             "mythology_narrator_agent",
@@ -183,10 +187,37 @@ def _build_registry() -> dict[str, AgentWiring]:
     return registry
 
 
-AGENT_REGISTRY: dict[str, AgentWiring] = _build_registry()
+class _LazyAgentRegistry(Mapping[str, AgentWiring]):
+    """Lazy mapping wrapper that builds the ADK agent registry on first access."""
+
+    def __init__(self) -> None:
+        self._cache: dict[str, AgentWiring] | None = None
+
+    def _ensure(self) -> dict[str, AgentWiring]:
+        if self._cache is None:
+            self._cache = _build_registry()
+        return self._cache
+
+    def __getitem__(self, key: str) -> AgentWiring:
+        return self._ensure()[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._ensure())
+
+    def __len__(self) -> int:
+        return len(self._ensure())
+
+
+AGENT_REGISTRY: Mapping[str, AgentWiring] = _LazyAgentRegistry()
+
+
+def get_agent_registry() -> dict[str, AgentWiring]:
+    """Return the materialized ADK agent registry dict."""
+    return dict(AGENT_REGISTRY)
 
 
 __all__ = [
-    "AgentWiring",
     "AGENT_REGISTRY",
+    "AgentWiring",
+    "get_agent_registry",
 ]

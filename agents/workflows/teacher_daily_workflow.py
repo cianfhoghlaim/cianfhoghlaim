@@ -25,7 +25,7 @@ import logging
 import os
 from datetime import UTC, datetime
 
-from google.adk import Agent, Event, Workflow
+from google.adk import Event, Workflow
 from google.adk.workflow import START
 
 logger = logging.getLogger(__name__)
@@ -36,7 +36,7 @@ def _plan_today_inputs() -> dict:
 
     Zero LLM calls. Returns the bundled inputs that the agent nodes consume.
     """
-    now = datetime.now(UTC())
+    now = datetime.now(UTC)
     return {
         "day_iso": now.date().isoformat(),
         "term": "autumn_2026",
@@ -53,20 +53,23 @@ def plan_today(_ctx, _node_input):
     return Event(output=payload)
 
 
-# Agent nodes — imported lazily (the same pattern as the root orchestrators).
-def _lesson_planner():
-    from agents.meaisinfhoghlaim.educational.teachers.lesson_planner_agent import lesson_planner_agent
-    return lesson_planner_agent
+# Agent nodes — imported lazily from live ADK stage/subject agents.
+def _curriculum():
+    from agents.adk.curriculum_agent import curriculum_agent
+
+    return curriculum_agent
 
 
-def _assessment_scorer():
-    from agents.meaisinfhoghlaim.educational.teachers.assessment_scorer_agent import assessment_scorer_agent
-    return assessment_scorer_agent
+def _lc_subject():
+    from agents.adk.lc_subject_agent import lc_subject_agent
+
+    return lc_subject_agent
 
 
-def _sen_pastoral():
-    from agents.meaisinfhoghlaim.educational.teachers.sen_pastoral_care_agent import sen_pastoral_care_agent
-    return sen_pastoral_care_agent
+def _education_research():
+    from agents.adk.education_research_agent import education_research_agent
+
+    return education_research_agent
 
 
 def build_teacher_daily_workflow() -> Workflow:
@@ -75,12 +78,21 @@ def build_teacher_daily_workflow() -> Workflow:
         name="teacher_daily_workflow",
         description=(
             "K-12 teacher daily workflow (Pillar 1 graph): "
-            "plan_today (0 LLM) → lesson_planner (agent) → assessment_scorer (agent) → sen_pastoral (agent)."
+            "plan_today (0 LLM) → curriculum_agent → lc_subject_agent → education_research_agent."
         ),
         edges=[
-            (START, plan_today, _lesson_planner(), _assessment_scorer(), _sen_pastoral()),
+            (START, plan_today, _curriculum(), _lc_subject(), _education_research()),
         ],
     )
 
 
-teacher_daily_workflow = build_teacher_daily_workflow()
+_workflow_cache: Workflow | None = None
+
+
+def __getattr__(name: str):
+    global _workflow_cache
+    if name == "teacher_daily_workflow":
+        if _workflow_cache is None:
+            _workflow_cache = build_teacher_daily_workflow()
+        return _workflow_cache
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

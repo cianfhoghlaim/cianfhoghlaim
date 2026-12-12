@@ -11,6 +11,7 @@ from google.adk.agents import LlmAgent
 from google.adk.apps.app import App
 
 from .celtic_tutor_agent import celtic_tutor_agent
+from .litellm_agent import litellm_model
 from .mythology_narrator_agent import mythology_narrator_agent
 from .quest_guide_agent import quest_guide_agent
 from .research_assistant_agent import research_assistant_agent
@@ -19,7 +20,7 @@ from .tuatha_config import config
 # Root orchestrator agent
 root_agent = LlmAgent(
     name="tuath_agent",
-    model=config.orchestrator_model,
+    model=litellm_model(config.orchestrator_model),
     description="Main assistant for Celtic language learning and educational MMO.",
     instruction=f"""
     You are Tuath, an expert AI assistant for Celtic language learning and

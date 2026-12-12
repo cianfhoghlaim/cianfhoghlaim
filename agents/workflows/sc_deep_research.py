@@ -12,17 +12,18 @@ import json
 import sys
 
 from google.adk import Agent, Event, Runner, Workflow
-from ._render_assets_node import render_assets
-from google.adk.workflow import RetryConfig, START, node
 from google.adk.sessions import InMemorySessionService
+from google.adk.workflow import START, RetryConfig, node
 from google.genai import types as gtypes
 
+from agents.adk.litellm_agent import litellm_model
 from agents.meaisinfhoghlaim._shared import (
-    DeepResearchBriefing,
     DecomposerOutput,
+    DeepResearchBriefing,
     ResearchFinding,
 )
 
+from ._render_assets_node import render_assets
 
 # Top 12 SC subjects (full list at cocoindex_flows/_shared/_sc_subjects.yaml)
 SC_SUBJECTS = [
@@ -35,12 +36,7 @@ SC_SUBJECTS = [
 ]
 
 
-try:
-    from cianfhoghlaim.model_registry import MODEL_REGISTRY
-
-    MODEL = MODEL_REGISTRY.resolve("text_llm", "default")
-except Exception:
-    MODEL = "gemini-4-neon-aistudio"
+MODEL = litellm_model()
 
 
 decompose_agent = Agent(

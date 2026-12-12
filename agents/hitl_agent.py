@@ -104,12 +104,12 @@ if HAS_PYDANTIC_AI:
         from pydantic_ai import Agent
 
         # Resolve the default fast model via MODEL_REGISTRY
-        # (`gemini-3.5-flash-lite` -> local Unsloth `gemma-4-e4b`).
+        # (`gemini-4-hydrogen-aistudio` -> local Unsloth `gemma-4-e4b`).
         try:
             from cianfhoghlaim.model_registry import MODEL_REGISTRY
             _default_model = MODEL_REGISTRY.resolve("text_llm", "fast")
-        except Exception:  # noqa: BLE001 — registry unavailable in dev
-            _default_model = "gemini-3.5-flash-lite"
+        except Exception:
+            _default_model = "gemini-4-hydrogen-aistudio"
 
         agent = Agent(
             _default_model,  # resolved via MODEL_REGISTRY.resolve("text_llm", "fast")
@@ -475,8 +475,8 @@ def create_hitl_app(
         try:
             from cianfhoghlaim.model_registry import MODEL_REGISTRY
             model = MODEL_REGISTRY.resolve("text_llm", "fast")
-        except Exception:  # noqa: BLE001 — registry unavailable in dev
-            model = "gemini-3.5-flash-lite"
+        except Exception:
+            model = "gemini-4-hydrogen-aistudio"
 
     from .hitl_state import (
         create_content_curation_state,

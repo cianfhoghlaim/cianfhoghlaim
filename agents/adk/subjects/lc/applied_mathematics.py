@@ -7,10 +7,8 @@ Per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1 change
 from __future__ import annotations
 
 import logging
-from typing import Any
 
-from ..litellm_agent import litellm_model
-from .base import SubjectAgentBase
+from ..base import SubjectAgentBase
 
 logger = logging.getLogger(__name__)
 
@@ -54,4 +52,4 @@ applied_mathematics_agent = SubjectAgentBase(
 )
 
 
-__all__ = ["applied_mathematics_agent", "APPLIED_MATHEMATICS_ACTIONS"]
+__all__ = ["APPLIED_MATHEMATICS_ACTIONS", "applied_mathematics_agent"]
