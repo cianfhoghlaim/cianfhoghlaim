@@ -9,21 +9,21 @@
 // ============================================================================
 
 class SourcePalette {
-  source_key       string                   @description("Stable slug, e.g. 'ncca.ie', 'aqa.org.uk'")
-  source_name      string                   @description("Human-readable board name")
-  jurisdiction     string                   @description("ISO-style: 'Ireland' | 'England' | 'Scotland' | 'Wales' | 'Northern Ireland' | 'Isle of Man'")
-  level            CurriculumLevel          @description("Curriculum level this palette governs")
-  primary          string                   @description("Primary brand hex (#RRGGBB)")
-  secondary        string                   @description("Secondary brand hex")
-  accent           string                   @description("Accent / highlight hex")
-  background       string                   @description("Page background hex")
-  text             string                   @description("Body-text hex")
-  heading_font     string                   @description("Web-safe heading typeface name")
-  body_font        string                   @description("Web-safe body typeface name")
-  logo_url         string?                  @description("Absolute URL to the official logo PNG/SVG")
-  flag             string?                  @description("ISO 3166-1 alpha-2 + emoji ('IE 🇮🇪')")
-  symbol           string?                  @description("Cultural symbol — 'shamrock' | 'rose' | 'thistle' | 'daffodil' | 'shamrock-tara' | 'triskelion' | 'dragon' | …")
-  confidence       float                    @description("Overall extraction confidence in [0.0, 1.0]")
+  source_key string @description("Stable slug, e.g. 'ncca.ie', 'aqa.org.uk'")
+  source_name string @description("Human-readable board name")
+  jurisdiction string @description("ISO-style: 'Ireland' | 'England' | 'Scotland' | 'Wales' | 'Northern Ireland' | 'Isle of Man'")
+  level CurriculumLevel @description("Curriculum level this palette governs")
+  primary string @description("Primary brand hex (#RRGGBB)")
+  secondary string @description("Secondary brand hex")
+  accent string @description("Accent / highlight hex")
+  background string @description("Page background hex")
+  text string @description("Body-text hex")
+  heading_font string @description("Web-safe heading typeface name")
+  body_font string @description("Web-safe body typeface name")
+  logo_url string? @description("Absolute URL to the official logo PNG/SVG")
+  flag string? @description("ISO 3166-1 alpha-2 + emoji ('IE 🇮🇪')")
+  symbol string? @description("Cultural symbol — 'shamrock' | 'rose' | 'thistle' | 'daffodil' | 'shamrock-tara' | 'triskelion' | 'dragon' | …")
+  confidence float @description("Overall extraction confidence in [0.0, 1.0]")
 }
 
 enum CurriculumLevel {
@@ -86,7 +86,7 @@ function ExtractSourcePalette(source_url: string, pdf_path: string) -> SourcePal
 // ----------------------------------------------------------------------------
 
 function ExtractPaletteHeuristic(pdf_path: string) -> SourcePalette {
-  client "Unsloth"
+  client Unsloth
   prompt #"
     You are a fast theming extractor running on a local 26B Unsloth model.
     Given a PDF at {{ pdf_path }}, extract the dominant palette using

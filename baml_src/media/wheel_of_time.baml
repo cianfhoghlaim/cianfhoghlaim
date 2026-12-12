@@ -44,41 +44,41 @@ enum WotFlow {
 // ----------------------------------------------------------------------------
 
 class WotPowerUseEvent {
-  channeler string?               @description("Who channels, e.g. 'Rand al'Thor', 'Moiraine Damodred', 'Nynaeve al'Meara'")
+  channeler string? @description("Who channels, e.g. 'Rand al'Thor', 'Moiraine Damodred', 'Nynaeve al'Meara'")
   system WotPowerSystem
-  flows WotFlow[]                 @description("The five flows woven, e.g. [air, fire, water]")
-  weave_name string?              @description("The named weave, e.g. 'Balefire', 'Healing', 'Gateway', 'Calling Lightning'")
-  effect string                   @description("What the weave does in the chapter")
-  consequence string?             @description("The cost / consequence, e.g. 'saidin taint', 'weave-exhaustion', 'burned channeler'")
-  page_ref string?                @description("The chapter-relative reference (e.g. 'ch12-p3') — never a verbatim passage")
-  scene_id string                 @description("The chapter + scene id, e.g. 'tEotW-ch12-fleeing-two-rivers'")
+  flows WotFlow[] @description("The five flows woven, e.g. [air, fire, water]")
+  weave_name string? @description("The named weave, e.g. 'Balefire', 'Healing', 'Gateway', 'Calling Lightning'")
+  effect string @description("What the weave does in the chapter")
+  consequence string? @description("The cost / consequence, e.g. 'saidin taint', 'weave-exhaustion', 'burned channeler'")
+  page_ref string? @description("The chapter-relative reference (e.g. 'ch12-p3') — never a verbatim passage")
+  scene_id string @description("The chapter + scene id, e.g. 'tEotW-ch12-fleeing-two-rivers'")
 }
 
 class WotCharacterMention {
   name string
-  role string?                    @description("e.g. 'channeler', 'Warder', 'Aes Sedai', 'ta'veren'")
-  affiliation string?             @description("e.g. 'Two Rivers', 'White Tower', 'Aiel', 'Seanchan'")
-  first_appearance bool?          @description("True if this chapter is the character's first appearance")
+  role string? @description("e.g. 'channeler', 'Warder', 'Aes Sedai', 'ta'veren'")
+  affiliation string? @description("e.g. 'Two Rivers', 'White Tower', 'Aiel', 'Seanchan'")
+  first_appearance bool? @description("True if this chapter is the character's first appearance")
 }
 
 class WotChapterSchema {
-  chapter_id string               @description("Deterministic: '<book_slug>-ch<chapter_number>'")
-  book string                     @description("The book title, e.g. 'The Eye of the World'")
-  book_index int                  @description("1..14 (or 0 for New Spring)")
+  chapter_id string @description("Deterministic: '<book_slug>-ch<chapter_number>'")
+  book string @description("The book title, e.g. 'The Eye of the World'")
+  book_index int @description("1..14 (or 0 for New Spring)")
   chapter_number int
   chapter_title string
-  pov_character string            @description("The point-of-view character of the chapter")
+  pov_character string @description("The point-of-view character of the chapter")
 
-  summary string                  @description("A 3-5 sentence neutral summary (description-only)")
+  summary string @description("A 3-5 sentence neutral summary (description-only)")
   power_events WotPowerUseEvent[]
   characters WotCharacterMention[]
-  locations string[]              @description("The locations the chapter visits")
-  themes string[]                 @description("The thematic motifs, e.g. ['prophecy', 'trust', 'the taint']")
+  locations string[] @description("The locations the chapter visits")
+  themes string[] @description("The thematic motifs, e.g. ['prophecy', 'trust', 'the taint']")
 
   comparative_lens ComparativeStudyLens @description("Shared with media_power_system.baml — the LC English Comparative Study modes")
 
   language string
-  source_edition string           @description("e.g. 'Tor paperback 1990'")
+  source_edition string @description("e.g. 'Tor paperback 1990'")
   source_isbn string?
   provenance MediaPowerProvenance @description("Shared with media_power_system.baml — always shippable = false")
 

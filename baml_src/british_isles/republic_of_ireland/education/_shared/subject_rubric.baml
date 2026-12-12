@@ -38,7 +38,10 @@ function ScoreEssayAgainstRubric(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    essay: {{ essay }}
+subject: {{ subject }}
+level: {{ level }}
+rubric_text: {{ rubric_text }}
   "#
 }
 
@@ -59,7 +62,11 @@ function CompareMarkingSchemes(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    year_a: {{ year_a }}
+year_b: {{ year_b }}
+scheme_a: {{ scheme_a }}
+scheme_b: {{ scheme_b }}
+subject: {{ subject }}
   "#
 }
 

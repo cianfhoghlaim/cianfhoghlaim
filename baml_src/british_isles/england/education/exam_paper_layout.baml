@@ -23,12 +23,12 @@ enum UKQuestionType {
 
 class UKQuestion {
   q_id string
-  part string?              @description("e.g. 'a', 'b(i)', 'c(ii)'")
+  part string? @description("e.g. 'a', 'b(i)', 'c(ii)'")
   text_en string
   question_type UKQuestionType
   marks int
   related_lo_id string?
-  related_specification_ao string?  @description("References AQA/OCR/Edexcel AO")
+  related_specification_ao string? @description("References AQA/OCR/Edexcel AO")
 }
 
 class UKExamSection {
@@ -43,9 +43,9 @@ class AQAExamPaper {
   board ExamBoard
   qualification_level QualificationLevel
   subject string
-  paper_code string         @description("e.g. '8035/1F' for AQA GCSE Maths Foundation")
+  paper_code string @description("e.g. '8035/1F' for AQA GCSE Maths Foundation")
   language string?
-  level string               @description("e.g. 'foundation' / 'higher'")
+  level string @description("e.g. 'foundation' / 'higher'")
   year int
 
   source_pdf string

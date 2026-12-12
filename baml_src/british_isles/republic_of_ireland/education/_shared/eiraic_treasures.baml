@@ -285,6 +285,6 @@ function GetEiraicTreasures(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ subject }}
   "#
 }

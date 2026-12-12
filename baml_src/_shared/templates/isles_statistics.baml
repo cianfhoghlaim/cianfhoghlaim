@@ -29,11 +29,6 @@ function DomainExtractor_IslesStatistics(
     - data_points: list of data points with year + value + jurisdiction
     - methodology: link or description of the methodology
 
-    {% if jurisdiction == 'ireland' %}
-    - Use CSO.ie source URL pattern
-    {% elif jurisdiction == 'england' %}
-    - Use explore-education-statistics.service.gov.uk
-    {% endif %}
 
     Statistics are versioned by year. Always capture the publication_date + the cohort year separately.
 

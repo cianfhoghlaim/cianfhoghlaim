@@ -15,10 +15,10 @@ class IEJCFeatureOfQuality {
 
 class IEJCCBASpec {
   subject_slug string
-  cba_number int            @description("1 (Year 2) or 2 (Year 3)")
+  cba_number int @description("1 (Year 2) or 2 (Year 3)")
   cba_title_en string
   cba_title_ga string?
-  format string             @description("e.g. 'Oral Communication', 'Extended Experimental Investigation', 'Collection of Texts'")
+  format string @description("e.g. 'Oral Communication', 'Extended Experimental Investigation', 'Collection of Texts'")
   duration_weeks int
   features_of_quality IEJCFeatureOfQuality[]
   links_to_assessment_task string?

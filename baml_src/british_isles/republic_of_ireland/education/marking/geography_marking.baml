@@ -9,31 +9,31 @@
 // Re-gen:  cd cianfhoghlaim && uv run baml-cli generate
 
 enum GeoSkillType {
-  FACTUAL_RECALL      @description("Short factual answer (1-3 marks)")
-  OS_MAP              @description("Ordnance Survey map interpretation")
-  GRAPH_INTERPRET     @description("Read from climate graph / population pyramid")
-  DISCURSIVE_SHORT    @description("50-80 word short discursive answer")
-  DISCURSIVE_LONG     @description("Extended essay-style discursive answer (15-30 marks)")
-  CASE_STUDY          @description("Regional / thematic case study answer")
+  FACTUAL_RECALL @description("Short factual answer (1-3 marks)")
+  OS_MAP @description("Ordnance Survey map interpretation")
+  GRAPH_INTERPRET @description("Read from climate graph / population pyramid")
+  DISCURSIVE_SHORT @description("50-80 word short discursive answer")
+  DISCURSIVE_LONG @description("Extended essay-style discursive answer (15-30 marks)")
+  CASE_STUDY @description("Regional / thematic case study answer")
 }
 
 enum GeoRegionalFocus {
-  IRELAND_CORE      @description("Core (Irish) regional geography")
-  EUROPEAN_UNION    @description("EU regional focus")
-  GLOBAL_PATTERNS   @description("Global pattern (climate, tectonics)")
-  SUB_SAHARAN       @description("Sub-Saharan regional case study")
-  ATLANTIC_FRINGE   @description("European Atlantic fringe")
-  SOUTH_ASIA        @description("South Asian regional case study")
-  MIXED_REGIONAL    @description("Mix of regions across questions")
+  IRELAND_CORE @description("Core (Irish) regional geography")
+  EUROPEAN_UNION @description("EU regional focus")
+  GLOBAL_PATTERNS @description("Global pattern (climate, tectonics)")
+  SUB_SAHARAN @description("Sub-Saharan regional case study")
+  ATLANTIC_FRINGE @description("European Atlantic fringe")
+  SOUTH_ASIA @description("South Asian regional case study")
+  MIXED_REGIONAL @description("Mix of regions across questions")
 }
 
 enum GeoCommonMistake {
-  ORDNANCE_SURVEY_MISREAD   @description("Misread grid reference or scale on OS map")
-  CASE_STUDY_VAGUE          @description("Vague references lacking place-specific detail")
-  PROCESS_VS_FACT           @description("Confused process explanation with rote fact")
-  UNITS_OMITTED             @description("Omitted units (°C, mm, %, m, km)")
-  DIAGRAM_NOT_ANNOTATED     @description("Diagram missing arrows / labels")
-  CONTRADICTORY_POINTS      @description("Contradictory points in discursive answer")
+  ORDNANCE_SURVEY_MISREAD @description("Misread grid reference or scale on OS map")
+  CASE_STUDY_VAGUE @description("Vague references lacking place-specific detail")
+  PROCESS_VS_FACT @description("Confused process explanation with rote fact")
+  UNITS_OMITTED @description("Omitted units (°C, mm, %, m, km)")
+  DIAGRAM_NOT_ANNOTATED @description("Diagram missing arrows / labels")
+  CONTRADICTORY_POINTS @description("Contradictory points in discursive answer")
 }
 
 class GeoSubjectDiscriminator {
@@ -76,7 +76,9 @@ function ExtractGeographyMarkingScheme(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+year: {{ year }}
+level: {{ level }}
   "#
 
 }

@@ -73,74 +73,74 @@ enum PowerScaleTier {
 // ----------------------------------------------------------------------------
 
 class PowerUseEvent {
-  actor string?                    @description("Who wields the power, e.g. 'Zagreus', 'Katara', 'Jean Grey', 'Rand al'Thor'")
-  power_name string                @description("The canonical name of the power, e.g. 'Divine Strike', 'Waterbending', 'Telekinesis', 'Balefire'")
+  actor string? @description("Who wields the power, e.g. 'Zagreus', 'Katara', 'Jean Grey', 'Rand al'Thor'")
+  power_name string @description("The canonical name of the power, e.g. 'Divine Strike', 'Waterbending', 'Telekinesis', 'Balefire'")
   power_system PowerSystemKind
   element ElementalAxis
-  source string?                   @description("Where the power comes from, e.g. 'Olympian boon', 'innate bending', 'X-gene mutation', 'the One Power'")
-  trigger string?                  @description("How it is invoked, e.g. 'skill-bar hotkey', 'martial forms', 'focus + concentration', 'weaving flows'")
+  source string? @description("Where the power comes from, e.g. 'Olympian boon', 'innate bending', 'X-gene mutation', 'the One Power'")
+  trigger string? @description("How it is invoked, e.g. 'skill-bar hotkey', 'martial forms', 'focus + concentration', 'weaving flows'")
   scale_tier PowerScaleTier
-  cost string?                     @description("What it costs, e.g. 'boon slot', 'stamina + breath', 'mental strain', 'saidin taint'")
-  consequence string?              @description("The narrative/physical consequence of use")
-  counter string?                  @description("What counters it, e.g. 'cooldown timer', 'elemental counter-bending', 'power-dampening collar', 'a stronger channeler'")
-  narrative_beat string?           @description("The story beat the use occurs in")
+  cost string? @description("What it costs, e.g. 'boon slot', 'stamina + breath', 'mental strain', 'saidin taint'")
+  consequence string? @description("The narrative/physical consequence of use")
+  counter string? @description("What counters it, e.g. 'cooldown timer', 'elemental counter-bending', 'power-dampening collar', 'a stronger channeler'")
+  narrative_beat string? @description("The story beat the use occurs in")
 }
 
 class PaletteSignature {
-  dominant_hex string[]                              @description("The 3-6 dominant hex colours of the scene")
-  accent_hex string[]                                @description("The accent hex colours")
-  emissive_hex string[]                              @description("The emissive (glow / particle) hex colours")
+  dominant_hex string[] @description("The 3-6 dominant hex colours of the scene")
+  accent_hex string[] @description("The accent hex colours")
+  emissive_hex string[] @description("The emissive (glow / particle) hex colours")
   per_element_palette map<string, string[]>          @description("Per-element palette keyed by ElementalAxis value")
-  contrast_strategy string?                          @description("e.g. 'warm emissive on cool pigment', 'high-key aerial perspective'")
-  palette_art_note string?                           @description("The Leaving Cert Art comparative-study note on the palette")
+  contrast_strategy string? @description("e.g. 'warm emissive on cool pigment', 'high-key aerial perspective'")
+  palette_art_note string? @description("The Leaving Cert Art comparative-study note on the palette")
 }
 
 class MediaVisualGrammar {
   medium MediaMedium
-  composition string?             @description("The compositional structure of the scene")
-  shot_type string?               @description("e.g. 'isometric', 'third-person', '2D sprite', 'wide establishing shot', 'splash page'")
-  motion_vocabulary string?       @description("The animation/line vocabulary of the power, e.g. 'arc burst', 'flowing ribbon', 'crackling web'")
-  camera string?                  @description("e.g. 'fixed camera', 'follow camera', 'dynamic Dutch angle', 'panel gutter'")
-  silhouette string?              @description("The silhouette/pose language of the power-user")
-  focal_hierarchy string?         @description("Where the eye is led, e.g. 'player-focal HUD hierarchy', 'speaker-focal', 'power-focal")
+  composition string? @description("The compositional structure of the scene")
+  shot_type string? @description("e.g. 'isometric', 'third-person', '2D sprite', 'wide establishing shot', 'splash page'")
+  motion_vocabulary string? @description("The animation/line vocabulary of the power, e.g. 'arc burst', 'flowing ribbon', 'crackling web'")
+  camera string? @description("e.g. 'fixed camera', 'follow camera', 'dynamic Dutch angle', 'panel gutter'")
+  silhouette string? @description("The silhouette/pose language of the power-user")
+  focal_hierarchy string? @description("Where the eye is led, e.g. 'player-focal HUD hierarchy', 'speaker-focal', 'power-focal")
 }
 
 class ComparativeStudyLens {
   // The 4 Leaving Certificate English Comparative Study modes + the Art note.
-  theme_or_issue string?          @description("English comparative — e.g. 'power and responsibility'")
-  cultural_context string?        @description("English comparative — e.g. 'Irish / global / diaspora'")
-  literary_genre string?          @description("English comparative — e.g. 'fantasy quest', 'superhero drama'")
-  general_vision string?          @description("English comparative — the text's general vision / worldview")
-  art_comparative string?         @description("Art comparative study — how this work visualises power vs. a peer work")
+  theme_or_issue string? @description("English comparative — e.g. 'power and responsibility'")
+  cultural_context string? @description("English comparative — e.g. 'Irish / global / diaspora'")
+  literary_genre string? @description("English comparative — e.g. 'fantasy quest', 'superhero drama'")
+  general_vision string? @description("English comparative — the text's general vision / worldview")
+  art_comparative string? @description("Art comparative study — how this work visualises power vs. a peer work")
 }
 
 class MediaPowerProvenance {
-  rights_holder string            @description("The original publisher, e.g. 'Supergiant Games', 'Nickelodeon / Paramount', 'Marvel Comics', 'Tor Books'")
-  licence string                  @description("The licence posture, e.g. 'fair-use-description'")
+  rights_holder string @description("The original publisher, e.g. 'Supergiant Games', 'Nickelodeon / Paramount', 'Marvel Comics', 'Tor Books'")
+  licence string @description("The licence posture, e.g. 'fair-use-description'")
   derivation_class "description_only" | "derivative" | "fair_use_quote"
-  shippable false                 @description("ALWAYS false — description-only, never a source pixel/panel/frame")
-  shippable_art_path string?      @description("ALWAYS null for v1")
+  shippable false @description("ALWAYS false — description-only, never a source pixel/panel/frame")
+  shippable_art_path string? @description("ALWAYS null for v1")
 }
 
 class MediaPowerDescriptor {
-  descriptor_id string            @description("Deterministic: sha256(work + scene_id + medium + extracted_at)[:16]")
-  work string                     @description("e.g. 'Hades', 'Avatar: The Last Airbender', 'X-Men', 'The Wheel of Time'")
+  descriptor_id string @description("Deterministic: sha256(work + scene_id + medium + extracted_at)[:16]")
+  work string @description("e.g. 'Hades', 'Avatar: The Last Airbender', 'X-Men', 'The Wheel of Time'")
   medium MediaMedium
-  scene_id string                 @description("The scene / episode / issue / chapter identifier")
-  language string                 @description("The canonical capture language (usually 'en')")
+  scene_id string @description("The scene / episode / issue / chapter identifier")
+  language string @description("The canonical capture language (usually 'en')")
 
   power_event PowerUseEvent
   palette PaletteSignature
   visual_grammar MediaVisualGrammar
   comparative_lens ComparativeStudyLens
 
-  design_notes string             @description("1-2 sentences of design notes for the Tuatha MMO designers")
+  design_notes string @description("1-2 sentences of design notes for the Tuatha MMO designers")
   provenance MediaPowerProvenance
 
-  source_url string               @description("The source reference URL (never carries the pixels)")
+  source_url string @description("The source reference URL (never carries the pixels)")
   source_timestamp string
-  extracted_at string             @description("ISO 8601 timestamp")
-  stub bool                       @description("True when running offline")
+  extracted_at string @description("ISO 8601 timestamp")
+  stub bool @description("True when running offline")
 }
 
 // ----------------------------------------------------------------------------
@@ -202,7 +202,7 @@ function ExtractMediaPowerDescriptor(
 test avatar_katara_waterbending {
   functions [ExtractMediaPowerDescriptor]
   args {
-    image "avatar_katara_waterbending.png"
+    image { file "avatar_katara_waterbending.png" }
     work "Avatar: The Last Airbender"
     scene_id "s01e01-the-boy-in-the-iceberg"
     medium "animation"
@@ -215,7 +215,7 @@ test avatar_katara_waterbending {
 test xmen_jean_grey_telekinesis {
   functions [ExtractMediaPowerDescriptor]
   args {
-    image "xmen_jean_grey_telekinesis.png"
+    image { file "xmen_jean_grey_telekinesis.png" }
     work "X-Men"
     scene_id "uncanny-x-men-101"
     medium "comic"
@@ -228,7 +228,7 @@ test xmen_jean_grey_telekinesis {
 test hades_athena_boon {
   functions [ExtractMediaPowerDescriptor]
   args {
-    image "hades_athena_divine_strike.png"
+    image { file "hades_athena_divine_strike.png" }
     work "Hades"
     scene_id "tartarus-boon-selection"
     medium "game"

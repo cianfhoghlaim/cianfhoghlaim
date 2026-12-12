@@ -26,14 +26,14 @@ class PIABPage {
   url                    string
   title                  string
   page_kind              PIABPageKind
-  process_steps          string[]                        @description("Ordered list of steps in the PIAB process (e.g. 'Apply online', 'PIAB assesses', 'Award issued')")
-  forms_mentioned        string[]                        @description("Names of PIAB forms referenced (e.g. 'Form A', 'Form B', 'Consent Form')")
-  statutory_deadlines    string[]                        @description("Time limits extracted from the page (e.g. '6 months to apply for PIAB assessment')")
-  fees_eur               float?                          @description("PIAB assessment fee in EUR (€) if mentioned")
-  permission_to_sue      bool                            @description("True if this page is about the Section 14 / permission-to-sue process")
-  statutory_basis        StatuteReference[]              @description("Statutes referenced (e.g. Personal Injuries Assessment Board Act 2003)")
-  summary                string                          @description("2-3 sentence summary of the page")
-  extraction_confidence  float                           @description("0.0-1.0 — the model's confidence in the extraction")
+  process_steps string[] @description("Ordered list of steps in the PIAB process (e.g. 'Apply online', 'PIAB assesses', 'Award issued')")
+  forms_mentioned string[] @description("Names of PIAB forms referenced (e.g. 'Form A', 'Form B', 'Consent Form')")
+  statutory_deadlines string[] @description("Time limits extracted from the page (e.g. '6 months to apply for PIAB assessment')")
+  fees_eur float? @description("PIAB assessment fee in EUR (€) if mentioned")
+  permission_to_sue bool @description("True if this page is about the Section 14 / permission-to-sue process")
+  statutory_basis StatuteReference[] @description("Statutes referenced (e.g. Personal Injuries Assessment Board Act 2003)")
+  summary string @description("2-3 sentence summary of the page")
+  extraction_confidence float @description("0.0-1.0 — the model's confidence in the extraction")
 }
 
 function ExtractPIABPage(
@@ -49,7 +49,8 @@ function ExtractPIABPage(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+page_html: {{ page_html }}
   "#
 
 }

@@ -15,15 +15,15 @@
 // -----------------------------------------------------------------------------
 
 enum NFQLevel {
-  NFQ_1  @description("NFQ Level 1 — Foundation")
-  NFQ_2  @description("NFQ Level 2 — Foundation")
-  NFQ_3  @description("NFQ Level 3 — Junior Cycle equivalent")
-  NFQ_4  @description("NFQ Level 4 — Leaving Certificate equivalent")
-  NFQ_5  @description("NFQ Level 5 — QQI Level 5 Certificate")
-  NFQ_6  @description("NFQ Level 6 — QQI Level 6 Advanced Certificate")
-  NFQ_7  @description("NFQ Level 7 — Ordinary Bachelor Degree")
-  NFQ_8  @description("NFQ Level 8 — Honours Bachelor Degree")
-  NFQ_9  @description("NFQ Level 9 — Masters Degree / Postgraduate Diploma")
+  NFQ_1 @description("NFQ Level 1 — Foundation")
+  NFQ_2 @description("NFQ Level 2 — Foundation")
+  NFQ_3 @description("NFQ Level 3 — Junior Cycle equivalent")
+  NFQ_4 @description("NFQ Level 4 — Leaving Certificate equivalent")
+  NFQ_5 @description("NFQ Level 5 — QQI Level 5 Certificate")
+  NFQ_6 @description("NFQ Level 6 — QQI Level 6 Advanced Certificate")
+  NFQ_7 @description("NFQ Level 7 — Ordinary Bachelor Degree")
+  NFQ_8 @description("NFQ Level 8 — Honours Bachelor Degree")
+  NFQ_9 @description("NFQ Level 9 — Masters Degree / Postgraduate Diploma")
   NFQ_10 @description("NFQ Level 10 — Doctoral Degree")
 }
 
@@ -37,23 +37,23 @@ enum EQFLevel {
 }
 
 enum HEIType {
-  UNIVERSITY                @description("NUI/UCD/UCG/UCC/UL/Maynooth, Trinity, etc.")
-  INSTITUTE_OF_TECHNOLOGY   @description("ATU (Atlantic TU), TUS, SETU, MTU")
-  COLLEGE_OF_EDUCATION      @description("Froebel, Marino, MIC, etc.")
-  PRIVATE_COLLEGE           @description("DBS, NCI, etc.")
-  RCSI                      @description("Royal College of Surgeons in Ireland")
-  MARY_IMMACULATE_COLLEGE   @description("MIC, Limerick")
+  UNIVERSITY @description("NUI/UCD/UCG/UCC/UL/Maynooth, Trinity, etc.")
+  INSTITUTE_OF_TECHNOLOGY @description("ATU (Atlantic TU), TUS, SETU, MTU")
+  COLLEGE_OF_EDUCATION @description("Froebel, Marino, MIC, etc.")
+  PRIVATE_COLLEGE @description("DBS, NCI, etc.")
+  RCSI @description("Royal College of Surgeons in Ireland")
+  MARY_IMMACULATE_COLLEGE @description("MIC, Limerick")
 }
 
 enum EntryPathway {
   LEAVING_CERTIFICATE @description("Standard LC entry")
-  QQI_FET             @description("QQI Further Education & Training award")
-  MATURE_STUDENT      @description("Mature student entry (23+ for undergrad)")
-  DARE                @description("Disability Access Route to Education")
-  HEAR                @description("Higher Education Access Route")
-  INTERNATIONAL       @description("Non-EU/international student")
-  GRADUATE            @description("Postgraduate entry")
-  APPRENTICESHIP      @description("Craft/apprenticeship-to-degree progression")
+  QQI_FET @description("QQI Further Education & Training award")
+  MATURE_STUDENT @description("Mature student entry (23+ for undergrad)")
+  DARE @description("Disability Access Route to Education")
+  HEAR @description("Higher Education Access Route")
+  INTERNATIONAL @description("Non-EU/international student")
+  GRADUATE @description("Postgraduate entry")
+  APPRENTICESHIP @description("Craft/apprenticeship-to-degree progression")
 }
 
 // -----------------------------------------------------------------------------
@@ -61,16 +61,16 @@ enum EntryPathway {
 // -----------------------------------------------------------------------------
 
 class MatriculationRequirement {
-  institution string             @description("NUI / University of Galway / Trinity / DCU / UL / UCC / UCD / Maynooth / ATU / TUS / SETU / MTU / RCSI / MIC")
+  institution string @description("NUI / University of Galway / Trinity / DCU / UL / UCC / UCD / Maynooth / ATU / TUS / SETU / MTU / RCSI / MIC")
   pathway EntryPathway
   level ExamLevel
-  subject string                 @description("LC subject code, e.g., 'mathematics', 'irish', 'english'")
-  minimum_grade string           @description("e.g., 'H4', 'O6', 'H6'")
-  notes string?                  @description("e.g., 'required for Modern Languages', 'lab science required for Medicine'")
+  subject string @description("LC subject code, e.g., 'mathematics', 'irish', 'english'")
+  minimum_grade string @description("e.g., 'H4', 'O6', 'H6'")
+  notes string? @description("e.g., 'required for Modern Languages', 'lab science required for Medicine'")
 }
 
 class CaliforniaOCourse {
-  course_code string             @description("e.g., 'GY101' (Arts, UCG), 'GY301' (Medicine, UCG), 'CK101', 'TR001'")
+  course_code string @description("e.g., 'GY101' (Arts, UCG), 'GY301' (Medicine, UCG), 'CK101', 'TR001'")
   title_en string
   title_ga string?
   institution string
@@ -80,21 +80,21 @@ class CaliforniaOCourse {
   points_2024 int?
   points_2023 int?
   points_2022 int?
-  points_midpoint int?          @description("Rolling 3-year midpoint for ranking prediction")
-  language string                @description("Primary medium: en | ga | bilingual")
+  points_midpoint int? @description("Rolling 3-year midpoint for ranking prediction")
+  language string @description("Primary medium: en | ga | bilingual")
   subjects_required MatriculationRequirement[]
-  points_required int            @description("Cutoff points from the most recent cycle")
+  points_required int @description("Cutoff points from the most recent cycle")
   cao_url string?
   application_pathways EntryPathway[]
 }
 
 class QqiFetAward {
-  award_code string              @description("e.g., '5M2787' (Software Development)")
+  award_code string @description("e.g., '5M2787' (Software Development)")
   title_en string
   title_ga string?
   nfq_level NFQLevel
   institution string
-  links_to_courses string[]      @description("CAO course codes this FET award can ladder into")
+  links_to_courses string[] @description("CAO course codes this FET award can ladder into")
   source_url string
 }
 
@@ -104,7 +104,7 @@ class Apprenticeship {
   title_ga string?
   duration_years int
   nfq_level NFQLevel
-  consortia_lead string          @description("Lead coordinating provider")
+  consortia_lead string @description("Lead coordinating provider")
   consortia_partners string[]
   source_url string
 }
@@ -125,11 +125,11 @@ class Programme {
 
 class ApplicationTimeline {
   course_code string
-  year int                       @description("Application year, e.g., 2026")
-  cao_open_date string           @description("e.g., '2025-11-05'")
-  cao_close_date string          @description("e.g., '2026-02-01'")
+  year int @description("Application year, e.g., 2026")
+  cao_open_date string @description("e.g., '2025-11-05'")
+  cao_close_date string @description("e.g., '2026-02-01'")
   late_application_close string?
-  offer_round_1 string           @description("e.g., '2026-08-21'")
+  offer_round_1 string @description("e.g., '2026-08-21'")
   offer_round_2 string?
   registration_open string
 }
@@ -139,7 +139,7 @@ class CaliforniaOGradeProfile {
   year int
   median_points int
   median_grades map<string, string>  @description("subject → H1-H8 / O1-O8 typical distribution")
-  random_drawn float                  @description("Random selection indicator 0-1")
+  random_drawn float @description("Random selection indicator 0-1")
 }
 
 class CoursePointsPrediction {
@@ -155,7 +155,7 @@ class MatriculationAudit {
   pathway EntryPathway
   passed bool
   failed_requirements MatriculationRequirement[]
-  near_misses MatriculationRequirement[]  @description("One grade short of the requirement")
+  near_misses MatriculationRequirement[] @description("One grade short of the requirement")
   summary_en string
   summary_ga string?
 }
@@ -177,7 +177,8 @@ function ExtractCaliforniaOCourseList(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+year: {{ year }}
   "#
 }
 
@@ -194,7 +195,8 @@ function ExtractMatriculationRules(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+institution: {{ institution }}
   "#
 }
 
@@ -210,7 +212,7 @@ function ExtractQQIFetAwards(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ page_markdown }}
   "#
 }
 
@@ -226,7 +228,7 @@ function ExtractApprenticeshipListings(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ page_markdown }}
   "#
 
 }
@@ -245,7 +247,8 @@ function ExtractApplicationTimeline(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+year: {{ year }}
   "#
 }
 
@@ -264,7 +267,9 @@ function EstimateCoursePoints(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    course: {{ course }}
+historical_points: {{ historical_points }}
+applicant_profile: {{ applicant_profile }}
   "#
 }
 
@@ -283,7 +288,9 @@ function AuditMatriculation(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    institution: {{ institution }}
+course_code: {{ course_code }}
+applicant_grades: {{ applicant_grades }}
   "#
 }
 
@@ -305,7 +312,8 @@ function ExtractCaliforniaOCourseListFromUrl(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+year: {{ year }}
   "#
 }
 
@@ -322,7 +330,8 @@ function ExtractMatriculationRulesFromUrl(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+institution: {{ institution }}
   "#
 }
 
@@ -339,6 +348,7 @@ function AuditMatriculationStdLib(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    institution: {{ institution }}
+applicant_grades: {{ applicant_grades }}
   "#
 }

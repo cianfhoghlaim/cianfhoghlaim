@@ -12,35 +12,35 @@
 // Re-gen:  cd cianfhoghlaim && uv run baml-cli generate
 
 enum ChemQuestionType {
-  SHORT_ANSWER      @description("Short factual answer (1-2 sentences)")
+  SHORT_ANSWER @description("Short factual answer (1-2 sentences)")
   STRUCTURE_DRAWING @description("Lewis structure, organic structure, 3D drawing")
   BALANCED_EQUATION @description("Balance the chemical equation")
-  CALCULATION       @description("Stoichiometry or moles calculation")
-  EXPERIMENT        @description("Mandatory experiment question (one of 4 from NCCA list)")
+  CALCULATION @description("Stoichiometry or moles calculation")
+  EXPERIMENT @description("Mandatory experiment question (one of 4 from NCCA list)")
   EXTENDED_RESPONSE @description("Longer essay-style answer (organic pathways, periodic trends)")
-  DIAGRAM_BASED     @description("Interpret a phase diagram / energy profile / titration curve")
+  DIAGRAM_BASED @description("Interpret a phase diagram / energy profile / titration curve")
 }
 
 enum ChemExperimentType {
-  TITRATION       @description("Acid-base titration")
-  REACTIVITY      @description("Reactivity series / displacement")
-  DISTILLATION    @description("Distillation / separation techniques")
-  INDICATOR       @description("Indicator + pH")
-  ELECTROLYSIS    @description("Electrolysis of aqueous solution")
-  ORGANIC_PREP    @description("Preparation of an organic compound")
-  WATER_ANALYSIS  @description("Water analysis (hardness, treatment)")
-  NONE            @description("No experiment question in this paper")
+  TITRATION @description("Acid-base titration")
+  REACTIVITY @description("Reactivity series / displacement")
+  DISTILLATION @description("Distillation / separation techniques")
+  INDICATOR @description("Indicator + pH")
+  ELECTROLYSIS @description("Electrolysis of aqueous solution")
+  ORGANIC_PREP @description("Preparation of an organic compound")
+  WATER_ANALYSIS @description("Water analysis (hardness, treatment)")
+  NONE @description("No experiment question in this paper")
 }
 
 enum ChemCommonMistake {
-  UNBALANCED_EQUATION   @description("Did not balance the chemical equation fully")
-  STATE_SYMBOL_MISSING  @description("Omitted (s), (l), (g), or (aq) state symbol")
-  SIGNIFICANT_FIGURES   @description("Wrong significant figures in calculation")
-  MOLAR_RATIO_WRONG     @description("Wrong mole ratio from balanced equation")
+  UNBALANCED_EQUATION @description("Did not balance the chemical equation fully")
+  STATE_SYMBOL_MISSING @description("Omitted (s), (l), (g), or (aq) state symbol")
+  SIGNIFICANT_FIGURES @description("Wrong significant figures in calculation")
+  MOLAR_RATIO_WRONG @description("Wrong mole ratio from balanced equation")
   PHENOLPHTHALEIN_NEAR_END @description("Stopped titration too early before colour change")
-  HYDRATION_FORGOTTEN   @description("Forgot hydrate waters in crystal calculations")
-  LE_CHATELIER_MISREAD  @description("Misread Le Chatelier principle direction")
-  ISOMER_CONFUSION      @description("Confused isomer pair (functional group isomer)")
+  HYDRATION_FORGOTTEN @description("Forgot hydrate waters in crystal calculations")
+  LE_CHATELIER_MISREAD @description("Misread Le Chatelier principle direction")
+  ISOMER_CONFUSION @description("Confused isomer pair (functional group isomer)")
 }
 
 class ChemSubjectDiscriminator {
@@ -84,7 +84,9 @@ function ExtractChemistryMarkingScheme(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+year: {{ year }}
+level: {{ level }}
   "#
 
 }

@@ -109,7 +109,10 @@ function GenerateLanguageQuest(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    learning_outcome: {{ learning_outcome }}
+language: {{ language }}
+zone: {{ zone }}
+difficulty: {{ difficulty }}
   "#
 }
 
@@ -140,7 +143,10 @@ function GenerateMythologyQuest(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    story: {{ story }}
+character: {{ character }}
+language: {{ language }}
+difficulty: {{ difficulty }}
   "#
 }
 
@@ -202,7 +208,10 @@ function GenerateNPC(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    zone: {{ zone }}
+role: {{ role }}
+language: {{ language }}
+mythological_inspiration: {{ mythological_inspiration }}
   "#
 }
 
@@ -265,7 +274,10 @@ function GenerateGameLocation(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    zone: {{ zone }}
+real_world_basis: {{ real_world_basis }}
+mythology_connection: {{ mythology_connection }}
+language: {{ language }}
   "#
 }
 
@@ -316,6 +328,9 @@ function GenerateGameItem(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    item_type: {{ item_type }}
+rarity: {{ rarity }}
+mythology_inspiration: {{ mythology_inspiration }}
+language: {{ language }}
   "#
 }

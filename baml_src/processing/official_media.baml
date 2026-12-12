@@ -39,7 +39,9 @@ function ClassifyOfficialMedia(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    ig_username: {{ ig_username }}
+ig_bio: {{ ig_bio }}
+ig_external_url: {{ ig_external_url }}
   "#
 }
 

@@ -11,21 +11,21 @@
 // ============================================================================
 
 class ChangeEvent {
-  source_url       string           @description("Canonical source URL where the change was observed")
-  change_type      ChangeType       @description("NEW_SYLLABUS | UPDATED_SYLLABUS | REMOVED_SYLLABUS")
-  affected_topics  string[]         @description("Topic names touched by this change (use canonical jurisdiction-specific names)")
-  summary          string           @description("Plain-English one-sentence summary of the change")
-  effective_date   string           @description("ISO-8601 date (YYYY-MM-DD) when the change takes effect, or empty string if unknown")
-  confidence       float            @description("Detection confidence in [0.0, 1.0]")
-  jurisdiction     string?          @description("ISO-style jurisdiction name (Ireland, Scotland, …) if derivable")
-  level            CurriculumLevel? @description("Curriculum level this change affects, if derivable")
+  source_url string @description("Canonical source URL where the change was observed")
+  change_type ChangeType @description("NEW_SYLLABUS | UPDATED_SYLLABUS | REMOVED_SYLLABUS")
+  affected_topics string[] @description("Topic names touched by this change (use canonical jurisdiction-specific names)")
+  summary string @description("Plain-English one-sentence summary of the change")
+  effective_date string @description("ISO-8601 date (YYYY-MM-DD) when the change takes effect, or empty string if unknown")
+  confidence float @description("Detection confidence in [0.0, 1.0]")
+  jurisdiction string? @description("ISO-style jurisdiction name (Ireland, Scotland, …) if derivable")
+  level CurriculumLevel? @description("Curriculum level this change affects, if derivable")
 }
 
 enum ChangeType {
 
-  NEW_SYLLABUS      @alias("NEW_SYLLABUS")       @description("A new syllabus document appeared at this URL")
-  UPDATED_SYLLABUS  @alias("UPDATED_SYLLABUS")   @description("Existing syllabus was edited in place")
-  REMOVED_SYLLABUS  @alias("REMOVED_SYLLABUS")   @description("Syllabus was withdrawn or superseded")
+  NEW_SYLLABUS @alias("NEW_SYLLABUS") @description("A new syllabus document appeared at this URL")
+  UPDATED_SYLLABUS @alias("UPDATED_SYLLABUS") @description("Existing syllabus was edited in place")
+  REMOVED_SYLLABUS @alias("REMOVED_SYLLABUS") @description("Syllabus was withdrawn or superseded")
 }
 
 // ----------------------------------------------------------------------------

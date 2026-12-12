@@ -26,42 +26,42 @@
 // =============================================================================
 
 enum NfqLevel {
-  NFQ_6           @description("NFQ Level 6 — Higher Certificate")
-  NFQ_7           @description("NFQ Level 7 — Ordinary Bachelor Degree (B.Sc., B.A.)")
-  NFQ_8           @description("NFQ Level 8 — Honours Bachelor Degree (B.Sc. Hons, B.A. Hons)")
-  NFQ_9           @description("NFQ Level 9 — Masters Degree (M.Sc., M.A., M.Phil.)")
-  NFQ_10          @description("NFQ Level 10 — Doctoral Degree (Ph.D., DPhil)")
-  UNKNOWN         @description("NFQ level cannot be inferred from the page")
+  NFQ_6 @description("NFQ Level 6 — Higher Certificate")
+  NFQ_7 @description("NFQ Level 7 — Ordinary Bachelor Degree (B.Sc., B.A.)")
+  NFQ_8 @description("NFQ Level 8 — Honours Bachelor Degree (B.Sc. Hons, B.A. Hons)")
+  NFQ_9 @description("NFQ Level 9 — Masters Degree (M.Sc., M.A., M.Phil.)")
+  NFQ_10 @description("NFQ Level 10 — Doctoral Degree (Ph.D., DPhil)")
+  UNKNOWN @description("NFQ level cannot be inferred from the page")
 }
 
 enum ProgrammeStage {
-  UNDERGRADUATE   @description("Undergraduate (B.Sc., B.A., B.Ed., Higher Diploma, etc.)")
-  POSTGRADUATE    @description("Postgraduate taught or research (M.Sc., M.A., Ph.D.)")
-  PROFESSIONAL    @description("Professional development / CPD")
-  UNKNOWN         @description("Stage cannot be inferred from the page")
+  UNDERGRADUATE @description("Undergraduate (B.Sc., B.A., B.Ed., Higher Diploma, etc.)")
+  POSTGRADUATE @description("Postgraduate taught or research (M.Sc., M.A., Ph.D.)")
+  PROFESSIONAL @description("Professional development / CPD")
+  UNKNOWN @description("Stage cannot be inferred from the page")
 }
 
 enum Semester {
-  SEMESTER_1      @description("Autumn / Semester 1")
-  SEMESTER_2      @description("Spring / Semester 2")
-  YEAR_LONG       @description("Full academic year (no semester split)")
-  UNKNOWN         @description("Semester cannot be inferred from the page")
+  SEMESTER_1 @description("Autumn / Semester 1")
+  SEMESTER_2 @description("Spring / Semester 2")
+  YEAR_LONG @description("Full academic year (no semester split)")
+  UNKNOWN @description("Semester cannot be inferred from the page")
 }
 
 enum StudyMode {
-  FULL_TIME       @description("Full-time study")
-  PART_TIME       @description("Part-time study")
-  BOTH            @description("Both full-time and part-time options available")
-  ONLINE          @description("Online / distance learning only")
-  UNKNOWN         @description("Study mode cannot be inferred")
+  FULL_TIME @description("Full-time study")
+  PART_TIME @description("Part-time study")
+  BOTH @description("Both full-time and part-time options available")
+  ONLINE @description("Online / distance learning only")
+  UNKNOWN @description("Study mode cannot be inferred")
 }
 
 enum ReadingFormat {
-  ISBN_13         @description("A 13-digit ISBN (e.g. '9780262033848')")
-  DOI             @description("A Digital Object Identifier (e.g. '10.1038/nature12373')")
-  URL             @description("A free-form URL to the resource (web article, PDF, etc.)")
-  INTERNAL_REF    @description("An internal library reference (e.g. 'Library Reserve: HF1234')")
-  OTHER           @description("None of the above (no standard identifier visible)")
+  ISBN_13 @description("A 13-digit ISBN (e.g. '9780262033848')")
+  DOI @description("A Digital Object Identifier (e.g. '10.1038/nature12373')")
+  URL @description("A free-form URL to the resource (web article, PDF, etc.)")
+  INTERNAL_REF @description("An internal library reference (e.g. 'Library Reserve: HF1234')")
+  OTHER @description("None of the above (no standard identifier visible)")
 }
 
 // =============================================================================
@@ -209,7 +209,8 @@ function ExtractCourseDescriptor(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    course_page_markdown: {{ course_page_markdown }}
+course_url: {{ course_url }}
   "#
 }
 
@@ -238,7 +239,8 @@ function ExtractModuleDescriptor(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    module_page_markdown: {{ module_page_markdown }}
+module_url: {{ module_url }}
   "#
 }
 
@@ -267,7 +269,8 @@ function ExtractProgrammeDescriptor(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    programme_page_markdown: {{ programme_page_markdown }}
+programme_url: {{ programme_url }}
   "#
 }
 
@@ -296,7 +299,8 @@ function ExtractReadingList(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    module_page_markdown: {{ module_page_markdown }}
+module_url: {{ module_url }}
   "#
 }
 
@@ -480,42 +484,42 @@ function ExtractReadingList(
 // =============================================================================
 
 enum UniversityType {
-  TRADITIONAL        @description("Traditional (pre-1997) university: TCD, UCD, UCC, UoG, UL, DCU, Maynooth")
-  SPECIALIST         @description("Specialist institution: RCSI (Royal College of Surgeons in Ireland)")
-  TECHNOLOGICAL      @description("Post-2018 Technological University (TU Dublin, MTU, TUS, ATU, SETU)")
-  PRIVATE            @description("Private university (e.g. NCI — National College of Ireland)")
-  UNKNOWN            @description("University type cannot be inferred")
+  TRADITIONAL @description("Traditional (pre-1997) university: TCD, UCD, UCC, UoG, UL, DCU, Maynooth")
+  SPECIALIST @description("Specialist institution: RCSI (Royal College of Surgeons in Ireland)")
+  TECHNOLOGICAL @description("Post-2018 Technological University (TU Dublin, MTU, TUS, ATU, SETU)")
+  PRIVATE @description("Private university (e.g. NCI — National College of Ireland)")
+  UNKNOWN @description("University type cannot be inferred")
 }
 
 enum QQILevel {
-  NFQ_6              @description("NFQ Level 6 — Higher Certificate (60 ECTS, 1 year)")
-  NFQ_7              @description("NFQ Level 7 — Ordinary Bachelor Degree (180 ECTS, 3 years)")
-  NFQ_8              @description("NFQ Level 8 — Honours Bachelor Degree / Higher Diploma / Graduate Diploma (240 ECTS, 4 years)")
-  NFQ_9              @description("NFQ Level 9 — Masters Degree / Postgraduate Diploma / Postgraduate Certificate (90 ECTS, 1.5 years taught)")
-  NFQ_10             @description("NFQ Level 10 — Doctoral Degree (Ph.D., DPhil, professional doctorate)")
-  UNKNOWN            @description("NFQ level cannot be inferred")
+  NFQ_6 @description("NFQ Level 6 — Higher Certificate (60 ECTS, 1 year)")
+  NFQ_7 @description("NFQ Level 7 — Ordinary Bachelor Degree (180 ECTS, 3 years)")
+  NFQ_8 @description("NFQ Level 8 — Honours Bachelor Degree / Higher Diploma / Graduate Diploma (240 ECTS, 4 years)")
+  NFQ_9 @description("NFQ Level 9 — Masters Degree / Postgraduate Diploma / Postgraduate Certificate (90 ECTS, 1.5 years taught)")
+  NFQ_10 @description("NFQ Level 10 — Doctoral Degree (Ph.D., DPhil, professional doctorate)")
+  UNKNOWN @description("NFQ level cannot be inferred")
 }
 
 enum CAOField {
-  ARTS_HUMANITIES    @description("Arts, Humanities, Celtic Studies, Social Sciences")
-  BUSINESS_LAW       @description("Business, Commerce, Law, Economics")
-  SCIENCE            @description("Science (Biology, Chemistry, Physics, Mathematical Science)")
+  ARTS_HUMANITIES @description("Arts, Humanities, Celtic Studies, Social Sciences")
+  BUSINESS_LAW @description("Business, Commerce, Law, Economics")
+  SCIENCE @description("Science (Biology, Chemistry, Physics, Mathematical Science)")
   COMPUTING_ENGINEERING @description("Computing, Computer Science, Software Engineering, Electronic Engineering")
-  MEDICINE_HEALTH    @description("Medicine, Nursing, Pharmacy, Physiotherapy, Health Sciences")
-  EDUCATION          @description("Education, Teaching, Early Childhood Care")
-  MUSIC_PERFORMING   @description("Music, Drama, Performing Arts, Film")
-  AGRICULTURE_VET    @description("Agriculture, Veterinary Medicine, Food Science")
-  UNKNOWN            @description("Field cannot be inferred from the CAO code")
+  MEDICINE_HEALTH @description("Medicine, Nursing, Pharmacy, Physiotherapy, Health Sciences")
+  EDUCATION @description("Education, Teaching, Early Childhood Care")
+  MUSIC_PERFORMING @description("Music, Drama, Performing Arts, Film")
+  AGRICULTURE_VET @description("Agriculture, Veterinary Medicine, Food Science")
+  UNKNOWN @description("Field cannot be inferred from the CAO code")
 }
 
 enum SOLASPath {
-  PLC                @description("Post-Leaving-Cert (PLC) course at one of the 16 ETBs")
-  APPRENTICESHIP     @description("Apprenticeship (designated craft or Generation Apprenticeship)")
-  YOUTHREACH         @description("Youthreach — early-school-leaver programme (NFQ 3-5)")
-  ADULT_LITERACY     @description("Adult Literacy + numeracy programmes")
-  VTOS               @description("Vocational Training Opportunities Scheme")
+  PLC @description("Post-Leaving-Cert (PLC) course at one of the 16 ETBs")
+  APPRENTICESHIP @description("Apprenticeship (designated craft or Generation Apprenticeship)")
+  YOUTHREACH @description("Youthreach — early-school-leaver programme (NFQ 3-5)")
+  ADULT_LITERACY @description("Adult Literacy + numeracy programmes")
+  VTOS @description("Vocational Training Opportunities Scheme")
   COMMUNITY_TRAINING @description("Community Training Centres")
-  UNKNOWN            @description("SOLAS pathway cannot be inferred")
+  UNKNOWN @description("SOLAS pathway cannot be inferred")
 }
 
 // =============================================================================
@@ -644,7 +648,8 @@ function ExtractUniversityInfo(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+institution_id: {{ institution_id }}
   "#
 }
 
@@ -673,7 +678,8 @@ function ExtractTuInfo(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+tu_id: {{ tu_id }}
   "#
 }
 
@@ -702,7 +708,8 @@ function ExtractQQIAward(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+award_code: {{ award_code }}
   "#
 }
 
@@ -731,7 +738,8 @@ function ExtractCaliforniaOChoice(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+cao_code: {{ cao_code }}
   "#
 }
 
@@ -760,7 +768,8 @@ function ExtractSOLASCourse(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+course_code: {{ course_code }}
   "#
 }
 

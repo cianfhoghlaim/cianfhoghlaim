@@ -13,19 +13,19 @@ class IntelligenceCybersecurityDossier {
   dossier_id                    string
   jurisdiction                  "UK" | "ROI" | "NI"
   focus_topic                    "JOB_CYCLES" | "PROPAGANDA" | "CYBER_INFLUENCE" | "RADICALIZATION" | "CYBER_DEFENCE"
-  mentions_intelligence_agencies string[]                  @description("MI5 / MI6 / GCHQ / DI / HMGCC / NCA")
-  mentions_intelligence_jobs     string[]                  @description("Per the intelligence agency software job cycles research")
-  mentions_propaganda_patterns   string[]                  @description("Per the propaganda language and intelligence agencies research")
-  mentions_cyber_indicators      string[]                  @description("Per the Russian/US cyber influence comparison + the British Isles cyber defense strategy")
-  mentions_radicalization_signals string[]                @description("Per the investigating radicalization and venues research + the radicalization manipulation research")
-  mentions_crypto_groups         string[]                  @description("Per the crypto group investigation and takedown research")
-  mentions_cyber_defence_agencies string[]                @description("NCSC / MI5 / GCHQ")
+  mentions_intelligence_agencies string[] @description("MI5 / MI6 / GCHQ / DI / HMGCC / NCA")
+  mentions_intelligence_jobs string[] @description("Per the intelligence agency software job cycles research")
+  mentions_propaganda_patterns string[] @description("Per the propaganda language and intelligence agencies research")
+  mentions_cyber_indicators string[] @description("Per the Russian/US cyber influence comparison + the British Isles cyber defense strategy")
+  mentions_radicalization_signals string[] @description("Per the investigating radicalization and venues research + the radicalization manipulation research")
+  mentions_crypto_groups string[] @description("Per the crypto group investigation and takedown research")
+  mentions_cyber_defence_agencies string[] @description("NCSC / MI5 / GCHQ")
   statutory_references          StatuteReference[]
   precedent_judgments           JudgmentReference[]
   evidence_citations            EvidenceCitation[]
-  osint_ceiling_enforced        bool                       @description("Always True — strict OSINT ceiling for cross-cutting intelligence")
-  licence_posture               string                     @description("Always 'BUSL-1.1 (British-Isles-only)'")
-  analyst_review_required       bool                       @description("Always True — high scrutiny required for cross-cutting intelligence cohort")
+  osint_ceiling_enforced bool @description("Always True — strict OSINT ceiling for cross-cutting intelligence")
+  licence_posture string @description("Always 'BUSL-1.1 (British-Isles-only)'")
+  analyst_review_required bool @description("Always True — high scrutiny required for cross-cutting intelligence cohort")
   source_pdf_urls               string[]
   extraction_confidence         float
   created_at                    string

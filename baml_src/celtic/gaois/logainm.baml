@@ -188,7 +188,7 @@ function ParseLogainmPlace(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ json_response }}
   "#
 }
 
@@ -205,7 +205,7 @@ function ParseLogainmSearchResults(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ json_response }}
   "#
 }
 
@@ -222,7 +222,7 @@ function ExtractPlacenameEtymology(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ place }}
   "#
 }
 
@@ -242,7 +242,10 @@ function ParseGeoQuery(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    json_response: {{ json_response }}
+center_lat: {{ center_lat }}
+center_lon: {{ center_lon }}
+radius_m: {{ radius_m }}
   "#
 }
 
@@ -273,6 +276,7 @@ function EnrichPlaceWithFolklore(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    place: {{ place }}
+duchas_data: {{ duchas_data }}
   "#
 }

@@ -69,6 +69,6 @@ function ExtractResearchGatePublication(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ publication_text }}
   "#
 }

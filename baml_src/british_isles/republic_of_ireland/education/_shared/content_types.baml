@@ -156,7 +156,7 @@ function GetSubjectList(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ language }}
   "#
 }
 
@@ -174,7 +174,9 @@ function GetPastPapers(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+year_from: {{ year_from }}
+year_to: {{ year_to }}
   "#
 }
 
@@ -192,7 +194,9 @@ function GetMarkingSchemes(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+year_from: {{ year_from }}
+year_to: {{ year_to }}
   "#
 }
 
@@ -209,7 +213,8 @@ function GetPracticeItems(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+lo_code: {{ lo_code }}
   "#
 }
 
@@ -222,7 +227,6 @@ function GetFoundations() -> Foundation[] {  client ExtractEn
 
     {{ ctx.output_format }}
 
-    {{ text }}
   "#
 }
 
@@ -238,7 +242,7 @@ function GetNotebooks(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ subject }}
   "#
 }
 
@@ -268,7 +272,7 @@ function ExtractBilingualText(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ content }}
   "#
 }
 
@@ -285,6 +289,6 @@ function ExtractStrandGaStatement(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ paragraph }}
   "#
 }

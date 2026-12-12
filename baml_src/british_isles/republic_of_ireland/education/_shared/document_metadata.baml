@@ -28,7 +28,8 @@ function ExtractAllPdfMetadata(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_markdown: {{ page_markdown }}
+pdf_urls: {{ pdf_urls }}
   "#
 }
 
@@ -62,6 +63,6 @@ function ExtractCurriculumExtraction(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }

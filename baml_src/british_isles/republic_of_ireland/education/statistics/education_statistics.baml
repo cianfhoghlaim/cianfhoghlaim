@@ -216,7 +216,8 @@ function ExtractStatistics(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    document: {{ document }}
+expected_source: {{ expected_source }}
   "#
 }
 
@@ -235,7 +236,10 @@ function CompareNationStatistics(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    metric_name: {{ metric_name }}
+category: {{ category }}
+academic_year: {{ academic_year }}
+statistics: {{ statistics }}
   "#
 }
 
@@ -253,7 +257,9 @@ function AnalyzeTrend(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    metric_name: {{ metric_name }}
+nation: {{ nation }}
+historical_data: {{ historical_data }}
   "#
 }
 
@@ -272,7 +278,10 @@ function RankAreas(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    metric_name: {{ metric_name }}
+nation: {{ nation }}
+aggregation_level: {{ aggregation_level }}
+statistics: {{ statistics }}
   "#
 }
 
@@ -288,7 +297,7 @@ function GenerateStatisticsQuery(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ natural_language_query }}
   "#
 }
 

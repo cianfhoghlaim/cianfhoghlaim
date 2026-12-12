@@ -120,7 +120,8 @@ function ExtractCanuintPage(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_content: {{ page_content }}
+barony_id: {{ barony_id }}
   "#
 }
 
@@ -139,7 +140,9 @@ function ExtractBaronyRecordings(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_content: {{ page_content }}
+barony_id: {{ barony_id }}
+barony_name: {{ barony_name }}
   "#
 }
 
@@ -208,6 +211,8 @@ function AnalyzeDialect(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    transcription: {{ transcription }}
+speaker: {{ speaker }}
+location: {{ location }}
   "#
 }

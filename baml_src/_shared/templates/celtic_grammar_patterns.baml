@@ -29,11 +29,6 @@ function DomainExtractor_CelticGrammarPatterns(
     - rules: list of formal rules for the pattern
     - related_patterns: list of cross-references to related patterns
 
-    {% if language == 'ga' %}
-    - Capture the 4 Irish mutations (séimhiú + urú + eclipsis + lenition)
-    {% elif language == 'cy' %}
-    - Capture the Welsh soft + nasal + aspirate mutations
-    {% endif %}
 
     Celtic mutations are the most distinctive feature. Always capture the input → output transformation explicitly.
 

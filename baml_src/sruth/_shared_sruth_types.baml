@@ -25,14 +25,14 @@ class ReformUkAccountabilityDossier {
   mentions_donors               string[]
   mentions_companies_house      string[]
   mentions_investigatory_powers string[]
-  related_political_parties     string[]                  @description("Cross-reference to the BIPP v2 political parties pipeline (per cianchosaint-political-party-pipeline)")
-  related_bipp_v1_parties      string[]                  @description("Cross-reference to the BIPP v1 political-party pipeline")
-  evidence_citations            EvidenceCitation[]        @description("Citations to the 5 leabharlann PDFs (read-only context)")
+  related_political_parties string[] @description("Cross-reference to the BIPP v2 political parties pipeline (per cianchosaint-political-party-pipeline)")
+  related_bipp_v1_parties string[] @description("Cross-reference to the BIPP v1 political-party pipeline")
+  evidence_citations EvidenceCitation[] @description("Citations to the 5 leabharlann PDFs (read-only context)")
   statutory_references          StatuteReference[]
   precedent_judgments           JudgmentReference[]
-  osint_ceiling_enforced        bool                       @description("Always True")
-  licence_posture               string                     @description("Always 'BUSL-1.1 (British-Isles-only)'")
-  analyst_review_required       bool                       @description("Always True")
+  osint_ceiling_enforced bool @description("Always True")
+  licence_posture string @description("Always 'BUSL-1.1 (British-Isles-only)'")
+  analyst_review_required bool @description("Always True")
   source_pdf_urls               string[]
   extraction_confidence         float
   created_at                    string
@@ -41,9 +41,9 @@ class ReformUkAccountabilityDossier {
 
 // Rescued from extract_reform_uk_dossier_v2.baml
 class EvidenceCitation {
-  source_pdf_url                string                      @description("The leabharlann PDF URL (read-only context)")
+  source_pdf_url string @description("The leabharlann PDF URL (read-only context)")
   page_number                   int?
-  excerpt                       string                      @description("Max 500 chars")
+  excerpt string @description("Max 500 chars")
   relevance_score               float
 }
 
@@ -64,10 +64,10 @@ class CaseParty {
   party_id           string
   display_name       string
   role               "Claimant" | "Defendant" | "Respondent" | "Applicant" | "InterestedParty" | "PublicOfficial"
-  is_public_official bool                       @description("True if the party is a public official; False for private individuals (PoI clause applies if False)")
+  is_public_official bool @description("True if the party is a public official; False for private individuals (PoI clause applies if False)")
   jurisdiction       Jurisdiction
   source_pdf_url     string
-  extraction_confidence float                   @description("0.0-1.0")
+  extraction_confidence float @description("0.0-1.0")
 }
 
 // Rescued from reform_civil_suit_dossier.baml
@@ -96,11 +96,11 @@ class CompositePilotDossier {
   damages_estimate   DamagesEstimate?
   burden_of_proof    "BalanceOfProbabilities" | "BeyondReasonableDoubt" | "BeyondReasonableDoubt_Criminal"
   limitation_period_years float?
-  filing_form        string?                 @description("e.g. 'Form 1', 'Form 5A', 'HC1', 'CC1', 'DC1', 'ET1'")
+  filing_form string? @description("e.g. 'Form 1', 'Form 5A', 'HC1', 'CC1', 'DC1', 'ET1'")
   filing_fee_eur     float?
   next_steps         string[]
-  osint_ceiling_enforced   bool               @description("Always True. Per LICENSE.md §5.1.")
-  analyst_review_required  bool               @description("Always True. Per LICENSE.md §5.2 + §3.8.")
+  osint_ceiling_enforced bool @description("Always True. Per LICENSE.md §5.1.")
+  analyst_review_required bool @description("Always True. Per LICENSE.md §5.2 + §3.8.")
   source_pdf_urls    string[]
   extraction_confidence float
   @@stream.done
@@ -139,11 +139,11 @@ function ExtractCompositePilotDossier(source_text: string, jurisdiction: string)
 
 // Rescued from extract_equivalency.baml
 class TopicMapping {
-  source_topic        string                @description("Canonical topic name in the source jurisdiction")
-  source_jurisdiction string                @description("ISO-style jurisdiction name")
-  equivalents         map<string, string>   @description("target jurisdiction -> equivalent topic name (use empty string if no equivalent exists)")
-  confidence          float                 @description("Confidence in [0.0, 1.0]")
-  notes               string?               @description("Optional caveat (e.g. 'topics only partially overlap; AQA covers calculus more deeply')")
+  source_topic string @description("Canonical topic name in the source jurisdiction")
+  source_jurisdiction string @description("ISO-style jurisdiction name")
+  equivalents map<string, string>   @description("target jurisdiction -> equivalent topic name (use empty string if no equivalent exists)")
+  confidence float @description("Confidence in [0.0, 1.0]")
+  notes string? @description("Optional caveat (e.g. 'topics only partially overlap; AQA covers calculus more deeply')")
 }
 
 // Rescued from extract_equivalency.baml
@@ -158,12 +158,12 @@ enum PrioritySubject {
 
 // Rescued from extract_equivalency.baml
 class CellEquivalent {
-  cell_id      string   @description("Target-cell id (matches the LearningGraphCell.id schema in baml_extracts/learning_graph.baml)")
-  jurisdiction Jurisdiction      @description("Target jurisdiction the cell lives in")
-  subject      PrioritySubject   @description("Target-jurisdiction subject the cell maps onto")
-  year_level   int      @description("Year level within the target jurisdiction (7-13 typically)")
-  confidence   float    @description("Mapping confidence in [0.0, 1.0] — see confidence rules below")
-  notes        string?  @description("Optional caveat (e.g. 'partial overlap — IoM Y10 covers only the first 3 weeks')")
+  cell_id string @description("Target-cell id (matches the LearningGraphCell.id schema in baml_extracts/learning_graph.baml)")
+  jurisdiction Jurisdiction @description("Target jurisdiction the cell lives in")
+  subject PrioritySubject @description("Target-jurisdiction subject the cell maps onto")
+  year_level int @description("Year level within the target jurisdiction (7-13 typically)")
+  confidence float @description("Mapping confidence in [0.0, 1.0] — see confidence rules below")
+  notes string? @description("Optional caveat (e.g. 'partial overlap — IoM Y10 covers only the first 3 weeks')")
 }
 
 // Rescued from learning_graph.baml
@@ -255,27 +255,27 @@ enum EnglishBloomLevel {
 
 // Rescued from learning_graph.baml
 enum GaeilgeStrand {
-  LITRIU            @description("LITRIÚ — spelling")
-  URSCAL            @description("ÚRSCÉAL — novel")
-  FILIOCHT          @description("FILÍOCHT — poetry")
-  GEARRSCAL         @description("GEARRSCÉAL — short story")
+  LITRIU @description("LITRIÚ — spelling")
+  URSCAL @description("ÚRSCÉAL — novel")
+  FILIOCHT @description("FILÍOCHT — poetry")
+  GEARRSCAL @description("GEARRSCÉAL — short story")
   SCRIBHNEOIREACHT_CHRUTHAITHEACH @description("SCRÍBHNEoireacht CHRUTHAITHEACH — creative writing")
-  LEAMH             @description("LÉAMH — reading")
-  EISTEACT          @description("ÉISTEACT — listening")
-  LABHAIRT          @description("LABHAIRt — speaking")
-  GRAIMEAR          @description("GRAIMÉAR — grammar")
-  STOR_FOCAL        @description("STÓR FOCAL — vocabulary")
-  CULTUR            @description("CULTÚR — culture")
+  LEAMH @description("LÉAMH — reading")
+  EISTEACT @description("ÉISTEACT — listening")
+  LABHAIRT @description("LABHAIRt — speaking")
+  GRAIMEAR @description("GRAIMÉAR — grammar")
+  STOR_FOCAL @description("STÓR FOCAL — vocabulary")
+  CULTUR @description("CULTÚR — culture")
 }
 
 // Rescued from learning_graph.baml
 enum GaeilgeBloomLevel {
-  CUIMHNIGH         @description("CUIMHNIGH — remember")
-  TUIG              @description("TUIG — understand")
-  CUR_I_BHFEIDHM    @description("CUR I BHFÉIDHM — apply")
-  ANAILISIGH        @description("ANAILÍSIGH — analyse")
-  MEAS              @description("MEAS — evaluate")
-  CRUTHAIGH         @description("CRUTHAIGH — create")
+  CUIMHNIGH @description("CUIMHNIGH — remember")
+  TUIG @description("TUIG — understand")
+  CUR_I_BHFEIDHM @description("CUR I BHFÉIDHM — apply")
+  ANAILISIGH @description("ANAILÍSIGH — analyse")
+  MEAS @description("MEAS — evaluate")
+  CRUTHAIGH @description("CRUTHAIGH — create")
 }
 
 // Rescued from learning_graph.baml
@@ -303,80 +303,80 @@ enum GeographyBloomLevel {
 
 // Rescued from learning_graph.baml
 class PrerequisiteEdge {
-  source_cell_id  string  @description("The cell id this edge starts from")
-  target_cell_id  string  @description("The cell id this edge ends at (the cell that requires source_cell_id's skill)")
-  kind            string  @description("Edge kind — 'requires', 'enables', 'extends', 'reviews'")
-  confidence      float   @description("Detection confidence in [0.0, 1.0]")
+  source_cell_id string @description("The cell id this edge starts from")
+  target_cell_id string @description("The cell id this edge ends at (the cell that requires source_cell_id's skill)")
+  kind string @description("Edge kind — 'requires', 'enables', 'extends', 'reviews'")
+  confidence float @description("Detection confidence in [0.0, 1.0]")
 }
 
 // Rescued from learning_graph.baml
 class PedagogyPrinciple {
-  id           string  @description("Stable slug-style identifier (e.g. 'lead_with_concepts')")
-  name         string  @description("Canonical principle name (e.g. 'Lead with concepts')")
-  summary      string  @description("One-sentence plain-English summary of the principle")
-  how_to_apply string  @description("Actionable guidance — how a teacher applies this principle in the classroom")
-  icon_url     string? @description("Optional URL to the principle's icon (the canonical NCCE icons live at teachcomputing.org)")
-  source_page  int?    @description("Page number in the source PDF where this principle is defined (1-indexed)")
+  id string @description("Stable slug-style identifier (e.g. 'lead_with_concepts')")
+  name string @description("Canonical principle name (e.g. 'Lead with concepts')")
+  summary string @description("One-sentence plain-English summary of the principle")
+  how_to_apply string @description("Actionable guidance — how a teacher applies this principle in the classroom")
+  icon_url string? @description("Optional URL to the principle's icon (the canonical NCCE icons live at teachcomputing.org)")
+  source_page int? @description("Page number in the source PDF where this principle is defined (1-indexed)")
 }
 
 // Rescued from learning_graph.baml
 class CurriculumJourney {
-  id                  string     @description("Stable slug-style identifier (e.g. 'uk_ncce_computing_y7_y11')")
-  jurisdiction        string     @description("Canonical jurisdiction name (e.g. 'United Kingdom (NCCE)')")
-  subject             string     @description("Canonical subject slug (e.g. 'computer_science')")
-  year_levels         int[]      @description("Year levels the journey spans (e.g. [7, 8, 9, 10, 11])")
-  units_per_year      int[]      @description("Number of units per year_level (same length as year_levels)")
-  attainment_targets  string[]   @description("Free-form attainment target statements (e.g. 'All pupils can write a function')")
+  id string @description("Stable slug-style identifier (e.g. 'uk_ncce_computing_y7_y11')")
+  jurisdiction string @description("Canonical jurisdiction name (e.g. 'United Kingdom (NCCE)')")
+  subject string @description("Canonical subject slug (e.g. 'computer_science')")
+  year_levels int[] @description("Year levels the journey spans (e.g. [7, 8, 9, 10, 11])")
+  units_per_year int[] @description("Number of units per year_level (same length as year_levels)")
+  attainment_targets string[] @description("Free-form attainment target statements (e.g. 'All pupils can write a function')")
 }
 
 // Rescued from learning_graph.baml
 class SkillRibbon {
-  id                    string   @description("Stable slug-style identifier (e.g. 'ribbon_decomposition')")
-  label                 string   @description("Short human-readable label (e.g. 'Decomposition')")
+  id string @description("Stable slug-style identifier (e.g. 'ribbon_decomposition')")
+  label string @description("Short human-readable label (e.g. 'Decomposition')")
   applies_to_column_ids string[] @description("Foreign keys into LearningGraph.columns[].id — every column this ribbon overlays")
-  cross_cutting         bool     @description("True when the ribbon applies to every column (applies_to_column_ids is then redundant but still populated for indexing)")
+  cross_cutting bool @description("True when the ribbon applies to every column (applies_to_column_ids is then redundant but still populated for indexing)")
 }
 
 // Rescued from learning_graph.baml
 class CSLearningGraph {
-  base             LearningGraph             @description("The composed LearningGraph (rows, columns, cells, edges, …)")
-  cs_strand        ComputerScienceStrand     @description("The primary CS strand this graph teaches (e.g. PROGRAMMING)")
-  cs_bloom_levels  ComputerScienceBloomLevel[] @description("Each unique BloomLevel across the graph's cells")
+  base LearningGraph @description("The composed LearningGraph (rows, columns, cells, edges, …)")
+  cs_strand ComputerScienceStrand @description("The primary CS strand this graph teaches (e.g. PROGRAMMING)")
+  cs_bloom_levels ComputerScienceBloomLevel[] @description("Each unique BloomLevel across the graph's cells")
 }
 
 // Rescued from learning_graph.baml
 class MathsLearningGraph {
-  base               LearningGraph           @description("The composed LearningGraph (rows, columns, cells, edges, …)")
-  maths_strand       MathsStrand             @description("The primary Maths strand this graph teaches (e.g. ALGEBRA)")
-  maths_bloom_levels MathsBloomLevel[]       @description("Each unique BloomLevel across the graph's cells")
+  base LearningGraph @description("The composed LearningGraph (rows, columns, cells, edges, …)")
+  maths_strand MathsStrand @description("The primary Maths strand this graph teaches (e.g. ALGEBRA)")
+  maths_bloom_levels MathsBloomLevel[] @description("Each unique BloomLevel across the graph's cells")
 }
 
 // Rescued from learning_graph.baml
 class EnglishLearningGraph {
-  base                LearningGraph          @description("The composed LearningGraph (rows, columns, cells, edges, …)")
-  english_strand      EnglishStrand          @description("The primary English strand this graph teaches")
-  english_bloom_levels EnglishBloomLevel[]   @description("Each unique BloomLevel across the graph's cells")
+  base LearningGraph @description("The composed LearningGraph (rows, columns, cells, edges, …)")
+  english_strand EnglishStrand @description("The primary English strand this graph teaches")
+  english_bloom_levels EnglishBloomLevel[] @description("Each unique BloomLevel across the graph's cells")
 }
 
 // Rescued from learning_graph.baml
 class GaeilgeLearningGraph {
-  base                LearningGraph          @description("The composed LearningGraph (rows, columns, cells, edges, …)")
-  gaeilge_strand      GaeilgeStrand          @description("The primary Gaeilge strand this graph teaches")
-  gaeilge_bloom_levels GaeilgeBloomLevel[]   @description("Each unique BloomLevel across the graph's cells")
-  language            string                 @description("Working language — 'GA' (Gaeilge) or 'EN' (English bilingual surface)")
+  base LearningGraph @description("The composed LearningGraph (rows, columns, cells, edges, …)")
+  gaeilge_strand GaeilgeStrand @description("The primary Gaeilge strand this graph teaches")
+  gaeilge_bloom_levels GaeilgeBloomLevel[] @description("Each unique BloomLevel across the graph's cells")
+  language string @description("Working language — 'GA' (Gaeilge) or 'EN' (English bilingual surface)")
 }
 
 // Rescued from learning_graph.baml
 class ChemistryLearningGraph {
-  base                  LearningGraph          @description("The composed LearningGraph (rows, columns, cells, edges, …)")
-  chemistry_strand      ChemistryStrand        @description("The primary Chemistry strand this graph teaches")
+  base LearningGraph @description("The composed LearningGraph (rows, columns, cells, edges, …)")
+  chemistry_strand ChemistryStrand @description("The primary Chemistry strand this graph teaches")
   chemistry_bloom_levels ChemistryBloomLevel[] @description("Each unique BloomLevel across the graph's cells")
 }
 
 // Rescued from learning_graph.baml
 class GeographyLearningGraph {
-  base                  LearningGraph          @description("The composed LearningGraph (rows, columns, cells, edges, …)")
-  geography_strand      GeographyStrand        @description("The primary Geography strand this graph teaches")
+  base LearningGraph @description("The composed LearningGraph (rows, columns, cells, edges, …)")
+  geography_strand GeographyStrand @description("The primary Geography strand this graph teaches")
   geography_bloom_levels GeographyBloomLevel[] @description("Each unique BloomLevel across the graph's cells")
 }
 
@@ -389,10 +389,10 @@ enum PedagogySource {
 
 // Rescued from learning_graph.baml
 class AnnotatedLearningGraph {
-  graph            LearningGraph                @description("The underlying structured learning graph (rows, columns, cells, prerequisite edges)")
+  graph LearningGraph @description("The underlying structured learning graph (rows, columns, cells, prerequisite edges)")
   cell_annotations map<string, string[]>        @description("Map of cell_id -> ordered list of pedagogy principle IDs that apply (every cell in the graph has at least 1 entry)")
-  pedagogy_source  PedagogySource               @description("Provenance of the pedagogy overlay (`cache` / `cognee` / `live_pdf`)")
-  generated_at     string                       @description("UTC ISO-8601 timestamp the overlay was applied")
+  pedagogy_source PedagogySource @description("Provenance of the pedagogy overlay (`cache` / `cognee` / `live_pdf`)")
+  generated_at string @description("UTC ISO-8601 timestamp the overlay was applied")
 }
 
 // Rescued from biep_subject.baml
@@ -406,9 +406,9 @@ enum Language {
 
 // Rescued from celtic_curriculum.baml
 class Example {
-  text string  @description("The text in the active language")
+  text string @description("The text in the active language")
   english_translation string
-  pronunciation string?  @description("IPA or pronunciation guide")
+  pronunciation string? @description("IPA or pronunciation guide")
   grammatical_notes string?
 }
 
@@ -416,31 +416,31 @@ class Example {
 class Word {
   word string
   pronunciation string?
-  translations string[]  @description("English meanings")
-  part_of_speech string  @description("noun | verb | adjective | adverb | preposition | conjunction | pronoun | determiner | interjection")
-  gender string?  @description("Grammatical gender if applicable")
+  translations string[] @description("English meanings")
+  part_of_speech string @description("noun | verb | adjective | adverb | preposition | conjunction | pronoun | determiner | interjection")
+  gender string? @description("Grammatical gender if applicable")
   plural string?
-  mutations string[]  @description("Initial mutations (Irish / Welsh)")
+  mutations string[] @description("Initial mutations (Irish / Welsh)")
   example_sentence Example?
 }
 
 // Rescued from player_assessment.baml
 enum EducationStage {
-  AISTEAR          @description("Early Years 0-6")
-  BUNSCOIL         @description("Primary 4-12")
-  MEANSCOIL        @description("Junior Cycle 12-15")
-  SCOIL_SINSEARACH  @description("Senior Cycle / Leaving Certificate 15-19")
-  OLLSCOIL         @description("Tertiary (Phase 2)")
+  AISTEAR @description("Early Years 0-6")
+  BUNSCOIL @description("Primary 4-12")
+  MEANSCOIL @description("Junior Cycle 12-15")
+  SCOIL_SINSEARACH @description("Senior Cycle / Leaving Certificate 15-19")
+  OLLSCOIL @description("Tertiary (Phase 2)")
 }
 
 // Rescued from player_assessment.baml
 enum Subnation {
-  IRELAND            @description("NCCA + SEC + DES — primary")
-  ENGLAND            @description("DfE + AQA + OCR + Pearson")
-  NORTHERN_IRELAND   @description("CCEA")
-  WALES              @description("WJEC / CBAC")
-  SCOTLAND           @description("SQA")
-  ISLE_OF_MAN        @description("IoM Government Education Service")
+  IRELAND @description("NCCA + SEC + DES — primary")
+  ENGLAND @description("DfE + AQA + OCR + Pearson")
+  NORTHERN_IRELAND @description("CCEA")
+  WALES @description("WJEC / CBAC")
+  SCOTLAND @description("SQA")
+  ISLE_OF_MAN @description("IoM Government Education Service")
 }
 
 // Rescued from player_assessment.baml
@@ -453,12 +453,12 @@ enum LCSubject {
   ENGLISH
   GAEILGE
   COMPUTER_SCIENCE
-  ACCOUNTING       @description("NCCA-adjacent")
-  BIOLOGY           @description("NCCA-adjacent")
-  BUSINESS          @description("NCCA-adjacent")
-  FRENCH            @description("NCCA-adjacent")
-  IRISH_T2          @description("NCCA-adjacent, non-Gaeltacht learner pathway")
-  PHYSICS           @description("NCCA-adjacent")
+  ACCOUNTING @description("NCCA-adjacent")
+  BIOLOGY @description("NCCA-adjacent")
+  BUSINESS @description("NCCA-adjacent")
+  FRENCH @description("NCCA-adjacent")
+  IRISH_T2 @description("NCCA-adjacent, non-Gaeltacht learner pathway")
+  PHYSICS @description("NCCA-adjacent")
 }
 
 // Rescued from player_assessment.baml
@@ -479,7 +479,7 @@ enum KeyCompetency {
   WORKING_WITH_OTHERS
   MANAGING_INFORMATION_AND_THINKING
   MANAGING_MYSELF
-  STAYING_WELL  @description("Wellbeing — added in the SCR advisory")
+  STAYING_WELL @description("Wellbeing — added in the SCR advisory")
 }
 
 // Rescued from player_assessment.baml
@@ -488,28 +488,28 @@ class PlayerResponseAnalysis {
   expected_response string?
   language ActiveLanguage
   subject LCSubject
-  learning_outcome_code string  @description("e.g. MA-LC-CH-1.2")
+  learning_outcome_code string @description("e.g. MA-LC-CH-1.2")
 
   is_correct bool
-  partial_credit float  @description("0.0-1.0 partial correctness")
+  partial_credit float @description("0.0-1.0 partial correctness")
 
   spelling_errors SpellingError[]
   grammar_errors GrammarError[]
   vocabulary_notes VocabularyNote[]
 
-  feedback string  @description("Constructive feedback in EN")
-  feedback_ga string?  @description("Feedback in Gaeilge (if applicable)")
+  feedback string @description("Constructive feedback in EN")
+  feedback_ga string? @description("Feedback in Gaeilge (if applicable)")
 
   improvement_suggestion string
-  next_outcome_to_practice string?  @description("Outcome code for the skill-progression ledger")
+  next_outcome_to_practice string? @description("Outcome code for the skill-progression ledger")
 }
 
 // Rescued from player_assessment.baml
 class PolicyCitation {
-  source_pdf string  @description("filename from gemini_hackathon/data/ireland/ncca_policy/")
+  source_pdf string @description("filename from gemini_hackathon/data/ireland/ncca_policy/")
   page int
-  quote string  @description("verbatim text that informed the claim")
-  relevance string  @description("1-sentence explanation of how this page informed the claim")
+  quote string @description("verbatim text that informed the claim")
+  relevance string @description("1-sentence explanation of how this page informed the claim")
 }
 
 // Rescued from player_assessment.baml
@@ -517,10 +517,10 @@ class LearnerMasteryRecord {
   learner_id string
   subject LCSubject
   learning_outcome_code string
-  mastery_score float  @description("0.0-1.0; 1.0 = fully mastered")
+  mastery_score float @description("0.0-1.0; 1.0 = fully mastered")
   formative_evidence_ids string[]
-  next_review_date string  @description("ISO string for spaced repetition")
-  last_updated string  @description("ISO datetime")
+  next_review_date string @description("ISO string for spaced repetition")
+  last_updated string @description("ISO datetime")
 }
 
 // Rescued from biology.baml

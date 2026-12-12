@@ -29,7 +29,7 @@ enum CaseCategory {
 
 class TimelineEvent {
   event_id string
-  event_date string                 @description("ISO 8601 date extracted from the PDF's prose (BAML event_time)")
+  event_date string @description("ISO 8601 date extracted from the PDF's prose (BAML event_time)")
   action string
   parties_involved string[]
   location string?
@@ -38,13 +38,13 @@ class TimelineEvent {
 }
 
 class LegalCaseProfile {
-  case_id string                     @description("UUID derived from file_hash + corpus")
+  case_id string @description("UUID derived from file_hash + corpus")
   category CaseCategory
   jurisdiction Jurisdiction[]
   title string
   summary string
   key_parties string[]
-  statutes_referenced string[]       @description("e.g. 'Irish Constitution Art. 40', 'Employment Equality Act 1998'")
+  statutes_referenced string[] @description("e.g. 'Irish Constitution Art. 40', 'Employment Equality Act 1998'")
   key_legal_issues string[]
   outcome_or_status string?
   next_steps string[]
@@ -68,5 +68,5 @@ class StatuteReference {
   act_name string
   section string?
   jurisdiction Jurisdiction
-  citation_count int                @description("How many PDFs in the corpus cite this statute")
+  citation_count int @description("How many PDFs in the corpus cite this statute")
 }

@@ -7,18 +7,18 @@
 // Re-gen:  cd cianfhoghlaim && uv run baml-cli generate
 
 enum HistoryQuestionType {
-  SHORT_ANSWER      @description("Short factual answer (1-2 sentences)")
+  SHORT_ANSWER @description("Short factual answer (1-2 sentences)")
   EXTENDED_RESPONSE @description("Longer essay-style answer")
-  CALCULATION       @description("Calculation question")
-  DATA_ANALYSIS     @description("Data interpretation question")
-  ESSAY              @description("Essay question")
-  DIAGRAM_BASED      @description("Diagram-based question")
+  CALCULATION @description("Calculation question")
+  DATA_ANALYSIS @description("Data interpretation question")
+  ESSAY @description("Essay question")
+  DIAGRAM_BASED @description("Diagram-based question")
 }
 
 enum HistoryCommonMistake {
-  TOPIC_MISUNDERSTANDING  @description("Common conceptual misconception")
-  CALCULATION_ERROR       @description("Common computational error")
-  METHOD_INCOMPLETE       @description("Incomplete method description")
+  TOPIC_MISUNDERSTANDING @description("Common conceptual misconception")
+  CALCULATION_ERROR @description("Common computational error")
+  METHOD_INCOMPLETE @description("Incomplete method description")
 }
 
 class HistorySubjectDiscriminator {

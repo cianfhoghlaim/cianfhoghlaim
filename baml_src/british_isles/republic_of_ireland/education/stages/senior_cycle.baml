@@ -17,7 +17,8 @@ function ExtractSeniorCycleSpecFromUrl(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    source_url: {{ source_url }}
+subject: {{ subject }}
   "#
 }
 
@@ -34,6 +35,7 @@ function ScoreEssayAgainstRubricStdLib(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    essay: {{ essay }}
+subject: {{ subject }}
   "#
 }

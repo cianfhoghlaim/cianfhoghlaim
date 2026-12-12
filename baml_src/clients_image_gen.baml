@@ -41,6 +41,7 @@ client<llm> InvokeAILocalImageGen {
     // model explicitly via the litellm_alias field.
     model "local/image/flux2-dev"
   }
+  retry_policy Tier3
 }
 
 // ====== Per-role client aliases (active) ======
@@ -55,6 +56,7 @@ client<llm> ImageGenDefault {
     api_key env.INVOKEAI_API_KEY
     model "local/image/flux2-dev"
   }
+  retry_policy Tier3
 }
 
 // MODEL_REGISTRY: family="image_gen", role="fast" → "local/image/z-image-turbo"
@@ -67,6 +69,7 @@ client<llm> ImageGenFast {
     api_key env.INVOKEAI_API_KEY
     model "local/image/z-image-turbo"
   }
+  retry_policy Tier3
 }
 
 // MODEL_REGISTRY: family="image_gen", role="bilingual" → "local/image/qwen-image"
@@ -79,6 +82,7 @@ client<llm> ImageGenBilingual {
     api_key env.INVOKEAI_API_KEY
     model "local/image/qwen-image"
   }
+  retry_policy Tier3
 }
 
 // MODEL_REGISTRY: family="image_gen", role="legacy" → "local/image/sdxl"
@@ -91,6 +95,7 @@ client<llm> ImageGenLegacy {
     api_key env.INVOKEAI_API_KEY
     model "local/image/sdxl"
   }
+  retry_policy Tier3
 }
 
 // MODEL_REGISTRY: family="image_gen", role="diagrams" → "local/image/fibo"
@@ -103,6 +108,7 @@ client<llm> ImageGenDiagrams {
     api_key env.INVOKEAI_API_KEY
     model "local/image/fibo"
   }
+  retry_policy Tier3
 }
 
 // ====== BAML extraction function for image asset metadata ======

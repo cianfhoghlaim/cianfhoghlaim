@@ -14,16 +14,16 @@ class ScottishPoliticalAccountabilityDossier {
   jurisdiction                  "SCOTLAND" | "UK_HOC"
   target_entity                 string
   focus                         string
-  mentions_parties              string[]                  @description("SNP / Scottish Labour / Scottish Conservatives / Scottish Greens / Scottish Liberal Democrats")
+  mentions_parties string[] @description("SNP / Scottish Labour / Scottish Conservatives / Scottish Greens / Scottish Liberal Democrats")
   mentions_whistleblower_reports string[]
-  mentions_universities         string[]                  @description("Per the Russell Group whistleblower protocol inquiry")
-  mentions_intelligence_jobs    string[]                  @description("Per the UK intelligence jobs Belfast vs London research")
+  mentions_universities string[] @description("Per the Russell Group whistleblower protocol inquiry")
+  mentions_intelligence_jobs string[] @description("Per the UK intelligence jobs Belfast vs London research")
   statutory_references          StatuteReference[]
   precedent_judgments           JudgmentReference[]
   evidence_citations            EvidenceCitation[]
-  osint_ceiling_enforced        bool                       @description("Always True")
-  licence_posture               string                     @description("Always 'BUSL-1.1 (British-Isles-only)'")
-  analyst_review_required       bool                       @description("Always True")
+  osint_ceiling_enforced bool @description("Always True")
+  licence_posture string @description("Always 'BUSL-1.1 (British-Isles-only)'")
+  analyst_review_required bool @description("Always True")
   source_pdf_urls               string[]
   extraction_confidence         float
   created_at                    string

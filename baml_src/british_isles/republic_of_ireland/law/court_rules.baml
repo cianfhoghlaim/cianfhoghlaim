@@ -15,14 +15,14 @@
 
 class CourtRule {
   url                    string
-  rule_number            string                          @description("e.g. 'O. 5 r. 9', 'RSC O. 11', 'DCR O. 39'")
-  order                  string                          @description("The Order (chapter) this rule belongs to")
+  rule_number string @description("e.g. 'O. 5 r. 9', 'RSC O. 11', 'DCR O. 39'")
+  order string @description("The Order (chapter) this rule belongs to")
   court_level            CourtLevel
-  subject                string                          @description("Plain-English subject of the rule")
-  full_text              string?                         @description("Full rule text (when available)")
-  effective_date         string?                         @description("ISO 8601 — when the rule came into effect")
-  related_statutes       StatuteReference[]              @description("Statutes the rule is made under")
-  extraction_confidence  float                           @description("0.0-1.0")
+  subject string @description("Plain-English subject of the rule")
+  full_text string? @description("Full rule text (when available)")
+  effective_date string? @description("ISO 8601 — when the rule came into effect")
+  related_statutes StatuteReference[] @description("Statutes the rule is made under")
+  extraction_confidence float @description("0.0-1.0")
 }
 
 function ExtractCourtRule(
@@ -38,7 +38,8 @@ function ExtractCourtRule(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+page_html: {{ page_html }}
   "#
 
 }

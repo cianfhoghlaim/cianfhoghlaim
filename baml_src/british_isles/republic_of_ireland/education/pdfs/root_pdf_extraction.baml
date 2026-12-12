@@ -53,7 +53,7 @@ function ExtractKeyCompetencies(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }
 
@@ -81,7 +81,7 @@ function ExtractOnlineLearningPedagogy(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 
 }
@@ -110,7 +110,7 @@ function ExtractCertificationGuidance(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 
 }
@@ -139,7 +139,7 @@ function ExtractSCRAdvisory(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 
 }
@@ -168,7 +168,7 @@ function ExtractProgrammeStatement(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 
 }

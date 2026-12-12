@@ -12,14 +12,10 @@
 // -----------------------------------------------------------------------------
 
 enum PrimaryStage {
-  STAGE1_JUNIOR_SENIOR_INFANTS
-    @description("Naíonáin Shóisearacha agus Shinsearacha, ages 4-6")
-  STAGE2_FIRST_SECOND_CLASS
-    @description("Rang 1 & 2, ages 6-8")
-  STAGE3_THIRD_FOURTH_CLASS
-    @description("Rang 3 & 4, ages 8-10")
-  STAGE4_FIFTH_SIXTH_CLASS
-    @description("Rang 5 & 6, ages 10-12")
+  STAGE1_JUNIOR_SENIOR_INFANTS @description("Naíonáin Shóisearacha agus Shinsearacha, ages 4-6")
+  STAGE2_FIRST_SECOND_CLASS @description("Rang 1 & 2, ages 6-8")
+  STAGE3_THIRD_FOURTH_CLASS @description("Rang 3 & 4, ages 8-10")
+  STAGE4_FIFTH_SIXTH_CLASS @description("Rang 5 & 6, ages 10-12")
 }
 
 enum PrimaryAreaCode {
@@ -43,30 +39,30 @@ enum PrimaryAreaCode {
 // -----------------------------------------------------------------------------
 
 class CompetencyLink {
-  competency_name string   @description("e.g., 'Being a Digital Learner'")
-  context string           @description("How this specific outcome supports the competency")
+  competency_name string @description("e.g., 'Being a Digital Learner'")
+  context string @description("How this specific outcome supports the competency")
 }
 
 class PrimaryLearningOutcome {
   id string?
   text_en string
-  text_ga string?           @description("Irish translation of the outcome text")
-  element string            @description("The 'Element' of learning")
+  text_ga string? @description("Irish translation of the outcome text")
+  element string @description("The 'Element' of learning")
   stage PrimaryStage
   area PrimaryAreaCode
-  progression_continuum string?  @description("Description of how the outcome progresses across stages")
+  progression_continuum string? @description("Description of how the outcome progresses across stages")
   key_competencies CompetencyLink[]
-  action_verbs string[]      @description("e.g., 'investigate', 'analyse', 'create'")
+  action_verbs string[] @description("e.g., 'investigate', 'analyse', 'create'")
   cross_curricular_links string[] @description("Other primary areas this outcome links to")
 }
 
 class PrimaryStrand {
-  name string              @description("e.g., 'Number', 'Data and Chance'")
-  name_ga string?           @description("Irish name of the strand")
+  name string @description("e.g., 'Number', 'Data and Chance'")
+  name_ga string? @description("Irish name of the strand")
   description string
   description_ga string?
   outcomes PrimaryLearningOutcome[]
-  weighting_pct float?     @description("Approximate percentage weighting in the curriculum")
+  weighting_pct float? @description("Approximate percentage weighting in the curriculum")
 }
 
 class PrimaryCurriculumArea {
@@ -77,7 +73,7 @@ class PrimaryCurriculumArea {
   integration_links string[] @description("Explicit text mentioning other curriculum areas")
   source_url string
   document_year int
-  language string          @description("en | ga | bilingual")
+  language string @description("en | ga | bilingual")
 }
 
 // -----------------------------------------------------------------------------
@@ -137,7 +133,9 @@ function ExtractPrimaryFrameworkFromUrl(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    source_url: {{ source_url }}
+stage: {{ stage }}
+area: {{ area }}
   "#
 
 }

@@ -5,21 +5,21 @@
 // -specific discriminator.
 
 enum PhysicsQuestionType {
-  SHORT_ANSWER      @description("Short factual answer (1-2 sentences)")
+  SHORT_ANSWER @description("Short factual answer (1-2 sentences)")
   EXTENDED_RESPONSE @description("Longer essay-style answer")
-  CALCULATION       @description("Calculation question (with explicit marks breakdown)")
-  PROOF             @description("Mathematical proof question")
-  APPLIED           @description("Applied/contextualised question")
-  DIAGRAM_BASED      @description("Diagram-based question")
+  CALCULATION @description("Calculation question (with explicit marks breakdown)")
+  PROOF @description("Mathematical proof question")
+  APPLIED @description("Applied/contextualised question")
+  DIAGRAM_BASED @description("Diagram-based question")
 }
 
 enum PhysicsCommonMistake {
-  ALGEBRAIC_ERROR         @description("Sign error in algebraic manipulation")
-  UNIT_MISMATCH            @description("Mixed units in a calculation")
-  ASSUMPTION_UNSTATED      @description("Failed to state assumption")
-  METHOD_INCOMPLETE        @description("Incomplete method description")
-  ROUNDING_ERROR           @description("Significant figure / rounding error")
-  CONCEPT_CONFUSION        @description("Confused similar concepts (e.g. scalar vs vector)")
+  ALGEBRAIC_ERROR @description("Sign error in algebraic manipulation")
+  UNIT_MISMATCH @description("Mixed units in a calculation")
+  ASSUMPTION_UNSTATED @description("Failed to state assumption")
+  METHOD_INCOMPLETE @description("Incomplete method description")
+  ROUNDING_ERROR @description("Significant figure / rounding error")
+  CONCEPT_CONFUSION @description("Confused similar concepts (e.g. scalar vs vector)")
 }
 
 class PhysicsSubjectDiscriminator {

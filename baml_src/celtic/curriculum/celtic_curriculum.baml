@@ -124,7 +124,9 @@ function ExtractCurriculumUnit(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    document: {{ document }}
+language: {{ language }}
+nation: {{ nation }}
   "#
 }
 
@@ -157,7 +159,8 @@ function ExtractGrammarTopic(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    content: {{ content }}
+language: {{ language }}
   "#
 }
 
@@ -242,7 +245,9 @@ function GenerateAssessment(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    outcome: {{ outcome }}
+language: {{ language }}
+question_count: {{ question_count }}
   "#
 }
 
@@ -276,17 +281,15 @@ function CompareCelticCurricula(
     - assessment_objectives: list of assessment objectives
     - cross_curricular: cross-subject links
 
-    {% if language == 'ga' %}
-    - NCCA LO codes use prefix `JC-GAEL-LO-NNN`
-    {% elif language == 'cy' %}
-    - CBAC (Welsh) LO codes use prefix `CBAC-CYM-LO-NNN`
-    {% endif %}
 
     The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    topic: {{ topic }}
+irish_content: {{ irish_content }}
+gaelic_content: {{ gaelic_content }}
+welsh_content: {{ welsh_content }}
   "#
 }
 
@@ -335,17 +338,13 @@ function CompareCelticNations(
     - assessment_objectives: list of assessment objectives
     - cross_curricular: cross-subject links
 
-    {% if language == 'ga' %}
-    - NCCA LO codes use prefix `JC-GAEL-LO-NNN`
-    {% elif language == 'cy' %}
-    - CBAC (Welsh) LO codes use prefix `CBAC-CYM-LO-NNN`
-    {% endif %}
 
     The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    topic_query: {{ topic_query }}
+scope: {{ scope }}
   "#
 }
 

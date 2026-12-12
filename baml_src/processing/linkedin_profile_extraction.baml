@@ -66,6 +66,6 @@ function ExtractExperienceHighlights(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ profile }}
   "#
 }

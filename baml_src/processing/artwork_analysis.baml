@@ -149,7 +149,7 @@ function AnalyzeArtwork(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ artwork }}
   "#
 }
 
@@ -165,7 +165,7 @@ function QuickAnalyzeArtwork(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ artwork }}
   "#
 }
 
@@ -182,7 +182,8 @@ function CompareArtworkStyles(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    artwork1: {{ artwork1 }}
+artwork2: {{ artwork2 }}
   "#
 }
 
@@ -201,7 +202,10 @@ function GenerateArtworkSpec(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+reference_artwork: {{ reference_artwork }}
+target_genre: {{ target_genre }}
+preferred_mood: {{ preferred_mood }}
   "#
 }
 
@@ -217,7 +221,7 @@ function ExtractColorPalette(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ artwork }}
   "#
 }
 
@@ -234,7 +238,8 @@ function GenerateVariationPrompt(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    artwork: {{ artwork }}
+variation_type: {{ variation_type }}
   "#
 }
 

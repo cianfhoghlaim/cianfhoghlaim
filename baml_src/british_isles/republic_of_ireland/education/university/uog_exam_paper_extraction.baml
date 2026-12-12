@@ -22,35 +22,35 @@
 // =============================================================================
 
 enum UoGProvenanceKind {
-  PUBLIC_WEB              @description("Scraped from the public catalogue (www.universityofgalway.ie) with no SSO")
-  AUTH_PDF                @description("Downloaded from the authenticated exam portal (exams.universityofgalway.ie) after Campus Identity login")
+  PUBLIC_WEB @description("Scraped from the public catalogue (www.universityofgalway.ie) with no SSO")
+  AUTH_PDF @description("Downloaded from the authenticated exam portal (exams.universityofgalway.ie) after Campus Identity login")
   PUBLIC_WEB_AUTH_PDF_MERGED @description("Public module-page descriptor merged with the authenticated exam PDF (the thesis canonical form)")
 }
 
 enum UoGSitting {
-  AUTUMN                  @description("Autumn semester exam (Oct–Nov)")
-  SPRING                  @description("Spring semester exam (Apr–May)")
-  SUMMER                  @description("Resit / summer supplemental")
-  AUTUMN_SUPPLEMENTARY    @description("Autumn supplemental / repeat sitting")
-  WINTER                  @description("January supplemental")
+  AUTUMN @description("Autumn semester exam (Oct–Nov)")
+  SPRING @description("Spring semester exam (Apr–May)")
+  SUMMER @description("Resit / summer supplemental")
+  AUTUMN_SUPPLEMENTARY @description("Autumn supplemental / repeat sitting")
+  WINTER @description("January supplemental")
 }
 
 enum UoGPaperFormat {
-  WRITTEN_ONLINE          @description("Written online, real-time answer entry")
-  MCQ_BANK                @description("Multiple choice via the MCQ bank")
-  PDF_UPLOAD              @description("Open-ended PDF the student downloads, writes on, uploads")
-  TAKE_HOME               @description("Take-home paper with a 24–72 h window")
-  OPEN_BOOK               @description("Open-book exam (allowed to use any resource)")
+  WRITTEN_ONLINE @description("Written online, real-time answer entry")
+  MCQ_BANK @description("Multiple choice via the MCQ bank")
+  PDF_UPLOAD @description("Open-ended PDF the student downloads, writes on, uploads")
+  TAKE_HOME @description("Take-home paper with a 24–72 h window")
+  OPEN_BOOK @description("Open-book exam (allowed to use any resource)")
 }
 
 enum UoGBloomLevel {
-  REMEMBER                @description("Bloom level 1 — recall (define, list, name)")
-  UNDERSTAND             @description("Bloom level 2 — comprehension (explain, summarise)")
-  APPLY                  @description("Bloom level 3 — use in a new context")
-  ANALYSE                @description("Bloom level 4 — break down, compare")
-  EVALUATE               @description("Bloom level 5 — judge, critique")
-  CREATE                 @description("Bloom level 6 — synthesise, design")
-  UNKNOWN                @description("Bloom level cannot be inferred")
+  REMEMBER @description("Bloom level 1 — recall (define, list, name)")
+  UNDERSTAND @description("Bloom level 2 — comprehension (explain, summarise)")
+  APPLY @description("Bloom level 3 — use in a new context")
+  ANALYSE @description("Bloom level 4 — break down, compare")
+  EVALUATE @description("Bloom level 5 — judge, critique")
+  CREATE @description("Bloom level 6 — synthesise, design")
+  UNKNOWN @description("Bloom level cannot be inferred")
 }
 
 // =============================================================================

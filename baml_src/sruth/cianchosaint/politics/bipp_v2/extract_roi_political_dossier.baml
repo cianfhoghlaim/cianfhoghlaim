@@ -14,17 +14,17 @@ class RoiPoliticalAccountabilityDossier {
   jurisdiction                  "ROI_DAIL" | "ROI_SEANAD"
   target_entity                 string
   focus                         string
-  mentions_parties              string[]                  @description("Fine Gael / Fianna Fail / Sinn Fein / Labour / Green Party / Social Democrats / Solidarity-PBP / Aontu / Independent Ireland / Irish Freedom Party / National Party / Rise")
+  mentions_parties string[] @description("Fine Gael / Fianna Fail / Sinn Fein / Labour / Green Party / Social Democrats / Solidarity-PBP / Aontu / Independent Ireland / Irish Freedom Party / National Party / Rise")
   mentions_coalition_partners   string[]
   mentions_donors               string[]
-  mentions_controversies        string[]                  @description("Per the Varadkar controversies research + the Farrell Sinn Fein rhetoric research")
-  mentions_by_elections         string[]                  @description("Per the Galway by-election media analysis + Galway West election candidate analysis")
+  mentions_controversies string[] @description("Per the Varadkar controversies research + the Farrell Sinn Fein rhetoric research")
+  mentions_by_elections string[] @description("Per the Galway by-election media analysis + Galway West election candidate analysis")
   statutory_references          StatuteReference[]
   precedent_judgments           JudgmentReference[]
   evidence_citations            EvidenceCitation[]
-  osint_ceiling_enforced        bool                       @description("Always True")
-  licence_posture               string                     @description("Always 'BUSL-1.1 (British-Isles-only)'")
-  analyst_review_required       bool                       @description("Always True")
+  osint_ceiling_enforced bool @description("Always True")
+  licence_posture string @description("Always 'BUSL-1.1 (British-Isles-only)'")
+  analyst_review_required bool @description("Always True")
   source_pdf_urls               string[]
   extraction_confidence         float
   created_at                    string

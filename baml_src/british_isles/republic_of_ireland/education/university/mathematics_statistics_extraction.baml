@@ -15,55 +15,55 @@
 // =============================================================================
 
 enum TertiaryMathTopic {
-  PROBABILITY_BASICS            @description("Sample space, events, axioms")
-  RANDOM_VARIABLES               @description("Discrete / continuous rvs, cdf, pmf, pdf")
-  EXPECTATION_VARIANCE            @description("E[X], Var(X), moments, mgf")
-  JOINT_DISTRIBUTIONS             @description("Joint, marginal, conditional distributions")
-  LIMIT_THEOREMS                 @description("LLN, CLT, convergence in probability/distribution")
-  DISTRIBUTIONS_DISCRETE          @description("Bernoulli, Binomial, Poisson, Geometric, New Brunswick")
-  DISTRIBUTIONS_CONTINUOUS        @description("Normal, Exponential, Gamma, Beta, t, chi2, F, Weibull")
-  ESTIMATION_POINT               @description("MLE, MoM, UMVUE, method of moments")
-  ESTIMATION_INTERVAL            @description("Confidence intervals, bootstrap CIs")
-  HYPOTHESIS_TESTING_PARAMETRIC   @description("t-tests, z-tests, F-tests, chi2 tests")
+  PROBABILITY_BASICS @description("Sample space, events, axioms")
+  RANDOM_VARIABLES @description("Discrete / continuous rvs, cdf, pmf, pdf")
+  EXPECTATION_VARIANCE @description("E[X], Var(X), moments, mgf")
+  JOINT_DISTRIBUTIONS @description("Joint, marginal, conditional distributions")
+  LIMIT_THEOREMS @description("LLN, CLT, convergence in probability/distribution")
+  DISTRIBUTIONS_DISCRETE @description("Bernoulli, Binomial, Poisson, Geometric, New Brunswick")
+  DISTRIBUTIONS_CONTINUOUS @description("Normal, Exponential, Gamma, Beta, t, chi2, F, Weibull")
+  ESTIMATION_POINT @description("MLE, MoM, UMVUE, method of moments")
+  ESTIMATION_INTERVAL @description("Confidence intervals, bootstrap CIs")
+  HYPOTHESIS_TESTING_PARAMETRIC @description("t-tests, z-tests, F-tests, chi2 tests")
   HYPOTHESIS_TESTING_NONPARAMETRIC @description("Wilcoxon, Mann-Whitney, KS, sign test, Kruskal-Wallis")
-  REGRESSION_LINEAR              @description("Simple / multiple OLS, GLS, WLS")
-  REGRESSION_GENERALISED          @description("GLM, logistic, Poisson, Gamma regression")
-  REGRESSION_BAYESIAN             @description("Bayesian linear regression, priors, posteriors")
-  REGRESSION_REGULARISED          @description("Ridge, LASSO, Elastic Net")
-  REGRESSION_ROBUST               @description("M-estimators, Huber, quantile regression")
-  ANOVA                          @description("One-way, two-way, MANOVA, repeated measures")
-  DESIGN_OF_EXPERIMENTS           @description("Factorial, blocking, random effects, mixed models")
-  TIME_SERIES_STATIONARY          @description("ARMA, ARIMA, ACF/PACF, stationarity")
-  TIME_SERIES_NONSTATIONARY       @description("Unit roots, GARCH, cointegration")
-  STOCHASTIC_PROCESSES            @description("Markov chains, Poisson processes, Brownian motion")
-  SURVIVAL_ANALYSIS               @description("Kaplan-Meier, Cox PH, AFT models")
-  MULTIVARIATE                    @description("PCA, LDA, factor analysis, MANOVA")
-  SAMPLING                        @description("Stratified, cluster, multistage sampling")
-  BOOTSTRAP_JACKKNIFE             @description("Bootstrap, jackknife, permutation tests")
-  BAYESIAN_INFERENCE              @description("Conjugate priors, MCMC, Gibbs, Metropolis-Hastings")
-  DECISION_THEORY                 @description("Loss functions, Bayes risk, minimax")
-  INFORMATION_THEORY              @description("Entropy, KL divergence, mutual information")
-  LINEAR_ALGEBRA                  @description("Vector spaces, eigen-decomposition, SVD")
-  CALCULUS_MULTIVARIABLE          @description("Partial derivatives, gradients, Jacobians")
-  ANALYSIS_REAL                   @description("Sequences, series, continuity, differentiability")
-  ANALYSIS_COMPLEX                @description("Complex analysis")
-  TOPOLOGY                        @description("Metric spaces, continuity, compactness")
-  MEASURE_THEORY                  @description("Lebesgue measure, sigma-algebras")
-  NUMERICAL_ROOT_FINDING          @description("Bisection, Newton, secant, fixed-point, Brent")
-  NUMERICAL_LINEAR_SYSTEMS        @description("LU, Cholesky, QR, Jacobi, Gauss-Seidel, CG")
-  NUMERICAL_INTERPOLATION         @description("Lagrange, Newton, cubic spline, Bezier")
-  NUMERICAL_QUADRATURE            @description("Trapezoidal, Simpson, Romberg, Gauss-Legendre")
-  NUMERICAL_ODE                   @description("Euler, Heun, RK2-4, Adams, BDF, multistep")
-  NUMERICAL_EIGEN                 @description("Power, inverse, QR algorithm")
-  NUMERICAL_OPTIMISATION          @description("Gradient descent, Newton, BFGS, Nelder-Mead")
-  NONLINEAR_SYSTEMS_FIXED_POINT   @description("Contraction mapping, Banach fixed-point")
-  NONLINEAR_SYSTEMS_NEWTON_N      @description("Newton's method in R^n, Broyden, quasi-Newton")
-  NONLINEAR_SYSTEMS_DYNAMICAL     @description("Flows, maps, phase portraits, limit cycles")
-  NONLINEAR_SYSTEMS_BIFURCATION   @description("Saddle-node, pitchfork, transcritical, Hopf")
-  NONLINEAR_SYSTEMS_CHAOS         @description("Lyapunov exponents, strange attractors, logistic map")
-  CRYPTOGRAPHY                    @description("RSA, ECC, AES, hash functions, protocols")
-  DISCRETE_MATHS                  @description("Combinatorics, graph theory, logic, sets")
-  OTHER                          @description("None of the above")
+  REGRESSION_LINEAR @description("Simple / multiple OLS, GLS, WLS")
+  REGRESSION_GENERALISED @description("GLM, logistic, Poisson, Gamma regression")
+  REGRESSION_BAYESIAN @description("Bayesian linear regression, priors, posteriors")
+  REGRESSION_REGULARISED @description("Ridge, LASSO, Elastic Net")
+  REGRESSION_ROBUST @description("M-estimators, Huber, quantile regression")
+  ANOVA @description("One-way, two-way, MANOVA, repeated measures")
+  DESIGN_OF_EXPERIMENTS @description("Factorial, blocking, random effects, mixed models")
+  TIME_SERIES_STATIONARY @description("ARMA, ARIMA, ACF/PACF, stationarity")
+  TIME_SERIES_NONSTATIONARY @description("Unit roots, GARCH, cointegration")
+  STOCHASTIC_PROCESSES @description("Markov chains, Poisson processes, Brownian motion")
+  SURVIVAL_ANALYSIS @description("Kaplan-Meier, Cox PH, AFT models")
+  MULTIVARIATE @description("PCA, LDA, factor analysis, MANOVA")
+  SAMPLING @description("Stratified, cluster, multistage sampling")
+  BOOTSTRAP_JACKKNIFE @description("Bootstrap, jackknife, permutation tests")
+  BAYESIAN_INFERENCE @description("Conjugate priors, MCMC, Gibbs, Metropolis-Hastings")
+  DECISION_THEORY @description("Loss functions, Bayes risk, minimax")
+  INFORMATION_THEORY @description("Entropy, KL divergence, mutual information")
+  LINEAR_ALGEBRA @description("Vector spaces, eigen-decomposition, SVD")
+  CALCULUS_MULTIVARIABLE @description("Partial derivatives, gradients, Jacobians")
+  ANALYSIS_REAL @description("Sequences, series, continuity, differentiability")
+  ANALYSIS_COMPLEX @description("Complex analysis")
+  TOPOLOGY @description("Metric spaces, continuity, compactness")
+  MEASURE_THEORY @description("Lebesgue measure, sigma-algebras")
+  NUMERICAL_ROOT_FINDING @description("Bisection, Newton, secant, fixed-point, Brent")
+  NUMERICAL_LINEAR_SYSTEMS @description("LU, Cholesky, QR, Jacobi, Gauss-Seidel, CG")
+  NUMERICAL_INTERPOLATION @description("Lagrange, Newton, cubic spline, Bezier")
+  NUMERICAL_QUADRATURE @description("Trapezoidal, Simpson, Romberg, Gauss-Legendre")
+  NUMERICAL_ODE @description("Euler, Heun, RK2-4, Adams, BDF, multistep")
+  NUMERICAL_EIGEN @description("Power, inverse, QR algorithm")
+  NUMERICAL_OPTIMISATION @description("Gradient descent, Newton, BFGS, Nelder-Mead")
+  NONLINEAR_SYSTEMS_FIXED_POINT @description("Contraction mapping, Banach fixed-point")
+  NONLINEAR_SYSTEMS_NEWTON_N @description("Newton's method in R^n, Broyden, quasi-Newton")
+  NONLINEAR_SYSTEMS_DYNAMICAL @description("Flows, maps, phase portraits, limit cycles")
+  NONLINEAR_SYSTEMS_BIFURCATION @description("Saddle-node, pitchfork, transcritical, Hopf")
+  NONLINEAR_SYSTEMS_CHAOS @description("Lyapunov exponents, strange attractors, logistic map")
+  CRYPTOGRAPHY @description("RSA, ECC, AES, hash functions, protocols")
+  DISCRETE_MATHS @description("Combinatorics, graph theory, logic, sets")
+  OTHER @description("None of the above")
 }
 
 enum DistributionFamily {
@@ -593,7 +593,8 @@ function ExtractAcademicModuleSyllabus(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+module_code: {{ module_code }}
   "#
 }
 
@@ -623,7 +624,9 @@ function ExtractCourseworkArtifact(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+file_name: {{ file_name }}
+document_kind: {{ document_kind }}
   "#
 }
 
@@ -653,7 +656,9 @@ function ExtractTertiaryExamPaper(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+module_code: {{ module_code }}
+year: {{ year }}
   "#
 }
 
@@ -682,7 +687,8 @@ function ExtractAssignmentBrief(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+module_code: {{ module_code }}
   "#
 }
 
@@ -711,7 +717,8 @@ function ExtractStudentAnswerScript(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+assignment_id: {{ assignment_id }}
   "#
 }
 
@@ -740,7 +747,8 @@ function ExtractWorkedSolution(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+question_id: {{ question_id }}
   "#
 }
 
@@ -768,7 +776,7 @@ function ExtractFormulaRecords(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }
 
@@ -796,7 +804,7 @@ function ExtractTheorems(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }
 
@@ -824,7 +832,7 @@ function ExtractStatisticalProcedureRecords(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }
 
@@ -852,7 +860,7 @@ function ExtractNumericalMethodRecords(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }
 
@@ -880,7 +888,7 @@ function ExtractNonlinearSystemRecords(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }
 
@@ -908,7 +916,7 @@ function ExtractAcademicHistorySnapshot(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ history_json }}
   "#
 }
 

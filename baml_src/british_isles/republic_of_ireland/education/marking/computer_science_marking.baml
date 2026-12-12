@@ -13,33 +13,33 @@
 // bare class names (BAML 0.222+ resolves cross-file imports via the
 // import statement below).
 enum CsQuestionType {
-  SHORT_ANSWER       @description("Short factual answer (1-3 sentences)")
-  PSEUDOCODE         @description("Write pseudo-code / trace through pseudo-code")
-  CODE_WRITE         @description("Write a function in a specified language (often Python-ish)")
-  CODE_TRACE         @description("Trace through given code and predict the output")
-  DATABASE_QUERY     @description("Write / interpret SQL")
-  DIAGRAM_NETWORK    @description("Interpret / annotate a network / topology diagram")
-  DIAGRAM_BIG_O      @description("Analyse runtime complexity / Big-O")
-  EXTENDED_RESPONSE  @description("Computer-system / algorithm explanation (5-10 marks)")
+  SHORT_ANSWER @description("Short factual answer (1-3 sentences)")
+  PSEUDOCODE @description("Write pseudo-code / trace through pseudo-code")
+  CODE_WRITE @description("Write a function in a specified language (often Python-ish)")
+  CODE_TRACE @description("Trace through given code and predict the output")
+  DATABASE_QUERY @description("Write / interpret SQL")
+  DIAGRAM_NETWORK @description("Interpret / annotate a network / topology diagram")
+  DIAGRAM_BIG_O @description("Analyse runtime complexity / Big-O")
+  EXTENDED_RESPONSE @description("Computer-system / algorithm explanation (5-10 marks)")
 }
 
 enum CsNotationType {
   PSEUDOCODE_TEXT @description("Plain English pseudo-code (NCCA style)")
-  PYTHON_ISH      @description("Python-derived pseudo-code with snake_case")
-  JAVASCRIPT_ISH  @description("JavaScript-style pseudo-code")
-  SQL             @description("Structured Query Language")
-  MIXED           @description("Mix of notations across questions")
+  PYTHON_ISH @description("Python-derived pseudo-code with snake_case")
+  JAVASCRIPT_ISH @description("JavaScript-style pseudo-code")
+  SQL @description("Structured Query Language")
+  MIXED @description("Mix of notations across questions")
 }
 
 enum CsCommonMistake {
-  OFF_BY_ONE            @description("Off-by-one error in loop bound or array index")
-  INFINITE_LOOP         @description("Constructed an infinite loop")
-  RECURSION_NO_BASE     @description("Recursive function missing base case")
-  SQL_GROUP_BY_MISSED   @description("SQL query needed GROUP BY for the aggregation")
-  BIG_O_MISCALCULATED   @description("Wrong Big-O analysis of the algorithm")
-  VARIABLE_SCOPE_LEAK   @description("Variable leaked into unintended scope")
-  MISSING_TYPE_HINT     @description("Pseudo-code missing the expected type annotation")
-  PROTOCOL_CONFUSION    @description("Confused TCP vs UDP / HTTP vs HTTPS")
+  OFF_BY_ONE @description("Off-by-one error in loop bound or array index")
+  INFINITE_LOOP @description("Constructed an infinite loop")
+  RECURSION_NO_BASE @description("Recursive function missing base case")
+  SQL_GROUP_BY_MISSED @description("SQL query needed GROUP BY for the aggregation")
+  BIG_O_MISCALCULATED @description("Wrong Big-O analysis of the algorithm")
+  VARIABLE_SCOPE_LEAK @description("Variable leaked into unintended scope")
+  MISSING_TYPE_HINT @description("Pseudo-code missing the expected type annotation")
+  PROTOCOL_CONFUSION @description("Confused TCP vs UDP / HTTP vs HTTPS")
 }
 
 class CsSubjectDiscriminator {
@@ -83,7 +83,9 @@ function ExtractComputerScienceMarkingScheme(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+year: {{ year }}
+level: {{ level }}
   "#
 
 }

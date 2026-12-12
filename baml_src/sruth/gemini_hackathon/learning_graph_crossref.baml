@@ -29,10 +29,10 @@ class JurisdictionPair {
 }
 
 class LearningGraphCrossReference {
-  source_graph_id      string                @description("The source LearningGraph.id (per the baml_extracts/learning_graph.baml schema)")
-  target_graph_id      string                @description("The target LearningGraph.id in the destination jurisdiction")
-  jurisdiction_pair    JurisdictionPair      @description("Canonical (source, target) jurisdiction — e.g. (UK_NCCE, ENGLAND)")
-  cell_edges           CellEquivalent[]      @description("Cell-level equivalency edges linking the two graphs")
-  overall_confidence   float                 @description("Mean confidence across the cell_edges (in [0.0, 1.0])")
-  generated_at         string                @description("UTC ISO-8601 timestamp the cross-reference was generated")
+  source_graph_id string @description("The source LearningGraph.id (per the baml_extracts/learning_graph.baml schema)")
+  target_graph_id string @description("The target LearningGraph.id in the destination jurisdiction")
+  jurisdiction_pair JurisdictionPair @description("Canonical (source, target) jurisdiction — e.g. (UK_NCCE, ENGLAND)")
+  cell_edges CellEquivalent[] @description("Cell-level equivalency edges linking the two graphs")
+  overall_confidence float @description("Mean confidence across the cell_edges (in [0.0, 1.0])")
+  generated_at string @description("UTC ISO-8601 timestamp the cross-reference was generated")
 }

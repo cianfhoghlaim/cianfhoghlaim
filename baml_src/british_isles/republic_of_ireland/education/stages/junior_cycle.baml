@@ -32,7 +32,7 @@ enum JuniorCycleSubject {
   JC_GRAPHICS
   JC_CLASSICS
   JC_RELIGIOUS_EDUCATION
-  JC_WELLBEING                  @description("Wellbeing is mandatory but not a graded subject")
+  JC_WELLBEING @description("Wellbeing is mandatory but not a graded subject")
 }
 
 // DEPRECATED 2026-08-15: the `enum JuniorCycleShortCourse` block
@@ -62,10 +62,10 @@ enum JuniorCycleSubject {
 // }
 
 enum AchievementLevel {
-  Exceptional            @description("Exceptional achievement of the learning outcomes")
-  AboveExpectations      @description("Above expectations of the learning outcomes")
+  Exceptional @description("Exceptional achievement of the learning outcomes")
+  AboveExpectations @description("Above expectations of the learning outcomes")
   InLineWithExpectations @description("In line with expectations of the learning outcomes")
-  YetToMeetExpectations  @description("Yet to meet the expectations of the learning outcomes")
+  YetToMeetExpectations @description("Yet to meet the expectations of the learning outcomes")
 }
 
 // -----------------------------------------------------------------------------
@@ -75,25 +75,25 @@ enum AchievementLevel {
 
 class JcRubricDescriptor {
   level AchievementLevel
-  text_en string              @description("The full descriptive paragraph in English")
-  text_ga string?             @description("Irish translation")
-  key_qualities string[]      @description("Extracted phrases indicating quality")
+  text_en string @description("The full descriptive paragraph in English")
+  text_ga string? @description("Irish translation")
+  key_qualities string[] @description("Extracted phrases indicating quality")
   negative_indicators string[] @description("Phrases indicating what is missing")
 }
 
 class CBATask {
   name_en string
   name_ga string?
-  year int                    @description("Year 1, 2, or 3 of Junior Cycle")
+  year int @description("Year 1, 2, or 3 of Junior Cycle")
   descriptor JcRubricDescriptor[]
-  weight_pct int?             @description("CBAs are formative; this is for display only")
+  weight_pct int? @description("CBAs are formative; this is for display only")
   duration_weeks int?
 }
 
 class JuniorCycleWellbeingStatement {
   statement_en string
   statement_ga string?
-  indicator string            @description("e.g., 'physical activity', 'mental health', 'citizenship'")
+  indicator string @description("e.g., 'physical activity', 'mental health', 'citizenship'")
 }
 
 class JcCurriculumStrand {
@@ -114,13 +114,13 @@ class JcLearningOutcome {
 
 class JuniorCycleSubjectSpec {
   subject JuniorCycleSubject
-  short_course JuniorCycleShortCourse?  @description("Populated only for short courses")
+  short_course JuniorCycleShortCourse? @description("Populated only for short courses")
   specification_year int
-  strands JcCurriculumStrand[]              @description("Strands with learning outcomes")
+  strands JcCurriculumStrand[] @description("Strands with learning outcomes")
   cba_tasks CBATask[]
-  learning_outcomes JcLearningOutcome[]     @description("Bilingual learning outcomes")
+  learning_outcomes JcLearningOutcome[] @description("Bilingual learning outcomes")
   specification_url string
-  language string                         @description("en | ga | bilingual")
+  language string @description("en | ga | bilingual")
 }
 
 class L2LPOutcome {
@@ -128,7 +128,7 @@ class L2LPOutcome {
   text_en string
   text_ga string?
   priority_learning_unit string
-  stage string                            @description("e.g., 'Junior Cycle 1st Year'")
+  stage string @description("e.g., 'Junior Cycle 1st Year'")
 }
 
 // -----------------------------------------------------------------------------
@@ -191,12 +191,6 @@ function ExtractShortCourse(
     - cba_objectives: Classroom-Based Assessment objectives
     - assessment_objectives: final exam assessment objectives
 
-    {% if subject == 'JCSubjectSlug.MATHEMATICS' %}
-    - Topics span Number, Algebra, Functions, Geometry, Statistics
-    - LO codes use prefix `JC-MATH-LO-NNN`
-    {% elif subject == 'JCSubjectSlug.ENGLISH' %}
-    - Capture the prescribed texts under `prescribed_texts`
-    {% endif %}
 
     Junior Cycle has a different assessment structure (CBA + final exam) than Leaving Cert. Always capture both the CBA objectives and the final exam objectives.
 
@@ -236,7 +230,8 @@ function ExtractJuniorCycleSpecFromUrl(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    source_url: {{ source_url }}
+subject: {{ subject }}
   "#
 
 }

@@ -44,6 +44,7 @@ function ExtractCultureClaims(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_path: {{ pdf_path }}
+context: {{ context }}
   "#
 }

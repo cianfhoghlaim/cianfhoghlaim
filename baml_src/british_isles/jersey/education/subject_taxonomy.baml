@@ -72,15 +72,15 @@ class JerseySyllabusSpec {
   source_pages int
   subject JerseySubject
   level JerseyLevel
-  title string                       @description("The full title of the qualification (e.g. 'Mathematics GCSE')")
-  version string                    @description("e.g. '2024' or '2025-onwards'")
+  title string @description("The full title of the qualification (e.g. 'Mathematics GCSE')")
+  version string @description("e.g. '2024' or '2025-onwards'")
   first_teaching_year int?
   last_certification_year int?
   total_marks int
   component_papers int
 
   // French Baccalauréat flag
-  is_french_bac bool                 @description("True if this is a French Baccalauréat qualification")
+  is_french_bac bool @description("True if this is a French Baccalauréat qualification")
 
   // Topic coverage
   topics JerseyTopic[]

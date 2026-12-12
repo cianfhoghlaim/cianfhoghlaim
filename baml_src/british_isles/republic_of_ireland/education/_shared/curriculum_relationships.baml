@@ -17,7 +17,9 @@ function ExtractLearningOutcomeRelationships(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    source_outcome: {{ source_outcome }}
+target_outcomes: {{ target_outcomes }}
+subject_context: {{ subject_context }}
   "#
 }
 
@@ -35,7 +37,8 @@ function ExtractSkillsFromOutcome(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    outcome: {{ outcome }}
+curriculum_context: {{ curriculum_context }}
   "#
 }
 
@@ -54,7 +57,9 @@ function ExtractCurriculumFromDocument(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    document_text: {{ document_text }}
+subject: {{ subject }}
+level: {{ level }}
   "#
 }
 
@@ -73,6 +78,8 @@ function IdentifyPrerequisiteChain(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    target_outcome: {{ target_outcome }}
+available_outcomes: {{ available_outcomes }}
+max_depth: {{ max_depth }}
   "#
 }

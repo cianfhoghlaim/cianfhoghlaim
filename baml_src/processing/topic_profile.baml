@@ -21,7 +21,7 @@ class PoliticalTopicProfile {
   document_id string
   topic PoliticalTopic
   jurisdiction string
-  key_entities string[]               @description("parties, politicians, organisations")
+  key_entities string[] @description("parties, politicians, organisations")
   policy_positions string[]
   timeline_events TimelineEvent[]
   source_pdf string
@@ -61,7 +61,7 @@ enum TechTopic {
 class TechTopicProfile {
   document_id string
   topic TechTopic
-  technical_entities string[]         @description("frameworks, libraries, protocols")
+  technical_entities string[] @description("frameworks, libraries, protocols")
   standards_referenced string[]
   timeline_events TimelineEvent[]
   source_pdf string

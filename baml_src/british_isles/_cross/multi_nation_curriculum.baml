@@ -284,7 +284,9 @@ function ExtractCrossNationSpec(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    document: {{ document }}
+nation: {{ nation }}
+level: {{ level }}
   "#
 
 }
@@ -302,7 +304,8 @@ function AlignOutcomes(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    source_outcomes: {{ source_outcomes }}
+target_outcomes: {{ target_outcomes }}
   "#
 }
 
@@ -319,7 +322,8 @@ function CompareCurricula(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    specs: {{ specs }}
+subject: {{ subject }}
   "#
 }
 
@@ -336,7 +340,8 @@ function IdentifyResourceSharing(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    source_spec: {{ source_spec }}
+target_specs: {{ target_specs }}
   "#
 }
 
@@ -371,7 +376,7 @@ function MapLevelEquivalence(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ level }}
   "#
 }
 
@@ -408,37 +413,11 @@ function TranslateEducationalContent(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ request }}
   "#
 }
 
-// ============================================================================
-// CLIENT CONFIGURATION
-// ============================================================================
-
-client<llm> Claude {
-  provider anthropic
-  options {
-    model claude-sonnet-4-20250514
-    max_tokens 8192
-  }
-}
-
-client<llm> ClaudeOpus {
-  provider anthropic
-  options {
-    model claude-opus-4-20250514
-    max_tokens 16384
-  }
-}
-
-client<llm> ClaudeMini {
-  provider anthropic
-  options {
-    model claude-3-5-haiku-20241022
-    max_tokens 4096
-  }
-}
+// Clients consolidated in baml_src/clients.baml (3-tier Gemini 4 -> Vertex -> Unsloth Gemma 4).
 
 // ============================================================================
 // TEST CASES

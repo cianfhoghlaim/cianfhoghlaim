@@ -9,32 +9,32 @@
 // Re-gen:  cd cianfhoghlaim && uv run baml-cli generate
 
 enum EngGenreType {
-  COMPREHENSION       @description("Reading comprehension of a non-fiction / literary text")
-  COMPOSITION         @description("Single-text composition (narrative / discursive / etc.)")
-  COMPARATIVE         @description("Comparative study across 3 prescribed texts (2017+ spec)")
-  PRESCRIBED_TEXT     @description("Prescribed text analysis (King Lear / Hamnet / etc.)")
-  POETRY_ANTHOLOGY    @description("Unseen poetry interpretation")
-  DRAMA_SCRIPT        @description("Playscript composition (post-2017)")
+  COMPREHENSION @description("Reading comprehension of a non-fiction / literary text")
+  COMPOSITION @description("Single-text composition (narrative / discursive / etc.)")
+  COMPARATIVE @description("Comparative study across 3 prescribed texts (2017+ spec)")
+  PRESCRIBED_TEXT @description("Prescribed text analysis (King Lear / Hamnet / etc.)")
+  POETRY_ANTHOLOGY @description("Unseen poetry interpretation")
+  DRAMA_SCRIPT @description("Playscript composition (post-2017)")
 }
 
 enum EngSkillType {
-  FACTUAL_COMPREHENSION  @description("Find factual answer in a passage")
-  INFERENCE              @description("Infer an answer from subtext / tone")
-  LANGUAGE_ANALYSIS      @description("Analyse use of language (rhyme, metaphor, register)")
-  ARGUMENT_EVALUATION    @description("Evaluate the argument in a speech / article")
-  DISCOURSE_WRITING      @description("Write a speech / article / review")
-  REFLECTIVE_WRITING     @description("Reflective / diary / first-person composition")
-  COMPARATIVE_ESSAY      @description("Comparative essay across 3 prescribed texts")
-  SHORT_ANSWER           @description("Short sentence / word answer")
+  FACTUAL_COMPREHENSION @description("Find factual answer in a passage")
+  INFERENCE @description("Infer an answer from subtext / tone")
+  LANGUAGE_ANALYSIS @description("Analyse use of language (rhyme, metaphor, register)")
+  ARGUMENT_EVALUATION @description("Evaluate the argument in a speech / article")
+  DISCOURSE_WRITING @description("Write a speech / article / review")
+  REFLECTIVE_WRITING @description("Reflective / diary / first-person composition")
+  COMPARATIVE_ESSAY @description("Comparative essay across 3 prescribed texts")
+  SHORT_ANSWER @description("Short sentence / word answer")
 }
 
 enum EngCommonMistake {
-  PARAPHRASE_NOT_ANALYSIS  @description("Paraphrases the text instead of analysing technique")
-  MISSED_CITATION          @description("Did not cite the prescribed text with line ref")
-  DRAMA_FORMAT_WRONG       @description("Composition formatted as narrative instead of playscript")
-  COMPARATIVE_BALANCE       @description("Comparative essay uneven — heavy on 2 texts, light on 1st")
-  GENERIC_INTRO            @description("Generic introduction that does not anchor to the text")
-  VOCAB_GENERIC            @description("Generic vocabulary — does not name the technique")
+  PARAPHRASE_NOT_ANALYSIS @description("Paraphrases the text instead of analysing technique")
+  MISSED_CITATION @description("Did not cite the prescribed text with line ref")
+  DRAMA_FORMAT_WRONG @description("Composition formatted as narrative instead of playscript")
+  COMPARATIVE_BALANCE @description("Comparative essay uneven — heavy on 2 texts, light on 1st")
+  GENERIC_INTRO @description("Generic introduction that does not anchor to the text")
+  VOCAB_GENERIC @description("Generic vocabulary — does not name the technique")
 }
 
 class EngSubjectDiscriminator {
@@ -78,7 +78,9 @@ function ExtractEnglishMarkingScheme(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+year: {{ year }}
+level: {{ level }}
   "#
 
 }

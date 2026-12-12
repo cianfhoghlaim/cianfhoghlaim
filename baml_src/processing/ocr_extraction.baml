@@ -128,7 +128,8 @@ function ExtractHiddenHeritagesTale(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_content: {{ page_content }}
+tale_id: {{ tale_id }}
   "#
 }
 
@@ -170,7 +171,8 @@ function ExtractTalesListing(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_content: {{ page_content }}
+page_number: {{ page_number }}
   "#
 }
 

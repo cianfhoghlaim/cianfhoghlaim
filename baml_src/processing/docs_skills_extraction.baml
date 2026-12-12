@@ -31,25 +31,25 @@
 // -----------------------------------------------------------------------------
 
 enum DocCategory {
-  TUTORIAL        @description("Step-by-step tutorial that walks the reader through a feature or workflow")
-  API_REFERENCE   @description("Reference documentation for an API endpoint, type, or function")
-  GUIDE           @description("Concept or how-to guide that explains a topic at a higher level than a tutorial")
-  CHANGELOG       @description("Release notes / changelog entry")
-  BLOG_POST       @description("Long-form blog post or announcement")
-  SKILL           @description("A skill file (e.g. AGENTS.md-style skill definition)")
-  OTHER           @description("Anything that doesn't fit the above categories")
+  TUTORIAL @description("Step-by-step tutorial that walks the reader through a feature or workflow")
+  API_REFERENCE @description("Reference documentation for an API endpoint, type, or function")
+  GUIDE @description("Concept or how-to guide that explains a topic at a higher level than a tutorial")
+  CHANGELOG @description("Release notes / changelog entry")
+  BLOG_POST @description("Long-form blog post or announcement")
+  SKILL @description("A skill file (e.g. AGENTS.md-style skill definition)")
+  OTHER @description("Anything that doesn't fit the above categories")
 }
 
 enum Quadrant {
-  OIDEACHAIS       @description("Education / curriculum / BAML extraction quadrant")
+  OIDEACHAIS @description("Education / curriculum / BAML extraction quadrant")
   MEAISINFHOGHLAIM @description("Agents / OCR / HTR / agent fleet quadrant")
-  TUATHA           @description("Educational MMO / Babylon.js / 3D quadrant")
-  CROILAR          @description("Portfolio / Croilar / multi-persona quadrant")
-  SHARED           @description("Cross-quadrant shared capabilities")
-  INFRA            @description("Infrastructure stacks / IaC / Komodo / Pangolin / Infisical")
-  TOOLING          @description("Tooling (CCC, Cognee, skills)")
-  TEAM             @description("Team workflow (n8n, Vikunja, cal-diy)")
-  OTHER            @description("Anything that doesn't fit the above quadrants")
+  TUATHA @description("Educational MMO / Babylon.js / 3D quadrant")
+  CROILAR @description("Portfolio / Croilar / multi-persona quadrant")
+  SHARED @description("Cross-quadrant shared capabilities")
+  INFRA @description("Infrastructure stacks / IaC / Komodo / Pangolin / Infisical")
+  TOOLING @description("Tooling (CCC, Cognee, skills)")
+  TEAM @description("Team workflow (n8n, Vikunja, cal-diy)")
+  OTHER @description("Anything that doesn't fit the above quadrants")
 }
 
 // -----------------------------------------------------------------------------
@@ -57,21 +57,21 @@ enum Quadrant {
 // -----------------------------------------------------------------------------
 
 class DocSkillTag {
-  category      DocCategory @description("Coarse document category; OTHER if uncertain")
-  quadrant      Quadrant    @description("Which Cianfhoghlaim quadrant this doc supports; OTHER if cross-cutting or unclear")
-  confidence    float       @description("Calibrated 0-1 confidence in the category+quadrant assignment")
-  short_label   string      @description("<= 80-char human label summarising the doc's primary topic")
-  is_canonical  bool        @description("True if this doc is the canonical reference for its category+quadrant; False otherwise")
+  category DocCategory @description("Coarse document category; OTHER if uncertain")
+  quadrant Quadrant @description("Which Cianfhoghlaim quadrant this doc supports; OTHER if cross-cutting or unclear")
+  confidence float @description("Calibrated 0-1 confidence in the category+quadrant assignment")
+  short_label string @description("<= 80-char human label summarising the doc's primary topic")
+  is_canonical bool @description("True if this doc is the canonical reference for its category+quadrant; False otherwise")
 }
 
 class Triple {
-  subject    string @description("Subject of the (s, p, o) triple — typically a class name, skill name, or noun phrase")
-  predicate  string @description("Predicate — typically a verb phrase like 'uses', 'extends', 'depends-on'")
-  object     string @description("Object — typically a class name, skill name, or noun phrase the subject relates to")
+  subject string @description("Subject of the (s, p, o) triple — typically a class name, skill name, or noun phrase")
+  predicate string @description("Predicate — typically a verb phrase like 'uses', 'extends', 'depends-on'")
+  object string @description("Object — typically a class name, skill name, or noun phrase the subject relates to")
 }
 
 class TriplesResult {
-  triples    Triple[] @description("All (subject, predicate, object) triples extracted from the document")
+  triples Triple[] @description("All (subject, predicate, object) triples extracted from the document")
 }
 
 // -----------------------------------------------------------------------------
@@ -91,7 +91,8 @@ function ExtractDocSkillTag(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    content: {{ content }}
+path: {{ path }}
   "#
 }
 
@@ -108,7 +109,8 @@ function ExtractTriples(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    content: {{ content }}
+path: {{ path }}
   "#
 }
 

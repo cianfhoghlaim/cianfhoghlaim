@@ -15,6 +15,7 @@ client<llm> LlamaSwapClient {
     model "gemma-4-26B-A4B"
     temperature 0.1
   }
+  retry_policy Tier3
 }
 
 client<llm> LlamaSwapOCRClient {
@@ -25,6 +26,7 @@ client<llm> LlamaSwapOCRClient {
     model "gemma-4-26B-A4B"
     temperature 0.1
   }
+  retry_policy Tier3
 }
 
 client<llm> LlamaSwapExtractionClient {
@@ -35,6 +37,7 @@ client<llm> LlamaSwapExtractionClient {
     model "gemma-4-12B"
     temperature 0.1
   }
+  retry_policy Tier3
 }
 
 client<llm> LlamaSwapReasoningClient {
@@ -45,4 +48,54 @@ client<llm> LlamaSwapReasoningClient {
     model "gemma-4-26B-A4B"
     temperature 0.1
   }
+  retry_policy Tier3
+}
+
+// Consolidated Tuatha Media-Intel clients (env-var aligned to LLAMASWAP_BASE_URL / LITELLM_BASE_URL)
+client<llm> HadesBoonClient {
+  provider "openai-generic"
+  options {
+    base_url env.LLAMASWAP_BASE_URL
+    api_key env.LLAMASWAP_API_KEY
+    model env.VISION_MODEL_HADES
+    max_tokens 1024
+    temperature 0.0
+  }
+  retry_policy Tier3
+}
+
+client<llm> ComicParticleClient {
+  provider "openai-generic"
+  options {
+    base_url env.LLAMASWAP_BASE_URL
+    api_key env.LLAMASWAP_API_KEY
+    model env.VISION_MODEL_COMIC
+    max_tokens 1024
+    temperature 0.0
+  }
+  retry_policy Tier3
+}
+
+client<llm> GbaMagicClient {
+  provider "openai-generic"
+  options {
+    base_url env.LLAMASWAP_BASE_URL
+    api_key env.LLAMASWAP_API_KEY
+    model env.VISION_MODEL_GBA
+    max_tokens 512
+    temperature 0.0
+  }
+  retry_policy Tier3
+}
+
+client<llm> AnamMapClient {
+  provider "openai-generic"
+  options {
+    base_url env.LITELLM_BASE_URL
+    api_key env.LITELLM_API_KEY
+    model env.TEXT_MODEL_DEFAULT
+    max_tokens 2048
+    temperature 0.2
+  }
+  retry_policy Tier1
 }

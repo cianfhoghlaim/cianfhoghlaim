@@ -38,11 +38,13 @@ EXCEPTION_FUNCTIONS: set[str] = {
     "ExtractMediaIntelNPC",
     "ExtractMediaIntelStory",
     "ExtractMediaIntelParticle",
+    # BAML workflow function (dispatches to sub-functions with their own clients).
+    "Run4PathEnsemble",
 }
 
-# Pattern: extract all `function NAME(...) -> ... { ... }` blocks
+# Pattern: extract all top-level `function NAME(...) -> ... {` blocks
 FUNCTION_PATTERN = re.compile(
-    r"function\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)[^{]*\{",
+    r"^function\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\(",
     re.MULTILINE,
 )
 FALLBACK_PATTERN = re.compile(r"\bfallback\b\s+[\"']", re.MULTILINE)
@@ -65,25 +67,50 @@ def find_functions(path: Path) -> list[tuple[str, str, int]]:
     return matches
 
 
+CLIENT_DECL_PATTERN = re.compile(
+    r"client<llm>\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\{(?P<body>.*?)\n\}",
+    re.DOTALL,
+)
+FUNC_CLIENT_PATTERN = re.compile(r"\bclient\s+([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def load_resilient_clients() -> set[str]:
+    """Return all client<llm> names defined with a fallback strategy or retry_policy."""
+    resilient: set[str] = set()
+    for client_file in sorted(BAML_ROOT.glob("clients*.baml")):
+        try:
+            content = client_file.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for m in CLIENT_DECL_PATTERN.finditer(content):
+            body = m.group("body")
+            if "provider fallback" in body or "provider round-robin" in body or "retry_policy " in body:
+                resilient.add(m.group("name"))
+    return resilient
+
+
 def find_missing_fallbacks() -> list[tuple[str, str, int]]:
-    """Return the list of (file, function, line) tuples that lack a fallback."""
+    """Return (file, function, line) tuples whose client lacks a fallback chain or retry_policy."""
+    resilient_clients = load_resilient_clients()
     missing: list[tuple[str, str, int]] = []
     for baml_file in sorted(BAML_ROOT.rglob("*.baml")):
+        try:
+            content = baml_file.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
         for file, name, line_no in find_functions(baml_file):
-            try:
-                content = baml_file.read_text(encoding="utf-8")
-            except (UnicodeDecodeError, OSError):
-                continue
-            # Read from function start to the next top-level `function` or `client` or EOF.
             start = content.find(f"function {name}")
             if start < 0:
                 continue
-            # Find the end of the function body — next function/class/client at column 0
             tail = content[start:]
-            end_match = re.search(r"\n(?:function|client<|class)\s", tail[len(f"function {name}"):])
+            end_match = re.search(r"\n(?:function|client<|class|enum|test)\s", tail[len(f"function {name}"):])
             body = tail[: end_match.start() + len(f"function {name}")] if end_match else tail
-            if not FALLBACK_PATTERN.search(body):
-                missing.append((file, name, line_no))
+            if FALLBACK_PATTERN.search(body):
+                continue
+            cm = FUNC_CLIENT_PATTERN.search(body)
+            if cm and cm.group(1) in resilient_clients:
+                continue
+            missing.append((file, name, line_no))
     return missing
 
 

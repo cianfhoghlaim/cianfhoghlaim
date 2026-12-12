@@ -74,7 +74,12 @@ function RenderConceptMap(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+language: {{ language }}
+syllabus_topics_json: {{ syllabus_topics_json }}
+past_papers_json: {{ past_papers_json }}
+marking_schemes_json: {{ marking_schemes_json }}
+five_key_competencies_json: {{ five_key_competencies_json }}
   "#
 }
 
@@ -97,7 +102,10 @@ function RenderTopicHeatmap(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+language: {{ language }}
+past_papers_json: {{ past_papers_json }}
+year_range: {{ year_range }}
   "#
 }
 
@@ -121,7 +129,11 @@ function RenderPCLMFlow(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+language: {{ language }}
+marking_scheme_json: {{ marking_scheme_json }}
+paper: {{ paper }}
+year: {{ year }}
   "#
 }
 
@@ -144,6 +156,9 @@ function RenderQuestionSankey(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    subject: {{ subject }}
+language: {{ language }}
+past_papers_json: {{ past_papers_json }}
+year_range: {{ year_range }}
   "#
 }

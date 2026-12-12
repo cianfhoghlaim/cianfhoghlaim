@@ -21,22 +21,14 @@
 // -----------------------------------------------------------------------------
 
 enum PrimaryYearLevel {
-  JUNIOR_INFANTS
-    @description("Naíonáin Shóisearacha — age 4-5")
-  SENIOR_INFANTS
-    @description("Naíonáin Shinsearacha — age 5-6")
-  FIRST
-    @description("Rang a hAon — age 6-7")
-  SECOND
-    @description("Rang a Dó — age 7-8")
-  THIRD
-    @description("Rang a Trí — age 8-9")
-  FOURTH
-    @description("Rang a Ceathair — age 9-10")
-  FIFTH
-    @description("Rang a Cúig — age 10-11")
-  SIXTH
-    @description("Rang a Sé — age 11-12")
+  JUNIOR_INFANTS @description("Naíonáin Shóisearacha — age 4-5")
+  SENIOR_INFANTS @description("Naíonáin Shinsearacha — age 5-6")
+  FIRST @description("Rang a hAon — age 6-7")
+  SECOND @description("Rang a Dó — age 7-8")
+  THIRD @description("Rang a Trí — age 8-9")
+  FOURTH @description("Rang a Ceathair — age 9-10")
+  FIFTH @description("Rang a Cúig — age 10-11")
+  SIXTH @description("Rang a Sé — age 11-12")
 }
 
 // The 4 Primary curriculum areas per the ireland-primary-jc-dlt-baml spec.
@@ -63,43 +55,33 @@ enum PrimaryMathsStrand {
 // -----------------------------------------------------------------------------
 
 class PrimaryLearningOutcomeStage {
-  outcome_id string
-    @description("Deterministic slug; e.g. 'maths_first_number_count_to_20'")
+  outcome_id string @description("Deterministic slug; e.g. 'maths_first_number_count_to_20'")
   text_en string
-  text_ga string?
-    @description("Irish translation (null if English-only outcome)")
+  text_ga string? @description("Irish translation (null if English-only outcome)")
   year_level PrimaryYearLevel
   area PrimaryArea
-  maths_strand PrimaryMathsStrand?
-    @description("Only set for area = MATHEMATICS; null otherwise")
-  blooms_level string?
-    @description("Bloom's taxonomy level: REMEMBER / UNDERSTAND / APPLY / ANALYSE / EVALUATE / CREATE")
-  cross_curricular_links string[]
-    @description("Other Primary areas this outcome links to (e.g. ['SESE', 'ENGLISH'])")
-  extracted_at string
-    @description("ISO 8601 datetime of BAML extraction")
+  maths_strand PrimaryMathsStrand? @description("Only set for area = MATHEMATICS; null otherwise")
+  blooms_level string? @description("Bloom's taxonomy level: REMEMBER / UNDERSTAND / APPLY / ANALYSE / EVALUATE / CREATE")
+  cross_curricular_links string[] @description("Other Primary areas this outcome links to (e.g. ['SESE', 'ENGLISH'])")
+  extracted_at string @description("ISO 8601 datetime of BAML extraction")
 }
 
 class PrimaryStrandStage {
-  strand_id string
-    @description("Deterministic slug; e.g. 'maths_number', 'english_reading'")
+  strand_id string @description("Deterministic slug; e.g. 'maths_number', 'english_reading'")
   title_en string
   title_ga string?
   area PrimaryArea
   description_en string
   description_ga string?
-  weighting_pct float?
-    @description("Approximate percentage weighting in the curriculum")
+  weighting_pct float? @description("Approximate percentage weighting in the curriculum")
   outcomes PrimaryLearningOutcomeStage[]
 }
 
 class PrimaryAreaSpecStage {
   // Document-level metadata
   area PrimaryArea
-  language string
-    @description("en | ga | bilingual")
-  year_levels PrimaryYearLevel[]
-    @description("Subset of the 8 Primary year levels this document covers")
+  language string @description("en | ga | bilingual")
+  year_levels PrimaryYearLevel[] @description("Subset of the 8 Primary year levels this document covers")
   source_pdf string
   source_pages int
 
@@ -110,18 +92,13 @@ class PrimaryAreaSpecStage {
   total_learning_outcomes int
 
   // Cross-cutting
-  integration_links string[]
-    @description("Explicit text mentioning other curriculum areas")
-  key_competencies string[]
-    @description("NCCA key competencies (e.g. 'Being Creative', 'Communicating')")
-  assessment_approach string?
-    @description("Plain-English description of the assessment approach")
+  integration_links string[] @description("Explicit text mentioning other curriculum areas")
+  key_competencies string[] @description("NCCA key competencies (e.g. 'Being Creative', 'Communicating')")
+  assessment_approach string? @description("Plain-English description of the assessment approach")
 
   // Provenance
-  extracted_at string
-    @description("ISO 8601 datetime of BAML extraction")
-  extraction_confidence float
-    @description("0.0-1.0; 1.0 = perfect parse")
+  extracted_at string @description("ISO 8601 datetime of BAML extraction")
+  extraction_confidence float @description("0.0-1.0; 1.0 = perfect parse")
 }
 
 // -----------------------------------------------------------------------------

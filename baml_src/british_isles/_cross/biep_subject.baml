@@ -122,7 +122,7 @@ enum RegistryStatus {
 class SubjectSlug {
   jurisdiction Jurisdiction
   stage EducationalStage
-  subject_slug string             @description("Lowercase snake_case, e.g. 'mathematics', 'english_language'")
+  subject_slug string @description("Lowercase snake_case, e.g. 'mathematics', 'english_language'")
   board AwardingBody
   qualification_level QualificationLevel?
   language CelticLanguage
@@ -141,30 +141,30 @@ class SubjectRegistryRow {
   display_name_en string
   display_name_local string?
   concept CrossJurisdictionConcept
-  source_url string?              @description("Official spec page URL (NCCA, AQA, OCR, etc.)")
-  ncca_spec_code string?          @description("NCCA spec code, e.g. 'LC003' (Ireland only)")
+  source_url string? @description("Official spec page URL (NCCA, AQA, OCR, etc.)")
+  ncca_spec_code string? @description("NCCA spec code, e.g. 'LC003' (Ireland only)")
 
   // Operational
-  baml_function string             @description("Which @function to call, e.g. 'b.ExtractCurriculumSyllabus'")
+  baml_function string @description("Which @function to call, e.g. 'b.ExtractCurriculumSyllabus'")
   source RegistrySource
   status RegistryStatus
-  first_introduced string         @description("ISO date, e.g. '2024-09'")
-  last_verified string             @description("ISO date, e.g. '2026-07-17'")
+  first_introduced string @description("ISO date, e.g. '2024-09'")
+  last_verified string @description("ISO date, e.g. '2026-07-17'")
   notes string?
 }
 
 class JurisdictionOverride {
   jurisdiction Jurisdiction
   subject_slug string
-  override_field string            @description("The field being overridden, e.g. 'display_name_local', 'baml_function'")
+  override_field string @description("The field being overridden, e.g. 'display_name_local', 'baml_function'")
   override_value string
   reason string
-  effective_from string            @description("ISO date")
+  effective_from string @description("ISO date")
 }
 
 class CrossJurisdictionBridge {
   concept CrossJurisdictionConcept
-  jurisdiction_slug_map string     @description("JSON: {ireland: 'gaeilge', northern_ireland: 'irish'}")
+  jurisdiction_slug_map string @description("JSON: {ireland: 'gaeilge', northern_ireland: 'irish'}")
   display_name string
   notes string?
 }
@@ -185,7 +185,7 @@ function QueryRegistryByJurisdiction(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ jurisdiction }}
   "#
 }
 
@@ -201,6 +201,6 @@ function QueryRegistryByConcept(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ concept }}
   "#
 }

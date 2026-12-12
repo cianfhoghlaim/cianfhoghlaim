@@ -19,8 +19,8 @@ class CelticAssetRecord {
   prompt_en string @description("The English source prompt")
   palette_hex string[]
   role string @description("The image_gen role (default | fast | bilingual | legacy | diagrams)")
-  source_briefing_id string?   @description("The LearningEpisode.episode_id this asset was generated from (per Plan 6)")
-  provenance_pdf string?       @description("The source PDF the prompt was extracted from (when available)")
+  source_briefing_id string? @description("The LearningEpisode.episode_id this asset was generated from (per Plan 6)")
+  provenance_pdf string? @description("The source PDF the prompt was extracted from (when available)")
   generated_at string @description("ISO 8601 timestamp")
 }
 

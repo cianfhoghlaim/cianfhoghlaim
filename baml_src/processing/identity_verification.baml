@@ -111,6 +111,8 @@ function GenerateVerificationSummary(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    docs: {{ docs }}
+vetting: {{ vetting }}
+regs: {{ regs }}
   "#
 }

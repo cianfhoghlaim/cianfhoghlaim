@@ -23,15 +23,15 @@
 // =============================================================================
 
 enum EmailClass {
-  LEGAL_CASE                  @description("Active legal case, complaint, tribunal, court, solicitor correspondence")
-  MEDICAL_ACCESS              @description("Medical / healthcare access, HSE / NHS / HSC records, medical card applications, prescriptions")
-  ACADEMIC_ADMIN              @description("University / college admin — admissions, appeals, fees, academic registry")
-  PERSONAL_CORRESPONDENCE    @description("Personal 1:1 correspondence with a named human (friend, family, mentor)")
+  LEGAL_CASE @description("Active legal case, complaint, tribunal, court, solicitor correspondence")
+  MEDICAL_ACCESS @description("Medical / healthcare access, HSE / NHS / HSC records, medical card applications, prescriptions")
+  ACADEMIC_ADMIN @description("University / college admin — admissions, appeals, fees, academic registry")
+  PERSONAL_CORRESPONDENCE @description("Personal 1:1 correspondence with a named human (friend, family, mentor)")
   INSTITUTIONAL_CORRESPONDENCE @description("Correspondence with a company / public body / NGO on routine business")
-  SPAM_OR_MARKETING           @description("Unsolicited marketing, scams, phishing, mass promotions")
-  NEWSLETTER                  @description("Periodical newsletter, blog digest, mailing list")
-  AUTOMATED_NOTIFICATION      @description("System-generated notification: receipts, OTPs, calendar reminders, CI run results")
-  OTHER                       @description("None of the above")
+  SPAM_OR_MARKETING @description("Unsolicited marketing, scams, phishing, mass promotions")
+  NEWSLETTER @description("Periodical newsletter, blog digest, mailing list")
+  AUTOMATED_NOTIFICATION @description("System-generated notification: receipts, OTPs, calendar reminders, CI run results")
+  OTHER @description("None of the above")
 }
 
 // =============================================================================
@@ -39,11 +39,11 @@ enum EmailClass {
 // =============================================================================
 
 class EmailClassificationResult {
-  class_label EmailClass       @description("The chosen EmailClass label")
-  confidence float              @description("LLM's self-rated confidence 0.0-1.0")
-  urgency_score float           @description("How urgent is a reply? 0.0 (ignore) to 1.0 (reply today)")
-  summary_5_words string        @description("A 5-word-or-fewer summary of the email content")
-  suggested_action string       @description("1-sentence suggested next step (e.g. 'Reply with FOI receipt ref' or 'Archive as spam')")
+  class_label EmailClass @description("The chosen EmailClass label")
+  confidence float @description("LLM's self-rated confidence 0.0-1.0")
+  urgency_score float @description("How urgent is a reply? 0.0 (ignore) to 1.0 (reply today)")
+  summary_5_words string @description("A 5-word-or-fewer summary of the email content")
+  suggested_action string @description("1-sentence suggested next step (e.g. 'Reply with FOI receipt ref' or 'Archive as spam')")
 }
 
 function ClassifyEmail(
@@ -61,7 +61,10 @@ function ClassifyEmail(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    email_subject: {{ email_subject }}
+email_body: {{ email_body }}
+sender_domain: {{ sender_domain }}
+recipient_domain: {{ recipient_domain }}
   "#
 }
 
@@ -70,12 +73,12 @@ function ClassifyEmail(
 // =============================================================================
 
 class EmailThread {
-  participants string[]        @description("Distinct human participants in the thread (best-effort, lowercase emails)")
-  topic_summary string          @description("1-2 sentence summary of the thread's topic")
-  action_items string[]         @description("Action items the user (or another party) should do, in chronological order")
-  decision_points string[]      @description("Decisions taken in the thread, in chronological order")
-  dates_mentioned string[]      @description("ISO 8601 dates (YYYY-MM-DD) explicitly mentioned in the thread body, ordered chronologically")
-  key_quotes string[]           @description("3-5 verbatim quotes (max 200 chars each) that capture the thread's most important points")
+  participants string[] @description("Distinct human participants in the thread (best-effort, lowercase emails)")
+  topic_summary string @description("1-2 sentence summary of the thread's topic")
+  action_items string[] @description("Action items the user (or another party) should do, in chronological order")
+  decision_points string[] @description("Decisions taken in the thread, in chronological order")
+  dates_mentioned string[] @description("ISO 8601 dates (YYYY-MM-DD) explicitly mentioned in the thread body, ordered chronologically")
+  key_quotes string[] @description("3-5 verbatim quotes (max 200 chars each) that capture the thread's most important points")
 }
 
 function ExtractEmailThread(
@@ -91,7 +94,8 @@ function ExtractEmailThread(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    thread_messages: {{ thread_messages }}
+thread_subject: {{ thread_subject }}
   "#
 }
 
@@ -100,10 +104,10 @@ function ExtractEmailThread(
 // =============================================================================
 
 class ResearchLink {
-  linked_pdf_id string          @description("The `pdf_id` of the linked Gemini Deep Research PDF")
-  link_reason string            @description("1-sentence reason why this PDF is relevant to the email body")
-  link_confidence float         @description("LLM confidence 0.0-1.0 that the link is correct")
-  snippet string                @description("≤ 200 char verbatim quote from the email body that demonstrates the relevance")
+  linked_pdf_id string @description("The `pdf_id` of the linked Gemini Deep Research PDF")
+  link_reason string @description("1-sentence reason why this PDF is relevant to the email body")
+  link_confidence float @description("LLM confidence 0.0-1.0 that the link is correct")
+  snippet string @description("≤ 200 char verbatim quote from the email body that demonstrates the relevance")
 }
 
 class CandidatePDF {
@@ -125,7 +129,8 @@ function LinkEmailToResearch(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    email_body: {{ email_body }}
+candidate_pdfs: {{ candidate_pdfs }}
   "#
 }
 

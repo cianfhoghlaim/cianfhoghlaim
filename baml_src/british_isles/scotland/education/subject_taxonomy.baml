@@ -1,10 +1,10 @@
 // Scotland — SQA Senior Phase Subject Taxonomy (National 3/4/5, Higher, Advanced Higher), Syllabus, Exam & Marking Extractors
 
 enum SCQFLevel {
-  NATIONAL_3      @description("Scottish National 3 (SCQF Level 3)")
-  NATIONAL_4      @description("Scottish National 4 (SCQF Level 4 — internally assessed + Added Value Unit)")
-  NATIONAL_5      @description("Scottish National 5 (SCQF Level 5)")
-  HIGHER          @description("Scottish Higher (SCQF Level 6)")
+  NATIONAL_3 @description("Scottish National 3 (SCQF Level 3)")
+  NATIONAL_4 @description("Scottish National 4 (SCQF Level 4 — internally assessed + Added Value Unit)")
+  NATIONAL_5 @description("Scottish National 5 (SCQF Level 5)")
+  HIGHER @description("Scottish Higher (SCQF Level 6)")
   ADVANCED_HIGHER @description("Scottish Advanced Higher (SCQF Level 7)")
 }
 
@@ -31,10 +31,10 @@ enum SCQFSubject {
   SPANISH
   ITALIAN
   LATIN
-  GAIDHLIG_FLUENT           @description("SQA Gàidhlig for fluent/GME speakers")
-  GAELIC_LEARNERS           @description("SQA Gaelic (Learners)")
-  SCOTS_LANGUAGE            @description("SQA Scots Language Award (SCQF Levels 3-6)")
-  GAEILC                    @description("Deprecated typo alias preserved for back-compat")
+  GAIDHLIG_FLUENT @description("SQA Gàidhlig for fluent/GME speakers")
+  GAELIC_LEARNERS @description("SQA Gaelic (Learners)")
+  SCOTS_LANGUAGE @description("SQA Scots Language Award (SCQF Levels 3-6)")
+  GAEILC @description("Deprecated typo alias preserved for back-compat")
   ART_AND_DESIGN
   MUSIC
   MUSIC_TECHNOLOGY
@@ -100,7 +100,7 @@ class SQAExamQuestion {
 class SQAExamPaper {
   subject SCQFSubject
   level SCQFLevel
-  course_code string        @description("e.g. 'C847 76' (Higher Maths) or 'C813 75' (N5 Chemistry)")
+  course_code string @description("e.g. 'C847 76' (Higher Maths) or 'C813 75' (N5 Chemistry)")
   exam_year int
   paper_title string
   duration_minutes int

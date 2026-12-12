@@ -366,8 +366,8 @@ test gcse_lo_code_matches {
   functions [ExtractGCSECurriculumSyllabus]
   args {
     pdf_text "Sample GCSE syllabus text"
-    subject GCSESubjectSlug.MATHEMATICS
-    board GCSEExamBoard.AQA
+    subject MATHEMATICS
+    board AQA
   }
 }
 
@@ -375,7 +375,7 @@ test gcse_3_boards_covered {
   functions [ExtractGCSECurriculumSyllabus]
   args {
     pdf_text "Sample GCSE syllabus text"
-    subject GCSESubjectSlug.BIOLOGY
-    board GCSEExamBoard.EDEXCEL
+    subject BIOLOGY
+    board EDEXCEL
   }
 }

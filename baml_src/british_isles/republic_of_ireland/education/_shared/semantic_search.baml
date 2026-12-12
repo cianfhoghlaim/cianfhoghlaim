@@ -13,15 +13,15 @@ class SearchResult {
   chunk_id string
   text string
   source_url string
-  corpus string           @description("chemistry / computer_science / english / gaeilge / geography / mathematics / leabharlann")
+  corpus string @description("chemistry / computer_science / english / gaeilge / geography / mathematics / leabharlann")
   subject string?
   level string?
   year int?
-  language string         @description("en / ga / both")
-  score float             @description("0..1; higher is better")
+  language string @description("en / ga / both")
+  score float @description("0..1; higher is better")
   highlight_en string?
   highlight_ga string?
-  model_name string       @description("BAAI/bge-m3 / BAAI/bge-large-en-v1.5")
+  model_name string @description("BAAI/bge-m3 / BAAI/bge-large-en-v1.5")
   parent_chunk_id string? @description("For windowed RAG (requirement #6)")
   lat float?
   lon float?
@@ -29,17 +29,17 @@ class SearchResult {
 
 
 class SearchFilter {
-  corpora string[]   @description("Restrict to these corpora (chemistry, gaeilge, ..., leabharlann)")
-  subjects string[]  @description("Restrict to these subjects")
-  levels string[]    @description("primary / junior_cycle / senior_cycle / university")
+  corpora string[] @description("Restrict to these corpora (chemistry, gaeilge, ..., leabharlann)")
+  subjects string[] @description("Restrict to these subjects")
+  levels string[] @description("primary / junior_cycle / senior_cycle / university")
   languages string[] @description("en / ga / both")
-  years int[]        @description("1990..2026")
+  years int[] @description("1990..2026")
 }
 
 
 class SearchTelemetry {
   query string
-  embedder string         @description("BAAI/bge-m3 / BAAI/bge-large-en-v1.5 / hybrid / bm25")
+  embedder string @description("BAAI/bge-m3 / BAAI/bge-large-en-v1.5 / hybrid / bm25")
   top_k int
   latency_ms float
   result_count int
@@ -62,7 +62,8 @@ function SemanticSearch(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    query: {{ query }}
+filters: {{ filters }}
   "#
 }
 
@@ -85,6 +86,12 @@ function SemanticSearchTelemetry(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    query: {{ query }}
+embedder: {{ embedder }}
+top_k: {{ top_k }}
+latency_ms: {{ latency_ms }}
+result_count: {{ result_count }}
+cache_hit: {{ cache_hit }}
+search_id: {{ search_id }}
   "#
 }

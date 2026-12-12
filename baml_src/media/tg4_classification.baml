@@ -32,14 +32,14 @@
 // ---------------------------------------------------------------------------
 
 class Tg4EpisodeClassification {
-  biep_subject string  @description("One of the BIEP v3 subject slugs: mathematics | chemistry | geography | gaeilge | english | computer_science | history | gaeilge_oral | gaeilge_literature | gaeilge_poetry | gaeilge_current_affairs | gaeilge_children | science | music | music_songs | art | physical_education | wellbeing | business | geography_climate | non_curriculum")
-  biep_stage string  @description("One of: bunscoil | junior_cycle | senior_cycle | adult")
-  dialect string  @description("Primary Irish dialect: connacht | munster | ulster | mixed | unknown")
-  irish_purity_score float  @description("0.0-1.0 — fraction of dialogue in Irish (vs English/other). Use 0.5 for mixed-language shows.")
-  educational_use bool  @description("True if the episode has explicit educational framing (curriculum alignment, learning outcomes, age rating <18). False for pure entertainment (drama, music videos).")
-  age_appropriate bool  @description("True if the episode is suitable for the level(s) inferred from the Foghlaim context. False if it contains explicit adult content.")
-  confidence float  @description("0.0-1.0 — model's own confidence in the classification. Use this as a BAML runtime quality signal.")
-  rationale string  @description("One-sentence rationale for the classification, useful for the marimo notebook's audit panel.")
+  biep_subject string @description("One of the BIEP v3 subject slugs: mathematics | chemistry | geography | gaeilge | english | computer_science | history | gaeilge_oral | gaeilge_literature | gaeilge_poetry | gaeilge_current_affairs | gaeilge_children | science | music | music_songs | art | physical_education | wellbeing | business | geography_climate | non_curriculum")
+  biep_stage string @description("One of: bunscoil | junior_cycle | senior_cycle | adult")
+  dialect string @description("Primary Irish dialect: connacht | munster | ulster | mixed | unknown")
+  irish_purity_score float @description("0.0-1.0 — fraction of dialogue in Irish (vs English/other). Use 0.5 for mixed-language shows.")
+  educational_use bool @description("True if the episode has explicit educational framing (curriculum alignment, learning outcomes, age rating <18). False for pure entertainment (drama, music videos).")
+  age_appropriate bool @description("True if the episode is suitable for the level(s) inferred from the Foghlaim context. False if it contains explicit adult content.")
+  confidence float @description("0.0-1.0 — model's own confidence in the classification. Use this as a BAML runtime quality signal.")
+  rationale string @description("One-sentence rationale for the classification, useful for the marimo notebook's audit panel.")
 }
 
 function ClassifyTg4Episode(
@@ -90,19 +90,19 @@ function ClassifyTg4Episode(
 // ---------------------------------------------------------------------------
 
 class SpeakerTurn {
-  speaker string  @description("Speaker label (e.g. 'presenter_1', 'interviewee_2'). Use 'presenter', 'interviewee', 'child', 'expert', 'narrator' as defaults if no diarization hint is available.")
+  speaker string @description("Speaker label (e.g. 'presenter_1', 'interviewee_2'). Use 'presenter', 'interviewee', 'child', 'expert', 'narrator' as defaults if no diarization hint is available.")
   t_start_s float
   t_end_s float
-  transcript string  @description("Verbatim VTT cue text")
-  irish_fluency string  @description("native | L2 | mixed")
+  transcript string @description("Verbatim VTT cue text")
+  irish_fluency string @description("native | L2 | mixed")
 }
 
 class Speaker {
   label string
-  gender string  @description("male | female | nonbinary | unknown")
-  dialect string  @description("connacht | munster | ulster | mixed | unknown")
-  role string  @description("presenter | interviewee | child | expert | narrator")
-  irish_fluency string  @description("native | L2 | mixed")
+  gender string @description("male | female | nonbinary | unknown")
+  dialect string @description("connacht | munster | ulster | mixed | unknown")
+  role string @description("presenter | interviewee | child | expert | narrator")
+  irish_fluency string @description("native | L2 | mixed")
 }
 
 class SpeakerLineup {
@@ -152,18 +152,18 @@ function ExtractSpeakerLineup(
 
 class WorksheetQuestion {
   q_number int
-  irish_text string  @description("The question in Irish (verbatim from the worksheet).")
-  english_translation string?  @description("English translation of the question, if unambiguous.")
-  mark_allocation int  @description("Mark allocation for this question, as printed on the worksheet. Use 0 if not specified.")
-  difficulty string  @description("Bloom's taxonomy level: remember | understand | apply | analyse | evaluate | create")
+  irish_text string @description("The question in Irish (verbatim from the worksheet).")
+  english_translation string? @description("English translation of the question, if unambiguous.")
+  mark_allocation int @description("Mark allocation for this question, as printed on the worksheet. Use 0 if not specified.")
+  difficulty string @description("Bloom's taxonomy level: remember | understand | apply | analyse | evaluate | create")
 }
 
 class WorksheetAnswers {
   questions WorksheetQuestion[]
   total_marks int
-  subject_foghlaim string  @description("The Foghlaim subject tag as printed on the worksheet header.")
-  level_foghlaim string  @description("The educational level as printed on the worksheet header: Bunscoil | Sraith Shóisearach | Ardteist | ... | Adult")
-  learning_outcomes string[]  @description("The 'Spriocanna Foghlama' learning outcomes printed at the top of the worksheet.")
+  subject_foghlaim string @description("The Foghlaim subject tag as printed on the worksheet header.")
+  level_foghlaim string @description("The educational level as printed on the worksheet header: Bunscoil | Sraith Shóisearach | Ardteist | ... | Adult")
+  learning_outcomes string[] @description("The 'Spriocanna Foghlama' learning outcomes printed at the top of the worksheet.")
 }
 
 function ExtractWorksheetAnswers(
@@ -205,15 +205,15 @@ function ExtractWorksheetAnswers(
 // ---------------------------------------------------------------------------
 
 class TranscriptQualityAudit {
-  coverage float  @description("0.0-1.0 — fraction of canonical VTT cues that have a corresponding WhisperX segment. 1.0 = perfect VTT coverage; 0.5 = half the cues are unmatched.")
-  disagreement_rate float  @description("0.0-1.0 — fraction of matched cues where WhisperX transcript text disagrees with the VTT text (after whitespace + punctuation normalisation). 0.0 = perfect text agreement; 0.3 = heavy disagreement.")
-  insertion_rate float  @description("0.0-1.0 — fraction of WhisperX segments that have no corresponding VTT cue. 0.05 = expected baseline (interjections, breaths); 0.30 = serious divergence.")
-  missing_cues_count int  @description("Count of VTT cues that have NO corresponding WhisperX segment within ±2s.")
+  coverage float @description("0.0-1.0 — fraction of canonical VTT cues that have a corresponding WhisperX segment. 1.0 = perfect VTT coverage; 0.5 = half the cues are unmatched.")
+  disagreement_rate float @description("0.0-1.0 — fraction of matched cues where WhisperX transcript text disagrees with the VTT text (after whitespace + punctuation normalisation). 0.0 = perfect text agreement; 0.3 = heavy disagreement.")
+  insertion_rate float @description("0.0-1.0 — fraction of WhisperX segments that have no corresponding VTT cue. 0.05 = expected baseline (interjections, breaths); 0.30 = serious divergence.")
+  missing_cues_count int @description("Count of VTT cues that have NO corresponding WhisperX segment within ±2s.")
   total_vtt_cues int
   total_whisperx_segments int
   matched_pairs int
-  assessment string  @description("One of: 'high_quality' (coverage >= 0.95, disagreement <= 0.10), 'medium_quality' (coverage >= 0.80, disagreement <= 0.20), 'low_quality' (anything below).")
-  notes string  @description("Free-form notes explaining the divergence (e.g. 'strong Múscraí accent in 70% of cues, likely ASR difficulty', 'speaker 2 is a learner, expected lower accuracy').")
+  assessment string @description("One of: 'high_quality' (coverage >= 0.95, disagreement <= 0.10), 'medium_quality' (coverage >= 0.80, disagreement <= 0.20), 'low_quality' (anything below).")
+  notes string @description("Free-form notes explaining the divergence (e.g. 'strong Múscraí accent in 70% of cues, likely ASR difficulty', 'speaker 2 is a learner, expected lower accuracy').")
 }
 
 function AuditTranscriptQuality(

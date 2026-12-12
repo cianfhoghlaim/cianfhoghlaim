@@ -70,7 +70,7 @@ function StripWikitext(text: string) -> string {
     Strip the following markup from the input text:
       - [[link|alias]]        → keep alias (drop the [[...]])
       - [[link]]              → keep link text
-      - {{template|arg}}      → drop entirely (templates are metadata)
+      - {% raw %}{{template|arg}}{% endraw %}      → drop entirely (templates are metadata)
       - <ref>...</ref>        → drop entirely (citation references)
       - <ref name="..."/>     → drop entirely
       - [[File:...]] / [[Íomhá:...]] / [[Image:...]] → drop entirely (image markup)

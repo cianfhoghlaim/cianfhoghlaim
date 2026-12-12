@@ -29,11 +29,6 @@ function DomainExtractor_IslesGrading(
     - grade_boundaries: map of grade → minimum mark
     - grade_distribution: list of grade distribution entries (count + percentage)
 
-    {% if exam_board == 'AQA' %}
-    - Grades are 1-9 (with 9 being highest)
-    {% elif exam_board == 'Edexcel' %}
-    - Grades are 1-9 (with 9 being highest)
-    {% endif %}
 
     Grade boundaries are released annually after the exam. Always capture the year explicitly.
 

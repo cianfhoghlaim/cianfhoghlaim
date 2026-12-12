@@ -4,13 +4,13 @@ The 3 canonical clients are wired in `baml_src/clients.baml` and all active
 BIEP v3 jurisdiction functions route through them. Resolved from
 `cianfhoghlaim.model_registry.MODEL_REGISTRY` at import time:
 
-  BIEPV3Extract        -> text_llm/default       -> "gemini-3.5-flash-aistudio"
+  BIEPV3Extract        -> text_llm/default       -> "gemini-4-neon-aistudio"
   BIEPV3ExtractStrong  -> text_llm/strong        -> "gemini-4-carbon-aistudio"
   BIEPV3Vision         -> ocr_vision/gemma4_vision -> "local/ocr/gemma-4-26B-A4B-vision"
 """
 from __future__ import annotations
 
-_BIEPV3_EXTRACT_FALLBACK = "gemini-3.5-flash-aistudio"
+_BIEPV3_EXTRACT_FALLBACK = "gemini-4-neon-aistudio"
 _BIEPV3_EXTRACT_STRONG_FALLBACK = "gemini-4-carbon-aistudio"
 _BIEPV3_VISION_FALLBACK = "local/ocr/gemma-4-26B-A4B-vision"
 

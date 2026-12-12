@@ -9,50 +9,50 @@
 // the canonical LiteLLM gateway via the `extract_en` client alias.
 
 enum GeminiDomain {
-  LAW            @description("Legal / citizenship / justice topics")
-  MEDICAL        @description("Healthcare / medical access / disability")
-  POLITICS       @description("Political parties / elections / policy")
-  TECHNOLOGY     @description("Tech industry / regulation / diplomacy")
-  CULTURE        @description("Cultural identity / heritage / arts")
-  OTHER          @description("None of the above")
-  IDENTITY       @description("Personal / familial / identity documents")
-  EDUCATION      @description("Education policy / academic / curriculum")
+  LAW @description("Legal / citizenship / justice topics")
+  MEDICAL @description("Healthcare / medical access / disability")
+  POLITICS @description("Political parties / elections / policy")
+  TECHNOLOGY @description("Tech industry / regulation / diplomacy")
+  CULTURE @description("Cultural identity / heritage / arts")
+  OTHER @description("None of the above")
+  IDENTITY @description("Personal / familial / identity documents")
+  EDUCATION @description("Education policy / academic / curriculum")
 }
 
 enum UoGArtifactKind {
-  ASSIGNMENT         @description("Coursework assignment (B.Ed, PGCE, B.A., etc.)")
-  EXAM               @description("Exam paper or revision material")
-  LECTURE_NOTES      @description("Lecture notes or class handouts")
-  ACTION_RESEARCH    @description("Action-research project (B.Ed, PGCE)")
-  PLACEMENT          @description("School placement / internship portfolio")
-  CODE_FILE          @description("Code file (software_development/)")
-  SCANNED_PAGES      @description("Scanned PDF or Apple Pages file (handwriting candidate)")
-  PRESENTATION       @description("PowerPoint / Keynote presentation")
-  TRANSCRIPT         @description("Academic transcript or record")
-  OTHER              @description("None of the above")
+  ASSIGNMENT @description("Coursework assignment (B.Ed, PGCE, B.A., etc.)")
+  EXAM @description("Exam paper or revision material")
+  LECTURE_NOTES @description("Lecture notes or class handouts")
+  ACTION_RESEARCH @description("Action-research project (B.Ed, PGCE)")
+  PLACEMENT @description("School placement / internship portfolio")
+  CODE_FILE @description("Code file (software_development/)")
+  SCANNED_PAGES @description("Scanned PDF or Apple Pages file (handwriting candidate)")
+  PRESENTATION @description("PowerPoint / Keynote presentation")
+  TRANSCRIPT @description("Academic transcript or record")
+  OTHER @description("None of the above")
 }
 
 enum UoGStage {
-  UNDERGRADUATE      @description("Undergraduate (B.A., B.Sc., etc.)")
-  PGCE               @description("Professional Master of Education")
-  MASTERS            @description("Taught or research Masters")
-  PHD                @description("Doctoral research")
-  PROFESSIONAL       @description("Professional development / CPD")
-  UNKNOWN            @description("Stage cannot be inferred from the file")
+  UNDERGRADUATE @description("Undergraduate (B.A., B.Sc., etc.)")
+  PGCE @description("Professional Master of Education")
+  MASTERS @description("Taught or research Masters")
+  PHD @description("Doctoral research")
+  PROFESSIONAL @description("Professional development / CPD")
+  UNKNOWN @description("Stage cannot be inferred from the file")
 }
 
 enum UoGLanguage {
-  EN                 @description("English (only language for this change)")
-  GA                 @description("Irish (Gaeilge)")
-  MIXED              @description("Bilingual English/Irish content")
-  UNKNOWN            @description("Language cannot be inferred")
+  EN @description("English (only language for this change)")
+  GA @description("Irish (Gaeilge)")
+  MIXED @description("Bilingual English/Irish content")
+  UNKNOWN @description("Language cannot be inferred")
 }
 
 enum EquationConfidence {
-  HIGH               @description("OCR + VLM agree, LaTeX is well-formed")
-  MEDIUM             @description("One back-end available, LaTeX is plausible")
-  LOW                @description("Best-effort LaTeX, may be incomplete")
-  UNREADABLE         @description("OCR produced no usable signal")
+  HIGH @description("OCR + VLM agree, LaTeX is well-formed")
+  MEDIUM @description("One back-end available, LaTeX is plausible")
+  LOW @description("Best-effort LaTeX, may be incomplete")
+  UNREADABLE @description("OCR produced no usable signal")
 }
 
 // =============================================================================
@@ -70,13 +70,13 @@ class CitedUrl {
 // =============================================================================
 
 enum PaperKind {
-  ARXIV_PREPRINT     @description("Pre-print hosted on arXiv (or arXiv-only paper)")
-  JOURNAL_ARTICLE    @description("Peer-reviewed journal article")
-  CONFERENCE_PAPER   @description("Conference or workshop paper")
-  THESIS             @description("MSc, MPhil, or PhD thesis")
-  BOOK_CHAPTER       @description("A chapter within an edited book")
-  BOOK               @description("An entire book")
-  OTHER              @description("None of the above (blog post, technical report, etc.)")
+  ARXIV_PREPRINT @description("Pre-print hosted on arXiv (or arXiv-only paper)")
+  JOURNAL_ARTICLE @description("Peer-reviewed journal article")
+  CONFERENCE_PAPER @description("Conference or workshop paper")
+  THESIS @description("MSc, MPhil, or PhD thesis")
+  BOOK_CHAPTER @description("A chapter within an edited book")
+  BOOK @description("An entire book")
+  OTHER @description("None of the above (blog post, technical report, etc.)")
 }
 
 class Author {
@@ -170,7 +170,8 @@ function ExtractGeminiReport(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+file_name: {{ file_name }}
   "#
 }
 
@@ -200,7 +201,9 @@ function ExtractUoGArtifact(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+file_name: {{ file_name }}
+file_type: {{ file_type }}
   "#
 }
 
@@ -229,7 +232,8 @@ function ExtractHandwrittenEquations(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    ocr_text: {{ ocr_text }}
+file_name: {{ file_name }}
   "#
 }
 
@@ -259,7 +263,9 @@ function ExtractZoteroMetadata(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+file_name: {{ file_name }}
+arxiv_id: {{ arxiv_id }}
   "#
 }
 
@@ -404,7 +410,10 @@ function PreResearchSite(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    url: {{ url }}
+goal: {{ goal }}
+backend_payload: {{ backend_payload }}
+backend_name: {{ backend_name }}
   "#
 }
 
@@ -459,7 +468,9 @@ function CondenseToCriticalInfo(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    raw_markdown: {{ raw_markdown }}
+goal: {{ goal }}
+max_output_bytes: {{ max_output_bytes }}
   "#
 }
 
@@ -469,16 +480,16 @@ function CondenseToCriticalInfo(
 // -----------------------------------------------------------------------------
 
 enum UiType {
-  SEARCH_BOX          @description("A text search input that the user can type into")
-  FORM                @description("A multi-field form for login, application, contact, etc.")
-  DASHBOARD           @description("A dashboard with charts/tables that the user can interact with")
-  MAP                 @description("An interactive map (Leaflet, Google Maps, etc.)")
-  LOGIN_WALL          @description("A login wall that blocks content until authenticated")
-  FILE_DOWNLOAD       @description("A link to download a PDF/DOCX/CSV file")
-  CAROUSEL            @description("A horizontal/vertical carousel of cards or images")
-  TIMELINE            @description("A timeline visualisation of events")
-  OTHER               @description("Any other interactive element")
-  NONE                @description("No UI detected on this page")
+  SEARCH_BOX @description("A text search input that the user can type into")
+  FORM @description("A multi-field form for login, application, contact, etc.")
+  DASHBOARD @description("A dashboard with charts/tables that the user can interact with")
+  MAP @description("An interactive map (Leaflet, Google Maps, etc.)")
+  LOGIN_WALL @description("A login wall that blocks content until authenticated")
+  FILE_DOWNLOAD @description("A link to download a PDF/DOCX/CSV file")
+  CAROUSEL @description("A horizontal/vertical carousel of cards or images")
+  TIMELINE @description("A timeline visualisation of events")
+  OTHER @description("Any other interactive element")
+  NONE @description("No UI detected on this page")
 }
 
 class UiIndicator {
@@ -514,7 +525,8 @@ function IdentifyUiPatterns(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    raw_markdown: {{ raw_markdown }}
+goal: {{ goal }}
   "#
 }
 
@@ -564,7 +576,8 @@ function VisualGroundingFromScreenshot(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    screenshot_description: {{ screenshot_description }}
+natural_language_query: {{ natural_language_query }}
   "#
 }
 
@@ -600,7 +613,10 @@ function SummarizeSite(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    url: {{ url }}
+goal: {{ goal }}
+sitemap_urls: {{ sitemap_urls }}
+sample_markdown: {{ sample_markdown }}
   "#
 }
 
@@ -611,17 +627,17 @@ function SummarizeSite(
 // -----------------------------------------------------------------------------
 
 enum AuthorArchiveCivicCategory {
-  INTELLIGENCE         @description("MI5, MI6, GCHQ, HMGCC, etc.")
-  UNIVERSITY           @description("Universities and constituent colleges")
-  CELTIC_COLLEGE       @description("Coláiste Feirste, Sabhal Mòr Ostaig, etc.")
-  SCHOOL               @description("Primary/secondary schools (Irish-medium etc.)")
-  LANGUAGE_PROJECT     @description("Turas Belfast, Foras na Gaeilge, etc.")
-  PARTY                @description("Political parties and party wings")
-  POLICE               @description("Police forces (PSNI, Gardaí, etc.)")
-  DEFENCE              @description("Royal Navy, Irish Defence Forces, etc.")
-  NATIONAL_INFO        @description("Met Office, BBC, etc.")
-  JURISDICTION         @description("CPS, courts.ie, etc.")
-  OTHER                @description("None of the above")
+  INTELLIGENCE @description("MI5, MI6, GCHQ, HMGCC, etc.")
+  UNIVERSITY @description("Universities and constituent colleges")
+  CELTIC_COLLEGE @description("Coláiste Feirste, Sabhal Mòr Ostaig, etc.")
+  SCHOOL @description("Primary/secondary schools (Irish-medium etc.)")
+  LANGUAGE_PROJECT @description("Turas Belfast, Foras na Gaeilge, etc.")
+  PARTY @description("Political parties and party wings")
+  POLICE @description("Police forces (PSNI, Gardaí, etc.)")
+  DEFENCE @description("Royal Navy, Irish Defence Forces, etc.")
+  NATIONAL_INFO @description("Met Office, BBC, etc.")
+  JURISDICTION @description("CPS, courts.ie, etc.")
+  OTHER @description("None of the above")
 }
 
 function ClassifySiteCivic(
@@ -650,7 +666,9 @@ function ClassifySiteCivic(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    url: {{ url }}
+site_structure_summary: {{ site_structure_summary }}
+primary_content_types: {{ primary_content_types }}
   "#
 }
 

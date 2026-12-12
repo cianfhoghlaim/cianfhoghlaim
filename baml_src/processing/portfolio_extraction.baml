@@ -300,7 +300,7 @@ function ExtractProfileFromCV(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ document }}
   "#
 }
 
@@ -318,7 +318,8 @@ function ExtractProfileFromGitHubReadme(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    readme: {{ readme }}
+username: {{ username }}
   "#
 }
 
@@ -336,7 +337,8 @@ function ExtractMusicProfile(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    platformData: {{ platformData }}
+platform: {{ platform }}
   "#
 }
 
@@ -353,7 +355,7 @@ function ExtractGameProject(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ projectDocs }}
   "#
 }
 
@@ -370,7 +372,7 @@ function MergeProfiles(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ profiles }}
   "#
 }
 
@@ -389,7 +391,9 @@ function GenerateProfileSummary(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    profile: {{ profile }}
+tenantType: {{ tenantType }}
+maxLength: {{ maxLength }}
   "#
 }
 

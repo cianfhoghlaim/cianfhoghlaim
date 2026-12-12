@@ -17,27 +17,27 @@
 class LegalAidPage {
   url                    string
   title                  string
-  page_kind              string                          @description("services | apply | about | news | publication | other")
+  page_kind string @description("services | apply | about | news | publication | other")
   legal_aid_category     LegalAidCategory
   eligibility_outcome    LegalAidEligibilityOutcome
-  eligibility_criteria   string[]                        @description("Conditions under which the page's content applies (income thresholds, asset limits, etc.)")
-  services_offered       string[]                        @description("Concrete services described (e.g. 'Civil legal aid', 'Family mediation')")
-  application_steps      string[]                        @description("Steps to apply for legal aid")
-  statutory_basis        StatuteReference[]              @description("Statutes referenced (e.g. Civil Legal Aid Act 1995)")
-  summary                string                          @description("2-3 sentence summary of the page")
-  extraction_confidence  float                           @description("0.0-1.0")
+  eligibility_criteria string[] @description("Conditions under which the page's content applies (income thresholds, asset limits, etc.)")
+  services_offered string[] @description("Concrete services described (e.g. 'Civil legal aid', 'Family mediation')")
+  application_steps string[] @description("Steps to apply for legal aid")
+  statutory_basis StatuteReference[] @description("Statutes referenced (e.g. Civil Legal Aid Act 1995)")
+  summary string @description("2-3 sentence summary of the page")
+  extraction_confidence float @description("0.0-1.0")
 }
 
 class LegalAidForm {
   url                    string
-  form_number            string                          @description("e.g. 'LAB-1', 'Civil Legal Aid Application Form'")
+  form_number string @description("e.g. 'LAB-1', 'Civil Legal Aid Application Form'")
   form_title             string
   legal_aid_category     LegalAidCategory
-  purpose                string                          @description("Plain-English description of when to use this form")
-  downloadable_url       string?                         @description("URL to the PDF version of the form")
-  fillable_fields        string[]                        @description("Names of fields the form requires (e.g. 'PPSN', 'Income', 'Assets')")
-  related_statutes       StatuteReference[]              @description("Statutes the form is made under")
-  extraction_confidence  float                           @description("0.0-1.0")
+  purpose string @description("Plain-English description of when to use this form")
+  downloadable_url string? @description("URL to the PDF version of the form")
+  fillable_fields string[] @description("Names of fields the form requires (e.g. 'PPSN', 'Income', 'Assets')")
+  related_statutes StatuteReference[] @description("Statutes the form is made under")
+  extraction_confidence float @description("0.0-1.0")
 }
 
 function ExtractLegalAidPage(
@@ -53,7 +53,8 @@ function ExtractLegalAidPage(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+page_html: {{ page_html }}
   "#
 
 }
@@ -71,7 +72,8 @@ function ExtractLegalAidForm(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+page_html: {{ page_html }}
   "#
 
 }

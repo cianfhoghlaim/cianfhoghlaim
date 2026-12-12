@@ -30,11 +30,6 @@ function DomainExtractor_CelticTearma(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 

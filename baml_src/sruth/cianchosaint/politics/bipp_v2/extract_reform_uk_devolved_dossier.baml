@@ -13,17 +13,17 @@ class ReformUkDevolvedDossier {
   jurisdiction                  "NI_ASSEMBLY" | "HOLYROOD"
   target_entity                 string
   focus                         string
-  mentions_reform_uk_branches   string[]                  @description("Reform UK NI branch + Reform UK Scotland branch")
-  mentions_ni_parties           string[]                  @description("DUP / UUP / TUV / Alliance / Sinn Fein NI / SDLP")
-  mentions_scottish_parties     string[]                  @description("SNP / Scottish Labour / Scottish Conservatives / Scottish Greens / Scottish Liberal Democrats")
+  mentions_reform_uk_branches string[] @description("Reform UK NI branch + Reform UK Scotland branch")
+  mentions_ni_parties string[] @description("DUP / UUP / TUV / Alliance / Sinn Fein NI / SDLP")
+  mentions_scottish_parties string[] @description("SNP / Scottish Labour / Scottish Conservatives / Scottish Greens / Scottish Liberal Democrats")
   mentions_donors               string[]
   mentions_electoral_commission string[]
   statutory_references          StatuteReference[]
   precedent_judgments           JudgmentReference[]
   evidence_citations            EvidenceCitation[]
-  osint_ceiling_enforced        bool                       @description("Always True")
-  licence_posture               string                     @description("Always 'BUSL-1.1 (British-Isles-only)'")
-  analyst_review_required       bool                       @description("Always True")
+  osint_ceiling_enforced bool @description("Always True")
+  licence_posture string @description("Always 'BUSL-1.1 (British-Isles-only)'")
+  analyst_review_required bool @description("Always True")
   source_pdf_urls               string[]
   extraction_confidence         float
   created_at                    string

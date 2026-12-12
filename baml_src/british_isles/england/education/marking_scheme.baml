@@ -17,10 +17,10 @@ enum GCSEGrade {
   GRADE_7
   GRADE_6
   GRADE_5
-  GRADE_4  @description("Standard pass")
+  GRADE_4 @description("Standard pass")
   GRADE_3
   GRADE_2
-  GRADE_1  @description("Lowest pass")
+  GRADE_1 @description("Lowest pass")
 }
 
 enum ALevelGrade {
@@ -29,12 +29,12 @@ enum ALevelGrade {
   B
   C
   D
-  E  @description("Lowest pass")
-  U  @description("Ungraded / fail")
+  E @description("Lowest pass")
+  U @description("Ungraded / fail")
 }
 
 class GradeBoundary {
-  grade string           @description("GCSEGrade or ALevelGrade enum value")
+  grade string @description("GCSEGrade or ALevelGrade enum value")
   raw_mark_min int
   raw_mark_max int
   ums_mark int?
@@ -46,7 +46,7 @@ class AQAMarkingScheme {
   subject string
 
   grade_boundaries GradeBoundary[]
-  component_weights float[]   @description("Per-component weighting percentages")
+  component_weights float[] @description("Per-component weighting percentages")
 
   source_pdf string
   source_pages int

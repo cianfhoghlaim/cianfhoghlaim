@@ -233,7 +233,7 @@ function ExtractCurriculumSpec(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ document }}
   "#
 }
 
@@ -249,7 +249,7 @@ function ExtractExamPaper(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ document }}
   "#
 }
 
@@ -265,7 +265,7 @@ function ExtractTerminology(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ document }}
   "#
 }
 
@@ -281,7 +281,7 @@ function ExtractTeachingResource(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ document }}
   "#
 }
 
@@ -297,7 +297,7 @@ function DetectDocumentType(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ document }}
   "#
 }
 

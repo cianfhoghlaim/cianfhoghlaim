@@ -17,10 +17,10 @@ enum CCEASubject {
   DIGITAL_TECHNOLOGY
   ENGLISH_LANGUAGE
   ENGLISH_LITERATURE
-  IRISH                   @description("Back-compat alias for CCEA Irish")
-  IRISH_L2                @description("CCEA Irish (English-medium second-language learner track)")
-  GAEILGE_IRISH_MEDIUM    @description("CCEA Gaeilge (Gaelcholáiste / Irish-medium T1 track)")
-  ULSTER_SCOTS            @description("Ulster-Scots Language, Heritage & Culture")
+  IRISH @description("Back-compat alias for CCEA Irish")
+  IRISH_L2 @description("CCEA Irish (English-medium second-language learner track)")
+  GAEILGE_IRISH_MEDIUM @description("CCEA Gaeilge (Gaelcholáiste / Irish-medium T1 track)")
+  ULSTER_SCOTS @description("Ulster-Scots Language, Heritage & Culture")
   HISTORY
   GEOGRAPHY
   GOVERNMENT_AND_POLITICS
@@ -51,7 +51,7 @@ enum CCEASubject {
 
 class CCEASyllabusSpec {
   provenance BritishIslesCurriculumProvenance
-  spec_code string          @description("e.g. 'G18', 'G09', 'A11'")
+  spec_code string @description("e.g. 'G18', 'G09', 'A11'")
   subject CCEASubject
   level CCEALevel
   title_en string

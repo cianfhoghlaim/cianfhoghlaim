@@ -143,7 +143,7 @@ function ExtractGrammarPatterns(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ language }}
   "#
 }
 
@@ -164,17 +164,12 @@ function ExtractIrishCopula(
     - rules: list of formal rules for the pattern
     - related_patterns: list of cross-references to related patterns
 
-    {% if language == 'ga' %}
-    - Capture the 9 Irish mutations (séimhiú: S_FADA, S_NO_FADA; urú: URÚ; eclipsis: ECLIPSIS_L, ECLIPSIS_N, ECLIPSIS_T, ECLIPSIS_D, ECLIPSIS_G; no-mutation: NO_MUTATION)
-    {% elif language == 'cy' %}
-    - Capture the Welsh soft + nasal + aspirate mutations
-    {% endif %}
 
     Celtic mutations are the most distinctive feature. Always capture the input → output transformation explicitly.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ sentence }}
   "#
 }
 
@@ -206,7 +201,7 @@ function AnalyzeVSOOrder(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ sentence }}
   "#
 }
 
@@ -227,17 +222,12 @@ function ExtractPossession(
     - rules: list of formal rules for the pattern
     - related_patterns: list of cross-references to related patterns
 
-    {% if language == 'ga' %}
-    - Capture the 9 Irish mutations (séimhiú: S_FADA, S_NO_FADA; urú: URÚ; eclipsis: ECLIPSIS_L, ECLIPSIS_N, ECLIPSIS_T, ECLIPSIS_D, ECLIPSIS_G; no-mutation: NO_MUTATION)
-    {% elif language == 'cy' %}
-    - Capture the Welsh soft + nasal + aspirate mutations
-    {% endif %}
 
     Celtic mutations are the most distinctive feature. Always capture the input → output transformation explicitly.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ sentence }}
   "#
 }
 
@@ -269,7 +259,7 @@ function GeneratePrepositionalPronouns(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ language }}
   "#
 }
 
@@ -300,7 +290,7 @@ function DocumentMutationTriggers(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ language }}
   "#
 }
 
@@ -353,6 +343,6 @@ function ExtractCelticGrammar(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ language }}
   "#
 }

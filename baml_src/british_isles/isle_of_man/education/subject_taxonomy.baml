@@ -79,7 +79,7 @@ class IsleOfManSyllabusSpec {
   component_papers int
 
   // Manx Gaelic flag (the IoM has a unique Manx language GCSE)
-  has_manx_language bool           @description("True if the subject is the Manx Gaelic language GCSE")
+  has_manx_language bool @description("True if the subject is the Manx Gaelic language GCSE")
 
   topics IsleOfManTopic[]
   assessment_objectives IsleOfManAssessmentObjective[]

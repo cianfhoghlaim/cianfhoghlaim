@@ -14,17 +14,17 @@ class WelshLondonPoliticalAccountabilityDossier {
   jurisdiction                  "WALES_SENEDD" | "LONDON_ASSEMBLY"
   target_entity                 string
   focus                         string
-  mentions_parties              string[]                  @description("Plaid Cymru / Welsh Labour / Welsh Conservatives / Welsh Liberal Democrats / SNP (London campaigns)")
-  mentions_london_boroughs      string[]                  @description("Per the London boroughs funding and cleanliness investigation")
-  mentions_outside_contractors   string[]                  @description("Per the Veolia outsourcing and neglect investigation")
-  mentions_music_industry        string[]                  @description("Per the Kneecap band business and youth concerns + Kneecap deep dive investigation")
-  mentions_royal_family          string[]                  @description("Per the royal family kneecap and Irish cities research")
+  mentions_parties string[] @description("Plaid Cymru / Welsh Labour / Welsh Conservatives / Welsh Liberal Democrats / SNP (London campaigns)")
+  mentions_london_boroughs string[] @description("Per the London boroughs funding and cleanliness investigation")
+  mentions_outside_contractors string[] @description("Per the Veolia outsourcing and neglect investigation")
+  mentions_music_industry string[] @description("Per the Kneecap band business and youth concerns + Kneecap deep dive investigation")
+  mentions_royal_family string[] @description("Per the royal family kneecap and Irish cities research")
   statutory_references          StatuteReference[]
   precedent_judgments           JudgmentReference[]
   evidence_citations            EvidenceCitation[]
-  osint_ceiling_enforced        bool                       @description("Always True")
-  licence_posture               string                     @description("Always 'BUSL-1.1 (British-Isles-only)'")
-  analyst_review_required       bool                       @description("Always True")
+  osint_ceiling_enforced bool @description("Always True")
+  licence_posture string @description("Always 'BUSL-1.1 (British-Isles-only)'")
+  analyst_review_required bool @description("Always True")
   source_pdf_urls               string[]
   extraction_confidence         float
   created_at                    string

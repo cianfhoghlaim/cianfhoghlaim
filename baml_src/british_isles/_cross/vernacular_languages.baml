@@ -25,11 +25,11 @@
 // ============================================================================
 
 enum VernacularLanguage {
-  CY  @description("Welsh (Cymraeg)")
-  GD  @description("Scottish Gaelic (Gàidhlig)")
-  BR  @description("Breton (Brezhoneg)")
-  KW  @description("Cornish (Kernewek)")
-  GV  @description("Manx (Gaelg)")
+  CY @description("Welsh (Cymraeg)")
+  GD @description("Scottish Gaelic (Gàidhlig)")
+  BR @description("Breton (Brezhoneg)")
+  KW @description("Cornish (Kernewek)")
+  GV @description("Manx (Gaelg)")
   FR_JE @description("Channel Islands French (Jèrriais) — Jersey")
   FR_GG @description("Channel Islands French (Guernésiais) — Guernsey")
   SCO @description("Ulster Scots")

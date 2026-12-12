@@ -263,7 +263,7 @@ class ExamStatistics {
 // -----------------------------------------------------------------------------
 
 class RubricDescriptor {
-  level string  @description("Achievement level")
+  level string @description("Achievement level")
   text_en string @description("The full descriptive paragraph in English")
   text_ga string? @description("Irish translation")
   key_qualities string[] @description("Extracted phrases indicating quality")
@@ -404,6 +404,6 @@ function ExtractStrandFromCatalog(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ catalog_yaml }}
   "#
 }

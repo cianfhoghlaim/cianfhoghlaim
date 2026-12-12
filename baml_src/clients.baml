@@ -79,7 +79,7 @@ client<llm> GoogleAIUltraCarbonDefault {
   options {
     base_url "https://generativelanguage.googleapis.com/v1beta/openai"
     api_key  env.GEMINI_API_KEY
-    model    "gemini-2.5-pro"
+    model    "gemini-4-carbon"
     temperature 0.2
     top_p    0.95
   }
@@ -113,7 +113,7 @@ client<llm> AIStudioGemini35Flash {
   options {
     base_url "https://generativelanguage.googleapis.com/v1beta/openai"
     api_key  env.GEMINI_API_KEY
-    model    "gemini-3.5-flash"
+    model    "gemini-4-neon"
     temperature 0.2
     top_p    0.95
   }
@@ -135,7 +135,7 @@ client<llm> AIStudioGemini35FlashLite {
   options {
     base_url "https://generativelanguage.googleapis.com/v1beta/openai"
     api_key  env.GEMINI_API_KEY
-    model    "gemini-3.5-flash-lite"
+    model    "gemini-4-hydrogen"
     temperature 0.2
     top_p    0.95
   }

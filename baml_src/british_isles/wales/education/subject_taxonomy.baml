@@ -86,15 +86,15 @@ class WalesSyllabusSpec {
   source_pages int
   subject WJECSubject
   level WJECLevel
-  title string                       @description("The full title of the qualification (e.g. 'Mathematics GCSE')")
-  version string                    @description("e.g. '2024' or '2025-onwards'")
+  title string @description("The full title of the qualification (e.g. 'Mathematics GCSE')")
+  version string @description("e.g. '2024' or '2025-onwards'")
   first_teaching_year int?
   last_certification_year int?
   total_marks int
   component_papers int
 
   // Welsh-medium flag
-  is_welsh_medium bool              @description("True if the subject is taught in Welsh (Cymraeg)")
+  is_welsh_medium bool @description("True if the subject is taught in Welsh (Cymraeg)")
 
   // Topic coverage
   topics WalesTopic[]
@@ -104,9 +104,9 @@ class WalesSyllabusSpec {
 }
 
 class WalesTopic {
-  topic_code string                   @description("e.g. 'MAT-3.1' or 'BIO-2.4'")
+  topic_code string @description("e.g. 'MAT-3.1' or 'BIO-2.4'")
   topic_label string
-  strand string                       @description("e.g. 'Algebra', 'Calculus', 'Cell Biology'")
+  strand string @description("e.g. 'Algebra', 'Calculus', 'Cell Biology'")
   learning_outcomes string[]
   weighting_pct int
 }

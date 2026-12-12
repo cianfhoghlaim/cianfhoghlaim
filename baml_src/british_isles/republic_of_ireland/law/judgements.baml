@@ -15,17 +15,17 @@
 
 class Judgement {
   url                    string
-  neutral_citation       string                          @description("e.g. '[2024] IESC 12' (Supreme), '[2024] IECA 88' (Court of Appeal), '[2024] IEHC 312' (High)")
-  case_name              string                          @description("e.g. 'Smith v. Jones'")
-  parties                string[]                        @description("Parties to the action")
-  judge                  string                          @description("Presiding judge(s)")
-  decision_date          string                          @description("ISO 8601 date")
+  neutral_citation string @description("e.g. '[2024] IESC 12' (Supreme), '[2024] IECA 88' (Court of Appeal), '[2024] IEHC 312' (High)")
+  case_name string @description("e.g. 'Smith v. Jones'")
+  parties string[] @description("Parties to the action")
+  judge string @description("Presiding judge(s)")
+  decision_date string @description("ISO 8601 date")
   court_level            CourtLevel
-  catchwords             string[]                        @description("Catchword phrases (typically 5-15 keywords for the subject matter)")
-  holding                string                          @description("1-3 sentence summary of the decision's holding")
-  statutes_cited         StatuteReference[]              @description("Canonical join key against cianfhoghlaim.education.ie.irish_statute_book.acts")
-  cases_cited            string[]                        @description("Other case citations referenced")
-  extraction_confidence  float                           @description("0.0-1.0")
+  catchwords string[] @description("Catchword phrases (typically 5-15 keywords for the subject matter)")
+  holding string @description("1-3 sentence summary of the decision's holding")
+  statutes_cited StatuteReference[] @description("Canonical join key against cianfhoghlaim.education.ie.irish_statute_book.acts")
+  cases_cited string[] @description("Other case citations referenced")
+  extraction_confidence float @description("0.0-1.0")
 }
 
 function ExtractJudgement(
@@ -41,7 +41,8 @@ function ExtractJudgement(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+page_html: {{ page_html }}
   "#
 
 }

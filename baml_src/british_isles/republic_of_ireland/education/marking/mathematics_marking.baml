@@ -40,23 +40,23 @@ enum MathMarkingBand {
 
 enum MathQuestionType {
   WORKED_SOLUTION @description("Step-by-step calculation with marking-scheme points")
-  PROOF           @description("Construct a mathematical proof")
-  VISUAL          @description("Read from a graph, table, or diagram")
-  SHORT_ANSWER    @description("Single-step answer")
-  WORD_PROBLEM    @description("Real-world contextual application")
+  PROOF @description("Construct a mathematical proof")
+  VISUAL @description("Read from a graph, table, or diagram")
+  SHORT_ANSWER @description("Single-step answer")
+  WORD_PROBLEM @description("Real-world contextual application")
 }
 
 enum MathCommonMistake {
-  SIGN_ERROR            @description("Sign error in algebra or arithmetic")
-  ARITHMETIC_SLIP       @description("Computational arithmetic slip")
-  UNIT_ERROR            @description("Unit conversion or omission error")
-  FORMULA_MISAPPLIED    @description("Wrong formula or formula misapplied")
-  ALGEBRAIC_REARRANGE   @description("Algebraic manipulation error in rearrangement")
-  GRAPH_MISREAD         @description("Misread value from a graph or table")
-  NOT_SIMPLIFIED        @description("Final answer not simplified")
-  MISSING_CONSTRAINT    @description("Solution ignores a stated domain/range constraint")
-  INVERSE_OP_WRONG      @description("Applied wrong inverse operation")
-  BRACKET_MISUSE        @description("Bracket/distributive error")
+  SIGN_ERROR @description("Sign error in algebra or arithmetic")
+  ARITHMETIC_SLIP @description("Computational arithmetic slip")
+  UNIT_ERROR @description("Unit conversion or omission error")
+  FORMULA_MISAPPLIED @description("Wrong formula or formula misapplied")
+  ALGEBRAIC_REARRANGE @description("Algebraic manipulation error in rearrangement")
+  GRAPH_MISREAD @description("Misread value from a graph or table")
+  NOT_SIMPLIFIED @description("Final answer not simplified")
+  MISSING_CONSTRAINT @description("Solution ignores a stated domain/range constraint")
+  INVERSE_OP_WRONG @description("Applied wrong inverse operation")
+  BRACKET_MISUSE @description("Bracket/distributive error")
 }
 
 class MathSubjectDiscriminator {
@@ -107,7 +107,9 @@ function ExtractMathematicsMarkingScheme(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+year: {{ year }}
+level: {{ level }}
   "#
 
 }

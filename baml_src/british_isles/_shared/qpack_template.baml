@@ -64,10 +64,10 @@ enum NCCASubjectSlug {
   ART
   MUSIC
   COMPUTER_SCIENCE
-  SCIENCE          @description("Junior Cycle Science only")
-  IRISH_HISTORY    @description("Junior Cycle History only")
-  CSPE             @description("Junior Cycle CSPE only")
-  SPHE             @description("Junior Cycle SPHE only")
+  SCIENCE @description("Junior Cycle Science only")
+  IRISH_HISTORY @description("Junior Cycle History only")
+  CSPE @description("Junior Cycle CSPE only")
+  SPHE @description("Junior Cycle SPHE only")
 }
 
 enum QuestPackLanguage {
@@ -368,9 +368,9 @@ test qpack_lc_lo_code_matches {
   functions [GenerateSubjectQuestPack]
   args {
     syllabus_extract "Sample syllabus extract"
-    subject NCCASubjectSlug.MATHEMATICS
-    stage QuestPackStage.LC_HL
-    language QuestPackLanguage.EN
+    subject MATHEMATICS
+    stage LC_HL
+    language EN
     lo_codes ["LC-MATH-LO-001", "LC-MATH-LO-002"]
   }
 }
@@ -379,9 +379,9 @@ test qpack_jc_lo_code_matches {
   functions [GenerateSubjectQuestPack]
   args {
     syllabus_extract "Sample JC syllabus"
-    subject NCCASubjectSlug.SCIENCE
-    stage QuestPackStage.JC
-    language QuestPackLanguage.EN_AND_GA
+    subject SCIENCE
+    stage JC
+    language EN_AND_GA
     lo_codes ["JC-SCI-LO-001", "JC-SCI-LO-002"]
   }
 }
@@ -390,9 +390,9 @@ test qpack_gcse_lo_code_matches {
   functions [GenerateSubjectQuestPack]
   args {
     syllabus_extract "Sample GCSE syllabus"
-    subject NCCASubjectSlug.MATHEMATICS
-    stage QuestPackStage.GCSE
-    language QuestPackLanguage.EN
+    subject MATHEMATICS
+    stage GCSE
+    language EN
     lo_codes ["GCSE-MATH-LO-001", "GCSE-MATH-LO-002"]
   }
 }
@@ -401,9 +401,9 @@ test qpack_alevel_lo_code_matches {
   functions [GenerateSubjectQuestPack]
   args {
     syllabus_extract "Sample A-Level syllabus"
-    subject NCCASubjectSlug.MATHEMATICS
-    stage QuestPackStage.A_LEVEL
-    language QuestPackLanguage.EN
+    subject MATHEMATICS
+    stage A_LEVEL
+    language EN
     lo_codes ["AL-MATH-LO-001", "AL-MATH-LO-002"]
   }
 }

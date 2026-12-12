@@ -32,21 +32,6 @@ function LitigationStageExtractor(input: string) -> string {
     - damages_headings: list of General Schedule of damages headings referenced
     - extraction_confidence: 0.0-1.0
 
-    {% if cohort == 'medical_malpractice' %}
-    - Per the Irish Medical Council / GMC FTPAN process
-    - Statute of Limitations: 2 years from date of knowledge (Civil Liability Act 1961 § s.9)
-    - Damages estimated under the Personal Injuries Assessment Board Act 2003 (as amended 2024)
-    {% elif cohort == 'workplace_relations_wrc_et' %}
-    - Per the Workplace Relations Act 2015 (Ireland) or Employment Rights Act 1996 (UK)
-    - Adjudication Officer / Employment Tribunal decision structure
-    - 6-month / 3-month time limits for complaints
-    {% elif cohort == 'civil_litigation_forms' %}
-    - Per the Rules of the Superior Courts (RSC) / Circuit Court Rules / District Court Rules
-    - Forms: HC1 / CC1 / DC1 / summonses / statements of claim / affidavits
-    {% elif cohort == 'hse_nhs_complaints' %}
-    - Per the Health Act 2004 (Ireland) § s.49 (complaints) or NHS Complaints Regulations 2009
-    - "Your Service Your Say" / local resolution / independent review
-    {% endif %}
 
     The platform NEVER directly submits forms. Every extraction is marked analyst_review_required = True. Per the PoI clause (LICENSE.md §5.2): if the source names a private individual, set extraction_confidence = 0.
 

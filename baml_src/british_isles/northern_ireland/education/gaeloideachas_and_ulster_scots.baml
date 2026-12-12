@@ -15,8 +15,8 @@ class NIUlsterScotsCurriculumResource {
   phase EducationPhase
   title_uls string
   title_en string
-  regional_variety string?  @description("e.g. 'Antrim', 'Down', 'Londonderry/Derry', 'Donegal Laggan'")
-  strands string[]          @description("Language & Vocabulary, Literature & Poetry (Weaver Poets), Cultural Heritage & Music/Dance, Local History")
+  regional_variety string? @description("e.g. 'Antrim', 'Down', 'Londonderry/Derry', 'Donegal Laggan'")
+  strands string[] @description("Language & Vocabulary, Literature & Poetry (Weaver Poets), Cultural Heritage & Music/Dance, Local History")
   key_vocabulary_uls_en string[]
   classroom_activities string[]
 }

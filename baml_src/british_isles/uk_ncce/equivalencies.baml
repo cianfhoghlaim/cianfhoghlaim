@@ -16,17 +16,17 @@
 // ============================================================================
 
 enum EquivalencyJurisdiction {
-  UK_NCCE     @description("United Kingdom NCCE")
-  IE_NCCA_LC  @description("Ireland NCCA Leaving Certificate")
-  IE_NCCA_JC  @description("Ireland NCCA Junior Cycle")
+  UK_NCCE @description("United Kingdom NCCE")
+  IE_NCCA_LC @description("Ireland NCCA Leaving Certificate")
+  IE_NCCA_JC @description("Ireland NCCA Junior Cycle")
   EN_AQA_GCSE @description("England AQA GCSE")
-  EN_AQA_AL   @description("England AQA A-Level")
-  SC_SQA_NQ   @description("Scotland SQA National Qualifications")
-  WL_WJEC     @description("Wales WJEC")
-  NI_CCEA     @description("Northern Ireland CCEA")
-  JE_GSSE     @description("Jersey")
-  GG_GSEG     @description("Guernsey")
-  IM_GSMI     @description("Isle of Man")
+  EN_AQA_AL @description("England AQA A-Level")
+  SC_SQA_NQ @description("Scotland SQA National Qualifications")
+  WL_WJEC @description("Wales WJEC")
+  NI_CCEA @description("Northern Ireland CCEA")
+  JE_GSSE @description("Jersey")
+  GG_GSEG @description("Guernsey")
+  IM_GSMI @description("Isle of Man")
 }
 
 // ============================================================================

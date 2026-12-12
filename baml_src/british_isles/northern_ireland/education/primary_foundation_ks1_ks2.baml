@@ -2,8 +2,8 @@
 
 enum NIPrimaryStage {
   NI_FOUNDATION_STAGE @description("Years 1 & 2 (Ages 4-6)")
-  NI_KEY_STAGE_1      @description("Years 3 & 4 (Ages 6-8)")
-  NI_KEY_STAGE_2      @description("Years 5, 6 & 7 (Ages 8-11)")
+  NI_KEY_STAGE_1 @description("Years 3 & 4 (Ages 6-8)")
+  NI_KEY_STAGE_2 @description("Years 5, 6 & 7 (Ages 8-11)")
 }
 
 enum NIAreaOfLearning {

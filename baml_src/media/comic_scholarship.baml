@@ -22,49 +22,49 @@ enum ComicPageFormat {
 }
 
 class ComicCreatorCredits {
-  writer string?            @description("Credited or stylistically inferred writer, e.g. 'Jeff Lemire', 'Jonathan Hickman'")
-  penciler string?          @description("Credited or stylistically inferred penciler/artist, e.g. 'Greg Smallwood', 'Pepe Larraz'")
-  inker string?             @description("Credited or inferred inker (may match penciler)")
-  colorist string?          @description("Credited or stylistically inferred colorist, e.g. 'Jordie Bellaire', 'Marte Gracia'")
-  letterer string?          @description("Credited or inferred letterer, if identifiable")
+  writer string? @description("Credited or stylistically inferred writer, e.g. 'Jeff Lemire', 'Jonathan Hickman'")
+  penciler string? @description("Credited or stylistically inferred penciler/artist, e.g. 'Greg Smallwood', 'Pepe Larraz'")
+  inker string? @description("Credited or inferred inker (may match penciler)")
+  colorist string? @description("Credited or stylistically inferred colorist, e.g. 'Jordie Bellaire', 'Marte Gracia'")
+  letterer string? @description("Credited or inferred letterer, if identifiable")
 }
 
 class ComicSeriesAttribution {
-  series_title string               @description("Canonical comic series title, e.g. 'Moon Knight', 'House of X'")
-  volume_start_year int?            @description("Volume start year, e.g. 2016, 2019")
-  issue_number_hint string?         @description("Estimated issue number or range, e.g. '1' or '1-5'")
-  story_arc string?                 @description("Story arc or collected edition title, e.g. 'Lunatic'")
-  publisher string                  @description("Publisher, e.g. 'Marvel Comics', 'DC Comics', 'Image Comics'")
-  imprint string?                   @description("Imprint if applicable, e.g. 'Vertigo', 'Black Label'")
-  characters_present string[]       @description("Named characters, deities, or factions visible in the capture")
+  series_title string @description("Canonical comic series title, e.g. 'Moon Knight', 'House of X'")
+  volume_start_year int? @description("Volume start year, e.g. 2016, 2019")
+  issue_number_hint string? @description("Estimated issue number or range, e.g. '1' or '1-5'")
+  story_arc string? @description("Story arc or collected edition title, e.g. 'Lunatic'")
+  publisher string @description("Publisher, e.g. 'Marvel Comics', 'DC Comics', 'Image Comics'")
+  imprint string? @description("Imprint if applicable, e.g. 'Vertigo', 'Black Label'")
+  characters_present string[] @description("Named characters, deities, or factions visible in the capture")
   creators ComicCreatorCredits
-  confidence float                  @description("Attribution confidence from 0.0 to 1.0")
-  attribution_evidence string       @description("Concrete costume, architecture, brushwork, palette, or caption clues supporting attribution")
-  catalog_search_queries string[]   @description("2-4 deterministic search strings for Metron, ComicVine, and Codex lookup")
+  confidence float @description("Attribution confidence from 0.0 to 1.0")
+  attribution_evidence string @description("Concrete costume, architecture, brushwork, palette, or caption clues supporting attribution")
+  catalog_search_queries string[] @description("2-4 deterministic search strings for Metron, ComicVine, and Codex lookup")
 }
 
 class ComicArtAndLayoutStudy {
   page_format ComicPageFormat
-  panel_count int                   @description("Number of distinct panels visible in the capture")
-  gutter_and_border_style string    @description("e.g. 'wide horizontal cinematic letterbox gutters', 'frameless bleed', '9-panel grid'")
-  line_and_inking_style string      @description("e.g. 'textured dry-brush ink, fine architectural cross-hatching, stark black spotting'")
-  lighting_and_color_mood string    @description("How colorist hues, temperature contrast, and value separation establish atmosphere")
+  panel_count int @description("Number of distinct panels visible in the capture")
+  gutter_and_border_style string @description("e.g. 'wide horizontal cinematic letterbox gutters', 'frameless bleed', '9-panel grid'")
+  line_and_inking_style string @description("e.g. 'textured dry-brush ink, fine architectural cross-hatching, stark black spotting'")
+  lighting_and_color_mood string @description("How colorist hues, temperature contrast, and value separation establish atmosphere")
   palette PaletteSignature
   visual_grammar MediaVisualGrammar
 }
 
 class ComicCaptureStudyRecord {
-  capture_id string                 @description("Deterministic sha256[:16] of the source capture file")
-  reading_session_id string         @description("Chronological reading-session cluster identifier")
+  capture_id string @description("Deterministic sha256[:16] of the source capture file")
+  reading_session_id string @description("Chronological reading-session cluster identifier")
   attribution ComicSeriesAttribution
   art_study ComicArtAndLayoutStudy
   narrative_and_mythology_notes string @description("Story beat, mythological/historical motifs, and thematic commentary")
-  short_dialogue_quote string?      @description("Optional brief speech/caption excerpt (short fair-use citation only)")
+  short_dialogue_quote string? @description("Optional brief speech/caption excerpt (short fair-use citation only)")
   comparative_lens ComparativeStudyLens
-  power_event PowerUseEvent?        @description("Populated when supernatural, mutant, divine, or cosmic powers/VFX are depicted")
-  vfx_particle_notes string?        @description("Line, glow, and particle rendering notes for Tuatha ANAM VFX design")
-  tuatha_mmo_design_notes string    @description("1-3 sentences on how art, palette, world-building, or power staging informs Tuatha MMO")
-  provenance MediaPowerProvenance   @description("ALWAYS shippable=false, derivation_class='description_only'")
+  power_event PowerUseEvent? @description("Populated when supernatural, mutant, divine, or cosmic powers/VFX are depicted")
+  vfx_particle_notes string? @description("Line, glow, and particle rendering notes for Tuatha ANAM VFX design")
+  tuatha_mmo_design_notes string @description("1-3 sentences on how art, palette, world-building, or power staging informs Tuatha MMO")
+  provenance MediaPowerProvenance @description("ALWAYS shippable=false, derivation_class='description_only'")
 }
 
 function IdentifyAndStudyComicCapture(
@@ -117,7 +117,7 @@ function IdentifyAndStudyComicCapture(
 test moon_knight_2016_lemire_smallwood {
   functions [IdentifyAndStudyComicCapture]
   args {
-    image "IMG_0001.PNG"
+    image { file "IMG_0001.PNG" }
     capture_filename "IMG_0001.PNG"
     capture_timestamp "2021-01-12T00:00:00Z"
     measured_hex_palette ["#10181A", "#485C4E", "#8D9278", "#2B464F", "#F2F3EE"]

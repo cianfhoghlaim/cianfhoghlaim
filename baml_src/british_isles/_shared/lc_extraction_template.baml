@@ -47,23 +47,23 @@ enum LCSubjectSlug {
 }
 
 enum LCQuestionType {
-  SHORT_ANSWER      @description("1-3 sentence response")
+  SHORT_ANSWER @description("1-3 sentence response")
   EXTENDED_RESPONSE @description("Longer paragraph response")
-  WORKED_SOLUTION   @description("Step-by-step calculation/proof")
+  WORKED_SOLUTION @description("Step-by-step calculation/proof")
   STRUCTURE_DRAWING @description("Lewis structure, organic structure, etc.")
-  DIAGRAM_BASED     @description("Read from a chart/figure/table")
-  ESSAY             @description("Long-form essay (typically 25+ marks)")
-  PRACTICAL         @description("Lab question with procedure")
-  MULTIPLE_CHOICE   @description("Choose one option")
-  FILL_IN_BLANK     @description("Complete the missing words/numbers")
+  DIAGRAM_BASED @description("Read from a chart/figure/table")
+  ESSAY @description("Long-form essay (typically 25+ marks)")
+  PRACTICAL @description("Lab question with procedure")
+  MULTIPLE_CHOICE @description("Choose one option")
+  FILL_IN_BLANK @description("Complete the missing words/numbers")
 }
 
 enum MarkingBand {
-  BAND_I   @description("Distinction-grade responses (>75%)")
-  BAND_II  @description("Higher merit-grade responses (60-75%)")
+  BAND_I @description("Distinction-grade responses (>75%)")
+  BAND_II @description("Higher merit-grade responses (60-75%)")
   BAND_III @description("Merit-grade responses (50-60%)")
-  BAND_IV  @description("Achieved-grade responses (40-50%)")
-  BAND_V   @description("Low achieved / partial responses (<40%)")
+  BAND_IV @description("Achieved-grade responses (40-50%)")
+  BAND_V @description("Low achieved / partial responses (<40%)")
 }
 
 enum BloomLevel {
@@ -592,7 +592,7 @@ test lc_lo_code_matches {
   functions [ExtractCurriculumSyllabus]
   args {
     pdf_text "Sample LC syllabus text"
-    subject LCSubjectSlug.MATHEMATICS
+    subject MATHEMATICS
     language "EN"
   }
 }
@@ -602,7 +602,7 @@ test lc_cross_linguistic_fidelity {
   args {
     pdf_text_en "Chemical Equilibrium is a state in which the rates of forward and reverse reactions are equal."
     pdf_text_ga "Tá Cothromaíocht Cheimiceach ann nuair a bhíonn rátaí na frithghníomhartha ar aghaidh agus ar gcúl comhionann."
-    subject LCSubjectSlug.CHEMISTRY
+    subject CHEMISTRY
   }
 }
 
@@ -610,7 +610,7 @@ test lc_exam_paper_has_section {
   functions [ExtractExamPaperLayout]
   args {
     pdf_text "Sample LC exam paper text"
-    subject LCSubjectSlug.MATHEMATICS
+    subject MATHEMATICS
     paper_code "LC2024ALP000EV"
     year 2024
   }

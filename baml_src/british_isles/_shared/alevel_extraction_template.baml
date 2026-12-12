@@ -410,8 +410,8 @@ test alevel_lo_code_matches {
   functions [ExtractALevelCurriculumSyllabus]
   args {
     pdf_text "Sample A-Level syllabus text"
-    subject ALevelSubjectSlug.MATHEMATICS
-    board ALevelExamBoard.AQA
+    subject MATHEMATICS
+    board AQA
   }
 }
 
@@ -419,7 +419,7 @@ test alevel_3_boards_covered {
   functions [ExtractALevelCurriculumSyllabus]
   args {
     pdf_text "Sample A-Level syllabus text"
-    subject ALevelSubjectSlug.BIOLOGY
-    board ALevelExamBoard.OCR
+    subject BIOLOGY
+    board OCR
   }
 }

@@ -44,12 +44,6 @@ function DomainExtractor_IrelandJcStage(
     - cba_objectives: Classroom-Based Assessment objectives
     - assessment_objectives: final exam assessment objectives
 
-    {% if subject == 'JCSubjectSlug.MATHEMATICS' %}
-    - Topics span Number, Algebra, Functions, Geometry, Statistics
-    - LO codes use prefix `JC-MATH-LO-NNN`
-    {% elif subject == 'JCSubjectSlug.ENGLISH' %}
-    - Capture the prescribed texts under `prescribed_texts`
-    {% endif %}
 
     Junior Cycle has a different assessment structure (CBA + final exam) than Leaving Cert. Always capture both the CBA objectives and the final exam objectives.
 

@@ -124,7 +124,10 @@ function ExtractImagePrompt(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    outcome_text: {{ outcome_text }}
+subject: {{ subject }}
+cycle: {{ cycle }}
+purpose: {{ purpose }}
   "#
 
 }
@@ -143,6 +146,8 @@ function BuildFIBOConfig(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    spec: {{ spec }}
+outcome_id: {{ outcome_id }}
+syllabus_path: {{ syllabus_path }}
   "#
 }

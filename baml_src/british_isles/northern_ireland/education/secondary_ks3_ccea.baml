@@ -5,8 +5,8 @@ class NIKS3SubjectSpec {
   subject_name_en string
   subject_name_ga string?
   area_of_learning string
-  year_groups string[]      @description("['Year 8', 'Year 9', 'Year 10']")
-  key_elements string[]     @description("Personal Understanding, Mutual Understanding, Moral Character, Citizenship, Cultural Understanding, Media Awareness, Ethical Awareness, Employability, Economic Awareness, Education for Sustainable Development")
+  year_groups string[] @description("['Year 8', 'Year 9', 'Year 10']")
+  key_elements string[] @description("Personal Understanding, Mutual Understanding, Moral Character, Citizenship, Cultural Understanding, Media Awareness, Ethical Awareness, Employability, Economic Awareness, Education for Sustainable Development")
   cross_curricular_skills string[]
   statutory_knowledge_statements string[]
 }

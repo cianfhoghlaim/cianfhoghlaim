@@ -55,7 +55,7 @@ function ExtractCyberChefRecipe(input: string) -> CyberChefRecipe {
     cianchosaint FunctionTool wraps.
 
     `available_operations`:
-    {{ available_operations }}
+    
 
     Analyst request:
     ---

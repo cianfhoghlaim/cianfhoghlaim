@@ -65,7 +65,8 @@ function ExtractCircularMeta(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+filename: {{ filename }}
   "#
 
 }

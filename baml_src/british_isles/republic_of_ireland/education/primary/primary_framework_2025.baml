@@ -2,23 +2,23 @@
 // Covers English-medium (T2) and Gaelscoil / Gaeltacht (T1) Junior Infants through 6th Class.
 
 enum IEPrimaryStage {
-  STAGE_1_INFANTS   @description("Junior Infants & Senior Infants (Ages 4-6)")
+  STAGE_1_INFANTS @description("Junior Infants & Senior Infants (Ages 4-6)")
   STAGE_2_FIRST_SEC @description("1st Class & 2nd Class (Ages 6-8)")
   STAGE_3_THIRD_FOU @description("3rd Class & 4th Class (Ages 8-10)")
   STAGE_4_FIFTH_SIX @description("5th Class & 6th Class (Ages 10-12)")
 }
 
 enum IEPrimaryCurriculumArea {
-  LANGUAGE                       @description("English (T1/T2) and Gaeilge (T1/T2) + Modern Foreign Languages Stage 3-4")
-  STEM_EDUCATION                 @description("Mathematics, Science, and Technology")
-  WELLBEING                      @description("Physical Education and Social, Personal and Health Education (SPHE)")
-  ARTS_EDUCATION                 @description("Visual Arts, Music, and Drama")
+  LANGUAGE @description("English (T1/T2) and Gaeilge (T1/T2) + Modern Foreign Languages Stage 3-4")
+  STEM_EDUCATION @description("Mathematics, Science, and Technology")
+  WELLBEING @description("Physical Education and Social, Personal and Health Education (SPHE)")
+  ARTS_EDUCATION @description("Visual Arts, Music, and Drama")
   SOCIAL_ENVIRONMENTAL_EDUCATION @description("History and Geography (SEE / SESE)")
-  PATRON_PROGRAMME               @description("Religious / Ethical / Multi-denominational Patron's Programme")
+  PATRON_PROGRAMME @description("Religious / Ethical / Multi-denominational Patron's Programme")
 }
 
 class IEPrimaryLearningOutcome {
-  outcome_code string       @description("e.g. 'PLC-EN-R-S2-LO4' or 'PMC-ALG-S3-LO2'")
+  outcome_code string @description("e.g. 'PLC-EN-R-S2-LO4' or 'PMC-ALG-S3-LO2'")
   strand string
   element string?
   stage IEPrimaryStage

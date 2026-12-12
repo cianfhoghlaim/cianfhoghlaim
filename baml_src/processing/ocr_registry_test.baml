@@ -16,7 +16,6 @@ function GetOptimalForM4() -> OCRModelV4 {
 
     {{ ctx.output_format }}
 
-    {{ text }}
   "#
 }
 
@@ -32,7 +31,7 @@ function SelectOCRBackend(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_path }}
   "#
 }
 

@@ -293,17 +293,12 @@ function ParseTearmaTerm(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ json_response }}
   "#
 }
 
@@ -326,17 +321,12 @@ function ParseTearmaSearchResults(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ json_response }}
   "#
 }
 
@@ -360,17 +350,13 @@ function ExtractDomainTerminology(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    json_response: {{ json_response }}
+target_domain: {{ target_domain }}
   "#
 }
 
@@ -395,17 +381,14 @@ function ExtractEducationalTerms(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    json_response: {{ json_response }}
+subject: {{ subject }}
+level: {{ level }}
   "#
 }
 
@@ -429,17 +412,13 @@ function ExtractIrishGrammar(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    term_text: {{ term_text }}
+context: {{ context }}
   "#
 }
 
@@ -462,17 +441,12 @@ function GenerateTermCard(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ term }}
   "#
 }
 
@@ -496,17 +470,13 @@ function LinkTermToPlacenames(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    term: {{ term }}
+placename_contexts: {{ placename_contexts }}
   "#
 }
 
@@ -527,13 +497,13 @@ function TranslateTerm(
     - term_ga: the Irish term
     - term_en: the English term
     - domains: list of subject domains
-    - definitions: list of term definitions with language tag
+    - definitions: list of term definitions with source_language tag
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
+    {% if source_language == 'ga' %}
     - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
+    {% elif source_language == 'en' %}
     - The grammar field is optional for English-only terms
     {% endif %}
 
@@ -541,7 +511,9 @@ function TranslateTerm(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    source_text: {{ source_text }}
+source_language: {{ source_language }}
+domain_context: {{ domain_context }}
   "#
 }
 
@@ -586,17 +558,13 @@ function FindFolkloreUsage(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    term: {{ term }}
+duchas_search_results: {{ duchas_search_results }}
   "#
 }
 
@@ -632,16 +600,13 @@ function CrossReferencePlacenameElement(
     - grammar: grammatical info (gender, declension, verb form)
     - usage_examples: list of EN/GA usage examples
 
-    {% if language == 'ga' %}
-    - Preserve the full Irish grammar (gender + declension)
-    {% elif language == 'en' %}
-    - The grammar field is optional for English-only terms
-    {% endif %}
 
     Tearma.ie is the authoritative Irish terminology source. Cross-reference the term with related Dúchas / Gaois records when the definitions overlap.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    term_text: {{ term_text }}
+tearma_data: {{ tearma_data }}
+logainm_glossary: {{ logainm_glossary }}
   "#
 }

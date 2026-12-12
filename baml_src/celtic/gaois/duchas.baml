@@ -292,7 +292,7 @@ function ParseSchoolsVolume(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ json_response }}
   "#
 }
 
@@ -309,7 +309,7 @@ function ParsePerson(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ json_response }}
   "#
 }
 
@@ -326,7 +326,7 @@ function ParsePhotograph(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ json_response }}
   "#
 }
 
@@ -344,7 +344,8 @@ function ClassifyFolkloreTopic(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    item_text: {{ item_text }}
+available_topics: {{ available_topics }}
   "#
 }
 
@@ -362,7 +363,8 @@ function LinkStoryToPlaces(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    story: {{ story }}
+mentioned_places: {{ mentioned_places }}
   "#
 }
 
@@ -442,7 +444,8 @@ function ExtractDuchasManuscript(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    xml_record: {{ xml_record }}
+image_path: {{ image_path }}
   "#
 }
 
@@ -463,7 +466,9 @@ function ExtractDuchasImageBoundingBox(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    image_path: {{ image_path }}
+transcript: {{ transcript }}
+collection: {{ collection }}
   "#
 }
 
@@ -483,6 +488,8 @@ function ExtractDuchasTranscription(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    handwritten_image: {{ handwritten_image }}
+collection: {{ collection }}
+language_hint: {{ language_hint }}
   "#
 }

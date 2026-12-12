@@ -346,8 +346,8 @@ test jc_mathematics_lo_code_matches {
   functions [ExtractJuniorCycleCurriculum]
   args {
     pdf_text "Sample JC Mathematics syllabus text"
-    subject JCSubjectSlug.MATHEMATICS
-    language JCLanguage.EN
+    subject MATHEMATICS
+    language EN
   }
 }
 
@@ -355,7 +355,7 @@ test jc_science_cba_descriptor {
   functions [ExtractJuniorCycleCBADescriptor]
   args {
     cba_pdf_text "Sample JC Science CBA PDF text"
-    subject JCSubjectSlug.SCIENCE
+    subject SCIENCE
   }
 }
 
@@ -363,7 +363,7 @@ test jc_gaeilge_bilingual_prescribed_texts {
   functions [ExtractJuniorCycleCurriculum]
   args {
     pdf_text "Sample JC Gaeilge syllabus text"
-    subject JCSubjectSlug.GAEILGE
-    language JCLanguage.EN_AND_GA
+    subject GAEILGE
+    language EN_AND_GA
   }
 }

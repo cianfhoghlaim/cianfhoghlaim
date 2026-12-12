@@ -29,11 +29,6 @@ function DomainExtractor_IrelandWebContent(
     - key_findings: list of key findings or facts
     - links: list of related URLs
 
-    {% if domain == 'ncca' %}
-    - Cross-link to the canonical NCCA LO code
-    {% elif domain == 'examinations_ie' %}
-    - Capture the chief examiner's report insights
-    {% endif %}
 
     The web content extractor handles pages from NCCA, gov.ie, examinations.ie, and Scoilnet. Always preserve the canonical URL.
 

@@ -150,7 +150,8 @@ function ExtractVerbConjugation(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    Verb: {{ verb }}
+    Language: {{ language }}
   "#
 }
 
@@ -167,7 +168,8 @@ function ExtractNounDeclension(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    Noun: {{ noun }}
+    Language: {{ language }}
   "#
 }
 
@@ -185,7 +187,9 @@ function IdentifyMorphologicalClass(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    Word: {{ word }}
+    Part of speech: {{ pos }}
+    Language: {{ language }}
   "#
 }
 
@@ -202,7 +206,8 @@ function CompareAdjective(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    Adjective: {{ adjective }}
+    Language: {{ language }}
   "#
 }
 

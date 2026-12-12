@@ -13,7 +13,7 @@ enum EnglandSecondaryQualLevel {
 }
 
 class EnglandAssessmentObjectiveWeighting {
-  ao_code string            @description("AO1, AO2, AO3, AO4")
+  ao_code string @description("AO1, AO2, AO3, AO4")
   description string
   weighting_pct float
 }
@@ -22,9 +22,9 @@ class EnglandCanonicalQualSpec {
   provenance BritishIslesCurriculumProvenance
   board EnglandExamBoard
   qual_level EnglandSecondaryQualLevel
-  spec_code string          @description("e.g. '8300', 'J277', '1MA1', '7402', 'H446', '9MA0'")
+  spec_code string @description("e.g. '8300', 'J277', '1MA1', '7402', 'H446', '9MA0'")
   subject_title string
-  tiering_available bool    @description("True for tiered GCSEs (Foundation 1-5 / Higher 4-9)")
+  tiering_available bool @description("True for tiered GCSEs (Foundation 1-5 / Higher 4-9)")
   first_teaching_year int?
   assessment_objectives EnglandAssessmentObjectiveWeighting[]
   paper_components string[]

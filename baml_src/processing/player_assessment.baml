@@ -107,7 +107,11 @@ function AnalyzePlayerResponse(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    player_response: {{ player_response }}
+expected_response: {{ expected_response }}
+context: {{ context }}
+language: {{ language }}
+skill_being_tested: {{ skill_being_tested }}
   "#
 }
 
@@ -160,7 +164,9 @@ function GenerateAdaptiveAssessment(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    player_profile: {{ player_profile }}
+focus_areas: {{ focus_areas }}
+question_count: {{ question_count }}
   "#
 }
 
@@ -194,7 +200,8 @@ function EvaluatePlacementTest(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    responses: {{ responses }}
+language: {{ language }}
   "#
 }
 
@@ -259,7 +266,10 @@ function GenerateProgressReport(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    player_id: {{ player_id }}
+activity_data: {{ activity_data }}
+language: {{ language }}
+period: {{ period }}
   "#
 }
 
@@ -308,6 +318,10 @@ function GenerateExitCardQuestions(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    lesson_topic: {{ lesson_topic }}
+subject: {{ subject }}
+level: {{ level }}
+num_questions: {{ num_questions }}
+curriculum_extract: {{ curriculum_extract }}
   "#
 }

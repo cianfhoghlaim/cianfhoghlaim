@@ -41,38 +41,38 @@ enum KnowledgeTripleKind {
 }
 
 class KnowledgeTriple {
-  subject string  @description("The subject of the triple (e.g. 'matrix multiplication', 'Baye's theorem', 'the Python `asyncio.gather` function').")
-  verb string     @description("The relationship verb (e.g. 'is defined as', 'has property', 'is a prerequisite for', 'is visualised by').")
-  object string   @description("The object of the triple (e.g. 'a linear transformation over a vector space', 'P(A|B) = P(B|A)P(A)/P(B)', 'a coroutine scheduler').")
-  triple_kind KnowledgeTripleKind  @description("Which typed category the triple belongs to.")
-  confidence float                 @description("Confidence score in [0, 1]; the model's self-reported certainty.")
-  source_frame_idx int?            @description("If extracted from a frame caption, the frame index (1-based). Null if from transcript.")
-  source_segment_idx int?          @description("If extracted from a transcript segment, the segment index (1-based). Null if from frame.")
+  subject string @description("The subject of the triple (e.g. 'matrix multiplication', 'Baye's theorem', 'the Python `asyncio.gather` function').")
+  verb string @description("The relationship verb (e.g. 'is defined as', 'has property', 'is a prerequisite for', 'is visualised by').")
+  object string @description("The object of the triple (e.g. 'a linear transformation over a vector space', 'P(A|B) = P(B|A)P(A)/P(B)', 'a coroutine scheduler').")
+  triple_kind KnowledgeTripleKind @description("Which typed category the triple belongs to.")
+  confidence float @description("Confidence score in [0, 1]; the model's self-reported certainty.")
+  source_frame_idx int? @description("If extracted from a frame caption, the frame index (1-based). Null if from transcript.")
+  source_segment_idx int? @description("If extracted from a transcript segment, the segment index (1-based). Null if from frame.")
 }
 
 class ConceptChain {
-  triples KnowledgeTriple[]  @description("The ordered chain of triples; the first triple is the most foundational concept.")
-  chain_summary string       @description("A 1-2 sentence summary of the prerequisite chain.")
-  prerequisites string[]     @description("Topical prerequisites the viewer is assumed to know (e.g. 'vector spaces', 'conditional probability').")
-  target_audience string     @description("Inferred audience (e.g. 'high-school students', 'graduate ML researchers', 'developers building async pipelines').")
+  triples KnowledgeTriple[] @description("The ordered chain of triples; the first triple is the most foundational concept.")
+  chain_summary string @description("A 1-2 sentence summary of the prerequisite chain.")
+  prerequisites string[] @description("Topical prerequisites the viewer is assumed to know (e.g. 'vector spaces', 'conditional probability').")
+  target_audience string @description("Inferred audience (e.g. 'high-school students', 'graduate ML researchers', 'developers building async pipelines').")
 }
 
 class VisualScene {
-  frame_idx int               @description("The frame index (1-based).")
-  t_start_s float             @description("Wall-clock time in seconds since the start of the video.")
-  t_end_s float               @description("End of the frame window (typically `t_start_s + 1` for a 1-fps sample).")
-  caption string              @description("The caption emitted by qwen3-vl-8b (256-token frame absorption).")
-  has_diagram bool            @description("True if the frame contains a diagram / whiteboard drawing / slide with figures.")
-  has_formula bool            @description("True if the frame contains a mathematical formula.")
-  has_code bool               @description("True if the frame contains source code.")
+  frame_idx int @description("The frame index (1-based).")
+  t_start_s float @description("Wall-clock time in seconds since the start of the video.")
+  t_end_s float @description("End of the frame window (typically `t_start_s + 1` for a 1-fps sample).")
+  caption string @description("The caption emitted by qwen3-vl-8b (256-token frame absorption).")
+  has_diagram bool @description("True if the frame contains a diagram / whiteboard drawing / slide with figures.")
+  has_formula bool @description("True if the frame contains a mathematical formula.")
+  has_code bool @description("True if the frame contains source code.")
   diagram_points string[] @description("If `has_diagram` is true, the bounding-box or pointing targets extracted by molmo2-8b.")
 }
 
 class VisualSequence {
-  video_id string          @description("The YouTube video ID this VisualSequence belongs to.")
-  fps_sampled float        @description("The actual frames-per-second the App sampled (typically 1/10 = 0.1).")
-  scenes VisualScene[]     @description("Ordered list of scenes; sorted by `t_start_s` ascending.")
-  sequence_summary string  @description("A 1-2 sentence summary of the visual progression of the video.")
+  video_id string @description("The YouTube video ID this VisualSequence belongs to.")
+  fps_sampled float @description("The actual frames-per-second the App sampled (typically 1/10 = 0.1).")
+  scenes VisualScene[] @description("Ordered list of scenes; sorted by `t_start_s` ascending.")
+  sequence_summary string @description("A 1-2 sentence summary of the visual progression of the video.")
 }
 
 
@@ -90,7 +90,9 @@ function ExtractVideoKnowledgeTriple(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    video_id: {{ video_id }}
+transcript: {{ transcript }}
+frame_captions: {{ frame_captions }}
   "#
 }
 
@@ -108,7 +110,8 @@ function ExtractConceptChain(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    triples: {{ triples }}
+video_id: {{ video_id }}
   "#
 }
 
@@ -127,6 +130,8 @@ function ExtractFrameSequence(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    video_id: {{ video_id }}
+frame_paths: {{ frame_paths }}
+fps_sampled: {{ fps_sampled }}
   "#
 }

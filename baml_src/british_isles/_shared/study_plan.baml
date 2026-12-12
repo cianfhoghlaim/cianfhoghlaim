@@ -30,26 +30,26 @@
 
 enum StudyPlanIrishDialect {
   CONNACHT @description("Gaeilge Chonnacht - Galway, Mayo, Roscommon")
-  MUNSTER  @description("Gaeilge na Mumhan - Kerry, Cork, Waterford")
-  ULSTER   @description("Gaeilge Uladh - Donegal")
+  MUNSTER @description("Gaeilge na Mumhan - Kerry, Cork, Waterford")
+  ULSTER @description("Gaeilge Uladh - Donegal")
   STANDARD @description("An Caighdeán Oifigiúil - Official Standard")
 }
 
 enum StudyPlanAssessmentType {
-  QUIZ         @description("Short formative quiz (5-10 items)")
-  PAST_PAPER   @description("Full past paper section or full paper")
-  MOCK_ORALE   @description("Mock oral exam (Gaeilge + language subjects)")
-  ESSAY        @description("Extended essay or composition")
-  PRACTICAL    @description("Lab practical (Chemistry, Physics, Biology)")
-  PORTFOLIO    @description("Cumulative portfolio review")
+  QUIZ @description("Short formative quiz (5-10 items)")
+  PAST_PAPER @description("Full past paper section or full paper")
+  MOCK_ORALE @description("Mock oral exam (Gaeilge + language subjects)")
+  ESSAY @description("Extended essay or composition")
+  PRACTICAL @description("Lab practical (Chemistry, Physics, Biology)")
+  PORTFOLIO @description("Cumulative portfolio review")
 }
 
 enum StudyPlanKeyCompetency {
-  COMMUNICATING          @description("Key competency: Communicating")
+  COMMUNICATING @description("Key competency: Communicating")
   INFORMATION_PROCESSING @description("Key competency: Information Processing")
-  CRITICAL_CREATIVE      @description("Key competency: Critical & Creative Thinking")
+  CRITICAL_CREATIVE @description("Key competency: Critical & Creative Thinking")
   PERSONAL_EFFECTIVENESS @description("Key competency: Personal Effectiveness")
-  WORKING_WITH_OTHERS    @description("Key competency: Working with Others")
+  WORKING_WITH_OTHERS @description("Key competency: Working with Others")
 }
 
 // ============================================================================
@@ -57,52 +57,52 @@ enum StudyPlanKeyCompetency {
 // ============================================================================
 
 class StudyPlanBilingual {
-  text_en string  @description("English text")
+  text_en string @description("English text")
   text_ga string? @description("Irish translation (null for EN-only subjects)")
 }
 
 class PastPaperRef {
-  paper_id                  string @description("Past paper identifier (e.g. 'LC-CHEM-2024-P1')")
-  year                      int    @description("Year of the past paper")
-  level                     string @description("LC_OL | LC_HL | LC_FDN | JC | GCSE | AS_LEVEL | A_LEVEL")
-  language                  string @description("EN | GA | EN_AND_GA")
-  ncca_page_citation        int    @description("Page number in the canonical NCCA PDF (1-indexed)")
-  marking_scheme_page       int    @description("Page number in the canonical marking-scheme PDF")
-  question_ids              string[] @description("Specific question ids to attempt (e.g. ['Q3', 'Q7(b)'])")
+  paper_id string @description("Past paper identifier (e.g. 'LC-CHEM-2024-P1')")
+  year int @description("Year of the past paper")
+  level string @description("LC_OL | LC_HL | LC_FDN | JC | GCSE | AS_LEVEL | A_LEVEL")
+  language string @description("EN | GA | EN_AND_GA")
+  ncca_page_citation int @description("Page number in the canonical NCCA PDF (1-indexed)")
+  marking_scheme_page int @description("Page number in the canonical marking-scheme PDF")
+  question_ids string[] @description("Specific question ids to attempt (e.g. ['Q3', 'Q7(b)'])")
 }
 
 class StudyPlanWeek {
-  week_number             int      @description("1-indexed week number")
-  theme                   StudyPlanBilingual @description("Week theme (EN + GA)")
-  marking_scheme_focus    string[] @description("PCLM marking patterns to drill this week")
-  estimated_hours         float    @description("Total study hours for the week")
-  lo_codes                string[] @description("NCCA LO codes covered this week (subset of input)")
+  week_number int @description("1-indexed week number")
+  theme StudyPlanBilingual @description("Week theme (EN + GA)")
+  marking_scheme_focus string[] @description("PCLM marking patterns to drill this week")
+  estimated_hours float @description("Total study hours for the week")
+  lo_codes string[] @description("NCCA LO codes covered this week (subset of input)")
   key_competency_weights  StudyPlanKeyCompetencyWeight[]
   recommended_past_papers PastPaperRef[]
 }
 
 class StudyPlanKeyCompetencyWeight {
   competency StudyPlanKeyCompetency
-  weight     float @description("0.0 - 1.0")
+  weight float @description("0.0 - 1.0")
 }
 
 class StudyPlanMilestone {
-  week           int      @description("Week number this milestone lands on")
+  week int @description("Week number this milestone lands on")
   description    StudyPlanBilingual
   assessment_type StudyPlanAssessmentType
-  marks_available int     @description("Total marks for the milestone (for past papers + quizzes)")
+  marks_available int @description("Total marks for the milestone (for past papers + quizzes)")
 }
 
 class StudyPlan {
-  subject                string  @description("NCCA subject slug (e.g. 'chemistry')")
-  dialect                StudyPlanIrishDialect? @description("Irish dialect for Gaeilge subject; null otherwise")
-  duration_weeks         int     @description("Total number of weeks in the plan")
-  total_study_hours      float   @description("Sum of estimated_hours across all weeks")
+  subject string @description("NCCA subject slug (e.g. 'chemistry')")
+  dialect StudyPlanIrishDialect? @description("Irish dialect for Gaeilge subject; null otherwise")
+  duration_weeks int @description("Total number of weeks in the plan")
+  total_study_hours float @description("Sum of estimated_hours across all weeks")
   weeks_plan             StudyPlanWeek[]
   milestones             StudyPlanMilestone[]
   kc_weights             StudyPlanKeyCompetencyWeight[]
   recommended_past_papers PastPaperRef[]
-  trace_id               string? @description("Langfuse trace id (populated by the @trace decorator)")
+  trace_id string? @description("Langfuse trace id (populated by the @trace decorator)")
 }
 
 // ============================================================================
@@ -183,7 +183,7 @@ test study_plan_lc_gaeilge_16_weeks_connacht {
     subject "gaeilge"
     lo_codes ["LC-GAEL-LO-1.1", "LC-GAEL-LO-2.3", "LC-GAEL-LO-3.2"]
     duration_weeks 16
-    dialect StudyPlanIrishDialect.CONNACHT
+    dialect CONNACHT
     target_date "2027-06-15"
     language "en_and_ga"
   }

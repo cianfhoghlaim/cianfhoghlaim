@@ -15,7 +15,7 @@ class ScotlandGMECurriculumSpec {
   sqa_level SCQFLevel?
   title_gd string
   title_en string
-  is_fluent_gme_track bool  @description("True for Gàidhlig (GME fluent), False for Gaelic (Learners)")
+  is_fluent_gme_track bool @description("True for Gàidhlig (GME fluent), False for Gaelic (Learners)")
   e_and_o_codes string[]
   outcomes_gd string[]
   outcomes_en string[]
@@ -23,7 +23,7 @@ class ScotlandGMECurriculumSpec {
 
 class ScotlandScotsLanguageSpec {
   provenance BritishIslesCurriculumProvenance
-  scqf_level int            @description("SCQF Level 3, 4, 5, or 6 for SQA Scots Language Award, or CfE BGE")
+  scqf_level int @description("SCQF Level 3, 4, 5, or 6 for SQA Scots Language Award, or CfE BGE")
   title_sco string
   title_en string
   dialect_varieties ScotsDialectVariety[]

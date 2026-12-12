@@ -7,22 +7,17 @@
 # `./baml_src/baml.toml`.
 #
 # Source layout (post-v7):
-#   ./clients.baml                       # canonical LLM clients (23 active, all routing to minimax-m3)
-#   ./clients_llama_swap.baml            # 4 llama-swap clients (vision + extraction + reasoning)
-#   ./clients_ocr_ensemble.baml         # 2 OCR ensemble clients (Docling + Unstract)
+#   ./clients.baml                       # canonical 3-tier LLM clients (Gemini 4 Carbon/Neon/Hydrogen -> Vertex -> Unsloth Gemma 4)
+#   ./clients_llama_swap.baml            # llama-swap + media-intel clients (vision + extraction + reasoning)
+#   ./clients_ocr_ensemble.baml          # 2 OCR ensemble clients (Docling + Unstract)
+#   ./clients_image_gen.baml             # 5 image_gen MODEL_REGISTRY clients (flux2-dev, z-image-turbo, qwen-image, sdxl, fibo)
 #   ./clients_biep_v3.py                 # Python-side spec for BIEPV3Extract* + BIEPV3Vision
-#   ./british_isles/                     # CLUSTER 1 — 8 BI nations (103 .baml)
-#   ├── _cross/                          # cross-BI shared types + BIEP v3 canonical
-#   ├── ireland/                         # 71 .baml (5 NCCA stages + 8 NCCA LC subjects + LC extraction)
-#   ├── england/                         # 9 .baml (AQA + OCR + Edexcel per-board)
-#   └── ... (scotland + wales + ni + jersey + guernsey + isle_of_man)
-#   ./european_nations/                  # CLUSTER 2 — 40 EU/EEA nations (122 .baml)
-#   ./european_union/                    # CLUSTER 3 — EU institutional (9 .baml)
-#   ./commonwealth/                      # CLUSTER 4 — 6 Commonwealth nations (24 .baml)
-#   ./american_nations/                  # CLUSTER 5 — 4 Americas nations (15 .baml)
-#   ./celtic/                            # CLUSTER 6 — Celtic / Irish language (11 .baml)
-#   ./processing/                        # CLUSTER 7 — Generic file processing (33 .baml)
-#   └── ./shared/                         # (stale; see "Generated clients" below)
+#   ./_shared/                           # shared reusable templates & prompt fragments
+#   ./british_isles/                     # 8 BI subnations (republic_of_ireland, england, scotland, wales, ni, jersey, guernsey, iom, uk_ncce, _cross, _shared)
+#   ./celtic/                            # Celtic / Irish language & Gaois corpora
+#   ./media/                             # media scholarship, power descriptors & Tuatha media-intel
+#   ./processing/                        # generic file/document/OCR/video processing
+#   ./sruth/                             # bounded sruth/* vertical schemas (cianchosaint, ciandlithe, gemini_hackathon)
 #
 # Generated clients:
 #   ./../baml_client/                     # Python (Pydantic v2) — at the repo root
@@ -34,7 +29,7 @@
 [project]
 name = "cianfhoghlaim-baml"
 version = "0.226.3"
-description = "Unified BAML extraction schemas for Cianfhoghlaim monorepo + sruth/* verticals (3-tier Gemini 3.5 -> Vertex -> Unsloth Gemma 4)"
+description = "Unified BAML extraction schemas for Cianfhoghlaim monorepo + sruth/* verticals (3-tier Gemini 4 Carbon/Neon/Hydrogen -> Vertex -> Unsloth Gemma 4)"
 
 [generators]
 

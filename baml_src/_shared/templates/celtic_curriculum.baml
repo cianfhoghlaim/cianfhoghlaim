@@ -29,11 +29,6 @@ function DomainExtractor_CelticCurriculum(
     - assessment_objectives: list of assessment objectives
     - cross_curricular: cross-subject links
 
-    {% if language == 'ga' %}
-    - NCCA LO codes use prefix `JC-GAEL-LO-NNN`
-    {% elif language == 'cy' %}
-    - CBAC (Welsh) LO codes use prefix `CBAC-CYM-LO-NNN`
-    {% endif %}
 
     The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
 

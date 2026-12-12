@@ -63,7 +63,7 @@ function ExtractStyleFeatures(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ artwork }}
   "#
 }
 
@@ -91,7 +91,8 @@ function CreateStyleTransferSpec(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    content_prompt: {{ content_prompt }}
+style_reference: {{ style_reference }}
   "#
 }
 
@@ -121,7 +122,10 @@ function BlendStyles(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    style_a: {{ style_a }}
+style_b: {{ style_b }}
+blend_ratio: {{ blend_ratio }}
+content: {{ content }}
   "#
 }
 
@@ -150,7 +154,9 @@ function GenerateSeriesPrompts(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    base_style: {{ base_style }}
+count: {{ count }}
+variation_axis: {{ variation_axis }}
   "#
 }
 
@@ -177,7 +183,7 @@ function AnalyzeForIPAdapter(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ artwork }}
   "#
 }
 
@@ -210,7 +216,11 @@ function GenerateAlbumCoverSpec(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    album_title: {{ album_title }}
+artist_name: {{ artist_name }}
+track_list: {{ track_list }}
+style_reference: {{ style_reference }}
+genre: {{ genre }}
   "#
 }
 
@@ -238,7 +248,8 @@ function GenerateSingleCoverVariation(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    original_album_cover: {{ original_album_cover }}
+single_title: {{ single_title }}
   "#
 }
 

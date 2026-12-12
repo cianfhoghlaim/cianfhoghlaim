@@ -45,13 +45,6 @@ function DomainExtractor_IrelandLcStage(
     - learning_outcomes: list of LOs with codes (LC-<SUBJ>-LO-NNN)
     - assessment_objectives: NCCA assessment objectives
 
-    {% if subject == 'LCSubjectSlug.MATHEMATICS' %}
-    - Topics follow the 5 syllabus strands
-    - LO codes use prefix `LC-MATH-LO-NNN`
-    {% elif subject == 'LCSubjectSlug.CHEMISTRY' %}
-    - Topics follow the 4 chemistry strands
-    - LO codes use prefix `LC-CHEM-LO-NNN`
-    {% endif %}
 
     The LC syllabus structure is well-documented by NCCA. Cross-link LOs to the NCCA published syllabus documents.
 

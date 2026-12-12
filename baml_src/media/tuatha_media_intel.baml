@@ -9,28 +9,28 @@
 //   • GbaMagicSystem     — Golden Sun Djinn/Psynergy → ANAM element binding
 
 class HadesBoon {
-  boon_id            string         @description("Deterministic id, e.g. 'hades:athena:divine_strike'")
+  boon_id string @description("Deterministic id, e.g. 'hades:athena:divine_strike'")
   god                GodName
   tier               BoonTier
   slot               BoonSlot
-  effect_text        string         @description("Canonical English effect description, copied from the UI text exactly")
-  color_hex          string         @description("Dominant particle/icon color as #RRGGBB")
-  particle_motion    string         @description("e.g. 'arc burst', 'chain lightning', 'radial frost', 'vine bloom', 'music waves'")
-  ui_position        BoundingBox    @description("4-corner normalized coords of the boon icon within the source frame")
+  effect_text string @description("Canonical English effect description, copied from the UI text exactly")
+  color_hex string @description("Dominant particle/icon color as #RRGGBB")
+  particle_motion string @description("e.g. 'arc burst', 'chain lightning', 'radial frost', 'vine bloom', 'music waves'")
+  ui_position BoundingBox @description("4-corner normalized coords of the boon icon within the source frame")
   run_id             string
   frame_index        int
-  captured_at        string         @description("ISO-8601 UTC timestamp")
+  captured_at string @description("ISO-8601 UTC timestamp")
 }
 
 class ComicParticleFrame {
-  issue_id              string      @description("e.g. 'absolute-superman-2024-001'")
+  issue_id string @description("e.g. 'absolute-superman-2024-001'")
   page_number           int
-  panel_id              string      @description("Panel coordinate, e.g. 'p4-tr' for top-right of page 4")
+  panel_id string @description("Panel coordinate, e.g. 'p4-tr' for top-right of page 4")
   particle_form         ComicParticleForm
   color_hex             string
-  motion_description    string      @description("e.g. 'slow drifting cloud, no discrete particles'")
-  character_attribution string      @description("e.g. 'superman-cape', 'background-krypton', 'laser-beam'")
-  source_page_url       string?     @description("Optional traceability only — never the panel pixels")
+  motion_description string @description("e.g. 'slow drifting cloud, no discrete particles'")
+  character_attribution string @description("e.g. 'superman-cape', 'background-krypton', 'laser-beam'")
+  source_page_url string? @description("Optional traceability only — never the panel pixels")
   run_id                string
   frame_index           int
   captured_at           string
@@ -38,13 +38,13 @@ class ComicParticleFrame {
 
 class GbaMagicSystem {
   game                GbaGame
-  room_id             string      @description("Internal GBA map/room id from the save state")
+  room_id string @description("Internal GBA map/room id from the save state")
   djinn_name          string?
   psynergy_name       string
   element             GbaElement
   effect_text         string
   color_hex           string
-  sprite_description  string      @description("e.g. '8-direction projectile, orange trail, 16 frames'")
+  sprite_description string @description("e.g. '8-direction projectile, orange trail, 16 frames'")
   run_id              string
   frame_index         int
   captured_at         string
@@ -55,7 +55,7 @@ class GbaMagicSystem {
 // + the Tuatha Dé deity it belongs to.
 
 class AnamParticle {
-  anam_id           string         @description("Deterministic: '<source>:<source_id>:<deity>'")
+  anam_id string @description("Deterministic: '<source>:<source_id>:<deity>'")
   source            AnamSource     // enum: hades | comic | gba | manual
   source_id         string         // the source row's primary key
   celtic_deity      CelticDeity    // the Tuatha Dé counterpart
@@ -152,57 +152,14 @@ enum BiasMode {
 }
 
 class BoundingBox {
-  x_min           float  @description("Normalized 0-1, top-left origin")
+  x_min float @description("Normalized 0-1, top-left origin")
   y_min           float
   x_max           float
   y_max           float
 }
 
-// The 4 client<llm> declarations — routed via MODEL_REGISTRY, never hardcoded.
-
-client<llm> HadesBoonClient {
-  provider "openai-generic"
-  options {
-    base_url env.LLAMASWAP_URL
-    api_key  env.LLAMASWAP_API_KEY
-    model    env.VISION_MODEL_HADES
-    max_tokens 1024
-    temperature 0.0
-  }
-}
-
-client<llm> ComicParticleClient {
-  provider "openai-generic"
-  options {
-    base_url env.LLAMASWAP_URL
-    api_key  env.LLAMASWAP_API_KEY
-    model    env.VISION_MODEL_COMIC
-    max_tokens 1024
-    temperature 0.0
-  }
-}
-
-client<llm> GbaMagicClient {
-  provider "openai-generic"
-  options {
-    base_url env.LLAMASWAP_URL
-    api_key  env.LLAMASWAP_API_KEY
-    model    env.VISION_MODEL_GBA
-    max_tokens 512
-    temperature 0.0
-  }
-}
-
-client<llm> AnamMapClient {
-  provider "openai-generic"
-  options {
-    base_url env.LITELLM_URL
-    api_key  env.LITELLM_API_KEY
-    model    env.TEXT_MODEL_DEFAULT
-    max_tokens 2048
-    temperature 0.2
-  }
-}
+// Clients (HadesBoonClient, ComicParticleClient, GbaMagicClient, AnamMapClient)
+// are consolidated in baml_src/clients_llama_swap.baml.
 
 // The 7 BAML functions the pipeline calls.
 
@@ -316,34 +273,19 @@ function ExtractCrossLinguisticAnamDescription(
 
 test hades_athena_divine_strike {
   functions [ExtractHadesBoon] args {
-    image "hades_athena_divine_strike.png"
-    boon_id "hades:athena:divine_strike"
-    god GodName::Athena
-    tier BoonTier::Common
-    slot BoonSlot::Attack
-    color_hex "#A8D8E8"
-    particle_motion "arc burst"
+    image { file "hades_athena_divine_strike.png" }
   }
 }
 
 test comic_absolute_superman_dust {
   functions [ExtractComicParticle] args {
-    image "absolute_superman_001_p1.png"
+    image { file "absolute_superman_001_p1.png" }
     issue_context "Absolute Superman #1, cover dust reveal"
-    issue_id "absolute-superman-2024-001"
-    page_number 1
-    particle_form ComicParticleForm::Dust
-    color_hex "#C84747"
-    character_attribution "superman-cape"
   }
 }
 
 test gba_golden_sun_jupiter {
   functions [ExtractGbaMagic] args {
-    image "golden_sun_jupiter_jolt.png"
-    game GbaGame::GoldenSun
-    element GbaElement::Jupiter
-    color_hex "#FFD700"
-    sprite_description "vertical lightning bolt, 16 frames"
+    frame { file "golden_sun_jupiter_jolt.png" }
   }
 }

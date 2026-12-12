@@ -2,8 +2,8 @@
 
 class IEBiologyQuestionScheme {
   question_id string
-  section string            @description("Section A (Short), Section B (Practical/Experiments), Section C (Long)")
-  topic string              @description("e.g. 'Cell Biology', 'Genetics & Evolution', 'Ecology', 'Human Systems'")
+  section string @description("Section A (Short), Section B (Practical/Experiments), Section C (Long)")
+  topic string @description("e.g. 'Cell Biology', 'Genetics & Evolution', 'Ecology', 'Human Systems'")
   max_marks int
   accepted_responses string[]
   cancelled_penalties string[]
@@ -11,7 +11,7 @@ class IEBiologyQuestionScheme {
 
 class IEBiologyMarkingScheme {
   exam_year int
-  level string              @description("'Higher' or 'Ordinary'")
+  level string @description("'Higher' or 'Ordinary'")
   language BritishIslesLanguage
   written_weighting_pct int @description("100% legacy or 60% under 2025/2027 Senior Cycle Redevelopment")
   aac_investigation_pct int @description("0% legacy or 40% Biology in Practice Investigation")

@@ -18,14 +18,14 @@ REPORT="stedding/sync-reports/baml-$(date +%Y-%m-%d).md"
   total_tests=0
   total_drift=0
 
-  for cluster in american_nations british_isles celtic commonwealth european_nations european_union processing shared; do
+  for cluster in _shared british_isles celtic media processing sruth; do
     if [ -d "baml_src/$cluster" ]; then
       baml_files=$(find "baml_src/$cluster" -name '*.baml' -type f 2>/dev/null | wc -l | tr -d ' ')
-      functions=$(grep -h '^function ' "baml_src/$cluster"/*.baml 2>/dev/null | wc -l | tr -d ' ')
-      classes=$(grep -h '^class ' "baml_src/$cluster"/*.baml 2>/dev/null | wc -l | tr -d ' ')
-      enums=$(grep -h '^enum ' "baml_src/$cluster"/*.baml 2>/dev/null | wc -l | tr -d ' ')
-      clients=$(grep -h '^client<llm>' "baml_src/$cluster"/*.baml 2>/dev/null | wc -l | tr -d ' ')
-      tests=$(grep -h '^test ' "baml_src/$cluster"/*.baml 2>/dev/null | wc -l | tr -d ' ')
+      functions=$(find "baml_src/$cluster" -name '*.baml' -type f -exec grep -h '^function ' {} + 2>/dev/null | wc -l | tr -d ' ')
+      classes=$(find "baml_src/$cluster" -name '*.baml' -type f -exec grep -h '^class ' {} + 2>/dev/null | wc -l | tr -d ' ')
+      enums=$(find "baml_src/$cluster" -name '*.baml' -type f -exec grep -h '^enum ' {} + 2>/dev/null | wc -l | tr -d ' ')
+      clients=$(find "baml_src/$cluster" -name '*.baml' -type f -exec grep -h '^client<llm>' {} + 2>/dev/null | wc -l | tr -d ' ')
+      tests=$(find "baml_src/$cluster" -name '*.baml' -type f -exec grep -h '^test ' {} + 2>/dev/null | wc -l | tr -d ' ')
       echo "### $cluster"
       echo "- .baml files: $baml_files"
       echo "- function: $functions"
@@ -46,7 +46,7 @@ REPORT="stedding/sync-reports/baml-$(date +%Y-%m-%d).md"
   # Top-level .baml files (clients.baml etc.)
   echo "## The Top-Level BAML Files (baml_src/)"
   echo ""
-  for top in clients.baml clients_llama_swap.baml clients_ocr_ensemble.baml clients_biep_v3.py baml.toml README.md; do
+  for top in clients.baml clients_llama_swap.baml clients_ocr_ensemble.baml clients_image_gen.baml generators.baml clients_biep_v3.py baml.toml README.md; do
     if [ -f "baml_src/$top" ]; then
       size=$(wc -l < "baml_src/$top" | tr -d ' ')
       echo "- $top ($size lines)"
@@ -58,24 +58,26 @@ REPORT="stedding/sync-reports/baml-$(date +%Y-%m-%d).md"
   echo ""
   gemma3_4b=$(grep -rE "gemma-3-4b-it|gemma.3.4b" baml_src/ 2>/dev/null | wc -l | tr -d ' ')
   gemma3_27b=$(grep -rE "gemma-3-27b-it|gemma.3.27b" baml_src/ 2>/dev/null | wc -l | tr -d ' ')
-  echo "- gemma-3-4b-it references: $gemma3_4b (should be 0 after the model-registry cleanup)"
-  echo "- gemma-3-27b-it references: $gemma3_27b (should be 0 after the model-registry cleanup)"
-  total_drift=$((gemma3_4b + gemma3_27b))
+  legacy_models=$(grep -rE '"(gpt-4o|gpt-4o-mini|claude-3-5|gemini-2\.5-pro|gemini-3\.5-flash)"' baml_src/ 2>/dev/null | wc -l | tr -d ' ')
+  echo "- gemma-3-4b-it references: $gemma3_4b (should be 0)"
+  echo "- gemma-3-27b-it references: $gemma3_27b (should be 0)"
+  echo "- legacy model string references (gpt-4o/claude-3-5/gemini-2.5/3.5): $legacy_models (should be 0)"
+  total_drift=$((gemma3_4b + gemma3_27b + legacy_models))
   echo ""
 
   # Summary
   echo "## Summary"
   echo ""
-  echo "- Total .baml files: $total_baml_files"
+  echo "- Total .baml files (clusters): $total_baml_files"
   echo "- Total functions: $total_functions"
   echo "- Total classes: $total_classes"
   echo "- Total enums: $total_enums"
-  echo "- Total clients (across the 3 client files): $(grep -h '^client<llm>' baml_src/clients*.baml 2>/dev/null | wc -l | tr -d ' ')"
+  echo "- Total clients (across clients*.baml): $(grep -h '^client<llm>' baml_src/clients*.baml 2>/dev/null | wc -l | tr -d ' ')"
   echo "- Total test blocks: $total_tests"
-  echo "- Total drift (gemma-3-4b + gemma-3-27b): $total_drift"
+  echo "- Total drift: $total_drift"
   echo ""
   if [ "$total_baml_files" -gt 0 ]; then
-    echo "OK: $total_baml_files .baml files registered across the 7 clusters"
+    echo "OK: $total_baml_files .baml files registered across 6 clusters"
   else
     echo "FAIL: 0 .baml files detected (suspicious; check the baml_src/ tree)"
   fi

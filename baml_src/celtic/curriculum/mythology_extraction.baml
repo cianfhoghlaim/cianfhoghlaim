@@ -205,7 +205,10 @@ function GenerateNPCDialogue(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    character: {{ character }}
+context: {{ context }}
+player_level: {{ player_level }}
+target_language: {{ target_language }}
   "#
 }
 
@@ -283,6 +286,13 @@ function GenerateNpcDialogue(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    npc_name: {{ npc_name }}
+npc_title: {{ npc_title }}
+nation_code: {{ nation_code }}
+era: {{ era }}
+player_utterance: {{ player_utterance }}
+conversation_history: {{ conversation_history }}
+Speaker: {{ Speaker }}
+scholarly_source: {{ scholarly_source }}
   "#
 }

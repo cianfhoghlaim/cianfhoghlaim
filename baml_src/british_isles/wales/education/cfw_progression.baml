@@ -1,11 +1,11 @@
 // Wales — Curriculum for Wales (Cwricwlwm i Gymru) Progression Steps 1-5 & 6 AoLEs (Tier-2 Foundation)
 
 enum WalesProgressionStep {
-  PS1_AGE_5   @description("Progression Step 1 (around age 5)")
-  PS2_AGE_8   @description("Progression Step 2 (around age 8)")
-  PS3_AGE_11  @description("Progression Step 3 (around age 11)")
-  PS4_AGE_14  @description("Progression Step 4 (around age 14)")
-  PS5_AGE_16  @description("Progression Step 5 (around age 16)")
+  PS1_AGE_5 @description("Progression Step 1 (around age 5)")
+  PS2_AGE_8 @description("Progression Step 2 (around age 8)")
+  PS3_AGE_11 @description("Progression Step 3 (around age 11)")
+  PS4_AGE_14 @description("Progression Step 4 (around age 14)")
+  PS5_AGE_16 @description("Progression Step 5 (around age 16)")
 }
 
 enum WalesAoLE {

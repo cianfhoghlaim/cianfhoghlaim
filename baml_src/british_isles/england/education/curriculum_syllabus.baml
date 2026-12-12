@@ -14,14 +14,14 @@ class AssessmentObjective {
   ao_id string
   title string
   description string
-  weighting_pct int     @description("Percentage of total marks")
+  weighting_pct int @description("Percentage of total marks")
 }
 
 class AQAQualSpec {
   board ExamBoard ?
   qualification_level QualificationLevel
-  subject string       @description("Subject slug (e.g. 'mathematics', 'english_language')")
-  specification_code string  @description("e.g. '8035' for AQA GCSE Maths")
+  subject string @description("Subject slug (e.g. 'mathematics', 'english_language')")
+  specification_code string @description("e.g. '8035' for AQA GCSE Maths")
   title string
   version string
   first_teaching_year int?
@@ -40,8 +40,8 @@ class AQAQualSpec {
 class OCRQualSpec {
   board ExamBoard ?
   qualification_level QualificationLevel
-  subject string       @description("Subject slug (e.g. 'mathematics', 'english_language')")
-  specification_code string  @description("e.g. 'J560' for OCR GCSE Maths")
+  subject string @description("Subject slug (e.g. 'mathematics', 'english_language')")
+  specification_code string @description("e.g. 'J560' for OCR GCSE Maths")
   title string
   version string
   first_teaching_year int?
@@ -59,8 +59,8 @@ class OCRQualSpec {
 class EdexcelQualSpec {
   board ExamBoard ?
   qualification_level QualificationLevel
-  subject string       @description("Subject slug (e.g. 'mathematics', 'english_language')")
-  specification_code string  @description("e.g. '1MA1' for Edexcel GCSE Maths")
+  subject string @description("Subject slug (e.g. 'mathematics', 'english_language')")
+  specification_code string @description("e.g. '1MA1' for Edexcel GCSE Maths")
   title string
   version string
   first_teaching_year int?
@@ -194,8 +194,8 @@ function ExtractEdexcelQualSpec(
 class UKQualificationSpec {
   board ExamBoard
   qualification_level QualificationLevel
-  subject string              @description("Subject slug (e.g. 'mathematics', 'english_language')")
-  specification_code string   @description("e.g. '8035' for AQA GCSE Maths, 'J560' for OCR GCSE Maths, '1MA1' for Edexcel GCSE Maths")
+  subject string @description("Subject slug (e.g. 'mathematics', 'english_language')")
+  specification_code string @description("e.g. '8035' for AQA GCSE Maths, 'J560' for OCR GCSE Maths, '1MA1' for Edexcel GCSE Maths")
   title string
   version string
   first_teaching_year int?

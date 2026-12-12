@@ -23,10 +23,10 @@
 // Reference: openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/ + 2026-08-26-mega-3a-baml-and-adk-v1
 
 class EnsemblePathOutput {
-  path string                @description("One of: 'baml', 'unstract', 'qwen3_vl', 'gemma4'")
-  raw_response string        @description("The raw output from this path")
-  confidence_score float     @description("The path's self-reported confidence (0-1); -1 if missing")
-  schema_valid bool          @description("Whether the output validates as the board-specific qual spec")
+  path string @description("One of: 'baml', 'unstract', 'qwen3_vl', 'gemma4'")
+  raw_response string @description("The raw output from this path")
+  confidence_score float @description("The path's self-reported confidence (0-1); -1 if missing")
+  schema_valid bool @description("Whether the output validates as the board-specific qual spec")
   ragas_faithfulness float?
   ragas_answer_relevance float?
   ragas_context_precision float?
@@ -39,12 +39,12 @@ class EnsembleConsensus {
   paths EnsemblePathOutput[]
 
   // RAGAS vote metadata
-  ragas_voted_path string       @description("The path that won the RAGAS vote (or 'noop' if all paths failed)")
-  ragas_score float             @description("The winner's RAGAS score (0-1); -1 if no path succeeded")
+  ragas_voted_path string @description("The path that won the RAGAS vote (or 'noop' if all paths failed)")
+  ragas_score float @description("The winner's RAGAS score (0-1); -1 if no path succeeded")
 
   // Final consensus output
-  voted_output string           @description("JSON-serialised AQAQualSpec / OCRQualSpec / EdexcelQualSpec")
-  voted_canonical_id string     @description("(subject, board, qualification_level, version, specification_code) tuple")
+  voted_output string @description("JSON-serialised AQAQualSpec / OCRQualSpec / EdexcelQualSpec")
+  voted_canonical_id string @description("(subject, board, qualification_level, version, specification_code) tuple")
 
   // Provenance trail
   baml_canonical_id string?

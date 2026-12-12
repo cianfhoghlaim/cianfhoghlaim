@@ -9,32 +9,32 @@
 // Re-gen:  cd cianfhoghlaim && uv run baml-cli generate
 
 enum GaelSkillType {
-  LEAMHTHUISCINT     @description("Léamhthuiscint — reading comprehension")
-  LITRIOCHT          @description("Litríocht — literature analysis (prós / filíocht)")
-  CLUASTUISCINT      @description("Cluastuiscint — listening comprehension")
-  SCRIBHNEOIREACHT   @description("Scríbhneoireacht — composition")
-  GRAMADACH          @description("Gramadach — grammar / conjugation")
-  AISTRIUCHAN        @description("Aistriúchán — translation EN ↔ GA")
-  COMHRA             @description("Comhrá — conversation / dialogue")
-  FILIOCHT_RECAP     @description("Filíocht — poetry memorised recital")
+  LEAMHTHUISCINT @description("Léamhthuiscint — reading comprehension")
+  LITRIOCHT @description("Litríocht — literature analysis (prós / filíocht)")
+  CLUASTUISCINT @description("Cluastuiscint — listening comprehension")
+  SCRIBHNEOIREACHT @description("Scríbhneoireacht — composition")
+  GRAMADACH @description("Gramadach — grammar / conjugation")
+  AISTRIUCHAN @description("Aistriúchán — translation EN ↔ GA")
+  COMHRA @description("Comhrá — conversation / dialogue")
+  FILIOCHT_RECAP @description("Filíocht — poetry memorised recital")
 }
 
 enum GaelRegister {
-  LITEARTHA     @description("Litearth — literary register")
-  GNEITHIUL     @description("Gnéithiúil — formal register")
-  LAETHUIL      @description("Laethúil — daily / colloquial register")
-  SEANCHAIS     @description("Seanchais — oral tradition register")
-  ITHEOIREACHT  @description("Itheoireacht — academic / scholarly")
-  CUMASCA       @description("Cumasca — mixed register")
+  LITEARTHA @description("Litearth — literary register")
+  GNEITHIUL @description("Gnéithiúil — formal register")
+  LAETHUIL @description("Laethúil — daily / colloquial register")
+  SEANCHAIS @description("Seanchais — oral tradition register")
+  ITHEOIREACHT @description("Itheoireacht — academic / scholarly")
+  CUMASCA @description("Cumasca — mixed register")
 }
 
 enum GaelCommonMistake {
-  SINEADH_FADA_MISSING      @description("Missing síneadh fada on Irish vowels")
-  GENITIVE_WRONG            @description("Wrong genitive case form on a noun")
-  VERBAL_NOUN_AS_NOUN        @description("Used verbal noun where finite verb form was needed")
-  PREPOSITION_MISUSE         @description("Wrong preposition usage for the idiomatic expression")
-  TRANSLATION_LITERAL        @description("Translation is too literal, lacks native idiom")
-  LITERATURE_OUT_OF_CONTEXT  @description("Literature point lacks the prescribed text context")
+  SINEADH_FADA_MISSING @description("Missing síneadh fada on Irish vowels")
+  GENITIVE_WRONG @description("Wrong genitive case form on a noun")
+  VERBAL_NOUN_AS_NOUN @description("Used verbal noun where finite verb form was needed")
+  PREPOSITION_MISUSE @description("Wrong preposition usage for the idiomatic expression")
+  TRANSLATION_LITERAL @description("Translation is too literal, lacks native idiom")
+  LITERATURE_OUT_OF_CONTEXT @description("Literature point lacks the prescribed text context")
   COMPOSITION_LANGUAGE_LEVEL @description("Composition language below expected Tánaiste level")
 }
 
@@ -79,7 +79,9 @@ function ExtractGaeilgeMarkingScheme(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    pdf_text: {{ pdf_text }}
+year: {{ year }}
+level: {{ level }}
   "#
 
 }

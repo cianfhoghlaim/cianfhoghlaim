@@ -30,11 +30,6 @@ function DomainExtractor_IslesMarkingScheme(
     - common_mistakes: list of common student mistakes
     - model_answers: list of model answers for high-mark questions
 
-    {% if exam_board == 'AQA' %}
-    - AQA marking bands are 5-level (1-5)
-    {% elif exam_board == 'OCR' %}
-    - OCR marking bands are A-E
-    {% endif %}
 
     Marking schemes differ by exam board. Always capture the board-specific band naming convention.
 

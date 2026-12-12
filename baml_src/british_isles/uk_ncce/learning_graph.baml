@@ -38,27 +38,27 @@ enum UKNCCESubjectSlug {
 }
 
 enum LearningGraphSkillType {
-  KNOWLEDGE      @description("Factual recall + comprehension")
-  SKILL          @description("Procedural fluency")
-  APPLICATION    @description("Real-world context application")
-  REASONING      @description("Analysis + evaluation")
-  CREATIVITY     @description("Synthesis + creation")
+  KNOWLEDGE @description("Factual recall + comprehension")
+  SKILL @description("Procedural fluency")
+  APPLICATION @description("Real-world context application")
+  REASONING @description("Analysis + evaluation")
+  CREATIVITY @description("Synthesis + creation")
   META_COGNITION @description("Self-regulation + reflection")
 }
 
 enum LearningGraphPedagogyPrinciple {
-  ACTIVE_LEARNING          @description("Hands-on participation over passive reception")
-  SCAFFOLDING               @description("Successive approximations toward independence")
-  DIFFERENTIATION           @description("Tailored support for diverse learners")
-  FORMATIVE_ASSESSMENT      @description("Continuous low-stakes feedback loops")
-  METACOGNITION             @description("Awareness + regulation of own learning")
-  SPACED_PRACTICE           @description("Distributed retrieval over time")
-  INTERLEAVING              @description("Mixed-topic practice vs blocked")
-  DUAL_CODING               @description("Verbal + visual information pairing")
-  RETRIEVAL_PRACTICE        @description("Active recall before re-teaching")
+  ACTIVE_LEARNING @description("Hands-on participation over passive reception")
+  SCAFFOLDING @description("Successive approximations toward independence")
+  DIFFERENTIATION @description("Tailored support for diverse learners")
+  FORMATIVE_ASSESSMENT @description("Continuous low-stakes feedback loops")
+  METACOGNITION @description("Awareness + regulation of own learning")
+  SPACED_PRACTICE @description("Distributed retrieval over time")
+  INTERLEAVING @description("Mixed-topic practice vs blocked")
+  DUAL_CODING @description("Verbal + visual information pairing")
+  RETRIEVAL_PRACTICE @description("Active recall before re-teaching")
   ELABORATIVE_INTERROGATION @description("Why/how questioning for deeper encoding")
   CONCRETE_REPRESENTATIONAL @description("Concrete → abstract progression")
-  WORKED_EXAMPLE_FADING     @description("Fully worked → partially worked → independent")
+  WORKED_EXAMPLE_FADING @description("Fully worked → partially worked → independent")
 }
 
 // ============================================================================
@@ -299,7 +299,7 @@ test ncce_cs_y8_python_sanity {
   functions [ExtractComputerScienceLearningGraph]
   args {
     pdf_text "NCCE Y8 Python: Variables → Functions → Classes. Skill rows: KNOWLEDGE, SKILL, APPLICATION. Cells describe what students learn in each lesson."
-    year_level UKNCCEYearLevel.Y8
+    year_level Y8
     source_pdf "/data/bi_ep/syllabi_raw/uk_ncce/curriculum/y8_python.pdf"
   }
 }
@@ -308,7 +308,7 @@ test ncce_maths_y7_scratch_sanity {
   functions [ExtractMathematicsLearningGraph]
   args {
     pdf_text "NCCE Y7 Scratch: Patterns → Variables → Events. Skill rows: REASONING, SKILL. Cells describe learning outcomes."
-    year_level UKNCCEYearLevel.Y7
+    year_level Y7
     source_pdf "/data/bi_ep/syllabi_raw/uk_ncce/curriculum/y7_scratch.pdf"
   }
 }

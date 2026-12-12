@@ -28,10 +28,10 @@
 // =============================================================================
 
 enum ArtefactProvenance {
-  LECTURE_PROVIDED       @description("Distributed by the lecturer as standard for that year's cohort (lecture notes, problem sheets, past papers shared in class). Not the student's own work.")
-  PERSONAL_SUBMISSION    @description("Authored by the student (assignment submission, exam script, personal notes, code)")
-  THIRD_PARTY_REFERENCE  @description("Reference work the student used (textbook chapter, online tutorial)")
-  TRANSCRIPT             @description("Official academic transcript / record")
+  LECTURE_PROVIDED @description("Distributed by the lecturer as standard for that year's cohort (lecture notes, problem sheets, past papers shared in class). Not the student's own work.")
+  PERSONAL_SUBMISSION @description("Authored by the student (assignment submission, exam script, personal notes, code)")
+  THIRD_PARTY_REFERENCE @description("Reference work the student used (textbook chapter, online tutorial)")
+  TRANSCRIPT @description("Official academic transcript / record")
   UNKNOWN
 }
 

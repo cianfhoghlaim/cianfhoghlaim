@@ -78,7 +78,7 @@ function ParseDuchasXML(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ xml_content }}
   "#
 }
 
@@ -122,7 +122,8 @@ function ExtractHandwriting(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_image: {{ page_image }}
+context: {{ context }}
   "#
 }
 
@@ -152,7 +153,8 @@ function ExtractStory(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_images: {{ page_images }}
+metadata: {{ metadata }}
   "#
 }
 

@@ -14,17 +14,17 @@ class NiPoliticalAccountabilityDossier {
   jurisdiction                  "NI_ASSEMBLY" | "ROI_DAIL"
   target_entity                 string
   focus                         string
-  mentions_parties              string[]                  @description("Sinn Féin / DUP / SDLP / UUP / Alliance / PBP / TUV")
+  mentions_parties string[] @description("Sinn Féin / DUP / SDLP / UUP / Alliance / PBP / TUV")
   mentions_donors               string[]
   mentions_funding_sources      string[]
-  mentions_foreign_influence    string[]                  @description("Per the Sinn Féin funding inquiry + the foreign influence inquiry")
+  mentions_foreign_influence string[] @description("Per the Sinn Féin funding inquiry + the foreign influence inquiry")
   mentions_whistleblower_reports string[]
   statutory_references          StatuteReference[]
   precedent_judgments           JudgmentReference[]
   evidence_citations            EvidenceCitation[]
-  osint_ceiling_enforced        bool                       @description("Always True")
-  licence_posture               string                     @description("Always 'BUSL-1.1 (British-Isles-only)'")
-  analyst_review_required       bool                       @description("Always True")
+  osint_ceiling_enforced bool @description("Always True")
+  licence_posture string @description("Always 'BUSL-1.1 (British-Isles-only)'")
+  analyst_review_required bool @description("Always True")
   source_pdf_urls               string[]
   extraction_confidence         float
   created_at                    string

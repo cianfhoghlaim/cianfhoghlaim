@@ -39,11 +39,11 @@
 // canonical entry point for the BIEP v1 per-subject pipeline.
 
 enum LC6Subject {
-  MATHEMATICS      @description("Leaving Certificate Mathematics (LC-2015 spec)")
-  CHEMISTRY        @description("Leaving Certificate Chemistry (OL + HL)")
-  GEOGRAPHY        @description("Leaving Certificate Geography (OL + HL)")
-  GAEILGE          @description("Leaving Certificate Gaeilge (FL + OL + HL, taught in Irish)")
-  ENGLISH          @description("Leaving Certificate English (OL + HL)")
+  MATHEMATICS @description("Leaving Certificate Mathematics (LC-2015 spec)")
+  CHEMISTRY @description("Leaving Certificate Chemistry (OL + HL)")
+  GEOGRAPHY @description("Leaving Certificate Geography (OL + HL)")
+  GAEILGE @description("Leaving Certificate Gaeilge (FL + OL + HL, taught in Irish)")
+  ENGLISH @description("Leaving Certificate English (OL + HL)")
   COMPUTER_SCIENCE @description("Leaving Certificate Computer Science (OL + HL, introduced 2020)")
 }
 

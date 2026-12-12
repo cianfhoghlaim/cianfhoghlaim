@@ -20,7 +20,7 @@ class IEJCExamPaper {
   level IEJCExamLevel
   language BritishIslesLanguage
   duration_minutes int
-  total_marks int           @description("Typically 360 or 180 marks")
+  total_marks int @description("Typically 360 or 180 marks")
   questions IEJCExamQuestion[]
 }
 

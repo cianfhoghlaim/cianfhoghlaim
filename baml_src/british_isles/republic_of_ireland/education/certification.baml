@@ -103,6 +103,6 @@ test certification_lc_chemistry_sanity {
   args {
     pdf_text "NCCA LC Chemistry: The 5 award descriptors range from Exceptional to Far below expectations. Key competencies: Communicating, Information Processing, Critical and Creative Thinking, Personal Effectiveness, Working with Others."
     subject_slug "chemistry"
-    stage NCCACertificationStage.SCOIL_SINSEARACH
+    stage SCOIL_SINSEARACH
   }
 }

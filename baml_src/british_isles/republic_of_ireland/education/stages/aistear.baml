@@ -14,34 +14,30 @@
 // -----------------------------------------------------------------------------
 
 enum AistearTheme {
-  WELL_BEING
-    @description("Biú Folláine — emotional resilience, mental health, physical health")
-  IDENTITY_BELONGING
-    @description("Céannacht agus Muintearas — sense of self, family, community, cultural identity")
-  COMMUNICATING
-    @description("Cumarsáid — verbal/non-verbal expression, language, listening, responding")
-  EXPLORING_THINKING
-    @description("Taiscéalaíocht agus Smaointeoireacht — curiosity, investigation, problem-solving, making meaning")
+  WELL_BEING @description("Biú Folláine — emotional resilience, mental health, physical health")
+  IDENTITY_BELONGING @description("Céannacht agus Muintearas — sense of self, family, community, cultural identity")
+  COMMUNICATING @description("Cumarsáid — verbal/non-verbal expression, language, listening, responding")
+  EXPLORING_THINKING @description("Taiscéalaíocht agus Smaointeoireacht — curiosity, investigation, problem-solving, making meaning")
 }
 
 enum AistearAgeBand {
-  INFANTS                 @description("0-18 months")
-  TODDLERS                @description("1-3 years")
-  PRE_SCHOOL              @description("3-5 years")
-  EARLY_PRIMARY_BRIDGE    @description("5-6 years (transition into Primary Stage 1)")
+  INFANTS @description("0-18 months")
+  TODDLERS @description("1-3 years")
+  PRE_SCHOOL @description("3-5 years")
+  EARLY_PRIMARY_BRIDGE @description("5-6 years (transition into Primary Stage 1)")
 }
 
 enum AistearLanguageMedium {
-  IRISH_MEDIUM    @description("Gaeltacht or Irish-medium pre-school (naíonra lán-Ghaeilge)")
-  ENGLISH_MEDIUM  @description("English-medium pre-school")
-  BILINGUAL       @description("Bilingual pre-school (Irish + English)")
+  IRISH_MEDIUM @description("Gaeltacht or Irish-medium pre-school (naíonra lán-Ghaeilge)")
+  ENGLISH_MEDIUM @description("English-medium pre-school")
+  BILINGUAL @description("Bilingual pre-school (Irish + English)")
 }
 
 enum AistearDialect {
-  MUNSTER    @description("Gaeilge na Mumhan - Kerry, Cork, Waterford")
-  CONNACHT   @description("Gaeilge Chonnacht - Galway, Mayo, Roscommon")
-  ULSTER     @description("Gaeilge Uladh - Donegal")
-  STANDARD   @description("An Caighdeán Oifigiúil - Official Standard")
+  MUNSTER @description("Gaeilge na Mumhan - Kerry, Cork, Waterford")
+  CONNACHT @description("Gaeilge Chonnacht - Galway, Mayo, Roscommon")
+  ULSTER @description("Gaeilge Uladh - Donegal")
+  STANDARD @description("An Caighdeán Oifigiúil - Official Standard")
 }
 
 // -----------------------------------------------------------------------------
@@ -49,14 +45,14 @@ enum AistearDialect {
 // -----------------------------------------------------------------------------
 
 class AistearPrinciple {
-  name_en string        @description("e.g., 'Building partnerships with parents'")
-  name_ga string?       @description("e.g., 'Comhpháirtíocht le tuismitheoirí'")
+  name_en string @description("e.g., 'Building partnerships with parents'")
+  name_ga string? @description("e.g., 'Comhpháirtíocht le tuismitheoirí'")
   description_en string
   description_ga string?
   age_band AistearAgeBand
   theme AistearTheme
-  examples_en string[]  @description("Concrete practice examples in English")
-  examples_ga string?   @description("Concrete practice examples in Irish (newline-separated)")
+  examples_en string[] @description("Concrete practice examples in English")
+  examples_ga string? @description("Concrete practice examples in Irish (newline-separated)")
 }
 
 // Simplified version from early_childhood.baml — kept for backward compat
@@ -67,15 +63,15 @@ class AistearPrincipleSimple {
 }
 
 class AistearLearningGoal {
-  id string                       @description("Unique code, e.g., 'AISTEAR-WB-INF-1'")
+  id string @description("Unique code, e.g., 'AISTEAR-WB-INF-1'")
   theme AistearTheme
   age_band AistearAgeBand
-  text_en string                  @description("The full learning goal text in English")
-  text_ga string?                 @description("The full learning goal text in Irish")
-  sample_practice_en string?      @description("Concrete practice example, e.g., 'circle time', 'free play', 'sensory tray'")
-  sample_practice_ga string?      @description("Irish-language practice example")
-  parent_tip_en string?           @description("Actionable parenting advice in English")
-  parent_tip_ga string?           @description("Actionable parenting advice in Irish")
+  text_en string @description("The full learning goal text in English")
+  text_ga string? @description("The full learning goal text in Irish")
+  sample_practice_en string? @description("Concrete practice example, e.g., 'circle time', 'free play', 'sensory tray'")
+  sample_practice_ga string? @description("Irish-language practice example")
+  parent_tip_en string? @description("Actionable parenting advice in English")
+  parent_tip_ga string? @description("Actionable parenting advice in Irish")
   linked_primary_outcome string? @description("Primary Stage 1 outcome code if bridged, e.g., 'LO-PRI-EN-1.1'")
 }
 
@@ -105,7 +101,7 @@ class Naionra {
   county string
   eircode string?
   language_medium AistearLanguageMedium
-  age_range_months int[]         @description("e.g., [24, 36, 48, 60] for ages 2-5")
+  age_range_months int[] @description("e.g., [24, 36, 48, 60] for ages 2-5")
   enrollment int?
   source_url string
   geo GeoPoint
@@ -120,15 +116,15 @@ class AistearDocument {
   themes AistearTheme[]
   principles AistearPrinciple[]
   learning_goals AistearLearningGoal[]
-  extracted_at string             @description("ISO 8601 timestamp")
-  language string                 @description("en | ga | bilingual")
-  framework AistearFramework?     @description("The full framework extracted from the document (from early_childhood.baml)")
+  extracted_at string @description("ISO 8601 timestamp")
+  language string @description("en | ga | bilingual")
+  framework AistearFramework? @description("The full framework extracted from the document (from early_childhood.baml)")
 }
 
 class BridgeEdge {
-  aistear_id string             @description("AISTEAR-*-*-*")
-  primary_id string             @description("LO-PRI-*-*-*")
-  strength float                @description("0.0-1.0 confidence")
+  aistear_id string @description("AISTEAR-*-*-*")
+  primary_id string @description("LO-PRI-*-*-*")
+  strength float @description("0.0-1.0 confidence")
   rationale_en string
   rationale_ga string?
 }
@@ -168,7 +164,7 @@ function ExtractNaionraListing(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ page_markdown }}
   "#
 }
 
@@ -186,7 +182,8 @@ function BridgeAistearToPrimary(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    aistear_doc: {{ aistear_doc }}
+primary_doc: {{ primary_doc }}
   "#
 }
 
@@ -203,7 +200,7 @@ function ExtractAistearFrameworkFromUrl(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ source_url }}
   "#
 
 }
@@ -221,7 +218,7 @@ function ExtractAistearFrameworkFromPdf(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }
 
@@ -261,6 +258,6 @@ function ExtractAistearFrameworkLegacy(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    {{ pdf_text }}
   "#
 }

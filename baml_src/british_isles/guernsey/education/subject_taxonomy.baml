@@ -80,7 +80,7 @@ class GuernseySyllabusSpec {
   component_papers int
 
   // Local qualifications flag (e.g. the Guernsey BTEC)
-  is_local_qualification bool        @description("True if this is a Guernsey local qualification (not English GCSE/A-Level)")
+  is_local_qualification bool @description("True if this is a Guernsey local qualification (not English GCSE/A-Level)")
 
   topics GuernseyTopic[]
   assessment_objectives GuernseyAssessmentObjective[]

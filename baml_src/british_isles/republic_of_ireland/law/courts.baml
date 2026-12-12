@@ -14,28 +14,28 @@
 
 class CourtForm {
   url                    string
-  form_number            string                          @description("e.g. 'Form 1', 'Form 5A', 'HC1', 'CC1'")
+  form_number string @description("e.g. 'Form 1', 'Form 5A', 'HC1', 'CC1'")
   form_title             string
   court_level            CourtLevel
-  category               string                          @description("personal_injury | family | criminal | civil | probate | licensing | taxation | other")
-  purpose                string                          @description("Plain-English description of when to use this form")
-  parties                string[]                        @description("Plaintiff | Defendant | Applicant | Respondent | Petitioner")
-  fee_eur                float?                          @description("Filing fee in EUR (€) if listed")
-  downloadable_url       string?                         @description("URL to the PDF version of the form")
-  fillable_fields        string[]                        @description("Names of fields the form requires (e.g. 'PPSN', 'Date of Birth', 'Solicitor details')")
-  related_statutes       StatuteReference[]              @description("Statutes referenced by this form")
-  extraction_confidence  float                           @description("0.0-1.0")
+  category string @description("personal_injury | family | criminal | civil | probate | licensing | taxation | other")
+  purpose string @description("Plain-English description of when to use this form")
+  parties string[] @description("Plaintiff | Defendant | Applicant | Respondent | Petitioner")
+  fee_eur float? @description("Filing fee in EUR (€) if listed")
+  downloadable_url string? @description("URL to the PDF version of the form")
+  fillable_fields string[] @description("Names of fields the form requires (e.g. 'PPSN', 'Date of Birth', 'Solicitor details')")
+  related_statutes StatuteReference[] @description("Statutes referenced by this form")
+  extraction_confidence float @description("0.0-1.0")
 }
 
 class CourtFee {
   url                    string
-  fee_code               string                          @description("e.g. 'A1', 'B2', 'C5'")
-  fee_description        string                          @description("What the fee is for")
-  amount_eur             float                           @description("Amount in EUR (€)")
+  fee_code string @description("e.g. 'A1', 'B2', 'C5'")
+  fee_description string @description("What the fee is for")
+  amount_eur float @description("Amount in EUR (€)")
   court_level            CourtLevel
-  effective_date         string?                         @description("ISO 8601 — when the fee schedule came into effect")
-  notes                  string?                         @description("Any conditions or exemptions")
-  extraction_confidence  float                           @description("0.0-1.0")
+  effective_date string? @description("ISO 8601 — when the fee schedule came into effect")
+  notes string? @description("Any conditions or exemptions")
+  extraction_confidence float @description("0.0-1.0")
 }
 
 function ExtractCourtForm(
@@ -51,7 +51,8 @@ function ExtractCourtForm(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+page_html: {{ page_html }}
   "#
 
 }
@@ -69,7 +70,8 @@ function ExtractCourtFee(
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    page_url: {{ page_url }}
+page_html: {{ page_html }}
   "#
 
 }

@@ -31,6 +31,7 @@ client<llm> Docling {
     model "docling"
     // Document parsing format is DocTags XML (preserves tables / figures / equations).
   }
+  retry_policy Tier3
 }
 
 client<llm> Unstract {
@@ -41,4 +42,5 @@ client<llm> Unstract {
     model env.UNSTRACT_DEPLOYMENT_ID  // Set per-doc-type (e.g. "aqa_gcse_spec", "ncca_jc_cba")
     // Unstract returns JSON (the workflow's structured output schema).
   }
+  retry_policy Tier3
 }

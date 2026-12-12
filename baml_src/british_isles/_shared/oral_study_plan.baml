@@ -30,8 +30,8 @@
 // ============================================================================
 
 enum OralStudyPlanTTSProvider {
-  CHATTERBOX           @description("Chatterbox TTS (English; the canonical Irish-standard fallback)")
-  ORPHEUS_TTS_3B_FT    @description("Orpheus TTS 3B fine-tune (Gaeilge voice)")
+  CHATTERBOX @description("Chatterbox TTS (English; the canonical Irish-standard fallback)")
+  ORPHEUS_TTS_3B_FT @description("Orpheus TTS 3B fine-tune (Gaeilge voice)")
   FACEBOOK_MMS_TTS_GLE @description("Facebook MMS-TTS-GLE (Connacht / Munster / Ulster Irish)")
 }
 
@@ -45,22 +45,22 @@ enum OralStudyPlanPhase {
 // ============================================================================
 
 class OralStudySegment {
-  week_number             int    @description("Mirrors the StudyPlanWeek.week_number this segment covers")
-  text_en                 string @description("Spoken English text")
-  text_ga                 string? @description("Spoken Irish text (null for EN-only subjects)")
-  estimated_duration_sec  float  @description("Estimated segment duration in seconds")
-  tts_provider            OralStudyPlanTTSProvider @description("Which TTS provider to call")
-  voice_id                string @description("Provider-specific voice id (empty in Phase 1 stub)")
+  week_number int @description("Mirrors the StudyPlanWeek.week_number this segment covers")
+  text_en string @description("Spoken English text")
+  text_ga string? @description("Spoken Irish text (null for EN-only subjects)")
+  estimated_duration_sec float @description("Estimated segment duration in seconds")
+  tts_provider OralStudyPlanTTSProvider @description("Which TTS provider to call")
+  voice_id string @description("Provider-specific voice id (empty in Phase 1 stub)")
 }
 
 class OralStudyPlan {
-  study_plan_id     string  @description("Foreign key to the parent StudyPlan row in the Convex study_plans table")
-  dialect           string  @description("Irish dialect echoed from the input (connacht / munster / ulster / standard)")
-  duration_min      float   @description("Total estimated oral duration in minutes (0.0 in Phase 1 stub)")
-  voice_id          string  @description("Provider-specific voice id (empty in Phase 1 stub)")
-  audio_segments    OralStudySegment[] @description("Per-week spoken segments; empty in Phase 1 stub")
-  phase             OralStudyPlanPhase @description("The implementation phase marker")
-  trace_id          string? @description("Langfuse trace id (populated by the @trace decorator)")
+  study_plan_id string @description("Foreign key to the parent StudyPlan row in the Convex study_plans table")
+  dialect string @description("Irish dialect echoed from the input (connacht / munster / ulster / standard)")
+  duration_min float @description("Total estimated oral duration in minutes (0.0 in Phase 1 stub)")
+  voice_id string @description("Provider-specific voice id (empty in Phase 1 stub)")
+  audio_segments OralStudySegment[] @description("Per-week spoken segments; empty in Phase 1 stub")
+  phase OralStudyPlanPhase @description("The implementation phase marker")
+  trace_id string? @description("Langfuse trace id (populated by the @trace decorator)")
 }
 
 // ============================================================================
