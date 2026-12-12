@@ -9,6 +9,7 @@
 | [`centralized-registry`](.agents/skills/centralized-registry/SKILL.md) | **Single source of truth for models + schemas** — `MODEL_REGISTRY` + `baml_src/` + `deployment-choice.yaml` |
 | [`paseo`](.agents/skills/paseo/SKILL.md) | Self-hosted Paseo (`paseo.sh`, `:6767`, `paseo.cianfhoghlaim.ie`) orchestrating Antigravity CLI worktrees via `agy acp` |
 | [`antigravity-sdk`](.agents/skills/antigravity-sdk/SKILL.md) | Google Antigravity (`agy`, `google-antigravity` SDK), Google DeepMind `google-genai` 3.7+ (Gemini 4), and `google-adk` 2.16+ |
+| [`antigravity-workflows`](.agents/skills/antigravity-workflows/SKILL.md) | Antigravity feature playbook (`/teamwork`, `/swarm`, `/run-workflow`, `/boost`, `/learn`, hooks, subagents) & 3-site Google AI ecosystem catalogs (`docs/antigravity/`) |
 | [`ccc`](.agents/skills/ccc/SKILL.md) | **Semantic code search** — run `bun run ccc:search` before `grep` / `find` |
 | [`indexing-and-cognition`](.agents/skills/INDEXING_AND_COGNITION.md) | Dual-search setup + MCP reference for `ccc` (code) + `cognee` (docs knowledge graph) + `firecrawl` (live web) |
 | [`motherduck`](.agents/skills/motherduck/SKILL.md) | DuckLake / DuckDB / MotherDuck storage router (`local`, `motherduck`, `bonneagar` Garage S3 + Postgres catalog) |

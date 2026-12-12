@@ -76,3 +76,21 @@ openspec validate <epic> --strict          # Strict validation for a single epic
 mise run openspec:validate-all             # Strict validation across all active changes
 mise run core:openspec:status              # Change count, spec count, and skill count summary
 ```
+
+---
+
+## 5. Antigravity Slash-Command Quick Reference
+
+> Full playbook: [`antigravity/PLAYBOOK.md`](antigravity/PLAYBOOK.md) · 3-Site Google AI Ecosystem: [`antigravity/ecosystem/README.md`](antigravity/ecosystem/README.md) · Copy-paste prompts & workflows: [`examples/antigravity/README.md`](examples/antigravity/README.md)
+
+| Command / Surface | When to Use |
+| :--- | :--- |
+| `/plan /grill-me` | Align ambiguous OpenSpec proposals or architecture 1 question at a time before coding |
+| `/boost` | Hard bugs, race conditions, algorithmic puzzles, tricky refactors (`DeepCoder` / `DeepInvestigator`) |
+| `/run-workflow` | Deterministic Python `parallel()`/`pipeline()` fan-out across `sruth/*`, `bonneagar/stacks/`, or `baml_src/` |
+| `/swarm` | Broad multi-package tasks needing named workers + `@verifier` on a live message board |
+| `/teamwork` | Multi-milestone epics or slow-benchmark autonomous codebase optimization with dynamic fast proxies |
+| `/goal` | Overnight single-agent run that self-verifies explicit `mise run core:ci` exit criteria |
+| `/learn` | Persist a session fix or setup lesson into `.agents/rules/` or `.agents/skills/` |
+| `/schedule` | Recurring repo hygiene & `antigravity.google/api/learning-index.json` drift checks in isolated worktrees |
+| `/browser` | Live Chrome DevTools visual QA, console/network inspection, and screenshots |

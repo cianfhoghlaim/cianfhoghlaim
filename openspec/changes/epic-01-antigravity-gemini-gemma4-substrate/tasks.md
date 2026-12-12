@@ -5,3 +5,6 @@
 - [x] Configure `baml_src/clients.baml` `Primary` 3-tier fallback (AI Studio Gemini -> Vertex AI -> Unsloth Gemma 4)
 - [x] Restore `packages/model-registry` and switch `MODEL_REGISTRY` default to `gemini-3.5-flash-aistudio`
 - [x] Run full `lint:skills` and verify all MCP servers in `.gemini/settings.json`
+- [x] Add Antigravity operational playbook (`docs/antigravity/PLAYBOOK.md`), 3-site Google AI ecosystem catalogs (`docs/antigravity/ecosystem/`), and `antigravity-workflows` skill
+- [x] Add `/teamwork` autonomous optimization briefs, orchestration recipes, and reusable `/run-workflow` Python scripts (`docs/examples/antigravity/`)
+- [x] Add workspace custom subagents (`.agents/agents/*.md`), `PreToolUse` workspace guard hook (`.agents/hooks.json` + `scripts/hooks/antigravity_guard.py`), and extend `scripts/_antigravity_validate.py`

@@ -1,0 +1,17 @@
+{
+  "cianfhoghlaim-workspace-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../scripts/hooks/antigravity_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
