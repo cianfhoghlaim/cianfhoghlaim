@@ -40,7 +40,7 @@ from typing import TYPE_CHECKING, Any
 import structlog
 
 if TYPE_CHECKING:
-    from baml_client.baml_client.types import LCSyllabus
+    from baml_client.types import LCSyllabus
 
 logger = structlog.get_logger(__name__)
 
@@ -104,7 +104,7 @@ def _load_baml() -> Any:
         from baml_client import b
     except ImportError:
         try:
-            from baml_client.baml_client.sync_client import b
+            from baml_client.sync_client import b
         except ImportError:
             b = None
     if b is None:

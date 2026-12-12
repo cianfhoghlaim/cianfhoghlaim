@@ -87,11 +87,11 @@ celtic_mythology = _safe_module_attr("dlt_sources.cultural_heritage", "celtic_my
 duchas_corpus = _safe_module_attr("dlt_sources.cultural_heritage", "duchas_corpus", "duchas_images_source")
 heritage = _safe_module_attr("dlt_sources.cultural_heritage", "heritage", "heritage_source")
 hidden_heritages = _safe_module_attr("dlt_sources.cultural_heritage", "hidden_heritages", "hidden_heritages_source")
-local_documents_by_subject = _safe_module_attr("dlt_sources.cultural_heritage", "local_documents_by_subject", "local_documents_by_subject_source")
-local_education_documents = _safe_module_attr("dlt_sources.cultural_heritage", "local_education_documents", "local_education_documents_source")
+local_documents_by_subject = _safe_module_attr("dlt_sources.local_archive", "local_documents_by_subject", "local_documents_by_subject_source")
+local_education_documents = _safe_module_attr("dlt_sources.local_archive", "local_education_documents", "local_education_documents_source")
 
 # ─── Language models sub-tree ──────────────────────────────────────────────
-universal_dependencies = _safe_module_attr("dlt_sources.language_models", "universal_dependencies", "ud_source")
+universal_dependencies = _safe_module_attr("dlt_sources.lexicographic", "universal_dependencies", "ud_source")
 
 
 # ─── Legacy aliases (per master plan §7.1) ─────────────────────────────────

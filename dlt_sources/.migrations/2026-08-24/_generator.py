@@ -630,7 +630,7 @@ apply_pair() {{
 
 
 def _escape_for_sed(s: str) -> str:
-    """
+    r"""
     Escape a Python module path so that it can be used as a sed SEARCH
     pattern. Dots become `\.`. Anything else (alnum, underscore, `from `,
     `\b`) is preserved.

@@ -57,7 +57,7 @@ from dlt_sources.common.source_adapters import (
 logger = structlog.get_logger(__name__)
 
 
-@dlt.source(name="ie__crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
+@dlt.source(name="ie_curriculum_crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def _crawl_source(
     source_name: str,
     base_url: str,
@@ -91,7 +91,7 @@ def _crawl_source(
     if not samples_dir.exists():
         samples_dir = Path(__file__).parent.parent.parent.parent.parent.parent / "stedding" / "ingest_queue"
         if not samples_dir.exists():
-            samples_dir = Path(os.environ.get("CIANFHOGHLAIM_ROOT", os.path.expanduser("~/dev/cianfhoghlaim"))) / "stedding" / "ingest_queue"
+            samples_dir = Path(os.environ.get("CIANFHOGHLAIM_ROOT", str(Path.cwd()))) / "stedding" / "ingest_queue"
 
     parsed_url = urlparse(base_url)
     domain = parsed_url.netloc.replace("www.", "")
@@ -825,8 +825,10 @@ Extract the following metadata for EACH PDF URL:
 
 Respond ONLY with a valid JSON array of objects.
 """
+                        from cianfhoghlaim.model_registry import model_for
+
                         response = completion(
-                            model="gemini/gemini-1.5-flash",
+                            model=model_for("text_llm", "multimodal"),
                             messages=[{"role": "user", "content": prompt}],
                             response_format={"type": "json_object"}
                         )

@@ -26,7 +26,7 @@ except ImportError:
 logger = structlog.get_logger(__name__)
 
 
-from ._duchas_images_helpers import (
+from ._duchas_corpus_helpers import (
     DUCHAS_BASE,
     _download_iiif_image,
     _fetch_page_transcription,

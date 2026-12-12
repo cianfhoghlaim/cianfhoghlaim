@@ -370,7 +370,7 @@ def msc_ai_source(
     )
 
 
-@dlt.source(name="ie_computer_science", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
+@dlt.source(name="ie_uog_exam_papers", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def computer_science_source(
     years: list[int] | None = None,
     modules: list[str] | None = None,

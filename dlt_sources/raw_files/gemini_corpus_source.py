@@ -128,6 +128,12 @@ def _classify_pdf(pdf_path: Path) -> tuple[str, str, str]:
     return corpus, category, jurisdiction
 
 
+def _default_model_key() -> str:
+    from cianfhoghlaim.model_registry import model_for
+
+    return model_for("ocr_vision", "primary")
+
+
 def _row(pdf_path: Path, corpus: str) -> dict[str, Any]:
     """Build the DuckLake row for one PDF ingestion."""
     file_hash = ""
@@ -151,8 +157,8 @@ def _row(pdf_path: Path, corpus: str) -> dict[str, Any]:
         "jurisdiction": jurisdiction,
         # The BAML function that will be called downstream
         "baml_function": CORPUS_BAML_FUNCTIONS.get(corpus, "ExtractGenericTopicProfile"),
-        # Use qwen3-vl-8b (the v4 workhorse for text-heavy PDFs)
-        "model_key": "qwen3-vl-8b",
+        # Resolve OCR/VLM model via canonical MODEL_REGISTRY
+        "model_key": _default_model_key(),
         # Slug from filename for cross-corpus queries
         "slug": re.sub(r"[^a-z0-9_]+", "_", pdf_path.stem.lower())[:64],
     }

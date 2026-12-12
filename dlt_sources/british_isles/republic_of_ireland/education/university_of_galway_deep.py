@@ -1,4 +1,3 @@
-import dlt
 """
 University of Galway — DLT source (the case-study wrapper).
 
@@ -17,26 +16,14 @@ Reference: openspec/changes/university-of-galway-deep-extraction/
 """
 from __future__ import annotations
 
-import dlt_sources
+import dlt
 
-# The bare `dlt_sources` import is the convention used by the
-# existing `_cianfhoghlaim_dlt_sources` builder; the actual module
-# lives at `cianfhoghlaim.pipelines.ingest._cianfhoghlaim_dlt_sources`.
-# We try both names so this works in CI (where `dlt_sources` is the
-# editable install) and in the monorepo (where the long path is
-# the canonical import).
 from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
 
-try:
-    from ._university_deep_factory import (
-        UniversityDeepExtractionConfig,
-        create_university_deep_extraction_source,
-    )
-except ImportError:
-    from dlt_sources._university_deep_factory import (  # type: ignore[no-redef]
-        UniversityDeepExtractionConfig,
-        create_university_deep_extraction_source,
-    )
+from ._university_deep_factory import (
+    UniversityDeepExtractionConfig,
+    create_university_deep_extraction_source,
+)
 
 # Canonical University of Galway configuration.
 # Mirror the config in the `sources.yaml` entry `ie.university.galway`
@@ -103,6 +90,6 @@ def get_uog_source_name() -> str:
 __all__ = [
     "UOG_CONFIG",
     "UOG_SOURCE_NAME",
-    "university_of_galway_deep_source",
     "get_uog_source_name",
+    "university_of_galway_deep_source",
 ]

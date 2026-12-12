@@ -16,12 +16,12 @@ from pathlib import Path
 def _load_dlt_source_classifier():
     """Lazily import `_classify_file` from the parallel-subagent DLT source.
 
-    Loads via the ``dlt_sources.filesystem.uog_personal_archive`` package
+    Loads via the ``dlt_sources.raw_files.uog_personal_archive`` package
     path so relative imports inside the module (e.g. ``from ._scanner
     import ...``) resolve correctly.
     """
     try:
-        from dlt_sources.filesystem.uog_personal_archive import (
+        from dlt_sources.raw_files.uog_personal_archive import (
             _classify_file,
         )
 

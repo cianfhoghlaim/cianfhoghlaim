@@ -444,7 +444,7 @@ def _scrape_book_audio(
 def edcolearning_source(
     subjects: list[str] | None = None,
     level: str = "leaving_certificate",
-    use_1password: bool = True,
+    use_1password: bool = False,
 ) -> Iterator[DltResource]:
     """
     DLT source for EdcoLearning.ie exam audio resources.
@@ -491,17 +491,15 @@ def edcolearning_source(
         level=exam_level.value,
     )
 
-    # Load credentials
+    # Load credentials from environment (Infisical-injected env vars).
+    # Never shell out to the deprecated 1Password `op` CLI during Dagster load.
     try:
-        if use_1password:
-            credentials = EdcoCredentials.from_1password()
-        else:
-            credentials = EdcoCredentials.from_env()
+        credentials = EdcoCredentials.from_env()
     except ValueError as e:
         _cred_err = str(e)
-        logger.error("edcolearning_credentials_error", error=_cred_err)
+        logger.debug("edcolearning_credentials_not_configured", error=_cred_err)
 
-        @dlt.resource(name="audio_files", write_disposition="merge", primary_key=["audio_id"])
+        @dlt.resource(name="audio_files_no_credentials", write_disposition="merge", primary_key=["audio_id"])
         def no_credentials():
             yield {
                 "audio_id": "error_no_credentials",
@@ -520,7 +518,7 @@ def edcolearning_source(
         _auth_err = str(e)
         logger.error("edcolearning_auth_error", error=_auth_err)
 
-        @dlt.resource(name="audio_files", write_disposition="merge", primary_key=["audio_id"])
+        @dlt.resource(name="audio_files_auth_failed", write_disposition="merge", primary_key=["audio_id"])
         def auth_failed():
             yield {
                 "audio_id": "error_auth_failed",
@@ -631,7 +629,7 @@ def edcolearning_source(
 
 
 @dlt.source(name="ie_irish_lc_audio", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def irish_lc_audio_source(use_1password: bool = True):
+def irish_lc_audio_source(use_1password: bool = False):
     """DLT source for Irish Leaving Certificate exam audio only."""
     return edcolearning_source(
         subjects=["irish"],
@@ -641,7 +639,7 @@ def irish_lc_audio_source(use_1password: bool = True):
 
 
 @dlt.source(name="ie_languages_lc_audio", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def languages_lc_audio_source(use_1password: bool = True):
+def languages_lc_audio_source(use_1password: bool = False):
     """DLT source for all language subjects (Irish, French, German, Spanish)."""
     return edcolearning_source(
         subjects=["irish", "french", "german", "spanish"],
@@ -651,7 +649,7 @@ def languages_lc_audio_source(use_1password: bool = True):
 
 
 @dlt.source(name="ie_french_lc_audio", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def french_lc_audio_source(use_1password: bool = True):
+def french_lc_audio_source(use_1password: bool = False):
     """DLT source for French Leaving Certificate exam audio only."""
     return edcolearning_source(
         subjects=["french"],
@@ -661,7 +659,7 @@ def french_lc_audio_source(use_1password: bool = True):
 
 
 @dlt.source(name="ie_german_lc_audio", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def german_lc_audio_source(use_1password: bool = True):
+def german_lc_audio_source(use_1password: bool = False):
     """DLT source for German Leaving Certificate exam audio only."""
     return edcolearning_source(
         subjects=["german"],
@@ -671,7 +669,7 @@ def german_lc_audio_source(use_1password: bool = True):
 
 
 @dlt.source(name="ie_spanish_lc_audio", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
-def spanish_lc_audio_source(use_1password: bool = True):
+def spanish_lc_audio_source(use_1password: bool = False):
     """DLT source for Spanish Leaving Certificate exam audio only."""
     return edcolearning_source(
         subjects=["spanish"],

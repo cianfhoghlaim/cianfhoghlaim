@@ -36,6 +36,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from cianfhoghlaim.model_registry import model_for
+
 logger = logging.getLogger(__name__)
 
 
@@ -44,25 +46,25 @@ ENSEMBLE_PATHS = [
     {
         "path": "Path 1",
         "backend": "Docling-serve → BAML",
-        "model_registry_key": "minimax-m3",
+        "model_registry_key": model_for("text_llm", "multimodal"),
         "baml_function": "ExtractCurriculumSyllabus",
     },
     {
         "path": "Path 2",
         "backend": "Docling-serve → Unstract",
-        "model_registry_key": "minimax-m3",
+        "model_registry_key": model_for("text_llm", "multimodal"),
         "baml_function": "ExtractMarkingScheme",
     },
     {
         "path": "Path 3",
-        "backend": "qwen3-vl-8b",
-        "model_registry_key": "local/vision/qwen3-vl-8b",
+        "backend": model_for("ocr_vision", "primary"),
+        "model_registry_key": model_for("ocr_vision", "primary"),
         "baml_function": "ExtractSyllabusDiagram",
     },
     {
         "path": "Path 4",
-        "backend": "gemma-4-26B-A4B",
-        "model_registry_key": "local/vision/gemma-4-26B-A4B",
+        "backend": model_for("ocr_vision", "default"),
+        "model_registry_key": model_for("ocr_vision", "default"),
         "baml_function": "ExtractExamPaperLayout",
     },
 ]
@@ -136,24 +138,26 @@ def _stub_path_2(pdf_path: Path) -> dict[str, Any]:
 
 
 def _stub_path_3(pdf_path: Path) -> dict[str, Any]:
-    """Path 3: qwen3-vl-8b page-level image → JSON."""
+    """Path 3: primary OCR/VLM page-level image → JSON."""
+    vlm_key = model_for("ocr_vision", "primary")
     return {
         "stub": True,
-        "backend": "qwen3-vl-8b",
+        "backend": vlm_key,
         "output_type": "JSON",
         "source_pdf": str(pdf_path),
-        "model_registry_key": "local/vision/qwen3-vl-8b",
+        "model_registry_key": vlm_key,
     }
 
 
 def _stub_path_4(pdf_path: Path) -> dict[str, Any]:
-    """Path 4: gemma-4-26B-A4B page-level image → JSON."""
+    """Path 4: default OCR/VLM page-level image → JSON."""
+    vlm_key = model_for("ocr_vision", "default")
     return {
         "stub": True,
-        "backend": "gemma-4-26B-A4B",
+        "backend": vlm_key,
         "output_type": "JSON",
         "source_pdf": str(pdf_path),
-        "model_registry_key": "local/vision/gemma-4-26B-A4B",
+        "model_registry_key": vlm_key,
     }
 
 

@@ -15,9 +15,10 @@ from typing import Any
 
 import dlt
 import structlog
+from cianfhoghlaim.model_registry import model_for
 from dlt.sources import DltResource
 
-from ._helpers import get_http_client
+from dlt_sources.lexicographic._helpers import get_http_client
 
 logger = structlog.get_logger(__name__)
 
@@ -80,7 +81,7 @@ def lcga_exam_papers_source(
                 "language": paper["language"],
                 "text": "[OCR pending via Unsloth Studio Qwen3-VL-8B]",
                 "confidence": 0.0,
-                "ocr_engine": "unsloth/qwen3-vl-8b-instruct",
+                "ocr_engine": model_for("ocr_vision", "primary"),
             }
 
     return papers(), transcripts()

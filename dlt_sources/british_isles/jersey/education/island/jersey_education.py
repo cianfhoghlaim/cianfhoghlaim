@@ -35,7 +35,7 @@ CANONICAL_URL = "https://www.gov.je/Pages/default.aspx"
 
 
 @dlt.resource(
-    name="jersey_education",
+    name="jersey_island_education",
     write_disposition="merge",
     primary_key=["url", "language"],
     columns={
@@ -75,7 +75,7 @@ def jersey_education(language=None):
             }
 
 
-@dlt.source(name="jersey_education")
+@dlt.source(name="jersey_island_education")
 def jersey_education_source(language=None):
     """DLT source for the Government of Jersey ingestion."""
     return jersey_education(language=language)

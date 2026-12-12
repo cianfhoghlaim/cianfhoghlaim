@@ -27,7 +27,7 @@ back to the Wayback Machine on stealth failure. See the
 operational probe."""
 
 
-@dlt.source(name="im__crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
+@dlt.source(name="im_health_social_care_crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def _crawl_source(*args, **kwargs):
     # The legacy _crawl_source took (source_name, base_url, ...) — source_name
     # was used only for logging in the legacy helper. The new crawl_site

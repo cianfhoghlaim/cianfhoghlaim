@@ -13,9 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
-
-from ..constants.education_sources import EDUCATION_SITES
+from dlt_sources.constants.education_sources import EDUCATION_SITES
 
 
 def _load_ncca_json(file_path: Path) -> Iterator[dict[str, Any]]:

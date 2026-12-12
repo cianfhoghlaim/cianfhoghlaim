@@ -29,5 +29,7 @@ Reference:
 """
 from __future__ import annotations
 
+from dlt_sources.lexicographic import universal_dependencies
+
 # Re-export the canonical source module for convenience.
 __all__ = ["universal_dependencies"]

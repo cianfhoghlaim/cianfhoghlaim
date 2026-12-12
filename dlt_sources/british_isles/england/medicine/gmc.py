@@ -26,7 +26,7 @@ via the new :mod:`cianfhoghlaim.dlt_sources.common.endpoint_recovery`
 helper — see the ``endpoint_recovery_sink`` L2 asset for the
 operational probe that detects regressions."""
 
-@dlt.source(name="eng__crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
+@dlt.source(name="eng_gmc_crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def _crawl_source(*args, **kwargs):
     # The legacy _crawl_source took (source_name, base_url, ...) — source_name
     # was used only for logging in the legacy helper. The new crawl_site

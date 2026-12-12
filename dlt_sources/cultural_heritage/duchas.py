@@ -45,7 +45,7 @@ def _get_duchas_factory():
     return duchas_client()
 
 
-@dlt.source(name="duchas_folklore")
+@dlt.source(name="cultural_heritage_duchas_folklore")
 def duchas_source(
     collection: str = "cbes",
     max_pages: int = 100,

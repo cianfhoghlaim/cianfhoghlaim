@@ -127,7 +127,7 @@ LOGAINM_COUNTIES = {
 }
 
 
-@dlt.source(name="logainm_placenames")
+@dlt.source(name="cultural_heritage_logainm_placenames")
 def logainm_source(
     query: str | None = None,
     county: str | None = None,
@@ -260,7 +260,7 @@ def logainm_source(
     yield categories_resource
 
 
-@dlt.source(name="tearma_terminology")
+@dlt.source(name="cultural_heritage_tearma_terminology")
 def tearma_source(
     domain: str | None = None,
     max_terms: int = 500,
@@ -384,7 +384,7 @@ def tearma_source(
     yield domains_resource
 
 
-@dlt.source(name="ainm_biographies")
+@dlt.source(name="cultural_heritage_ainm_biographies")
 def ainm_source(
     profession: str | None = None,
     max_entries: int = 200,
@@ -519,7 +519,7 @@ def ainm_source(
     yield professions_resource
 
 
-@dlt.source(name="gaois_combined")
+@dlt.source(name="cultural_heritage_gaois_combined")
 def gaois_combined_source(
     logainm_county: str | None = None,
     max_placenames: int = 500,

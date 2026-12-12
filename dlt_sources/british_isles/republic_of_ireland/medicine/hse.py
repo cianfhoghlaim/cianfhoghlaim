@@ -27,7 +27,7 @@ SENSITIVITY = "pii"
 SOURCE_KEY = "hse"
 _SOURCE_POLICY = get_policy(SOURCE_KEY)
 
-@dlt.source(name="ie__crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
+@dlt.source(name="ie_hse_crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def _crawl_source(*args, **kwargs):
     # The legacy _crawl_source took (source_name, base_url, ...) — source_name
     # was used only for logging in the legacy helper. The new crawl_site

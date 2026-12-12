@@ -35,7 +35,7 @@ CANONICAL_URL = "https://www.gov.gg/education"
 
 
 @dlt.resource(
-    name="guernsey_education",
+    name="guernsey_island_education",
     write_disposition="merge",
     primary_key=["url", "language"],
     columns={
@@ -75,7 +75,7 @@ def guernsey_education(language=None):
             }
 
 
-@dlt.source(name="guernsey_education")
+@dlt.source(name="guernsey_island_education")
 def guernsey_education_source(language=None):
     """DLT source for the Government of Guernsey ingestion."""
     return guernsey_education(language=language)

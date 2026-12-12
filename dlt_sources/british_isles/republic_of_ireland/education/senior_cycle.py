@@ -4,30 +4,36 @@ the lazy_extract_exam_paper resource that fires baml.LazyExtractExamPaper
 on-demand from the SPA.
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 from pathlib import Path
 
-import dlt_sources
+import dlt
 
-# Reuse the existing senior_cycle_subjects resource from the existing
-# ireland/senior_cycle.py if present. Otherwise define a minimal stub.
-try:
-    from .senior_cycle_existing import senior_cycle_subjects  # type: ignore
-except ImportError:
-    @dlt.resource(name="senior_cycle_subjects", write_disposition="merge", primary_key=["slug", "year"])
-    def senior_cycle_subjects():
-        """Stub: real subjects come from subjects/lc_subjects.json + baml.ExtractSubjectRubric."""
-        for slug in ["mathematics", "irish", "english", "biology", "french", "history", "business",
-                     "construction_studies", "german", "chemistry", "physics", "applied_mathematics"]:
-            yield {
-                "slug": slug,
-                "subject_code": slug.upper()[:2],
-                "year": 2025,
-                "source": "subjects/lc_subjects.json",
-            }
+
+@dlt.resource(name="senior_cycle_subjects", write_disposition="merge", primary_key=["slug", "year"])
+def senior_cycle_subjects():
+    """Core Senior Cycle subjects from subjects/lc_subjects.json + baml.ExtractSubjectRubric."""
+    for slug in [
+        "mathematics",
+        "irish",
+        "english",
+        "biology",
+        "french",
+        "history",
+        "business",
+        "construction_studies",
+        "german",
+        "chemistry",
+        "physics",
+        "applied_mathematics",
+    ]:
+        yield {
+            "slug": slug,
+            "subject_code": slug.upper()[:2],
+            "year": 2025,
+            "source": "subjects/lc_subjects.json",
+        }
 
 
 @dlt.resource(name="lazy_extract_exam_paper", write_disposition="merge", primary_key=["subject", "year", "level", "paper_number"])

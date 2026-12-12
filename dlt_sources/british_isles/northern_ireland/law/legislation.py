@@ -5,11 +5,10 @@ Source: `https://www.legislation.gov.uk/nisi` and `/nid`.
 Phase 7 of the openspec change.
 """
 from __future__ import annotations
+
 import dlt
 
-
-import dlt_sources
-from dlt_sources.law._legislation_helper import _crawl_legislation
+from ..._legislation_helper import _crawl_legislation
 
 
 @dlt.source(name="ni_legislation")

@@ -66,7 +66,7 @@ GARAGE_PDF_PREFIX = "leaving_cert"
 _CIANFHOGHLAIM_ROOT = Path(
     os.environ.get(
         "CIANFHOGHLAIM_ROOT",
-        os.path.expanduser("~/dev/cianfhoghlaim"),
+        str(Path.cwd()),
     )
 )
 _LOCAL_PDF_CACHE = (

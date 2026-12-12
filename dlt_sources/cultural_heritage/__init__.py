@@ -41,6 +41,4 @@ __all__ = [
     "duchas_corpus",
     "heritage",
     "hidden_heritages",
-    "local_documents_by_subject",
-    "local_education_documents",
 ]

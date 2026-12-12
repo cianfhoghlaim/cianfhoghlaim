@@ -17,7 +17,7 @@ import dlt
 import structlog
 from dlt.sources import DltResource
 
-from ._helpers import get_http_client
+from dlt_sources.lexicographic._helpers import get_http_client
 
 logger = structlog.get_logger(__name__)
 

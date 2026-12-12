@@ -34,12 +34,13 @@ from pathlib import Path
 from typing import Any
 
 import structlog
+from cianfhoghlaim.model_registry import model_for
 
 logger = structlog.get_logger(__name__)
 
 
 # --------------------------------------------------------------------------- #
-# Model registry — mirrors `machine_learning/ocr/vlm_finetune_comparison.py`
+# Model registry — resolved via `cianfhoghlaim.model_registry.model_for`
 # --------------------------------------------------------------------------- #
 
 # Each entry is `(model_id, vram_gb, description)`. We keep this list
@@ -47,26 +48,24 @@ logger = structlog.get_logger(__name__)
 # not a leaderboard.
 UOG_VLM_MODEL_REGISTRY: tuple[tuple[str, float, str], ...] = (
     (
-        "glm-4.6v-flash",
-        6.0,
-        "Lightweight, 128k context, function-calling capable. "
-        "Primary extraction backend.",
+        model_for("ocr_vision", "primary"),
+        16.0,
+        "Primary multimodal extraction backend (resolved via MODEL_REGISTRY).",
     ),
     (
-        "qwen3-vl-7b",
-        8.0,
-        "Strong OCR + document understanding. 32k context. "
-        "First fallback.",
+        model_for("ocr_vision", "default"),
+        12.0,
+        "Strong OCR + document understanding. First fallback.",
     ),
     (
-        "olmocr-2-7b",
+        model_for("ocr_vision", "specialist"),
         4.0,
         "Specialist OCR VLM. Best on math/equation extraction.",
     ),
     (
-        "gemma-3-9b-it",
-        9.0,
-        "Mobile-friendly, fast, lower ceiling for tables.",
+        model_for("ocr_vision", "lightweight"),
+        4.0,
+        "Lightweight edge VLM for fast screening.",
     ),
 )
 
@@ -80,7 +79,7 @@ UOG_VLM_MODEL_REGISTRY: tuple[tuple[str, float, str], ...] = (
 class UoGExamVLMConfig:
     """How to run a VLM against an exam paper PDF."""
 
-    model: str = "glm-4.6v-flash"
+    model: str = model_for("ocr_vision", "primary")
     dpi: int = 200
     max_pages: int = 30  # most papers are < 8 pages; 30 is the cap
     timeout_seconds: float = 60.0
@@ -91,7 +90,7 @@ class UoGExamVLMConfig:
     @classmethod
     def from_env(cls) -> UoGExamVLMConfig:
         return cls(
-            model=os.environ.get("UOG_VLM_MODEL", "glm-4.6v-flash"),
+            model=os.environ.get("UOG_VLM_MODEL", model_for("ocr_vision", "primary")),
             dpi=int(os.environ.get("UOG_VLM_DPI", "200")),
             max_pages=int(os.environ.get("UOG_VLM_MAX_PAGES", "30")),
             mlflow_experiment=os.environ.get(

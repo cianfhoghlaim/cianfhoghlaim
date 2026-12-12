@@ -1,6 +1,6 @@
 """Transferable personal-archive DLT factory.
 
-Wraps `dlt_sources.filesystem.uog_personal_archive.uog_personal_archive_source`
+Wraps `dlt_sources.raw_files.uog_personal_archive.uog_personal_archive_source`
 in a parameterised factory that runs against **any** student's
 `leabharlann/<university>/` directory.
 
@@ -50,7 +50,7 @@ class UniversityPersonalArchiveConfig(BaseModel):
     (any future university) can pass a config like:
 
         UniversityPersonalArchiveConfig(
-            personal_archive_path=Path("/home/alice/leabharlann/ucd"),
+            personal_archive_path=Path(os.environ.get("UNIVERSITY_PERSONAL_ARCHIVE_PATH", "leabharlann/ucd")),
             registry_url="https://www.ucd.ie",
             university_name="University College Dublin",
             institution_id="ie-ucd",
@@ -143,16 +143,11 @@ def personal_archive_source(
         from dlt_sources.raw_files.uog_personal_archive import (
             uog_personal_archive_source as _underlying,
         )
-    except ImportError:
-        try:
-            from dlt_sources.filesystem.uog_personal_archive import (
-                uog_personal_archive_source as _underlying,
-            )
-        except ImportError as exc:  # pragma: no cover — defensive
-            raise ImportError(
-                "dlt_sources.raw_files.uog_personal_archive is not importable; "
-                "the personal-archive pipeline cannot start."
-            ) from exc
+    except ImportError as exc:  # pragma: no cover — defensive
+        raise ImportError(
+            "dlt_sources.raw_files.uog_personal_archive is not importable; "
+            "the personal-archive pipeline cannot start."
+        ) from exc
 
     logger.info(
         "personal_archive_source_build",

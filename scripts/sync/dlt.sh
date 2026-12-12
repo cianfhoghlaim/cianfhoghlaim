@@ -13,15 +13,21 @@ REPORT="stedding/sync-reports/dlt-$(date +%Y-%m-%d).md"
   total_files=0
   total_sources=0
   total_resources=0
-  for subdir in american_nations api_sources apple_photos british_isles common commonwealth european_nations european_union filesystem jobs language official_media portfolio; do
+  subdir_count=0
+  for dirpath in dlt_sources/*/; do
+    subdir=$(basename "$dirpath")
+    case "$subdir" in
+      __pycache__|.migrations) continue ;;
+    esac
     if [ -d "dlt_sources/$subdir" ]; then
       files=$(find "dlt_sources/$subdir" -name "*.py" -type f 2>/dev/null | wc -l | tr -d ' ')
-      sources=$(grep -rln '@dlt\.source' "dlt_sources/$subdir" 2>/dev/null | wc -l | tr -d ' ')
-      resources=$(grep -rln '@dlt\.resource' "dlt_sources/$subdir" 2>/dev/null | wc -l | tr -d ' ')
+      sources=$(grep -rh '@dlt\.source' "dlt_sources/$subdir" --include='*.py' 2>/dev/null | wc -l | tr -d ' ')
+      resources=$(grep -rh '@dlt\.resource' "dlt_sources/$subdir" --include='*.py' 2>/dev/null | wc -l | tr -d ' ')
       printf "| %-22s | %s .py | %s sources | %s resources |\n" "$subdir" "$files" "$sources" "$resources"
       total_files=$((total_files + files))
       total_sources=$((total_sources + sources))
       total_resources=$((total_resources + resources))
+      subdir_count=$((subdir_count + 1))
     fi
   done
   echo ""
@@ -32,7 +38,7 @@ REPORT="stedding/sync-reports/dlt-$(date +%Y-%m-%d).md"
   echo "- Total @dlt.resource: $total_resources"
   echo ""
   if [ "$total_files" -gt 0 ]; then
-    echo "OK: $total_files .py files registered across 13 jurisdiction subdirs"
+    echo "OK: $total_files .py files registered across $subdir_count subdirs"
   else
     echo "FAIL: 0 .py files detected (suspicious)"
   fi
