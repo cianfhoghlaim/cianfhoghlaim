@@ -138,3 +138,6 @@ def _capture_with_mgba_cli(
     )
     # The CLI path cannot emit frames directly; see the warning above.
     return []
+
+
+__all__ = ["gba_capture", "gba_doctor"]

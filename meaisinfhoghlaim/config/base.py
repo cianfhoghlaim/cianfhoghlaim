@@ -181,7 +181,7 @@ if _PYDANTIC_V2:
         # cannot read the env at class-definition time.
 
         embedding_model: str = Field(
-            default_factory=lambda: os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3"),
+            default_factory=lambda: os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2"),
             description="Default embedding model (env: CIANFHOGHLAIM_EMBED_MODEL)",
         )
 
@@ -377,7 +377,7 @@ else:
         # cannot read the env at class-definition time.
 
         embedding_model: str = Field(
-            default_factory=lambda: os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3"),
+            default_factory=lambda: os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2"),
             description="Default embedding model (env: CIANFHOGHLAIM_EMBED_MODEL)",
         )
 

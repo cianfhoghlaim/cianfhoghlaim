@@ -364,9 +364,9 @@ class EnsembledExtractor:
             logger.warning("docling_text_extraction_failed", error=str(e))
             _docling_text = pdf_path.read_bytes().decode("utf-8", errors="ignore")[:200_000]
 
-        # Real BAML call (per 2026-08-13-ocr-vision-activation-completion-v1)
+        # Real BAML call (per 2026-08-13-ocr-vision-activation-completion-v1 / baml-py 0.226.3)
         try:
-            from baml_client.baml_client import sync_client as _baml_sync  # type: ignore[import-not-found]
+            from baml_client.sync_client import b as _baml_b  # type: ignore[import-not-found]
         except ImportError:
             logger.warning(
                 "baml_client_not_available",
@@ -376,11 +376,10 @@ class EnsembledExtractor:
             return f"[BAML_PATH] baml_client not available for {baml_function}"
 
         try:
-            # Invoke the BAML function dynamically via the sync client.
-            # The BAML-generated `b.Extract<Function>` accessor pattern
-            # wraps each function as a callable. We call it with the
-            # docling text as the source input.
-            baml_fn = getattr(_baml_sync.b, baml_function, None)
+            # Invoke the BAML function dynamically via the sync client `b`.
+            # The BAML-generated `b.<Function>` accessor wraps each function
+            # directly as a callable accepting optional `baml_options`.
+            baml_fn = getattr(_baml_b, baml_function, None)
             if baml_fn is None:
                 return f"[BAML_PATH] unknown_function: {baml_function}"
             # Wire BAML Collector API for observability (added by
@@ -398,14 +397,13 @@ class EnsembledExtractor:
                 collector = _BamlCollector(name=f"biep_ocr_{baml_function}")
             except ImportError:
                 logger.debug("baml_py_collector_unavailable", baml_function=baml_function)
-            # The BAML sync client is a context manager; the call
-            # returns a typed Pydantic model (or list of models) which
-            # we JSON-serialise as the path output.
-            with _baml_sync() as client:
-                baml_kwargs = {"text": _docling_text, "source_pdf": str(pdf_path)}
-                if collector is not None:
-                    baml_kwargs["baml_options"] = {"collector": collector}
-                result = client.call(baml_fn, **baml_kwargs)
+            baml_kwargs: dict[str, Any] = {
+                "text": _docling_text,
+                "source_pdf": str(pdf_path),
+            }
+            if collector is not None:
+                baml_kwargs["baml_options"] = {"collector": collector}
+            result = baml_fn(**baml_kwargs)
             json_response = json.dumps(
                 result.model_dump() if hasattr(result, "model_dump") else result,
                 default=str,

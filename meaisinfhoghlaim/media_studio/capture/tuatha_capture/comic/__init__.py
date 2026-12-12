@@ -121,4 +121,7 @@ def _dominant_palette(png_path: pathlib.Path, *, k: int = 6) -> list[str]:
     kmeans.fit(arr)
     centers = kmeans.cluster_centers_.astype(int)
     centers.sort(axis=0)
-    return [f"#{r:02x}{g:02x}{b:02x}" for r, g, in centers.tolist() for b in [centers[0, 2]]]
+    return [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in centers.tolist()]
+
+
+__all__ = ["comic_doctor", "comic_ingest"]

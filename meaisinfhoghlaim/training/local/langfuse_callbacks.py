@@ -81,6 +81,10 @@ class TrainingCostEstimate:
 
 # Cost estimates per 1K tokens (approximate)
 MODEL_COSTS = {
+    "gemini-4-carbon-aistudio": {"input": 0.00125, "output": 0.005},
+    "gemini-4-neon-aistudio": {"input": 0.00015, "output": 0.0006},
+    "gemini-4-hydrogen-aistudio": {"input": 0.000075, "output": 0.0003},
+    "gemini-3.5-flash-aistudio": {"input": 0.00015, "output": 0.0006},
     "gemini-2.0-flash": {"input": 0.0001, "output": 0.0004},
     "gemini-2.5-flash": {"input": 0.00015, "output": 0.0006},
     "gemini-2.5-pro": {"input": 0.00125, "output": 0.005},
@@ -327,7 +331,7 @@ class LangfuseGenerationCallback(TrainerCallback):
 
     def __init__(
         self,
-        model_name: str = "gemini-2.0-flash",
+        model_name: str = "gemini-4-neon-aistudio",
         session_id: str | None = None,
     ):
         self.model_name = model_name

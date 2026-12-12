@@ -156,9 +156,11 @@ class LineResult:
 class ScannerConfig:
     """Configuration for the document scanner."""
 
-    # Model selection
-    default_model: str = "glm-4.6v-flash"
-    fallback_models: list[str] = field(default_factory=lambda: ["qwen3-vl-7b", "olmocr-2-7b"])
+    # Model selection (canonical MODEL_REGISTRY keys)
+    default_model: str = "gemma-4-26b-a4b-vision"
+    fallback_models: list[str] = field(
+        default_factory=lambda: ["gemma-4-e4b-vision", "olmocr-2-7b-1025"]
+    )
 
     # Processing settings
     max_pages: int = 100
@@ -202,7 +204,10 @@ class IrishDocumentScanner:
         """Initialize scanner components."""
         # Line segmenter
         try:
-            from ..ocr.line_segmentation import LineSegmenter, SegmentationConfig
+            from meaisinfhoghlaim.datasets.line_segmentation import (
+                LineSegmenter,
+                SegmentationConfig,
+            )
             self.segmenter = LineSegmenter(SegmentationConfig(
                 target_height=64,
                 max_width=self.config.image_size * 2,
@@ -211,22 +216,15 @@ class IrishDocumentScanner:
             self.segmenter = None
             logger.warning("Line segmenter not available")
 
-        # VLM models (v4: import from the v4 home `cianfhoghlaim.ocr.models`)
+        # VLM models (canonical meaisinfhoghlaim.models registry)
         self.models = {}
         try:
-            from cianfhoghlaim.ocr.models import VLM_MODELS as _VLM_MODELS
+            from meaisinfhoghlaim.models import VLM_MODELS as _VLM_MODELS
             for model_name in [self.config.default_model, *self.config.fallback_models]:
                 if model_name in _VLM_MODELS:
                     self.models[model_name] = _VLM_MODELS[model_name]
         except ImportError:
-            # Legacy fallback (the deprecated _meaisinfhoghlaim_src location)
-            try:
-                from ..ocr.vlm_finetune_comparison import VLM_MODELS
-                for model_name in [self.config.default_model, *self.config.fallback_models]:
-                    if model_name in VLM_MODELS:
-                        self.models[model_name] = VLM_MODELS[model_name]
-            except ImportError:
-                logger.warning("VLM models not available")
+            logger.warning("VLM models not available")
 
         # Document counter
         self._doc_counter = 0
@@ -435,12 +433,12 @@ class IrishDocumentScanner:
             if language == Language.IRISH:
                 prompt += " Preserve all fadas (á, é, í, ó, ú) accurately."
 
-            # Use configured model
+            # Use configured model (resolve via MODEL_REGISTRY when possible)
             model = self.config.default_model
             litellm_model = {
-                "glm-4.6v-flash": "glm-4v",
-                "qwen3-vl-7b": "qwen/qwen-vl-plus",
-                "olmocr-2-7b": "ollama/olmocr",
+                "gemma-4-26b-a4b-vision": "local/ocr/gemma-4-26B-A4B-vision",
+                "gemma-4-e4b-vision": "local/vision/gemma-4-e4b-vision",
+                "olmocr-2-7b-1025": "local/vision/olmocr-2-7b-1025",
             }.get(model, model)
 
             response = completion(
@@ -666,9 +664,12 @@ class IrishDocumentScanner:
         exports = {}
 
         try:
-            from ..ocr.vlm_finetune_comparison import MOBILE_TARGETS
-
-            target = MOBILE_TARGETS.get(device_target, MOBILE_TARGETS["pixel_8_pro"])
+            mobile_targets = {
+                "pixel_8_pro": {"framework": "litert", "quantization": "int4"},
+                "iphone_16_pro": {"framework": "mlx", "quantization": "q4_k_m"},
+                "edge_cpu": {"framework": "gguf", "quantization": "q4_k_xl"},
+            }
+            target = mobile_targets.get(device_target, mobile_targets["pixel_8_pro"])
 
             framework = target["framework"]
             quantization = target["quantization"]
@@ -717,7 +718,7 @@ class IrishDocumentScanner:
 
 
 def create_scanner(
-    model: str = "glm-4.6v-flash",
+    model: str = "gemma-4-26b-a4b-vision",
     language: str = "ga",
     **kwargs,
 ) -> IrishDocumentScanner:

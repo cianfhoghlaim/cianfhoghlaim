@@ -112,7 +112,7 @@ class GaelicOCRMLflowCallback(TrainerCallback):
         """Lazy load Gaelic metrics calculator."""
         if self._metrics_calculator is None:
             try:
-                from ..ocr.gaelic_metrics import GaelicMetrics
+                from meaisinfhoghlaim.backends.gaelic_metrics import GaelicMetrics
 
                 self._metrics_calculator = GaelicMetrics()
             except ImportError:
@@ -669,7 +669,7 @@ class GaelicMetricsCallback(TrainerCallback):
         """Get metrics calculator."""
         if self._metrics_calculator is None:
             try:
-                from ..ocr.gaelic_metrics import GaelicMetrics
+                from meaisinfhoghlaim.backends.gaelic_metrics import GaelicMetrics
 
                 self._metrics_calculator = GaelicMetrics()
             except ImportError:

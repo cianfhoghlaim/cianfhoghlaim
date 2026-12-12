@@ -90,12 +90,14 @@ ModelProfile = Literal["ultra", "hackathon", "dev", "both"]
 GOOGLE_AI_ULTRA_MODELS: tuple[str, ...] = (
     "gemini-4-carbon-aistudio",
     "gemini-4-neon-aistudio",
+    "gemini-4-hydrogen-aistudio",
     "gemini-3.5-flash-aistudio",
     "gemini-3.5-flash-lite",
     "gemini-embedding-2-preview",
 )
 
 FALLBACK_CHAIN_TEXT_LLM: tuple[str, ...] = (
+    "gemini-4-neon-aistudio",
     "gemini-3.5-flash-aistudio",
     "gemini-3.5-flash",
     "gemma-4-26b-a4b",
@@ -103,6 +105,7 @@ FALLBACK_CHAIN_TEXT_LLM: tuple[str, ...] = (
 )
 
 FALLBACK_CHAIN_VISION_LLM: tuple[str, ...] = (
+    "gemini-4-neon-aistudio",
     "gemini-3.5-flash-aistudio",
     "gemini-3.5-flash",
     "gemma-4-26b-a4b",
@@ -352,8 +355,8 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
         "gemini-4-neon-aistudio": ModelRegistryEntry(
             key="gemini-4-neon-aistudio",
             family="text_llm",
-            role="multimodal",
-            display_name="Gemini 4 Neon (Google AI Ultra, Tier 1 Multimodal)",
+            role="default",
+            display_name="Gemini 4 Neon (Google AI Ultra, Tier 1 Default & Multimodal)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="google/gemini-3.5-flash",
@@ -363,10 +366,31 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             env_var="GEMINI_PRIMARY_MODEL",
             profile="both",
             notes=(
-                "Google AI Ultra Tier 1 native multimodal & agentic workhorse "
-                "(backed by GEMINI_PRIMARY_MODEL / gemini-3.5-flash)."
+                "Canonical Tier 1 default & native multimodal workhorse across "
+                "Cianfhoghlaim (backed by GEMINI_PRIMARY_MODEL). Resolves "
+                "text_llm roles: default, multimodal."
             ),
             capabilities=("chat", "vision", "multimodal", "function_calling", "json_mode", "long_context"),
+        ),
+        "gemini-4-hydrogen-aistudio": ModelRegistryEntry(
+            key="gemini-4-hydrogen-aistudio",
+            family="text_llm",
+            role="fast",
+            display_name="Gemini 4 Hydrogen (Google AI Ultra, Tier 1 Fast/Lite)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="google/gemini-3.5-flash-lite",
+            backend="aistudio",
+            available=True,
+            litellm_alias="gemini-4-hydrogen-aistudio",
+            env_var="GEMINI_FAST_MODEL",
+            profile="both",
+            notes=(
+                "Google AI Ultra Tier 1 high-throughput fast/lite model "
+                "(backed by GEMINI_FAST_MODEL). Used for parallel sweeps, "
+                "classification, and fast BAML extraction paths."
+            ),
+            capabilities=("chat", "function_calling", "json_mode"),
         ),
         "gemini-3.5-flash": ModelRegistryEntry(
             key="gemini-3.5-flash",
@@ -389,8 +413,8 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
         "gemini-3.5-flash-aistudio": ModelRegistryEntry(
             key="gemini-3.5-flash-aistudio",
             family="text_llm",
-            role="default",
-            display_name="Gemini 3.5 Flash (AI Studio, Tier 1 Primary)",
+            role="aistudio_fallback",
+            display_name="Gemini 3.5 Flash (AI Studio, Tier 1 Fallback)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="gemini-3.5-flash",
@@ -400,7 +424,7 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             env_var="GEMINI_API_KEY",
             profile="both",
             notes=(
-                "Canonical Tier 1 default across Cianfhoghlaim and all sruth/* flows. "
+                "Tier 1 AI Studio fallback behind gemini-4-neon-aistudio. "
                 "Falls back to Vertex AI (gemini-3.5-flash) then Local Unsloth Studio Gemma 4."
             ),
             capabilities=("chat", "function_calling", "json_mode", "long_context"),
@@ -408,8 +432,8 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
         "gemini-3.5-flash-lite": ModelRegistryEntry(
             key="gemini-3.5-flash-lite",
             family="text_llm",
-            role="fast",
-            display_name="Gemini 3.5 Flash Lite / Gemini 4 Flash-Lite (AI Studio, Tier 1 Fast)",
+            role="lite_fallback",
+            display_name="Gemini 3.5 Flash Lite (AI Studio, Tier 1 Fast Fallback)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="gemini-3.5-flash-lite",
@@ -419,8 +443,8 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             env_var="GEMINI_API_KEY",
             profile="both",
             notes=(
-                "Tier 1 fast/lite across all profiles. Lower cost / higher throughput "
-                "for high-volume BAML extraction sweeps and HITL fast paths."
+                "Tier 1 fast/lite fallback behind gemini-4-hydrogen-aistudio. "
+                "Lower cost / higher throughput for high-volume BAML extraction sweeps."
             ),
             capabilities=("chat", "json_mode"),
         ),
@@ -441,24 +465,6 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
                 "Compatibility tier for Agent Development Kit examples using gemini-2.5-flash."
             ),
             capabilities=("chat", "function_calling", "json_mode"),
-        ),
-        "gemini-embedding-2-preview": ModelRegistryEntry(
-            key="gemini-embedding-2-preview",
-            family="text_llm",
-            role="embedder_gemini",
-            display_name="Gemini Embedding 2 Preview (AI Studio, All Profiles)",
-            unsloth_id=None,
-            mlx_id=None,
-            upstream_id="gemini-embedding-2-preview",
-            backend="aistudio",
-            available=True,
-            litellm_alias="gemini/gemini-embedding-2-preview",
-            env_var="GEMINI_API_KEY",
-            profile="both",
-            notes=(
-                "Tier 1 Google AI Ultra embeddings across all profiles."
-            ),
-            capabilities=("embed",),
         ),
         # ── Tier 3 Gemma 4 (Unsloth Studio local Metal GPU primary) ──
         "gemma-4-26b-a4b": ModelRegistryEntry(
@@ -1156,6 +1162,24 @@ def _embedder_entries() -> dict[str, ModelRegistryEntry]:
                 "embedder. Served via unsloth-serve."
             ),
         ),
+        "gemini-embedding-2-preview": ModelRegistryEntry(
+            key="gemini-embedding-2-preview",
+            family="embedder",
+            role="embedder_gemini",
+            display_name="Gemini Embedding 2 Preview (AI Studio, All Profiles)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="gemini-embedding-2-preview",
+            backend="aistudio",
+            available=True,
+            litellm_alias="gemini/gemini-embedding-2-preview",
+            env_var="GEMINI_API_KEY",
+            profile="both",
+            notes=(
+                "Tier 1 Google AI Ultra hosted embeddings across all profiles."
+            ),
+            capabilities=("embed",),
+        ),
     }
 
 
@@ -1617,12 +1641,16 @@ class _ModelRegistry:
         return sorted(results, key=lambda e: (e.family, e.role, e.key))
 
     _CANONICAL_ROLE_ALIASES: dict[tuple[str, str], str] = {
+        ("text_llm", "default"): "gemini-4-neon-aistudio",
         ("text_llm", "strong"): "gemini-4-carbon-aistudio",
         ("text_llm", "reasoning"): "gemini-4-carbon-aistudio",
         ("text_llm", "long_context"): "gemini-4-carbon-aistudio",
         ("text_llm", "multimodal"): "gemini-4-neon-aistudio",
-        ("text_llm", "fast"): "gemini-3.5-flash-lite",
-        ("text_llm", "lite"): "gemini-3.5-flash-lite",
+        ("text_llm", "fast"): "gemini-4-hydrogen-aistudio",
+        ("text_llm", "lite"): "gemini-4-hydrogen-aistudio",
+        ("image_gen", "default"): "local/image/flux2-dev",
+        ("ocr_vision", "tier1_heavy"): "gemma-4-26b-a4b-vision",
+        ("ocr_vision", "diagram"): "molmo2-8b",
         ("ocr_vision", "gemma4_vision"): "gemma-4-26b-a4b-vision",
         ("ocr_vision", "qwen3_vl_default"): "gemma-4-26B-A4B",
     }

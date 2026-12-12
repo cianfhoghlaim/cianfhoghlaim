@@ -467,7 +467,7 @@ class IrishHTRDatasetGenerator:
             Number of samples generated
         """
         try:
-            from ..dlt_sources.celtic.duchas_images import duchas_images_source
+            from dlt_sources.cultural_heritage.duchas_images import duchas_images_source
         except ImportError:
             logger.error("Could not import duchas_images_source")
             return 0

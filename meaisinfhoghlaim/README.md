@@ -6,7 +6,7 @@
 
 - **Unified 3-tier model registry (`cianfhoghlaim.model_registry` / `meaisinfhoghlaim/models/model_registry.py`)**:
   All LLMs, VLMs, OCR engines, embedders, rerankers, image-gen, voice, and translation models resolve through `MODEL_REGISTRY` (99 entries across 7 families) rather than hardcoded strings. Under `MODEL_PROFILE=ultra`, text and vision routing follows the 3-tier chain:
-  1. **Tier 1 (Google AI Ultra / AI Studio)**: `gemini-4-carbon-aistudio` / `gemini-2.5-pro`, `gemini-4-neon-aistudio` / `gemini-3.5-flash`, `gemini-3.5-flash-lite`
+  1. **Tier 1 (Google AI Ultra / AI Studio)**: `gemini-4-carbon-aistudio` (`strong`), `gemini-4-neon-aistudio` (`default` / `multimodal`), `gemini-4-hydrogen-aistudio` (`fast`), `gemini-3.5-flash-aistudio` (`aistudio_fallback`), `gemini-3.5-flash-lite` (`lite_fallback`)
   2. **Tier 2 (Vertex AI Gemini)**: `gemini-3.5-flash` (`GOOGLE_CLOUD_PROJECT` + ADC)
   3. **Tier 3 (Local Unsloth Studio Gemma 4 on `:8888`)**: `gemma-4-26b-a4b` (`unsloth/gemma-4-26B-A4B-it-GGUF`) & `gemma-4-e4b` (`unsloth/gemma-4-E4B-it-GGUF`)
 - **Domain-transferable `DocumentSource` (`meaisinfhoghlaim/document_factory/base.py`)**:
@@ -42,7 +42,8 @@ meaisinfhoghlaim/
 ├── document_factory/   # DocumentSource, PdfFactory (docling, marker, unstructured, deepseekocr, pymupdf4llm)
 ├── evaluation/         # OCR comparison harness + RAGAS biep_extraction_consensus
 ├── federated/          # Federated Irish OCR smoke
-├── models/             # model_registry.py (unified 99-entry MODEL_REGISTRY) + registry.py (VISION_MODELS/CLASSICAL_OCR)
+├── media_studio/       # FIBO 2D diagram assets, capture pipelines (comic/GBA, shippable=false), media-intel
+├── models/             # model_registry.py (unified MODEL_REGISTRY) + registry.py (VISION_MODELS/CLASSICAL_OCR)
 ├── ocr/                # 4-path EnsembledExtractor + back-compat registry shim
 ├── process/            # Irish document scanner, transcript aligner, dialect classifier, LLM router
 ├── quality/            # Content quality, completeness, Canúint validator

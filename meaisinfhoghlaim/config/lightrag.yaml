@@ -20,14 +20,14 @@ lightrag:
   # LLM configuration via LiteLLM
   llm:
     provider: litellm
-    model: ${LLM_MODEL:-gemini-3.5-flash-aistudio}
+    model: ${LLM_MODEL:-gemini-4-neon-aistudio}
     temperature: 0.0
     max_tokens: 4096
     timeout: ${LLM_TIMEOUT:-120}
 
   # Embedding configuration
   embedding:
-    model: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+    model: ${EMBEDDING_MODEL:-google/embeddinggemma-2}
     batch_size: 100  # Per GEMINI.md requirements
 
   # Chunking configuration

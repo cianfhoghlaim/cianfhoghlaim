@@ -46,9 +46,9 @@ def _import_registry():
 
 
 def test_model_for_default_text_llm() -> None:
-    """``model_for("text_llm", "default")`` returns ``"minimax-m3"``."""
+    """``model_for("text_llm", "default")`` returns ``"gemini-4-neon-aistudio"``."""
     _, _, _, model_for = _import_registry()
-    assert model_for("text_llm", "default") == "minimax-m3"
+    assert model_for("text_llm", "default") == "gemini-4-neon-aistudio"
 
 
 def test_model_for_irish_text_llm() -> None:
@@ -61,10 +61,10 @@ def test_model_for_irish_text_llm() -> None:
 
 def test_model_for_default_embedder() -> None:
     """``model_for("embedder", "default")`` returns
-    ``"BAAI/bge-m3"`` — the canonical 1024-d embedder.
+    ``"google/embeddinggemma-2"`` — the canonical 768-d Matryoshka embedder.
     """
     _, _, _, model_for = _import_registry()
-    assert model_for("embedder", "default") == "BAAI/bge-m3"
+    assert model_for("embedder", "default") == "google/embeddinggemma-2"
 
 
 # ─── 4 — summary() returns a dict with total >= 50 ──────────────

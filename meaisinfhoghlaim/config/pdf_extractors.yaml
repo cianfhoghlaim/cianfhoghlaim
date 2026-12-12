@@ -37,8 +37,8 @@ extractors:
       extract_tables: true
       extract_images: true
 
-  # DeepSeek OCR - VLM-based for scanned docs
-  deepseekocr:
+  # Gemma 4 Vision OCR - VLM-based for scanned docs
+  gemma4_vision:
     enabled: true
     priority: 3
     description: "VLM OCR for scanned documents"
@@ -46,7 +46,7 @@ extractors:
       - scanned
       - historical
     options:
-      model: deepseek-vl2
+      model: gemma-4-26b-a4b-vision
       dpi: 150
 
   # Unstructured - General purpose fallback

@@ -28,8 +28,8 @@ from meaisinfhoghlaim.models.routing import (
 
 
 def test_default_text_model_resolves_to_registry() -> None:
-    """The DEFAULT_TEXT_MODEL constant must match what model_for('text_llm', 'default') returns."""
-    assert model_for("text_llm", "default") == DEFAULT_TEXT_MODEL
+    """The DEFAULT_TEXT_MODEL constant (LlamaSwap local route) resolves via model_for('text_llm', 'fallback')."""
+    assert model_for("text_llm", "fallback") == DEFAULT_TEXT_MODEL
 
 
 def test_irish_text_model_resolves_to_registry_with_language() -> None:

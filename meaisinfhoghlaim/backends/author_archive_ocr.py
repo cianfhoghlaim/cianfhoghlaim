@@ -91,7 +91,7 @@ except ImportError:
 # resolve the real "default" role in "text_llm" (-> minimax-m3, which is
 # natively multimodal per the centralized-model-registry proposal, so it's
 # a correct choice for the OCR VLM path, not just a fallback of convenience).
-_HARDCODED_VLM_FALLBACK = "litellm/gemini-2.5-flash"
+_HARDCODED_VLM_FALLBACK = "gemini-4-neon-aistudio"
 
 
 def _resolve_vlm_model() -> str:

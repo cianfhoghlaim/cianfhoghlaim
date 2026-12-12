@@ -11,3 +11,5 @@ Infisical — those are the ops side (in bonneagar).
 
 See `docs/stacks/ci/` for the per-stack documentation.
 """
+
+__all__: list[str] = []

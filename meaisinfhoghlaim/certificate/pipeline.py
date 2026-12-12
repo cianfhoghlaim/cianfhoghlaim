@@ -63,7 +63,7 @@ async def extract_certification_criteria(
         scoil_sinsearach, ollscoil).
     """
     try:
-        from baml_client.baml_client.sync_client import b
+        from baml_client.sync_client import b
     except ImportError as e:
         raise RuntimeError(f"baml_client unavailable: {e}") from e
 
@@ -195,26 +195,46 @@ async def generate_certificate_background(
 ) -> bytes:
     """Stage 5: generate the certificate background image.
 
-    Returns PNG bytes. Tries flux_schnell first; falls back to a
-    pure-stdlib gradient (PIL-free) if the heavy ML deps aren't
-    installed.
+    Returns PNG bytes. Tries ``FLUXSchnellCompositor`` then
+    ``FLUX2DevCompositor`` when InvokeAI is reachable; falls back to a
+    pure-stdlib gradient PNG if the heavy ML / InvokeAI service is
+    unavailable.
     """
+    import asyncio
+    import base64
+    from types import SimpleNamespace
+
     try:
-        # OSS first option: flux_schnell via the canonical flux pipeline
-        # The actual implementation is lifted from
-        # meaisinfhoghlaim.certificate.backends.flux_schnell_compositor
         from meaisinfhoghlaim.certificate.backends.flux_schnell_compositor import (
-            compose_background,
+            FLUX2DevCompositor,
+            FLUXSchnellCompositor,
         )
-        return await compose_background(
-            subject_slug=subject_slug,
-            stage=stage,
-            width=width,
-            height=height,
+
+        concept = SimpleNamespace(
+            subject=subject_slug,
+            topic=f"{stage} Certificate Background",
+            lo_text=f"Official NCCA {stage} achievement certificate border and motif",
+            visual_cue="subtle Celtic geometric watermark border, parchment cream background",
+            diagram_type="certificate_background",
+            palette_primary="#1E4D3B",
+            palette_accent="#C49A45",
         )
-    except ImportError:
-        # OSS fallback: a simple gradient PNG via stdlib (no PIL)
-        return _stdlib_gradient_png(subject_slug, stage, width, height)
+        for compositor_cls in (FLUXSchnellCompositor, FLUX2DevCompositor):
+            compositor = compositor_cls()
+            if not compositor.is_available():
+                continue
+            rendered = await asyncio.to_thread(compositor.render, concept=concept)
+            if rendered.success and rendered.image_b64:
+                if isinstance(rendered.image_b64, bytes):
+                    return rendered.image_b64
+                raw = base64.b64decode(rendered.image_b64)
+                if raw[:8] == b"\x89PNG\r\n\x1a\n":
+                    return raw
+    except Exception as exc:
+        logger.debug("flux_certificate_background_unavailable: %s", exc)
+
+    # OSS fallback: a simple gradient PNG via stdlib (no PIL)
+    return _stdlib_gradient_png(subject_slug, stage, width, height)
 
 
 def _stdlib_gradient_png(subject_slug: str, stage: str, width: int, height: int) -> bytes:
@@ -274,16 +294,52 @@ def compose_certificate(
 ) -> bytes:
     """Stage 6: compose the certificate image (background + text overlay).
 
-    The OSS-first version uses pure-stdlib (no PIL). For production,
-    swap to PIL/Pillow when available.
-
-    Returns PNG bytes with the title + subtitle + descriptors
-    rendered on top of the background.
+    Uses Pillow when installed to render a clean bordered certificate overlay
+    (title, subtitle, learner name, subject, descriptors, and citation count);
+    falls back cleanly to returning ``background_png`` when Pillow is absent.
     """
-    # The full PIL-based compositor is lifted from the sister repo
-    # in meaisinfhoghlaim.certificate.backends.compositor_base. For
-    # Phase 7, the stdlib fallback returns the background as-is.
-    return background_png
+    try:
+        from PIL import Image, ImageDraw, ImageFont  # type: ignore[import-not-found]
+    except ImportError:
+        return background_png
+
+    try:
+        img = Image.open(io.BytesIO(background_png)).convert("RGBA")
+        width, height = img.size
+        overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(overlay)
+
+        margin = max(24, min(width, height) // 16)
+        draw.rectangle(
+            [margin, margin, width - margin, height - margin],
+            fill=(255, 255, 255, 215),
+            outline=(30, 77, 59, 255),
+            width=max(2, margin // 12),
+        )
+
+        font = ImageFont.load_default()
+        y = margin + 40
+        x = margin + 40
+        for line in (
+            title,
+            subtitle,
+            f"Learner: {learner_name}",
+            f"Subject: {subject}",
+            *[f"- {d}" for d in descriptors[:6]],
+            f"Policy citations: {len(policy_citations)}",
+        ):
+            draw.text((x, y), line, fill=(24, 34, 46, 255), font=font)
+            y += 28
+            if y > height - margin - 24:
+                break
+
+        composed = Image.alpha_composite(img, overlay).convert("RGB")
+        buf = io.BytesIO()
+        composed.save(buf, format="PNG")
+        return buf.getvalue()
+    except Exception as exc:
+        logger.warning("compose_certificate_pillow_fallback: %s", exc)
+        return background_png
 
 
 # ─── Stage 7: SaveToProvenance (Convex) ──────────────────────────────────
@@ -305,20 +361,48 @@ async def save_to_provenance(
     convex_client: object | None = None,
 ) -> CertificateSaveResult:
     """Stage 7: write the certificate to the canonical Convex
-    `certificates` table.
+    `certificates` table when ``convex_client`` is provided.
 
     The OSS-first implementation uses the Convex HTTP client.
     The GCP-first sister repo uses Firestore.
     """
     import base64
     import datetime
+    import inspect
+
+    certificate_id = f"cert-{certificate.learner_id}-{certificate.subject_slug}"
+    png_b64 = base64.b64encode(certificate.png_bytes).decode("ascii")
+    pdf_b64 = base64.b64encode(certificate.pdf_bytes).decode("ascii")
+    saved_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+    if convex_client is not None:
+        payload = {
+            "certificateId": certificate_id,
+            "learnerId": certificate.learner_id,
+            "learnerName": certificate.learner_name,
+            "subjectSlug": certificate.subject_slug,
+            "stage": certificate.stage,
+            "pngB64": png_b64,
+            "pdfB64": pdf_b64,
+            "policyCitationCount": len(certificate.policy_citations),
+            "savedAt": saved_at,
+        }
+        mutation_fn = getattr(convex_client, "mutation", None)
+        if callable(mutation_fn):
+            res = mutation_fn("certificates:save", payload)
+            if inspect.isawaitable(res):
+                await res
+        elif callable(getattr(convex_client, "save_certificate", None)):
+            res = convex_client.save_certificate(payload)  # type: ignore[attr-defined]
+            if inspect.isawaitable(res):
+                await res
 
     return CertificateSaveResult(
-        certificate_id=f"cert-{certificate.learner_id}-{certificate.subject_slug}",
-        png_b64=base64.b64encode(certificate.png_bytes).decode("ascii"),
-        pdf_b64=base64.b64encode(certificate.pdf_bytes).decode("ascii"),
+        certificate_id=certificate_id,
+        png_b64=png_b64,
+        pdf_b64=pdf_b64,
         policy_citation_count=len(certificate.policy_citations),
-        saved_at=datetime.datetime.now().isoformat(),
+        saved_at=saved_at,
     )
 
 
@@ -333,6 +417,7 @@ async def run_certificate_pipeline(
     lo_codes: list[str],
     ncca_policy_pdfs: list[tuple[str, str]],
     exam_paper: ExamPaperReference | None = None,
+    convex_client: object | None = None,
 ) -> CertificateRecord:
     """Run the 7-stage certificate pipeline end-to-end.
 
@@ -397,7 +482,7 @@ async def run_certificate_pipeline(
         outcomes=outcome_records,
         policy_citations=criteria.policy_citations + citations,
     )
-    await save_to_provenance(certificate)
+    await save_to_provenance(certificate, convex_client=convex_client)
 
     return certificate
 

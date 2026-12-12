@@ -93,11 +93,11 @@ def _resolve_judge_model() -> tuple[str, str, str]:
     model_id = (
         MODEL_REGISTRY.resolve("text_llm", "default")
         if MODEL_REGISTRY is not None
-        else os.getenv("GEMINI_PRIMARY_MODEL", "gemini-2.5-flash")
+        else os.getenv("GEMINI_PRIMARY_MODEL", "gemini-4-neon-aistudio")
     )
     if os.getenv("GEMINI_API_KEY"):
         return (
-            os.getenv("RAGAS_JUDGE_MODEL", "gemini-2.5-flash"),
+            os.getenv("RAGAS_JUDGE_MODEL", model_id),
             "https://generativelanguage.googleapis.com/v1beta/openai/",
             os.environ["GEMINI_API_KEY"],
         )

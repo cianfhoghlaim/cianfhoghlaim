@@ -52,12 +52,12 @@ class SpellingStandard(str, Enum):
     UNKNOWN = "unknown"
 
 
-# Irish-capable models (ordered by Irish quality)
+# Irish-capable models (ordered by Irish quality, resolved via MODEL_REGISTRY)
 IRISH_MODELS = [
-    "uccix-13b",  # Best for Irish (trained on Irish data)
-    "qwen2.5-vl-7b",  # Good multilingual with Irish
-    "gemma-4-e4b-vision",  # Decent Irish support
-    "glm-4.6v-flash",  # Basic Irish
+    "uccix-mistral-24b",  # Best for Irish (trained on Irish data)
+    "gemma-4-26b-a4b-vision",  # Primary multilingual VLM
+    "gemma-4-e4b-vision",  # Lightweight VLM with Irish support
+    "olmocr-2-7b-1025",  # Specialist OCR fallback
 ]
 
 # Fadas (síneadh fada)
@@ -267,7 +267,15 @@ class IrishOCRProcessor:
         Returns:
             Dict with OCR result and quality analysis
         """
-        from .vision_comparison import compare_vision_models
+        try:
+            from meaisinfhoghlaim.ocr.vision_comparison import (  # type: ignore[import-not-found]
+                compare_vision_models,
+            )
+        except ImportError as exc:
+            raise RuntimeError(
+                "vision_comparison module is retired; use "
+                "meaisinfhoghlaim.ocr.ensemble.EnsembledExtractor instead."
+            ) from exc
 
         # Default Irish-aware prompt
         if prompt is None:
@@ -327,7 +335,15 @@ class IrishOCRProcessor:
         exclude_model: str,
     ) -> dict[str, Any]:
         """Run fallback models and return best result."""
-        from .vision_comparison import compare_vision_models
+        try:
+            from meaisinfhoghlaim.ocr.vision_comparison import (  # type: ignore[import-not-found]
+                compare_vision_models,
+            )
+        except ImportError as exc:
+            raise RuntimeError(
+                "vision_comparison module is retired; use "
+                "meaisinfhoghlaim.ocr.ensemble.EnsembledExtractor instead."
+            ) from exc
 
         # Filter out the failed primary model
         fallback_models = [

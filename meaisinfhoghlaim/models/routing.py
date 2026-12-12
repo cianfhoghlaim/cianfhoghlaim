@@ -61,12 +61,10 @@ class RoutingConfig:
 #   - "gemma-4-26B-A4B"     -> model_for("text_llm", "default")
 #   - "molmo2-8b"           -> model_for("ocr_vision", "specialist")
 #
-# Model registry keys resolve at runtime to the same string they had
-# before (per `meaisinfhoghlaim/models/model_registry.py` and the
-# `centralized-model-registry` spec), but now any deployment-time model
-# swap (e.g. swap uccix-mistral-24b for a newer Irish-tuned model)
-# requires only a MODEL_REGISTRY edit + registry_audit.py check.
-DEFAULT_TEXT_MODEL = model_for("text_llm", "default")
+# Model registry keys resolve at runtime via `model_for(...)`.
+# Local LlamaSwap routes MUST resolve to local Gemma 4 / UCCIX models
+# rather than cloud Gemini (`text_llm/default` is Google AI Ultra Gemini 4 Neon).
+DEFAULT_TEXT_MODEL = model_for("text_llm", "fallback")
 IRISH_TEXT_MODEL = model_for("text_llm", "irish", language="ga")
 DIAGRAM_OCR_MODEL = model_for("ocr_vision", "specialist")
 DEFAULT_OCR_MODEL = model_for("ocr_vision", "default")

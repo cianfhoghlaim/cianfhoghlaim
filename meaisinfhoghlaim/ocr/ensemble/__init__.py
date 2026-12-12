@@ -16,3 +16,5 @@ RAGAS vote: `biep_extraction_consensus` ranks the 4 outputs by 3 sub-metrics
 (faithfulness, answer_relevance, context_precision) and returns the highest-scoring
 output as the canonical BAML object.
 """
+
+__all__: list[str] = ["ensembled_extractor"]

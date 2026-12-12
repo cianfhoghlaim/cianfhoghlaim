@@ -124,5 +124,5 @@ def test_phase7_generate_certificate_background_stdlib():
 
 def test_phase7_baml_function_reachable():
     """The BAML ExtractNCCAPolicyCriteria function is reachable."""
-    from baml_client.baml_client.sync_client import b
+    from baml_client.sync_client import b
     assert hasattr(b, "ExtractNCCAPolicyCriteria")

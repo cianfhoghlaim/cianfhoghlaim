@@ -428,7 +428,7 @@ New Confidence: [0.0-1.0]"""
 
         # Evaluate with Ragas if ground truth provided
         if ground_truth:
-            from ..observability import evaluate_rag_response
+            from cianfhoghlaim.observability import evaluate_rag_response
 
             scores = await evaluate_rag_response(
                 question=question,
@@ -580,7 +580,7 @@ async def run_baseline_evaluation(
     Returns:
         Dictionary with scores and run information
     """
-    from ..observability import (
+    from cianfhoghlaim.observability import (
         EvaluationSample,
         RagasEvaluator,
         init_mlflow,
@@ -661,7 +661,7 @@ async def run_agentic_evaluation(
     Returns:
         Dictionary with scores and run information
     """
-    from ..observability import (
+    from cianfhoghlaim.observability import (
         EvaluationSample,
         RagasEvaluator,
         init_mlflow,

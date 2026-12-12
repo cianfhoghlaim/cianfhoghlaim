@@ -455,7 +455,7 @@ async def fibo_configs_from_syllabus_diagrams(
         from baml_client import b  # type: ignore[import-not-found]
     except ImportError:
         try:
-            from baml_client.baml_client.sync_client import b  # type: ignore[import-not-found]
+            from baml_client.sync_client import b  # type: ignore[import-not-found]
         except ImportError:
             context.log.warning(
                 "fibo_configs_from_syllabus_diagrams: baml_client not importable; skipping"

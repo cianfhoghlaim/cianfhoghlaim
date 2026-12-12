@@ -65,7 +65,7 @@ async def run_evaluation(
     Returns:
         Dictionary with evaluation results
     """
-    from cianfhoghlaim.core.evaluation.evaluation.ragas_pipeline import (
+    from meaisinfhoghlaim.evaluation.ragas_pipeline import (
         compare_evaluation_runs,
         create_curriculum_eval_dataset,
         run_agentic_evaluation,

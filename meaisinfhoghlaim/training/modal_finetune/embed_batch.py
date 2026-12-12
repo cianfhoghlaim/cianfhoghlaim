@@ -27,7 +27,7 @@ CRITICAL CONSTRAINTS:
 
 EMBEDDER:
     The embedder model is sourced from ``CIANFHOGHLAIM_EMBED_MODEL``
-    (defaults to ``BAAI/bge-m3`` per the
+    (defaults to ``google/embeddinggemma-2`` per the
     ``centralized-model-registry`` openspec change). The canonical
     home lives in `meaisinfhoghlaim.config.base.FlowSettings`; this
     module reads the env directly because Modal containers don't
@@ -43,7 +43,7 @@ import structlog
 logger = structlog.get_logger(__name__)
 
 # Canonical embedder — env override honours the trilogy contract.
-EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3")
+EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2")
 
 # Modal app configuration
 app = modal.App("curriculum-embeddings")
