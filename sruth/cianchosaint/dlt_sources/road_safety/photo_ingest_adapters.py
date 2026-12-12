@@ -18,6 +18,8 @@ from typing import Any, Literal, Protocol
 
 from dlt_sources.media_personal.library_export import _is_screenshot, _read_exif
 
+from .solar_and_jurisdiction import GeofenceSpec, matches_geofence
+
 DEFAULT_IMAGE_CAPTURE_DIR = Path(
     os.getenv(
         "CIANCHOSAINT_IMAGE_CAPTURE_DIR",
@@ -388,30 +390,90 @@ class ImageCaptureLocalAdapter:
                         break
         return picked[:limit]
 
+    @staticmethod
+    def _parse_bound(raw: str | dt.datetime | None, *, end_of_day: bool = False) -> float | None:
+        if raw is None:
+            return None
+        if isinstance(raw, dt.datetime):
+            aware = raw.astimezone(dt.UTC) if raw.tzinfo else raw.replace(tzinfo=dt.UTC)
+            return aware.timestamp()
+        txt = raw.strip()
+        if not txt:
+            return None
+        if len(txt) == 10 and txt[4] == "-" and txt[7] == "-":
+            parsed = dt.datetime.fromisoformat(txt).replace(tzinfo=dt.UTC)
+            if end_of_day:
+                parsed = parsed.replace(hour=23, minute=59, second=59, microsecond=999999)
+            return parsed.timestamp()
+        parsed = dt.datetime.fromisoformat(txt)
+        aware = parsed.astimezone(dt.UTC) if parsed.tzinfo else parsed.replace(tzinfo=dt.UTC)
+        return aware.timestamp()
+
     def iter_bundles(
         self,
         *,
         limit: int | None = None,
         stratified_sample: bool = False,
         include_gps: bool = True,
+        since_utc: str | dt.datetime | None = None,
+        until_utc: str | dt.datetime | None = None,
+        geofence: GeofenceSpec | None = None,
+        optical_only: bool = False,
+        include_ungeotagged: bool = False,
     ) -> Iterator[MediaBundleRecord]:
         grouped = self._group_files_by_stem()
-        selected = self._select_bundles(grouped, limit=limit, stratified_sample=stratified_sample)
+        # Pre-filter candidates before mdls / SHA-256 when optical_only=True
+        if optical_only:
+            optical_exts = {".heic", ".heif", ".jpg", ".jpeg", ".dng", ".tiff", ".tif"}
+            grouped = [
+                (stem, bucket)
+                for stem, bucket in grouped
+                if any(p.suffix.lower() in optical_exts for p in bucket["stills"])
+            ]
+
+        since_epoch = self._parse_bound(since_utc, end_of_day=False)
+        until_epoch = self._parse_bound(until_utc, end_of_day=True)
+        has_stage0_filter = (since_epoch is not None) or (until_epoch is not None) or (geofence is not None)
+
+        # When filtering by date/geofence, inspect all candidates with batched mdls BEFORE applying `limit`
+        selected = self._select_bundles(
+            grouped,
+            limit=None if has_stage0_filter else limit,
+            stratified_sample=False if has_stage0_filter else stratified_sample,
+        )
         primaries = [item[1] for item in selected]
         mdls_map = _batch_mdls_metadata(primaries)
 
+        yielded = 0
         for stem_key, primary, mov_path, aae_path in selected:
             meta = _extract_bundle_metadata(primary, mdls_map.get(primary), include_gps=include_gps)
+
+            # Fast Stage-0 date-range & geospatial pre-filter BEFORE expensive SHA-256 disk read
+            if since_epoch is not None and meta["capture_epoch_s"] < since_epoch:
+                continue
+            if until_epoch is not None and meta["capture_epoch_s"] > until_epoch:
+                continue
+            if not matches_geofence(
+                meta["latitude"],
+                meta["longitude"],
+                geofence,
+                include_ungeotagged=include_ungeotagged,
+            ):
+                continue
+
             ext = primary.suffix.lower()
             stat = primary.stat()
-            sha = compute_sha256(primary)
 
             if ext in VIDEO_EXTS:
+                if optical_only:
+                    continue
                 is_sc = False
                 is_cam = True
                 triage: TriageKind = "STANDALONE_VIDEO"
             else:
                 is_sc = _is_screenshot(primary, meta["camera_model"], exif=meta)
+                if optical_only and is_sc:
+                    continue
                 is_cam = not is_sc
                 if is_sc:
                     triage = "SCREENSHOT_OR_GRAPHIC"
@@ -420,6 +482,7 @@ class ImageCaptureLocalAdapter:
                 else:
                     triage = "CAMERA_PHOTO"
 
+            sha = compute_sha256(primary)
             has_gps = meta["latitude"] is not None and meta["longitude"] is not None
             yield MediaBundleRecord(
                 media_id=sha,
@@ -453,6 +516,9 @@ class ImageCaptureLocalAdapter:
                 height=meta["height"],
                 source_adapter=self.adapter_name,
             )
+            yielded += 1
+            if limit is not None and limit > 0 and yielded >= limit:
+                break
 
 
 class GoogleDriveFolderAdapter:
@@ -522,6 +588,11 @@ class GoogleDriveFolderAdapter:
         limit: int | None = None,
         stratified_sample: bool = False,
         include_gps: bool = True,
+        since_utc: str | dt.datetime | None = None,
+        until_utc: str | dt.datetime | None = None,
+        geofence: GeofenceSpec | None = None,
+        optical_only: bool = False,
+        include_ungeotagged: bool = False,
     ) -> Iterator[MediaBundleRecord]:
         local_dir = self._stage_remote_folder_if_needed(limit=limit)
         delegate = ImageCaptureLocalAdapter(local_dir)
@@ -529,6 +600,11 @@ class GoogleDriveFolderAdapter:
             limit=limit,
             stratified_sample=stratified_sample,
             include_gps=include_gps,
+            since_utc=since_utc,
+            until_utc=until_utc,
+            geofence=geofence,
+            optical_only=optical_only,
+            include_ungeotagged=include_ungeotagged,
         ):
             d = rec.to_dict()
             d["source_adapter"] = self.adapter_name

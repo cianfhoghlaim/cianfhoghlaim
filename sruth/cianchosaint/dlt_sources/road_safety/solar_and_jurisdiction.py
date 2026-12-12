@@ -75,6 +75,14 @@ _NI_BOUNDARY_POLYGON: tuple[tuple[float, float], ...] = (
 _NI_ROI_LAND_BORDER_VERTICES: tuple[tuple[float, float], ...] = _NI_BOUNDARY_POLYGON[:12]
 
 _NAMED_LOCALITIES: tuple[tuple[float, float, float, str], ...] = (
+    # Granular Ards & North Down / County Down localities (ordered tightest first)
+    (54.6534, -5.6689, 5.5, "Bangor, Co. Down, Northern Ireland"),
+    (54.6750, -5.6167, 2.5, "Groomsport, Co. Down, Northern Ireland"),
+    (54.6611, -5.7367, 3.0, "Crawfordsburn / Helen's Bay, Co. Down, Northern Ireland"),
+    (54.6140, -5.6800, 2.5, "Conlig, Co. Down, Northern Ireland"),
+    (54.6408, -5.8350, 3.5, "Holywood, Co. Down, Northern Ireland"),
+    (54.5919, -5.6961, 4.5, "Newtownards, Co. Down, Northern Ireland"),
+    (54.6442, -5.5378, 3.5, "Donaghadee, Co. Down, Northern Ireland"),
     (54.5973, -5.9301, 14.0, "Greater Belfast, Northern Ireland"),
     (54.9966, -7.3086, 12.0, "Derry / Londonderry, Northern Ireland"),
     (54.1751, -6.3402, 10.0, "Newry, Northern Ireland"),
@@ -88,6 +96,136 @@ _NAMED_LOCALITIES: tuple[tuple[float, float, float, str], ...] = (
     (55.8642, -4.2518, 16.0, "Glasgow, Scotland"),
     (51.4816, -3.1791, 14.0, "Cardiff, Wales"),
 )
+
+
+@dataclass(frozen=True)
+class GeofenceSpec:
+    """Spatial pre-filter defined either by `(center_lat, center_lon, radius_km)` or `(bbox)`."""
+
+    slug: str
+    label: str
+    center_lat: float | None = None
+    center_lon: float | None = None
+    radius_km: float | None = None
+    bbox: tuple[float, float, float, float] | None = None  # (min_lat, min_lon, max_lat, max_lon)
+
+
+NAMED_GEOFENCES: dict[str, GeofenceSpec] = {
+    "bangor-co-down": GeofenceSpec(
+        slug="bangor-co-down",
+        label="Bangor, Co. Down (5 km town & seafront)",
+        center_lat=54.6534,
+        center_lon=-5.6689,
+        radius_km=5.5,
+    ),
+    "ards-north-down": GeofenceSpec(
+        slug="ards-north-down",
+        label="Bangor & Ards and North Down, Co. Down (15 km)",
+        center_lat=54.6534,
+        center_lon=-5.6689,
+        radius_km=15.0,
+    ),
+    "bangor-east-belfast": GeofenceSpec(
+        slug="bangor-east-belfast",
+        label="Bangor, North Down & East Belfast A2 Corridor (25 km)",
+        center_lat=54.6534,
+        center_lon=-5.6689,
+        radius_km=25.0,
+    ),
+    "county-down": GeofenceSpec(
+        slug="county-down",
+        label="County Down, Northern Ireland",
+        bbox=(54.02, -6.36, 54.72, -5.42),
+    ),
+    "greater-belfast": GeofenceSpec(
+        slug="greater-belfast",
+        label="Greater Belfast, Northern Ireland (15 km)",
+        center_lat=54.5973,
+        center_lon=-5.9301,
+        radius_km=15.0,
+    ),
+    "galway": GeofenceSpec(
+        slug="galway",
+        label="Galway City & Environs, Ireland (18 km)",
+        center_lat=53.2707,
+        center_lon=-9.0568,
+        radius_km=18.0,
+    ),
+    "dublin": GeofenceSpec(
+        slug="dublin",
+        label="Greater Dublin, Ireland (22 km)",
+        center_lat=53.3498,
+        center_lon=-6.2603,
+        radius_km=22.0,
+    ),
+    "greater-london": GeofenceSpec(
+        slug="greater-london",
+        label="Greater London (Met Police District)",
+        bbox=(51.28, -0.51, 51.69, 0.33),
+    ),
+}
+
+
+def resolve_geofence(
+    area: str | None = None,
+    *,
+    bbox_str: str | None = None,
+    radius_km_override: float | None = None,
+) -> GeofenceSpec | None:
+    """Resolve a named geofence preset or custom `min_lat,min_lon,max_lat,max_lon` bounding box."""
+    if bbox_str:
+        parts = [float(x.strip()) for x in bbox_str.split(",")]
+        if len(parts) != 4:
+            msg = f"Expected 4 comma-separated floats for bbox, got {bbox_str!r}"
+            raise ValueError(msg)
+        return GeofenceSpec(
+            slug="custom-bbox",
+            label=f"Custom BBox ({bbox_str})",
+            bbox=(parts[0], parts[1], parts[2], parts[3]),
+        )
+    if not area:
+        return None
+    key = area.strip().lower().replace("_", "-")
+    if key not in NAMED_GEOFENCES:
+        msg = f"Unknown area preset {area!r}; available: {sorted(NAMED_GEOFENCES)}"
+        raise ValueError(msg)
+    spec = NAMED_GEOFENCES[key]
+    if radius_km_override is not None and spec.center_lat is not None and spec.center_lon is not None:
+        return GeofenceSpec(
+            slug=spec.slug,
+            label=f"{spec.label} (override {radius_km_override} km)",
+            center_lat=spec.center_lat,
+            center_lon=spec.center_lon,
+            radius_km=float(radius_km_override),
+        )
+    return spec
+
+
+def matches_geofence(
+    latitude: float | None,
+    longitude: float | None,
+    geofence: GeofenceSpec | None,
+    *,
+    include_ungeotagged: bool = False,
+) -> bool:
+    """Return True if `(latitude, longitude)` falls inside `geofence`."""
+    if geofence is None:
+        return True
+    if latitude is None or longitude is None:
+        return include_ungeotagged
+    if geofence.bbox is not None:
+        min_lat, min_lon, max_lat, max_lon = geofence.bbox
+        return min_lat <= latitude <= max_lat and min_lon <= longitude <= max_lon
+    if (
+        geofence.center_lat is not None
+        and geofence.center_lon is not None
+        and geofence.radius_km is not None
+    ):
+        return (
+            haversine_m(geofence.center_lat, geofence.center_lon, latitude, longitude)
+            <= geofence.radius_km * 1000.0
+        )
+    return True
 
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

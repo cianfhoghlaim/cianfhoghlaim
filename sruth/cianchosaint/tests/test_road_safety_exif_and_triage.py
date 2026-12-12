@@ -13,7 +13,9 @@ from sruth.cianchosaint.dlt_sources.road_safety.pipeline import (
 )
 from sruth.cianchosaint.dlt_sources.road_safety.solar_and_jurisdiction import (
     compute_solar_lighting_context,
+    matches_geofence,
     resolve_british_isles_jurisdiction,
+    resolve_geofence,
 )
 
 
@@ -113,3 +115,45 @@ def test_plate_format_recognition_ni_roi_gb_and_obfuscation() -> None:
     assert gb_altered["plate_format"] == "UK_GB"
     assert "ALTERED_FONT_OR_SPACING" in gb_altered["obfuscation_types"]
     assert "TINTED_OR_REFLECTIVE_COVER" in gb_altered["obfuscation_types"]
+
+
+def test_bangor_co_down_geofence_and_locality_resolution() -> None:
+    """Bangor, Co. Down resolves cleanly to PSNI + Bangor locality and matches ards-north-down geofence."""
+    bangor_j = resolve_british_isles_jurisdiction(54.6534, -5.6689)
+    assert bangor_j.target_police_force == "PSNI"
+    assert "Bangor, Co. Down" in bangor_j.locality_hint
+
+    gf = resolve_geofence("ards-north-down")
+    assert gf is not None
+    assert matches_geofence(54.6534, -5.6689, gf) is True  # Bangor
+    assert matches_geofence(54.5919, -5.6961, gf) is True  # Newtownards
+    assert matches_geofence(53.2707, -9.0568, gf) is False  # Galway
+    assert matches_geofence(None, None, gf, include_ungeotagged=False) is False
+    assert matches_geofence(None, None, gf, include_ungeotagged=True) is True
+
+
+def test_stage0_optical_only_and_date_filter(tmp_path: Path) -> None:
+    """Verify `optical_only=True` skips `.PNG` screenshots and `since_utc` filters older files before SHA-256."""
+    import os
+
+    old_jpg = tmp_path / "OLD_0001.JPG"
+    new_jpg = tmp_path / "NEW_0002.JPG"
+    png_sc = tmp_path / "SCREEN_0003.PNG"
+
+    Image.new("RGB", (640, 480), color=(90, 90, 90)).save(old_jpg, format="JPEG")
+    Image.new("RGB", (640, 480), color=(90, 90, 90)).save(new_jpg, format="JPEG")
+    Image.new("RGB", (1179, 2556), color=(0, 0, 0)).save(png_sc, format="PNG")
+
+    # Set deterministic mtimes: Oct 10 2026 vs Nov 15 2026
+    os.utime(old_jpg, (1791590400, 1791590400))  # 2026-10-10
+    os.utime(new_jpg, (1794700800, 1794700800))  # 2026-11-15
+    os.utime(png_sc, (1794700800, 1794700800))
+
+    adapter = ImageCaptureLocalAdapter(tmp_path)
+    kept = list(
+        adapter.iter_bundles(
+            since_utc="2026-10-30",
+            optical_only=True,
+        )
+    )
+    assert [b.stem_key for b in kept] == ["NEW_0002"]

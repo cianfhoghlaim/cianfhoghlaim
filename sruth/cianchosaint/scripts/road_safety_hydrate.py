@@ -40,9 +40,14 @@ from sruth.cianchosaint.dlt_sources.road_safety.photo_ingest_adapters import (  
 )
 from sruth.cianchosaint.dlt_sources.road_safety.pipeline import (  # noqa: E402
     DEFAULT_ROAD_VAULT_DIR,
+    export_area_case_study_bundle,
     export_gaffer_stroom_and_hmgcc_bundles,
     persist_road_artifacts_via_dlt,
     run_road_safety_extraction,
+)
+from sruth.cianchosaint.dlt_sources.road_safety.solar_and_jurisdiction import (  # noqa: E402
+    NAMED_GEOFENCES,
+    resolve_geofence,
 )
 
 
@@ -104,6 +109,64 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Query running local Unsloth Studio (:8888) or public VLM HTTP endpoint",
     )
     p.add_argument(
+        "--since",
+        type=str,
+        default=None,
+        help="Stage-0 lower date bound (ISO date or UTC timestamp, e.g. 2026-10-30)",
+    )
+    p.add_argument(
+        "--until",
+        type=str,
+        default=None,
+        help="Stage-0 upper date bound (ISO date or UTC timestamp, e.g. 2026-12-11)",
+    )
+    p.add_argument(
+        "--area",
+        type=str,
+        default=None,
+        choices=sorted(NAMED_GEOFENCES.keys()),
+        help="Named British Isles geofence preset (e.g. ards-north-down, bangor-co-down, bangor-east-belfast)",
+    )
+    p.add_argument(
+        "--bbox",
+        type=str,
+        default=None,
+        help="Custom geofence bounding box 'min_lat,min_lon,max_lat,max_lon'",
+    )
+    p.add_argument(
+        "--radius-km",
+        type=float,
+        default=None,
+        help="Optional radius override (km) for a named --area circle preset",
+    )
+    p.add_argument(
+        "--optical-only",
+        action="store_true",
+        help="Skip .PNG screenshots and standalone videos before mdls/SHA-256",
+    )
+    p.add_argument(
+        "--include-ungeotagged",
+        action="store_true",
+        help="Include photos lacking EXIF GPS when --area or --bbox is active",
+    )
+    p.add_argument(
+        "--full-lamp-scan",
+        action="store_true",
+        help="Decode JPEG & run emissive lamp analysis on every optical photo (slower)",
+    )
+    p.add_argument(
+        "--workers",
+        type=int,
+        default=4,
+        help="Parallel worker count for local Apple Silicon Vision OCR batches (default: 4)",
+    )
+    p.add_argument(
+        "--case-study",
+        type=str,
+        default=None,
+        help="Export a dedicated case-study CSV/JSON/GeoJSON/Markdown bundle under stedding/.../case_studies/<slug>",
+    )
+    p.add_argument(
         "--dry-run",
         action="store_true",
         help="Run extraction and print summary JSON without writing DuckDB/LanceDB",
@@ -114,6 +177,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     limit = None if args.all else args.sample
+    geofence = resolve_geofence(
+        args.area,
+        bbox_str=args.bbox,
+        radius_km_override=args.radius_km,
+    )
     t0 = time.perf_counter()
 
     artifacts = run_road_safety_extraction(
@@ -122,6 +190,13 @@ def main(argv: list[str] | None = None) -> int:
         clearance_scope=args.clearance,
         limit=limit,
         stratified_sample=not args.sequential_sample,
+        since_utc=args.since,
+        until_utc=args.until,
+        geofence=geofence,
+        optical_only=args.optical_only,
+        include_ungeotagged=args.include_ungeotagged,
+        selective_lamp_scan=not args.full_lamp_scan,
+        ocr_workers=args.workers,
         enable_mov_keyframes=not args.no_mov_keyframes,
         enable_apple_vision_ocr=not args.no_apple_vision,
         enable_vlm_http=args.enable_vlm_http,
@@ -139,6 +214,10 @@ def main(argv: list[str] | None = None) -> int:
     summary: dict[str, object] = {
         "source_dir": str(args.source_dir),
         "clearance_scope": args.clearance,
+        "since_utc": args.since,
+        "until_utc": args.until,
+        "geofence": geofence.label if geofence else None,
+        "optical_only": args.optical_only,
         "elapsed_extraction_s": round(elapsed_extract, 2),
         "manifest_total": len(artifacts.manifest_rows),
         "triage_breakdown": dict(triage_counts),
@@ -162,6 +241,16 @@ def main(argv: list[str] | None = None) -> int:
             artifacts,
             vault_dir=args.vault_dir,
         )
+        if args.case_study:
+            cs_paths = export_area_case_study_bundle(
+                artifacts,
+                case_study_slug=args.case_study,
+                area_label=geofence.label if geofence else str(args.source_dir),
+                since_utc=args.since,
+                until_utc=args.until,
+                vault_dir=args.vault_dir,
+            )
+            summary["case_study_exports"] = cs_paths
         summary["duckdb_path"] = str(db_path)
         summary["lance_index"] = lance_info
         summary["exports"] = export_paths

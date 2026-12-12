@@ -102,6 +102,9 @@ async def query_road_safety_lakehouse(
     query: str,
     police_force: str | None = None,
     only_contraventions: bool = False,
+    since_utc: str | None = None,
+    until_utc: str | None = None,
+    locality_contains: str | None = None,
     limit: int = 10,
 ) -> dict[str, Any]:
     """Search the CIANCHOSAINT Road-Safety Lakehouse (Lance Namespace hybrid Vector+FTS + DuckDB repeat ledger).
@@ -111,16 +114,27 @@ async def query_road_safety_lakehouse(
             (e.g. 'daytime front fog lights constant brake lights').
         police_force: Optional filter ('PSNI', 'AN_GARDA_SIOCHANA', 'MET_POLICE').
         only_contraventions: If True, filter to observations with statutory lighting or plate anomalies.
+        since_utc: Optional ISO lower date bound (e.g. '2026-10-30').
+        until_utc: Optional ISO upper date bound.
+        locality_contains: Optional case-insensitive locality substring (e.g. 'Bangor', 'Down').
         limit: Max observations returned.
     """
     hits = search_road_observations_hybrid(
         query,
         lance_dir=DEFAULT_ROAD_VAULT_DIR / "lancedb",
         police_force=police_force,
-        limit=limit,
+        limit=max(limit * 4, 40),
     )
     if only_contraventions:
         hits = [h for h in hits if h.get("statutory_contravention_suspected")]
+    if since_utc:
+        hits = [h for h in hits if str(h.get("capture_timestamp_utc") or "") >= since_utc]
+    if until_utc:
+        hits = [h for h in hits if str(h.get("capture_timestamp_utc") or "") <= f"{until_utc}T23:59:59"]
+    if locality_contains:
+        needle = locality_contains.strip().lower()
+        hits = [h for h in hits if needle in str(h.get("locality_hint") or "").lower()]
+    hits = hits[:limit]
 
     repeat_summary: list[dict[str, Any]] = []
     db_path = DEFAULT_ROAD_VAULT_DIR / "cianchosaint_road_lakehouse.duckdb"

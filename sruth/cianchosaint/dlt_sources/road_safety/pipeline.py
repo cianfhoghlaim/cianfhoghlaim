@@ -20,6 +20,7 @@ Model & Privacy Routing (`ClearanceScope`):
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import os
@@ -27,7 +28,8 @@ import re
 import shutil
 import subprocess
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -59,6 +61,7 @@ from .photo_ingest_adapters import (
     render_image_to_jpeg_bytes,
 )
 from .solar_and_jurisdiction import (
+    GeofenceSpec,
     compute_solar_lighting_context,
     resolve_british_isles_jurisdiction,
 )
@@ -223,38 +226,59 @@ def classify_british_isles_plate(ocr_boxes: list[dict[str, Any]]) -> dict[str, A
 def run_local_apple_vision_ocr_batch(
     image_paths: list[Path],
     *,
-    batch_size: int = 25,
+    batch_size: int = 35,
+    max_workers: int = 4,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Run 100% offline on-device Apple Silicon `Vision` (`VNRecognizeTextRequest`) on `.HEIC`/`.JPG` files."""
+    """Run 100% offline parallel Apple Silicon `Vision` (`VNRecognizeTextRequest`) on `.HEIC`/`.JPG` files.
+
+    Compiles the Vision helper binary once with `swiftc -O` (falling back to `swift`) and
+    dispatches batches concurrently across `max_workers` threads.
+    """
     out: dict[str, list[dict[str, Any]]] = {str(p): [] for p in image_paths}
-    if not image_paths or shutil.which("swift") is None:
+    if not image_paths or (shutil.which("swiftc") is None and shutil.which("swift") is None):
         return out
 
-    with tempfile.NamedTemporaryFile("w", suffix=".swift", delete=False, encoding="utf-8") as sf:
-        sf.write(_SWIFT_VISION_OCR_SCRIPT)
-        script_path = Path(sf.name)
+    with tempfile.TemporaryDirectory(prefix="cianchosaint_vision_") as tmpdir:
+        tmp = Path(tmpdir)
+        script_path = tmp / "vision_ocr.swift"
+        bin_path = tmp / "vision_ocr"
+        script_path.write_text(_SWIFT_VISION_OCR_SCRIPT, encoding="utf-8")
 
-    try:
-        for start in range(0, len(image_paths), batch_size):
-            batch = image_paths[start : start + batch_size]
+        cmd_prefix: list[str]
+        if shutil.which("swiftc") is not None:
+            comp = subprocess.run(
+                ["swiftc", "-O", str(script_path), "-o", str(bin_path)],
+                capture_output=True,
+                timeout=60,
+                check=False,
+            )
+            cmd_prefix = [str(bin_path)] if comp.returncode == 0 and bin_path.exists() else ["swift", str(script_path)]
+        else:
+            cmd_prefix = ["swift", str(script_path)]
+
+        batches = [image_paths[i : i + batch_size] for i in range(0, len(image_paths), batch_size)]
+
+        def _run_one(batch: list[Path]) -> list[dict[str, Any]]:
             proc = subprocess.run(
-                ["swift", str(script_path), *[str(p) for p in batch]],
+                [*cmd_prefix, *[str(p) for p in batch]],
                 capture_output=True,
                 text=True,
-                timeout=120,
+                timeout=180,
                 check=False,
             )
             if proc.returncode == 0 and proc.stdout.strip():
                 try:
-                    parsed = json.loads(proc.stdout.strip())
-                    for item in parsed:
-                        out[str(item["path"])] = list(item.get("items") or [])
+                    return list(json.loads(proc.stdout.strip()))
                 except json.JSONDecodeError:
-                    continue
-    except Exception:
-        pass
-    finally:
-        script_path.unlink(missing_ok=True)
+                    return []
+            return []
+
+        workers = max(1, min(max_workers, len(batches)))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for items in pool.map(_run_one, batches):
+                for item in items:
+                    out[str(item["path"])] = list(item.get("items") or [])
+
     return out
 
 
@@ -374,6 +398,13 @@ def run_road_safety_extraction(
     clearance_scope: ClearanceScope | str = ClearanceScope.INTERNAL,
     limit: int | None = None,
     stratified_sample: bool = True,
+    since_utc: str | None = None,
+    until_utc: str | None = None,
+    geofence: GeofenceSpec | None = None,
+    optical_only: bool = False,
+    include_ungeotagged: bool = False,
+    selective_lamp_scan: bool = True,
+    ocr_workers: int = 4,
     enable_mov_keyframes: bool = True,
     enable_apple_vision_ocr: bool = True,
     enable_vlm_http: bool = False,
@@ -398,11 +429,16 @@ def run_road_safety_extraction(
             limit=limit,
             stratified_sample=stratified_sample,
             include_gps=True,
+            since_utc=since_utc,
+            until_utc=until_utc,
+            geofence=geofence,
+            optical_only=optical_only,
+            include_ungeotagged=include_ungeotagged,
         )
     )
     clustered: list[BurstClusterItem] = cluster_media_into_bursts(bundles)
 
-    # Batch run 100% local Apple Silicon Vision OCR on non-screenshot optical still photos
+    # Parallel 100% local Apple Silicon Vision OCR on non-screenshot optical still photos
     optical_still_paths: list[Path] = [
         Path(item.bundle.primary_uri.removeprefix("file://"))
         for item in clustered
@@ -410,7 +446,7 @@ def run_road_safety_extraction(
         and item.bundle.triage_kind != "STANDALONE_VIDEO"
     ]
     ocr_by_path: dict[str, list[dict[str, Any]]] = (
-        run_local_apple_vision_ocr_batch(optical_still_paths)
+        run_local_apple_vision_ocr_batch(optical_still_paths, max_workers=ocr_workers)
         if enable_apple_vision_ocr
         else {}
     )
@@ -443,24 +479,33 @@ def run_road_safety_extraction(
         file_path = Path(b.primary_uri.removeprefix("file://"))
         ocr_boxes = ocr_by_path.get(str(file_path), [])
         plate_info = classify_british_isles_plate(ocr_boxes)
+        has_plate_candidate = plate_info["plate_format"] not in {"NONE_VISIBLE"}
 
-        # Measure emissive lamp pixels on optical captures
-        try:
-            jpeg_bytes = render_image_to_jpeg_bytes(file_path, max_edge=1280)
-            veh_bbox = _infer_vehicle_bbox_from_plate(plate_info["plate_bbox"])
-            lamp_sig = measure_emissive_lamp_regions(
-                jpeg_bytes,
-                vehicle_bbox_norm=(
-                    veh_bbox["x_min"],
-                    veh_bbox["y_min"],
-                    veh_bbox["x_max"],
-                    veh_bbox["y_max"],
-                ),
-            )
-        except Exception:
-            jpeg_bytes = b""
-            veh_bbox = _infer_vehicle_bbox_from_plate(plate_info["plate_bbox"])
-            lamp_sig = None
+        # Selective `sips` JPEG decode + emissive lamp scan: run on plate hits, multi-frame bursts, or VLM mode
+        should_decode_pixels = (
+            not selective_lamp_scan
+            or has_plate_candidate
+            or item.burst_frame_count >= 2
+            or enable_vlm_http
+        )
+        veh_bbox = _infer_vehicle_bbox_from_plate(plate_info["plate_bbox"])
+        jpeg_bytes = b""
+        lamp_sig = None
+        if should_decode_pixels:
+            try:
+                jpeg_bytes = render_image_to_jpeg_bytes(file_path, max_edge=1280)
+                lamp_sig = measure_emissive_lamp_regions(
+                    jpeg_bytes,
+                    vehicle_bbox_norm=(
+                        veh_bbox["x_min"],
+                        veh_bbox["y_min"],
+                        veh_bbox["x_max"],
+                        veh_bbox["y_max"],
+                    ),
+                )
+            except Exception:
+                jpeg_bytes = b""
+                lamp_sig = None
 
         vlm_json: dict[str, Any] | None = None
         if enable_vlm_http and jpeg_bytes:
@@ -923,3 +968,167 @@ def export_gaffer_stroom_and_hmgcc_bundles(
         paths["geoparquet"] = str(geoparquet_path)
 
     return paths
+
+
+def export_area_case_study_bundle(
+    artifacts: RoadHydrationArtifacts,
+    *,
+    case_study_slug: str,
+    area_label: str,
+    since_utc: str | None = None,
+    until_utc: str | None = None,
+    vault_dir: Path = DEFAULT_ROAD_VAULT_DIR,
+) -> dict[str, str]:
+    """Write a dedicated local-only case-study package (`plates_ledger.csv/.json`, `.geojson`, `_report.md`)."""
+    out_dir = vault_dir / "case_studies" / case_study_slug
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Index observations by normalized plate so each ledger row links to exact evidence filenames & SHA-256 hashes
+    obs_by_plate: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for obs in artifacts.observation_rows:
+        pk = obs.get("plate_text_normalized")
+        if pk:
+            obs_by_plate[str(pk)].append(obs)
+
+    enriched_plates: list[dict[str, Any]] = []
+    for row in sorted(
+        artifacts.repeat_plate_rows,
+        key=lambda r: (-int(r["sighting_count"]), -int(r["contravention_sighting_count"]), str(r["plate_key"])),
+    ):
+        pk = str(row["plate_key"])
+        linked = obs_by_plate.get(pk, [])
+        filenames = sorted({str(o["primary_filename"]) for o in linked})
+        uris = sorted({str(o["primary_uri"]) for o in linked})
+        sha_ids = sorted({str(o["media_id"]) for o in linked})
+        max_conf = max((float(o.get("plate_confidence") or 0.0) for o in linked), default=0.0)
+        enriched_plates.append(
+            {
+                **row,
+                "max_plate_confidence": round(max_conf, 3),
+                "evidence_filenames": "; ".join(filenames),
+                "evidence_uris": "; ".join(uris),
+                "evidence_sha256_list": "; ".join(sha_ids),
+            }
+        )
+
+    # 1. Plates Ledger CSV
+    csv_path = out_dir / f"{case_study_slug}_plates_ledger.csv"
+    fieldnames = [
+        "plate_key",
+        "plate_format",
+        "sighting_count",
+        "contravention_sighting_count",
+        "max_plate_confidence",
+        "first_seen_utc",
+        "last_seen_utc",
+        "jurisdictions_json",
+        "localities_json",
+        "distinct_lighting_anomalies_json",
+        "cross_border_ni_roi_flag",
+        "intel_5x5x5_default_grade",
+        "evidence_filenames",
+        "evidence_sha256_list",
+    ]
+    with csv_path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        for r in enriched_plates:
+            writer.writerow(r)
+
+    # 2. Plates Ledger JSON
+    json_path = out_dir / f"{case_study_slug}_plates_ledger.json"
+    json_path.write_text(json.dumps(enriched_plates, indent=2, default=str), encoding="utf-8")
+
+    # 3. GeoJSON FeatureCollection (EPSG:4326) of all vehicle observations with GPS
+    features: list[dict[str, Any]] = []
+    for obs in artifacts.observation_rows:
+        if obs.get("latitude") is None or obs.get("longitude") is None:
+            continue
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [float(obs["longitude"]), float(obs["latitude"])],
+                },
+                "properties": {
+                    "observation_id": obs["observation_id"],
+                    "primary_filename": obs["primary_filename"],
+                    "capture_timestamp_utc": obs["capture_timestamp_utc"],
+                    "locality_hint": obs["locality_hint"],
+                    "target_police_force": obs["target_police_force"],
+                    "lighting_phase": obs["lighting_phase"],
+                    "solar_elevation_deg": obs["solar_elevation_deg"],
+                    "plate_text_normalized": obs.get("plate_text_normalized"),
+                    "plate_format": obs.get("plate_format"),
+                    "plate_confidence": obs.get("plate_confidence"),
+                    "lighting_anomalies": json.loads(obs.get("lighting_anomalies_json") or "[]"),
+                    "statutory_contravention_suspected": obs.get("statutory_contravention_suspected"),
+                    "sha256_media_id": obs["media_id"],
+                },
+            }
+        )
+    geojson_path = out_dir / f"{case_study_slug}_observations.geojson"
+    geojson_path.write_text(
+        json.dumps({"type": "FeatureCollection", "features": features}, indent=2),
+        encoding="utf-8",
+    )
+
+    # 4. Markdown Case-Study Briefing Report
+    by_format = Counter(str(r["plate_format"]) for r in enriched_plates)
+    by_locality = Counter(str(r["locality_hint"]) for r in artifacts.observation_rows)
+    by_phase = Counter(str(r["lighting_phase"]) for r in artifacts.observation_rows)
+    by_anomaly: Counter[str] = Counter()
+    for obs in artifacts.observation_rows:
+        for a in json.loads(obs.get("lighting_anomalies_json") or "[]"):
+            by_anomaly[str(a)] += 1
+
+    confirmed_plates = [
+        r for r in enriched_plates if r["plate_format"] in {"UK_NI", "IE_ROI", "UK_GB"}
+    ]
+    top_table_lines = [
+        "| Plate | Format | Sightings | Contraventions | Max Conf | Lighting Anomalies | First Seen (UTC) | Files |",
+        "| :--- | :--- | ---: | ---: | ---: | :--- | :--- | :--- |",
+    ]
+    for r in confirmed_plates[:40]:
+        anoms = ", ".join(json.loads(r["distinct_lighting_anomalies_json"])) or "NONE"
+        top_table_lines.append(
+            f"| `{r['plate_key']}` | `{r['plate_format']}` | {r['sighting_count']} | "
+            f"{r['contravention_sighting_count']} | {r['max_plate_confidence']} | "
+            f"{anoms} | `{str(r['first_seen_utc'])[:19]}` | `{r['evidence_filenames'][:60]}` |"
+        )
+
+    report_md = (
+        f"# CIANCHOSAINT Case Study — {area_label}\n\n"
+        f"- **Case Study Slug**: `{case_study_slug}`\n"
+        f"- **Date Window**: `{since_utc or 'ALL'}` → `{until_utc or 'LATEST'}`\n"
+        f"- **Generated (UTC)**: `{datetime.now(UTC).isoformat()}`\n"
+        f"- **Privacy & Clearance Posture**: `ClearanceScope.INTERNAL` (100% local on-device Apple Silicon Vision OCR + zero external cloud egress; gitignored vault)\n\n"
+        f"## Summary Metrics\n\n"
+        f"- **Photos Matched in Date & Geofence Window**: `{len(artifacts.manifest_rows)}`\n"
+        f"- **Road Vehicle / Lighting Observations**: `{len(artifacts.observation_rows)}`\n"
+        f"- **Multi-Frame Pinhole Kinematic Bursts Computed**: `{len(artifacts.kinematics_rows)}`\n"
+        f"- **Distinct Plate Candidates in Ledger**: `{len(enriched_plates)}` "
+        f"(`{len(confirmed_plates)}` strict `UK_NI` / `IE_ROI` / `UK_GB` format matches)\n"
+        f"- **HMGCC Co-Creation TRL-6 Dataset Records**: `{len(artifacts.hmgcc_dataset_rows)}`\n\n"
+        f"## Breakdown\n\n"
+        f"- **Plate Formats**: `{dict(by_format)}`\n"
+        f"- **Localities**: `{dict(by_locality)}`\n"
+        f"- **Solar Lighting Phases**: `{dict(by_phase)}`\n"
+        f"- **Lighting Anomalies Observed**: `{dict(by_anomaly)}`\n\n"
+        f"## Top Confirmed British Isles Registration Plates (`UK_NI` / `IE_ROI` / `UK_GB`)\n\n"
+        + "\n".join(top_table_lines)
+        + "\n\n> **Governance Notice**: Every row carries `analyst_review_required = true` and SHA-256 "
+        "chain-of-custody hashes. Never auto-submit externally; verify crops manually before any PSNI "
+        "Operation Snap / non-emergency report or internal 5x5x5 intelligence entry.\n"
+    )
+    report_path = out_dir / f"{case_study_slug}_report.md"
+    report_path.write_text(report_md, encoding="utf-8")
+
+    return {
+        "case_study_dir": str(out_dir),
+        "plates_ledger_csv": str(csv_path),
+        "plates_ledger_json": str(json_path),
+        "observations_geojson": str(geojson_path),
+        "case_study_report_md": str(report_path),
+    }

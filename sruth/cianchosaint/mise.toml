@@ -502,6 +502,10 @@ run = "uv run --directory ../.. python sruth/cianchosaint/scripts/road_safety_hy
 description = "Hydrate full 41 GB macOS Image Capture export into stedding/chosaint_vault/road_safety/"
 run = "uv run --directory ../.. python sruth/cianchosaint/scripts/road_safety_hydrate.py --all"
 
+[tasks."cianchosaint:road:bangor-case-study"]
+description = "Hydrate all optical photos since 2026-10-30 in Bangor & Ards and North Down (Co. Down) and export plate ledger + GeoJSON + PSNI briefing"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --all --optical-only --since 2026-10-30 --area ards-north-down --case-study bangor_co_down_since_2026_10_30"
+
 [tasks."cianchosaint:road:dashboard"]
 description = "Launch the reactive Marimo CIANCHOSAINT Road-Safety & HMGCC Vehicle Explorer"
 run = "uv run --directory ../.. marimo edit notebooks/dashboards/cianchosaint_road_safety_explorer.py"
