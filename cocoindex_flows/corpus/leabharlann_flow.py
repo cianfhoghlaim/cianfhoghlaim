@@ -187,7 +187,7 @@ if COCOINDEX_AVAILABLE:
         target_table: lancedb.TableTarget[LeabharlannChunk],  # type: ignore[type-var]
     ) -> None:
         """Process one chunk into a LanceDB row."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         vec = await embedder.embed(chunk_text)  # type: ignore[attr-defined]
         chunk_id = f"{corpus_slug}::{filename}::{chunk_index}"
         target_table.declare_row(

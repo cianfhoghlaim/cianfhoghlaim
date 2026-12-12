@@ -63,21 +63,26 @@ except ImportError as e:
     SentenceTransformerEmbedder = None  # type: ignore[assignment]
 
 
-from .._shared._lifespan import shared_lifespan  # noqa: F401
+from .._shared._lifespan import (  # noqa: E402,F401
+    EMBED_DIM as _SHARED_EMBED_DIM,
+    EMBED_MODEL as _SHARED_EMBED_MODEL,
+    LANCEDB_URI as _SHARED_LANCEDB_URI,
+    shared_lifespan,
+)
 
 # =============================================================================
 # Configuration
 # =============================================================================
 
 
-LANCEDB_URI = os.getenv("LANCEDB_URI", "rest://lance-api.cianfhoghlaim.ie")
+LANCEDB_URI = os.getenv("LANCEDB_URI", _SHARED_LANCEDB_URI)
 # Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (per the
 # centralized-model-registry openspec change). The legacy FS_EMBED_MODEL
 # is honoured as a back-compat alias.
 EMBED_MODEL = (
     os.getenv("CIANFHOGHLAIM_EMBED_MODEL")
     or os.getenv("FS_EMBED_MODEL")
-    or "BAAI/bge-m3"
+    or _SHARED_EMBED_MODEL
 )
 EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
 REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("FS_REFRESH_SECS", "600")))

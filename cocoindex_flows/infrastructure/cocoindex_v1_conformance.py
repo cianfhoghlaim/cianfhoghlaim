@@ -1,5 +1,5 @@
 """
-CocoIndex v1 Conformance App — static AST linter for R1–R4 conformance across
+CocoIndex v1 Conformance App - static AST linter for R1-R4 conformance across
 active v1 CocoIndex Apps under `cocoindex_flows/`.
 
 Rules enforced:
@@ -13,12 +13,11 @@ Rules enforced:
 """
 from __future__ import annotations
 
-import asyncio
 import ast
+import asyncio
 import datetime
 import pathlib
 import textwrap
-from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -38,9 +37,8 @@ except ImportError:  # pragma: no cover
 
 from .._shared._lifespan import (  # noqa: E402
     LANCE_DB,
-    shared_lifespan_ctx,
+    shared_lifespan,  # noqa: F401
 )
-
 
 # ============================================================================
 # Data model
@@ -59,7 +57,7 @@ class ConformanceReport:
     violations: list[str] = field(default_factory=list)
     file_path: str = ""
     checked_at: datetime.datetime = field(
-        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc)
+        default_factory=lambda: datetime.datetime.now(datetime.UTC)
     )
 
     @property
@@ -110,6 +108,21 @@ class ConformanceSummary(list[ConformanceReport]):
     @property
     def all_pass(self) -> bool:
         return self.all_passed
+
+    def __getitem__(self, key: Any) -> Any:  # type: ignore[override]
+        if isinstance(key, str):
+            data = self.to_dict()
+            aliases = {
+                "passed": data["passing_apps"],
+                "failed": data["failing_apps"],
+                "total": data["total_apps"],
+            }
+            if key in aliases:
+                return aliases[key]
+            if key in data:
+                return data[key]
+            raise KeyError(key)
+        return super().__getitem__(key)
 
     def to_dict(self) -> dict[str, Any]:
         return conformance_summary(list(self))
@@ -212,22 +225,25 @@ def _has_v1_app_declaration(tree: ast.Module) -> bool:
 def _check_r1(tree: ast.Module, source: str) -> tuple[bool, str]:
     """R1 — imports shared lifespan / context keys from `_shared._lifespan` (or `_shared`)."""
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module:
-            if (
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module
+            and (
                 node.module.endswith("_shared._lifespan")
                 or node.module.endswith("_shared")
                 or node.module in ("_lifespan", "_shared")
-            ):
-                imported = {alias.name for alias in node.names}
-                if imported & {
-                    "shared_lifespan",
-                    "shared_lifespan_ctx",
-                    "lifespan",
-                    "LANCE_DB",
-                    "EMBEDDER",
-                    "COCOINDEX_AVAILABLE",
-                }:
-                    return True, ""
+            )
+        ):
+            imported = {alias.name for alias in node.names}
+            if imported & {
+                "shared_lifespan",
+                "shared_lifespan_ctx",
+                "lifespan",
+                "LANCE_DB",
+                "EMBEDDER",
+                "COCOINDEX_AVAILABLE",
+            }:
+                return True, ""
     if "_shared._lifespan" in source:
         return True, ""
     return False, "R1 FAIL — no import from `_shared._lifespan`"
@@ -248,9 +264,7 @@ def _check_r2(tree: ast.Module, source: str) -> tuple[bool, str]:
             is_ck = False
             if isinstance(val, ast.Call):
                 func = val.func
-                if isinstance(func, ast.Attribute) and func.attr == "ContextKey":
-                    is_ck = True
-                elif (
+                if (isinstance(func, ast.Attribute) and func.attr == "ContextKey") or (
                     isinstance(func, ast.Subscript)
                     and isinstance(func.value, ast.Attribute)
                     and func.value.attr == "ContextKey"
@@ -320,8 +334,53 @@ def _check_r4(tree: ast.Module, source: str) -> tuple[bool, str]:
     return False, "R4 FAIL — no `@coco.fn` decorator found"
 
 
+def _check_v1_anti_patterns(tree: ast.Module, source: str) -> list[str]:
+    """Flag legacy/broken v0 & 1.3.1 anti-patterns."""
+    violations: list[str] = []
+    for node in ast.walk(tree):
+        # Flag coco.CompiledApp base/attribute
+        if isinstance(node, ast.Attribute) and node.attr == "CompiledApp":
+            violations.append(
+                f"ANTI-PATTERN FAIL — `CompiledApp` on line {node.lineno} (removed in cocoindex 1.3.1)"
+            )
+        # Flag @coco.flow decorator
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for dec in node.decorator_list:
+                is_flow = (
+                    isinstance(dec, ast.Attribute) and dec.attr == "flow"
+                ) or (
+                    isinstance(dec, ast.Call)
+                    and isinstance(dec.func, ast.Attribute)
+                    and dec.func.attr == "flow"
+                )
+                if is_flow:
+                    violations.append(
+                        f"ANTI-PATTERN FAIL — `@coco.flow` on line {dec.lineno} (use `@coco.fn`)"
+                    )
+        # Flag direct `await coco.use_context(...)`
+        if (
+            isinstance(node, ast.Await)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Attribute)
+            and node.value.func.attr == "use_context"
+        ):
+            violations.append(
+                f"ANTI-PATTERN FAIL — `await coco.use_context(...)` on line {node.lineno} (synchronous in 1.3.1)"
+            )
+        # Flag `_v0_flow_def_compat`
+        if isinstance(node, ast.Name) and node.id == "_v0_flow_def_compat":
+            violations.append(
+                f"ANTI-PATTERN FAIL — legacy `_v0_flow_def_compat` on line {node.lineno}"
+            )
+        if isinstance(node, ast.FunctionDef) and node.name == "_v0_flow_def_compat":
+            violations.append(
+                f"ANTI-PATTERN FAIL — legacy `_v0_flow_def_compat` definition on line {node.lineno}"
+            )
+    return violations
+
+
 def check_app_file(path: pathlib.Path) -> ConformanceReport:
-    """Run all 4 conformance rules on a single App file."""
+    """Run all 4 conformance rules + anti-pattern checks on a single App file."""
     app_name = path.stem
     source = path.read_text(encoding="utf-8")
     tree = _parse_python(path)
@@ -340,8 +399,13 @@ def check_app_file(path: pathlib.Path) -> ConformanceReport:
     r2_pass, r2_violation = _check_r2(tree, source)
     r3_pass, r3_violation = _check_r3(tree, source)
     r4_pass, r4_violation = _check_r4(tree, source)
+    anti_violations = _check_v1_anti_patterns(tree, source)
+    if anti_violations:
+        r4_pass = False
 
-    violations = [v for v in (r1_violation, r2_violation, r3_violation, r4_violation) if v]
+    violations = [
+        v for v in (r1_violation, r2_violation, r3_violation, r4_violation) if v
+    ] + anti_violations
     return ConformanceReport(
         app_name=app_name,
         file_path=str(path),
@@ -369,11 +433,7 @@ def check_module(module_path: str) -> ConformanceReport:
 
 def _discover_active_v1_app_files(search_root: pathlib.Path) -> list[pathlib.Path]:
     """Discover all active v1 CocoIndex App files under `search_root`."""
-    candidates = (
-        sorted(search_root.rglob("*.py"))
-        if search_root.name == "cocoindex_flows"
-        else sorted(search_root.rglob("*.py"))
-    )
+    candidates = sorted(search_root.rglob("*.py"))
     selected: list[pathlib.Path] = []
     for path in candidates:
         if "__pycache__" in path.parts or "_shared" in path.parts:
@@ -391,7 +451,7 @@ def _discover_active_v1_app_files(search_root: pathlib.Path) -> list[pathlib.Pat
         tree = _parse_python(path)
         if tree is None:
             continue
-        if _has_v1_app_declaration(tree):
+        if _has_v1_app_declaration(tree) or _check_v1_anti_patterns(tree, source):
             selected.append(path)
     return selected
 
@@ -444,12 +504,6 @@ def conformance_summary(reports: list[ConformanceReport]) -> dict[str, Any]:
 
 if COCOINDEX_AVAILABLE:
 
-    @coco.lifespan
-    async def conformance_lifespan(builder: Any) -> AsyncIterator[None]:
-        """Delegate to the shared lifespan (R1)."""
-        async with shared_lifespan_ctx(builder):  # type: ignore[arg-type]
-            yield
-
     @coco.fn(memo=True)
     async def run_check_and_summarise(repo_root: pathlib.Path) -> dict[str, Any]:
         """Run the conformance check + return the summary."""
@@ -490,8 +544,8 @@ if COCOINDEX_AVAILABLE:
                 "ConformanceHistoryRow",
                 (),
                 {
-                    "id": int(datetime.datetime.now(datetime.timezone.utc).timestamp()),
-                    "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    "id": int(datetime.datetime.now(datetime.UTC).timestamp()),
+                    "checked_at": datetime.datetime.now(datetime.UTC).isoformat(),
                     "total_apps": summary["total_apps"],
                     "passing_apps": summary["passing_apps"],
                     "failing_apps": summary["failing_apps"],
@@ -517,10 +571,10 @@ def main() -> int:
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "ConformanceReport",
-    "ConformanceSummary",
     "NON_APP_FILES",
     "R1_EXEMPT_APPS",
+    "ConformanceReport",
+    "ConformanceSummary",
     "check_app_file",
     "check_module",
     "conformance_summary",

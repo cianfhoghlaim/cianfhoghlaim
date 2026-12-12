@@ -412,7 +412,8 @@ async def _caption_frames(
         )
         return []
 
-    qwen_id = get_optimal_for_m4("qwen3-vl-8b")
+    vision_model_key = os.environ.get("CIANFHOGHLAIM_VISION_MODEL", "gemini-4-neon-aistudio")
+    qwen_id = get_optimal_for_m4(vision_model_key)
     molmo_id = get_optimal_for_m4("molmo2-8b")
 
     out: list[VideoFrameCaptionRecord] = []

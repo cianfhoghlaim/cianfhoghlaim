@@ -367,7 +367,12 @@ async def arch_doc_cache_cleanup_expired(
 
 
 if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
-    arch_doc_cache_app = coco.App(coco.AppConfig(name="ArchDocCache"))  # type: ignore[attr-defined]
+
+    @coco.fn
+    def _arch_doc_cache_main() -> None:
+        return None
+
+    arch_doc_cache_app = coco.App(coco.AppConfig(name="ArchDocCache"), _arch_doc_cache_main)  # type: ignore[attr-defined]
 else:  # pragma: no cover
     arch_doc_cache_app = None
 

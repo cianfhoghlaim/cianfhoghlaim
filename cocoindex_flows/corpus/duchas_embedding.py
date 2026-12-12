@@ -1,67 +1,37 @@
-"""
-Dúchas National Folklore Collection — CocoIndex v1 App.
+"""Dúchas National Folklore Collection — CocoIndex v1 App.
 
-Embeds the Dúchas manuscript pages (cbe/cbes/cbeg/cbef collections) into
-LanceDB via BGE-M3 (multilingual 1024-d, supports Irish handwriting OCR).
+Embeds Dúchas manuscript pages and 5-level bounding boxes into LanceDB via the
+shared ``EMBEDDER``.
 
-Mounts **TWO** LanceDB tables:
+Mounts TWO LanceDB tables:
 1. ``cianfhoghlaim.language.duchas_chunks`` — page-level summaries
 2. ``cianfhoghlaim.language.duchas_bboxes`` — 5-level bbox child table
-   (page → region → sentence → word → letter)
-
-R1–R4 v1 conformance contract:
-- R1 — ``from .._shared._lifespan import shared_lifespan``
-- R2 — ``LANCE_DB`` + ``EMBEDDER`` from ``_lifespan``
-- R3 — ``app = coco.App(coco.AppConfig(name=...))`` at module scope
-- R4 — ``@coco.fn`` + ``lancedb.mount_table_target(LANCE_DB, ...)``
-
-LlamaSwap routing (per the shared routing table):
-- Dúchas → ``molmo2-8b`` (diagram pointing specialist) + ``dots-ocr`` (layout)
-
-Reads from the canonical DuckLake tables:
-- ``cianfhoghlaim.celtic.duchas.manuscripts`` (page-level records)
-- ``cianfhoghlaim.celtic.duchas.bboxes`` (5-level bbox child table)
-- ``cianfhoghlaim.celtic.duchas.transcriptions`` (line-by-line OCR)
-
-Reference: ``openspec/changes/2026-07-17-gaois-celtic-language-pipeline-v1/``
 """
 
 from __future__ import annotations
 
 import os
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import structlog
 from numpy.typing import NDArray
 
-logger = structlog.get_logger(__name__)
-
-try:
-    import cocoindex as coco  # type: ignore[import-not-found]
-    from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-
-    COCOINDEX_AVAILABLE = True
-except ImportError as exc:  # pragma: no cover - defensive
-    logger.warning("cocoindex_v1_not_available: %s", exc)
-    COCOINDEX_AVAILABLE = False
-    coco = None  # type: ignore[assignment]
-    lancedb = None  # type: ignore[assignment]
-
-
-from .._shared._lifespan import (  # noqa: E402
-    EMBEDDER,
+from cocoindex_flows._shared._lifespan import (
+    COCOINDEX_AVAILABLE,
     EMBED_DIM,
     EMBED_MODEL,
+    EMBEDDER,
     LANCE_DB,
+    coco,
+    coco_lancedb,
     shared_lifespan,
 )
 
+logger = structlog.get_logger(__name__)
 
-# =============================================================================
-# DuckLake source tables (the Dúchas pipeline output)
-# =============================================================================
+CHUNKS_TABLE_NAME = "cianfhoghlaim.language.duchas_chunks"
+BBOXES_TABLE_NAME = "cianfhoghlaim.language.duchas_bboxes"
 
 DUCHAS_DUCKLAKE_TABLES = {
     "manuscripts": "cianfhoghlaim.celtic.duchas.manuscripts",
@@ -85,15 +55,10 @@ def _read_ducklake_table(table: str) -> list[dict[str, Any]]:
         con = duckdb.connect(db_path, read_only=True)
         rows = con.execute(f"SELECT * FROM {table}").fetchall()
         columns = [d[0] for d in con.description]
-        return [dict(zip(columns, r)) for r in rows]
-    except Exception as exc:  # noqa: BLE001 - defensive
+        return [dict(zip(columns, r, strict=False)) for r in rows]
+    except Exception as exc:
         logger.warning("ducklake_read_failed", table=table, error=str(exc))
         return []
-
-
-# =============================================================================
-# Data models
-# =============================================================================
 
 
 @dataclass
@@ -134,23 +99,23 @@ class DuchasBoundingBoxRow:
     embedding: Annotated[NDArray, EMBEDDER]
 
 
-# =============================================================================
-# CocoIndex v1 App — DuchasEmbeddingApp
-# =============================================================================
-
-
 if COCOINDEX_AVAILABLE:
 
     @coco.fn(memo=True)
     async def process_duchas_manuscript(
         row: dict[str, Any],
+        target: Any | None = None,
     ) -> DuchasChunk | None:
         """Process one Dúchas manuscript row into a chunked + embedded DuchasChunk."""
         if not row:
             return None
         page_id = row.get("page_id", "unknown")
-        text = f"{row.get('ga_text', '')} / {row.get('en_translation', '')}"
-        return DuchasChunk(
+        ga_text = str(row.get("ga_text", ""))
+        en_translation = str(row.get("en_translation", ""))
+        text = f"{ga_text} / {en_translation}".strip(" /")
+        embedder = coco.use_context(EMBEDDER)
+        vector = await embedder.embed(text, prompt_name="Document")
+        chunk = DuchasChunk(
             chunk_id=f"duchas:{page_id}",
             page_id=str(page_id),
             collection=str(row.get("collection", "cbes")),
@@ -158,21 +123,28 @@ if COCOINDEX_AVAILABLE:
             page_number=int(row.get("page_number", 0)),
             image_url=str(row.get("image_url", "")),
             primary_language=str(row.get("primary_language", "ga")),
-            ga_text=str(row.get("ga_text", "")),
-            en_translation=str(row.get("en_translation", "")),
+            ga_text=ga_text,
+            en_translation=en_translation,
             topic_codes=str(row.get("topic_codes", "")),
             transcription_confidence=float(row.get("transcription_confidence", 0.0)),
-            embedding=None,
+            embedding=vector,
         )
+        if target is not None:
+            target.declare_row(row=chunk)
+        return chunk
 
     @coco.fn(memo=True)
     async def process_duchas_bbox(
         row: dict[str, Any],
+        target: Any | None = None,
     ) -> DuchasBoundingBoxRow | None:
         """Process one Dúchas bbox row into a chunked + embedded DuchasBoundingBoxRow."""
         if not row:
             return None
-        return DuchasBoundingBoxRow(
+        text_val = row.get("text") or row.get("ga_text") or row.get("en_translation") or ""
+        embedder = coco.use_context(EMBEDDER)
+        vector = await embedder.embed(str(text_val), prompt_name="Document")
+        bbox = DuchasBoundingBoxRow(
             bbox_id=str(row.get("bbox_id", "")),
             page_id=str(row.get("page_id", "")),
             level=str(row.get("level", "page")),
@@ -186,86 +158,94 @@ if COCOINDEX_AVAILABLE:
             en_translation=row.get("en_translation"),
             confidence=row.get("confidence"),
             handwritten=bool(row.get("handwritten", False)),
-            embedding=None,
+            embedding=vector,
         )
+        if target is not None:
+            target.declare_row(row=bbox)
+        return bbox
 
-    @coco.App(
-        coco.AppConfig(
-            name="DuchasEmbeddingApp",
+    @coco.fn
+    async def app_main() -> None:
+        chunks_target = await coco_lancedb.mount_table_target(
+            LANCE_DB,
+            table_name=CHUNKS_TABLE_NAME,
+            table_schema=await coco_lancedb.TableSchema.from_class(
+                DuchasChunk, primary_key=["chunk_id"]
+            ),
         )
+        chunks_target.declare_vector_index(column="embedding")
+        chunks_target.declare_fts_index(column="ga_text")
+
+        bboxes_target = await coco_lancedb.mount_table_target(
+            LANCE_DB,
+            table_name=BBOXES_TABLE_NAME,
+            table_schema=await coco_lancedb.TableSchema.from_class(
+                DuchasBoundingBoxRow, primary_key=["bbox_id"]
+            ),
+        )
+        bboxes_target.declare_vector_index(column="embedding")
+
+        for row in _read_ducklake_table(DUCHAS_DUCKLAKE_TABLES["manuscripts"]):
+            await process_duchas_manuscript(row, chunks_target)
+        for row in _read_ducklake_table(DUCHAS_DUCKLAKE_TABLES["bboxes"]):
+            await process_duchas_bbox(row, bboxes_target)
+
+    app = coco.App(
+        coco.AppConfig(name="DuchasEmbeddingApp"),
+        app_main,
     )
-    class DuchasEmbeddingApp(coco.CompiledApp):
-        """The Dúchas v1 CocoIndex App (manuscripts + bounding boxes)."""
-
-        @coco.lifespan
-        async def _app_lifespan(self, builder: coco.EnvironmentBuilder) -> AsyncIterator[None]:
-            async for _ in shared_lifespan(builder):
-                yield
-
-        @coco.flow
-        async def embed_duchas_manuscripts(self) -> list[DuchasChunk]:
-            chunks: list[DuchasChunk] = []
-            for row in _read_ducklake_table(DUCHAS_DUCKLAKE_TABLES["manuscripts"]):
-                chunk = await process_duchas_manuscript(row)
-                if chunk is not None:
-                    chunks.append(chunk)
-            return chunks
-
-        @coco.flow
-        async def embed_duchas_bboxes(self) -> list[DuchasBoundingBoxRow]:
-            bboxes: list[DuchasBoundingBoxRow] = []
-            for row in _read_ducklake_table(DUCHAS_DUCKLAKE_TABLES["bboxes"]):
-                bbox = await process_duchas_bbox(row)
-                if bbox is not None:
-                    bboxes.append(bbox)
-            return bboxes
+    DuchasEmbeddingApp = app
+else:  # pragma: no cover
+    app = None  # type: ignore[assignment]
+    DuchasEmbeddingApp = None  # type: ignore[assignment]
 
 
-# =============================================================================
-# LanceDB mounts (R4)
-# =============================================================================
-
-
-def mount_duchas_chunks_table() -> None:
+async def mount_duchas_chunks_table() -> Any:
     """Mount the Dúchas page-level summaries LanceDB table."""
     if not COCOINDEX_AVAILABLE:
         logger.warning("cocoindex_v1_not_available: duchas_chunks_mount_skipped")
-        return
-    try:
-        lancedb.mount_table_target(
-            LANCE_DB,
-            table_name="cianfhoghlaim.language.duchas_chunks",
-            embedding_dim=EMBED_DIM,
-        )
-        logger.info("duchas_chunks_mounted", table="cianfhoghlaim.language.duchas_chunks", dim=EMBED_DIM)
-    except Exception as exc:  # noqa: BLE001 - defensive
-        logger.warning("duchas_chunks_mount_failed: %s", exc)
+        return None
+    target = await coco_lancedb.mount_table_target(
+        LANCE_DB,
+        table_name=CHUNKS_TABLE_NAME,
+        table_schema=await coco_lancedb.TableSchema.from_class(
+            DuchasChunk, primary_key=["chunk_id"]
+        ),
+    )
+    logger.info("duchas_chunks_mounted", table=CHUNKS_TABLE_NAME, dim=EMBED_DIM)
+    return target
 
 
-def mount_duchas_bboxes_table() -> None:
+async def mount_duchas_bboxes_table() -> Any:
     """Mount the Dúchas 5-level bbox child LanceDB table."""
     if not COCOINDEX_AVAILABLE:
         logger.warning("cocoindex_v1_not_available: duchas_bboxes_mount_skipped")
-        return
-    try:
-        lancedb.mount_table_target(
-            LANCE_DB,
-            table_name="cianfhoghlaim.language.duchas_bboxes",
-            embedding_dim=EMBED_DIM,
-        )
-        logger.info("duchas_bboxes_mounted", table="cianfhoghlaim.language.duchas_bboxes", dim=EMBED_DIM)
-    except Exception as exc:  # noqa: BLE001 - defensive
-        logger.warning("duchas_bboxes_mount_failed: %s", exc)
+        return None
+    target = await coco_lancedb.mount_table_target(
+        LANCE_DB,
+        table_name=BBOXES_TABLE_NAME,
+        table_schema=await coco_lancedb.TableSchema.from_class(
+            DuchasBoundingBoxRow, primary_key=["bbox_id"]
+        ),
+    )
+    logger.info("duchas_bboxes_mounted", table=BBOXES_TABLE_NAME, dim=EMBED_DIM)
+    return target
 
 
 __all__ = [
+    "BBOXES_TABLE_NAME",
+    "CHUNKS_TABLE_NAME",
     "COCOINDEX_AVAILABLE",
-    "DuchasChunk",
-    "DuchasBoundingBoxRow",
-    "DuchasEmbeddingApp",
     "DUCHAS_DUCKLAKE_TABLES",
-    "mount_duchas_chunks_table",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "DuchasBoundingBoxRow",
+    "DuchasChunk",
+    "DuchasEmbeddingApp",
+    "app",
     "mount_duchas_bboxes_table",
-    "process_duchas_manuscript",
+    "mount_duchas_chunks_table",
     "process_duchas_bbox",
+    "process_duchas_manuscript",
+    "shared_lifespan",
 ]

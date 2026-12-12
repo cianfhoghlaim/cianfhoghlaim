@@ -293,7 +293,11 @@ async def query_reranker(
 
 
 if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
-    reranker_app = coco.App(coco.AppConfig(name="Reranker"))  # type: ignore[attr-defined]
+    @coco.fn
+    def _reranker_app_main() -> None:
+        return None
+
+    reranker_app = coco.App(coco.AppConfig(name="Reranker"), _reranker_app_main)  # type: ignore[attr-defined]
 else:  # pragma: no cover
     reranker_app = None
 

@@ -34,7 +34,11 @@ from .aqa_education_embedding import AQAChunk as OCRChunk  # type: ignore  # noq
 
 
 if COCOINDEX_AVAILABLE:
-    app = coco.App(coco.AppConfig(name="england_ocr_education_embedding"))
+    @coco.fn
+    def _app_main() -> None:
+        return None
+
+    app = coco.App(coco.AppConfig(name="england_ocr_education_embedding"), _app_main)
 
     @coco.fn(lifespan=shared_lifespan)
     async def ocr_qualification_embedding_flow(  # type: ignore[no-redef]

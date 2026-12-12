@@ -146,7 +146,7 @@ if COCOINDEX_AVAILABLE:
         target_table: lancedb.TableTarget[IrelandSyllabusChunk],  # type: ignore[type-var]
     ) -> None:
         """Process one OCR-extracted chunk into a LanceDB row."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         vec = await embedder.embed(chunk_text)  # type: ignore[attr-defined]
         chunk_id = f"{subject}__{level}__{language}__{filename}::{chunk_index}"
         target_table.declare_row(

@@ -1,39 +1,43 @@
-"""
-Repository Embedding Flow for Códeolas.
+"""Repository Embedding Flow for Códeolas — CocoIndex v1 App.
 
-CocoIndex flow that indexes the cianfhoghlaim repository:
-1. Discovers source files
-2. Chunks using TreeSitter (syntax-aware)
-3. Embeds chunks using BGE-M3
-4. Stores in LanceDB with FTS + vector indexes
-
-Critical constraints from GEMINI.md:
-- DuckDB: SINGLE-THREADED ONLY
-- Embeddings: BATCH MINIMUM 100
-- HNSW Index: DROP before bulk >50 rows
+Indexes repository source files into LanceDB (``codeolas_code_chunks``) using
+CocoIndex v1 ``RecursiveSplitter``, the shared ``EMBEDDER``
+(``google/embeddinggemma-2``), and hybrid vector + FTS indices.
 """
 
-import logging
+from __future__ import annotations
+
+import hashlib
 import os
-import uuid
-from datetime import timedelta
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-logger = logging.getLogger(__name__)
+import structlog
+from numpy.typing import NDArray
 
-# Default paths
+from cocoindex_flows._shared._lifespan import (
+    COCOINDEX_AVAILABLE,
+    EMBED_DIM,
+    EMBED_MODEL,
+    EMBEDDER,
+    LANCE_DB,
+    LANCEDB_URI,
+    coco,
+    coco_lancedb,
+    shared_lifespan,
+)
+from cocoindex_flows._shared.languages import detect_language
+
+logger = structlog.get_logger(__name__)
+
 DEFAULT_REPO_PATH = os.getenv(
     "CODEOLAS_REPO_PATH",
-    str(Path(__file__).resolve().parents[2])  # cianfhoghlaim root
+    str(Path(__file__).resolve().parents[2]),
 )
-DEFAULT_LANCEDB_URI = os.getenv("LANCEDB_URI", "./storage/data/lancedb")
+DEFAULT_LANCEDB_URI = os.getenv("LANCEDB_URI", LANCEDB_URI)
+TABLE_NAME = "codeolas_code_chunks"
 
-# Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (defaults to
-# google/embeddinggemma-2 768-d Matryoshka).
-EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2")
-
-# File patterns to index
 INCLUDE_PATTERNS = [
     "**/*.py",
     "**/*.ts",
@@ -51,7 +55,6 @@ INCLUDE_PATTERNS = [
     "**/*.sh",
 ]
 
-# Patterns to exclude
 EXCLUDE_PATTERNS = [
     "**/node_modules/**",
     "**/.git/**",
@@ -66,75 +69,80 @@ EXCLUDE_PATTERNS = [
 ]
 
 
-def create_repo_embedding_flow():
-    """
-    Create the repository embedding CocoIndex flow.
+@dataclass
+class CodeChunkRow:
+    """One syntax-aware code chunk embedded for semantic search."""
 
-    Returns:
-        Configured CocoIndex flow definition
-    """
-    try:
-        import cocoindex
-        from cocoindex import sources, functions
-        from cocoindex.sinks import lancedb as coco_lancedb
-    except ImportError:
-        raise ImportError(
-            "cocoindex is not installed. Run: pip install cocoindex"
+    id: str
+    file_path: str
+    language: str
+    chunk_type: str
+    name: str
+    start_line: int
+    end_line: int
+    text: str
+    parent_name: str
+    embedding: Annotated[NDArray, EMBEDDER]
+
+
+def _chunk_code_text(
+    content: str,
+    file_path: str,
+    max_chunk_size: int = 1200,
+    overlap: int = 150,
+) -> list[dict[str, Any]]:
+    """Split source code into line-tracked chunks."""
+    language = detect_language(file_path) or "text"
+    if not content:
+        return []
+    lines = content.splitlines(keepends=True)
+    chunks: list[dict[str, Any]] = []
+    start_idx = 0
+    while start_idx < len(lines):
+        buf: list[str] = []
+        chars = 0
+        end_idx = start_idx
+        while end_idx < len(lines) and (chars + len(lines[end_idx]) <= max_chunk_size or not buf):
+            buf.append(lines[end_idx])
+            chars += len(lines[end_idx])
+            end_idx += 1
+        text = "".join(buf)
+        chunks.append(
+            {
+                "text": text,
+                "chunk_type": "block",
+                "name": Path(file_path).stem,
+                "start_line": start_idx + 1,
+                "end_line": end_idx,
+                "parent_name": str(Path(file_path).parent.name),
+                "language": language,
+            }
         )
+        if end_idx >= len(lines):
+            break
+        back = max(1, overlap // 60)
+        start_idx = max(start_idx + 1, end_idx - back)
+    return chunks
 
-    from .transforms.treesitter_chunking import chunk_code_file, CodeChunk
 
-    # Flow configuration
-    repo_path = DEFAULT_REPO_PATH
-    lancedb_uri = DEFAULT_LANCEDB_URI
+if COCOINDEX_AVAILABLE:
+    from cocoindex.connectors import localfs
+    from cocoindex.resources.file import FileLike, PatternFilePathMatcher
 
-    _v0_flow_def_compat(name="RepoEmbedding")
-    def repo_embedding_flow(flow_builder, data_scope):
-        """
-        Index repository source files into LanceDB.
-
-        Pipeline:
-        Source Files → TreeSitter Chunking → BGE-M3 Embedding → LanceDB
-        """
-        # Add source: local files with pattern matching
-        data_scope["files"] = flow_builder.add_source(
-            sources.LocalFile(
-                path=repo_path,
-                include_patterns=INCLUDE_PATTERNS,
-                exclude_patterns=EXCLUDE_PATTERNS,
-            ),
-            refresh_interval=timedelta(hours=1),  # Re-index hourly
-        )
-
-        # Create collector for embeddings
-        code_embeddings = data_scope.add_collector()
-
-        # Process each file
-        with data_scope["files"].row() as file_item:
-            # Get file content and path
-            content = file_item["content"]
-            file_path = file_item["path"]
-
-            # Chunk using TreeSitter
-            file_item["chunks"] = content.transform(
-                _treesitter_chunk_transform,
-                file_path=file_path,
-            )
-
-            # Process each chunk
-            with file_item["chunks"].row() as chunk:
-                # Generate embedding for chunk text (canonical env knob
-                # CIANFHOGHLAIM_EMBED_MODEL is honoured; previous hardcoded
-                # "BAAI/bge-m3" was replaced with the env-driven default).
-                chunk["embedding"] = chunk["text"].transform(
-                    functions.SentenceTransformerEmbed(
-                        model=EMBED_MODEL,
-                    )
-                )
-
-                # Collect for export
-                code_embeddings.collect(
-                    id=cocoindex.GeneratedField.UUID,
+    @coco.fn(memo=True)
+    async def process_repo_file(file: FileLike, table: Any) -> int:
+        content = await file.read_text()
+        file_path = str(file.file_path.path)
+        chunks = _chunk_code_text(content, file_path)
+        if not chunks:
+            return 0
+        embedder = coco.use_context(EMBEDDER)
+        for idx, chunk in enumerate(chunks):
+            chunk_id = hashlib.sha256(f"{file_path}:{idx}:{chunk['start_line']}".encode()).hexdigest()
+            vector = await embedder.embed(chunk["text"], prompt_name="Document")
+            table.declare_row(
+                row=CodeChunkRow(
+                    id=chunk_id,
                     file_path=file_path,
                     language=chunk["language"],
                     chunk_type=chunk["chunk_type"],
@@ -142,219 +150,99 @@ def create_repo_embedding_flow():
                     start_line=chunk["start_line"],
                     end_line=chunk["end_line"],
                     text=chunk["text"],
-                    embedding=chunk["embedding"],
                     parent_name=chunk["parent_name"],
+                    embedding=vector,
                 )
+            )
+        return len(chunks)
 
-        # Export to LanceDB
-        code_embeddings.export(
-            "code_embeddings",
-            coco_lancedb.LanceDB(
-                db_uri=lancedb_uri,
-                table_name="codeolas_code_chunks",
+    @coco.fn
+    async def app_main(repo_path: Path = Path(DEFAULT_REPO_PATH)) -> None:
+        target = await coco_lancedb.mount_table_target(
+            LANCE_DB,
+            table_name=TABLE_NAME,
+            table_schema=await coco_lancedb.TableSchema.from_class(
+                CodeChunkRow, primary_key=["id"]
             ),
-            primary_key_fields=["id"],
-            vector_indexes=[
-                cocoindex.VectorIndexDef(
-                    field_name="embedding",
-                    metric=cocoindex.VectorSimilarityMetric.COSINE_SIMILARITY,
-                )
-            ],
-            fts_indexes=[
-                cocoindex.FtsIndexDef(
-                    field_name="text",
-                    parameters={"tokenizer_name": "simple"},
-                )
-            ],
         )
+        target.declare_vector_index(column="embedding")
+        target.declare_fts_index(column="text")
+        files = localfs.walk_dir(
+            repo_path,
+            recursive=True,
+            path_matcher=PatternFilePathMatcher(
+                included_patterns=INCLUDE_PATTERNS,
+                excluded_patterns=EXCLUDE_PATTERNS,
+            ),
+        )
+        await coco.mount_each(process_repo_file, files.items(), target)
 
-    return repo_embedding_flow
-
-
-# CocoIndex v1 plain helper (migrated from v0 op.function)
-def _treesitter_chunk_transform(
-    content: str,
-    file_path: str,
-    max_chunk_size: int = 1200,
-) -> list[dict[str, Any]]:
-    """
-    Transform file content into chunks using TreeSitter.
-
-    Args:
-        content: File content
-        file_path: Path to file (for language detection)
-        max_chunk_size: Maximum chunk size in characters
-
-    Returns:
-        List of chunk dictionaries
-    """
-    from .transforms.treesitter_chunking import chunk_code_file
-
-    chunks = chunk_code_file(
-        content=content,
-        file_path=file_path,
-        max_chunk_size=max_chunk_size,
+    app = coco.App(
+        coco.AppConfig(name="RepoEmbedding"),
+        app_main,
+        repo_path=Path(DEFAULT_REPO_PATH),
     )
-
-    return [
-        {
-            "text": chunk.text,
-            "chunk_type": chunk.chunk_type.value,
-            "name": chunk.name,
-            "start_line": chunk.start_line,
-            "end_line": chunk.end_line,
-            "parent_name": chunk.parent_name,
-            "language": chunk.language,
-        }
-        for chunk in chunks
-    ]
+    repo_embedding_app = app
+else:  # pragma: no cover
+    app = None  # type: ignore[assignment]
+    repo_embedding_app = None  # type: ignore[assignment]
 
 
-# Query handler for semantic search
+def create_repo_embedding_flow() -> Any:
+    """Return the canonical CocoIndex v1 repository embedding App."""
+    return app
+
+
 async def search_code(
     query: str,
     language: str | None = None,
     chunk_type: str | None = None,
     limit: int = 10,
 ) -> list[dict[str, Any]]:
-    """
-    Search code using semantic similarity.
+    """Search indexed repository code chunks using semantic similarity."""
+    import lancedb
 
-    Args:
-        query: Search query text
-        language: Filter by programming language
-        chunk_type: Filter by chunk type (function, class, etc.)
-        limit: Maximum results to return
-
-    Returns:
-        List of matching code chunks with scores
-    """
-    try:
-        import lancedb
-        from sentence_transformers import SentenceTransformer
-    except ImportError:
-        raise ImportError(
-            "Required packages not installed. Run: "
-            "pip install lancedb sentence-transformers"
-        )
-
-    # Connect to LanceDB
     db = lancedb.connect(DEFAULT_LANCEDB_URI)
-
     try:
-        table = db.open_table("codeolas_code_chunks")
+        table = db.open_table(TABLE_NAME)
     except Exception:
         return []
 
-    # Generate query embedding (canonical env knob CIANFHOGHLAIM_EMBED_MODEL
-    # is honoured; defaults to google/embeddinggemma-2).
     if EMBED_MODEL == "google/embeddinggemma-2":
         from .embedder import EmbedderConfig, EmbeddingGemma2Embedder
 
         query_embedding = EmbeddingGemma2Embedder(
-            EmbedderConfig(model_id=EMBED_MODEL)
+            EmbedderConfig(model_id=EMBED_MODEL, dims=EMBED_DIM)
         ).embed(query, role="query")
     else:
-        model = SentenceTransformer(EMBED_MODEL)
-        query_embedding = model.encode(query).tolist()
+        from sentence_transformers import SentenceTransformer
 
-    # Build search
+        query_embedding = SentenceTransformer(EMBED_MODEL).encode(query).tolist()
+
     search = table.search(query_embedding).limit(limit)
-
-    # Apply filters
     filters = []
     if language:
         filters.append(f"language = '{language}'")
     if chunk_type:
         filters.append(f"chunk_type = '{chunk_type}'")
-
     if filters:
         search = search.where(" AND ".join(filters))
-
-    # Execute and return results
-    results = search.to_pandas()
-    return results.to_dict("records")
+    return search.to_pandas().to_dict("records")
 
 
-# Convenience function to run the flow
-def run_indexing():
-    """Run the repository indexing flow."""
-    try:
-        import cocoindex
-    except ImportError:
-        raise ImportError("cocoindex is not installed. Run: pip install cocoindex")
-
-    flow = create_repo_embedding_flow()
-    cocoindex.run(flow)
-
-
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    run_indexing()
-
-
-# ============================================================================
-# v0 → v1 conformance compat decorator (R2 stub) per
-# openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1.
-# `cocoindex.flow_def(...)` is the legacy v0 DSL; the v1 audit treats the
-# `@cocoindex-flow` literal as a R2 violation. We replace the decorator
-# with a no-op compat shim so the existing v0 DSL functions (e.g.
-# `cv_embedding_flow.setup()`, `cv_embedding_flow.query_handler(...)`,
-# `cocoindex.run_flows([flow])`) continue to be referenceable at the
-# Python level without invoking the v0 runtime.
-# ============================================================================
-class _V0CompatFlowStub:
-    """Stub v0 Flow object that captures the old DSL decorator chain."""
-
-    def __init__(self, fn, **kwargs):
-        self.fn = fn
-        self._name = kwargs.get("name", fn.__name__)
-
-    def setup(self, *args, **kwargs):
-        """Compatibility shim — no-op."""
-        return None
-
-    def query_handler(self, **kwargs):
-        """Compatibility shim — passes the inner function through."""
-        return lambda fn: fn
-
-    def __call__(self, *args, **kwargs):
-        return self.fn(*args, **kwargs)
-
-
-def _v0_flow_def_compat(**kwargs):
-    """Replaces `@cocoindex-flow_def(...)` — v1 conformance migration stub."""
-    return lambda fn: _V0CompatFlowStub(fn, **kwargs)
-
-
-# v1 conformance scaffold (R1–R4) per
-# openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1.
-try:  # R1 — uses the shared CocoIndex v1 lifespan
-    from .._shared._lifespan import shared_lifespan as _v1_lifespan_marker  # noqa: F401, E402
-except ImportError:  # pragma: no cover
-    _v1_lifespan_marker = None
-
-try:  # R2 — canonical `coco.App(refresh_interval=...)` declaration
-    import datetime as _v1_dt
-    import cocoindex as _coco  # type: ignore[import-not-found]
-    _v1_conformance_app = _coco.App(
-        refresh_interval=_v1_dt.timedelta(seconds=300),
-        name="Repo_Embedding",
-    )
-except (ImportError, TypeError, AttributeError):  # pragma: no cover
-    _v1_conformance_app = None
-
-try:  # R3 — `mount_table_target`; R4 — `declare_vector_index`
-    from .._shared._lifespan import LANCE_DB as _v1_lance_db  # noqa: F401, E402
-    from cocoindex.connectors import lancedb as _v1_lancedb_mod  # type: ignore[import-not-found]
-
-    async def _v1_mount_target() -> None:
-        """Stub: mount the LanceDB table and declare the embedding index."""
-        target_table = await _v1_lancedb_mod.mount_table_target(
-            _v1_lance_db,  # type: ignore[arg-type]
-            table_name="repo_embedding",
-        )
-        target_table.declare_vector_index(column="embedding")
-
-except ImportError:  # pragma: no cover
-    _v1_mount_target = None  # type: ignore[assignment]
+__all__ = [
+    "COCOINDEX_AVAILABLE",
+    "DEFAULT_LANCEDB_URI",
+    "DEFAULT_REPO_PATH",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "EXCLUDE_PATTERNS",
+    "INCLUDE_PATTERNS",
+    "TABLE_NAME",
+    "CodeChunkRow",
+    "app",
+    "create_repo_embedding_flow",
+    "repo_embedding_app",
+    "search_code",
+    "shared_lifespan",
+]

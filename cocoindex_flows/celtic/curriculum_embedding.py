@@ -1,54 +1,36 @@
-"""
-Celtic curriculum + mythology + grammar + morphology — CocoIndex v1 App.
+"""Celtic curriculum + mythology + grammar + morphology — CocoIndex v1 App.
 
 Embeds the 6 Celtic-language curricula (Irish, Scottish Gaelic, Welsh,
-Manx, Cornish, Breton) into LanceDB.
+Manx, Cornish, Breton) into LanceDB via the shared ``EMBEDDER``.
 
 LanceDB table: ``cianfhoghlaim.celtic.curriculum_chunks``.
-
-R1–R4 v1 conformance.
-
-LlamaSwap routing per the shared table:
-- celtic_curriculum ga → ``uccix-mistral-24b``
-- celtic_curriculum cy/gd/br/gv/kw → ``gemma-4-26B-A4B``
-
 Reads from:
 - ``cianfhoghlaim.celtic.curriculum.{irish,scottish_gaelic,welsh,breton,manx,cornish}``
-
-Reference: ``openspec/changes/2026-07-17-gaois-celtic-language-pipeline-v1/``
 """
 
 from __future__ import annotations
 
 import os
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import structlog
 from numpy.typing import NDArray
 
-logger = structlog.get_logger(__name__)
-
-try:
-    import cocoindex as coco  # type: ignore[import-not-found]
-    from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-    COCOINDEX_AVAILABLE = True
-except ImportError as exc:
-    logger.warning("cocoindex_v1_not_available: %s", exc)
-    COCOINDEX_AVAILABLE = False
-    coco = None  # type: ignore[assignment]
-    lancedb = None  # type: ignore[assignment]
-
-
-from .._shared._lifespan import (  # noqa: E402
-    EMBEDDER,
+from cocoindex_flows._shared._lifespan import (
+    COCOINDEX_AVAILABLE,
     EMBED_DIM,
     EMBED_MODEL,
+    EMBEDDER,
     LANCE_DB,
+    coco,
+    coco_lancedb,
     shared_lifespan,
 )
 
+logger = structlog.get_logger(__name__)
+
+TABLE_NAME = "cianfhoghlaim.celtic.curriculum_chunks"
 
 CELTIC_CURRICULUM_DUCKLAKE_TABLES = {
     "irish": "cianfhoghlaim.celtic.curriculum.irish",
@@ -62,7 +44,7 @@ CELTIC_CURRICULUM_DUCKLAKE_TABLES = {
 
 def _read_ducklake_table(table: str) -> list[dict[str, Any]]:
     try:
-        import duckdb
+        import duckdb  # type: ignore[import-not-found]
     except ImportError:
         return []
     db_path = os.environ.get("DUCKDB_PATH", "/tmp/cianfhoghlaim.duckdb")
@@ -72,7 +54,7 @@ def _read_ducklake_table(table: str) -> list[dict[str, Any]]:
         con = duckdb.connect(db_path, read_only=True)
         rows = con.execute(f"SELECT * FROM {table}").fetchall()
         columns = [d[0] for d in con.description]
-        return [dict(zip(columns, r)) for r in rows]
+        return [dict(zip(columns, r, strict=False)) for r in rows]
     except Exception:
         return []
 
@@ -99,68 +81,82 @@ if COCOINDEX_AVAILABLE:
     async def process_celtic_curriculum(
         row: dict[str, Any],
         language: str,
+        target: Any | None = None,
     ) -> CelticCurriculumChunk | None:
         if not row:
             return None
-        return CelticCurriculumChunk(
-            chunk_id=f"celtic_curriculum:{language}:{row.get('framework_name', '')}",
+        content_text = str(row.get("content_text", ""))[:5000]
+        framework_name = str(row.get("framework_name", ""))
+        embedder = coco.use_context(EMBEDDER)
+        vector = await embedder.embed(
+            f"{framework_name}\n{content_text}".strip(),
+            prompt_name="Document",
+        )
+        chunk = CelticCurriculumChunk(
+            chunk_id=f"celtic_curriculum:{language}:{framework_name}",
             language=language,
             nation_code=str(row.get("nation_code", "")),
             education_level=str(row.get("education_level", "primary")),
             year_levels=str(row.get("year_levels", "")),
             curriculum_body=str(row.get("curriculum_body", "")),
-            framework_name=str(row.get("framework_name", "")),
+            framework_name=framework_name,
             framework_name_native=row.get("framework_name_native"),
-            content_text=str(row.get("content_text", ""))[:5000],
-            embedding=None,
+            content_text=content_text,
+            embedding=vector,
         )
+        if target is not None:
+            target.declare_row(row=chunk)
+        return chunk
 
-    @coco.App(
-        coco.AppConfig(
-            name="CelticCurriculumEmbeddingApp",
-            description="Embeds the 6 Celtic-language curricula (Irish, Scottish Gaelic, Welsh, Breton, Manx, Cornish) into LanceDB.",
-        )
-    )
-    class CelticCurriculumEmbeddingApp(coco.CompiledApp):
-        @coco.lifespan
-        async def _app_lifespan(self, builder: coco.EnvironmentBuilder) -> AsyncIterator[None]:
-            async for _ in shared_lifespan(builder):
-                yield
-
-        @coco.flow
-        async def embed_celtic_curricula(self) -> list[CelticCurriculumChunk]:
-            chunks: list[CelticCurriculumChunk] = []
-            for language, table in CELTIC_CURRICULUM_DUCKLAKE_TABLES.items():
-                for row in _read_ducklake_table(table):
-                    chunk = await process_celtic_curriculum(row, language)
-                    if chunk is not None:
-                        chunks.append(chunk)
-            return chunks
-
-
-def mount_celtic_curriculum_chunks_table() -> None:
-    if not COCOINDEX_AVAILABLE:
-        return
-    try:
-        lancedb.mount_table_target(
+    @coco.fn
+    async def app_main() -> None:
+        target = await coco_lancedb.mount_table_target(
             LANCE_DB,
-            table_name="cianfhoghlaim.celtic.curriculum_chunks",
-            embedding_dim=EMBED_DIM,
+            table_name=TABLE_NAME,
+            table_schema=await coco_lancedb.TableSchema.from_class(
+                CelticCurriculumChunk, primary_key=["chunk_id"]
+            ),
         )
-        logger.info(
-            "celtic_curriculum_chunks_mounted",
-            table="cianfhoghlaim.celtic.curriculum_chunks",
-            dim=EMBED_DIM,
-        )
-    except Exception as exc:
-        logger.warning("celtic_curriculum_chunks_mount_failed: %s", exc)
+        target.declare_vector_index(column="embedding")
+        target.declare_fts_index(column="content_text")
+        for language, table in CELTIC_CURRICULUM_DUCKLAKE_TABLES.items():
+            for row in _read_ducklake_table(table):
+                await process_celtic_curriculum(row, language, target)
+
+    app = coco.App(
+        coco.AppConfig(name="CelticCurriculumEmbeddingApp"),
+        app_main,
+    )
+    CelticCurriculumEmbeddingApp = app
+else:  # pragma: no cover
+    app = None  # type: ignore[assignment]
+    CelticCurriculumEmbeddingApp = None  # type: ignore[assignment]
+
+
+async def mount_celtic_curriculum_chunks_table() -> Any:
+    if not COCOINDEX_AVAILABLE:
+        return None
+    target = await coco_lancedb.mount_table_target(
+        LANCE_DB,
+        table_name=TABLE_NAME,
+        table_schema=await coco_lancedb.TableSchema.from_class(
+            CelticCurriculumChunk, primary_key=["chunk_id"]
+        ),
+    )
+    logger.info("celtic_curriculum_chunks_mounted", table=TABLE_NAME, dim=EMBED_DIM)
+    return target
 
 
 __all__ = [
+    "CELTIC_CURRICULUM_DUCKLAKE_TABLES",
     "COCOINDEX_AVAILABLE",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "TABLE_NAME",
     "CelticCurriculumChunk",
     "CelticCurriculumEmbeddingApp",
-    "CELTIC_CURRICULUM_DUCKLAKE_TABLES",
+    "app",
     "mount_celtic_curriculum_chunks_table",
     "process_celtic_curriculum",
+    "shared_lifespan",
 ]

@@ -318,8 +318,14 @@ async def detect_repo_type(repo_path: str | Path) -> RepoTypeResult:
 
 
 if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
+
+    @coco.fn
+    def _repo_type_detector_app_main() -> None:
+        return None
+
     repo_type_detector_app = coco.App(  # type: ignore[attr-defined]
-        coco.AppConfig(name="RepoTypeDetector")
+        coco.AppConfig(name="RepoTypeDetector"),
+        _repo_type_detector_app_main,
     )
 else:  # pragma: no cover
     repo_type_detector_app = None

@@ -89,7 +89,7 @@ except ImportError as e:
 # =============================================================================
 
 
-LANCEDB_URI = os.getenv("LANCEDB_URI", "rest://lance-api.cianfhoghlaim.ie")
+LANCEDB_URI = os.getenv("LANCEDB_URI", _SHARED_LANCEDB_URI)
 # Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (per the
 # centralized-model-registry openspec change). The legacy
 # CODEBASE_EMBED_MODEL is honoured as a back-compat alias — if the
@@ -97,7 +97,7 @@ LANCEDB_URI = os.getenv("LANCEDB_URI", "rest://lance-api.cianfhoghlaim.ie")
 EMBED_MODEL = (
     os.getenv("CIANFHOGHLAIM_EMBED_MODEL")
     or os.getenv("CODEBASE_EMBED_MODEL")
-    or "BAAI/bge-m3"
+    or _SHARED_EMBED_MODEL
 )
 EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
 REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("CODEBASE_REFRESH_SECS", "60")))

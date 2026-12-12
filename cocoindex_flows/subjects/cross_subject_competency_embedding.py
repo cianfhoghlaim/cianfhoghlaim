@@ -128,7 +128,7 @@ if COCOINDEX_AVAILABLE:
         target_table: lancedb.TableTarget[CrossSubjectCompetency],  # type: ignore[type-var]
     ) -> None:
         """Embed one (subject, competency, level, language) tuple into LanceDB."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         tri_de_dana = ""
         # The 3 Key Competencies that map to the Túatha Dé Danann are
         # emphasised in the embedding text (the canonical Celtic theming).

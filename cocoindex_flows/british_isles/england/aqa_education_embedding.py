@@ -8,7 +8,11 @@ Follows the canonical v1 pattern (R1–R4 conformance contract):
 
 - **R1** — `from cocoindex_flows._shared._lifespan import shared_lifespan`
 - **R2** — Imports the canonical `LANCE_DB` + `EMBEDDER` from `_lifespan`
-- **R3** — `app = coco.App(coco.AppConfig(name="england_aqa_education_embedding"))`
+- **R3** — `@coco.fn
+def _app_main() -> None:
+    return None
+
+app = coco.App(coco.AppConfig(name="england_aqa_education_embedding"), _app_main)`
   at module scope
 - **R4** — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
@@ -181,7 +185,6 @@ if COCOINDEX_AVAILABLE:
         app = coco.App(  # type: ignore[call-arg]
             coco.AppConfig(name="england_aqa_education_embedding"),
             aqa_qualification_embedding_flow,  # type: ignore[arg-type]
-            shared_lifespan=shared_lifespan,  # type: ignore[arg-type]
         )
     except Exception as _exc:
         app = None  # type: ignore[assignment]

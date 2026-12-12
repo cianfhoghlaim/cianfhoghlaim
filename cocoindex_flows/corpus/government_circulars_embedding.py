@@ -130,7 +130,7 @@ if COCOINDEX_AVAILABLE:
         target_table: lancedb.TableTarget[GovCircularChunk],  # type: ignore[type-var]
     ) -> None:
         """Process one gov.ie circular PDF into chunked + embedded rows."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         filename = file_path.name
         chunks = _chunk_text(text)
         # The circular_id is derived from the filename + dept + year

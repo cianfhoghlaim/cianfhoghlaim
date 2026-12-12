@@ -117,7 +117,7 @@ if COCOINDEX_AVAILABLE and PRIVACY_GATE:
         builder.set_source(  # type: ignore[attr-defined]
             "photos",
             coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name="apple_photos",
+                table_name="apple_photos_geospatial",
                 database="lakehouse",
                 where_clause="latitude IS NOT NULL AND longitude IS NOT NULL",
             ),

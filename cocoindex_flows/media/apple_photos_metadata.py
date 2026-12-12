@@ -113,7 +113,7 @@ if COCOINDEX_AVAILABLE:
         builder.set_source(  # type: ignore[attr-defined]
             "photos",
             coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name="apple_photos",
+                table_name="apple_photos_metadata",
                 database="lakehouse",
             ),
         )

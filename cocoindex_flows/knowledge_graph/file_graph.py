@@ -371,7 +371,7 @@ def extract_relationships_from_ast(
     Returns:
         Tuple of (nodes, edges)
     """
-    from .transforms.treesitter_chunking import detect_language
+    from .._shared.languages import detect_language
 
     nodes = []
     edges = []

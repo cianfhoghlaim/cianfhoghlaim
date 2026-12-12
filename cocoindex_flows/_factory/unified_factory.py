@@ -14,15 +14,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any
 
+from numpy.typing import NDArray
+
 from cocoindex_flows._shared._lifespan import (
     COCOINDEX_AVAILABLE,
     EMBED_DIM,
     EMBED_MODEL,
     EMBEDDER,
+    LANCE_DB,
     LANCEDB_URI,
     coco,
     coco_lancedb,
-    shared_lifespan,
+    shared_lifespan,  # noqa: F401
 )
 
 
@@ -56,7 +59,7 @@ class CorpusChunkRow:
     doc_kind: str
     text: str
     embedder_id: str
-    embedding: Annotated[list[float], 768]
+    embedding: Annotated[NDArray, EMBEDDER]
 
 
 def _chunk_text(text: str, *, chunk_size: int, overlap: int) -> list[str]:
@@ -83,15 +86,11 @@ def build_corpus_app(spec: FlowSpec) -> Any:
         chunks = _chunk_text(raw, chunk_size=spec.chunk_size, overlap=spec.chunk_overlap)
         if not chunks:
             return 0
-        embedder = await coco.use_context(EMBEDDER)
+        embedder = coco.use_context(EMBEDDER)
         count = 0
         for idx, chunk in enumerate(chunks):
             chunk_id = hashlib.sha256(f"{spec.table_name}:{file_path}:{idx}".encode()).hexdigest()
-            vector = (
-                embedder.embed(chunk, role="document")
-                if hasattr(embedder, "embed")
-                else await embedder.embed_async(chunk)
-            )
+            vector = await embedder.embed(chunk, prompt_name="Document")
             table.declare_row(
                 row=CorpusChunkRow(
                     chunk_id=chunk_id,
@@ -102,7 +101,7 @@ def build_corpus_app(spec: FlowSpec) -> Any:
                     doc_kind=spec.doc_kind,
                     text=chunk,
                     embedder_id=spec.embedder_id,
-                    embedding=list(vector),
+                    embedding=vector,
                 )
             )
             count += 1
@@ -114,13 +113,12 @@ def build_corpus_app(spec: FlowSpec) -> Any:
             CorpusChunkRow, primary_key=["chunk_id"]
         )
         target = await coco_lancedb.mount_table_target(
-            db_uri=spec.lance_uri,
+            LANCE_DB,
             table_name=spec.table_name,
             table_schema=schema,
         )
         target.declare_vector_index(column="embedding")
-        if hasattr(target, "declare_fts_index"):
-            target.declare_fts_index(column="text")
+        target.declare_fts_index(column="text")
 
         root = Path(spec.source_dir)
         if not root.is_dir():
@@ -131,7 +129,6 @@ def build_corpus_app(spec: FlowSpec) -> Any:
     return coco.App(
         coco.AppConfig(name=spec.app_name),
         app_main,
-        lifespan=shared_lifespan,
     )
 
 

@@ -109,7 +109,8 @@ async def process_hades_keyframe(
     thumb = await _downscale(raw)
     boon = await _baml_extract_hades_boon(thumb)
     desc_text = f"{boon['god']} {boon['tier']} {boon['slot']}: {boon['effect_text']} — {boon['particle_motion']}"
-    vec = await coco.use_context(EMBEDDER).embed(desc_text)
+    _embedder = coco.use_context(EMBEDDER)
+    vec = await _embedder.embed(desc_text)
     table.declare_row(
         row=HadesBoonRow(
             boon_id=boon["boon_id"],

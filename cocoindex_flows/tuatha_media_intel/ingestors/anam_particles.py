@@ -116,7 +116,8 @@ async def process_source_row(
         f"{anam['description_en']}"
         + (f" | {desc_ga}" if desc_ga else "")
     )
-    vec = await coco.use_context(EMBEDDER).embed(combined)
+    _embedder = coco.use_context(EMBEDDER)
+    vec = await _embedder.embed(combined)
     table.declare_row(
         row=AnamParticleRow(
             anam_id=anam["anam_id"],
@@ -183,7 +184,7 @@ async def app_main() -> None:
         ]
         for row in matching:
             row["__source_table"] = src_short
-            await coco.use_context(EMBEDDER)  # warm the embedder
+            coco.use_context(EMBEDDER)  # warm the embedder
             await process_source_row(
                 source=src_short.split(".")[0],
                 row=row,

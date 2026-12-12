@@ -231,7 +231,7 @@ if COCOINDEX_AVAILABLE:
         table: Any,  # lancedb.TableTarget
     ) -> None:
         """Process one `personal_archive_artefacts` DuckLake row."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         artefact_id = str(row.get("artefact_id", "") or "")
         if not artefact_id:
             return
@@ -307,7 +307,7 @@ if COCOINDEX_AVAILABLE:
         F-granular (one row per question, populated by BAML
         `UoGQuestion` extraction over each `UoGAssignment`).
         """
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         question_id = str(row.get("question_id", "") or "")
         if not question_id:
             return
@@ -375,7 +375,7 @@ if COCOINDEX_AVAILABLE:
         table: Any,  # lancedb.TableTarget
     ) -> None:
         """Process one `personal_archive_topics` DuckLake row."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         topic_id = str(row.get("topic_id", "") or "")
         if not topic_id:
             return
@@ -443,7 +443,7 @@ if COCOINDEX_AVAILABLE:
         """
         if str(row.get("artefact_kind", "")) != "LECTURE_NOTES":
             return
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         artefact_id = str(row.get("artefact_id", "") or "")
         if not artefact_id:
             return

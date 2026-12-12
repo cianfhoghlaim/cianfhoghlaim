@@ -140,7 +140,11 @@ class JuniorCycleChunk:
 
 # R3 — `app = coco.App(coco.AppConfig(name=...))` at module scope.
 if COCOINDEX_AVAILABLE:
-    app = coco.App(coco.AppConfig(name="junior_cycle_embedding"))
+    @coco.fn
+    def _app_main() -> None:
+        return None
+
+    app = coco.App(coco.AppConfig(name="junior_cycle_embedding"), _app_main)
 else:
     app = None  # type: ignore[assignment]
 

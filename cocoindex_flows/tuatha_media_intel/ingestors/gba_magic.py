@@ -92,7 +92,8 @@ async def process_gba_frame(
     thumb = await _downscale(raw)
     magic = await _baml_extract_gba_magic(thumb)
     desc = f"{magic['element']} {magic['psynergy_name']} {magic['sprite_description']}"
-    vec = await coco.use_context(EMBEDDER).embed(desc)
+    _embedder = coco.use_context(EMBEDDER)
+    vec = await _embedder.embed(desc)
     table.declare_row(
         row=GbaMagicRow(
             psynergy_name=magic["psynergy_name"],

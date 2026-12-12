@@ -71,7 +71,6 @@ enabled_pipelines:
   ireland_lc_gaeilge_extraction: true
   ireland_lc_english_extraction: true
   ireland_lc_computer_science_extraction: true
-  european_nations_embedding_factory: true
   ireland_lc_embedding_factory: true
   bi_parity_embedding_factory: true
   leabharlann_books_embedding: true

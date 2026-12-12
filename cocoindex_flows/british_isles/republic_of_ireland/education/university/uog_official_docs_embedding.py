@@ -107,7 +107,7 @@ if COCOINDEX_AVAILABLE:
         id_gen: IdGenerator,  # type: ignore[valid-type]
         table: Any,  # lancedb.TableTarget
     ) -> None:
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         document_id = str(row.get("document_id", ""))
         if not document_id:
             return

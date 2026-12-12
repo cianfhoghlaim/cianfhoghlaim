@@ -106,7 +106,7 @@ def bitertiary_universities_app_factory(config: BITertiaryAppConfig) -> Any:
         id_gen: IdGenerator,  # type: ignore[valid-type]
         table: Any,
     ) -> None:
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         url = str(row.get("url", ""))
         title = str(row.get("title", "") or "")
         resource_kind = str(row.get("resource_kind", "OTHER") or "OTHER")

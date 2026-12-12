@@ -175,7 +175,7 @@ if COCOINDEX_AVAILABLE:
         table: Any,  # lancedb.TableTarget
     ) -> None:
         """Process one CourseDescriptor row."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         embedded_text = " ".join(
             filter(
                 None,
@@ -243,7 +243,7 @@ if COCOINDEX_AVAILABLE:
         table: Any,  # lancedb.TableTarget
     ) -> None:
         """Process one ModuleDescriptor row."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         embedded_text = " ".join(
             filter(
                 None,

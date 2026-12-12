@@ -116,7 +116,7 @@ if COCOINDEX_AVAILABLE:
         table: Any,  # lancedb.TableTarget
     ) -> None:
         """Process one exam-paper row, expanding its `questions[]` list."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         module_code = str(row.get("module_code", ""))
         module_title = str(row.get("module_title", "") or row.get("title", ""))
         academic_year = int(row.get("academic_year", 0) or 0)

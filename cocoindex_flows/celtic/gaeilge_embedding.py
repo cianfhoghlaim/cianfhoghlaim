@@ -117,7 +117,7 @@ if COCOINDEX_AVAILABLE:
         level: str,
         target_table: lancedb.TableTarget[GaelChunk],  # type: ignore[type-var]
     ) -> None:
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         filename = file_path.name
 
         # Phase 1.6: caighdean post-processor.

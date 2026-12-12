@@ -317,7 +317,7 @@ if COCOINDEX_AVAILABLE:
         table: Any,  # lancedb.TableTarget
     ) -> None:
         """Process one (source, row, text) tuple into a LanceDB row."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         text = item["text"]
         if not text.strip():
             return

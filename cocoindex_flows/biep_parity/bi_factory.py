@@ -101,7 +101,8 @@ def _build_process_fn(jurisdiction: BIJurisdictionConfig, ChunkClass):
         )
         id_gen = IdGenerator()
         for chunk in chunks:
-            vec = await coco.use_context(EMBEDDER).embed(chunk.text)
+            _embedder = coco.use_context(EMBEDDER)
+            vec = await _embedder.embed(chunk.text)
             table.declare_row(
                 row=ChunkClass(
                     chunk_id=await id_gen.next_id(chunk.text),

@@ -19,7 +19,7 @@ from typing import Any
 
 import structlog
 
-from .caighdean_standardize import TextTransform, TransformResult
+from .._shared.caighdean_standardize import TextTransform, TransformResult
 
 logger = structlog.get_logger(__name__)
 

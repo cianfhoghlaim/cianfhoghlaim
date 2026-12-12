@@ -56,8 +56,9 @@ def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
         text = await file.read_text()
         chunks = _SPLITTER.split(text, chunk_size=1800, chunk_overlap=300, language="markdown")
         id_gen = IdGenerator()
+        embedder = coco.use_context(EMBEDDER)
         for chunk in chunks:
-            vec = await coco.use_context(EMBEDDER).embed(chunk.text)
+            vec = await embedder.embed(chunk.text)
             table.declare_row(
                 row=BIEducationChunk(
                     chunk_id=await id_gen.next_id(f"{spec.app_name}:{file.file_path}:{chunk.text[:64]}"),
@@ -83,10 +84,7 @@ def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
             ),
         )
         target_table.declare_vector_index(column="embedding")
-        try:
-            target_table.declare_full_text_search_index(column="text")
-        except Exception:  # noqa: BLE001
-            pass
+        target_table.declare_fts_index(column="text")
 
         files = localfs.walk_dir(
             corpus_dir,
@@ -103,7 +101,6 @@ def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
     return coco.App(
         coco.AppConfig(name=spec.app_name),
         _app_main,
-        shared_lifespan=shared_lifespan,
     )
 
 

@@ -32,7 +32,11 @@ from .aqa_education_embedding import AQAChunk as EdexcelChunk  # type: ignore  #
 
 
 if COCOINDEX_AVAILABLE:
-    app = coco.App(coco.AppConfig(name="england_edexcel_education_embedding"))
+    @coco.fn
+    def _app_main() -> None:
+        return None
+
+    app = coco.App(coco.AppConfig(name="england_edexcel_education_embedding"), _app_main)
 
     @coco.fn(lifespan=shared_lifespan)
     async def edexcel_qualification_embedding_flow(  # type: ignore[no-redef]

@@ -24,7 +24,7 @@ import cocoindex.connectors.lancedb as coco_lancedb
 # Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (per the
 # centralized-model-registry openspec change). The previous hardcoded
 # "BAAI/bge-m3" string was replaced with the env-driven default.
-EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3")
+EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2")
 
 # Storage paths
 DATA_DIR = Path(__file__).parent.parent / "storage"

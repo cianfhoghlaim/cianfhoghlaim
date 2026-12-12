@@ -122,7 +122,7 @@ def get_search_closure_for_stage(
     stage: str,
     subject: str,
     *,
-    embedder: str = "BAAI/bge-m3",
+    embedder: str = "google/embeddinggemma-2",
     top_k: int = 5,
 ) -> Callable[..., list[dict[str, Any]]] | None:
     """Get a search() closure for a specific stage + subject.

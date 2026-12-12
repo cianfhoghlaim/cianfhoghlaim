@@ -13,7 +13,11 @@ R1–R4 v1 conformance contract:
 - R1 — `from .._shared._lifespan import shared_lifespan` (delegates to the
   shared lifespan in `_lifespan.py`)
 - R2 — Imports the canonical `LANCE_DB` + `EMBEDDER` from `_lifespan`
-- R3 — `app = coco.App(coco.AppConfig(name="lc_subject_embedding"))`
+- R3 — `@coco.fn
+def _app_main() -> None:
+    return None
+
+app = coco.App(coco.AppConfig(name="lc_subject_embedding"), _app_main)`
   at module scope
 - R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
@@ -176,7 +180,7 @@ if COCOINDEX_AVAILABLE:
         language: str,
         target_table: lancedb.TableTarget[SubjectChunk],  # type: ignore[type-var]
     ) -> None:
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         filename = file_path.name
         chunks = _chunk_text(text)
         for i, chunk in enumerate(chunks):

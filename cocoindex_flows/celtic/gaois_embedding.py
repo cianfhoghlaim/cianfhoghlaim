@@ -1,69 +1,38 @@
-"""
-Gaois + Celtic Language Pipeline — Gaois APIs CocoIndex v1 App.
+"""Gaois + Celtic Language Pipeline — Gaois APIs CocoIndex v1 App.
 
 Embeds the 3 Gaois linguistic API sources (Téarma + Logainm + Ainm) into
-LanceDB via BGE-M3 (multilingual 1024-d, supports Irish).
+LanceDB via the shared ``EMBEDDER``.
 
 LanceDB table: ``cianfhoghlaim.language.gaois_chunks``.
-
-R1–R4 v1 conformance contract per ``_lifespan.py``:
-- R1 — ``from .._shared._lifespan import shared_lifespan``
-- R2 — Imports the canonical ``LANCE_DB`` + ``EMBEDDER`` from ``_lifespan``
-- R3 — ``app = coco.App(coco.AppConfig(name=...))`` at module scope
-- R4 — ``@coco.fn`` decorator + ``lancedb.mount_table_target(LANCE_DB, ...)``
-
-LlamaSwap routing (per the shared routing table at
-``cianfhoghlaim.meaisinfhoghlaim.models.routing``):
-- Irish (ga) → ``uccix-mistral-24b`` (UCCIX)
-- English (en) → ``gemma-4-26B-A4B``
-- Default → ``gemma-4-26B-A4B``
-
-Reads from the canonical DuckLake tables:
+Reads from:
 - ``cianfhoghlaim.celtic.gaois.tearma_terms`` (Téarma)
 - ``cianfhoghlaim.celtic.gaois.logainm_places`` (Logainm)
 - ``cianfhoghlaim.celtic.gaois.ainm_biographies`` (Ainm)
-
-Reference: ``openspec/changes/2026-07-17-gaois-celtic-language-pipeline-v1/``
 """
 
 from __future__ import annotations
 
 import os
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import structlog
 from numpy.typing import NDArray
 
-logger = structlog.get_logger(__name__)
-
-# CocoIndex is optional — degrade gracefully if not installed.
-try:
-    import cocoindex as coco  # type: ignore[import-not-found]
-    from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-
-    COCOINDEX_AVAILABLE = True
-except ImportError as exc:  # pragma: no cover - defensive
-    logger.warning("cocoindex_v1_not_available: %s", exc)
-    COCOINDEX_AVAILABLE = False
-    coco = None  # type: ignore[assignment]
-    lancedb = None  # type: ignore[assignment]
-
-
-# Shared lifespan (REFACTORING.md item 12).
-from .._shared._lifespan import (  # noqa: E402
-    EMBEDDER,
+from cocoindex_flows._shared._lifespan import (
+    COCOINDEX_AVAILABLE,
     EMBED_DIM,
     EMBED_MODEL,
+    EMBEDDER,
     LANCE_DB,
+    coco,
+    coco_lancedb,
     shared_lifespan,
 )
 
+logger = structlog.get_logger(__name__)
 
-# =============================================================================
-# DuckLake source tables (the 3 Gaois sources)
-# =============================================================================
+TABLE_NAME = "cianfhoghlaim.language.gaois_chunks"
 
 GAOIS_DUCKLAKE_TABLES = {
     "tearma_terms": "cianfhoghlaim.celtic.gaois.tearma_terms",
@@ -88,15 +57,10 @@ def _read_ducklake_table(table: str) -> list[dict[str, Any]]:
         con = duckdb.connect(db_path, read_only=True)
         rows = con.execute(f"SELECT * FROM {table}").fetchall()
         columns = [d[0] for d in con.description]
-        return [dict(zip(columns, r)) for r in rows]
-    except Exception as exc:  # noqa: BLE001 - defensive
+        return [dict(zip(columns, r, strict=False)) for r in rows]
+    except Exception as exc:
         logger.warning("ducklake_read_failed", table=table, error=str(exc))
         return []
-
-
-# =============================================================================
-# Data model — one chunked + embedded Gaois terminology row
-# =============================================================================
 
 
 @dataclass
@@ -114,103 +78,94 @@ class GaoisChunk:
     embedding: Annotated[NDArray, EMBEDDER]
 
 
-# =============================================================================
-# CocoIndex v1 App — GaoisEmbeddingApp
-# =============================================================================
-
-
 if COCOINDEX_AVAILABLE:
 
     @coco.fn(memo=True)
     async def process_gaois_row(
         row: dict[str, Any],
         source_kind: str,
+        target: Any | None = None,
     ) -> GaoisChunk | None:
         """Process one Gaois source row into a chunked + embedded GaoisChunk."""
         if not row:
             return None
+        term_en = str(row.get("term_en", row.get("place_name", row.get("full_name", ""))))
+        term_ga = str(row.get("term_ga", row.get("place_name_ga", row.get("name_ga", ""))))
+        description = str(row.get("description", row.get("place_name", row.get("full_name", ""))))
         chunk_id = f"{source_kind}:{row.get('term_en', row.get('place_name', row.get('ainm_id', 'unknown')))}"
-        text = (
-            f"{row.get('term_en', '')} / {row.get('term_ga', '')} — "
-            f"{row.get('description', row.get('place_name', row.get('full_name', '')))}"
-        )
-        # BGE-M3 multilingual embedder (handles both ga + en)
-        return GaoisChunk(
+        text = f"{term_en} / {term_ga} — {description}".strip(" /—")
+        embedder = coco.use_context(EMBEDDER)
+        vector = await embedder.embed(text, prompt_name="Document")
+        chunk = GaoisChunk(
             chunk_id=chunk_id,
             source_kind=source_kind,
-            term_en=str(row.get("term_en", row.get("place_name", row.get("full_name", "")))),
-            term_ga=str(row.get("term_ga", row.get("place_name_ga", row.get("name_ga", "")))),
+            term_en=term_en,
+            term_ga=term_ga,
             domain=str(row.get("domain", row.get("category", ""))),
             language=str(row.get("language", "both")),
             category=row.get("category"),
-            embedding=None,  # populated by the embedder at App materialization
+            description=description,
+            embedding=vector,
         )
+        if target is not None:
+            target.declare_row(row=chunk)
+        return chunk
 
-    @coco.App(
-        coco.AppConfig(
-            name="GaoisEmbeddingApp",
-            description="Embeds the 3 Gaois linguistic API sources (Téarma + Logainm + Ainm) into LanceDB via BGE-M3 (1024-d, multilingual).",
+    @coco.fn
+    async def app_main() -> None:
+        target = await coco_lancedb.mount_table_target(
+            LANCE_DB,
+            table_name=TABLE_NAME,
+            table_schema=await coco_lancedb.TableSchema.from_class(
+                GaoisChunk, primary_key=["chunk_id"]
+            ),
         )
+        target.declare_vector_index(column="embedding")
+        target.declare_fts_index(column="description")
+        for source_kind, table in [
+            ("tearma", GAOIS_DUCKLAKE_TABLES["tearma_terms"]),
+            ("logainm", GAOIS_DUCKLAKE_TABLES["logainm_places"]),
+            ("ainm", GAOIS_DUCKLAKE_TABLES["ainm_biographies"]),
+        ]:
+            for row in _read_ducklake_table(table):
+                await process_gaois_row(row, source_kind, target)
+
+    app = coco.App(
+        coco.AppConfig(name="GaoisEmbeddingApp"),
+        app_main,
     )
-    class GaoisEmbeddingApp(coco.CompiledApp):
-        """The Gaois v1 CocoIndex App.
-
-        Reads from the 3 Gaois DuckLake tables (Téarma terms + Logainm
-        places + Ainm biographies), chunks each row, embeds with BGE-M3,
-        and mounts the chunks into ``cianfhoghlaim.language.gaois_chunks``.
-        """
-
-        @coco.lifespan
-        async def _app_lifespan(self, builder: coco.EnvironmentBuilder) -> AsyncIterator[None]:
-            async for _ in shared_lifespan(builder):
-                yield
-
-        @coco.flow
-        async def embed_gaois_sources(self) -> list[GaoisChunk]:
-            """Embed all 3 Gaois sources into LanceDB."""
-            chunks: list[GaoisChunk] = []
-            for source_kind, table in [
-                ("tearma", GAOIS_DUCKLAKE_TABLES["tearma_terms"]),
-                ("logainm", GAOIS_DUCKLAKE_TABLES["logainm_places"]),
-                ("ainm", GAOIS_DUCKLAKE_TABLES["ainm_biographies"]),
-            ]:
-                for row in _read_ducklake_table(table):
-                    chunk = await process_gaois_row(row, source_kind)
-                    if chunk is not None:
-                        chunks.append(chunk)
-            return chunks
+    GaoisEmbeddingApp = app
+else:  # pragma: no cover
+    app = None  # type: ignore[assignment]
+    GaoisEmbeddingApp = None  # type: ignore[assignment]
 
 
-# =============================================================================
-# LanceDB mount (R4 — the only persistent side-effect)
-# =============================================================================
-
-
-def mount_gaois_chunks_table() -> None:
-    """Mount the Gaois chunks LanceDB table on App startup.
-
-    Called by the Dagster L3 component (per
-    ``orchestration/defs/3_model_lifecycle/cocoindex_v1/gaois_embedding/defs.yaml``).
-    """
+async def mount_gaois_chunks_table() -> Any:
+    """Mount the Gaois chunks LanceDB table on App startup."""
     if not COCOINDEX_AVAILABLE:
         logger.warning("cocoindex_v1_not_available: gaois_chunks_mount_skipped")
-        return
-    try:
-        lancedb.mount_table_target(
-            LANCE_DB,
-            table_name="cianfhoghlaim.language.gaois_chunks",
-            embedding_dim=EMBED_DIM,
-        )
-        logger.info("gaois_chunks_mounted", table="cianfhoghlaim.language.gaois_chunks", dim=EMBED_DIM)
-    except Exception as exc:  # noqa: BLE001 - defensive
-        logger.warning("gaois_chunks_mount_failed: %s", exc)
+        return None
+    target = await coco_lancedb.mount_table_target(
+        LANCE_DB,
+        table_name=TABLE_NAME,
+        table_schema=await coco_lancedb.TableSchema.from_class(
+            GaoisChunk, primary_key=["chunk_id"]
+        ),
+    )
+    logger.info("gaois_chunks_mounted", table=TABLE_NAME, dim=EMBED_DIM)
+    return target
 
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "GAOIS_DUCKLAKE_TABLES",
+    "TABLE_NAME",
     "GaoisChunk",
     "GaoisEmbeddingApp",
-    "GAOIS_DUCKLAKE_TABLES",
+    "app",
     "mount_gaois_chunks_table",
     "process_gaois_row",
+    "shared_lifespan",
 ]

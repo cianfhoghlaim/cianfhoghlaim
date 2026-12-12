@@ -1,34 +1,25 @@
-"""modules — Wave 3 stub.
+"""University of Galway (UoG) Modules — CocoIndex v1 App.
 
-UoG tertiary pipeline stub. Per Wave 2, the real implementation
-lives under `dlt_sources/education/tertiary/uog/modules/`.
+Parameterized via ``cocoindex_flows._factory.unified_factory.build_corpus_app``.
 """
+
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
-from typing import Any
+import os
 
-from ...._shared._lifespan import shared_lifespan
+from cocoindex_flows._factory.unified_factory import FlowSpec, build_corpus_app
+from cocoindex_flows._shared._lifespan import COCOINDEX_AVAILABLE, shared_lifespan
 
-try:
-    import cocoindex as coco  # type: ignore[import-not-found]
-    COCOINDEX_AVAILABLE = True
-except ImportError:
-    COCOINDEX_AVAILABLE = False
-    coco = None  # type: ignore[assignment]
+SPEC = FlowSpec(
+    app_name="uog_modules_embedding",
+    table_name="cianfhoghlaim.ireland.uog.modules_chunks",
+    source_dir=os.environ.get("UOG_MODULES_SOURCE_DIR", "downloads/ireland/uog/modules"),
+    jurisdiction="ireland",
+    subject="uog_modules",
+    language="en",
+    doc_kind="module_descriptor",
+)
 
+app = build_corpus_app(SPEC)
 
-if COCOINDEX_AVAILABLE:
-
-    @coco.fn  # type: ignore[misc]
-    async def modules_flow() -> AsyncIterator[dict[str, Any]]:
-        """Stub: yield one dummy row."""
-        yield {"kind": "modules_stub"}
-
-    app = coco.App(
-        coco.AppConfig(name="modules"),
-        modules_flow,
-        shared_lifespan=shared_lifespan,  # type: ignore[arg-type]
-    )
-else:
-    app = None  # type: ignore[assignment]
+__all__ = ["COCOINDEX_AVAILABLE", "SPEC", "app", "shared_lifespan"]

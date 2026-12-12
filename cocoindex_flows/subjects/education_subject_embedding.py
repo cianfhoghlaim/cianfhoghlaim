@@ -44,7 +44,9 @@ def consume_voted_ducklake_to_lance(
         rows_read = len(rows)
 
         # Write to LanceDB
-        db = lance.connect("http://localhost:8081")
+        from cocoindex_flows._shared._lifespan import LANCEDB_URI
+
+        db = lance.connect(LANCEDB_URI)
         tbl = db.create_table(
             lance_table,
             [{"text": r[0]} for r in rows] if rows else [{"text": ""}],

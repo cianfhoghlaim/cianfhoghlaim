@@ -93,7 +93,12 @@ except ImportError as e:
     FileLike = None  # type: ignore[assignment]
     PatternFilePathMatcher = None  # type: ignore[assignment]
 
-from .._shared._lifespan import shared_lifespan  # noqa: E402,F401
+from .._shared._lifespan import (  # noqa: E402,F401
+    EMBED_DIM as _SHARED_EMBED_DIM,
+    EMBED_MODEL as _SHARED_EMBED_MODEL,
+    LANCEDB_URI as _SHARED_LANCEDB_URI,
+    shared_lifespan,
+)
 
 
 # =============================================================================
@@ -101,16 +106,16 @@ from .._shared._lifespan import shared_lifespan  # noqa: E402,F401
 # =============================================================================
 
 
-LANCEDB_URI = os.getenv("LANCEDB_URI", "rest://lance-api.cianfhoghlaim.ie")
+LANCEDB_URI = os.getenv("LANCEDB_URI", _SHARED_LANCEDB_URI)
 # Canonical embedder env knob: CIANFHOGHLAIM_EMBED_MODEL (per the
 # centralized-model-registry openspec change). The legacy UNIFIED_EMBED_MODEL
 # is honoured as a back-compat alias.
 EMBED_MODEL = (
     os.getenv("CIANFHOGHLAIM_EMBED_MODEL")
     or os.getenv("UNIFIED_EMBED_MODEL")
-    or "BAAI/bge-m3"
+    or _SHARED_EMBED_MODEL
 )
-EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
+EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", str(_SHARED_EMBED_DIM)))
 REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("UNIFIED_REFRESH_SECS", "3600")))
 LANCEDB_UNIFIED_TABLE = "unified_embeddings"
 LANCEDB_CODE_TABLE = "code_embeddings"
@@ -121,7 +126,7 @@ TOP_K = 10
 # that default but parameterises the connection + query.
 DEFAULT_DUCKDB_CONNECTION = os.getenv(
     "UNIFIED_DUCKDB_CONNECTION",
-    "duckdb:/Users/cianmacandeisigh/dev/cianfhoghlaim/crypteolas/storage/data/ducklake.ducklake",
+    f"duckdb:{pathlib.Path.cwd() / 'crypteolas' / 'storage' / 'data' / 'ducklake.ducklake'}",
 )
 DEFAULT_DUCKDB_QUERY = os.getenv(
     "UNIFIED_DUCKDB_QUERY",

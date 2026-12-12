@@ -268,11 +268,14 @@ def extract_markdown_with_grid(
     if not fallback_to_pypdfium2:
         return "\n\n".join(paragraphs)
 
-    # Fallback: import the canonical Phase 2b pypdfium2 extractor.
+    # Fallback: extract text directly with pypdfium2 if available.
     try:
-        from cocoindex_flows.pdf._shared import extract_markdown
+        import pypdfium2  # type: ignore[import-not-found]
 
-        return extract_markdown(content)
+        doc = pypdfium2.PdfDocument(content)
+        pages = [page.get_textpage().get_text_range() for page in doc]
+        doc.close()
+        return "\n\n".join(p.strip() for p in pages if p.strip())
     except ImportError as exc:
         logger.warning(
             "_docling_grid_segmenter: docling unavailable + pypdfium2 fallback "

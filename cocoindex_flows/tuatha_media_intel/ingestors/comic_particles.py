@@ -103,7 +103,8 @@ async def process_comic_page(
     thumb = await _downscale(raw)
     frame = await _baml_extract_comic_particle(thumb, issue_id, page_number)
     desc = f"{frame['particle_form']} {frame['motion_description']} {frame['character_attribution']}"
-    vec = await coco.use_context(EMBEDDER).embed(desc)
+    _embedder = coco.use_context(EMBEDDER)
+    vec = await _embedder.embed(desc)
     table.declare_row(
         row=ComicParticleRow(
             panel_id=frame["panel_id"],

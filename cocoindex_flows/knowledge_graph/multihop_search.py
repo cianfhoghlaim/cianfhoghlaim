@@ -425,7 +425,11 @@ async def multihop_search(
 # ---------------------------------------------------------------------------
 
 if COCOINDEX_AVAILABLE and coco is not None:
-    multihop_search_app = coco.App(coco.AppConfig(name="MultihopSearch"))  # type: ignore[attr-defined]
+    @coco.fn
+    def _multihop_search_app_main() -> None:
+        return None
+
+    multihop_search_app = coco.App(coco.AppConfig(name="MultihopSearch"), _multihop_search_app_main)  # type: ignore[attr-defined]
 else:  # pragma: no cover - degrade gracefully
     multihop_search_app = None
 

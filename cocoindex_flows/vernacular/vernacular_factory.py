@@ -187,8 +187,9 @@ def _build_vernacular_process_fn(vernacular: VernacularConfig, ChunkClass):
             text, chunk_size=2000, chunk_overlap=500, language="markdown",
         )
         id_gen = IdGenerator()
+        embedder = coco.use_context(EMBEDDER)
         for chunk in chunks:
-            vec = await coco.use_context(EMBEDDER).embed(chunk.text)
+            vec = await embedder.embed(chunk.text)
             table.declare_row(
                 row=ChunkClass(
                     chunk_id=await id_gen.next_id(chunk.text),
@@ -236,12 +237,7 @@ def _build_vernacular_app_main(
             ),
         )
         target_table.declare_vector_index(column="embedding")
-        # FTS index for hybrid search (BM25 + vector). Gracefully
-        # degrades on older LanceDB versions.
-        try:
-            target_table.declare_full_text_search_index(column="text")
-        except Exception:  # noqa: BLE001
-            pass
+        target_table.declare_fts_index(column="text")
         files = localfs.walk_dir(
             source_dir,
             recursive=True,
@@ -267,7 +263,6 @@ for _vern in VERNACULAR_CONFIG:
     _app = coco.App(
         coco.AppConfig(name=_app_name),
         _main,
-        shared_lifespan=shared_lifespan,
     )
     globals()[_app_name] = _app
     globals()[_Chunk.__name__] = _Chunk

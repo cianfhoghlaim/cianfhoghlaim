@@ -59,7 +59,7 @@ _EMBEDDER_FALLBACK: Any = None
 # env-driven defaults.
 _EMBED_DIM_FALLBACK: int = int(os.environ.get("CIANFHOGHLAIM_EMBED_DIM", "1024"))
 _EMBED_MODEL_FALLBACK: str = os.environ.get(
-    "CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3",
+    "CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2",
 )
 _LANCEDB_URI_FALLBACK: str = os.environ.get("LANCEDB_URI", "rest://lakehouse-lance-namespace:8182")
 _LANCE_DB_FALLBACK: Any = None
@@ -254,7 +254,7 @@ if COCOINDEX_AVAILABLE:
         table: Any,  # lancedb.TableTarget
     ) -> None:
         """Process one row from any of the 7 DuckLake source tables."""
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         embedded_text = _row_to_embedded_text(source_table, row)
         if not embedded_text.strip():
             return

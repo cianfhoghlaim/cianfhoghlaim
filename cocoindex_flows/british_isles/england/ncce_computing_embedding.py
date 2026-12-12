@@ -81,7 +81,8 @@ if COCOINDEX_AVAILABLE:
                 break
 
         for chunk in chunks:
-            vec = await coco.use_context(EMBEDDER).embed(chunk.text)
+            _embedder = coco.use_context(EMBEDDER)
+            vec = await _embedder.embed(chunk.text)
             table.declare_row(
                 row=NCCEComputingChunk(
                     chunk_id=await id_gen.next_id(chunk.text),
@@ -98,10 +99,11 @@ if COCOINDEX_AVAILABLE:
     async def app_main() -> None:
         table_name = "cianfhoghlaim.england.ncce.computing.pedagogy_chunks"
         source_dir = pathlib.Path(
-            "/Users/cianmacandeisigh/dev/united_kingdom_of_great_britain_and_northern_ireland/cianfhoghlaim/downloads/british_isles/united_kingdom_of_great_britain_and_northern_ireland/england/lesson_plans/computing"
+            os.environ.get(
+                "NCCE_COMPUTING_SOURCE_DIR",
+                "downloads/british_isles/england/lesson_plans/computing",
+            )
         )
-        if not source_dir.exists():
-            source_dir = pathlib.Path("downloads/british_isles/england/lesson_plans/computing")
 
         target_table = await lancedb.mount_table_target(
             LANCE_DB,
@@ -111,10 +113,7 @@ if COCOINDEX_AVAILABLE:
             ),
         )
         target_table.declare_vector_index(column="embedding")
-        try:
-            target_table.declare_full_text_search_index(column="text")
-        except Exception:
-            pass
+        target_table.declare_fts_index(column="text")
 
         if source_dir.exists():
             files = localfs.walk_dir(

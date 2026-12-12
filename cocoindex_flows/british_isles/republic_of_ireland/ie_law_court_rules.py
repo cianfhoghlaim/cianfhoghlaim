@@ -8,7 +8,11 @@ R1-R4 v1 conformance contract (per the `cianfhoghlaim-cocoindex-v1` skill):
 
 - R1 — `from .._shared._lifespan import shared_lifespan` (this module)
 - R2 — Imports the canonical `LANCE_DB` + `EMBEDDER` from `_lifespan`
-- R3 — `CourtRulesEmbedding = coco.App(coco.AppConfig(name="CourtRulesEmbedding"))`
+- R3 — `@coco.fn
+def _CourtRulesEmbedding_main() -> None:
+    return None
+
+CourtRulesEmbedding = coco.App(coco.AppConfig(name="CourtRulesEmbedding"), _CourtRulesEmbedding_main)`
         at module scope
 - R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
@@ -129,7 +133,7 @@ if COCOINDEX_AVAILABLE:
         id_gen: IdGenerator,  # type: ignore[valid-type]
         table: Any,
     ) -> None:
-        embedder = await coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         text = item["text"]
         if not text.strip():
             return
