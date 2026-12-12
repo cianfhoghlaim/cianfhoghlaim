@@ -12,7 +12,7 @@
  * RUN_FINISHED, TOOL_CALL_*, TEXT_MESSAGE_*, STATE_DELTA).
  *
  * For each (stage, subject) pair, this step writes:
- *   - web/apps/oideachais/src/lib/ag-ui/<stage>/<subject>.ts
+ *   - web/apps/cianfhoghlaim-nua/src/lib/ag-ui/<stage>/<subject>.ts
  *     — the per-subject AG-UI event types
  *
  * Returns: array of emitted file paths (relative to repo root).
@@ -69,7 +69,7 @@ export async function runAgUiTypes(
     const out = renderSubjectAgUiTypes(row);
     const outPath = path.join(
       repoRoot,
-      `web/apps/oideachais/src/lib/ag-ui/${row.stage}`,
+      `web/apps/cianfhoghlaim-nua/src/lib/ag-ui/${row.stage}`,
       `${row.subject}.ts`,
     );
 
@@ -79,20 +79,20 @@ export async function runAgUiTypes(
     }
 
     emitted.push(
-      `web/apps/oideachais/src/lib/ag-ui/${row.stage}/${row.subject}.ts`,
+      `web/apps/cianfhoghlaim-nua/src/lib/ag-ui/${row.stage}/${row.subject}.ts`,
     );
   }
 
   // Also emit a barrel file that re-exports all subjects
   const barrelPath = path.join(
     repoRoot,
-    "web/apps/oideachais/src/lib/ag-ui/index.ts",
+    "web/apps/cianfhoghlaim-nua/src/lib/ag-ui/index.ts",
   );
   if (!dryRun) {
     await fs.mkdir(path.dirname(barrelPath), { recursive: true });
     await fs.writeFile(barrelPath, renderBarrelFile(subjects));
   }
-  emitted.push("web/apps/oideachais/src/lib/ag-ui/index.ts");
+  emitted.push("web/apps/cianfhoghlaim-nua/src/lib/ag-ui/index.ts");
 
   console.log(`  emitted ${emitted.length} files`);
   return emitted;

@@ -11,7 +11,7 @@ import { PROTOCOL_VERSION } from "@ag-ui/core";
 export const CIANFHOGHLAIM_API_BASE_URL: string =
   (typeof process !== "undefined" && process.env?.VITE_HONO_API_URL) ||
   (typeof process !== "undefined" && process.env?.CIANFHOGHLAIM_RUNTIME_URL) ||
-  "http://localhost:4000";
+  "http://localhost:4010";
 
 /**
  * The canonical Cianfhoghlaim CopilotKit runtime URL.
@@ -19,11 +19,11 @@ export const CIANFHOGHLAIM_API_BASE_URL: string =
 export const CIANFHOGHLAIM_RUNTIME_URL = `${CIANFHOGHLAIM_API_BASE_URL.replace(/\/$/, "")}/api/copilotkit`;
 
 /**
- * Build the canonical AG-UI 1.0 HttpAgent pointing at Hono `/api/agui/sse`.
+ * Build the canonical AG-UI 1.0 HttpAgent pointing at Hono `POST /api/agui/run`.
  */
 export function createCianfhoghlaimAgent(threadId?: string): HttpAgent {
   return new HttpAgent({
-    url: `${CIANFHOGHLAIM_API_BASE_URL.replace(/\/$/, "")}/api/agui/sse`,
+    url: `${CIANFHOGHLAIM_API_BASE_URL.replace(/\/$/, "")}/api/agui/run`,
     threadId: threadId ?? `thread-${Date.now()}`,
   });
 }

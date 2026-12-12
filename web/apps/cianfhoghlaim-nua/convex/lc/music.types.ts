@@ -5,10 +5,10 @@ import type { IdField, SystemFields } from "convex/server";
 import type {
   MusicMarkingScheme,
   MusicSubjectDiscriminator,
-  UnifiedCurriculumDocument,
+  ExtractedCurriculumDocument,
 } from "../../../../../baml_client_ts/baml_client/types";
 
-export type MusicPayload = MusicMarkingScheme | MusicSubjectDiscriminator | UnifiedCurriculumDocument;
+export type MusicPayload = MusicMarkingScheme | MusicSubjectDiscriminator | ExtractedCurriculumDocument;
 
 export interface MusicDoc extends IdField<"music">, SystemFields {
   app: "cianfhoghlaim";

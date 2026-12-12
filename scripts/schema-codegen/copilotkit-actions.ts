@@ -12,7 +12,7 @@
  *   - web/hono-api/src/routes/copilotkit/<stage>/<subject>.ts
  *     — the canonical Hono route exposing the per-subject CopilotKit
  *     actions (per the web-monorepo-consolidation spec, Phase G)
- *   - web/apps/oideachais/src/lib/copilotkit/<stage>/<subject>.ts
+ *   - web/apps/cianfhoghlaim-nua/src/lib/copilotkit/<stage>/<subject>.ts
  *     — the per-subject CopilotKit action registry (frontend-side)
  *
  * Each file emits 8-13 actions per subject (get_syllabus, get_papers,
@@ -187,7 +187,7 @@ export async function runCopilotKitActions(
     );
     const frontendPath = path.join(
       repoRoot,
-      `web/apps/oideachais/src/lib/copilotkit/${row.stage}`,
+      `web/apps/cianfhoghlaim-nua/src/lib/copilotkit/${row.stage}`,
       `${row.subject}.ts`,
     );
 
@@ -200,7 +200,7 @@ export async function runCopilotKitActions(
 
     emitted.push(
       `web/hono-api/src/routes/copilotkit/${row.stage}/${row.subject}.ts`,
-      `web/apps/oideachais/src/lib/copilotkit/${row.stage}/${row.subject}.ts`,
+      `web/apps/cianfhoghlaim-nua/src/lib/copilotkit/${row.stage}/${row.subject}.ts`,
     );
   }
 

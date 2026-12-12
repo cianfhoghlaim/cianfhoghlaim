@@ -5,10 +5,10 @@ import type { IdField, SystemFields } from "convex/server";
 import type {
   ArtMarkingScheme,
   ArtSubjectDiscriminator,
-  UnifiedCurriculumDocument,
+  ExtractedCurriculumDocument,
 } from "../../../../../baml_client_ts/baml_client/types";
 
-export type ArtPayload = ArtMarkingScheme | ArtSubjectDiscriminator | UnifiedCurriculumDocument;
+export type ArtPayload = ArtMarkingScheme | ArtSubjectDiscriminator | ExtractedCurriculumDocument;
 
 export interface ArtDoc extends IdField<"art">, SystemFields {
   app: "cianfhoghlaim";

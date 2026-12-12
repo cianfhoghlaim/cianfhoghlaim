@@ -5,10 +5,10 @@ import type { IdField, SystemFields } from "convex/server";
 import type {
   AccountingMarkingScheme,
   AccountingSubjectDiscriminator,
-  UnifiedCurriculumDocument,
+  ExtractedCurriculumDocument,
 } from "../../../../../baml_client_ts/baml_client/types";
 
-export type AccountingPayload = AccountingMarkingScheme | AccountingSubjectDiscriminator | UnifiedCurriculumDocument;
+export type AccountingPayload = AccountingMarkingScheme | AccountingSubjectDiscriminator | ExtractedCurriculumDocument;
 
 export interface AccountingDoc extends IdField<"accounting">, SystemFields {
   app: "cianfhoghlaim";

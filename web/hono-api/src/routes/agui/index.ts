@@ -155,7 +155,7 @@ async function generateModelResponse(
       process.env.LITELLM_BASE_URL ?? process.env.LITELLM_URL;
     if (litellmBase) {
       try {
-        const model = process.env.AGUI_MODEL ?? "gemini-2.5-pro";
+        const model = process.env.AGUI_MODEL ?? "gemini-4-carbon";
         const res = await fetch(
           `${litellmBase.replace(/\/$/, "")}/v1/chat/completions`,
           {
@@ -197,7 +197,7 @@ async function generateModelResponse(
     if (process.env.GEMINI_API_KEY) {
       try {
         const geminiModel =
-          process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+          process.env.GEMINI_MODEL ?? "gemini-4-neon";
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${process.env.GEMINI_API_KEY}`;
         const res = await fetch(url, {
           method: "POST",
@@ -227,7 +227,7 @@ async function generateModelResponse(
 
     if (process.env.OLLAMA_BASE_URL) {
       try {
-        const gemmaModel = process.env.GEMMA_MODEL ?? "gemma3:27b";
+        const gemmaModel = process.env.GEMMA_MODEL ?? "unsloth/gemma-4-26B-A4B-it-GGUF";
         const res = await fetch(
           `${process.env.OLLAMA_BASE_URL.replace(/\/$/, "")}/api/chat`,
           {

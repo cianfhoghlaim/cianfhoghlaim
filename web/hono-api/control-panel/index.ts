@@ -30,10 +30,34 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { Hono } from "hono";
+import { requireAuth, requireOrg } from "../src/middleware";
 
 const app = new Hono();
 
-const REPO_ROOT = resolve(import.meta.dir, "../../..");
+function resolveRepoRoot(): string {
+  const candidates = [
+    process.env.REPO_ROOT,
+    resolve(import.meta.dir, "../../.."),
+    resolve(import.meta.dir, "../../../.."),
+    resolve(import.meta.dir, "../.."),
+    resolve(process.cwd(), "../.."),
+    resolve(process.cwd(), ".."),
+    process.cwd(),
+  ].filter((p): p is string => Boolean(p));
+
+  for (const candidate of candidates) {
+    if (
+      existsSync(resolve(candidate, "pyproject.toml")) ||
+      existsSync(resolve(candidate, "deployment-choice.yaml")) ||
+      existsSync(resolve(candidate, "web/hono-api/control-panel/_python_bridge.py"))
+    ) {
+      return candidate;
+    }
+  }
+  return resolve(import.meta.dir, "../../..");
+}
+
+const REPO_ROOT = resolveRepoRoot();
 const PYTHON_BIN = existsSync(resolve(REPO_ROOT, ".venv/bin/python3"))
   ? resolve(REPO_ROOT, ".venv/bin/python3")
   : "python3";
@@ -78,7 +102,7 @@ app.get("/api/control-panel/models", async (c) => {
   }
 });
 
-app.post("/api/control-panel/models/set", async (c) => {
+app.post("/api/control-panel/models/set", requireAuth, requireOrg("admin"), async (c) => {
   try {
     const { key, enabled } = await c.req.json();
     await invokePython(["models", "set", "--key", key, "--enabled", String(enabled)]);
@@ -107,7 +131,7 @@ app.get("/api/control-panel/pipelines", async (c) => {
   }
 });
 
-app.post("/api/control-panel/pipelines/set", async (c) => {
+app.post("/api/control-panel/pipelines/set", requireAuth, requireOrg("admin"), async (c) => {
   try {
     const { source_name, enabled } = await c.req.json();
     await invokePython(["pipelines", "set", "--source_name", source_name, "--enabled", String(enabled)]);
@@ -152,7 +176,7 @@ app.get("/api/control-panel/stacks", async (c) => {
   }
 });
 
-app.post("/api/control-panel/stacks/set", async (c) => {
+app.post("/api/control-panel/stacks/set", requireAuth, requireOrg("admin"), async (c) => {
   try {
     const { name, enabled } = await c.req.json();
     await invokePython(["stacks", "set", "--name", name, "--enabled", String(enabled)]);

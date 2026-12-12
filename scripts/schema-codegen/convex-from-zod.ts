@@ -9,9 +9,9 @@
  * emitted by step 1 (`baml-to-ts.ts`).
  *
  * For each (stage, subject) pair, this step writes:
- *   - web/apps/oideachais-dashboard/convex/<stage>/<subject>.ts
+ *   - web/apps/cianfhoghlaim-nua/convex/<stage>/<subject>.ts
  *     — the per-subject Convex table schema (defineTable + defineSchema)
- *   - web/apps/oideachais-dashboard/convex/<stage>/<subject>.types.ts
+ *   - web/apps/cianfhoghlaim-nua/convex/<stage>/<subject>.types.ts
  *     — the per-subject type re-exports
  *
  * The Convex table schema uses `app: v.literal('<app>')` + `subject: v.literal('<subject>')`
@@ -40,7 +40,7 @@ export async function runConvexFromZod(
   const emitted: string[] = [];
   const convexDir = path.join(
     repoRoot,
-    "web/apps/oideachais-dashboard/convex",
+    "web/apps/cianfhoghlaim-nua/convex",
   );
 
   for (const row of subjects) {
@@ -62,8 +62,8 @@ export async function runConvexFromZod(
     }
 
     emitted.push(
-      `web/apps/oideachais-dashboard/convex/${perStage}.ts`,
-      `web/apps/oideachais-dashboard/convex/${row.stage}/${row.subject}.types.ts`,
+      `web/apps/cianfhoghlaim-nua/convex/${perStage}.ts`,
+      `web/apps/cianfhoghlaim-nua/convex/${row.stage}/${row.subject}.types.ts`,
     );
   }
 

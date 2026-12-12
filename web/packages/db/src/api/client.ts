@@ -1,6 +1,6 @@
 const API_BASE =
   (import.meta as { env?: Record<string, string | undefined> }).env
-    ?.VITE_API_URL ?? "http://localhost:4000/api/v1";
+    ?.VITE_API_URL ?? "http://localhost:4010/api/v1";
 
 export interface SpotifyTrack {
   id: string; name: string; album_name: string; release_date: string;

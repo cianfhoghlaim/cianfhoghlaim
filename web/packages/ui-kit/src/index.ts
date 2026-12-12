@@ -9,8 +9,8 @@
  */
 
 // Re-export all 5 sub-surfaces
-export * from "./analytics/src/index";
-export * from "./i18n/src/index";
-export * from "./components/src/index";
-export * from "./config/src/index";
-export { useIsMobile } from "./hooks/use-mobile";
+export * from "../analytics/src/index";
+export * from "../i18n/src/index";
+export * from "../components/src/index";
+export * from "../config/src/index";
+export { useIsMobile } from "../hooks/use-mobile";

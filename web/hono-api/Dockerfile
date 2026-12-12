@@ -1,30 +1,29 @@
-# Multi-stage Bun build for croilar-hono-api
+# Multi-stage Bun build for @cianfhoghlaim/hono-api
 # Build context = monorepo root
-FROM oven/bun:1.3-slim AS builder
+FROM oven/bun:1.4-slim AS builder
 WORKDIR /repo
 
-# Copy root manifests first (for caching the install layer)
-COPY package.json bun.lock ./
-COPY oideachais/ ./oideachais/
-COPY tuatha/ ./tuatha/
-COPY croilar/ ./croilar/
+# Copy web workspace manifests first (for caching the install layer)
+COPY web/package.json web/bun.lock web/tsconfig.base.json ./web/
+COPY web/packages/ ./web/packages/
+COPY web/hono-api/ ./web/hono-api/
 
-# Install all workspace deps
-RUN bun install
+# Install workspace dependencies
+RUN cd /repo/web && bun install
 
 # Build with Bun
-RUN cd /repo/croilar/hono-api && bun build src/index.ts --outdir dist --target bun
+RUN cd /repo/web/hono-api && bun build src/index.ts --outdir dist --target bun
 
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.3-slim AS runner
+FROM oven/bun:1.4-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-ENV PORT=4000
+ENV PORT=4010
 
-COPY --from=builder /repo/croilar/hono-api/dist /app/dist
-COPY --from=builder /repo/croilar/hono-api/package.json ./
-COPY --from=builder /repo/node_modules /app/node_modules
+COPY --from=builder /repo/web/hono-api/dist /app/dist
+COPY --from=builder /repo/web/hono-api/package.json ./
+COPY --from=builder /repo/web/node_modules /app/node_modules
 
-EXPOSE 4000
-HEALTHCHECK --interval=30s --timeout=5s CMD curl -f http://localhost:4000/api/health || exit 1
+EXPOSE 4010
+HEALTHCHECK --interval=30s --timeout=5s CMD curl -f http://localhost:4010/api/health || exit 1
 CMD ["bun", "run", "dist/index.js"]

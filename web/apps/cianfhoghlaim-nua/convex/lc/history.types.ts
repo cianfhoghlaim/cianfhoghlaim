@@ -5,10 +5,10 @@ import type { IdField, SystemFields } from "convex/server";
 import type {
   HistoryMarkingScheme,
   HistorySubjectDiscriminator,
-  UnifiedCurriculumDocument,
+  ExtractedCurriculumDocument,
 } from "../../../../../baml_client_ts/baml_client/types";
 
-export type HistoryPayload = HistoryMarkingScheme | HistorySubjectDiscriminator | UnifiedCurriculumDocument;
+export type HistoryPayload = HistoryMarkingScheme | HistorySubjectDiscriminator | ExtractedCurriculumDocument;
 
 export interface HistoryDoc extends IdField<"history">, SystemFields {
   app: "cianfhoghlaim";

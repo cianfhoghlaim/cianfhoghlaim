@@ -39,10 +39,9 @@
  * exist) rather than a hardcoded 6-subject × 4-suffix cross product that
  * silently no-ops if that exact schema doesn't exist yet.
  *
- * Output relocation (2026-08-26): in addition to the legacy
- * `web/apps/cianfhoghlaim-leaving-cert/apps/web/src/lib/bi-ep.gen.ts`
- * (kept so the existing app doesn't break), also emits the introspected
- * tables to `web/packages/contracts/src/generated/` — the new shared
+ * Output relocation (2026-08-26): emits to the consolidated flagship app
+ * `web/apps/cianfhoghlaim-nua/src/lib/bi-ep.gen.ts` and also emits the introspected
+ * tables to `web/packages/contracts/src/generated/` — the shared
  * canonical location per the schema-contract remediation plan. Every app
  * should import from `@cianfhoghlaim/contracts` going forward instead of
  * a per-app generated file.
@@ -304,15 +303,15 @@ async function main(): Promise<void> {
   const leavingCertDir = args.root || path.join(repoRoot, "leaving_certificate");
   const registryOutPath = path.join(
     repoRoot,
-    "web/apps/cianfhoghlaim-leaving-cert/apps/web/src/lib/lineage-registry.ts",
+    "web/apps/cianfhoghlaim-nua/src/lib/lineage-registry.ts",
   );
   const biEpGenOutPath = path.join(
     repoRoot,
-    "web/apps/cianfhoghlaim-leaving-cert/apps/web/src/lib/bi-ep.gen.ts",
+    "web/apps/cianfhoghlaim-nua/src/lib/bi-ep.gen.ts",
   );
   const biEpGenLockPath = path.join(
     repoRoot,
-    "web/apps/cianfhoghlaim-leaving-cert/apps/web/src/lib/bi-ep.gen.lock.json",
+    "web/apps/cianfhoghlaim-nua/src/lib/bi-ep.gen.lock.json",
   );
   // New canonical shared location (2026-08-26) — every app should import
   // from @cianfhoghlaim/contracts instead of a per-app generated file.

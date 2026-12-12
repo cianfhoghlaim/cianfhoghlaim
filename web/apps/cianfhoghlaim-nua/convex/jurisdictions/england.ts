@@ -26,7 +26,7 @@
  * `orchestration/defs/2_materials/_base/jurisdiction_baml_extractor.py`.
  */
 
-import { defineTable } from "convex/server";
+import { defineTable, type GenericDataModel, type GenericMutationCtx } from "convex/server";
 import { v } from "convex/values";
 
 export const england_subject_specs = defineTable({
@@ -56,6 +56,25 @@ export const england_subject_specs = defineTable({
 // payload exactly as defined here.
 import { mutation } from "../_generated/server";
 
+interface EnglandSubjectSpecCreateArgs {
+  jurisdiction: "england";
+  subjectSlug: string;
+  sourcePdf: string;
+  sourceUrl: string;
+  stage: string;
+  displayName: string;
+  displayNameGa: string;
+  displayNameLocal: string;
+  awardDescriptor: string;
+  descriptorVocabulary: string[];
+  keyCompetencies: string[];
+  language: string;
+  year: number;
+  page: number;
+  payloadJson: string;
+  createdAt: number;
+}
+
 export const create = mutation({
   args: {
     jurisdiction: v.literal("england"),
@@ -76,8 +95,8 @@ export const create = mutation({
     createdAt: v.number(),
   },
   handler: async (
-    ctx,
-    args,
+    ctx: GenericMutationCtx<GenericDataModel>,
+    args: EnglandSubjectSpecCreateArgs,
   ) => {
     const id = await ctx.db.insert("england_subject_specs", {
       jurisdiction: args.jurisdiction,

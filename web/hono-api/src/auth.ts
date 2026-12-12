@@ -71,8 +71,38 @@ export const auth = betterAuth({
       domain: siweDomain,
       anonymous: false,
       getNonce: async () => crypto.randomUUID().replace(/-/g, ""),
-      verifyMessage: async ({ message, signature, address }) =>
-        Boolean(message && signature && address),
+      verifyMessage: async ({ message, signature, address }) => {
+        if (!message || !signature || !address) {
+          return false;
+        }
+        try {
+          const viemModuleName: string = "viem";
+          const viem = (await import(viemModuleName)) as {
+            verifyMessage?: (args: {
+              address: `0x${string}`;
+              message: string;
+              signature: `0x${string}`;
+            }) => Promise<boolean>;
+          };
+          if (typeof viem?.verifyMessage !== "function") {
+            console.warn(
+              "[auth] SIWE verification rejected: viem.verifyMessage is unavailable.",
+            );
+            return false;
+          }
+          return await viem.verifyMessage({
+            address: address as `0x${string}`,
+            message,
+            signature: signature as `0x${string}`,
+          });
+        } catch (err) {
+          console.warn(
+            "[auth] SIWE verification rejected (fail-closed): cryptographic verifier unavailable or signature invalid.",
+            err instanceof Error ? err.message : String(err),
+          );
+          return false;
+        }
+      },
     }),
     organization({
       allowUserToCreateOrganization: false,

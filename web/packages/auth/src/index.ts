@@ -16,7 +16,7 @@ import { createAuthClient } from "better-auth/react";
 import { organizationClient } from "better-auth/client/plugins";
 
 /** Resolve the auth API base URL.
- *  - In dev: PUBLIC_AUTH_URL is "http://localhost:4000"
+ *  - In dev: PUBLIC_AUTH_URL is "http://localhost:4010"
  *  - In prod: PUBLIC_AUTH_URL is "https://auth.croilar.cianfhoghlaim.ie"
  *  - The 4 web apps read this from Vite/TanStack Start env at build time
  */
@@ -25,7 +25,7 @@ const baseURL =
   (typeof import.meta !== "undefined" &&
     (import.meta as { env?: { PUBLIC_AUTH_URL?: string } }).env
       ?.PUBLIC_AUTH_URL) ||
-  "http://localhost:4000";
+  "http://localhost:4010";
 
 /** The exported `authClient` instance.
  *  Use this in React components:

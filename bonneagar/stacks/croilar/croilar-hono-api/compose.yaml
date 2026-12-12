@@ -2,18 +2,18 @@ services:
   hono-api:
     build:
       context: ${BUILD_CONTEXT:-../../../../..}
-      dockerfile: ${BUILD_DOCKERFILE:-croilar/hono-api/Dockerfile}
+      dockerfile: ${BUILD_DOCKERFILE:-web/hono-api/Dockerfile}
     image: ghcr.io/cianfhoghlaim/croilar-hono-api:0.1.0
     container_name: croilar-hono-api
     restart: unless-stopped
     ports:
-      - "${CROILAR_HONO_API_PORT:-4000}:4000"
+      - "${CROILAR_HONO_API_PORT:-4010}:4010"
     environment:
       NODE_ENV: ${NODE_ENV:-production}
-      PORT: "4000"
+      PORT: "4010"
       DATABASE_URL: ${DATABASE_URL:-postgres://croilar:devpassword@croilar-postgres:5432/croilar}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4000}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4010}
       PUBLIC_AUTH_URL: ${PUBLIC_AUTH_URL:-https://auth.croilar.cianfhoghlaim.ie}
       PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-https://croilar.cianfhoghlaim.ie}
       CONVEX_URL: ${CONVEX_URL:-http://convex-backend:3210}
@@ -23,7 +23,7 @@ services:
       croilar-postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4000/api/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:4010/api/health"]
       interval: 30s
       timeout: 5s
       retries: 3

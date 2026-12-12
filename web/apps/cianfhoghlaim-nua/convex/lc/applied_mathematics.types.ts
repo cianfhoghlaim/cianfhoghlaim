@@ -5,10 +5,10 @@ import type { IdField, SystemFields } from "convex/server";
 import type {
   MathematicsMarkingScheme,
   MathSubjectDiscriminator,
-  UnifiedCurriculumDocument,
+  ExtractedCurriculumDocument,
 } from "../../../../../baml_client_ts/baml_client/types";
 
-export type AppliedMathematicsPayload = MathematicsMarkingScheme | MathSubjectDiscriminator | UnifiedCurriculumDocument;
+export type AppliedMathematicsPayload = MathematicsMarkingScheme | MathSubjectDiscriminator | ExtractedCurriculumDocument;
 
 export interface AppliedMathematicsDoc extends IdField<"applied_mathematics">, SystemFields {
   app: "cianfhoghlaim";

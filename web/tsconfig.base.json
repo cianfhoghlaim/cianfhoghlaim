@@ -19,10 +19,14 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@cianfhoghlaim/ui-kit": ["./packages/ui-kit/src/index.ts"],
-      "@cianfhoghlaim/ui-kit/*": ["./packages/ui-kit/*"],
+      "@cianfhoghlaim/a2ui": ["./packages/a2ui/src/index.ts"],
+      "@cianfhoghlaim/api-client": ["./packages/api-client/src/index.ts"],
       "@cianfhoghlaim/auth": ["./packages/auth/src/index.ts"],
-      "@cianfhoghlaim/db": ["./packages/db/src/index.ts"]
+      "@cianfhoghlaim/contracts": ["./packages/contracts/src/index.ts"],
+      "@cianfhoghlaim/db": ["./packages/db/src/index.ts"],
+      "@cianfhoghlaim/i18n": ["./packages/ui-kit/i18n/src/index.ts"],
+      "@cianfhoghlaim/ui-kit": ["./packages/ui-kit/src/index.ts"],
+      "@cianfhoghlaim/ui-kit/*": ["./packages/ui-kit/*"]
     },
     "baseUrl": "."
   },

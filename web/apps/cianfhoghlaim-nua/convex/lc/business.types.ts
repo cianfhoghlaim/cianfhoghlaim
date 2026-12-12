@@ -5,10 +5,10 @@ import type { IdField, SystemFields } from "convex/server";
 import type {
   BusinessMarkingScheme,
   BusinessSubjectDiscriminator,
-  UnifiedCurriculumDocument,
+  ExtractedCurriculumDocument,
 } from "../../../../../baml_client_ts/baml_client/types";
 
-export type BusinessPayload = BusinessMarkingScheme | BusinessSubjectDiscriminator | UnifiedCurriculumDocument;
+export type BusinessPayload = BusinessMarkingScheme | BusinessSubjectDiscriminator | ExtractedCurriculumDocument;
 
 export interface BusinessDoc extends IdField<"business">, SystemFields {
   app: "cianfhoghlaim";

@@ -5,10 +5,10 @@ import type { IdField, SystemFields } from "convex/server";
 import type {
   FrenchMarkingScheme,
   FrenchSubjectDiscriminator,
-  UnifiedCurriculumDocument,
+  ExtractedCurriculumDocument,
 } from "../../../../../baml_client_ts/baml_client/types";
 
-export type FrenchPayload = FrenchMarkingScheme | FrenchSubjectDiscriminator | UnifiedCurriculumDocument;
+export type FrenchPayload = FrenchMarkingScheme | FrenchSubjectDiscriminator | ExtractedCurriculumDocument;
 
 export interface FrenchDoc extends IdField<"french">, SystemFields {
   app: "cianfhoghlaim";

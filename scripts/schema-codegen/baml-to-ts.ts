@@ -15,7 +15,7 @@
  *   2. Verifies the emitted `baml_client/` directory has the per-subject
  *      types (e.g. `MathematicsSyllabus`, `ChemistryPaper`)
  *   3. Emits a manifest at
- *      `web/apps/oideachais-dashboard/convex/codegen-manifest.json`
+ *      `web/apps/cianfhoghlaim-nua/convex/codegen-manifest.json`
  *      listing every per-subject type emitted
  *
  * Returns: array of emitted file paths (relative to repo root).
@@ -38,7 +38,7 @@ export async function runBamlToTs(
   dryRun: boolean,
 ): Promise<ReadonlyArray<string>> {
   const bamlSrc = path.join(repoRoot, "baml_src");
-  const bamlClient = path.join(repoRoot, "baml_client");
+  const bamlClient = path.join(repoRoot, "baml_client_ts", "baml_client");
 
   console.log(`\n[1/5] baml-to-ts (${subjects.length} subjects)`);
 
@@ -131,14 +131,14 @@ export async function runBamlToTs(
 
   const manifestPath = path.join(
     repoRoot,
-    "web/apps/oideachais-dashboard/convex/codegen-manifest.json",
+    "web/apps/cianfhoghlaim-nua/convex/codegen-manifest.json",
   );
   if (!dryRun) {
     await fs.mkdir(path.dirname(manifestPath), { recursive: true });
     await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
   }
   emitted.push(
-    "web/apps/oideachais-dashboard/convex/codegen-manifest.json",
+    "web/apps/cianfhoghlaim-nua/convex/codegen-manifest.json",
   );
 
   console.log(`  emitted ${emitted.length} files`);

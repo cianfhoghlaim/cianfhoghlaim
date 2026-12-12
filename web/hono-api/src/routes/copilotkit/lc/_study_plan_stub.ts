@@ -41,6 +41,7 @@
 
 import { Hono } from "hono";
 import { execFile } from "node:child_process";
+import { resolve } from "node:path";
 
 /** Canonical shape of the response. Mirrors `agents/adk/subjects/lc/planner.py::_stub_response`. */
 export interface StudyPlanWeek {
@@ -80,7 +81,7 @@ const DEFAULT_WEEKS = 12;
 const REPO_ROOT =
   process.env.PLANNER_REPO_ROOT
   ?? process.env.REPO_ROOT
-  ?? "/Users/cianmacandeisigh/dev/cianfhoghlaim";
+  ?? resolve(import.meta.dir, "../../../../../..");
 
 /** The canonical Python module + function path. Fixed string — never templated with user input. */
 const PLANNER_INVOKER_SNIPPET =

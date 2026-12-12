@@ -586,6 +586,10 @@ function AuthorStudioPage(): React.ReactElement {
 }
 
 function MmoPortalPage(): React.ReactElement {
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
+  const tuathaUrl = (env.VITE_TUATHA_URL ?? "http://localhost:3080").replace(/\/$/, "");
+  const biepUrl = (env.VITE_BIEP_URL ?? "http://localhost:3005").replace(/\/$/, "");
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -598,17 +602,17 @@ function MmoPortalPage(): React.ReactElement {
           </p>
         </div>
         <div className="flex gap-2 text-xs">
-          <a href="http://localhost:3080/realm/english" target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3.5 py-2 font-semibold text-white">
-            Open English Realm (:3080) ↗
+          <a href={`${tuathaUrl}/realm/english`} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3.5 py-2 font-semibold text-white">
+            Open English Realm ↗
           </a>
-          <a href="http://localhost:3005/archipelago" target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-700">
-            British Isles Archipelago Map (:3005) ↗
+          <a href={`${biepUrl}/archipelago`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-700">
+            British Isles Archipelago Map ↗
           </a>
         </div>
       </div>
       <iframe
         title="Tuatha Formative Assessment MMO"
-        src="http://localhost:3080"
+        src={tuathaUrl}
         className="h-[560px] w-full rounded-xl border border-slate-200 bg-slate-950"
       />
     </div>
@@ -616,24 +620,26 @@ function MmoPortalPage(): React.ReactElement {
 }
 
 function AdminControlPanelPage(): React.ReactElement {
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
   const modelsQ = useQuery<{ models?: Array<Record<string, unknown>> }>({
     queryKey: ["control-panel-models"],
     queryFn: async () => (await fetch("/api/control-panel/models")).json(),
   });
 
+  const honoUrl = (env.VITE_HONO_API_URL ?? "http://localhost:4010").replace(/\/$/, "");
   const endpoints = [
-    { name: "cianfhoghlaim-nua Flagship UI", url: "http://localhost:3087", domain: "https://app.cianfhoghlaim.ie" },
-    { name: "Root Hono API (DuckLake Gateway)", url: "http://localhost:4010/api/health", domain: "https://api.cianfhoghlaim.ie" },
-    { name: "Túatha 2.5D MMO Client", url: "http://localhost:3080", domain: "https://tuatha.cianfhoghlaim.ie" },
-    { name: "Gemini Hackathon 8-Subnation SPA", url: "http://localhost:3005", domain: "https://biep.cianfhoghlaim.ie" },
-    { name: "NI/ROI 6-Jurisdiction Grader & Tutor", url: "http://localhost:5055", domain: "https://grader.cianfhoghlaim.ie" },
-    { name: "Gradio Mission Control & Studios", url: "http://localhost:7860", domain: "https://gradio.cianfhoghlaim.ie" },
-    { name: "Dagster Unified Pipeline UI", url: "http://localhost:3335", domain: "https://dagster.cianfhoghlaim.ie" },
-    { name: "Marimo Multi-Notebook Server", url: "http://localhost:2718", domain: "https://marimo.cianfhoghlaim.ie" },
-    { name: "LanceDB Vector Table Viewer", url: "http://localhost:8088", domain: "https://lance-viewer.cianfhoghlaim.ie" },
-    { name: "Docling-Serve PDF/OCR REST", url: "http://localhost:5001/docs", domain: "https://docling.cianfhoghlaim.ie" },
-    { name: "LiteLLM 3-Tier Model Gateway", url: "http://localhost:4000", domain: "https://litellm.cianfhoghlaim.ie" },
-    { name: "Komodo v2 Local GitOps Control", url: "http://localhost:9120", domain: "https://komodo-local.cianfhoghlaim.ie" },
+    { name: "cianfhoghlaim-nua Flagship UI", url: env.VITE_APP_URL ?? "http://localhost:3087", domain: "https://app.cianfhoghlaim.ie" },
+    { name: "Root Hono API (DuckLake Gateway)", url: `${honoUrl}/api/health`, domain: "https://api.cianfhoghlaim.ie" },
+    { name: "Túatha 2.5D MMO Client", url: env.VITE_TUATHA_URL ?? "http://localhost:3080", domain: "https://tuatha.cianfhoghlaim.ie" },
+    { name: "Gemini Hackathon 8-Subnation SPA", url: env.VITE_BIEP_URL ?? "http://localhost:3005", domain: "https://biep.cianfhoghlaim.ie" },
+    { name: "NI/ROI 6-Jurisdiction Grader & Tutor", url: env.VITE_GRADER_URL ?? "http://localhost:5055", domain: "https://grader.cianfhoghlaim.ie" },
+    { name: "Gradio Mission Control & Studios", url: env.VITE_GRADIO_URL ?? "http://localhost:7860", domain: "https://gradio.cianfhoghlaim.ie" },
+    { name: "Dagster Unified Pipeline UI", url: env.VITE_DAGSTER_URL ?? "http://localhost:3335", domain: "https://dagster.cianfhoghlaim.ie" },
+    { name: "Marimo Multi-Notebook Server", url: env.VITE_MARIMO_URL ?? "http://localhost:2718", domain: "https://marimo.cianfhoghlaim.ie" },
+    { name: "LanceDB Vector Table Viewer", url: env.VITE_LANCE_VIEWER_URL ?? "http://localhost:8088", domain: "https://lance-viewer.cianfhoghlaim.ie" },
+    { name: "Docling-Serve PDF/OCR REST", url: env.VITE_DOCLING_URL ?? "http://localhost:5001/docs", domain: "https://docling.cianfhoghlaim.ie" },
+    { name: "LiteLLM 3-Tier Model Gateway", url: env.VITE_LITELLM_URL ?? "http://localhost:4000", domain: "https://litellm.cianfhoghlaim.ie" },
+    { name: "Komodo v2 Local GitOps Control", url: env.VITE_KOMODO_URL ?? "http://localhost:9120", domain: "https://komodo-local.cianfhoghlaim.ie" },
   ];
 
   return (

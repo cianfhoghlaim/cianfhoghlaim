@@ -18,7 +18,7 @@
 import { defineTable } from "convex/server";
 import { v } from "convex/values";
 
-export const mathematics = defineTable({
+export const applied_mathematics = defineTable({
   app: v.literal("oideachais"),
   stage: v.literal("lc"),
   subject: v.literal("applied_mathematics"),
@@ -53,6 +53,8 @@ export const mathematics = defineTable({
   .index("by_topic", ["syllabus_topic_code"])
   .index("by_ncca_code", ["ncca_code"]);
 
+export const mathematics = applied_mathematics;
+
 // Re-export the type for the umbrella schema
-export type mathematicsDoc = typeof mathematicsDocSchema;
-declare const mathematicsDocSchema: never;
+export type appliedMathematicsDoc = typeof appliedMathematicsDocSchema;
+declare const appliedMathematicsDocSchema: never;
