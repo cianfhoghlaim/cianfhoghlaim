@@ -1,5 +1,5 @@
 """
-oideachais.dlt_sources.language.heritage — Ireland
+cianfhoghlaim.dlt_sources.language.heritage — Ireland
 cultural-heritage DLT source.
 
 Phase 1 of the `ingest-culture-heritage` openspec change.
@@ -11,7 +11,7 @@ Sources:
    `culture_pdfs` resource (one row per PDF page; primary_key
    `(pdf_sha256, page_number)`).
 2. **3 Wikipedia fixtures** at
-   `oideachais/dlt_sources/official_media/fixtures/identity_*.json` —
+   `cianfhoghlaim/dlt_sources/official_media/fixtures/identity_*.json` —
    the dual-written canonical URL + first-paragraph extract for each
    Wikipedia article. Yielded as the `wikipedia_fixtures` resource
    (one row per fixture; primary_key `url`).
@@ -42,7 +42,7 @@ logger_module_name = __name__
 
 CULTURE_PDFS_DIR = Path("leabharlann/gemini_deep_research/culture")
 WIKIPEDIA_FIXTURES_DIR = Path(
-    "oideachais/dlt_sources/official_media/fixtures"
+    "cianfhoghlaim/dlt_sources/official_media/fixtures"
 )
 
 

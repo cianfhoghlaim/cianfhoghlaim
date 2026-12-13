@@ -68,7 +68,7 @@ def init_observability() -> bool:
         tracer.set_tags(
             {
                 "env": os.getenv("DD_ENV", "development"),
-                "service": os.getenv("DD_SERVICE", "oideachais-education"),
+                "service": os.getenv("DD_SERVICE", "cianfhoghlaim-education"),
                 "version": os.getenv("DD_VERSION", "0.1.0"),
             }
         )
@@ -93,7 +93,7 @@ def init_observability() -> bool:
                     site=os.getenv("DD_SITE", "datadoghq.eu"),
                     api_key=dd_api_key,
                     env=os.getenv("DD_ENV", "development"),
-                    service=os.getenv("DD_SERVICE", "oideachais-education"),
+                    service=os.getenv("DD_SERVICE", "cianfhoghlaim-education"),
                 )
 
                 # Export LLM Obs components

@@ -155,13 +155,13 @@ def langfuse_trace(
         yield None
         return
 
-    default_tags = ["oideachais", "celtic-education"]
+    default_tags = ["cianfhoghlaim", "celtic-education"]
     if tags:
         default_tags.extend(tags)
 
     default_metadata = {
         "environment": os.getenv("DD_ENV", "development"),
-        "pipeline": "oideachais",
+        "pipeline": "cianfhoghlaim",
     }
     if metadata:
         default_metadata.update(metadata)

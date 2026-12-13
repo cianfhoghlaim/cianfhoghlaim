@@ -11,7 +11,7 @@ download the PCLM-XML or a minimal-PDF rendering and ingest it into
 the official document factory.
 
 This is a *simplified* emitter, scoped to the editorial canvas demo.
-The full PCLM schema in `oideachais/document_factory/curriculum_document.py`
+The full PCLM schema in `cianfhoghlaim/document_factory/curriculum_document.py`
 has 4-5x more tags; we emit a subset that round-trips with the
 extraction (topic_code, topic_label, marking_points, paper_section).
 
@@ -31,7 +31,7 @@ import io
 from typing import Protocol
 from xml.etree import ElementTree as ET
 
-PCLM_NS = "https://oideachais.ie/pclm/1.0"
+PCLM_NS = "https://cianfhoghlaim.ie/pclm/1.0"
 
 
 class _MarkingSchemeLike(Protocol):

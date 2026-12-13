@@ -50,7 +50,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Lazy imports
 try:
-    from baml_client.baml_client import b  # noqa: F401
+    from baml_client import b  # noqa: F401
     _HAS_BAML = True
 except ImportError:
     _HAS_BAML = False

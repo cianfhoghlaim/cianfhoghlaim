@@ -68,6 +68,24 @@ enum PowerScaleTier {
   Cosmic
 }
 
+// Statutory Republic of Ireland & EU DSM Copyright Exceptions
+// (Copyright and Related Rights Act 2000 + S.I. No. 567/2021)
+enum IrishCopyrightBasis {
+  SI_567_2021_Reg3_TDM_Research               // EU DSM Art. 3 TDM by research / educational heritage pipeline
+  SI_567_2021_Reg4_TDM_NonExpressive          // EU DSM Art. 4 TDM extracting uncopyrightable functional mechanics, kinematics & color coordinates
+  CRRA_2000_s50_51_FairDealing_CriticismReview // CRRA 2000 ss. 50-51 Fair dealing for research, private study, criticism or review with acknowledgement
+  CRRA_2000_s53_SI_567_2021_Reg5_EducationalIllustration // CRRA 2000 ss. 53-57 & S.I. 567/2021 Reg. 5 non-commercial educational illustration
+}
+
+enum CompanionFormationState {
+  AmbientCloak
+  ProtectiveBarrier
+  KineticSwarm
+  OghamGlyphProjection
+  ScoutWisp
+  RadiantBurst
+}
+
 // ----------------------------------------------------------------------------
 // The 7-axis descriptor
 // ----------------------------------------------------------------------------
@@ -114,17 +132,35 @@ class ComparativeStudyLens {
   art_comparative string? @description("Art comparative study — how this work visualises power vs. a peer work")
 }
 
+class CharacterProgressionStage {
+  stage_index int @description("1-based progression stage across the work/arc")
+  arc_or_book string @description("e.g. 'ATLA Book 1: Water', 'House of X / Powers of X', 'Absolute Superman Vol 1'")
+  capability_unlocked string @description("Functional capability mastered at this stage, e.g. 'Seismic Sense', 'Mutant Circuit Synergy'")
+  visual_evolution string @description("How visual staging, particle density, or colour temperature evolves at this stage")
+  pedagogical_mastery_mapping string @description("How this stage maps to Tuatha learner mastery: Novice | Apprentice | Practitioner | Master")
+}
+
+class CompanionParticleMechanic {
+  companion_name string @description("e.g. 'Sol (Dust of Krypton AI)'")
+  formation_states CompanionFormationState[] @description("Observed particle swarm formations")
+  particle_density string @description("sparse | moderate | dense | enveloping")
+  turbulence_profile string @description("Kinematic motion rule, e.g. 'laminar cape flow morphing into crystalline shield'")
+  ai_agency_cue string @description("How autonomous intelligence or guidance is communicated visually without speech")
+  tuatha_anam_mapping string @description("How earning ANAM spirit translates this behaviour to the learner's Tuatha spirit companion")
+}
+
 class MediaPowerProvenance {
-  rights_holder string @description("The original publisher, e.g. 'Supergiant Games', 'Nickelodeon / Paramount', 'Marvel Comics', 'Tor Books'")
-  licence string @description("The licence posture, e.g. 'fair-use-description'")
-  derivation_class "description_only" | "derivative" | "fair_use_quote"
+  rights_holder string @description("The original publisher, e.g. 'Supergiant Games', 'Nickelodeon / Paramount', 'Marvel Comics', 'DC Comics', 'Tor Books'")
+  licence string @description("Statutory Irish/EU posture, e.g. 'CRRA-2000-SI-567-2021-TDM-description-only'")
+  irish_copyright_basis IrishCopyrightBasis? @description("Applicable CRRA 2000 / S.I. No. 567/2021 statutory exception")
+  derivation_class "description_only" | "derivative" | "fair_use_quote" | "statutory_tdm_facts" | "crra_s51_short_citation"
   shippable false @description("ALWAYS false — description-only, never a source pixel/panel/frame")
-  shippable_art_path string? @description("ALWAYS null for v1")
+  shippable_art_path string? @description("ALWAYS null — zero copyrighted pixels stored or shipped")
 }
 
 class MediaPowerDescriptor {
   descriptor_id string @description("Deterministic: sha256(work + scene_id + medium + extracted_at)[:16]")
-  work string @description("e.g. 'Hades', 'Avatar: The Last Airbender', 'X-Men', 'The Wheel of Time'")
+  work string @description("e.g. 'Hades', 'Avatar: The Last Airbender', 'X-Men (Hickman)', 'Absolute Superman', 'The Wheel of Time'")
   medium MediaMedium
   scene_id string @description("The scene / episode / issue / chapter identifier")
   language string @description("The canonical capture language (usually 'en')")
@@ -133,6 +169,8 @@ class MediaPowerDescriptor {
   palette PaletteSignature
   visual_grammar MediaVisualGrammar
   comparative_lens ComparativeStudyLens
+  progression_stage CharacterProgressionStage? @description("Optional longitudinal character/power progression stage")
+  companion_particle CompanionParticleMechanic? @description("Optional sentient particle companion mechanic (e.g. Absolute Superman Sol)")
 
   design_notes string @description("1-2 sentences of design notes for the Tuatha MMO designers")
   provenance MediaPowerProvenance
@@ -140,7 +178,7 @@ class MediaPowerDescriptor {
   source_url string @description("The source reference URL (never carries the pixels)")
   source_timestamp string
   extracted_at string @description("ISO 8601 timestamp")
-  stub bool @description("True when running offline")
+  stub bool @description("True when running offline without local model")
 }
 
 // ----------------------------------------------------------------------------
@@ -181,11 +219,17 @@ function ExtractMediaPowerDescriptor(
     4. comparative_lens — theme_or_issue, cultural_context,
        literary_genre, general_vision (the Leaving Certificate English
        Comparative Study modes) + the art_comparative note.
-    5. design_notes — 1-2 sentences for the Tuatha MMO designers.
-    6. provenance — rights_holder = "{{ rights_holder }}", licence
-       "fair-use-description", derivation_class "description_only",
+    5. progression_stage & companion_particle — populate progression_stage
+       when the scene marks a character/power growth milestone, and populate
+       companion_particle when a sentient particle companion/swarm (such as
+       Sol / Dust of Krypton in DC's Absolute Superman) is present.
+    6. design_notes — 1-2 sentences for the Tuatha MMO designers.
+    7. provenance — rights_holder = "{{ rights_holder }}", licence
+       "CRRA-2000-SI-567-2021-TDM-description-only",
+       irish_copyright_basis SI_567_2021_Reg4_TDM_NonExpressive,
+       derivation_class "description_only",
        shippable false, shippable_art_path null.
-    7. descriptor_id (deterministic), work, medium, scene_id, language,
+    8. descriptor_id (deterministic), work, medium, scene_id, language,
        source_url, source_timestamp, extracted_at.
 
     The verbatim visual evidence is:

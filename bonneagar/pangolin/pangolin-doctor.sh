@@ -29,7 +29,17 @@ set -uo pipefail
 
 SSH_TARGET="${PANGOLIN_SSH:-oci.arm1}"
 DB="${PANGOLIN_DB:-/opt/pangolin/config/db/db.sqlite}"
-NEWT="${NEWT_CONTAINER:-newt}"
+if [[ -z "${NEWT_CONTAINER:-}" ]]; then
+  for _cand in newt bunchloch-newt pangolin-site; do
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$_cand"; then
+      NEWT="$_cand"
+      break
+    fi
+  done
+  NEWT="${NEWT:-newt}"
+else
+  NEWT="$NEWT_CONTAINER"
+fi
 BLUEPRINT="${BLUEPRINT:-$(dirname "$0")/private-resources.blueprint.yaml}"
 
 PASS=0; FAIL=0; WARN=0

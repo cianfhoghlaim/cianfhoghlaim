@@ -15,7 +15,7 @@ _wire = build_wire(
     display_name="Adaptive Tutor",
     baml_prefix="AdaptTutor",
     langfuse_trace_name="agent.adaptive_tutor.<verb>",
-    cognee_dataset="oideachais_adaptive_tutor",
+    cognee_dataset="cianfhoghlaim_adaptive_tutor",
     letta_agent_id="cianfhoghlaim-adaptive-tutor-agent",
 )
 

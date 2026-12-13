@@ -22,7 +22,7 @@ citation pipeline injects "Sources:" footers into every tool response.
 
 Langfuse auto-traces every tool call (the existing `LANGFUSE_*` env
 vars on the oideachais stack are reused — see
-`bonneagar/stacks/oideachais/compose.yaml`).
+`bonneagar/stacks/cianfhoghlaim/compose.yaml`).
 
 Reference: openspec/changes/2026-06-29-leabharlann-email-inbox-pipeline/
 """
@@ -156,8 +156,8 @@ except ImportError:
 
 
 _DUCKLAKE_PATHS = {
-    "duckdb": os.getenv("DUCKDB_PATH", "/app/oideachais/data_platform/.dlt/curriculum_unified/curriculum_unified.duckdb"),
-    "ducklake": os.getenv("DUCKLAKE_PATH", "/app/oideachais/data_platform/.dlt/ducklake"),
+    "duckdb": os.getenv("DUCKDB_PATH", "/app/cianfhoghlaim/data_platform/.dlt/curriculum_unified/curriculum_unified.duckdb"),
+    "ducklake": os.getenv("DUCKLAKE_PATH", "/app/cianfhoghlaim/data_platform/.dlt/ducklake"),
 }
 
 _LANCEDB_URI = os.getenv("LANCEDB_URI", "rest://lakehouse-lance-namespace:8182")
@@ -186,7 +186,7 @@ def _open_duckdb(read_only: bool = True):
 
 
 def _load_thread_rows(conn, thread_id: str) -> list[dict[str, Any]]:
-    """Read all messages for a thread_id from `ducklake_oideachais.inbox_index`.
+    """Read all messages for a thread_id from `ducklake_cianfhoghlaim.inbox_index`.
 
     Returns [] on any failure. The thread_id is the canonical
     `<account>/<thread_hash>` key emitted by the dlt source.
@@ -196,7 +196,7 @@ def _load_thread_rows(conn, thread_id: str) -> list[dict[str, Any]]:
     sql = (
         "SELECT account, thread_id, message_id, sender, recipients, "
         "       subject, date_iso, body_excerpt, baml_class, baml_urgency "
-        "FROM ducklake_oideachais.inbox_index "
+        "FROM ducklake_cianfhoghlaim.inbox_index "
         "WHERE thread_id = ? "
         "ORDER BY date_iso ASC"
     )
@@ -221,7 +221,7 @@ async def classify_email_thread(thread_id: str) -> EmailClassificationResult:
     """Classify a single email thread into 1 of 9 `EmailClass` labels.
 
     Data-plane contracts:
-        - DuckLake table: `ducklake_oideachais.inbox_index` (read)
+        - DuckLake table: `ducklake_cianfhoghlaim.inbox_index` (read)
         - BAML function:  `ClassifyEmail` (from `email.baml`, client
           alias `ExtractEn` → `extract-en` LiteLLM gateway route)
         - LanceDB:       not read directly — the first message of the
@@ -293,7 +293,7 @@ async def summarise_thread(thread_id: str, max_chars: int = 500) -> str:
     """Summarise an email thread (BAML `ExtractEmailThread`).
 
     Data-plane contracts:
-        - DuckLake table: `ducklake_oideachais.inbox_index` (read all rows
+        - DuckLake table: `ducklake_cianfhoghlaim.inbox_index` (read all rows
           for the thread, ordered chronologically)
         - BAML function:  `ExtractEmailThread` (from `email.baml`, client
           alias `ExtractEn` → `extract-en` LiteLLM gateway route)
@@ -349,8 +349,8 @@ async def link_thread_to_research(thread_id: str, k: int = 5) -> list[ResearchLi
     """Link an email thread to the top-k Gemini Deep Research PDFs.
 
     Data-plane contracts:
-        - DuckLake table: `ducklake_oideachais.inbox_index` (read)
-        - LanceDB table: `oideachais_inbox_messages` (read, top-k
+        - DuckLake table: `ducklake_cianfhoghlaim.inbox_index` (read)
+        - LanceDB table: `cianfhoghlaim_inbox_messages` (read, top-k
           neighbours via cosine vector search on
           `BAAI/bge-large-en-v1.5` 1024-d embeddings from
           `leabharlann_inbox_embedding` CocoIndex App)
@@ -358,7 +358,7 @@ async def link_thread_to_research(thread_id: str, k: int = 5) -> list[ResearchLi
           client alias `ExtractEnStrong` → `extract-en-strong` — uses
           anthropic/claude-sonnet-4 → gemini-2.5-pro for the more
           demanding reasoning pass)
-        - Lance table:    `oideachais_gemini_deep_research` (the
+        - Lance table:    `cianfhoghlaim_gemini_deep_research` (the
           source of the candidate PDFs from
           `leabharlann/gemini_deep_research/{law,medical,culture,...}`)
 
@@ -384,12 +384,12 @@ async def link_thread_to_research(thread_id: str, k: int = 5) -> list[ResearchLi
 
     # Read the top-k candidate Gemini Deep Research PDFs from the
     # LanceDB namespace. The cosine + BM25 hybrid index lives on
-    # the `oideachais_gemini_deep_research` table.
+    # the `cianfhoghlaim_gemini_deep_research` table.
     candidates: list[dict[str, str]] = []
     try:
         import lancedb  # local import
         db = lancedb.connect(_LANCEDB_URI)
-        tbl = db.open_table("oideachais_gemini_deep_research")
+        tbl = db.open_table("cianfhoghlaim_gemini_deep_research")
         q = body_excerpt[:512]
         rs = tbl.search(q).limit(k).to_list()
     except Exception as exc:
@@ -435,8 +435,8 @@ async def find_loose_threads(
     """Find threads where the user has not replied in >= days_idle_min days.
 
     Data-plane contracts:
-        - DuckLake table: `ducklake_oideachais.inbox_threads` (read) —
-          joined to `ducklake_oideachais.inbox_index` for the latest
+        - DuckLake table: `ducklake_cianfhoghlaim.inbox_threads` (read) —
+          joined to `ducklake_cianfhoghlaim.inbox_index` for the latest
           message timestamp + the `baml_class` + `baml_urgency` columns
           populated by `leabharlann_inbox_baml_classify`.
         - LanceDB:       not read.
@@ -466,8 +466,8 @@ async def find_loose_threads(
         "       MAX(i.baml_urgency)      AS urgency_score, "
         "       MAX(i.date_iso)          AS last_message_at, "
         "       COUNT(DISTINCT i.message_id) AS message_count "
-        "FROM ducklake_oideachais.inbox_threads t "
-        "JOIN ducklake_oideachais.inbox_index i "
+        "FROM ducklake_cianfhoghlaim.inbox_threads t "
+        "JOIN ducklake_cianfhoghlaim.inbox_index i "
         "  ON i.thread_id = t.thread_id "
         "WHERE t.account = ? "
         "  AND t.last_user_reply_at IS NOT NULL "

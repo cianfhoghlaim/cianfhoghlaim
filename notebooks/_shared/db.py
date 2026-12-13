@@ -28,6 +28,9 @@ __all__ = [
     "connect_local",
     "connect_local_lakehouse",
     "connect_lance",
+    "ducklake_snapshots",
+    "query_at_version",
+    "table_provenance_history",
     "format_snake_case_cohort_path",
     "compute_ragas_distribution",
     "lakehouse_uri",
@@ -88,15 +91,9 @@ def connect_md(*, read_only: bool = True) -> Any:
         try:
             return ibis.duckdb.connect(uri, read_only=read_only)
         except Exception:
-            pass  # fall through to :memory:
+            pass  # fall through to local lakehouse
 
-    # DuckDB refuses to even open a read_only `:memory:` connection at
-    # all (confirmed live: `Cannot launch in-memory database in
-    # read-only mode`) -- found while fixing the identical bug in
-    # `connect_local_lakehouse()` below, per the
-    # 2026-08-08-lakehouse-extensive-hydration-v1 change. `:memory:` has
-    # no real data to protect, so it's always opened read-write here.
-    return ibis.duckdb.connect(":memory:", read_only=False)
+    return connect_local_lakehouse(read_only=read_only)
 
 
 def connect_local(*, read_only: bool = True) -> Any:
@@ -186,16 +183,48 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
     pg_host = os.environ.get("DUCKLAKE_POSTGRES_HOST", "localhost")
     pg_port = int(os.environ.get("DUCKLAKE_POSTGRES_PORT", "5433"))
 
-    # Short-circuit if the local lakehouse stack is down. A plain TCP
-    # connect to the Postgres port, not an HTTP GET (the previous
-    # bug -- see docstring point 1).
     import socket
+    from pathlib import Path
 
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    conn = ibis.duckdb.connect(":memory:", read_only=False)
+
+    # 1. Attach local offline hydrated DuckDB stores (workbench + official PDFs)
+    local_attachments = [
+        ("workbench", repo_root / "stedding" / "lakehouse" / "tuatha_workbench.duckdb"),
+        ("official_docs", repo_root / "sruth" / "tuatha" / "sources" / "duckdb" / "tuatha_official_documents.duckdb"),
+    ]
+    for alias, db_path in local_attachments:
+        if db_path.exists():
+            try:
+                escaped = str(db_path).replace("'", "''")
+                conn.raw_sql(f"ATTACH '{escaped}' AS {alias} (READ_ONLY)")
+                tbl_df = conn.sql(
+                    f"SELECT table_name FROM information_schema.tables "
+                    f"WHERE table_catalog = '{alias}' AND table_schema = 'main'"
+                ).execute()
+                names = (
+                    tbl_df["table_name"].tolist()
+                    if hasattr(tbl_df, "__getitem__") and "table_name" in tbl_df
+                    else []
+                )
+                for tbl in names:
+                    conn.raw_sql(
+                        f'CREATE VIEW IF NOT EXISTS main."{tbl}" AS SELECT * FROM {alias}.main."{tbl}"'
+                    )
+            except Exception:  # noqa: BLE001
+                pass
+
+    # 2. If the local DuckLake stack (Postgres + Garage S3) is reachable, attach it too
+    pg_up = False
     try:
-        with socket.create_connection((pg_host, pg_port), timeout=2.0):
-            pass
+        with socket.create_connection((pg_host, pg_port), timeout=1.0):
+            pg_up = True
     except OSError:
-        return ibis.duckdb.connect(":memory:", read_only=False)
+        pg_up = False
+
+    if not pg_up:
+        return conn
 
     pg_db = os.environ.get("DUCKLAKE_POSTGRES_DB", "ducklake_cianfhoghlaim")
     pg_user = os.environ.get("DUCKLAKE_POSTGRES_USER", "lakekeeper")
@@ -214,21 +243,7 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
         "AWS_SECRET_ACCESS_KEY", os.environ.get("GARAGE_SECRET_ACCESS_KEY", "")
     )
 
-    # A 4th real bug found live-verifying this function: DuckDB refuses
-    # to even open a `read_only=True` `:memory:` connection at all --
-    # confirmed live: `Cannot launch in-memory database in read-only
-    # mode`, independent of anything CREATE SECRET/ATTACH does. The
-    # local `:memory:` session is transient scratch space for the
-    # ATTACH itself, not the real lakehouse data, so it's always opened
-    # read-write. NOTE: this means the `read_only` parameter currently
-    # has no effect on the returned connection's access to the attached
-    # lakehouse catalog either -- enforcing true read-only access against
-    # the real DuckLake data (if DuckLake's ATTACH syntax supports a
-    # READ_ONLY option) is flagged as separate follow-up work, not
-    # silently claimed to work here.
-    conn = ibis.duckdb.connect(":memory:", read_only=False)
     try:
-        # 1. Set up the S3 secret for Garage
         conn.raw_sql(
             f"""
             CREATE OR REPLACE SECRET lakehouse_s3 (
@@ -243,17 +258,83 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
             )
             """
         )
-        # 2. ATTACH the DuckLake catalog (Parquet on S3 + Postgres catalog)
         conn.raw_sql(
             f"""
             ATTACH 'ducklake:postgres:dbname={pg_db} host={pg_host} port={pg_port} user={pg_user} password={pg_password}'
             AS lakehouse (DATA_PATH 's3://{garage_bucket}/{namespace}/')
             """
         )
-        return conn
     except Exception:  # noqa: BLE001
-        # If the ATTACH fails (e.g. Postgres is up but DuckLake isn't), fall back to :memory:
-        return ibis.duckdb.connect(":memory:", read_only=False)
+        pass
+    return conn
+
+
+def ducklake_snapshots(conn: Any, catalog: str = "lakehouse") -> list[dict[str, Any]]:
+    """Return DuckLake 1.1 snapshots (or offline hydration_audit_history snapshots)."""
+    try:
+        df = conn.sql(f"SELECT * FROM ducklake_snapshots('{catalog}') ORDER BY snapshot_id DESC").execute()
+        if hasattr(df, "to_dict"):
+            return df.to_dict("records")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        df = conn.sql(
+            """
+            SELECT
+                snapshot_version AS snapshot_id,
+                hydrated_at AS snapshot_time,
+                table_name,
+                row_count,
+                extractor_model,
+                offline_mode
+            FROM hydration_audit_history
+            ORDER BY snapshot_version DESC, hydrated_at DESC
+            """
+        ).execute()
+        if hasattr(df, "to_dict"):
+            return df.to_dict("records")
+    except Exception:  # noqa: BLE001
+        pass
+    return []
+
+
+def query_at_version(conn: Any, table: str, version: int | None = None) -> Any:
+    """Query a DuckLake 1.1 table using `AT (VERSION => v)` time-travel when available."""
+    if version is not None:
+        try:
+            return conn.sql(f"SELECT * FROM {table} AT (VERSION => {int(version)})").execute()
+        except Exception:  # noqa: BLE001
+            pass
+    return conn.sql(f"SELECT * FROM {table}").execute()
+
+
+def table_provenance_history(
+    conn: Any,
+    table: str,
+    from_version: int = 0,
+    to_version: int | None = None,
+    catalog: str = "lakehouse",
+) -> list[dict[str, Any]]:
+    """Return row-level change/provenance history via DuckLake 1.1 `ducklake_table_changes()` or audit log."""
+    if to_version is not None:
+        try:
+            df = conn.sql(
+                f"SELECT * FROM ducklake_table_changes('{catalog}', 'main', '{table}', {int(from_version)}, {int(to_version)})"
+            ).execute()
+            if hasattr(df, "to_dict"):
+                return df.to_dict("records")
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        safe_tbl = table.split(".")[-1].replace("'", "''")
+        df = conn.sql(
+            f"SELECT * FROM hydration_audit_history WHERE table_name = '{safe_tbl}' ORDER BY snapshot_version DESC"
+        ).execute()
+        if hasattr(df, "to_dict"):
+            return df.to_dict("records")
+    except Exception:  # noqa: BLE001
+        pass
+    return []
 
 
 def connect_lance(*, namespace: str = "cianfhoghlaim") -> Any:

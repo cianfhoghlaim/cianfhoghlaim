@@ -103,8 +103,8 @@ OPENSpec_CHANGES: list[dict] = [
             "Created gemini_hackathon_gradio/ with _common/ library (theme, "
             "baml_client, pclm_emitter, hlml_emitter, i18n, baml_pydantic_bridge, "
             "anam_bonneagar, hf_hub_push, demo_recorder) + 5 studios "
-            "(an_scrudu, anam_education, oideachais_mission_control, "
-            "oideachais_pdf_review, editorial_studio)."
+            "(an_scrudu, anam_education, cianfhoghlaim_mission_control, "
+            "cianfhoghlaim_pdf_review, editorial_studio)."
         ),
         "acceptance": (
             "All non-Gradio modules import cleanly; the 5 studios + shared "
@@ -193,7 +193,7 @@ OPENSpec_CHANGES: list[dict] = [
         ),
         "scope": (
             "Copied data/leabharlann/{README.md,aigne/,gemini_deep_research/,"
-            "mata/,saontacht_oideachais/} verbatim (~430 MB). Generated "
+            "mata/,saontacht_cianfhoghlaim/} verbatim (~430 MB). Generated "
             "manifests (CSV with sha256 + path + size) for gaeilge/, "
             "zotero/, ollscoil_na_gaillimhe/. Wrote fetch_full_corpus.sh."
         ),

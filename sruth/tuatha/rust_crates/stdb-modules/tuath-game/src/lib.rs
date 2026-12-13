@@ -242,6 +242,7 @@ pub struct Npc {
 
 /// Player's dialogue state with an NPC
 #[table(name = npc_dialogue_state, public)]
+#[derive(Clone)]
 pub struct NpcDialogueState {
     #[primary_key]
     #[auto_inc]
@@ -273,6 +274,54 @@ pub struct VocabularyProgress {
     pub times_correct: u32,
     pub learned_from_npc: Option<String>,
     pub learned_at: Timestamp,
+}
+
+// ============================================================================
+// Formative Mastery & ANAM Companion Tables (1-to-1 with spacetimedb_client.py)
+// ============================================================================
+
+/// Syllabus-grounded Learning Outcome mastery ledger (Evidence Ladder G7 enforced)
+#[table(name = player_progress, public)]
+#[derive(Clone, Debug)]
+pub struct PlayerProgress {
+    #[primary_key]
+    #[auto_inc]
+    pub id: u64,
+    pub player_identity: Identity,
+    pub jurisdiction: String,
+    pub subject: String,
+    pub lo_code: String,
+    /// Mastery in basis points (0..=10_000)
+    pub mastery_bp: u32,
+    pub vernacular_completed: bool,
+    pub provenance_sha256: String,
+    pub updated_at: Timestamp,
+}
+
+/// Sol-inspired ANAM companion spirit state & formation progression
+#[table(name = anam_companion_state, public)]
+#[derive(Clone, Debug)]
+pub struct AnamCompanionState {
+    #[primary_key]
+    pub player_identity: Identity,
+    pub anam_spirit_balance: u64,
+    pub companion_level: u8,
+    /// AmbientCloak | ProtectiveBarrier | KineticSwarm | OghamGlyphProjection | ScoutWisp
+    pub formation: String,
+    pub color_hex: String,
+    pub native_vernacular_streak: u32,
+}
+
+/// Runtime XP, level, and active realm zone state
+#[table(name = player_runtime_state, public)]
+#[derive(Clone, Debug)]
+pub struct PlayerRuntimeState {
+    #[primary_key]
+    pub player_identity: Identity,
+    pub xp: u64,
+    pub level: u32,
+    pub current_zone: String,
+    pub updated_at: Timestamp,
 }
 
 // ============================================================================
@@ -710,7 +759,7 @@ pub fn complete_quest(ctx: &ReducerContext, quest_id: String) -> Result<(), Stri
     let now = ctx.timestamp;
 
     // Find quest definition
-    let quest = ctx.db.quest().id().find(&quest_id)
+    let _quest = ctx.db.quest().id().find(&quest_id)
         .ok_or("Quest not found")?;
 
     // Find player's quest progress
@@ -814,7 +863,7 @@ pub fn create_proposal(
     let quorum = (clan.member_count / 5).max(1);
 
     // Voting period is 48 hours
-    let voting_ends_at = now.to_micros_since_epoch() / 1_000_000 + (48 * 60 * 60);
+    let voting_ends_at = (now.to_micros_since_unix_epoch() / 1_000_000).max(0) as u64 + (48 * 60 * 60);
 
     ctx.db.clan_proposal().insert(ClanProposal {
         id: 0, // auto_inc
@@ -856,7 +905,7 @@ pub fn cast_vote(
     }
 
     // Check voting deadline
-    let now_secs = now.to_micros_since_epoch() / 1_000_000;
+    let now_secs = (now.to_micros_since_unix_epoch() / 1_000_000).max(0) as u64;
     if now_secs > proposal.voting_ends_at {
         return Err("Voting period has ended".to_string());
     }
@@ -911,7 +960,7 @@ pub fn execute_proposal(ctx: &ReducerContext, proposal_id: u64) -> Result<(), St
         .ok_or("Proposal not found")?;
 
     // Verify voting has ended
-    let now_secs = now.to_micros_since_epoch() / 1_000_000;
+    let now_secs = (now.to_micros_since_unix_epoch() / 1_000_000).max(0) as u64;
     if now_secs <= proposal.voting_ends_at {
         return Err("Voting period has not ended".to_string());
     }
@@ -1016,12 +1065,12 @@ pub fn zone_heartbeat(ctx: &ReducerContext, x: f32, z: f32) -> Result<(), String
 
 /// Interact with an NPC (starts or continues dialogue)
 #[reducer]
-pub fn interact_with_npc(ctx: &ReducerContext, npc_id: String) -> Result<String, String> {
+pub fn interact_with_npc(ctx: &ReducerContext, npc_id: String) -> Result<(), String> {
     let identity = ctx.sender;
     let now = ctx.timestamp;
 
     // Verify NPC exists
-    let npc = ctx.db.npc().id().find(&npc_id)
+    let _npc = ctx.db.npc().id().find(&npc_id)
         .ok_or("NPC not found")?;
 
     // Find or create dialogue state
@@ -1035,21 +1084,20 @@ pub fn interact_with_npc(ctx: &ReducerContext, npc_id: String) -> Result<String,
 
     if let Some(mut ds) = dialogue_state {
         ds.last_interaction = now;
-        ctx.db.npc_dialogue_state().id().update(ds.clone());
-        // Return current dialogue node
-        Ok(ds.current_node)
+        ctx.db.npc_dialogue_state().id().update(ds);
+        Ok(())
     } else {
         // Create new dialogue state at root
         ctx.db.npc_dialogue_state().insert(NpcDialogueState {
             id: 0, // auto_inc
             player_identity: identity,
-            npc_id: npc_id.clone(),
+            npc_id,
             current_node: "root".to_string(),
             unlocked_branches_json: "[]".to_string(),
             relationship_level: 0,
             last_interaction: now,
         });
-        Ok("root".to_string())
+        Ok(())
     }
 }
 
@@ -1059,7 +1107,7 @@ pub fn select_dialogue_option(
     ctx: &ReducerContext,
     npc_id: String,
     option_id: String,
-) -> Result<String, String> {
+) -> Result<(), String> {
     let identity = ctx.sender;
     let now = ctx.timestamp;
 
@@ -1075,7 +1123,6 @@ pub fn select_dialogue_option(
     let mut ds = dialogue_state.ok_or("No dialogue with this NPC")?;
 
     // Update current node to the selected option
-    // In a full implementation, this would validate against the dialogue tree
     ds.current_node = option_id.clone();
     ds.last_interaction = now;
 
@@ -1088,7 +1135,7 @@ pub fn select_dialogue_option(
 
     ctx.db.npc_dialogue_state().id().update(ds);
 
-    Ok(option_id)
+    Ok(())
 }
 
 /// Learn vocabulary from an NPC
@@ -1111,7 +1158,7 @@ pub fn learn_vocabulary(
     }
 
     // Initial SRS interval is 4 hours
-    let next_review_micros = now.to_micros_since_epoch() + (4 * 60 * 60 * 1_000_000);
+    let next_review_micros = now.to_micros_since_unix_epoch() + (4 * 60 * 60 * 1_000_000);
 
     ctx.db.vocabulary_progress().insert(VocabularyProgress {
         id: 0, // auto_inc
@@ -1120,7 +1167,7 @@ pub fn learn_vocabulary(
         translation,
         language,
         srs_interval: 4,
-        next_review: Timestamp::from_micros_since_epoch(next_review_micros),
+        next_review: Timestamp::from_micros_since_unix_epoch(next_review_micros),
         times_reviewed: 0,
         times_correct: 0,
         learned_from_npc: npc_id,
@@ -1158,8 +1205,8 @@ pub fn review_vocabulary(
         vocab.srs_interval = 1;
     }
 
-    let next_review_micros = now.to_micros_since_epoch() + (vocab.srs_interval as u64 * 60 * 60 * 1_000_000);
-    vocab.next_review = Timestamp::from_micros_since_epoch(next_review_micros);
+    let next_review_micros = now.to_micros_since_unix_epoch() + (vocab.srs_interval as i64 * 60 * 60 * 1_000_000);
+    vocab.next_review = Timestamp::from_micros_since_unix_epoch(next_review_micros);
 
     ctx.db.vocabulary_progress().id().update(vocab);
 
@@ -1247,4 +1294,269 @@ pub fn create_npc(
     });
 
     Ok(())
+}
+
+// ============================================================================
+// Formative Mastery & ANAM Spirit Reducers (Evidence Ladder G7 + 1.5x Celtic Bonus)
+// ============================================================================
+
+/// Canonical native Celtic & insular vernacular ISO codes eligible for the 1.5x ANAM Spirit bonus.
+pub const NATIVE_CELTIC_VERNACULARS: &[&str] = &[
+    "ga",  // Gaeilge (Irish)
+    "gd",  // Gàidhlig (Scottish Gaelic)
+    "cy",  // Cymraeg (Welsh)
+    "gv",  // Gaelg (Manx)
+    "kw",  // Kernewek (Cornish)
+    "br",  // Brezhoneg (Breton)
+    "sco", // Ulster Scots / Scots
+    "nrf", // Jèrriais / Guernésiais (Channel Islands Norman)
+];
+
+/// Canonical ANAM companion formations (Sol-inspired dust kinematics).
+pub const ANAM_FORMATIONS: &[&str] = &[
+    "AmbientCloak",
+    "ScoutWisp",
+    "ProtectiveBarrier",
+    "KineticSwarm",
+    "OghamGlyphProjection",
+];
+
+/// Return true if `language_used` is one of the 8 native Celtic / insular vernaculars.
+pub fn is_native_celtic_vernacular(language_used: &str) -> bool {
+    let normalized = language_used.trim().to_ascii_lowercase();
+    let code = normalized
+        .split(['-', '_'])
+        .next()
+        .unwrap_or(normalized.as_str());
+    NATIVE_CELTIC_VERNACULARS.contains(&code)
+}
+
+/// Validate Evidence Ladder Gate G7: `provenance_sha256` must never be empty.
+pub fn validate_provenance_sha256(provenance_sha256: &str) -> Result<String, String> {
+    let trimmed = provenance_sha256.trim();
+    if trimmed.is_empty() {
+        return Err(
+            "Evidence Ladder G7 violation: provenance_sha256 must not be empty".to_string(),
+        );
+    }
+    Ok(trimmed.to_string())
+}
+
+/// Compute ANAM Spirit award with the 1.5x Native Celtic Vernacular Multiplier.
+pub fn compute_anam_spirit_award(base_amount: u64, language_used: &str) -> (u64, bool) {
+    if is_native_celtic_vernacular(language_used) {
+        let boosted = base_amount.saturating_mul(3) / 2;
+        (boosted, true)
+    } else {
+        (base_amount, false)
+    }
+}
+
+/// Resolve companion level (1..=5), formation, and ANAM turquoise/gold hex tint.
+pub fn resolve_companion_tier(
+    anam_spirit_balance: u64,
+    native_vernacular_streak: u32,
+) -> (u8, &'static str, &'static str) {
+    if anam_spirit_balance >= 1200 || native_vernacular_streak >= 5 {
+        (5, "OghamGlyphProjection", "#F59E0B")
+    } else if anam_spirit_balance >= 700 || native_vernacular_streak >= 4 {
+        (4, "KineticSwarm", "#FBBF24")
+    } else if anam_spirit_balance >= 350 || native_vernacular_streak >= 3 {
+        (3, "ProtectiveBarrier", "#34D399")
+    } else if anam_spirit_balance >= 150 || native_vernacular_streak >= 2 {
+        (2, "ScoutWisp", "#38BDF8")
+    } else {
+        (1, "AmbientCloak", "#2DD4BF")
+    }
+}
+
+/// Award ANAM Spirit for formative mastery, enforcing Evidence Ladder G7 and 1.5x Celtic vernacular bonus.
+#[reducer]
+pub fn award_anam_spirit(
+    ctx: &ReducerContext,
+    base_amount: u64,
+    jurisdiction: String,
+    language_used: String,
+    provenance_sha256: String,
+) -> Result<(), String> {
+    let checked_sha = validate_provenance_sha256(&provenance_sha256)?;
+    if jurisdiction.trim().is_empty() {
+        return Err("jurisdiction must not be empty".to_string());
+    }
+    let _ = checked_sha;
+
+    let identity = ctx.sender;
+    let (awarded, celtic_bonus) = compute_anam_spirit_award(base_amount, &language_used);
+
+    if let Some(mut state) = ctx.db.anam_companion_state().player_identity().find(identity) {
+        state.anam_spirit_balance = state.anam_spirit_balance.saturating_add(awarded);
+        state.native_vernacular_streak = if celtic_bonus {
+            state.native_vernacular_streak.saturating_add(1)
+        } else {
+            0
+        };
+        let (lvl, formation, color_hex) =
+            resolve_companion_tier(state.anam_spirit_balance, state.native_vernacular_streak);
+        state.companion_level = lvl;
+        state.formation = formation.to_string();
+        state.color_hex = color_hex.to_string();
+        ctx.db.anam_companion_state().player_identity().update(state);
+    } else {
+        let streak = if celtic_bonus { 1 } else { 0 };
+        let (lvl, formation, color_hex) = resolve_companion_tier(awarded, streak);
+        ctx.db.anam_companion_state().insert(AnamCompanionState {
+            player_identity: identity,
+            anam_spirit_balance: awarded,
+            companion_level: lvl,
+            formation: formation.to_string(),
+            color_hex: color_hex.to_string(),
+            native_vernacular_streak: streak,
+        });
+    }
+
+    Ok(())
+}
+
+/// Record syllabus-grounded chamber Learning Outcome mastery (`player_progress`).
+#[reducer]
+pub fn record_chamber_mastery(
+    ctx: &ReducerContext,
+    jurisdiction: String,
+    subject: String,
+    lo_code: String,
+    mastery_bp: u32,
+    language_used: String,
+    provenance_sha256: String,
+) -> Result<(), String> {
+    let checked_sha = validate_provenance_sha256(&provenance_sha256)?;
+    if jurisdiction.trim().is_empty() || subject.trim().is_empty() || lo_code.trim().is_empty() {
+        return Err("jurisdiction, subject, and lo_code must all be non-empty".to_string());
+    }
+
+    let identity = ctx.sender;
+    let now = ctx.timestamp;
+    let clamped_bp = mastery_bp.min(10_000);
+    let is_vernacular = is_native_celtic_vernacular(&language_used);
+
+    let mut existing_row: Option<PlayerProgress> = None;
+    for row in ctx.db.player_progress().iter() {
+        if row.player_identity == identity
+            && row.jurisdiction == jurisdiction
+            && row.subject == subject
+            && row.lo_code == lo_code
+        {
+            existing_row = Some(row);
+            break;
+        }
+    }
+
+    if let Some(mut row) = existing_row {
+        row.mastery_bp = row.mastery_bp.max(clamped_bp);
+        row.vernacular_completed = row.vernacular_completed || is_vernacular;
+        row.provenance_sha256 = checked_sha;
+        row.updated_at = now;
+        ctx.db.player_progress().id().update(row);
+    } else {
+        ctx.db.player_progress().insert(PlayerProgress {
+            id: 0, // auto_inc
+            player_identity: identity,
+            jurisdiction,
+            subject,
+            lo_code,
+            mastery_bp: clamped_bp,
+            vernacular_completed: is_vernacular,
+            provenance_sha256: checked_sha,
+            updated_at: now,
+        });
+    }
+
+    Ok(())
+}
+
+/// Award XP to the sender and recompute level (`spacetimedb_client.py` 1-to-1 parity).
+#[reducer]
+pub fn award_xp(ctx: &ReducerContext, amount: u64) -> Result<(), String> {
+    let identity = ctx.sender;
+    let now = ctx.timestamp;
+
+    if let Some(mut rt) = ctx.db.player_runtime_state().player_identity().find(identity) {
+        rt.xp = rt.xp.saturating_add(amount);
+        rt.level = ((rt.xp / 1000) as u32) + 1;
+        rt.updated_at = now;
+        ctx.db.player_runtime_state().player_identity().update(rt);
+    } else {
+        let level = ((amount / 1000) as u32) + 1;
+        ctx.db.player_runtime_state().insert(PlayerRuntimeState {
+            player_identity: identity,
+            xp: amount,
+            level,
+            current_zone: "tutorial_zone".to_string(),
+            updated_at: now,
+        });
+    }
+
+    Ok(())
+}
+
+/// Update the sender's active realm/zone identifier (`spacetimedb_client.py` 1-to-1 parity).
+#[reducer]
+pub fn update_zone(ctx: &ReducerContext, zone: String) -> Result<(), String> {
+    let cleaned = zone.trim();
+    if cleaned.is_empty() {
+        return Err("zone must not be empty".to_string());
+    }
+
+    let identity = ctx.sender;
+    let now = ctx.timestamp;
+
+    if let Some(mut rt) = ctx.db.player_runtime_state().player_identity().find(identity) {
+        rt.current_zone = cleaned.to_string();
+        rt.updated_at = now;
+        ctx.db.player_runtime_state().player_identity().update(rt);
+    } else {
+        ctx.db.player_runtime_state().insert(PlayerRuntimeState {
+            player_identity: identity,
+            xp: 0,
+            level: 1,
+            current_zone: cleaned.to_string(),
+            updated_at: now,
+        });
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_evidence_ladder_g7_rejects_empty_provenance() {
+        assert!(validate_provenance_sha256("").is_err());
+        assert!(validate_provenance_sha256("   ").is_err());
+        let ok = validate_provenance_sha256("a3f5c9e1").unwrap();
+        assert_eq!(ok, "a3f5c9e1");
+    }
+
+    #[test]
+    fn test_celtic_vernacular_multiplier_all_eight_codes() {
+        for code in ["ga", "gd", "cy", "gv", "kw", "br", "sco", "nrf", "GA-IE", "cy_GB"] {
+            let (awarded, bonus) = compute_anam_spirit_award(100, code);
+            assert!(bonus, "expected bonus for {code}");
+            assert_eq!(awarded, 150, "expected 1.5x (150) for {code}");
+        }
+
+        let (en_award, en_bonus) = compute_anam_spirit_award(100, "en");
+        assert!(!en_bonus);
+        assert_eq!(en_award, 100);
+    }
+
+    #[test]
+    fn test_companion_tier_progression() {
+        assert_eq!(resolve_companion_tier(50, 0), (1, "AmbientCloak", "#2DD4BF"));
+        assert_eq!(resolve_companion_tier(150, 1), (2, "ScoutWisp", "#38BDF8"));
+        assert_eq!(resolve_companion_tier(400, 2), (3, "ProtectiveBarrier", "#34D399"));
+        assert_eq!(resolve_companion_tier(750, 3), (4, "KineticSwarm", "#FBBF24"));
+        assert_eq!(resolve_companion_tier(200, 5), (5, "OghamGlyphProjection", "#F59E0B"));
+    }
 }

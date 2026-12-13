@@ -229,7 +229,7 @@ def _stage4_cocoindex_status(subjects, level, language):
             try:
                 _row = _con.execute(f"""
                     SELECT count(*) FROM lance_scan(
-                        's3://lance/oideachais/lc.{_subj}.{level.value}_{language.value}/*.lance'
+                        's3://lance/cianfhoghlaim/lc.{_subj}.{level.value}_{language.value}/*.lance'
                     )
                 """).fetchone()
                 _status_rows.append({"subject": _subj, "lance_chunks": _row[0] if _row else 0})
@@ -252,7 +252,7 @@ def _stage4_render(status_rows, mo):
             f"""
             ## Stage 4 — CocoIndex v1 + LanceDB (BGE-M3)
 
-            Reads from `lance_scan('s3://lance/oideachais/lc.<subject>.<level>_<language>/*.lance')`.
+            Reads from `lance_scan('s3://lance/cianfhoghlaim/lc.<subject>.<level>_<language>/*.lance')`.
 
             | subject | BGE-M3 chunks |
             |---------|---------------|
@@ -269,9 +269,9 @@ def _stage5_cognee_cognify(subjects):
     for _subj in subjects.value:
         try:
             import cognee
-            _cognify_rows.append({"subject": _subj, "dataset": f"oideachais_{_subj}", "status": "available"})
+            _cognify_rows.append({"subject": _subj, "dataset": f"cianfhoghlaim_{_subj}", "status": "available"})
         except ImportError:
-            _cognify_rows.append({"subject": _subj, "dataset": f"oideachais_{_subj}", "status": "cognee not installed"})
+            _cognify_rows.append({"subject": _subj, "dataset": f"cianfhoghlaim_{_subj}", "status": "cognee not installed"})
     _cognify_rows
 
 

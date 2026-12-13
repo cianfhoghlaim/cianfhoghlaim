@@ -4,8 +4,8 @@ Phase 8 of the GCP-first refactor. `editorial_studio/deploy.py` already
 had a working single-studio Cloud Run generator (Dockerfile.cloudrun +
 cloudbuild.cloudrun.yaml + `deploy_command()`) — this module generalises
 that proven template to the other 4 Gradio studios
-(`an_scrudu`, `anam_education`, `oideachais_mission_control`,
-`oideachais_pdf_review`), which were previously HF-Spaces-only.
+(`an_scrudu`, `anam_education`, `cianfhoghlaim_mission_control`,
+`cianfhoghlaim_pdf_review`), which were previously HF-Spaces-only.
 
 `editorial_studio` is intentionally NOT included in `STUDIO_TARGETS` —
 it stays on its own bespoke FastAPI+Gradio deploy path
@@ -54,15 +54,15 @@ STUDIO_TARGETS: tuple[StudioTarget, ...] = (
         display_name="Anam Oideachais — 7-Feature Integration Studio",
     ),
     StudioTarget(
-        slug="oideachais_mission_control",
+        slug="cianfhoghlaim_mission_control",
         service_name="gemini-hackathon-mission-control",
-        module="gemini_hackathon_gradio.oideachais_mission_control.app",
+        module="gemini_hackathon_gradio.cianfhoghlaim_mission_control.app",
         display_name="Oideachais Mission Control — 5-Stage Control",
     ),
     StudioTarget(
-        slug="oideachais_pdf_review",
+        slug="cianfhoghlaim_pdf_review",
         service_name="gemini-hackathon-pdf-review",
-        module="gemini_hackathon_gradio.oideachais_pdf_review.app",
+        module="gemini_hackathon_gradio.cianfhoghlaim_pdf_review.app",
         display_name="Oideachais PDF Review — Human Review",
     ),
 )

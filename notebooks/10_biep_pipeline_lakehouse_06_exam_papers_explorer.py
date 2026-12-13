@@ -425,7 +425,7 @@ def _(
         if not isinstance(search_results, mo.callout):
             try:
                 db = lancedb.connect(
-                    "s3://lance/oideachais/",
+                    "s3://lance/cianfhoghlaim/",
                     storage_options={
                         "endpoint_url": AWS_ENDPOINT,
                         "aws_access_key_id": AWS_ACCESS_KEY,

@@ -2034,9 +2034,17 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/bootstrap-local-dev.
 description = "DEVOPS local up — Start local Infisical (:8081) + local Komodo v2 Core (:9120) & OrbStack Periphery (:8120) on bunchloch"
 run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/bootstrap-local-dev.sh && (cd stacks/infisical && docker compose --env-file .env.dev -f compose.yaml up -d) && (cd stacks/komodo && docker compose -f compose.yaml -f compose.dev.yaml up -d)"
 
+[tasks."devops:newt:up"]
+description = "DEVOPS newt up — Start MacBook (bunchloch) Newt tunnel (fosrl/newt:1.22.2) connected to Pangolin on arm1-oci"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/start-macbook-newt.sh"
+
 [tasks."devops:comics:up"]
-description = "DEVOPS comics up — Deploy Issuarr (stacks/mylar3 :8090) + Codex (stacks/codex :9810) with Locket sidecars and configure CBZ/ComicInfo/API settings"
-run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/bootstrap-local-dev.sh && (cd stacks/mylar3 && docker compose -f compose.yaml -f sidecar.yaml up -d) && (cd stacks/codex && docker compose -f compose.yaml -f sidecar.yaml up -d) && ../.venv/bin/python3 stacks/mylar3/configure-mylar3.py"
+description = "DEVOPS comics up — Deploy Issuarr (stacks/mylar3 :8090) + Codex (stacks/codex :9810) + Komga (stacks/komga :25600) with Locket sidecars and configure CBZ/ComicInfo/API settings"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/bootstrap-local-dev.sh && (cd stacks/mylar3 && docker compose -f compose.yaml -f sidecar.yaml up -d) && (cd stacks/codex && docker compose -f compose.yaml -f sidecar.yaml up -d) && (cd stacks/komga && docker compose -f compose.yaml -f sidecar.yaml up -d) && ../.venv/bin/python3 stacks/mylar3/configure-mylar3.py"
+
+[tasks."devops:comics:publish"]
+description = "DEVOPS comics publish — Ensure MacBook Newt tunnel is up and apply Mylar3, Codex, and Komga blueprints to Pangolin"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/start-macbook-newt.sh && bash pangolin/apply-blueprint.sh stacks/mylar3/blueprint.yaml && bash pangolin/apply-blueprint.sh stacks/codex/blueprint.yaml && bash pangolin/apply-blueprint.sh stacks/komga/blueprint.yaml"
 
 [tasks."devops:comics:hygiene"]
 description = "DEVOPS comics hygiene — Start on-demand CLU Comic Library Utilities (:5577) for CBR/PDF->CBZ conversion & archive repair"

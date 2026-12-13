@@ -1,33 +1,21 @@
-"""media_descriptor_agent — the 5+5=10-tool ADK agent for the
-5-class MediaDescriptor pipeline.
+"""media_descriptor_agent — the 6+5=11-tool ADK agent for the
+MediaDescriptor pipeline.
 
-Adopts the `academic_history_agent.py` shape exactly:
-- @dataclass Tool registry (10 tools)
-- _BAML_AVAILABLE + _FIRECRAWL_AVAILABLE graceful degradation
-- _build_wire() factory that returns the
-  `media_descriptor_agent_wire` singleton
-- bilingual EN/GA summary surface (matches the
-  bilingual_extraction invariant in BAML)
-- run_tool(name, **kwargs) dispatcher
-- list_tools() + TOOL_NAMES for the canonical tool surface
-
-The 5 per-medium extractor tools (extract_comic / extract_prose /
-extract_animation / extract_gameplay / extract_official_document)
-are the BAML extractor wrappers. The 5 corpus tools (list_sources /
-list_descriptors_by_class / summarise_corpus /
-compare_class_consistency / search_descriptors) are the corpus
-introspection surface.
-
-Per the design.md § 1.4 "no graphics-from-graphics" invariant,
-every descriptor ships with `shippable: false` enforced.
-
-Reference: openspec/changes/2026-08-23-tuatha-media-intel-gameplay-capture-research-v1/
-            design.md § 1
-            spec.md § media-intel-corpus Requirement 5
+Adopts the `academic_history_agent.py` shape:
+- @dataclass Tool registry (11 tools: 6 per-medium extractors + 5 corpus tools)
+- _BAML_AVAILABLE graceful degradation via `from baml_client import b`
+- Model resolution via `MODEL_REGISTRY` (no hardcoded model strings)
+- _build_wire() factory returning `media_descriptor_agent_wire`
+- bilingual EN/GA summary surface
+- `shippable: False` invariant enforced on every descriptor
 """
 from __future__ import annotations
 
 import datetime
+import inspect
+import json
+import math
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -38,63 +26,165 @@ from google.adk.tools import FunctionTool
 from .records import make_media_descriptor_record
 
 # ============================================================================
-# Graceful degradation: BAML + Firecrawl may not be available in dev
+# Graceful degradation: BAML client + LanceDB corpus surface
 # ============================================================================
 
 try:
-    from baml_client import b  # type: ignore
+    from baml_client import b  # type: ignore[import-not-found]
+
     _BAML_AVAILABLE = True
 except Exception:
     _BAML_AVAILABLE = False
     b = None  # type: ignore[assignment]
 
 try:
-    from agents.meaisinfhoghlaim.firecrawl_mcp.client import (  # type: ignore
-        FirecrawlMCPClient,
-    )
-    _FIRECRAWL_AVAILABLE = True
+    import lancedb  # type: ignore[import-not-found]
+
+    _LANCEDB_AVAILABLE = True
 except Exception:
-    _FIRECRAWL_AVAILABLE = False
-    FirecrawlMCPClient = None  # type: ignore[assignment, misc]
+    _LANCEDB_AVAILABLE = False
+    lancedb = None  # type: ignore[assignment]
+
+
+def _resolve_media_descriptor_model() -> str:
+    """Resolve the media_descriptor model via MODEL_REGISTRY (never hardcoded)."""
+    try:
+        from meaisinfhoghlaim.models import MODEL_REGISTRY  # type: ignore[import-not-found]
+
+        try:
+            return MODEL_REGISTRY.resolve("ocr_vision", "media_descriptor")
+        except KeyError:
+            return MODEL_REGISTRY.resolve("ocr_vision", "default")
+    except Exception:
+        pass
+    try:
+        from ...models import resolve as resolve_tuatha_role
+
+        if resolve_tuatha_role is not None:
+            return resolve_tuatha_role("comic_particle")
+    except Exception:
+        pass
+    try:
+        from ...config import TuathaConfig
+
+        return TuathaConfig.from_env().litellm.resolve_model("ocr_vision", "media_descriptor")
+    except Exception:
+        return "unsloth/gemma-4-E4B-it-GGUF"
 
 
 # ============================================================================
-# Wire-up dataclass (parallels academic_history_agent._build_wire)
+# Wire-up dataclass (standalone, zero cross-repo imports)
 # ============================================================================
 
-try:
-    from cianfhoghlaim.agents.tuatha.wiring import (  # type: ignore[import-not-found]
-        SubjectAgentWiring,
-        WireSubjectAgent,
-    )
-    _WIRE_AVAILABLE = True
-except Exception:
-    _WIRE_AVAILABLE = False
 
-    @dataclass
-    class SubjectAgentWiring:  # type: ignore[no-redef]
-        ncca_subject: str = "media_descriptor"
-        module_slug: str = "media_descriptor"
-        display_name: str = "Media-Intel Descriptor"
-        baml_prefix: str = "MediaDesc"
-        langfuse_trace_name: str = "agent.media_descriptor.<verb>"
-        cognee_dataset: str = "oideachais_media_descriptors"
-        tuatha_de: str = "Cian"
-        lore: str = "tuatha-descriptor"
+@dataclass
+class SubjectAgentWiring:
+    ncca_subject: str = "media_descriptor"
+    module_slug: str = "media_descriptor"
+    display_name: str = "Media-Intel Descriptor"
+    baml_prefix: str = "MediaDesc"
+    langfuse_trace_name: str = "agent.media_descriptor.<verb>"
+    cognee_dataset: str = "oideachais_media_descriptors"
+    tuatha_de: str = "Cian"
+    lore: str = "tuatha-descriptor"
 
-    @dataclass
-    class WireSubjectAgent:  # type: ignore[no-redef]
-        """Stub fallback so `media_descriptor_agent_wire` is always importable."""
 
-        subject: Any = None
-        memory_backend_kind: str | None = None
-        langfuse_wired: bool = False
-        cognee_wired: bool = False
-        baml_prefix: str | None = None
+@dataclass
+class WireSubjectAgent:
+    """Canonical wiring handle for `media_descriptor_agent`."""
+
+    subject: SubjectAgentWiring | None = None
+    memory_backend_kind: str | None = None
+    langfuse_wired: bool = False
+    cognee_wired: bool = False
+    baml_prefix: str | None = None
+
+
+# In-process descriptor cache populated by extractor calls & merged with LanceDB
+_SESSION_DESCRIPTORS: list[dict[str, Any]] = []
+
+_CANONICAL_CLASSES = ("comic", "prose", "animation", "game", "official")
+
+_LANCE_CLASS_TABLES: dict[str, tuple[str, ...]] = {
+    "comic": ("cianfhoghlaim.tuatha.comic.particles", "media_descriptors"),
+    "prose": ("media_descriptors",),
+    "animation": ("cianfhoghlaim.tuatha.xmen.scenes", "media_descriptors"),
+    "game": (
+        "cianfhoghlaim.tuatha.hades.boons",
+        "cianfhoghlaim.tuatha.gba.magic",
+        "cianfhoghlaim.tuatha.anam_particles",
+        "media_descriptors",
+    ),
+    "official": ("media_descriptors",),
+}
+
+
+def _normalize_class(medium: str) -> str:
+    cleaned = (medium or "").strip().lower()
+    if cleaned == "gameplay":
+        return "game"
+    return cleaned
+
+
+def _enforce_non_shippable(record: dict[str, Any], default_medium: str) -> dict[str, Any]:
+    out = dict(record)
+    out.setdefault("medium", default_medium)
+    prov = dict(out.get("provenance") or {})
+    prov["shippable"] = False
+    prov.setdefault("shippable_art_path", None)
+    out["provenance"] = prov
+    return out
+
+
+def _record_descriptor(record: dict[str, Any]) -> dict[str, Any]:
+    checked = _enforce_non_shippable(record, str(record.get("medium", "unknown")))
+    _SESSION_DESCRIPTORS.append(checked)
+    return checked
+
+
+async def _call_baml(fn_name: str, **kwargs: Any) -> Any:
+    """Invoke `b.<fn_name>(**kwargs)` cleanly whether `baml_client.b` is async or sync."""
+    if not _BAML_AVAILABLE or b is None:
+        raise RuntimeError("baml_client is unavailable")
+    fn = getattr(b, fn_name, None)
+    if fn is None:
+        raise AttributeError(f"baml_client.b has no function {fn_name!r}")
+    res = fn(**kwargs)
+    if inspect.isawaitable(res):
+        return await res
+    return res
+
+
+def _load_lance_rows_for_class(target_class: str) -> list[dict[str, Any]]:
+    """Read matching descriptor rows from local LanceDB when available."""
+    if not _LANCEDB_AVAILABLE or lancedb is None:
+        return []
+    lance_uri = os.environ.get("TUATHA_LANCE_URI", "./data/lancedb")
+    if not os.path.exists(lance_uri):
+        return []
+    rows: list[dict[str, Any]] = []
+    try:
+        db = lancedb.connect(lance_uri)
+        existing_tables = (
+            set(db.list_tables()) if hasattr(db, "list_tables") else set(db.table_names())
+        )
+        for table_name in _LANCE_CLASS_TABLES.get(target_class, ("media_descriptors",)):
+            if table_name not in existing_tables:
+                continue
+            tbl = db.open_table(table_name)
+            raw_rows = tbl.to_arrow().to_pylist()
+            for r in raw_rows:
+                row_medium = _normalize_class(str(r.get("medium", target_class)))
+                if table_name == "media_descriptors" and row_medium != target_class:
+                    continue
+                rows.append(_enforce_non_shippable(r, target_class))
+    except Exception:
+        return []
+    return rows
 
 
 # ============================================================================
-# Tool helpers (the 5 per-medium extractors)
+# Tool helpers (the 6 per-medium extractors)
 # ============================================================================
 
 
@@ -106,15 +196,11 @@ async def extract_comic_descriptor_tool(
     work: str,
     language: str = "en",
 ) -> dict[str, Any]:
-    """Extract a 7-axis MediaDescriptor from a Hickman comic panel.
-
-    VLM default: qwen3-vl-8b (via MODEL_REGISTRY). Per design.md
-    § 1.4 every descriptor ships with shippable: false.
-    """
+    """Extract a 7-axis MediaDescriptor from a Hickman comic panel."""
     try:
-        from baml_src.media.comic_descriptor import ExtractComicDescriptor  # type: ignore
-        descriptor = ExtractComicDescriptor(
-            image=None,
+        descriptor = await _call_baml(
+            "ExtractComicDescriptor",
+            image=image_url or None,
             caption_text=caption_text,
             source_url=source_url,
             source_page=source_page,
@@ -122,21 +208,24 @@ async def extract_comic_descriptor_tool(
             language=language,
             evidence=f"Panel: {work}",
         )
-        return descriptor.model_dump()
+        payload = descriptor.model_dump() if hasattr(descriptor, "model_dump") else dict(descriptor)
+        return _record_descriptor(payload)
     except Exception:
-        return make_media_descriptor_record(
-            work=work,
-            medium="comic",
-            language=language,
-            source_url=source_url,
-            power_event={"actor": None, "element": "none", "scale_tier": "personal"},
-            visual_grammar={"composition": caption_text},
-            palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
-            vfx_vocabulary={"particle_class": "none", "density": "sparse"},
-            narrative_beat={"arc_position": work},
-            transferability={"in_game_mechanic": None, "anam_cost": 0},
-            rights_holder="Marvel Comics",
-            licence="fair-use-description",
+        return _record_descriptor(
+            make_media_descriptor_record(
+                work=work,
+                medium="comic",
+                language=language,
+                source_url=source_url,
+                power_event={"actor": None, "element": "none", "scale_tier": "personal"},
+                visual_grammar={"composition": caption_text},
+                palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
+                vfx_vocabulary={"particle_class": "none", "density": "sparse"},
+                narrative_beat={"arc_position": work},
+                transferability={"in_game_mechanic": None, "anam_cost": 0},
+                rights_holder="Marvel Comics",
+                licence="fair-use-description",
+            )
         )
 
 
@@ -147,15 +236,10 @@ async def extract_prose_descriptor_tool(
     work: str = "The Wheel of Time",
     language: str = "en",
 ) -> dict[str, Any]:
-    """Extract a 7-axis MediaDescriptor from a Wheel of Time passage.
-
-    VLM default: qwen3.6-27b-mtp (the prose specialist). For
-    prose-as-medium, the vfx_vocabulary.particle_class defaults
-    to 'ink' per design.md § 1.3.
-    """
+    """Extract a 7-axis MediaDescriptor from a Wheel of Time passage."""
     try:
-        from baml_src.media.prose_descriptor import ExtractProseDescriptor  # type: ignore
-        descriptor = ExtractProseDescriptor(
+        descriptor = await _call_baml(
+            "ExtractProseDescriptor",
             text=text,
             source_url=source_url,
             source_paragraph=source_paragraph,
@@ -163,22 +247,25 @@ async def extract_prose_descriptor_tool(
             language=language,
             evidence=f"Passage: {work}",
         )
-        return descriptor.model_dump()
+        payload = descriptor.model_dump() if hasattr(descriptor, "model_dump") else dict(descriptor)
+        return _record_descriptor(payload)
     except Exception:
-        return make_media_descriptor_record(
-            work=work,
-            medium="prose",
-            language=language,
-            source_url=source_url,
-            power_event={"actor": None, "element": "none", "scale_tier": "personal"},
-            visual_grammar={"composition": text},
-            palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
-            vfx_vocabulary={"particle_class": "ink", "density": "sparse"},
-            narrative_beat={"arc_position": work},
-            transferability={"in_game_mechanic": "channeller_class_initiation", "anam_cost": 0},
-            rights_holder="Robert Jordan (deceased) + Brandon Sanderson (books 12-14)",
-            licence="fair-use-description",
-            derivation_class="fair_use_quote",
+        return _record_descriptor(
+            make_media_descriptor_record(
+                work=work,
+                medium="prose",
+                language=language,
+                source_url=source_url,
+                power_event={"actor": None, "element": "none", "scale_tier": "personal"},
+                visual_grammar={"composition": text},
+                palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
+                vfx_vocabulary={"particle_class": "ink", "density": "sparse"},
+                narrative_beat={"arc_position": work},
+                transferability={"in_game_mechanic": "channeller_class_initiation", "anam_cost": 0},
+                rights_holder="Robert Jordan (deceased) + Brandon Sanderson (books 12-14)",
+                licence="fair-use-description",
+                derivation_class="fair_use_quote",
+            )
         )
 
 
@@ -191,16 +278,11 @@ async def extract_animation_descriptor_tool(
     work: str = "Avatar: The Last Airbender + The Legend of Korra + Aang-film continuity",
     language: str = "en",
 ) -> dict[str, Any]:
-    """Extract a 7-axis MediaDescriptor from an ATLA + Korra + Aang-film frame.
-
-    VLM default: molmo2-8b. The 4+1 element vocabulary (air / water
-    / fire / earth / spirit) is captured via the
-    power_event.element field.
-    """
+    """Extract a 7-axis MediaDescriptor from an ATLA + Korra + Aang-film frame."""
     try:
-        from baml_src.media.animation_descriptor import ExtractAnimationDescriptor  # type: ignore
-        descriptor = ExtractAnimationDescriptor(
-            image=None,
+        descriptor = await _call_baml(
+            "ExtractAnimationDescriptor",
+            image=image_url or None,
             audio=audio,
             subtitle=subtitle,
             source_url=source_url,
@@ -209,21 +291,24 @@ async def extract_animation_descriptor_tool(
             language=language,
             evidence=f"Frame: {work}",
         )
-        return descriptor.model_dump()
+        payload = descriptor.model_dump() if hasattr(descriptor, "model_dump") else dict(descriptor)
+        return _record_descriptor(payload)
     except Exception:
-        return make_media_descriptor_record(
-            work=work,
-            medium="animation",
-            language=language,
-            source_url=source_url,
-            power_event={"actor": None, "element": "air", "scale_tier": "local"},
-            visual_grammar={"composition": subtitle or ""},
-            palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
-            vfx_vocabulary={"particle_class": "spark", "density": "moderate"},
-            narrative_beat={"arc_position": work},
-            transferability={"in_game_mechanic": "bending_class_initiation", "anam_cost": 0},
-            rights_holder="Nickelodeon Animation Studios (ATLA) / ViacomCBS (Korra) / Paramount Pictures + Nickelodeon (Aang film)",
-            licence="fair-use-description",
+        return _record_descriptor(
+            make_media_descriptor_record(
+                work=work,
+                medium="animation",
+                language=language,
+                source_url=source_url,
+                power_event={"actor": None, "element": "air", "scale_tier": "local"},
+                visual_grammar={"composition": subtitle or ""},
+                palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
+                vfx_vocabulary={"particle_class": "spark", "density": "moderate"},
+                narrative_beat={"arc_position": work},
+                transferability={"in_game_mechanic": "bending_class_initiation", "anam_cost": 0},
+                rights_holder="Nickelodeon Animation Studios (ATLA) / ViacomCBS (Korra) / Paramount Pictures + Nickelodeon (Aang film)",
+                licence="fair-use-description",
+            )
         )
 
 
@@ -235,14 +320,11 @@ async def extract_gameplay_descriptor_tool(
     work: str,
     language: str = "en",
 ) -> dict[str, Any]:
-    """Extract a 7-axis MediaDescriptor from a Hades + WoW + Golden Sun + Pokémon screenshot.
-
-    VLM default: qwen3-vl-8b. The descriptor is description-only.
-    """
+    """Extract a 7-axis MediaDescriptor from a Hades + WoW + Golden Sun + Pokémon screenshot."""
     try:
-        from baml_src.media.gameplay_descriptor import ExtractGameplayDescriptor  # type: ignore
-        descriptor = ExtractGameplayDescriptor(
-            image=None,
+        descriptor = await _call_baml(
+            "ExtractGameplayDescriptor",
+            image=image_url or None,
             session_log=session_log,
             source_url=source_url,
             source_timestamp=source_timestamp,
@@ -250,21 +332,24 @@ async def extract_gameplay_descriptor_tool(
             language=language,
             evidence=f"Capture: {work}",
         )
-        return descriptor.model_dump()
+        payload = descriptor.model_dump() if hasattr(descriptor, "model_dump") else dict(descriptor)
+        return _record_descriptor(payload)
     except Exception:
-        return make_media_descriptor_record(
-            work=work,
-            medium="game",
-            language=language,
-            source_url=source_url,
-            power_event={"actor": None, "element": "fire", "scale_tier": "personal"},
-            visual_grammar={"composition": session_log},
-            palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
-            vfx_vocabulary={"particle_class": "spark", "density": "moderate"},
-            narrative_beat={"arc_position": work},
-            transferability={"in_game_mechanic": "boon_grant", "anam_cost": 0},
-            rights_holder="Supergiant Games (Hades) / Blizzard Entertainment (WoW) / Camelot Software Planning (Golden Sun) / Game Freak + Nintendo + Creatures Inc. (Pokémon)",
-            licence="fair-use-description",
+        return _record_descriptor(
+            make_media_descriptor_record(
+                work=work,
+                medium="game",
+                language=language,
+                source_url=source_url,
+                power_event={"actor": None, "element": "fire", "scale_tier": "personal"},
+                visual_grammar={"composition": session_log},
+                palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
+                vfx_vocabulary={"particle_class": "spark", "density": "moderate"},
+                narrative_beat={"arc_position": work},
+                transferability={"in_game_mechanic": "boon_grant", "anam_cost": 0},
+                rights_holder="Supergiant Games (Hades) / Blizzard Entertainment (WoW) / Camelot Software Planning (Golden Sun) / Game Freak + Nintendo + Creatures Inc. (Pokémon)",
+                licence="fair-use-description",
+            )
         )
 
 
@@ -276,17 +361,11 @@ async def extract_official_document_descriptor_tool(
     work: str,
     language: str = "en",
 ) -> dict[str, Any]:
-    """Extract a 7-axis MediaDescriptor from an official document page.
-
-    VLM default: olmocr-2-7b. The descriptor is a structured
-    summary — NEVER a verbatim copy of the full page.
-    """
+    """Extract a 7-axis MediaDescriptor from an official document page."""
     try:
-        from baml_src.media.official_document_descriptor import (  # type: ignore
-            ExtractOfficialDocumentDescriptor,
-        )
-        descriptor = ExtractOfficialDocumentDescriptor(
-            pdf_page=None,
+        descriptor = await _call_baml(
+            "ExtractOfficialDocumentDescriptor",
+            pdf_page=pdf_page_url or None,
             metadata=metadata,
             source_url=source_url,
             source_timestamp=source_timestamp,
@@ -294,22 +373,25 @@ async def extract_official_document_descriptor_tool(
             language=language,
             evidence=f"PDF page: {work}",
         )
-        return descriptor.model_dump()
+        payload = descriptor.model_dump() if hasattr(descriptor, "model_dump") else dict(descriptor)
+        return _record_descriptor(payload)
     except Exception:
-        return make_media_descriptor_record(
-            work=work,
-            medium="official",
-            language=language,
-            source_url=source_url,
-            power_event={"actor": None, "element": "none", "scale_tier": "regional"},
-            visual_grammar={"composition": metadata},
-            palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
-            vfx_vocabulary={"particle_class": "ink", "density": "sparse"},
-            narrative_beat={"arc_position": work},
-            transferability={"in_game_mechanic": "syllabus_completion_event", "anam_cost": 0},
-            rights_holder="NCCA / SEC / DfE / SQA / WJEC / DESC / An Garda Síochána / Oireachtas / UK MoD / Crown copyright / PSI / OGL-3.0",
-            licence="OGL-3.0",
-            derivation_class="fair_use_quote",
+        return _record_descriptor(
+            make_media_descriptor_record(
+                work=work,
+                medium="official",
+                language=language,
+                source_url=source_url,
+                power_event={"actor": None, "element": "none", "scale_tier": "regional"},
+                visual_grammar={"composition": metadata},
+                palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
+                vfx_vocabulary={"particle_class": "ink", "density": "sparse"},
+                narrative_beat={"arc_position": work},
+                transferability={"in_game_mechanic": "syllabus_completion_event", "anam_cost": 0},
+                rights_holder="NCCA / SEC / DfE / SQA / WJEC / DESC / An Garda Síochána / Oireachtas / UK MoD / Crown copyright / PSI / OGL-3.0",
+                licence="OGL-3.0",
+                derivation_class="fair_use_quote",
+            )
         )
 
 
@@ -321,65 +403,56 @@ async def extract_xmen_descriptor_tool(
     work: str = "X-Men: Evolution (2000-2003, Marvel Animation)",
     language: str = "en",
 ) -> dict[str, Any]:
-    """Extract a 7-axis MediaDescriptor from an X-Men: Evolution scene
-    frame (Class F animation, Marvel mutants).
-
-    VLM default: molmo2-8b (the animation specialist with multi-image
-    reasoning + grounding). Routes through
-    `MODEL_REGISTRY.resolve("ocr_vision", "xmen_scene")` per the
-    2026-08-27 centralized-model-registry delta.
-
-    Per the 2026-08-27 change: the descriptor carries the canonical
-    X-Men character + team + ability + power_class metadata in
-    addition to the 7-axis schema.
-    """
+    """Extract a 7-axis MediaDescriptor from an X-Men: Evolution scene frame (Class F animation)."""
     try:
-        from baml_client.sync_client import b  # type: ignore
-
-        scene = b.ExtractXmenScene(image=None)  # placeholder
-        return make_media_descriptor_record(
-            work=work,
-            medium="animation",
-            language=language,
-            source_url=source_url,
-            power_event={
-                "actor": getattr(scene, "character", "Unknown"),
-                "element": getattr(scene, "ability_name", "none"),
-                "scale_tier": getattr(scene, "power_class", "Unknown"),
-            },
-            visual_grammar={"composition": metadata},
-            palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
-            vfx_vocabulary={"particle_class": "particle", "density": "medium"},
-            narrative_beat={"arc_position": getattr(scene, "episode", work)},
-            transferability={"in_game_mechanic": "mutation_power", "anam_cost": 0},
-            rights_holder="Marvel Animation / Disney+",
-            licence="fair-use-description",
-            derivation_class="fair_use_description",
+        scene = await _call_baml("ExtractXmenScene", image=frame_url or None)
+        return _record_descriptor(
+            make_media_descriptor_record(
+                work=work,
+                medium="animation",
+                language=language,
+                source_url=source_url,
+                power_event={
+                    "actor": getattr(scene, "character", "Unknown"),
+                    "element": getattr(scene, "ability_name", "none"),
+                    "scale_tier": getattr(scene, "power_class", "Unknown"),
+                },
+                visual_grammar={"composition": metadata},
+                palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
+                vfx_vocabulary={"particle_class": "particle", "density": "medium"},
+                narrative_beat={"arc_position": getattr(scene, "episode", work)},
+                transferability={"in_game_mechanic": "mutation_power", "anam_cost": 0},
+                rights_holder="Marvel Animation / Disney+",
+                licence="fair-use-description",
+                derivation_class="fair_use_description",
+            )
         )
     except Exception:
-        return make_media_descriptor_record(
-            work=work,
-            medium="animation",
-            language=language,
-            source_url=source_url,
-            power_event={
-                "actor": "Unknown",
-                "element": "mutation",
-                "scale_tier": "Unknown",
-            },
-            visual_grammar={"composition": metadata},
-            palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
-            vfx_vocabulary={"particle_class": "particle", "density": "medium"},
-            narrative_beat={"arc_position": work},
-            transferability={"in_game_mechanic": "mutation_power", "anam_cost": 0},
-            rights_holder="Marvel Animation / Disney+",
-            licence="fair-use-description",
-            derivation_class="fair_use_description",
+        return _record_descriptor(
+            make_media_descriptor_record(
+                work=work,
+                medium="animation",
+                language=language,
+                source_url=source_url,
+                power_event={
+                    "actor": "Unknown",
+                    "element": "mutation",
+                    "scale_tier": "Unknown",
+                },
+                visual_grammar={"composition": metadata},
+                palette={"dominant_hex": [], "accent_hex": [], "emissive_hex": [], "per_element_palette": {}},
+                vfx_vocabulary={"particle_class": "particle", "density": "medium"},
+                narrative_beat={"arc_position": work},
+                transferability={"in_game_mechanic": "mutation_power", "anam_cost": 0},
+                rights_holder="Marvel Animation / Disney+",
+                licence="fair-use-description",
+                derivation_class="fair_use_description",
+            )
         )
 
 
 # ============================================================================
-# Corpus introspection tools (the 5 new tools beyond the per-medium extractors)
+# Corpus introspection tools (5 tools: sources + 4 corpus summary/query helpers)
 # ============================================================================
 
 
@@ -408,57 +481,169 @@ async def list_sources() -> list[dict[str, Any]]:
 
 
 async def list_descriptors_by_class(medium: str) -> list[dict[str, Any]]:
-    """Return the descriptors for a given media class (from the LanceDB table).
+    """Return descriptors for `medium` from LanceDB merged with in-session extracted descriptors."""
+    target = _normalize_class(medium)
+    if target not in _CANONICAL_CLASSES:
+        return []
 
-    Graceful stub: returns the empty list when LanceDB is unavailable.
-    """
-    return []  # Stub: in production, query the media_descriptors_lance table
+    lance_rows = _load_lance_rows_for_class(target)
+    seen_ids = {str(r.get("id")) for r in lance_rows if r.get("id")}
+    session_rows = [
+        r
+        for r in _SESSION_DESCRIPTORS
+        if _normalize_class(str(r.get("medium", ""))) == target
+        and str(r.get("id", "")) not in seen_ids
+    ]
+    return [*lance_rows, *session_rows]
 
 
 async def summarise_corpus() -> dict[str, Any]:
-    """Return a per-class coverage summary (counts + BAML-typed snapshot).
+    """Return a per-class coverage summary (counts + bilingual EN/GA snapshot)."""
+    per_class: dict[str, int] = {}
+    for cls in _CANONICAL_CLASSES:
+        rows = await list_descriptors_by_class(cls)
+        per_class[cls] = len(rows)
 
-    The bilingual EN/GA summary surface matches the
-    bilingual_extraction invariant.
-    """
+    sources = _list_v1_sources()
+    sources_per_class: dict[str, int] = {cls: 0 for cls in _CANONICAL_CLASSES}
+    for src in sources:
+        m = _normalize_class(str(src.get("medium", "")))
+        if m in sources_per_class:
+            sources_per_class[m] += 1
+
+    total = sum(per_class.values())
+    populated_classes = sum(1 for v in per_class.values() if v > 0)
     return {
         "corpus": "media_intel",
         "as_of": datetime.datetime.now(tz=datetime.UTC).isoformat(),
-        "summary_en": "The 5-class media-intel corpus is being built. Run the 5 v1 DLT sources to populate it.",
-        "summary_ga": "Tá an chorpas 5-aicme á thógáil. Rith na 5 fhoinse DLT v1 chun é a lonnú.",
-        "per_class": {
-            "comic": 0, "prose": 0, "animation": 0, "game": 0, "official": 0,
-        },
-        "total_descriptors": 0,
+        "registered_sources": len(sources),
+        "sources_per_class": sources_per_class,
+        "populated_classes": populated_classes,
+        "per_class": per_class,
+        "total_descriptors": total,
+        "summary_en": (
+            f"Media-Intel corpus holds {total} non-shippable descriptors across "
+            f"{populated_classes}/5 media classes ({len(sources)} canonical sources registered)."
+        ),
+        "summary_ga": (
+            f"Tá {total} tuairisc neamh-inghlactha sa chorpas Media-Intel trasna "
+            f"{populated_classes}/5 aicme meán ({len(sources)} foinse chanónta cláraithe)."
+        ),
     }
 
 
-async def compare_class_consistency(element: str) -> dict[str, Any]:
-    """Return the per-medium cosine similarity over the 7-axis descriptor space.
+def _axis_feature_vector(record: dict[str, Any], element: str) -> list[float]:
+    target = (element or "").strip().lower()
+    power = record.get("power_event") or {}
+    vis = record.get("visual_grammar") or {}
+    pal = record.get("palette") or {}
+    vfx = record.get("vfx_vocabulary") or {}
+    beat = record.get("narrative_beat") or {}
+    trans = record.get("transferability") or {}
+    prov = record.get("provenance") or {}
 
-    The 'consistency score' is the inverse of the per-medium
-    similarity variance. The element with the lowest variance is
-    the most consistently described across the 5 media classes.
-    """
+    elem_val = str(power.get("element", "")).lower()
+    elem_score = 1.0 if target and (target == elem_val or target in elem_val) else 0.25
+    vis_score = 1.0 if vis.get("composition") else 0.2
+    pal_score = min(1.0, 0.25 + 0.25 * len(pal.get("dominant_hex") or []))
+    vfx_score = 1.0 if vfx.get("particle_class") not in (None, "", "none") else 0.35
+    beat_score = 1.0 if beat.get("arc_position") else 0.2
+    trans_score = 1.0 if trans.get("in_game_mechanic") else 0.3
+    prov_score = 1.0 if prov.get("shippable") is False else 0.0
+    return [elem_score, vis_score, pal_score, vfx_score, beat_score, trans_score, prov_score]
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b, strict=False))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return dot / (na * nb)
+
+
+async def compare_class_consistency(element: str) -> dict[str, Any]:
+    """Compute per-medium cosine similarity over the 7-axis descriptor space and inverse-variance consistency."""
+    class_vectors: dict[str, list[list[float]]] = {}
+    all_vectors: list[list[float]] = []
+
+    for cls in _CANONICAL_CLASSES:
+        rows = await list_descriptors_by_class(cls)
+        vecs = [_axis_feature_vector(r, element) for r in rows]
+        class_vectors[cls] = vecs
+        all_vectors.extend(vecs)
+
+    if not all_vectors:
+        return {
+            "element": element,
+            "per_medium_similarity": {cls: 0.0 for cls in _CANONICAL_CLASSES},
+            "consistency_score": 0.0,
+        }
+
+    centroid = [
+        sum(v[i] for v in all_vectors) / len(all_vectors)
+        for i in range(7)
+    ]
+
+    per_medium_similarity: dict[str, float] = {}
+    active_sims: list[float] = []
+    for cls in _CANONICAL_CLASSES:
+        vecs = class_vectors[cls]
+        if not vecs:
+            per_medium_similarity[cls] = 0.0
+        else:
+            sim = round(sum(_cosine(v, centroid) for v in vecs) / len(vecs), 4)
+            per_medium_similarity[cls] = sim
+            active_sims.append(sim)
+
+    if not active_sims:
+        consistency_score = 0.0
+    else:
+        mean_sim = sum(active_sims) / len(active_sims)
+        variance = sum((s - mean_sim) ** 2 for s in active_sims) / len(active_sims)
+        consistency_score = round(mean_sim / (1.0 + variance), 4)
+
     return {
         "element": element,
-        "per_medium_similarity": {
-            "comic": 0.0, "prose": 0.0, "animation": 0.0, "game": 0.0, "official": 0.0,
-        },
-        "consistency_score": 0.0,
+        "per_medium_similarity": per_medium_similarity,
+        "consistency_score": consistency_score,
     }
 
 
 async def search_descriptors(query: str, medium: str | None = None) -> list[dict[str, Any]]:
-    """Semantic search over the media_descriptors_lance table (the CocoIndex App).
+    """Search descriptors across LanceDB and in-session records by query relevance and optional medium filter."""
+    cleaned_query = (query or "").strip().lower()
+    if not cleaned_query:
+        return []
 
-    Graceful stub: returns the empty list when LanceDB is unavailable.
-    """
-    return []  # Stub: in production, query via the CocoIndex v1 App
+    target_classes = (
+        (_normalize_class(medium),)
+        if medium is not None and _normalize_class(medium) in _CANONICAL_CLASSES
+        else _CANONICAL_CLASSES
+    )
+
+    tokens = [tok for tok in cleaned_query.split() if tok]
+    scored: list[tuple[float, dict[str, Any]]] = []
+
+    for cls in target_classes:
+        rows = await list_descriptors_by_class(cls)
+        for row in rows:
+            haystack = json.dumps(row, default=str).lower()
+            hits = sum(1 for tok in tokens if tok in haystack)
+            if cleaned_query in haystack:
+                hits += 2
+            if hits > 0:
+                score = round(hits / max(len(tokens), 1), 4)
+                enriched = dict(row)
+                enriched["search_score"] = score
+                scored.append((score, enriched))
+
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [item[1] for item in scored]
 
 
 # ============================================================================
-# Tool registry (10 tools total)
+# Tool registry (11 tools total: 6 extractors + 5 corpus tools)
 # ============================================================================
 
 
@@ -470,7 +655,6 @@ class Tool:
 
 
 TOOLS: list[Tool] = [
-    # ── 5 per-medium extractors (BAML wrappers) ──
     Tool(
         name="extract_comic_descriptor",
         description="Extract the 7-axis MediaDescriptor from a Hickman comic panel (Class A).",
@@ -496,13 +680,11 @@ TOOLS: list[Tool] = [
         description="Extract the 7-axis MediaDescriptor from an official document (Class E — NCCA + SEC + DfE + SQA + WJEC + DESC + UK / IE / Crown Dependencies government + departments).",
         fn=extract_official_document_descriptor_tool,
     ),
-    # ── Class F (animation, X-Men: Evolution) — added 2026-08-27 ──
     Tool(
         name="extract_xmen_descriptor",
         description="Extract the 7-axis MediaDescriptor from an X-Men: Evolution (2000-2003, Marvel Animation) scene frame (Class F animation). Carries the character + team + ability + power_class metadata.",
         fn=extract_xmen_descriptor_tool,
     ),
-    # ── 5 corpus introspection tools ──
     Tool(
         name="list_sources",
         description="Return the canonical v1 source list (13 sources across 5 media classes).",
@@ -534,11 +716,6 @@ TOOLS: list[Tool] = [
 TOOL_NAMES: set[str] = {t.name for t in TOOLS}
 
 
-# ============================================================================
-# Agent runner + introspection (the academic_history_agent.py shape)
-# ============================================================================
-
-
 def run_tool(tool_name: str, /, **kwargs: Any) -> Any:
     """Run a tool by name (strict; raises ValueError if unknown)."""
     for t in TOOLS:
@@ -553,115 +730,68 @@ def list_tools() -> list[dict[str, Any]]:
 
 
 def _build_wire() -> WireSubjectAgent:
-    """Build the `media_descriptor_agent_wire` singleton.
-
-    Defers to `get_default_backend()` if the `MemoryBackend` Protocol
-    is available; otherwise returns a `WireSubjectAgent` with
-    `memory_backend_kind=None` (the graceful fallback mode).
-    """
-    try:
-        from cianfhoghlaim.storage.memf import (  # type: ignore[import-not-found]
-            get_default_backend,
-        )
-        _MEMORY_BACKEND_AVAILABLE = True
-    except Exception:
-        _MEMORY_BACKEND_AVAILABLE = False
-        get_default_backend = None  # type: ignore[assignment]
-
-    wiring = SubjectAgentWiring(  # type: ignore[call-arg]
-        "media_descriptor",         # ncca_subject
-        "media_descriptor",         # module_slug
-        "Media-Intel Descriptor",   # display_name
-        "MediaDesc",                # baml_prefix
-        "agent.media_descriptor.<verb>",  # langfuse_trace_name
-        "oideachais_media_descriptors",   # cognee_dataset
-        "Cian",                     # tuatha_de (Cian = knowledge/wisdom)
-        "tuatha-descriptor",        # lore
+    """Build the `media_descriptor_agent_wire` singleton."""
+    wiring = SubjectAgentWiring(
+        ncca_subject="media_descriptor",
+        module_slug="media_descriptor",
+        display_name="Media-Intel Descriptor",
+        baml_prefix="MediaDesc",
+        langfuse_trace_name="agent.media_descriptor.<verb>",
+        cognee_dataset="oideachais_media_descriptors",
+        tuatha_de="Cian",
+        lore="tuatha-descriptor",
     )
-    wire = WireSubjectAgent(subject=wiring, baml_prefix="MediaDesc")
-    if _MEMORY_BACKEND_AVAILABLE and get_default_backend is not None:
-        try:
-            import inspect as _inspect
-
-            backend = get_default_backend()
-            if _inspect.iscoroutine(backend) or _inspect.iscoroutinefunction(get_default_backend):
-                wire.memory_backend_kind = "async_pending"
-            else:
-                wire.memory_backend_kind = getattr(backend, "kind", None) or "protocol"
-        except Exception:
-            wire.memory_backend_kind = None
-    return wire
+    return WireSubjectAgent(
+        subject=wiring,
+        memory_backend_kind="lancedb" if _LANCEDB_AVAILABLE else None,
+        baml_prefix="MediaDesc",
+    )
 
 
 media_descriptor_agent_wire: WireSubjectAgent = _build_wire()
 
 
 # ============================================================================
-# ADK LlmAgent (the canonical agent surface)
+# ADK LlmAgent (the canonical agent surface — resolved via MODEL_REGISTRY)
 # ============================================================================
 
 media_descriptor_agent = LlmAgent(
     name="media_descriptor_agent",
-    model="minimax-m3",  # resolved via MODEL_REGISTRY at runtime
+    model=_resolve_media_descriptor_model(),
     description=(
         "Media-Intel Descriptor Agent. Extracts the 7-axis "
-        "MediaDescriptor from any of the 5 media classes "
-        "(comics, prose, animation, games, official) + "
+        "MediaDescriptor from any of the media classes "
+        "(comics, prose, animation, games, official, xmen) + "
         "introspects the corpus via 5 corpus tools (list_sources, "
         "list_descriptors_by_class, summarise_corpus, "
         "compare_class_consistency, search_descriptors)."
     ),
     instruction=f"""
     You are the Media-Intel Descriptor Agent. You extract the
-    7-axis MediaDescriptor from any of the 5 media classes
-    (comics, prose, animation, games, official) + introspect
+    7-axis MediaDescriptor from any of the media classes
+    (comics, prose, animation, games, official, xmen) + introspect
     the corpus via 5 corpus tools.
 
-    **AVAILABLE TOOLS (10):**
+    **AVAILABLE TOOLS (11):**
     1. extract_comic_descriptor - Class A (Hickman comics)
     2. extract_prose_descriptor - Class B (Wheel of Time)
     3. extract_animation_descriptor - Class C (ATLA + Korra + Aang)
     4. extract_gameplay_descriptor - Class D (Hades + WoW + Golden Sun + Pokémon)
-    5. extract_official_document_descriptor - Class E (NCCA + SEC + DfE + SQA + WJEC + DESC + UK / IE / Crown Dependencies government + departments)
-    6. list_sources - the canonical v1 source list
-    7. list_descriptors_by_class - the descriptors for a class
-    8. summarise_corpus - the per-class coverage + bilingual EN/GA snapshot
-    9. compare_class_consistency - the cross-medium similarity per element
-    10. search_descriptors - the semantic search over the LanceDB table
+    5. extract_official_document_descriptor - Class E (NCCA + SEC + DfE + SQA + WJEC + DESC + UK / IE / Crown Dependencies)
+    6. extract_xmen_descriptor - Class F (X-Men: Evolution animation)
+    7. list_sources - the canonical v1 source list
+    8. list_descriptors_by_class - the descriptors for a class
+    9. summarise_corpus - the per-class coverage + bilingual EN/GA snapshot
+    10. compare_class_consistency - the cross-medium similarity per element
+    11. search_descriptors - search over the LanceDB / session descriptor corpus
 
-    **THE 7 AXES:**
-    1. power_event - actor, element, source, trigger, tier, cost, consequence, counter
-    2. visual_grammar - composition, panel/shot type, motion lines, camera, silhouette, focal hierarchy
-    3. palette - dominant + accent + emissive hex, per-element palette, contrast strategy
-    4. vfx_vocabulary - particle class, density, trail behaviour, dissipation, light interaction
-    5. narrative_beat - arc position, beat significance
-    6. transferability - in_game_mechanic, anam_cost, palette_token, particle_effect (null for v1)
-    7. provenance - rights_holder, licence, derivation_class, shippable (ALWAYS false), shippable_art_path
-
-    **SHIPPABLE INVARIANT:** Every descriptor has
-    `shippable: False` enforced. The original comic panel /
-    animation frame / game screenshot / official document is
-    NEVER stored in the shippable asset output. The descriptor
-    is description-only.
-
-    **VLMs:** Every extractor tool routes through MODEL_REGISTRY
-    (no hardcoded model strings). The defaults are:
-    qwen3-vl-8b (comic + gameplay), molmo2-8b (animation),
-    qwen3.6-27b-mtp (prose), olmocr-2-7b (official documents).
-
-    **BILINGUAL EN/GA:** The NCCA jurisdiction is published in
-    both English and Irish. The `summarise_corpus` tool returns
-    a bilingual EN/GA summary per the bilingual_extraction
-    invariant in BAML.
+    **SHIPPABLE INVARIANT:** Every descriptor has `shippable: False` enforced.
+    **VLMs:** Every extractor tool routes through MODEL_REGISTRY (no hardcoded model strings).
+    **BILINGUAL EN/GA:** `summarise_corpus` returns a bilingual EN/GA summary.
 
     Current date: {datetime.datetime.now(tz=datetime.UTC).strftime("%Y-%m-%d")}
-
-    Begin by classifying the input medium and dispatching
-    the appropriate tool.
     """,
-    tools=[
-        FunctionTool(func=t.fn) for t in TOOLS
-    ],
+    tools=[FunctionTool(func=t.fn) for t in TOOLS],
     output_key="media_descriptor_response",
 )
 
@@ -676,6 +806,7 @@ __all__ = [
     "extract_gameplay_descriptor_tool",
     "extract_official_document_descriptor_tool",
     "extract_prose_descriptor_tool",
+    "extract_xmen_descriptor_tool",
     "list_descriptors_by_class",
     "list_sources",
     "list_tools",

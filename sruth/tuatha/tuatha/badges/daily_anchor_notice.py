@@ -60,9 +60,9 @@ LEGACY_PREFIX_WINDOW_END = "2026-08-27"
 LANGFUSE_TRACE_TEMPLATE = "credential.anchor.{date}"
 
 # Cognee dataset the notice is appended to (mirrors the
-# `oideachais_<jurisdiction>_<subject>` pattern from
+# `cianfhoghlaim_<jurisdiction>_<subject>` pattern from
 # `tuatha.config.CogneeConfig.dataset_pattern`).
-COGNEE_NOTICE_DATASET = "oideachais_credential_anchors"
+COGNEE_NOTICE_DATASET = "cianfhoghlaim_credential_anchors"
 
 _log = logging.getLogger(__name__)
 

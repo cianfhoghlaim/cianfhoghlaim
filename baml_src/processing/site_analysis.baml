@@ -1,14 +1,14 @@
-// oideachais/baml_src/site_analysis.baml
+// cianfhoghlaim/baml_src/site_analysis.baml
 //
 // Phase 8 of the openspec change `lateralise-british-isles-domains`.
 // BAML classes for firecrawl/browserbase-driven site analysis records.
 //
 // One `SiteAnalysis` row is written per public source in
-// `oideachais/sources.yaml`. The row is consumed by:
-//   * `oideachais.site_analysis.extractor` (firecrawl MCP)
-//   * `oideachais.dagster_defs.assets.site_analysis.extract` (Dagster asset)
-//   * `oideachais.cocoindex_flows.site_analysis_embedding` (LanceDB embed)
-//   * `oideachais.cognee_integration.site_analysis_cognify` (Cognee graph)
+// `cianfhoghlaim/sources.yaml`. The row is consumed by:
+//   * `cianfhoghlaim.site_analysis.extractor` (firecrawl MCP)
+//   * `cianfhoghlaim.dagster_defs.assets.site_analysis.extract` (Dagster asset)
+//   * `cianfhoghlaim.cocoindex_flows.site_analysis_embedding` (LanceDB embed)
+//   * `cianfhoghlaim.cognee_integration.site_analysis_cognify` (Cognee graph)
 
 class SoftwareFingerprint {
   cms string? @description("Detected CMS (e.g. WordPress, Drupal, Joomla).")

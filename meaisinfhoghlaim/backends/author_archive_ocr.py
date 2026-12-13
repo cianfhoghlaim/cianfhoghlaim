@@ -2,7 +2,7 @@
 Author-Archive OCR / HTR dispatcher.
 
 For pages flagged as `requires_handwriting_ocr=true` by
-`oideachais/dlt_sources/leabharlann/_scanner.requires_handwriting_ocr`,
+`cianfhoghlaim/dlt_sources/leabharlann/_scanner.requires_handwriting_ocr`,
 select the right back-end:
 
 - `pylaia`        — Irish / Gaeilge HTR (when language == "ga" or "mixed").
@@ -20,7 +20,7 @@ Re-uses:
 - `meaisinfhoghlaim/backends/adapters.py` (the 4 HTTP adapters — PaddleOCR /
   Docling / Dots-OCR / Unstract) for the TrOCR / PaddleOCR fallback. The
   Pylaia entry point is a local stub here (the original
-  `oideachais/ocr/pylaia_comparison.py` was a phantom module; the canonical
+  `cianfhoghlaim/ocr/pylaia_comparison.py` was a phantom module; the canonical
   Pylaia is reachable via `tuatha_root_agent` per the v5 phantom-agents fix).
 - `meaisinfhoghlaim/models/model_registry.py:MODEL_REGISTRY` for the VLM
   model resolution (post-2026-08-16; replaces the old hardcoded

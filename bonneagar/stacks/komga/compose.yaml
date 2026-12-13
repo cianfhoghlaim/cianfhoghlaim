@@ -4,10 +4,22 @@
 name: komga
 
 services:
+  komga-init:
+    image: alpine:3.21
+    container_name: komga-init
+    restart: "no"
+    user: "0:0"
+    command: ["sh", "-c", "chown -R ${PUID:-1000}:${PGID:-1000} /config && chmod 0775 /config"]
+    volumes:
+      - komga-config:/config
+
   komga:
     image: ${KOMGA_IMAGE:-gotson/komga:1.21.2}
     container_name: komga
     restart: unless-stopped
+    depends_on:
+      komga-init:
+        condition: service_completed_successfully
     user: "${PUID:-1000}:${PGID:-1000}"
     security_opt:
       - no-new-privileges:true
@@ -20,7 +32,7 @@ services:
       - TZ=${TZ:-Europe/Dublin}
       - JAVA_OPTS=-Xmx1g
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:25600/api/v1/actuator/health"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:25600/ >/dev/null || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3

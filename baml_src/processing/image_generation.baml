@@ -1,7 +1,7 @@
 // =============================================================================
 // BAML Image Generation Schemas
 // =============================================================================
-// Used by the oideachais/data_platform/dagster_assets/asset_generation.py
+// Used by the cianfhoghlaim/data_platform/dagster_assets/asset_generation.py
 // Dagster asset. Takes a learning outcome from a subject syllabus and:
 //   1. Generates an ImagePromptSpec (camera, lighting, mood, style)
 //   2. Builds a Bria FIBO JSON config (deterministic image gen)

@@ -36,8 +36,9 @@ from agents.adk.tools.image_generation import (
 )
 
 
-# The 5 image_gen roles from MODEL_REGISTRY
-ROLES = ["qwen", "flux", "z_image", "fibo", "sdxl"]
+# The active image_gen roles from MODEL_REGISTRY (served via :8890 / in-process local_image_server)
+ROLES = ["svg_diagram", "flux", "z_image", "unsloth_diffusion", "fibo", "sdxl"]
+ROLE_CLI_CHOICES = ROLES + ["default", "fast", "bilingual", "diagrams", "legacy"]
 
 
 def _print_models_table() -> None:
@@ -49,7 +50,10 @@ def _print_models_table() -> None:
     models_response = asyncio.run(list_image_models())
     for m in models_response.get("models", []):
         avail = "yes" if m.get("available", True) else "NO"
-        print(f"  {m.get('role','?'):<12s} {m.get('key','?'):<40s} {m.get('litellm_alias','?'):<25s} {avail:<5s}")
+        role_s = str(m.get("role") or "?")
+        key_s = str(m.get("key") or "?")
+        alias_s = str(m.get("litellm_alias") or "-")
+        print(f"  {role_s:<18s} {key_s:<40s} {alias_s:<34s} {avail:<5s}")
 
 
 async def _bench_single_prompt(prompt: str, role: str = None) -> dict:
@@ -162,8 +166,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("prompt", nargs="?", default="An Irish round tower at sunset",
                         help="The asset-generation prompt (or --pipeline for full Pillar 3)")
-    parser.add_argument("--role", choices=ROLES, default=None,
-                        help="If set, generate one variant for this role; otherwise cycle through all 5")
+    parser.add_argument("--role", choices=ROLE_CLI_CHOICES, default=None,
+                        help="If set, generate one variant for this role; otherwise cycle through all active roles")
     parser.add_argument("--pipeline", choices=["aistear_deep_research", "primary_deep_research",
                                                 "jc_deep_research", "sc_deep_research",
                                                 "tertiary_deep_research"],

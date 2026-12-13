@@ -19,7 +19,7 @@ class TestPaginatedSourceMixin:
 
     def test_paginate_yields_all_items(self):
         """Test paginate yields items from all pages."""
-        from sruth.shared.dlt import PaginatedSourceMixin
+        from dlt_sources.common.mixins import PaginatedSourceMixin
 
         class TestSource(PaginatedSourceMixin):
             def __init__(self):
@@ -52,7 +52,7 @@ class TestPaginatedSourceMixin:
 
     def test_paginate_respects_max_pages(self):
         """Test paginate stops at max_pages."""
-        from sruth.shared.dlt import PaginatedSourceMixin
+        from dlt_sources.common.mixins import PaginatedSourceMixin
 
         class TestSource(PaginatedSourceMixin):
             def __init__(self):
@@ -81,7 +81,7 @@ class TestRateLimitedSourceMixin:
 
     def test_rate_limited_decorator(self):
         """Test rate_limited decorator adds delay."""
-        from sruth.shared.dlt.mixins import RateLimitedSourceMixin, rate_limited
+        from dlt_sources.common.mixins import RateLimitedSourceMixin, rate_limited
 
         class TestSource(RateLimitedSourceMixin):
             requests_per_second = 10
@@ -110,7 +110,7 @@ class TestCachedSourceMixin:
         import tempfile
         from pathlib import Path
 
-        from sruth.shared.dlt import CachedSourceMixin
+        from dlt_sources.common.mixins import CachedSourceMixin
 
         class TestSource(CachedSourceMixin):
             pass
@@ -129,7 +129,7 @@ class TestCachedSourceMixin:
 
     def test_cache_disabled(self):
         """Test cache can be disabled."""
-        from sruth.shared.dlt import CachedSourceMixin
+        from dlt_sources.common.mixins import CachedSourceMixin
 
         class TestSource(CachedSourceMixin):
             cache_enabled = False
@@ -146,7 +146,7 @@ class TestCachedSourceMixin:
         import tempfile
         from pathlib import Path
 
-        from sruth.shared.dlt import CachedSourceMixin
+        from dlt_sources.common.mixins import CachedSourceMixin
 
         class TestSource(CachedSourceMixin):
             cache_ttl_seconds = 1  # Very short TTL for testing
@@ -175,7 +175,7 @@ class TestAuthenticatedSourceMixin:
 
     def test_bearer_auth_headers(self):
         """Test bearer auth generates correct headers."""
-        from sruth.shared.dlt import AuthenticatedSourceMixin
+        from dlt_sources.common.mixins import AuthenticatedSourceMixin
 
         class TestSource(AuthenticatedSourceMixin):
             auth_type = "bearer"
@@ -189,7 +189,7 @@ class TestAuthenticatedSourceMixin:
 
     def test_api_key_auth_headers(self):
         """Test API key auth generates correct headers."""
-        from sruth.shared.dlt import AuthenticatedSourceMixin
+        from dlt_sources.common.mixins import AuthenticatedSourceMixin
 
         class TestSource(AuthenticatedSourceMixin):
             auth_type = "api_key"
@@ -204,7 +204,7 @@ class TestAuthenticatedSourceMixin:
 
     def test_missing_env_var_raises(self):
         """Test missing env var raises ValueError."""
-        from sruth.shared.dlt import AuthenticatedSourceMixin
+        from dlt_sources.common.mixins import AuthenticatedSourceMixin
 
         class TestSource(AuthenticatedSourceMixin):
             auth_env_var = "NONEXISTENT_VAR"
@@ -224,7 +224,7 @@ class TestIncrementalSourceMixin:
         import tempfile
         from pathlib import Path
 
-        from sruth.shared.dlt import IncrementalSourceMixin
+        from dlt_sources.common.mixins import IncrementalSourceMixin
 
         class TestSource(IncrementalSourceMixin):
             pass
@@ -248,7 +248,7 @@ class TestIncrementalSourceMixin:
         import tempfile
         from pathlib import Path
 
-        from sruth.shared.dlt import IncrementalSourceMixin
+        from dlt_sources.common.mixins import IncrementalSourceMixin
 
         class TestSource(IncrementalSourceMixin):
             incremental_key = "updated_at"

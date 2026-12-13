@@ -2,22 +2,22 @@
 Author Archive filesystem scanner.
 
 Generic, path-parameterised, multi-account scanner used by:
-- `oideachais/dlt_sources/leabharlann/university_of_galway.py`
-- `oideachais/dlt_sources/leabharlann/gemini_deep_research.py`
-- `oideachais/dlt_sources/leabharlann/google_takeout.py`
+- `cianfhoghlaim/dlt_sources/leabharlann/university_of_galway.py`
+- `cianfhoghlaim/dlt_sources/leabharlann/gemini_deep_research.py`
+- `cianfhoghlaim/dlt_sources/leabharlann/google_takeout.py`
 
 Refactored from:
-- `oideachais/dlt_sources/bunchloch/filesystem_source.py:1`
-- `oideachais/dlt_sources/ireland/local_documents.py:1`
+- `cianfhoghlaim/dlt_sources/bunchloch/filesystem_source.py:1`
+- `cianfhoghlaim/dlt_sources/ireland/local_documents.py:1`
 
 Key design points:
 - `PathGrammar` carries the per-archive rules (allowed extensions, skip patterns,
   subject detection, course-code regex, "requires handwriting OCR" detection) so
   the scanner is shared by all three sources.
-- `FileHashTracker` is hoisted here from `oideachais.dlt_sources.ireland.local_documents`.
+- `FileHashTracker` is hoisted here from `cianfhoghlaim.dlt_sources.ireland.local_documents`.
   The old import path keeps working via a re-export shim in
-  `oideachais/dlt_sources/ireland/local_documents.py`.
-- LBYL exception handling per `oideachais/.agents/skills/dignified-python/`.
+  `cianfhoghlaim/dlt_sources/ireland/local_documents.py`.
+- LBYL exception handling per `cianfhoghlaim/.agents/skills/dignified-python/`.
 """
 
 from __future__ import annotations
@@ -197,7 +197,7 @@ def detect_language(text: str) -> str:
     Trivial language detector. Returns "en" (English-only for this change).
 
     Placeholder for the canonical Irish detector at
-    `oideachais/dlt_sources/ireland/local_documents.py:detect_language`.
+    `cianfhoghlaim/dlt_sources/ireland/local_documents.py:detect_language`.
     """
     if not text:
         return "unknown"
@@ -443,8 +443,8 @@ class FileHashTracker:
     Track file hashes for incremental processing.
 
     Uses DuckDB for persistent hash storage. Hoisted from
-    `oideachais/dlt_sources/ireland/local_documents.py:420` to
-    `oideachais/dlt_sources/leabharlann/_scanner.py`. The old import
+    `cianfhoghlaim/dlt_sources/ireland/local_documents.py:420` to
+    `cianfhoghlaim/dlt_sources/leabharlann/_scanner.py`. The old import
     path is preserved by a re-export shim.
     """
 

@@ -20,7 +20,7 @@ _wire = build_wire(
     display_name="Computer Science",
     baml_prefix="Comp",
     langfuse_trace_name="agent.computer_science.<verb>",
-    cognee_dataset="oideachais_lc_computer_science",
+    cognee_dataset="cianfhoghlaim_lc_computer_science",
     letta_agent_id="cianfhoghlaim-computer-science-agent",
 )
 

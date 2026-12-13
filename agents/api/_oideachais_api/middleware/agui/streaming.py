@@ -94,7 +94,7 @@ class AGUIStreamingAgent:
 
         agent = AGUIStreamingAgent(
             agent_callable=my_agent,
-            app_name="oideachais",
+            app_name="cianfhoghlaim",
             user_id="demo"
         )
 
@@ -109,7 +109,7 @@ class AGUIStreamingAgent:
     def __init__(
         self,
         agent_callable: AgentCallable,
-        app_name: str = "oideachais",
+        app_name: str = "cianfhoghlaim",
         user_id: str | None = None,
         user_id_extractor: Callable[[AGUIRequest], str] | None = None,
         session_timeout_seconds: int = 1200,

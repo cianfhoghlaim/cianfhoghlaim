@@ -1,4 +1,4 @@
-"""tests/gradio/test_oideachais_pdf_review.py — `oideachais_pdf_review.build_app()` smoke test.
+"""tests/gradio/test_cianfhoghlaim_pdf_review.py — `cianfhoghlaim_pdf_review.build_app()` smoke test.
 
 Phase 4 polish (the `2026-08-31-journey-gradio-polish-v1` change)
 restructured the studio into a 3-tab layout (Upload / Review / Export)
@@ -17,49 +17,49 @@ from pathlib import Path
 
 
 def test_build_app_returns_non_none_blocks() -> None:
-    """`oideachais_pdf_review.build_app()` returns a non-None `gr.Blocks`."""
-    from gemini_hackathon_gradio import oideachais_pdf_review
+    """`cianfhoghlaim_pdf_review.build_app()` returns a non-None `gr.Blocks`."""
+    from gemini_hackathon_gradio import cianfhoghlaim_pdf_review
 
-    app = oideachais_pdf_review.build_app()
-    assert app is not None, "oideachais_pdf_review.build_app() returned None"
+    app = cianfhoghlaim_pdf_review.build_app()
+    assert app is not None, "cianfhoghlaim_pdf_review.build_app() returned None"
 
 
 def test_three_tab_layout_in_source() -> None:
     """The source contains the 3 Phase 4 tab names."""
-    from gemini_hackathon_gradio.oideachais_pdf_review import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
     src_path = _app.__file__
     with open(src_path, encoding="utf-8") as fh:
         src = fh.read()
     for tab_name in ("Upload", "Review", "Export"):
         assert f'"{tab_name}"' in src, (
-            f"3-tab layout missing '{tab_name}' tab in oideachais_pdf_review/app.py"
+            f"3-tab layout missing '{tab_name}' tab in cianfhoghlaim_pdf_review/app.py"
         )
 
 
 def test_baml_syllabus_extract_function_exists() -> None:
     """`_baml_syllabus_extract` is exported by the module."""
-    from gemini_hackathon_gradio.oideachais_pdf_review import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
     assert hasattr(_app, "_baml_syllabus_extract"), (
-        "_baml_syllabus_extract helper missing from oideachais_pdf_review"
+        "_baml_syllabus_extract helper missing from cianfhoghlaim_pdf_review"
     )
     assert callable(_app._baml_syllabus_extract)
 
 
 def test_save_to_firestore_stub_function_exists() -> None:
     """`_save_to_firestore_stub` is exported by the module."""
-    from gemini_hackathon_gradio.oideachais_pdf_review import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
     assert hasattr(_app, "_save_to_firestore_stub"), (
-        "_save_to_firestore_stub helper missing from oideachais_pdf_review"
+        "_save_to_firestore_stub helper missing from cianfhoghlaim_pdf_review"
     )
     assert callable(_app._save_to_firestore_stub)
 
 
 def test_gpu_handler_decorator_is_callable() -> None:
     """`_gpu_handler_decorator()` returns a decorator (no-op when not on a Space)."""
-    from gemini_hackathon_gradio.oideachais_pdf_review import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
     decorator = _app._gpu_handler_decorator()
     assert callable(decorator)
@@ -74,17 +74,17 @@ def test_gpu_handler_decorator_is_callable() -> None:
 
 def test_gpu_suggestion_handler_is_registered() -> None:
     """`_gpu_suggestion_handler` is registered (the @spaces.GPU handler)."""
-    from gemini_hackathon_gradio.oideachais_pdf_review import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
     assert hasattr(_app, "_gpu_suggestion_handler"), (
-        "_gpu_suggestion_handler missing from oideachais_pdf_review"
+        "_gpu_suggestion_handler missing from cianfhoghlaim_pdf_review"
     )
     assert callable(_app._gpu_suggestion_handler)
 
 
 def test_baml_syllabus_extract_returns_dict() -> None:
     """`_baml_syllabus_extract(subject, language)` returns a JSON-friendly dict."""
-    from gemini_hackathon_gradio.oideachais_pdf_review import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
     out = _app._baml_syllabus_extract(subject="mathematics", language="EN")
     assert isinstance(out, dict)
@@ -93,7 +93,7 @@ def test_baml_syllabus_extract_returns_dict() -> None:
 
 def test_save_to_firestore_stub_writes_event() -> None:
     """`_save_to_firestore_stub` writes a JSONL event to the placeholder path."""
-    from gemini_hackathon_gradio.oideachais_pdf_review import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_pdf_review import app as _app
 
     # Use the module-level placeholder (Phase 4 polish default path).
     # The test reads the placeholder file to verify the JSONL was written.

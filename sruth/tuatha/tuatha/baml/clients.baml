@@ -231,7 +231,41 @@ client<llm> media_descriptor {
   }
 }
 
-// ANAM capture clients (env-overridable vision & mapping roles)
+// ANAM capture clients (env-overridable vision & mapping roles:
+// env.VISION_MODEL_HADES / env.VISION_MODEL_COMIC / env.VISION_MODEL_GBA)
+client<llm> HadesBoonEnvOverride {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    env.VISION_MODEL_HADES
+    temperature 0.0
+  }
+  retry_policy TuathaTier3
+}
+
+client<llm> ComicParticleEnvOverride {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    env.VISION_MODEL_COMIC
+    temperature 0.0
+  }
+  retry_policy TuathaTier3
+}
+
+client<llm> GbaMagicEnvOverride {
+  provider "openai-generic"
+  options {
+    base_url env.UNSLOTH_BASE_URL
+    api_key  env.UNSLOTH_API_KEY
+    model    env.VISION_MODEL_GBA
+    temperature 0.0
+  }
+  retry_policy TuathaTier3
+}
+
 client<llm> HadesBoonClient {
   provider fallback
   options {

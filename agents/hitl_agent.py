@@ -9,9 +9,9 @@ Provides teacher/developer approval workflow for content validation:
 Based on /taighde/teanga/human-in-the-loop-rag-agent/ patterns.
 
 Usage:
-    from agents.hitl_agent import create_oideachais_hitl_agent
+    from agents.hitl_agent import create_cianfhoghlaim_hitl_agent
 
-    agent = create_oideachais_hitl_agent()
+    agent = create_cianfhoghlaim_hitl_agent()
     app = agent.to_ag_ui()
 """
 
@@ -94,7 +94,7 @@ if HAS_PYDANTIC_AI:
             chunk.chunk_index = doc_counters[chunk.document_id]
         return chunks
 
-    def create_oideachais_hitl_agent() -> Agent:
+    def create_cianfhoghlaim_hitl_agent() -> Agent:
         """
         Create the Oideachais HITL RAG agent.
 
@@ -433,7 +433,7 @@ def create_content_curation_agent() -> Any:
     if not HAS_PYDANTIC_AI:
         raise ImportError("pydantic_ai required for HITL agent")
 
-    agent = create_oideachais_hitl_agent()
+    agent = create_cianfhoghlaim_hitl_agent()
     # State will be initialized with content curation context
     return agent
 
@@ -443,7 +443,7 @@ def create_exam_validation_agent() -> Any:
     if not HAS_PYDANTIC_AI:
         raise ImportError("pydantic_ai required for HITL agent")
 
-    agent = create_oideachais_hitl_agent()
+    agent = create_cianfhoghlaim_hitl_agent()
     # State will be initialized with exam validation context
     return agent
 
@@ -494,7 +494,7 @@ def create_hitl_app(
     else:
         initial_state = OideachasHITLState()
 
-    agent = create_oideachais_hitl_agent()
+    agent = create_cianfhoghlaim_hitl_agent()
     app = agent.to_ag_ui(deps=StateDeps(initial_state))
 
     return app

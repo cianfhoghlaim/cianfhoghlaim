@@ -778,7 +778,7 @@ async def openspec_list_specs(
     """List all openspec capability specs.
 
     Args:
-        quadrant: Optional filter — one of ``"oideachais"``,
+        quadrant: Optional filter — one of ``"cianfhoghlaim"``,
             ``"meaisinfhoghlaim"``, ``"tuatha"``, ``"croilar"``,
             ``"shared"``, ``"team"``, ``"tooling"``.
 

@@ -17,6 +17,7 @@ class HadesBoon {
   color_hex string @description("Dominant particle/icon color as #RRGGBB")
   particle_motion string @description("e.g. 'arc burst', 'chain lightning', 'radial frost', 'vine bloom', 'music waves'")
   ui_position BoundingBox @description("4-corner normalized coords of the boon icon within the source frame")
+  provenance MediaPowerProvenance? @description("ALWAYS shippable=false under CRRA 2000 & S.I. No. 567/2021")
   run_id             string
   frame_index        int
   captured_at string @description("ISO-8601 UTC timestamp")
@@ -29,8 +30,13 @@ class ComicParticleFrame {
   particle_form         ComicParticleForm
   color_hex             string
   motion_description string @description("e.g. 'slow drifting cloud, no discrete particles'")
-  character_attribution string @description("e.g. 'superman-cape', 'background-krypton', 'laser-beam'")
+  character_attribution string @description("e.g. 'sol-dust-of-krypton-companion', 'superman-cape', 'background-krypton'")
+  companion_entity_name string? @description("Sentient AI particle companion if present, e.g. 'Sol (Dust of Krypton AI)'")
+  formation_state       CompanionFormationState? @description("Swarm morphology state, e.g. AmbientCloak, ProtectiveBarrier, KineticSwarm")
+  progression_beat      string? @description("How the character/companion bond or capability evolves in this scene")
+  anam_companion_translation string? @description("How earning ANAM spirit translates this swarm behaviour into Tuatha")
   source_page_url string? @description("Optional traceability only — never the panel pixels")
+  provenance MediaPowerProvenance? @description("ALWAYS shippable=false under CRRA 2000 & S.I. No. 567/2021")
   run_id                string
   frame_index           int
   captured_at           string
@@ -45,6 +51,7 @@ class GbaMagicSystem {
   effect_text         string
   color_hex           string
   sprite_description string @description("e.g. '8-direction projectile, orange trail, 16 frames'")
+  provenance MediaPowerProvenance? @description("ALWAYS shippable=false under CRRA 2000 & S.I. No. 567/2021")
   run_id              string
   frame_index         int
   captured_at         string
@@ -56,14 +63,17 @@ class GbaMagicSystem {
 
 class AnamParticle {
   anam_id string @description("Deterministic: '<source>:<source_id>:<deity>'")
-  source            AnamSource     // enum: hades | comic | gba | manual
+  source            AnamSource     // enum: Hades | Comic | MarvelComic | Animation | Gba | Manual
   source_id         string         // the source row's primary key
   celtic_deity      CelticDeity    // the Tuatha Dé counterpart
   anam_color_hex    string         // derived turquoise/blue palette
   anam_motion       string         // one of the canonical ANAM motion primitives
-  description_en    string         // multilingual synthesis (English + Gaeilge OK)
+  formation_state   CompanionFormationState? @description("Active ANAM spirit companion formation")
+  description_en    string         // multilingual synthesis (English + Gaeilge + Celtic vernaculars)
   description_ga    string?
+  vernacular_descriptions map<string, string>? @description("Keyed by ISO/vernacular code: ga, gd, cy, gv, kw, br, sco")
   bias_mode         BiasMode       // enum: description_heavy | color_heavy | balanced
+  provenance        MediaPowerProvenance? @description("ALWAYS shippable=false under CRRA 2000 & S.I. No. 567/2021")
   run_id            string
   generated_at      string
 }
@@ -127,6 +137,8 @@ enum GbaElement {
 enum AnamSource {
   Hades
   Comic
+  MarvelComic
+  Animation
   Gba
   Manual
 }
@@ -193,19 +205,25 @@ function ExtractComicParticle(
   client ComicParticleClient
   prompt #"
     You are a comic-book panel visual analyst working on DC's Absolute
-    Superman (Jason Aaron, 2024). {{ issue_context }}
+    Superman (Jason Aaron & Rafa Sandoval, 2024). {{ issue_context }}
 
-    Describe the visible particle phenomenon in the source page image.
+    Describe the visible particle phenomenon in the source page image,
+    paying special attention to Sol (the sentient Dust of Krypton AI
+    companion cape/swarm).
     Return:
       - issue_id (from context)
       - page_number, panel_id (use compass labels: tl/tr/bl/br/c)
       - particle_form (Dust / Spark / Vapor / Ray / Aura / Plume / Other)
       - color_hex (dominant particle color)
-      - motion_description (drift, burst, flow, ambient)
-      - character_attribution (who/what emits it)
+      - motion_description (drift, burst, flow, shield matrix, ambient)
+      - character_attribution (who/what emits it, e.g. 'sol-dust-of-krypton-companion')
+      - companion_entity_name (e.g. 'Sol (Dust of Krypton AI)' if present)
+      - formation_state (AmbientCloak / ProtectiveBarrier / KineticSwarm / OghamGlyphProjection / ScoutWisp / RadiantBurst)
+      - progression_beat & anam_companion_translation (how earning ANAM spirit translates this swarm behaviour to Tuatha)
+      - provenance (rights_holder: 'DC Comics', licence: 'CRRA-2000-SI-567-2021-TDM-description-only', irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive, derivation_class: 'description_only', shippable: false)
 
-    Description-only output. NEVER describe the artwork; describe the
-    particle phenomenon only.
+    Description-only output under Republic of Ireland CRRA 2000 & S.I. No. 567/2021 TDM.
+    NEVER reproduce artwork; describe the non-expressive particle kinematics only.
   "#
 }
 

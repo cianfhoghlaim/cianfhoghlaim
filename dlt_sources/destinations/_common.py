@@ -63,11 +63,14 @@ Reference:
 # ─── The 5 per-quadrant Postgres metadata schemas ───────────────────────────
 
 QUADRANT_METADATA_SCHEMAS: tuple[str, ...] = (
-    "oideachais",
+    "cianfhoghlaim",
+    "ciandlithe",
+    "cianchosaint",
     "tuatha",
     "croilar",
     "agents",
     "media",
+    "oideachais",  # legacy education alias
 )
 """The 5 canonical per-quadrant Postgres metadata schemas.
 
@@ -78,6 +81,9 @@ Each quadrant owns its own `metadata_schema` inside the shared
 """
 
 QUADRANT_TO_DUCKLAKE_KEY: Mapping[str, str] = {
+    "cianfhoghlaim": "ducklake_cianfhoghlaim_quadrant",
+    "ciandlithe": "ducklake_ciandlithe_quadrant",
+    "cianchosaint": "ducklake_cianchosaint_quadrant",
     "oideachais": "ducklake_oideachais_quadrant",
     "tuatha": "ducklake_tuatha_quadrant",
     "croilar": "ducklake_croilar_quadrant",

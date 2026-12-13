@@ -1,5 +1,5 @@
 """
-Structured logging configuration for oideachais.
+Structured logging configuration for cianfhoghlaim.
 
 Provides consistent, structured logging across all modules using structlog.
 Integrates with Dagster, Datadog, and other observability tools.
@@ -73,7 +73,7 @@ def add_environment(
 ) -> dict[str, Any]:
     """Add environment information to log events."""
     event_dict["environment"] = settings.env
-    event_dict["service"] = "oideachais"
+    event_dict["service"] = "cianfhoghlaim"
     return event_dict
 
 

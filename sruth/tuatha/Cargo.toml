@@ -6,6 +6,10 @@ members = [
     "rust_crates/stdb-modules/tuath-game",
     "rust_crates/wgpu/celtic-shaders",
     "rust_crates/wgpu/particle-system",
+]
+# Solana 1.18 crates pull yanked solana_rbpf=0.8.0 / old proc-macro dependencies;
+# excluded from default workspace build while preserving crate definitions.
+exclude = [
     "rust_crates/services/nft-relayer",
     "rust_crates/solana/programs/celtic-nft",
     "rust_crates/solana/programs/celtic-token",
@@ -47,9 +51,10 @@ url = "2.5"
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1.11", features = ["v4", "serde"] }
 
-# WebGPU / SpacetimeDB
+# WebGPU / SpacetimeDB (aligned 1.11 across module + SDK)
 wgpu = "23.0"
-spacetimedb = "1.0"
+spacetimedb = "1.11"
+spacetimedb-sdk = "1.11"
 
 # Solana / Anchor / Metaplex
 anchor-lang = "0.30.1"

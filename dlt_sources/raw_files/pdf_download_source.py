@@ -6,7 +6,7 @@ Downloads:
 - gov.ie circular PDFs (from gov_ie_circulars_source)
 
 Target path pattern:
-    s3://garage/oideachais/leaving_cert/<subject>/<lang>/<year>/<file>.pdf
+    s3://garage/cianfhoghlaim/leaving_cert/<subject>/<lang>/<year>/<file>.pdf
 
 Honours the project's `USE_LOCAL_SCRAPES=true` env-var convention by
 reading from the curated `cianfhoghlaim/leaving_certificate/<subject>/`
@@ -56,7 +56,7 @@ logger = get_logger(__name__)
 # ============================================================================
 LC6_LANGUAGES: list[str] = ["en", "ga"]
 LC6_YEAR_RANGE: tuple[int, int] = (1990, 2026)
-GARAGE_BUCKET = "s3://garage/oideachais"
+GARAGE_BUCKET = "s3://garage/cianfhoghlaim"
 """The canonical Garage S3 bucket + namespace for the BIEP v1 PDF lake."""
 
 GARAGE_PDF_PREFIX = "leaving_cert"
@@ -89,7 +89,7 @@ _LOCAL_SCRAPES = os.environ.get("USE_LOCAL_SCRAPES", "").lower() in (
 def _s3_path(subject: str, language: str, year: int, filename: str) -> str:
     """Build the canonical S3 path for an LC PDF.
 
-    Format: s3://garage/oideachais/leaving_cert/<subject>/<lang>/<year>/<filename>
+    Format: s3://garage/cianfhoghlaim/leaving_cert/<subject>/<lang>/<year>/<filename>
     """
     return f"{GARAGE_BUCKET}/{GARAGE_PDF_PREFIX}/{subject}/{language}/{year}/{filename}"
 
@@ -117,7 +117,7 @@ def _upload_to_s3(local_path: Path, s3_url: str) -> bool:
 
     In a real run this uses boto3 + the lakehouse's GARAGE_* credentials
     (the AWS_ENDPOINT_URL=http://localhost:3900 — per
-    `destinations_oideachais.py:_build_local_destination`).
+    `destinations_cianfhoghlaim.py:_build_local_destination`).
 
     For BIEP v1 dry-runs / CI smoke tests, returns False when the
     `boto3` library is unavailable OR the `GARAGE_ACCESS_KEY_ID` env
@@ -150,7 +150,7 @@ def _upload_to_s3(local_path: Path, s3_url: str) -> bool:
                 aws_secret_access_key=secret_key,
                 region_name=os.environ.get("AWS_REGION", "garage"),
             )
-            # parse s3://garage/oideachais/...
+            # parse s3://garage/cianfhoghlaim/...
             assert s3_url.startswith("s3://"), s3_url
             bucket, key = s3_url[5:].split("/", 1)
             client.upload_file(str(local_path), bucket, key)
@@ -194,7 +194,7 @@ def pdf_downloads(
     when `USE_LOCAL_SCRAPES=true`, otherwise the live PDF source URLs.
 
     The schema mirrors the canonical destination table layout:
-      `oideachais_government_circulars.pdf_downloads` (DuckLake on Garage S3).
+      `cianfhoghlaim_government_circulars.pdf_downloads` (DuckLake on Garage S3).
 
     Per tasks.md item 4.1 — `pdf_download_source.py`.
     """

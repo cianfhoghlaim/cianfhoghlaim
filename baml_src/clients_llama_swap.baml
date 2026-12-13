@@ -51,8 +51,8 @@ client<llm> LlamaSwapReasoningClient {
   retry_policy Tier3
 }
 
-// Consolidated Tuatha Media-Intel clients (env-var aligned to LLAMASWAP_BASE_URL / LITELLM_BASE_URL)
-client<llm> HadesBoonClient {
+// Consolidated Tuatha Media-Intel clients (falling back cleanly to Unsloth Studio :8888 Gemma 4 Vision)
+client<llm> HadesBoonLlamaSwap {
   provider "openai-generic"
   options {
     base_url env.LLAMASWAP_BASE_URL
@@ -64,7 +64,18 @@ client<llm> HadesBoonClient {
   retry_policy Tier3
 }
 
-client<llm> ComicParticleClient {
+client<llm> HadesBoonClient {
+  provider fallback
+  options {
+    strategy [
+      OfflineLocalVision
+      HadesBoonLlamaSwap
+      MediaIntelPrimary
+    ]
+  }
+}
+
+client<llm> ComicParticleLlamaSwap {
   provider "openai-generic"
   options {
     base_url env.LLAMASWAP_BASE_URL
@@ -76,7 +87,18 @@ client<llm> ComicParticleClient {
   retry_policy Tier3
 }
 
-client<llm> GbaMagicClient {
+client<llm> ComicParticleClient {
+  provider fallback
+  options {
+    strategy [
+      OfflineLocalVision
+      ComicParticleLlamaSwap
+      MediaIntelPrimary
+    ]
+  }
+}
+
+client<llm> GbaMagicLlamaSwap {
   provider "openai-generic"
   options {
     base_url env.LLAMASWAP_BASE_URL
@@ -88,7 +110,18 @@ client<llm> GbaMagicClient {
   retry_policy Tier3
 }
 
-client<llm> AnamMapClient {
+client<llm> GbaMagicClient {
+  provider fallback
+  options {
+    strategy [
+      OfflineLocalVision
+      GbaMagicLlamaSwap
+      MediaIntelPrimary
+    ]
+  }
+}
+
+client<llm> AnamMapLiteLLM {
   provider "openai-generic"
   options {
     base_url env.LITELLM_BASE_URL
@@ -98,4 +131,15 @@ client<llm> AnamMapClient {
     temperature 0.2
   }
   retry_policy Tier1
+}
+
+client<llm> AnamMapClient {
+  provider fallback
+  options {
+    strategy [
+      OfflineLocalText
+      AnamMapLiteLLM
+      Primary
+    ]
+  }
 }

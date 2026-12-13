@@ -82,7 +82,7 @@ __all__ = [
 # the `cognee_health_check` asset (per the indexing-and-cognition spec).
 cognee_health_change_job = define_asset_job(
     name="cognee_health_change_job",
-    selection=["cognee_health_check"],
+    selection=["sf_cognee_health_check"],
 )
 
 # Update the __all__ list

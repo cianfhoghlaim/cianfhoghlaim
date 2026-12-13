@@ -39,8 +39,8 @@ def _(mo):
         # Leabharlann Email Inbox Triage
         ## *Cianfhoghlaim Oideachais*
 
-        5-section manual-triage surface for the `oideachais_email_inbox`
-        cognify dataset + the `oideachais_inbox_messages` LanceDB
+        5-section manual-triage surface for the `cianfhoghlaim_email_inbox`
+        cognify dataset + the `cianfhoghlaim_inbox_messages` LanceDB
         table. Backed by the new `leabharlann_email_inbox` DLT source +
         the `email.baml` BAML functions + the
         `leabharlann_inbox_embedding` CocoIndex v1 App.
@@ -316,7 +316,7 @@ def _(mo):
         r"""
         ## 5. Hybrid search (RRF-fused cosine + BM25)
 
-        Search the `oideachais_inbox_messages` LanceDB table via the
+        Search the `cianfhoghlaim_inbox_messages` LanceDB table via the
         `search_inbox` query handler. Filters: `account`, `year`,
         `baml_class`, `urgency_min`. Default limit: 20.
         """

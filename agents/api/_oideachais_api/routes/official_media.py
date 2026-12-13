@@ -1,5 +1,5 @@
 """
-oideachais.api.routes.official_media — FastAPI routes for the
+cianfhoghlaim.api.routes.official_media — FastAPI routes for the
 official-media pipeline.
 
 Phase 6 of the official-media-pipeline openspec change. Three
@@ -165,7 +165,7 @@ def list_candidates(
     """List the official-media candidates.
 
     In production this reads the DLT-managed
-    ``oideachais.official_media.candidates`` table. In offline mode
+    ``cianfhoghlaim.official_media.candidates`` table. In offline mode
     (no DLT run yet) it serves the curated allowlist as a fallback
     so the marimo + TanStack surfaces have something to render.
     """

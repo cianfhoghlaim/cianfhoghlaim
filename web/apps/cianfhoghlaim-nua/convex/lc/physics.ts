@@ -19,7 +19,7 @@ import { defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export const physics = defineTable({
-  app: v.literal("oideachais"),
+  app: v.literal("cianfhoghlaim"),
   stage: v.literal("lc"),
   subject: v.literal("physics"),
   language: v.union(

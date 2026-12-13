@@ -39,7 +39,7 @@ import dlt_sources
 import yaml
 
 # The curated watchlist (a small YAML document). Loaded at import time so
-# DLT's `dagster:oideachais` UI can show what's in scope.
+# DLT's `dagster:cianfhoghlaim` UI can show what's in scope.
 DEFAULT_WATCHLIST_PATH = Path(
     os.getenv(
         "YOUTUBE_CURATED_PATH",
@@ -376,7 +376,7 @@ if __name__ == "__main__":
     pipeline = dlt.pipeline(
         pipeline_name="youtube_videos",
         destination="duckdb",
-        dataset_name="oideachais.youtube",
+        dataset_name="cianfhoghlaim.youtube",
     )
     load_info = pipeline.run(youtube_videos_source())
     print(load_info)

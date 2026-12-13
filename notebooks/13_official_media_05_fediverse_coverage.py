@@ -13,11 +13,11 @@ British Isles official-media accounts. Visualises:
 - **Panel C** — edge direction pie (uni-directional vs bi-directional)
 
 This dashboard is the marimo companion to the **Cognee dataset
-``oideachais_official_media``** (R3) — the marimo view is the operator
+``cianfhoghlaim_official_media``** (R3) — the marimo view is the operator
 surface for inspecting the cognify output; the Cognee UI is the
 graph query surface for end-users.
 
-Data source: the Cognee ``oideachais_official_media`` dataset
+Data source: the Cognee ``cianfhoghlaim_official_media`` dataset
 (4 edge types × N profile nodes). Falls back to the cognify stub
 metadata when Cognee is unreachable.
 
@@ -42,7 +42,7 @@ def _intro():
         # 🌐 Official Media — Fediverse Instance Coverage (R3)
 
         3-panel coverage view for the **Cognee dataset
-        ``oideachais_official_media``** — the graph that joins
+        ``cianfhoghlaim_official_media``** — the graph that joins
         British Isles official-media Instagram profiles to their
         canonical official websites, fediverse accounts,
         Companies House entities, and Wikipedia articles.

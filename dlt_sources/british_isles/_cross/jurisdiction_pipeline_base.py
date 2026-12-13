@@ -397,8 +397,8 @@ class JurisdictionPipelineBase:
         # §7.1: per-quadrant metadata_schema wiring (the canonical
         # home for the Ireland + England + Scotland + Wales + NI + JC
         # + A-Level + GCSE + LC jurisdictional pipelines is the
-        # "oideachais" Postgres metadata schema).
-        self.quadrant = quadrant or "oideachais"
+        # "cianfhoghlaim" Postgres metadata schema).
+        self.quadrant = quadrant or "cianfhoghlaim"
         self.destination = get_ducklake_destination(
             metadata_schema=self.quadrant,
             multischema=self.multischema,
@@ -459,16 +459,16 @@ class JurisdictionPipelineBase:
         """Canonical DuckLake namespace for the source.
 
         In NationSource mode returns the legacy
-        ``oideachais.<domain>.european_nations.<country_code>`` form.
+        ``cianfhoghlaim.<domain>.european_nations.<country_code>`` form.
         In BIEP v3 mode returns the per-jurisdiction
-        ``oideachais.education.<jurisdiction>`` form.
+        ``cianfhoghlaim.education.<jurisdiction>`` form.
         """
         if self._is_nation_source_mode:
             return (
-                f"oideachais.{self.domain}.european_nations"
+                f"cianfhoghlaim.{self.domain}.european_nations"
                 f".{self.country_code}"
             )
-        return f"oideachais.education.{self.jurisdiction}"
+        return f"cianfhoghlaim.education.{self.jurisdiction}"
 
     def cache_path(self, language: str | None = None) -> Path:
         """Return the canonical EU-nations-style cache directory.

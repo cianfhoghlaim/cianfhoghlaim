@@ -82,10 +82,14 @@ class TestQpackBamlCanonical:
             )
 
     def test_all_qpack_use_subject_agent_client(self) -> None:
+        clients_content = (BAML_DIR / "clients.baml").read_text()
+        assert "client<llm> subject_agent" in clients_content, (
+            "clients.baml: missing client<llm> subject_agent declaration"
+        )
         for slug in ALL_QPACK_SUBJECTS:
             content = self._read(slug)
-            assert "client<llm> subject_agent" in content, (
-                f"{slug}: missing subject_agent client"
+            assert "client subject_agent" in content or "client<llm> subject_agent" in content, (
+                f"{slug}: missing subject_agent client reference"
             )
 
     def test_all_qpack_have_english_only_guard(self) -> None:

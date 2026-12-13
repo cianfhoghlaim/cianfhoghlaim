@@ -59,7 +59,7 @@ from cocoindex_flows._shared._lifespan import (
 
 # Lazy import for the BAML client (optional at type-check time)
 try:
-    from baml_client.baml_client import b
+    from baml_client import b
     _HAS_BAML = True
 except ImportError:
     _HAS_BAML = False

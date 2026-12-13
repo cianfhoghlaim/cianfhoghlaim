@@ -66,7 +66,7 @@ class PDFConverter(DocumentConverter):
 # This allows lazy loading - modules aren't imported until needed
 #
 # Per the 2026-08-08-lakehouse-extensive-hydration-v1 change: these used
-# to point at a nonexistent `oideachais.document_factory.converters.*`
+# to point at a nonexistent `cianfhoghlaim.document_factory.converters.*`
 # package (no top-level `oideachais` package exists anywhere in the
 # repo), so every `_load_converter()` call raised `ModuleNotFoundError`,
 # silently caught by `except ImportError` — `get_best_converter()` /

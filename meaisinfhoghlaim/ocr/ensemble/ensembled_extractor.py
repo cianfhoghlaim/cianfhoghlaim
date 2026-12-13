@@ -50,18 +50,54 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from cianfhoghlaim.model_registry import MODEL_REGISTRY
+from cianfhoghlaim.model_registry import (
+    MODEL_REGISTRY,
+    build_baml_client_registry,
+    is_offline_mode,
+)
 
 logger = logging.getLogger(__name__)
 
 PathName = Literal["baml", "unstract", "gemma4_vision", "qwen3_vl", "gemma4"]
+
+DEFAULT_MAX_PAGES: int = 50
+
+_UNSLOTH_SHORT_KEY_TO_GGUF: dict[str, str] = {
+    "gemma-4-26b-a4b": "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "gemma-4-26B-A4B": "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "gemma-4-12b": "unsloth/gemma-4-12B-it-GGUF",
+    "gemma-4-12B": "unsloth/gemma-4-12B-it-GGUF",
+    "gemma-4-e4b": "unsloth/gemma-4-E4B-it-GGUF",
+    "gemma-4-E4B": "unsloth/gemma-4-E4B-it-GGUF",
+    "gemma-4-e2b": "unsloth/gemma-4-E2B-it-GGUF",
+    "gemma-4-E2B": "unsloth/gemma-4-E2B-it-GGUF",
+}
+
+
+def _is_unsloth_endpoint(endpoint: str) -> bool:
+    """Return True if ``endpoint`` targets Unsloth Studio (:8888) rather than LiteLLM/llama-swap."""
+    ep = endpoint.lower()
+    if "litellm" in ep or ":4000" in ep or "llama-swap" in ep or ":8080" in ep:
+        return False
+    return True
+
+
+def _map_model_for_endpoint(model_key: str, endpoint: str) -> str:
+    """Map short registry keys to full Unsloth GGUF IDs when targeting Unsloth Studio :8888."""
+    if _is_unsloth_endpoint(endpoint):
+        if model_key in _UNSLOTH_SHORT_KEY_TO_GGUF:
+            return _UNSLOTH_SHORT_KEY_TO_GGUF[model_key]
+        entry = MODEL_REGISTRY.get(model_key)
+        if entry is not None and entry.unsloth_id:
+            return entry.unsloth_id
+    return model_key
 
 
 def _resolve_gemma4_vision_model(endpoint: str) -> str:
     """Resolve the canonical Gemma 4 26B-A4B Vision model identifier via MODEL_REGISTRY."""
     vision_key = MODEL_REGISTRY.resolve("ocr_vision", "default")  # gemma-4-26B-A4B
     fallback_key = MODEL_REGISTRY.resolve("text_llm", "fallback")  # gemma-4-26b-a4b
-    if "litellm" in endpoint or ":4000" in endpoint:
+    if "litellm" in endpoint.lower() or ":4000" in endpoint:
         entry = MODEL_REGISTRY.get("comic-scholarship-vlm")
         if entry and entry.litellm_alias:
             return entry.litellm_alias  # local/ocr/gemma-4-26B-A4B-vision
@@ -69,12 +105,13 @@ def _resolve_gemma4_vision_model(endpoint: str) -> str:
         if v_entry and v_entry.litellm_alias:
             return v_entry.litellm_alias
         return f"local/ocr/{vision_key}-vision"
-    return fallback_key
+    return _map_model_for_endpoint(fallback_key, endpoint)
 
 
-def _resolve_gemma4_light_model() -> str:
+def _resolve_gemma4_light_model(endpoint: str = "http://localhost:8888/v1") -> str:
     """Resolve the canonical Gemma 4 E4B model identifier via MODEL_REGISTRY."""
-    return MODEL_REGISTRY.resolve("text_llm", "fallback_light")  # gemma-4-e4b
+    light_key = MODEL_REGISTRY.resolve("text_llm", "fallback_light")  # gemma-4-e4b
+    return _map_model_for_endpoint(light_key, endpoint)
 
 
 @dataclass
@@ -191,26 +228,25 @@ class EnsembledExtractor:
         gemma4_endpoint: str | None = None,
         ragas_threshold: float = 0.70,
         qwen3_vl_endpoint: str | None = None,
+        max_pages: int = DEFAULT_MAX_PAGES,
     ) -> None:
         self.docling_url = docling_url
         self.unstract_url = unstract_url
         self.unstract_workflow_id = unstract_workflow_id
+        default_unsloth = os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
         resolved_vision_ep = (
             gemma4_vision_endpoint
             or qwen3_vl_endpoint
-            or os.getenv("UNSLOTH_BASE_URL")
-            or os.getenv("LITELLM_BASE_URL")
-            or "http://litellm:4000/v1"
+            or default_unsloth
         )
         self.gemma4_vision_endpoint = resolved_vision_ep
         self.qwen3_vl_endpoint = resolved_vision_ep
         self.gemma4_endpoint = (
             gemma4_endpoint
-            or os.getenv("LLAMA_SWAP_BASE_URL")
-            or os.getenv("UNSLOTH_BASE_URL")
-            or "http://llama-swap:8080/v1"
+            or default_unsloth
         )
         self.ragas_threshold = ragas_threshold
+        self.max_pages = max(1, int(max_pages))
         # Stashed observations from the most recent BAML Collector
         # invocation (Path 1). Read by _to_path_output after the
         # asyncio.gather() completes. Added by
@@ -359,10 +395,12 @@ class EnsembledExtractor:
         as the path output so the orchestrator can still vote.
         """
         try:
-            _docling_text = await _call_docling(pdf_path, self.docling_url)
+            _docling_text = await _call_docling(
+                pdf_path, self.docling_url, max_pages=self.max_pages
+            )
         except Exception as e:
             logger.warning("docling_text_extraction_failed", error=str(e))
-            _docling_text = pdf_path.read_bytes().decode("utf-8", errors="ignore")[:200_000]
+            _docling_text = extract_pdf_text_fallback(pdf_path, max_pages=self.max_pages)
 
         # Real BAML call (per 2026-08-13-ocr-vision-activation-completion-v1 / baml-py 0.226.3)
         try:
@@ -382,27 +420,25 @@ class EnsembledExtractor:
             baml_fn = getattr(_baml_b, baml_function, None)
             if baml_fn is None:
                 return f"[BAML_PATH] unknown_function: {baml_function}"
-            # Wire BAML Collector API for observability (added by
-            # 2026-08-17-hygiene-drift-cleanup-v1 P1.8) — populates
-            # usage_input_tokens + raw_llm_response + http_responses on
-            # the EnsemblePathOutput so MLflow can record the per-call
-            # telemetry via evaluate_ensemble().
-            #
-            # The Collector is module-level-scoped; we lazily import
-            # baml_py so the ensemble can still load when the
-            # baml-py extra is not installed.
             collector = None
             try:
                 from baml_py import Collector as _BamlCollector
                 collector = _BamlCollector(name=f"biep_ocr_{baml_function}")
             except ImportError:
                 logger.debug("baml_py_collector_unavailable", baml_function=baml_function)
+            baml_options: dict[str, Any] = {}
+            if collector is not None:
+                baml_options["collector"] = collector
+            if is_offline_mode(pdf_path):
+                baml_options["client_registry"] = build_baml_client_registry(
+                    source_path=pdf_path
+                )
             baml_kwargs: dict[str, Any] = {
                 "text": _docling_text,
                 "source_pdf": str(pdf_path),
             }
-            if collector is not None:
-                baml_kwargs["baml_options"] = {"collector": collector}
+            if baml_options:
+                baml_kwargs["baml_options"] = baml_options
             result = baml_fn(**baml_kwargs)
             json_response = json.dumps(
                 result.model_dump() if hasattr(result, "model_dump") else result,
@@ -442,9 +478,11 @@ class EnsembledExtractor:
             return f'[UNSTRACT_PATH] error={e}'
 
     async def _run_path_gemma4_vision(self, pdf_path: Path) -> str:
-        """Path 3: Gemma 4 26B-A4B Vision (LiteLLM / Unsloth Studio) page-level image -> JSON."""
+        """Path 3: Gemma 4 26B-A4B Vision (LiteLLM / Unsloth Studio) multi-page image -> JSON."""
         try:
-            return await _call_gemma4_vision(pdf_path, self.gemma4_vision_endpoint)
+            return await _call_gemma4_vision(
+                pdf_path, self.gemma4_vision_endpoint, max_pages=self.max_pages
+            )
         except Exception as e:
             logger.warning("gemma4_vision_call_failed", error=str(e))
             return f"[GEMMA4_VISION_PATH] error={e}"
@@ -454,9 +492,11 @@ class EnsembledExtractor:
         return await self._run_path_gemma4_vision(pdf_path)
 
     async def _run_path_gemma4(self, pdf_path: Path) -> str:
-        """Path 4: Gemma 4 E4B (Unsloth Studio / llama-swap) page-level image -> JSON."""
+        """Path 4: Gemma 4 E4B (Unsloth Studio / llama-swap) multi-page image -> JSON."""
         try:
-            return await _call_gemma4(pdf_path, self.gemma4_endpoint)
+            return await _call_gemma4(
+                pdf_path, self.gemma4_endpoint, max_pages=self.max_pages
+            )
         except Exception as e:
             logger.warning("gemma4_call_failed", error=str(e))
             return f"[GEMMA4_PATH] error={e}"
@@ -754,7 +794,7 @@ def _path_destination_namespace(
     path: str,
 ) -> str:
     """Return the canonical DuckLake namespace for one path's output row."""
-    base = f"oideachais.{scope}.british_isles.{jurisdiction}"
+    base = f"cianfhoghlaim.{scope}.british_isles.{jurisdiction}"
     if subject:
         base = f"{base}.{subject}"
     if board:
@@ -786,15 +826,151 @@ def _voted_canonical_id(
     return f"{jurisdiction}.{scope}.{subject or '*'}.{board or '*'}.{content_hash[:16]}.voted_canonical.{voted_path or 'unknown'}"
 
 
-# ─── Async HTTP placeholders ────────────────────────────────────────────
+# ─── PDF page count & real per-page text fallback ───────────────────────
 
 
-async def _call_docling(pdf_path: Path, docling_url: str) -> str:
-    """Call the IBM Docling HTTP REST API and return the DocTags XML."""
-    # Per the 2026-08-08-biep-v3-production-readiness-v1 change: real httpx
-    # implementation replaces the previous stub.
+def _get_pdf_page_count(pdf_path: Path) -> int:
+    """Return the page count of ``pdf_path`` via pymupdf, pypdfium2, or pypdf."""
+    try:
+        import pymupdf  # type: ignore[import-not-found]
+
+        doc = pymupdf.open(str(pdf_path))
+        try:
+            return max(1, int(doc.page_count))
+        finally:
+            doc.close()
+    except Exception:
+        pass
+
+    try:
+        import pypdfium2 as pdfium  # type: ignore[import-not-found]
+
+        pdf = pdfium.PdfDocument(str(pdf_path))
+        try:
+            return max(1, len(pdf))
+        finally:
+            pdf.close()
+    except Exception:
+        pass
+
+    try:
+        import pypdf  # type: ignore[import-not-found]
+
+        reader = pypdf.PdfReader(str(pdf_path))
+        return max(1, len(reader.pages))
+    except Exception:
+        pass
+
+    return 1
+
+
+def extract_pdf_text_per_page(
+    pdf_path: Path,
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> list[tuple[int, str]]:
+    """Extract real text per page (1-indexed) via pymupdf -> pypdfium2 -> pypdf -> fitz.
+
+    Never reads raw binary PDF stream bytes via ``read_bytes().decode(...)``.
+    """
+    limit_cap = max(1, int(max_pages))
+
+    # 1. pymupdf (preferred)
+    try:
+        import pymupdf  # type: ignore[import-not-found]
+
+        doc = pymupdf.open(str(pdf_path))
+        try:
+            n_pages = min(doc.page_count, limit_cap)
+            return [
+                (idx + 1, doc[idx].get_text("text") or "")
+                for idx in range(n_pages)
+            ]
+        finally:
+            doc.close()
+    except Exception:
+        pass
+
+    # 2. pypdfium2
+    try:
+        import pypdfium2 as pdfium  # type: ignore[import-not-found]
+
+        pdf = pdfium.PdfDocument(str(pdf_path))
+        try:
+            n_pages = min(len(pdf), limit_cap)
+            pages_out: list[tuple[int, str]] = []
+            for idx in range(n_pages):
+                page = pdf[idx]
+                textpage = page.get_textpage()
+                try:
+                    pages_out.append((idx + 1, textpage.get_text_range() or ""))
+                finally:
+                    textpage.close()
+                    page.close()
+            return pages_out
+        finally:
+            pdf.close()
+    except Exception:
+        pass
+
+    # 3. pypdf
+    try:
+        import pypdf  # type: ignore[import-not-found]
+
+        reader = pypdf.PdfReader(str(pdf_path))
+        n_pages = min(len(reader.pages), limit_cap)
+        return [
+            (idx + 1, reader.pages[idx].extract_text() or "")
+            for idx in range(n_pages)
+        ]
+    except Exception:
+        pass
+
+    # 4. fitz legacy alias
+    try:
+        import fitz  # type: ignore[import-not-found]
+
+        doc = fitz.open(str(pdf_path))
+        try:
+            n_pages = min(doc.page_count, limit_cap)
+            return [
+                (idx + 1, doc[idx].get_text("text") or "")
+                for idx in range(n_pages)
+            ]
+        finally:
+            doc.close()
+    except Exception as exc:
+        logger.warning("pdf_text_fallback_failed", path=str(pdf_path), error=str(exc))
+        return []
+
+
+def extract_pdf_text_fallback(
+    pdf_path: Path,
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> str:
+    """Extract clean, concatenated multi-page PDF text when docling-serve is offline."""
+    page_texts = extract_pdf_text_per_page(pdf_path, max_pages=max_pages)
+    if not page_texts:
+        return ""
+    blocks = [
+        f"--- Page {page_num} ---\n{text.strip()}"
+        for page_num, text in page_texts
+        if text and text.strip()
+    ]
+    return "\n\n".join(blocks)[:200_000]
+
+
+# ─── Async HTTP & VLM runners ───────────────────────────────────────────
+
+
+async def _call_docling(
+    pdf_path: Path,
+    docling_url: str,
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> str:
+    """Call the IBM Docling HTTP REST API, falling back to real per-page PDF text."""
     try:
         import httpx  # type: ignore[import-not-found]
+
         timeout = httpx.Timeout(60.0)
         async with httpx.AsyncClient(timeout=timeout) as client:
             with open(pdf_path, "rb") as f:
@@ -809,24 +985,24 @@ async def _call_docling(pdf_path: Path, docling_url: str) -> str:
                     params=params,
                 )
                 resp.raise_for_status()
-                # DocTags XML is in the response
                 return resp.text
-    except ImportError:
-        # httpx not installed — fall back to PDF text extraction
-        try:
-            return pdf_path.read_bytes().decode("utf-8", errors="ignore")[:200_000]
-        except Exception:
-            return f"[DOCTAGS_STUB] file={pdf_path.name} size={pdf_path.stat().st_size}"
     except Exception as e:
-        # Network error or HTTP error — fall back gracefully
-        return f'[{{"workflow":"docling","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
+        logger.info(
+            "docling_offline_using_local_pdf_text_fallback",
+            docling_url=docling_url,
+            error=f"{type(e).__name__}: {e}",
+        )
+        extracted = extract_pdf_text_fallback(pdf_path, max_pages=max_pages)
+        if extracted:
+            return extracted
+        return f'[{{"workflow":"docling","error":"{type(e).__name__}: {e}","fallback":"empty_pdf_text"}}]'
 
 
 async def _call_unstract(pdf_path: Path, unstract_url: str, workflow_id: str) -> str:
     """Call the Unstract HTTP REST API and return the workflow JSON output."""
-    # Per the 2026-08-08 change: real httpx implementation.
     try:
         import httpx  # type: ignore[import-not-found]
+
         timeout = httpx.Timeout(120.0)
         async with httpx.AsyncClient(timeout=timeout) as client:
             with open(pdf_path, "rb") as f:
@@ -841,21 +1017,24 @@ async def _call_unstract(pdf_path: Path, unstract_url: str, workflow_id: str) ->
                 resp.raise_for_status()
                 return resp.text
     except ImportError:
-        try:
-            text = pdf_path.read_bytes().decode("utf-8", errors="ignore")[:80_000]
-            return f'[{{"workflow_id":"{workflow_id}","text":"{text[:200]}..."}}]'
-        except Exception:
-            return f'[{{"workflow_id":"{workflow_id}","stub":true}}]'
+        text = extract_pdf_text_fallback(pdf_path)
+        if text:
+            return json.dumps([{"workflow_id": workflow_id, "text": text[:2000]}])
+        return f'[{{"workflow_id":"{workflow_id}","stub":true}}]'
     except Exception as e:
         return f'[{{"workflow":"unstract","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
 
 
-async def _call_gemma4_vision(pdf_path: Path, endpoint: str) -> str:
-    """Call Gemma 4 26B-A4B Vision via LiteLLM or Unsloth Studio and return JSON.
+async def _call_gemma4_vision(
+    pdf_path: Path,
+    endpoint: str,
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> str:
+    """Call Gemma 4 26B-A4B Vision across pages ``1..min(page_count, max_pages)``.
 
-    Renders page 1 via `meaisinfhoghlaim.document_factory.pdf_to_image_bridge`
-    and sends an OpenAI-compatible `image_url` content block to either
-    Unsloth Studio (`UNSLOTH_BASE_URL`, model `gemma-4-26b-a4b`) or LiteLLM
+    Renders each PDF page via `meaisinfhoghlaim.document_factory.pdf_to_image_bridge`
+    and sends an OpenAI-compatible `image_url` content block to Unsloth Studio
+    (`UNSLOTH_BASE_URL` :8888, model `unsloth/gemma-4-26B-A4B-it-GGUF`) or LiteLLM
     (`LITELLM_BASE_URL`, model `local/ocr/gemma-4-26B-A4B-vision`).
     """
     model_id = _resolve_gemma4_vision_model(endpoint)
@@ -866,32 +1045,72 @@ async def _call_gemma4_vision(pdf_path: Path, endpoint: str) -> str:
             render_pdf_page_to_data_uri,
         )
 
-        image_url = render_pdf_page_to_data_uri(pdf_path, page_number=1)
-        content: Any = (
-            [
-                {"type": "text", "text": "Extract the structured content from this document page."},
-                {"type": "image_url", "image_url": {"url": image_url}},
-            ]
-            if image_url is not None
-            else "Extract the structured content from this document. "
-                 "(No page image was available to attach for this call.)"
-        )
+        page_count = _get_pdf_page_count(pdf_path)
+        limit = max(1, min(page_count, max(1, int(max_pages))))
 
         base = endpoint.rstrip("/")
-        chat_url = f"{base}/chat/completions" if base.endswith("/v1") else f"{base}/v1/chat/completions"
+        chat_url = (
+            f"{base}/chat/completions"
+            if base.endswith("/v1")
+            else f"{base}/v1/chat/completions"
+        )
+        api_key = os.environ.get("UNSLOTH_API_KEY", "local-unsloth")
+        headers = {"Authorization": f"Bearer {api_key}"}
         timeout = httpx.Timeout(180.0)
+
+        pages_results: list[dict[str, Any]] = []
         async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.post(
-                chat_url,
-                json={
-                    "model": model_id,
-                    "messages": [{"role": "user", "content": content}],
-                    "max_tokens": 4096,
-                },
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            return json.dumps(data)
+            for page_number in range(1, limit + 1):
+                image_url = render_pdf_page_to_data_uri(
+                    pdf_path, page_number=page_number
+                )
+                prompt_text = (
+                    f"Extract the structured content from page {page_number} "
+                    f"of {page_count} of this document."
+                )
+                content: Any = (
+                    [
+                        {"type": "text", "text": prompt_text},
+                        {"type": "image_url", "image_url": {"url": image_url}},
+                    ]
+                    if image_url is not None
+                    else f"{prompt_text} (No page image was available to attach for this call.)"
+                )
+                resp = await client.post(
+                    chat_url,
+                    headers=headers,
+                    json={
+                        "model": model_id,
+                        "messages": [{"role": "user", "content": content}],
+                        "max_tokens": 4096,
+                    },
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                msg_text = ""
+                choices = data.get("choices") if isinstance(data, dict) else None
+                if isinstance(choices, list) and choices:
+                    msg_text = (
+                        (choices[0].get("message") or {}).get("content", "")
+                        if isinstance(choices[0], dict)
+                        else ""
+                    )
+                pages_results.append(
+                    {
+                        "page_number": page_number,
+                        "content": msg_text,
+                        "response": data,
+                    }
+                )
+
+        return json.dumps(
+            {
+                "model": model_id,
+                "page_count": page_count,
+                "pages_processed": len(pages_results),
+                "pages": pages_results,
+            }
+        )
     except ImportError:
         try:
             size = pdf_path.stat().st_size
@@ -902,19 +1121,27 @@ async def _call_gemma4_vision(pdf_path: Path, endpoint: str) -> str:
         return f'[{{"vlm":"{model_id}","error":"{type(e).__name__}: {e}","fallback":"stub"}}]'
 
 
-async def _call_qwen3_vl(pdf_path: Path, endpoint: str) -> str:
+async def _call_qwen3_vl(
+    pdf_path: Path,
+    endpoint: str,
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> str:
     """Deprecated alias for `_call_gemma4_vision`."""
-    return await _call_gemma4_vision(pdf_path, endpoint)
+    return await _call_gemma4_vision(pdf_path, endpoint, max_pages=max_pages)
 
 
-async def _call_gemma4(pdf_path: Path, endpoint: str) -> str:
-    """Call Gemma 4 E4B (`gemma-4-e4b`) via Unsloth Studio or llama-swap and return JSON.
+async def _call_gemma4(
+    pdf_path: Path,
+    endpoint: str,
+    max_pages: int = DEFAULT_MAX_PAGES,
+) -> str:
+    """Call Gemma 4 E4B across pages ``1..min(page_count, max_pages)`` and return JSON.
 
     Uses OpenAI-compatible `/v1/chat/completions` when targeting Unsloth Studio
-    (`:8888/v1`) or LiteLLM, and llama.cpp `/completion` (`image_data`) when
-    targeting raw `llama-swap` (`:8080`).
+    (`:8888/v1`, model `unsloth/gemma-4-E4B-it-GGUF`) or LiteLLM, and llama.cpp
+    `/completion` (`image_data`) only when targeting raw `llama-swap` (`:8080`).
     """
-    model_id = _resolve_gemma4_light_model()
+    model_id = _resolve_gemma4_light_model(endpoint)
     try:
         import base64 as _base64
 
@@ -925,60 +1152,126 @@ async def _call_gemma4(pdf_path: Path, endpoint: str) -> str:
             render_pdf_page_to_data_uri,
         )
 
+        page_count = _get_pdf_page_count(pdf_path)
+        limit = max(1, min(page_count, max(1, int(max_pages))))
+
         base = endpoint.rstrip("/")
         timeout = httpx.Timeout(180.0)
+        is_raw_llama_swap = "llama-swap" in base.lower() or ":8080" in base
 
-        # Unsloth Studio (:8888) or OpenAI-compatible v1 endpoint
-        if ":8888" in base or "unsloth" in base.lower() or "litellm" in base.lower():
-            image_url = render_pdf_page_to_data_uri(pdf_path, page_number=1)
-            content: Any = (
-                [
-                    {"type": "text", "text": "Extract the structured content from this document page."},
-                    {"type": "image_url", "image_url": {"url": image_url}},
-                ]
-                if image_url is not None
-                else "Extract structured content from this document. "
-                     "(No page image was available to attach for this call.)"
+        # Unsloth Studio (:8888) or any OpenAI-compatible v1 endpoint
+        if not is_raw_llama_swap:
+            chat_url = (
+                f"{base}/chat/completions"
+                if base.endswith("/v1")
+                else f"{base}/v1/chat/completions"
             )
-            chat_url = f"{base}/chat/completions" if base.endswith("/v1") else f"{base}/v1/chat/completions"
+            api_key = os.environ.get("UNSLOTH_API_KEY", "local-unsloth")
+            headers = {"Authorization": f"Bearer {api_key}"}
+            pages_results: list[dict[str, Any]] = []
             async with httpx.AsyncClient(timeout=timeout) as client:
+                for page_number in range(1, limit + 1):
+                    image_url = render_pdf_page_to_data_uri(
+                        pdf_path, page_number=page_number
+                    )
+                    prompt_text = (
+                        f"Extract the structured content from page {page_number} "
+                        f"of {page_count} of this document."
+                    )
+                    content: Any = (
+                        [
+                            {"type": "text", "text": prompt_text},
+                            {"type": "image_url", "image_url": {"url": image_url}},
+                        ]
+                        if image_url is not None
+                        else f"{prompt_text} (No page image was available to attach for this call.)"
+                    )
+                    resp = await client.post(
+                        chat_url,
+                        headers=headers,
+                        json={
+                            "model": model_id,
+                            "messages": [{"role": "user", "content": content}],
+                            "max_tokens": 4096,
+                        },
+                    )
+                    resp.raise_for_status()
+                    data = resp.json()
+                    msg_text = ""
+                    choices = data.get("choices") if isinstance(data, dict) else None
+                    if isinstance(choices, list) and choices:
+                        msg_text = (
+                            (choices[0].get("message") or {}).get("content", "")
+                            if isinstance(choices[0], dict)
+                            else ""
+                        )
+                    pages_results.append(
+                        {
+                            "page_number": page_number,
+                            "content": msg_text,
+                            "response": data,
+                        }
+                    )
+            return json.dumps(
+                {
+                    "model": model_id,
+                    "page_count": page_count,
+                    "pages_processed": len(pages_results),
+                    "pages": pages_results,
+                }
+            )
+
+        # llama-swap / llama.cpp `/completion` multimodal contract
+        completion_base = base[:-3] if base.endswith("/v1") else base
+        pages_results = []
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            for page_number in range(1, limit + 1):
+                image_bytes = render_pdf_page_to_bytes(
+                    pdf_path, page_number=page_number
+                )
+                if image_bytes is not None:
+                    prompt = (
+                        f"Extract the structured content from page {page_number} "
+                        f"of {page_count} of this document: [img-1]"
+                    )
+                    image_data = [
+                        {
+                            "data": _base64.b64encode(image_bytes).decode("ascii"),
+                            "id": 1,
+                        }
+                    ]
+                else:
+                    prompt = (
+                        f"Extract structured content from page {page_number} "
+                        f"of {page_count} of this document. "
+                        "(No page image was available to attach for this call.)"
+                    )
+                    image_data = []
                 resp = await client.post(
-                    chat_url,
+                    f"{completion_base}/completion",
                     json={
                         "model": model_id,
-                        "messages": [{"role": "user", "content": content}],
+                        "prompt": prompt,
+                        "image_data": image_data,
                         "max_tokens": 4096,
                     },
                 )
                 resp.raise_for_status()
-                return json.dumps(resp.json())
-
-        # llama-swap / llama.cpp `/completion` multimodal contract
-        image_bytes = render_pdf_page_to_bytes(pdf_path, page_number=1)
-        if image_bytes is not None:
-            prompt = "Extract the structured content from this document page: [img-1]"
-            image_data = [{"data": _base64.b64encode(image_bytes).decode("ascii"), "id": 1}]
-        else:
-            prompt = (
-                "Extract structured content from this document. "
-                "(No page image was available to attach for this call.)"
-            )
-            image_data = []
-
-        completion_base = base[:-3] if base.endswith("/v1") else base
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.post(
-                f"{completion_base}/completion",
-                json={
-                    "model": model_id,
-                    "prompt": prompt,
-                    "image_data": image_data,
-                    "max_tokens": 4096,
-                },
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            return json.dumps(data)
+                data = resp.json()
+                pages_results.append(
+                    {
+                        "page_number": page_number,
+                        "response": data,
+                    }
+                )
+        return json.dumps(
+            {
+                "model": model_id,
+                "page_count": page_count,
+                "pages_processed": len(pages_results),
+                "pages": pages_results,
+            }
+        )
     except ImportError:
         try:
             size = pdf_path.stat().st_size

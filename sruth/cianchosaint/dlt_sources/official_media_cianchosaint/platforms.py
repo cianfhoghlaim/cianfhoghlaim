@@ -23,7 +23,7 @@
 # data (URLs that anyone could find via a Google search). The OSINT
 # ceiling + the cianchosaint BUSL-1.1 v2 licence posture apply.
 
-"""oideachais.cianfhoghlaim.dlt.official_media.platforms — pure platform resolvers.
+"""cianfhoghlaim.dlt.official_media.platforms — pure platform resolvers.
 
 The 12 sibling resolvers cover the platforms a British Isles politician
 is most likely to have a public presence on:

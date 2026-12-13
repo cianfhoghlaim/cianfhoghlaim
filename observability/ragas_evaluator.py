@@ -321,7 +321,7 @@ async def run_evaluation_suite(
     if log_to_mlflow:
         from .mlflow_config import init_mlflow, log_evaluation_results, mlflow_run
 
-        init_mlflow(experiment_name=f"oideachais-{experiment_name}")
+        init_mlflow(experiment_name=f"cianfhoghlaim-{experiment_name}")
 
         with mlflow_run(experiment_name, tags={"type": "rag_evaluation_suite"}):
             log_evaluation_results(

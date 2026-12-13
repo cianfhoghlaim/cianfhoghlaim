@@ -33,7 +33,7 @@ _wire = build_wire(
     display_name="Mathematics",
     baml_prefix="Math",
     langfuse_trace_name="agent.mathematics.<verb>",
-    cognee_dataset="oideachais_lc_mathematics",
+    cognee_dataset="cianfhoghlaim_lc_mathematics",
     letta_agent_id="cianfhoghlaim-mathematics-agent",
 )
 

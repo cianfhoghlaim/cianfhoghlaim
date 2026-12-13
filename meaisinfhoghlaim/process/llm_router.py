@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 # ─── Local-shim CircuitBreaker (replaces the old cianfhoghlaim.core.utils import) ─
-# The original lived at `sruth/oideachais/core/utils/circuit_breaker.py:54` (the
+# The original lived at `sruth/cianfhoghlaim/core/utils/circuit_breaker.py:54` (the
 # pre-v7 location). Post-v7 the canonical home is the local file; the surface
 # needed by `LLMRouter` is minimal (is_open / record_success / record_failure /
 # get_status). If a richer implementation is needed later, move it to

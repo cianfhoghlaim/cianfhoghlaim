@@ -62,18 +62,30 @@ try:
     from notebooks._shared.marimo_patterns import ragas_gauge_widget
 except ImportError:
     ragas_gauge_widget = None  # type: ignore[misc,assignment]
-from notebooks._shared.area_shims.biep_v3_dashboard import (
-    build_biep_v3_dashboard,
-    build_overview_cell,
-    build_ibis_conn_cell,
-    build_commands_cell,
-    build_cohort_matrix_cell,
-    build_drill_down_cell,
-    build_schedule_cell,
-    build_asset_check_cell,
-    build_dive_link_cell,
-    build_llm_tab_cell,
-)
+try:
+    from notebooks._shared.area_shims.biep_v3_dashboard import (
+        build_biep_v3_dashboard,
+        build_overview_cell,
+        build_ibis_conn_cell,
+        build_commands_cell,
+        build_cohort_matrix_cell,
+        build_drill_down_cell,
+        build_schedule_cell,
+        build_asset_check_cell,
+        build_dive_link_cell,
+        build_llm_tab_cell,
+    )
+except ImportError:
+    build_biep_v3_dashboard = None  # type: ignore[misc,assignment]
+    build_overview_cell = None  # type: ignore[misc,assignment]
+    build_ibis_conn_cell = None  # type: ignore[misc,assignment]
+    build_commands_cell = None  # type: ignore[misc,assignment]
+    build_cohort_matrix_cell = None  # type: ignore[misc,assignment]
+    build_drill_down_cell = None  # type: ignore[misc,assignment]
+    build_schedule_cell = None  # type: ignore[misc,assignment]
+    build_asset_check_cell = None  # type: ignore[misc,assignment]
+    build_dive_link_cell = None  # type: ignore[misc,assignment]
+    build_llm_tab_cell = None  # type: ignore[misc,assignment]
 from notebooks._shared.area_shims.leaving_cert import (
     biep_v3_overview,
     BIEP_V3_OPERATOR_COMMANDS,
@@ -102,21 +114,36 @@ from notebooks._shared.db import (
 )
 
 # Legacy back-compat (DEPRECATED — use the _shared.* helpers above)
-from notebooks.nb_utils import (
-    BIEP_LANGUAGES,
-    BIEP_LEVELS,
-    BIEP_SUBJECTS,
-    LAKEHOUSE_DUCKDB,
-    ROOT,
-    REPO_ROOT,
-    cl_argument_parser,
-    connect_biep_lakehouse,
-    connect_md_oideachais,
-    import_dev_env_tool,
-    lc_subject_query,
-    leabharlann_join_to_lc,
-    run_as_script,
-)
+try:
+    from notebooks.nb_utils import (
+        BIEP_LANGUAGES,
+        BIEP_LEVELS,
+        BIEP_SUBJECTS,
+        LAKEHOUSE_DUCKDB,
+        ROOT,
+        REPO_ROOT,
+        cl_argument_parser,
+        connect_biep_lakehouse,
+        connect_md_oideachais,
+        import_dev_env_tool,
+        lc_subject_query,
+        leabharlann_join_to_lc,
+        run_as_script,
+    )
+except ImportError:
+    BIEP_LANGUAGES = ("en", "ga")  # type: ignore[assignment]
+    BIEP_LEVELS = ("higher", "ordinary", "foundation")  # type: ignore[assignment]
+    BIEP_SUBJECTS = ("mathematics", "applied_mathematics", "english", "gaeilge", "biology", "chemistry")  # type: ignore[assignment]
+    LAKEHOUSE_DUCKDB = None  # type: ignore[assignment]
+    ROOT = None  # type: ignore[assignment]
+    REPO_ROOT = None  # type: ignore[assignment]
+    cl_argument_parser = None  # type: ignore[assignment]
+    connect_biep_lakehouse = None  # type: ignore[assignment]
+    connect_md_oideachais = None  # type: ignore[assignment]
+    import_dev_env_tool = None  # type: ignore[assignment]
+    lc_subject_query = None  # type: ignore[assignment]
+    leabharlann_join_to_lc = None  # type: ignore[assignment]
+    run_as_script = None  # type: ignore[assignment]
 
 
 def list_active_notebooks() -> list[str]:

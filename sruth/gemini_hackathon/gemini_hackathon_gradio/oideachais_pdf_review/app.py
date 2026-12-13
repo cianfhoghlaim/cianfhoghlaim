@@ -1,4 +1,4 @@
-"""gemini_hackathon_gradio.oideachais_pdf_review — human review of Stage-4 mismatches.
+"""gemini_hackathon_gradio.cianfhoghlaim_pdf_review — human review of Stage-4 mismatches.
 
 Lifted from `sruth/spaces/oideachais-pdf-review/`. The `@spaces.GPU`
 pattern with Gemma 4 26B-A4B-it-GGUF is preserved verbatim. The
@@ -51,7 +51,7 @@ from .._common import (
     translate as t,
 )
 
-_log = logging.getLogger("oideachais_pdf_review.app")
+_log = logging.getLogger("cianfhoghlaim_pdf_review.app")
 
 _REVIEW_LOG = Path("/tmp/pdf_review_log.jsonl")
 _FIRESTORE_PLACEHOLDER = Path("/tmp/pdf_review_firestore.jsonl")

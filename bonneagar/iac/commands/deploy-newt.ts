@@ -170,15 +170,17 @@ version: "3.8"
 
 services:
   newt:
-    image: fosrl/newt:1.14.0
+    image: fosrl/newt:1.22.2
     container_name: ${host}-newt
     restart: unless-stopped
     init: true
     cap_add:
       - NET_ADMIN  # for WireGuard interface
+    extra_hosts:
+      - host.docker.internal:host-gateway
     environment:
       # Pangolin endpoint
-      NEWT_ENDPOINT: ${pangolinEndpoint}
+      PANGOLIN_ENDPOINT: ${pangolinEndpoint}
       # Newt credentials (from pick-site-defaults)
       NEWT_ID: ${defaults.newt_id}
       NEWT_SECRET: ${defaults.newt_secret}

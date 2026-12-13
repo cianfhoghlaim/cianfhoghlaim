@@ -140,7 +140,7 @@ async def extract_syllabus_from_pdf(parameters: dict[str, Any]) -> dict[str, Any
 
 async def save_annotation(parameters: dict[str, Any]) -> dict[str, Any]:
     """Save a per-user annotation on a Mathematics topic (Convex)."""
-    from web.apps.oideachais_dashboard.convex.lc.mathematics import save_annotation
+    from web.apps.cianfhoghlaim_dashboard.convex.lc.mathematics import save_annotation
     return await save_annotation(
         topic_code=parameters["topic_code"],
         note=parameters["note"],
@@ -149,7 +149,7 @@ async def save_annotation(parameters: dict[str, Any]) -> dict[str, Any]:
 
 async def track_progress(parameters: dict[str, Any]) -> dict[str, Any]:
     """Track per-user progress on a Mathematics topic (Convex)."""
-    from web.apps.oideachais_dashboard.convex.lc.mathematics import track_progress
+    from web.apps.cianfhoghlaim_dashboard.convex.lc.mathematics import track_progress
     return await track_progress(
         topic_code=parameters["topic_code"],
         score=parameters["score"],

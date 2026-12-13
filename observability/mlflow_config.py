@@ -46,7 +46,7 @@ def _get_mlflow():
 # matrix in cianfhoghlaim/observability/env_config.py. The legacy
 # MLFLOW_TRACKING_URI env var is honoured as a backwards-compat alias.
 MLFLOW_TRACKING_URI = _CIANFHOGHLAIM_MLFLOW_URL
-MLFLOW_EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "oideachais-celtic-education")
+MLFLOW_EXPERIMENT_NAME = os.getenv("MLFLOW_EXPERIMENT_NAME", "cianfhoghlaim-celtic-education")
 
 
 def init_mlflow(
@@ -108,7 +108,7 @@ def mlflow_run(
         return
 
     default_tags = {
-        "pipeline": "oideachais",
+        "pipeline": "cianfhoghlaim",
         "environment": os.getenv("DD_ENV", "development"),
     }
     if tags:
@@ -344,51 +344,51 @@ def track_agent_run(agent_name: str):
 EXPERIMENTS = {
     # Core agent experiments
     "agent_evaluation": {
-        "name": "oideachais-agent-evaluation",
+        "name": "cianfhoghlaim-agent-evaluation",
         "description": "Evaluation of ADK agents for curriculum search",
     },
     "rag_quality": {
-        "name": "oideachais-rag-quality",
+        "name": "cianfhoghlaim-rag-quality",
         "description": "RAG pipeline quality metrics with Ragas",
     },
     "embedding_comparison": {
-        "name": "oideachais-embedding-comparison",
+        "name": "cianfhoghlaim-embedding-comparison",
         "description": "Embedding model comparison for curriculum documents",
     },
     "prompt_optimization": {
-        "name": "oideachais-prompt-optimization",
+        "name": "cianfhoghlaim-prompt-optimization",
         "description": "Agent prompt A/B testing and optimization",
     },
     "bilingual_alignment": {
-        "name": "oideachais-bilingual-alignment",
+        "name": "cianfhoghlaim-bilingual-alignment",
         "description": "English-Irish sentence alignment quality metrics",
     },
     # ML Training experiments (Phase 4)
     "htr": {
-        "name": "oideachais-htr",
+        "name": "cianfhoghlaim-htr",
         "description": "Irish handwriting recognition (PyLaia HTR)",
         "metrics": ["cer", "wer", "accuracy", "val_loss"],
         "model_registry": "pylaia-irish-htr",
     },
     "tts": {
-        "name": "oideachais-tts",
+        "name": "cianfhoghlaim-tts",
         "description": "Irish dialect text-to-speech (Chatterbox TTS)",
         "metrics": ["mos_score", "mel_loss", "duration_loss"],
         "model_registry": "chatterbox-irish-tts",
     },
     "curriculum": {
-        "name": "oideachais-curriculum",
+        "name": "cianfhoghlaim-curriculum",
         "description": "Bilingual curriculum LLM (UCCIX fine-tuning)",
         "metrics": ["train_loss", "eval_loss", "perplexity", "irlbench_score"],
         "model_registry": "irish-curriculum-llm",
     },
     "rag": {
-        "name": "oideachais-rag",
+        "name": "cianfhoghlaim-rag",
         "description": "RAG evaluation with Ragas metrics",
         "metrics": ["faithfulness", "answer_relevancy", "context_precision", "context_recall"],
     },
     "ocr": {
-        "name": "oideachais-ocr",
+        "name": "cianfhoghlaim-ocr",
         "description": "Document extraction (Granite-Docling fine-tuning)",
         "metrics": ["cer", "table_f1", "layout_accuracy"],
         "model_registry": "granite-docling-irish",

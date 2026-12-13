@@ -1,10 +1,7 @@
-# source.yaml — Golden Sun / Golden Sun: The Lost Age (GBA) capture source.
+# source.yaml — Golden Sun / Golden Sun: The Lost Age (GBA) description-only TDM source.
 #
-# Per the tuatha skill: shippable=false invariant.
-# Frames come from the user's own save states + ROM. Color + sprite
-# description only — bias mode is "color_heavy" because the visual
-# identity of Golden Sun is its elemental palette (the four element
-# colors map directly to the Tuatha 4-element binding).
+# Per Republic of Ireland CRRA 2000 & S.I. No. 567/2021 Reg 4:
+# Strictly non-expressive TDM abstraction (`shippable: false`, zero pixel storage).
 
 source:
   id: gba_golden_sun
@@ -12,30 +9,30 @@ source:
   display_name: "Golden Sun / The Lost Age (Game Boy Advance, Camelot)"
   upstream_owner: Camelot Software Planning / Nintendo
   rights_holder: Nintendo
+  licence_summary: CRRA-2000-SI-567-2021-TDM-description-only
+  irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive
 
-shippable: false    # per the tuatha skill: never commit game frames
+shippable: false
 
 legal_notes: |
-  Golden Sun is a copyrighted work owned by Nintendo (developed by
-  Camelot). This source extracts typed descriptions (Djinn name,
-  Psynergy name, element, color, sprite description) from frames
-  produced by the user's own ROM + save states via headless mGBA. The
-  raw frames never enter the repository; only ≤480px thumbs and the
-  BAML-extracted description survive. The player must own a copy of
-  the game; the source does not bundle any ROM.
+  Golden Sun is a copyrighted work owned by Nintendo (developed by Camelot).
+  Under Republic of Ireland CRRA 2000 & S.I. No. 567/2021 Regulation 4, this
+  source extracts typed functional descriptions (Djinn archetype, Psynergy
+  slot, element, palette hex, qualitative motion description) from lawfully
+  owned local media; zero game frames or thumbnails are stored or shipped
+  (`shippable: false`).
 
 ingest:
   raw_bucket: s3://cianfhoghlaim-tuatha-raw/gba
   reader: tuatha_media_intel.capture.python.tuatha_capture.gba.gba_capture
   cadence: on_demand
-  emulator: mgba               # requires mgba-py (Python bindings)
-  fallback: mgba-cli           # requires the mgba CLI in $PATH
+  emulator: mgba
+  fallback: mgba-cli
 
 extraction:
   flow: tuatha_gba_magic
   baml_function: ExtractGbaMagic
-  vision_model: ${VISION_MODEL_GBA}    # routed via MODEL_REGISTRY ocr_vision:tier3_light
-  thumbnail_max_px: 480
+  vision_model: ${VISION_MODEL_GBA}
   bias_mode: color_heavy
   fts_columns: [sprite_description]
   vector_columns: [embedding]
@@ -59,7 +56,6 @@ outputs:
     - sprite_description # FTS
     - {run_id, frame_index, captured_at}
     - embedding          # 1024-d bge-m3
-    - thumb_blob         # ≤480px PNG
 
 related_specs:
   - openspec/specs/cianfhoghlaim-educational-mmo/spec.md

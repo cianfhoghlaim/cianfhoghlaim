@@ -7,7 +7,7 @@ Key differences from `duchas_corpus.py` (the general-purpose loader):
 - Focus on the cbes (Schools' Collection 1937-1939) transcribed-only subset
 - Downloads IIIF images at full resolution (no resize)
 - Stores page + transcription pairs aligned for HTR training
-- Lands in the `oideachais.cultural_heritage.duchas_htr` DuckLake schema
+- Lands in the `cianfhoghlaim.cultural_heritage.duchas_htr` DuckLake schema
 - Per-page records with bbox + transcription alignment for HTR training
 - Supports Meitheal Dúchas crowdsourced corrections (for verified training data)
 

@@ -5,16 +5,16 @@ Hydrates:
 1. NI (CCEA KS3, GCSE, GCE AS/A-Level + DENI) & ROI (NCCA/SEC Junior Cycle, Transition Year,
    Senior Cycle / Leaving Certificate + DoE Circulars) English-medium secondary subject registries.
 2. Live NI CCEA & DENI secondary PDF download + LazyPDFFactory (`docling-serve` / `pymupdf4llm` / `pypdf`)
-   Markdown extraction into `downloads/british_isles/northern_ireland/` + Garage S3 (`s3://oideachais/`).
+   Markdown extraction into `downloads/british_isles/northern_ireland/` + Garage S3 (`s3://cianfhoghlaim/`).
 3. Local 20,192-file ROI corpus manifest (`stedding/ingest_queue/unified_manifest.parquet` +
    `downloads/british_isles/republic_of_ireland/{junior_cycle,leaving_certificate}`) + Transition Year programme.
 4. Priority Deep-Dive Hydration for **English / English Language / English Literature / KS3 Language & Literacy**
    across all NI and ROI secondary stages (syllabi, past papers, marking guidelines, comparative modes).
 5. Cross-border NI (CCEA) <-> ROI (NCCA/SEC) secondary subject equivalency graph (56 total pairs, 26 NI<->ROI).
-6. Searchable `oideachais.document_chunks` (PostgreSQL `tsvector` GIN FTS + DuckDB mirror + LanceDB table).
+6. Searchable `cianfhoghlaim.document_chunks` (PostgreSQL `tsvector` GIN FTS + DuckDB mirror + LanceDB table).
 
 Writes deterministically to BOTH:
-- `lakehouse-postgres` (`localhost:5433`, database `ducklake_cianfhoghlaim`, schema `oideachais`)
+- `lakehouse-postgres` (`localhost:5433`, database `ducklake_cianfhoghlaim`, schema `cianfhoghlaim`)
 - Local DuckDB mirror (`data/ni_roi_secondary_lakehouse.duckdb`) + LanceDB (`data/lancedb`)
 """
 from __future__ import annotations
@@ -87,7 +87,7 @@ def _extract_pdf_text(pdf_path: Path, is_ccea: bool = False) -> tuple[str, str, 
 
 
 def _upload_sample_to_garage(local_path: Path, s3_key: str) -> str | None:
-    """Mirror processed secondary PDFs into Garage S3 (`s3://oideachais/<key>`)."""
+    """Mirror processed secondary PDFs into Garage S3 (`s3://cianfhoghlaim/<key>`)."""
     ak = os.getenv("GARAGE_ACCESS_KEY_ID") or os.getenv("AWS_ACCESS_KEY_ID")
     sk = os.getenv("GARAGE_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_ACCESS_KEY")
     ep = os.getenv("AWS_ENDPOINT_URL", "http://127.0.0.1:3900")
@@ -104,7 +104,7 @@ def _upload_sample_to_garage(local_path: Path, s3_key: str) -> str | None:
             region_name=os.getenv("AWS_REGION", "garage"),
         )
         buckets = {b["Name"] for b in s3.list_buckets().get("Buckets", [])}
-        bucket = "oideachais" if "oideachais" in buckets else ("ducklake-cianfhoghlaim" if "ducklake-cianfhoghlaim" in buckets else None)
+        bucket = "cianfhoghlaim" if "cianfhoghlaim" in buckets else ("oideachais" if "oideachais" in buckets else ("ducklake-cianfhoghlaim" if "ducklake-cianfhoghlaim" in buckets else None))
         if not bucket:
             return None
         s3.upload_file(str(local_path), bucket, s3_key)
@@ -399,7 +399,7 @@ def _persist_to_duckdb_and_postgres(
 
     DUCKDB_MIRROR_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(DUCKDB_MIRROR_PATH))
-    con.execute("CREATE SCHEMA IF NOT EXISTS oideachais;")
+    con.execute("CREATE SCHEMA IF NOT EXISTS cianfhoghlaim;")
 
     df_cohorts = pl.DataFrame(cohorts)
     df_ni_docs = pl.DataFrame(ni_docs) if ni_docs else pl.DataFrame(schema={"document_id": pl.Utf8, "jurisdiction": pl.Utf8, "stage": pl.Utf8, "subject": pl.Utf8})
@@ -408,33 +408,33 @@ def _persist_to_duckdb_and_postgres(
     df_chunks = pl.DataFrame(chunks)
 
     con.register("v_cohorts", df_cohorts.to_arrow())
-    con.execute("CREATE OR REPLACE TABLE oideachais.subject_registry AS SELECT * FROM v_cohorts;")
+    con.execute("CREATE OR REPLACE TABLE cianfhoghlaim.subject_registry AS SELECT * FROM v_cohorts;")
 
     con.register("v_ni_docs", df_ni_docs.to_arrow())
-    con.execute("CREATE OR REPLACE TABLE oideachais.ni_secondary_documents AS SELECT * FROM v_ni_docs;")
+    con.execute("CREATE OR REPLACE TABLE cianfhoghlaim.ni_secondary_documents AS SELECT * FROM v_ni_docs;")
 
     con.register("v_deep", df_deep.to_arrow())
-    con.execute("CREATE OR REPLACE TABLE oideachais.english_deep_dive AS SELECT * FROM v_deep;")
+    con.execute("CREATE OR REPLACE TABLE cianfhoghlaim.english_deep_dive AS SELECT * FROM v_deep;")
 
     con.register("v_equiv", df_equiv.to_arrow())
-    con.execute("CREATE OR REPLACE TABLE oideachais.cross_border_equivalency AS SELECT * FROM v_equiv;")
+    con.execute("CREATE OR REPLACE TABLE cianfhoghlaim.cross_border_equivalency AS SELECT * FROM v_equiv;")
 
     con.register("v_chunks", df_chunks.to_arrow())
-    con.execute("CREATE OR REPLACE TABLE oideachais.document_chunks AS SELECT * FROM v_chunks;")
+    con.execute("CREATE OR REPLACE TABLE cianfhoghlaim.document_chunks AS SELECT * FROM v_chunks;")
 
     roi_manifest_count = 0
     if UNIFIED_MANIFEST_PARQUET.exists():
         con.execute(
             f"""
-            CREATE OR REPLACE TABLE oideachais.roi_corpus_manifest AS
+            CREATE OR REPLACE TABLE cianfhoghlaim.roi_corpus_manifest AS
             SELECT * FROM read_parquet('{UNIFIED_MANIFEST_PARQUET.as_posix()}')
             WHERE coalesce(jurisdiction, 'republic_of_ireland') IN ('republic_of_ireland', 'ireland');
             """
         )
-        roi_manifest_count = con.execute("SELECT COUNT(*) FROM oideachais.roi_corpus_manifest").fetchone()[0]
+        roi_manifest_count = con.execute("SELECT COUNT(*) FROM cianfhoghlaim.roi_corpus_manifest").fetchone()[0]
     con.close()
 
-    # Sync all tables + FTS index into live lakehouse-postgres (:5433, db=ducklake_cianfhoghlaim, schema=oideachais)
+    # Sync all tables + FTS index into live lakehouse-postgres (:5433, db=ducklake_cianfhoghlaim, schema=cianfhoghlaim)
     pg_synced = False
     try:
         import duckdb as ddb
@@ -442,7 +442,7 @@ def _persist_to_duckdb_and_postgres(
         pg_con = ddb.connect()
         pg_con.execute("INSTALL postgres; LOAD postgres;")
         pg_con.execute(f"ATTACH '{_pg_dsn()}' AS lh_pg (TYPE POSTGRES);")
-        pg_con.execute("CREATE SCHEMA IF NOT EXISTS lh_pg.oideachais;")
+        pg_con.execute("CREATE SCHEMA IF NOT EXISTS lh_pg.cianfhoghlaim;")
         pg_con.execute(f"ATTACH '{DUCKDB_MIRROR_PATH.as_posix()}' AS local_mirror (READ_ONLY);")
         for tbl in (
             "subject_registry",
@@ -451,32 +451,32 @@ def _persist_to_duckdb_and_postgres(
             "cross_border_equivalency",
             "document_chunks",
         ):
-            pg_con.execute(f"DROP TABLE IF EXISTS lh_pg.oideachais.{tbl};")
-            pg_con.execute(f"CREATE TABLE lh_pg.oideachais.{tbl} AS SELECT * FROM local_mirror.oideachais.{tbl};")
+            pg_con.execute(f"DROP TABLE IF EXISTS lh_pg.cianfhoghlaim.{tbl};")
+            pg_con.execute(f"CREATE TABLE lh_pg.cianfhoghlaim.{tbl} AS SELECT * FROM local_mirror.cianfhoghlaim.{tbl};")
         if roi_manifest_count > 0:
-            pg_con.execute("DROP TABLE IF EXISTS lh_pg.oideachais.roi_corpus_summary;")
+            pg_con.execute("DROP TABLE IF EXISTS lh_pg.cianfhoghlaim.roi_corpus_summary;")
             pg_con.execute(
                 """
-                CREATE TABLE lh_pg.oideachais.roi_corpus_summary AS
+                CREATE TABLE lh_pg.cianfhoghlaim.roi_corpus_summary AS
                 SELECT
                     coalesce(m.subject, 'general') AS subject_slug,
                     coalesce(m.document_type, 'document') AS doc_category,
                     COUNT(*) AS file_count
-                FROM local_mirror.oideachais.roi_corpus_manifest m
+                FROM local_mirror.cianfhoghlaim.roi_corpus_manifest m
                 GROUP BY coalesce(m.subject, 'general'), coalesce(m.document_type, 'document')
                 ORDER BY file_count DESC;
                 """
             )
-        # Create PostgreSQL GIN full-text search index on oideachais.document_chunks
+        # Create PostgreSQL GIN full-text search index on cianfhoghlaim.document_chunks
         pg_con.execute(
-            "CALL postgres_execute('lh_pg', 'CREATE INDEX IF NOT EXISTS idx_oideachais_chunks_fts ON oideachais.document_chunks USING GIN (to_tsvector(''english'', coalesce(title, '''') || '' '' || coalesce(content, '''')));');"
+            "CALL postgres_execute('lh_pg', 'CREATE INDEX IF NOT EXISTS idx_cianfhoghlaim_chunks_fts ON cianfhoghlaim.document_chunks USING GIN (to_tsvector(''english'', coalesce(title, '''') || '' '' || coalesce(content, '''')));');"
         )
         pg_con.close()
         pg_synced = True
     except Exception as exc:
         print(f"[WARN] Postgres sync note: {exc}", file=sys.stderr)
 
-    # Sync Parquet artifacts into Garage S3 (`s3://oideachais/ni_roi_secondary/`)
+    # Sync Parquet artifacts into Garage S3 (`s3://cianfhoghlaim/ni_roi_secondary/`)
     s3_synced = False
     try:
         import duckdb as ddb
@@ -500,7 +500,7 @@ def _persist_to_duckdb_and_postgres(
                 "document_chunks",
             ):
                 s3_con.execute(
-                    f"COPY oideachais.{tbl} TO 's3://oideachais/ni_roi_secondary/{tbl}.parquet' (FORMAT PARQUET, OVERWRITE_OR_IGNORE true);"
+                    f"COPY cianfhoghlaim.{tbl} TO 's3://cianfhoghlaim/ni_roi_secondary/{tbl}.parquet' (FORMAT PARQUET, OVERWRITE_OR_IGNORE true);"
                 )
             s3_con.close()
             s3_synced = True
@@ -566,7 +566,7 @@ def _persist_to_duckdb_and_postgres(
                         f"[strength={eq['equivalence_strength']}]: {eq['notes']}"
                     ),
                     "source_description": "ni_roi_cross_qualification_map",
-                    "group_id": "oideachais_ni_roi",
+                    "group_id": "cianfhoghlaim_ni_roi",
                 }
             ).encode("utf-8")
             req = urllib.request.Request(

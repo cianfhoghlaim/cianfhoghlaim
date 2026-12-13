@@ -86,7 +86,7 @@ def _update_env(env_dropdown, mo):
     if selected_env == "local":
         env_info = """
         **Local Development Configuration:**
-        - Data: Garage S3 at `s3://ducklake/oideachais/`
+        - Data: Garage S3 at `s3://ducklake/cianfhoghlaim/`
         - Metadata: PostgreSQL at `localhost:5432`
         - Requires: `docker compose up -d` in `bonneagar/storage/lakehouse/`
         """

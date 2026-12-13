@@ -198,6 +198,52 @@ client<llm> UnslothGemma4Vision {
   retry_policy Tier3
 }
 
+client<llm> OfflineLocalTextDirect {
+  provider "openai-generic"
+  options {
+    base_url "http://localhost:8888/v1"
+    api_key  "local-unsloth"
+    model    "unsloth/gemma-4-26B-A4B-it-GGUF"
+    temperature 0.1
+  }
+  retry_policy Tier3
+}
+
+client<llm> OfflineLocalVisionDirect {
+  provider "openai-generic"
+  options {
+    base_url "http://localhost:8888/v1"
+    api_key  "local-unsloth"
+    model    "unsloth/gemma-4-E4B-it-GGUF"
+    temperature 0.1
+  }
+  retry_policy Tier3
+}
+
+client<llm> OfflineLocalText {
+  provider fallback
+  options {
+    strategy [
+      UnslothGemma4
+      UnslothGemma4Light
+      OfflineLocalTextDirect
+      OfflineLocalVisionDirect
+    ]
+  }
+}
+
+client<llm> OfflineLocalVision {
+  provider fallback
+  options {
+    strategy [
+      UnslothGemma4Vision
+      UnslothGemma4Light
+      OfflineLocalVisionDirect
+      OfflineLocalTextDirect
+    ]
+  }
+}
+
 // ----------------------------------------------------------------------------
 // OCR / VLM — Local Gemma 4 26B-A4B Vision (LiteLLM + Unsloth Studio fallback)
 // ----------------------------------------------------------------------------
@@ -342,7 +388,9 @@ client<llm> BIEPV3Vision {
     strategy [
       GoogleAIUltraNeon
       VertexGemini35Flash
-      LlamaSwapGemma4Vision
+      UnslothGemma4Vision
+      UnslothGemma4Light
+      OfflineLocalVisionDirect
     ]
   }
 }
@@ -353,7 +401,9 @@ client<llm> MediaIntelPrimary {
     strategy [
       GoogleAIUltraNeon
       VertexGemini35Flash
-      UnslothGemma4
+      UnslothGemma4Vision
+      UnslothGemma4Light
+      OfflineLocalVisionDirect
     ]
   }
 }

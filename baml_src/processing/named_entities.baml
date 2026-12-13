@@ -9,7 +9,7 @@
 // To re-activate:
 // 1. Implement the consumer (e.g.
 //    meaisinfhoghlaim/agents/celtic_ner.py OR wire into
-//    oideachais/dagster_defs/assets/duchas_assets.py)
+//    cianfhoghlaim/dagster_defs/assets/duchas_assets.py)
 // 2. Move this file back to baml_src/ (git mv)
 // 3. Remove the ARCHIVED header from the top
 // 4. Update STATUS.md to mark the functions as wired

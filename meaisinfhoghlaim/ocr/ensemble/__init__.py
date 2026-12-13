@@ -9,8 +9,8 @@ The 4-path ensemble:
   Path 4 (gemma4):        gemma-4-e4b (Unsloth Studio / llama-swap) page-level image -> JSON
 
 Per-path DuckLake landing:
-  oideachais.education.british_isles.<jurisdiction>.<scope>.<subject>.{baml,unstract,gemma4_vision,gemma4}
-  oideachais.education.british_isles.<jurisdiction>.<scope>.<subject>.voted_canonical
+  cianfhoghlaim.education.british_isles.<jurisdiction>.<scope>.<subject>.{baml,unstract,gemma4_vision,gemma4}
+  cianfhoghlaim.education.british_isles.<jurisdiction>.<scope>.<subject>.voted_canonical
 
 RAGAS vote: `biep_extraction_consensus` ranks the 4 outputs by 3 sub-metrics
 (faithfulness, answer_relevance, context_precision) and returns the highest-scoring

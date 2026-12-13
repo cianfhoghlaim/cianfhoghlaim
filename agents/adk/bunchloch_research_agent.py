@@ -98,7 +98,7 @@ async def vector_search(
         embedding_service = get_embedding_service()
         query_embedding = await embedding_service.embed_text(query)
 
-        conn = duckdb.connect("storage/duckdb/oideachais.duckdb", read_only=True)
+        conn = duckdb.connect("storage/duckdb/cianfhoghlaim.duckdb", read_only=True)
 
         # Build filter clause
         where_clause = ""
@@ -150,7 +150,7 @@ async def code_search(
     import duckdb
 
     try:
-        conn = duckdb.connect("storage/duckdb/oideachais.duckdb", read_only=True)
+        conn = duckdb.connect("storage/duckdb/cianfhoghlaim.duckdb", read_only=True)
 
         where_clause = ""
         if language:
@@ -240,7 +240,7 @@ async def get_topic_context(
     import duckdb
 
     try:
-        conn = duckdb.connect("storage/duckdb/oideachais.duckdb", read_only=True)
+        conn = duckdb.connect("storage/duckdb/cianfhoghlaim.duckdb", read_only=True)
 
         # Get documents mentioning the topic
         results = conn.execute("""

@@ -1,128 +1,68 @@
-"""media_intel_explorer_cross_medium — the cross-medium marimo
-notebook.
-
-The L4 Asset Generation surface for the media-intel reference
-corpus. The cell-level SQL runs DuckDB over the LanceDB tables
-joined with the BAML-typed records. Answers the question:
-
-> "Which element's visual grammar is most consistent across
-> WoT prose + ATLA animation + Hickman comics?"
-
-Reference: openspec/changes/2026-08-23-tuatha-media-intel-gameplay-capture-research-v1/
-            spec.md § media-intel-corpus Requirement 6
-"""
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["marimo>=0.13.0", "pandas>=2.2.0", "altair>=5.0.0"]
+# ///
+"""media_intel_explorer_cross_medium — Live Cross-Medium Power Kinematics & Palette Consistency Explorer."""
 import marimo
 
-__generated_with = "0.10.0"
-app = marimo.App(width="medium")
+__generated_with = "0.14.10"
+app = marimo.App(width="wide", app_title="Media-Intel Explorer — Cross-Medium")
 
 
 @app.cell
-def __():
+def _setup():
+    import altair as alt
     import marimo as mo
-    return (mo,)
+    import pandas as pd
+
+    from notebooks._shared.subject_notebook_engine import load_anam_media_descriptors
+    from notebooks.tuatha_anam.helpers import delta_e
+
+    rows = load_anam_media_descriptors()
+    return alt, delta_e, mo, pd, rows
 
 
 @app.cell
-def __(mo):
-    mo.md(
-        r"""
-        # Media-Intel Explorer — Cross-Medium
-
-        The multihop search that surfaces the *consistent
-        visual grammar* across the 5 source classes. The
-        canonical question the App answers:
-
-        > "Which element's visual grammar is most consistent
-        > across WoT prose + ATLA animation + Hickman comics?"
-
-        The 5 elements are:
-
-        - **earth** — Éire (the future Celtic-MMO Earth sub-nation;
-          Aran Islands as the capital seat; the historical
-          geography of the Irish-speaking gaeltachtaí)
-        - **air** — Alba (the future Celtic-MMO Air sub-nation;
-          Isle of Skye as the capital seat; the SQA CfE
-          geography)
-        - **water** — Mann (the future Celtic-MMO Water sub-
-          nation; the Isle of Man as the seat)
-        - **fire** — Cymru (the future Celtic-MMO Fire sub-
-          nation; Wales + England combined; Dyfed as the
-          historical capital seat; the Déisí / Uí Liatháin
-          migration)
-        - **spirit** — anam (the gender-agnostic saidar/saidin
-          analogue; the Wheel of Time's One Power)
-
-        ## Cross-medium similarity matrix
-
-        For each of the 5 elements, the per-medium similarity
-        (cosine over the 7-axis descriptor space):
-
-        | Element | Comic | Prose | Animation | Game | Official |
-        |:--|:--|:--|:--|:--|:--|
-        | earth | ? | ? | ? | ? | ? |
-        | air | ? | ? | ? | ? | ? |
-        | water | ? | ? | ? | ? | ? |
-        | fire | ? | ? | ? | ? | ? |
-        | spirit | ? | ? | ? | ? | ? |
-        """
+def _view(alt, delta_e, mo, pd, rows):
+    matrix = []
+    for r in rows:
+        src_hex = str(r.get("source_color_hex") or "#D93829")
+        anam_hex = str(r.get("anam_color_hex") or "#18C4B8")
+        matrix.append(
+            {
+                "franchise": r.get("franchise"),
+                "celtic_deity": r.get("celtic_deity"),
+                "formation_state": r.get("formation_state"),
+                "anam_motion": r.get("anam_motion"),
+                "chromatic_delta_e": round(delta_e(src_hex, anam_hex), 2),
+                "copyright_basis": r.get("irish_copyright_basis"),
+                "shippable": bool(r.get("shippable", False)),
+            }
+        )
+    df = pd.DataFrame(matrix)
+    chart = (
+        alt.Chart(df)
+        .mark_bar()
+        .encode(
+            x=alt.X("franchise:N", title="Reference Media Class"),
+            y=alt.Y("chromatic_delta_e:Q", title="CIE76 Delta-E Shift to ANAM Palette"),
+            color=alt.Color("celtic_deity:N"),
+            tooltip=["franchise", "celtic_deity", "formation_state", "chromatic_delta_e", "copyright_basis"],
+        )
+        .properties(title="Cross-Medium Chromatic Translation Distance to Tuatha ANAM Turquoise", width=620, height=260)
     )
-    return (mo,)
-
-
-@app.cell
-def __(mo):
-    mo.md(
-        r"""
-        ## Per-element consistency score
-
-        For each of the 5 elements, the consistency score (the
-        variance of the per-medium similarity scores). The
-        element with the LOWEST variance is the most
-        *consistently* described across the 5 media classes.
-
-        | Element | Mean similarity | Variance | Most consistent class |
-        |:--|:--|:--|:--|
-        | earth | ? | ? | ? |
-        | air | ? | ? | ? |
-        | water | ? | ? | ? |
-        | fire | ? | ? | ? |
-        | spirit | ? | ? | ? |
-        """
+    mo.vstack(
+        [
+            mo.md(
+                "# Media-Intel Explorer — Cross-Medium Kinematics & Chromatic Translation  \n"
+                "Compares non-expressive particle motion and CIE-Lab colour distance across **DC *Absolute Superman* (`Sol`)**, "
+                "**Marvel *Jonathan Hickman Saga***, ***Avatar: The Last Airbender* (`Aang`)**, and ***Hades*** (`shippable=False`)."
+            ),
+            mo.ui.altair_chart(chart),
+            mo.ui.table(df, page_size=10),
+        ]
     )
-    return (mo,)
-
-
-@app.cell
-def __(mo):
-    mo.md(
-        r"""
-        ## The 4 Celtic-Elemental MMO sub-nations (deferred)
-
-        Per the `celtic-elemental-mmo-canon` spec, the 4 sub-
-        nations (Éire + Alba + Mann + Cymru) + the spirit
-        currency (anam) are the future design layer. This
-        change does NOT design the Celtic MMO. It only gathers
-        the reference corpus.
-
-        The cross-medium consistency score above is the
-        empirical input the future design change will use to
-        decide which element binding is most natural.
-
-        ## The 3 hard-deferred decisions
-
-        Per the `celtic-elemental-mmo-canon` design.md § 6 the
-        following are deferred to after the corpus is
-        populated:
-
-        - The 4+1 element world canon
-        - The Cymru-Wales+England sub-nation binding
-        - The 2D particle renderer choice
-        - The iOS delivery vehicle decision
-        - The boons + anam economy + anamcara mechanics
-        """
-    )
-    return (mo,)
+    return chart, df
 
 
 if __name__ == "__main__":

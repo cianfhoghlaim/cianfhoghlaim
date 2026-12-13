@@ -20,7 +20,7 @@ from dlt_sources._shared.gemini_deep_research import gemini_deep_research_source
 pipeline = dlt.pipeline(
     pipeline_name="gemini_deep_research_pipeline",
     destination="duckdb",
-    dataset_name="oideachais_gemini_deep_research",
+    dataset_name="cianfhoghlaim_gemini_deep_research",
 )
 
 load_info = pipeline.run(

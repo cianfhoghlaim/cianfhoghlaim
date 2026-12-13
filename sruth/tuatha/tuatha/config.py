@@ -4,7 +4,7 @@ Per the centralized-registry contract:
 - LiteLLM model strings route through MODEL_REGISTRY.resolve
 - Langfuse trace naming follows the agent.<subject>.<verb>
   pattern
-- Cognee dataset naming follows the oideachais_<jurisdiction>_<subject>
+- Cognee dataset naming follows the cianfhoghlaim_<jurisdiction>_<subject>
   pattern
 - Letta agent IDs follow the cianfhoghlaim-<subject>-agent pattern
 - BAML client naming follows the MediaDesc + <Subject> patterns
@@ -116,7 +116,7 @@ class CogneeConfig:
     """The canonical Cognee dataset configuration.
 
     All agents in the new tuatha/ project emit to the
-    `oideachais_<jurisdiction>_<subject>` Cognee dataset pattern.
+    `cianfhoghlaim_<jurisdiction>_<subject>` Cognee dataset pattern.
     """
 
     base_url: str = field(
@@ -127,7 +127,7 @@ class CogneeConfig:
     api_key: str = field(
         default_factory=lambda: os.environ.get("COGNEE_API_KEY", "")
     )
-    dataset_pattern: str = "oideachais_{jurisdiction}_{subject}"
+    dataset_pattern: str = "cianfhoghlaim_{jurisdiction}_{subject}"
 
     def dataset_name(self, jurisdiction: str, subject: str) -> str:
         """Build the canonical Cognee dataset name."""

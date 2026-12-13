@@ -260,7 +260,7 @@ integrator = Agent(
     instructions=[
         "Identify when domain-specific expertise is needed.",
         "Call appropriate agents in other streams via A2A:",
-        "  - Education topics → oideachais/curriculum",
+        "  - Education topics → cianfhoghlaim/curriculum",
         "  - DeFi/crypto topics → crypteolas/protocol-team",
         "  - Web automation needs → browser/orchestrator",
         "Integrate cross-stream responses into research.",
@@ -389,9 +389,9 @@ async def deep_research(request: dict):
 
         for s in include_streams:
             try:
-                if s == "oideachais":
+                if s == "cianfhoghlaim":
                     response = await client.send_message("curriculum", query)
-                    cross_stream_data["oideachais"] = response.content
+                    cross_stream_data["cianfhoghlaim"] = response.content
                 elif s == "crypteolas":
                     response = await client.send_message("protocol_research", query)
                     cross_stream_data["crypteolas"] = response.content

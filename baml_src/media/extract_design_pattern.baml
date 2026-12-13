@@ -22,18 +22,24 @@ class RetroGameplayPattern {
 }
 
 function ExtractDesignPattern(
-  screenshot_b64: string,
+  image: image?,
+  screenshot_b64: string?,
   session_log: string?,
   game_id: string,
   scene_id: string,
   game_genre: string
 ) -> RetroGameplayPattern {
-  client Primary
+  client MediaIntelPrimary
   prompt #"
-    You are extracting the design pattern from a single retro-game
-    screenshot for the Cianfhoghlaim British Isles MMO designers.
+    You are extracting a description-only design pattern from a retro/modern game
+    screenshot for the Cianfhoghlaim British Isles MMO designers under
+    Republic of Ireland CRRA 2000 & S.I. No. 567/2021 TDM rules.
+    Game: {{ game_id }} ({{ game_genre }}), Scene: {{ scene_id }}.
+    {% if image %}{{ image }}{% endif %}
+    {% if session_log %}Session log: {{ session_log }}{% endif %}
 
     Produce a RetroGameplayPattern record with the full schema.
+    {{ ctx.output_format }}
   "#
 }
 

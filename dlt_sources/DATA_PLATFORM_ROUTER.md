@@ -215,7 +215,7 @@ mise run cocoindex:conformance    # R1-R4 conformance audit
 mise run sync:all                  # run all sync layers (paths + ccc + cognee + skills + mcp + drift-docs + dagster)
 
 # Orchestration
-mise run dagster:oideachais        # launch the lakehouse Dagster UI
+mise run dagster:cianfhoghlaim        # launch the lakehouse Dagster UI
 
 # Notebook
 mise run notebook:control-panel    # open the 5-tab marimo control panel
@@ -304,7 +304,7 @@ from dlt_sources.destinations import named_destinations
 con = named_destinations("ducklake_cianfhoghlaim")
 
 # Per-quadrant Postgres metadata schemas
-con = named_destinations("ducklake_oideachais_quadrant")
+con = named_destinations("ducklake_cianfhoghlaim_quadrant")
 con = named_destinations("ducklake_tuatha_quadrant")
 con = named_destinations("ducklake_croilar_quadrant")
 con = named_destinations("ducklake_agents_quadrant")

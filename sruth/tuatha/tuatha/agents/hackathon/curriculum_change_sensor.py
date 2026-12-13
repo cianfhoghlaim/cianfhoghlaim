@@ -10,7 +10,7 @@ Per the BIEP v3 5-phase re-run (canonical order):
   1. ``baml_re_extract`` — re-run ``Generate<Subject>QuestPack``
   2. ``cocoindex_v1_re_embed`` — re-run the per_subject CocoIndex App
   3. ``cognee_cognify`` — cognify the new syllabus into the
-     ``oideachais_<subject>`` Cognee dataset
+     ``cianfhoghlaim_<subject>`` Cognee dataset
   4. ``graphiti_temporal_memory`` — write the new event into the
      Graphiti temporal knowledge graph
   5. ``lancedb_re_index`` — re-index the ``per_subject_lance`` table
@@ -178,7 +178,7 @@ _wire = build_wire(
     display_name="Curriculum Change Sensor",
     baml_prefix="CurrChgSens",
     langfuse_trace_name="agent.curriculum_change_sensor.<verb>",
-    cognee_dataset="oideachais_curriculum_change_sensor",
+    cognee_dataset="cianfhoghlaim_curriculum_change_sensor",
     letta_agent_id="cianfhoghlaim-curriculum-change-sensor-agent",
 )
 

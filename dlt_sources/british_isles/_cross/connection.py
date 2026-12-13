@@ -53,6 +53,27 @@ def _setup_s3_secret(conn: Any) -> None:
         pass
 
 
+def _enrich_ducklake_postgres_uri(uri: str) -> str:
+    """Inject POSTGRES_USER / POSTGRES_PASSWORD into key-value ducklake:postgres: URIs if absent."""
+    if not uri.startswith("ducklake:postgres:") or uri.startswith("ducklake:postgres://"):
+        return uri
+    parts = [uri]
+    if "user=" not in uri:
+        pg_user = os.getenv("DUCKLAKE_POSTGRES_USER") or os.getenv("POSTGRES_USER") or "lakekeeper"
+        parts.append(f"user={pg_user}")
+    if "password=" not in uri:
+        dl_pass = os.getenv("DUCKLAKE_POSTGRES_PASSWORD")
+        raw_pg_pass = os.getenv("POSTGRES_PASSWORD")
+        pg_pass = (
+            dl_pass
+            if (dl_pass and not (dl_pass == "devpassword" and raw_pg_pass))
+            else (raw_pg_pass or dl_pass or "")
+        )
+        if pg_pass:
+            parts.append(f"password={pg_pass}")
+    return " ".join(parts)
+
+
 def connect_ducklake(
     uri: str,
     *,
@@ -73,8 +94,9 @@ def connect_ducklake(
     """
     import duckdb  # type: ignore[import-not-found]
 
-    conn = duckdb.connect(uri, read_only=read_only)
-    if uri.startswith("ducklake:"):
+    resolved_uri = _enrich_ducklake_postgres_uri(uri)
+    conn = duckdb.connect(resolved_uri, read_only=read_only)
+    if resolved_uri.startswith("ducklake:"):
         _setup_s3_secret(conn)
     if use_catalog:
         try:

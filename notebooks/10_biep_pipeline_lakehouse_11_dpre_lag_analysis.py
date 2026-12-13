@@ -3,7 +3,7 @@ from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonic
 
 Pattern A1 (multi-stage data pipeline, from `spaces/README.md` §1.1)
 extended. Reads from the dbt `ocr_confidence_by_model` model in
-`oideachais/dbt_project/` (built by `dbt build`). Falls back to a
+`cianfhoghlaim/dbt_project/` (built by `dbt build`). Falls back to a
 deterministic synthetic dataset when the model is not available.
 
 Computes: per-OCR-model materialization lag (seconds) over a rolling
@@ -11,7 +11,7 @@ window, plus a correlation heatmap of BAML extraction confidence
 vs OCR word error rate (WER).
 
 See also:
-- `oideachais/dbt_project/models/ocr_confidence_by_model.sql` (the source model)
+- `cianfhoghlaim/dbt_project/models/ocr_confidence_by_model.sql` (the source model)
 - `openspec/changes/celtic-data-engineering-patterns/specs/celtic-data-engineering-pipeline/spec.md`
 """
 
@@ -55,7 +55,7 @@ def _intro(mo):
         across the 10 OCR models registered in `meaisinfhoghlaim/ocr/`.
         Plus a correlation heatmap of BAML extraction confidence vs
         OCR word error rate (WER). Data source: the dbt
-        `ocr_confidence_by_model` model in `oideachais/dbt_project/`.
+        `ocr_confidence_by_model` model in `cianfhoghlaim/dbt_project/`.
         """
     )
     return
@@ -80,7 +80,7 @@ def _lag_query(con, pd, window_days):
     """Per-OCR-model materialization lag (s) over a rolling window.
 
     Real query: aggregates the `cianfhoghlaim.ocr_materialization_lags`
-    heartbeat table written by the existing `oideachais/dagster_defs/`
+    heartbeat table written by the existing `cianfhoghlaim/dagster_defs/`
     assets.
 
     Synthetic fallback: deterministic DataFrame with 10 OCR models ×
@@ -158,7 +158,7 @@ def _corr_query(con, pd):
                 document_id,
                 baml_confidence,
                 ocr_wer
-            FROM oideachais_dbt.ocr_confidence_by_model
+            FROM cianfhoghlaim_dbt.ocr_confidence_by_model
             """
         ).execute()
     except Exception:
@@ -215,7 +215,7 @@ def _synthetic_warning(mo, lag_is_synthetic, corr_is_synthetic):
             _which.append("BAML-confidence-vs-WER")
         mo.md(
             f"> ⚠️ **Synthetic data**: the real `cianfhoghlaim."
-            f"ocr_materialization_lags` / `oideachais_dbt."
+            f"ocr_materialization_lags` / `cianfhoghlaim_dbt."
             f"ocr_confidence_by_model` table(s) were unreachable, so the "
             f"{' and '.join(_which)} chart(s) above are rendering "
             f"deterministic synthetic data, not real pipeline metrics."

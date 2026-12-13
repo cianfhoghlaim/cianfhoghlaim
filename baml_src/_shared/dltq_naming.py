@@ -5,7 +5,7 @@ saga, Umbrella 2 — BAML repair + schema-naming convergence).
 Per the Stage 8 fresh-slate handoff Gap 1 (see
 openspec/plans/2026-10-26-stage-8-fresh-slate-spec-handoff-v1.md),
 3 conflicting naming conventions co-exist today:
-  - cognee_dataset field: `oideachais_<agent>` (per agents/agent_registry.py:AGENT_REGISTRY, 13 entries)
+  - cognee_dataset field: `cianfhoghlaim_<agent>` (per agents/agent_registry.py:AGENT_REGISTRY, 13 entries)
   - LanceDB table names: `media.image_gen_chunks_<lang>` (per cocoindex_flows/media/{gaeilge,cymraeg,...}/asset_index.py, 6 entries)
   - DuckLake namespace: `cianfhoghlaim` (per dlt_sources/destinations/_common.py:DUCKLAKE_NAMESPACE)
 
@@ -35,7 +35,7 @@ import re
 # its own naming convention for child tables.
 QUADRANTS: tuple[str, ...] = (
     "media",          # CocoIndex flows (the per-language image-gen + asset indexes)
-    "agents",         # ADK agent cognee_datasets (replaces `oideachais_<agent>`)
+    "agents",         # ADK agent cognee_datasets (replaces `cianfhoghlaim_<agent>`)
     "lc",             # Leaving Certificate (mathematics, chemistry, geography, gaeilge, english, cs)
     "ie",             # Ireland (gov.ie circulars + NCCA policies)
     "bi",             # British Isles (en/wl/sct/ni/iom/jey/ggy)
@@ -105,7 +105,7 @@ def to_dlq_table_name(
 def to_dlq_cognee_dataset(agent: str) -> str:
     """Return the canonical cognee_dataset name for an agent.
 
-    Replaces the legacy `oideachais_<agent>` form. During the 6-month
+    Replaces the legacy `cianfhoghlaim_<agent>` form. During the 6-month
     deprecation grace period, both forms are accepted by the Cognee
     bridge (see dltq_naming_legacy.py).
     """

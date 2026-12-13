@@ -49,6 +49,81 @@ model_list:
       model: openai/unsloth/gemma-4-26B-A4B-it-GGUF
       api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
       api_key: os.environ/UNSLOTH_API_KEY
+    model_info:
+      description: "Local Unsloth Studio Gemma 4 26B-A4B Vision (:8888/v1)"
+      tier: local
+
+  - model_name: local/vision/gemma-4-26B-A4B
+    litellm_params:
+      model: openai/unsloth/gemma-4-26B-A4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
+    model_info:
+      description: "Local Unsloth Studio Gemma 4 26B-A4B Vision (:8888/v1)"
+      tier: local
+
+  - model_name: local/vision/gemma-4-E4B
+    litellm_params:
+      model: openai/unsloth/gemma-4-E4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
+    model_info:
+      description: "Local Unsloth Studio Gemma 4 E4B Vision (:8888/v1)"
+      tier: local
+
+  - model_name: local/image/svg-diagram-bilingual
+    litellm_params:
+      model: openai/cianfhoghlaim/svg-diagram-bilingual
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+    model_info:
+      description: "Bilingual SVG + PNG scientific & syllabus diagram server (:8890/v1)"
+      tier: local
+
+  - model_name: local/image/flux2-dev
+    litellm_params:
+      model: openai/black-forest-labs/FLUX.2-dev
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+    model_info:
+      description: "Flux2-Dev local image server (:8890/v1)"
+      tier: local
+
+  - model_name: local/image/z-image-turbo
+    litellm_params:
+      model: openai/stabilityai/z-image-turbo
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+    model_info:
+      description: "Z-Image-Turbo local image server (:8890/v1)"
+      tier: local
+
+  - model_name: local/image/fibo
+    litellm_params:
+      model: openai/fibonet/fibo
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+    model_info:
+      description: "FIBO educational diagram local image server (:8890/v1)"
+      tier: local
+
+  - model_name: local/image/sdxl
+    litellm_params:
+      model: openai/stabilityai/stable-diffusion-xl-base-1.0
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+    model_info:
+      description: "SDXL local image server (:8890/v1)"
+      tier: local
+
+  - model_name: local/image/diffusiongemma-26b-a4b
+    litellm_params:
+      model: openai/unsloth/diffusiongemma-26B-A4B-it-GGUF
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+    model_info:
+      description: "DiffusionGemma 26B-A4B local image server (:8890/v1)"
+      tier: local
 
 router_settings:
   num_retries: 2

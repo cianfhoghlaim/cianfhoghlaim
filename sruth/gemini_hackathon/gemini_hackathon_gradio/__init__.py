@@ -6,16 +6,16 @@ Lifted from `sruth/spaces/_common/` + the 5 Spaces, and rewritten for the
 Studios (each is a `build_app()` function returning a `gr.Blocks`):
   - an_scrudu                 — LC past-paper heatmap (lifted + rewritten)
   - anam_education            — 7-feature integration studio
-  - oideachais_mission_control — 5-stage mission control
-  - oideachais_pdf_review     — human review of Stage-4 mismatches
+  - cianfhoghlaim_mission_control — 5-stage mission control
+  - cianfhoghlaim_pdf_review     — human review of Stage-4 mismatches
   - editorial_studio          — the big editorial canvas (Cloud Run, W12)
 
 Sub-packages:
   - _common          — the shared library (theme, baml_client, etc.)
   - an_scrudu        — past-paper heatmap studio
   - anam_education    — integration studio
-  - oideachais_mission_control — 5-stage control
-  - oideachais_pdf_review     — human review
+  - cianfhoghlaim_mission_control — 5-stage control
+  - cianfhoghlaim_pdf_review     — human review
   - editorial_studio  — headline canvas (W12)
 
 The top-level `__init__.py` lazily imports the studio app builders so
@@ -30,8 +30,8 @@ __all__ = [
     "build_an_scrudu_app",
     "build_anam_education_app",
     "build_editorial_studio_app",
-    "build_oideachais_mission_control_app",
-    "build_oideachais_pdf_review_app",
+    "build_cianfhoghlaim_mission_control_app",
+    "build_cianfhoghlaim_pdf_review_app",
     "build_workflow_canvas",
 ]
 
@@ -46,12 +46,12 @@ def __getattr__(name: str):
         from gemini_hackathon_gradio.anam_education.app import build_app
 
         return build_app
-    if name == "build_oideachais_mission_control_app":
-        from gemini_hackathon_gradio.oideachais_mission_control.app import build_app
+    if name == "build_cianfhoghlaim_mission_control_app":
+        from gemini_hackathon_gradio.cianfhoghlaim_mission_control.app import build_app
 
         return build_app
-    if name == "build_oideachais_pdf_review_app":
-        from gemini_hackathon_gradio.oideachais_pdf_review.app import build_app
+    if name == "build_cianfhoghlaim_pdf_review_app":
+        from gemini_hackathon_gradio.cianfhoghlaim_pdf_review.app import build_app
 
         return build_app
     if name == "build_editorial_studio_app":

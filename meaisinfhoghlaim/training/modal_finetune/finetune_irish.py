@@ -18,7 +18,7 @@ Usage:
     modal deploy meaisinfhoghlaim/training/modal_finetune/finetune_irish.py
 
     # Dagster orchestration (preferred)
-    dagster asset materialize -m oideachais.dagster_defs --select modal_irish_llm_finetune
+    dagster asset materialize -m cianfhoghlaim.dagster_defs --select modal_irish_llm_finetune
 
 Observability:
     - WandB for training metrics

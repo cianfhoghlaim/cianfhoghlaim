@@ -1,28 +1,29 @@
-"""CocoIndex v1 App: media_power_embedding — cross-media power descriptors.
+"""CocoIndex v1.3 App: media_power_embedding — cross-media power descriptors.
 
-Per the 2026-10-10-media-intel-and-curriculum-hydration-v1 saga change.
+Per the 2026-10-10-media-intel-and-curriculum-hydration-v1 saga change and
+Republic of Ireland CRRA 2000 / S.I. No. 567/2021 Regulation 4 compliance:
 
-This flow:
-1. Receives the `MediaPowerDescriptor` record (from BAML extractions).
-2. Enforces the invariant that `provenance.shippable` MUST be `False`.
-3. Embeds the design pattern via the shared BAAI/bge-m3 embedder.
-4. Mounts the `media.media_power_descriptors` LanceDB table, keyed by
-   `(media_class, key)`.
-
-Conforms to R1-R4 rules for CocoIndex Apps.
+1. Receives `MediaPowerDescriptor` records (from BAML extractions or DLT sources).
+2. Strictly enforces `provenance.shippable is False` and zero `thumb_blob` fields.
+3. Embeds the functional design pattern via the shared embedder ContextKey.
+4. Upserts into LanceDB `media.media_power_descriptors` by primary key
+   `(media_class, media_key)`.
+5. Degrades gracefully when `cocoindex` is absent (`COCOINDEX_AVAILABLE = False`).
 """
 from __future__ import annotations
 
 import json
 import logging
-from typing import Any
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from typing import Annotated, Any
 
 logger = logging.getLogger(__name__)
 
-# Lazy cocoindex + lancedb imports
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
+
     COCOINDEX_AVAILABLE = True
 except ImportError as e:
     logger.warning("cocoindex_v1_not_available: %s", e)
@@ -30,66 +31,181 @@ except ImportError as e:
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
 
-# R1: shared lifespan + canonical ContextKeys
 from .._shared._lifespan import (  # noqa: E402
     EMBEDDER,
     LANCE_DB,
     shared_lifespan,
+    shared_lifespan_ctx,
 )
 
-if COCOINDEX_AVAILABLE:
-    # R3: module-scope app definition
-    app = coco.App(
-        coco.AppConfig(
-            name="media_power_embedding",
-            lifespan=shared_lifespan,
+LANCEDB_TABLE = "media.media_power_descriptors"
+PRIMARY_KEY_COLUMNS: tuple[str, str] = ("media_class", "media_key")
+
+
+@dataclass(frozen=True)
+class MediaPowerDescriptorRow:
+    """Typed row upserted by primary key `(media_class, media_key)`."""
+
+    media_class: str
+    media_key: str
+    descriptor_json: str
+    irish_copyright_basis: str
+    shippable: bool
+    embedding: Annotated[Any, EMBEDDER]
+
+
+def validate_power_descriptor_non_shippable(
+    descriptor_dict: dict[str, Any],
+    media_key: str = "",
+) -> dict[str, Any]:
+    """Enforce CRRA 2000 / S.I. 567/2021 `shippable is False` & zero pixel fields."""
+    if "thumb_blob" in descriptor_dict:
+        raise ValueError(
+            f"media_intel_pixel_violation: descriptor {media_key!r} contains forbidden 'thumb_blob'"
         )
-    )
+    prov = descriptor_dict.get("provenance")
+    if not isinstance(prov, dict) or prov.get("shippable") is not False:
+        raise ValueError(
+            f"media_intel_shippable_violation: descriptor {media_key!r} must have "
+            f"provenance.shippable === False (got {prov!r})"
+        )
+    if prov.get("shippable_art_path") is not None:
+        raise ValueError(
+            f"media_intel_art_path_violation: descriptor {media_key!r} must have "
+            "provenance.shippable_art_path === None"
+        )
+    return prov
 
-    # R4: at least one @coco.fn decorator
-    @coco.fn(app=app)
-    async def embed_power_descriptor(
-        descriptor_dict: dict[str, Any],
-        media_class: str,
-        media_key: str
-    ) -> None:
-        """Embeds a MediaPowerDescriptor into LanceDB."""
 
-        # Enforce provenance shippable = False (Invariant guard)
-        prov = descriptor_dict.get("provenance", {})
-        if prov.get("shippable") is not False:
-            logger.warning(
-                "media_intel_shippable_violation: Dropping descriptor for %s. "
-                "Shippable must be exactly False.", media_key
-            )
-            return
-
-        # Prepare text representation for the embedder
-        text_to_embed = json.dumps({
+def build_power_embedding_text(descriptor_dict: dict[str, Any]) -> str:
+    """Serialize the non-expressive design-pattern axes for vector embedding."""
+    return json.dumps(
+        {
             "power_event": descriptor_dict.get("power_event"),
             "visual_grammar": descriptor_dict.get("visual_grammar"),
             "palette": descriptor_dict.get("palette"),
-            "comparative_lens": descriptor_dict.get("comparative_lens")
-        }, sort_keys=True)
+            "progression_stage": descriptor_dict.get("progression_stage"),
+            "hickman_data_page": descriptor_dict.get("hickman_data_page"),
+            "comparative_lens": descriptor_dict.get("comparative_lens"),
+        },
+        sort_keys=True,
+    )
 
-        # Retrieve ContextKeys
-        embedder = coco.use(EMBEDDER)
-        db = coco.use(LANCE_DB)
 
-        # Embed the text
-        embedding = await embedder.embed(text_to_embed)
+async def embed_power_descriptor(
+    descriptor_dict: dict[str, Any],
+    media_class: str,
+    media_key: str,
+    *,
+    db_conn: Any | None = None,
+    embedder_instance: Any | None = None,
+) -> MediaPowerDescriptorRow:
+    """Validate `shippable is False`, embed, and upsert by `(media_class, media_key)`."""
+    prov = validate_power_descriptor_non_shippable(descriptor_dict, media_key=media_key)
+    text_to_embed = build_power_embedding_text(descriptor_dict)
 
-        # Insert into LanceDB
-        table = await db.open_table("media.media_power_descriptors", create_if_not_exists=True)
+    resolved_embedder = embedder_instance
+    if resolved_embedder is None and COCOINDEX_AVAILABLE and coco is not None:
+        resolved_embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
 
-        # We use an append mode; in a full deployment, this might use merge_insert
-        # based on (media_class, media_key) keys.
-        await table.add([{
-            "media_class": media_class,
-            "media_key": media_key,
-            "descriptor_json": json.dumps(descriptor_dict),
-            "embedding": embedding
-        }], mode="append")
+    if resolved_embedder is not None:
+        embedding = await resolved_embedder.embed(text_to_embed)
+    else:
+        embedding = []
 
-else:
-    app = None  # type: ignore[assignment]
+    row = MediaPowerDescriptorRow(
+        media_class=media_class,
+        media_key=media_key,
+        descriptor_json=json.dumps(descriptor_dict, sort_keys=True),
+        irish_copyright_basis=str(
+            prov.get("irish_copyright_basis", "SI_567_2021_Reg4_TDM_NonExpressive")
+        ),
+        shippable=False,
+        embedding=embedding,
+    )
+
+    resolved_db = db_conn
+    if resolved_db is None and COCOINDEX_AVAILABLE and coco is not None:
+        resolved_db = coco.use_context(LANCE_DB)  # type: ignore[arg-type]
+
+    if resolved_db is not None:
+        table = await resolved_db.open_table(LANCEDB_TABLE, create_if_not_exists=True)
+        payload = {
+            "media_class": row.media_class,
+            "media_key": row.media_key,
+            "descriptor_json": row.descriptor_json,
+            "irish_copyright_basis": row.irish_copyright_basis,
+            "shippable": False,
+            "embedding": row.embedding,
+        }
+        if hasattr(table, "merge_insert"):
+            await (
+                table.merge_insert(list(PRIMARY_KEY_COLUMNS))
+                .when_matched_update_all()
+                .when_not_matched_insert_all()
+                .execute([payload])
+            )
+        else:
+            await table.add([payload], mode="overwrite")
+
+    return row
+
+
+def _make_app() -> Any:
+    if not COCOINDEX_AVAILABLE or coco is None or lancedb is None:
+        return None
+
+    @coco.fn(memo=True)
+    async def process_power_descriptor_row(
+        descriptor_dict: dict[str, Any],
+        media_class: str,
+        media_key: str,
+        target_table: Any,
+    ) -> None:
+        prov = validate_power_descriptor_non_shippable(descriptor_dict, media_key=media_key)
+        text_to_embed = build_power_embedding_text(descriptor_dict)
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        vec = await embedder.embed(text_to_embed)
+        row = MediaPowerDescriptorRow(
+            media_class=media_class,
+            media_key=media_key,
+            descriptor_json=json.dumps(descriptor_dict, sort_keys=True),
+            irish_copyright_basis=str(
+                prov.get("irish_copyright_basis", "SI_567_2021_Reg4_TDM_NonExpressive")
+            ),
+            shippable=False,
+            embedding=vec,
+        )
+        await target_table.declare_row(row=row)
+
+    @coco.fn
+    async def media_power_app_main() -> None:
+        target_table = await lancedb.mount_table_target(
+            LANCE_DB,  # type: ignore[arg-type]
+            table_name=LANCEDB_TABLE,
+            table_schema=await lancedb.TableSchema.from_class(
+                MediaPowerDescriptorRow,
+                primary_key=list(PRIMARY_KEY_COLUMNS),
+            ),
+        )
+        target_table.declare_vector_index(column="embedding")
+
+    return coco.App(
+        coco.AppConfig(name="media_power_embedding"),
+        media_power_app_main,
+    )
+
+
+app = _make_app()
+
+__all__ = [
+    "COCOINDEX_AVAILABLE",
+    "LANCEDB_TABLE",
+    "MediaPowerDescriptorRow",
+    "PRIMARY_KEY_COLUMNS",
+    "app",
+    "build_power_embedding_text",
+    "embed_power_descriptor",
+    "shared_lifespan",
+    "validate_power_descriptor_non_shippable",
+]

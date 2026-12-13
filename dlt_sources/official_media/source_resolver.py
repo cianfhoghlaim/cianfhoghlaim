@@ -1,4 +1,4 @@
-"""oideachais.cianfhoghlaim.dlt.official_media.source_resolver — 4-lookup parallel resolver.
+"""cianfhoghlaim.dlt.official_media.source_resolver — 4-lookup parallel resolver.
 
 For each surviving official-media profile, resolve the canonical
 official source through 4 parallel lookups (off the main thread):

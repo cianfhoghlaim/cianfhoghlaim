@@ -18,7 +18,7 @@ _wire = build_wire(
     display_name="Academic History",
     baml_prefix="AcadHist",
     langfuse_trace_name="agent.academic_history.<verb>",
-    cognee_dataset="oideachais_academic_history",
+    cognee_dataset="cianfhoghlaim_academic_history",
     letta_agent_id="cianfhoghlaim-academic-history-agent",
 )
 

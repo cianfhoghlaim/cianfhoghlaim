@@ -557,7 +557,7 @@ def _parse_stacks_report(report: Path) -> dict:
         "stack_count": 0,
         "gold_standard_clean_count": 0,
         "gold_standard_violator_count": 0,
-        "legacy_oideachais_ref_count": 0,
+        "legacy_cianfhoghlaim_ref_count": 0,
     }
     if not report.is_file():
         return metrics
@@ -571,9 +571,9 @@ def _parse_stacks_report(report: Path) -> dict:
     m = re.search(r"GOLD_STANDARD violators:\s+(\d+)", text)
     if m:
         metrics["gold_standard_violator_count"] = int(m.group(1))
-    m = re.search(r"Legacy oideachais/ refs:\s+(\d+)", text)
+    m = re.search(r"Legacy cianfhoghlaim/ refs:\s+(\d+)", text)
     if m:
-        metrics["legacy_oideachais_ref_count"] = int(m.group(1))
+        metrics["legacy_cianfhoghlaim_ref_count"] = int(m.group(1))
     return metrics
 
 
@@ -582,7 +582,7 @@ def _parse_stacks_report(report: Path) -> dict:
     description=(
         "Reads the latest stedding/sync-reports/stacks-{date}.md (Layer 8) "
         "and emits Dagster metadata (stack_count, gold_standard_clean_count, "
-        "gold_standard_violator_count, legacy_oideachais_ref_count). Per the "
+        "gold_standard_violator_count, legacy_cianfhoghlaim_ref_count). Per the "
         "2026-08-15-stacks-sync-loop-v1 change. Fires on every stack file "
         "change via the stacks_assets_sensor + a 0 */4 * * * cron."
     ),
@@ -608,8 +608,8 @@ def stacks_sync_health(context) -> dict:
             "gold_standard_violator_count": MetadataValue.int(
                 metrics["gold_standard_violator_count"]
             ),
-            "legacy_oideachais_ref_count": MetadataValue.int(
-                metrics["legacy_oideachais_ref_count"]
+            "legacy_cianfhoghlaim_ref_count": MetadataValue.int(
+                metrics["legacy_cianfhoghlaim_ref_count"]
             ),
             "metrics": MetadataValue.json(metrics),
         }

@@ -10,16 +10,15 @@
 //             design.md § 1.3 (the screenshot + session_log input shape)
 //             spec.md § media-intel-acquisition-plan Requirement 4
 
-class GameGenre {
-  // The high-level genre of the game the descriptor is for.
-  rogue_like string
-  mmorpg string
-  jrpg string
-  monster_tamer string
-  puzzle string
-  language_learning string
-  match_three string
-  other string
+enum GameGenre {
+  RogueLike @alias("rogue_like")
+  Mmorpg @alias("mmorpg")
+  Jrpg @alias("jrpg")
+  MonsterTamer @alias("monster_tamer")
+  Puzzle @alias("puzzle")
+  LanguageLearning @alias("language_learning")
+  MatchThree @alias("match_three")
+  Other @alias("other")
 }
 
 class GameplayPowerEvent {
@@ -73,7 +72,8 @@ class GameplayTransferability {
 class GameplayProvenance {
   rights_holder string       // e.g. "Supergiant Games" (Hades) / "Blizzard Entertainment" (WoW) / "Camelot Software Planning" (Golden Sun) / "Game Freak" + "Nintendo" + "Creatures Inc." (Pokémon)
   licence string
-  derivation_class "description_only" | "derivative" | "fair_use_quote"
+  irish_copyright_basis IrishCopyrightBasis?
+  derivation_class "description_only" | "statutory_tdm_facts" | "crra_s51_short_citation"
   shippable false
   shippable_art_path string?
 }
@@ -164,7 +164,8 @@ function ExtractGameplayDescriptor(
        Games" for Hades, "Blizzard Entertainment" for WoW,
        "Camelot Software Planning" for Golden Sun, "Game
        Freak" + "Nintendo" + "Creatures Inc." for Pokémon),
-       the licence ("fair-use-description"), the derivation
+       the licence ("CRRA-2000-SI-567-2021-TDM-description-only"),
+       irish_copyright_basis SI_567_2021_Reg4_TDM_NonExpressive, the derivation
        class ("description_only"), the shippable field
        (always false), the shippable_art_path (always null).
 
@@ -191,14 +192,23 @@ function ExtractGameplayDescriptor(
 // ExtractGameplayPattern (Plan 3 thin wrapper)
 // Per the 2026-10-03-cocoindex-retro-gameplay-v1 saga change.
 function ExtractGameplayPattern(
-  screenshot_b64: string,
+  image: image?,
+  screenshot_b64: string?,
   session_log: string?,
   game_id: string,
   scene_id: string,
   game_genre: string
 ) -> RetroGameplayPattern {
-  client Primary
+  client MediaIntelPrimary
   prompt #"
-    Same as ExtractDesignPattern, returns RetroGameplayPattern.
+    You are extracting a description-only RetroGameplayPattern under
+    Republic of Ireland S.I. No. 567/2021 TDM rules for game {{ game_id }}
+    ({{ game_genre }}), scene {{ scene_id }}.
+    {% if image %}{{ image }}{% endif %}
+    {% if session_log %}Session log: {{ session_log }}{% endif %}
+
+    Extract power_events_json, visual_grammar_json, palette_json, and
+    concise design_notes for the Tuatha formative MMO. Never reproduce art.
+    {{ ctx.output_format }}
   "#
 }

@@ -66,7 +66,7 @@ services:
   # at this directory is the canonical source of truth — bump both together.
   # See stacks/newt/IMAGE for the version + SHA.
   newt:
-    image: ghcr.io/fosrl/newt@sha256:60c78391e3b5cb8a260490fb26b8b7329ed5448077629da89a564af80d3a9fad    # NEWT_VERSION=1.14.0
+    image: ${NEWT_IMAGE:-fosrl/newt:1.22.2}
     container_name: bunchloch-newt
     restart: unless-stopped
     depends_on:
@@ -85,6 +85,8 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - secrets-store:/run/secrets/locket:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
     networks:
       - pangolin
     labels:
@@ -118,6 +120,8 @@ services:
       - /proc:/proc
       - ${HOME}/.local/komodo-periphery:/etc/komodo
       - secrets-store:/run/secrets/locket:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
     networks:
       - pangolin
     labels:

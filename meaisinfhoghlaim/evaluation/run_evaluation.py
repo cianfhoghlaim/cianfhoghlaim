@@ -6,19 +6,19 @@ Executes baseline and agentic RAG evaluations, tracking results in MLflow.
 
 Usage:
     # Run full evaluation suite
-    uv run python -m oideachais.evaluation.run_evaluation
+    uv run python -m cianfhoghlaim.evaluation.run_evaluation
 
     # Run with specific options
-    uv run python -m oideachais.evaluation.run_evaluation \
+    uv run python -m cianfhoghlaim.evaluation.run_evaluation \
         --dataset-size 100 \
         --include-irish \
         --compare
 
     # Run only baseline
-    uv run python -m oideachais.evaluation.run_evaluation --baseline-only
+    uv run python -m cianfhoghlaim.evaluation.run_evaluation --baseline-only
 
     # Run only agentic
-    uv run python -m oideachais.evaluation.run_evaluation --agentic-only
+    uv run python -m cianfhoghlaim.evaluation.run_evaluation --agentic-only
 
 Expected Results (from taighde/mlflow_ragas.md):
     - Baseline single-query RAG: ~65.2% accuracy
@@ -183,13 +183,13 @@ def main():
         epilog="""
 Examples:
     # Run full evaluation (baseline + agentic + comparison)
-    python -m oideachais.evaluation.run_evaluation
+    python -m cianfhoghlaim.evaluation.run_evaluation
 
     # Quick test with fewer samples
-    python -m oideachais.evaluation.run_evaluation --dataset-size 20
+    python -m cianfhoghlaim.evaluation.run_evaluation --dataset-size 20
 
     # Run only agentic evaluation
-    python -m oideachais.evaluation.run_evaluation --agentic-only
+    python -m cianfhoghlaim.evaluation.run_evaluation --agentic-only
 
 Expected Results:
     Baseline accuracy:  ~65.2%

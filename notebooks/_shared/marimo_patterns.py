@@ -80,7 +80,7 @@ from typing import Any
 # token plan API via `deployment-choice.yaml`.
 LITELLM_BASE_URL = os.environ.get(
     "CIANFHOGHLAIM_LITELLM_BASE_URL",
-    "http://litellm.cianfhoghlaim.ie/v1",
+    os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1"),
 )
 """The canonical LiteLLM OpenAI-compatible base URL.
 
@@ -186,9 +186,9 @@ def setup_biep_registry_header() -> dict[str, Any]:
             ),
         }
     except ImportError:
-        # Fallback for minimal container builds where the registry is unavailable
+        # Fallback for offline local Unsloth Studio Gemma 4
         return {
-            "default_llm": "minimax-m3",  # canonical M3 alias (the legacy hardcoded value)
+            "default_llm": "unsloth/gemma-4-26B-A4B-it-GGUF",
             "registry_summary": {"total": 0, "by_family": {}, "available": 0, "deprecated": 0},
             "dlt_source_count": 0,
             "coco_app_count": 0,
@@ -423,7 +423,7 @@ def llm_chat_with_prompts(
             from meaisinfhoghlaim.models import model_for
             model = model_for("text_llm", "default")
         except ImportError:
-            model = "minimax-m3"  # canonical fallback
+            model = "unsloth/gemma-4-26B-A4B-it-GGUF"
 
     if base_url is None:
         base_url = LITELLM_BASE_URL

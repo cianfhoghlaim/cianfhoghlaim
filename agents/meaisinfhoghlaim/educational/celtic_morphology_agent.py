@@ -56,7 +56,7 @@ class CelticMorphologyAgentWiring:
     """
 
     baml_prefix: str = "Morphology"
-    cognee_dataset: str = "oideachais_celtic_morphology"
+    cognee_dataset: str = "cianfhoghlaim_celtic_morphology"
     langfuse_trace_name: str = "agent.celtic_morphology.<verb>"
     tuatha_de: str = "Cian"
     lore: str = "cruth-ceilteach"

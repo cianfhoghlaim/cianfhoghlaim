@@ -2,7 +2,7 @@
 DuckLake 1.0 SQL helpers.
 
 The 2026-04-13 launch of DuckLake 1.0 introduced 5 production
-features that the oideachais quadrant uses:
+features that the cianfhoghlaim quadrant uses:
 
 1. **Data inlining** — `data_inlining_row_limit=100` is the 1.0
    default; small inserts go to the catalog database instead of

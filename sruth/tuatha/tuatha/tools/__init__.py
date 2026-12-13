@@ -15,7 +15,22 @@ from __future__ import annotations
 # The single canonical helper — `bind_subject_tools(<subject>)`
 # returns the 5 async callables (syllabus / past_paper /
 # marking_scheme / formative_item / response_score).
-from .corpus_tools import bind_subject_tools  # type: ignore
+from .corpus_tools import (  # type: ignore
+    bind_subject_tools,
+    formative_item_generate,
+    marking_scheme_lookup,
+    past_paper_lookup,
+    response_score,
+    syllabus_lookup,
+)
+
+TOOLS = {
+    "syllabus_lookup": syllabus_lookup,
+    "past_paper_lookup": past_paper_lookup,
+    "marking_scheme_lookup": marking_scheme_lookup,
+    "formative_item_generate": formative_item_generate,
+    "response_score": response_score,
+}
 
 # The gaeilge grammardóir reviewer — the 6th tool for the
 # gaeilge subject. Lifted to module level so the gaeilge
@@ -30,6 +45,12 @@ except ImportError:
 
 
 __all__ = [
+    "TOOLS",
     "bind_subject_tools",
+    "formative_item_generate",
+    "marking_scheme_lookup",
+    "past_paper_lookup",
+    "response_score",
     "review_gael_gramadach",
+    "syllabus_lookup",
 ]

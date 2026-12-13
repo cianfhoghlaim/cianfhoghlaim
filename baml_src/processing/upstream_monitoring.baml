@@ -22,7 +22,7 @@
 // Enum types are defined inline here (rather than importing from
 // Python) because BAML enum syntax requires `MOTHERDUCK` etc. to be
 // declared as BAML enum values. The canonical home for the Python
-// enum is `sruth/oideachais/core/types.py` — both must stay in sync
+// enum is `sruth/cianfhoghlaim/core/types.py` — both must stay in sync
 // (see openspec/changes/upstream-package-monitoring/specs/schema-type-standardization/spec.md
 // for the conformance scenarios).
 //

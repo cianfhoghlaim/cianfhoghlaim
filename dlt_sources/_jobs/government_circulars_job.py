@@ -160,7 +160,7 @@ def government_circulars_ingest_job() -> None:
     pipeline = dlt.pipeline(
         pipeline_name="government_circulars_ingest",
         destination="duckdb",
-        dataset_name="oideachais_government_circulars",
+        dataset_name="cianfhoghlaim_government_circulars",
         progress="log",
     )
     load_info = pipeline.run(government_circulars())

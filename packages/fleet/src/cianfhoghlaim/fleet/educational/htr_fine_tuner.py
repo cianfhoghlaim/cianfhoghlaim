@@ -30,7 +30,7 @@ htr_fine_tuner_agent = LlmAgent(
         "You are the HTR-FineTuner agent. When the user wants to fine-tune a model on "
         "Dúchas.ie manuscript transcriptions, invoke htr_finetune_unsloth_local.py with:\n"
         "1. base_model='unsloth/gemma-4-26B-A4B-it' (default) OR 'unsloth/gemma-4-E4B-it'\n"
-        "2. dataset_path='oideachais.cultural_heritage.cbes'\n"
+        "2. dataset_path='cianfhoghlaim.cultural_heritage.cbes'\n"
         "3. lora_r=8 (default fits in M4 Max 48 GB)\n"
         "4. epochs=3 (default)\n"
         "5. backend='m4_max' (default) OR 'modal_h100'\n"
@@ -42,7 +42,7 @@ htr_fine_tuner_agent = LlmAgent(
 
 async def run_htr_finetune(
     base_model: str = "unsloth/gemma-4-26B-A4B-it",
-    dataset_path: str = "oideachais.cultural_heritage.cbes",
+    dataset_path: str = "cianfhoghlaim.cultural_heritage.cbes",
     lora_r: int = 8,
     epochs: int = 3,
     backend: str = "m4_max",

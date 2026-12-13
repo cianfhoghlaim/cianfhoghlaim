@@ -9,17 +9,17 @@ source:
     - ExtractComicDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media
-  licence_summary: fair-use-description
+  licence_summary: CRRA-2000-SI-567-2021-TDM-description-only
+  irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive
   shippable_default: false
-  legal_notes: "Panel images are analysed but never committed. Only the textual descriptor (per the 7-axis MediaDescriptor schema) is stored. Per the media-intel-corpus spec, every descriptor ships with `shippable: false` enforced; the provenance.rights_holder references Marvel Comics."
+  legal_notes: "Under Republic of Ireland CRRA 2000 & S.I. No. 567/2021 Regulation 4, panel images are never stored or committed. Only the non-expressive textual descriptor (7-axis MediaDescriptor + DataPageInfographicGrammar for typographic hierarchy and mutant circuits) is persisted with `shippable: false` enforced; provenance.rights_holder references Marvel Comics."
   acquisition_path:
     - wikipedia_summary_pull
     - marvel_wiki_transcript_pull
-    - wikimedia_commons_panel_image_pull  # only Wikipedia-Commons-licensed panels
   input_sources:
     - "https://en.wikipedia.org/wiki/Fantastic_Four_(comics)"
-    - "https://en.wikipedia.org/wiki/House_of_X"
-    - "https://en.wikipedia.org/wiki/Powers_of_X"
+    - "https://en.wikipedia.org/wiki/Avengers_(Marvel_Comics)"
+    - "https://en.wikipedia.org/wiki/New_Avengers"
+    - "https://en.wikipedia.org/wiki/Infinity_(Marvel_Comics_event)"
     - "https://en.wikipedia.org/wiki/Secret_Wars_(2015_miniseries)"
-    - "https://marvel.fandom.com/wiki/Fantastic_Four_Vol_1_570-611"
-    - "https://marvel.fandom.com/wiki/House_of_X"
+    - "https://en.wikipedia.org/wiki/House_of_X_and_Powers_of_X"

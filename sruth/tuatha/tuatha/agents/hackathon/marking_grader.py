@@ -17,7 +17,7 @@ _wire = build_wire(
     display_name="Marking Grader",
     baml_prefix="MarkGrade",
     langfuse_trace_name="agent.marking_grader.<verb>",
-    cognee_dataset="oideachais_marking_grader",
+    cognee_dataset="cianfhoghlaim_marking_grader",
     letta_agent_id="cianfhoghlaim-marking-grader-agent",
 )
 

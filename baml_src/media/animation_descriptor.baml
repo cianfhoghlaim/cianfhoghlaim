@@ -12,29 +12,26 @@
 //             design.md § 1.3 (the 4+1 element mapping)
 //             spec.md § media-intel-acquisition-plan Requirement 3
 
-class AvatarElement {
-  earth string
-  air string
-  water string
-  fire string
-  spirit string
-  none string
+enum AvatarElement {
+  Earth @alias("earth")
+  Air @alias("air")
+  Water @alias("water")
+  Fire @alias("fire")
+  Spirit @alias("spirit")
+  NoElement @alias("none")
 }
 
-class BendingSubdiscipline {
-  // The sub-discipline of bending the actor is using. "none"
-  // for non-bending; "spirit" for the Avatar State /
-  // energybending.
-  metal string
-  blood string
-  lightning string
-  healing string
-  sand string
-  lavabending string
-  combustion string
-  flight string
-  energy string
-  none string
+enum BendingSubdiscipline {
+  Metal @alias("metal")
+  Blood @alias("blood")
+  Lightning @alias("lightning")
+  Healing @alias("healing")
+  Sand @alias("sand")
+  Lavabending @alias("lavabending")
+  Combustion @alias("combustion")
+  Flight @alias("flight")
+  Energy @alias("energy")
+  NoSubdiscipline @alias("none")
 }
 
 class AnimationPowerEvent {
@@ -89,7 +86,8 @@ class AnimationTransferability {
 class AnimationProvenance {
   rights_holder string       // e.g. "Nickelodeon Animation Studios" (ATLA) or "ViacomCBS" (Korra) or "Paramount Pictures" + "Nickelodeon" (Aang film)
   licence string
-  derivation_class "description_only" | "derivative" | "fair_use_quote"
+  irish_copyright_basis IrishCopyrightBasis?
+  derivation_class "description_only" | "statutory_tdm_facts" | "crra_s51_short_citation"
   shippable false
   shippable_art_path string?
 }
@@ -106,6 +104,7 @@ class AnimationMediaDescriptor {
   palette AnimationPalette
   vfx_vocabulary AnimationVfxVocabulary
   narrative_beat AnimationNarrativeBeat
+  progression_stage CharacterProgressionStage?
   transferability AnimationTransferability
   provenance AnimationProvenance
 }
@@ -171,7 +170,8 @@ function ExtractAnimationDescriptor(
     7. provenance — the rights holder (e.g. "Nickelodeon
        Animation Studios" for ATLA, "ViacomCBS" for Korra,
        "Paramount Pictures" + "Nickelodeon" for the Aang
-       film), the licence ("fair-use-description"), the
+       film), the licence ("CRRA-2000-SI-567-2021-TDM-description-only"),
+       irish_copyright_basis SI_567_2021_Reg4_TDM_NonExpressive, the
        derivation class ("description_only"), the shippable
        field (always false), the shippable_art_path (always
        null).

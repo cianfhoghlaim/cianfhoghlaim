@@ -10,7 +10,7 @@
 // check; claims below 0.6 are routed out of the production table.
 //
 // Usage:
-//   from oideachais.data_platform.baml_client import b
+//   from cianfhoghlaim.data_platform.baml_client import b
 //   claims = b.ExtractCultureClaims(pdf_path="...pdf", context="...")
 //
 // Re-gen after changes:  `cd oideachais && uv run baml-cli generate`

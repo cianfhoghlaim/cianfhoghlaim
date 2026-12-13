@@ -294,7 +294,7 @@ from dlt_sources.destinations import named_destinations
 con = named_destinations("ducklake_cianfhoghlaim")
 
 # Per-quadrant Postgres metadata schemas
-con = named_destinations("ducklake_oideachais_quadrant")
+con = named_destinations("ducklake_cianfhoghlaim_quadrant")
 con = named_destinations("ducklake_tuatha_quadrant")
 
 # MotherDuck (cloud SaaS)

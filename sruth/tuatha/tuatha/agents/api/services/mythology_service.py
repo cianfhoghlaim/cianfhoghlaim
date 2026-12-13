@@ -1,7 +1,7 @@
 """Mythology service for the Tuatha FastAPI surface.
 
 Status: STUB. The real impl reads from `tuatha/agents/media_intel/` +
-the LanceDB-backed mythology corpus (`oideachais.badges.embeddings.lance`
+the LanceDB-backed mythology corpus (`cianfhoghlaim.badges.embeddings.lance`
 per the consolidated `2026-08-27-tuatha-anam-capture-pipeline-port-and-xmen-corpus-v1`
 change). Until that corpus is populated in this checkout, this stub
 returns deterministic placeholder responses so the FastAPI router can

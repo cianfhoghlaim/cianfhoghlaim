@@ -14,7 +14,7 @@
 # instagram_export.py was intentionally EXCLUDED from the wholesale-
 # copy (social-media-specific, not relevant to defence/policing).
 
-"""oideachais.cianfhoghlaim.dlt.official_media.source_resolver — 4-lookup parallel resolver.
+"""cianfhoghlaim.dlt.official_media.source_resolver — 4-lookup parallel resolver.
 
 For each surviving official-media profile, resolve the canonical
 official source through 4 parallel lookups (off the main thread):

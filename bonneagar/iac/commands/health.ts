@@ -43,7 +43,7 @@ const WORKLOAD_PROBES: Array<[string, number, string]> = [
   ["paddleocr", 8000, "/health"],
   ["dots-ocr", 8001, "/health"],
   ["olmocr", 8003, "/health"],
-  ["docling-serve", 5001, "/v1/health"],
+  ["docling-serve", 5001, "/health"],
   ["mlx-omni", 10240, "/v1/models"],
   ["llama-swap", 8080, "/health"],
   ["ocr-router", 8090, "/health"],

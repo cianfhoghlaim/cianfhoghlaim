@@ -67,7 +67,7 @@ class DatadogAPMMiddleware(BaseHTTPMiddleware):
         if tracer:
             span = tracer.current_span()
             if span:
-                span.set_tag("education.pipeline", "oideachais")
+                span.set_tag("education.pipeline", "cianfhoghlaim")
                 span.set_tag("http.route", request.url.path)
 
                 # Add query parameters as tags for filtering
@@ -89,7 +89,7 @@ class DatadogAPMMiddleware(BaseHTTPMiddleware):
             # Record metrics
             if statsd:
                 statsd.histogram(
-                    "oideachais.api.latency",
+                    "cianfhoghlaim.api.latency",
                     duration_ms,
                     tags=[
                         f"endpoint:{request.url.path}",
@@ -99,7 +99,7 @@ class DatadogAPMMiddleware(BaseHTTPMiddleware):
                 )
 
                 statsd.increment(
-                    "oideachais.api.requests",
+                    "cianfhoghlaim.api.requests",
                     tags=[
                         f"endpoint:{request.url.path}",
                         f"status:{response.status_code}",
@@ -111,7 +111,7 @@ class DatadogAPMMiddleware(BaseHTTPMiddleware):
         except Exception as e:
             if statsd:
                 statsd.increment(
-                    "oideachais.api.errors",
+                    "cianfhoghlaim.api.errors",
                     tags=[
                         f"endpoint:{request.url.path}",
                         f"error_type:{type(e).__name__}",
@@ -185,7 +185,7 @@ class MLPipelineMetricsMiddleware(BaseHTTPMiddleware):
             span = tracer.current_span()
             if span:
                 span.set_tag("ml.service", ml_service)
-                span.set_tag("ml.pipeline", "oideachais")
+                span.set_tag("ml.pipeline", "cianfhoghlaim")
 
                 # Extract ML-specific parameters
                 if "dialect" in request.query_params:
@@ -216,7 +216,7 @@ class MLPipelineMetricsMiddleware(BaseHTTPMiddleware):
 
                 # Track by endpoint for granular monitoring
                 statsd.histogram(
-                    "oideachais.ml.endpoint.latency",
+                    "cianfhoghlaim.ml.endpoint.latency",
                     duration_ms,
                     tags=[f"endpoint:{request.url.path}", f"service:{ml_service}"],
                 )
@@ -255,7 +255,7 @@ def add_health_endpoints(app: FastAPI) -> None:
     @app.get("/health")
     async def health_check():
         """Basic health check."""
-        return {"status": "healthy", "service": "oideachais"}
+        return {"status": "healthy", "service": "cianfhoghlaim"}
 
     @app.get("/health/ready")
     async def readiness_check():

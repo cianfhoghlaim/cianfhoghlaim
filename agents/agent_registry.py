@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 # `cognee_dataset` field below now routes through the canonical
 # `to_dlq_cognee_dataset()` helper from `baml_src._shared.dltq_naming`.
 # During the 6-month deprecation grace period, both the new
-# `agents_<agent>` form (canonical) and the legacy `oideachais_<agent>`
+# `agents_<agent>` form (canonical) and the legacy `cianfhoghlaim_<agent>`
 # form resolve to the same physical Cognee dataset via
 # `baml_src._shared.dltq_naming_legacy.legacy_to_dlq_table_name`.
 try:

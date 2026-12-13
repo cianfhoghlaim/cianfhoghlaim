@@ -324,15 +324,15 @@ class TestBamlContract:
         assert f"function {fn}(" in baml
 
     def test_clients_resolve_models_from_the_environment(self, baml):
-        # A literal model name in a BAML client cannot be overridden by
-        # a deployment, which is how model choice drifts out of the
-        # registry.
+        # Client declarations live in clients.baml alongside anam_capture.baml.
+        clients_baml = (REPO / "tuatha" / "baml" / "clients.baml").read_text()
+        combined = baml + "\n" + clients_baml
         for var in (
             "env.VISION_MODEL_HADES",
             "env.VISION_MODEL_COMIC",
             "env.VISION_MODEL_GBA",
         ):
-            assert var in baml
+            assert var in combined
 
     def test_ships_test_cases(self, baml):
         assert baml.count("test ") >= 3, "the BAML contract has no test fixtures"

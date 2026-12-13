@@ -9,7 +9,7 @@ post-2026-08-27 build emits badges under the canonical
 
 This script is the C.1 operator-side backfill inventory step. It:
 
-1. Queries Cognee against the `oideachais_lc_mathematics` dataset
+1. Queries Cognee against the `cianfhoghlaim_lc_mathematics` dataset
    for `SELECT badge_id, item_id, grade, evidence_hash, date_earned
    FROM skill_tree_badges WHERE badge_id LIKE 'kcg-mathematics-%'`.
 2. Saves the inventory to
@@ -58,7 +58,7 @@ LEGACY_PREFIX = "kcg-mathematics-"
 # Canonical post-rename prefix.
 CANONICAL_PREFIX = "cianfhoghlaim-mathematics-"
 # The Cognee dataset the Math badges live in.
-COGNEE_DATASET = "oideachais_lc_mathematics"
+COGNEE_DATASET = "cianfhoghlaim_lc_mathematics"
 
 
 # ── Cognee query helpers ─────────────────────────────────────────────────

@@ -42,7 +42,7 @@ from typing import Any
 
 # Lazy imports
 try:
-    from baml_client.baml_client import b
+    from baml_client import b
     _HAS_BAML = True
 except ImportError:
     _HAS_BAML = False
@@ -123,7 +123,7 @@ async def jc_extract_chunk(
 
     try:
         # Map subject string to the canonical JCSubjectSlug enum
-        from baml_client.baml_client.types import JCSubjectSlug
+        from baml_client.types import JCSubjectSlug
         try:
             subject_enum = JCSubjectSlug[subject.upper()]
         except KeyError:
@@ -186,7 +186,7 @@ async def alevel_extract_chunk(
         return {"error": "baml-py not installed"}
 
     try:
-        from baml_client.baml_client.types import ALevelSubjectSlug, ALevelExamBoard
+        from baml_client.types import ALevelSubjectSlug, ALevelExamBoard
         try:
             subject_enum = ALevelSubjectSlug[subject.upper()]
         except KeyError:
@@ -252,7 +252,7 @@ async def gcse_extract_chunk(
         return {"error": "baml-py not installed"}
 
     try:
-        from baml_client.baml_client.types import GCSESubjectSlug, GCSEExamBoard
+        from baml_client.types import GCSESubjectSlug, GCSEExamBoard
         try:
             subject_enum = GCSESubjectSlug[subject.upper()]
         except KeyError:

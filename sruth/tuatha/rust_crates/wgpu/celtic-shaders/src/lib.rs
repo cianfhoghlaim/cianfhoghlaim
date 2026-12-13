@@ -9,7 +9,7 @@
 //! Designed for integration with Babylon.js via WebGPU backend.
 
 use bytemuck::{Pod, Zeroable};
-use glam::{Vec2, Vec3, Vec4, Mat4};
+use glam::Mat4;
 use thiserror::Error;
 
 // ============================================================================
@@ -174,9 +174,9 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
     let glow = exp(-r * 2.0) * 0.5;
 
     var color = uniforms.color;
-    color.rgb += glow;
+    let boosted_rgb = color.rgb + vec3<f32>(glow);
 
-    return vec4<f32>(color.rgb, color.a * alpha);
+    return vec4<f32>(boosted_rgb, color.a * alpha);
 }
 "#;
 
@@ -261,11 +261,10 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
     // Glow effect
     let glow = exp(-r * 3.0);
 
-    var color = input.color;
-    color.rgb += glow * 0.5;
-    color.a *= alpha * life_alpha;
+    let boosted_rgb = input.color.rgb + vec3<f32>(glow * 0.5);
+    let final_alpha = input.color.a * alpha * life_alpha;
 
-    return color;
+    return vec4<f32>(boosted_rgb, final_alpha);
 }
 "#;
 
@@ -540,12 +539,14 @@ impl Default for ParticleSimParams {
     }
 }
 
-/// Single particle data
+/// Single particle data (64-byte aligned to match WGSL `vec3<f32>` 16-byte storage alignment)
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
 pub struct Particle {
     pub position: [f32; 3],
+    pub _pad_pos: f32,
     pub velocity: [f32; 3],
+    pub _pad_vel: f32,
     pub color: [f32; 4],
     pub size: f32,
     pub life: f32,
@@ -557,7 +558,9 @@ impl Default for Particle {
     fn default() -> Self {
         Self {
             position: [0.0; 3],
+            _pad_pos: 0.0,
             velocity: [0.0, 1.0, 0.0],
+            _pad_vel: 0.0,
             color: [1.0, 0.5, 0.0, 1.0],
             size: 0.1,
             life: 2.0,

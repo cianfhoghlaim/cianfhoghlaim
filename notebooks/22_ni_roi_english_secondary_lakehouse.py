@@ -33,7 +33,7 @@ def _(Path, duckdb, mo, os, pd):
             con.execute("LOAD postgres;")
             dsn = f"host={pg_host} port={pg_port} dbname=ducklake_cianfhoghlaim user={pg_user} password={pg_pw}"
             con.execute(f"ATTACH '{dsn}' AS lh (TYPE POSTGRES, READ_ONLY);")
-            con.execute("SELECT COUNT(*) FROM lh.oideachais.subject_registry").fetchone()
+            con.execute("SELECT COUNT(*) FROM lh.cianfhoghlaim.subject_registry").fetchone()
             source_label = f"Live Lakehouse Postgres ({pg_host}:{pg_port}/ducklake_cianfhoghlaim)"
             connected = True
         except Exception:
@@ -41,7 +41,7 @@ def _(Path, duckdb, mo, os, pd):
                 con.execute("INSTALL postgres; LOAD postgres;")
                 dsn = f"host=127.0.0.1 port=5433 dbname=ducklake_cianfhoghlaim user={pg_user} password={pg_pw}"
                 con.execute(f"ATTACH '{dsn}' AS lh (TYPE POSTGRES, READ_ONLY);")
-                con.execute("SELECT COUNT(*) FROM lh.oideachais.subject_registry").fetchone()
+                con.execute("SELECT COUNT(*) FROM lh.cianfhoghlaim.subject_registry").fetchone()
                 source_label = "Live Lakehouse Postgres (127.0.0.1:5433/ducklake_cianfhoghlaim)"
                 connected = True
             except Exception:
@@ -53,27 +53,27 @@ def _(Path, duckdb, mo, os, pd):
         connected = True
 
     cohorts_df = (
-        con.execute("SELECT jurisdiction, stage, board, subject_slug, display_name, language FROM lh.oideachais.subject_registry ORDER BY jurisdiction, stage, subject_slug").df()
+        con.execute("SELECT jurisdiction, stage, board, subject_slug, display_name, language FROM lh.cianfhoghlaim.subject_registry ORDER BY jurisdiction, stage, subject_slug").df()
         if connected
         else pd.DataFrame()
     )
     ni_docs_df = (
-        con.execute("SELECT stage, subject, doc_kind, title, page_count, extractor_used, source_url FROM lh.oideachais.ni_secondary_documents ORDER BY stage, subject").df()
+        con.execute("SELECT stage, subject, doc_kind, title, page_count, extractor_used, source_url FROM lh.cianfhoghlaim.ni_secondary_documents ORDER BY stage, subject").df()
         if connected
         else pd.DataFrame()
     )
     english_df = (
-        con.execute("SELECT jurisdiction, stage, subject, level, doc_kind, title, page_count, char_count, highlights FROM lh.oideachais.english_deep_dive ORDER BY jurisdiction, stage").df()
+        con.execute("SELECT jurisdiction, stage, subject, level, doc_kind, title, page_count, char_count, highlights FROM lh.cianfhoghlaim.english_deep_dive ORDER BY jurisdiction, stage").df()
         if connected
         else pd.DataFrame()
     )
     equiv_df = (
-        con.execute("SELECT jurisdiction_a, qualification_a, subject_a, jurisdiction_b, qualification_b, subject_b, equivalence_strength, notes FROM lh.oideachais.cross_border_equivalency WHERE jurisdiction_a = 'northern_ireland' OR jurisdiction_b = 'northern_ireland' ORDER BY equivalence_strength DESC").df()
+        con.execute("SELECT jurisdiction_a, qualification_a, subject_a, jurisdiction_b, qualification_b, subject_b, equivalence_strength, notes FROM lh.cianfhoghlaim.cross_border_equivalency WHERE jurisdiction_a = 'northern_ireland' OR jurisdiction_b = 'northern_ireland' ORDER BY equivalence_strength DESC").df()
         if connected
         else pd.DataFrame()
     )
     chunks_df = (
-        con.execute("SELECT chunk_id, jurisdiction, stage, subject, doc_kind, title, substr(content, 1, 360) AS excerpt FROM lh.oideachais.document_chunks LIMIT 500").df()
+        con.execute("SELECT chunk_id, jurisdiction, stage, subject, doc_kind, title, substr(content, 1, 360) AS excerpt FROM lh.cianfhoghlaim.document_chunks LIMIT 500").df()
         if connected
         else pd.DataFrame()
     )

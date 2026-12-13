@@ -99,7 +99,13 @@ def _resolve_default_postgres_catalog() -> str:
     default_port = "5432" if pg_host in ("lakehouse-postgres", "postgres") else "5433"
     pg_port = os.getenv("DUCKLAKE_POSTGRES_PORT", default_port)
     pg_user = os.getenv("DUCKLAKE_POSTGRES_USER") or os.getenv("POSTGRES_USER") or "lakekeeper"
-    pg_pass = os.getenv("DUCKLAKE_POSTGRES_PASSWORD") or os.getenv("POSTGRES_PASSWORD") or ""
+    dl_pass = os.getenv("DUCKLAKE_POSTGRES_PASSWORD")
+    raw_pg_pass = os.getenv("POSTGRES_PASSWORD")
+    pg_pass = (
+        dl_pass
+        if (dl_pass and not (dl_pass == "devpassword" and raw_pg_pass))
+        else (raw_pg_pass or dl_pass or "")
+    )
     pg_db = os.getenv("DUCKLAKE_POSTGRES_DB", "ducklake_cianfhoghlaim")
     double_prefix = "ducklake_" * 2
     if pg_db.startswith(double_prefix):
@@ -142,11 +148,14 @@ DUCKLAKE_NAME: str = "cianfhoghlaim"
 # quadrant). This is the dlt 1.25 / DuckLake extension `metadata_schema`
 # feature (per `dlthub.com/docs/dlt-ecosystem/destinations/ducklake`).
 QUADRANT_METADATA_SCHEMAS: dict[str, str] = {
-    "oideachais": "oideachais",  # legacy alias; canonical = "oideachais"
-    "tuatha": "tuatha",          # BI Educational MMO
-    "croilar": "croilar",        # Croílar cross-quadrant portfolio
-    "agents": "agents",          # meaisinfhoghlaim 12-agent fleet
-    "media": "media",            # apple_photos + media_personal + media_intel
+    "cianfhoghlaim": "cianfhoghlaim",  # Canonical education quadrant
+    "ciandlithe": "ciandlithe",        # Canonical law & courts quadrant
+    "cianchosaint": "cianchosaint",    # Canonical defence & policing quadrant
+    "oideachais": "cianfhoghlaim",     # Legacy alias -> canonical "cianfhoghlaim"
+    "tuatha": "tuatha",                # BI Educational MMO
+    "croilar": "croilar",              # Croílar cross-quadrant portfolio
+    "agents": "agents",                # meaisinfhoghlaim 12-agent fleet
+    "media": "media",                  # apple_photos + media_personal + media_intel
 }
 """The 5 per-quadrant Postgres metadata schemas (§7.1).
 
@@ -303,9 +312,36 @@ def get_ducklake_destination(
     catalog = catalog or DEFAULT_POSTGRES_CATALOG
     storage = storage or DEFAULT_GARAGE_S3_STORAGE
 
+    resolved_storage: Any = storage
+    if isinstance(storage, str) and storage.startswith("s3://"):
+        from dlt.common.configuration.specs import AwsCredentials
+        from dlt.common.storages.configuration import FilesystemConfiguration
+
+        in_docker = Path("/.dockerenv").exists() or os.getenv("IN_DOCKER") == "1"
+        default_s3_endpoint = "http://garage:3900" if in_docker else "http://localhost:3900"
+        s3_endpoint = (
+            os.getenv("GARAGE_S3_ENDPOINT")
+            or os.getenv("AWS_ENDPOINT_URL")
+            or default_s3_endpoint
+        )
+        s3_region = os.getenv("GARAGE_REGION") or os.getenv("AWS_REGION") or "garage"
+        s3_key = os.getenv("GARAGE_ACCESS_KEY_ID") or os.getenv("AWS_ACCESS_KEY_ID")
+        s3_secret = os.getenv("GARAGE_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_ACCESS_KEY")
+        if s3_key and s3_secret:
+            resolved_storage = FilesystemConfiguration(
+                bucket_url=storage,
+                credentials=AwsCredentials(
+                    aws_access_key_id=s3_key,
+                    aws_secret_access_key=s3_secret,
+                    region_name=s3_region,
+                    endpoint_url=s3_endpoint,
+                    s3_url_style="path",
+                ),
+            )
+
     credentials = DuckLakeCredentials(
         catalog=catalog,
-        storage=storage,
+        storage=resolved_storage,
         ducklake_name=ducklake_name,
         metadata_schema=metadata_schema,
     )
@@ -860,6 +896,9 @@ The media_intel pipeline is high-churn + low-correctness-cost;
 """
 
 SNAPSHOT_RETENTION_BY_QUADRANT: dict[str, int] = {
+    "cianfhoghlaim": DEFAULT_BIEP_SNAPSHOT_RETENTION_DAYS,
+    "ciandlithe": DEFAULT_BIEP_SNAPSHOT_RETENTION_DAYS,
+    "cianchosaint": DEFAULT_BIEP_SNAPSHOT_RETENTION_DAYS,
     "oideachais": DEFAULT_BIEP_SNAPSHOT_RETENTION_DAYS,
     "tuatha": DEFAULT_BIEP_SNAPSHOT_RETENTION_DAYS,
     "croilar": DEFAULT_BIEP_SNAPSHOT_RETENTION_DAYS,

@@ -273,42 +273,42 @@ def _lance_introspect() -> list[dict[str, Any]]:
     # available without a live Lance connection, so we emit a
     # table-level placeholder.
     KNOWN_LANCE_MOUNTS = [
-        ("cianhoghlaim.lc.mathematics.hl_en", "embedding"),
-        ("cianhoghlaim.lc.mathematics.ol_en", "embedding"),
-        ("cianhoghlaim.lc.mathematics.hl_ga", "embedding"),
-        ("cianhoghlaim.lc.mathematics.ol_ga", "embedding"),
-        ("cianhoghlaim.lc.gaeilge.hl_en", "embedding"),
-        ("cianhoghlaim.lc.gaeilge.ol_en", "embedding"),
-        ("cianhoghlaim.lc.gaeilge.hl_ga", "embedding"),
-        ("cianhoghlaim.lc.gaeilge.ol_ga", "embedding"),
-        ("cianhoghlaim.lc.english.hl_en", "embedding"),
-        ("cianhoghlaim.lc.english.ol_en", "embedding"),
-        ("cianhoghlaim.lc.geography.hl_en", "embedding"),
-        ("cianhoghlaim.lc.geography.ol_en", "embedding"),
-        ("cianhoghlaim.lc.chemistry.hl_en", "embedding"),
-        ("cianhoghlaim.lc.computer_science.hl_en", "embedding"),
-        ("cianhoghlaim.biep.ireland.education_chunks", "embedding"),
-        ("cianhoghlaim.biep.england.education_chunks", "embedding"),
-        ("cianhoghlaim.biep.sct.education_chunks", "embedding"),
-        ("cianhoghlaim.biep.wls.education_chunks", "embedding"),
-        ("cianhoghlaim.biep.ni.education_chunks", "embedding"),
-        ("cianhoghlaim.biep.isle_of_man.education_chunks", "embedding"),
-        ("cianhoghlaim.biep.jersey.education_chunks", "embedding"),
-        ("cianhoghlaim.biep.guernsey.education_chunks", "embedding"),
-        ("cianhoghlaim.government.circulars", "embedding"),
-        ("cianhoghlaim.celtic.curriculum", "embedding"),
+        ("cianfhoghlaim.lc.mathematics.hl_en", "embedding"),
+        ("cianfhoghlaim.lc.mathematics.ol_en", "embedding"),
+        ("cianfhoghlaim.lc.mathematics.hl_ga", "embedding"),
+        ("cianfhoghlaim.lc.mathematics.ol_ga", "embedding"),
+        ("cianfhoghlaim.lc.gaeilge.hl_en", "embedding"),
+        ("cianfhoghlaim.lc.gaeilge.ol_en", "embedding"),
+        ("cianfhoghlaim.lc.gaeilge.hl_ga", "embedding"),
+        ("cianfhoghlaim.lc.gaeilge.ol_ga", "embedding"),
+        ("cianfhoghlaim.lc.english.hl_en", "embedding"),
+        ("cianfhoghlaim.lc.english.ol_en", "embedding"),
+        ("cianfhoghlaim.lc.geography.hl_en", "embedding"),
+        ("cianfhoghlaim.lc.geography.ol_en", "embedding"),
+        ("cianfhoghlaim.lc.chemistry.hl_en", "embedding"),
+        ("cianfhoghlaim.lc.computer_science.hl_en", "embedding"),
+        ("cianfhoghlaim.biep.ireland.education_chunks", "embedding"),
+        ("cianfhoghlaim.biep.england.education_chunks", "embedding"),
+        ("cianfhoghlaim.biep.sct.education_chunks", "embedding"),
+        ("cianfhoghlaim.biep.wls.education_chunks", "embedding"),
+        ("cianfhoghlaim.biep.ni.education_chunks", "embedding"),
+        ("cianfhoghlaim.biep.isle_of_man.education_chunks", "embedding"),
+        ("cianfhoghlaim.biep.jersey.education_chunks", "embedding"),
+        ("cianfhoghlaim.biep.guernsey.education_chunks", "embedding"),
+        ("cianfhoghlaim.government.circulars", "embedding"),
+        ("cianfhoghlaim.celtic.curriculum", "embedding"),
+        ("media.media_power_descriptors", "embedding"),
+        ("media.image_gen_chunks", "multimodal"),
         ("codebase_chunks", "embedding"),
         ("codebase_graph", "graph"),
         ("apple_photos_chunks", "multimodal"),
     ]
     for full_name, kind in KNOWN_LANCE_MOUNTS:
-        # full_name is e.g. "cianhoghlaim.lc.mathematics.hl_en"
-        # Split into schema_name + table_name
         parts = full_name.rsplit(".", 1)
         if len(parts) == 2:
             schema, tbl = parts
         else:
-            schema, tbl = "cianhoghlaim", full_name
+            schema, tbl = "cianfhoghlaim", full_name
         rows.append({
             "schema_name": schema,
             "table_name": tbl,
@@ -794,10 +794,35 @@ def lakehouse_health() -> dict[str, Any]:
     return result
 
 
+def list_pipelines() -> list[dict[str, Any]]:
+    """Return a unified list of DLT pipelines and CocoIndex embedding flows."""
+    pipelines: list[dict[str, Any]] = []
+    for d in list_dlt_sources():
+        pipelines.append(
+            {
+                "kind": "dlt",
+                "name": d["source_name"],
+                "file_path": d["file_path"],
+                "target": ",".join(d.get("destinations") or ["ducklake"]),
+            }
+        )
+    for c in list_cocoindex_apps():
+        pipelines.append(
+            {
+                "kind": "cocoindex",
+                "name": c["app_name"],
+                "file_path": c["file_path"],
+                "target": c.get("lance_mount") or "lancedb",
+            }
+        )
+    return pipelines
+
+
 # ─── Convenience: __all__ + module API ─────────────────────────────────────
 
 
 __all__ = [
+    "list_pipelines",
     "ColumnInfo",
     "CocoIndexInfo",
     "BAMLClassInfo",

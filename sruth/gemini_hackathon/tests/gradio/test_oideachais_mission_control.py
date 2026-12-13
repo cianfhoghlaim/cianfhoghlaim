@@ -1,4 +1,4 @@
-"""tests/gradio/test_oideachais_mission_control.py — `oideachais_mission_control.build_app()` smoke test.
+"""tests/gradio/test_cianfhoghlaim_mission_control.py — `cianfhoghlaim_mission_control.build_app()` smoke test.
 
 Phase 4 polish (the `2026-08-31-journey-gradio-polish-v1` change) added
 5 NEW operator tabs (Subjects / Models / Outputs / Observability /
@@ -15,16 +15,16 @@ from __future__ import annotations
 
 
 def test_build_app_returns_non_none_blocks() -> None:
-    """`oideachais_mission_control.build_app()` returns a non-None `gr.Blocks`."""
-    from gemini_hackathon_gradio import oideachais_mission_control
+    """`cianfhoghlaim_mission_control.build_app()` returns a non-None `gr.Blocks`."""
+    from gemini_hackathon_gradio import cianfhoghlaim_mission_control
 
-    app = oideachais_mission_control.build_app()
-    assert app is not None, "oideachais_mission_control.build_app() returned None"
+    app = cianfhoghlaim_mission_control.build_app()
+    assert app is not None, "cianfhoghlaim_mission_control.build_app() returned None"
 
 
 def test_all_five_operator_helpers_defined() -> None:
     """All 5 Phase 4 polish helpers are defined in the module."""
-    from gemini_hackathon_gradio.oideachais_mission_control import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_mission_control import app as _app
 
     for name in (
         "_subjects_dataframe_rows",
@@ -39,7 +39,7 @@ def test_all_five_operator_helpers_defined() -> None:
 
 def test_subjects_dataframe_has_14_rows() -> None:
     """The Subjects operator renders 14 rows (8 NCCA + 6 NCCA-adjacent)."""
-    from gemini_hackathon_gradio.oideachais_mission_control import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_mission_control import app as _app
 
     rows = _app._subjects_dataframe_rows()
     assert isinstance(rows, list)
@@ -48,7 +48,7 @@ def test_subjects_dataframe_has_14_rows() -> None:
 
 def test_models_dataframe_returns_list() -> None:
     """The Models operator returns a list of registry entries."""
-    from gemini_hackathon_gradio.oideachais_mission_control import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_mission_control import app as _app
 
     rows = _app._models_dataframe_rows()
     assert isinstance(rows, list)
@@ -59,7 +59,7 @@ def test_models_dataframe_returns_list() -> None:
 
 def test_outputs_dataframe_returns_list() -> None:
     """The Outputs operator returns a list (possibly empty if no certificates)."""
-    from gemini_hackathon_gradio.oideachais_mission_control import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_mission_control import app as _app
 
     rows = _app._outputs_dataframe_rows()
     assert isinstance(rows, list)
@@ -67,7 +67,7 @@ def test_outputs_dataframe_returns_list() -> None:
 
 def test_observability_returns_5_events() -> None:
     """The Observability operator returns exactly 5 mocked events."""
-    from gemini_hackathon_gradio.oideachais_mission_control import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_mission_control import app as _app
 
     events = _app._observability_events()
     assert isinstance(events, list)
@@ -76,7 +76,7 @@ def test_observability_returns_5_events() -> None:
 
 def test_settings_markdown_returns_string() -> None:
     """The Settings operator returns a Markdown string."""
-    from gemini_hackathon_gradio.oideachais_mission_control import app as _app
+    from gemini_hackathon_gradio.cianfhoghlaim_mission_control import app as _app
 
     md = _app._settings_markdown()
     assert isinstance(md, str)

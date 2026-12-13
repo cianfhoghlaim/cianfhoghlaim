@@ -27,11 +27,30 @@
 set -euo pipefail
 
 BLUEPRINT="${1:-$(dirname "$0")/private-resources.blueprint.yaml}"
+PF_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$PF_DIR/../.." && pwd)"
+
+# Auto-load PANGOLIN_* / ADMIN_EMAIL from repo .env if not already exported
+if [[ -z "${PANGOLIN_API_KEY:-}" ]] && [[ -f "$REPO_ROOT/.env" ]]; then
+  while IFS= read -r line; do
+    [[ -z "$line" || "$line" == \#* || "$line" != *=* ]] && continue
+    key="${line%%=*}"
+    val="${line#*=}"
+    val="${val#\"}" ; val="${val%\"}"
+    val="${val#\'}" ; val="${val%\'}"
+    case "$key" in
+      PANGOLIN_API_KEY|PANGOLIN_API|PANGOLIN_ORG_ID|PANGOLIN_SITE_NICE_ID|ADMIN_EMAIL)
+        [[ -z "${!key:-}" ]] && export "$key=$val"
+        ;;
+    esac
+  done < "$REPO_ROOT/.env"
+fi
+
 API="${PANGOLIN_API:-https://pangolin.cianfhoghlaim.ie/v1}"
 ORG="${PANGOLIN_ORG_ID:-cianfhoghlaim}"
 
 if [[ -z "${PANGOLIN_API_KEY:-}" ]]; then
-  echo "error: PANGOLIN_API_KEY is not set." >&2
+  echo "error: PANGOLIN_API_KEY is not set (and not found in $REPO_ROOT/.env)." >&2
   echo "       Expected format: {apiKeyId}.{apiKeySecret}" >&2
   exit 1
 fi
@@ -41,6 +60,51 @@ if [[ ! -f "$BLUEPRINT" ]]; then
   exit 1
 fi
 
+# Fetch live org state once (used for auto-resolving placeholders + pre-flight)
+SITES_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/sites" || echo '{}')"
+CLIENTS_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/clients" || echo '{}')"
+USERS_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/users" || echo '{}')"
+
+# Auto-resolve PANGOLIN_SITE_NICE_ID (macbook site) and ADMIN_EMAIL if unset
+if [[ -z "${PANGOLIN_SITE_NICE_ID:-}" ]]; then
+  PANGOLIN_SITE_NICE_ID="$(python3 -c '
+import json, sys
+data = (json.loads(sys.argv[1]).get("data") or {})
+sites = data.get("sites", data) if isinstance(data, dict) else data
+for target in ("macbook", "bunchloch"):
+    for s in sites:
+        if isinstance(s, dict) and s.get("name") == target and s.get("niceId"):
+            print(s["niceId"]); sys.exit(0)
+' "$SITES_JSON" 2>/dev/null || true)"
+  export PANGOLIN_SITE_NICE_ID
+fi
+if [[ -z "${ADMIN_EMAIL:-}" ]]; then
+  ADMIN_EMAIL="$(python3 -c '
+import json, sys
+data = (json.loads(sys.argv[1]).get("data") or {})
+users = data.get("users", data) if isinstance(data, dict) else data
+for u in users:
+    if isinstance(u, dict) and u.get("email"):
+        print(u["email"]); sys.exit(0)
+' "$USERS_JSON" 2>/dev/null || true)"
+  export ADMIN_EMAIL
+fi
+
+# Render ${VAR} and ${VAR:-default} placeholders into a temp YAML file
+RENDERED_BLUEPRINT="$(mktemp "${TMPDIR:-/tmp}/pangolin-blueprint.XXXXXX.yaml")"
+trap 'rm -f "$RENDERED_BLUEPRINT"' EXIT
+python3 -c '
+import os, re, sys
+text = open(sys.argv[1]).read()
+pattern = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
+def repl(m):
+    val = os.environ.get(m.group(1), "")
+    if val:
+        return val
+    return m.group(2) if m.group(2) is not None else m.group(0)
+open(sys.argv[2], "w").write(pattern.sub(repl, text))
+' "$BLUEPRINT" "$RENDERED_BLUEPRINT"
+
 # -----------------------------------------------------------------------------
 # PRE-FLIGHT
 # -----------------------------------------------------------------------------
@@ -48,13 +112,8 @@ fi
 # to bypass (not recommended).
 if [[ "${SKIP_PREFLIGHT:-}" != "1" ]]; then
   echo "Pre-flight ..."
-  PF_DIR="$(dirname "$0")"
-  SITES_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/sites" || echo '{}')"
-  CLIENTS_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/clients" || echo '{}')"
-  USERS_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/users" || echo '{}')"
-
   if ! python3 "$PF_DIR/preflight-blueprint.py" \
-        "$BLUEPRINT" "$SITES_JSON" "$CLIENTS_JSON" "$USERS_JSON"; then
+        "$RENDERED_BLUEPRINT" "$SITES_JSON" "$CLIENTS_JSON" "$USERS_JSON"; then
     echo "Pre-flight failed; nothing was applied." >&2
     exit 1
   fi
@@ -68,7 +127,7 @@ import base64, json, sys, yaml
 with open(sys.argv[1]) as fh:
     doc = yaml.safe_load(fh)
 print(base64.b64encode(json.dumps(doc).encode()).decode())
-' "$BLUEPRINT")"
+' "$RENDERED_BLUEPRINT")"
 
 echo "Applying $(basename "$BLUEPRINT") to org '$ORG' at $API ..."
 

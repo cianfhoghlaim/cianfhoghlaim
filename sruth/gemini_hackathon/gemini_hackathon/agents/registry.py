@@ -99,7 +99,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Mathematics",
         baml_prefix="Math",
         langfuse_trace_name="agent.mathematics.<verb>",
-        cognee_dataset="oideachais_lc_mathematics",
+        cognee_dataset="cianfhoghlaim_lc_mathematics",
         memory_namespace="gemini-hackathon-mathematics-agent",
     ),
     "applied_mathematics": build_wire(
@@ -108,7 +108,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Applied Mathematics",
         baml_prefix="AppM",
         langfuse_trace_name="agent.applied_mathematics.<verb>",
-        cognee_dataset="oideachais_lc_applied_mathematics",
+        cognee_dataset="cianfhoghlaim_lc_applied_mathematics",
         memory_namespace="gemini-hackathon-applied-mathematics-agent",
     ),
     "chemistry": build_wire(
@@ -117,7 +117,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Chemistry",
         baml_prefix="Chem",
         langfuse_trace_name="agent.chemistry.<verb>",
-        cognee_dataset="oideachais_lc_chemistry",
+        cognee_dataset="cianfhoghlaim_lc_chemistry",
         memory_namespace="gemini-hackathon-chemistry-agent",
     ),
     "geography": build_wire(
@@ -126,7 +126,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Geography",
         baml_prefix="Geog",
         langfuse_trace_name="agent.geography.<verb>",
-        cognee_dataset="oideachais_lc_geography",
+        cognee_dataset="cianfhoghlaim_lc_geography",
         memory_namespace="gemini-hackathon-geography-agent",
     ),
     "history": build_wire(
@@ -135,7 +135,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="History",
         baml_prefix="Hist",
         langfuse_trace_name="agent.history.<verb>",
-        cognee_dataset="oideachais_lc_history",
+        cognee_dataset="cianfhoghlaim_lc_history",
         memory_namespace="gemini-hackathon-history-agent",
     ),
     "english": build_wire(
@@ -144,7 +144,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="English",
         baml_prefix="Eng",
         langfuse_trace_name="agent.english.<verb>",
-        cognee_dataset="oideachais_lc_english",
+        cognee_dataset="cianfhoghlaim_lc_english",
         memory_namespace="gemini-hackathon-english-agent",
     ),
     "gaeilge": build_wire(
@@ -153,7 +153,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Gaeilge (Irish)",
         baml_prefix="Gae",
         langfuse_trace_name="agent.gaeilge.<verb>",
-        cognee_dataset="oideachais_lc_gaeilge",
+        cognee_dataset="cianfhoghlaim_lc_gaeilge",
         memory_namespace="gemini-hackathon-gaeilge-agent",
     ),
     "computer_science": build_wire(
@@ -162,7 +162,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Computer Science",
         baml_prefix="CS",
         langfuse_trace_name="agent.computer_science.<verb>",
-        cognee_dataset="oideachais_lc_computer_science",
+        cognee_dataset="cianfhoghlaim_lc_computer_science",
         memory_namespace="gemini-hackathon-cs-agent",
     ),
     # 6 NCCA-adjacent subjects
@@ -172,7 +172,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Accounting",
         baml_prefix="Acc",
         langfuse_trace_name="agent.accounting.<verb>",
-        cognee_dataset="oideachais_lc_accounting",
+        cognee_dataset="cianfhoghlaim_lc_accounting",
         memory_namespace="gemini-hackathon-accounting-agent",
     ),
     "biology": build_wire(
@@ -181,7 +181,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Biology",
         baml_prefix="Bio",
         langfuse_trace_name="agent.biology.<verb>",
-        cognee_dataset="oideachais_lc_biology",
+        cognee_dataset="cianfhoghlaim_lc_biology",
         memory_namespace="gemini-hackathon-biology-agent",
     ),
     "business": build_wire(
@@ -190,7 +190,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Business",
         baml_prefix="Bus",
         langfuse_trace_name="agent.business.<verb>",
-        cognee_dataset="oideachais_lc_business",
+        cognee_dataset="cianfhoghlaim_lc_business",
         memory_namespace="gemini-hackathon-business-agent",
     ),
     "french": build_wire(
@@ -199,7 +199,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="French",
         baml_prefix="Fr",
         langfuse_trace_name="agent.french.<verb>",
-        cognee_dataset="oideachais_lc_french",
+        cognee_dataset="cianfhoghlaim_lc_french",
         memory_namespace="gemini-hackathon-french-agent",
     ),
     "irish_t2": build_wire(
@@ -208,7 +208,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Irish T2 (non-Gaeltacht learner pathway)",
         baml_prefix="Ir2",
         langfuse_trace_name="agent.irish_t2.<verb>",
-        cognee_dataset="oideachais_lc_irish_t2",
+        cognee_dataset="cianfhoghlaim_lc_irish_t2",
         memory_namespace="gemini-hackathon-irish-t2-agent",
     ),
     "physics": build_wire(
@@ -217,7 +217,7 @@ SUBJECT_WIRING_REGISTRY: dict[str, SubjectAgentWiring] = {
         display_name="Physics",
         baml_prefix="Phys",
         langfuse_trace_name="agent.physics.<verb>",
-        cognee_dataset="oideachais_lc_physics",
+        cognee_dataset="cianfhoghlaim_lc_physics",
         memory_namespace="gemini-hackathon-physics-agent",
     ),
 }

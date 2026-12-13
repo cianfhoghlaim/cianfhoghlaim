@@ -7,21 +7,31 @@ Provides configurable resources for:
 """
 
 
+import os
+
 from dagster import ConfigurableResource, InitResourceContext
 from PIL import Image
 
 from .schemas import FiboConfig
 
 
+def _normalize_http_root(url: str) -> str:
+    cleaned = url.rstrip("/")
+    if cleaned.endswith("/v1"):
+        cleaned = cleaned[:-3]
+    return cleaned
+
+
 class FiboResource(ConfigurableResource):
     """
     Dagster resource for FIBO educational image generation.
 
-    Uses LiteLLM to generate educational images from structured prompts.
+    Uses the local image server (:8890) or LiteLLM to generate educational images
+    from structured prompts, with direct in-process fallback when :8890 is offline.
     """
 
-    litellm_api_base: str = "http://localhost:4000"
-    model: str = "flux-schnell"
+    litellm_api_base: str = os.environ.get("LOCAL_IMAGE_GEN_BASE_URL", "http://localhost:8890")
+    model: str = "local/image/fibo"
     default_style: str = "digital_illustration"
     timeout: int = 120
 
@@ -32,7 +42,7 @@ class FiboResource(ConfigurableResource):
         import httpx
 
         self._client = httpx.AsyncClient(
-            base_url=self.litellm_api_base,
+            base_url=_normalize_http_root(self.litellm_api_base),
             timeout=self.timeout,
         )
 
@@ -43,7 +53,7 @@ class FiboResource(ConfigurableResource):
             import httpx
 
             self._client = httpx.AsyncClient(
-                base_url=self.litellm_api_base,
+                base_url=_normalize_http_root(self.litellm_api_base),
                 timeout=self.timeout,
             )
         return self._client
@@ -219,22 +229,30 @@ class ValidationResource(ConfigurableResource):
 
     validation_threshold: float = 0.7
     max_refinement_iterations: int = 3
-    vlm_model: str = ""  # resolved via MODEL_REGISTRY at runtime (see vlm_model_name)
-    litellm_api_base: str = "http://localhost:4000"
+    vlm_model: str = ""  # resolved via vlm_model_name (default unsloth/gemma-4-E4B-it-GGUF on :8888)
+    litellm_api_base: str = os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888")
 
     @property
     def vlm_model_name(self) -> str:
-        """Resolve the VLM model via MODEL_REGISTRY. Defaults to
-        `qwen3-vl-8b-instruct` (the canonical Unsloth-served
-        default for diagram-pointing)."""
+        """Resolve the VLM model via MODEL_REGISTRY for Unsloth Studio (:8888).
+
+        Defaults to ``unsloth/gemma-4-E4B-it-GGUF`` on ``:8888``.
+        """
         if self.vlm_model:
             return self.vlm_model
+        env_override = os.environ.get("UNSLOTH_VISION_MODEL", "").strip()
+        if env_override:
+            return env_override
         try:
-            from meaisinfhoghlaim.models import MODEL_REGISTRY
-            entry = MODEL_REGISTRY.resolve("ocr_vision", "default")
-            return entry
+            from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+            key = MODEL_REGISTRY.resolve("ocr_vision", "media_descriptor")
+            entry = MODEL_REGISTRY.get(key)
+            if entry is not None and entry.unsloth_id:
+                return entry.unsloth_id
         except Exception:
-            return "qwen3-vl-8b-instruct"
+            pass
+        return "unsloth/gemma-4-E4B-it-GGUF"
 
     _client = None
 
@@ -244,8 +262,10 @@ class ValidationResource(ConfigurableResource):
         if self._client is None:
             import httpx
 
+            api_key = os.environ.get("UNSLOTH_API_KEY", "local-unsloth")
             self._client = httpx.AsyncClient(
-                base_url=self.litellm_api_base,
+                base_url=_normalize_http_root(self.litellm_api_base),
+                headers={"Authorization": f"Bearer {api_key}"},
                 timeout=120,
             )
         return self._client
@@ -303,11 +323,11 @@ Respond in JSON format:
     "feedback": "brief feedback"
 }}"""
 
-            # Call VLM
+            # Call VLM via resolved vlm_model_name (default unsloth/gemma-4-E4B-it-GGUF on :8888)
             response = await self.client.post(
                 "/v1/chat/completions",
                 json={
-                    "model": self.vlm_model,
+                    "model": self.vlm_model_name,
                     "messages": [
                         {
                             "role": "user",

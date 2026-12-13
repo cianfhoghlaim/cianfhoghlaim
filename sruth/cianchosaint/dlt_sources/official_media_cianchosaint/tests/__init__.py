@@ -14,4 +14,4 @@
 # instagram_export.py was intentionally EXCLUDED from the wholesale-
 # copy (social-media-specific, not relevant to defence/policing).
 
-"""oideachais.cianfhoghlaim.dlt.official_media.tests — test package marker."""
+"""cianfhoghlaim.dlt.official_media.tests — test package marker."""

@@ -289,7 +289,7 @@ def _viz_deployment_status(alt, mo, os, _df_from_rows, pd):
         },
         {
             "service": "Cognee edge types (R3)",
-            "endpoint": "oideachais_official_media × 4 types",
+            "endpoint": "cianfhoghlaim_official_media × 4 types",
             "status": "✓ registered",
         },
     ]

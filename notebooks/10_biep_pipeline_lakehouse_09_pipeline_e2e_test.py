@@ -112,7 +112,7 @@ def _(con, duckdb, mo, os, pd, use_md):
         else:
             query = """
                 SELECT cycle, subject, language, count(*) AS pages
-                FROM read_parquet('s3://ducklake/oideachais/curriculum/curriculum_pages/*.parquet')
+                FROM read_parquet('s3://ducklake/cianfhoghlaim/curriculum/curriculum_pages/*.parquet')
                 GROUP BY cycle, subject, language
                 ORDER BY pages DESC
                 LIMIT 25
@@ -142,10 +142,10 @@ def _(AWS_ACCESS_KEY, AWS_ENDPOINT, AWS_SECRET_KEY, boto3, mo):
             aws_secret_access_key=AWS_SECRET_KEY,
             region_name="garage",
         )
-        objects = s3.list_objects_v2(Bucket="ducklake", Prefix="oideachais/downloads/")
+        objects = s3.list_objects_v2(Bucket="ducklake", Prefix="cianfhoghlaim/downloads/")
         if "Contents" in objects:
             pdf_count = len([obj for obj in objects["Contents"] if obj["Key"].endswith(".pdf")])
-            garage_status = f"✅ Found {pdf_count} PDFs in Garage S3 (`s3://ducklake/oideachais/downloads/`)"
+            garage_status = f"✅ Found {pdf_count} PDFs in Garage S3 (`s3://ducklake/cianfhoghlaim/downloads/`)"
         else:
             garage_status = "⚠️ Garage S3 bucket is empty. Did the `pdf_downloads` job run?"
     except Exception as e:
@@ -163,7 +163,7 @@ def _(
     """5. LanceDB BGE-M3 vector index verification."""
     import lancedb
 
-    LANCEDB_URI = "s3://lance/oideachais/"
+    LANCEDB_URI = "s3://lance/cianfhoghlaim/"
     lance_status = ""
     search_ui = mo.md("")
 
@@ -221,7 +221,7 @@ def _(
 ):
     """2. Dagster orchestrator — read available jobs (best-effort).
 
-    No longer requires the legacy ``oideachais/data_platform`` path; if
+    No longer requires the legacy ``cianfhoghlaim/data_platform`` path; if
     ``dagster_defs.definitions`` is importable from the v4 workspace it
     is used, otherwise we fall back to ``dg list jobs``.
     """

@@ -20,7 +20,7 @@ _wire = build_wire(
     display_name="Chemistry",
     baml_prefix="Chem",
     langfuse_trace_name="agent.chemistry.<verb>",
-    cognee_dataset="oideachais_lc_chemistry",
+    cognee_dataset="cianfhoghlaim_lc_chemistry",
     letta_agent_id="cianfhoghlaim-chemistry-agent",
 )
 

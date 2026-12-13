@@ -7,7 +7,7 @@ private-resources:
     mode: "http"
     scheme: "http"
     ssl: true
-    destination: "host.docker.internal"
+    destination: "mylar3"
     destination-port: 8090
     full-domain: "mylar3.cianfhoghlaim.ie"
     enabled: true

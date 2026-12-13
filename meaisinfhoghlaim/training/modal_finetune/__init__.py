@@ -8,13 +8,13 @@ This module contains Modal functions for GPU-accelerated ML tasks:
 
 Usage:
     # Run fine-tuning
-    modal run oideachais.modal.finetune_irish
+    modal run cianfhoghlaim.modal.finetune_irish
 
     # Run batch embeddings
-    modal run oideachais.modal.embed_batch
+    modal run cianfhoghlaim.modal.embed_batch
 
     # Deploy as persistent service
-    modal deploy oideachais.modal.embed_batch
+    modal deploy cianfhoghlaim.modal.embed_batch
 
 Requirements:
     - Modal account with GPU access

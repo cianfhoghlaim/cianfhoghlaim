@@ -4,7 +4,7 @@ private-resources:
     mode: "http"
     scheme: "http"
     ssl: true
-    destination: "host.docker.internal"
+    destination: "komga"
     destination-port: 25600
     full-domain: "komga.cianfhoghlaim.ie"
     enabled: true

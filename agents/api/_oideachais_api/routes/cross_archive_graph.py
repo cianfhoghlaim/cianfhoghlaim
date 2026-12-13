@@ -5,7 +5,7 @@ Exposes a FastAPI route `GET /cross-archive-graph/{query}` that runs a
 FalkorDB query across the leabharlann corpora (books, zotero, takeout)
 and the curriculum corpora (aistear, primary, JC, SC, tertiary).
 
-The route uses `oideachais.graph.falkordb_client.FalkorDBClient.query()`
+The route uses `cianfhoghlaim.graph.falkordb_client.FalkorDBClient.query()`
 under the hood and returns a JSON node+edge payload for the web frontend.
 
 Reference: openspec/changes/leabharlann-cognify-and-cross-archive-edges/

@@ -212,9 +212,9 @@ def test_each_wire_has_langfuse_trace_name() -> None:
 
 
 def test_each_wire_has_cognee_dataset() -> None:
-    """Every wire carries an `oideachais_lc_<subject>` Cognee dataset name."""
+    """Every wire carries an `cianfhoghlaim_lc_<subject>` Cognee dataset name."""
     for wire in routing.SUBJECT_WIRING_REGISTRY.values():
-        assert wire.cognee_dataset.startswith("oideachais_")
+        assert wire.cognee_dataset.startswith("cianfhoghlaim_")
         assert wire.cognee_dataset.endswith(wire.ncca_subject)
 
 

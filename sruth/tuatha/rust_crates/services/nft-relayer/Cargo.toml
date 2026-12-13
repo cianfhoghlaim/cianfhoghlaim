@@ -45,7 +45,7 @@ chrono = { workspace = true }
 uuid = { workspace = true }
 base64 = "0.22"
 
-# SpacetimeDB SDK
+# SpacetimeDB SDK (aligned with workspace spacetimedb = "1.11")
 spacetimedb-sdk = "1.11"
 
 # Shared Types

@@ -3,7 +3,7 @@
 // Promoted from spaces/_common/baml/hackathon_schemas.baml (2026-06-24).
 // Used by:
 //   - spaces/an_scrudu/ (the An Scrúdú Space)
-//   - oideachais/dlt_sources/domains/education/ie/leaving_cert.py (the canonical DLT source)
+//   - cianfhoghlaim/dlt_sources/domains/education/ie/leaving_cert.py (the canonical DLT source)
 //
 // Uses the canonical LitellmClient (routes through http://litellm:4000/v1).
 // Replaces the spaces-only BAML_HACKATHON_CHAINED client.

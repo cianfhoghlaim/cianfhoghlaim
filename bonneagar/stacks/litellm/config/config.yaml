@@ -280,11 +280,11 @@ model_list:
   - model_name: local/unsloth/diffusiongemma-26b-a4b
     litellm_params:
       model: openai/unsloth/diffusiongemma-26B-A4B-it-GGUF
-      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
-      api_key: os.environ/UNSLOTH_API_KEY
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
       timeout: 600
     model_info:
-      description: "DiffusionGemma 26B-A4B MoE image generation via Unsloth Studio"
+      description: "DiffusionGemma 26B-A4B MoE image generation via local image server (:8890/v1)"
       capabilities: ["image_gen"]
       unsloth_id: "unsloth/diffusiongemma-26B-A4B-it-GGUF"
       tier: local
@@ -319,9 +319,9 @@ model_list:
 
   - model_name: local/vision/gemma-3-12b-vision
     litellm_params:
-      model: openai/gemma-3-12b-vision
-      api_base: http://llama-swap:8080/v1
-      api_key: not-needed
+      model: openai/unsloth/gemma-3-12b-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
       timeout: 600
     model_info:
       description: "v7 NEW. Dev-profile Gemma 3 prior-generation benchmark for the comparison harness."
@@ -331,9 +331,9 @@ model_list:
 
   - model_name: local/vision/gemma-3-4b
     litellm_params:
-      model: openai/gemma-3-4b
-      api_base: http://llama-swap:8080/v1
-      api_key: not-needed
+      model: openai/unsloth/gemma-3-4b-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
       timeout: 600
     model_info:
       description: "4B. 6 Celtic languages. Legacy — prefer Gemma 4 E4B."
@@ -357,9 +357,9 @@ model_list:
 
   - model_name: local/vision/gemma-4-12b-vision
     litellm_params:
-      model: openai/gemma-4-12b-vision
-      api_base: http://llama-swap:8080/v1
-      api_key: not-needed
+      model: openai/unsloth/gemma-4-12B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
       timeout: 600
     model_info:
       description: "v7 NEW. Mid-tier Gemma 4 vision alternative; faster cold-start than the 26B."
@@ -382,9 +382,9 @@ model_list:
 
   - model_name: local/vision/gemma-4-26b-a4b-vision
     litellm_params:
-      model: openai/gemma-4-26b-a4b-vision
-      api_base: http://llama-swap:8080/v1
-      api_key: not-needed
+      model: openai/unsloth/gemma-4-26B-A4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
       timeout: 1200
     model_info:
       description: "v7 NEW per 2026-08-31-cianfhoghlaim-v5-opencode-model-priority-v1. Gemma 4 26B-A4B vision-language variant. OC"
@@ -394,9 +394,9 @@ model_list:
 
   - model_name: local/vision/gemma-4-E2B
     litellm_params:
-      model: openai/gemma-4-E2B-it-GGUF
-      api_base: http://mlx-omni:10240/v1
-      api_key: not-needed
+      model: openai/unsloth/gemma-4-E2B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
       timeout: 600
     model_info:
       description: "5.1B, 3GB, 6 Celtic languages. Edge / Tuatha in-game. Released 2026-06-03."
@@ -407,9 +407,9 @@ model_list:
 
   - model_name: local/vision/gemma-4-E4B
     litellm_params:
-      model: openai/gemma-4-E4B
-      api_base: http://llama-swap:8080/v1
-      api_key: not-needed
+      model: openai/unsloth/gemma-4-E4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
       timeout: 600
     model_info:
       description: "8B, 5GB, 6 Celtic languages. Best mid-size VLM."
@@ -420,9 +420,9 @@ model_list:
 
   - model_name: local/vision/gemma-4-e4b-vision
     litellm_params:
-      model: openai/gemma-4-e4b-vision
-      api_base: http://llama-swap:8080/v1
-      api_key: not-needed
+      model: openai/unsloth/gemma-4-E4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
       timeout: 600
     model_info:
       description: "v7 NEW. Lightweight Gemma 4 vision variant for low-latency reads."
@@ -527,47 +527,69 @@ model_list:
       upstream_id: "ReliableAI/UCCIX-Mistral-24B"
       tier: local
 
+  - model_name: local/image/svg-diagram-bilingual
+    litellm_params:
+      model: openai/cianfhoghlaim/svg-diagram-bilingual
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+      timeout: 600
+    model_info:
+      description: "Deterministic bilingual (EN + Celtic) SVG + high-DPI PNG scientific & syllabus diagram server (:8890/v1)."
+      capabilities: ["image_gen", "diagram", "svg", "bilingual"]
+      tier: local
+
+  - model_name: local/image/diffusiongemma-26b-a4b
+    litellm_params:
+      model: openai/unsloth/diffusiongemma-26B-A4B-it-GGUF
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
+      timeout: 600
+    model_info:
+      description: "DiffusionGemma 26B-A4B MoE bilingual EN/GA asset generation via local image server (:8890/v1)."
+      capabilities: ["image_gen", "bilingual"]
+      tier: local
+
   - model_name: local/image/fibo
     litellm_params:
       model: openai/fibonet/fibo
-      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
-      api_key: os.environ/UNSLOTH_API_KEY
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
       timeout: 600
     model_info:
-      description: "FIBO local image generation (legacy curriculum asset)."
-      capabilities: ["image_gen"]
+      description: "FIBO educational diagram & texture generation via local image server (:8890/v1)."
+      capabilities: ["image_gen", "diagram"]
       tier: local
 
   - model_name: local/image/flux2-dev
     litellm_params:
       model: openai/black-forest-labs/FLUX.2-dev
-      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
-      api_key: os.environ/UNSLOTH_API_KEY
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
       timeout: 600
     model_info:
-      description: "Flux2-Dev local image generation."
+      description: "Flux2-Dev local image generation via local image server (:8890/v1)."
       capabilities: ["image_gen"]
       tier: local
 
   - model_name: local/image/sdxl
     litellm_params:
       model: openai/stabilityai/stable-diffusion-xl-base-1.0
-      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
-      api_key: os.environ/UNSLOTH_API_KEY
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
       timeout: 600
     model_info:
-      description: "SDXL local image generation (legacy)."
+      description: "SDXL local image generation via local image server (:8890/v1)."
       capabilities: ["image_gen"]
       tier: local
 
   - model_name: local/image/z-image-turbo
     litellm_params:
       model: openai/stabilityai/z-image-turbo
-      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
-      api_key: os.environ/UNSLOTH_API_KEY
+      api_base: ${LOCAL_IMAGE_GEN_BASE_URL:-http://host.docker.internal:8890/v1}
+      api_key: local-image-server
       timeout: 600
     model_info:
-      description: "Z-Image-Turbo local image generation (fast variant)."
+      description: "Z-Image-Turbo fast local image generation via local image server (:8890/v1)."
       capabilities: ["image_gen"]
       tier: local
 

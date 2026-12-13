@@ -16,21 +16,33 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from cianfhoghlaim.tuatha.asset_generation.fibo import education_fibo
+    from tuatha.asset_generation.fibo import education_fibo
     FIBO_AVAILABLE = True
 except ImportError:
     FIBO_AVAILABLE = False
-    education_fibo = None
+    education_fibo = None  # type: ignore[assignment]
 
 
-# The 24-entry OCR/VLM registry (cianfhoghlaim.meaisinfhoghlaim.models.registry)
+# The OCR/VLM registry (meaisinfhoghlaim.models.registry when running in workspace,
+# falling back cleanly to tuatha.models.ROLES in standalone mode).
 try:
-    from cianfhoghlaim.meaisinfhoghlaim.models.registry import VISION_MODELS, get_optimal_for_m4
+    from meaisinfhoghlaim.models.registry import (  # type: ignore[import-not-found]
+        VISION_MODELS,
+        get_optimal_for_m4,
+    )
     REGISTRY_AVAILABLE = True
 except ImportError:
-    REGISTRY_AVAILABLE = False
-    VISION_MODELS = None
-    get_optimal_for_m4 = None
+    try:
+        from tuatha.models import ROLES as VISION_MODELS  # type: ignore[no-redef]
+
+        def get_optimal_for_m4(task: str = "default") -> str:
+            return "unsloth/gemma-4-E4B-it-GGUF"
+
+        REGISTRY_AVAILABLE = bool(VISION_MODELS)
+    except ImportError:
+        REGISTRY_AVAILABLE = False
+        VISION_MODELS = None  # type: ignore[assignment]
+        get_optimal_for_m4 = None  # type: ignore[assignment]
 
 
 # ── Phase 1 P1+P7: the 3-layer asset-generation facade ──────────

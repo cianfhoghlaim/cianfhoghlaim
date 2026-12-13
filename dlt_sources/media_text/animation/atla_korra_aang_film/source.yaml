@@ -9,12 +9,13 @@ source:
     - ExtractAnimationDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media
-  licence_summary: fair-use-description
+  licence_summary: CRRA-2000-SI-567-2021-TDM-description-only
+  irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive
   shippable_default: false
-  legal_notes: "Animation frame stills are NEVER stored. Only the textual descriptor (per the 7-axis MediaDescriptor schema) is written. The Wikipedia + Avatar wiki concept-art thumbnails (the Wikimedia-Commons-licensed subset) are the only visual source."
+  legal_notes: "Under Republic of Ireland CRRA 2000 & S.I. No. 567/2021 Regulation 4, animation frame stills and thumbnails are NEVER stored or committed. Only the non-expressive textual descriptor (7-axis AnimationMediaDescriptor + longitudinal Book 1->2->3->Energybending CharacterProgressionStage) is written with `shippable: false`."
   acquisition_path:
     - wikipedia_summary_pull
-    - avatar_wiki_concept_art_thumb_pull  # Wikimedia-Commons-licensed only
+    - episode_progression_outline_pull
   input_sources:
     - "https://en.wikipedia.org/wiki/Avatar:_The_Last_Airbender"
     - "https://en.wikipedia.org/wiki/The_Legend_of_Korra"
@@ -24,4 +25,3 @@ source:
     - "https://avatar.fandom.com/wiki/Firebending"
     - "https://avatar.fandom.com/wiki/Energybending"
     - "https://avatar.fandom.com/wiki/Avatar_State"
-    - "https://en.wikipedia.org/wiki/The_Last_Airbender_(film)"

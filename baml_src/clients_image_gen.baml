@@ -33,79 +33,60 @@
 client<llm> InvokeAILocalImageGen {
   provider "openai-generic"
   options {
-    base_url env.INVOKEAI_BASE_URL
-    api_key env.INVOKEAI_API_KEY
-    // MODEL_REGISTRY: family="image_gen", role="default" → "local/image/flux2-dev"
-    // The model parameter is overridden at runtime by the agent via
-    // model_for(family='image_gen', role). Each invocation sets the
-    // model explicitly via the litellm_alias field.
+    base_url "http://localhost:8890/v1"
+    api_key "local-image-server"
     model "local/image/flux2-dev"
   }
   retry_policy Tier3
 }
 
-// ====== Per-role client aliases (active) ======
-//
-// MODEL_REGISTRY: family="image_gen", role="default" → "local/image/flux2-dev"
-// Used for subject illustrations (canonical 2D assets)
+// ====== Per-role client aliases (active via local_image_server :8890) ======
 
 client<llm> ImageGenDefault {
   provider "openai-generic"
   options {
-    base_url env.INVOKEAI_BASE_URL
-    api_key env.INVOKEAI_API_KEY
+    base_url "http://localhost:8890/v1"
+    api_key "local-image-server"
     model "local/image/flux2-dev"
   }
   retry_policy Tier3
 }
 
-// MODEL_REGISTRY: family="image_gen", role="fast" → "local/image/z-image-turbo"
-// Used for fast-iteration 2D assets
-
 client<llm> ImageGenFast {
   provider "openai-generic"
   options {
-    base_url env.INVOKEAI_BASE_URL
-    api_key env.INVOKEAI_API_KEY
+    base_url "http://localhost:8890/v1"
+    api_key "local-image-server"
     model "local/image/z-image-turbo"
   }
   retry_policy Tier3
 }
 
-// MODEL_REGISTRY: family="image_gen", role="bilingual" → "local/image/qwen-image"
-// Used for bilingual EN/GA illustrations
-
 client<llm> ImageGenBilingual {
   provider "openai-generic"
   options {
-    base_url env.INVOKEAI_BASE_URL
-    api_key env.INVOKEAI_API_KEY
-    model "local/image/qwen-image"
+    base_url "http://localhost:8890/v1"
+    api_key "local-image-server"
+    model "local/image/svg-diagram-bilingual"
   }
   retry_policy Tier3
 }
 
-// MODEL_REGISTRY: family="image_gen", role="legacy" → "local/image/sdxl"
-// Used for legacy SDXL generation (backward compatibility)
-
 client<llm> ImageGenLegacy {
   provider "openai-generic"
   options {
-    base_url env.INVOKEAI_BASE_URL
-    api_key env.INVOKEAI_API_KEY
+    base_url "http://localhost:8890/v1"
+    api_key "local-image-server"
     model "local/image/sdxl"
   }
   retry_policy Tier3
 }
 
-// MODEL_REGISTRY: family="image_gen", role="diagrams" → "local/image/fibo"
-// Used for diagrams + charts + Babylon.js textures
-
 client<llm> ImageGenDiagrams {
   provider "openai-generic"
   options {
-    base_url env.INVOKEAI_BASE_URL
-    api_key env.INVOKEAI_API_KEY
+    base_url "http://localhost:8890/v1"
+    api_key "local-image-server"
     model "local/image/fibo"
   }
   retry_policy Tier3

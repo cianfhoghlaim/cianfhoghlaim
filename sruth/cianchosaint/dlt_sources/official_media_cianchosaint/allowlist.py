@@ -14,7 +14,7 @@
 # instagram_export.py was intentionally EXCLUDED from the wholesale-
 # copy (social-media-specific, not relevant to defence/policing).
 
-"""oideachais.cianfhoghlaim.dlt.official_media.allowlist — Two-stage filter for official-media profiles.
+"""cianfhoghlaim.dlt.official_media.allowlist — Two-stage filter for official-media profiles.
 
 Stage 1 is a deterministic O(1) lookup against 4 curated YAML
 allowlists (intelligence / universities / parties / jurisdictions).

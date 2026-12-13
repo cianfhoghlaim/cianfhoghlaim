@@ -17,7 +17,7 @@ _wire = build_wire(
     display_name="Celtic Grammar",
     baml_prefix="CeltGram",
     langfuse_trace_name="agent.celtic_grammar.<verb>",
-    cognee_dataset="oideachais_celtic_grammar",
+    cognee_dataset="cianfhoghlaim_celtic_grammar",
     letta_agent_id="cianfhoghlaim-celtic-grammar-agent",
 )
 

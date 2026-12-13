@@ -45,6 +45,10 @@ from typing import Annotated, Any
 
 import structlog
 
+from .._shared._lifespan import (
+    EMBED_MODEL as _SHARED_EMBED_MODEL,
+    LANCEDB_URI as _SHARED_LANCEDB_URI,
+)
 from .._shared.languages import EXTENSION_TO_LANGUAGE, get_supported_languages
 
 logger = structlog.get_logger(__name__)

@@ -9,7 +9,7 @@
  *  croilar-web) into ONE TanStack Start app with 6 route groups:
  *
  *   (student)     — the LC + JC + GCSE + A-Level subject surface
- *                    (was oideachais/(en|ga)/subjects/<subject>/)
+ *                    (was cianfhoghlaim/(en|ga)/subjects/<subject>/)
  *   (educator)    — the NCCA / NCCE learning graphs + pedagogy
  *                    overlays + equivalencies
  *   (researcher)  — the BIEP v3 dashboards + marimo embeds +

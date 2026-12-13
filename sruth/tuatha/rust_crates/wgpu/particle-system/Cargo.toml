@@ -15,7 +15,9 @@ bytemuck = { version = "1.14", features = ["derive"] }
 glam = { version = "0.29", features = ["bytemuck"] }
 celtic-shaders = { path = "../celtic-shaders" }
 rand = "0.8"
+serde = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
 pollster = "0.4"
+serde_json = { workspace = true }

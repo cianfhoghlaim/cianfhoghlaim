@@ -218,16 +218,111 @@ def _ocr_vision_entries() -> dict[str, ModelRegistryEntry]:
         unsloth_id="unsloth/gemma-4-26B-A4B-it-GGUF",
         mlx_id=None,
         upstream_id="google/gemma-4-26B-A4B-it",
-        backend="litellm",
+        backend="unsloth_studio",
         available=True,
         litellm_alias="local/ocr/gemma-4-26B-A4B-vision",
-        env_var="VISION_MODEL_COMIC_SCHOLARSHIP",
+        env_var="UNSLOTH_BASE_URL",
         profile="both",
         capabilities=("ocr", "vision", "comic_attribution", "palette_analysis"),
         notes=(
             "Canonical 3-tier comic capture VLM role: routes via MediaIntelPrimary "
-            "(Gemini AI Studio -> Vertex AI -> local Unsloth Gemma 4 Vision) for "
+            "(Gemini AI Studio -> Vertex AI -> local Unsloth Studio Gemma 4 :8888/v1) for "
             "series/creator attribution, palette/art grammar, and Tuatha MMO descriptors."
+        ),
+    )
+    entries["hades-boon-vlm"] = ModelRegistryEntry(
+        key="hades-boon-vlm",
+        family="ocr_vision",
+        role="hades_boon",
+        display_name="Hades Boon UI & Iconography VLM (Unsloth Gemma 4 E4B :8888)",
+        unsloth_id="unsloth/gemma-4-E4B-it-GGUF",
+        mlx_id=None,
+        upstream_id="google/gemma-4-E4B-it",
+        backend="unsloth_studio",
+        available=True,
+        litellm_alias="local/unsloth/gemma-4-e4b",
+        env_var="UNSLOTH_BASE_URL",
+        profile="both",
+        capabilities=("vision", "ui_grammar", "palette_analysis"),
+        notes=(
+            "Fast multimodal VLM role for Hades-inspired boon card & progression "
+            "descriptor extraction via Unsloth Studio (http://localhost:8888/v1)."
+        ),
+    )
+    entries["media-descriptor-vlm"] = ModelRegistryEntry(
+        key="media-descriptor-vlm",
+        family="ocr_vision",
+        role="media_descriptor",
+        display_name="Cross-Media Descriptor VLM (Unsloth Gemma 4 E4B :8888)",
+        unsloth_id="unsloth/gemma-4-E4B-it-GGUF",
+        mlx_id=None,
+        upstream_id="google/gemma-4-E4B-it",
+        backend="unsloth_studio",
+        available=True,
+        litellm_alias="local/unsloth/gemma-4-e4b",
+        env_var="UNSLOTH_BASE_URL",
+        profile="both",
+        capabilities=("vision", "multimodal", "media_intel"),
+        notes=(
+            "Description-only cross-media design pattern VLM via Unsloth Studio "
+            "(http://localhost:8888/v1, unsloth/gemma-4-E4B-it-GGUF)."
+        ),
+    )
+    entries["xmen-scene-vlm"] = ModelRegistryEntry(
+        key="xmen-scene-vlm",
+        family="ocr_vision",
+        role="xmen_scene",
+        display_name="Hickman Infographic & X-Men Scene VLM (Unsloth Gemma 4 26B-A4B :8888)",
+        unsloth_id="unsloth/gemma-4-26B-A4B-it-GGUF",
+        mlx_id=None,
+        upstream_id="google/gemma-4-26B-A4B-it",
+        backend="unsloth_studio",
+        available=True,
+        litellm_alias="local/ocr/gemma-4-26B-A4B-vision",
+        env_var="UNSLOTH_BASE_URL",
+        profile="both",
+        capabilities=("ocr", "vision", "diagram", "typography_grid"),
+        notes=(
+            "High-resolution typographic grid & Hickman data-page scene analyzer "
+            "via Unsloth Studio (http://localhost:8888/v1, unsloth/gemma-4-26B-A4B-it-GGUF)."
+        ),
+    )
+    entries["sol-particle-companion-vlm"] = ModelRegistryEntry(
+        key="sol-particle-companion-vlm",
+        family="ocr_vision",
+        role="sol_particle_companion",
+        display_name="Sol / Particle Companion VLM (Unsloth Gemma 4 E4B :8888)",
+        unsloth_id="unsloth/gemma-4-E4B-it-GGUF",
+        mlx_id=None,
+        upstream_id="google/gemma-4-E4B-it",
+        backend="unsloth_studio",
+        available=True,
+        litellm_alias="local/unsloth/gemma-4-e4b",
+        env_var="UNSLOTH_BASE_URL",
+        profile="both",
+        capabilities=("vision", "particle_fx", "palette_analysis"),
+        notes=(
+            "Lightweight particle-effect & GBA/cel-shaded companion descriptor VLM "
+            "via Unsloth Studio (http://localhost:8888/v1, unsloth/gemma-4-E4B-it-GGUF)."
+        ),
+    )
+    entries["syllabus-diagram-vlm"] = ModelRegistryEntry(
+        key="syllabus-diagram-vlm",
+        family="ocr_vision",
+        role="syllabus_diagram",
+        display_name="Syllabus Apparatus & Scientific Diagram VLM (Unsloth Gemma 4 26B-A4B :8888)",
+        unsloth_id="unsloth/gemma-4-26B-A4B-it-GGUF",
+        mlx_id=None,
+        upstream_id="google/gemma-4-26B-A4B-it",
+        backend="unsloth_studio",
+        available=True,
+        litellm_alias="local/ocr/gemma-4-26B-A4B-vision",
+        env_var="UNSLOTH_BASE_URL",
+        profile="both",
+        capabilities=("ocr", "vision", "diagram", "tables", "latex", "gaelic"),
+        notes=(
+            "Bilingual scientific apparatus, CS infographic & Maths figure extraction VLM "
+            "via Unsloth Studio (http://localhost:8888/v1, unsloth/gemma-4-26B-A4B-it-GGUF)."
         ),
     )
     return entries
@@ -1234,36 +1329,63 @@ def _rerank_entries() -> dict[str, ModelRegistryEntry]:
     }
 
 
-# 5. image_gen — the 5 image-gen models
+# 5. image_gen — local image-gen & deterministic scientific SVG+PNG models (:8890)
 def _image_gen_entries() -> dict[str, ModelRegistryEntry]:
     return {
+        "local/image/svg-diagram-bilingual": ModelRegistryEntry(
+            key="local/image/svg-diagram-bilingual",
+            family="image_gen",
+            role="svg_diagram",
+            display_name="Bilingual SVG + PNG Scientific & Syllabus Diagram Renderer",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="cianfhoghlaim/svg-diagram-bilingual",
+            backend="local",
+            available=True,
+            litellm_alias="local/image/svg-diagram-bilingual",
+            env_var="LOCAL_IMAGE_GEN_BASE_URL",
+            capabilities=("image_gen", "diagram", "svg", "bilingual"),
+            notes=(
+                "Deterministic bilingual (EN + Celtic) SVG + high-DPI PNG scientific "
+                "apparatus, CS Hickman infographic & Maths visual renderer served via "
+                "LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1) with in-process fallback."
+            ),
+        ),
         "local/image/flux2-dev": ModelRegistryEntry(
             key="local/image/flux2-dev",
             family="image_gen",
             role="flux",
-            display_name="Flux2-Dev (local image gen)",
+            display_name="Flux2-Dev (local image gen :8890)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="black-forest-labs/FLUX.2-dev",
             backend="local",
             available=True,
             litellm_alias="local/image/flux2-dev",
-            env_var=None,
-            notes="Flux2-Dev local image generation.",
+            env_var="LOCAL_IMAGE_GEN_BASE_URL",
+            capabilities=("image_gen",),
+            notes=(
+                "Flux2-Dev local GGUF / Metal image generation served via "
+                "LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1)."
+            ),
         ),
         "local/image/z-image-turbo": ModelRegistryEntry(
             key="local/image/z-image-turbo",
             family="image_gen",
             role="z_image",
-            display_name="Z-Image-Turbo (local image gen)",
+            display_name="Z-Image-Turbo (local image gen :8890)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="stabilityai/z-image-turbo",
             backend="local",
             available=True,
             litellm_alias="local/image/z-image-turbo",
-            env_var=None,
-            notes="Z-Image-Turbo local image generation (fast variant).",
+            env_var="LOCAL_IMAGE_GEN_BASE_URL",
+            capabilities=("image_gen",),
+            notes=(
+                "Z-Image-Turbo fast local image generation served via "
+                "LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1)."
+            ),
         ),
         "local/image/qwen-image": ModelRegistryEntry(
             key="local/image/qwen-image",
@@ -1284,46 +1406,55 @@ def _image_gen_entries() -> dict[str, ModelRegistryEntry]:
             key="local/image/sdxl",
             family="image_gen",
             role="sdxl",
-            display_name="SDXL (local image gen)",
+            display_name="SDXL (local image gen :8890)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="stabilityai/stable-diffusion-xl-base-1.0",
             backend="local",
             available=True,
             litellm_alias="local/image/sdxl",
-            env_var=None,
-            notes="SDXL local image generation (legacy).",
+            env_var="LOCAL_IMAGE_GEN_BASE_URL",
+            capabilities=("image_gen",),
+            notes=(
+                "SDXL local image generation (legacy) served via "
+                "LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1)."
+            ),
         ),
         "local/image/fibo": ModelRegistryEntry(
             key="local/image/fibo",
             family="image_gen",
             role="fibo",
-            display_name="FIBO (local image gen)",
+            display_name="FIBO (local educational diagram gen :8890)",
             unsloth_id=None,
             mlx_id=None,
             upstream_id="fibonet/fibo",
             backend="local",
             available=True,
             litellm_alias="local/image/fibo",
-            env_var=None,
-            notes="FIBO local image generation (legacy curriculum asset).",
+            env_var="LOCAL_IMAGE_GEN_BASE_URL",
+            capabilities=("image_gen", "diagram"),
+            notes=(
+                "FIBO educational diagram & texture generation served via "
+                "LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1)."
+            ),
         ),
-        # ── v6 (Unsloth v5 integration) — 2 new image_gen entries (2026-08-21) ──
+        # ── v6 (Unsloth v5 integration) — local image server on :8890 ──
         "local/image/diffusiongemma-26b-a4b": ModelRegistryEntry(
             key="local/image/diffusiongemma-26b-a4b",
             family="image_gen",
             role="unsloth_diffusion",
-            display_name="DiffusionGemma 26B-A4B (Unsloth Studio)",
+            display_name="DiffusionGemma 26B-A4B (Local Image Server :8890)",
             unsloth_id="unsloth/diffusiongemma-26B-A4B-it-GGUF",
             mlx_id=None,
             upstream_id="google/diffusiongemma-26B-A4B-it",
-            backend="unsloth",
+            backend="local",
             available=True,
-            litellm_alias="local/unsloth/diffusiongemma-26b-a4b",
-            env_var="UNSLOTH_API_KEY",
+            litellm_alias="local/image/diffusiongemma-26b-a4b",
+            env_var="LOCAL_IMAGE_GEN_BASE_URL",
+            capabilities=("image_gen", "bilingual"),
             notes=(
-                "DiffusionGemma 26B-A4B MoE (Google, 2026-08). "
-                "Served via unsloth-serve. The new diffusion flagship."
+                "DiffusionGemma 26B-A4B MoE bilingual EN/GA asset generation served via "
+                "LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1)."
             ),
         ),
         "local/image/qwen-image-2512": ModelRegistryEntry(
@@ -1337,9 +1468,9 @@ def _image_gen_entries() -> dict[str, ModelRegistryEntry]:
             backend="unsloth",
             available=False,
             litellm_alias=None,
-            env_var="UNSLOTH_API_KEY",
+            env_var="LOCAL_IMAGE_GEN_BASE_URL",
             profile="dev",
-            notes="TOMBSTONED 2026-12-08: replaced by local/image/diffusiongemma-26b-a4b.",
+            notes="TOMBSTONED 2026-12-08: replaced by local/image/diffusiongemma-26b-a4b on LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1).",
         ),
     }
 
@@ -1390,7 +1521,7 @@ def _voice_entries() -> dict[str, ModelRegistryEntry]:
             env_var=None,
             notes=(
                 "Chatterbox TTS. Default for Irish + English voice synthesis. "
-                "Used by agents/api/_oideachais_api/services/chatterbox.py."
+                "Used by agents/api/_cianfhoghlaim_api/services/chatterbox.py."
             ),
         ),
         "aba-tts": ModelRegistryEntry(

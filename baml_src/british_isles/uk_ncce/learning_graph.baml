@@ -32,6 +32,7 @@ enum UKNCCEYearLevel {
 enum UKNCCESubjectSlug {
   COMPUTER_SCIENCE
   MATHEMATICS
+  CHEMISTRY
   ENGLISH
   GAEILGE
   GEOGRAPHY
@@ -197,6 +198,25 @@ function ExtractGeographyLearningGraph(
     {{ _.role("user") }}
     You are an expert at extracting UK NCCE Geography learning graphs
     from PDF text. The source is the canonical NCCE PDF for year level
+    {{ year_level }}. Extract every cell of the row × column grid,
+    every prerequisite arrow, and every pedagogy principle that applies.
+
+    PDF text: {{ pdf_text }}
+
+    {{ ctx.output_format }}
+  "#
+}
+
+function ExtractChemistryLearningGraph(
+  pdf_text: string,
+  year_level: UKNCCEYearLevel,
+  source_pdf: string
+) -> LearningGraph {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    You are an expert at extracting UK Science / Chemistry learning graphs
+    and required practical progression grids from PDF text for year level
     {{ year_level }}. Extract every cell of the row × column grid,
     every prerequisite arrow, and every pedagogy principle that applies.
 

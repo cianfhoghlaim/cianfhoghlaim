@@ -6,7 +6,7 @@
 // This file ships a Phase 1 stub callable that returns an empty
 // `audio_segments[]` with the dialect echoed from the input. Phase 6
 // replaces the stub with a real Pipecat + Chatterbox dispatch wired to
-// the canonical `agents/api/_oideachais_api/services/chatterbox.py`
+// the canonical `agents/api/_cianfhoghlaim_api/services/chatterbox.py`
 // TTS service (and `orpheus-tts-3b-ft` for the LC Gaeilge subject
 //
 // The dialect routing table:
@@ -21,7 +21,7 @@
 // Reference:
 //   openspec/changes/2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1/
 //   baml_src/british_isles/_shared/study_plan.baml (the text-plan input)
-//   agents/api/_oideachais_api/services/chatterbox.py (the TTS service)
+//   agents/api/_cianfhoghlaim_api/services/chatterbox.py (the TTS service)
 //   baml_src/celtic/sources.baml (the canonical IrishDialect enum;
 //     duplicated here as a string alias to keep the template self-contained)
 

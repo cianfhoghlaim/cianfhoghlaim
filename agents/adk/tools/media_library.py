@@ -1,29 +1,27 @@
 """agents/adk/tools/media_library.py — the cross-media design-pattern library.
 
 Per the 2026-10-10-media-intel-and-curriculum-hydration-v1 saga change
-(Plan 2 of openspec/plans/2026-10-10-tuatha-curriculum-media-saga-v1.md).
+and the Republic of Ireland Copyright Compliance posture (`CRRA 2000` &
+`S.I. No. 567/2021` Reg 3/4 Text and Data Mining non-expressive abstraction).
 
 This module is the canonical inspiration surface for the Tuatha British
-Isles MMO. It generalises the retro-only ``RETRO_LIBRARY`` (see
-``agents/adk/tools/retro_capture.py``) into a **four-class** media library:
+Isles MMO. It generalises the retro-only ``RETRO_LIBRARY`` into a
+**four-class** description-only media library:
 
-  - Class A — **X-Men** (the Hickman Marvel run) — comic — the X-gene
+  - Class A — **Comics** — DC *Absolute Superman* (Sol / Dust of Krypton AI
+    particle companion) + Jonathan Hickman's Marvel saga (*FF*, *Avengers /
+    New Avengers*, *Infinity*, *Secret Wars*, *House of X / Powers of X*
+    data-page typographic infographic grammar & mutant circuits)
   - Class B — **The Wheel of Time** — prose (+ per-chapter) — channeling
-  - Class C — **Avatar: The Last Airbender** — animation — the 4+1 elements
-  - Class D — **Hades / Hades 2** — game — Olympian boons / rogue-lite
+  - Class C — **Avatar: The Last Airbender / Legend of Korra** — animation —
+    the 4+1 elements & Aang's longitudinal Book 1→2→3→Energybending mastery
+  - Class D — **Hades / Hades II** — game — Olympian boons / rogue-lite
 
 Every entry is **description-only**: the module records the *design
-pattern* (power economy, visual grammar, palette) and never the literal
-asset. ``MediaEntry.provenance.shippable`` is enforced ``False`` at
-construction; ``assert_description_only()`` re-checks the whole library.
-
-Model choices are resolved through the platform ``MODEL_REGISTRY`` (no
-hardcoded model strings); see ``meaisinfhoghlaim/models/model_registry``.
-
-Reference:
-    baml_src/media/media_power_system.baml    — the cross-media schema
-    baml_src/media/wheel_of_time.baml         — the per-chapter schema
-    openspec/changes/2026-10-10-media-intel-and-curriculum-hydration-v1/
+pattern* (power economy, visual grammar, palette, companion swarm kinematics)
+and never any literal pixel, panel, frame, or game asset.
+``MediaEntry.provenance.shippable`` is enforced ``False`` at construction;
+``assert_description_only()`` re-checks the whole library.
 """
 from __future__ import annotations
 
@@ -33,6 +31,9 @@ from enum import StrEnum
 from typing import Any
 
 logger = logging.getLogger(__name__)
+
+CANONICAL_IRISH_LICENCE = "CRRA-2000-SI-567-2021-TDM-description-only"
+CANONICAL_IRISH_COPYRIGHT_BASIS = "SI_567_2021_Reg4_TDM_NonExpressive"
 
 
 class MediaClass(StrEnum):
@@ -68,18 +69,33 @@ class PowerSystemKind(StrEnum):
 
 @dataclass(frozen=True)
 class Provenance:
-    """Description-only provenance. ``shippable`` is always ``False``."""
+    """Description-only provenance under Irish CRRA 2000 & S.I. No. 567/2021.
+
+    ``shippable`` is strictly ``False`` and ``shippable_art_path`` is always ``None``.
+    """
 
     rights_holder: str
-    licence: str = "all-rights-reserved"
+    licence: str = CANONICAL_IRISH_LICENCE
+    irish_copyright_basis: str = CANONICAL_IRISH_COPYRIGHT_BASIS
     derivation_class: str = "description_only"
     shippable: bool = field(default=False)
+    shippable_art_path: str | None = field(default=None)
 
     def __post_init__(self) -> None:
         if self.shippable is not False:
             raise ValueError(
                 "MediaEntry provenance must be description-only "
                 f"(shippable must be False, got {self.shippable!r})"
+            )
+        if self.shippable_art_path is not None:
+            raise ValueError(
+                "MediaEntry provenance must never store or ship pixel art paths "
+                f"(shippable_art_path must be None, got {self.shippable_art_path!r})"
+            )
+        if "fair-use" in self.licence.lower():
+            raise ValueError(
+                "Irish CRRA 2000 / S.I. 567/2021 compliance forbids US 'fair-use' "
+                f"licence labels (got {self.licence!r})"
             )
 
 
@@ -88,7 +104,7 @@ class MediaEntry:
     """One reference work in the media-intel library.
 
     Attributes:
-        key: The stable slug (e.g. ``"hades"``).
+        key: The stable slug (e.g. ``"dc_absolute_superman"``).
     """
 
     key: str
@@ -118,8 +134,16 @@ class MediaEntry:
         return (self.media_class, self.key)
 
 
-def _prov(rights_holder: str, licence: str = "all-rights-reserved") -> Provenance:
-    return Provenance(rights_holder=rights_holder, licence=licence)
+def _prov(
+    rights_holder: str,
+    licence: str = CANONICAL_IRISH_LICENCE,
+    irish_copyright_basis: str = CANONICAL_IRISH_COPYRIGHT_BASIS,
+) -> Provenance:
+    return Provenance(
+        rights_holder=rights_holder,
+        licence=licence,
+        irish_copyright_basis=irish_copyright_basis,
+    )
 
 
 MEDIA_LIBRARY: list[MediaEntry] = [
@@ -138,7 +162,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         first_appearance="2020",
         notes=(
             "Olympian boon economy: 9 Olympians, rarity tiers, duo boons. "
-            "The rogue-lite power economy the MMO's boon system is modelled on."
+            "The rogue-lite power economy the MMO's Celtic deity boon system is modelled on."
         ),
         tags=("roguelite", "boon-system", "greek-mythology"),
     ),
@@ -154,7 +178,7 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         source_url="https://www.supergiantgames.com/games/hades-ii/",
         provenance=_prov("Supergiant Games"),
         first_appearance="2024",
-        notes="Adds the Arcana cards + the Selene / Moon boon axis.",
+        notes="Adds the Arcana cards + the Selene / Moon hex boon axis.",
         tags=("roguelite", "boon-system", "greek-mythology"),
     ),
     # ── Class C — Animation ────────────────────────────────────────
@@ -171,10 +195,12 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         provenance=_prov("Nickelodeon / Paramount"),
         first_appearance="2005",
         notes=(
-            "The 4+1 element vocabulary (air/water/fire/earth/spirit) + the "
-            "sub-discipline axes (metal/blood/lightning/healing)."
+            "The 4+1 element vocabulary (air/water/earth/fire/energybending) + "
+            "Aang's 6-stage longitudinal mastery progression across Book 1 (Water), "
+            "Book 2 (Earth / Seismic Sense), Book 3 (Fire / Sun Warriors), and "
+            "Avatar State / Lion Turtle Energybending."
         ),
-        tags=("elemental", "martial-arts", "coming-of-age"),
+        tags=("elemental", "martial-arts", "coming-of-age", "longitudinal-progression"),
     ),
     MediaEntry(
         key="the_legend_of_korra",
@@ -193,8 +219,29 @@ MEDIA_LIBRARY: list[MediaEntry] = [
     ),
     # ── Class A — Comics ───────────────────────────────────────────
     MediaEntry(
+        key="dc_absolute_superman",
+        title="Absolute Superman (Jason Aaron & Rafa Sandoval)",
+        media_class=MediaClass.COMIC,
+        medium=MediaMedium.COMIC,
+        power_system_kind=PowerSystemKind.COSMIC,
+        baml_function="ExtractComicParticle",
+        model_family="ocr_vision",
+        model_role="sol_particle_companion",
+        source_url="https://www.dc.com/comics/absolute-superman-2024/absolute-superman-1",
+        provenance=_prov("DC Comics"),
+        first_appearance="2024",
+        notes=(
+            "Sol / Dust of Krypton sentient red-dust AI companion cape and swarm "
+            "morphology formations (AmbientCloak, ProtectiveBarrier, KineticSwarm, "
+            "OghamGlyphProjection, ScoutWisp). Direct functional design-pattern "
+            "inspiration for Tuatha's ANAM Celtic spirit companion that evolves "
+            "as learners earn ANAM through bilingual curriculum mastery."
+        ),
+        tags=("dc-comics", "sol-companion", "particle-swarm", "anam-inspiration"),
+    ),
+    MediaEntry(
         key="xmen_hickman",
-        title="X-Men (Jonathan Hickman run)",
+        title="X-Men: House of X / Powers of X & Krakoa Saga (Jonathan Hickman)",
         media_class=MediaClass.COMIC,
         medium=MediaMedium.COMIC,
         power_system_kind=PowerSystemKind.MUTANT_GENE,
@@ -205,10 +252,36 @@ MEDIA_LIBRARY: list[MediaEntry] = [
         provenance=_prov("Marvel Comics"),
         first_appearance="2019",
         notes=(
-            "The X-gene / mutant power taxonomy across House of X / Powers "
-            "of X / the 6 Hickman publications. Data-page visual grammar."
+            "Jonathan Hickman's Krakoa-era X-Men saga (House of X, Powers of X, "
+            "X-Men 2019): Omega-level mutant taxonomy, Five-person Resurrection "
+            "mutant circuits, and Tom Muller's stark white/high-contrast data-page "
+            "typographic infographic grammar (radial circuits, concentric dominion "
+            "hierarchies, and colour-coded tabular rosters)."
         ),
-        tags=("mutant", "team-book", "data-page"),
+        tags=("mutant", "mutant-circuit", "data-page", "infographic-grammar"),
+    ),
+    MediaEntry(
+        key="marvel_hickman_avengers_secret_wars",
+        title="Marvel Hickman Saga (FF, Avengers, New Avengers, Infinity, Secret Wars)",
+        media_class=MediaClass.COMIC,
+        medium=MediaMedium.COMIC,
+        power_system_kind=PowerSystemKind.COSMIC,
+        baml_function="ExtractComicDescriptor",
+        model_family="ocr_vision",
+        model_role="xmen_scene",
+        source_url="https://en.wikipedia.org/wiki/Secret_Wars_(2015_miniseries)",
+        provenance=_prov("Marvel Comics"),
+        first_appearance="2009",
+        notes=(
+            "Jonathan Hickman's overarching Marvel architectural saga spanning "
+            "Fantastic Four / FF (Future Foundation Bridge & Council of Reeds), "
+            "Avengers (2012) Avengers Machine roster wheel, New Avengers (2013) "
+            "Incursion cosmology diagrams, Infinity (2013) Builders galactic map "
+            "cartography, Secret Wars (2015) Battleworld barony taxonomy, and "
+            "House of X / Powers of X data-page typographic infographic grammar "
+            "& mutant circuits."
+        ),
+        tags=("hickman-saga", "data-page", "infographic-grammar", "cosmology-chart"),
     ),
     # ── Class B — Prose (per-chapter) ──────────────────────────────
     MediaEntry(
@@ -343,6 +416,8 @@ def power_descriptor_targets() -> list[dict[str, Any]]:
                 "model_family": entry.model_family,
                 "model_role": entry.model_role,
                 "resolved_model": resolve_model(entry),
+                "licence": entry.provenance.licence,
+                "irish_copyright_basis": entry.provenance.irish_copyright_basis,
                 "shippable": entry.provenance.shippable,
             }
         )
@@ -350,11 +425,17 @@ def power_descriptor_targets() -> list[dict[str, Any]]:
 
 
 def assert_description_only() -> None:
-    """Raise if any entry declares shippable provenance (invariant guard)."""
-    violations = [e.key for e in MEDIA_LIBRARY if e.provenance.shippable]
+    """Raise if any entry declares shippable provenance or invalid copyright basis."""
+    violations = [
+        e.key
+        for e in MEDIA_LIBRARY
+        if e.provenance.shippable is not False
+        or e.provenance.shippable_art_path is not None
+        or "fair-use" in e.provenance.licence.lower()
+    ]
     if violations:
         raise AssertionError(
-            f"media_library shippable violation(s): {', '.join(violations)}"
+            f"media_library shippable/copyright violation(s): {', '.join(violations)}"
         )
 
 
@@ -370,11 +451,15 @@ def summary() -> dict[str, Any]:
         "first_class": len(first_class_media()),
         "artifacts": sum(1 for e in MEDIA_LIBRARY if e.artifact),
         "by_class": by_class_counts,
+        "irish_copyright_basis": CANONICAL_IRISH_COPYRIGHT_BASIS,
+        "licence": CANONICAL_IRISH_LICENCE,
         "all_description_only": all(not e.provenance.shippable for e in MEDIA_LIBRARY),
     }
 
 
 __all__ = [
+    "CANONICAL_IRISH_COPYRIGHT_BASIS",
+    "CANONICAL_IRISH_LICENCE",
     "MEDIA_LIBRARY",
     "MediaClass",
     "MediaEntry",

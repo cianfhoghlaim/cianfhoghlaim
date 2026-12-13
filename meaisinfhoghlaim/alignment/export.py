@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 TRANSLATION_SYSTEM_PROMPT = """You are a bilingual Irish-English translator specializing in educational content.
 Translate the following text accurately while preserving educational terminology and context."""
 
-IRISH_SYSTEM_PROMPT = """Is aistritheoir dátheangach Gaeilge-Béarla thú a dhíríonn ar ábhar oideachais.
+IRISH_SYSTEM_PROMPT = """Is aistritheoir dátheangach Gaeilge-Béarla thú a dhíríonn ar ábhar cianfhoghlaim.
 Aistrigh an téacs seo a leanas go cruinn agus téarmaíocht oideachais á caomhnú."""
 
 

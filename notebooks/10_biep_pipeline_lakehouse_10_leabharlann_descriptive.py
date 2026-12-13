@@ -5,8 +5,8 @@ Pattern A6 (DuckDB ⇄ MotherDuck swap, from `spaces/README.md` §1.1) +
 pattern A8 (SQL-fenced-block in marimo, adapted to `mo.sql`).
 
 Data source: `md:cianfhoghlaim` (MotherDuck, read-only). The notebook reads
-from the dbt-built `weekly_downloads` model in `oideachais/dbt_project/`
-(the model is built by `dbt build --project-dir oideachais/dbt_project`).
+from the dbt-built `weekly_downloads` model in `cianfhoghlaim/dbt_project/`
+(the model is built by `dbt build --project-dir cianfhoghlaim/dbt_project`).
 If the MotherDuck data is not available, the notebook gracefully falls
 back to a deterministic synthetic dataset so the charts still render.
 
@@ -14,7 +14,7 @@ Computes: token length, fada-preservation rate, lexical diversity,
 per-language counts.
 
 See also:
-- `oideachais/dbt_project/models/weekly_downloads.sql` (the source model)
+- `cianfhoghlaim/dbt_project/models/weekly_downloads.sql` (the source model)
 - `openspec/changes/celtic-data-engineering-patterns/specs/celtic-data-engineering-pipeline/spec.md`
 - `spaces/README.md` §1.1 (pattern A6 + A8)
 """
@@ -59,7 +59,7 @@ def _intro(mo):
 
         Reactive descriptive stats on the `leabharlann/` corpus. Drag the
         sample-size slider to re-run all 4 charts. Data source: the dbt
-        `weekly_downloads` model in `oideachais/dbt_project/`, read from
+        `weekly_downloads` model in `cianfhoghlaim/dbt_project/`, read from
         `md:cianfhoghlaim` (MotherDuck).
         """
     )
@@ -88,7 +88,7 @@ def _data(con, pd, sample_size):
     has been built):
 
         SELECT download_date, project, weekly_download_sum AS token_count
-        FROM oideachais_dbt.weekly_downloads
+        FROM cianfhoghlaim_dbt.weekly_downloads
         ORDER BY download_date DESC
         LIMIT $SAMPLE_SIZE
 
@@ -104,7 +104,7 @@ def _data(con, pd, sample_size):
                 project AS language,
                 weekly_download_sum AS token_count,
                 FALSE AS is_synthetic
-            FROM oideachais_dbt.weekly_downloads
+            FROM cianfhoghlaim_dbt.weekly_downloads
             ORDER BY download_date DESC
             LIMIT {sample_size.value}
             """
@@ -216,7 +216,7 @@ def _footer_mo(mo, out):
             "> ⚠️ **Synthetic data**: the dbt `weekly_downloads` model is not "
             "available in `md:cianfhoghlaim`. The notebook is rendering a "
             "deterministic 1,000-row synthetic dataset. Run `dbt build "
-            "--project-dir oideachais/dbt_project --target prod` to materialize "
+            "--project-dir cianfhoghlaim/dbt_project --target prod` to materialize "
             "the real model."
         )
     return

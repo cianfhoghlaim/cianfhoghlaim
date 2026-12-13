@@ -30,7 +30,7 @@ export const routes = new Hono()
       .query<Phase4RungRow>(
         "SELECT subject_slug AS subject, stage AS category, language, 1 AS rung, " +
           "'https://ccea.org.uk' AS source_url, 1 AS source_page " +
-          "FROM oideachais.subject_registry WHERE jurisdiction = $1",
+          "FROM cianfhoghlaim.subject_registry WHERE jurisdiction = $1",
         [j],
       )
       .catch(() => []);

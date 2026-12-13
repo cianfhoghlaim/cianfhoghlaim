@@ -29,14 +29,14 @@ services:
   # PANGOLIN SITE — Tunnel agent (the v1.23+ replacement for standalone Newt)
   # ---------------------------------------------------------------------------
   pangolin-site:
-    image: fosrl/pangolin-cli:latest
+    image: ${PANGOLIN_CLI_IMAGE:-fosrl/pangolin-cli:0.24.3}
     container_name: pangolin-site
     restart: unless-stopped
     depends_on:
       locket:
         condition: service_healthy
     environment:
-      PANGOLIN_ENDPOINT: ${PANGOLIN_ENDPOINT:-https://pangolin.cianchosaint.ie}
+      PANGOLIN_ENDPOINT: ${PANGOLIN_ENDPOINT:-https://pangolin.cianfhoghlaim.ie}
       # SITE_ID + SITE_SECRET resolved by Locket from Infisical at runtime
       SITE_ID_FILE: /run/secrets/locket/pangolin_site_id
       SITE_SECRET_FILE: /run/secrets/locket/pangolin_site_secret
@@ -65,7 +65,7 @@ services:
       - ALL
     command:
       - "--provider=infisical"
-      - "--infisical-url=https://infisical.cianchosaint.ie"
+      - "--infisical-url=${INFISICAL_URL:-https://infisical.cianfhoghlaim.ie}"
       - "--infisical-client-id=${INFISICAL_CLIENT_ID}"
       - "--infisical-client-secret=file:/run/secrets/infisical_secret"
       - "--infisical-default-environment=${INFISICAL_ENVIRONMENT:-dev}"

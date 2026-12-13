@@ -115,7 +115,7 @@ openspec change. The wave finished its 12 tasks:
    `TEXT_MESSAGE_CONTENT`, `TOOL_CALL_*`, `STATE_DELTA`, …) is wired
    between `web/hono-api/src/routes/agui/` and the 5 apps via
    `@ag-ui/react`'s `useAgent` hook. The `useAgUiStream` consumer
-   sits at `web/apps/oideachais/src/lib/ag-ui/use-ag-ui-stream.ts` and
+   sits at `web/apps/cianfhoghlaim/src/lib/ag-ui/use-ag-ui-stream.ts` and
    is the canonical pattern.
 5. **6.5** A2UI protocol — the BIEP v3 dashboard declarative surfaces
    landed at `web/apps/oideachais-dashboard/src/components/a2ui/`,
@@ -171,7 +171,7 @@ The 4 filesystem-level merges leave integration work pending:
 
 1. **`croilar-web`** — regenerate the TanStack Router route tree to include `_admin_legacy/portal/src/routes/_layout/*` as `/admin/*`. Unify the auth middleware (`lib/auth-client` + `lib/middleware` need to live in `web/packages/auth/`).
 2. **`cianfhoghlaim`** — promote `cianfhoghlaim-web/src/routes/{biep-v2,control-panel}/` into the central homepage router. Unify `convex/` schemas.
-3. **`oideachais`** — promote `cianfhoghlaim-leaving-cert/apps/web/src/routes/*` into `oideachais/src/routes/<stage>/<subject>/`. Migrate the BAML surface (in `baml_src/`) + ADK agents into `agents/`. Move `packages/{auth,config,convex,db,i18n,ui}/` to `web/packages/*/` (the canonical versions).
+3. **`oideachais`** — promote `cianfhoghlaim-leaving-cert/apps/web/src/routes/*` into `cianfhoghlaim/src/routes/<stage>/<subject>/`. Migrate the BAML surface (in `baml_src/`) + ADK agents into `agents/`. Move `packages/{auth,config,convex,db,i18n,ui}/` to `web/packages/*/` (the canonical versions).
 4. **`tuatha`** — promote `cianfhoghlaim-mmo/src/components/*` + `src/routes/*` + `convex/{badges,credentialAnchors,questPacks,x402Payments,schema}.ts` into the tuatha app. Wire Babylon.js + 2D canvas together.
 
 ## DO NOT

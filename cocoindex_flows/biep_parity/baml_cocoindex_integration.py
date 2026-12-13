@@ -54,7 +54,7 @@ def baml_extraction_flow(
     def decorator(fn: F) -> F:
         # Look up the BAML function
         try:
-            from baml_client.baml_client import b
+            from baml_client import b
             baml_fn = getattr(b, function_name, None)
         except ImportError:
             baml_fn = None

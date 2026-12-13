@@ -221,7 +221,7 @@ def _baml_to_pydantic(baml_result: Any, *, source_model: str) -> MarkingSchemeEx
     """Convert the BAML-generated result into our Pydantic schema.
 
     The BAML class shape (lifted from
-    `oideachais/baml_src/circular_extraction.baml`) has the same nested
+    `cianfhoghlaim/baml_src/circular_extraction.baml`) has the same nested
     `circular` + `scheme` structure. We map field-by-field.
     """
     return MarkingSchemeExtraction.model_validate(

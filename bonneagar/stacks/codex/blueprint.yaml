@@ -7,7 +7,7 @@ private-resources:
     mode: "http"
     scheme: "http"
     ssl: true
-    destination: "host.docker.internal"
+    destination: "codex"
     destination-port: 9810
     full-domain: "codex.cianfhoghlaim.ie"
     enabled: true

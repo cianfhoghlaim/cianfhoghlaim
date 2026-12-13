@@ -15,7 +15,7 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 
 export interface PdfAssetRef {
-  /** R2 key (e.g. "oideachais/leaving_cert/mathematics/en/2024/Q1.pdf") */
+  /** R2 key (e.g. "cianfhoghlaim/leaving_cert/mathematics/en/2024/Q1.pdf") */
   key: string;
   /** Human-readable title in English */
   title_en: string;
@@ -163,35 +163,35 @@ export function CiPdfLibraryPanel({
  */
 export const DEFAULT_MATHEMATICS_ASSETS: PdfAssetRef[] = [
   {
-    key: "oideachais/leaving_cert/mathematics/en/2024/LC_FL_2024.pdf",
+    key: "cianfhoghlaim/leaving_cert/mathematics/en/2024/LC_FL_2024.pdf",
     title_en: "Mathematics 2024 (FL)",
     title_ga: "Mata 2024 (FL)",
     locale: "en",
     year: 2024,
   },
   {
-    key: "oideachais/leaving_cert/mathematics/en/2024/LC_HL_2024.pdf",
+    key: "cianfhoghlaim/leaving_cert/mathematics/en/2024/LC_HL_2024.pdf",
     title_en: "Mathematics 2024 (HL)",
     title_ga: "Mata 2024 (AL)",
     locale: "en",
     year: 2024,
   },
   {
-    key: "oideachais/leaving_cert/mathematics/en/2024/LC_FL_2024_marking_scheme.pdf",
+    key: "cianfhoghlaim/leaving_cert/mathematics/en/2024/LC_FL_2024_marking_scheme.pdf",
     title_en: "Mathematics 2024 Marking Scheme (FL)",
     title_ga: "Mata 2024 Scéim Mharcála (FL)",
     locale: "en",
     year: 2024,
   },
   {
-    key: "oideachais/leaving_cert/mathematics/en/2024/LC_HL_2024_marking_scheme.pdf",
+    key: "cianfhoghlaim/leaving_cert/mathematics/en/2024/LC_HL_2024_marking_scheme.pdf",
     title_en: "Mathematics 2024 Marking Scheme (HL)",
     title_ga: "Mata 2024 Scéim Mharcála (AL)",
     locale: "en",
     year: 2024,
   },
   {
-    key: "oideachais/leaving_cert/mathematics/ga/2024/LC_HL_2024_gaeilge.pdf",
+    key: "cianfhoghlaim/leaving_cert/mathematics/ga/2024/LC_HL_2024_gaeilge.pdf",
     title_en: "Mathematics 2024 (HL, as Gaeilge)",
     title_ga: "Mata 2024 (AL, trí Ghaeilge)",
     locale: "ga",

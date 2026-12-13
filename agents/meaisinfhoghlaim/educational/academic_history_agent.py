@@ -25,8 +25,8 @@ Tools (10):
 The tools read from three sources:
 
 1. The academic-history lakehouse tables
-   (`oideachais.education.ie.uog_math_coursework`,
-   `oideachais_academic_history.*`).
+   (`cianfhoghlaim.education.ie.uog_math_coursework`,
+   `cianfhoghlaim_academic_history.*`).
 2. The Convex `subject_sessions` + `practice_attempts` + `annotations`
    tables (the user's chat history, attempts, and personal notes).
 3. The `academic_history_manifest.yaml` (the user's pseudonymous
@@ -76,7 +76,7 @@ class SubjectAgentWiring:
     display_name: str = "Academic History"
     baml_prefix: str = "History"
     langfuse_trace_name: str = "agent.academic_history.<verb>"
-    cognee_dataset: str = "oideachais_history"
+    cognee_dataset: str = "cianfhoghlaim_history"
     tuatha_de: str = "Cian"
     lore: str = "stair-acadúil"
 
@@ -462,7 +462,7 @@ def _build_wire() -> WireSubjectAgent:
         "Academic History",               # display_name
         "History",                        # baml_prefix
         "agent.academic_history.<verb>",  # langfuse_trace_name
-        "oideachais_history",             # cognee_dataset
+        "cianfhoghlaim_history",             # cognee_dataset
         "Cian",                           # tuatha_de (Cian = knowledge/wisdom)
         "stair-acadúil",                  # lore (Irish: 'academic ladder')
     )

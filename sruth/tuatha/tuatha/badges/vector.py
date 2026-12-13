@@ -3,7 +3,7 @@
 Each badge is embedded with BGE-M3 (1024-dim) over the concatenated
 text: `competency_text_en + competency_text_ga + subject + competency_code`.
 
-Stored in the LanceDB table `oideachais.badges.embeddings`.
+Stored in the LanceDB table `cianfhoghlaim.badges.embeddings`.
 
 Used by the public `/student/<id>/badges` page and the
 `semantic_search_badges` helper.
@@ -48,7 +48,7 @@ async def index_badge_embedding(badge: SkillTreeBadge) -> None:
 
     # 3. Upsert into LanceDB
     db = lancedb.connect(os.environ.get("CIANFHOGHLAIM_LANCEDB_URI", "./data/lancedb"))
-    table_name = "oideachais.badges.embeddings"
+    table_name = "cianfhoghlaim.badges.embeddings"
     if table_name in db.table_names():
         table = db.open_table(table_name)
         table.delete(f"id = '{badge.id}'")
@@ -103,7 +103,7 @@ async def semantic_search_badges(
         return []
 
     db = lancedb.connect(os.environ.get("CIANFHOGHLAIM_LANCEDB_URI", "./data/lancedb"))
-    table_name = "oideachais.badges.embeddings"
+    table_name = "cianfhoghlaim.badges.embeddings"
     if table_name not in db.table_names():
         return []
     table = db.open_table(table_name)

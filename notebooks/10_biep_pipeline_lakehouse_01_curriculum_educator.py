@@ -144,7 +144,7 @@ def _(mo):
 
     @dg.asset(
         partitions_def=senior_cycle_partition,
-        op_tags={"dagster/concurrency_key": "oideachais_lc"},
+        op_tags={"dagster/concurrency_key": "cianfhoghlaim_lc"},
     )
     def senior_cycle_asset(context):
         partition_key_str = context.partition_key  # e.g. "en|biology"
@@ -228,7 +228,7 @@ def _(mo):
        Garage S3 storage + DuckDB compute.
 
        - **Compute:** Fast, local, in-process analytics using `DuckDB`.
-       - **Storage:** Cheap, decoupled Parquet files in `s3://ducklake/oideachais/`.
+       - **Storage:** Cheap, decoupled Parquet files in `s3://ducklake/cianfhoghlaim/`.
        - **Metadata:** ACID compliance via the MotherDuck Postgres endpoint.
 
     2. **Filesystem Export (Secondary):** for offline educators /
@@ -395,7 +395,7 @@ def _(mo):
         target.export(
             "lancedb_export",
             cocoindex.targets.LanceDB(
-                uri="s3://lance/oideachais/",
+                uri="s3://lance/cianfhoghlaim/",
                 table_name="biep_curriculum_embeddings",
             ),
             primary_key_fields=["id"],
@@ -423,7 +423,7 @@ def _(mo):
     ```python
     import lancedb
 
-    db = lancedb.connect("s3://lance/oideachais/")
+    db = lancedb.connect("s3://lance/cianfhoghlaim/")
     table = db.open_table("biep_curriculum_embeddings")
     table.create_fts_index("text")
 

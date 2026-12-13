@@ -1,4 +1,4 @@
-"""oideachais.cianfhoghlaim.dlt.official_media — Instagram-export → British-Isles government source enrichment.
+"""cianfhoghlaim.dlt.official_media — Instagram-export → British-Isles government source enrichment.
 
 Phase 1 of the ``official-media-pipeline`` openspec change. Parses the
 JSON bundle Instagram ships in the standard export format, filters

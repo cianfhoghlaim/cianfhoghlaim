@@ -1,13 +1,13 @@
 """
 DuckLake reader for the LC API.
 
-Reads parquet files directly from the Garage S3 bucket (`s3://ducklake/oideachais/`)
+Reads parquet files directly from the Garage S3 bucket (`s3://ducklake/cianfhoghlaim/`)
 that DLT wrote via the DuckLake destination. We intentionally bypass the
 DuckLake catalog (Postgres) for read-side and use direct parquet reads so
 the API can scale to many subjects without contending on the catalog.
 
 Each DLT source resource (syllabus, past_papers, marking_schemes,
-examiner_reports) writes to `s3://ducklake/oideachais/leaving_cert/<table>/*.parquet`.
+examiner_reports) writes to `s3://ducklake/cianfhoghlaim/leaving_cert/<table>/*.parquet`.
 We glob that path and `read_parquet` into a DuckDB in-memory connection.
 
 The reader is cached per-process (one DuckDB connection reused across
@@ -236,7 +236,7 @@ def source_active() -> bool:
 # from per-subject datasets (`leaving_cert_{subject}/<table>/`) to a
 # single canonical schema:
 #
-#   s3://ducklake/oideachais/{domain}.{nation}.{entity}/<table>/*.parquet
+#   s3://ducklake/cianfhoghlaim/{domain}.{nation}.{entity}/<table>/*.parquet
 #
 # Where:
 #   * domain ∈ {education, medicine, law, site_analysis}
@@ -245,7 +245,7 @@ def source_active() -> bool:
 #   * table  = the DLT @dlt.resource name within that source
 #
 # This lets the API uniformly read from any source registered in
-# `oideachais/sources.yaml` without per-source plumbing. The leaving-
+# `cianfhoghlaim/sources.yaml` without per-source plumbing. The leaving-
 # cert API is one of many consumers; medicine + law + education
 # for every nation can use the same reader.
 #

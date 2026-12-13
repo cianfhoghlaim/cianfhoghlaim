@@ -74,7 +74,10 @@ DESTINATIONS: dict[str, Any] = {
     # The canonical consolidated DuckLake namespace
     "cianfhoghlaim": _ducklake_mod.get_ducklake_destination,
     "ducklake_cianfhoghlaim": _ducklake_mod.get_ducklake_destination,
-    # Per-quadrant registries (§7.1)
+    # Per-quadrant registries (§7.1 + canonical domain naming)
+    "ducklake_cianfhoghlaim_quadrant": partial(_ducklake_mod.get_ducklake_destination, metadata_schema="cianfhoghlaim"),
+    "ducklake_ciandlithe_quadrant": partial(_ducklake_mod.get_ducklake_destination, metadata_schema="ciandlithe"),
+    "ducklake_cianchosaint_quadrant": partial(_ducklake_mod.get_ducklake_destination, metadata_schema="cianchosaint"),
     "ducklake_oideachais_quadrant": _ducklake_mod.get_ducklake_destination_for_quadrant_oideachais,
     "ducklake_tuatha_quadrant": _ducklake_mod.get_ducklake_destination_for_quadrant_tuatha,
     "ducklake_croilar_quadrant": _ducklake_mod.get_ducklake_destination_for_quadrant_croilar,

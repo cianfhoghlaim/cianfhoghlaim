@@ -38,7 +38,7 @@ from cocoindex.ops.text import RecursiveSplitter
 from numpy.typing import NDArray
 
 try:
-    from baml_client.baml_client import b  # type: ignore[import-not-found]
+    from baml_client import b  # type: ignore[import-not-found]
 except ImportError:  # pragma: no cover - baml_client ships with the repo
     b = None  # type: ignore[assignment]
 

@@ -1,10 +1,7 @@
-# source.yaml — Hades (Supergiant Games) capture source.
+# source.yaml — Hades (Supergiant Games) description-only TDM source.
 #
-# Per the tuatha skill: shippable=false invariant.
-# The full-resolution screenshots + HEVC bursts are extracted into the
-# private Pangolin volume (s3://cianfhoghlaim-tuatha-raw/hades/). No raw
-# game pixels ever enter the repo. The Lance fat table carries only the
-# BAML-extracted description + a ≤1024px JPEG thumb.
+# Per Republic of Ireland CRRA 2000 & S.I. No. 567/2021 Reg 4:
+# Strictly non-expressive TDM abstraction (`shippable: false`, zero pixel storage).
 
 source:
   id: hades
@@ -12,28 +9,29 @@ source:
   display_name: "Hades (Steam, Supergiant Games)"
   upstream_owner: Supergiant Games
   rights_holder: Supergiant Games
+  licence_summary: CRRA-2000-SI-567-2021-TDM-description-only
+  irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive
 
-shippable: false    # per the tuatha skill: never commit raw frames
+shippable: false
 
 legal_notes: |
-  Hades is a copyrighted work owned by Supergiant Games. This source
-  extracts typed BAML descriptions (god, tier, slot, effect, color, motion)
-  from captured frames; the pixels never enter the repository. The full
-  capture stays in a Pangolin-private volume. Use of the descriptions in
-  the British Isles Formative Assessment MMO is transformation + fair-use
-  research; no game text or art is copied verbatim into any shippable asset.
+  Hades is a copyrighted work owned by Supergiant Games. Under Republic of
+  Ireland CRRA 2000 & S.I. No. 567/2021 Regulation 4 (Text and Data Mining
+  non-expressive functional extraction), this source extracts typed BAML
+  descriptions (deity archetype, tier, slot, mechanical effect grammar,
+  palette token, particle motion); zero game pixels or thumbnails are stored
+  or committed (`shippable: false`).
 
 ingest:
   raw_bucket: s3://cianfhoghlaim-tuatha-raw/hades
-  reader: tuatha_media_intel.capture.python.tuatha_capture.gba.gba_doctor
-  cadence: event_driven      # Phase 1: manual capture via Swift daemon
+  reader: tuatha_media_intel.capture.python.tuatha_capture.hades.hades_ingest
+  cadence: event_driven
   capture_daemon: /Library/LaunchAgents/com.ci.tuatha.capture.plist
 
 extraction:
   flow: tuatha_hades_boons
   baml_function: ExtractHadesBoon
-  vision_model: ${VISION_MODEL_HADES}        # routed via MODEL_REGISTRY ocr_vision:tier2_medium
-  thumbnail_max_px: 1024
+  vision_model: ${VISION_MODEL_HADES}
   fts_columns: [effect_text]
   vector_columns: [embedding]
 
@@ -53,14 +51,13 @@ outputs:
     - effect_text    # FTS
     - color_hex
     - particle_motion
-    - {x_min,y_min,x_max,y_max}  # bounding box
+    - {x_min,y_min,x_max,y_max}  # normalized layout coordinates only
     - {run_id, frame_index, captured_at}
     - embedding      # 1024-d bge-m3
-    - thumb_blob     # ≤1024px JPEG
 
 phases:
-  phase_1: manual_capture        # Swift daemon + you play Hades
-  phase_2: hermes_controlled    # Hermes Agent computer-use drives the play
+  phase_1: manual_capture
+  phase_2: hermes_controlled
 
 related_specs:
   - openspec/specs/cianfhoghlaim-educational-mmo/spec.md

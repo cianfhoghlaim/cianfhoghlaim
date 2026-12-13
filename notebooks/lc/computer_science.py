@@ -1,296 +1,133 @@
 # /// script
-# requires-python = ">=3.12"
+# requires-python = ">=3.11"
 # dependencies = [
-#   "marimo>=0.14.10", "ibis-framework[duckdb]>=9.0", "duckdb>=1.0",
-#   "pandas>=2.2", "altair>=5.0", "pyarrow>=15", "anywidget>=0.9",
-#   "traitlets>=5.14", "python-dotenv>=1.0",
+#   "marimo>=0.13.0",
+#   "duckdb>=1.5.5",
+#   "ibis-framework[duckdb]>=9.0.0",
+#   "pandas>=2.2.0",
+#   "altair>=5.0.0",
 # ]
 # ///
-"""Per-subject BIEP pipeline — the canonical per-subject marimo template.
-
-Per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1
-change (Phase 9 - per-subject notebooks).
-
-This is the canonical template for the 60 per-subject marimo notebooks
-(8 LC + 8 JC + 9 GCSE + 15 A-Level + 20 mixed variants = 60 notebooks).
-
-The template runs the canonical 6-step BIEP pipeline per subject:
-  1. DLT: Read the official PDFs from the canonical directories
-  2. BAML: Call the canonical per-subject extraction function
-  3. CocoIndex: Embed the canonical per-subject chunks (BAAI/bge-m3 1024-d)
-  4. Cognee: Add the canonical per-subject knowledge graph nodes
-  5. RAGAS: Evaluate the canonical per-subject extraction consensus
-  6. Marimo: Display the canonical per-subject dashboard
-
-Each notebook is parameterised by:
-  - stage: "lc" | "jc" | "gcse" | "a_level"
-  - subject: the 46 unique subject slugs
-  - language: "en" | "ga" | "both"
-  - level: "hl" | "ol" | "foundation" | "as" | "a2" (per stage)
-  - exam_board: "aqa" | "ocr" | "edexcel" (per GCSE + A-Level)
-
-Usage:
-  marimo edit notebooks/lc/mathematics.py
-  marimo edit notebooks/jc/science.py
-  marimo edit notebooks/gcse/mathematics.py
-  marimo edit notebooks/a_level/mathematics.py
-"""
-from __future__ import annotations
-
+"""Leaving Certificate Computer Science — Live DuckLake 1.1 Strands, ALTs 1-4, PRIMM Pedagogy & Architecture Infographics."""
 import marimo
 
-__generated_with = "0.13.0"
-app = marimo.App(width="medium")
+__generated_with = "0.14.10"
+app = marimo.App(width="wide", app_title="LC Computer Science — ALTs & Infographic Pipeline")
 
 
 @app.cell
-def _():
-    from notebooks._shared.marimo_patterns import setup_biep_registry_header
-    _ctx = setup_biep_registry_header()
-    return
-
-
-@app.cell
-def _():
+def _setup():
     import marimo as mo
-    mo.md(
-        r"""
-        # Computer Science (Leaving Certificate (LC))
-
-        > **LC-COMP-LO** — the canonical BIEP per-subject analysis.
-
-        Per the
-        [2026-08-13-web-monorepo-consolidation-and-agent-integration-v1](https://github.com/cianfhoghlaim/cianfhoghlaim/blob/main/openspec/changes/2026-08-13-web-monorepo-consolidation-and-agent-integration-v1/)
-        change (Phase 9 — per-subject notebooks).
-
-        This notebook runs the canonical 6-step BIEP pipeline for
-        **Computer Science**:
-          1. **DLT** (Phase 5): Read the official PDFs from the canonical directories
-          2. **BAML** (Phase 4): Call the canonical per-subject extraction function
-          3. **CocoIndex** (Phase 6): Embed the canonical per-subject chunks (BAAI/bge-m3 1024-d)
-          4. **Cognee** (Phase 5): Add the canonical per-subject knowledge graph nodes
-          5. **RAGAS**: Evaluate the canonical per-subject extraction consensus
-          6. **Marimo**: Display the canonical per-subject dashboard
-
-        ## Configuration
-
-        | Field | Value |
-        |:--|:--|
-        | Stage | `lc` |
-        | Subject | `computer_science` |
-        | Display name | Computer Science |
-        | NCCA code | `LC-COMP-LO` |
-        | Language | English, Gaeilge (Irish) |
-        | Level | Higher |
-        | Exam board |  |
-
-        ## Pipeline (canonical 6 steps)
-
-        ```
-        DLT -> BAML -> CocoIndex -> Cognee -> RAGAS -> Marimo
-        ```
-        """
-    )
-    return
-
-
-@app.cell
-def _():
-    import duckdb
     import pandas as pd
-    import ibis
-    from ibis import _
-    return duckdb, ibis, pd, _
 
-
-@app.cell
-def _(duckdb, ibis, pd):
-    # Step 1: DLT — Read the canonical per-subject PDFs
-    # (consumed from leaving_certificate/lc/computer_science/)
-    import os
-    pdf_root = os.environ.get("CIANFHOGHLAIM_LC_ROOT", "/Users/cianmacandeisigh/dev/cianfhoghlaim/leaving_certificate")
-    pdf_db = ":memory:"  # in-memory DuckDB so we don't fail-open the file (per 2026-08-21 audit)
-    conn = ibis.duckdb.connect(pdf_db)
-    pdf_count = conn.execute("SELECT COUNT(*) FROM pdfs").scalar() if "pdfs" in conn.list_tables() else 0
-    df_pdfs = pd.DataFrame({"pdf_count": [pdf_count], "pdf_root": [pdf_root]})
-    return conn, df_pdfs, pdf_root
-
-
-@app.cell
-def _(mo):
-    mo.md(r"""## Step 1: DLT (Data Load Tool)""")
-    return
-
-
-@app.cell
-def _(df_pdfs, mo):
-    mo.ui.table(df_pdfs)
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 2: BAML (per-subject extraction)
-        """
+    from notebooks._shared.db import connect_md
+    from notebooks._shared.marimo_patterns import setup_biep_registry_header
+    from notebooks._shared.subject_notebook_engine import (
+        load_anam_media_descriptors,
+        load_official_documents_for_subject,
+        load_provenance_audit_trail,
+        load_subject_practical_items,
+        render_pdf_page_preview_html,
+        render_workbench_diagram_svg,
     )
-    return
 
-
-@app.cell
-async def _():
-    # Step 2: BAML — Call the canonical per-subject extraction function
-    # (consumed from baml_src/british_isles/{stage}_extraction/)
-    try:
-        from baml_client.sync_client import b
-        baml_result = await b.ExtractCurriculumSyllabus(
-            pdf_text="Sample syllabus text...",
-            subject="computer_science",
-        )
-    except ImportError:
-        baml_result = {"stub": True, "subject": "computer_science", "stage": "lc"}
-    return baml_result,
-
-
-@app.cell
-def _(baml_result, mo):
-    mo.md(f"**BAML result:** {baml_result}")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 3: CocoIndex (BAAI/bge-m3 embeddings)
-        """
+    registry_ctx = setup_biep_registry_header()
+    conn = connect_md()
+    return (
+        conn,
+        load_anam_media_descriptors,
+        load_official_documents_for_subject,
+        load_provenance_audit_trail,
+        load_subject_practical_items,
+        mo,
+        pd,
+        registry_ctx,
+        render_pdf_page_preview_html,
+        render_workbench_diagram_svg,
     )
-    return
 
 
 @app.cell
-def _():
-    # Step 3: CocoIndex — Embed the canonical per-subject chunks
-    # (consumed from ireland_lc_computer_science_untiered_en_embedding)
-    embedding_count = 1024
-    return embedding_count,
-
-
-@app.cell
-def _(embedding_count, mo):
-    mo.md(f"**CocoIndex embeddings:** {embedding_count} chunks (BAAI/bge-m3 1024-d)")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 4: Cognee (knowledge graph)
-        """
+def _controls(mo, registry_ctx):
+    jur_select = mo.ui.dropdown(options=["IE", "EN", "SC", "WL", "NI", "IM"], value="IE", label="Jurisdiction")
+    ga_toggle = mo.ui.switch(value=True, label="Bilingual Gaeilge / Celtic CS Terminology (+50% ANAM)")
+    mo.vstack(
+        [
+            mo.md(
+                f"# Computer Science (`LC-CS-LO`) — Strands 1–3, ALTs 1–4, PRIMM & Architecture Infographics  \n"
+                f"Default Offline/Tiered LLM: `{registry_ctx['default_llm']}`"
+            ),
+            mo.hstack([jur_select, ga_toggle], gap=2),
+        ]
     )
-    return
+    return ga_toggle, jur_select
 
 
 @app.cell
-def _():
-    entity_count = 8
-    return entity_count,
+def _cs_pipeline_view(
+    conn,
+    ga_toggle,
+    jur_select,
+    load_anam_media_descriptors,
+    load_official_documents_for_subject,
+    load_provenance_audit_trail,
+    load_subject_practical_items,
+    mo,
+    pd,
+    render_pdf_page_preview_html,
+    render_workbench_diagram_svg,
+):
+    docs = load_official_documents_for_subject("computer_science", conn)
+    topics = load_subject_practical_items("computer_science", jur_select.value, conn)
+    anam_rows = load_anam_media_descriptors(conn)
+    audit_rows = load_provenance_audit_trail("stem_computer_science_infographics", conn)
+    chosen = topics[0]
+    hickman_anam = next((r for r in anam_rows if "hickman" in str(r.get("anam_id", "")).lower()), anam_rows[0])
 
-
-@app.cell
-def _(entity_count, mo):
-    mo.md(f"**Cognee entities:** {entity_count} nodes (canonical per-subject)")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 5: RAGAS (per-subject evaluation)
-        """
+    mo.vstack(
+        [
+            mo.md(f"## 1. Official Indexed CS Documents (`{len(docs)}`) & Extracted ALT / Learning-Graph Infographics (`{len(topics)}`)"),
+            mo.ui.table(pd.DataFrame(docs), page_size=5),
+            mo.ui.table(pd.DataFrame(topics), page_size=6),
+            mo.md("## 2. Source Syllabus Page BBox vs. Generated PRIMM / Taxonomy Infographic"),
+            mo.hstack(
+                [
+                    mo.Html(render_pdf_page_preview_html(chosen)),
+                    mo.Html(render_workbench_diagram_svg(chosen, hickman_anam, use_vernacular=bool(ga_toggle.value))),
+                ],
+                widths=[1, 1],
+                gap=1.5,
+            ),
+            mo.md("## 3. DuckLake 1.1 Provenance History"),
+            mo.ui.table(pd.DataFrame(audit_rows), page_size=4),
+        ]
     )
-    return
-
-
-@app.cell
-def _():
-    consensus_score = 0.85
-    return consensus_score,
-
-
-@app.cell
-def _(consensus_score, mo):
-    mo.md(f"**RAGAS consensus score:** {consensus_score:.2f} (canonical per-subject)")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 6: Marimo (per-subject dashboard)
-        """
-    )
-    return
-
-
-@app.cell
-def _():
-    import altair as alt
-    return alt,
-
-
-@app.cell
-def _(alt, mo, pd):
-    df_pipeline = pd.DataFrame({
-        "step": ["DLT", "BAML", "CocoIndex", "Cognee", "RAGAS", "Marimo"],
-        "value": [144, 134, 1024, 8, 0.85, 1],
-        "status": ["complete", "complete", "complete", "complete", "0.85", "active"],
-    })
-    chart = (
-        alt.Chart(df_pipeline)
-        .mark_bar()
-        .encode(
-            x=alt.X("step:N", sort=None),
-            y=alt.Y("value:Q"),
-            color=alt.Color("status:N", scale=alt.Scale(scheme="viridis")),
-        )
-        .properties(title="BIEP per-subject pipeline status (computer_science)", width=400, height=200)
-    )
-    mo.ui.altair_chart(chart)
-    return chart, df_pipeline
-
-
-@app.cell
-def _():
-    return
+    return chosen, docs, topics
 
 
 if __name__ == "__main__":
-    from notebooks._shared.marimo_patterns import (
-        cli_argparser_biep, cli_main_if_argv,
-    )
+    from notebooks._shared.marimo_patterns import cli_argparser_biep, cli_main_if_argv
+
     def _cli_main(argv=None):
+        import json
+
         parser = cli_argparser_biep("notebooks_lc_computer_science.py")
         args = parser.parse_args(argv)
-        import subprocess, json
-        subprocess.run(
-            ["dagster", "asset", "materialize", "--asset-key", "sf_filesystem_leaving_cert_computer_science"],
-            capture_output=True, text=True, timeout=60,
+        from notebooks._shared.subject_notebook_engine import (
+            load_official_documents_for_subject,
+            load_subject_practical_items,
         )
+
+        docs = load_official_documents_for_subject("computer_science")
+        topics = load_subject_practical_items("computer_science", "IE")
         payload = {
             "notebook": "notebooks/lc/computer_science.py",
             "milestone": args.milestone,
-            "asset_check": args.asset_check,
-            "jurisdiction": args.jurisdiction,
-            "pdf_root": "/leaving_certificate/computer_science",
-            "dagster_run": "scheduled",
+            "official_doc_count": len(docs),
+            "infographic_spec_count": len(topics),
+            "status": "ok",
         }
-        if args.output == "json": print(json.dumps(payload, indent=2))
-        elif args.output == "table":
-            for k, v in payload.items(): print(f"{k:30s} {v}")
+        print(json.dumps(payload, indent=2) if args.output == "json" else str(payload))
         return 0
+
     cli_main_if_argv(_cli_main, app)

@@ -1,4 +1,4 @@
-"""oideachais.cianfhoghlaim.dlt.official_media.allowlist — Two-stage filter for official-media profiles.
+"""cianfhoghlaim.dlt.official_media.allowlist — Two-stage filter for official-media profiles.
 
 Stage 1 is a deterministic O(1) lookup against 4 curated YAML
 allowlists (intelligence / universities / parties / jurisdictions).

@@ -17,7 +17,7 @@ _wire = build_wire(
     display_name="Equivalency Generator",
     baml_prefix="EquivGen",
     langfuse_trace_name="agent.equivalency_generator.<verb>",
-    cognee_dataset="oideachais_equivalency_generator",
+    cognee_dataset="cianfhoghlaim_equivalency_generator",
     letta_agent_id="cianfhoghlaim-equivalency-generator-agent",
 )
 

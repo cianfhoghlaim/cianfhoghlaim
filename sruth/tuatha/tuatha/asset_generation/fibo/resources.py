@@ -13,14 +13,22 @@ from PIL import Image
 from .schemas import FiboConfig
 
 
+def _normalize_openai_base_url(url: str) -> str:
+    """Strip trailing slashes and trailing `/v1` so `/v1/...` paths never double up."""
+    cleaned = url.rstrip("/")
+    while cleaned.endswith("/v1"):
+        cleaned = cleaned[:-3].rstrip("/")
+    return cleaned
+
+
 class FiboResource(ConfigurableResource):
     """
     Dagster resource for FIBO educational image generation.
 
-    Uses LiteLLM to generate educational images from structured prompts.
+    Uses Unsloth Studio / LiteLLM OpenAI-compatible image endpoint.
     """
 
-    litellm_api_base: str = "http://localhost:4000"
+    litellm_api_base: str = "http://localhost:8890/v1"
     model: str = "flux-schnell"
     default_style: str = "digital_illustration"
     timeout: int = 120
@@ -32,7 +40,7 @@ class FiboResource(ConfigurableResource):
         import httpx
 
         self._client = httpx.AsyncClient(
-            base_url=self.litellm_api_base,
+            base_url=_normalize_openai_base_url(self.litellm_api_base),
             timeout=self.timeout,
         )
 
@@ -43,7 +51,7 @@ class FiboResource(ConfigurableResource):
             import httpx
 
             self._client = httpx.AsyncClient(
-                base_url=self.litellm_api_base,
+                base_url=_normalize_openai_base_url(self.litellm_api_base),
                 timeout=self.timeout,
             )
         return self._client
@@ -219,14 +227,13 @@ class ValidationResource(ConfigurableResource):
 
     validation_threshold: float = 0.7
     max_refinement_iterations: int = 3
-    vlm_model: str = ""  # resolved via MODEL_REGISTRY at runtime (see vlm_model_name)
-    litellm_api_base: str = "http://localhost:4000"
+    vlm_model: str = "unsloth/gemma-4-E4B-it-GGUF"
+    litellm_api_base: str = "http://localhost:8888/v1"
 
     @property
     def vlm_model_name(self) -> str:
-        """Resolve the VLM model via MODEL_REGISTRY. Defaults to
-        `qwen3-vl-8b-instruct` (the canonical Unsloth-served
-        default for diagram-pointing)."""
+        """Resolve the VLM model via MODEL_REGISTRY or default to
+        `unsloth/gemma-4-E4B-it-GGUF` on local Unsloth Studio (`:8888`)."""
         if self.vlm_model:
             return self.vlm_model
         try:
@@ -234,7 +241,7 @@ class ValidationResource(ConfigurableResource):
             entry = MODEL_REGISTRY.resolve("ocr_vision", "default")
             return entry
         except Exception:
-            return "qwen3-vl-8b-instruct"
+            return "unsloth/gemma-4-E4B-it-GGUF"
 
     _client = None
 
@@ -245,7 +252,7 @@ class ValidationResource(ConfigurableResource):
             import httpx
 
             self._client = httpx.AsyncClient(
-                base_url=self.litellm_api_base,
+                base_url=_normalize_openai_base_url(self.litellm_api_base),
                 timeout=120,
             )
         return self._client
@@ -307,7 +314,7 @@ Respond in JSON format:
             response = await self.client.post(
                 "/v1/chat/completions",
                 json={
-                    "model": self.vlm_model,
+                    "model": self.vlm_model_name,
                     "messages": [
                         {
                             "role": "user",

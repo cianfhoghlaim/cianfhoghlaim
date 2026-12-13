@@ -1,4 +1,4 @@
-"""Canonical dlt 1.33+ DuckLake, DuckDB-Lance, Parquet manifest, and HTTP substrate."""
+"""Canonical dlt 1.33+ DuckLake, DuckDB-Lance, Parquet manifest, official corpus, and HTTP substrate."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -20,6 +20,16 @@ from .duckdb_lance import (
     lakehouse_connection,
 )
 from .http_factory import build_http_client, local_ingest_cache_dir, use_local_scrapes
+from .official_corpus import (
+    BRITISH_ISLES_SUBNATIONS,
+    MULTI_NATION_SYLLABUS_MANIFEST,
+    SCHOOL_SAFEGUARDING_POLICIES,
+    SafeguardingPolicySpec,
+    SubnationSpec,
+    compute_sha256,
+    deterministic_url_sha256,
+    extract_pdf_page_metadata,
+)
 
 STANDARD_BI_SCHEMA_CONTRACT: dict[str, str] = {
     "tables": "evolve",
@@ -51,16 +61,24 @@ def read_manifest_rows(
 
 
 __all__ = [
+    "BRITISH_ISLES_SUBNATIONS",
     "DEFAULT_DUCKLAKE_DSN",
     "DEFAULT_LANCE_URI",
     "FilesystemBackend",
+    "MULTI_NATION_SYLLABUS_MANIFEST",
     "REPO_ROOT",
+    "SCHOOL_SAFEGUARDING_POLICIES",
     "STANDARD_BI_SCHEMA_CONTRACT",
+    "SafeguardingPolicySpec",
+    "SubnationSpec",
     "UNIFIED_MANIFEST_PARQUET",
     "attach_ducklake",
     "attach_lance_namespace",
     "build_http_client",
+    "compute_sha256",
     "connect_lance_namespace",
+    "deterministic_url_sha256",
+    "extract_pdf_page_metadata",
     "get_duckdb_destination",
     "get_filesystem_destination",
     "get_iceberg_destination",

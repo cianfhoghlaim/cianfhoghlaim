@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 
-def classify_medium(media_descriptor: dict[str, Any]) -> str:
+async def classify_medium(media_descriptor: dict[str, Any]) -> str:
     """Classify a `MediaDescriptor` record to its BAML extractor
     function name.
 

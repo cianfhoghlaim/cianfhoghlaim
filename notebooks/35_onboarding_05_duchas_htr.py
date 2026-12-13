@@ -50,11 +50,11 @@ def _pick_fine_tune(mo):
     )
     dataset_picker = mo.ui.dropdown(
         options=[
-            "oideachais.cultural_heritage.cbes",
+            "cianfhoghlaim.cultural_heritage.cbes",
             "ciancheiltis.language.duchas_transcriptions",
             "tuatha.educational.gaeilge_syllabus",
         ],
-        value="oideachais.cultural_heritage.cbes",
+        value="cianfhoghlaim.cultural_heritage.cbes",
         label="DuckLake dataset (target)",
     )
     lora_r = mo.ui.slider(start=4, stop=64, step=4, value=8, label="LoRA rank")

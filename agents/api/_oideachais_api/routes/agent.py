@@ -700,7 +700,7 @@ What would you like to explore?"""
 # Create streaming agent instance
 _agui_streaming_agent = AGUIStreamingAgent(
     agent_callable=curriculum_agent_agui,
-    app_name="oideachais",
+    app_name="cianfhoghlaim",
     user_id="demo",
     session_timeout_seconds=1200,
 )

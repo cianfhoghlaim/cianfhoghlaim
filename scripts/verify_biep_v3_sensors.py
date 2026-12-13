@@ -64,7 +64,7 @@ def main() -> int:
     failed = []
     for name in SENSOR_NAMES:
         try:
-            module = __import__(f"orchestration.sensors.{name}", fromlist=[name])
+            module = __import__(f"orchestration.defs.sensors.{name}", fromlist=[name])
             sensor_obj = getattr(module, name, None)
             if sensor_obj is None:
                 failed.append((name, "no module attribute"))

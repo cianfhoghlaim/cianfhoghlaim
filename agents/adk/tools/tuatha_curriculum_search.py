@@ -51,7 +51,7 @@ class LearningOutcome(BaseModel):
 
 # Path to oideachais data (shared storage) - same as curriculum_assets.py
 OIDEACHAIS_DATA_PATH = Path(
-    os.environ.get("OIDEACHAIS_DATA_PATH", "../oideachais/storage/data")
+    os.environ.get("OIDEACHAIS_DATA_PATH", "../cianfhoghlaim/storage/data")
 )
 OIDEACHAIS_LANCEDB_PATH = OIDEACHAIS_DATA_PATH / "lancedb"
 

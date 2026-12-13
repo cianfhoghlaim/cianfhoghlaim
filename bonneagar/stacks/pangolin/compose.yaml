@@ -35,6 +35,7 @@
 # until 2026-08-23 while 1.21.1 was current. Bump deliberately, and back up
 # `config/db/db.sqlite` first — migrations run on boot and are one-way.
 #
+# 2026-12-12 upgrade: 1.25.3 -> 1.28.3 (EE), gerbil 1.5.2 -> 1.6.1, newt 1.22.2, badger v1.8.0.
 # 2026-10-24 upgrade: 1.21.1 -> 1.25.3 (EE). Crosses 1.22 (AI Gateway),
 # 1.23 (HA/clustering), 1.24 (exit nodes), 1.25 (redirects/mTLS/machine
 # roles). Requirements honoured here:
@@ -75,7 +76,7 @@ services:
   # PANGOLIN EE — Identity-aware tunneled reverse proxy
   # ---------------------------------------------------------------------------
   pangolin:
-    image: fosrl/pangolin:ee-1.25.3
+    image: fosrl/pangolin:ee-1.28.3
     container_name: pangolin
     restart: unless-stopped
     depends_on:
@@ -95,7 +96,7 @@ services:
   # GERBIL — WireGuard tunnel controller
   # ---------------------------------------------------------------------------
   gerbil:
-    image: fosrl/gerbil:1.5.2
+    image: fosrl/gerbil:1.6.1
     container_name: gerbil
     restart: unless-stopped
     depends_on:

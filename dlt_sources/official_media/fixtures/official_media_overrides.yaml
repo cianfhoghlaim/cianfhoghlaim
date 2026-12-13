@@ -1,4 +1,4 @@
-# oideachais/dlt_sources/official_media/fixtures/official_media_overrides.yaml
+# cianfhoghlaim/dlt_sources/official_media/fixtures/official_media_overrides.yaml
 #
 # Hard-coded authoritative URLs for the 4 seed intelligence agencies.
 # The SourceResolver short-circuits all 4 network lookups when the

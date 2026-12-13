@@ -38,11 +38,19 @@ except ImportError:
     httpx = None  # type: ignore[assignment, misc]
     _HTTPX_AVAILABLE = False
 
-# The two canonical Unsloth endpoints. The hostname is
-# `unsloth.cianfhoghlaim.ie` per the 2026-08-25 BonDI stack.
-DEFAULT_BASE_URL = "http://unsloth.cianfhoghlaim.ie:8889"
+# The canonical local Unsloth image-gen / VLM endpoint (port 8890).
+# Trailing `/v1` is stripped automatically so `/v1/v1` never occurs.
+DEFAULT_BASE_URL = "http://localhost:8890"
 IMAGES_ENDPOINT = "/v1/images/generations"
 CHAT_ENDPOINT = "/v1/chat/completions"
+
+
+def _normalize_base_url(url: str) -> str:
+    """Strip trailing slashes and any trailing `/v1` segment."""
+    cleaned = url.rstrip("/")
+    while cleaned.endswith("/v1"):
+        cleaned = cleaned[:-3].rstrip("/")
+    return cleaned
 
 # The canonical retry budget per the production-client pattern.
 MAX_RETRIES = 3
@@ -90,7 +98,7 @@ class UnslothClient:
                 "re-run `bun run secrets:init`."
             )
 
-        self._base_url = base_url.rstrip("/")
+        self._base_url = _normalize_base_url(base_url)
         self._api_key = api_key
         self._timeout = timeout
         self._max_retries = max_retries

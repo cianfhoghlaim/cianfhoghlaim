@@ -6,11 +6,11 @@ High-throughput embedding generation for curriculum documents.
 
 Usage:
     # Direct Modal execution
-    modal run sruth/oideachais/modal/embed_batch.py
-    modal deploy sruth/oideachais/modal/embed_batch.py
+    modal run sruth/cianfhoghlaim/modal/embed_batch.py
+    modal deploy sruth/cianfhoghlaim/modal/embed_batch.py
 
     # Dagster orchestration (preferred)
-    dagster asset materialize -m oideachais.dagster_defs --select modal_curriculum_embeddings
+    dagster asset materialize -m cianfhoghlaim.dagster_defs --select modal_curriculum_embeddings
 
 Cost estimate: ~$80 for processing 10M documents
 

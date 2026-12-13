@@ -261,7 +261,7 @@ private-resources:
     ssl: true
     sites:
       - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
+    destination: mylar3
     destination-port: 8090
     full-domain: mylar3.cianfhoghlaim.ie
     enabled: true
@@ -280,9 +280,28 @@ private-resources:
     ssl: true
     sites:
       - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
+    destination: codex
     destination-port: 9810
     full-domain: codex.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Komga — Comic/Manga OPDS & REST server (Panels / Aidoku / Paperback sync)
+  # ---------------------------------------------------------------------------
+  komga:
+    name: Komga
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: komga
+    destination-port: 25600
+    full-domain: komga.cianfhoghlaim.ie
     enabled: true
     users:
       - ${ADMIN_EMAIL:-admin@example.com}

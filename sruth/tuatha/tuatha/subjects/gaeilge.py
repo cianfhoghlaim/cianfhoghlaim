@@ -34,7 +34,7 @@ _wire = build_wire(
     display_name="Gaeilge",
     baml_prefix="Gael",
     langfuse_trace_name="agent.gaeilge.<verb>",
-    cognee_dataset="oideachais_lc_gaeilge",
+    cognee_dataset="cianfhoghlaim_lc_gaeilge",
     letta_agent_id="cianfhoghlaim-gaeilge-agent",
 )
 
@@ -95,10 +95,16 @@ gael_response_score_tool = FunctionTool(func=_gael_response_score)
 try:
     from ..tools import review_gael_gramadach
 
-    _GRAMADACH_AVAILABLE = True
+    _GRAMADACH_AVAILABLE = review_gael_gramadach is not None
 except ImportError:
     review_gael_gramadach = None  # type: ignore
     _GRAMADACH_AVAILABLE = False
+
+gael_gramadach_review_tool = (
+    FunctionTool(func=review_gael_gramadach)
+    if _GRAMADACH_AVAILABLE and review_gael_gramadach is not None
+    else None
+)
 
 
 gael_agent = LlmAgent(
@@ -152,6 +158,7 @@ gael_agent = LlmAgent(
         gael_marking_scheme_lookup_tool,
         gael_formative_item_generate_tool,
         gael_response_score_tool,
+        *([review_gael_gramadach] if review_gael_gramadach is not None else []),
     ],
     output_key="gaeilge_response",
 )

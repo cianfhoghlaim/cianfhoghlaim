@@ -47,25 +47,19 @@ def _make_fake_httpx() -> SimpleNamespace:
     return fake_module
 
 
-# Inject the fake httpx module BEFORE any test imports
-# unsloth_client. This makes `import httpx` succeed with our
-# mock.
-_fake_httpx = _make_fake_httpx()
-sys.modules.setdefault("httpx", _fake_httpx)
+# Inject the fake httpx module ONLY when real httpx is unavailable;
+# when real httpx is installed (via pyproject.toml), preserving it allows
+# google.adk.agents.LlmAgent to import cleanly during trace tests.
+try:
+    import httpx as _real_httpx  # noqa: F401
+except ImportError:
+    _fake_httpx = _make_fake_httpx()
+    sys.modules.setdefault("httpx", _fake_httpx)
 
-
-# Also force the unsloth_client module's httpx reference to be
-# the mock (so its internal checks pass).
-def _patch_unsloth_client_httpx() -> None:
     try:
         from tuatha.asset_generation.image_gen import unsloth_client
 
         unsloth_client.httpx = _fake_httpx  # type: ignore[attr-defined]
         unsloth_client._HTTPX_AVAILABLE = True  # type: ignore[attr-defined]
     except ImportError:
-        # The unsloth_client isn't installed in this env; nothing
-        # to patch.
         pass
-
-
-_patch_unsloth_client_httpx()

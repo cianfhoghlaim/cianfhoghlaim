@@ -305,7 +305,7 @@ version: "3.8"
 
 services:
   locket:
-    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.0
+    image: ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2
     container_name: ${host}-locket
     user: "65532:65532"
     restart: unless-stopped
@@ -342,7 +342,7 @@ services:
       - pangolin
 
   newt:
-    image: ghcr.io/fosrl/newt@sha256:60c78391e3b5cb8a260490fb26b8b7329ed5448077629da89a564af80d3a9fad
+    image: fosrl/newt:1.22.2
     container_name: ${host}-newt
     restart: unless-stopped
     depends_on:
@@ -350,8 +350,12 @@ services:
         condition: service_healthy
     cap_add:
       - NET_ADMIN
+    extra_hosts:
+      - host.docker.internal:host-gateway
     environment:
-      NEWT_ENDPOINT: ${endpoint}
+      PANGOLIN_ENDPOINT: ${endpoint}
+    volumes:
+      - stack-secrets:/run/secrets/locket:ro
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

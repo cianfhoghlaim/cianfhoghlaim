@@ -11,41 +11,41 @@
 //             design.md § 1 (the 7-axis schema)
 //             spec.md § media-intel-corpus Requirement 2 (the schema)
 
-class Element {
-  earth string
-  air string
-  water string
-  fire string
-  spirit string
-  none string
+enum Element {
+  Earth @alias("earth")
+  Air @alias("air")
+  Water @alias("water")
+  Fire @alias("fire")
+  Spirit @alias("spirit")
+  NoElement @alias("none")
 }
 
-class ScaleTier {
-  personal string
-  local string
-  regional string
-  continental string
-  planetary string
-  cosmic string
+enum ScaleTier {
+  Personal @alias("personal")
+  Local @alias("local")
+  Regional @alias("regional")
+  Continental @alias("continental")
+  Planetary @alias("planetary")
+  Cosmic @alias("cosmic")
 }
 
-class ParticleClass {
-  dust string
-  ember string
-  mist string
-  spark string
-  lattice string
-  ash string
-  ink string
-  glyph string
-  none string
+enum ParticleClass {
+  Dust @alias("dust")
+  Ember @alias("ember")
+  Mist @alias("mist")
+  Spark @alias("spark")
+  Lattice @alias("lattice")
+  Ash @alias("ash")
+  Ink @alias("ink")
+  Glyph @alias("glyph")
+  NoParticle @alias("none")
 }
 
-class Density {
-  sparse string
-  moderate string
-  dense string
-  overwhelming string
+enum Density {
+  Sparse @alias("sparse")
+  Moderate @alias("moderate")
+  Dense @alias("dense")
+  Overwhelming @alias("overwhelming")
 }
 
 class PowerEvent {
@@ -96,15 +96,23 @@ class Transferability {
   particle_effect string?
 }
 
-class DerivationClass {
-  description_only string
-  derivative string
-  fair_use_quote string
+enum DerivationClass {
+  DescriptionOnly @alias("description_only")
+  StatutoryTdmFacts @alias("statutory_tdm_facts")
+  CrraS51ShortCitation @alias("crra_s51_short_citation")
+}
+
+class DataPageInfographicGrammar {
+  has_typographic_hierarchy bool @description("True when Hickman-style data-page / chart / faction diagram typography is present")
+  diagram_topology string? @description("e.g. 'radial circuit', 'concentric dominion hierarchy', 'tabular roster'")
+  color_coded_nodes bool @description("True when discrete semantic accents encode categories")
+  syllabus_infographic_adaptation string? @description("How this clean typographic layout grammar can structure CS/Maths/Chemistry syllabus infographics")
 }
 
 class Provenance {
   rights_holder string
   licence string
+  irish_copyright_basis IrishCopyrightBasis?
   derivation_class DerivationClass
   shippable false
   shippable_art_path string?
@@ -123,6 +131,7 @@ class MediaDescriptor {
   vfx_vocabulary VfxVocabulary
   narrative_beat NarrativeBeat
   transferability Transferability
+  hickman_data_page DataPageInfographicGrammar?
   provenance Provenance
 }
 
@@ -173,9 +182,9 @@ function ExtractComicDescriptor(
        Leave null for v1; the downstream Celtic-MMO design
        will populate these.
     7. provenance — the rights holder (Marvel Comics), the
-       licence (always "fair-use-description" for comics in
-       this corpus), the derivation class
-       ("description_only" — NEVER "derivative" — we never
+       licence (always "CRRA-2000-SI-567-2021-TDM-description-only" for comics in
+       this corpus), irish_copyright_basis SI_567_2021_Reg4_TDM_NonExpressive,
+       the derivation class ("description_only" — we never
        re-render comic panels), the shippable field (always
        false), the shippable_art_path (always null).
 

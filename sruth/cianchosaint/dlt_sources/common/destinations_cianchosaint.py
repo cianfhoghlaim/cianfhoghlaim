@@ -150,7 +150,7 @@ def _build_local_destination(namespace: str) -> Any:
     #
     # Note this is a deliberately DIFFERENT bucket from the one
     # `dlt_sources/filesystem/pdf_download_source.py` uploads raw PDF
-    # blobs to (bucket "garage", key prefix "oideachais/leaving_cert/...").
+    # blobs to (bucket "garage", key prefix "cianfhoghlaim/leaving_cert/...").
     # That's an intentional separation of concerns -- raw source PDFs vs.
     # DuckLake's own Parquet-backed tables -- not leftover inconsistency.
     bucket_name = os.environ.get("DUCKLAKE_BUCKET", "ducklake")
@@ -239,7 +239,7 @@ def _verify_ducklake_connectivity(env: str) -> bool:
     """Verify DuckLake infrastructure (S3/Garage + PostgreSQL catalog) is
     actually reachable before building a DuckLake destination.
 
-    Ported from `sruth/oideachais/dlt_utils/destinations.py` — this file
+    Ported from `sruth/cianfhoghlaim/dlt_utils/destinations.py` — this file
     had no pre-flight check at all, so an unreachable DuckLake backend
     (Postgres catalog down, Garage down) previously failed silently
     downstream at `pipeline.run()` time instead of falling back cleanly

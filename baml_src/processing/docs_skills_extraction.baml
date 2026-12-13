@@ -9,7 +9,7 @@
 // Call sites (verified 2026-07-11):
 //   - _baml().ExtractDocSkillTag(content, path) -> DocSkillTag
 //       result.category  : string (e.g. "tutorial", "api-reference", "guide")
-//       result.quadrant  : string (e.g. "oideachais", "meaisinfhoghlaim")
+//       result.quadrant  : string (e.g. "cianfhoghlaim", "meaisinfhoghlaim")
 //       result.confidence: float in [0.0, 1.0]
 //       result.short_label: string
 //       result.is_canonical: bool

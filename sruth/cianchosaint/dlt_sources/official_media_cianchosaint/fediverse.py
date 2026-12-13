@@ -14,7 +14,7 @@
 # instagram_export.py was intentionally EXCLUDED from the wholesale-
 # copy (social-media-specific, not relevant to defence/policing).
 
-"""oideachais.cianfhoghlaim.dlt.official_media.fediverse — pure Mastodon + Bluesky library.
+"""cianfhoghlaim.dlt.official_media.fediverse — pure Mastodon + Bluesky library.
 
 No Dagster dependency. Used by ``SourceResolver`` and reusable by the
 side-loadable-app phase.

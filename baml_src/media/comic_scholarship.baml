@@ -107,7 +107,9 @@ function IdentifyAndStudyComicCapture(
        `power_event` and explain how its visual staging and colour grammar can
        inspire original mechanics/VFX in the Tuatha educational MMO.
     5. `provenance`: Enforce `shippable: false`, `derivation_class: "description_only"`,
-       `licence: "fair-use-description"`, `shippable_art_path: null`.
+       `licence: "CRRA-2000-SI-567-2021-TDM-description-only"`,
+       `irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive`,
+       `shippable_art_path: null`.
        NEVER reproduce copyrighted art; emit scholarly & design descriptions only.
 
     {{ ctx.output_format }}

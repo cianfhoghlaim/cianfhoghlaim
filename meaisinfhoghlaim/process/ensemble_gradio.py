@@ -12,7 +12,7 @@ DistilBERT transformer, all in a single Interface with one output per model.
 This is the canonical "compare all my models side by side" UI for any
 classification task. The pattern is reusable for any of the 10 OCR models
 in `meaisinfhoghlaim/ocr/`, the 12 agents in `meaisinfhoghlaim/agents/`, or
-the 3 dbt-built data products in `oideachais/dbt_project/`.
+the 3 dbt-built data products in `cianfhoghlaim/dbt_project/`.
 
 Usage:
 

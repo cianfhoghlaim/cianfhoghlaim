@@ -26,7 +26,7 @@ WORKSPACE_ROOT = Path(os.environ.get("WORKSPACE_ROOT") or _default_workspace_roo
 
 async def htr_finetune_unsloth_local(
     base_model: str = "unsloth/gemma-4-26B-A4B-it",
-    dataset_path: str = "oideachais.cultural_heritage.cbes",
+    dataset_path: str = "cianfhoghlaim.cultural_heritage.cbes",
     lora_r: int = 8,
     epochs: int = 3,
     backend: str = "m4_max",  # "m4_max" or "modal_h100"

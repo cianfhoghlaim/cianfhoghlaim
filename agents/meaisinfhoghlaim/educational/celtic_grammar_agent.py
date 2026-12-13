@@ -58,7 +58,7 @@ class CelticGrammarAgentWiring:
     """
 
     baml_prefix: str = "Grammar"
-    cognee_dataset: str = "oideachais_celtic_grammar"
+    cognee_dataset: str = "cianfhoghlaim_celtic_grammar"
     langfuse_trace_name: str = "agent.celtic_grammar.<verb>"
     tuatha_de: str = "Cian"
     lore: str = "gramadach-ceilteach"

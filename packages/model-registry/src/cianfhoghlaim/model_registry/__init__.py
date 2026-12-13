@@ -25,6 +25,12 @@ from meaisinfhoghlaim.models.model_registry import (
     filter_models,
     model_for,
 )
+from cianfhoghlaim.model_registry.offline_registry import (
+    OFFLINE_TEXT_CLIENTS,
+    OFFLINE_VISION_CLIENTS,
+    build_baml_client_registry,
+    is_offline_mode,
+)
 
 __all__ = [
     "CLASSICAL_OCR",
@@ -33,9 +39,13 @@ __all__ = [
     "FALLBACK_CHAIN_VISION_LLM",
     "GOOGLE_AI_ULTRA_MODELS",
     "MODEL_REGISTRY",
+    "OFFLINE_TEXT_CLIENTS",
+    "OFFLINE_VISION_CLIENTS",
     "TEANGA_VERNACULAR_MODELS",
     "TEXT_MODELS",
     "VISION_MODELS",
+    "build_baml_client_registry",
     "filter_models",
+    "is_offline_mode",
     "model_for",
 ]

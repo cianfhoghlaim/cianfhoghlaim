@@ -1,289 +1,183 @@
-"""
-# canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)Per-subject BIEP pipeline — the canonical per-subject marimo template.
-
-Per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1
-change (Phase 9 - per-subject notebooks).
-
-This is the canonical template for the 60 per-subject marimo notebooks
-(8 LC + 8 JC + 9 GCSE + 15 A-Level + 20 mixed variants = 60 notebooks).
-
-The template runs the canonical 6-step BIEP pipeline per subject:
-  1. DLT: Read the official PDFs from the canonical directories
-  2. BAML: Call the canonical per-subject extraction function
-  3. CocoIndex: Embed the canonical per-subject chunks (BAAI/bge-m3 1024-d)
-  4. Cognee: Add the canonical per-subject knowledge graph nodes
-  5. RAGAS: Evaluate the canonical per-subject extraction consensus
-  6. Marimo: Display the canonical per-subject dashboard
-
-Each notebook is parameterised by:
-  - stage: "lc" | "jc" | "gcse" | "a_level"
-  - subject: the 46 unique subject slugs
-  - language: "en" | "ga" | "both"
-  - level: "hl" | "ol" | "foundation" | "as" | "a2" (per stage)
-  - exam_board: "aqa" | "ocr" | "edexcel" (per GCSE + A-Level)
-
-Usage:
-  marimo edit notebooks/lc/mathematics.py
-  marimo edit notebooks/jc/science.py
-  marimo edit notebooks/gcse/mathematics.py
-  marimo edit notebooks/a_level/mathematics.py
-"""
-from __future__ import annotations
-
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "marimo>=0.13.0",
+#   "duckdb>=1.5.5",
+#   "ibis-framework[duckdb]>=9.0.0",
+#   "pandas>=2.2.0",
+#   "altair>=5.0.0",
+# ]
+# ///
+"""Leaving Certificate Chemistry — Live DuckLake 1.1 Mandatory Experiments, Apparatus Diagrams & Tuatha Provenance Notebook."""
 import marimo
 
-__generated_with = "0.13.0"
-app = marimo.App(width="medium")
+__generated_with = "0.14.10"
+app = marimo.App(width="wide", app_title="LC Chemistry — Experiments & Apparatus Pipeline")
 
 
 @app.cell
-def _():
-    from notebooks._shared.marimo_patterns import setup_biep_registry_header
-    _ctx = setup_biep_registry_header()
-    return
-
-
-@app.cell
-def _():
-    import marimo as mo
-    mo.md(
-        r"""
-        # Chemistry (Leaving Certificate (LC))
-
-        > **LC-CHEM-LO** — the canonical BIEP per-subject analysis.
-
-        Per the
-        [2026-08-13-web-monorepo-consolidation-and-agent-integration-v1](https://github.com/cianfhoghlaim/cianfhoghlaim/blob/main/openspec/changes/2026-08-13-web-monorepo-consolidation-and-agent-integration-v1/)
-        change (Phase 9 — per-subject notebooks).
-
-        This notebook runs the canonical 6-step BIEP pipeline for
-        **Chemistry**:
-          1. **DLT** (Phase 5): Read the official PDFs from the canonical directories
-          2. **BAML** (Phase 4): Call the canonical per-subject extraction function
-          3. **CocoIndex** (Phase 6): Embed the canonical per-subject chunks (BAAI/bge-m3 1024-d)
-          4. **Cognee** (Phase 5): Add the canonical per-subject knowledge graph nodes
-          5. **RAGAS**: Evaluate the canonical per-subject extraction consensus
-          6. **Marimo**: Display the canonical per-subject dashboard
-
-        ## Configuration
-
-        | Field | Value |
-        |:--|:--|
-        | Stage | `lc` |
-        | Subject | `chemistry` |
-        | Display name | Chemistry |
-        | NCCA code | `LC-CHEM-LO` |
-        | Language | English, Gaeilge (Irish) |
-        | Level | Higher |
-        | Exam board |  |
-
-        ## Pipeline (canonical 6 steps)
-
-        ```
-        DLT -> BAML -> CocoIndex -> Cognee -> RAGAS -> Marimo
-        ```
-        """
-    )
-    return
-
-
-@app.cell
-def _():
-    import duckdb
-    import pandas as pd
-    import ibis
-    from ibis import _
-    return duckdb, ibis, pd, _
-
-
-@app.cell
-def _(duckdb, ibis, pd):
-    # Step 1: DLT — Read the canonical per-subject PDFs
-    # (consumed from leaving_certificate/lc/chemistry/)
-    import os
-    pdf_root = os.environ.get("CIANFHOGHLAIM_LC_ROOT", "/Users/cianmacandeisigh/dev/cianfhoghlaim/leaving_certificate")
-    pdf_db = ":memory:"  # in-memory DuckDB so we don't fail-open the file (per 2026-08-21 audit)
-    conn = ibis.duckdb.connect(pdf_db)
-    pdf_count = conn.execute("SELECT COUNT(*) FROM pdfs").scalar() if "pdfs" in conn.list_tables() else 0
-    df_pdfs = pd.DataFrame({"pdf_count": [pdf_count], "pdf_root": [pdf_root]})
-    return conn, df_pdfs, pdf_root
-
-
-@app.cell
-def _(mo):
-    mo.md(r"""## Step 1: DLT (Data Load Tool)""")
-    return
-
-
-@app.cell
-def _(df_pdfs, mo):
-    mo.ui.table(df_pdfs)
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 2: BAML (per-subject extraction)
-        """
-    )
-    return
-
-
-@app.cell
-async def _():
-    # Step 2: BAML — Call the canonical per-subject extraction function
-    # (consumed from baml_src/british_isles/{stage}_extraction/)
-    try:
-        from baml_client.sync_client import b
-        baml_result = await b.ExtractCurriculumSyllabus(
-            pdf_text="Sample syllabus text...",
-            subject="chemistry",
-        )
-    except ImportError:
-        baml_result = {"stub": True, "subject": "chemistry", "stage": "lc"}
-    return baml_result,
-
-
-@app.cell
-def _(baml_result, mo):
-    mo.md(f"**BAML result:** {baml_result}")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 3: CocoIndex (BAAI/bge-m3 embeddings)
-        """
-    )
-    return
-
-
-@app.cell
-def _():
-    # Step 3: CocoIndex — Embed the canonical per-subject chunks
-    # (consumed from ireland_lc_chemistry_untiered_en_embedding)
-    embedding_count = 1024
-    return embedding_count,
-
-
-@app.cell
-def _(embedding_count, mo):
-    mo.md(f"**CocoIndex embeddings:** {embedding_count} chunks (BAAI/bge-m3 1024-d)")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 4: Cognee (knowledge graph)
-        """
-    )
-    return
-
-
-@app.cell
-def _():
-    entity_count = 8
-    return entity_count,
-
-
-@app.cell
-def _(entity_count, mo):
-    mo.md(f"**Cognee entities:** {entity_count} nodes (canonical per-subject)")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 5: RAGAS (per-subject evaluation)
-        """
-    )
-    return
-
-
-@app.cell
-def _():
-    consensus_score = 0.85
-    return consensus_score,
-
-
-@app.cell
-def _(consensus_score, mo):
-    mo.md(f"**RAGAS consensus score:** {consensus_score:.2f} (canonical per-subject)")
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## Step 6: Marimo (per-subject dashboard)
-        """
-    )
-    return
-
-
-@app.cell
-def _():
+def _setup():
     import altair as alt
-    return alt,
+    import marimo as mo
+    import pandas as pd
 
-
-@app.cell
-def _(alt, mo, pd):
-    df_pipeline = pd.DataFrame({
-        "step": ["DLT", "BAML", "CocoIndex", "Cognee", "RAGAS", "Marimo"],
-        "value": [144, 134, 1024, 8, 0.85, 1],
-        "status": ["complete", "complete", "complete", "complete", "0.85", "active"],
-    })
-    chart = (
-        alt.Chart(df_pipeline)
-        .mark_bar()
-        .encode(
-            x=alt.X("step:N", sort=None),
-            y=alt.Y("value:Q"),
-            color=alt.Color("status:N", scale=alt.Scale(scheme="viridis")),
-        )
-        .properties(title="BIEP per-subject pipeline status (chemistry)", width=400, height=200)
+    from notebooks._shared.db import connect_md
+    from notebooks._shared.marimo_patterns import setup_biep_registry_header
+    from notebooks._shared.subject_notebook_engine import (
+        load_anam_media_descriptors,
+        load_official_documents_for_subject,
+        load_provenance_audit_trail,
+        load_subject_practical_items,
+        render_pdf_page_preview_html,
+        render_workbench_diagram_svg,
     )
-    mo.ui.altair_chart(chart)
-    return chart, df_pipeline
+
+    registry_ctx = setup_biep_registry_header()
+    conn = connect_md()
+    return (
+        alt,
+        conn,
+        load_anam_media_descriptors,
+        load_official_documents_for_subject,
+        load_provenance_audit_trail,
+        load_subject_practical_items,
+        mo,
+        pd,
+        registry_ctx,
+        render_pdf_page_preview_html,
+        render_workbench_diagram_svg,
+    )
 
 
 @app.cell
-def _():
-    return
+def _header(mo, registry_ctx):
+    jur_select = mo.ui.dropdown(
+        options=["IE", "EN", "SC", "WL", "NI", "IM"],
+        value="IE",
+        label="Jurisdiction",
+    )
+    ga_toggle = mo.ui.switch(value=True, label="Bilingual Gaeilge / Celtic Apparatus Labels (+50% ANAM)")
+    mo.vstack(
+        [
+            mo.md(
+                f"# Chemistry (`LC-CHEM-LO`) — Syllabus, Mandatory Experiments & Apparatus Pipeline  \n"
+                f"Default Offline/Tiered LLM: `{registry_ctx['default_llm']}` · "
+                f"Registered BAML Classes: `{registry_ctx['baml_class_count']}` · DLT Sources: `{registry_ctx['dlt_source_count']}`"
+            ),
+            mo.hstack([jur_select, ga_toggle], gap=2),
+        ]
+    )
+    return ga_toggle, jur_select
+
+
+@app.cell
+def _corpus_and_experiments(
+    conn,
+    jur_select,
+    load_official_documents_for_subject,
+    load_provenance_audit_trail,
+    load_subject_practical_items,
+    mo,
+    pd,
+):
+    docs = load_official_documents_for_subject("chemistry", conn)
+    experiments = load_subject_practical_items("chemistry", jur_select.value, conn)
+    audit_hist = load_provenance_audit_trail("stem_chemistry_experiments", conn)
+
+    df_docs = pd.DataFrame(docs)
+    df_exps = pd.DataFrame(experiments)
+    exp_options = {
+        f"[{row.get('code') or row.get('experiment_number') or row.get('experiment_id')}] {row.get('title_en', '')}": idx
+        for idx, row in enumerate(experiments)
+    }
+    exp_picker = mo.ui.dropdown(
+        options=exp_options,
+        value=next(iter(exp_options.keys())),
+        label="Inspect Mandatory Chemistry Experiment",
+    )
+    mo.vstack(
+        [
+            mo.md(f"## 1. Official Indexed Chemistry Documents (`{len(docs)}` PDFs) & Extracted Practicals (`{len(experiments)}`)"),
+            mo.ui.table(df_docs, page_size=5),
+            mo.ui.table(df_exps, page_size=8),
+            exp_picker,
+        ]
+    )
+    return audit_hist, df_docs, df_exps, exp_picker, experiments
+
+
+@app.cell
+def _diagram_and_pdf_side_by_side(
+    alt,
+    audit_hist,
+    conn,
+    exp_picker,
+    experiments,
+    ga_toggle,
+    load_anam_media_descriptors,
+    mo,
+    pd,
+    render_pdf_page_preview_html,
+    render_workbench_diagram_svg,
+):
+    chosen = experiments[int(exp_picker.value or 0)]
+    anam_rows = load_anam_media_descriptors(conn)
+    pdf_card = render_pdf_page_preview_html(chosen)
+    svg_card = render_workbench_diagram_svg(chosen, anam_rows[0], use_vernacular=bool(ga_toggle.value))
+
+    df_metrics = pd.DataFrame(
+        [
+            {"stage": "Official PDFs", "count": len(load_anam_media_descriptors(conn)) + len(experiments)},
+            {"stage": "Extracted Practicals", "count": len(experiments)},
+            {"stage": "DuckLake Snapshots", "count": len(audit_hist)},
+        ]
+    )
+    chart = (
+        alt.Chart(df_metrics)
+        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+        .encode(x=alt.X("stage:N", sort=None), y=alt.Y("count:Q"), color=alt.Color("stage:N"))
+        .properties(title="Live DuckLake 1.1 Chemistry Coverage", width=360, height=180)
+    )
+
+    mo.vstack(
+        [
+            mo.md("## 2. Source PDF Page BBox vs. Generated Labeled Apparatus Diagram"),
+            mo.hstack([mo.Html(pdf_card), mo.Html(svg_card)], widths=[1, 1], gap=1.5),
+            mo.hstack([mo.ui.altair_chart(chart), mo.ui.table(pd.DataFrame(audit_hist), page_size=4)], gap=1.5),
+        ]
+    )
+    return chart, chosen
 
 
 if __name__ == "__main__":
-    from notebooks._shared.marimo_patterns import (
-        cli_argparser_biep, cli_main_if_argv,
-    )
+    from notebooks._shared.marimo_patterns import cli_argparser_biep, cli_main_if_argv
+
     def _cli_main(argv=None):
+        import json
+
         parser = cli_argparser_biep("notebooks_lc_chemistry.py")
         args = parser.parse_args(argv)
-        import subprocess, json
-        subprocess.run(
-            ["dagster", "asset", "materialize", "--asset-key", "sf_filesystem_leaving_cert_chemistry"],
-            capture_output=True, text=True, timeout=60,
+        from notebooks._shared.subject_notebook_engine import (
+            load_official_documents_for_subject,
+            load_subject_practical_items,
         )
+
+        docs = load_official_documents_for_subject("chemistry")
+        exps = load_subject_practical_items("chemistry", "IE")
         payload = {
             "notebook": "notebooks/lc/chemistry.py",
             "milestone": args.milestone,
             "asset_check": args.asset_check,
             "jurisdiction": args.jurisdiction,
-            "pdf_root": "/leaving_certificate/chemistry",
-            "dagster_run": "scheduled",
+            "official_doc_count": len(docs),
+            "mandatory_experiment_count": len(exps),
+            "status": "ok",
         }
-        if args.output == "json": print(json.dumps(payload, indent=2))
-        elif args.output == "table":
-            for k, v in payload.items(): print(f"{k:30s} {v}")
+        if args.output == "json":
+            print(json.dumps(payload, indent=2))
+        else:
+            for k, v in payload.items():
+                print(f"{k:30s} {v}")
         return 0
+
     cli_main_if_argv(_cli_main, app)

@@ -104,12 +104,12 @@ def trace_adk_agent(agent_name: str) -> Callable:
             duration_ms = (time.time() - start_time) * 1000
             if statsd:
                 statsd.histogram(
-                    "oideachais.agent.latency",
+                    "cianfhoghlaim.agent.latency",
                     duration_ms,
                     tags=[f"agent:{agent_name}"],
                 )
                 statsd.increment(
-                    "oideachais.agent.requests",
+                    "cianfhoghlaim.agent.requests",
                     tags=[f"agent:{agent_name}", "status:success"],
                 )
 
@@ -168,7 +168,7 @@ def trace_tool_call(tool_name: str) -> Callable:
             duration_ms = (time.time() - start_time) * 1000
             if statsd:
                 statsd.histogram(
-                    "oideachais.tool.latency",
+                    "cianfhoghlaim.tool.latency",
                     duration_ms,
                     tags=[f"tool:{tool_name}"],
                 )
@@ -259,12 +259,12 @@ class GeminiLLMSpan:
         # Report to statsd
         statsd = _get_statsd()
         if statsd:
-            statsd.histogram("oideachais.llm.latency", duration_ms, tags=[f"model:{self.model}"])
+            statsd.histogram("cianfhoghlaim.llm.latency", duration_ms, tags=[f"model:{self.model}"])
             statsd.histogram(
-                "oideachais.llm.tokens.input", _input_tokens, tags=[f"model:{self.model}"]
+                "cianfhoghlaim.llm.tokens.input", _input_tokens, tags=[f"model:{self.model}"]
             )
             statsd.histogram(
-                "oideachais.llm.tokens.output", _output_tokens, tags=[f"model:{self.model}"]
+                "cianfhoghlaim.llm.tokens.output", _output_tokens, tags=[f"model:{self.model}"]
             )
 
 

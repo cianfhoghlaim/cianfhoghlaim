@@ -1,41 +1,38 @@
-# source.yaml — Absolute Superman (DC Comics) capture source.
+# source.yaml — Absolute Superman (DC Comics) description-only TDM source.
 #
-# Per the tuatha skill: shippable=false invariant.
-# Description-only extraction. The bias is "description_heavy" (the
-# color + motion are derived, not asserted) because Absolute Superman's
-# red dust is the canonical visual signal — DC may have a higher
-# copyright interest in color/motion specificity.
+# Per Republic of Ireland CRRA 2000 & S.I. No. 567/2021 Reg 4:
+# Strictly non-expressive TDM abstraction (`shippable: false`, zero pixel storage).
 
 source:
   id: comic_absolute_superman
   kind: comic_book
-  display_name: "Absolute Superman (DC Comics, Jason Aaron, 2024-)"
+  display_name: "Absolute Superman (DC Comics, Jason Aaron & Rafa Sandoval, 2024-)"
   upstream_owner: DC Comics
   rights_holder: DC Comics
+  licence_summary: CRRA-2000-SI-567-2021-TDM-description-only
+  irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive
 
-shippable: false    # per the tuatha skill: never commit comic pages
+shippable: false
 
 legal_notes: |
-  Absolute Superman © DC Comics. This source extracts typed descriptions
-  (panel coordinate, particle_form, color_hex, motion, character
-  attribution) from comic book pages via BAML. The page pixels never
-  enter the repository. The Lance fat table carries only ≤768px thumbs
-  and the BAML-extracted description text. Bias mode is
-  `description_heavy` — color + motion are described in qualitative,
-  not quantitative, terms to reduce the risk of reproducing the
-  distinctive red-dust motif verbatim.
+  Absolute Superman © DC Comics. Under Republic of Ireland Copyright and Related
+  Rights Act 2000 (CRRA 2000) and European Union (Copyright and Related Rights in
+  the Digital Single Market) Regulations 2021 (S.I. No. 567/2021, Regulation 4),
+  this source extracts strictly non-expressive functional design descriptions
+  (particle_form, companion formation_state, qualitative motion kinematics, and
+  pedagogical progression beats) via BAML. Zero comic page pixels or thumbnails
+  are ever stored or shipped (`shippable: false`, `shippable_art_path: null`).
 
 ingest:
   raw_bucket: s3://cianfhoghlaim-tuatha-raw/comic
-  reader: tuatha_media_intel.capture.python.tuatha_capture.comic.comic_ingest
-  cadence: weekly              # comic drops at low cadence
-  panel_detector: deeppanel   # optional; falls back to whole-page
+  reader: dlt_sources.media_comics.comics.dc_absolute_superman.absolute_superman_ingest
+  cadence: weekly
+  panel_detector: deeppanel
 
 extraction:
   flow: tuatha_comic_particles
   baml_function: ExtractComicParticle
   vision_model: ${VISION_MODEL_COMIC}
-  thumbnail_max_px: 768
   bias_mode: description_heavy
   fts_columns: [motion_description]
   vector_columns: [embedding]
@@ -53,13 +50,16 @@ outputs:
     - issue_id
     - page_number
     - particle_form
+    - companion_entity_name
+    - formation_state
     - color_hex
     - motion_description  # FTS
     - character_attribution
+    - progression_beat
+    - anam_companion_translation
     - source_page_url     # optional, traceability only
     - {run_id, frame_index, captured_at}
     - embedding           # 1024-d bge-m3
-    - thumb_blob          # ≤768px JPEG
 
 related_specs:
   - openspec/specs/cianfhoghlaim-educational-mmo/spec.md

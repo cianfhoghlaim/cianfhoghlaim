@@ -57,7 +57,8 @@ LAKEHOUSE_BUCKETS = [
     "langfuse-exports",                   # Langfuse batch exports
     "mlflow-artifacts",                   # MLflow experiment artifacts
     "tg4-media",                          # TG4 + Foghlaim multimodal corpus
-    "oideachais",                         # NI + ROI curriculum & exam PDF corpus
+    "cianfhoghlaim",                      # Canonical education curriculum & exam PDF corpus
+    "oideachais",                         # Legacy compatibility alias for education corpus
 ]
 
 MAX_RETRIES = 60
@@ -75,8 +76,8 @@ def _wait_for_garage() -> None:
                 f"{GARAGE_ADMIN_URL}/health",
                 timeout=5,
             )
-            if resp.status == 200:
-                logger.info("Garage admin API is healthy (attempt %d)", attempt + 1)
+            if resp.status in (200, 503):
+                logger.info("Garage admin API is reachable (status=%d, attempt %d)", resp.status, attempt + 1)
                 return
         except Exception as e:
             if attempt % 10 == 0:

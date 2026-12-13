@@ -113,7 +113,7 @@ except Exception as _exc:
         logger.warning("dagster_dlt_resource_failed", error=str(_dlt_exc))
 
 try:
-    import orchestration.sensors as _sensors_pkg
+    import orchestration.defs.sensors as _sensors_pkg
 
     _sensor_objs = [
         getattr(_sensors_pkg, _name)

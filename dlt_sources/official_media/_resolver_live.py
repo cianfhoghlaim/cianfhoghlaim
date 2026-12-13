@@ -1,8 +1,8 @@
-"""oideachais.cianfhoghlaim.dlt.official_media._resolver_live — live network lookups.
+"""cianfhoghlaim.dlt.official_media._resolver_live — live network lookups.
 
 Lazy-loaded by ``SourceResolver`` only when ``USE_LIVE_LOOKUPS=true``.
 In test mode these are stubbed out by the test fixtures
-``oideachais/dlt_sources/official_media/tests/_live_stubs.py``.
+``cianfhoghlaim/dlt_sources/official_media/tests/_live_stubs.py``.
 
 The 5 functions mirror the public protocol contracts:
 

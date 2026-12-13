@@ -32,28 +32,38 @@ class FIBOSyllabusDiagram {
 
 function ExtractFIBOSyllabusDiagram(
   pdf_text: string,
-  pdf_page_images: string[],
+  pdf_page_images: image[],
   source_pdf_path: string,
   subject: string,
   language: string
 ) -> FIBOSyllabusDiagram[] {
-  client Primary
+  client BIEPV3Vision
   prompt #"
-    You are cataloguing diagrams in an NCCA syllabus PDF for the
+    You are cataloguing diagrams in an official syllabus PDF for the
     Cianfhoghlaim British Isles MMO asset pipeline.
+    Subject: {{ subject }} | Language: {{ language }} | Source PDF: {{ source_pdf_path }}
 
-    For each figure (diagram + chart + table-as-diagram) you find in the
-    PDF text, produce one FIBOSyllabusDiagram record:
-      - diagram_id: deterministic id (the system generates this)
-      - subject: the NCCA subject (e.g. 'chemistry')
-      - language: 'en' or 'ga'
-      - page_number: the page where the figure was found
+    Page images:
+    {% for img in pdf_page_images %}
+    {{ img }}
+    {% endfor %}
+
+    Extracted PDF text:
+    {{ pdf_text }}
+
+    For each figure (apparatus diagram, chart, infographic, or table-as-diagram)
+    you find in the pages/text, produce one FIBOSyllabusDiagram record:
+      - diagram_id: deterministic id
+      - subject: '{{ subject }}'
+      - language: '{{ language }}'
+      - page_number: exact page where the figure was found
       - caption: the figure caption text verbatim
       - description: 1-2 sentences describing what the diagram depicts
-      - source_pdf_path: the path argument
+      - source_pdf: '{{ source_pdf_path }}'
 
     NEVER fabricate diagrams. NEVER invent captions. If you cannot
     find any figures, return an empty list.
+    {{ ctx.output_format }}
   "#
 }
 

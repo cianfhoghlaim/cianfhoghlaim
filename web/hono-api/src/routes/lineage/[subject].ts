@@ -36,8 +36,8 @@ app.get("/api/lineage/:subject", async (c) => {
 
   c.header("Cache-Control", "private, max-age=30, stale-while-revalidate=300");
 
-  // In production this is `SELECT … FROM md.oideachais.leaving_cert.<subject>_topics
-  // JOIN md.oideachais.leaving_cert.<subject>_syllabus …` joined across the
+  // In production this is `SELECT … FROM md.cianfhoghlaim.leaving_cert.<subject>_topics
+  // JOIN md.cianfhoghlaim.leaving_cert.<subject>_syllabus …` joined across the
   // 4 BIEP tables for the subject. The output rows match the `LineageRow`
   // interface consumed by the `<LineageViewer>` component.
   //

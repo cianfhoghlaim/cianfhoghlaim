@@ -17,6 +17,9 @@
 #
 # See tuatha/corpus/CONTRACT.md for the read/write boundary.
 
+[env]
+_.path = ["{{env.HOME}}/.cargo/bin"]
+
 [tasks."tuatha:install"]
 description = "Install the tuatha project dependencies (uv-managed)."
 run = "uv sync --extra dev"

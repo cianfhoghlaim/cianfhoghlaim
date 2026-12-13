@@ -20,7 +20,7 @@ _wire = build_wire(
     display_name="Geography",
     baml_prefix="Geog",
     langfuse_trace_name="agent.geography.<verb>",
-    cognee_dataset="oideachais_lc_geography",
+    cognee_dataset="cianfhoghlaim_lc_geography",
     letta_agent_id="cianfhoghlaim-geography-agent",
 )
 

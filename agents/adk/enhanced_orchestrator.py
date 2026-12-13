@@ -391,7 +391,7 @@ class EnhancedOrchestrator:
 
     Integrates patterns from:
     - oideachas/agents/orchestrator.py: Task lifecycle, AG-UI events
-    - oideachais/agents/adk/root_agent.py: Domain routing, observability
+    - cianfhoghlaim/agents/adk/root_agent.py: Domain routing, observability
     """
 
     def __init__(

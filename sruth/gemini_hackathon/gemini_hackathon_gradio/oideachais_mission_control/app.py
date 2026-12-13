@@ -1,6 +1,6 @@
-"""gemini_hackathon_gradio.oideachais_mission_control — 5-operator mission control.
+"""gemini_hackathon_gradio.cianfhoghlaim_mission_control — 5-operator mission control.
 
-Lifted from `sruth/spaces/oideachais_mission_control/`. The Celtic 5-element
+Lifted from `sruth/spaces/cianfhoghlaim_mission_control/`. The Celtic 5-element
 tabs were replaced with the 5 British Isles education stages in Phase 3.
 
 Phase 4 (the `2026-08-31-journey-gradio-polish-v1` openspec change)
@@ -39,7 +39,7 @@ from .._common import (
     translate as t,
 )
 
-_log = logging.getLogger("oideachais_mission_control.app")
+_log = logging.getLogger("cianfhoghlaim_mission_control.app")
 
 _DUCKDB_PATH = Path(__file__).resolve().parents[2] / "gemini_hackathon.duckdb"
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]  # the gemini_hackathon/ repo root
@@ -156,10 +156,10 @@ def _observability_events() -> list[list]:
         [
             "ts=10:00:03",
             "level=INFO",
-            "module=oideachais_mission_control.app",
+            "module=cianfhoghlaim_mission_control.app",
             "msg=build_app() OK",
         ],
-        ["ts=10:00:04", "level=INFO", "module=oideachais_pdf_review.app", "msg=build_app() OK"],
+        ["ts=10:00:04", "level=INFO", "module=cianfhoghlaim_pdf_review.app", "msg=build_app() OK"],
         ["ts=10:00:05", "level=INFO", "module=an_scrudu.app", "msg=build_app() OK"],
     ]
 

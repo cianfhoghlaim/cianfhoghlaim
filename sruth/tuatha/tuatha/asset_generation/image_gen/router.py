@@ -194,7 +194,7 @@ class ImageGenRouter:
                         return entries[0].key
 
         # Final offline fallback for unit tests in isolation.
-        return STUB_MODEL_KEY
+        return f"stub/image/{role}" if role else STUB_MODEL_KEY
 
     def generate(
         self,

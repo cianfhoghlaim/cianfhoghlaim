@@ -6,12 +6,12 @@ year + subject area. Filterable by dept (DES / NCCA / SEC / DoE) and
 language (en / ga).
 
 Drill-down: click a circular → view summary + full text + linked
-syllabuses (from `oideachais.government.circular_to_syllabus`).
+syllabuses (from `cianfhoghlaim.government.circular_to_syllabus`).
 
 Dive name: ``gov_circulars_archive``
 DuckLake tables read:
-  - ``md:oideachais.government.circulars``
-  - ``md:oideachais.government.circular_to_syllabus``
+  - ``md:cianfhoghlaim.government.circulars``
+  - ``md:cianfhoghlaim.government.circular_to_syllabus``
 
 Reference: openspec/changes/2026-07-06-british-isles-education-pipeline-v1/
 openspec/specs/british-isles-education-pipeline/spec.md
@@ -60,8 +60,8 @@ SELECT
     count(l.circular_id) AS n_linked_syllabi,
     array_agg(DISTINCT l.syllabus_subject) AS linked_subjects,
     array_agg(DISTINCT l.link_type) AS link_types
-FROM oideachais.government.circulars c
-LEFT JOIN oideachais.government.circular_to_syllabus l
+FROM cianfhoghlaim.government.circulars c
+LEFT JOIN cianfhoghlaim.government.circular_to_syllabus l
        ON c.circular_id = l.circular_id
 WHERE c.dept IN ('DES', 'NCCA', 'SEC', 'DOE_NI')
   AND c.language IN ('en', 'ga')

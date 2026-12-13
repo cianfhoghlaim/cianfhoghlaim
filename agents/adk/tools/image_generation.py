@@ -91,6 +91,11 @@ ASSETS_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # The canonical cocoindex flow for image-gen assets
 COCOINDEX_FLOW = "image_generation"
 
+# Local scientific diagram & GGUF image server (:8890)
+LOCAL_IMAGE_GEN_BASE_URL = os.environ.get(
+    "LOCAL_IMAGE_GEN_BASE_URL", "http://localhost:8890/v1"
+)
+
 
 # =============================================================================
 # MODEL_REGISTRY resolver (lazy)
@@ -103,6 +108,8 @@ _IMAGE_ROLE_ALIASES: dict[str, str] = {
     "bilingual": "unsloth_diffusion",
     "legacy": "sdxl",
     "diagrams": "fibo",
+    "syllabus_diagram": "svg_diagram",
+    "scientific_diagram": "svg_diagram",
 }
 
 
@@ -253,9 +260,10 @@ async def generate_2d_asset(
         }
 
     asset_id = str(uuid.uuid4())
-    file_path = await _generate_image(
+    file_path, is_stub, renderer = await _generate_image_with_meta(
         prompt=prompt,
         litellm_alias=model["litellm_alias"],
+        role=role,
         width=width,
         height=height,
         asset_id=asset_id,
@@ -277,6 +285,8 @@ async def generate_2d_asset(
         "url": f"/assets/image_gen/{asset_id}.png",
         "sha256": sha256,
         "size_bytes": file_path.stat().st_size,
+        "renderer": renderer,
+        "stub": is_stub,
         "created_at": datetime.now(UTC).isoformat(),
         "duration_ms": duration,
     }
@@ -325,9 +335,10 @@ async def generate_texture(
         }
 
     texture_id = str(uuid.uuid4())
-    file_path = await _generate_image(
+    file_path, is_stub, renderer = await _generate_image_with_meta(
         prompt=f"Seamless {pattern} texture for Babylon.js PBR material: {name}",
         litellm_alias=model["litellm_alias"],
+        role="diagrams",
         width=width,
         height=height,
         asset_id=texture_id,
@@ -346,6 +357,8 @@ async def generate_texture(
         "size_bytes": file_path.stat().st_size,
         "width": width,
         "height": height,
+        "renderer": renderer,
+        "stub": is_stub,
         "created_at": datetime.now(UTC).isoformat(),
         "duration_ms": duration,
     }
@@ -392,16 +405,19 @@ async def style_match(
         f"In the style of: {reference_prompt}\n\nRender: {target_prompt}"
     )
     variants: list[dict[str, Any]] = []
+    any_stub = False
     for i in range(count):
         variant_id = str(uuid.uuid4())
-        file_path = await _generate_image(
+        file_path, is_stub, renderer = await _generate_image_with_meta(
             prompt=combined_prompt,
             litellm_alias=model["litellm_alias"],
+            role=role,
             width=1024,
             height=1024,
             asset_id=variant_id,
             style=f"variant-{i}",
         )
+        any_stub = any_stub or is_stub
         sha256 = _sha256_file(file_path)
         variants.append(
             {
@@ -410,6 +426,9 @@ async def style_match(
                 "file_path": str(file_path),
                 "url": f"/assets/image_gen/{variant_id}.png",
                 "sha256": sha256,
+                "size_bytes": file_path.stat().st_size,
+                "renderer": renderer,
+                "stub": is_stub,
             }
         )
 
@@ -421,6 +440,154 @@ async def style_match(
         "role": role,
         "count": count,
         "variants": variants,
+        "stub": any_stub,
+        "duration_ms": duration,
+    }
+
+
+# =============================================================================
+# Tool 4b: generate_syllabus_diagram
+# =============================================================================
+
+
+async def generate_syllabus_diagram(
+    title: str,
+    subject: str,
+    diagram_kind: str = "titration",
+    apparatus: list[dict[str, Any]] | None = None,
+    labels_en: list[str] | dict[str, str] | None = None,
+    labels_vernacular: list[str] | dict[str, str] | None = None,
+    provenance_footer: str = "",
+    width: int = 1200,
+    height: int = 900,
+) -> dict[str, Any]:
+    """Generate a bilingual scientific / syllabus SVG + PNG diagram.
+
+    Targets ``LOCAL_IMAGE_GEN_BASE_URL`` (:8890) first and falls back directly
+    in-process to ``meaisinfhoghlaim.media_studio.local_image_server.render_scientific_diagram``
+    so offline dev always emits real multi-kilobyte labeled PNG + SVG assets.
+    """
+    start = time.monotonic()
+    model = _resolve_image_model("svg_diagram") or {
+        "key": "local/image/svg-diagram-bilingual",
+        "upstream_id": "cianfhoghlaim/svg-diagram-bilingual",
+        "litellm_alias": "local/image/svg-diagram-bilingual",
+        "available": True,
+    }
+    asset_id = str(uuid.uuid4())
+    out_png = ASSETS_OUTPUT_DIR / f"{asset_id}.png"
+    out_svg = ASSETS_OUTPUT_DIR / f"{asset_id}.svg"
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+
+    rendered_dict: dict[str, Any] | None = None
+    base_url = os.environ.get("LOCAL_IMAGE_GEN_BASE_URL", LOCAL_IMAGE_GEN_BASE_URL).rstrip("/")
+    root_url = base_url[:-3] if base_url.endswith("/v1") else base_url
+
+    try:
+        import base64 as _base64
+        import httpx
+
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                f"{root_url}/v1/diagrams/render",
+                json={
+                    "title": title,
+                    "subject": subject,
+                    "diagram_kind": diagram_kind,
+                    "apparatus": apparatus,
+                    "labels_en": labels_en,
+                    "labels_vernacular": labels_vernacular,
+                    "provenance_footer": provenance_footer,
+                    "width": width,
+                    "height": height,
+                },
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            b64_png = data.get("png_b64")
+            svg_txt = data.get("svg", "")
+            if b64_png:
+                png_bytes = _base64.b64decode(b64_png)
+                await asyncio.to_thread(out_png.write_bytes, png_bytes)
+                if svg_txt:
+                    await asyncio.to_thread(out_svg.write_text, svg_txt, "utf-8")
+                rendered_dict = {
+                    "svg": svg_txt,
+                    "png_bytes": png_bytes,
+                    "renderer": data.get("renderer", "scientific_svg_raster"),
+                    "labels_en": data.get("labels_en", []),
+                    "labels_vernacular": data.get("labels_vernacular", []),
+                    "provenance_footer": data.get("provenance_footer", provenance_footer),
+                }
+    except Exception as exc:
+        logger.debug("local_image_server :8890 unreachable (%s); rendering scientific diagram in-process", exc)
+
+    if rendered_dict is None:
+        from meaisinfhoghlaim.media_studio.local_image_server import (
+            render_scientific_diagram,
+        )
+
+        rendered = await asyncio.to_thread(
+            render_scientific_diagram,
+            title=title,
+            subject=subject,
+            diagram_kind=diagram_kind,
+            apparatus=apparatus,
+            labels_en=labels_en,
+            labels_vernacular=labels_vernacular,
+            provenance_footer=provenance_footer,
+            width=width,
+            height=height,
+            output_dir=ASSETS_OUTPUT_DIR,
+            asset_id=asset_id,
+        )
+        rendered_dict = dict(rendered)
+
+    png_bytes = rendered_dict["png_bytes"]
+    sha256 = _sha256_bytes(png_bytes)
+    manifest = {
+        "asset_id": asset_id,
+        "title": title,
+        "subject": subject,
+        "diagram_kind": diagram_kind,
+        "model": model["key"],
+        "width": width,
+        "height": height,
+        "stub": False,
+        "renderer": rendered_dict.get("renderer", "scientific_svg_raster"),
+        "sha256": sha256,
+        "provenance_footer": rendered_dict.get("provenance_footer", ""),
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+    await asyncio.to_thread(
+        out_png.with_suffix(".json").write_text, json.dumps(manifest, indent=2)
+    )
+    duration = int((time.monotonic() - start) * 1000)
+
+    return {
+        "asset_id": asset_id,
+        "title": title,
+        "subject": subject,
+        "diagram_kind": diagram_kind,
+        "model": model["key"],
+        "upstream_id": model["upstream_id"],
+        "litellm_alias": model["litellm_alias"],
+        "role": "svg_diagram",
+        "width": width,
+        "height": height,
+        "file_path": str(out_png),
+        "png_path": str(out_png),
+        "svg_path": str(out_svg),
+        "svg": rendered_dict.get("svg", ""),
+        "url": f"/assets/image_gen/{asset_id}.png",
+        "sha256": sha256,
+        "size_bytes": out_png.stat().st_size,
+        "labels_en": rendered_dict.get("labels_en", []),
+        "labels_vernacular": rendered_dict.get("labels_vernacular", []),
+        "provenance_footer": rendered_dict.get("provenance_footer", ""),
+        "renderer": rendered_dict.get("renderer", "scientific_svg_raster"),
+        "stub": False,
+        "created_at": datetime.now(UTC).isoformat(),
         "duration_ms": duration,
     }
 
@@ -538,6 +705,139 @@ async def _stub_generate_image(
     return out_path
 
 
+def _resolve_generations_endpoint() -> str:
+    base = os.environ.get("LOCAL_IMAGE_GEN_BASE_URL", LOCAL_IMAGE_GEN_BASE_URL).rstrip("/")
+    if base.endswith("/images/generations"):
+        return base
+    if base.endswith("/v1"):
+        return f"{base}/images/generations"
+    return f"{base}/v1/images/generations"
+
+
+async def _generate_image_with_meta(
+    prompt: str,
+    litellm_alias: str,
+    width: int,
+    height: int,
+    asset_id: str,
+    style: str | None = None,
+    role: str = "default",
+) -> tuple[Path, bool, str]:
+    """Generate a real PNG asset via :8890 HTTP first, then direct in-process fallback."""
+    import base64 as _base64
+
+    out_path = ASSETS_OUTPUT_DIR / f"{asset_id}.png"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    full_prompt = prompt if not style else f"{prompt}, {style} style"
+
+    # 1. Try LOCAL_IMAGE_GEN_BASE_URL (http://localhost:8890/v1/images/generations)
+    gen_url = _resolve_generations_endpoint()
+    try:
+        import httpx
+
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(
+                gen_url,
+                json={
+                    "model": litellm_alias or "local/image/flux2-dev",
+                    "prompt": full_prompt,
+                    "size": f"{width}x{height}",
+                    "n": 1,
+                    "response_format": "b64_json",
+                    "style": style,
+                },
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+            items = payload.get("data") or []
+            if items and items[0].get("b64_json"):
+                img_bytes = _base64.b64decode(items[0]["b64_json"])
+                await asyncio.to_thread(out_path.write_bytes, img_bytes)
+                svg_txt = items[0].get("svg")
+                if svg_txt:
+                    await asyncio.to_thread(
+                        out_path.with_suffix(".svg").write_text, svg_txt, "utf-8"
+                    )
+                renderer = str(
+                    items[0].get("renderer")
+                    or payload.get("renderer")
+                    or "local_image_server_http"
+                )
+                manifest = {
+                    "asset_id": asset_id,
+                    "prompt": prompt,
+                    "style": style,
+                    "width": width,
+                    "height": height,
+                    "stub": False,
+                    "renderer": renderer,
+                    "litellm_alias": litellm_alias,
+                    "sha256": _sha256_bytes(img_bytes),
+                    "generated_at": datetime.now(UTC).isoformat(),
+                }
+                await asyncio.to_thread(
+                    out_path.with_suffix(".json").write_text,
+                    json.dumps(manifest, indent=2),
+                )
+                return out_path, False, renderer
+    except Exception as exc:
+        logger.debug(
+            "Local image HTTP server %s not listening (%s); rendering in-process",
+            gen_url,
+            exc,
+        )
+
+    # 2. Direct in-process fallback via meaisinfhoghlaim.media_studio.local_image_server
+    try:
+        from meaisinfhoghlaim.media_studio.local_image_server import (
+            render_local_image,
+        )
+
+        rendered = await asyncio.to_thread(
+            render_local_image,
+            prompt=prompt,
+            model=litellm_alias or "local/image/flux2-dev",
+            role=role,
+            style=style,
+            width=width,
+            height=height,
+            output_dir=ASSETS_OUTPUT_DIR,
+            asset_id=asset_id,
+        )
+        renderer = str(rendered.get("renderer", "procedural_svg_raster"))
+        manifest = {
+            "asset_id": asset_id,
+            "prompt": prompt,
+            "style": style,
+            "width": width,
+            "height": height,
+            "stub": False,
+            "renderer": renderer,
+            "litellm_alias": litellm_alias,
+            "sha256": rendered["sha256"],
+            "generated_at": datetime.now(UTC).isoformat(),
+        }
+        await asyncio.to_thread(
+            out_path.with_suffix(".json").write_text,
+            json.dumps(manifest, indent=2),
+        )
+        return Path(rendered["png_path"]), False, renderer
+    except Exception as exc:
+        logger.warning(
+            "In-process render_local_image failed for %r: %s — falling back to minimal stub",
+            litellm_alias,
+            exc,
+        )
+        stub_path = await _stub_generate_image(
+            prompt=prompt,
+            style=style,
+            width=width,
+            height=height,
+            asset_id=asset_id,
+        )
+        return stub_path, True, "stub"
+
+
 async def _generate_image(
     prompt: str,
     litellm_alias: str,
@@ -546,113 +846,16 @@ async def _generate_image(
     asset_id: str,
     style: str | None = None,
 ) -> Path:
-    """Real image generator — calls LiteLLM with the resolved image_gen model.
-
-    Routes through the litellm proxy (which fans out to llama-swap /
-    unsloth-serve / invokeai / comfyui depending on the alias).
-    Writes the returned image as a PNG + a sidecar manifest.
-
-    Args:
-        prompt: The text prompt.
-        litellm_alias: The litellm_alias from MODEL_REGISTRY (e.g.
-            `local/unsloth/diffusiongemma-26b-a4b`, `local/image/fibo`, `local/image/flux2-dev`).
-        width: Image width.
-        height: Image height.
-        asset_id: The canonical asset UUID.
-        style: Optional style override (appended to prompt).
-
-    Returns:
-        The local file path of the generated PNG.
-
-    Raises:
-        RuntimeError: If the litellm call fails or returns no image.
-    """
-    import litellm
-
-    out_path = ASSETS_OUTPUT_DIR / f"{asset_id}.png"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    full_prompt = prompt if not style else f"{prompt}, {style} style"
-
-    try:
-        # litellm provider routing: our canonical litellm_aliases start with
-        # `local/image/...` (per MODEL_REGISTRY) but litellm interprets `local`
-        # as the provider name, which isn't registered. We need to strip the
-        # `local/<namespace>/` prefix and call openai/<model> directly,
-        # which routes to the litellm config's openai/* entries pointing at
-        # the unsloth-serve llama-server endpoint.
-        api_model = litellm_alias
-        api_base = os.environ.get(
-            "UNSLOTH_BASE_URL",
-            os.environ.get("LITELLM_BASE_URL", "http://localhost:8888/v1"),
-        )
-        api_key = os.environ.get("UNSLOTH_API_KEY", "sk-unsloth-dev-noop-key")
-        if api_model.startswith("local/"):
-            parts = api_model.split("/", 2)
-            if len(parts) == 3:
-                api_model = f"openai/{parts[2]}"
-
-        # Image-gen models: litellm supports OpenAI-compatible image-gen
-        # via the chat completions endpoint with image content type.
-        # The unsloth-serve llama-server endpoint accepts this.
-        response = await litellm.acompletion(
-            model=api_model,
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": f"Generate an image: {full_prompt}"},
-                    ],
-                },
-            ],
-            modalities=["image", "text"],
-            timeout=120,
-            api_base=api_base,
-            api_key=api_key,
-        )
-
-        # Extract the image from the response. Different upstreams
-        # return it differently; we try the OpenAI images format first,
-        # then fall back to base64 in the message content.
-        image_b64 = _extract_image_from_response(response)
-
-        if image_b64 is None:
-            raise RuntimeError(
-                f"litellm returned no image for {litellm_alias!r} on "
-                f"prompt={prompt[:80]!r}"
-            )
-
-        import base64
-        img_bytes = base64.b64decode(image_b64)
-        await asyncio.to_thread(out_path.write_bytes, img_bytes)
-
-        manifest_path = out_path.with_suffix(".json")
-        manifest = {
-            "asset_id": asset_id,
-            "prompt": prompt,
-            "style": style,
-            "width": width,
-            "height": height,
-            "stub": False,
-            "litellm_alias": litellm_alias,
-            "sha256": _sha256_bytes(img_bytes),
-            "generated_at": datetime.now(UTC).isoformat(),
-        }
-        await asyncio.to_thread(manifest_path.write_text, json.dumps(manifest, indent=2))
-
-        return out_path
-
-    except Exception as exc:
-        logger.warning(
-            "_generate_image failed for %r: %s — falling back to stub",
-            litellm_alias,
-            exc,
-        )
-        # Fall back to the stub (keeps downstream tools working in
-        # offline dev mode).
-        return await _stub_generate_image(
-            prompt=prompt, style=style, width=width, height=height, asset_id=asset_id,
-        )
+    """Back-compat Path-returning wrapper around ``_generate_image_with_meta``."""
+    out_path, _, _ = await _generate_image_with_meta(
+        prompt=prompt,
+        litellm_alias=litellm_alias,
+        width=width,
+        height=height,
+        asset_id=asset_id,
+        style=style,
+    )
+    return out_path
 
 
 def _extract_image_from_response(response: Any) -> str | None:
@@ -746,6 +949,7 @@ def _wrap(name: str, func: Any) -> Any:
 
 LIST_IMAGE_MODELS_TOOL = _wrap("list_image_models", list_image_models)
 GENERATE_2D_ASSET_TOOL = _wrap("generate_2d_asset", generate_2d_asset)
+GENERATE_SYLLABUS_DIAGRAM_TOOL = _wrap("generate_syllabus_diagram", generate_syllabus_diagram)
 GENERATE_TEXTURE_TOOL = _wrap("generate_texture", generate_texture)
 STYLE_MATCH_TOOL = _wrap("style_match", style_match)
 COCOINDEX_REGISTER_TOOL = _wrap("cocoindex_register", cocoindex_register)
@@ -755,16 +959,19 @@ __all__ = [
     # ADK FunctionTool wrappers
     "COCOINDEX_REGISTER_TOOL",
     "GENERATE_2D_ASSET_TOOL",
+    "GENERATE_SYLLABUS_DIAGRAM_TOOL",
     "GENERATE_TEXTURE_TOOL",
     "LIST_IMAGE_MODELS_TOOL",
     "STYLE_MATCH_TOOL",
     # Raw async functions
     "cocoindex_register",
     "generate_2d_asset",
+    "generate_syllabus_diagram",
     "generate_texture",
     "list_image_models",
     "style_match",
     # Constants
     "ASSETS_OUTPUT_DIR",
     "COCOINDEX_FLOW",
+    "LOCAL_IMAGE_GEN_BASE_URL",
 ]

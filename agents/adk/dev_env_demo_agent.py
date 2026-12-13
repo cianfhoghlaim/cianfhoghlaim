@@ -83,7 +83,7 @@ tools"*, you MUST follow this script:
      - `drift_detect(["dlt","dagster","motherduck","lancedb","cognee","marimo"])`
      - `firecrawl_refactor_discover("dlt")`
      - `hf_best_model("bge embedding for retrieval", hardware="m4-max-64gb", benchmark="MTEB")`
-     - `openspec_list_specs(quadrant="oideachais")`
+     - `openspec_list_specs(quadrant="cianfhoghlaim")`
      - `openspec_validate("2026-07-06-add-dev-env-demo-tools-to-adk-agents")`
      - `mise_lint_skills()`
   4. **Chain them in a real migration scenario.** When the user asks

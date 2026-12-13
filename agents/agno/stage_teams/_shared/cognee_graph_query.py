@@ -12,10 +12,10 @@ class CogneeGraphQuery:
 
     Real implementation: thin wrapper around
         POST {COGNEE_BASE}/v1/search
-        body: { "query": ..., "datasets": ["oideachais.aistear", ...] }
+        body: { "query": ..., "datasets": ["cianfhoghlaim.aistear", ...] }
     """
 
-    def __init__(self, dataset: str = "oideachais.senior_cycle", *, base: str | None = None) -> None:
+    def __init__(self, dataset: str = "cianfhoghlaim.senior_cycle", *, base: str | None = None) -> None:
         self.dataset = dataset
         self.base = base or os.getenv("COGNEE_BASE", "http://lakehouse-cognee:8000")
 
