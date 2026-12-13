@@ -128,8 +128,7 @@ export async function bootstrapPangolinClient(opts?: Partial<BootstrapPangolinCl
   log(`  Expires in: ${expiresIn === 0 ? "never" : `${expiresIn}s`}`);
 
   // 1. Auth to Pangolin
-  const pangolin = await ensurePangolinAuth();
-  const pc = new PangolinClient(pangolin.url, pangolin.apiKey, pangolin.orgId);
+  const pc = await ensurePangolinAuth();
 
   // 2. Install pangolin CLI binary (idempotent — only if missing)
   let binaryInstalled = false;
@@ -157,7 +156,7 @@ export async function bootstrapPangolinClient(opts?: Partial<BootstrapPangolinCl
     const { data } = await pc.listClients();
     const found = data.clients.find((c) => c.name === host);
     if (found) {
-      existingClient = { id: found.id, name: found.name, clientId: found.clientId };
+      existingClient = { id: found.id, name: found.name, clientId: found.clientId ?? "" };
       logOk(`  Found existing client '${host}' (id=${found.id}, clientId=${found.clientId})`);
     } else {
       logOk(`  No existing client named '${host}'`);

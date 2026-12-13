@@ -39,13 +39,13 @@ curl -fsSL https://static.pangolin.net/get-cli.sh | bash   # installs to /usr/lo
 
 # Login + start the site
 pangolin login                                            # browser-based user auth
-pangolin up site --id <id> --secret <secret> --endpoint https://pangolin.cianchosaint.ie
+pangolin up site --id <id> --secret <secret> --endpoint https://pangolin.cianfhoghlaim.ie
 
 # Install as a persistent system service (cross-platform)
 sudo pangolin service install site \
   --id <id> \
   --secret <secret> \
-  --endpoint https://pangolin.cianchosaint.ie
+  --endpoint https://pangolin.cianfhoghlaim.ie
 
 # Check service status
 sudo pangolin service status site

@@ -66,40 +66,36 @@ export async function deployNewt(opts?: DeployNewtOpts): Promise<DeployNewtResul
   log(`  Host dir: ${hostDir}`);
 
   // 1. Auth to Pangolin
-  const pangolin = await ensurePangolinAuth();
-  const pc = new PangolinClient(pangolin.url, pangolin.apiKey, pangolin.orgId);
+  const pc = await ensurePangolinAuth();
 
   // 2. pick-site-defaults → get newtId + newtSecret + clientAddress
   log("Step 1: Call pick-site-defaults to get newtId + newtSecret + clientAddress");
-  const defaults = (await pc.write("PickSiteDefaults", {
-    org_id: pangolin.orgId,
-    name: host,
-    type: "newt",
-  })) as { newt_id: string; newt_secret: string; client_address: string };
-  logOk(`  newtId: ${defaults.newt_id}`);
-  logOk(`  clientAddress: ${defaults.client_address}`);
+  const { data: defaults } = await pc.pickSiteDefaults();
+  logOk(`  newtId: ${defaults.newtId}`);
+  logOk(`  clientAddress: ${defaults.clientAddress ?? "(auto)"}`);
 
   // 3. Create the Newt site (idempotent — checks if exists first)
   log("Step 2: Create or update the Newt site");
   let siteId: number;
   let niceId: string;
   try {
-    const existing = (await pc.read("GetSiteByNiceId", { org_id: pangolin.orgId, nice_id: host })) as { site_id?: number; nice_id?: string } | null;
-    if (existing && existing.site_id) {
-      siteId = existing.site_id;
-      niceId = existing.nice_id ?? host;
+    const existing = await pc.getSite(host).catch(() => null);
+    if (existing && (existing.id || (existing as { siteId?: number }).siteId)) {
+      siteId = existing.id ?? (existing as { siteId?: number }).siteId ?? 0;
+      niceId = existing.niceId ?? host;
       logOk(`  Site '${host}' already exists (site_id=${siteId}, nice_id=${niceId})`);
     } else {
-      const created = (await pc.write("CreateSite", {
-        org_id: pangolin.orgId,
+      const { data: created } = await pc.createSite({
         name: host,
+        niceId: host,
         type: "newt",
-        address: defaults.client_address,
-        newt_id: defaults.newt_id,
-        secret: defaults.newt_secret,
-      })) as { site_id: number; nice_id: string };
-      siteId = created.site_id;
-      niceId = created.nice_id;
+        address: defaults.clientAddress,
+        subnet: defaults.subnet,
+        newtId: defaults.newtId,
+        secret: defaults.newtSecret,
+      });
+      siteId = created.siteId ?? created.id ?? 0;
+      niceId = created.niceId ?? host;
       logOk(`  Site '${host}' created (site_id=${siteId}, nice_id=${niceId})`);
     }
   } catch (e) {
@@ -113,8 +109,8 @@ export async function deployNewt(opts?: DeployNewtOpts): Promise<DeployNewtResul
   const envKeySecret = `PANGOLIN_NEWT_${host.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_SECRET`;
   if (existsSync(ENV_PATH)) {
     const original = readFileSync(ENV_PATH, "utf-8");
-    const updated = upsertEnvVar(original, envKeyId, defaults.newt_id);
-    writeFileSync(ENV_PATH, upsertEnvVar(updated, envKeySecret, defaults.newt_secret));
+    const updated = upsertEnvVar(original, envKeyId, defaults.newtId);
+    writeFileSync(ENV_PATH, upsertEnvVar(updated, envKeySecret, defaults.newtSecret));
     logOk(`  ${envKeyId} + ${envKeySecret} written to .env`);
   } else {
     logWarn(`  .env not found at ${ENV_PATH} — skipping local write`);
@@ -130,7 +126,7 @@ export async function deployNewt(opts?: DeployNewtOpts): Promise<DeployNewtResul
             projectId: process.env.INFISICAL_PROJECT_ID,
             environment: process.env.INFISICAL_ENVIRONMENT ?? "dev",
             key: envKeyId,
-            value: defaults.newt_id,
+            value: defaults.newtId,
             path: "/pangolin/",
             type: "shared",
           },
@@ -142,7 +138,7 @@ export async function deployNewt(opts?: DeployNewtOpts): Promise<DeployNewtResul
             projectId: process.env.INFISICAL_PROJECT_ID,
             environment: process.env.INFISICAL_ENVIRONMENT ?? "dev",
             key: envKeyId,
-            value: defaults.newt_id,
+            value: defaults.newtId,
             path: "/pangolin/",
           },
           infisicalUrl,
@@ -182,8 +178,8 @@ services:
       # Pangolin endpoint
       PANGOLIN_ENDPOINT: ${pangolinEndpoint}
       # Newt credentials (from pick-site-defaults)
-      NEWT_ID: ${defaults.newt_id}
-      NEWT_SECRET: ${defaults.newt_secret}
+      NEWT_ID: ${defaults.newtId}
+      NEWT_SECRET: ${defaults.newtSecret}
       # Optional: connect via specific network interface
       # NEWT_TARGET_INTERFACE: eth0
     healthcheck:
@@ -209,8 +205,8 @@ networks:
     domain,
     siteId,
     niceId,
-    newtId: defaults.newt_id,
-    newtSecret: defaults.newt_secret,
+    newtId: defaults.newtId,
+    newtSecret: defaults.newtSecret,
     pangolinEndpoint,
     composePath,
     auditPath: "",

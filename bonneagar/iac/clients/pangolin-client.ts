@@ -42,6 +42,22 @@ export class PangolinClient {
     return r.json() as Promise<T>;
   }
 
+  private async callPut<T>(path: string, body: unknown = {}): Promise<T> {
+    const r = await fetch(`${this.base}${path}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${this.apiKey}`,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) {
+      const text = await r.text();
+      throw new Error(`pangolin PUT ${path} failed: ${r.status} ${text}`);
+    }
+    return r.json() as Promise<T>;
+  }
+
   private async callGet<T>(path: string): Promise<T> {
     const r = await fetch(`${this.base}${path}`, {
       headers: { Authorization: `Bearer ${this.apiKey}` },
@@ -62,8 +78,40 @@ export class PangolinClient {
   listSites() {
     return this.callGet<{ data: { sites: PangolinSite[] } }>(`/org/${this.orgId}/sites`);
   }
-  createSite(opts: { name: string; description?: string; address?: string; region?: string; public_key?: string }) {
-    return this.call<{ data: PangolinSite }>(`/org/${this.orgId}/site`, opts);
+  getSite(niceId: string) {
+    return this.callGet<{ data: PangolinSite }>(`/org/${this.orgId}/site/${niceId}`).then((r) => r.data);
+  }
+  pickSiteDefaults() {
+    return this.callGet<{ data: { newtId: string; newtSecret: string; clientAddress?: string; subnet?: string; niceId?: string } }>(
+      `/org/${this.orgId}/pick-site-defaults`,
+    );
+  }
+  createSite(opts: {
+    name: string;
+    niceId?: string;
+    address?: string;
+    subnet?: string;
+    pubKey?: string;
+    newtId?: string;
+    secret?: string;
+    type?: "newt" | "wireguard" | "local";
+    exitNodeId?: number;
+  }) {
+    return this.callPut<{ data: PangolinSite & { siteId?: number; newtId?: string; newtSecret?: string } }>(
+      `/org/${this.orgId}/site`,
+      opts,
+    );
+  }
+  listSiteProvisioningKeys() {
+    return this.callGet<{ data: { keys: Array<{ siteProvisioningKeyId: number; name: string; validUntil?: string }> } }>(
+      `/org/${this.orgId}/site-provisioning-keys`,
+    );
+  }
+  createSiteProvisioningKey(opts: { name: string; maxBatchSize?: number; validUntil?: string; approveNewSites?: boolean }) {
+    return this.callPut<{ data: { siteProvisioningKeyId: number; key: string; name: string } }>(
+      `/org/${this.orgId}/site-provisioning-key`,
+      opts,
+    );
   }
   listResources() {
     return this.callGet<{ data: { siteResources: Array<{ siteResourceId: number; fullDomain: string; niceId: string; name: string }> } }>(
@@ -95,43 +143,62 @@ export class PangolinClient {
   }
 
   // -------------------------------------------------------------------------
-  // Identity Providers (OIDC / SAML) — Pocket ID wiring
+  // Identity Providers (OIDC / SAML) — Pangolin 1.28.3 OpenAPI contract
   // -------------------------------------------------------------------------
-  // GET /api/v1/idp?org_id=... — list IdPs for an org
   listIdps() {
-    return this.call<{ data: Array<{ idp_id: string; name: string; provider_type: string }> }>(
-      `/idp?org_id=${this.orgId}`,
+    return this.callGet<{ data: { idps: Array<{ idpId: number; name: string; type: string; autoProvision?: boolean }> } }>(
+      `/idp`,
     );
   }
-  // POST /api/v1/idp — create an IdP (OIDC / OAuth2 / SAML)
-  createIdp(opts: {
-    org_id: string;
+  listOrgIdps() {
+    return this.callGet<{ data: { idps: Array<{ idpId: number; name: string; type: string }> } }>(
+      `/org/${this.orgId}/idp`,
+    );
+  }
+  createOidcIdp(opts: {
     name: string;
-    provider_type: "OAuth2OIDC" | "OAuth2Generic" | "SAML";
-    client_id: string;
-    client_secret: string;
-    authorization_url?: string;
-    token_url?: string;
-    userinfo_url?: string;
+    clientId: string;
+    clientSecret: string;
+    authUrl: string;
+    tokenUrl: string;
+    identifierPath?: string;
+    emailPath?: string;
+    namePath?: string;
     scopes?: string;
-    identifier_path?: string;
-    email_path?: string;
-    name_path?: string;
-    auto_provision?: boolean;
+    autoProvision?: boolean;
   }) {
-    return this.call<{ data: { idp_id: string } }>(`/idp`, opts);
+    return this.callPut<{ data: { idpId: number } }>(`/idp/oidc`, opts);
   }
-  // DELETE /api/v1/idp/{idp_id}?org_id=... — remove an IdP
-  async deleteIdp(idpId: string) {
-    const r = await fetch(
-      `${this.base}/idp/${idpId}?org_id=${this.orgId}`,
-      { method: "DELETE", headers: { Authorization: `Bearer ${this.apiKey}` } },
-    );
+  updateOidcIdp(
+    idpId: number,
+    opts: {
+      name: string;
+      clientId: string;
+      clientSecret?: string;
+      authUrl: string;
+      tokenUrl: string;
+      identifierPath?: string;
+      emailPath?: string;
+      namePath?: string;
+      scopes?: string;
+      autoProvision?: boolean;
+    },
+  ) {
+    return this.call<{ data: { idpId: number } }>(`/idp/${idpId}/oidc`, opts);
+  }
+  linkIdpToOrg(idpId: number, orgId: string = this.orgId) {
+    return this.callPut<{ data: unknown }>(`/idp/${idpId}/org/${orgId}`, {});
+  }
+  async deleteIdp(idpId: number | string) {
+    const r = await fetch(`${this.base}/idp/${idpId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${this.apiKey}` },
+    });
     if (!r.ok) throw new Error(`pangolin delete idp ${idpId} failed: ${r.status} ${await r.text()}`);
   }
   // Pangolin 1.18+ Cross-Organization Identity Provider Import
   importIdpAcrossOrg(opts: { sourceOrgId: string; idpId: string; autoProvision?: boolean }) {
-    return this.call<{ data: { idp_id: string } }>(`/org/${this.orgId}/idp/import`, opts);
+    return this.call<{ data: { idp_id: string } }>(`/org/${this.orgId}/idp/${opts.idpId}/import`, opts);
   }
 
   // -------------------------------------------------------------------------
@@ -176,8 +243,15 @@ export class PangolinClient {
   }
 
   // -----------------------------------------------------------------------
-  // Blueprint import (the 3 methods — bulk surface)
+  // Blueprint import (Pangolin 1.28.3 PUT /org/{orgId}/blueprint)
   // -----------------------------------------------------------------------
+  applyBlueprint(doc: Record<string, unknown>) {
+    const encoded = Buffer.from(JSON.stringify(doc), "utf8").toString("base64");
+    return this.callPut<{ success: boolean; message?: string; data?: unknown }>(
+      `/org/${this.orgId}/blueprint`,
+      { blueprint: encoded },
+    );
+  }
   uploadBlueprint(opts: { name: string; yaml: string }) {
     return this.call<{ data: PangolinBlueprint }>(
       `/api/v1/integration/blueprint`,

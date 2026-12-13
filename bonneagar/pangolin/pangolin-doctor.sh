@@ -12,6 +12,8 @@
 #   5  Blueprint file matches live state (drift)
 #   6  Image tags pinned, not floating
 #   7  Locket sidecars healthy and secrets volume populated
+#   8  Pangolin EE license & CryptoJS decryption health
+#   9  Pocket ID OIDC IdP URL & org binding integrity
 #
 # USAGE
 #   ./pangolin-doctor.sh                 # all checks
@@ -218,6 +220,50 @@ check_locket_health() {
 }
 
 # -----------------------------------------------------------------------------
+check_ee_license_health() {
+  hdr "8. Pangolin EE license & CryptoJS decryption health"
+  local lic_rows; lic_rows="$(q "select count(*) from licenseKey")"
+  if [[ "${lic_rows:-0}" -ge 1 ]]; then
+    ok "licenseKey row present in db.sqlite ($lic_rows)"
+  else
+    warn "no licenseKey row in db.sqlite (Community / Unlicensed mode)"
+  fi
+  local bad_utf8
+  bad_utf8="$(ssh -n -o BatchMode=yes "$SSH_TARGET" \
+    "sudo docker logs --tail 200 pangolin 2>&1 | grep -c 'Malformed UTF-8 data' || true" 2>/dev/null)"
+  if [[ "${bad_utf8:-0}" -gt 0 ]]; then
+    bad "pangolin logs contain $bad_utf8 'Malformed UTF-8 data' decryption error(s) — server.secret mismatch against db.sqlite (re-enter license & OIDC secret)"
+  else
+    ok "no CryptoJS 'Malformed UTF-8 data' errors in recent pangolin logs"
+  fi
+}
+
+# -----------------------------------------------------------------------------
+check_pocketid_oidc_health() {
+  hdr "9. Pocket ID OIDC IdP integrity"
+  local rows; rows="$(q "select i.idpId, i.name, c.authUrl, c.tokenUrl, (select count(*) from idpOrg io where io.idpId = i.idpId) from idp i left join idpOidcConfig c on c.idpId = i.idpId where i.type='oidc'")"
+  if [[ -z "$rows" ]]; then
+    warn "no OIDC IdP configured in Pangolin"
+    return
+  fi
+  while IFS='|' read -r idp_id name auth_url token_url org_links; do
+    [[ -z "$idp_id" ]] && continue
+    if [[ "$auth_url" == *"/auth/oidc/callback"* ]]; then
+      bad "IdP #$idp_id ($name) authUrl points at Pangolin callback ($auth_url) instead of Pocket ID /authorize — run bun run iac:wire-pocketid-as-oidc"
+    elif [[ "$auth_url" == https://*/authorize* ]]; then
+      ok "IdP #$idp_id ($name) authUrl looks valid ($auth_url)"
+    else
+      warn "IdP #$idp_id ($name) unexpected authUrl: ${auth_url:-<empty>}"
+    fi
+    if [[ "${org_links:-0}" -ge 1 ]]; then
+      ok "IdP #$idp_id ($name) linked to $org_links org(s)"
+    else
+      bad "IdP #$idp_id ($name) has 0 idpOrg links — bind via PUT /v1/idp/$idp_id/org/<orgId>"
+    fi
+  done <<< "$rows"
+}
+
+# -----------------------------------------------------------------------------
 echo "pangolin-doctor — control plane: $SSH_TARGET"
 if ! q 'select 1' >/dev/null 2>&1; then
   echo "  FAIL  cannot read $DB on $SSH_TARGET" >&2; exit 1
@@ -230,6 +276,8 @@ run_check 4 check_grants_resolve
 run_check 5 check_blueprint_drift
 run_check 6 check_pinned_images
 run_check 7 check_locket_health
+run_check 8 check_ee_license_health
+run_check 9 check_pocketid_oidc_health
 
 printf '\n\033[1mSummary:\033[0m %d passed, %d failed, %d warnings\n' "$PASS" "$FAIL" "$WARN"
 [[ $FAIL -eq 0 ]] || exit 1
