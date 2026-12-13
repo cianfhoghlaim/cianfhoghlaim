@@ -23,15 +23,9 @@ _.python.compile = true
 
 
 # ---------------------------------------------------------------------------
-# 0. Pinned toolchain (per ciandlithe-toolchain-repair-v1).
-# System python3 is 3.9.6; pyproject.toml requires >=3.12. Every `uv run --isolated --python 3.12 python -m …`
-# task below has been replaced with `uv run --isolated --python 3.12 python -m …`.
+# 0. Toolchain inherited from root `mise.toml` (python = "3.13", node = "22",
+# bun = "1.4.0") per monorepo single-source-of-truth policy.
 # ---------------------------------------------------------------------------
-
-[tools]
-python = "3.12"
-node = "20"
-bun = "1.4"
 
 
 # ---------------------------------------------------------------------------

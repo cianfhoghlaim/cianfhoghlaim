@@ -5,9 +5,7 @@ description: Master routing skill for data load tool (dlt 1.28.1, June 2026). Us
 
 ## What's new in 2026-08/09
 
-This skill was refreshed as part of the 2026-08-23 omnibus skill refresh
-(per the  change). Key
-updates:
+This skill was refreshed as part of the 2026-08-23 omnibus skill refresh. Key updates:
 
 - **2026-08 tooling**: aligned with the latest versions of upstream
   libraries (per the dev-tooling version-pinning change)

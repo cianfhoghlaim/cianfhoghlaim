@@ -17,7 +17,9 @@
     "bonneagar",
     "bonneagar/iac",
     "sruth/tuatha/tuatha/web/apps/*",
-    "sruth/tuatha/tuatha/web/packages/*"
+    "sruth/tuatha/tuatha/web/packages/*",
+    "sruth/cianchosaint/web/apps/*",
+    "sruth/cianchosaint/web/packages/*"
   ],
   "scripts": {
     "setup": "mise install && bun install && uv sync && bun run secrets:env && bun run secrets:init",
@@ -32,6 +34,7 @@
     "clean": "bunx turbo run clean && rm -rf node_modules .turbo **/__pycache__",
     "secrets:env": "bun run scripts/create-env.ts",
     "secrets:init": "bun run scripts/init-vault.ts",
+    "secrets:pull": "bun run scripts/init-vault.ts --pull",
     "secrets:sync": "bun run scripts/init-vault.ts",
     "dagster:oideachais": "uv run dagster dev -m orchestration.definitions",
     "dagster:tuatha": "uv run dagster dev -m orchestration.definitions",
@@ -81,6 +84,7 @@
     "validate-stacks": "bash scripts/stack-doctor.sh",
     "doctor:stacks": "bash scripts/stack-doctor.sh --json | jq",
     "validate-env": "uv run python scripts/validate_env.py",
+    "validate-configs": "uv run python scripts/validate_repo_configs.py",
     "validate-ccc-freshness": "bun run scripts/validate-ccc-freshness.ts",
     "hooks:install": "bash scripts/install-hooks.sh",
     "mise:run": "mise run",

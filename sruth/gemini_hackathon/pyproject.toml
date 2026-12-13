@@ -51,7 +51,7 @@ dependencies = [
     # FastMCP for the per-subject MCP servers
     "fastmcp>=0.4",
     # Data ingestion (DLT + DuckDB — the offline dev default)
-    "dlt[bigquery]>=1.30.0,<2.0",
+    "dlt[bigquery]>=1.33.0,<2.0",
     "duckdb>=1.5.5",
     "ibis-framework[duckdb]>=10.0",
     # LLM routing + extraction (BAML + LiteLLM)
@@ -87,7 +87,7 @@ dependencies = [
     "pypdfium2>=4.0",
     "pillow>=10.0",
     # Reactive notebooks
-    "marimo>=0.10",
+    "marimo>=0.26.0",
     # Auth (Phase 2 fleet_identity)
     "pyjwt>=2.8",
     # Schemas
@@ -157,7 +157,7 @@ gcp = [
     "google-cloud-logging>=3.11",
 ]
 docs = [
-    "marimo>=0.10",
+    "marimo>=0.26.0",
     "mkdocs>=1.6",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.25",

@@ -147,6 +147,30 @@ conflicts = [
         { package = "cianfhoghlaim" },
         { group = "cognee" },
     ],
+    [
+        { package = "ciancheiltis" },
+        { group = "cognee" },
+    ],
+    [
+        { package = "cianchosaint" },
+        { group = "cognee" },
+    ],
+    [
+        { package = "ciandlithe" },
+        { group = "cognee" },
+    ],
+    [
+        { package = "gemini-hackathon" },
+        { group = "cognee" },
+    ],
+    [
+        { package = "tuatha" },
+        { group = "cognee" },
+    ],
+    [
+        { package = "gemini-hackathon", group = "cianfhoghlaim-parity" },
+        { group = "cognee" },
+    ],
 ]
 
 [tool.uv.sources]
@@ -158,7 +182,7 @@ cianfhoghlaim-observability = { workspace = true }
 cianfhoghlaim-theming = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "sruth/*"]
 
 # =============================================================================
 # Shared dev tooling

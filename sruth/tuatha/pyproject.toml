@@ -47,9 +47,9 @@ dependencies = [
     # The Google ADK framework — 33 import sites, the agent surface
     "google-adk>=2.16.0,<3.0",
     # LanceDB — the corpus + ANAM read/write surface
-    "lancedb>=0.42.0",
+    "lancedb>=0.42.1",
     # The DLT + DuckDB + Dagster + CocoIndex pipeline stack
-    "dlt>=1.30.0",
+    "dlt>=1.33.0",
     "duckdb>=1.5.5",
     "dagster>=1.13.32",
     # v1 floor: tuatha/cocoindex/ uses the v1 App API, not v0 flow_def.
@@ -58,7 +58,7 @@ dependencies = [
     "pillow>=11.0",
     "pyyaml>=6.0",
     # The Pydantic v2 base models
-    "pydantic>=2.10",
+    "pydantic>=2.10.0",
     # The dotenv + structlog
     "python-dotenv>=1.0",
     "structlog>=25.0",

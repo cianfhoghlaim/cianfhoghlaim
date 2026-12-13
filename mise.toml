@@ -156,6 +156,11 @@ alias = ["validate-env"]
 depends = ["core:sync"]
 run = ".venv/bin/python3 scripts/validate_env.py"
 
+[tasks."core:validate-configs"]
+description = "CORE validate-configs — strict YAML/TOML/JSON, SKILL.md frontmatter, mise tool pins, and sruth isolation gate"
+alias = ["validate-configs"]
+run = ".venv/bin/python3 scripts/validate_repo_configs.py"
+
 [tasks."core:audit-env-vars"]
 description = "CORE audit-env-vars — broad scan: every env var referenced in code vs documented in .env.example (CI gate mode with --fail-on-gap)"
 alias = ["audit-env-vars"]

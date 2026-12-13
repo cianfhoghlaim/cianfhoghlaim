@@ -1,0 +1,14 @@
+# mise.toml — Gemini Hackathon vertical (sruth/gemini_hackathon)
+# Inherits [tools] from root mise.toml (python = "3.13", node = "22", bun = "1.4.0").
+
+[tasks.test]
+description = "Run pytest suite for sruth/gemini_hackathon"
+run = "uv run pytest tests/"
+
+[tasks.lint]
+description = "Run ruff check on sruth/gemini_hackathon"
+run = "uv run ruff check ."
+
+[tasks.dev]
+description = "Launch Gradio studio for sruth/gemini_hackathon"
+run = "uv run python -m app"
