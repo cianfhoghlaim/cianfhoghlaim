@@ -49,6 +49,7 @@ def _(db_path, duckdb, locality_input, mo, only_strict_plates, plate_input, sinc
         try:
             tables_data = {}
             for tbl in (
+                "photo_library_catalog",
                 "road_media_manifest",
                 "road_vehicle_observations",
                 "road_sequence_kinematics",
@@ -94,7 +95,8 @@ def _(db_path, duckdb, locality_input, mo, only_strict_plates, plate_input, sinc
         tables_data["plates_filtered"] = plates_filtered
 
         status_banner = mo.md(
-            f"### CIANCHOSAINT Road-Safety & Bangor, Co. Down Explorer (`{db_path}`)\n"
+            f"### CIANCHOSAINT Multi-City Road-Safety & Photo Catalog Explorer (`{db_path}`)\n"
+            f"- **First-Pass Multi-City Catalog Rows**: `{len(tables_data.get('photo_library_catalog', []))}`\n"
             f"- **Triaged Media Bundles**: `{len(tables_data.get('road_media_manifest', []))}`\n"
             f"- **Filtered Vehicle & Plate Observations**: `{len(obs_filtered)}` (of `{len(tables_data.get('road_vehicle_observations', []))}` total)\n"
             f"- **Filtered Distinct Plates**: `{len(plates_filtered)}`\n"
@@ -109,6 +111,9 @@ def _(db_path, duckdb, locality_input, mo, only_strict_plates, plate_input, sinc
 def _(mo, tables_data):
     tabs = mo.ui.tabs(
         {
+            "0. Multi-City Library Catalog": mo.ui.table(
+                tables_data.get("photo_library_catalog", [])[:1000]
+            ),
             "1. Filtered Plates & Illegal Lighting": mo.ui.table(
                 tables_data.get("obs_filtered", [])
             ),

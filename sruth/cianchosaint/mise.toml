@@ -502,6 +502,26 @@ run = "uv run --directory ../.. python sruth/cianchosaint/scripts/road_safety_hy
 description = "Hydrate full 41 GB macOS Image Capture export into stedding/chosaint_vault/road_safety/"
 run = "uv run --directory ../.. python sruth/cianchosaint/scripts/road_safety_hydrate.py --all"
 
+[tasks."cianchosaint:road:catalog-all"]
+description = "Phase-A fast (<5s) zero-VLM DuckDB + Hive-Parquet First-Pass Photo Catalog across all cities, corridors, and residency eras"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --catalog-only --all --optical-only"
+
+[tasks."cianchosaint:road:galway-cookes-corner"]
+description = "Phase-B Galway City Cooke's Corner / St. Enda's Rd / Shantalla Rd (30 km/h school-zone hill) with local Gemma 4 (:8888)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --all --optical-only --area galway-cookes-corner-shantalla --enable-vlm-http --case-study galway_cookes_corner_shantalla"
+
+[tasks."cianchosaint:road:galway-city"]
+description = "Phase-B All Galway City (An Garda Siochana Traffic Watch) with local Gemma 4 (:8888)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --all --optical-only --area galway-city --enable-vlm-http --case-study galway_city_all"
+
+[tasks."cianchosaint:road:belfast-city"]
+description = "Phase-B Belfast City (PSNI) with local Gemma 4 (:8888)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --all --optical-only --area belfast-city --enable-vlm-http --case-study belfast_city_all"
+
+[tasks."cianchosaint:road:london-met"]
+description = "Phase-B Greater London (Met Police RoadSafe London) with local Gemma 4 (:8888)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --all --optical-only --area greater-london --enable-vlm-http --case-study london_met_all"
+
 [tasks."cianchosaint:road:bangor-case-study"]
 description = "Hydrate all optical photos since 2026-10-30 in Bangor & Ards and North Down (Co. Down) and export plate ledger + GeoJSON + PSNI briefing"
 run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --all --optical-only --since 2026-10-30 --area ards-north-down --case-study bangor_co_down_since_2026_10_30"

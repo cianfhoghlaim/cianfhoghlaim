@@ -5,6 +5,9 @@ from pathlib import Path
 
 from dlt_sources.media_personal.library_export import _is_screenshot, _read_exif
 from PIL import Image
+from sruth.cianchosaint.dlt_sources.road_safety.catalog import (
+    build_first_pass_photo_catalog,
+)
 from sruth.cianchosaint.dlt_sources.road_safety.photo_ingest_adapters import (
     ImageCaptureLocalAdapter,
 )
@@ -12,7 +15,10 @@ from sruth.cianchosaint.dlt_sources.road_safety.pipeline import (
     classify_british_isles_plate,
 )
 from sruth.cianchosaint.dlt_sources.road_safety.solar_and_jurisdiction import (
+    assign_city_and_cluster,
+    compute_exposure_and_school_context,
     compute_solar_lighting_context,
+    infer_residency_era,
     matches_geofence,
     resolve_british_isles_jurisdiction,
     resolve_geofence,
@@ -157,3 +163,48 @@ def test_stage0_optical_only_and_date_filter(tmp_path: Path) -> None:
         )
     )
     assert [b.stem_key for b in kept] == ["NEW_0002"]
+
+
+def test_galway_cookes_corner_corridor_ev100_and_residency_eras(tmp_path: Path) -> None:
+    """Verify Galway Cooke's Corner / St. Enda's / Shantalla 30 km/h school-zone math, EV100, and First-Pass Catalog."""
+    sp = assign_city_and_cluster(53.2742, -9.0695)
+    assert sp.city_partition == "galway_city"
+    assert sp.micro_corridor_slug == "galway_cookes_corner_st_endas_shantalla"
+    assert sp.posted_speed_limit_kmh == 30
+
+    assert infer_residency_era("2024-06-15T10:00:00+00:00") == "pre_2024_09_galway"
+    assert infer_residency_era("2024-11-10T10:00:00+00:00") == "2024_09_to_2025_01_belfast"
+    assert infer_residency_era("2025-04-10T10:00:00+00:00") == "2025_01_to_2025_07_galway"
+    assert infer_residency_era("2025-11-10T10:00:00+00:00") == "2025_08_to_2026_04_london"
+    assert infer_residency_era("2026-07-10T10:00:00+00:00") == "2026_04_to_2026_10_galway"
+    assert infer_residency_era("2026-11-26T10:00:00+00:00") == "2026_10_30_onwards_bangor"
+
+    # Bright outdoor daytime 2x zoomed school-run shot (Tuesday 08:35 UTC)
+    exp = compute_exposure_and_school_context(
+        exposure_time_s=0.001,
+        f_number=1.64,
+        iso=50,
+        focal_length_35mm=52.0,
+        capture_timestamp_utc="2026-09-15T08:35:00+00:00",
+        burst_frame_count=3,
+        micro_corridor_slug=sp.micro_corridor_slug,
+    )
+    assert exp.is_outdoor_ev_likely is True
+    assert exp.zoom_tier == "TELEPHOTO_2X"
+    assert exp.is_school_run_window is True
+    assert exp.road_priority_score >= 90
+
+    # Fast First-Pass Catalog writes DuckDB + Hive-partitioned Parquet
+    img_dir = tmp_path / "photos"
+    img_dir.mkdir()
+    Image.new("RGB", (640, 480), color=(110, 120, 130)).save(img_dir / "IMG_1001.JPG", format="JPEG")
+    vault = tmp_path / "vault"
+    summary = build_first_pass_photo_catalog(
+        source_dir=img_dir,
+        source_library_id="test_lib",
+        vault_dir=vault,
+        optical_only=True,
+    )
+    assert summary["total_cataloged"] == 1
+    assert (vault / "cianchosaint_road_lakehouse.duckdb").exists()
+    assert (vault / "catalog_parquet").exists()

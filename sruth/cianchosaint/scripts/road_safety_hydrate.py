@@ -35,6 +35,9 @@ if str(REPO_ROOT) not in sys.path:
 from sruth.cianchosaint.cocoindex_flows.cianchosaint.road_safety_index import (  # noqa: E402
     materialize_road_observations_lance_index,
 )
+from sruth.cianchosaint.dlt_sources.road_safety.catalog import (  # noqa: E402
+    build_first_pass_photo_catalog,
+)
 from sruth.cianchosaint.dlt_sources.road_safety.photo_ingest_adapters import (  # noqa: E402
     DEFAULT_IMAGE_CAPTURE_DIR,
 )
@@ -167,6 +170,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Export a dedicated case-study CSV/JSON/GeoJSON/Markdown bundle under stedding/.../case_studies/<slug>",
     )
     p.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="Run fast Phase-A zero-VLM DuckDB + Hive-Parquet First-Pass Photo Catalog across --source-dir",
+    )
+    p.add_argument(
+        "--source-library-id",
+        type=str,
+        default="iphone_image_capture",
+        help="Logical library ID for multi-library catalog merging (e.g. iphone_image_capture, macos_photos, gdrive)",
+    )
+    p.add_argument(
         "--dry-run",
         action="store_true",
         help="Run extraction and print summary JSON without writing DuckDB/LanceDB",
@@ -176,6 +190,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    if args.catalog_only:
+        cat_summary = build_first_pass_photo_catalog(
+            source_dir=args.source_dir,
+            source_library_id=args.source_library_id,
+            vault_dir=args.vault_dir,
+            optical_only=args.optical_only,
+            limit=None if args.all else (args.sample if args.sample != 100 else None),
+            write_hive_parquet=not args.dry_run,
+        )
+        print(json.dumps(cat_summary, indent=2))
+        return 0
+
     limit = None if args.all else args.sample
     geofence = resolve_geofence(
         args.area,

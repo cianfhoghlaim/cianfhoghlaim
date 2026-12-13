@@ -75,7 +75,11 @@ _NI_BOUNDARY_POLYGON: tuple[tuple[float, float], ...] = (
 _NI_ROI_LAND_BORDER_VERTICES: tuple[tuple[float, float], ...] = _NI_BOUNDARY_POLYGON[:12]
 
 _NAMED_LOCALITIES: tuple[tuple[float, float, float, str], ...] = (
-    # Granular Ards & North Down / County Down localities (ordered tightest first)
+    # Granular Galway City micro-corridors (ordered tightest first)
+    (53.2742, -9.0695, 1.2, "Cooke's Corner / St. Enda's Rd / Shantalla Rd, Galway City"),
+    (53.2785, -9.0620, 1.5, "Newcastle / UHG, Galway City"),
+    (53.2605, -9.0760, 2.0, "Salthill, Galway City"),
+    # Granular Ards & North Down / County Down localities
     (54.6534, -5.6689, 5.5, "Bangor, Co. Down, Northern Ireland"),
     (54.6750, -5.6167, 2.5, "Groomsport, Co. Down, Northern Ireland"),
     (54.6611, -5.7367, 3.0, "Crawfordsburn / Helen's Bay, Co. Down, Northern Ireland"),
@@ -87,7 +91,7 @@ _NAMED_LOCALITIES: tuple[tuple[float, float, float, str], ...] = (
     (54.9966, -7.3086, 12.0, "Derry / Londonderry, Northern Ireland"),
     (54.1751, -6.3402, 10.0, "Newry, Northern Ireland"),
     (54.5162, -6.0580, 10.0, "Lisburn, Northern Ireland"),
-    (53.2707, -9.0568, 16.0, "Galway, Co. Galway, Ireland"),
+    (53.2707, -9.0568, 16.0, "Galway City, Co. Galway, Ireland"),
     (53.3498, -6.2603, 20.0, "Dublin, Ireland"),
     (51.8985, -8.4756, 15.0, "Cork, Ireland"),
     (52.6638, -8.6267, 14.0, "Limerick, Ireland"),
@@ -111,9 +115,30 @@ class GeofenceSpec:
 
 
 NAMED_GEOFENCES: dict[str, GeofenceSpec] = {
+    "galway-cookes-corner-shantalla": GeofenceSpec(
+        slug="galway-cookes-corner-shantalla",
+        label="Galway City: Cooke's Corner / St. Enda's Rd / Shantalla Rd School-Zone Hill (1.2 km)",
+        center_lat=53.2742,
+        center_lon=-9.0695,
+        radius_km=1.2,
+    ),
+    "galway-city": GeofenceSpec(
+        slug="galway-city",
+        label="Galway City & Environs, Ireland (15 km)",
+        center_lat=53.2707,
+        center_lon=-9.0568,
+        radius_km=15.0,
+    ),
+    "belfast-city": GeofenceSpec(
+        slug="belfast-city",
+        label="Belfast City, Northern Ireland (12 km)",
+        center_lat=54.5973,
+        center_lon=-5.9301,
+        radius_km=12.0,
+    ),
     "bangor-co-down": GeofenceSpec(
         slug="bangor-co-down",
-        label="Bangor, Co. Down (5 km town & seafront)",
+        label="Bangor, Co. Down (5.5 km town & seafront)",
         center_lat=54.6534,
         center_lon=-5.6689,
         radius_km=5.5,
@@ -164,6 +189,219 @@ NAMED_GEOFENCES: dict[str, GeofenceSpec] = {
         bbox=(51.28, -0.51, 51.69, 0.33),
     ),
 }
+
+
+@dataclass(frozen=True)
+class SpatialPartitionContext:
+    """City partition, micro-corridor, unsupervised ~1.1 km spatial cluster, and speed guideline."""
+
+    city_partition: str
+    micro_corridor_slug: str
+    spatial_cluster_id: str
+    posted_speed_limit_kmh: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class ExposureAndSchoolContext:
+    """Zero-VLM optical exposure physics, zoom tier, school-run window, and road priority score."""
+
+    ev100_estimated: float | None
+    is_outdoor_ev_likely: bool
+    zoom_tier: str  # "ULTRAWIDE" | "WIDE_1X" | "TELEPHOTO_2X" | "ZOOM_3X_PLUS" | "UNKNOWN"
+    day_of_week: str
+    local_hour: int | None
+    is_school_run_window: bool
+    residency_era: str
+    road_priority_score: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def assign_city_and_cluster(
+    latitude: float | None,
+    longitude: float | None,
+) -> SpatialPartitionContext:
+    """Assign canonical city partition, micro-corridor, unsupervised ~1.1 km cluster, and speed limit."""
+    if latitude is None or longitude is None:
+        return SpatialPartitionContext(
+            city_partition="no_gps",
+            micro_corridor_slug="none",
+            spatial_cluster_id="no_gps",
+            posted_speed_limit_kmh=50,
+        )
+
+    # Deterministic ~1.1 km x 0.7 km grid cell for unsupervised clustering of any unseen city
+    cluster_id = f"grid_{round(latitude, 2):.2f}_{round(longitude, 2):.2f}"
+
+    if matches_geofence(latitude, longitude, NAMED_GEOFENCES["galway-cookes-corner-shantalla"]):
+        return SpatialPartitionContext(
+            city_partition="galway_city",
+            micro_corridor_slug="galway_cookes_corner_st_endas_shantalla",
+            spatial_cluster_id=cluster_id,
+            posted_speed_limit_kmh=30,  # Irish urban/school-zone speed guideline (St. Enda's / Shantalla hill)
+        )
+    if matches_geofence(latitude, longitude, NAMED_GEOFENCES["galway-city"]):
+        return SpatialPartitionContext(
+            city_partition="galway_city",
+            micro_corridor_slug="galway_city_general",
+            spatial_cluster_id=cluster_id,
+            posted_speed_limit_kmh=50,
+        )
+    if matches_geofence(latitude, longitude, NAMED_GEOFENCES["bangor-co-down"]):
+        return SpatialPartitionContext(
+            city_partition="bangor_co_down",
+            micro_corridor_slug="bangor_town_seafront",
+            spatial_cluster_id=cluster_id,
+            posted_speed_limit_kmh=48,  # 30 mph urban NI
+        )
+    if matches_geofence(latitude, longitude, NAMED_GEOFENCES["belfast-city"]):
+        return SpatialPartitionContext(
+            city_partition="belfast_city",
+            micro_corridor_slug="belfast_city_general",
+            spatial_cluster_id=cluster_id,
+            posted_speed_limit_kmh=48,  # 30 mph urban NI
+        )
+    if matches_geofence(latitude, longitude, NAMED_GEOFENCES["ards-north-down"]):
+        return SpatialPartitionContext(
+            city_partition="ards_north_down",
+            micro_corridor_slug="ards_north_down_general",
+            spatial_cluster_id=cluster_id,
+            posted_speed_limit_kmh=48,
+        )
+    if matches_geofence(latitude, longitude, NAMED_GEOFENCES["greater-london"]):
+        return SpatialPartitionContext(
+            city_partition="greater_london",
+            micro_corridor_slug="london_met_general",
+            spatial_cluster_id=cluster_id,
+            posted_speed_limit_kmh=32,  # 20 mph London Vision Zero default urban limit
+        )
+    if matches_geofence(latitude, longitude, NAMED_GEOFENCES["dublin"]):
+        return SpatialPartitionContext(
+            city_partition="dublin",
+            micro_corridor_slug="dublin_general",
+            spatial_cluster_id=cluster_id,
+            posted_speed_limit_kmh=50,
+        )
+
+    return SpatialPartitionContext(
+        city_partition="other_location",
+        micro_corridor_slug="none",
+        spatial_cluster_id=cluster_id,
+        posted_speed_limit_kmh=50,
+    )
+
+
+def infer_residency_era(timestamp_utc: str | dt.datetime) -> str:
+    """Map capture timestamp onto the operator's multi-city residency timeline (helpful for NO_GPS triage)."""
+    if isinstance(timestamp_utc, str):
+        try:
+            ts = dt.datetime.fromisoformat(timestamp_utc)
+        except ValueError:
+            return "unknown_era"
+    else:
+        ts = timestamp_utc
+
+    d = (ts.astimezone(dt.UTC) if ts.tzinfo else ts.replace(tzinfo=dt.UTC)).date()
+    if d < dt.date(2024, 9, 1):
+        return "pre_2024_09_galway"
+    if d < dt.date(2025, 1, 1):
+        return "2024_09_to_2025_01_belfast"
+    if d < dt.date(2025, 8, 1):
+        return "2025_01_to_2025_07_galway"
+    if d < dt.date(2026, 4, 15):
+        return "2025_08_to_2026_04_london"
+    if d < dt.date(2026, 10, 30):
+        return "2026_04_to_2026_10_galway"
+    return "2026_10_30_onwards_bangor"
+
+
+def compute_exposure_and_school_context(
+    *,
+    exposure_time_s: float | None,
+    f_number: float | None,
+    iso: int | None,
+    focal_length_35mm: float | None,
+    capture_timestamp_utc: str | dt.datetime,
+    burst_frame_count: int = 1,
+    micro_corridor_slug: str = "none",
+) -> ExposureAndSchoolContext:
+    """Compute zero-VLM EV100 outdoor light physics, zoom tier, school-run window, and priority score."""
+    ev100: float | None = None
+    if (
+        exposure_time_s is not None
+        and exposure_time_s > 0
+        and f_number is not None
+        and f_number > 0
+        and iso is not None
+        and iso > 0
+    ):
+        ev100 = round(math.log2((f_number * f_number) / exposure_time_s) - math.log2(iso / 100.0), 2)
+
+    is_outdoor = ev100 is not None and ev100 >= 9.5
+
+    if focal_length_35mm is None or focal_length_35mm <= 0:
+        zoom_tier = "UNKNOWN"
+    elif focal_length_35mm < 20.0:
+        zoom_tier = "ULTRAWIDE"
+    elif focal_length_35mm <= 35.0:
+        zoom_tier = "WIDE_1X"
+    elif focal_length_35mm <= 65.0:
+        zoom_tier = "TELEPHOTO_2X"
+    else:
+        zoom_tier = "ZOOM_3X_PLUS"
+
+    if isinstance(capture_timestamp_utc, str):
+        try:
+            ts = dt.datetime.fromisoformat(capture_timestamp_utc)
+        except ValueError:
+            ts = None
+    else:
+        ts = capture_timestamp_utc
+
+    day_of_week = "unknown"
+    local_hour: int | None = None
+    is_school_run = False
+    era = "unknown_era"
+    if ts is not None:
+        utc_dt = ts.astimezone(dt.UTC) if ts.tzinfo else ts.replace(tzinfo=dt.UTC)
+        day_of_week = utc_dt.strftime("%a")
+        local_hour = utc_dt.hour
+        mins = utc_dt.hour * 60 + utc_dt.minute
+        # Weekday Irish/UK school drop-off (08:00-09:15) & pick-up (13:30-16:00)
+        is_weekday = utc_dt.weekday() < 5
+        is_school_run = is_weekday and ((480 <= mins <= 555) or (810 <= mins <= 960))
+        era = infer_residency_era(utc_dt)
+
+    # Deterministic 0-100 zero-VLM road-plate priority score for DuckDB filtering
+    score = 0
+    if is_outdoor:
+        score += 30
+    if zoom_tier == "TELEPHOTO_2X":
+        score += 25
+    elif zoom_tier == "ZOOM_3X_PLUS":
+        score += 30
+    if burst_frame_count >= 2:
+        score += 25
+    if is_school_run:
+        score += 10
+    if micro_corridor_slug == "galway_cookes_corner_st_endas_shantalla":
+        score += 15
+    score = min(100, score)
+
+    return ExposureAndSchoolContext(
+        ev100_estimated=ev100,
+        is_outdoor_ev_likely=is_outdoor,
+        zoom_tier=zoom_tier,
+        day_of_week=day_of_week,
+        local_hour=local_hour,
+        is_school_run_window=is_school_run,
+        residency_era=era,
+        road_priority_score=score,
+    )
 
 
 def resolve_geofence(

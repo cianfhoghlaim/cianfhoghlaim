@@ -62,6 +62,8 @@ from .photo_ingest_adapters import (
 )
 from .solar_and_jurisdiction import (
     GeofenceSpec,
+    assign_city_and_cluster,
+    compute_exposure_and_school_context,
     compute_solar_lighting_context,
     resolve_british_isles_jurisdiction,
 )
@@ -301,25 +303,59 @@ def _infer_vehicle_bbox_from_plate(
     }
 
 
+def _resolve_unsloth_api_key() -> str:
+    """Resolve `UNSLOTH_API_KEY` from env or monorepo `.env` without modifying disk."""
+    key = os.getenv("UNSLOTH_API_KEY", "").strip()
+    if key and key != "unsloth":
+        return key
+    env_file = Path(__file__).resolve().parents[4] / ".env"
+    if env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("UNSLOTH_API_KEY="):
+                val = line.split("=", 1)[1].strip().strip('"').strip("'")
+                if val:
+                    return val
+    return key or "unsloth"
+
+
+def _discover_local_gemma4_model(base_url: str, api_key: str) -> str:
+    """Discover active local Gemma 4 model on Unsloth Studio (`:8888/v1/models`), falling back to `MODEL_REGISTRY`."""
+    fallback = MODEL_REGISTRY.resolve("text_llm", "fallback_light")
+    try:
+        with httpx.Client(timeout=2.0) as client:
+            resp = client.get(
+                f"{base_url.rstrip('/')}/models",
+                headers={"Authorization": f"Bearer {api_key}"},
+            )
+            if resp.status_code == 200:
+                models = [str(m.get("id") or "") for m in resp.json().get("data", [])]
+                for preferred in ("gemma-4", "vision", "26b", "e4b"):
+                    for mid in models:
+                        if preferred in mid.lower():
+                            return mid
+                if models:
+                    return models[0]
+    except Exception:
+        pass
+    return fallback
+
+
 def _try_vlm_endpoint_extract(
     jpeg_bytes: bytes,
     *,
     clearance: ClearanceScope,
     prompt_context: str,
 ) -> dict[str, Any] | None:
-    """Attempt VLM JSON extraction respecting `ClearanceScope` zero-egress rules."""
+    """Attempt VLM JSON extraction respecting `ClearanceScope` zero-egress rules (Unsloth Gemma 4 local)."""
     unsloth_url = os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
     if clearance in (ClearanceScope.INTERNAL, ClearanceScope.RESTRICTED):
         if not is_local_unsloth_endpoint(unsloth_url):
             msg = f"ClearanceScope.{clearance.value} forbids non-local VLM endpoint: {unsloth_url!r}"
-            raise ClearanceViolationError(
-                msg
-            )
+            raise ClearanceViolationError(msg)
         target_url = f"{unsloth_url.rstrip('/')}/chat/completions"
-        api_key = os.getenv("UNSLOTH_API_KEY", "unsloth")
-        model_id = MODEL_REGISTRY.resolve("text_llm", "fallback_light")
+        api_key = _resolve_unsloth_api_key()
+        model_id = _discover_local_gemma4_model(unsloth_url, api_key)
     else:
-        # Public mode: try local Unsloth first if reachable, or Gemini OpenAI-compat if GEMINI_API_KEY set
         gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
         if gemini_key:
             target_url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
@@ -329,8 +365,8 @@ def _try_vlm_endpoint_extract(
             if not is_local_unsloth_endpoint(unsloth_url):
                 return None
             target_url = f"{unsloth_url.rstrip('/')}/chat/completions"
-            api_key = os.getenv("UNSLOTH_API_KEY", "unsloth")
-            model_id = MODEL_REGISTRY.resolve("text_llm", "fallback_light")
+            api_key = _resolve_unsloth_api_key()
+            model_id = _discover_local_gemma4_model(unsloth_url, api_key)
 
     b64 = base64.b64encode(jpeg_bytes).decode("ascii")
     payload = {
@@ -458,13 +494,25 @@ def run_road_safety_extraction(
 
     for item in clustered:
         b = item.bundle
+        spatial = assign_city_and_cluster(b.latitude, b.longitude)
         solar = compute_solar_lighting_context(b.latitude, b.longitude, b.capture_timestamp_utc)
         juris = resolve_british_isles_jurisdiction(b.latitude, b.longitude)
+        exp_ctx = compute_exposure_and_school_context(
+            exposure_time_s=b.exposure_time_s,
+            f_number=b.f_number,
+            iso=b.iso,
+            focal_length_35mm=b.focal_length_35mm,
+            capture_timestamp_utc=b.capture_timestamp_utc,
+            burst_frame_count=item.burst_frame_count,
+            micro_corridor_slug=spatial.micro_corridor_slug,
+        )
 
         manifest_row = {
             **item.to_dict(),
+            **spatial.to_dict(),
             **solar.to_dict(),
             **juris.to_dict(),
+            **exp_ctx.to_dict(),
             "clearance_scope": resolved_clearance.value,
             "ingested_at_utc": datetime.now(UTC).isoformat(),
         }
@@ -605,6 +653,17 @@ def run_road_safety_extraction(
             "capture_timestamp_utc": b.capture_timestamp_utc,
             "latitude": b.latitude,
             "longitude": b.longitude,
+            "altitude_m": b.altitude_m,
+            "gps_img_direction_deg": b.gps_img_direction_deg,
+            "city_partition": spatial.city_partition,
+            "micro_corridor_slug": spatial.micro_corridor_slug,
+            "spatial_cluster_id": spatial.spatial_cluster_id,
+            "posted_speed_limit_kmh": spatial.posted_speed_limit_kmh,
+            "ev100_estimated": exp_ctx.ev100_estimated,
+            "zoom_tier": exp_ctx.zoom_tier,
+            "is_school_run_window": exp_ctx.is_school_run_window,
+            "residency_era": exp_ctx.residency_era,
+            "road_priority_score": exp_ctx.road_priority_score,
             "locality_hint": juris.locality_hint,
             "jurisdiction_code": juris.jurisdiction_code,
             "target_police_force": juris.target_police_force,
@@ -709,6 +768,9 @@ def run_road_safety_extraction(
                 "brake_lights_on": brake_on,
                 "fog_or_flash_on": front_fog_on or rear_fog_on or dazzling_beam,
                 "vehicle_class": veh_class,
+                "posted_speed_limit_kmh": spatial.posted_speed_limit_kmh,
+                "micro_corridor_slug": spatial.micro_corridor_slug,
+                "is_school_run_window": exp_ctx.is_school_run_window,
             }
         )
 
@@ -722,7 +784,13 @@ def run_road_safety_extraction(
                 vehicle_class=str(f_list[0].get("vehicle_class") or "HATCHBACK_SALOON"),
             )
             if est is not None:
-                kinematics_rows.append(est.to_dict())
+                k_row = est.to_dict()
+                limit_kmh = int(f_list[0].get("posted_speed_limit_kmh") or 50)
+                k_row["posted_speed_limit_kmh"] = limit_kmh
+                k_row["exceeds_guideline_speed_flag"] = bool(est.velocity_min_kmh > limit_kmh)
+                k_row["micro_corridor_slug"] = str(f_list[0].get("micro_corridor_slug") or "none")
+                k_row["is_school_run_window"] = bool(f_list[0].get("is_school_run_window"))
+                kinematics_rows.append(k_row)
 
     # Aggregate longitudinal repeat-plate ledger for PSNI / Garda / Met internal watchlist import
     by_plate: dict[str, list[dict[str, Any]]] = defaultdict(list)
