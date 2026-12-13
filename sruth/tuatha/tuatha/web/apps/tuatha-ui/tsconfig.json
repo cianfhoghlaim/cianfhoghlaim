@@ -24,14 +24,15 @@
     "src/router.tsx",
     "src/lib/emblem.ts",
     "src/components/**/*",
+    "src/lib/**/*",
+    "src/routes/dev/**/*",
     "src/routes/realm/**/*",
     "src/routes/student/**/*",
     "convex/emblem.ts",
     "convex/quest_query.ts",
     "convex/badge_query.ts",
     "convex/_generated/**/*",
-    "tests/realm_canvas.test.ts",
-    "tests/mastery_dashboard.test.tsx"
+    "tests/**/*"
   ],
   "exclude": [
     "node_modules",

@@ -1,5 +1,23 @@
-// tuatha.web.hono-api.types — shared TypeScript types (Phase 4 contracts).
+// tuatha.web.hono-api.types — shared TypeScript types (Phase 4 + Epic 06 G7 & ANAM contracts).
 import type { ContentfulStatusCode } from "hono/utils/http-status";
+
+export type CelticVernacularCode =
+  | "en"
+  | "ga"
+  | "gd"
+  | "cy"
+  | "gv"
+  | "kw"
+  | "br"
+  | "sco"
+  | "nrf";
+
+export type AnamCompanionFormation =
+  | "AmbientCloak"
+  | "ScoutWisp"
+  | "ProtectiveBarrier"
+  | "KineticSwarm"
+  | "OghamGlyphProjection";
 
 export interface Phase4RungRow {
   subject: string;
@@ -17,6 +35,11 @@ export interface Phase4Provenance {
   rung1_sha256: string;
   rung5_root: string;
   leaf_count: number;
+  official_pdf_url?: string;
+  source_page?: number;
+  bbox?: [number, number, number, number];
+  ragas_faithfulness?: number;
+  safeguarding_framework?: string;
 }
 
 export interface Phase4BadgeRecord {
@@ -42,24 +65,43 @@ export interface Phase4ScoreRequest {
   time_taken_seconds: number;
   hints_used: number;
   subject: string;
-  language: "en" | "ga";
+  language: CelticVernacularCode;
+  jurisdiction?: string;
+  provenance_sha256?: string;
+  rubric_keywords?: string[];
+  expected_steps?: number;
+  base_anam_spirit?: number;
 }
 
-export interface Phase4ScoreResponse extends Phase4ApiResponse<{
-  grade: number;
-  feedback_en: string;
-  feedback_ga: string;
-  badge_emitted: boolean;
-}> {}
+export interface Phase4ScoreResponse
+  extends Phase4ApiResponse<{
+    grade: number;
+    feedback_en: string;
+    feedback_ga: string;
+    badge_emitted: boolean;
+    matched_keywords: string[];
+    step_count: number;
+    anam_spirit_awarded: number;
+    celtic_bonus_applied: boolean;
+    vernacular_multiplier: number;
+    companion_formation: AnamCompanionFormation;
+    provenance_sha256: string;
+  }> {}
 
 export interface Phase4ChatRequest {
   student_id: string;
   subject: string;
   prompt: string;
+  jurisdiction?: string;
+  language?: CelticVernacularCode;
+  provenance_sha256?: string;
 }
 
-export interface Phase4ChatResponse extends Phase4ApiResponse<{
-  reply_en: string;
-  reply_ga: string;
-  provenance: Phase4Provenance;
-}> {}
+export interface Phase4ChatResponse
+  extends Phase4ApiResponse<{
+    reply_en: string;
+    reply_ga: string;
+    anam_spirit_bonus: number;
+    celtic_bonus_applied: boolean;
+    provenance: Phase4Provenance;
+  }> {}

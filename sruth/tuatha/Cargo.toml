@@ -29,10 +29,10 @@ async-trait = "0.1"
 futures = "0.3"
 
 # Web / API & x402 micropayments
-axum = "0.7"
+axum = "0.8"
 tower = "0.5"
-tower-http = { version = "0.5", features = ["cors", "trace"] }
-x402-rs = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+x402-rs = "0.9"
 x402-axum = "0.5"
 
 # Serialization & errors

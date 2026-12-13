@@ -1,0 +1,28 @@
+source:
+  id: dc_absolute_superman
+  medium: comic
+  work: "Absolute Superman (DC Comics, Jason Aaron & Rafa Sandoval, 2024-)"
+  rights_holder: DC Comics
+  firecrawl_plan: n/a
+  vlm_primary: qwen3-vl-8b
+  vlm_secondary: gemma-4-12b
+  baml_functions:
+    - ExtractComicParticle
+    - MapToAnamParticle
+  lance_table: cianfhoghlaim.tuatha.comic.particles
+  ducklake_schema: cianfhoghlaim.media
+  licence_summary: CRRA-2000-SI-567-2021-TDM-description-only
+  irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive
+  shippable_default: false
+  legal_notes: >-
+    Under Republic of Ireland Copyright and Related Rights Act 2000 (CRRA 2000)
+    and S.I. No. 567/2021 Regulation 4 (Text and Data Mining non-expressive
+    abstraction), this source extracts only qualitative swarm kinematics and
+    companion state morphology for Sol (Dust of Krypton AI) across five
+    formations (AmbientCloak, ProtectiveBarrier, KineticSwarm,
+    OghamGlyphProjection, ScoutWisp) and maps them to Tuatha ANAM Celtic deity
+    spirit companions (Lugh, Brigid, Manannan, Ogma, TheDagda). Zero comic
+    panel pixels, frames, or thumbnails are ever stored or shipped
+    (`shippable: false`, `shippable_art_path: null`).
+  input_sources:
+    - "https://www.dc.com/comics/absolute-superman-2024/absolute-superman-1"

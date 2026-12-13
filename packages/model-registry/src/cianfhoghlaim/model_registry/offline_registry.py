@@ -1,0 +1,165 @@
+"""Offline & air-gapped BAML ClientRegistry builder for Cianfhoghlaim.
+
+Enforces the hard workspace boundary (`stedding/` zero-egress vault rule) and
+the ``CIANFHOGHLAIM_OFFLINE_ONLY`` toggle by overriding BAML LLM clients at
+runtime via ``baml_py.ClientRegistry`` so zero requests leave the local
+Unsloth Studio Gemma 4 endpoint (``http://localhost:8888/v1``).
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import baml_py
+
+_TRUTHY_ENV_VALUES: frozenset[str] = frozenset({"1", "true", "yes", "on"})
+
+OFFLINE_TEXT_CLIENTS: tuple[str, ...] = (
+    "Primary",
+    "Default",
+    "BIEPV3Extract",
+    "BIEPV3ExtractStrong",
+    "AnamMapClient",
+    # Secondary text aliases in baml_src/clients.baml so no cloud fallback leaks
+    "LitellmClient",
+    "LiteLLM",
+    "ExtractEn",
+    "ExtractEnStrong",
+    "Extractor",
+    "ExtractorFast",
+    "FastAnalyzer",
+    "FastExtraction",
+    "OideachaisDefault",
+    "CelticContentFallback",
+    "Gemini2FlashAlias",
+    "Vertex",
+    "Unsloth",
+)
+
+OFFLINE_VISION_CLIENTS: tuple[str, ...] = (
+    "MediaIntelPrimary",
+    "BIEPV3Vision",
+    "HadesBoonClient",
+    "ComicParticleClient",
+    "GbaMagicClient",
+    # Secondary vision aliases in baml_src/clients.baml
+    "VisionExtractor",
+    "ArtworkAnalyzer",
+    "LocalVision",
+    "LocalVisionGemma4",
+    "LocalVisionQwen3vl",
+    "LlamaSwapGemma4Vision",
+)
+
+
+def _path_is_in_stedding(source_path: str | os.PathLike[str]) -> bool:
+    """Return True if ``source_path`` points inside any ``stedding/`` directory."""
+    raw = os.fspath(source_path).strip()
+    if not raw:
+        return False
+    # Normalize slashes for cross-platform path strings as well as Path parts
+    normalized = raw.replace("\\", "/")
+    parts = [p for p in Path(normalized).parts if p not in ("", ".")]
+    if "stedding" in parts:
+        return True
+    try:
+        resolved_parts = Path(raw).expanduser().resolve(strict=False).parts
+        return "stedding" in resolved_parts
+    except OSError:
+        return False
+
+
+def is_offline_mode(source_path: str | os.PathLike[str] | None = None) -> bool:
+    """Return True when offline-only inference is active.
+
+    Offline mode is triggered whenever:
+    1. ``CIANFHOGHLAIM_OFFLINE_ONLY`` is truthy (``"1"``, ``"true"``, ``"yes"``), OR
+    2. ``source_path`` points inside ``stedding/`` (zero-egress local vault rule).
+    """
+    env_flag = os.environ.get("CIANFHOGHLAIM_OFFLINE_ONLY", "").strip().lower()
+    if env_flag in _TRUTHY_ENV_VALUES:
+        return True
+    if source_path is not None and _path_is_in_stedding(source_path):
+        return True
+    return False
+
+
+def build_baml_client_registry(
+    *,
+    offline_only: bool | None = None,
+    source_path: str | os.PathLike[str] | None = None,
+    primary_client: str | None = None,
+) -> baml_py.ClientRegistry:
+    """Build a ``baml_py.ClientRegistry`` with air-gapped Unsloth overrides when offline.
+
+    When offline (``offline_only=True`` or ``is_offline_mode(source_path)`` is True):
+    - Registers text extraction clients (``Primary``, ``Default``, ``BIEPV3Extract``,
+      ``BIEPV3ExtractStrong``, ``AnamMapClient``, etc.) against ``"openai-generic"``
+      at ``UNSLOTH_BASE_URL`` (default ``http://localhost:8888/v1``) with
+      ``model=UNSLOTH_MODEL`` (default ``unsloth/gemma-4-26B-A4B-it-GGUF``).
+    - Registers vision & media-intel clients (``MediaIntelPrimary``, ``BIEPV3Vision``,
+      ``HadesBoonClient``, ``ComicParticleClient``, ``GbaMagicClient``, etc.) against
+      ``"openai-generic"`` at ``UNSLOTH_BASE_URL`` with
+      ``model=UNSLOTH_VISION_MODEL`` (default ``unsloth/gemma-4-E4B-it-GGUF``).
+    - If ``primary_client`` is explicitly supplied, calls ``registry.set_primary(primary_client)``.
+
+    When online, returns an empty ``baml_py.ClientRegistry`` so BAML uses the
+    compiled 3-tier fallback chain from ``baml_src/clients.baml``.
+    """
+    import baml_py
+
+    registry = baml_py.ClientRegistry()
+    effective_offline = (
+        offline_only if offline_only is not None else is_offline_mode(source_path)
+    )
+    if not effective_offline:
+        return registry
+
+    base_url = os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
+    api_key = os.environ.get("UNSLOTH_API_KEY", "local-unsloth")
+    text_model = os.environ.get("UNSLOTH_MODEL", "unsloth/gemma-4-26B-A4B-it-GGUF")
+    vision_model = os.environ.get(
+        "UNSLOTH_VISION_MODEL", "unsloth/gemma-4-E4B-it-GGUF"
+    )
+
+    text_options = {
+        "base_url": base_url,
+        "api_key": api_key,
+        "model": text_model,
+        "temperature": 0.1,
+    }
+    vision_options = {
+        "base_url": base_url,
+        "api_key": api_key,
+        "model": vision_model,
+        "temperature": 0.1,
+    }
+
+    for client_name in OFFLINE_TEXT_CLIENTS:
+        registry.add_llm_client(
+            name=client_name,
+            provider="openai-generic",
+            options=dict(text_options),
+        )
+
+    for client_name in OFFLINE_VISION_CLIENTS:
+        registry.add_llm_client(
+            name=client_name,
+            provider="openai-generic",
+            options=dict(vision_options),
+        )
+
+    if primary_client:
+        registry.set_primary(primary_client)
+
+    return registry
+
+
+__all__ = [
+    "OFFLINE_TEXT_CLIENTS",
+    "OFFLINE_VISION_CLIENTS",
+    "build_baml_client_registry",
+    "is_offline_mode",
+]

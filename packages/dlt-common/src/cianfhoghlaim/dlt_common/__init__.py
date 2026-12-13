@@ -13,11 +13,16 @@ from .destinations import (
 )
 from .duckdb_lance import (
     DEFAULT_DUCKLAKE_DSN,
+    DEFAULT_LANCE_REST_URI,
     DEFAULT_LANCE_URI,
     attach_ducklake,
     attach_lance_namespace,
+    configure_garage_s3_secret,
     connect_lance_namespace,
+    enrich_ducklake_dsn,
     lakehouse_connection,
+    open_lance_store,
+    resolve_postgres_password,
 )
 from .http_factory import build_http_client, local_ingest_cache_dir, use_local_scrapes
 from .official_corpus import (
@@ -63,6 +68,7 @@ def read_manifest_rows(
 __all__ = [
     "BRITISH_ISLES_SUBNATIONS",
     "DEFAULT_DUCKLAKE_DSN",
+    "DEFAULT_LANCE_REST_URI",
     "DEFAULT_LANCE_URI",
     "FilesystemBackend",
     "MULTI_NATION_SYLLABUS_MANIFEST",
@@ -76,8 +82,10 @@ __all__ = [
     "attach_lance_namespace",
     "build_http_client",
     "compute_sha256",
+    "configure_garage_s3_secret",
     "connect_lance_namespace",
     "deterministic_url_sha256",
+    "enrich_ducklake_dsn",
     "extract_pdf_page_metadata",
     "get_duckdb_destination",
     "get_filesystem_destination",
@@ -85,6 +93,8 @@ __all__ = [
     "get_motherduck_destination",
     "lakehouse_connection",
     "local_ingest_cache_dir",
+    "open_lance_store",
     "read_manifest_rows",
+    "resolve_postgres_password",
     "use_local_scrapes",
 ]

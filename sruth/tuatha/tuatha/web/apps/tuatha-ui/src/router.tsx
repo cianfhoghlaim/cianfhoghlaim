@@ -12,6 +12,7 @@ import {
 
 import { Route as AnchorRoute } from "./routes/anchor/[date]";
 import { Route as CredentialRoute } from "./routes/credential/[badge_id]";
+import { Route as DevWorkbenchRoute } from "./routes/dev/workbench";
 import { Route as AppliedMathematicsRoute } from "./routes/realm/applied_mathematics";
 import { Route as ChemistryRoute } from "./routes/realm/chemistry";
 import { Route as ComputerScienceRoute } from "./routes/realm/computer_science";
@@ -33,6 +34,7 @@ export const phase2Routes = [
   ComputerScienceRoute,
   StudentMasteryRoute,
   CredentialRoute,
+  DevWorkbenchRoute,
 ] as const;
 
 const rootRoute = createRootRoute({
@@ -50,7 +52,7 @@ const indexRoute = createRoute({
     <main className="mx-auto max-w-4xl p-8">
       <h1 className="text-3xl font-bold">Túatha — Formative Assessment MMO</h1>
       <p className="mt-2 text-slate-300">
-        Select a subject realm to launch the 2.5D PixiJS assessment canvas:
+        Select a subject realm to launch the dual 2.5D PixiJS / 3D Babylon.js + ANAM Sol Swarm assessment chamber:
       </p>
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -66,13 +68,21 @@ const indexRoute = createRoute({
           <li key={slug}>
             <Link
               to={`/realm/${slug}` as never}
-              className="block rounded-lg border border-slate-800 bg-slate-900 p-3 text-sm capitalize hover:border-indigo-500"
+              className="block rounded-lg border border-slate-800 bg-slate-900 p-3 text-sm capitalize hover:border-teal-500"
             >
               {slug.replace(/_/g, " ")}
             </Link>
           </li>
         ))}
       </ul>
+      <div className="mt-6">
+        <Link
+          to={"/dev/workbench" as never}
+          className="inline-block rounded-lg border border-teal-500/40 bg-teal-500/10 px-4 py-2 text-xs font-mono text-teal-300 hover:border-teal-400"
+        >
+          Open 4-Pane Developer Workbench (/dev/workbench)
+        </Link>
+      </div>
     </main>
   ),
 });
@@ -100,6 +110,7 @@ const routeTree = rootRoute.addChildren([
   bindToRoot(StudentMasteryRoute as never, "/student/$id/mastery") as never,
   bindToRoot(CredentialRoute as never, "/credential/$badge_id") as never,
   bindToRoot(AnchorRoute as never, "/anchor/$date") as never,
+  bindToRoot(DevWorkbenchRoute as never, "/dev/workbench") as never,
 ]);
 
 export function getRouter() {

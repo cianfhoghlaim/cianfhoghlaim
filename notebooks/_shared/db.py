@@ -281,14 +281,13 @@ def ducklake_snapshots(conn: Any, catalog: str = "lakehouse") -> list[dict[str, 
         df = conn.sql(
             """
             SELECT
-                snapshot_version AS snapshot_id,
-                hydrated_at AS snapshot_time,
+                version_seq AS snapshot_id,
+                recorded_at AS snapshot_time,
                 table_name,
-                row_count,
-                extractor_model,
-                offline_mode
+                rows_affected AS row_count,
+                offline_local AS offline_mode
             FROM hydration_audit_history
-            ORDER BY snapshot_version DESC, hydrated_at DESC
+            ORDER BY version_seq DESC, recorded_at DESC
             """
         ).execute()
         if hasattr(df, "to_dict"):
@@ -328,7 +327,7 @@ def table_provenance_history(
     try:
         safe_tbl = table.split(".")[-1].replace("'", "''")
         df = conn.sql(
-            f"SELECT * FROM hydration_audit_history WHERE table_name = '{safe_tbl}' ORDER BY snapshot_version DESC"
+            f"SELECT * FROM hydration_audit_history WHERE table_name = '{safe_tbl}' ORDER BY version_seq DESC"
         ).execute()
         if hasattr(df, "to_dict"):
             return df.to_dict("records")

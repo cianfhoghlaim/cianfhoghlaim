@@ -1,217 +1,70 @@
 ---
 name: tuatha
 description: |
-  The British Isles Formative Assessment MMO. The canonical
-  capability for the new tuatha/ independent sub-project at
-  /Users/cianmacandeisigh/dev/cianfhoghlaim/tuatha/
-  (soon to be the independent GitHub repo at
-  github.com/cianmacandeisigh/tuatha.git). The 8 NCCA Leaving
-  Certificate subjects + the 3 educational agents + the 4
-  BIEP hackathon features + the 1 media_intel pipeline.
-
-  Use this skill when adding or modifying anything in the new
-  tuatha/ sub-project: the 8 subject agents, the 40
-  subject-specific tools, the 3 educational agents, the 4 BIEP
-  hackathon features, the media_intel pipeline, the BAML
-  contracts, the DLT sources, the Dagster asset groups, the
-  CocoIndex v1 Apps, the marimo notebooks, the badges
-  credential system, the web layer, the CI, the docs, the
-  tests.
-
-  The skill supersedes the deprecated tuatha-mmo +
-  tuatha-platform skills. The legacy theming (Pent-Elemental Cosmology +
-  Babylon.js 3D + SpacetimeDB v2 + Crypteolas + Anam Cara + Brown Ajah)
-  is HARD-ARCHIVED per the 2026-08-25 consolidation change. The
-  asset-generation surface lives in the new
-  [`tuatha-asset-generation`](../tuatha-asset-generation/SKILL.md) skill
-  (per the 2026-10-02-adk-asset-generation-pillar3-v1 saga change). The
-  new tuatha uses the British Isles Formative Assessment MMO
-  theme per openspec/specs/cianfhoghlaim-educational-mmo.
-when_to_use: "tuatha British Isles Formative Assessment MMO consolidation BAML extraction DLT source Dagster asset group CocoIndex App marimo notebook"
+  The British Isles Formative Assessment MMO (`sruth/tuatha/`).
+  Covers the 8 NCCA Leaving Certificate subject realms, the dual-renderer
+  client (`@tuatha/realm-canvas` 2.5D PixiJS v8 mobile/Chromebook default +
+  `@tuatha/realm-3d` 3D Babylon.js chambers with FIBO PBR textures & 3D
+  syllabus apparatus/infographic pedestals), the authoritative SpacetimeDB
+  `tuath-game` module + `wgpu` `celtic-particle-system` / `celtic-shaders`
+  Rust workspace, the Sol-inspired turquoise/gold `ANAM` companion swarm
+  with the **1.5× Native Celtic Vernacular Multiplier** (`ga`/`gd`/`cy`/
+  `gv`/`kw`/`br`/`sco`/`nrf`), the 5-rung Evidence Ladder & Statutory
+  School Safeguarding Drawer, the 3 educational agents, the 4 BIEP
+  hackathon features, and the 11-tool `media_intel` descriptor pipeline.
+when_to_use: "tuatha sruth/tuatha British Isles Formative Assessment MMO PixiJS 2.5D Babylon.js 3D SpacetimeDB tuath-game wgpu particle-system ANAM Sol companion BAML DLT Dagster CocoIndex marimo"
 ---
 
-# `tuatha` — The British Isles Formative Assessment MMO
+# `tuatha` — The British Isles Formative Assessment MMO (`sruth/tuatha/`)
 
-> **The canonical capability for the new tuatha/ sub-project.**
-> A self-contained independent sub-project at
-> `/Users/cianmacandeisigh/dev/cianfhoghlaim/tuatha/`
-> (the new top-level dir; will become the independent GitHub
-> repo at `github.com/cianmacandeisigh/tuatha.git`).
+> **Canonical sub-project root**: `sruth/tuatha/` inside the Cianfhoghlaim monorepo (strict `sruth` isolation: never import from `sruth/gemini_hackathon`, `sruth/ciancheiltis`, `sruth/cianchosaint`, or `sruth/ciandlithe`).
 
-## Routing
+## Active Architecture (Epic 06 Dual-Renderer + SpacetimeDB + `wgpu` + `ANAM`)
 
-Load this skill when:
+Per `openspec/changes/epic-06-sruth-tuatha-mmo-3d-and-media-intel` (which explicitly rejected the Oct-6 clean-break ADR):
 
-- You are adding or modifying anything in the new `tuatha/`
-  sub-project
-- You are updating the cross-repo references in the parent
-  cianfhoghlaim monorepo
-- You are writing the openspec change that documents the
-  consolidation (see the canonical change
-  `2026-08-25-tuatha-british-isles-mmo-consolidation-v1`)
+1. **Dual 2.5D + 3D Client Surface (`tuatha/web/`)**:
+   - **`@tuatha/realm-canvas` (2.5D PixiJS v8)**: Mobile & Chromebook default renderer with 8 subject palettes and 8 procedural particle emitter families.
+   - **`@tuatha/realm-3d` (3D Babylon.js)**: Full 3D Celtic formative chambers consuming FIBO PBR texture sets, 3D syllabus apparatus/infographic pedestals (`mountSyllabusDiagramPedestal`), and orbiting Sol-inspired `ANAM` companion swarms (`spawnSolCompanionSwarm`, `resolveAnamFormationState`).
+   - **`@tuatha/tuatha-ui` (TanStack Start / Router + React 19)**:
+     - Per-subject `<RealmPage>` with live **Renderer Mode Switcher** (`2.5D PixiJS (Mobile / Chromebook Default)` ↔ `3D Babylon.js + ANAM Sol Swarm`), **Interactive Formative Chamber Panel** (inline apparatus/infographic SVG + rubric evaluation), **Jurisdiction & Native Celtic Language Selector** (`IE Gaeilge`, `WL Cymraeg`, `SC Gàidhlig`, `IM Gaelg`, `EN/Cornwall Kernewek`, `NI Gaeilge / Ulster Scots` granting **`1.5× ANAM Spirit Bonus`**), and **"Vis History & School Safeguarding"** drawer (`ProvenanceSafeguardingDrawer.tsx`) surfacing all 5 Evidence Ladder rungs.
+     - Single-screen 4-pane Developer Workbench at `/dev/workbench` (`DevWorkbenchPage.tsx`).
+   - **`tuatha/web/hono-api/routes.ts`**: Dynamic rubric keyword/step scoring (`POST /api/score`), syllabus-grounded tutor responses (`POST /api/agent/chat`), Evidence Ladder Gate G7 `provenance_sha256` validation, and `1.5×` Celtic vernacular `ANAM` reward calculation.
 
-For the broader tuatha spec context, see
-`openspec/specs/tuatha-british-isles-mmo/spec.md` (the new
-canonical spec added by the consolidation change).
+2. **SpacetimeDB & `wgpu` Rust Engine (`Cargo.toml` + `rust_crates/`)**:
+   - **`tuath-game` (`rust_crates/stdb-modules/tuath-game/`)**: Authoritative SpacetimeDB 1.11+ WASM module hosting `player_progress`, `anam_companion_state`, and `player_runtime_state` tables plus reducers `award_anam_spirit` (enforcing G7 non-empty `provenance_sha256` + `1.5×` Native Celtic Vernacular Multiplier), `record_chamber_mastery`, `award_xp`, and `update_zone`. Matched 1-to-1 by `tuatha/api/spacetimedb_client.py` (with automatic offline fallback ledger).
+   - **`celtic-shaders` & `celtic-particle-system` (`rust_crates/wgpu/`)**: WGSL compute (`PARTICLE_COMPUTE_SHADER`) & instanced billboard render (`PARTICLE_SHADER`) pipelines initialized via `ParticleSystem::init_gpu()`, `dispatch_compute()`, and `render()`, supporting `AnamFormation` (`AmbientCloak`, `ProtectiveBarrier`, `KineticSwarm`, `OghamGlyphProjection`, `ScoutWisp`), `AnamParticleConfig`, and `EmitterConfig::sol_krypton_dust_companion(...)` translating *Absolute Superman* Sol/Dust-of-Krypton swarm kinematics into Tuatha's turquoise (`#2DD4BF`) & Celtic gold (`#F59E0B`) `ANAM` palette.
 
-## Quick start
+3. **Agents, Asset Generation & Pipelines (`tuatha/`)**:
+   - **8 NCCA Subject Specialists** (`tuatha/subjects/`): `mathematics`, `applied_mathematics`, `chemistry`, `geography`, `history`, `english`, `gaeilge` (6 tools including `review_gael_gramadach`), `computer_science`.
+   - **3 Educational Agents** (`tuatha/agents/educational/`) + **4 BIEP Hackathon Agents** (`tuatha/agents/hackathon/`).
+   - **11-Tool Media-Intel Descriptor Agent** (`tuatha/agents/media_intel/`): 6 BAML extractors (`from baml_client import b`) + 5 corpus introspection tools, resolved via `MODEL_REGISTRY` with `shippable: False` enforced on every record.
+   - **FIBO & Unsloth Local Endpoints** (`tuatha/asset_generation/`): VLM validation defaults to `unsloth/gemma-4-E4B-it-GGUF` on `http://localhost:8888/v1`; image generation defaults to `http://localhost:8890/v1` (with `/v1` normalization so `/v1/v1` never occurs).
+   - **Data & Orchestration**: `google-adk>=2.16`, `cocoindex>=1.3.1` v1 Apps (`tuatha/cocoindex/anam/`), `dagster>=1.13.32` (`tuatha/dagster/`), and non-financial educational credential badges (`tuatha/badges/`).
+
+## Quick Verification Commands
 
 ```bash
-# The new tuatha project lives at the monorepo root
-cd /Users/cianmacandeisigh/dev/cianfhoghlaim/tuatha/
+cd sruth/tuatha
 
-# Read the planning + execution docs
-cat CONSOLIDATION_PLAN.md     # the high-level plan
-cat BUILD_PLAN.md            # the per-step execution plan
+# Python unit & boundary tests + hygiene gate
+uv sync --extra dev
+uv run pytest
+uv run pytest tuatha/tests/
+uv run python scripts/doctor.py
 
-# The 8 NCCA subject agents (per subject directory)
-ls subjects/
+# Rust workspace tests & SpacetimeDB WASM compilation
+cargo test -p cianfhoghlaim-shared-types -p celtic-shaders -p celtic-particle-system
+cargo build -p tuath-game --target wasm32-unknown-unknown
 
-# The 40 per-subject tools (per subject + per tool)
-ls tools/
-
-# The 3 educational agents
-ls agents/educational/
-
-# The 4 BIEP hackathon features
-ls agents/hackathon/
-
-# The 1 media_intel pipeline (the 10-tool agent)
-ls agents/media_intel/
-
-# The per-spec AGENTS.md
-cat openspec/specs/tuatha-british-isles-mmo/AGENTS.md
+# Web TypeScript & Vitest suite
+cd tuatha/web && bun install && bun run --cwd apps/tuatha-ui test
 ```
 
-## Key sources
+## Hard Invariants (DO NOT Violate)
 
-- `openspec/specs/tuatha-british-isles-mmo/spec.md` — the new
-  canonical spec
-- `openspec/specs/cianfhoghlaim-educational-mmo/spec.md` — the
-  spec the new tuatha implements
-- `tuatha/CONSOLIDATION_PLAN.md` — the high-level plan
-- `tuatha/BUILD_PLAN.md` — the per-step execution plan
-- `agents/agent_registry.py:AGENT_REGISTRY` — the registration
-  for the 14 main agents + the 8 NCCA subject specialists
-  (re-routed)
-- `agents/meaisinfhoghlaim/media_intel/` — the back-compat shim
-  for the media_descriptor_agent re-route
-
-## Adjacent specs
-
-- [`openspec/specs/cianfhoghlaim-educational-mmo/spec.md`](../../specs/cianfhoghlaim-educational-mmo/spec.md)
-  — the spec the new tuatha implements
-- [`openspec/specs/tuatha-platform/spec.md`](../../specs/tuatha-platform/spec.md)
-  — the DEPRECATED spec (superseded by cianfhoghlaim-educational-mmo)
-- [`openspec/specs/repo-hygiene-agent-routing/spec.md`](../../specs/repo-hygiene-agent-routing/spec.md)
-  — the per-spec AGENTS.md convention
-- [`openspec/specs/agent-platform-cluster/spec.md`](../../specs/agent-platform-cluster/spec.md)
-  — the 8-stack agent cluster IaC
-- [`openspec/specs/agentic-frontend-frameworks/spec.md`](../../specs/agentic-frontend-frameworks/spec.md)
-  — the TanStack Start + Convex + Hono + CopilotKit + AG-UI
-- [`openspec/specs/british-isles-education-pipeline-v3/spec.md`](../../specs/british-isles-education-pipeline-v3/spec.md)
-  — the British Isles education pipeline (the prior pipeline the
-  tuatha follows)
-- [`openspec/specs/british-isles-formative-assessment/spec.md`](../../specs/british-isles-formative-assessment/spec.md)
-  — the 5 curriculum frameworks + the 4 feedback channels
-- [`openspec/specs/centralized-model-registry/spec.md`](../../specs/centralized-model-registry/spec.md)
-  — the 24-entry VISION_MODELS + the 7-family MODEL_REGISTRY
-
-## DO NOT
-
-- **Never** add back the Pent-Elemental Cosmology + Babylon.js +
-  SpacetimeDB + Crypteolas + Anam Cara + Brown Ajah theming —
-  these are HARD-ARCHIVED per the consolidation change
-- **Never** create a per-app `apps/<app>/apps/api/src/` for
-  CopilotKit actions — they live at `tuatha/web/hono-api/src/routes/copilotkit/`
-- **Never** hardcode a model string in any extractor — route
-  through `MODEL_REGISTRY.resolve(family, role)`
-- **Never** use a Plan B or Plan C Firecrawl tool when the
-  keyless tier is active (Plan A is the default)
-- **Never** commit a copyrighted comic panel image, animation
-  frame still, or game screenshot to the repo (the
-  `shippable: false` invariant — the descriptor is
-  description-only)
-- **Never** declare `shippable_default: true` without explicit
-  operator override
-- **Never** add a new source without a `source.yaml` manifest
-- **Never** skip the `legal_notes` field in any `source.yaml`
-- **Never** use "Wikipedia Foundation" as `rights_holder` — use
-  the original publisher of the official document (e.g.,
-  "An Garda Síochána", "Metropolitan Police Service", "Crown
-  copyright")
-
-## Skill pointers
-
-| Skill | When to load |
-|:--|:--|
-| [`ccc`](../ccc/SKILL.md) | for semantic code search across the new tuatha/ project |
-| [`centralized-registry`](../centralized-registry/SKILL.md) | MODEL_REGISTRY + schema + codegen patterns |
-| [`british-isles-formative-assessment`](../british-isles-formative-assessment/SKILL.md) | the 5 curriculum frameworks + the 4 feedback channels |
-| [`baml`](../baml/SKILL.md) | BAML extraction patterns + the 8-stage BAML lifecycle |
-| [`dlt`](../dlt/SKILL.md) | DLT source patterns + the `source.yaml` manifest |
-| [`dagster`](../dagster/SKILL.md) | the 5-layer Dagster component architecture |
-| [`agent-fleet-orchestration`](../agent-fleet-orchestration/SKILL.md) | the 12-agent fleet wiring + the 5-framework runtime + the LiteLLM routing keyword map |
-| [`dignified-python`](../dignified-python/SKILL.md) | production Python standards |
-| [`motherduck`](../motherduck/SKILL.md) | the lakehouse / DuckDB / MotherDuck query surface |
-
-## Cross-references
-
-- [`tuatha/CONSOLIDATION_PLAN.md`](../../../tuatha/CONSOLIDATION_PLAN.md)
-  — the high-level consolidation plan
-- [`tuatha/BUILD_PLAN.md`](../../../tuatha/BUILD_PLAN.md)
-  — the per-step execution plan
-- [`../../specs/cianfhoghlaim-educational-mmo/spec.md`](../../specs/cianfhoghlaim-educational-mmo/spec.md)
-  — the canonical British Isles MMO spec
-- [`../agents-sync/SKILL.md`](../agents-sync/SKILL.md) — the
-  Layer 10 of the knowledge-sync-loop
-
-## Thematic guidelines
-
-The new tuatha/ project ADOPTS the British Isles Formative
-Assessment MMO theme. The 8 NCCA Leaving Certificate subjects
-are the canonical content surface.
-
-**KEEPS** (the technological choices):
-- The 8 NCCA subject agents (mathematics / applied_mathematics
-  / chemistry / geography / history / english / gaeilge /
-  computer_science)
-- The 5 per-subject tools (syllabus_lookup / past_paper_lookup
-  / marking_scheme_lookup / formative_item_generate /
-  response_score)
-- The 12-agent fleet pattern (root_agent + curriculum_agent +
-  ...)
-- The 3 educational agents (academic_history_agent +
-  celtic_grammar_agent + celtic_morphology_agent)
-- The 4 BIEP hackathon features (marking_grader +
-  adaptive_tutor + equivalency_generator +
-  curriculum_change_sensor)
-- The 1 media_intel pipeline (the 10-tool ADK agent)
-- The BAML extraction + DLT + Dagster + CocoIndex + marimo
-  pipeline stack
-- The Hono + Convex + TanStack Start + CopilotKit web stack
-- The LiteLLM + Cognee + Graphiti + LanceDB + Letta memory stack
-- The educational-credential badge system (the
-  `badges/` subdir; the previous `crypteolas/` financial-token
-  system is archived)
-
-**DROPS** (the legacy theming):
-- ~~Pent-Elemental Cosmology~~ (5 realms: Spirit / Water /
-  Fire / Earth / Air) — hard-archived
-- ~~Babylon.js 3D~~ game front-end — replaced with the
-  TanStack Start 2D client
-- ~~SpacetimeDB v2~~ game engine backend — replaced with
-  Convex + Hono + Dagster + DuckLake
-- ~~Crypteolas financial token~~ — replaced with the
-  educational-credential badge system
-- ~~Anam Cara soul friend mechanic~~ — replaced with the 4 BIEP
-  hackathon features
-- ~~Brown Ajah theming~~ (the 8 NCCA subject ↔ Tuatha Dé deity
-  mapping is preserved as `tuatha/subjects/character.py` but the
-  "Brown Ajah" name is dropped)
-
-The Celtic MMO design itself — which elements, what boons, the
-4+1 element binding, the sub-nation mapping, the 2D particle
-renderer choice, the iOS delivery vehicle — is the downstream
-theming change gated on the corpus being populated. **NOT in
-this change.**
+- **Strict `sruth` Isolation**: Never import from `cianfhoghlaim` sibling `sruth/*` apps (`gemini_hackathon`, `ciancheiltis`, `cianchosaint`, `ciandlithe`) inside `sruth/tuatha`.
+- **Evidence Ladder Gate G7**: Never award mastery or `ANAM` Spirit without a non-empty `provenance_sha256` anchored to an official syllabus/exam PDF.
+- **Non-Financial `ANAM` Spirit**: `ANAM` Spirit is an in-game formative mastery & Celtic-vernacular incentive currency powering companion formations — never a speculative financial token (`crypteolas` financial-token theming remains retired in favour of `tuatha/badges/` verifiable educational credentials).
+- **Description-Only Media Corpus (`shippable: false`)**: Never commit copyrighted comic panels, animation frames, or game screenshots; all `MediaDescriptor` records enforce `shippable: False`.
+- **No Hardcoded Model Strings in Routers/Agents**: Resolve models via `MODEL_REGISTRY` / `tuatha.models.resolve`.

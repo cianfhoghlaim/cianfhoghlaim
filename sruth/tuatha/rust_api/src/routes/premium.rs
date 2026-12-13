@@ -37,25 +37,10 @@ pub fn router(config: &Config) -> anyhow::Result<Router> {
     let router = Router::new()
         // Premium Quest Access - $0.05
         .route(
-            "/api/premium/quest/:quest_id",
+            "/api/premium/quest/{quest_id}",
             get(get_premium_quest).layer(
                 x402.with_description("Premium Quest Content - Celtic Mythology")
                     .with_mime_type("application/json")
-                    .with_input_schema(serde_json::json!({
-                        "type": "http",
-                        "method": "GET",
-                        "discoverable": true,
-                        "description": "Access premium quest content with Celtic mythology stories and language exercises"
-                    }))
-                    .with_output_schema(serde_json::json!({
-                        "type": "object",
-                        "properties": {
-                            "quest": { "type": "object" },
-                            "story": { "type": "string" },
-                            "vocabulary": { "type": "array" },
-                            "exercises": { "type": "array" }
-                        }
-                    }))
                     // Mainnet
                     .with_price_tag(usdc_base.amount(prices::PREMIUM_QUEST).unwrap())
                     .or_price_tag(usdc_polygon.amount(prices::PREMIUM_QUEST).unwrap())
@@ -70,20 +55,6 @@ pub fn router(config: &Config) -> anyhow::Result<Router> {
             post(search_knowledge).layer(
                 x402.with_description("Celtic Mythology & Language Knowledge Search")
                     .with_mime_type("application/json")
-                    .with_input_schema(serde_json::json!({
-                        "type": "http",
-                        "method": "POST",
-                        "discoverable": true,
-                        "description": "Search Celtic mythology, language, and cultural knowledge using RAG"
-                    }))
-                    .with_output_schema(serde_json::json!({
-                        "type": "object",
-                        "properties": {
-                            "results": { "type": "array" },
-                            "sources": { "type": "array" },
-                            "answer": { "type": "string" }
-                        }
-                    }))
                     .with_price_tag(usdc_base.amount(prices::KNOWLEDGE_SEARCH).unwrap())
                     .or_price_tag(usdc_polygon.amount(prices::KNOWLEDGE_SEARCH).unwrap())
                     .or_price_tag(usdc_base_sepolia.amount(prices::KNOWLEDGE_SEARCH).unwrap())
@@ -96,21 +67,6 @@ pub fn router(config: &Config) -> anyhow::Result<Router> {
             post(agent_extended).layer(
                 x402.with_description("Extended AI Agent Conversation - Celtic Tutor")
                     .with_mime_type("application/json")
-                    .with_input_schema(serde_json::json!({
-                        "type": "http",
-                        "method": "POST",
-                        "discoverable": true,
-                        "description": "Extended conversation with the Celtic Tutor AI for language learning and mythology exploration"
-                    }))
-                    .with_output_schema(serde_json::json!({
-                        "type": "object",
-                        "properties": {
-                            "response": { "type": "string" },
-                            "vocabulary_learned": { "type": "array" },
-                            "pronunciation_tips": { "type": "array" },
-                            "cultural_context": { "type": "string" }
-                        }
-                    }))
                     .with_price_tag(usdc_base.amount(prices::AGENT_EXTENDED).unwrap())
                     .or_price_tag(usdc_polygon.amount(prices::AGENT_EXTENDED).unwrap())
                     .or_price_tag(usdc_base_sepolia.amount(prices::AGENT_EXTENDED).unwrap())
@@ -123,20 +79,6 @@ pub fn router(config: &Config) -> anyhow::Result<Router> {
             post(activate_xp_boost).layer(
                 x402.with_description("24-Hour XP Boost - 2x Experience Gain")
                     .with_mime_type("application/json")
-                    .with_input_schema(serde_json::json!({
-                        "type": "http",
-                        "method": "POST",
-                        "discoverable": true,
-                        "description": "Activate a 24-hour 2x XP boost for accelerated learning"
-                    }))
-                    .with_output_schema(serde_json::json!({
-                        "type": "object",
-                        "properties": {
-                            "activated": { "type": "boolean" },
-                            "expires_at": { "type": "string" },
-                            "multiplier": { "type": "number" }
-                        }
-                    }))
                     .with_price_tag(usdc_base.amount(prices::XP_BOOST_DAILY).unwrap())
                     .or_price_tag(usdc_polygon.amount(prices::XP_BOOST_DAILY).unwrap())
                     .or_price_tag(usdc_base_sepolia.amount(prices::XP_BOOST_DAILY).unwrap())
@@ -145,25 +87,10 @@ pub fn router(config: &Config) -> anyhow::Result<Router> {
         )
         // Premium Clan Treasury Features - $0.15
         .route(
-            "/api/premium/clan/treasury/:clan_id",
+            "/api/premium/clan/treasury/{clan_id}",
             get(get_clan_treasury).layer(
                 x402.with_description("Premium Clan Treasury Analytics & Governance")
                     .with_mime_type("application/json")
-                    .with_input_schema(serde_json::json!({
-                        "type": "http",
-                        "method": "GET",
-                        "discoverable": true,
-                        "description": "Access premium clan treasury features including analytics and governance tools"
-                    }))
-                    .with_output_schema(serde_json::json!({
-                        "type": "object",
-                        "properties": {
-                            "balance": { "type": "object" },
-                            "transactions": { "type": "array" },
-                            "analytics": { "type": "object" },
-                            "proposals": { "type": "array" }
-                        }
-                    }))
                     .with_price_tag(usdc_base.amount(prices::CLAN_TREASURY).unwrap())
                     .or_price_tag(usdc_polygon.amount(prices::CLAN_TREASURY).unwrap())
                     .or_price_tag(usdc_base_sepolia.amount(prices::CLAN_TREASURY).unwrap())
@@ -435,7 +362,7 @@ struct GovernanceProposal {
     ends_at: String,
 }
 
-async fn get_clan_treasury(Path(clan_id): Path<String>) -> Json<ClanTreasuryResponse> {
+async fn get_clan_treasury(Path(_clan_id): Path<String>) -> Json<ClanTreasuryResponse> {
     // In production, this would fetch from SpacetimeDB and on-chain data
     Json(ClanTreasuryResponse {
         balance: TreasuryBalance {
