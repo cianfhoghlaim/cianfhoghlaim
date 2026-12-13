@@ -20,7 +20,4 @@ description = "Regenerate Glance dashboard config from croilar-devtools-hub web 
 name = "regenerate-glance"
 
 [[procedure.config.stages.executions]]
-execution = { type = "RunCommand", params = {
-  command = "bash"
-  args = ["-c", "cd /etc/komodo/sruth/croilar && bun run croilar/scripts/regenerate-glance-config.ts && docker compose -f /etc/komodo/sruth/bonneagar/stacks/glance/compose.yaml restart glance"]
-} }
+execution = { type = "RunCommand", params = { command = "bash", args = ["-c", "cd /etc/komodo/sruth/croilar && bun run croilar/scripts/regenerate-glance-config.ts && docker compose -f /etc/komodo/sruth/bonneagar/stacks/glance/compose.yaml restart glance"] } }

@@ -1,6 +1,6 @@
 ---
 name: motherduck-architecture
-description: Decide which MotherDuck storage pattern to use. Use when evaluating fully-managed MotherDuck vs BYOB (Bring Your Own Bucket) vs DuckLake on MotherDuck vs own-compute DuckLake vs native MotherDuck storage. Also covers the "when NOT to use MotherDuck" decision tree, the migration path from Snowflake/Redshift/PostgreSQL/dbt, the pricing + ROI guardrails, the partner-delivery (multi-tenant) provisioning model, and the bulk-pipeline ingestion-to-serving workflow design. Triggers: 'storage pattern', 'BYOB vs managed', 'DuckLake vs native', 'migrate to MotherDuck', 'pricing', 'partner delivery', 'end-to-end pipeline', 'ingestion-to-serving'.
+description: "Decide which MotherDuck storage pattern to use. Use when evaluating fully-managed MotherDuck vs BYOB (Bring Your Own Bucket) vs DuckLake on MotherDuck vs own-compute DuckLake vs native MotherDuck storage. Also covers the \"when NOT to use MotherDuck\" decision tree, the migration path from Snowflake/Redshift/PostgreSQL/dbt, the pricing + ROI guardrails, the partner-delivery (multi-tenant) provisioning model, and the bulk-pipeline ingestion-to-serving workflow design. Triggers: 'storage pattern', 'BYOB vs managed', 'DuckLake vs native', 'migrate to MotherDuck', 'pricing', 'partner delivery', 'end-to-end pipeline', 'ingestion-to-serving'."
 ---
 
 # MotherDuck — Architecture & Storage

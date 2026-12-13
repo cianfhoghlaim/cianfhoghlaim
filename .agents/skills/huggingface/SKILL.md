@@ -1,6 +1,7 @@
 ---
 name: huggingface
 description: Expert assistance for the Hugging Face ecosystem. Use when users need transformers, model training, fine-tuning, inference pipelines, datasets, or model deployment with the Hugging Face Hub.
+---
 
 ## What's new in 2026-08/09
 
@@ -16,8 +17,6 @@ updates:
   dispatch matrix)
 
 See the linked spec changes for full details.
-
----
 
 # Hugging Face - ML Model Ecosystem
 

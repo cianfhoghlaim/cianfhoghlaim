@@ -1,6 +1,7 @@
 ---
 name: langfuse
 description: Expert assistance for LLM observability with Langfuse (Python SDK v4, JS/TS SDK v5 on platform v3.125+). Use when users need OpenTelemetry-native tracing, prompt management, evaluation, scores API v3, or experiments.
+---
 
 ## What's new in 2026-08/09
 
@@ -16,8 +17,6 @@ updates:
   dispatch matrix)
 
 See the linked spec changes for full details.
-
----
 
 # Langfuse - OpenTelemetry-Native LLM Observability Platform
 

@@ -26,7 +26,7 @@ resources:
       key: /etc/pangolin/certs/cianfhoghlaim.ie.key
     headers:
       - name: X-Forwarded-For
-        value: %client_ip
+        value: "%client_ip"
     labels:
       tier: "auth"
       purpose: "firecrawl-profile-vault"

@@ -8,13 +8,13 @@ main = "apps/web/app.config.ts"
     { pattern = "met-public.cianchosaint.ie/*", zone_name = "cianchosaint.ie" },
     { pattern = "met-public-api.cianchosaint.ie/*", zone_name = "cianchosaint.ie" }
   ]
-  vars = {
-    CONVEX_DEPLOYMENT = "prod:conic-met-public"
-    COPILOTKIT_RUNTIME_URL = "/api/copilotkit"
-    ROOT_AGENT = "met_root_agent"
-    JURISDICTION = "met"
-    AUDIENCE = "public"
-  }
+
+[env.production.vars]
+  CONVEX_DEPLOYMENT = "prod:conic-met-public"
+  COPILOTKIT_RUNTIME_URL = "/api/copilotkit"
+  ROOT_AGENT = "met_root_agent"
+  JURISDICTION = "met"
+  AUDIENCE = "public"
 
 [env.staging]
   routes = [

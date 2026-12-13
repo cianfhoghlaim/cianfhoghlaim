@@ -7,7 +7,7 @@ description: |
   multi-zone geographic replication, or migrating from v1.x (which had
   replication_mode removed in v2.0.0 2025-06-14).
 when_to_load:
-  - "Garage", "S3", "object storage", or "Deuxfleurs" mentioned
+  - '"Garage", "S3", "object storage", or "Deuxfleurs" mentioned'
   - Touching `bonneagar/stacks/lakehouse/` (Garage v2.3.0 runs embedded here)
   - Wiring Dagster/DLT/DuckLake to S3 endpoints
   - Adding a Firecrawl monitor for Garage releases

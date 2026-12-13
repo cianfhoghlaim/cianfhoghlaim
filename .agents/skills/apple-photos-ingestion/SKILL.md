@@ -1,6 +1,7 @@
 ---
 name: apple-photos-ingestion
 description: "Apple Photos library ingestion pipeline. Use when processing exports from the macOS Photos library (via osxphotos), routing document scans to paperless-ngx via OCR, extracting license plate / vehicle metadata via paddleocr + dots-ocr, or computing cross-frame vehicle velocity estimates. Trigger phrases include 'apple photos', 'photoslibrary', 'osxphotos', 'license plate', 'vehicle OCR', 'document scan', 'paperless-ngx ingest', 'cross-frame velocity', 'plate text recognition'."
+---
 
 ## What's new in 2026-08/09
 
@@ -16,8 +17,6 @@ updates:
   dispatch matrix)
 
 See the linked spec changes for full details.
-
----
 
 # Apple Photos Ingestion Pipeline
 

@@ -1,6 +1,7 @@
 ---
 name: mlflow
 description: Expert assistance for ML lifecycle management with MLflow. Use when users need experiment tracking, model registry, LLM tracing, GenAI evaluation, prompt management, or model deployment.
+---
 
 ## What's new in 2026-08/09
 
@@ -16,8 +17,6 @@ updates:
   dispatch matrix)
 
 See the linked spec changes for full details.
-
----
 
 # MLflow - ML Lifecycle Platform
 

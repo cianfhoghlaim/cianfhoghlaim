@@ -147,5 +147,5 @@ execution = { type = "RunShellCommand", params = { server_id = "bunchloch", comm
 description = "Run the 7 stack-doctor gates against all 86+7 = 93 stacks"
 
 [[procedure.config.stages.executions]]
-execution = { type = "RunShellCommand", params = { server_id = "bunchloch", command = "ls -la bonneagar/stacks/wave2/ | head -10 && echo '---' && for s in bonneagar/stacks/wave2/*/; do printf '%-12s ' \"\$(basename \"\$s\")\"; for f in compose.yaml sidecar.yaml secrets.env pangolin.yaml blueprint.yaml .env.example; do test -f \"\$s\$f\" && printf '.' || printf 'X'; done; echo; done" } }
+execution = { type = "RunShellCommand", params = { server_id = "bunchloch", command = "ls -la bonneagar/stacks/wave2/ | head -10 && echo '---' && for s in bonneagar/stacks/wave2/*/; do printf '%-12s ' \"$(basename \"$s\")\"; for f in compose.yaml sidecar.yaml secrets.env pangolin.yaml blueprint.yaml .env.example; do test -f \"$s$f\" && printf '.' || printf 'X'; done; echo; done" } }
 description = "Verify all 7 wave2 stacks have the 6 GOLD_STANDARD files"

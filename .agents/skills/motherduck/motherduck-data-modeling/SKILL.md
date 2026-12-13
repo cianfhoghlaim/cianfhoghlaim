@@ -1,6 +1,6 @@
 ---
 name: motherduck-data-modeling
-description: Design and load data into MotherDuck. Use when creating tables, choosing column types, defining relationships, restructuring for analytics, or loading data from local files / object storage / HTTPS / dataframes / external databases. Covers the cianfhoghlaim-preferred CTAS + INSERT...SELECT patterns, bulk-loading from Parquet/CSV/JSON, secrets handling for cloud object storage, the Postgres-endpoint vs DuckDB-client tradeoff, and dbt/SQLMesh modeling on top. Triggers: 'CREATE TABLE', 'CTAS', 'INSERT...SELECT', 'load Parquet', 'load CSV', 'schema design', 'dbt project', 'SQLMesh model', 'data modeling'.
+description: "Design and load data into MotherDuck. Use when creating tables, choosing column types, defining relationships, restructuring for analytics, or loading data from local files / object storage / HTTPS / dataframes / external databases. Covers the cianfhoghlaim-preferred CTAS + INSERT...SELECT patterns, bulk-loading from Parquet/CSV/JSON, secrets handling for cloud object storage, the Postgres-endpoint vs DuckDB-client tradeoff, and dbt/SQLMesh modeling on top. Triggers: 'CREATE TABLE', 'CTAS', 'INSERT...SELECT', 'load Parquet', 'load CSV', 'schema design', 'dbt project', 'SQLMesh model', 'data modeling'."
 ---
 
 # MotherDuck — Data Modeling & Ingestion

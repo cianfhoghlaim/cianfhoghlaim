@@ -1,6 +1,6 @@
 ---
 name: motherduck-connections
-description: Wire applications to MotherDuck. Use when connecting from a Python service, a Node app, a BI tool, a notebook, or a different data warehouse via the Postgres endpoint, the native DuckDB API, pg_duckdb, JDBC, the MotherDuck REST API (control plane), or the mcp-server-motherduck. Covers connection strings, authentication, SSL, environment variable configuration, service-account provisioning, access-token lifecycle, read-only patterns, RBAC, security boundaries, residency, isolation, and self-serve analytics rollout. Triggers: 'connect to MotherDuck', 'Postgres endpoint', 'pg_duckdb', 'JDBC', 'REST API', 'MCP server', 'service account', 'token rotation', 'RBAC', 'read-only token', 'self-serve analytics'.
+description: "Wire applications to MotherDuck. Use when connecting from a Python service, a Node app, a BI tool, a notebook, or a different data warehouse via the Postgres endpoint, the native DuckDB API, pg_duckdb, JDBC, the MotherDuck REST API (control plane), or the mcp-server-motherduck. Covers connection strings, authentication, SSL, environment variable configuration, service-account provisioning, access-token lifecycle, read-only patterns, RBAC, security boundaries, residency, isolation, and self-serve analytics rollout. Triggers: 'connect to MotherDuck', 'Postgres endpoint', 'pg_duckdb', 'JDBC', 'REST API', 'MCP server', 'service account', 'token rotation', 'RBAC', 'read-only token', 'self-serve analytics'."
 ---
 
 # MotherDuck — Connections, Auth & Governance

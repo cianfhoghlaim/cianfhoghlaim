@@ -1,6 +1,6 @@
 ---
 name: motherduck-analytics
-description: Run analytics on MotherDuck data. Use when writing DuckDB SQL queries, building Dives (live React + SQL dashboards), composing a dashboard with KPIs + trends + breakdowns, exploring databases / tables / columns, sharing databases zero-copy with team members or organisations, or running query optimisation. Covers the full DuckDB SQL dialect reference (window functions, QUALIFY, macros, CTEs, extensions, hints for performance), the Dive authoring model, the explore API, and the data-share semantics. Triggers: 'SELECT', 'CTE', 'window function', 'QUALIFY', 'CREATE DIVE', 'Dive authoring', 'KPI', 'breakdown', 'data share', 'zero-copy share', 'explore tables'.
+description: "Run analytics on MotherDuck data. Use when writing DuckDB SQL queries, building Dives (live React + SQL dashboards), composing a dashboard with KPIs + trends + breakdowns, exploring databases / tables / columns, sharing databases zero-copy with team members or organisations, or running query optimisation. Covers the full DuckDB SQL dialect reference (window functions, QUALIFY, macros, CTEs, extensions, hints for performance), the Dive authoring model, the explore API, and the data-share semantics. Triggers: 'SELECT', 'CTE', 'window function', 'QUALIFY', 'CREATE DIVE', 'Dive authoring', 'KPI', 'breakdown', 'data share', 'zero-copy share', 'explore tables'."
 ---
 
 # MotherDuck — Analytics, Dives & Sharing

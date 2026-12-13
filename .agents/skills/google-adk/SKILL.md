@@ -1,6 +1,6 @@
 ---
 name: google-adk
-description: Expert assistance for building AI agents with Google's Agent Development Kit. Use when users need multi-agent coordination via the Multi-Agent Workflow Engine + NodeRunner, Native Inter-Agent Routing (v2.1+), the A2A Protocol for cross-agent communication, neuro-symbolic OWL truth-anchoring, or production deployment to Agent Engine. cianfhoghlaim-specific: agent chain is OCR → BAML → embedding → Graphiti → RAGAS.
+description: "Expert assistance for building AI agents with Google's Agent Development Kit. Use when users need multi-agent coordination via the Multi-Agent Workflow Engine + NodeRunner, Native Inter-Agent Routing (v2.1+), the A2A Protocol for cross-agent communication, neuro-symbolic OWL truth-anchoring, or production deployment to Agent Engine. cianfhoghlaim-specific: agent chain is OCR → BAML → embedding → Graphiti → RAGAS."
 ---
 
 # Google ADK - Agent Development Kit

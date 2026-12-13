@@ -1,6 +1,6 @@
 ---
 name: schema-codegen
-description: The schema-driven codegen pipeline that takes BAML .baml files as the source of truth and emits Convex schemas + CopilotKit actions + AG-UI event types + per-subject TanStack Start routes for all 60 subjects × 4 stages. Use when adding a new BAML function, wiring a new schema, generating CopilotKit actions for a subject, or building the per-subject web surface. Triggers: 'BAML', 'Zod schema', 'Convex schema', 'CopilotKit actions', 'AG-UI types', 'per-subject routes', 'codegen', 'schema-driven codegen', '60 subjects', 'schema:generate'.
+description: "The schema-driven codegen pipeline that takes BAML .baml files as the source of truth and emits Convex schemas + CopilotKit actions + AG-UI event types + per-subject TanStack Start routes for all 60 subjects × 4 stages. Use when adding a new BAML function, wiring a new schema, generating CopilotKit actions for a subject, or building the per-subject web surface. Triggers: 'BAML', 'Zod schema', 'Convex schema', 'CopilotKit actions', 'AG-UI types', 'per-subject routes', 'codegen', 'schema-driven codegen', '60 subjects', 'schema:generate'."
 ---
 
 # Schema-Driven Codegen Pipeline

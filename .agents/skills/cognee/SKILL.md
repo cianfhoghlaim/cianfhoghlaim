@@ -1,6 +1,7 @@
 ---
 name: cognee
 description: Expert assistance for AI memory systems with Cognee. Use when users need knowledge graphs, semantic search, RAG applications, persistent agent memory, or transforming documents into queryable knowledge.
+---
 
 ## What's new in 2026-08/09
 
@@ -16,8 +17,6 @@ updates:
   dispatch matrix)
 
 See the linked spec changes for full details.
-
----
 
 # Cognee - AI Memory Platform
 

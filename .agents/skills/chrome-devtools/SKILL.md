@@ -1,6 +1,6 @@
 ---
 name: chrome-devtools
-description: Use the chrome MCP server (chrome-devtools-mcp) to verify deployed sites, take screenshots, capture accessibility snapshots, run Lighthouse audits, and profile Core Web Vitals. The 28+ chrome_* tools cover navigation, screenshot, a11y tree snapshots, JS evaluation, network request inspection, console message inspection, performance tracing, heapsnapshots, and viewport emulation. Load this skill when an agent needs to "check if the site is deployed", "screenshot the hero section", "find the broken link", "audit LCP/INP/CLS", or "open Chrome on a URL". Triggers: 'screenshot', 'verify deployment', 'lighthouse', 'performance trace', 'a11y snapshot', 'console error', 'core web vitals', 'CWV', 'heap snapshot'.
+description: "Use the chrome MCP server (chrome-devtools-mcp) to verify deployed sites, take screenshots, capture accessibility snapshots, run Lighthouse audits, and profile Core Web Vitals. The 28+ chrome_* tools cover navigation, screenshot, a11y tree snapshots, JS evaluation, network request inspection, console message inspection, performance tracing, heapsnapshots, and viewport emulation. Load this skill when an agent needs to \"check if the site is deployed\", \"screenshot the hero section\", \"find the broken link\", \"audit LCP/INP/CLS\", or \"open Chrome on a URL\". Triggers: 'screenshot', 'verify deployment', 'lighthouse', 'performance trace', 'a11y snapshot', 'console error', 'core web vitals', 'CWV', 'heap snapshot'."
 ---
 
 # chrome-devtools MCP
