@@ -139,22 +139,22 @@ services:
       - ./config/traefik/logs:/var/log/traefik
 
   # ---------------------------------------------------------------------------
-  # POCKET ID — Passkey-based OIDC provider (kept from previous stack)
+  # POCKET ID — Passkey-based OIDC provider (v3.0.0, distroless 65532:65532)
   # ---------------------------------------------------------------------------
+  # v3 requires /app/data + /app/cache owned by 65532:65532 (non-root distroless).
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2.19.1
+    image: ghcr.io/pocket-id/pocket-id:v3.0.0
     container_name: pocket-id
     restart: unless-stopped
     environment:
       ENCRYPTION_KEY: ${POCKETID_ENCRYPTION_KEY:-364c2b9c66851000c4062e7c8f40e21d7d456483744dc1ad7ee54a31b87efc74}
       APP_URL: https://auth.cianfhoghlaim.ie
       TRUST_PROXY: "true"
-      PUID: "1000"
-      PGID: "1000"
     volumes:
       - pocket-id-data:/app/data
+      - pocket-id-cache:/app/cache
     healthcheck:
-      # pocket-id v2 images no longer ship curl - use the binary healthcheck
+      # pocket-id v2/v3 distroless images ship no curl - use the binary healthcheck
       test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 30s
       timeout: 5s
@@ -247,6 +247,7 @@ services:
 volumes:
   postgres-data:
   pocket-id-data:
+  pocket-id-cache:
   tinyauth-data:
   stack-secrets:
     driver: local

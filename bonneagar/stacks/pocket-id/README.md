@@ -12,7 +12,8 @@ Pocket ID is the authentication backbone of the entire infrastructure. Every use
 
 - **Passkey-only auth** — No passwords; WebAuthn/FIDO2 biometrics or hardware keys
 - **OIDC compliance** — Standard OpenID Connect; works with any OIDC-compatible service
-- **Lightweight** — Single Go binary with SQLite backend; ~50 MB memory at idle
+- **v3.0.0 highlights** — Redesigned UI, stateful device sessions (**Activity → Devices**), scoped & rotatable API keys, built-in **MCP server**, official Terraform provider, and feature toggles under **Administration → Configuration → Features**
+- **Lightweight** — Single Go binary with SQLite backend (non-root distroless `65532:65532`); ~50 MB memory at idle
 - **Self-hosted** — Zero dependency on Google, Microsoft, or any external identity provider
 
 ## Deployment
@@ -20,13 +21,19 @@ Pocket ID is the authentication backbone of the entire infrastructure. Every use
 ### Docker Compose (Local)
 
 ```bash
-cd infrastructure/stacks/pocket-id
+cd bonneagar/stacks/pocket-id
 docker compose up -d
 ```
 
-### Production (via Komodo)
+### Production (arm1-oci Control Plane)
 
-Deployed via Komodo on arm1-oci. Pocket ID must be running before any service that depends on OIDC authentication — it is the second service brought up after Pangolin.
+Runs alongside Pangolin EE (`bonneagar/stacks/pangolin/compose.yaml` → `/opt/pangolin/compose.yaml`) on `arm1-oci`.
+
+> **v3.0.0 Upgrade Notes:**
+> - Runs as non-root `65532:65532` — `/app/data` and `/app/cache` must be `chown -R 65532:65532`.
+> - Requires dedicated `pocket-id-cache:/app/cache` volume.
+> - Pin image tag to `v3.0.0` (never `:latest`); v2 → v3 SQLite migrations are one-way.
+> - Enable **API Keys** (and optionally **MCP Server**) under **Administration → Configuration → Features** before minting `POCKETID_API_KEY` for `bun run iac:wire-pocketid-as-oidc`.
 
 ## Environment Variables
 
@@ -46,7 +53,7 @@ Deployed via Komodo on arm1-oci. Pocket ID must be running before any service th
 
 - **Repository**: <https://github.com/pocket-id/pocket-id>
 - **Documentation**: <https://pocket-id.org>
-- **Latest**: Active development (2025) — OIDC compliance improvements, Svelte 5 UI rewrite, multi-tenancy support
+- **Latest**: `v3.0.0` (2026-12-10) — v3 UI redesign, stateful sessions, scoped API keys, built-in MCP server, Terraform provider
 
 ## Screenshot
 

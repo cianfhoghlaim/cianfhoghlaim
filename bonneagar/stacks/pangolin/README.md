@@ -47,6 +47,27 @@ Deployed via Komodo on arm1-oci as the primary control-plane service. This stack
 | `POCKET_ID_OIDC_CLIENT_ID` | Yes | OIDC client ID for Pocket ID | — |
 | `POCKET_ID_OIDC_CLIENT_SECRET` | Yes | OIDC client secret | — |
 
+### Operations, Recovery & Automation (Pangolin 1.28.3 + Pocket ID v3.0.0)
+
+```bash
+# 1. Refresh Pangolin API key, MacBook Newt credentials & Pocket ID API key interactively
+bonneagar/scripts/refresh-pangolin-env.sh
+
+# 2. Wire Pocket ID OIDC into Pangolin 1.28.3 via Integrations API (idempotent)
+(cd bonneagar && bun run iac:wire-pocketid-as-oidc --domain=cianfhoghlaim.ie)
+
+# 3. Start MacBook Newt (fosrl/newt:1.22.2) & publish Mylar3 / Codex / Komga
+mise run devops:newt:up
+mise run devops:comics:publish
+
+# 4. Run 9-point health & OIDC/EE-license diagnostics
+bonneagar/pangolin/pangolin-doctor.sh
+
+# Break-glass admin recovery on arm1-oci (official pangctl CLI)
+ssh -t oci.arm1 'sudo docker exec -it pangolin pangctl set-admin-credentials --email "cian.deacy@icloud.com" --password "<new-pw>"'
+ssh oci.arm1 'sudo docker exec pangolin pangctl clear-license-keys'
+```
+
 ## Access
 
 - **Admin Dashboard**: `https://pangolin.cianfhoghlaim.ie` (private, Admin role)
@@ -57,8 +78,8 @@ Deployed via Komodo on arm1-oci as the primary control-plane service. This stack
 ## Upstream
 
 - **Repository**: <https://github.com/fosrl/pangolin>
-- **Documentation**: <https://docs.pangolin.sh>
-- **Latest**: Active development (2025) — PostgreSQL backend support, Gerbil WireGuard controller rewrite, CrowdSec integration
+- **Documentation**: <https://docs.pangolin.net>
+- **Pinned Stack (2026-12-13)**: `fosrl/pangolin:ee-1.28.3`, `fosrl/gerbil:1.6.1`, `fosrl/newt:1.22.2`, `traefik:v3.7.16`, `ghcr.io/pocket-id/pocket-id:v3.0.0`, `ghcr.io/tinyauthapp/tinyauth:v5.2.0`
 
 ## Screenshot
 

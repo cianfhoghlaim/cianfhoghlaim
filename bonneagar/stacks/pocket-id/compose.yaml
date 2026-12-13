@@ -9,18 +9,17 @@ services:
   # Locket sidecar addition tracked in sidecar.yaml for future migration.
   # ---------------------------------------------------------------------------
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2.19.1
+    image: ghcr.io/pocket-id/pocket-id:v3.0.0
     container_name: pocket-id
     restart: unless-stopped
     environment:
       APP_URL: https://auth.cianfhoghlaim.ie
       TRUST_PROXY: "true"
-      PUID: "1000"
-      PGID: "1000"
-      PORT: "8080"
+      PORT: "1411"
       ENCRYPTION_KEY: ${POCKETID_ENCRYPTION_KEY}
     volumes:
       - pocket-id-data:/app/data
+      - pocket-id-cache:/app/cache
     healthcheck:
       test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 30s
@@ -35,6 +34,8 @@ services:
 volumes:
   pocket-id-data:
     name: pocket-id-data
+  pocket-id-cache:
+    name: pocket-id-cache
 
 networks:
   stack:
