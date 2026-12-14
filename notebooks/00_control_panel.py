@@ -525,6 +525,52 @@ def tab_codeolas(mo, pd):
 
 
 @app.cell
+def tab_interactive_workflows(mo, pd):
+    """Tab 7: Interactive Operator & Personal-Data Workflows (12 canonical workflows)."""
+    import json
+
+    from dlt_sources.infrastructure.interactive_workflows import (
+        check_workflow_readiness,
+        collect_interactive_workflows,
+    )
+
+    _wf_rows = collect_interactive_workflows(check_services=False)
+    _wf_df = pd.DataFrame(
+        [
+            {
+                "workflow_id": r["workflow_id"],
+                "privacy_tier": r["privacy_tier"],
+                "ready": "✅" if r["ready"] else "⚠️",
+                "files": r["total_landed_files"],
+                "duckdb_rows": r["duckdb_row_count"] if r["duckdb_row_count"] is not None else "-",
+                "adk_app": r["adk_app"] or "-",
+                "mise_tasks": ", ".join(json.loads(r["mise_tasks_json"])[:2]) or "-",
+            }
+            for r in _wf_rows
+        ]
+    )
+    _ai_status = check_workflow_readiness("ai_provider_migration", check_services=False)
+    mo.vstack(
+        [
+            mo.md(
+                "## 7. Interactive Operator & Personal-Data Workflows\n\n"
+                "Launch the interactive **Google ADK Operator Hub** with `mise run devops:adk:local` "
+                "(`http://127.0.0.1:8020` -> select `operator_hub`) or inspect in terminal via `mise run ops:workflows`."
+            ),
+            mo.ui.table(_wf_df, selection=None),
+            mo.md(
+                "### AI Provider Migration Readiness (`ai_provider_migration`)\n"
+                f"- **OPENAI_API_KEY present**: `{_ai_status['optional_env']['OPENAI_API_KEY']['present']}`\n"
+                f"- **ANTHROPIC_API_KEY present**: `{_ai_status['optional_env']['ANTHROPIC_API_KEY']['present']}`\n"
+                f"- **Landed files in `stedding/ai_provider_exports/`**: `{_ai_status['total_landed_files']}`\n"
+                f"- **Local DuckDB exists**: `{_ai_status['duckdb']['exists']}`"
+            ),
+        ]
+    )
+    return
+
+
+@app.cell
 def status_footer(deployment_choice_path, mo):
     mo.md(f"""
     ---

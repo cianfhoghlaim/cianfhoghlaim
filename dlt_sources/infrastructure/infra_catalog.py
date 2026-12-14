@@ -475,6 +475,9 @@ def collect_reconciliation_drift(
     return drift_rows
 
 
+from .interactive_workflows import collect_interactive_workflows
+
+
 def collect_document_workflows() -> list[dict[str, Any]]:
     """Return the canonical cross-domain document workflow registry."""
     now = datetime.now(timezone.utc).isoformat()
@@ -526,9 +529,18 @@ if dlt is not None:
         def infra_reconciliation_drift() -> Iterator[dict[str, Any]]:
             yield from drift
 
+        @dlt.resource(
+            name="infra_interactive_workflows",
+            write_disposition="replace",
+            primary_key="workflow_id",
+        )
+        def infra_interactive_workflows() -> Iterator[dict[str, Any]]:
+            yield from collect_interactive_workflows(check_services=False)
+
         yield infra_stacks
         yield infra_sources
         yield infra_document_workflows
+        yield infra_interactive_workflows
         yield infra_pangolin_sites
         yield infra_pangolin_resources
         yield infra_reconciliation_drift
@@ -571,6 +583,7 @@ def main(argv: list[str] | None = None) -> int:
         "stacks_by_status": by_status,
         "sources_total": len(sources),
         "document_workflows_total": len(workflows),
+        "interactive_workflows_total": len(collect_interactive_workflows(check_services=False)),
         "pangolin_sites_online": sum(1 for s in live_sites if s["online"]),
         "pangolin_resources_live": len(live_res),
         "reconciliation_drift_count": len(drift),
