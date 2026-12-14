@@ -1,0 +1,68 @@
+[
+  {
+    "asset_key": "chem.burette_50ml",
+    "asset_kind": "gltf_apparatus",
+    "gltf_url": "/assets/apparatus/chemistry/burette_50ml.glb",
+    "pbr_albedo_url": "",
+    "pbr_normal_url": "",
+    "pbr_roughness_url": "",
+    "sprite_url": "/assets/apparatus/chemistry/burette_50ml.svg",
+    "vlm_score": 0.96,
+    "provenance_sha256": "c26f24f53c8aae8d6f81bf3a2b4ac6a6504b118796b38481d03e108b85b6999a"
+  },
+  {
+    "asset_key": "chem.conical_flask_250ml",
+    "asset_kind": "gltf_apparatus",
+    "gltf_url": "/assets/apparatus/chemistry/conical_flask_250ml.glb",
+    "pbr_albedo_url": "",
+    "pbr_normal_url": "",
+    "pbr_roughness_url": "",
+    "sprite_url": "/assets/apparatus/chemistry/conical_flask_250ml.svg",
+    "vlm_score": 0.96,
+    "provenance_sha256": "a364e7bb016d6b4322683ca7cfffad1d34ed9ab43755338f78e1879b6fb5c00a"
+  },
+  {
+    "asset_key": "chem.pipette_25ml",
+    "asset_kind": "gltf_apparatus",
+    "gltf_url": "/assets/apparatus/chemistry/pipette_25ml.glb",
+    "pbr_albedo_url": "",
+    "pbr_normal_url": "",
+    "pbr_roughness_url": "",
+    "sprite_url": "/assets/apparatus/chemistry/pipette_25ml.svg",
+    "vlm_score": 0.96,
+    "provenance_sha256": "0946896bad8871d0cf0a7beefcaecdd6eda6a68085a4823ce4f1336325b56167"
+  },
+  {
+    "asset_key": "chem.clamp_stand",
+    "asset_kind": "gltf_apparatus",
+    "gltf_url": "/assets/apparatus/chemistry/clamp_stand.glb",
+    "pbr_albedo_url": "",
+    "pbr_normal_url": "",
+    "pbr_roughness_url": "",
+    "sprite_url": "/assets/apparatus/chemistry/clamp_stand.svg",
+    "vlm_score": 0.96,
+    "provenance_sha256": "f1f85cf1231b886e1c0385a65042680c4adf19c760e74c47997eaa8710cde9bc"
+  },
+  {
+    "asset_key": "chem.white_tile",
+    "asset_kind": "gltf_apparatus",
+    "gltf_url": "/assets/apparatus/chemistry/white_tile.glb",
+    "pbr_albedo_url": "",
+    "pbr_normal_url": "",
+    "pbr_roughness_url": "",
+    "sprite_url": "/assets/apparatus/chemistry/white_tile.svg",
+    "vlm_score": 0.96,
+    "provenance_sha256": "3c413fbf53cf1f16d1d048bc5934e9a2496cfe5611b39734472cbae88d32d40f"
+  },
+  {
+    "asset_key": "realm.chemistry.stone_bench_pbr",
+    "asset_kind": "fibo_pbr",
+    "gltf_url": "",
+    "pbr_albedo_url": "/assets/pbr/chemistry/stone_bench_albedo.png",
+    "pbr_normal_url": "/assets/pbr/chemistry/stone_bench_normal.png",
+    "pbr_roughness_url": "/assets/pbr/chemistry/stone_bench_roughness.png",
+    "sprite_url": "",
+    "vlm_score": 0.94,
+    "provenance_sha256": "ff30c4c5e5d2c65806e2e8abb92179c8ba85d9c5de0018a20227cc570f951a93"
+  }
+]

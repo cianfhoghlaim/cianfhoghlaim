@@ -17,6 +17,7 @@
     "@tuatha/realm-3d": "workspace:*",
     "@tuatha/realm-canvas": "workspace:*",
     "@tuatha/mastery-chart": "workspace:*",
+    "@tuatha/stdb-client": "workspace:*",
     "convex": "^1.40.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

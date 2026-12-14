@@ -1,0 +1,13 @@
+[package]
+name = "tuath-global"
+description = "Tuatha Global SpacetimeDB 2.10+ module (identity, cohorts, ANAM Spirit, G7 credentials, realm directory)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+spacetimedb = "2.10"

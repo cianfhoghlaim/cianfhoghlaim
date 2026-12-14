@@ -8,9 +8,10 @@
  * 4. 5-Rung Evidence Ladder, Unsloth (:8888 / :8890) Pipeline & Safeguarding Audit
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ALL_SUBJECT_SLUGS, type SubjectSlug } from "@tuatha/realm-canvas";
 import { resolveAnamFormationState, type AnamFormation } from "@tuatha/realm-3d";
+import { TuathaSpacetimeService, type ConnectionStatus } from "@tuatha/stdb-client";
 import {
   FORMATIVE_CHAMBERS,
   JURISDICTION_LANGUAGE_OPTIONS,
@@ -37,6 +38,8 @@ export function DevWorkbenchPage() {
   const [formationOverride, setFormationOverride] = useState<AnamFormation | undefined>(
     undefined,
   );
+  const stdbRef = useRef<TuathaSpacetimeService | null>(null);
+  const [stdbStatus, setStdbStatus] = useState<ConnectionStatus>("offline_fallback");
 
   const challenge = FORMATIVE_CHAMBERS[subject];
   const jurisdictionOpt =
@@ -59,9 +62,30 @@ export function DevWorkbenchPage() {
     [challenge.svgMarkup],
   );
 
+  const connectLiveSpacetime = () => {
+    const svc = stdbRef.current ?? new TuathaSpacetimeService();
+    stdbRef.current = svc;
+    svc.onStatusChange((s) => setStdbStatus(s));
+    svc.connect({
+      uri: "ws://127.0.0.1:3000",
+      globalDbName: "tuath-global",
+      realmDbName: `tuath-realm-${subject}`,
+    });
+  };
+
   const simulateAwardReducer = () => {
     const base = 100;
     const award = jurisdictionOpt.celticBonus ? Math.floor((base * 3) / 2) : base;
+    if (stdbRef.current && stdbStatus === "connected") {
+      stdbRef.current.awardAnamSpirit(
+        "student-workbench",
+        BigInt(base),
+        jurisdictionOpt.languageCode,
+        challenge.evidence.sha256,
+        subject,
+        challenge.loCode,
+      );
+    }
     setAnamBalance((b) => b + award);
     setStreak((s) => (jurisdictionOpt.celticBonus ? s + 1 : 0));
   };
@@ -95,6 +119,15 @@ export function DevWorkbenchPage() {
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            data-testid="workbench-connect-stdb"
+            onClick={connectLiveSpacetime}
+            className="rounded border border-indigo-500/50 bg-indigo-500/20 px-3 py-1.5 font-mono text-indigo-200"
+          >
+            SpacetimeDB 2.x: {stdbStatus}
+          </button>
 
           <button
             type="button"

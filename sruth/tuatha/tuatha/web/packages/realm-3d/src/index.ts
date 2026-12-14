@@ -467,4 +467,5 @@ export function mountSyllabusDiagramPedestal(
   return scene.mountSyllabusDiagramPedestal(diagramUrl, caption);
 }
 
+export * from "./apparatus_manager";
 export default TuathaBabylonScene;

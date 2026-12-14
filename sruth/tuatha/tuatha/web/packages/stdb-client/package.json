@@ -1,0 +1,17 @@
+{
+  "name": "@tuatha/stdb-client",
+  "version": "0.2.0",
+  "description": "Dual-connection SpacetimeDB 2.x client, sliding-window chunk subscriptions, and asset-key registry for TUATHA (modeled on BitCraftPublic SpacetimeService + SubscriptionQueries)",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tuatha/stdb-bindings-global": "workspace:*",
+    "@tuatha/stdb-bindings-realm": "workspace:*",
+    "spacetimedb": "^2.10.0"
+  },
+  "license": "BUSL-1.1"
+}
