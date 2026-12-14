@@ -355,11 +355,28 @@ class CelticModelLifecycleComponent(Component, Resolvable):
                 )
             try:
                 import asyncio
+                import os
 
-                if asyncio.iscoroutinefunction(update):
-                    asyncio.run(update())
-                else:
-                    update()
+                raw_sel = spec.get("component_selector") or os.getenv("COCOINDEX_COMPONENT_SELECTOR")
+                update_kwargs: dict[str, Any] = {}
+                if raw_sel:
+                    import cocoindex as _coco
+
+                    items = raw_sel if isinstance(raw_sel, list) else [s.strip() for s in str(raw_sel).split(",") if s.strip()]
+                    if items:
+                        update_kwargs["component_selector"] = [
+                            _coco.StablePath(p) if isinstance(p, str) else p for p in items
+                        ]
+
+                async def _run_update() -> Any:
+                    handle = update(**update_kwargs)
+                    if hasattr(handle, "result"):
+                        return await handle.result()
+                    if asyncio.iscoroutine(handle):
+                        return await handle
+                    return handle
+
+                asyncio.run(_run_update())
             except Exception as exc:  # pragma: no cover
                 raise dg.Failure(
                     description=f"cocoindex_update_failed name={app_name} err={exc}"

@@ -1,0 +1,59 @@
+# Declarative Pangolin 1.28.3 Blueprint — Marimo OIDC Embed + mTLS Machine Client Roles (Wave 4 / Epic-14).
+# Validated by `bonneagar/pangolin/preflight-blueprint.py` and applied via `apply-blueprint.sh`.
+apiVersion: pangolin.fossorial.io/v1
+kind: ResourceBlueprint
+metadata:
+  name: marimo-oidc-and-mtls-machine-roles
+  environment: production
+  site: bunchloch
+
+pocket_id_oidc:
+  provider: https://auth.cianfhoghlaim.ie
+  machine_client_roles:
+    - name: agy-cli
+      scopes: [openid, profile, ai-gateway:invoke, codeolas:read]
+      daily_budget_usd: 25.0
+    - name: komodo-runner
+      scopes: [openid, stacks:deploy, lakehouse:sync]
+    - name: dagster-worker
+      scopes: [openid, lakehouse:write, cocoindex:update]
+
+resources:
+  - name: marimo-dashboards
+    domain: marimo.cianfhoghlaim.ie
+    target: http://127.0.0.1:2718
+    auth:
+      mode: pocket_id_oidc
+      allowed_roles: [Member, Admin]
+      tinyauth_headers: true
+    headers:
+      Content-Security-Policy: "frame-ancestors 'self' https://cianfhoghlaim.ie https://*.cianfhoghlaim.ie http://localhost:3087"
+    dashboards:
+      - 00_control_panel.py
+      - 01_crypteolas_defi_and_credentials.py
+      - tutorial/01_overview_and_architecture.py
+
+  - name: unsloth-gemma4-local
+    domain: gemma4.internal.cianfhoghlaim.ie
+    target: http://127.0.0.1:8888
+    visibility: private
+    mtls:
+      required: true
+      client_ca: infisical://dev-baile/bonneagar/mtls-internal-ca-pem
+      allowed_roles: [agy-cli, dagster-worker]
+
+  - name: lakehouse-lakekeeper
+    domain: iceberg.internal.cianfhoghlaim.ie
+    target: http://127.0.0.1:8181
+    visibility: private
+    mtls:
+      required: true
+      allowed_roles: [dagster-worker, komodo-runner]
+
+  - name: lakehouse-lance-namespace
+    domain: lance.internal.cianfhoghlaim.ie
+    target: http://127.0.0.1:8182
+    visibility: private
+    mtls:
+      required: true
+      allowed_roles: [dagster-worker, agy-cli]
