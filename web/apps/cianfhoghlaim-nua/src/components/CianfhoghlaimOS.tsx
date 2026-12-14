@@ -1,25 +1,34 @@
 /**
- * CianfhoghlaimOS — unified app shell for the consolidated cianfhoghlaim-nua web app.
- * Connects all 6 audience tabs (Student, Educator, Researcher, Author, MMO, Admin)
- * with TanStack Router navigation and the 8-subnation StageOverview bar.
+ * CianfhoghlaimOS — unified self-hosted workbench shell for `cianfhoghlaim-nua`.
+ * Connects Platform & Ops (Bonneagar, Media Studio, Lakehouse, Cianchosaint, Túatha)
+ * and Education surfaces (Student, Educator, Author) with live Infrastructure Pulse
+ * telemetry and the persistent Meta-Workbench CopilotKit + AG-UI Dock.
  */
 
 import {
   DEFAULT_BRITISH_ISLES_STAGES,
   StageOverview,
 } from "@cianfhoghlaim/a2ui";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import * as React from "react";
 
-import { useA2UICatalog } from "../copilot/CopilotKitProvider";
+import { CianfhoghlaimCopilotDock } from "../copilot/CianfhoghlaimCopilotDock";
+import {
+  useA2UICatalog,
+  useWorkbenchState,
+} from "../copilot/CopilotKitProvider";
+import { getApiBaseUrl } from "../copilot/agui-bridge";
 
 export type AudienceGroup =
+  | "admin"
+  | "media"
+  | "researcher"
+  | "cianchosaint"
+  | "mmo"
   | "student"
   | "educator"
-  | "researcher"
-  | "author"
-  | "mmo"
-  | "admin";
+  | "author";
 
 export interface CianfhoghlaimOSProps {
   children: React.ReactNode;
@@ -27,32 +36,54 @@ export interface CianfhoghlaimOSProps {
   onSelectRouteGroup?: (group: AudienceGroup) => void;
 }
 
-const AUDIENCE_TABS: ReadonlyArray<{
+const WORKBENCH_TABS: ReadonlyArray<{
   group: AudienceGroup;
   label: string;
   to: string;
+  section: "platform" | "education";
 }> = [
-  { group: "student", label: "Student", to: "/" },
-  { group: "educator", label: "Educator", to: "/educator" },
-  { group: "researcher", label: "Researcher", to: "/researcher" },
-  { group: "author", label: "Author", to: "/author" },
-  { group: "mmo", label: "MMO", to: "/mmo" },
-  { group: "admin", label: "Admin", to: "/admin" },
+  { group: "admin", label: "Ops & Bonneagar", to: "/admin", section: "platform" },
+  { group: "media", label: "Media & Tagging", to: "/media", section: "platform" },
+  { group: "researcher", label: "Lakehouse & Flows", to: "/researcher", section: "platform" },
+  { group: "cianchosaint", label: "Cianchosaint", to: "/cianchosaint", section: "platform" },
+  { group: "mmo", label: "Túatha", to: "/mmo", section: "platform" },
+  { group: "student", label: "Student", to: "/", section: "education" },
+  { group: "educator", label: "Educator", to: "/educator", section: "education" },
+  { group: "author", label: "Author", to: "/author", section: "education" },
 ];
 
 function inferAudienceFromPathname(pathname: string): AudienceGroup {
-  if (pathname.startsWith("/educator")) return "educator";
+  if (pathname.startsWith("/admin")) return "admin";
+  if (pathname.startsWith("/media")) return "media";
+  if (pathname.startsWith("/cianchosaint")) return "cianchosaint";
   if (
     pathname.startsWith("/researcher") ||
-    pathname.startsWith("/ciandlithe") ||
-    pathname.startsWith("/cianchosaint")
+    pathname.startsWith("/ciandlithe")
   ) {
     return "researcher";
   }
-  if (pathname.startsWith("/author")) return "author";
   if (pathname.startsWith("/mmo")) return "mmo";
-  if (pathname.startsWith("/admin")) return "admin";
+  if (pathname.startsWith("/educator")) return "educator";
+  if (pathname.startsWith("/author")) return "author";
   return "student";
+}
+
+interface PulseResponse {
+  total: number;
+  up_count: number;
+  services: Array<{ id: string; name: string; status: string }>;
+}
+
+async function fetchPulse(): Promise<PulseResponse | null> {
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/bonneagar/services`, {
+      credentials: "include",
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as PulseResponse;
+  } catch {
+    return null;
+  }
 }
 
 export function CianfhoghlaimOS({
@@ -64,71 +95,176 @@ export function CianfhoghlaimOS({
     select: (state) => state.location.pathname,
   });
   const catalog = useA2UICatalog();
+  const { updateState, toggleDock } = useWorkbenchState();
   const [selectedStage, setSelectedStage] = React.useState<string>("ie-lc");
   const resolvedActive =
     activeRouteGroup ?? inferAudienceFromPathname(pathname);
 
+  // Keep Meta-Workbench Copilot state synchronized with active route & zero-egress lock
+  React.useEffect(() => {
+    const isVaultRoute = pathname.startsWith("/cianchosaint");
+    updateState({
+      route: pathname,
+      activeDomain: resolvedActive,
+      ...(isVaultRoute
+        ? {
+            privacyTier: "vault_zero_egress",
+            activeAgent: "cianchosaint_analyst",
+          }
+        : {}),
+    });
+  }, [pathname, resolvedActive, updateState]);
+
+  const { data: pulse } = useQuery({
+    queryKey: ["bonneagar", "pulse"],
+    queryFn: fetchPulse,
+    staleTime: 30_000,
+  });
+
+  const showEducationStageBar =
+    resolvedActive === "student" ||
+    resolvedActive === "educator" ||
+    resolvedActive === "researcher";
+
+  const platformTabs = WORKBENCH_TABS.filter((t) => t.section === "platform");
+  const educationTabs = WORKBENCH_TABS.filter((t) => t.section === "education");
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="border-b border-slate-200 bg-white px-6 py-3 shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-baseline justify-between gap-4">
-          <h1 className="text-xl font-bold text-slate-900">
-            cianfhoghlaim-nua
-          </h1>
-          <span className="text-xs text-slate-500">
-            TanStack Start 1.0 · AG-UI 1.0 · {catalog.components.length} A2UI
-            surfaces
-          </span>
+      <header className="border-b border-slate-200 bg-slate-900 px-6 py-3 text-white shadow-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-lg font-bold tracking-tight text-white">
+              cianfhoghlaim-nua
+            </h1>
+            <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-200 ring-1 ring-indigo-400/30">
+              Self-Hosted Workbench
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            {pulse ? (
+              <Link
+                to="/admin"
+                className="flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] text-slate-200 hover:bg-slate-700"
+              >
+                <span
+                  className={
+                    "h-2 w-2 rounded-full " +
+                    (pulse.up_count > 0 ? "bg-emerald-400" : "bg-amber-400")
+                  }
+                />
+                <span>
+                  Bonneagar: {pulse.up_count}/{pulse.total} services up
+                </span>
+              </Link>
+            ) : null}
+            <span className="hidden text-slate-400 sm:inline">
+              AG-UI 1.0 · {catalog.components.length} A2UI surfaces
+            </span>
+            <button
+              type="button"
+              onClick={toggleDock}
+              className="rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-500"
+            >
+              Copilot Dock (⌘K)
+            </button>
+          </div>
         </div>
       </header>
 
       <nav
         className="border-b border-slate-200 bg-white px-6 py-2"
-        aria-label="Audience route groups"
+        aria-label="Workbench navigation"
       >
-        <ol className="mx-auto flex max-w-7xl flex-wrap gap-2">
-          {AUDIENCE_TABS.map((tab) => {
-            const isActive = tab.group === resolvedActive;
-            return (
-              <li key={tab.group}>
-                <Link
-                  to={tab.to}
-                  onClick={
-                    onSelectRouteGroup
-                      ? () => onSelectRouteGroup(tab.group)
-                      : undefined
-                  }
-                  aria-current={isActive ? "page" : undefined}
-                  className={
-                    "inline-block rounded-md border px-3 py-1.5 text-sm transition " +
-                    (isActive
-                      ? "border-indigo-500 bg-indigo-50 font-medium text-indigo-700"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50")
-                  }
-                >
-                  {tab.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+              Platform
+            </li>
+            {platformTabs.map((tab) => {
+              const isActive = tab.group === resolvedActive;
+              return (
+                <li key={tab.group}>
+                  <Link
+                    to={tab.to as never}
+                    onClick={
+                      onSelectRouteGroup
+                        ? () => onSelectRouteGroup(tab.group)
+                        : undefined
+                    }
+                    aria-current={isActive ? "page" : undefined}
+                    className={
+                      "inline-block rounded-md border px-3 py-1.5 text-xs font-medium transition " +
+                      (isActive
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-700"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50")
+                    }
+                  >
+                    {tab.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+              Education
+            </li>
+            {educationTabs.map((tab) => {
+              const isActive = tab.group === resolvedActive;
+              return (
+                <li key={tab.group}>
+                  <Link
+                    to={tab.to as never}
+                    onClick={
+                      onSelectRouteGroup
+                        ? () => onSelectRouteGroup(tab.group)
+                        : undefined
+                    }
+                    aria-current={isActive ? "page" : undefined}
+                    className={
+                      "inline-block rounded-md border px-2.5 py-1.5 text-xs transition " +
+                      (isActive
+                        ? "border-indigo-500 bg-indigo-50 font-medium text-indigo-700"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50")
+                    }
+                  >
+                    {tab.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </nav>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
-        <StageOverview
-          stages={DEFAULT_BRITISH_ISLES_STAGES}
-          selectedStage={selectedStage}
-          onSelectStage={setSelectedStage}
-        />
-        <div className="mt-6">{children}</div>
+        {showEducationStageBar ? (
+          <div className="mb-6">
+            <StageOverview
+              stages={DEFAULT_BRITISH_ISLES_STAGES}
+              selectedStage={selectedStage}
+              onSelectStage={setSelectedStage}
+            />
+          </div>
+        ) : null}
+        {children}
       </main>
 
       <footer className="border-t border-slate-200 bg-white px-6 py-3 text-xs text-slate-500">
-        <div className="mx-auto max-w-7xl">
-          Cianfhoghlaim v6 · A2UI catalog v{catalog.version} mounted via{" "}
-          <code>A2UICatalogContext</code> · 8 British Isles jurisdictions
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+          <span>
+            Cianfhoghlaim v6 · Self-Hosted Workbench · A2UI v{catalog.version}
+          </span>
+          <span>
+            Bonneagar · Meaisínfhoghlaim · DuckLake · Cianchosaint (Zero-Egress) · Túatha
+          </span>
         </div>
       </footer>
+
+      <CianfhoghlaimCopilotDock />
     </div>
   );
 }

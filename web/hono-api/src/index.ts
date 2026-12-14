@@ -11,12 +11,15 @@ import { requireAuth, requireOrg } from "./middleware";
 import aguiApp from "./routes/agui";
 import biepV2Router from "./routes/biep-v2";
 import biepV3Router from "./routes/biep-v3";
+import bonneagarRouter from "./routes/bonneagar";
 import copilotkitRouter from "./routes/copilotkit";
 import lineageBySubject from "./routes/lineage/[subject]";
+import mediaRouter from "./routes/media";
 import niRoiSecondaryRouter from "./routes/ni-roi-secondary";
 import orpcRouter from "./routes/orpc";
 import pdfWildcard from "./routes/pdf/[...r2-key]";
 import plannerRouter from "./routes/planner";
+import sruthRouter from "./routes/sruth";
 
 export const app = new Hono();
 
@@ -149,6 +152,15 @@ app.route("/", orpcRouter);
 
 // Deployment control panel (`/api/control-panel/*`)
 app.route("/", controlPanelApp);
+
+// Bonneagar Ops Hub, Self-Hosted Dashboards & 4-Plane Reconciler (`/api/bonneagar/*`)
+app.route("/api/bonneagar", bonneagarRouter);
+
+// Meaisínfhoghlaim Media, Image Tagging & Document Workbench (`/api/media/*`)
+app.route("/api/media", mediaRouter);
+
+// Sruth Workbenches: Cianchosaint (Zero-Egress) & Túatha (`/api/sruth/*`)
+app.route("/api/sruth", sruthRouter);
 
 // BIEP v1 lineage + PDF signed URLs + BIEP v2 + BIEP v3 + NI/ROI secondary curriculum routers
 app.route("/", lineageBySubject);

@@ -1,14 +1,13 @@
 /**
- * CopilotKitProvider — unified CopilotKit + A2UI catalog context provider
- * for the consolidated cianfhoghlaim-nua app.
- *
- * Provides the A2UI catalog metadata via `A2UICatalogContext` rather than
- * rendering a raw plain JS object as a React child.
+ * CopilotKitProvider — unified CopilotKit v2 + A2UI catalog + Meta-Workbench
+ * state provider for the consolidated cianfhoghlaim-nua app.
  */
 
 import { createCatalog, type A2UICatalog } from "@cianfhoghlaim/a2ui";
 import { CopilotKit } from "@copilotkit/react-core";
 import * as React from "react";
+
+import type { PrivacyTier } from "./agui-bridge";
 
 const DEFAULT_CATALOG: A2UICatalog = createCatalog();
 
@@ -17,6 +16,48 @@ export const A2UICatalogContext =
 
 export function useA2UICatalog(): A2UICatalog {
   return React.useContext(A2UICatalogContext);
+}
+
+export interface WorkbenchState {
+  activeDomain: string;
+  route: string;
+  privacyTier: PrivacyTier;
+  selectedStack?: string;
+  mediaSource?: string;
+  selectedAssetIds: string[];
+  activeAgent: string;
+  dockOpen: boolean;
+  extraContext: Record<string, unknown>;
+}
+
+export interface WorkbenchContextValue {
+  state: WorkbenchState;
+  updateState: (patch: Partial<WorkbenchState>) => void;
+  setDockOpen: (open: boolean) => void;
+  toggleDock: () => void;
+}
+
+const DEFAULT_WORKBENCH_STATE: WorkbenchState = {
+  activeDomain: "ops",
+  route: "/",
+  privacyTier: "public",
+  selectedAssetIds: [],
+  activeAgent: "meta_workbench",
+  dockOpen: false,
+  extraContext: {},
+};
+
+export const WorkbenchStateContext = React.createContext<WorkbenchContextValue>(
+  {
+    state: DEFAULT_WORKBENCH_STATE,
+    updateState: () => {},
+    setDockOpen: () => {},
+    toggleDock: () => {},
+  },
+);
+
+export function useWorkbenchState(): WorkbenchContextValue {
+  return React.useContext(WorkbenchStateContext);
 }
 
 export interface CopilotKitProviderProps {
@@ -29,7 +70,7 @@ export interface CopilotKitProviderProps {
 export function CopilotKitProvider({
   children,
   runtimeUrl = "/api/copilotkit",
-  agent,
+  agent = "meta_workbench",
   catalog,
 }: CopilotKitProviderProps): React.ReactElement {
   const resolvedCatalog = React.useMemo(
@@ -37,10 +78,39 @@ export function CopilotKitProvider({
     [catalog],
   );
 
+  const [state, setState] = React.useState<WorkbenchState>(
+    DEFAULT_WORKBENCH_STATE,
+  );
+
+  const updateState = React.useCallback((patch: Partial<WorkbenchState>) => {
+    setState((prev) => ({
+      ...prev,
+      ...patch,
+      extraContext: patch.extraContext
+        ? { ...prev.extraContext, ...patch.extraContext }
+        : prev.extraContext,
+    }));
+  }, []);
+
+  const setDockOpen = React.useCallback((open: boolean) => {
+    setState((prev) => ({ ...prev, dockOpen: open }));
+  }, []);
+
+  const toggleDock = React.useCallback(() => {
+    setState((prev) => ({ ...prev, dockOpen: !prev.dockOpen }));
+  }, []);
+
+  const workbenchValue = React.useMemo<WorkbenchContextValue>(
+    () => ({ state, updateState, setDockOpen, toggleDock }),
+    [state, updateState, setDockOpen, toggleDock],
+  );
+
   return (
-    <CopilotKit runtimeUrl={runtimeUrl} {...(agent ? { agent } : {})}>
+    <CopilotKit runtimeUrl={runtimeUrl} agent={agent}>
       <A2UICatalogContext.Provider value={resolvedCatalog}>
-        {children}
+        <WorkbenchStateContext.Provider value={workbenchValue}>
+          {children}
+        </WorkbenchStateContext.Provider>
       </A2UICatalogContext.Provider>
     </CopilotKit>
   );

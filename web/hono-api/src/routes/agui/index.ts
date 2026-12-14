@@ -18,15 +18,27 @@ import {
   EventType,
   PROTOCOL_VERSION,
   type BaseEvent,
+  type CustomEvent,
   type RunErrorEvent,
   type RunFinishedEvent,
   type RunStartedEvent,
+  type StateSnapshotEvent,
   type TextMessageContentEvent,
   type TextMessageEndEvent,
   type TextMessageStartEvent,
+  type ToolCallArgsEvent,
+  type ToolCallEndEvent,
+  type ToolCallResultEvent,
+  type ToolCallStartEvent,
 } from "@ag-ui/core";
 import { EventEncoder } from "@ag-ui/encoder";
 import { Hono } from "hono";
+
+export type PrivacyTier = "public" | "vault_zero_egress";
+
+const LOCAL_GEMMA4_URL: string =
+  (typeof process !== "undefined" && process.env?.LOCAL_GEMMA4_URL) ||
+  "http://127.0.0.1:8888/v1";
 
 const CONVEX_URL: string =
   (typeof process !== "undefined" && process.env?.CONVEX_URL) || "";
@@ -149,9 +161,117 @@ function chunkTextIntoDeltas(text: string): string[] {
 async function generateModelResponse(
   prompt: string,
   agentId: string,
-): Promise<{ text: string; provider: string }> {
+  options?: {
+    privacyTier?: PrivacyTier;
+    context?: Record<string, unknown>;
+  },
+): Promise<{
+  text: string;
+  provider: string;
+  suggestedToolCall?: {
+    name: string;
+    args: Record<string, unknown>;
+    result: Record<string, unknown>;
+  };
+}> {
   const isTestEnv =
     process.env.NODE_ENV === "test" || process.env.BUN_ENV === "test";
+  const privacyTier: PrivacyTier = options?.privacyTier ?? "public";
+  const contextSummary = options?.context
+    ? `\nWorkspace context: ${JSON.stringify(options.context).slice(0, 1200)}`
+    : "";
+
+  // Detect meta-workbench intents for structured AG-UI tool calls
+  const lower = prompt.toLowerCase();
+  let suggestedToolCall:
+    | { name: string; args: Record<string, unknown>; result: Record<string, unknown> }
+    | undefined;
+
+  if (lower.includes("reconcile") || lower.includes("drift")) {
+    suggestedToolCall = {
+      name: "run_bonneagar_drift_check",
+      args: { dry_run: true },
+      result: {
+        action: "run_bonneagar_drift_check",
+        endpoint: "/api/bonneagar/reconcile",
+        dry_run: true,
+      },
+    };
+  } else if (lower.includes("tag") && (lower.includes("image") || lower.includes("photo"))) {
+    suggestedToolCall = {
+      name: "propose_media_tags",
+      args: {
+        source: options?.context?.mediaSource ?? "all",
+        privacy_tier: privacyTier,
+      },
+      result: {
+        action: "propose_media_tags",
+        endpoint: "/api/media/auto-tag",
+        requires_hitl_approval: true,
+      },
+    };
+  } else if (lower.includes("komodo") || lower.includes("glance") || lower.includes("dashboard")) {
+    suggestedToolCall = {
+      name: "navigate_workbench",
+      args: { route: "/admin" },
+      result: {
+        action: "navigate_workbench",
+        route: "/admin",
+        dashboards: ["komodo", "glance", "dagster", "paseo", "adk-web", "marimo"],
+      },
+    };
+  }
+
+  // HARD ZERO-EGRESS BOUNDARY:
+  // Any vault_zero_egress request (stedding/chosaint_vault, dlithe_vault, identity)
+  // MUST NEVER hit cloud LLM APIs (LiteLLM cloud, Gemini API, external agents).
+  if (privacyTier === "vault_zero_egress") {
+    if (!isTestEnv) {
+      try {
+        const gemmaModel =
+          process.env.GEMMA_MODEL ?? "unsloth/gemma-4-26B-A4B-it-GGUF";
+        const res = await fetch(
+          `${LOCAL_GEMMA4_URL.replace(/\/$/, "")}/chat/completions`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: gemmaModel,
+              messages: [
+                {
+                  role: "system",
+                  content: `You are ${agentId} running in ZERO-EGRESS AIR-GAPPED mode on local Gemma 4. Never suggest sending vault data to cloud APIs.${contextSummary}`,
+                },
+                { role: "user", content: prompt },
+              ],
+              temperature: 0.2,
+            }),
+            signal: AbortSignal.timeout(8000),
+          },
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            choices?: Array<{ message?: { content?: string } }>;
+          };
+          const content = data.choices?.[0]?.message?.content;
+          if (content) {
+            return {
+              text: content,
+              provider: `zero-egress-local-gemma:${gemmaModel}`,
+              suggestedToolCall,
+            };
+          }
+        }
+      } catch {
+        // Fall through to deterministic zero-egress fallback (NEVER cloud)
+      }
+    }
+    return {
+      text: `[${agentId} · ZERO-EGRESS LOCAL] Processed locally without cloud egress for "${prompt}". Start Unsloth Studio Gemma 4 on ${LOCAL_GEMMA4_URL} for full local inference.`,
+      provider: "zero-egress-local-fallback",
+      suggestedToolCall,
+    };
+  }
 
   if (!isTestEnv) {
     // Primary: bridge to Domain 6 Python FastAPI AG-UI (`AGENT_REGISTRY` + LanceDB/DuckLake)
@@ -163,7 +283,7 @@ async function generateModelResponse(
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             agentId,
-            messages: [{ role: "user", content: prompt }],
+            messages: [{ role: "user", content: `${prompt}${contextSummary}` }],
           }),
           signal: AbortSignal.timeout(4000),
         },
@@ -189,6 +309,7 @@ async function generateModelResponse(
           return {
             text: deltas.join(""),
             provider: `python-agui:${agentId}`,
+            suggestedToolCall,
           };
         }
       }
@@ -216,7 +337,7 @@ async function generateModelResponse(
               messages: [
                 {
                   role: "system",
-                  content: `You are ${agentId}, a British Isles bilingual curriculum assistant on Cianfhoghlaim.`,
+                  content: `You are ${agentId}, a Cianfhoghlaim meta-workbench assistant spanning Bonneagar ops, Meaisínfhoghlaim file/image tagging, DuckLake pipelines, Cianchosaint, Túatha, and British Isles education.${contextSummary}`,
                 },
                 { role: "user", content: prompt },
               ],
@@ -231,7 +352,7 @@ async function generateModelResponse(
           };
           const content = data.choices?.[0]?.message?.content;
           if (content) {
-            return { text: content, provider: `litellm:${model}` };
+            return { text: content, provider: `litellm:${model}`, suggestedToolCall };
           }
         }
       } catch {
@@ -248,7 +369,7 @@ async function generateModelResponse(
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            contents: [{ role: "user", parts: [{ text: `${prompt}${contextSummary}` }] }],
           }),
           signal: AbortSignal.timeout(8000),
         });
@@ -262,7 +383,7 @@ async function generateModelResponse(
             ?.map((p) => p.text ?? "")
             .join("");
           if (text) {
-            return { text, provider: `gemini:${geminiModel}` };
+            return { text, provider: `gemini:${geminiModel}`, suggestedToolCall };
           }
         }
       } catch {
@@ -294,6 +415,7 @@ async function generateModelResponse(
             return {
               text: data.message.content,
               provider: `local-gemma:${gemmaModel}`,
+              suggestedToolCall,
             };
           }
         }
@@ -304,17 +426,20 @@ async function generateModelResponse(
   }
 
   return {
-    text: `[${agentId}] Syllabus guidance for "${prompt}": aligned to NCCA / British Isles learning outcomes with bilingual EN/GA support.`,
+    text: `[${agentId}] Workbench response for "${prompt}": ready across Bonneagar ops, Meaisínfhoghlaim media tagging, DuckLake pipelines, Cianchosaint, and Túatha.`,
     provider: "deterministic-fallback",
+    suggestedToolCall,
   };
 }
 
-async function executeAguiRun(params: {
+export async function executeAguiRun(params: {
   threadId: string;
   runId: string;
   agentId: string;
   prompt: string;
   userId?: string;
+  privacyTier?: PrivacyTier;
+  context?: Record<string, unknown>;
   onEvent?: (event: BaseEvent) => Promise<void> | void;
 }): Promise<{
   thread: AguiThreadRecord;
@@ -322,7 +447,16 @@ async function executeAguiRun(params: {
   messageId: string;
   output: string;
 }> {
-  const { threadId, runId, agentId, prompt, userId, onEvent } = params;
+  const {
+    threadId,
+    runId,
+    agentId,
+    prompt,
+    userId,
+    privacyTier = "public",
+    context,
+    onEvent,
+  } = params;
   const thread = ensureThread(threadId, agentId, userId, prompt);
   const now = Date.now();
 
@@ -366,8 +500,75 @@ async function executeAguiRun(params: {
 
   const messageId = `msg-${runId}`;
   try {
-    const { text, provider } = await generateModelResponse(prompt, agentId);
+    const stateSnapshot: StateSnapshotEvent = {
+      type: EventType.STATE_SNAPSHOT,
+      snapshot: {
+        agentId,
+        privacyTier,
+        route: context?.route ?? "/",
+        selectedCount: Array.isArray(context?.selectedAssetIds)
+          ? context.selectedAssetIds.length
+          : 0,
+      },
+      timestamp: Date.now(),
+    };
+    await emit(stateSnapshot);
+
+    const { text, provider, suggestedToolCall } = await generateModelResponse(
+      prompt,
+      agentId,
+      { privacyTier, context },
+    );
     runRecord.provider = provider;
+
+    if (suggestedToolCall) {
+      const toolCallId = `tc-${runId}`;
+      const tcStart: ToolCallStartEvent = {
+        type: EventType.TOOL_CALL_START,
+        toolCallId,
+        toolCallName: suggestedToolCall.name,
+        parentMessageId: messageId,
+        timestamp: Date.now(),
+      };
+      await emit(tcStart);
+
+      const tcArgs: ToolCallArgsEvent = {
+        type: EventType.TOOL_CALL_ARGS,
+        toolCallId,
+        delta: JSON.stringify(suggestedToolCall.args),
+        timestamp: Date.now(),
+      };
+      await emit(tcArgs);
+
+      const tcEnd: ToolCallEndEvent = {
+        type: EventType.TOOL_CALL_END,
+        toolCallId,
+        timestamp: Date.now(),
+      };
+      await emit(tcEnd);
+
+      const tcResult: ToolCallResultEvent = {
+        type: EventType.TOOL_CALL_RESULT,
+        messageId: `tc-res-${runId}`,
+        toolCallId,
+        content: JSON.stringify(suggestedToolCall.result),
+        role: "tool",
+        timestamp: Date.now(),
+      };
+      await emit(tcResult);
+
+      const a2uiCustom: CustomEvent = {
+        type: EventType.CUSTOM,
+        name: "a2ui.surface_patch",
+        value: {
+          tool: suggestedToolCall.name,
+          privacyTier,
+          payload: suggestedToolCall.result,
+        },
+        timestamp: Date.now(),
+      };
+      await emit(a2uiCustom);
+    }
 
     const msgStart: TextMessageStartEvent = {
       type: EventType.TEXT_MESSAGE_START,
@@ -549,6 +750,15 @@ export const aguiRouter = new Hono()
       `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const userId =
       typeof raw.user_id === "string" ? raw.user_id : undefined;
+    const privacyTier: PrivacyTier =
+      raw.privacy_tier === "vault_zero_egress" ||
+      raw.privacyTier === "vault_zero_egress"
+        ? "vault_zero_egress"
+        : "public";
+    const context =
+      raw.context && typeof raw.context === "object"
+        ? (raw.context as Record<string, unknown>)
+        : undefined;
 
     let prompt = typeof raw.prompt === "string" ? raw.prompt : "";
     if (!prompt && Array.isArray(raw.messages)) {
@@ -584,6 +794,8 @@ export const aguiRouter = new Hono()
             agentId,
             prompt,
             userId,
+            privacyTier,
+            context,
             onEvent: writeEvent,
           });
         },
@@ -597,6 +809,8 @@ export const aguiRouter = new Hono()
       agentId,
       prompt,
       userId,
+      privacyTier,
+      context,
     });
 
     return c.json({

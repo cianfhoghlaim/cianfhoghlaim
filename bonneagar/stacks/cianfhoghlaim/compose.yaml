@@ -187,27 +187,58 @@ services:
           memory: 4G
 
   # ---------------------------------------------------------------------------
-  # FRONTEND - TanStack Start Web Application
+  # HONO-API - Unified Web Gateway (AG-UI, CopilotKit, Control Panel, Bonneagar, Media)
   # ---------------------------------------------------------------------------
-  frontend:
-    # image: pinned. Build context is the repo root because apps/web imports
-    # @croilar/ui from the sibling croilar monorepo. The Dockerfile lives
-    # at sruth/cianfhoghlaim/web/Dockerfile.
-    image: cianfhoghlaim-dev-frontend:latest
-    pull_policy: never
-    build:
-      context: ../../../..
-      dockerfile: sruth/cianfhoghlaim/web/Dockerfile
-    container_name: cianfhoghlaim-cianfhoghlaim-frontend
+  hono-api:
+    image: oven/bun:1.2
+    container_name: cianfhoghlaim-hono-api
     restart: unless-stopped
-    # Default host port is 3080 (not 3000) to avoid the reserved-port
-    # collision with Forgejo (3000) and langfuse (3000). Override via
-    # FRONTEND_PORT env var if needed.
+    working_dir: /workspace/web/hono-api
+    command: ["bun", "run", "src/index.ts"]
     ports:
-      - "${FRONTEND_PORT:-3080}:3000"
+      - "${HONO_API_PORT:-4010}:4010"
     environment:
       NODE_ENV: ${ENVIRONMENT:-development}
-      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+      PORT: "4010"
+      REPO_ROOT: /workspace
+      ENFORCE_ADMIN_AUTH: ${ENFORCE_ADMIN_AUTH:-false}
+      PYTHON_AGENTS_API_URL: ${PYTHON_AGENTS_API_URL:-http://api:8000}
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://litellm:4000}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:8888}
+      LOCAL_GEMMA4_URL: ${LOCAL_GEMMA4_URL:-http://host.docker.internal:8888/v1}
+      MEDIA_STUDIO_URL: ${MEDIA_STUDIO_URL:-http://host.docker.internal:8890}
+    volumes:
+      - ../../../..:/workspace:rw
+      - locket_secrets:/run/secrets/locket:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e 'fetch(\"http://127.0.0.1:4010/api/health\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cianfhoghlaim
+      - lakehouse
+
+  # ---------------------------------------------------------------------------
+  # FRONTEND - Consolidated cianfhoghlaim-nua TanStack Start Workbench
+  # ---------------------------------------------------------------------------
+  frontend:
+    image: oven/bun:1.2
+    container_name: cianfhoghlaim-cianfhoghlaim-frontend
+    restart: unless-stopped
+    working_dir: /workspace/web/apps/cianfhoghlaim-nua
+    command: ["bun", "run", "dev"]
+    # Default host port is 3087 (canonical cianfhoghlaim-nua workbench port).
+    ports:
+      - "${FRONTEND_PORT:-3087}:3087"
+    environment:
+      NODE_ENV: ${ENVIRONMENT:-development}
+      VITE_HONO_API_URL: ${VITE_HONO_API_URL:-http://hono-api:4010}
+      VITE_API_URL: ${VITE_API_URL:-http://api:8000}
+    volumes:
+      - ../../../..:/workspace:rw
+    depends_on:
+      - hono-api
       VITE_API_PUBLIC_URL: ${VITE_API_PUBLIC_URL:-http://localhost:8000}
       VITE_CONVEX_URL: ${VITE_CONVEX_URL:-http://localhost:3210}
       VITE_BETTER_AUTH_URL: ${VITE_BETTER_AUTH_URL:-http://localhost:3002}

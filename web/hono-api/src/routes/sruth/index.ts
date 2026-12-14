@@ -1,0 +1,148 @@
+/**
+ * Sruth Integration Router (`/api/sruth/*`).
+ *
+ * Connects `cianfhoghlaim-nua` to:
+ *   - `sruth/cianchosaint`: Zero-Egress road safety DuckDB + statutory investigation chain
+ *   - `sruth/tuatha`: Rust API (`/api/zones`, `/api/languages`, `/api/clans`), SpacetimeDB & Media Studio
+ */
+
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { Hono } from "hono";
+
+function resolveRepoRoot(): string {
+  const candidates = [
+    process.env.REPO_ROOT,
+    resolve(import.meta.dir, "../../../../.."),
+    resolve(process.cwd(), "../.."),
+    process.cwd(),
+  ].filter((p): p is string => Boolean(p));
+
+  for (const candidate of candidates) {
+    if (existsSync(resolve(candidate, "deployment-choice.yaml"))) {
+      return candidate;
+    }
+  }
+  return candidates[0] ?? process.cwd();
+}
+
+const REPO_ROOT = resolveRepoRoot();
+const PYTHON_BIN = existsSync(resolve(REPO_ROOT, ".venv/bin/python3"))
+  ? resolve(REPO_ROOT, ".venv/bin/python3")
+  : "python3";
+const SRUTH_BRIDGE = resolve(import.meta.dir, "_sruth_bridge.py");
+
+const TUATHA_API_URL = (
+  process.env.TUATHA_API_URL ?? "http://127.0.0.1:8088"
+).replace(/\/$/, "");
+const SPACETIMEDB_HTTP_URL = (
+  process.env.SPACETIMEDB_HTTP_URL ?? "http://127.0.0.1:3000"
+).replace(/\/$/, "");
+const MEDIA_STUDIO_URL = (
+  process.env.MEDIA_STUDIO_URL ?? "http://127.0.0.1:8890"
+).replace(/\/$/, "");
+
+async function runSruthBridge(args: string[]): Promise<unknown> {
+  const proc = Bun.spawn([PYTHON_BIN, SRUTH_BRIDGE, ...args], {
+    cwd: REPO_ROOT,
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  if (exitCode !== 0) {
+    throw new Error(`sruth bridge failed (${exitCode}): ${stderr.trim()}`);
+  }
+  return JSON.parse(stdout);
+}
+
+async function fetchOptionalJson(
+  url: string,
+  skipProbe: boolean,
+): Promise<{ ok: boolean; data: unknown }> {
+  if (skipProbe) return { ok: false, data: null };
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(450) });
+    if (!res.ok) return { ok: false, data: null };
+    const data = await res.json().catch(() => null);
+    return { ok: true, data };
+  } catch {
+    return { ok: false, data: null };
+  }
+}
+
+export const sruthRouter = new Hono()
+  .get("/cianchosaint/overview", async (c) => {
+    try {
+      const data = await runSruthBridge(["cianchosaint-overview"]);
+      return c.json(data);
+    } catch (err) {
+      return c.json(
+        {
+          privacy_tier: "vault_zero_egress",
+          error: err instanceof Error ? err.message : String(err),
+          table_counts: {},
+          recent_incidents: [],
+        },
+        500,
+      );
+    }
+  })
+
+  .post("/cianchosaint/classify-offence", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as {
+      description?: string;
+      jurisdiction?: string;
+    };
+    if (!body.description || !body.description.trim()) {
+      return c.json({ error: "description is required" }, 400);
+    }
+    try {
+      const data = await runSruthBridge([
+        "classify-offence",
+        "--payload-json",
+        JSON.stringify(body),
+      ]);
+      return c.json(data);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : String(err) },
+        500,
+      );
+    }
+  })
+
+  .get("/tuatha/overview", async (c) => {
+    const skipProbe =
+      process.env.NODE_ENV === "test" ||
+      process.env.BUN_ENV === "test" ||
+      c.req.query("probe") === "false";
+
+    const [health, zones, languages, clans, spacetime, mediaStudio] =
+      await Promise.all([
+        fetchOptionalJson(`${TUATHA_API_URL}/health`, skipProbe),
+        fetchOptionalJson(`${TUATHA_API_URL}/api/zones`, skipProbe),
+        fetchOptionalJson(`${TUATHA_API_URL}/api/languages`, skipProbe),
+        fetchOptionalJson(`${TUATHA_API_URL}/api/clans`, skipProbe),
+        fetchOptionalJson(`${SPACETIMEDB_HTTP_URL}/v1/ping`, skipProbe),
+        fetchOptionalJson(`${MEDIA_STUDIO_URL}/health`, skipProbe),
+      ]);
+
+    return c.json({
+      tuatha_api_url: TUATHA_API_URL,
+      tuatha_api_up: health.ok,
+      spacetimedb_url: SPACETIMEDB_HTTP_URL,
+      spacetimedb_up: spacetime.ok,
+      media_studio_url: MEDIA_STUDIO_URL,
+      media_studio_up: mediaStudio.ok,
+      zones: zones.data,
+      languages: languages.data,
+      clans: clans.data,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+export default sruthRouter;

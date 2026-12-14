@@ -1791,6 +1791,35 @@ description = "Install all TypeScript dependencies for the web workspaces (bun w
 alias = ["ts:install"]
 run = "bun install"
 
+[tasks."web:dev"]
+description = "Start the self-hosted Cianfhoghlaim web development environment (Hono API :4010 + cianfhoghlaim-nua :3087)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+echo "Starting Hono API (:4010) and cianfhoghlaim-nua (:3087)..."
+trap 'kill 0' EXIT
+(cd web/hono-api && PORT=4010 bun run dev) &
+(cd web/apps/cianfhoghlaim-nua && VITE_HONO_API_URL=http://127.0.0.1:4010 bun run dev) &
+wait
+"""
+
+[tasks."web:dev:full"]
+description = "Start self-hosted web dev environment + check local Gemma 4 (:8888), FastAPI AG-UI (:8000), and Media Studio (:8890)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+for svc in "Gemma4:http://127.0.0.1:8888/v1/models" "FastAPI-AGUI:http://127.0.0.1:8000/health" "MediaStudio:http://127.0.0.1:8890/health" "Komodo:http://127.0.0.1:9120" "Glance:http://127.0.0.1:8080"; do
+  name="${svc%%:*}"
+  url="${svc#*:}"
+  if curl -fsS --max-time 1 "$url" >/dev/null 2>&1; then
+    echo "  [UP]   $name ($url)"
+  else
+    echo "  [DOWN] $name ($url)"
+  fi
+done
+exec mise run web:dev
+"""
+
 # Per the 2026-08-23-integration-copilotkit-v2-and-ag-ui-protocol-v1 change:
 # targeted install tasks for the 2 canonical agentic-frontend deps.
 [tasks."web:install:copilotkit"]
@@ -1831,8 +1860,8 @@ description = "WEB test parallel — run all web tests in parallel (turbo --para
 depends = ["web:install"]
 run = "bunx turbo run test --parallel"
 
-[tasks."web:dev"]
-description = "Run a per-app dev server — usage: mise run web:dev [app] (default: @cianfhoghlaim/cianfhoghlaim-nua)"
+[tasks."web:dev:app"]
+description = "Run a per-app dev server — usage: mise run web:dev:app [app] (default: @cianfhoghlaim/cianfhoghlaim-nua)"
 depends = ["web:install"]
 usage = 'arg "[app]" help="Workspace filter name (e.g. @cianfhoghlaim/cianfhoghlaim-nua)" default="@cianfhoghlaim/cianfhoghlaim-nua"'
 run = 'bunx turbo run dev --filter="${usage_app:-@cianfhoghlaim/cianfhoghlaim-nua}"'
@@ -1846,6 +1875,57 @@ run = "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua"
 description = "Run dev server for Tuatha routes (consolidated into @cianfhoghlaim/cianfhoghlaim-nua)"
 depends = ["web:install"]
 run = "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua"
+
+# =============================================================================
+# DOMAIN VERIFICATION GATES (2026-12-14-antigravity-domain-verification-and-bombadil-v1)
+# =============================================================================
+
+[tasks."core:index:health"]
+description = "Verify CocoIndex 1.4 codebase_indexing + legacy ccc index freshness"
+run = "bash scripts/verify/index_health.sh"
+
+[tasks."data:verify"]
+description = "DATA domain reproducible verification (BAML + DLT + Dagster, offline-first USE_LOCAL_SCRAPES=true)"
+env = { USE_LOCAL_SCRAPES = "true" }
+depends = [
+  "core:lint:baml",
+  "lint:dlt:nested-hints",
+  "lint:dlt-paths",
+  "sync:dagster",
+  "lint:dagster:sensor-job-coverage",
+]
+run = "echo '[data:verify] Data engineering verification passed.'"
+
+[tasks."web:verify:bombadil"]
+description = "WEB domain property-based UI verification with Antithesis Bombadil against local cianfhoghlaim-nua (:3087, 30s)"
+run = "BOMBADIL_TIME_LIMIT=30s bash scripts/verify/run_bombadil.sh"
+
+[tasks."web:verify:bombadil:soak"]
+description = "WEB domain extended 5-minute Bombadil property-based UI fuzzing soak"
+run = "BOMBADIL_TIME_LIMIT=5m bash scripts/verify/run_bombadil.sh"
+
+[tasks."web:verify:pangolin"]
+description = "WEB domain Bombadil verification against live Pangolin-tunneled URL from bunchloch"
+run = "TARGET_MODE=pangolin bash scripts/verify/run_bombadil.sh"
+
+[tasks."web:verify:cloudflare-dry-run"]
+description = "WEB domain non-destructive Cloudflare Workers compatibility check (wrangler deploy --dry-run; Phase 4 deferred IaC guard)"
+dir = "web/apps/cianfhoghlaim-nua"
+run = "bun run build && ./node_modules/.bin/wrangler deploy --dry-run"
+
+[tasks."devops:verify:local"]
+description = "INFRA domain verification prioritizing bunchloch laptop dev + Pangolin remote tunnel"
+run = "bash scripts/verify/infra_local_pangolin.sh"
+
+[tasks."core:verify"]
+description = "Omnibus reproducible verification across Indexing, Data Engineering, Web (Bombadil), and Infrastructure (Pangolin)"
+depends = [
+  "core:index:health",
+  "data:verify",
+  "web:verify:bombadil",
+  "devops:verify:local",
+]
+run = "python3 scripts/_antigravity_validate.py && echo '[core:verify] ALL DOMAINS GREEN'"
 
 
 # =============================================================================

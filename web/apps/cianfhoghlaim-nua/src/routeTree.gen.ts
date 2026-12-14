@@ -17,6 +17,7 @@ import { Route as MmoIndexRouteImport } from './../routes/(mmo)/index'
 import { Route as ResearcherIndexRouteImport } from './../routes/(researcher)/index'
 import { Route as CiandlitheRouteImport } from './../routes/(researcher)/ciandlithe'
 import { Route as CianchosaintRouteImport } from './../routes/(researcher)/cianchosaint'
+import { Route as MediaRouteImport } from './../routes/media'
 import { Route as LcChemistryStudyPlanRouteImport } from './../routes/(student)/lc/chemistry/study-plan'
 import { Route as LcComputer_scienceStudyPlanRouteImport } from './../routes/(student)/lc/computer_science/study-plan'
 import { Route as LcGaeilgeStudyPlanRouteImport } from './../routes/(student)/lc/gaeilge/study-plan'
@@ -62,6 +63,11 @@ const CianchosaintRoute = CianchosaintRouteImport.update({
   path: '/cianchosaint',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaRoute = MediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LcChemistryStudyPlanRoute = LcChemistryStudyPlanRouteImport.update({
   id: '/lc/chemistry/study-plan',
   path: '/lc/chemistry/study-plan',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/researcher/': typeof ResearcherIndexRoute
   '/ciandlithe': typeof CiandlitheRoute
   '/cianchosaint': typeof CianchosaintRoute
+  '/media': typeof MediaRoute
   '/lc/chemistry/study-plan': typeof LcChemistryStudyPlanRoute
   '/lc/computer_science/study-plan': typeof LcComputer_scienceStudyPlanRoute
   '/lc/gaeilge/study-plan': typeof LcGaeilgeStudyPlanRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/researcher': typeof ResearcherIndexRoute
   '/ciandlithe': typeof CiandlitheRoute
   '/cianchosaint': typeof CianchosaintRoute
+  '/media': typeof MediaRoute
   '/lc/chemistry/study-plan': typeof LcChemistryStudyPlanRoute
   '/lc/computer_science/study-plan': typeof LcComputer_scienceStudyPlanRoute
   '/lc/gaeilge/study-plan': typeof LcGaeilgeStudyPlanRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/researcher/': typeof ResearcherIndexRoute
   '/ciandlithe': typeof CiandlitheRoute
   '/cianchosaint': typeof CianchosaintRoute
+  '/media': typeof MediaRoute
   '/lc/chemistry/study-plan': typeof LcChemistryStudyPlanRoute
   '/lc/computer_science/study-plan': typeof LcComputer_scienceStudyPlanRoute
   '/lc/gaeilge/study-plan': typeof LcGaeilgeStudyPlanRoute
@@ -245,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CianchosaintRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media': {
+      id: '/media'
+      path: '/media'
+      fullPath: '/media'
+      preLoaderRoute: typeof MediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lc/chemistry/study-plan': {
       id: '/lc/chemistry/study-plan'
       path: '/lc/chemistry/study-plan'
@@ -285,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResearcherIndexRoute: ResearcherIndexRoute,
   CiandlitheRoute: CiandlitheRoute,
   CianchosaintRoute: CianchosaintRoute,
+  MediaRoute: MediaRoute,
   LcChemistryStudyPlanRoute: LcChemistryStudyPlanRoute,
   LcComputer_scienceStudyPlanRoute: LcComputer_scienceStudyPlanRoute,
   LcGaeilgeStudyPlanRoute: LcGaeilgeStudyPlanRoute,
