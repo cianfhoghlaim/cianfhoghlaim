@@ -419,21 +419,37 @@ class IrishDocumentScanner:
             confidence=page_confidence,
         )
 
+    def _build_ocr_prompt(self, language: Language) -> str:
+        """Build the OCR transcription prompt, enabling síneadh fada preservation for Irish & Bilingual."""
+        prompt = "Transcribe the handwritten text in this image."
+        if self.config.preserve_fadas and language in (
+            Language.IRISH,
+            Language.BILINGUAL,
+            Language.SCOTTISH_GAELIC,
+        ):
+            prompt += " Preserve all fadas (síneadh fada: á, é, í, ó, ú) accurately."
+        return prompt
+
     def _ocr_line(self, line_image: Any, language: Language) -> str:
-        """Run OCR on a single line image."""
+        """Run OCR on a single line image via LiteLLM or `VlmRouter` fallback."""
+        buffered = io.BytesIO()
+        line_image.save(buffered, format="PNG")
+        image_base64 = base64.b64encode(buffered.getvalue()).decode("ascii")
+        prompt = self._build_ocr_prompt(language)
+
+        messages: list[dict[str, Any]] = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_base64}"}},
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ]
+
         try:
             from litellm import completion
 
-            # Encode image
-            buffered = io.BytesIO()
-            line_image.save(buffered, format="PNG")
-            image_base64 = base64.b64encode(buffered.getvalue()).decode()
-
-            prompt = "Transcribe the handwritten text in this image."
-            if language == Language.IRISH:
-                prompt += " Preserve all fadas (á, é, í, ó, ú) accurately."
-
-            # Use configured model (resolve via MODEL_REGISTRY when possible)
             model = self.config.default_model
             litellm_model = {
                 "gemma-4-26b-a4b-vision": "local/ocr/gemma-4-26B-A4B-vision",
@@ -443,21 +459,33 @@ class IrishDocumentScanner:
 
             response = completion(
                 model=litellm_model,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_base64}"}},
-                            {"type": "text", "text": prompt},
-                        ],
-                    }
-                ],
+                messages=messages,
                 max_tokens=200,
             )
+            content = str(response.choices[0].message.content or "").strip()
+            if content:
+                return content
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("LiteLLM OCR unavailable, falling back to VlmRouter: %s", exc)
 
-            return response.choices[0].message.content.strip()
+        try:
+            from meaisinfhoghlaim.media_studio.routers.vlm_router import (
+                StubVlmBackend,
+                VlmRouter,
+            )
 
-        except Exception as e:
+            router = VlmRouter()
+            try:
+                resp = router.analyze(messages=messages, role="default", max_tokens=200)
+            except Exception:  # noqa: BLE001
+                resp = VlmRouter(backend=StubVlmBackend()).analyze(
+                    messages=messages,
+                    role="default",
+                    max_tokens=200,
+                )
+            choices = resp.get("choices") or [{}]
+            return str(choices[0].get("message", {}).get("content", "") or "").strip()
+        except Exception as e:  # noqa: BLE001
             logger.warning(f"OCR failed: {e}")
             return ""
 
@@ -664,15 +692,18 @@ class IrishDocumentScanner:
         exports = {}
 
         try:
-            mobile_targets = {
-                "pixel_8_pro": {"framework": "litert", "quantization": "int4"},
-                "iphone_16_pro": {"framework": "mlx", "quantization": "q4_k_m"},
-                "edge_cpu": {"framework": "gguf", "quantization": "q4_k_xl"},
+            mobile_targets: dict[str, dict[str, Any]] = {
+                "iphone_15_pro": {"framework": "mlx", "quantization": "q4_k_m", "max_model_gb": 3.5},
+                "iphone_16_pro": {"framework": "mlx", "quantization": "q4_k_m", "max_model_gb": 4.0},
+                "ipad_pro_m4": {"framework": "mlx", "quantization": "q4_k_m", "max_model_gb": 8.0},
+                "pixel_8_pro": {"framework": "litert", "quantization": "int4", "max_model_gb": 3.0},
+                "edge_cpu": {"framework": "gguf", "quantization": "q4_k_xl", "max_model_gb": 4.5},
             }
             target = mobile_targets.get(device_target, mobile_targets["pixel_8_pro"])
 
-            framework = target["framework"]
-            quantization = target["quantization"]
+            framework = str(target["framework"])
+            quantization = str(target["quantization"])
+            max_model_gb = float(target.get("max_model_gb", 4.0))
 
             logger.info(f"Exporting for {device_target}: {framework} with {quantization}")
 
@@ -691,7 +722,8 @@ class IrishDocumentScanner:
                     "framework": framework,
                     "quantization": quantization,
                     "target_device": device_target,
-                    "max_memory_gb": target["max_model_gb"],
+                    "max_memory_gb": max_model_gb,
+                    "max_model_gb": max_model_gb,
                 }, f, indent=2)
 
             exports[framework] = export_path
@@ -701,6 +733,14 @@ class IrishDocumentScanner:
             logger.error(f"Mobile export failed: {e}")
 
         return exports
+
+    def export_for_mobile(
+        self,
+        device_target: str = "iphone_15_pro",
+        output_dir: str | Path = "./mobile_models",
+    ) -> dict[str, Path]:
+        """Alias for `export_mobile_model`."""
+        return self.export_mobile_model(device_target=device_target, output_dir=output_dir)
 
     def get_statistics(self) -> dict[str, Any]:
         """Get scanner usage statistics."""

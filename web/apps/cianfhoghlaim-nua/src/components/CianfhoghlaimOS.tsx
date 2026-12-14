@@ -22,6 +22,8 @@ import { getApiBaseUrl } from "../copilot/agui-bridge";
 
 export type AudienceGroup =
   | "admin"
+  | "ops"
+  | "hitl"
   | "media"
   | "researcher"
   | "cianchosaint"
@@ -42,6 +44,8 @@ const WORKBENCH_TABS: ReadonlyArray<{
   to: string;
   section: "platform" | "education";
 }> = [
+  { group: "ops", label: "Platform Ops", to: "/ops", section: "platform" },
+  { group: "hitl", label: "HITL Studio", to: "/hitl", section: "platform" },
   { group: "admin", label: "Ops & Bonneagar", to: "/admin", section: "platform" },
   { group: "media", label: "Media & Tagging", to: "/media", section: "platform" },
   { group: "researcher", label: "Lakehouse & Flows", to: "/researcher", section: "platform" },
@@ -53,6 +57,8 @@ const WORKBENCH_TABS: ReadonlyArray<{
 ];
 
 function inferAudienceFromPathname(pathname: string): AudienceGroup {
+  if (pathname.startsWith("/ops") || pathname.startsWith("/control-panel")) return "ops";
+  if (pathname.startsWith("/hitl")) return "hitl";
   if (pathname.startsWith("/admin")) return "admin";
   if (pathname.startsWith("/media")) return "media";
   if (pathname.startsWith("/cianchosaint")) return "cianchosaint";

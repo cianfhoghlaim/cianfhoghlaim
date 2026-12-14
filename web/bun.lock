@@ -242,6 +242,17 @@
         "react": "^19.2.0",
       },
     },
+    "packages/x402": {
+      "name": "@cianfhoghlaim/x402",
+      "version": "0.1.0",
+      "devDependencies": {
+        "hono": "^4.7.0",
+        "typescript": "^5.8.3",
+      },
+      "peerDependencies": {
+        "hono": "^4.0.0",
+      },
+    },
   },
   "packages": {
     "@0no-co/graphql.web": ["@0no-co/graphql.web@1.3.4", "", { "peerDependencies": { "graphql": "^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0" }, "optionalPeers": ["graphql"] }, "sha512-imSwulOeDQodRy/olQmVEo2PiY6ntjkZ9eiGdw6lMYylh/tay9b7MusyJBmEnkL8GiKRKr6ltr+D42mY5bd8Bg=="],
@@ -355,6 +366,8 @@
     "@cianfhoghlaim/i18n": ["@cianfhoghlaim/i18n@workspace:packages/ui-kit/i18n"],
 
     "@cianfhoghlaim/ui-kit": ["@cianfhoghlaim/ui-kit@workspace:packages/ui-kit"],
+
+    "@cianfhoghlaim/x402": ["@cianfhoghlaim/x402@workspace:packages/x402"],
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.1", "", {}, "sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww=="],
 

@@ -189,10 +189,12 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
     repo_root = Path(__file__).resolve().parent.parent.parent
     conn = ibis.duckdb.connect(":memory:", read_only=False)
 
-    # 1. Attach local offline hydrated DuckDB stores (workbench + official PDFs)
+    # 1. Attach local offline hydrated DuckDB stores (workbench + official PDFs + lineage + HITL)
     local_attachments = [
         ("workbench", repo_root / "stedding" / "lakehouse" / "tuatha_workbench.duckdb"),
         ("official_docs", repo_root / "sruth" / "tuatha" / "sources" / "duckdb" / "tuatha_official_documents.duckdb"),
+        ("lineage_db", repo_root / "stedding" / "lakehouse" / "observability_lineage.duckdb"),
+        ("hitl_db", repo_root / "stedding" / "lakehouse" / "hitl_reviews.duckdb"),
     ]
     for alias, db_path in local_attachments:
         if db_path.exists():

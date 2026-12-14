@@ -1,20 +1,23 @@
 # mise.toml — Ciancheiltis
-# Per-repo task namespace (Phase 4 carve-out).
-# Sibling of /Users/cianmacandeisigh/dev/ciandlithe/mise.toml + /Users/cianmacandeisigh/dev/cianfhoghlaim/mise.toml.
+# Per-vertical task namespace for sruth/ciancheiltis/.
 
 _.python.compile = true
 
 [tasks.ciancheiltis]
-description = "Ciancheiltis root: dev env + smoke test (alias → use :test, :lint, :typecheck, :openspec-validate, :smoke-all)"
-run = "mise run ciancheiltis:test && mise run ciancheiltis:smoke-all"
+description = "Ciancheiltis root: doctor + full test suite + smoke test"
+run = "mise run ciancheiltis:doctor && mise run ciancheiltis:test && mise run ciancheiltis:smoke-all"
+
+[tasks."ciancheiltis:doctor"]
+description = "Run the ciancheiltis boundary, licence, and AST hygiene gate"
+run = "uv run python scripts/doctor.py"
 
 [tasks."ciancheiltis:test"]
-description = "Run the ciancheiltis smoke test"
-run = "uv run pytest tests/dlt/test_imports.py -q"
+description = "Run all ciancheiltis unit and DLT tests under tests/"
+run = "uv run pytest tests/ -q"
 
 [tasks."ciancheiltis:lint"]
-description = "Lint the ciancheiltis dlt_sources tree"
-run = "uv run python -m compileall -q dlt_sources/"
+description = "Lint the ciancheiltis Python trees"
+run = "uv run python -m compileall -q dlt_sources/ agents/ meaisinfhoghlaim/ scripts/ tests/"
 
 [tasks."ciancheiltis:typecheck"]
 description = "Type-check the ciancheiltis dlt_sources tree (best-effort, --ignore-missing-imports)"
@@ -25,5 +28,5 @@ description = "Validate every openspec change + every canonical spec (--strict)"
 run = "openspec validate --all --strict"
 
 [tasks."ciancheiltis:smoke-all"]
-description = "Walk every dlt_sources/<subtree> via importlib.import_module; record OK/FAIL to stedding/sync-reports/dlt-smoke-run-*.json"
+description = "Walk every dlt_sources/<subtree> via importlib.import_module; record OK/FAIL to stedding/sync-reports/dlt-smoke-run-ciancheiltis-*.json"
 run = "uv run pytest tests/dlt/test_imports.py -q"

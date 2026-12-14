@@ -332,11 +332,33 @@ class ColPaliAligner:
         return {
             "has_tironian_et": "\u204a" in text or "7" in text,  # Tironian et
             "has_punctum_delens": any(
-                c in text for c in ["\u1e03", "\u1e0b", "\u1e1f", "\u1e21", "\u1e41", "\u1e57", "\u1e61", "\u1e6b"]
+                c in text
+                for c in (
+                    "\u1e02\u1e03\u1e0a\u1e0b\u1e0e\u1e0f\u1e1e\u1e1f"
+                    "\u1e20\u1e21\u1e40\u1e41\u1e56\u1e57\u1e60\u1e61\u1e6a\u1e6b"
+                )
             ),
-            "has_fada": any(c in text for c in ["\u00e1", "\u00e9", "\u00ed", "\u00f3", "\u00fa", "\u00c1", "\u00c9", "\u00cd", "\u00d3", "\u00da"]),
+            "has_fada": any(
+                c in text
+                for c in [
+                    "\u00e1",
+                    "\u00e9",
+                    "\u00ed",
+                    "\u00f3",
+                    "\u00fa",
+                    "\u00c1",
+                    "\u00c9",
+                    "\u00cd",
+                    "\u00d3",
+                    "\u00da",
+                ]
+            ),
+            "has_ogham": any(
+                0x1680 <= ord(c) <= 0x169F for c in text  # Ogham block U+1680..U+169F
+            ),
             "has_seanchlo": any(
-                ord(c) in range(0xA000, 0xA4CF) for c in text  # Ogham block
+                0x1680 <= ord(c) <= 0x169F or 0xA779 <= ord(c) <= 0xA787
+                for c in text  # Ogham U+1680..U+169F + Insular Gaelic U+A779..U+A787
             ),
             "is_bilingual": bool(
                 # English-ish patterns mixed with Irish

@@ -138,29 +138,20 @@ function ExtractGrammarTopic(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
+    You are a Celtic linguistics and pedagogy specialist for target language `{{ language }}`.
 
-    Source type: PDF text from a Celtic-nation curriculum authority
-
-    Extract:
-    - language: the Celtic language
-    - stage: the educational stage (primary, secondary, etc.)
-    - learning_outcomes: list of learning outcomes with codes
-    - assessment_objectives: list of assessment objectives
-    - cross_curricular: cross-subject links
-
-    {% if language == 'ga' %}
-    - NCCA LO codes use prefix `JC-GAEL-LO-NNN`
-    {% elif language == 'cy' %}
-    - CBAC (Welsh) LO codes use prefix `CBAC-CYM-LO-NNN`
-    {% endif %}
-
-    The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
+    Extract a structured `GrammarTopic` from the curriculum or grammar explanation below:
+    - `name`: concise English title of the grammar topic (e.g., Initial Lenition / Séimhiú, Soft Mutation / Treiglad Meddal, Verbal Nouns, VSO Clause Order)
+    - `native_term`: authentic grammatical term in `{{ language }}` if attested
+    - `description`: clear pedagogical explanation of how the rule operates in `{{ language }}`
+    - `examples`: attested `CelticExample` usage examples in `{{ language }}` with `celtic_text`, `english_translation`, `pronunciation` (IPA/guide), and `grammatical_notes`
+    - `difficulty`: integer difficulty rating from 1 (beginner) to 5 (advanced)
+    - `common_errors`: frequent learner mistakes when applying this grammar structure in `{{ language }}`
 
     {{ ctx.output_format }}
 
+    language: {{ language }}
     content: {{ content }}
-language: {{ language }}
   "#
 }
 
@@ -173,28 +164,30 @@ function ExtractVocabulary(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
+    You are a Celtic lexicographer extracting an attested `VocabularySet` for language `{{ language }}`.
 
-    Source type: PDF text from a Celtic-nation curriculum authority
-
-    Extract:
-    - language: the Celtic language
-    - stage: the educational stage (primary, secondary, etc.)
-    - learning_outcomes: list of learning outcomes with codes
-    - assessment_objectives: list of assessment objectives
-    - cross_curricular: cross-subject links
-
-    {% if language == 'ga' %}
-    - NCCA LO codes use prefix `JC-GAEL-LO-NNN`
-    {% elif language == 'cy' %}
-    - CBAC (Welsh) LO codes use prefix `CBAC-CYM-LO-NNN`
+    {% if theme %}
+    Target vocabulary theme: {{ theme }}
+    {% else %}
+    Infer a concise, coherent pedagogical `theme` from the source text.
     {% endif %}
 
-    The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
+    For each lexical item in `words` (`CelticWord`), extract:
+    - `word`: canonical headword in `{{ language }}`
+    - `pronunciation`: IPA or phonetic pronunciation guide if available
+    - `translations`: accurate English meanings
+    - `part_of_speech`: grammatical category (noun, verb, adjective, preposition, etc.)
+    - `gender`: grammatical gender (masculine/feminine) where applicable
+    - `plural`: attested plural inflection if applicable
+    - `mutations`: attested initial mutation forms in `{{ language }}`
+    - `example_sentence`: optional `CelticExample` demonstrating authentic usage
+    Include `cultural_context` explaining sociolinguistic, regional, or register notes where relevant.
 
     {{ ctx.output_format }}
 
-    {{ text }}
+    language: {{ language }}
+    theme: {{ theme }}
+    text: {{ text }}
   "#
 }
 
@@ -224,30 +217,19 @@ function GenerateAssessment(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
+    You are a Celtic-language assessment designer creating a formative/summative `OutcomeAssessment` in `{{ language }}`.
 
-    Source type: PDF text from a Celtic-nation curriculum authority
-
-    Extract:
-    - language: the Celtic language
-    - stage: the educational stage (primary, secondary, etc.)
-    - learning_outcomes: list of learning outcomes with codes
-    - assessment_objectives: list of assessment objectives
-    - cross_curricular: cross-subject links
-
-    {% if language == 'ga' %}
-    - NCCA LO codes use prefix `JC-GAEL-LO-NNN`
-    {% elif language == 'cy' %}
-    - CBAC (Welsh) LO codes use prefix `CBAC-CYM-LO-NNN`
-    {% endif %}
-
-    The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
+    Build an `OutcomeAssessment` aligned directly to the provided `outcome`:
+    - `outcome`: preserve and echo the target `CelticLearningOutcome`
+    - `assessment_type`: select the most appropriate format (`quiz`, `oral`, `written`, or `project`) for the outcome's `skill_domains`
+    - `questions`: generate exact count `{{ question_count }}` `AssessmentQuestion` items testing `{{ language }}`, each with `question_text`, authentic `celtic_content` in `{{ language }}`, `question_type` (`multiple_choice`, `fill_blank`, `translation`, or `oral`), `correct_answer`, plausible `distractors` (for `multiple_choice`), `points`, and `skill_tested`
+    - `rubric`: actionable grading criteria verifying mastery of the outcome in `{{ language }}`
 
     {{ ctx.output_format }}
 
     outcome: {{ outcome }}
-language: {{ language }}
-question_count: {{ question_count }}
+    language: {{ language }}
+    question_count: {{ question_count }}
   "#
 }
 
@@ -270,26 +252,22 @@ function CompareCelticCurricula(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
+    You are a comparative Celtic education researcher comparing how `{{ topic }}` is taught across Irish (`ga`), Scottish Gaelic (`gd`), and Welsh (`cy`) curricula.
 
-    Source type: PDF text from a Celtic-nation curriculum authority
-
-    Extract:
-    - language: the Celtic language
-    - stage: the educational stage (primary, secondary, etc.)
-    - learning_outcomes: list of learning outcomes with codes
-    - assessment_objectives: list of assessment objectives
-    - cross_curricular: cross-subject links
-
-
-    The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
+    Synthesize a `CurriculumComparison` from the provided curriculum excerpts:
+    - `topic`: `{{ topic }}`
+    - `nations`: list the nations represented in the non-empty excerpts (Ireland, Scotland, Wales)
+    - `similarities`: shared pedagogical progressions, communicative goals, and assessment approaches
+    - `differences`: divergences in statutory framing, orthographic conventions, or stage pacing
+    - `linguistic_connections`: shared Goidelic and Brythonic linguistic structures (e.g., initial consonant mutations, VSO word order, conjugated prepositions, verbal nouns)
+    - `recommendations`: concrete cross-curriculum resource-sharing and bilingual teaching opportunities
 
     {{ ctx.output_format }}
 
     topic: {{ topic }}
-irish_content: {{ irish_content }}
-gaelic_content: {{ gaelic_content }}
-welsh_content: {{ welsh_content }}
+    irish_content: {{ irish_content }}
+    gaelic_content: {{ gaelic_content }}
+    welsh_content: {{ welsh_content }}
   "#
 }
 
@@ -327,24 +305,18 @@ function CompareCelticNations(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting Celtic-language curriculum data from a national curriculum document.
+    You are a cross-jurisdictional Celtic curriculum mapping specialist across the Celtic nations (`IE`, `NI`, `WLS`, `IM`, `SCT`, `COR`, `BRT`).
 
-    Source type: PDF text from a Celtic-nation curriculum authority
-
-    Extract:
-    - language: the Celtic language
-    - stage: the educational stage (primary, secondary, etc.)
-    - learning_outcomes: list of learning outcomes with codes
-    - assessment_objectives: list of assessment objectives
-    - cross_curricular: cross-subject links
-
-
-    The 6 Celtic languages are: ga (Irish), cy (Welsh), gd (Scottish Gaelic), br (Breton), kw (Cornish), gv (Manx). Each has its own national curriculum authority.
+    Map the curriculum topic `{{ topic_query }}` across every nation/jurisdiction code listed in `{{ scope }}` and return a `CelticCurriculumComparison`:
+    - `topic_query`: `{{ topic_query }}`
+    - `mappings`: one `CurriculumMapping` per nation in `{{ scope }}`, specifying `nation_code`, `nation_name_en`, `nation_name_native` (e.g., Éire, Alba, Cymru, Ellan Vannin, Kernow, Breizh, Tuaisceart Éireann), `curriculum_body` (e.g., NCCA, CCEA, WJEC/CBAC, SQA/Education Scotland, DESC, Ofis Publik ar Brezhoneg), `topic_label_en`, `topic_label_native`, `year_level`, official `topic_code` if applicable, and cross-referenced `similar_topics`
+    - `shared_year_levels`: age/stage bands where `{{ topic_query }}` aligns across the nations in `{{ scope }}`
+    - `notes`: comparative summary of curricular and vernacular alignment
 
     {{ ctx.output_format }}
 
     topic_query: {{ topic_query }}
-scope: {{ scope }}
+    scope: {{ scope }}
   "#
 }
 

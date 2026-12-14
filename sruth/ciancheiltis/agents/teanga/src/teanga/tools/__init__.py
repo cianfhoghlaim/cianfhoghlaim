@@ -1,10 +1,18 @@
-"""Teanga tools (Celtic language agent tool surface).
+"""Teanga tools — deterministic + DuckDB / LanceDB / LiteLLM-backed Celtic language tool surface."""
+from __future__ import annotations
 
-Status: STUB. The real tool implementations back onto the canonical
-language DLT sources (`dlt_sources/language/`) and BAML extraction
-contracts (`baml_src/processing/gemini_deep_research.baml`). They ship
-with the umbrella change `2026-09-06-ciancheiltis-v1` Phase 2.
+from .celtic_corpus_search import celtic_corpus_search
+from .duchas_htr import duchas_htr_transcribe
+from .gaelic_translate import gaelic_translate
+from .lexicographer import lexicographer_lookup
+from .ncca_syllabus_lookup import ncca_syllabus_lookup
+from .toponym_resolver import toponym_resolve
 
-Each stub returns a deterministic placeholder so the agents can load
-and run their keyword-classification flow against real questions.
-"""
+__all__ = [
+    "celtic_corpus_search",
+    "duchas_htr_transcribe",
+    "gaelic_translate",
+    "lexicographer_lookup",
+    "ncca_syllabus_lookup",
+    "toponym_resolve",
+]

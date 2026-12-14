@@ -21,3 +21,9 @@
 - {id: wikipedia.en.brittonic-languages, kind: wikipedia_page, domain: tuatha_history, title: Brittonic languages, locator: "en:Brittonic languages", licence: CC-BY-SA-4.0, tags: [language]}
 - {id: wikipedia.ga.tuatha-de-danann, kind: wikipedia_page, domain: tuatha_history, title: Tuatha Dé Danann (Gaeilge), locator: "ga:Tuatha Dé Danann", licence: CC-BY-SA-4.0, tags: [mythology, ga]}
 - {id: wikipedia.cy.mabinogi, kind: wikipedia_page, domain: tuatha_history, title: Mabinogi (Cymraeg), locator: "cy:Pedair Cainc y Mabinogi", licence: CC-BY-SA-4.0, tags: [mythology, cy]}
+
+# --- Gaois, RIA, and DIAS primary Irish & Scottish Gaelic folklore/manuscript corpora ---
+- {id: docs.gaois.duchas, kind: docs_site, domain: tuatha_history, title: "Dúchas.ie — Gaois National Folklore Collection & Bailiúchán na Scol API v0.6", locator: "https://docs.gaois.ie/en/data/duchas/v0.6/api", tags: [folklore, gaois, ga, cbes, htr]}
+- {id: docs.gaois.hiddenheritages, kind: docs_site, domain: tuatha_history, title: "Decoding Hidden Heritages — UCD NFC & Edinburgh SSS Transcribed Gaelic Folktales", locator: "https://www.hiddenheritages.ai/en/s", tags: [folklore, gaois, ga, gd, atu, htr]}
+- {id: docs.ria.corpas, kind: docs_site, domain: tuatha_history, title: "Corpas Stairiúil na Gaeilge (1600–1926) — Royal Irish Academy", locator: "https://corpas.ria.ie", tags: [corpus, ria, ga, historical-irish]}
+- {id: docs.dias.isos, kind: docs_site, domain: tuatha_history, title: "Irish Script on Screen (Meamram Páipéar Ríomhaire) — DIAS", locator: "https://www.isos.dias.ie", tags: [manuscripts, dias, ga, paleography, seanchlo]}

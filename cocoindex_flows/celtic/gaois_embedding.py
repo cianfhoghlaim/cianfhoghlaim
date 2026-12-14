@@ -30,6 +30,21 @@ from cocoindex_flows._shared._lifespan import (
     shared_lifespan,
 )
 
+try:
+    from observability.run_lineage import resolve_stedding_root
+except ModuleNotFoundError:
+    import importlib.util as _ilu
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    _rl_path = _Path(__file__).resolve().parents[2] / "observability" / "run_lineage.py"
+    _spec = _ilu.spec_from_file_location("_root_observability_run_lineage", _rl_path)
+    assert _spec is not None and _spec.loader is not None
+    _mod = _ilu.module_from_spec(_spec)
+    _sys.modules[_spec.name] = _mod
+    _spec.loader.exec_module(_mod)
+    resolve_stedding_root = _mod.resolve_stedding_root
+
 logger = structlog.get_logger(__name__)
 
 TABLE_NAME = "cianfhoghlaim.language.gaois_chunks"
@@ -50,14 +65,20 @@ def _read_ducklake_table(table: str) -> list[dict[str, Any]]:
         logger.warning("duckdb_not_available_for_gaois_embedding")
         return []
 
-    db_path = os.environ.get("DUCKDB_PATH", "/tmp/cianfhoghlaim.duckdb")
+    db_path = os.environ.get(
+        "DUCKDB_PATH",
+        str(resolve_stedding_root() / "lakehouse" / "tuatha_workbench.duckdb"),
+    )
     if not os.path.exists(db_path):
         return []
     try:
         con = duckdb.connect(db_path, read_only=True)
-        rows = con.execute(f"SELECT * FROM {table}").fetchall()
-        columns = [d[0] for d in con.description]
-        return [dict(zip(columns, r, strict=False)) for r in rows]
+        try:
+            rows = con.execute(f"SELECT * FROM {table}").fetchall()
+            columns = [d[0] for d in con.description]
+            return [dict(zip(columns, r, strict=False)) for r in rows]
+        finally:
+            con.close()
     except Exception as exc:
         logger.warning("ducklake_read_failed", table=table, error=str(exc))
         return []

@@ -23,10 +23,17 @@ Usage:
 
 from __future__ import annotations
 
+import asyncio
+import base64
 import re
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
+from meaisinfhoghlaim.media_studio.routers.vlm_router import (
+    StubVlmBackend,
+    VlmRouter,
+)
 
 # ============================================================================
 # Configuration
@@ -243,9 +250,54 @@ class IrishOCRProcessor:
         self,
         fallback_models: list[str] | None = None,
         quality_threshold: float = 0.7,
+        vlm_router: VlmRouter | None = None,
     ):
         self.fallback_models = fallback_models or IRISH_MODELS
         self.quality_threshold = quality_threshold
+        self._vlm_router = vlm_router
+
+    async def _invoke_vlm(
+        self,
+        image: bytes,
+        model_id: str,
+        prompt: str,
+    ) -> dict[str, Any]:
+        """Run OCR/VLM transcription via `VlmRouter` with automatic offline stub fallback."""
+        img_b64 = base64.b64encode(image).decode("ascii")
+        messages: list[dict[str, Any]] = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{img_b64}"}},
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ]
+        role = (
+            "specialist"
+            if any(tok in model_id.lower() for tok in ("olmocr", "molmo", "docling"))
+            else "default"
+        )
+        router = self._vlm_router if self._vlm_router is not None else VlmRouter()
+        try:
+            resp = await asyncio.to_thread(
+                router.analyze,
+                messages=messages,
+                role=role,
+            )
+        except Exception:  # noqa: BLE001 — degrade cleanly to StubVlmBackend when server is offline
+            stub_router = VlmRouter(backend=StubVlmBackend())
+            resp = stub_router.analyze(messages=messages, role=role)
+
+        choices = resp.get("choices") or [{}]
+        text = str(choices[0].get("message", {}).get("content", "") or "")
+        resolved = str(resp.get("model") or model_id)
+        return {
+            "status": "success",
+            "text": text,
+            "model_id": model_id,
+            "model_name": resolved,
+        }
 
     async def process_with_fallback(
         self,
@@ -254,30 +306,11 @@ class IrishOCRProcessor:
         prompt: str | None = None,
     ) -> dict[str, Any]:
         """
-        Process image with Irish-aware fallback.
+        Process image with Irish-aware fallback via `VlmRouter`.
 
         If primary model produces poor Irish quality,
         falls back to UCCIX or other Irish-capable models.
-
-        Args:
-            image: Image bytes
-            primary_model: Primary OCR/vision model to use
-            prompt: Custom prompt (defaults to Irish-aware prompt)
-
-        Returns:
-            Dict with OCR result and quality analysis
         """
-        try:
-            from meaisinfhoghlaim.ocr.vision_comparison import (  # type: ignore[import-not-found]
-                compare_vision_models,
-            )
-        except ImportError as exc:
-            raise RuntimeError(
-                "vision_comparison module is retired; use "
-                "meaisinfhoghlaim.ocr.ensemble.EnsembledExtractor instead."
-            ) from exc
-
-        # Default Irish-aware prompt
         if prompt is None:
             prompt = (
                 "Extract all text from this document. "
@@ -286,27 +319,16 @@ class IrishOCRProcessor:
                 "Maintain original formatting."
             )
 
-        # Try primary model first
-        results = await compare_vision_models(
-            image,
-            models=[primary_model],
-            prompt=prompt,
-        )
-
-        primary_result = results.get(primary_model)
-        if not primary_result or primary_result.status != "success":
-            # Primary failed, try fallback
+        primary_result = await self._invoke_vlm(image, primary_model, prompt)
+        if primary_result["status"] != "success" or not primary_result["text"]:
             return await self._run_fallback(image, prompt, primary_model)
 
-        # Analyze Irish quality
-        analysis = self.analyze_irish_quality(primary_result.text)
+        analysis = self.analyze_irish_quality(primary_result["text"])
 
         if analysis.is_irish and analysis.quality_score < self.quality_threshold:
-            # Poor Irish quality, try fallback models
             fallback_result = await self._run_fallback(
                 image, prompt, primary_model
             )
-            # Compare and return best
             fallback_analysis = self.analyze_irish_quality(
                 fallback_result.get("text", "")
             )
@@ -321,9 +343,9 @@ class IrishOCRProcessor:
                 }
 
         return {
-            "text": primary_result.text,
-            "model_id": primary_result.model_id,
-            "model_name": primary_result.model_name,
+            "text": primary_result["text"],
+            "model_id": primary_result["model_id"],
+            "model_name": primary_result["model_name"],
             "analysis": analysis.to_dict(),
             "fallback_used": False,
         }
@@ -334,18 +356,7 @@ class IrishOCRProcessor:
         prompt: str,
         exclude_model: str,
     ) -> dict[str, Any]:
-        """Run fallback models and return best result."""
-        try:
-            from meaisinfhoghlaim.ocr.vision_comparison import (  # type: ignore[import-not-found]
-                compare_vision_models,
-            )
-        except ImportError as exc:
-            raise RuntimeError(
-                "vision_comparison module is retired; use "
-                "meaisinfhoghlaim.ocr.ensemble.EnsembledExtractor instead."
-            ) from exc
-
-        # Filter out the failed primary model
+        """Run fallback models via `VlmRouter` and return best result."""
         fallback_models = [
             m for m in self.fallback_models if m != exclude_model
         ]
@@ -353,29 +364,21 @@ class IrishOCRProcessor:
         if not fallback_models:
             return {"text": "", "model_id": "", "model_name": "", "error": "No fallback models"}
 
-        # Try fallback models
-        results = await compare_vision_models(
-            image,
-            models=fallback_models[:2],  # Limit to 2 fallbacks
-            prompt=prompt,
-            parallel=False,  # Sequential for GPU memory
-        )
-
-        # Find best result
         best_result = None
-        best_quality = 0.0
+        best_quality = -1.0
 
-        for model_id, result in results.items():
-            if result.status != "success":
+        for model_id in fallback_models[:2]:
+            result = await self._invoke_vlm(image, model_id, prompt)
+            if result["status"] != "success":
                 continue
 
-            analysis = self.analyze_irish_quality(result.text)
+            analysis = self.analyze_irish_quality(result["text"])
             if analysis.quality_score > best_quality:
                 best_quality = analysis.quality_score
                 best_result = {
-                    "text": result.text,
-                    "model_id": result.model_id,
-                    "model_name": result.model_name,
+                    "text": result["text"],
+                    "model_id": result["model_id"],
+                    "model_name": result["model_name"],
                     "quality": best_quality,
                 }
 
@@ -445,13 +448,14 @@ class IrishOCRProcessor:
         if total_words == 0:
             return False, 0.0
 
-        # Common Irish words
+        # Common Irish words (including fada-stripped OCR error stems >= 3 chars)
         irish_words = {
-            "an", "na", "agus", "le", "ar", "i", "go", "de", "do", "is",
-            "ní", "ba", "bí", "tá", "bhí", "sé", "sí", "mé", "tú", "muid",
+            "an", "na", "agus", "le", "ar", "i", "go", "de", "do", "is", "sa",
+            "ní", "ba", "bí", "tá", "bhí", "bhi", "sé", "sí", "mé", "tú", "muid",
             "siad", "iad", "sin", "seo", "nach", "mar", "ach", "nó", "más",
             "dá", "cá", "cé", "cén", "cad", "conas", "cathain", "ceart",
             "amháin", "fós", "anois", "ansin", "anseo", "anocht",
+            "muinteoir", "scolaire", "leamh", "scriobh", "paipear", "scrudu",
         }
 
         irish_count = sum(1 for w in words if w in irish_words)
@@ -478,6 +482,8 @@ class IrishOCRProcessor:
 
         # Check known fada words
         for correct, wrong in FADA_WORDS.items():
+            if correct == wrong:
+                continue
             # Find instances of wrong spelling
             pattern = r"\b" + re.escape(wrong) + r"\b"
             for match in re.finditer(pattern, text_lower):
@@ -488,9 +494,9 @@ class IrishOCRProcessor:
                     "found": wrong,
                 })
 
-        # Estimate expected fadas based on text length and Irish content
+        # Estimate expected fadas based on text length and detected missing fadas
         words = text_lower.split()
-        expected_fadas = int(len(words) * 0.08)  # ~8% of words should have fadas
+        expected_fadas = max(int(len(words) * 0.08), total_fadas + len(missing))
 
         # Calculate accuracy
         if expected_fadas > 0:

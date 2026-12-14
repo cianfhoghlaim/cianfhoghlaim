@@ -209,39 +209,29 @@ def extract_deterministic_palette(
 
 
 def _resolve_vlm_endpoint_and_model() -> tuple[str, str, str]:
-    """Resolve VLM API endpoint, API key, and model strictly through MODEL_REGISTRY & env."""
+    """Resolve VLM endpoint strictly via MODEL_REGISTRY to local Unsloth Gemma 4 (:8888).
+
+    Enforces GEMINI.md Rule 2: captures inside `stedding/` NEVER egress to external
+    cloud APIs (`generativelanguage.googleapis.com`).
+    """
     registry_key = MODEL_REGISTRY.resolve("ocr_vision", "comic_scholarship")
     entry = MODEL_REGISTRY.get(registry_key)
 
-    gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
-    if gemini_key:
-        text_default = MODEL_REGISTRY.resolve("text_llm", "default")
-        # Route via AI Studio OpenAI-compatible endpoint using env or registry-resolved model
-        model_name = os.environ.get("GEMINI_MODEL") or (
-            text_default if "gemini" in text_default else os.environ.get("VISION_MODEL_COMIC_SCHOLARSHIP", "")
-        )
-        if not model_name:
-            # Inspect MODEL_REGISTRY for an available gemini entry without hardcoding literals
-            gemini_entries = [
-                e.upstream_id for e in MODEL_REGISTRY.entries() if "gemini" in e.upstream_id.lower()
-            ]
-            model_name = gemini_entries[0] if gemini_entries else registry_key
-        return (
-            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-            gemini_key,
-            model_name,
-        )
-
-    litellm_base = os.environ.get("LITELLM_BASE_URL") or os.environ.get("LITELLM_URL") or ""
-    litellm_key = os.environ.get("LITELLM_API_KEY") or ""
-    if litellm_base:
-        alias = (entry.litellm_alias if entry and entry.litellm_alias else registry_key)
-        return (
-            f"{litellm_base.rstrip('/')}/chat/completions",
-            litellm_key or "sk-local",
-            alias,
-        )
-    return ("", "", registry_key)
+    unsloth_base = (
+        os.environ.get("UNSLOTH_VLM_BASE_URL")
+        or os.environ.get("UNSLOTH_BASE_URL")
+        or "http://127.0.0.1:8888/v1"
+    )
+    unsloth_model = (
+        entry.unsloth_id
+        if entry and getattr(entry, "unsloth_id", None)
+        else registry_key
+    )
+    return (
+        f"{unsloth_base.rstrip('/')}/chat/completions",
+        os.environ.get("UNSLOTH_API_KEY") or "sk-local-unsloth",
+        str(unsloth_model),
+    )
 
 
 def _call_vlm_attribution(
@@ -876,10 +866,43 @@ def main(argv: list[str] | None = None) -> int:
         dry_run=args.dry_run,
     )
 
+    try:
+        from observability.run_lineage import RunLineageRecorder
+
+        _, _, resolved_vlm_model = _resolve_vlm_endpoint_and_model()
+        RunLineageRecorder().record_media_capture(
+            media_class="comic",
+            work_slug="comic_scholarship_batch",
+            capture_method="cbz_in_memory" if args.from_codex_cbz else "stedding_comic_captures",
+            frames_captured=len(captures),
+            keyframes_kept=len(cap_rows),
+            vlm_model_key=resolved_vlm_model,
+            baml_function="IdentifyAndStudyComicCapture",
+            descriptors_emitted=len(tuatha_rows),
+            shippable_enforced=True,
+        )
+    except Exception:
+        pass
+
     if args.push_issuarr and not args.dry_run:
-        from bonneagar.scripts import __file__ as _unused  # noqa: F401
-        cv_ids = [str(r["comicvine_volume_id"]) for r in cat_rows if r["comicvine_volume_id"]]
+        cv_ids = [str(r["comicvine_volume_id"]) for r in cat_rows if r.get("comicvine_volume_id")]
+        queued: list[dict[str, Any]] = []
+        try:
+            from agents.adk.tools.comic_stack_tools import queue_wanted_in_issuarr
+
+            for row in cat_rows:
+                cv_id = row.get("comicvine_volume_id")
+                if cv_id:
+                    queued.append(
+                        queue_wanted_in_issuarr(
+                            comicvine_volume_id=str(cv_id),
+                            series_title=str(row.get("series_title", "")),
+                        )
+                    )
+        except Exception:
+            pass
         result["issuarr_candidates"] = cv_ids
+        result["issuarr_queued"] = queued
 
     print(json.dumps(result, indent=2))
     return 0

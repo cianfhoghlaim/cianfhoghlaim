@@ -117,9 +117,32 @@ def cmd_pipelines_set(args: argparse.Namespace) -> int:
 
 def cmd_datasets(args: argparse.Namespace) -> int:
     """Tab 3: every BIEP DuckDB table + LanceDB mount + BAML class."""
-    from notebooks._shared.schema import _lance_introspect, list_baml_classes
+    from collections import defaultdict
+    from notebooks._shared.db import connect_local_lakehouse
+    from notebooks._shared.schema import (
+        _lance_introspect,
+        list_baml_classes,
+        schema_introspect,
+    )
 
     datasets = []
+    # Live DuckDB tables (attached workbench, official_docs, lineage_db, hitl_db, and DuckLake)
+    try:
+        conn = connect_local_lakehouse()
+        duckdb_rows = schema_introspect(conn)
+        grouped: dict[tuple[str, str], int] = defaultdict(int)
+        for r in duckdb_rows:
+            grouped[(str(r.get("schema_name", "main")), str(r.get("table_name", "")))] += 1
+        for (schema_name, table_name), col_count in sorted(grouped.items()):
+            datasets.append({
+                "table_name": table_name,
+                "schema_name": schema_name,
+                "column_count": col_count,
+                "source": "duckdb",
+            })
+    except Exception:
+        pass
+
     # LanceDB mounts (table-level)
     for row in _lance_introspect():
         datasets.append({

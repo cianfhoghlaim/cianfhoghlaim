@@ -1,9 +1,4 @@
-"""ciancheiltis.agents.teanga.ncca_syllabus_lookup_agent — NCCA syllabus LO lookup.
-
-Per the 2026-XX-XX-ciancheiltis-enrichment plan. Looks up Learning
-Outcomes (LOs) in the NCCA Leaving Certificate syllabus. Bilingual
-EN+GA support.
-"""
+"""ciancheiltis.agents.teanga.ncca_syllabus_lookup_agent — Bilingual NCCA syllabus LO lookup."""
 from __future__ import annotations
 
 from typing import Any
@@ -21,25 +16,27 @@ ncca_syllabus_lookup_agent = LlmAgent(
     model=config.litellm.resolve_model("text_llm", "ncca"),
     description=(
         "NCCA syllabus LO lookup agent. Looks up Learning Outcomes (LOs) "
-        "in the NCCA Leaving Certificate syllabus across all 8 NCCA "
-        "subjects. Bilingual EN+GA support."
+        "in the NCCA Leaving Certificate syllabus across all core NCCA "
+        "subjects with full bilingual EN+GA titles and descriptions."
     ),
     instruction=(
         "You are the NCCA syllabus lookup agent. When the user provides a "
-        "subject + LO code (e.g., 'mathematics LO-1.1.1') or a topic query, "
-        "return: the LO code, title (EN + GA), description (EN + GA), "
-        "level (higher/ordinary), and any cross-references. Use the "
-        "ncca_syllabus_lookup tool."
+        "subject + LO code or topic query, use the ncca_syllabus_lookup tool "
+        "to return the LO code, bilingual EN+GA title and description, level, "
+        "and cross-references."
     ),
     tools=[ncca_syllabus_lookup],
 )
 
 
 async def run_ncca_lookup(
-    subject: str, lo_code: str = "", topic: str = ""
+    subject: str,
+    lo_code: str = "",
+    topic: str = "",
+    level: str = "higher",
 ) -> dict[str, Any]:
-    """Look up an NCCA LO."""
-    return await ncca_syllabus_lookup(subject, lo_code, topic)
+    """Look up a bilingual NCCA Leaving Certificate LO."""
+    return await ncca_syllabus_lookup(subject, lo_code, topic, level)
 
 
 __all__ = ["ncca_syllabus_lookup_agent", "run_ncca_lookup"]

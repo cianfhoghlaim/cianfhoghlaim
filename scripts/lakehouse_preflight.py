@@ -98,25 +98,25 @@ REQUIRED_ENDPOINTS: list[tuple[str, str, str, str]] = [
     # --- Graph DB backends (4 — added 2026-08-15) ---
     (
         "Cognee",
-        "http://localhost:8000/health",
+        "http://localhost:8100/health",
         "Knowledge graph builder (pghybrid)",
         "GET /health",
     ),
     (
         "Graphiti",
-        "http://localhost:8001/healthcheck",
+        "http://localhost:8101/healthcheck",
         "Bi-temporal KG API (FalkorDB backend)",
         "GET /healthcheck",
     ),
     (
         "FalkorDB",
-        "falkordb:6379",
+        "127.0.0.1:6381",
         "Graph DB + vector.so hybrid (AOF)",
         "TCP probe",
     ),
     (
         "Memgraph",
-        "memgraph:7687",
+        "127.0.0.1:7687",
         "Bolt graph DB + MAGE algorithms",
         "TCP probe",
     ),
@@ -247,7 +247,8 @@ def _probe_section(
     results: list[dict[str, Any]] = []
     for name, url, purpose, verb in items:
         started = time.monotonic()
-        ok, detail = probe_fn(url, timeout)
+        fn = _http_probe if url.startswith("http") else _tcp_probe
+        ok, detail = fn(url, timeout)
         elapsed_ms = round((time.monotonic() - started) * 1000, 1)
         results.append(
             {

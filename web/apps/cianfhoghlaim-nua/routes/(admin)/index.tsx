@@ -84,7 +84,7 @@ async function fetchJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-function AdminLandingPage(): React.ReactElement {
+export function AdminLandingPage(): React.ReactElement {
   const queryClient = useQueryClient();
   const { updateState, setDockOpen } = useWorkbenchState();
   const [activeTab, setActiveTab] = React.useState<

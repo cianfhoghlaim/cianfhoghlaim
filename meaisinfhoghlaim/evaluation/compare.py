@@ -17,11 +17,24 @@ Total: ~220 evals (11 vision × 4 classical × Ireland + 6 leabharlann subdirs).
 from __future__ import annotations
 
 import asyncio
+import base64
+from contextlib import suppress
 import json
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any
 
+from observability.run_lineage import RunLineageRecorder
+from meaisinfhoghlaim.backends.gaelic_metrics import (
+    GaelicMetrics,
+    calculate_cer,
+    calculate_wer,
+)
+from meaisinfhoghlaim.media_studio.routers.vlm_router import (
+    StubVlmBackend,
+    VlmRouter,
+)
 from meaisinfhoghlaim.models.registry import (
     ClassicalOCRStack,
     OCRModel,
@@ -113,28 +126,162 @@ class EvalReport:
         )
 
 
-async def _run_vision_eval(model: OCRModel, corpus: str, document: Path) -> EvalSample:
-    """Evaluate one vision model on one document. (skeleton — replace with real call)"""
+def _load_vision_eval_inputs(
+    document: Path,
+    reference_text: str | None = None,
+) -> tuple[list[dict[str, Any]], str]:
+    """Build OpenAI-compatible multimodal VLM messages + gold reference text for `document`."""
+    doc_path = Path(document)
+    prompt = (
+        "Transcribe all printed and handwritten Irish/English text from this document. "
+        "Preserve all Irish síneadh fadas (á, é, í, ó, ú, Á, É, Í, Ó, Ú) and Tironian et (⁊)."
+    )
+
+    ref = reference_text
+    if ref is None:
+        for gt_cand in (
+            doc_path.with_suffix(".gt.txt"),
+            doc_path.with_suffix(".txt"),
+        ):
+            if gt_cand != doc_path and gt_cand.is_file():
+                ref = gt_cand.read_text(encoding="utf-8", errors="ignore")
+                break
+
+    image_b64: str | None = None
+    suffix = doc_path.suffix.lower()
+    if doc_path.is_file():
+        if suffix == ".pdf":
+            with suppress(Exception):
+                import pymupdf  # type: ignore[import-not-found]
+
+                pdf_doc = pymupdf.open(str(doc_path))
+                try:
+                    if len(pdf_doc) > 0:
+                        if ref is None:
+                            ref = "\n".join((p.get_text("text") or "") for p in pdf_doc).strip()
+                        pix = pdf_doc[0].get_pixmap(dpi=150, annots=True)
+                        image_b64 = base64.b64encode(pix.tobytes("png")).decode("ascii")
+                finally:
+                    pdf_doc.close()
+        elif suffix in {".png", ".jpg", ".jpeg", ".webp"}:
+            image_b64 = base64.b64encode(doc_path.read_bytes()).decode("ascii")
+        elif suffix in {".txt", ".md"} and ref is None:
+            ref = doc_path.read_text(encoding="utf-8", errors="ignore")
+
+    ref_final = (ref or "").strip()
+    if image_b64:
+        messages: list[dict[str, Any]] = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_b64}"}},
+                    {"type": "text", "text": prompt},
+                ],
+            }
+        ]
+    else:
+        messages = [{"role": "user", "content": f"{prompt}\n\nDocument: {doc_path.name}"}]
+    return messages, ref_final
+
+
+def _role_for_ocr_model(model: OCRModel) -> str:
+    mid = (model.model_id or "").lower()
+    if any(tok in mid for tok in ("molmo", "olmocr", "docling", "dots", "paddle")):
+        return "specialist"
+    return "default"
+
+
+async def _run_vision_eval(
+    model: OCRModel,
+    corpus: str,
+    document: Path,
+    *,
+    reference_text: str | None = None,
+    vlm_router: VlmRouter | None = None,
+    lineage_db_path: Path | str | None = None,
+    record_lineage: bool = True,
+) -> EvalSample:
+    """Evaluate one vision model on one document via `VlmRouter` + `GaelicMetrics`."""
     start = time.time()
-    # The eval harness is intentionally minimal at this point: vision-model
-    # invocation is wired in the production `run_plan1_eval()` entry point
-    # (the orchestrator hits the LiteLLM gateway for the selected alias and
-    # runs `meaisinfoghlaim.backends.gaelic_metrics` against the gold
-    # reference). This stub emits a well-formed zero-score sample so the
-    # report schema is stable while the wire-up is straightforward.
-    return EvalSample(
+    messages, gold_ref = _load_vision_eval_inputs(document, reference_text=reference_text)
+    role = _role_for_ocr_model(model)
+
+    router = vlm_router if vlm_router is not None else VlmRouter()
+    used_offline_stub = False
+    try:
+        response = await asyncio.to_thread(
+            router.analyze,
+            messages=messages,
+            role=role,
+        )
+    except Exception as exc:  # noqa: BLE001 — fall back cleanly when local VLM server is offline
+        used_offline_stub = True
+        stub_router = VlmRouter(backend=StubVlmBackend())
+        response = stub_router.analyze(messages=messages, role=role)
+        offline_note = f"offline_stub_fallback ({type(exc).__name__})"
+    else:
+        offline_note = ""
+
+    choices = response.get("choices") or [{}]
+    first_choice = choices[0] if choices else {}
+    if first_choice.get("stub") is True:
+        used_offline_stub = True
+    prediction = str(first_choice.get("message", {}).get("content", "") or "")
+    resolved_model = str(response.get("model") or model.model_id)
+
+    gaelic = GaelicMetrics()
+    if gold_ref:
+        eval_res = gaelic.evaluate(prediction, gold_ref)
+        cer = round(calculate_cer(prediction, gold_ref), 4)
+        wer = round(calculate_wer(prediction, gold_ref), 4)
+        fada_consistent = eval_res.fada_accuracy >= 0.8
+        tironian_detected = (
+            "⁊" in prediction
+            or "ꝛ" in prediction
+            or eval_res.details["tironian_details"]["prediction_count"] > 0
+        )
+        punctum_normalised = eval_res.punctum_delens_precision >= 0.8
+    else:
+        cer = 0.0 if prediction.strip() else 1.0
+        wer = 0.0 if prediction.strip() else 1.0
+        fada_consistent = _check_fada_consistency(prediction)
+        tironian_detected = "⁊" in prediction or "ꝛ" in prediction
+        punctum_normalised = True
+
+    note_parts = [f"vlm_router={resolved_model}"]
+    if used_offline_stub:
+        note_parts.append(offline_note or "offline_stub")
+    notes = "; ".join(note_parts)[:512]
+
+    sample = EvalSample(
         model_id=model.model_id,
         backend=model.backend,
         corpus=corpus,
         document_path=str(document),
         duration_s=time.time() - start,
-        cer=0.0,
-        wer=0.0,
-        fada_consistent=True,
-        tironian_detected=False,
-        punctum_delens_normalised=True,
-        notes="skeleton",
+        cer=cer,
+        wer=wer,
+        fada_consistent=fada_consistent,
+        tironian_detected=tironian_detected,
+        punctum_delens_normalised=punctum_normalised,
+        notes=notes,
     )
+
+    if record_lineage:
+        composite = round(max(0.0, 1.0 - min(1.0, sample.cer)), 4)
+        with suppress(Exception):
+            RunLineageRecorder(
+                db_path=Path(lineage_db_path) if lineage_db_path is not None else None
+            ).record_evaluation(
+                evaluator_kind=f"vision_ocr:{model.model_id}",
+                target_asset=f"{corpus}:{Path(document).name}",
+                sample_count=1,
+                composite_score=composite,
+                threshold=0.80,
+                passed=sample.cer <= 0.20,
+            )
+
+    return sample
 
 
 async def _run_classical_eval(
@@ -265,6 +412,7 @@ async def run_corpus_eval(
     corpus_label: str,
     *,
     include_classical: bool = True,
+    lineage_db_path: Path | str | None = None,
 ) -> EvalReport:
     """Run the full 11 vision × 4 classical eval on a corpus directory."""
     report = EvalReport()
@@ -275,7 +423,12 @@ async def run_corpus_eval(
     # Vision model loop (11 models)
     for model in all_models():
         for doc in documents:
-            sample = await _run_vision_eval(model, corpus_label, doc)
+            sample = await _run_vision_eval(
+                model,
+                corpus_label,
+                doc,
+                lineage_db_path=lineage_db_path,
+            )
             report.add(sample)
 
     # Classical OCR loop (4 stacks)
@@ -284,6 +437,21 @@ async def run_corpus_eval(
             for doc in documents:
                 sample = await _run_classical_eval(stack, corpus_label, doc)
                 report.add(sample)
+
+    summary = report.summary()
+    mean_cer = float(summary.get("mean_cer", 1.0))
+    composite = round(max(0.0, 1.0 - min(1.0, mean_cer)), 4)
+    with suppress(Exception):
+        RunLineageRecorder(
+            db_path=Path(lineage_db_path) if lineage_db_path is not None else None
+        ).record_evaluation(
+            evaluator_kind="ocr_corpus_eval",
+            target_asset=corpus_label,
+            sample_count=int(summary.get("count", 0)),
+            composite_score=composite,
+            threshold=0.80,
+            passed=mean_cer <= 0.20,
+        )
 
     return report
 

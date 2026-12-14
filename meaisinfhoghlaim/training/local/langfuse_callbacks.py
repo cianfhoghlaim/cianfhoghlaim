@@ -23,10 +23,23 @@ import logging
 import os
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from transformers import TrainerCallback, TrainerControl, TrainerState
-from transformers.training_args import TrainingArguments
+if TYPE_CHECKING:
+    from transformers import TrainerCallback, TrainerControl, TrainerState
+    from transformers.training_args import TrainingArguments
+else:
+    try:
+        from transformers import TrainerCallback, TrainerControl, TrainerState
+        from transformers.training_args import TrainingArguments
+    except ImportError:
+
+        class TrainerCallback:  # type: ignore[no-redef]
+            """Lazy fallback base class when `transformers` is not installed."""
+
+        TrainerControl = Any  # type: ignore[assignment,misc]
+        TrainerState = Any  # type: ignore[assignment,misc]
+        TrainingArguments = Any  # type: ignore[assignment,misc]
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +48,7 @@ _langfuse_client = None
 
 
 def _get_langfuse():
-    """Lazy load Langfuse client."""
+    """Lazy load Langfuse v4 client."""
     global _langfuse_client
     if _langfuse_client is None:
         try:
@@ -98,13 +111,9 @@ MODEL_COSTS = {
 
 class LangfuseTrainingCallback(TrainerCallback):
     """
-    Langfuse callback for training cost tracking.
+    Langfuse v4 OpenTelemetry-native callback for training cost & metric tracking.
 
-    Tracks:
-    - Token usage per training step
-    - Estimated costs based on model
-    - Generation samples for quality assessment
-    - Training progress metrics
+    Uses `start_as_current_observation` + `create_score` (Langfuse Python SDK v4).
     """
 
     def __init__(
@@ -114,24 +123,16 @@ class LangfuseTrainingCallback(TrainerCallback):
         log_every_n_steps: int = 100,
         log_generations: bool = True,
     ):
-        """
-        Initialize Langfuse callback.
-
-        Args:
-            model_name: Name of the model being trained
-            project_name: Langfuse project name
-            log_every_n_steps: Log metrics every N steps
-            log_generations: Whether to log sample generations
-        """
         self.model_name = model_name
         self.project_name = project_name
         self.log_every_n_steps = log_every_n_steps
         self.log_generations = log_generations
 
-        self._trace = None
-        self._session_id = None
+        self._root_observation: Any = None
+        self._trace_id: str | None = None
+        self._session_id: str | None = None
         self._cost_estimate = TrainingCostEstimate(model_name=model_name)
-        self._start_time = None
+        self._start_time: datetime | None = None
 
     def on_train_begin(
         self,
@@ -149,23 +150,27 @@ class LangfuseTrainingCallback(TrainerCallback):
         self._session_id = f"training_{self._start_time.strftime('%Y%m%d_%H%M%S')}"
 
         try:
-            self._trace = langfuse.trace(
+            with langfuse.start_as_current_observation(
                 name=f"training_{self.model_name}",
-                session_id=self._session_id,
+                as_type="span",
                 metadata={
+                    "session_id": self._session_id,
                     "model_name": self.model_name,
                     "project": self.project_name,
                     "training_started": self._start_time.isoformat(),
-                    "max_steps": state.max_steps,
-                    "num_train_epochs": args.num_train_epochs,
-                    "per_device_train_batch_size": args.per_device_train_batch_size,
-                    "gradient_accumulation_steps": args.gradient_accumulation_steps,
+                    "max_steps": getattr(state, "max_steps", None),
+                    "num_train_epochs": getattr(args, "num_train_epochs", None),
+                    "per_device_train_batch_size": getattr(args, "per_device_train_batch_size", 1),
+                    "gradient_accumulation_steps": getattr(args, "gradient_accumulation_steps", 1),
+                    "tags": ["training", "celtic-education", self.model_name],
                 },
-                tags=["training", "celtic-education", self.model_name],
-            )
-            logger.info(f"Langfuse training trace started: {self._session_id}")
+                end_on_exit=False,
+            ) as obs:
+                self._root_observation = obs
+                self._trace_id = getattr(obs, "trace_id", None) or getattr(obs, "id", None)
+            logger.info(f"Langfuse v4 training observation started: {self._session_id}")
         except Exception as e:
-            logger.warning(f"Failed to create Langfuse trace: {e}")
+            logger.warning(f"Failed to start Langfuse v4 observation: {e}")
 
     def on_log(
         self,
@@ -176,40 +181,38 @@ class LangfuseTrainingCallback(TrainerCallback):
         **kwargs,
     ) -> None:
         """Called when logging metrics."""
-        if logs is None or self._trace is None:
+        if logs is None or self._root_observation is None:
             return
 
         langfuse = _get_langfuse()
         if langfuse is None:
             return
 
-        # Only log every N steps
         if state.global_step % self.log_every_n_steps != 0:
             return
 
         try:
-            # Create span for this logging event
-            span = self._trace.span(
+            numeric_logs = {k: v for k, v in logs.items() if isinstance(v, (int, float))}
+            trace_ctx: Any = {"trace_id": self._trace_id} if self._trace_id else None
+            with langfuse.start_as_current_observation(
                 name=f"step_{state.global_step}",
+                as_type="span",
+                trace_context=trace_ctx,
                 metadata={
                     "step": state.global_step,
-                    "epoch": state.epoch,
+                    "epoch": getattr(state, "epoch", None),
+                    **numeric_logs,
                 },
-            )
+            ) as span:
+                update_fn = getattr(span, "update", None)
+                if callable(update_fn) and numeric_logs:
+                    update_fn(metadata=numeric_logs)
 
-            # Log metrics
-            for key, value in logs.items():
-                if isinstance(value, (int, float)):
-                    span.update(metadata={key: value})
-
-            # Track token estimates (approximation based on batch size)
-            batch_tokens = args.per_device_train_batch_size * 512  # Approximate tokens per sample
+            batch_size = int(getattr(args, "per_device_train_batch_size", 1) or 1)
+            batch_tokens = batch_size * 512
             self._cost_estimate.total_tokens += batch_tokens
             self._cost_estimate.prompt_tokens += batch_tokens
             self._cost_estimate.training_steps = state.global_step
-
-            span.end()
-
         except Exception as e:
             logger.warning(f"Failed to log to Langfuse: {e}")
 
@@ -222,7 +225,7 @@ class LangfuseTrainingCallback(TrainerCallback):
         **kwargs,
     ) -> None:
         """Called after evaluation."""
-        if metrics is None or self._trace is None:
+        if metrics is None or self._root_observation is None:
             return
 
         langfuse = _get_langfuse()
@@ -230,33 +233,34 @@ class LangfuseTrainingCallback(TrainerCallback):
             return
 
         try:
-            # Create evaluation span
-            span = self._trace.span(
+            trace_ctx: Any = {"trace_id": self._trace_id} if self._trace_id else None
+            with langfuse.start_as_current_observation(
                 name=f"eval_step_{state.global_step}",
+                as_type="span",
+                trace_context=trace_ctx,
                 metadata={
                     "type": "evaluation",
                     "step": state.global_step,
                     "metrics": metrics,
                 },
-            )
+            ):
+                pass
 
-            # Add scores for key metrics
             if "eval_loss" in metrics:
-                langfuse.score(
-                    trace_id=self._trace.id,
+                langfuse.create_score(
+                    trace_id=self._trace_id,
+                    session_id=self._session_id,
                     name="eval_loss",
-                    value=metrics["eval_loss"],
+                    value=float(metrics["eval_loss"]),
                 )
 
             if "eval_cer" in metrics:
-                langfuse.score(
-                    trace_id=self._trace.id,
+                langfuse.create_score(
+                    trace_id=self._trace_id,
+                    session_id=self._session_id,
                     name="character_error_rate",
-                    value=metrics["eval_cer"],
+                    value=float(metrics["eval_cer"]),
                 )
-
-            span.end()
-
         except Exception as e:
             logger.warning(f"Failed to log evaluation to Langfuse: {e}")
 
@@ -268,65 +272,67 @@ class LangfuseTrainingCallback(TrainerCallback):
         **kwargs,
     ) -> None:
         """Called at end of training."""
-        if self._trace is None:
+        if self._root_observation is None:
             return
 
         langfuse = _get_langfuse()
         if langfuse is None:
             return
 
-        # Calculate final cost estimate
-        self._cost_estimate.epochs = state.epoch or 0.0
+        self._cost_estimate.epochs = getattr(state, "epoch", 0.0) or 0.0
         self._cost_estimate.training_steps = state.global_step
 
         model_costs = MODEL_COSTS.get(self.model_name, {"input": 0.0, "output": 0.0})
         self._cost_estimate.estimated_cost_usd = (
-            (self._cost_estimate.prompt_tokens / 1000) * model_costs["input"] +
-            (self._cost_estimate.completion_tokens / 1000) * model_costs["output"]
+            (self._cost_estimate.prompt_tokens / 1000) * model_costs["input"]
+            + (self._cost_estimate.completion_tokens / 1000) * model_costs["output"]
         )
 
         try:
-            # Update trace with final metrics
-            self._trace.update(
-                metadata={
-                    "training_completed": datetime.now().isoformat(),
-                    "total_steps": state.global_step,
-                    "final_epoch": state.epoch,
-                    "best_metric": state.best_metric,
-                    "cost_estimate": self._cost_estimate.to_dict(),
-                },
-            )
+            best_metric = getattr(state, "best_metric", None)
+            update_fn = getattr(self._root_observation, "update", None)
+            if callable(update_fn):
+                update_fn(
+                    metadata={
+                        "training_completed": datetime.now().isoformat(),
+                        "total_steps": state.global_step,
+                        "final_epoch": getattr(state, "epoch", None),
+                        "best_metric": best_metric,
+                        "cost_estimate": self._cost_estimate.to_dict(),
+                    }
+                )
+            end_fn = getattr(self._root_observation, "end", None)
+            if callable(end_fn):
+                end_fn()
 
-            # Add final scores
-            if state.best_metric is not None:
-                langfuse.score(
-                    trace_id=self._trace.id,
+            if best_metric is not None:
+                langfuse.create_score(
+                    trace_id=self._trace_id,
+                    session_id=self._session_id,
                     name="best_metric",
-                    value=state.best_metric,
+                    value=float(best_metric),
                 )
 
-            langfuse.score(
-                trace_id=self._trace.id,
+            langfuse.create_score(
+                trace_id=self._trace_id,
+                session_id=self._session_id,
                 name="estimated_cost_usd",
-                value=self._cost_estimate.estimated_cost_usd,
+                value=float(self._cost_estimate.estimated_cost_usd),
             )
 
-            # Flush to ensure all data is sent
             langfuse.flush()
-
             logger.info(
                 f"Training complete. Estimated cost: ${self._cost_estimate.estimated_cost_usd:.4f}"
             )
-
         except Exception as e:
-            logger.warning(f"Failed to finalize Langfuse trace: {e}")
+            logger.warning(f"Failed to finalize Langfuse v4 observation: {e}")
 
 
 class LangfuseGenerationCallback(TrainerCallback):
     """
-    Langfuse callback for logging LLM generations during inference/evaluation.
+    Langfuse v4 callback for logging LLM generations during inference/evaluation.
 
-    Use this for tracking individual generation calls, not training.
+    Uses `start_as_current_observation(as_type='generation')` + `create_score`.
     """
 
     def __init__(
@@ -336,7 +342,7 @@ class LangfuseGenerationCallback(TrainerCallback):
     ):
         self.model_name = model_name
         self.session_id = session_id or f"inference_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        self._generations: list[dict] = []
+        self._generations: list[dict[str, Any]] = []
 
     def log_generation(
         self,
@@ -346,59 +352,61 @@ class LangfuseGenerationCallback(TrainerCallback):
         token_usage: dict[str, int] | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> None:
-        """
-        Log a single generation to Langfuse.
-
-        Args:
-            prompt: Input prompt
-            response: Model response
-            latency_ms: Latency in milliseconds
-            token_usage: Token usage dict
-            metadata: Additional metadata
-        """
+        """Log a single generation to Langfuse v4."""
         langfuse = _get_langfuse()
         if langfuse is None:
             return
 
         try:
-            trace = langfuse.trace(
-                name=f"generation_{self.model_name}",
-                session_id=self.session_id,
-                metadata=metadata or {},
-                tags=["generation", "celtic-education"],
-            )
+            usage_details: dict[str, int] | None = None
+            if token_usage:
+                usage_details = {
+                    "input": int(token_usage.get("prompt_tokens", token_usage.get("input", 0))),
+                    "output": int(token_usage.get("completion_tokens", token_usage.get("output", 0))),
+                }
 
-            trace.generation(
-                name="llm_call",
+            model_costs = MODEL_COSTS.get(self.model_name, {"input": 0.001, "output": 0.002})
+            cost = 0.0
+            if token_usage:
+                cost = (
+                    (token_usage.get("prompt_tokens", 0) / 1000) * model_costs["input"]
+                    + (token_usage.get("completion_tokens", 0) / 1000) * model_costs["output"]
+                )
+
+            with langfuse.start_as_current_observation(
+                name=f"generation_{self.model_name}",
+                as_type="generation",
                 model=self.model_name,
                 input=prompt,
                 output=response,
-                usage=token_usage,
-                metadata={"latency_ms": latency_ms},
-            )
+                usage_details=usage_details,
+                metadata={
+                    "session_id": self.session_id,
+                    "latency_ms": latency_ms,
+                    "tags": ["generation", "celtic-education"],
+                    **(metadata or {}),
+                },
+            ) as gen_obs:
+                trace_id = getattr(gen_obs, "trace_id", None) or getattr(gen_obs, "id", None)
 
-            # Calculate cost
-            model_costs = MODEL_COSTS.get(self.model_name, {"input": 0.001, "output": 0.002})
             if token_usage:
-                cost = (
-                    (token_usage.get("prompt_tokens", 0) / 1000) * model_costs["input"] +
-                    (token_usage.get("completion_tokens", 0) / 1000) * model_costs["output"]
-                )
-                langfuse.score(
-                    trace_id=trace.id,
+                langfuse.create_score(
+                    trace_id=trace_id,
+                    session_id=self.session_id,
                     name="cost_usd",
-                    value=cost,
+                    value=float(cost),
                 )
 
             langfuse.flush()
 
-            self._generations.append({
-                "prompt": prompt[:100],
-                "response": response[:100],
-                "latency_ms": latency_ms,
-                "cost_estimate": cost if token_usage else 0.0,
-            })
-
+            self._generations.append(
+                {
+                    "prompt": prompt[:100],
+                    "response": response[:100],
+                    "latency_ms": latency_ms,
+                    "cost_estimate": cost,
+                }
+            )
         except Exception as e:
             logger.warning(f"Failed to log generation: {e}")
 

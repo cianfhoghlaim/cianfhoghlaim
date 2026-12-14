@@ -21,9 +21,15 @@ for the GCP-first ``gemini_hackathon.certificate.pipeline``.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import logging
+from contextlib import suppress
 from dataclasses import dataclass
+from pathlib import Path
+
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+from observability.run_lineage import RunLineageRecorder
 
 from meaisinfhoghlaim.certificate.rubric import (
     check_award_descriptor_coverage,
@@ -342,6 +348,30 @@ def compose_certificate(
         return background_png
 
 
+def wrap_png_as_pdf(png_bytes: bytes) -> bytes:
+    """Wrap rendered certificate PNG bytes into a real 1-page PDF document via PyMuPDF (`fitz`)."""
+    try:
+        import pymupdf as fitz  # type: ignore[import-not-found]
+    except ImportError:  # pragma: no cover
+        import fitz  # type: ignore[import-not-found,no-redef]
+
+    img_doc = fitz.open(stream=png_bytes, filetype="png")
+    try:
+        rect = img_doc[0].rect
+        width = float(rect.width) if rect.width > 0 else 595.0
+        height = float(rect.height) if rect.height > 0 else 842.0
+    finally:
+        img_doc.close()
+
+    pdf_doc = fitz.open()
+    try:
+        page = pdf_doc.new_page(width=width, height=height)
+        page.insert_image(fitz.Rect(0, 0, width, height), stream=png_bytes)
+        return pdf_doc.tobytes()
+    finally:
+        pdf_doc.close()
+
+
 # ─── Stage 7: SaveToProvenance (Convex) ──────────────────────────────────
 
 
@@ -418,6 +448,8 @@ async def run_certificate_pipeline(
     ncca_policy_pdfs: list[tuple[str, str]],
     exam_paper: ExamPaperReference | None = None,
     convex_client: object | None = None,
+    *,
+    lineage_db_path: Path | str | None = None,
 ) -> CertificateRecord:
     """Run the 7-stage certificate pipeline end-to-end.
 
@@ -446,7 +478,7 @@ async def run_certificate_pipeline(
         subject_slug, stage,
     )
 
-    # Stage 6: compose the certificate
+    # Stage 6: compose the certificate & wrap into a real 1-page PDF via PyMuPDF
     final_png = compose_certificate(
         background_png=background_png,
         title=f"Leaving Certificate in {subject_slug.title()}",
@@ -456,6 +488,7 @@ async def run_certificate_pipeline(
         descriptors=criteria.descriptor_vocabulary,
         policy_citations=criteria.policy_citations + citations,
     )
+    final_pdf = wrap_png_as_pdf(final_png)
 
     # Per-outcome records
     outcome_records = [
@@ -470,19 +503,41 @@ async def run_certificate_pipeline(
         for lo_code in outcomes
     ]
 
-    # Stage 7: save to provenance
+    # Stage 7: save to provenance & record lineage
     certificate = CertificateRecord(
         learner_id=learner_id,
         learner_name=learner_name,
         subject_slug=subject_slug,
         stage=stage,
         png_bytes=final_png,
-        pdf_bytes=final_png,  # OSS: PNG reused as PDF placeholder
+        pdf_bytes=final_pdf,
         criteria=criteria,
         outcomes=outcome_records,
         policy_citations=criteria.policy_citations + citations,
     )
     await save_to_provenance(certificate, convex_client=convex_client)
+
+    with suppress(Exception):
+        try:
+            gen_model = MODEL_REGISTRY.resolve("image_gen", "fibo")
+        except Exception:  # noqa: BLE001
+            gen_model = "local/image/fibo"
+        corpus_digest = hashlib.sha256(
+            "\n".join(f"{fn}:{txt}" for fn, txt in ncca_policy_pdfs).encode("utf-8")
+        ).hexdigest()
+        output_digest = hashlib.sha256(final_pdf).hexdigest()
+        RunLineageRecorder(
+            db_path=Path(lineage_db_path) if lineage_db_path is not None else None
+        ).record_asset_generation(
+            subject_slug=subject_slug,
+            language_code="en",
+            asset_key=f"cert-{learner_id}-{subject_slug}",
+            asset_kind="certificate_pdf",
+            generator_model_key=gen_model,
+            output_sha256=output_digest,
+            source_syllabus_sha256=corpus_digest,
+            passed_gate=True,
+        )
 
     return certificate
 
@@ -494,6 +549,7 @@ __all__ = [
     "search_official",
     "generate_certificate_background",
     "compose_certificate",
+    "wrap_png_as_pdf",
     "save_to_provenance",
     "run_certificate_pipeline",
     "ExamPaperReference",

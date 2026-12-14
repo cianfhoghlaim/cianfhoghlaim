@@ -1,13 +1,19 @@
 """Teanga (Celtic language) ADK configuration.
 
-Per the `2026-09-06-ciancheiltis-v1` umbrella and `epic-09`, the Teanga ADK agents
-(`celtic_corpus_search`, `gaelic_lexicographer`, `duchas_htr`,
-`toponym_resolution`, `ncca_syllabus_lookup`, `irish_translation`)
-read their model assignment + jurisdiction scope from this config.
+Configures the 10-agent Teanga ADK fleet:
+- `celtic_corpus_search_agent`
+- `duchas_htr_agent`
+- `gaelic_lexicographer_agent`
+- `ncca_syllabus_lookup_agent`
+- `toponym_resolution_agent`
+- `irish_translation_agent`
+- `scottish_gaelic_translation_agent`
+- `cornish_translation_agent`
+- `manx_translation_agent`
+- `breton_translation_agent`
 
-Model resolution delegates to the canonical platform
-``cianfhoghlaim.model_registry.MODEL_REGISTRY`` (3-tier Google AI Ultra Gemini ->
-Vertex AI Gemini -> local Unsloth Studio Gemma 4 ``gemma-4-26b-a4b`` / ``gemma-4-e4b``).
+Model resolution delegates to Tier-1 ``cianfhoghlaim.model_registry.MODEL_REGISTRY``
+(Google AI Ultra Gemini -> Vertex AI Gemini -> local Unsloth Studio Gemma 4).
 """
 
 from __future__ import annotations
@@ -24,9 +30,10 @@ except ImportError:  # pragma: no cover - standalone fallback
 
 _FAMILY_ALIASES: dict[str, str] = {
     "text_llm": "text_llm",
-    "ocr_vision": "vision_llm",
-    "vision_llm": "vision_llm",
-    "multimodal": "vision_llm",
+    "ocr_vision": "ocr_vision",
+    "vision_llm": "ocr_vision",
+    "local_vision": "ocr_vision",
+    "multimodal": "ocr_vision",
 }
 
 _TASK_TO_REGISTRY_ROLE: dict[tuple[str, str], str] = {
@@ -34,13 +41,13 @@ _TASK_TO_REGISTRY_ROLE: dict[tuple[str, str], str] = {
     ("text_llm", "lexicon"): "default",
     ("text_llm", "toponym"): "default",
     ("text_llm", "ncca"): "default",
-    ("text_llm", "translation"): "fallback",  # prefers local Gemma 4 26B-A4B or Gemini Ultra
-    ("vision_llm", "htr"): "default",
+    ("text_llm", "translation"): "fallback",
+    ("ocr_vision", "htr"): "default",
 }
 
 _LOCAL_FALLBACKS: dict[str, str] = {
     "text_llm": "gemma-4-26b-a4b",
-    "vision_llm": "gemma-4-e4b",
+    "ocr_vision": "gemma-4-e4b",
 }
 
 
@@ -58,11 +65,7 @@ class TeangaLiteLLMResolver:
         *,
         language: str | None = None,
     ) -> str:
-        """Resolve an active model key for a Teanga agent (family, task role).
-
-        Delegates to ``cianfhoghlaim.model_registry.MODEL_REGISTRY`` and never
-        returns a retired Qwen or MiniMax model.
-        """
+        """Resolve an active model key for a Teanga agent `(family, role)`."""
         override_key = f"{family}:{role}"
         if override_key in self.model_overrides:
             return self.model_overrides[override_key]
@@ -71,12 +74,19 @@ class TeangaLiteLLMResolver:
 
         canonical_family = _FAMILY_ALIASES.get(family, family)
         if self.prefer_local:
-            canonical_role = "fallback" if canonical_family == "text_llm" else "fallback_light"
+            canonical_role = (
+                "fallback" if canonical_family == "text_llm" else "lightweight"
+            )
         else:
             canonical_role = _TASK_TO_REGISTRY_ROLE.get((canonical_family, role), role)
 
         if MODEL_REGISTRY is not None:
-            for candidate_role in (canonical_role, "default", "fallback"):
+            fallback_roles = (
+                (canonical_role, "lightweight", "gemma4_vision", "default", "primary")
+                if canonical_family == "ocr_vision"
+                else (canonical_role, "default", "fallback")
+            )
+            for candidate_role in fallback_roles:
                 try:
                     return MODEL_REGISTRY.resolve(
                         canonical_family,  # type: ignore[arg-type]
@@ -88,14 +98,18 @@ class TeangaLiteLLMResolver:
 
         if self.prefer_local:
             return _LOCAL_FALLBACKS.get(canonical_family, "gemma-4-26b-a4b")
-        return "gemini-3.5-flash-aistudio" if canonical_family == "text_llm" else "gemma-4-26b-a4b"
+        return (
+            "gemini-4-neon-aistudio"
+            if canonical_family == "text_llm"
+            else "gemma-4-e4b"
+        )
 
 
 @dataclass(frozen=True)
 class TeangaConfig:
-    """Resolved ADK config for the Teanga Celtic language agent fleet."""
+    """Resolved ADK config for the 10-agent Teanga Celtic language fleet."""
 
-    worker_model: str = "gemini-3.5-flash-aistudio"
+    worker_model: str = "gemini-4-neon-aistudio"
     orchestrator_model: str = "gemini-4-carbon-aistudio"
     local_translation_model: str = "gemma-4-26b-a4b"
     local_vision_model: str = "gemma-4-e4b"
@@ -103,7 +117,7 @@ class TeangaConfig:
     jurisdictions: tuple[str, ...] = field(
         default_factory=lambda: (
             "ireland",
-            "northern_ireland",  # ulster_scots & gaeloideachas
+            "northern_ireland",
             "scotland",
             "wales",
             "cornwall",
@@ -113,13 +127,13 @@ class TeangaConfig:
     )
     vernaculars: tuple[str, ...] = field(
         default_factory=lambda: (
-            "ga",   # Irish (Gaeilge / Gaeloideachas)
-            "gd",   # Scottish Gaelic (Gàidhlig)
-            "cy",   # Welsh (Cymraeg)
-            "gv",   # Manx (Gaelg)
-            "kw",   # Cornish (Kernewek)
-            "br",   # Breton (Brezhoneg)
-            "uls",  # Ulster Scots (Ulstèr-Scotch)
+            "ga",
+            "gd",
+            "cy",
+            "gv",
+            "kw",
+            "br",
+            "uls",
         )
     )
 
@@ -156,7 +170,7 @@ class TeangaConfig:
         )
         local_vision = str(
             environ.get("TEANGA_LOCAL_VISION_MODEL")
-            or resolver.resolve_model("text_llm", "fallback_light")
+            or resolver.resolve_model("ocr_vision", "lightweight")
         )
         return cls(
             worker_model=worker,

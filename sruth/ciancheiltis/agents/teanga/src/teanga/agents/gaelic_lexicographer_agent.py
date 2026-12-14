@@ -1,9 +1,4 @@
-"""ciancheiltis.agents.teanga.gaelic_lexicographer_agent — Lexicon lookup agent.
-
-Per the 2026-XX-XX-ciancheiltis-enrichment plan. Looks up lemmas,
-definitions, and translations across Foclóir, gaois, tearma, ainm,
-canuint, and the WordNet Gaeilge resource.
-"""
+"""ciancheiltis.agents.teanga.gaelic_lexicographer_agent — Multi-Celtic lexicon lookup agent."""
 from __future__ import annotations
 
 from typing import Any
@@ -20,24 +15,23 @@ gaelic_lexicographer_agent = LlmAgent(
     name="gaelic_lexicographer_agent",
     model=config.litellm.resolve_model("text_llm", "lexicon"),
     description=(
-        "Gaelic lexicographer agent. Looks up lemmas, definitions, and "
-        "translations across Foclóir, gaois, tearma, ainm, canuint, and "
-        "the WordNet Gaeilge resource. Provides citation + morphological "
-        "info for each lookup."
+        "Gaelic & Celtic lexicographer agent. Looks up lemmas, initial "
+        "mutations, definitions, and translations across Foclóir, Gaois, "
+        "Téarma, Dwelly, GPC, Gerlyver Meur, Cregeen, and Favereau."
     ),
     instruction=(
-        "You are the Gaelic lexicographer agent. When the user provides a "
-        "word in Irish, Welsh, Scottish Gaelic, Breton, Cornish, or Manx, "
-        "look it up in the canonical lexicon and return: lemma, definition, "
-        "POS, citations, and cross-language translations. Use the "
-        "lexicographer_lookup tool."
+        "You are the Gaelic & Celtic lexicographer agent. When the user "
+        "provides a word in Irish, Welsh, Scottish Gaelic, Breton, Cornish, "
+        "or Manx, look it up in the canonical lexicon using the "
+        "lexicographer_lookup tool and return lemma, definition, POS, "
+        "morphology, citations, and cross-language cognates."
     ),
     tools=[lexicographer_lookup],
 )
 
 
-async def run_lex_lookup(word: str, lang: str) -> dict[str, Any]:
-    """Look up a word in the lexicon."""
+async def run_lex_lookup(word: str, lang: str = "ga") -> dict[str, Any]:
+    """Look up a word in the Celtic lexicon."""
     return await lexicographer_lookup(word, lang)
 
 

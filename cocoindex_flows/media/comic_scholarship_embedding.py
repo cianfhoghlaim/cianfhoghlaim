@@ -141,17 +141,34 @@ if COCOINDEX_AVAILABLE:
                     create_if_not_exists=True,
                 )
                 power_vec = await embedder.embed(json.dumps(tuatha_descriptor, sort_keys=True))
-                await power_table.add(
-                    [
-                        {
-                            "media_class": "comic",
-                            "media_key": str(capture_row.get("series_slug", "comic_capture")),
-                            "descriptor_json": json.dumps(tuatha_descriptor, sort_keys=True),
-                            "embedding": power_vec,
-                        }
-                    ],
-                    mode="append",
+                media_key = str(
+                    tuatha_descriptor.get("descriptor_id")
+                    or capture_row.get("capture_id")
+                    or capture_row.get("series_slug", "comic_capture")
                 )
+                prov = tuatha_descriptor.get("provenance") if isinstance(tuatha_descriptor, dict) else {}
+                basis = (
+                    str(prov.get("irish_copyright_basis", "SI_567_2021_Reg4_TDM_NonExpressive"))
+                    if isinstance(prov, dict)
+                    else "SI_567_2021_Reg4_TDM_NonExpressive"
+                )
+                power_payload = {
+                    "media_class": "comic",
+                    "media_key": media_key,
+                    "descriptor_json": json.dumps(tuatha_descriptor, sort_keys=True),
+                    "irish_copyright_basis": basis,
+                    "shippable": False,
+                    "embedding": power_vec,
+                }
+                if hasattr(power_table, "merge_insert"):
+                    await (
+                        power_table.merge_insert(["media_class", "media_key"])
+                        .when_matched_update_all()
+                        .when_not_matched_insert_all()
+                        .execute([power_payload])
+                    )
+                else:
+                    await power_table.add([power_payload], mode="overwrite")
         return True
 
     # R3: module-scope App declaration (CocoIndex 1.3.1+ signature)

@@ -22,7 +22,7 @@ interface QuestPackDraft {
   estimatedMinutes: number;
 }
 
-function AuthorLandingPage(): React.ReactElement {
+export function AuthorLandingPage(): React.ReactElement {
   const [savedPacks, setSavedPacks] = React.useState<QuestPackDraft[]>([
     {
       title: "Equilibrium & Le Chatelier's Principle Mastery Pack",

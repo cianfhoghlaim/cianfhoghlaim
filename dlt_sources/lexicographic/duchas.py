@@ -35,7 +35,7 @@ import dlt_sources
 from bs4 import BeautifulSoup
 from dlt.sources import DltResource
 from observability.logging import get_logger
-from dlt_sources.common.http_client import duchas_client
+from dlt_sources.common._http_factories import duchas_client
 
 logger = get_logger(__name__)
 

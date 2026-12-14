@@ -15,6 +15,8 @@ Consumed directly by:
 from __future__ import annotations
 
 import asyncio
+import hashlib
+from contextlib import suppress
 import inspect
 import json
 import logging
@@ -24,6 +26,7 @@ from typing import Any
 
 from cianfhoghlaim.dlt_common import lakehouse_connection
 from cianfhoghlaim.model_registry import build_baml_client_registry
+from observability.run_lineage import RunLineageRecorder
 
 from .base import DocumentSource
 from .pdf_factory import LazyPDFFactory
@@ -106,6 +109,7 @@ async def extract_documents_to_ducklake_async(
     baml_function: str | None = None,
     subject: str | None = None,
     limit: int = 5,
+    lineage_db_path: Path | str | None = None,
 ) -> dict[str, Any]:
     """Read staged `<iso_slug>_documents` from DuckLake, extract Markdown (+ optional BAML), and upsert into DuckLake."""
     source_table = f"{iso_slug}_documents"
@@ -121,12 +125,16 @@ async def extract_documents_to_ducklake_async(
         ).fetchall()
 
     factory = LazyPDFFactory()
+    recorder = RunLineageRecorder(
+        db_path=Path(lineage_db_path) if lineage_db_path is not None else None
+    )
     extracted_rows: list[dict[str, Any]] = []
 
     for doc_id, jurisdiction, slug, filename, file_ext, local_path, s3_uri in staged_rows:
         path = Path(local_path)
         if not path.exists():
             continue
+        source_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
         if file_ext == "pdf":
             res = await factory.extract(
                 path,
@@ -174,6 +182,21 @@ async def extract_documents_to_ducklake_async(
                 "extracted_at": datetime.now(UTC).isoformat(),
             }
         )
+        with suppress(Exception):
+            recorder.record_file_processing(
+                pipeline_stage="ducklake_extractor",
+                source_path=str(path),
+                source_sha256=source_sha256,
+                status="degraded" if baml_status.startswith("degraded:") else "completed",
+                jurisdiction=str(jurisdiction),
+                subject_slug=subject or None,
+                converter_or_baml_fn=baml_function or used_conv,
+                duration_ms=round(duration_ms, 2),
+                input_tokens=int(usage_meta.get("input_tokens") or 0),
+                output_tokens=int(usage_meta.get("output_tokens") or 0),
+                output_table=f"lake.{domain_schema}.{output_table}",
+                rows_emitted=1,
+            )
 
     if extracted_rows:
         import pandas as pd

@@ -1,6 +1,53 @@
-"""Ciancheiltis Teanga ADK agent package."""
+"""Ciancheiltis Teanga ADK 10-agent Celtic language fleet package."""
 from __future__ import annotations
 
+from .agents import (
+    TEANGA_AGENTS,
+    breton_translation_agent,
+    celtic_corpus_search_agent,
+    cornish_translation_agent,
+    duchas_htr_agent,
+    gaelic_lexicographer_agent,
+    irish_translation_agent,
+    manx_translation_agent,
+    ncca_syllabus_lookup_agent,
+    run_breton_translate,
+    run_celtic_search,
+    run_cornish_translate,
+    run_duchas_htr,
+    run_irish_translate,
+    run_lex_lookup,
+    run_manx_translate,
+    run_ncca_lookup,
+    run_scottish_gaelic_translate,
+    run_toponym,
+    scottish_gaelic_translation_agent,
+    toponym_resolution_agent,
+)
 from .config import TeangaConfig, TeangaLiteLLMResolver
 
-__all__ = ["TeangaConfig", "TeangaLiteLLMResolver"]
+__all__ = [
+    "TEANGA_AGENTS",
+    "TeangaConfig",
+    "TeangaLiteLLMResolver",
+    "breton_translation_agent",
+    "celtic_corpus_search_agent",
+    "cornish_translation_agent",
+    "duchas_htr_agent",
+    "gaelic_lexicographer_agent",
+    "irish_translation_agent",
+    "manx_translation_agent",
+    "ncca_syllabus_lookup_agent",
+    "run_breton_translate",
+    "run_celtic_search",
+    "run_cornish_translate",
+    "run_duchas_htr",
+    "run_irish_translate",
+    "run_lex_lookup",
+    "run_manx_translate",
+    "run_ncca_lookup",
+    "run_scottish_gaelic_translate",
+    "run_toponym",
+    "scottish_gaelic_translation_agent",
+    "toponym_resolution_agent",
+]

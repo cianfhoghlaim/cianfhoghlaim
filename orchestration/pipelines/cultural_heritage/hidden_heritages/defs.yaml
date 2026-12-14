@@ -1,0 +1,16 @@
+# orchestration/pipelines/cultural_heritage/hidden_heritages/defs.yaml
+#
+# Per-pipeline Component (Wave 2 of the 2026-08-24 master refactor).
+#
+# Mirrors the `dlt_sources.cultural_heritage.hidden_heritages` source
+# (`https://www.hiddenheritages.ai/{lang}/s` — UCD NFC `CBE` Irish `ga` +
+# University of Edinburgh `SSS` Scottish Gaelic `gd` ATU folktale corpus).
+#
+# Pipeline kind: pipeline
+# Group name: 1_ingestion_cultural_heritage_cross_pipeline
+type: orchestration.components.CelticDltLoadCollectionComponent
+attributes:
+  loads:
+    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.cultural_heritage.hidden_heritages
+      source: dlt_sources.cultural_heritage.hidden_heritages
+      translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

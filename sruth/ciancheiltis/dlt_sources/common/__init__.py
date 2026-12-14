@@ -1,57 +1,113 @@
-"""ciancheiltis.dlt_sources.common — re-export shim.
+"""ciancheiltis.dlt_sources.common — Tier-1-clean common helpers for Ciancheiltis DLT sources.
 
-Re-exports the 4 canonical helpers from `cianfhoghlaim.dlt_sources.common`:
-
-- `endpoint_recovery`
-- `firecrawl_source`
-- `http_client`
-- `destinations_cianfhoghlaim`
-
-Per the parent change `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`
-§18 (destination-versioning contract) + the v2 plan §12.5 (the destination
-factory). Ciancheiltis sources depend on these helpers for the 13
-`*_client()` factories + the MotherDuck / DuckLake / multischema destinations.
-
-Today (Phase 4 init) the re-export is a lazy `__getattr__` so the import
-only resolves if cianfhoghlaim is actually installed. The carved subtrees
-(`language/`, `cultural_heritage/`, `lexicographic/`) import the in-tree
-`_http_factories.py` shim instead, which avoids the `settings` / `shared`
-runtime dependencies that the original `http_client` brings in.
+Routes exclusively through Tier-1 `cianfhoghlaim.dlt_common` and in-tree
+`._http_factories` / `._duckdb_helpers` without importing non-Tier-1
+`cianfhoghlaim.dlt_sources.*`.
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import os
+from types import SimpleNamespace
+from typing import Any
 
-if TYPE_CHECKING:
-    from cianfhoghlaim.dlt_sources.common import (  # noqa: F401
-        endpoint_recovery,
-        firecrawl_source,
-        http_client,
-        destinations_cianfhoghlaim,
+from . import _duckdb_helpers, _http_factories
+from ._duckdb_helpers import (
+    DEFAULT_DUCKLAKE_PATH,
+    bulk_insert,
+    create_language_namespace,
+    get_duckdb_connection,
+    verify_table_exists,
+)
+from ._http_factories import (
+    HttpClientFactory,
+    ainm_client,
+    canuint_client,
+    doras_client,
+    duchas_client,
+    logainm_client,
+    tearma_client,
+)
+
+try:
+    from cianfhoghlaim.dlt_common import (
+        STANDARD_BI_SCHEMA_CONTRACT,
+        build_http_client,
+        get_duckdb_destination,
+        get_filesystem_destination,
+        get_iceberg_destination,
+        get_motherduck_destination,
+        local_ingest_cache_dir,
+        use_local_scrapes,
     )
+except ImportError:  # pragma: no cover - standalone fallback
+    STANDARD_BI_SCHEMA_CONTRACT = {
+        "tables": "evolve",
+        "columns": "evolve",
+        "data_type": "freeze",
+    }
+    build_http_client = None  # type: ignore[assignment]
+    get_duckdb_destination = None  # type: ignore[assignment]
+    get_filesystem_destination = None  # type: ignore[assignment]
+    get_iceberg_destination = None  # type: ignore[assignment]
+    get_motherduck_destination = None  # type: ignore[assignment]
+    local_ingest_cache_dir = None  # type: ignore[assignment]
+
+    def use_local_scrapes() -> bool:
+        return os.environ.get("USE_LOCAL_SCRAPES", "").strip().lower() in {"1", "true", "yes"}
+
+
+# Backwards-compatible namespace aliases backed strictly by Tier-1 `dlt_common` + local factories
+http_client = _http_factories
+destinations_cianfhoghlaim = SimpleNamespace(
+    DEFAULT_DUCKLAKE_PATH=DEFAULT_DUCKLAKE_PATH,
+    STANDARD_BI_SCHEMA_CONTRACT=STANDARD_BI_SCHEMA_CONTRACT,
+    get_duckdb_connection=get_duckdb_connection,
+    get_duckdb_destination=get_duckdb_destination,
+    get_filesystem_destination=get_filesystem_destination,
+    get_iceberg_destination=get_iceberg_destination,
+    get_motherduck_destination=get_motherduck_destination,
+)
+
+
+def _recover_endpoint(url: str, fallback_rows: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Offline-safe endpoint fallback helper."""
+    return list(fallback_rows or [])
+
+
+endpoint_recovery = SimpleNamespace(
+    use_local_scrapes=use_local_scrapes,
+    recover_endpoint=_recover_endpoint,
+)
+
+firecrawl_source = SimpleNamespace(
+    is_configured=lambda: bool(os.environ.get("FIRECRAWL_API_KEY")),
+)
 
 __all__ = [
+    "DEFAULT_DUCKLAKE_PATH",
+    "HttpClientFactory",
+    "STANDARD_BI_SCHEMA_CONTRACT",
+    "_duckdb_helpers",
+    "_http_factories",
+    "ainm_client",
+    "build_http_client",
+    "bulk_insert",
+    "canuint_client",
+    "create_language_namespace",
+    "destinations_cianfhoghlaim",
+    "doras_client",
+    "duchas_client",
     "endpoint_recovery",
     "firecrawl_source",
+    "get_duckdb_connection",
+    "get_duckdb_destination",
+    "get_filesystem_destination",
+    "get_iceberg_destination",
+    "get_motherduck_destination",
     "http_client",
-    "destinations_cianfhoghlaim",
+    "local_ingest_cache_dir",
+    "logainm_client",
+    "tearma_client",
+    "use_local_scrapes",
+    "verify_table_exists",
 ]
-
-
-def __getattr__(name: str):
-    if name in __all__:
-        try:
-            import importlib
-
-            _common = importlib.import_module("cianfhoghlaim.dlt_sources.common")
-        except ImportError as exc:
-            raise ImportError(
-                f"ciancheiltis.dlt_sources.common.{name} requires "
-                "cianfhoghlaim to be installed. Wire the [tool.uv.sources] "
-                "workspace declaration in Phase 3+ or run "
-                "`uv pip install -e ../cianfhoghlaim`."
-            ) from exc
-        return getattr(_common, name)
-    raise AttributeError(
-        f"module 'ciancheiltis.dlt_sources.common' has no attribute {name!r}"
-    )

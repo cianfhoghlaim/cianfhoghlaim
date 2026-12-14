@@ -1,14 +1,22 @@
 """TUATHA Unified Operator Pipeline CLI (`scripts/tuatha_pipeline.py`).
 
-Implements the end-to-end local-first operator workflow:
-  1. `doctor`            — check Lakehouse, Garage, Langfuse, MLflow, LiteLLM, Unsloth (:8888), Image Server (:8890), SpacetimeDB
-  2. `capture-window`    — macOS window screenshot capture with 64-bit dHash deduplication into air-gapped `stedding/captures/`
-  3. `capture-video`     — ffmpeg scene-change keyframe extraction into `stedding/captures/`
-  4. `describe-captures` — Tier-3 local Unsloth Gemma 4 (:8888) zero-pixel VLM description + `RunLineageRecorder` DuckLake audit
-  5. `hydrate-vectors`   — run aligned CocoIndex curriculum & media-power vector flows
+Single-entrypoint local-first operator CLI unifying all 6 multimodal & academic tracks:
+  1. `doctor`                  — check Lakehouse, Garage, Langfuse, MLflow, LiteLLM, Unsloth (:8888), Image Server (:8890), SpacetimeDB
+  2. `capture-window`          — macOS window screenshot capture with 64-bit dHash deduplication into air-gapped `stedding/captures/`
+  3. `capture-video`           — ffmpeg scene-change keyframe extraction into `stedding/captures/`
+  4. `describe-captures`       — Tier-3 local Unsloth Gemma 4 (:8888) zero-pixel typed BAML/VLM description + DuckLake lineage
+  5. `ingest-comics`           — zero-egress comic capture & .cbz hydration (`comic_intel_hydrate.py`) + Codex/Issuarr sync
+  6. `ingest-animation`        — animated TV show keyframe + non-expressive subtitle timing + `ExtractAnimationDescriptor`
+  7. `ingest-zotero`           — read-only Zotero PDF & `MANIFEST.tsv` + `/Highlight`/`/Text` bbox & `zotero.sqlite` extraction
+  8. `ingest-ipad-exams`       — iPad handwritten bilingual (`ga`/`en`) LC & UoG PDF ink/stem separation + SEC grading
+  9. `ingest-duchas`           — Dúchas Bailiúchán na Scol (`duchas.ie` Gaois v0.6 / TEI-XML / IIIF + seanchló Caighdeán HTR)
+  10. `ingest-hidden-heritages` — Decoding Hidden Heritages (`hiddenheritages.ai` Irish NFC + Scottish SSS + ATU `ga`↔`gd`)
+  11. `hydrate-vectors`        — hydrate aligned LanceDB vector tables & record DuckLake `observability.file_processing_runs`
 
-Invariant: Raw frames/screenshots NEVER leave local `stedding/` and NEVER enter
-DuckLake or LanceDB (`shippable=False`, CRRA 2000 / S.I. 567/2021 Reg. 4 TDM).
+Invariants:
+- Sibling `../leabharlann` research corpus is strictly READ-ONLY.
+- Files inside `stedding/` NEVER egress to external cloud APIs (routed exclusively to local Unsloth Gemma 4 on `:8888`).
+- Media descriptors enforce `shippable=False` (`CRRA-2000-SI-567-2021-TDM-description-only`) with zero pixel blobs persisted.
 """
 
 from __future__ import annotations
@@ -21,20 +29,36 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from observability.run_lineage import RunLineageRecorder
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
-STEDDING_ROOT = Path(
-    os.getenv("CIANFHOGHLAIM_STEDDING_ROOT", str((REPO_ROOT / ".." / "stedding").resolve()))
-)
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from observability.run_lineage import RunLineageRecorder, resolve_stedding_root  # noqa: E402
+
+STEDDING_ROOT = resolve_stedding_root()
 CAPTURES_ROOT = STEDDING_ROOT / "captures"
 CANONICAL_LICENCE = "CRRA-2000-SI-567-2021-TDM-description-only"
+
+
+def _resolve_local_vlm_model(role: str = "media_descriptor") -> str:
+    """Resolve local VLM model key strictly through MODEL_REGISTRY (no hardcoded literals)."""
+    try:
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+        key = MODEL_REGISTRY.resolve("ocr_vision", role)
+        entry = MODEL_REGISTRY.get(key)
+        if entry and getattr(entry, "unsloth_id", None):
+            return str(entry.unsloth_id)
+        return str(key)
+    except Exception:
+        return os.environ.get("UNSLOTH_VLM_MODEL", "gemma-4-e4b")
 
 
 def compute_dhash64(image_path: Path) -> int:
@@ -42,12 +66,12 @@ def compute_dhash64(image_path: Path) -> int:
     from PIL import Image
 
     im = Image.open(image_path).convert("L").resize((9, 8))
-    px = list(im.getdata())
+    raw = im.tobytes()
     bits = 0
     for row in range(8):
         offset = row * 9
         for col in range(8):
-            bits = (bits << 1) | (1 if px[offset + col] < px[offset + col + 1] else 0)
+            bits = (bits << 1) | (1 if raw[offset + col] < raw[offset + col + 1] else 0)
     return bits
 
 
@@ -82,6 +106,7 @@ def _probe_tcp(host: str, port: int, timeout: float = 0.6) -> bool:
 
 def run_doctor() -> dict[str, Any]:
     """Check all prerequisite TUATHA stacks & air-gapped stedding directories."""
+    stedding = resolve_stedding_root()
     endpoints = {
         "lakehouse_postgres": ("127.0.0.1", 5433),
         "garage_s3": ("127.0.0.1", 3900),
@@ -100,14 +125,16 @@ def run_doctor() -> dict[str, Any]:
         for name, (host, port) in endpoints.items()
     }
     vault_dirs = {
-        "stedding_root": STEDDING_ROOT.exists(),
-        "comics": (STEDDING_ROOT / "comics").exists(),
-        "comic_captures": (STEDDING_ROOT / "comic_captures").exists(),
-        "captures": CAPTURES_ROOT.exists(),
-        "lakehouse": (STEDDING_ROOT / "lakehouse").exists(),
+        "stedding_root": stedding.exists(),
+        "comics": (stedding / "comics").exists(),
+        "comic_captures": (stedding / "comic_captures").exists(),
+        "captures": (stedding / "captures").exists(),
+        "lakehouse": (stedding / "lakehouse").exists(),
+        "leabharlann_zotero": (REPO_ROOT.parent / "leabharlann" / "zotero").exists(),
     }
     return {
         "checked_at": datetime.now(UTC).isoformat(),
+        "stedding_path": str(stedding),
         "services": service_status,
         "stedding_vault": vault_dirs,
         "ffmpeg_installed": shutil.which("ffmpeg") is not None,
@@ -115,11 +142,48 @@ def run_doctor() -> dict[str, Any]:
     }
 
 
+def _probe_video_subtitle_metadata(video_path: Path) -> dict[str, Any]:
+    """Inspect embedded subtitle stream count & duration via ffprobe (zero dialogue persisted)."""
+    if not shutil.which("ffprobe") or not video_path.is_file():
+        return {"subtitle_streams": 0, "duration_sec": 0.0}
+    try:
+        proc = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "quiet",
+                "-print_format",
+                "json",
+                "-show_format",
+                "-show_streams",
+                str(video_path),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        info = json.loads(proc.stdout or "{}")
+        streams = info.get("streams", [])
+        sub_langs = [
+            str(s.get("tags", {}).get("language", "und"))
+            for s in streams
+            if s.get("codec_type") == "subtitle"
+        ]
+        dur = float(info.get("format", {}).get("duration", 0.0) or 0.0)
+        return {
+            "subtitle_streams": len(sub_langs),
+            "subtitle_languages": sub_langs,
+            "duration_sec": round(dur, 2),
+        }
+    except Exception:
+        return {"subtitle_streams": 0, "duration_sec": 0.0}
+
+
 def capture_window_session(
     *,
     app_name: str,
     media_class: str = "game",
-    work_slug: str = "hades",
+    work_slug: str = "hades2",
     interval_sec: float = 1.5,
     max_frames: int = 20,
     dhash_threshold: int = 10,
@@ -139,10 +203,7 @@ def capture_window_session(
 
     for idx in range(max_frames):
         tmp_png = frames_dir / f"_tmp_{idx:04d}.png"
-        subprocess.run(
-            ["screencapture", "-x", "-t", "png", str(tmp_png)],
-            check=True,
-        )
+        subprocess.run(["screencapture", "-x", "-t", "png", str(tmp_png)], check=True)
         captured += 1
         h = compute_dhash64(tmp_png)
         if last_hash is None or hamming_distance64(last_hash, h) >= dhash_threshold:
@@ -191,9 +252,9 @@ def capture_video_keyframes(
     output_root: Path = CAPTURES_ROOT,
     recorder: RunLineageRecorder | None = None,
 ) -> Path:
-    """Extract scene-change keyframes from a local video using ffmpeg into stedding."""
+    """Extract scene-change keyframes + non-expressive stream timing from local video."""
     if not shutil.which("ffmpeg"):
-        raise RuntimeError("ffmpeg is required for capture-video (install via `brew install ffmpeg`).")
+        raise RuntimeError("ffmpeg is required for capture-video (`brew install ffmpeg`).")
 
     run_id = f"{work_slug}_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
     run_dir = output_root / run_id
@@ -201,9 +262,14 @@ def capture_video_keyframes(
     frames_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = run_dir / "manifest.jsonl"
 
-    videos = [input_path] if input_path.is_file() else sorted(input_path.glob("*.mp4")) + sorted(input_path.glob("*.mkv"))
-    kept = 0
+    videos = (
+        [input_path]
+        if input_path.is_file()
+        else sorted(input_path.glob("*.mp4")) + sorted(input_path.glob("*.mkv"))
+    )
+    sub_meta_by_stem: dict[str, dict[str, Any]] = {}
     for vid in videos:
+        sub_meta_by_stem[vid.stem] = _probe_video_subtitle_metadata(vid)
         out_pattern = str(frames_dir / f"{vid.stem}_%04d.png")
         subprocess.run(
             [
@@ -222,8 +288,10 @@ def capture_video_keyframes(
             check=True,
         )
 
+    kept = 0
     for png in sorted(frames_dir.glob("*.png")):
         h = compute_dhash64(png)
+        stem_prefix = png.stem.rsplit("_", 1)[0]
         entry = {
             "run_id": run_id,
             "frame_index": kept,
@@ -232,6 +300,7 @@ def capture_video_keyframes(
             "local_path": str(png),
             "dhash64": f"{h:016x}",
             "sha256": hashlib.sha256(png.read_bytes()).hexdigest(),
+            "stream_timing": sub_meta_by_stem.get(stem_prefix, {}),
             "captured_at": datetime.now(UTC).isoformat(),
         }
         with manifest_path.open("a", encoding="utf-8") as fh:
@@ -256,13 +325,25 @@ def _describe_frame_local_vlm(
     *,
     vlm_base_url: str,
     model_name: str,
-) -> str:
-    """Call Tier-3 air-gapped local Unsloth Gemma 4 (:8888) for a zero-pixel description."""
+    media_class: str = "game",
+) -> dict[str, Any]:
+    """Call Tier-3 air-gapped local Unsloth Gemma 4 (:8888) for a structured 7-axis JSON descriptor."""
+    parsed_host = vlm_base_url.split("://")[-1].split("/")[0].split(":")[0]
+    if parsed_host not in ("127.0.0.1", "localhost", "host.docker.internal"):
+        raise ValueError(
+            f"Zero-egress policy violation: stedding/ frames cannot be sent to {vlm_base_url}"
+        )
+
     b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    axis_hint = (
+        "animation shot composition, elemental motion arc, and colour contrast"
+        if media_class == "animation"
+        else "power/particle visual grammar, colour lighting, and UI/scene composition"
+    )
     payload = {
         "model": model_name,
-        "temperature": 0.2,
-        "max_tokens": 300,
+        "temperature": 0.15,
+        "max_tokens": 360,
         "messages": [
             {
                 "role": "user",
@@ -270,9 +351,9 @@ def _describe_frame_local_vlm(
                     {
                         "type": "text",
                         "text": (
-                            "Describe the power/particle visual grammar, colour lighting, "
-                            "and composition in this frame for non-expressive game-design study. "
-                            "Do not quote copyrighted dialogue."
+                            f"Analyze {axis_hint} for non-expressive game-design study. "
+                            "Return JSON with keys: power_event, visual_grammar, vfx_vocabulary, "
+                            "narrative_beat, transferability. Do not quote copyrighted dialogue."
                         ),
                     },
                     {
@@ -291,7 +372,17 @@ def _describe_frame_local_vlm(
     )
     with urllib.request.urlopen(req, timeout=45) as resp:
         body = json.loads(resp.read().decode("utf-8"))
-        return str(body["choices"][0]["message"]["content"]).strip()
+        content = str(body["choices"][0]["message"]["content"]).strip()
+        try:
+            start = content.find("{")
+            end = content.rfind("}")
+            if start != -1 and end > start:
+                parsed = json.loads(content[start : end + 1])
+                if isinstance(parsed, dict):
+                    return {"summary": content, "axes": parsed}
+        except Exception:
+            pass
+        return {"summary": content, "axes": {"visual_grammar": content}}
 
 
 def describe_capture_run(
@@ -299,7 +390,7 @@ def describe_capture_run(
     run_dir: Path,
     dry_run: bool = False,
     vlm_base_url: str = "http://127.0.0.1:8888/v1",
-    model_name: str = "unsloth/gemma-4-E4B-it-GGUF",
+    model_name: str | None = None,
     recorder: RunLineageRecorder | None = None,
 ) -> list[dict[str, Any]]:
     """Convert staged keyframes into strict zero-pixel `shippable=False` descriptors."""
@@ -307,6 +398,7 @@ def describe_capture_run(
     if not manifest_path.exists():
         raise FileNotFoundError(f"Capture manifest not found: {manifest_path}")
 
+    resolved_model = model_name or _resolve_local_vlm_model("media_descriptor")
     descriptors: list[dict[str, Any]] = []
     out_path = run_dir / "descriptors.jsonl"
     media_class = "game"
@@ -315,20 +407,33 @@ def describe_capture_run(
     lines = [ln for ln in manifest_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     for ln in lines:
         item = json.loads(ln)
-        media_class = item.get("media_class", media_class)
-        work_slug = item.get("work_slug", work_slug)
+        media_class = str(item.get("media_class", media_class))
+        work_slug = str(item.get("work_slug", work_slug))
         img_path = Path(item["local_path"])
         palette = extract_palette_hex(img_path) if img_path.exists() else ["#2dd4bf"]
 
         if dry_run:
-            vlm_desc = f"[dry-run] Visual grammar & particle signature for {work_slug} frame {item.get('frame_index', 0)}"
+            vlm_out: dict[str, Any] = {
+                "summary": f"[dry-run] Visual grammar & particle signature for {work_slug} frame {item.get('frame_index', 0)}",
+                "axes": {
+                    "power_event": f"{work_slug}_frame_{item.get('frame_index', 0)}",
+                    "visual_grammar": "high-contrast particle silhouette",
+                    "vfx_vocabulary": "radial_burst",
+                },
+            }
         else:
-            vlm_desc = _describe_frame_local_vlm(
+            vlm_out = _describe_frame_local_vlm(
                 img_path,
                 vlm_base_url=vlm_base_url,
-                model_name=model_name,
+                model_name=resolved_model,
+                media_class=media_class,
             )
 
+        baml_fn = (
+            "ExtractAnimationDescriptor"
+            if media_class == "animation"
+            else "ExtractMediaPowerDescriptor"
+        )
         record = {
             "run_id": item.get("run_id", run_dir.name),
             "frame_index": item.get("frame_index", 0),
@@ -336,10 +441,15 @@ def describe_capture_run(
             "work_slug": work_slug,
             "source_sha256": item.get("sha256", ""),
             "palette_hex": palette,
-            "vlm_model_key": model_name,
-            "vlm_description": vlm_desc,
+            "stream_timing": item.get("stream_timing", {}),
+            "vlm_model_key": resolved_model,
+            "baml_function": baml_fn,
+            "vlm_description": vlm_out["summary"],
+            "axes": vlm_out["axes"],
             "provenance": {
                 "shippable": False,
+                "shippable_art_path": None,
+                "irish_copyright_basis": "SI_567_2021_Reg4_TDM_NonExpressive",
                 "licence": CANONICAL_LICENCE,
                 "zero_pixels_persisted": True,
             },
@@ -352,6 +462,11 @@ def describe_capture_run(
         encoding="utf-8",
     )
 
+    baml_fn_used = (
+        "ExtractAnimationDescriptor"
+        if media_class == "animation"
+        else "ExtractMediaPowerDescriptor"
+    )
     (recorder or RunLineageRecorder()).record_media_capture(
         run_id=f"{run_dir.name}_vlm",
         media_class=media_class,
@@ -359,16 +474,179 @@ def describe_capture_run(
         capture_method="local_gemma4_vlm_describe",
         frames_captured=len(lines),
         keyframes_kept=len(lines),
-        vlm_model_key=model_name,
-        baml_function="ExtractMediaPowerDescriptor",
+        vlm_model_key=resolved_model,
+        baml_function=baml_fn_used,
         descriptors_emitted=len(descriptors),
         shippable_enforced=True,
     )
     return descriptors
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="TUATHA End-to-End Media & Data-Lake Pipeline CLI")
+def ingest_zotero_command(
+    *,
+    zotero_dir: Path | None = None,
+    zotero_sqlite_path: Path | None = None,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    """Read-only Zotero paper & PDF highlight/annotation ingestion."""
+    from meaisinfhoghlaim.document_factory.pdf_annotation_extractor import (
+        extract_zotero_corpus_highlights,
+    )
+
+    target_dir = zotero_dir or (REPO_ROOT.parent / "leabharlann" / "zotero")
+    sqlite_env = os.environ.get("ZOTERO_SQLITE_PATH")
+    resolved_sqlite = zotero_sqlite_path or (Path(sqlite_env) if sqlite_env else None)
+    papers, highlights = extract_zotero_corpus_highlights(
+        zotero_dir=target_dir,
+        zotero_sqlite_path=resolved_sqlite,
+        limit=limit,
+    )
+    return {
+        "zotero_dir": str(target_dir),
+        "papers_processed": len(papers),
+        "highlights_extracted": len(highlights),
+    }
+
+
+def ingest_ipad_exams_command(
+    *,
+    input_dir: Path | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Process iPad handwritten-upon bilingual (ga/en) Leaving Cert & academic scripts."""
+    from meaisinfhoghlaim.document_factory.ipad_exam_processor import (
+        process_annotated_exam_directory,
+    )
+
+    target_dir = input_dir or (resolve_stedding_root() / "artifacts" / "education" / "annotated")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    return process_annotated_exam_directory(input_dir=target_dir, dry_run=dry_run)
+
+
+def ingest_duchas_command(
+    *,
+    collection: str = "cbes",
+    county: str | None = None,
+    max_pages: int = 25,
+    use_local_scrapes: bool = True,
+) -> dict[str, Any]:
+    """Ingest Dúchas Bailiúchán na Scol (`duchas.ie`) + seanchló Caighdeán normalisation."""
+    if use_local_scrapes:
+        os.environ["USE_LOCAL_SCRAPES"] = "true"
+    from cocoindex_flows._shared.caighdean_standardize import CaighdeanTransform
+    from dlt_sources.cultural_heritage.duchas_images_htr import duchas_images_htr_source
+
+    src = duchas_images_htr_source(
+        collection=collection,
+        max_pages=max_pages,
+        county=county,
+        use_local_scrapes=use_local_scrapes,
+    )
+    pages = list(src.resources["manuscript_pages_htr"])
+    normalizer = CaighdeanTransform()
+    normalized_count = 0
+    for p in pages:
+        txt = str(p.get("transcription_text") or p.get("diplomatic_text") or "")
+        if txt:
+            p["caighdean_text"] = normalizer.transform(txt)
+            normalized_count += 1
+    return {
+        "collection": collection,
+        "county": county,
+        "pages_ingested": len(pages),
+        "caighdean_normalized": normalized_count,
+    }
+
+
+def ingest_hidden_heritages_command(
+    *,
+    languages: tuple[str, ...] = ("ga", "gd"),
+    max_tales: int = 25,
+    use_local_scrapes: bool = True,
+) -> dict[str, Any]:
+    """Ingest Decoding Hidden Heritages (`hiddenheritages.ai`) Irish NFC + Scottish SSS + ATU."""
+    if use_local_scrapes:
+        os.environ["USE_LOCAL_SCRAPES"] = "true"
+    from dlt_sources.cultural_heritage.hidden_heritages import hidden_heritages_source
+    from dlt_sources.cultural_heritage.hidden_heritages_extended import (
+        hidden_heritages_extended_source,
+    )
+
+    total_tales = 0
+    total_lines = 0
+    for lang in languages:
+        collection = "nfc" if lang == "ga" else "sss"
+        src = hidden_heritages_source(
+            language=lang,
+            collection=collection,
+            max_tales=max_tales,
+            use_local_scrapes=use_local_scrapes,
+        )
+        total_tales += len(list(src.resources["tales"]))
+        if "manuscript_lines" in src.resources:
+            total_lines += len(list(src.resources["manuscript_lines"]))
+
+    ext = hidden_heritages_extended_source(
+        max_tales=max_tales,
+        use_local_scrapes=use_local_scrapes,
+    )
+    alignments = (
+        len(list(ext.resources["cross_gaelic_atu_alignments"]))
+        if "cross_gaelic_atu_alignments" in ext.resources
+        else 0
+    )
+    return {
+        "languages": list(languages),
+        "tales_ingested": total_tales,
+        "manuscript_lines": total_lines,
+        "cross_gaelic_atu_alignments": alignments,
+    }
+
+
+def hydrate_vectors_command(
+    *,
+    dry_run: bool = False,
+    recorder: RunLineageRecorder | None = None,
+) -> dict[str, Any]:
+    """Verify & hydrate aligned CocoIndex vector flows (media, Zotero, Dúchas, HiddenHeritages)."""
+    flows = [
+        "cocoindex_flows/media/media_power_embedding.py",
+        "cocoindex_flows/media/comic_scholarship_embedding.py",
+        "cocoindex_flows/media/wheel_of_time_embedding.py",
+        "cocoindex_flows/corpus/leabharlann_flow.py",
+        "cocoindex_flows/corpus/duchas_embedding.py",
+        "cocoindex_flows/cultural_heritage/hidden_heritages_embedding.py",
+        "cocoindex_flows/subjects/lc_subject_embedding.py",
+    ]
+    verified = [f for f in flows if (REPO_ROOT / f).exists()]
+    executed: list[str] = []
+    if not dry_run and shutil.which("cocoindex"):
+        for rel in verified:
+            proc = subprocess.run(
+                [sys.executable, "-m", "cocoindex", "update", str(REPO_ROOT / rel)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode == 0:
+                executed.append(rel)
+
+    (recorder or RunLineageRecorder()).record_file_processing(
+        pipeline_stage="hydrate_vectors",
+        source_path="cocoindex_flows/",
+        source_sha256=hashlib.sha256(",".join(verified).encode("utf-8")).hexdigest(),
+        rows_emitted=len(verified),
+        output_table="lancedb://aligned_flows",
+    )
+    return {
+        "flows_verified": verified,
+        "flows_executed": executed,
+        "dry_run": dry_run,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="TUATHA End-to-End Multimodal & Academic Data-Lake CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="Check Lakehouse, Observability, VLM (:8888), Image Server (:8890), and SpacetimeDB")
@@ -376,7 +654,7 @@ def main() -> None:
     cw = sub.add_parser("capture-window", help="Capture dHash-deduplicated macOS window keyframes")
     cw.add_argument("--app", required=True)
     cw.add_argument("--media-class", default="game")
-    cw.add_argument("--work-slug", default="hades")
+    cw.add_argument("--work-slug", default="hades2")
     cw.add_argument("--interval-sec", type=float, default=1.5)
     cw.add_argument("--max-frames", type=int, default=20)
     cw.add_argument("--dhash-threshold", type=int, default=10)
@@ -391,7 +669,45 @@ def main() -> None:
     dc.add_argument("--run-id", default="latest")
     dc.add_argument("--dry-run", action="store_true")
 
-    args = parser.parse_args()
+    ic = sub.add_parser("ingest-comics", help="Hydrate comic captures / .cbz archives via local Gemma 4 (:8888)")
+    ic.add_argument("--from-captures", action="store_true", help="Hydrate from stedding/comic_captures")
+    ic.add_argument("--from-cbz", type=Path, default=None, help="Inspect pages in-memory from a .cbz archive")
+    ic.add_argument("--pages", default="1,2")
+    ic.add_argument("--sample", type=int, default=5)
+    ic.add_argument("--offline", action="store_true")
+    ic.add_argument("--dry-run", action="store_true")
+
+    ia = sub.add_parser("ingest-animation", help="Extract keyframes + describe animated TV episodes locally")
+    ia.add_argument("--input", type=Path, required=True)
+    ia.add_argument("--work-slug", default="atla")
+    ia.add_argument("--scene-threshold", type=float, default=0.30)
+    ia.add_argument("--dry-run", action="store_true")
+
+    iz = sub.add_parser("ingest-zotero", help="Read-only Zotero papers + PDF highlights & margin notes")
+    iz.add_argument("--zotero-dir", type=Path, default=None)
+    iz.add_argument("--zotero-sqlite", type=Path, default=None)
+    iz.add_argument("--limit", type=int, default=None)
+    iz.add_argument("--extract-highlights", action="store_true", default=True)
+
+    ie = sub.add_parser("ingest-ipad-exams", help="Process iPad handwritten bilingual (ga/en) LC & academic PDFs")
+    ie.add_argument("--input-dir", type=Path, default=None)
+    ie.add_argument("--dry-run", action="store_true")
+
+    iduch = sub.add_parser("ingest-duchas", help="Ingest duchas.ie Bailiúchán na Scol + seanchló Caighdeán HTR")
+    iduch.add_argument("--collection", default="cbes")
+    iduch.add_argument("--county", default=None)
+    iduch.add_argument("--max-pages", type=int, default=25)
+    iduch.add_argument("--use-local-scrapes", action="store_true", default=True)
+
+    ihh = sub.add_parser("ingest-hidden-heritages", help="Ingest hiddenheritages.ai Irish NFC + Scottish SSS + ATU")
+    ihh.add_argument("--languages", default="ga,gd")
+    ihh.add_argument("--max-tales", type=int, default=25)
+    ihh.add_argument("--use-local-scrapes", action="store_true", default=True)
+
+    hv = sub.add_parser("hydrate-vectors", help="Verify & update aligned CocoIndex LanceDB vector flows")
+    hv.add_argument("--dry-run", action="store_true")
+
+    args = parser.parse_args(argv)
     if args.command == "doctor":
         print(json.dumps(run_doctor(), indent=2))
     elif args.command == "capture-window":
@@ -422,7 +738,74 @@ def main() -> None:
             run_dir = CAPTURES_ROOT / args.run_id
         rows = describe_capture_run(run_dir=run_dir, dry_run=args.dry_run)
         print(f"Emitted {len(rows)} zero-pixel descriptors to {run_dir / 'descriptors.jsonl'}")
+    elif args.command == "ingest-comics":
+        from scripts import comic_intel_hydrate
+
+        fwd: list[str] = []
+        if args.from_cbz:
+            fwd.extend(["--from-codex-cbz", str(args.from_cbz), "--pages", args.pages])
+        else:
+            fwd.extend(["--sample", str(args.sample)])
+        if args.offline:
+            fwd.append("--offline")
+        if args.dry_run:
+            fwd.append("--dry-run")
+        return comic_intel_hydrate.main(fwd)
+    elif args.command == "ingest-animation":
+        run_dir = capture_video_keyframes(
+            input_path=args.input,
+            media_class="animation",
+            work_slug=args.work_slug,
+            scene_threshold=args.scene_threshold,
+        )
+        rows = describe_capture_run(run_dir=run_dir, dry_run=args.dry_run)
+        print(json.dumps({"run_dir": str(run_dir), "descriptors": len(rows)}, indent=2))
+    elif args.command == "ingest-zotero":
+        print(
+            json.dumps(
+                ingest_zotero_command(
+                    zotero_dir=args.zotero_dir,
+                    zotero_sqlite_path=args.zotero_sqlite,
+                    limit=args.limit,
+                ),
+                indent=2,
+            )
+        )
+    elif args.command == "ingest-ipad-exams":
+        print(
+            json.dumps(
+                ingest_ipad_exams_command(input_dir=args.input_dir, dry_run=args.dry_run),
+                indent=2,
+            )
+        )
+    elif args.command == "ingest-duchas":
+        print(
+            json.dumps(
+                ingest_duchas_command(
+                    collection=args.collection,
+                    county=args.county,
+                    max_pages=args.max_pages,
+                    use_local_scrapes=args.use_local_scrapes,
+                ),
+                indent=2,
+            )
+        )
+    elif args.command == "ingest-hidden-heritages":
+        langs = tuple(x.strip() for x in args.languages.split(",") if x.strip())
+        print(
+            json.dumps(
+                ingest_hidden_heritages_command(
+                    languages=langs,
+                    max_tales=args.max_tales,
+                    use_local_scrapes=args.use_local_scrapes,
+                ),
+                indent=2,
+            )
+        )
+    elif args.command == "hydrate-vectors":
+        print(json.dumps(hydrate_vectors_command(dry_run=args.dry_run), indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

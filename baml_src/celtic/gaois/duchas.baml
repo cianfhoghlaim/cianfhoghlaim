@@ -453,7 +453,7 @@ image_path: {{ image_path }}
 // Uses `dots-ocr` (layout specialist) via LlamaSwap routing. Returns the
 // hierarchical bbox tree (page → region → sentence → word → letter).
 function ExtractDuchasImageBoundingBox(
-  image_path: string,
+  page_image: image,
   transcript: string,
   collection: DuchasCollection
 ) -> DuchasBoundingBox[] {
@@ -466,16 +466,16 @@ function ExtractDuchasImageBoundingBox(
 
     {{ ctx.output_format }}
 
-    image_path: {{ image_path }}
-transcript: {{ transcript }}
-collection: {{ collection }}
+    page_image: {{ page_image }}
+    transcript: {{ transcript }}
+    collection: {{ collection }}
   "#
 }
 
 // Extract a transcription line-by-line from a handwritten manuscript page
 // Uses `gemma-4-26B-A4B` (workhorse VLM) via ExtractEn / Unsloth Studio routing.
 function ExtractDuchasTranscription(
-  handwritten_image: string,
+  handwritten_image: image,
   collection: DuchasCollection,
   language_hint: string?
 ) -> DuchasTranscriptionLine[] {
@@ -489,7 +489,7 @@ function ExtractDuchasTranscription(
     {{ ctx.output_format }}
 
     handwritten_image: {{ handwritten_image }}
-collection: {{ collection }}
-language_hint: {{ language_hint }}
+    collection: {{ collection }}
+    language_hint: {{ language_hint }}
   "#
 }

@@ -1,9 +1,4 @@
-"""ciancheiltis.agents.teanga.celtic_corpus_search_agent — unified CLARIN + UD + Wikipedia search.
-
-Per the 2026-XX-XX-ciancheiltis-enrichment plan. Unified search across
-the 6 Celtic language corpora via CLARIN Virtual Language Observatory
-(VLO), Universal Dependencies treebanks, and the 6 Wikipedia APIs.
-"""
+"""ciancheiltis.agents.teanga.celtic_corpus_search_agent — unified CLARIN + UD + Wikipedia search."""
 from __future__ import annotations
 
 from typing import Any
@@ -35,9 +30,13 @@ celtic_corpus_search_agent = LlmAgent(
 )
 
 
-async def run_celtic_search(query: str, language: str = "all") -> list[dict[str, Any]]:
-    """Search the Celtic corpora."""
-    return await celtic_corpus_search(query, language)
+async def run_celtic_search(
+    query: str,
+    language: str = "all",
+    limit: int = 10,
+) -> list[dict[str, Any]]:
+    """Search the Celtic corpora without signature mismatch."""
+    return await celtic_corpus_search(query, language, limit)
 
 
 __all__ = ["celtic_corpus_search_agent", "run_celtic_search"]

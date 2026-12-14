@@ -628,21 +628,37 @@ def write_deployment_choice(data: dict[str, Any]) -> None:
     else:
         content = json.dumps(data, indent=2, sort_keys=False)
 
-    # Atomic write via temp file + rename
-    fd, tmp_path = tempfile.mkstemp(
-        dir=path.parent, prefix=".deployment-choice.", suffix=".tmp"
-    )
+    # Atomic write via fcntl.flock lockfile + temp file + rename
+    lock_path = path.parent / f".{path.name}.lock"
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(content)
-        os.replace(tmp_path, path)
-    except Exception:
-        # Clean up tmp on failure
+        import fcntl
+    except ImportError:
+        fcntl = None  # type: ignore[assignment]
+
+    lock_file = open(lock_path, "a+", encoding="utf-8")
+    try:
+        if fcntl is not None:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        fd, tmp_path = tempfile.mkstemp(
+            dir=path.parent, prefix=".deployment-choice.", suffix=".tmp"
+        )
         try:
-            os.unlink(tmp_path)
-        except OSError:
-            pass
-        raise
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(content)
+            os.replace(tmp_path, path)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
+    finally:
+        if fcntl is not None:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+        lock_file.close()
 
 
 def _simple_yaml_read(path: Path) -> dict[str, Any]:

@@ -5,9 +5,10 @@ build-backend = "hatchling.build"
 [project]
 name = "ciancheiltis"
 version = "0.1.0"
-description = "Irish + Celtic languages + cultural-heritage data platform"
+description = "Irish + Celtic languages + cultural-heritage data platform (8 Celtic & Insular vernaculars, Teanga 10-agent fleet, lexicography, HTR, and folklore corpora)"
 readme = "README.md"
 requires-python = ">=3.13,<3.15"
+license = {text = "BUSL-1.1"}
 
 dependencies = [
     "beautifulsoup4>=4.12",
@@ -31,5 +32,10 @@ target-version = "py313"
 [tool.mypy]
 python_version = "3.13"
 
+# Package Teanga ADK agents (`teanga`) and Ciancheiltis model registry
+# (`ciancheiltis`) cleanly without colliding with root `dlt_sources`.
 [tool.hatch.build.targets.wheel]
-packages = ["dlt_sources"]
+packages = [
+    "agents/teanga/src/teanga",
+    "meaisinfhoghlaim/models/src/ciancheiltis",
+]

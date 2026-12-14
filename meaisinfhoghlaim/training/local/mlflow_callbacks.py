@@ -24,15 +24,30 @@ Usage:
     trainer.train()
 """
 
+from __future__ import annotations
+
 import json
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from transformers import TrainerCallback, TrainerControl, TrainerState
-from transformers.training_args import TrainingArguments
+if TYPE_CHECKING:
+    from transformers import TrainerCallback, TrainerControl, TrainerState
+    from transformers.training_args import TrainingArguments
+else:
+    try:
+        from transformers import TrainerCallback, TrainerControl, TrainerState
+        from transformers.training_args import TrainingArguments
+    except ImportError:
+
+        class TrainerCallback:  # type: ignore[no-redef]
+            """Lazy fallback base class when `transformers` is not installed."""
+
+        TrainerControl = Any  # type: ignore[assignment,misc]
+        TrainerState = Any  # type: ignore[assignment,misc]
+        TrainingArguments = Any  # type: ignore[assignment,misc]
 
 
 @dataclass

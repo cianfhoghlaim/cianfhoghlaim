@@ -37,17 +37,23 @@ Usage:
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import logging
 import os
 import random
+import time
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from cocoindex_flows._shared.caighdean_standardize import CaighdeanTransform
+from observability.run_lineage import RunLineageRecorder
 
 from .line_segmentation import (
     LineSegmenter,
@@ -80,6 +86,8 @@ class DatasetSample:
     image_path: str | None = None
     image_base64: str | None = None
     transcription: str = ""
+    diplomatic_transcription: str = ""
+    standardized_transcription: str = ""
     line_number: int = 0
     page_id: str = ""
     volume_id: str = ""
@@ -100,7 +108,7 @@ class DatasetSample:
     augmentation_type: str | None = None
 
     # Metadata
-    created_at: str = field(default_factory=lambda: datetime.utcnow().isoformat())
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def to_pylaia_format(self) -> str:
@@ -131,6 +139,8 @@ class DatasetSample:
                 "has_fada": self.has_fada,
                 "has_tironian_et": self.has_tironian_et,
                 "char_count": self.char_count,
+                "diplomatic_transcription": self.diplomatic_transcription or self.transcription,
+                "standardized_transcription": self.standardized_transcription or self.transcription,
             },
         }
 
@@ -140,6 +150,8 @@ class DatasetSample:
             "sample_id": self.sample_id,
             "image": self.image_base64 or self.image_path,
             "text": self.transcription,
+            "diplomatic_transcription": self.diplomatic_transcription or self.transcription,
+            "standardized_transcription": self.standardized_transcription or self.transcription,
             "county": self.county,
             "volume_id": self.volume_id,
             "page_id": self.page_id,
@@ -229,6 +241,7 @@ class IrishHTRDatasetGenerator:
             target_height=self.config.target_height,
             max_width=self.config.max_width,
         ))
+        self.caighdean = CaighdeanTransform()
 
         self._sample_count = 0
         self._county_counts: dict[str, int] = {}
@@ -342,17 +355,26 @@ class IrishHTRDatasetGenerator:
                 image_path = str(self.output_dir / "images" / f"{sample_id}.{self.config.image_format}")
                 seg_line.image_crop.save(image_path)
 
-        # Detect Irish language features
+        # Detect Irish language features & standardize via CaighdeanTransform
         text = seg_line.transcription
+        std_result = self.caighdean.transform(text)
+        standardized_text = std_result.transformed
         has_fada = any(c in text for c in "áéíóúÁÉÍÓÚ")
         has_tironian = "⁊" in text
         has_gaelic = any(c in text for c in GAELIC_SCRIPT_CHARS)
+
+        sample_meta = dict(metadata or {})
+        sample_meta["diplomatic_transcription"] = text
+        sample_meta["standardized_transcription"] = standardized_text
+        sample_meta["standardization_changes"] = len(std_result.changes)
 
         return DatasetSample(
             sample_id=sample_id,
             image_path=image_path,
             image_base64=image_base64,
             transcription=text,
+            diplomatic_transcription=text,
+            standardized_transcription=standardized_text,
             line_number=seg_line.line_number,
             page_id=page_id,
             volume_id=volume_id,
@@ -365,7 +387,7 @@ class IrishHTRDatasetGenerator:
             char_count=len(text),
             word_count=len(text.split()),
             confidence=seg_line.confidence,
-            metadata=metadata or {},
+            metadata=sample_meta,
         )
 
     def _generate_augmentations(
@@ -421,11 +443,18 @@ class IrishHTRDatasetGenerator:
                     image_path = str(self.output_dir / "images" / f"{sample_id}.{self.config.image_format}")
                     aug_image.save(image_path)
 
+                aug_std = self.caighdean.transform(aug_text).transformed
+                aug_meta = dict(original.metadata)
+                aug_meta["diplomatic_transcription"] = aug_text
+                aug_meta["standardized_transcription"] = aug_std
+
                 aug_sample = DatasetSample(
                     sample_id=sample_id,
                     image_path=image_path,
                     image_base64=image_base64,
                     transcription=aug_text,
+                    diplomatic_transcription=aug_text,
+                    standardized_transcription=aug_std,
                     line_number=original.line_number,
                     page_id=original.page_id,
                     volume_id=original.volume_id,
@@ -439,7 +468,7 @@ class IrishHTRDatasetGenerator:
                     word_count=len(aug_text.split()),
                     is_augmented=True,
                     augmentation_type=aug_name,
-                    metadata=original.metadata,
+                    metadata=aug_meta,
                 )
 
                 augmented.append(aug_sample)
@@ -454,40 +483,160 @@ class IrishHTRDatasetGenerator:
         county: str | None = None,
         max_pages: int = 1000,
         collection: str = "cbes",
+        source: Any | None = None,
+        pages: Iterable[dict[str, Any]] | None = None,
+        use_local_scrapes: bool | None = None,
     ) -> int:
         """
-        Process pages from Dúchas DLT source.
+        Process pages from Dúchas DLT source (or explicit page records), segmenting
+        manuscript images into line-level samples with both diplomatic and
+        `CaighdeanTransform`-standardized transcriptions.
 
         Args:
             county: Filter by county (None for all)
             max_pages: Maximum pages to process
-            collection: Collection (cbes, cbe)
+            collection: Collection (`cbes`, `cbe`)
+            source: Optional pre-instantiated DLT source
+            pages: Optional iterable of page records
+            use_local_scrapes: Optional override for `USE_LOCAL_SCRAPES`
 
         Returns:
             Number of samples generated
         """
-        try:
-            from dlt_sources.cultural_heritage.duchas_images import duchas_images_source
-        except ImportError:
-            logger.error("Could not import duchas_images_source")
-            return 0
+        from PIL import Image
 
-        initial_count = len(self.samples)
-
-        source = duchas_images_source(
-            collection=collection,
-            max_pages=max_pages,
-            county=county,
-            transcribed_only=True,
-            download_images=True,
-            image_size="1024,",
+        from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
+            render_synthetic_manuscript_png,
         )
 
-        # This would be run via DLT pipeline in production
-        # For direct use, iterate through source
-        logger.info(f"Processing Dúchas source: county={county}, max_pages={max_pages}")
+        t0 = time.monotonic()
+        initial_count = len(self.samples)
 
-        return len(self.samples) - initial_count
+        if pages is not None:
+            merged_pages = list(pages)[:max_pages]
+        else:
+            if source is None:
+                try:
+                    from dlt_sources.cultural_heritage.duchas_images import (
+                        duchas_images_source,
+                    )
+                except ImportError:
+                    logger.error("Could not import duchas_images_source")
+                    return 0
+
+                source = duchas_images_source(
+                    collection=collection,
+                    max_pages=max_pages,
+                    county=county,
+                    transcribed_only=True,
+                    download_images=True,
+                    image_size="1024,",
+                    use_local_scrapes=use_local_scrapes,
+                )
+
+            resources = getattr(source, "resources", {}) or {}
+            page_records: dict[tuple[str, str], dict[str, Any]] = {}
+            page_order: list[tuple[str, str]] = []
+
+            mp_res = resources.get("manuscript_pages") or resources.get("manuscript_pages_htr")
+            if mp_res is not None:
+                for idx, rec in enumerate(mp_res):
+                    if idx >= max_pages:
+                        break
+                    key = (str(rec.get("volume_number", "")), str(rec.get("page_id", "")))
+                    page_records[key] = dict(rec)
+                    page_order.append(key)
+
+            tr_res = resources.get("transcriptions")
+            if tr_res is not None:
+                for rec in tr_res:
+                    key = (str(rec.get("volume_number", "")), str(rec.get("page_id", "")))
+                    if key in page_records:
+                        page_records[key].update(rec)
+                    elif len(page_order) < max_pages:
+                        page_records[key] = dict(rec)
+                        page_order.append(key)
+
+            merged_pages = [page_records[k] for k in page_order[:max_pages]]
+
+        logger.info(
+            "Processing Dúchas source: county=%s, max_pages=%s, pages_loaded=%s",
+            county,
+            max_pages,
+            len(merged_pages),
+        )
+
+        pages_processed = 0
+        for rec in merged_pages:
+            diplomatic_text = str(
+                rec.get("full_text")
+                or rec.get("transcription_text")
+                or rec.get("transcription")
+                or ""
+            ).strip()
+            if not diplomatic_text and isinstance(rec.get("lines"), list):
+                diplomatic_text = "\n".join(
+                    str(ln.get("text", "")).strip()
+                    for ln in rec["lines"]
+                    if isinstance(ln, dict) and str(ln.get("text", "")).strip()
+                )
+            if not diplomatic_text:
+                continue
+
+            pil_img = None
+            raw_img = rec.get("image")
+            img_bytes = rec.get("image_bytes")
+            img_path = rec.get("image_path")
+
+            if raw_img is not None:
+                pil_img = raw_img
+            elif isinstance(img_bytes, (bytes, bytearray)) and img_bytes:
+                pil_img = Image.open(io.BytesIO(img_bytes))
+            elif img_path and Path(str(img_path)).exists():
+                pil_img = Image.open(str(img_path))
+            else:
+                synth_bytes = render_synthetic_manuscript_png(
+                    [ln for ln in diplomatic_text.splitlines() if ln.strip()]
+                )
+                pil_img = Image.open(io.BytesIO(synth_bytes))
+
+            vol_id = str(rec.get("volume_number") or rec.get("volume_id") or "0000")
+            page_id = str(rec.get("page_id") or "0")
+            rec_county = str(rec.get("county") or county or "unknown")
+            std_page = self.caighdean.transform(diplomatic_text)
+
+            self.add_page(
+                image=pil_img,
+                transcription=diplomatic_text,
+                page_id=page_id,
+                volume_id=vol_id,
+                county=rec_county,
+                metadata={
+                    "collection": str(rec.get("collection") or collection),
+                    "school_name": rec.get("school_name") or rec.get("school") or "",
+                    "transcriber": rec.get("transcriber") or "",
+                    "page_diplomatic_text": diplomatic_text,
+                    "page_standardized_text": std_page.transformed,
+                },
+            )
+            pages_processed += 1
+
+        emitted = len(self.samples) - initial_count
+        source_uri = f"duchas://{collection}/{county or 'all'}"
+        RunLineageRecorder().record_file_processing(
+            pipeline_stage="irish_htr_dataset_generation",
+            source_path=source_uri,
+            source_sha256=hashlib.sha256(
+                f"{source_uri}:{pages_processed}:{emitted}".encode()
+            ).hexdigest(),
+            jurisdiction="IE",
+            subject_slug="gaeilge",
+            converter_or_baml_fn="IrishHTRDatasetGenerator.process_duchas_source",
+            duration_ms=(time.monotonic() - t0) * 1000.0,
+            output_table=self.config.lancedb_table,
+            rows_emitted=emitted,
+        )
+        return emitted
 
     def split_dataset(
         self,

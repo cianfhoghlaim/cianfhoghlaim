@@ -1,4 +1,4 @@
-"""Tests for scripts/tuatha_pipeline.py capture -> zero-pixel VLM description flow."""
+"""Tests for scripts/tuatha_pipeline.py unified multimodal & academic subcommands."""
 
 from __future__ import annotations
 
@@ -14,6 +14,10 @@ from scripts.tuatha_pipeline import (
     describe_capture_run,
     extract_palette_hex,
     hamming_distance64,
+    hydrate_vectors_command,
+    ingest_duchas_command,
+    ingest_hidden_heritages_command,
+    ingest_zotero_command,
     run_doctor,
 )
 
@@ -29,8 +33,10 @@ def test_dhash_and_palette_extraction(tmp_path: Path) -> None:
     assert palette[0] == "#2dd4bf"
 
 
-def test_describe_capture_run_enforces_zero_pixel_shippable_false(tmp_path: Path) -> None:
-    run_dir = tmp_path / "hades_test_run"
+def test_describe_capture_run_enforces_zero_pixel_shippable_false_for_game_and_animation(
+    tmp_path: Path,
+) -> None:
+    run_dir = tmp_path / "atla_test_run"
     frames_dir = run_dir / "keyframes"
     frames_dir.mkdir(parents=True)
     frame_png = frames_dir / "frame_0000.png"
@@ -40,12 +46,13 @@ def test_describe_capture_run_enforces_zero_pixel_shippable_false(tmp_path: Path
     manifest.write_text(
         json.dumps(
             {
-                "run_id": "hades_test_run",
+                "run_id": "atla_test_run",
                 "frame_index": 0,
-                "media_class": "game",
-                "work_slug": "hades",
+                "media_class": "animation",
+                "work_slug": "atla",
                 "local_path": str(frame_png),
                 "sha256": "c" * 64,
+                "stream_timing": {"subtitle_streams": 1, "subtitle_languages": ["eng"]},
             }
         )
         + "\n",
@@ -59,7 +66,9 @@ def test_describe_capture_run_enforces_zero_pixel_shippable_false(tmp_path: Path
     rows = describe_capture_run(run_dir=run_dir, dry_run=True, recorder=recorder)
     assert len(rows) == 1
     row = rows[0]
+    assert row["baml_function"] == "ExtractAnimationDescriptor"
     assert row["provenance"]["shippable"] is False
+    assert row["provenance"]["shippable_art_path"] is None
     assert row["provenance"]["licence"] == CANONICAL_LICENCE
     assert row["provenance"]["zero_pixels_persisted"] is True
     assert "thumb_blob" not in row
@@ -67,10 +76,28 @@ def test_describe_capture_run_enforces_zero_pixel_shippable_false(tmp_path: Path
     assert (run_dir / "descriptors.jsonl").exists()
 
 
+def test_unified_duchas_hidden_heritages_zotero_and_vectors_commands(tmp_path: Path) -> None:
+    duchas_res = ingest_duchas_command(collection="cbes", max_pages=3, use_local_scrapes=True)
+    assert duchas_res["pages_ingested"] >= 1
+    assert duchas_res["caighdean_normalized"] >= 1
+
+    hh_res = ingest_hidden_heritages_command(
+        languages=("ga", "gd"), max_tales=4, use_local_scrapes=True
+    )
+    assert hh_res["tales_ingested"] >= 2
+    assert hh_res["cross_gaelic_atu_alignments"] >= 1
+
+    zot_res = ingest_zotero_command(limit=2)
+    assert zot_res["papers_processed"] >= 1
+
+    rec = RunLineageRecorder(db_path=tmp_path / "vec_lineage.duckdb", enable_remote_telemetry=False)
+    vec_res = hydrate_vectors_command(dry_run=True, recorder=rec)
+    assert len(vec_res["flows_verified"]) >= 7
+
+
 def test_doctor_returns_structured_status() -> None:
     report = run_doctor()
     assert "services" in report
-    assert "unsloth_gemma4_vlm" in report["services"]
     assert report["services"]["unsloth_gemma4_vlm"]["port"] == 8888
     assert report["services"]["langfuse_v4"]["port"] == 3001
     assert report["services"]["mlflow_v3"]["port"] == 5050

@@ -19,13 +19,25 @@ from typing import Any
 
 import duckdb
 
-DEFAULT_LOCAL_LINEAGE_DB = (
-    Path(__file__).resolve().parents[1]
-    / ".."
-    / "stedding"
-    / "lakehouse"
-    / "observability_lineage.duckdb"
-).resolve()
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def resolve_stedding_root() -> Path:
+    """Resolve canonical air-gapped `stedding/` root (`../stedding` sibling vault).
+
+    Honours `CIANFHOGHLAIM_STEDDING_ROOT`, prefers sibling `../stedding` when it
+    exists, and falls back to `<repo>/stedding`.
+    """
+    env_val = os.getenv("CIANFHOGHLAIM_STEDDING_ROOT")
+    if env_val:
+        return Path(env_val).expanduser().resolve()
+    sibling = (_REPO_ROOT.parent / "stedding").resolve()
+    if sibling.exists():
+        return sibling
+    return (_REPO_ROOT / "stedding").resolve()
+
+
+DEFAULT_LOCAL_LINEAGE_DB = resolve_stedding_root() / "lakehouse" / "observability_lineage.duckdb"
 
 _DDL_STATEMENTS: tuple[str, ...] = (
     "CREATE SCHEMA IF NOT EXISTS observability",

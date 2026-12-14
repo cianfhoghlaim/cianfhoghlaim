@@ -106,7 +106,7 @@ DEFAULT_LEABHARLANN_ROOT = pathlib.Path(
     os.getenv(
         "LEABHARLANN_ROOT",
         str(
-            pathlib.Path(__file__).resolve().parents[5]
+            pathlib.Path(__file__).resolve().parents[3]
             / "leabharlann"
         ),
     )
@@ -116,7 +116,7 @@ DEFAULT_TAKEOUT_ROOT = pathlib.Path(
     os.getenv(
         "LEABHARLANN_TAKEOUT_ROOT",
         str(
-            pathlib.Path(__file__).resolve().parents[5]
+            pathlib.Path(__file__).resolve().parents[3]
             / "stedding"
             / "Takeout"
         ),
@@ -258,17 +258,55 @@ class LeabharlannInboxMessage:
 _splitter = RecursiveSplitter() if COCOINDEX_AVAILABLE else None  # type: ignore[call-arg]
 
 
+def extract_pdf_text_from_bytes(raw_bytes: bytes, max_chars: int = 200_000) -> str:
+    """Extract plain text from binary PDF bytes in memory via PyMuPDF (`fitz`)."""
+    if not raw_bytes:
+        return ""
+    try:
+        try:
+            import pymupdf as fitz
+        except ImportError:  # pragma: no cover
+            import fitz  # type: ignore[no-redef]
+
+        parts: list[str] = []
+        total = 0
+        with fitz.open(stream=raw_bytes, filetype="pdf") as doc:
+            for page in doc:
+                txt = page.get_text("text") or ""
+                if not txt:
+                    continue
+                if total + len(txt) > max_chars:
+                    txt = txt[: max_chars - total]
+                parts.append(txt)
+                total += len(txt)
+                if total >= max_chars:
+                    break
+        return "\n\n".join(parts)
+    except Exception as exc:
+        logger.debug("leabharlann_pdf_bytes_extract_failed", error=str(exc))
+        return ""
+
+
 if COCOINDEX_AVAILABLE:
 
     @coco.fn(memo=True)
     async def read_file_text(file: FileLike) -> str:  # type: ignore[valid-type]
-        """Read a file as text. Best-effort for PDF/DOCX/EPUB/MD."""
-        # We import locally so cocoindex-on-missing doesn't break the function
-        # definition. The `@coco.fn` decorator registers it even if the
-        # function body raises at first call.
+        """Read a file as text, extracting binary `.pdf` streams via PyMuPDF (`fitz`)."""
+        import inspect
+
+        file_path_obj = getattr(getattr(file, "file_path", None), "path", None)
+        suffix = pathlib.PurePath(str(file_path_obj)).suffix.lower() if file_path_obj else ""
         try:
+            if hasattr(file, "read"):
+                maybe_bytes = file.read()
+                raw_bytes: bytes = (
+                    await maybe_bytes if inspect.isawaitable(maybe_bytes) else maybe_bytes
+                )
+                if suffix == ".pdf" or raw_bytes.startswith(b"%PDF"):
+                    return await asyncio.to_thread(extract_pdf_text_from_bytes, raw_bytes)
+                return raw_bytes.decode("utf-8", errors="replace")
             return await file.read_text()
-        except (UnicodeDecodeError, ValueError):
+        except (OSError, UnicodeDecodeError, ValueError, RuntimeError):
             return ""
 
     @coco.fn(memo=True)
@@ -1064,6 +1102,7 @@ __all__ = [
     "DEFAULT_TAKEOUT_ROOT",
     "DEFAULT_INBOX_MBOX_ROOT",
     "extract_arxiv_id_from_filename",
+    "extract_pdf_text_from_bytes",
     "LeabharlannBookChunk",
     "ZoteroPaperChunk",
     "LeabharlannTakeoutChunk",
@@ -1071,6 +1110,7 @@ __all__ = [
 ]
 if COCOINDEX_AVAILABLE:
     __all__ += [
+        "read_file_text",
         "leabharlann_books_app",
         "leabharlann_zotero_app",
         "leabharlann_takeout_app",

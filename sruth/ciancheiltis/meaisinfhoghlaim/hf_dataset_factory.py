@@ -2,25 +2,14 @@
 
 Builds Parquet splits and MLCommons Croissant 1.0 JSON-LD metadata across the
 7 insular Celtic & Scots vernaculars (``ga``, ``gd``, ``cy``, ``gv``, ``kw``,
-``br``, ``sco``) from CLARIN-UK, Corpas na Gaeilge, TG4 Foghlaim, and regional
-Ulster/Turas heritage corpora.
+``br``, ``sco`` — accepting ``uls`` and ISO-639-3 aliases cleanly) from
+CLARIN-UK, Corpas na Gaeilge, TG4 Foghlaim, and regional Ulster/Turas heritage
+corpora.
 
-Design informed by:
-- ``docs/research/leabharlann_briefs/zotero_methods_brief.md``:
-  - Barry et al. (2022) *gaBERT* — Irish-specific subword & corpus curation
-  - Castilho et al. — mitigating synthetic fluency hallucinations / fabricated
-    Irish lexemes by anchoring SFT examples in attested corpora
-  - Clifford et al. — *Gaeilge Bhriste ó Shamhlacha Cliste* quality scoring
-  - Dowling et al. (2019) — backtranslation & parallel glosses for low-resource MT
-  - Davis et al. (2025) *CLTW 5* & Doyle/McCrae — orthographic consistency
-  - Chasaide et al. — phonological grounding for endangered speech/NLP
-- ``docs/research/leabharlann_briefs/gaeilge_corpus_brief.md``:
-  - Explicit separation of *An Caighdeán Oifigiúil* from regional Irish dialects
-    (Ulster / East Belfast Turas, Connacht, Munster) and *Fuaimeanna na Gaeilge*
-    phonetic annotations.
-
-Outputs are formatted for zero-egress local Unsloth Studio Gemma 4 LoRA
-fine-tuning (``unsloth/gemma-4-26B-A4B-it-GGUF`` / ``E4B`` on ``:8888``).
+Target base model resolution delegates dynamically to Tier-1
+``cianfhoghlaim.model_registry.MODEL_REGISTRY`` (no hardcoded model literal),
+and dataset exports record lineage via ``observability.run_lineage.RunLineageRecorder``
+when available.
 """
 
 from __future__ import annotations
@@ -30,6 +19,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Sequence
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -37,11 +27,17 @@ from typing import Any, Literal
 import pyarrow as pa
 import pyarrow.parquet as pq
 import structlog
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+try:
+    from cianfhoghlaim.model_registry import MODEL_REGISTRY
+except ImportError:  # pragma: no cover - standalone fallback
+    MODEL_REGISTRY = None  # type: ignore[assignment]
 
 logger = structlog.get_logger(__name__)
 
 VernacularCode = Literal["ga", "gd", "cy", "gv", "kw", "br", "sco"]
+VernacularInput = Literal["ga", "gd", "cy", "gv", "kw", "br", "sco", "uls"]
 SplitName = Literal["train", "validation", "test"]
 
 VERNACULAR_CODES: tuple[VernacularCode, ...] = (
@@ -54,6 +50,52 @@ VERNACULAR_CODES: tuple[VernacularCode, ...] = (
     "sco",
 )
 
+VERNACULAR_ISO_ALIASES: dict[str, VernacularCode] = {
+    "ga": "ga",
+    "gle": "ga",
+    "gd": "gd",
+    "gla": "gd",
+    "cy": "cy",
+    "cym": "cy",
+    "gv": "gv",
+    "mnx": "gv",
+    "kw": "kw",
+    "cor": "kw",
+    "br": "br",
+    "bre": "br",
+    "sco": "sco",
+    "uls": "sco",
+    "ulster_scots": "sco",
+    "ulster-scots": "sco",
+}
+
+
+def normalize_vernacular_code(code: str) -> VernacularCode:
+    """Normalize ISO 639-1 / ISO 639-3 / Ulster-Scots (`uls` / `sco`) aliases to canonical `VernacularCode`."""
+    cleaned = str(code).strip().lower()
+    canonical = VERNACULAR_ISO_ALIASES.get(cleaned)
+    if canonical is None:
+        raise ValueError(f"Unsupported vernacular code: {code!r}")
+    return canonical
+
+
+def resolve_default_target_base_model() -> tuple[str, str]:
+    """Resolve `(model_key, target_base_model_id)` dynamically from Tier-1 `MODEL_REGISTRY`."""
+    if MODEL_REGISTRY is not None:
+        for role in ("fallback", "fallback_medium", "fallback_light", "default"):
+            try:
+                key = MODEL_REGISTRY.resolve("text_llm", role)
+                entry = MODEL_REGISTRY.get(key)
+                if entry is not None:
+                    resolved_id = entry.unsloth_id or entry.upstream_id or entry.key
+                    return entry.key, resolved_id
+                return key, key
+            except (KeyError, ValueError):
+                continue
+    raise RuntimeError(
+        "MODEL_REGISTRY is unavailable; pass explicit `target_base_model=...` to export_parquet_and_croissant."
+    )
+
 
 class VernacularSpec(BaseModel):
     """Canonical metadata for one of the 7 Celtic / insular vernaculars."""
@@ -65,6 +107,7 @@ class VernacularSpec(BaseModel):
     default_dialect: str
     dialects: tuple[str, ...]
     orthography: str
+    iso_aliases: tuple[str, ...] = ()
 
 
 VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
@@ -82,6 +125,7 @@ VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
             "munster",
         ),
         orthography="An Caighdeán Oifigiúil (2017)",
+        iso_aliases=("ga", "gle"),
     ),
     "gd": VernacularSpec(
         code="gd",
@@ -91,6 +135,7 @@ VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
         default_dialect="hebridean_standard",
         dialects=("hebridean_standard", "lewis", "skye", "argyll"),
         orthography="Gaelic Orthographic Conventions (GOC)",
+        iso_aliases=("gd", "gla"),
     ),
     "cy": VernacularSpec(
         code="cy",
@@ -100,6 +145,7 @@ VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
         default_dialect="cymraeg_byw",
         dialects=("cymraeg_byw", "gogledd", "de"),
         orthography="Standard Literary / Cymraeg Byw",
+        iso_aliases=("cy", "cym"),
     ),
     "gv": VernacularSpec(
         code="gv",
@@ -109,6 +155,7 @@ VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
         default_dialect="revived_standard",
         dialects=("revived_standard", "northern_manx", "southern_manx"),
         orthography="Standard Manx Orthography",
+        iso_aliases=("gv", "mnx"),
     ),
     "kw": VernacularSpec(
         code="kw",
@@ -118,6 +165,7 @@ VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
         default_dialect="swf_m",
         dialects=("swf_m", "swf_t", "kernewek_kemmyn", "unified"),
         orthography="Standard Written Form (SWF)",
+        iso_aliases=("kw", "cor"),
     ),
     "br": VernacularSpec(
         code="br",
@@ -127,6 +175,7 @@ VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
         default_dialect="peurunvan",
         dialects=("peurunvan", "kerne", "leon", "treger", "gwened"),
         orthography="Peurunvan (Unified)",
+        iso_aliases=("br", "bre"),
     ),
     "sco": VernacularSpec(
         code="sco",
@@ -136,6 +185,7 @@ VERNACULAR_METADATA: dict[VernacularCode, VernacularSpec] = {
         default_dialect="ulster_scots",
         dialects=("ulster_scots", "central_scots", "doric", "insular_scots"),
         orthography="Ulster-Scots / Scots Language Centre",
+        iso_aliases=("sco", "uls"),
     ),
 }
 
@@ -144,7 +194,7 @@ CORPUS_SOURCES: dict[str, dict[str, Any]] = {
         "name": "CLARIN-UK Celtic & Insular Corpora",
         "url": "https://www.clarin.ac.uk/",
         "license": "CC-BY-4.0",
-        "vernaculars": ["cy", "gd", "gv", "kw", "sco", "ga"],
+        "vernaculars": ["cy", "gd", "gv", "kw", "sco", "uls", "ga"],
     },
     "corpas_na_gaeilge": {
         "name": "Corpas na Gaeilge (RIA / Gaois)",
@@ -162,7 +212,7 @@ CORPUS_SOURCES: dict[str, dict[str, Any]] = {
         "name": "East Belfast Turas & Ulster Gaelic Heritage Corpus",
         "url": "https://www.ebm.org.uk/turas/",
         "license": "CC-BY-4.0",
-        "vernaculars": ["ga", "sco"],
+        "vernaculars": ["ga", "sco", "uls"],
     },
     "clarin_breton": {
         "name": "CLARIN / UD Breton Parallel Corpus",
@@ -172,8 +222,6 @@ CORPUS_SOURCES: dict[str, dict[str, Any]] = {
     },
 }
 
-# Lightweight heuristic dialect markers for Irish (ga) when no explicit dialect
-# metadata is supplied by an upstream corpus record.
 _ULSTER_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bcad\s+é\b", re.IGNORECASE),
     re.compile(r"\bcha\s+[a-záéíóú]+", re.IGNORECASE),
@@ -196,21 +244,19 @@ _MUNSTER_PATTERNS: tuple[re.Pattern[str], ...] = (
 
 
 def infer_caighdean_and_dialect(
-    vernacular: VernacularCode,
+    vernacular: VernacularInput | str,
     text: str,
     dialect_hint: str | None = None,
 ) -> tuple[bool, str]:
-    """Infer ``(is_caighdean, dialect)`` for a vernacular utterance.
-
-    For Irish (``ga``), explicitly distinguishes *An Caighdeán Oifigiúil* from
-    Ulster (including East Belfast Turas), Connacht, and Munster varieties.
-    Non-Irish vernaculars always return ``is_caighdean=False`` alongside their
-    normalized dialect tag.
-    """
+    """Infer ``(is_caighdean, dialect)`` for a vernacular utterance (accepts both ``sco`` and ``uls``)."""
+    raw_code = str(vernacular).strip().lower()
+    canonical = normalize_vernacular_code(raw_code)
     normalized_hint = (dialect_hint or "").strip().lower().replace("-", "_").replace(" ", "_")
 
-    if vernacular != "ga":
-        spec = VERNACULAR_METADATA[vernacular]
+    if canonical != "ga":
+        spec = VERNACULAR_METADATA[canonical]
+        if raw_code == "uls" and not normalized_hint:
+            return False, "ulster_scots"
         dialect = normalized_hint or spec.default_dialect
         return False, dialect
 
@@ -256,8 +302,13 @@ class CelticNLPExample(BaseModel):
     quality_score: float = Field(default=1.0, ge=0.0, le=1.0)
     split: SplitName = "train"
 
+    @field_validator("vernacular", mode="before")
+    @classmethod
+    def _validate_vernacular_alias(cls, value: Any) -> VernacularCode:
+        return normalize_vernacular_code(str(value))
+
     def to_unsloth_messages(self) -> list[dict[str, str]]:
-        """Format as Gemma 4 / ChatML messages for local Unsloth LoRA SFT."""
+        """Format as ChatML messages for local Unsloth LoRA SFT."""
         spec = VERNACULAR_METADATA[self.vernacular]
         variety_label = (
             "An Caighdeán Oifigiúil" if self.is_caighdean else f"dialect={self.dialect}"
@@ -290,6 +341,8 @@ class DatasetExportResult(BaseModel):
     caighdean_count: int
     dialect_counts: dict[str, int]
     sha256_by_file: dict[str, str]
+    target_base_model: str = ""
+    lineage_run_id: str | None = None
 
 
 def _make_example_id(source_corpus: str, vernacular: str, seed_text: str) -> str:
@@ -469,7 +522,7 @@ _PARQUET_SCHEMA = pa.schema(
 
 
 class CelticHFDatasetFactory:
-    """Builds Parquet + Croissant JSON-LD datasets for 7 Celtic vernaculars."""
+    """Builds Parquet + Croissant JSON-LD datasets for 7 Celtic & Insular vernaculars."""
 
     def __init__(self, examples: Sequence[CelticNLPExample] | None = None) -> None:
         self._examples: list[CelticNLPExample] = list(examples) if examples is not None else []
@@ -483,16 +536,15 @@ class CelticHFDatasetFactory:
         return len(examples)
 
     def load_clarin_uk_records(self, records: Sequence[dict[str, Any]]) -> list[CelticNLPExample]:
-        """Normalize CLARIN-UK JSON/CSV records into ``CelticNLPExample`` rows."""
+        """Normalize CLARIN-UK JSON/CSV records into ``CelticNLPExample`` rows (accepts ``sco`` and ``uls``)."""
         loaded: list[CelticNLPExample] = []
         for rec in records:
-            vernacular: VernacularCode = rec.get("vernacular", "cy")
-            if vernacular not in VERNACULAR_METADATA:
-                raise ValueError(f"Unsupported vernacular code: {vernacular!r}")
+            raw_vernacular = str(rec.get("vernacular", "cy"))
+            vernacular = normalize_vernacular_code(raw_vernacular)
             text = str(rec.get("text", "")).strip()
             gloss = str(rec.get("english_gloss", "")).strip()
             is_caighdean, dialect = infer_caighdean_and_dialect(
-                vernacular, text, rec.get("dialect")
+                raw_vernacular, text, rec.get("dialect")
             )
             spec = VERNACULAR_METADATA[vernacular]
             ex = CelticNLPExample(
@@ -597,11 +649,17 @@ class CelticHFDatasetFactory:
         output_dir: Path,
         *,
         dataset_name: str = "ciancheiltis-7vernacular-nlp",
-        target_base_model: str = "unsloth/gemma-4-26B-A4B-it-GGUF",
+        target_base_model: str | None = None,
     ) -> DatasetExportResult:
-        """Export split Parquet files and MLCommons Croissant 1.0 JSON-LD."""
+        """Export split Parquet files and MLCommons Croissant 1.0 JSON-LD, recording lineage."""
         if not self._examples:
             raise ValueError("Cannot export an empty dataset; add or load examples first.")
+
+        if target_base_model is None:
+            resolved_model_key, resolved_target_model = resolve_default_target_base_model()
+        else:
+            resolved_model_key = target_base_model
+            resolved_target_model = target_base_model
 
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -679,9 +737,9 @@ class CelticHFDatasetFactory:
             "conformsTo": "http://mlcommons.org/croissant/1.0",
             "name": dataset_name,
             "description": (
-                "7-vernacular Celtic & insular NLP corpus (ga, gd, cy, gv, kw, br, sco) "
+                "7-vernacular Celtic & insular NLP corpus (ga, gd, cy, gv, kw, br, sco/uls) "
                 "synthesised from CLARIN-UK, Corpas na Gaeilge, TG4 Foghlaim, and "
-                "Ulster/Turas heritage records for local Unsloth Gemma 4 LoRA fine-tuning."
+                "Ulster/Turas heritage records for local Unsloth LoRA fine-tuning."
             ),
             "version": "1.0.0",
             "datePublished": datetime.now(UTC).date().isoformat(),
@@ -716,7 +774,7 @@ class CelticHFDatasetFactory:
                 }
             ],
             "cianfhoghlaim:unslothLoraConfig": {
-                "targetBaseModel": target_base_model,
+                "targetBaseModel": resolved_target_model,
                 "localEndpoint": "http://127.0.0.1:8888",
                 "chatColumn": "messages_json",
                 "zeroCloudEgress": True,
@@ -727,16 +785,48 @@ class CelticHFDatasetFactory:
         }
 
         croissant_path = output_dir / "croissant.json"
-        croissant_path.write_text(
-            json.dumps(croissant_doc, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
+        croissant_bytes = (json.dumps(croissant_doc, indent=2, ensure_ascii=False) + "\n").encode(
+            "utf-8"
         )
+        croissant_path.write_bytes(croissant_bytes)
+        croissant_sha256 = hashlib.sha256(croissant_bytes).hexdigest()
+
+        lineage_run_id: str | None = None
+        with suppress(Exception):
+            try:
+                from observability.run_lineage import RunLineageRecorder
+            except ModuleNotFoundError:
+                import importlib.util as _ilu
+                import sys as _sys
+
+                _rl_path = Path(__file__).resolve().parents[3] / "observability" / "run_lineage.py"
+                _spec = _ilu.spec_from_file_location("_root_observability_run_lineage", _rl_path)
+                assert _spec is not None and _spec.loader is not None
+                _mod = _ilu.module_from_spec(_spec)
+                _sys.modules[_spec.name] = _mod
+                _spec.loader.exec_module(_mod)
+                RunLineageRecorder = _mod.RunLineageRecorder  # type: ignore[misc]
+
+            lineage_run_id = RunLineageRecorder().record_file_processing(
+                pipeline_stage="hf_dataset_export",
+                source_path=str(croissant_path),
+                source_sha256=croissant_sha256,
+                jurisdiction="celtic_british_isles",
+                subject_slug=dataset_name,
+                model_key=resolved_model_key,
+                converter_or_baml_fn="CelticHFDatasetFactory.export_parquet_and_croissant",
+                status="completed",
+                output_table=str(output_dir),
+                rows_emitted=len(self._examples),
+            )
 
         logger.info(
             "celtic_hf_dataset.exported",
             dataset_name=dataset_name,
             total_examples=len(self._examples),
             vernaculars=sorted(vernacular_counts.keys()),
+            target_base_model=resolved_target_model,
+            lineage_run_id=lineage_run_id,
             output_dir=str(output_dir),
         )
 
@@ -750,18 +840,24 @@ class CelticHFDatasetFactory:
             caighdean_count=caighdean_count,
             dialect_counts=dialect_counts,
             sha256_by_file=sha256_by_file,
+            target_base_model=resolved_target_model,
+            lineage_run_id=lineage_run_id,
         )
 
 
 __all__ = [
     "CORPUS_SOURCES",
     "VERNACULAR_CODES",
+    "VERNACULAR_ISO_ALIASES",
     "VERNACULAR_METADATA",
     "CelticHFDatasetFactory",
     "CelticNLPExample",
     "DatasetExportResult",
     "VernacularCode",
+    "VernacularInput",
     "VernacularSpec",
     "build_seed_examples",
     "infer_caighdean_and_dialect",
+    "normalize_vernacular_code",
+    "resolve_default_target_base_model",
 ]

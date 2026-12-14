@@ -200,6 +200,94 @@ export function CianfhoghlaimCopilotDock(): React.ReactElement {
     },
   });
 
+  // Meta Action 4: Open HITL Studio
+  useCopilotAction({
+    name: "open_hitl_studio",
+    description:
+      "Open the 4-domain Human-in-the-Loop (HITL) Review Studio (/hitl) for Zotero highlights, iPad bilingual LC exams, Dúchas/HiddenHeritages Seanchló HTR, or Zero-Pixel Media-Intel.",
+    parameters: [
+      {
+        name: "domain",
+        type: "string",
+        description: "Optional domain: zotero, ipad_exams, heritage_htr, or media_intel",
+        required: false,
+      },
+    ],
+    handler: async ({ domain }: { domain?: string }) => {
+      await navigate({ to: "/hitl" as never });
+      setActionResult({
+        title: "Opened HITL Review Studio (/hitl)",
+        message: domain ? `Focused domain: ${domain}` : "Ready to review & approve into DuckDB.",
+        status: "info",
+      });
+      return { route: "/hitl", domain: domain ?? "ipad_exams" };
+    },
+  });
+
+  // Meta Action 5: Explain a Platform Architecture Plane
+  useCopilotAction({
+    name: "explain_platform_plane",
+    description:
+      "Fetch live UP/DOWN telemetry and architecture explanation for the 6 Cianfhoghlaim planes (bonneagar_edge, unified_lakehouse, data_engineering, ai_vlm_models, observability_eval, tuatha_mmo).",
+    parameters: [
+      {
+        name: "plane_id",
+        type: "string",
+        description: "Optional plane ID to highlight",
+        required: false,
+      },
+    ],
+    handler: async ({ plane_id }: { plane_id?: string }) => {
+      const res = await fetch(`${getApiBaseUrl()}/api/ops/architecture`);
+      const data = (await res.json()) as {
+        planes?: Array<{ id: string; title: string; summary: string }>;
+      };
+      const match = (data.planes ?? []).find((p) => p.id === plane_id) ?? data.planes?.[0];
+      await navigate({ to: "/ops" as never });
+      setActionResult({
+        title: match?.title ?? "Platform Architecture Map",
+        message: match?.summary ?? "Loaded 6-plane live architecture topology.",
+        status: "info",
+      });
+      return match ?? data;
+    },
+  });
+
+  // Meta Action 6: Preview a safe non-destructive stack or pipeline action
+  useCopilotAction({
+    name: "preview_pipeline_or_stack_action",
+    description:
+      "Preview (dry-run only) a safe non-destructive Bonneagar stack start/stop (--keep-volumes) or data engineering pipeline run.",
+    parameters: [
+      {
+        name: "action_kind",
+        type: "string",
+        description: "One of: stack_up, stack_stop, stack_health, pipeline_run",
+        required: true,
+      },
+      {
+        name: "target_id",
+        type: "string",
+        description: "Stack name (e.g. lakehouse, langfuse) or pipeline ID (e.g. ingest-duchas)",
+        required: true,
+      },
+    ],
+    handler: async ({ action_kind, target_id }: { action_kind: string; target_id: string }) => {
+      const res = await fetch(`${getApiBaseUrl()}/api/ops/action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ actionKind: action_kind, targetId: target_id, dryRun: true }),
+      });
+      const data = (await res.json()) as { command_str?: string; non_destructive_verified?: boolean };
+      setActionResult({
+        title: `Dry-Run Preview: ${action_kind} (${target_id})`,
+        message: `${data.command_str ?? ""} (non_destructive=${String(data.non_destructive_verified ?? true)})`,
+        status: "info",
+      });
+      return data;
+    },
+  });
+
   async function executeToolAction(toolName: string, argsJson: string): Promise<void> {
     let parsed: Record<string, unknown> = {};
     try {

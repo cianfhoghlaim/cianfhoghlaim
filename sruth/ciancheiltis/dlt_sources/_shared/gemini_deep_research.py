@@ -1,42 +1,14 @@
 """Gemini Deep Research API DLT source.
 
-Per the openspec change
-`2026-09-06-adk-gemini-deep-research-control-plane-v1`, this DLT source
-wraps the live Gemini Deep Research API
-(https://ai.google.dev/gemini-api/docs/deep-research) and yields
-`gemini_deep_research_report` rows.
-
-The companion filesystem source lives at
-`dlt_sources/filesystem/gemini_deep_research.py` and reads the
-on-disk `leabharlann/gemini_deep_research/` PDFs (the corpus of past
-Deep Research output). This `_shared` source wraps the API itself.
-
-Usage:
-
-```python
-import dlt
-from dlt_sources._shared.gemini_deep_research import gemini_deep_research_source
-
-pipeline = dlt.pipeline(
-    pipeline_name="gemini_deep_research_pipeline",
-    destination="duckdb",
-    dataset_name="cianfhoghlaim_gemini_deep_research",
-)
-
-load_info = pipeline.run(
-    gemini_deep_research_source(
-        queries=[
-            "British Isles Junior Cycle Mathematics syllabus",
-            "Scottish Gaelic CfE Higher Gaelic literacy outcomes",
-        ],
-        max_reports_per_query=5,
-    )
-)
-```
+Resolves the active deep-research reasoning model dynamically via
+Tier-1 `cianfhoghlaim.model_registry.MODEL_REGISTRY` (no hardcoded legacy
+model string) and yields `gemini_deep_research_report` rows, supporting
+`USE_LOCAL_SCRAPES=true` offline deterministic evaluation.
 """
 
 from __future__ import annotations
 
+import hashlib
 import os
 from collections.abc import Iterator
 from datetime import datetime, timezone
@@ -45,11 +17,38 @@ from typing import Any
 import dlt
 import structlog
 
+try:
+    from cianfhoghlaim.model_registry import MODEL_REGISTRY
+except ImportError:  # pragma: no cover - standalone fallback
+    MODEL_REGISTRY = None  # type: ignore[assignment]
+
 logger = structlog.get_logger(__name__)
 
-
 GOOGLE_API_KEY_ENV = "GOOGLE_API_KEY"
-DEFAULT_DEEP_RESEARCH_MODEL = "gemini-2.5-pro-deep-research"
+
+
+def resolve_deep_research_model() -> str:
+    """Resolve the active strong reasoning model from Tier-1 `MODEL_REGISTRY`."""
+    env_override = os.environ.get("GEMINI_DEEP_RESEARCH_MODEL")
+    if env_override:
+        return env_override
+    if MODEL_REGISTRY is not None:
+        for role in ("strong", "reasoning", "default"):
+            try:
+                key = MODEL_REGISTRY.resolve("text_llm", role)
+                entry = MODEL_REGISTRY.get(key)
+                if entry is not None and entry.upstream_id:
+                    return entry.upstream_id.removeprefix("google/")
+                return key
+            except (KeyError, ValueError):
+                continue
+    raise RuntimeError(
+        "MODEL_REGISTRY is unavailable and GEMINI_DEEP_RESEARCH_MODEL is unset."
+    )
+
+
+def _is_offline_mode() -> bool:
+    return os.environ.get("USE_LOCAL_SCRAPES", "").strip().lower() in {"1", "true", "yes"}
 
 
 @dlt.source(name="gemini_deep_research_api")
@@ -58,29 +57,18 @@ def gemini_deep_research_source(
     *,
     max_reports_per_query: int = 5,
     max_urls_per_report: int = 10,
-    model: str = DEFAULT_DEEP_RESEARCH_MODEL,
+    model: str | None = None,
     api_key: str | None = None,
 ):
-    """DLT source that calls the Gemini Deep Research API.
+    """DLT source that calls the Gemini Deep Research API using `MODEL_REGISTRY`."""
+    resolved_model = model or resolve_deep_research_model()
+    offline = _is_offline_mode()
+    resolved_key = api_key or os.environ.get(GOOGLE_API_KEY_ENV) or os.environ.get("GEMINI_API_KEY")
 
-    For each query, the source submits a long-form research request and
-    yields one row per synthesized report with the structured
-    ``synthesized_report``, ``interactions``, ``citations``, and
-    ``key_findings`` fields.
-
-    Args:
-        queries: List of long-form research queries.
-        max_reports_per_query: Cap on rows yielded per query.
-        max_urls_per_report: Forwarded to the Deep Research API.
-        model: The Gemini model alias. Defaults to
-            ``gemini-2.5-pro-deep-research``.
-        api_key: API key. Falls back to the ``GOOGLE_API_KEY`` env var.
-    """
-    api_key = api_key or os.environ.get(GOOGLE_API_KEY_ENV)
-    if not api_key:
+    if not offline and not resolved_key:
         raise ValueError(
-            "GOOGLE_API_KEY env var must be set for gemini_deep_research_source. "
-            "Wire it via the Infisical vault (infisical://dev-baile/browser/google_api_key)."
+            "GOOGLE_API_KEY (or GEMINI_API_KEY) env var must be set for gemini_deep_research_source, "
+            "or set USE_LOCAL_SCRAPES=true for offline fixture runs."
         )
 
     @dlt.resource(
@@ -94,6 +82,21 @@ def gemini_deep_research_source(
     )
     def reports() -> Iterator[dict[str, Any]]:
         """One row per Gemini Deep Research synthesized report."""
+        if offline:
+            for query in queries[:max_reports_per_query]:
+                synthetic = {
+                    "interactions": [{"interaction_id": "offline-1", "action": "search", "target": query, "rationale": "USE_LOCAL_SCRAPES"}],
+                    "citations": [{"url": "https://www.gaois.ie/", "title": "Gaois Research Corpus", "claim": query}],
+                    "key_findings": [f"Offline fixture synthesis for: {query}"],
+                    "synthesized_chunks": [f"Synthesized bilingual Celtic research brief for '{query}'."],
+                    "urls_visited": 1,
+                    "error": None,
+                }
+                row = _response_to_row(query, synthetic, resolved_model)
+                if row is not None:
+                    yield row
+            return
+
         try:
             from google import genai
         except ImportError as exc:
@@ -101,17 +104,17 @@ def gemini_deep_research_source(
                 "google-genai package not installed. Install with: uv add google-genai"
             ) from exc
 
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(api_key=resolved_key)
 
-        for query in queries:
+        for query in queries[:max_reports_per_query]:
             logger.info(
                 "gemini_deep_research_source.query_start",
                 query=query[:100],
-                model=model,
+                model=resolved_model,
             )
 
             try:
-                response = await_run(client, query, max_urls_per_report, model)
+                response = await_run(client, query, max_urls_per_report, resolved_model)
             except Exception as exc:
                 logger.error(
                     "gemini_deep_research_source.query_failed",
@@ -120,20 +123,15 @@ def gemini_deep_research_source(
                 )
                 continue
 
-            row = _response_to_row(query, response, model)
-            if row is None:
-                continue
-            yield row
+            row = _response_to_row(query, response, resolved_model)
+            if row is not None:
+                yield row
 
     return reports
 
 
 def await_run(client: Any, query: str, max_urls: int, model: str) -> dict[str, Any]:
-    """Run the Deep Research call synchronously and return a normalised dict.
-
-    The google-genai client exposes both sync + async APIs; we use the
-    sync path here because DLT sources iterate synchronously.
-    """
+    """Run the Deep Research call synchronously and return a normalised dict."""
     response = client.deep_research(
         model=model,
         query=query,
@@ -150,22 +148,26 @@ def await_run(client: Any, query: str, max_urls: int, model: str) -> dict[str, A
     for event in response:
         kind = getattr(event, "kind", None)
         if kind == "interaction":
-            interactions.append({
-                "interaction_id": getattr(event, "interaction_id", None),
-                "action": getattr(event, "action", None),
-                "target": getattr(event, "target", None),
-                "rationale": getattr(event, "rationale", None),
-            })
+            interactions.append(
+                {
+                    "interaction_id": getattr(event, "interaction_id", None),
+                    "action": getattr(event, "action", None),
+                    "target": getattr(event, "target", None),
+                    "rationale": getattr(event, "rationale", None),
+                }
+            )
         elif kind == "url_visited":
             urls_visited += 1
         elif kind == "content_chunk":
             synthesized_chunks.append(getattr(event, "text", ""))
         elif kind == "citation":
-            citations.append({
-                "url": getattr(event, "url", None),
-                "title": getattr(event, "title", None),
-                "claim": getattr(event, "claim", None),
-            })
+            citations.append(
+                {
+                    "url": getattr(event, "url", None),
+                    "title": getattr(event, "title", None),
+                    "claim": getattr(event, "claim", None),
+                }
+            )
         elif kind == "key_finding":
             key_findings.append(getattr(event, "text", ""))
         elif kind == "error":
@@ -187,12 +189,9 @@ def _response_to_row(query: str, response: dict[str, Any], model: str) -> dict[s
     if not synthesized_report and response["error"] is None:
         return None
 
-    import hashlib
-
     report_id = hashlib.sha256(
         f"{query}:{synthesized_report}".encode("utf-8")
     ).hexdigest()[:16]
-
     query_hash = hashlib.sha256(query.encode("utf-8")).hexdigest()[:16]
 
     return {
@@ -209,3 +208,11 @@ def _response_to_row(query: str, response: dict[str, Any], model: str) -> dict[s
         "error": response["error"],
         "extraction_status": "success" if response["error"] is None else "error",
     }
+
+
+__all__ = [
+    "GOOGLE_API_KEY_ENV",
+    "await_run",
+    "gemini_deep_research_source",
+    "resolve_deep_research_model",
+]

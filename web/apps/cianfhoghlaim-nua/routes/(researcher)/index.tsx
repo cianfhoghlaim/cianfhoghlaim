@@ -37,7 +37,7 @@ async function fetchJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-function ResearcherLandingPage(): React.ReactElement {
+export function ResearcherLandingPage(): React.ReactElement {
   const queryClient = useQueryClient();
   const [showNotebook, setShowNotebook] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<"datasets" | "pipelines">(

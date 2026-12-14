@@ -1,9 +1,4 @@
-"""ciancheiltis.agents.teanga.toponym_resolution_agent — Irish place name resolution.
-
-Per the 2026-XX-XX-ciancheiltis-enrichment plan. Resolves Irish place
-names via the Logainm API. Provides the canonical Irish form, English
-equivalent, county, GPS coordinates, and historical context.
-"""
+"""ciancheiltis.agents.teanga.toponym_resolution_agent — Irish & Celtic place-name resolution."""
 from __future__ import annotations
 
 from typing import Any
@@ -20,24 +15,23 @@ toponym_resolution_agent = LlmAgent(
     name="toponym_resolution_agent",
     model=config.litellm.resolve_model("text_llm", "toponym"),
     description=(
-        "Irish toponym resolution agent. Resolves Irish place names via "
-        "the Logainm API. Returns the canonical Irish form, English "
-        "equivalent, county, GPS coordinates, and historical context."
+        "Irish & Celtic toponym resolution agent. Resolves place names via "
+        "Logainm and Celtic gazetteers, returning canonical vernacular form, "
+        "English equivalent, county/region, GPS coordinates, and etymology."
     ),
     instruction=(
-        "You are the Irish toponym resolution agent. When the user provides "
-        "a place name (in Irish or English), look it up in Logainm and "
-        "return: canonical Irish form, English equivalent, county, "
-        "GPS coordinates, historical context, and any alternate names. "
-        "Use the toponym_resolve tool."
+        "You are the Celtic toponym resolution agent. When the user provides "
+        "a place name, look it up via the toponym_resolve tool and return the "
+        "canonical vernacular form, English equivalent, county, GPS coordinates, "
+        "and historical context."
     ),
     tools=[toponym_resolve],
 )
 
 
-async def run_toponym(name: str) -> dict[str, Any]:
+async def run_toponym(name: str, jurisdiction: str = "ireland") -> dict[str, Any]:
     """Resolve a place name."""
-    return await toponym_resolve(name)
+    return await toponym_resolve(name, jurisdiction)
 
 
 __all__ = ["toponym_resolution_agent", "run_toponym"]

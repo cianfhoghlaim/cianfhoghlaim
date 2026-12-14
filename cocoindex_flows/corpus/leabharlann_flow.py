@@ -28,6 +28,9 @@ from cianfhoghlaim.dlt_common.leabharlann_policy import (
     classify_leabharlann_path,
     resolve_leabharlann_root,
 )
+from meaisinfhoghlaim.document_factory.pdf_annotation_extractor import (
+    extract_pdf_annotations_from_bytes,
+)
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
@@ -177,6 +180,72 @@ def extract_document_text(path: Path, max_chars: int = 120_000) -> str:
         return ""
 
 
+def extract_highlighted_chunks_from_pdf_bytes(
+    raw_bytes: bytes,
+    rel_path: str,
+    *,
+    root: Path | None = None,
+    include_airgapped: bool = False,
+) -> list[dict[str, Any]]:
+    """Extract `[HIGHLIGHT:<semantic_tag>]` chunks from PDF bytes while enforcing air-gap policy.
+
+    Air-gapped paths (`gemini_deep_research/{law,medical}` and clinical `aigne/neurogenesis`)
+    return `[]` unless `include_airgapped=True` is explicitly passed for local Tier-3 vaults.
+    """
+    if not raw_bytes:
+        return []
+    base = (root or DEFAULT_LEABHARLANN_ROOT).resolve()
+    rel_candidate = Path(rel_path)
+    target_path = rel_candidate if rel_candidate.is_absolute() else (base / rel_candidate)
+    cls = classify_leabharlann_path(target_path, base)
+    if cls.tier == "airgapped_vault" and not include_airgapped:
+        return []
+
+    paper_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    annotations = extract_pdf_annotations_from_bytes(
+        raw_bytes,
+        pdf_path=cls.rel_path,
+        paper_sha256=paper_sha256,
+    )
+    chunks: list[dict[str, Any]] = []
+    for ann in annotations:
+        span_text = ann.highlighted_text.strip()
+        note_text = ann.author_comment.strip()
+        if not span_text and not note_text:
+            continue
+
+        lines = [
+            f"[HIGHLIGHT:{ann.semantic_tag}] (page {ann.page_number}, type={ann.annotation_type}, color={ann.color_hex or 'none'})"
+        ]
+        if span_text:
+            lines.append(span_text)
+        if note_text and note_text != span_text:
+            lines.append(f"Comment: {note_text}")
+        ctx_text = ann.surrounding_context.strip()
+        if ctx_text and ctx_text != span_text:
+            lines.append(f"Context: {ctx_text}")
+
+        chunks.append(
+            {
+                "annotation_id": ann.annotation_id,
+                "corpus_slug": cls.corpus,
+                "rel_path": cls.rel_path,
+                "tier": cls.tier,
+                "target_quadrant": cls.target_quadrant,
+                "page_number": ann.page_number,
+                "annotation_type": ann.annotation_type,
+                "semantic_tag": ann.semantic_tag,
+                "color_hex": ann.color_hex,
+                "bbox": ann.bbox,
+                "highlighted_text": span_text,
+                "author_comment": note_text,
+                "surrounding_context": ctx_text,
+                "text": "\n".join(lines),
+            }
+        )
+    return chunks
+
+
 @dataclass
 class LeabharlannChunk:
     """One chunked + embedded passage from the read-only leabharlann library."""
@@ -212,18 +281,33 @@ if COCOINDEX_AVAILABLE:
         if cls.tier == "airgapped_vault":
             return 0
         text = await asyncio.to_thread(extract_document_text, file_path)
-        if not text.strip():
-            return 0
-        chunks = _splitter.split(  # type: ignore[union-attr]
-            text, chunk_size=1200, chunk_overlap=150, language="markdown"
-        )
-        if not chunks:
+        chunk_texts: list[str] = []
+        if text.strip():
+            chunks = _splitter.split(  # type: ignore[union-attr]
+                text, chunk_size=1200, chunk_overlap=150, language="markdown"
+            )
+            chunk_texts.extend(c.text for c in chunks if c.text.strip())
+
+        if file_path.suffix.lower() == ".pdf":
+            try:
+                raw_bytes = await asyncio.to_thread(file_path.read_bytes)
+                hl_chunks = await asyncio.to_thread(
+                    extract_highlighted_chunks_from_pdf_bytes,
+                    raw_bytes,
+                    cls.rel_path,
+                    root=root,
+                )
+                chunk_texts.extend(hc["text"] for hc in hl_chunks)
+            except OSError as exc:
+                logger.debug("leabharlann_highlight_read_failed", path=str(file_path), error=str(exc))
+
+        if not chunk_texts:
             return 0
         embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         with coco.timeout(datetime.timedelta(seconds=90)):
-            embeddings = await asyncio.gather(*(embedder.embed(c.text) for c in chunks))
-        for i, (chunk, embedding) in enumerate(zip(chunks, embeddings, strict=True)):
-            cid = hashlib.sha256(f"{cls.rel_path}::{i}::{chunk.text[:80]}".encode()).hexdigest()[:24]
+            embeddings = await asyncio.gather(*(embedder.embed(ct) for ct in chunk_texts))
+        for i, (chunk_text, embedding) in enumerate(zip(chunk_texts, embeddings, strict=True)):
+            cid = hashlib.sha256(f"{cls.rel_path}::{i}::{chunk_text[:80]}".encode()).hexdigest()[:24]
             table.declare_row(
                 row=LeabharlannChunk(
                     chunk_id=cid,
@@ -233,11 +317,11 @@ if COCOINDEX_AVAILABLE:
                     tier=cls.tier,
                     target_quadrant=cls.target_quadrant,
                     chunk_index=i,
-                    text=chunk.text,
+                    text=chunk_text,
                     embedding=embedding,
                 )
             )
-        return len(chunks)
+        return len(chunk_texts)
 
     @coco.fn
     async def leabharlann_flow_app_main(root: Path) -> None:
@@ -295,5 +379,6 @@ __all__ = [
     "LeabharlannCorpus",
     "discover_documents",
     "extract_document_text",
+    "extract_highlighted_chunks_from_pdf_bytes",
     "leabharlann_flow_app",
 ]

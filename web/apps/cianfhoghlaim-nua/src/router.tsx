@@ -25,12 +25,17 @@ import {
 } from "@tanstack/react-router";
 import * as React from "react";
 
+import { AdminLandingPage } from "../routes/(admin)/index";
+import { AuthorLandingPage } from "../routes/(author)/index";
 import { CianchosaintHubPage } from "../routes/(researcher)/cianchosaint";
 import { CiandlitheHubPage } from "../routes/(researcher)/ciandlithe";
+import { ResearcherLandingPage } from "../routes/(researcher)/index";
 import { MediaTaggingStudioPage } from "../routes/media";
 import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
+import { HitlStudioPage } from "./routes/hitl";
+import { PlatformOpsPage } from "./routes/ops";
 
 interface LakehouseSummary {
   status: string;
@@ -695,14 +700,17 @@ const studyPlanRoute = createRoute({
 });
 const educatorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educator", component: EducatorEquivalencyPage });
 const educatorsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/educators", component: EducatorEquivalencyPage });
-const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: ResearcherLakehousePage });
-const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: ResearcherLakehousePage });
+const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: ResearcherLandingPage });
+const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: ResearcherLandingPage });
 const ciandlitheRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciandlithe", component: CiandlitheHubPage });
 const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cianchosaint", component: CianchosaintHubPage });
-const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorStudioPage });
+const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorLandingPage });
 const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
-const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminControlPanelPage });
+const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminLandingPage });
 const mediaRoute = createRoute({ getParentRoute: () => rootRoute, path: "/media", component: MediaTaggingStudioPage });
+const hitlRoute = createRoute({ getParentRoute: () => rootRoute, path: "/hitl", component: HitlStudioPage });
+const opsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ops", component: PlatformOpsPage });
+const controlPanelRoute = createRoute({ getParentRoute: () => rootRoute, path: "/control-panel", component: PlatformOpsPage });
 
 const routeTree = rootRoute.addChildren([
   studentRoute,
@@ -717,6 +725,9 @@ const routeTree = rootRoute.addChildren([
   mmoRoute,
   adminRoute,
   mediaRoute,
+  hitlRoute,
+  opsRoute,
+  controlPanelRoute,
 ]);
 
 export function createAppRouter() {

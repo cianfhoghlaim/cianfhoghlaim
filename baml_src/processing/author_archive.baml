@@ -98,6 +98,31 @@ class ZoteroPaper {
   confidence float @description("Overall extraction confidence 0.0-1.0")
 }
 
+class HighlightedAnnotationSpan {
+  annotation_id string @description("Deterministic SHA-256 ID over paper_sha256:page:bbox:text")
+  page_number int @description("1-based PDF page number where the annotation appears")
+  annotation_type string @description("PDF annotation kind: Highlight, Underline, Squiggly, StrikeOut, Text, or FreeText")
+  highlighted_text string @description("Exact highlighted or underlined text span reconstructed from PDF word geometry")
+  surrounding_context string @description("Surrounding paragraph context (±220 chars around the highlighted span)")
+  color_hex string @description("Normalized RGB colour hex (#rrggbb)")
+  semantic_tag string @description("Semantic role mapped from highlight colour: core_claim, critique, methodology, evidence_metric, definition, or highlight")
+  bbox float[] @description("Normalized [x0, y0, x1, y1] bounding box in 0.0-1.0 page coordinates")
+  author_comment string? @description("Optional reader margin note or sticky-note comment attached to the highlight")
+}
+
+class ZoteroHighlightedPaperSynthesis {
+  paper_title string @description("Canonical title of the annotated Zotero research paper")
+  executive_thesis string @description("2-3 sentence synthesis of the paper's core thesis grounded in the reader's highlighted passages")
+  core_claims string[] @description("Key claims emphasized by yellow / core_claim highlights")
+  methodological_notes string[] @description("Architectures, experimental designs, or corpus setups from green / methodology highlights")
+  evidence_metrics string[] @description("Quantitative benchmarks, F1/BLEU/WER/CER metrics, or empirical findings from blue / evidence_metric highlights")
+  critiques_and_open_questions string[] @description("Limitations, critiques, or open research questions from red / critique highlights and reader margin notes")
+  definitions_and_concepts string[] @description("Formal definitions or theoretical concepts from purple / definition highlights")
+  highlighted_spans HighlightedAnnotationSpan[] @description("Normalized highlighted spans preserved with page numbers, semantic tags, and reader notes")
+  irish_or_celtic_relevance string? @description("Specific relevance to Irish/Celtic NLP, HTR, or bilingual education if applicable, else null")
+  confidence float @description("Overall synthesis confidence 0.0-1.0")
+}
+
 // =============================================================================
 // Gemini Deep Research Report
 // =============================================================================
@@ -180,27 +205,26 @@ function ExtractUoGArtifact(
   client ExtractEn
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting author/creator metadata from an archival document.
+    You are an expert academic archivist extracting structured metadata from a
+    University of Galway (Ollscoil na Gaillimhe) coursework, placement, lecture,
+    or research artefact.
 
-    Source type: PDF text + filename
-
-    Extract:
-    - author_name: full name of the primary author/creator
-    - author_role: their role/title at time of creation
-    - organization: the affiliated organization (if any)
-    - publication_year: ISO year of publication or creation
-    - archive_collection: the canonical archive collection name
-    - shelfmark: the canonical shelfmark / call number
-
-    
-
-    The author archive includes a mix of academics, politicians, and educators. Use the document content (not the filename) to determine role and organization.
+    Extract every field of `UniversityOfGalwayArtifact`:
+    - artifact_kind: canonical `UoGArtifactKind` enum value (ASSIGNMENT, EXAM, LECTURE_NOTES, ACTION_RESEARCH, PLACEMENT, CODE_FILE, SCANNED_PAGES, PRESENTATION, TRANSCRIPT, OTHER)
+    - course_code: module code if discernible from text or filename (e.g. 'CT511', 'GA101', 'ED305'), else null
+    - module_title: full module or assignment paper title if discernible, else null
+    - stage: canonical `UoGStage` enum value (UNDERGRADUATE, PGCE, MASTERS, PHD, PROFESSIONAL, UNKNOWN)
+    - language: canonical `UoGLanguage` enum value (EN, GA, MIXED, UNKNOWN)
+    - key_topics: 3-7 concise topical tags summarizing the subject matter
+    - requires_handwriting_ocr: true if the artefact involves handwritten notes, scanned pages, or handwritten equations (`.pages` / scanned PDFs)
+    - word_count: approximate word count of `pdf_text` if non-empty, else null
+    - confidence: extraction confidence 0.0-1.0
 
     {{ ctx.output_format }}
 
     pdf_text: {{ pdf_text }}
-file_name: {{ file_name }}
-file_type: {{ file_type }}
+    file_name: {{ file_name }}
+    file_type: {{ file_type }}
   "#
 }
 
@@ -211,26 +235,23 @@ function ExtractHandwrittenEquations(
   client ExtractEn
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting author/creator metadata from an archival document.
+    You are an expert mathematical HTR post-processor extracting handwritten
+    mathematical equations from OCR/VLM output of university notes and assignments.
 
-    Source type: PDF text + filename
+    Identify every mathematical formula or equation in `ocr_text` and return an
+    ordered list of `HandwrittenEquation` objects, each containing:
+    - latex: clean, well-formed LaTeX representation of the equation (without surrounding `$` delimiters)
+    - verbatim: verbatim character-level transcription as it appears in `ocr_text`
+    - context: surrounding sentence or problem statement in which the equation appears
+    - confidence: numerical OCR/LaTeX reconstruction confidence 0.0-1.0
+    - equation_confidence: canonical `EquationConfidence` bucket (HIGH, MEDIUM, LOW, UNREADABLE)
 
-    Extract:
-    - author_name: full name of the primary author/creator
-    - author_role: their role/title at time of creation
-    - organization: the affiliated organization (if any)
-    - publication_year: ISO year of publication or creation
-    - archive_collection: the canonical archive collection name
-    - shelfmark: the canonical shelfmark / call number
-
-    
-
-    The author archive includes a mix of academics, politicians, and educators. Use the document content (not the filename) to determine role and organization.
+    If no equations appear in `ocr_text`, return an empty array `[]`.
 
     {{ ctx.output_format }}
 
     ocr_text: {{ ocr_text }}
-file_name: {{ file_name }}
+    file_name: {{ file_name }}
   "#
 }
 
@@ -242,27 +263,66 @@ function ExtractZoteroMetadata(
   client ExtractEn
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting author/creator metadata from an archival document.
+    You are an expert scholarly bibliographer extracting structured metadata from
+    an academic research paper stored in a Zotero library (`leabharlann/zotero/`).
 
-    Source type: PDF text + filename
-
-    Extract:
-    - author_name: full name of the primary author/creator
-    - author_role: their role/title at time of creation
-    - organization: the affiliated organization (if any)
-    - publication_year: ISO year of publication or creation
-    - archive_collection: the canonical archive collection name
-    - shelfmark: the canonical shelfmark / call number
-
-    
-
-    The author archive includes a mix of academics, politicians, and educators. Use the document content (not the filename) to determine role and organization.
+    Extract every field of `ZoteroPaper`:
+    - paper_kind: canonical `PaperKind` enum value (ARXIV_PREPRINT, JOURNAL_ARTICLE, CONFERENCE_PAPER, THESIS, BOOK_CHAPTER, BOOK, OTHER)
+    - arxiv_id: arXiv identifier if present in the paper header or provided `arxiv_id` hint, else null
+    - doi: Digital Object Identifier (e.g. '10.18653/v1/...') if present, else null
+    - title: full canonical paper title
+    - authors: ordered list of `Author` objects (`name` and optional `affiliation`)
+    - year: integer publication year if discernible, else null
+    - abstract: verbatim or clean abstract text if present on the opening pages, else null
+    - venue: journal, conference, workshop, or university institution name if discernible, else null
+    - irish_relevant: true if the paper concerns the Irish language (Gaeilge), Celtic NLP, or Irish HTR/OCR
+    - htr_relevant: true if the paper concerns handwritten text recognition (HTR), OCR, or manuscript transcription
+    - confidence: overall bibliographic extraction confidence 0.0-1.0
 
     {{ ctx.output_format }}
 
     pdf_text: {{ pdf_text }}
-file_name: {{ file_name }}
-arxiv_id: {{ arxiv_id }}
+    file_name: {{ file_name }}
+    arxiv_id: {{ arxiv_id }}
+  "#
+}
+
+function SynthesizeZoteroHighlights(
+  paper_title: string,
+  paper_abstract: string,
+  highlights_json: string
+) -> ZoteroHighlightedPaperSynthesis {
+  client ExtractEn
+  prompt #"
+    {{ _.role("user") }}
+    You are a senior research synthesis assistant analysing a tertiary research paper
+    together with the reader's colour-coded PDF highlights, underlines, and margin notes.
+
+    Semantic colour convention in `highlights_json`:
+    - `core_claim` (yellow): thesis statements and central claims
+    - `methodology` (green): model architectures, training protocols, and datasets
+    - `evidence_metric` (blue): quantitative metrics (F1, BLEU, CER/WER, accuracy) and empirical benchmarks
+    - `critique` (red): limitations, failure modes, and critical reader objections
+    - `definition` (purple): formal definitions and domain terminology
+    - `highlight` (default): general highlighted passages and sticky notes
+
+    Synthesize a structured `ZoteroHighlightedPaperSynthesis` covering:
+    - paper_title: canonical title of the paper
+    - executive_thesis: 2-3 sentence thesis grounded directly in the paper abstract and reader highlights
+    - core_claims: distilled claims from `core_claim` / general highlights
+    - methodological_notes: experimental or architectural takeaways from `methodology` highlights
+    - evidence_metrics: concrete quantitative results from `evidence_metric` highlights
+    - critiques_and_open_questions: critiques, caveats, and open questions from `critique` highlights and `author_comment` notes
+    - definitions_and_concepts: formal definitions from `definition` highlights
+    - highlighted_spans: structured `HighlightedAnnotationSpan` entries parsed from `highlights_json`
+    - irish_or_celtic_relevance: concise note on relevance to Irish/Celtic NLP, HTR, or bilingual education if applicable, else null
+    - confidence: overall synthesis confidence 0.0-1.0
+
+    {{ ctx.output_format }}
+
+    paper_title: {{ paper_title }}
+    paper_abstract: {{ paper_abstract }}
+    highlights_json: {{ highlights_json }}
   "#
 }
 
@@ -270,69 +330,93 @@ arxiv_id: {{ arxiv_id }}
 // Tests
 // =============================================================================
 
-// test ExtractGeminiReportTest {
-//   functions [ExtractGeminiReport]
-//   args {
-//     pdf_text #"
-//       # Cross-border Medical Malpractice: A Comparative Study
-// 
-//       This report examines the legal recourse available to dual British-Irish
-//       citizens who experience medical malpractice in either jurisdiction.
-// 
-//       Key findings:
-//       1. The Common Travel Area provides limited reciprocal enforcement.
-//       2. Statute of limitations varies by jurisdiction.
-//       3. Expert witness requirements differ significantly.
-//     "#
-//     file_name "cross_border_medical_malpractice_and_data_breach.pdf"
-//   }
-// }
+test ExtractGeminiReportTest {
+  functions [ExtractGeminiReport]
+  args {
+    pdf_text #"
+      # Cross-border Medical Malpractice: A Comparative Study
 
-// test ExtractUoGArtifactTest {
-//   functions [ExtractUoGArtifact]
-//   args {
-//     pdf_text #"
-//       ED305 Assignment 2: A reflective account of a 4th-year B.Ed placement
-//       at an urban DEIS school. Topics: lesson planning, classroom management
-//     "#
-//     file_name "ed305_assignment_2.pdf"
-//     file_type "pdf"
-//   }
-// }
+      This report examines the legal recourse available to dual British-Irish
+      citizens who experience medical malpractice in either jurisdiction.
 
-// test ExtractHandwrittenEquationsTest {
-//   functions [ExtractHandwrittenEquations]
-//   args {
-//     ocr_text #"
-//       Q1. Compute the definite integral
-//         \int_0^1 x^2 \, dx
-//       using the Fundamental Theorem of Calculus.
-//     "#
-//     file_name "measurements.pages"
-//   }
-// }
+      Key findings:
+      1. The Common Travel Area provides limited reciprocal enforcement.
+      2. Statute of limitations varies by jurisdiction.
+      3. Expert witness requirements differ significantly.
+    "#
+    file_name "cross_border_medical_malpractice_and_data_breach.pdf"
+  }
+}
 
-// test ExtractZoteroMetadataTest {
-//   functions [ExtractZoteroMetadata]
-//   args {
-//     pdf_text #"
-//       gaHealth: An English-Irish Bilingual Corpus of Health
-//       Records for Irish NLP
-// 
-//       Lankford, Mark and others
-// 
-//       Abstract: We present gaHealth, a bilingual (English-Irish) corpus of
-//       de-identified health records, designed to support downstream NLP tasks
-//       including named-entity recognition, translation, and clinical text
-//       summarisation in the Irish language.
-// 
-//       1. Introduction
-//       The Irish language is severely under-resourced in health NLP...
-//     "#
-//     file_name "Lankford et al. - 2024 - gaHealth An English-Irish Bilingual Corpus of Hea.pdf"
-//     arxiv_id "2402.02890"
-//   }
-// }
+test ExtractUoGArtifactTest {
+  functions [ExtractUoGArtifact]
+  args {
+    pdf_text #"
+      ED305 Assignment 2: A reflective account of a 4th-year B.Ed placement
+      at an urban DEIS school. Topics: lesson planning, classroom management,
+      formative assessment, differentiated instruction.
+    "#
+    file_name "ed305_assignment_2.pdf"
+    file_type "pdf"
+  }
+}
+
+test ExtractHandwrittenEquationsTest {
+  functions [ExtractHandwrittenEquations]
+  args {
+    ocr_text #"
+      Q1. Compute the definite integral
+        \int_0^1 x^2 \, dx
+      using the Fundamental Theorem of Calculus.
+    "#
+    file_name "measurements.pages"
+  }
+}
+
+test ExtractZoteroMetadataTest {
+  functions [ExtractZoteroMetadata]
+  args {
+    pdf_text #"
+      gaHealth: An English-Irish Bilingual Corpus of Health
+      Records for Irish NLP
+
+      Lankford, Mark and others
+
+      Abstract: We present gaHealth, a bilingual (English-Irish) corpus of
+      de-identified health records, designed to support downstream NLP tasks
+      including named-entity recognition, translation, and clinical text
+      summarisation in the Irish language.
+
+      1. Introduction
+      The Irish language is severely under-resourced in health NLP...
+    "#
+    file_name "Lankford et al. - 2024 - gaHealth An English-Irish Bilingual Corpus of Hea.pdf"
+    arxiv_id "2402.02890"
+  }
+}
+
+test SynthesizeZoteroHighlightsTest {
+  functions [SynthesizeZoteroHighlights]
+  args {
+    paper_title "gaBERT — an Irish Language Model"
+    paper_abstract "We present gaBERT, a monolingual BERT model pre-trained on 7.9M Irish sentences that outperforms multilingual baselines across Irish UD POS tagging and NER."
+    highlights_json ##"
+      [
+        {
+          "annotation_id": "a1b2c3d4",
+          "page_number": 1,
+          "annotation_type": "Highlight",
+          "highlighted_text": "gaBERT outperforms mBERT and XLM-R on Irish NER",
+          "surrounding_context": "Across all downstream evaluations, gaBERT outperforms mBERT and XLM-R on Irish NER and dependency parsing.",
+          "color_hex": "#ffff00",
+          "semantic_tag": "core_claim",
+          "bbox": [0.12, 0.34, 0.82, 0.37],
+          "author_comment": "Key monolingual Irish pretraining benchmark"
+        }
+      ]
+    "##
+  }
+}
 
 
 // =============================================================================

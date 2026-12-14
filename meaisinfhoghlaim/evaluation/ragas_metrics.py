@@ -19,8 +19,14 @@ can run end-to-end in dev/CI without the heavy ML dependencies.
 from __future__ import annotations
 
 import logging
+import os
+import warnings
+from contextlib import suppress
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Sequence
+
+from observability.run_lineage import RunLineageRecorder
 
 logger = logging.getLogger(__name__)
 
@@ -87,57 +93,152 @@ class RagasFourMetricScore:
         }
 
 
-# Try to import the real RAGAS package; fall back to deterministic synthetic
-# scorer if unavailable.
-try:
-    from ragas.metrics import (  # type: ignore[import-not-found]
-        faithfulness as _r_faithfulness,
-        answer_relevance as _r_answer_relevance,
-        context_precision as _r_context_precision,
-        context_recall as _r_context_recall,
-    )
-    from ragas import evaluate as _r_evaluate  # type: ignore[import-not-found]
-    RAGAS_AVAILABLE = True
-except ImportError:
-    RAGAS_AVAILABLE = False
-    _r_evaluate = None  # type: ignore[assignment]
+# Try to import the real RAGAS >= 0.4 metric classes (with safe legacy fallback);
+# fall back to deterministic synthetic scorer if ragas is not installed.
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore", DeprecationWarning)
+    try:
+        from ragas import EvaluationDataset, SingleTurnSample, evaluate as _r_evaluate  # type: ignore[import-not-found]
+        from ragas.metrics import (  # type: ignore[import-not-found]
+            Faithfulness,
+            LLMContextPrecisionWithoutReference,
+            ResponseRelevancy,
+        )
 
-
-def compute_ragas_metrics(dataset: Sequence[dict[str, Any]]) -> RagasFourMetricScore:
-    """Compute the 4-metric RAGAS score for a cohort dataset.
-
-    Args:
-        dataset: a list of golden baseline dicts. Each dict must contain:
-          - "question": str
-          - "ground_truth": str
-          - "contexts": list[str]  (the retrieved context chunks; optional)
-          - "answer": str         (the system answer; optional)
-
-    Returns:
-        The canonical ``RagasFourMetricScore`` for the dataset.
-
-    Falls back to a deterministic synthetic scorer (Jaccard token-overlap)
-    when the real RAGAS package is not installed.
-    """
-    if not dataset:
-        return RagasFourMetricScore.zero()
-
-    if RAGAS_AVAILABLE and _r_evaluate is not None:
+        RAGAS_AVAILABLE = True
+    except ImportError:
         try:
-            from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import (
-                evaluate_ensemble as _evaluate_ensemble,
+            from ragas import evaluate as _r_evaluate  # type: ignore[import-not-found]
+            from ragas.metrics.collections import (  # type: ignore[import-not-found]
+                AnswerRelevancy as ResponseRelevancy,
+                ContextPrecisionWithoutReference as LLMContextPrecisionWithoutReference,
+                Faithfulness,
             )
-            ragas_score_obj = _evaluate_ensemble(dataset)
-            return RagasFourMetricScore(
-                faithfulness=float(getattr(ragas_score_obj, "faithfulness", 0.0)),
-                answer_relevancy=float(getattr(ragas_score_obj, "answer_relevancy", 0.0)),
-                context_precision=float(getattr(ragas_score_obj, "context_precision", 0.0)),
-                context_recall=float(getattr(ragas_score_obj, "context_recall", 0.0)),
-            )
-        except Exception:
-            logger.exception("Real RAGAS eval failed; falling back to synthetic scorer")
 
-    return _synthetic_ragas_score(dataset)
+            EvaluationDataset = None  # type: ignore[assignment]
+            SingleTurnSample = None  # type: ignore[assignment]
+            RAGAS_AVAILABLE = True
+        except ImportError:
+            try:
+                from ragas import evaluate as _r_evaluate  # type: ignore[import-not-found]
+                from ragas.metrics import (  # type: ignore[import-not-found]
+                    answer_relevancy as ResponseRelevancy,
+                    context_precision as LLMContextPrecisionWithoutReference,
+                    faithfulness as Faithfulness,
+                )
+
+                EvaluationDataset = None  # type: ignore[assignment]
+                SingleTurnSample = None  # type: ignore[assignment]
+                RAGAS_AVAILABLE = True
+            except ImportError:
+                RAGAS_AVAILABLE = False
+                EvaluationDataset = None  # type: ignore[assignment]
+                SingleTurnSample = None  # type: ignore[assignment]
+                Faithfulness = None  # type: ignore[assignment]
+                ResponseRelevancy = None  # type: ignore[assignment]
+                LLMContextPrecisionWithoutReference = None  # type: ignore[assignment]
+                _r_evaluate = None  # type: ignore[assignment]
+
+
+def compute_ragas_metrics(
+    dataset: Sequence[dict[str, Any]],
+    *,
+    target_asset: str = "ragas_cohort",
+    threshold: float = 0.95,
+    lineage_db_path: Path | str | None = None,
+    record_lineage: bool = True,
+) -> RagasFourMetricScore:
+    """Compute the 4-metric RAGAS score for a cohort dataset and log lineage."""
+    if not dataset:
+        zero_score = RagasFourMetricScore.zero()
+        if record_lineage:
+            with suppress(Exception):
+                RunLineageRecorder(
+                    db_path=Path(lineage_db_path) if lineage_db_path is not None else None
+                ).record_evaluation(
+                    evaluator_kind="ragas",
+                    target_asset=target_asset,
+                    sample_count=0,
+                    faithfulness=0.0,
+                    answer_relevancy=0.0,
+                    context_precision=0.0,
+                    composite_score=0.0,
+                    threshold=threshold,
+                    passed=False,
+                )
+        return zero_score
+
+    score: RagasFourMetricScore | None = None
+    live_enabled = os.getenv("RAGAS_LIVE_EVAL", "0").lower() in {"1", "true", "yes"}
+
+    if (
+        live_enabled
+        and RAGAS_AVAILABLE
+        and _r_evaluate is not None
+        and EvaluationDataset is not None
+        and SingleTurnSample is not None
+    ):
+        try:
+            from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import _resolve_judge_model
+            from openai import OpenAI
+            from ragas.llms import llm_factory  # type: ignore[import-not-found]
+
+            model_id, base_url, api_key = _resolve_judge_model()
+            client = OpenAI(api_key=api_key, base_url=base_url)
+            judge_llm = llm_factory(model_id, client=client)
+            samples = [
+                SingleTurnSample(
+                    user_input=str(item.get("question", "")),
+                    response=str(item.get("answer", "")),
+                    retrieved_contexts=[str(c) for c in item.get("contexts", [])],
+                    reference=str(item.get("ground_truth", "")),
+                )
+                for item in dataset
+            ]
+            eval_ds = EvaluationDataset(samples=samples)
+            metrics = [
+                Faithfulness(llm=judge_llm),
+                ResponseRelevancy(llm=judge_llm),
+                LLMContextPrecisionWithoutReference(llm=judge_llm),
+            ]
+            res = _r_evaluate(dataset=eval_ds, metrics=metrics)
+            df = res.to_pandas()
+            if not df.empty:
+                synth = _synthetic_ragas_score(dataset)
+                f_val = float(df["faithfulness"].mean()) if "faithfulness" in df else synth.faithfulness
+                ar_col = "answer_relevancy" if "answer_relevancy" in df else "response_relevancy"
+                ar_val = float(df[ar_col].mean()) if ar_col in df else synth.answer_relevancy
+                cp_col = "llm_context_precision_without_reference"
+                cp_val = float(df[cp_col].mean()) if cp_col in df else synth.context_precision
+                score = RagasFourMetricScore(
+                    faithfulness=round(max(0.0, min(1.0, f_val)), 4),
+                    answer_relevancy=round(max(0.0, min(1.0, ar_val)), 4),
+                    context_precision=round(max(0.0, min(1.0, cp_val)), 4),
+                    context_recall=synth.context_recall,
+                )
+        except Exception as exc:  # noqa: BLE001
+            logger.info("Live RAGAS judge unavailable; falling back to synthetic scorer (%s)", exc)
+
+    if score is None:
+        score = _synthetic_ragas_score(dataset)
+
+    if record_lineage:
+        with suppress(Exception):
+            RunLineageRecorder(
+                db_path=Path(lineage_db_path) if lineage_db_path is not None else None
+            ).record_evaluation(
+                evaluator_kind="ragas",
+                target_asset=target_asset,
+                sample_count=len(dataset),
+                faithfulness=score.faithfulness,
+                answer_relevancy=score.answer_relevancy,
+                context_precision=score.context_precision,
+                composite_score=score.composite,
+                threshold=threshold,
+                passed=score.passed_threshold(threshold),
+            )
+
+    return score
 
 
 def _synthetic_ragas_score(dataset: Sequence[dict[str, Any]]) -> RagasFourMetricScore:

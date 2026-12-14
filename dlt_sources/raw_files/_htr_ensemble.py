@@ -71,7 +71,9 @@ class HTRBackend(str, Enum):
 _HANDWRITTEN_FILENAME_TOKENS: tuple[str, ...] = (
     "handwritten",
     "goodnotes",
+    "notability",
     "apple_pencil",
+    "annotated",
 )
 
 _HANDWRITTEN_EXTENSIONS: tuple[str, ...] = (
@@ -82,21 +84,27 @@ _HANDWRITTEN_EXTENSIONS: tuple[str, ...] = (
 _SCANNED_CHARS_PER_PAGE_THRESHOLD: float = 100.0
 
 
+def _resolve_htr_vlm_model(role: str = "primary") -> str:
+    """Resolve the canonical multimodal HTR/VLM model key via `MODEL_REGISTRY`."""
+    try:
+        from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+        return MODEL_REGISTRY.resolve("ocr_vision", role)
+    except Exception:  # noqa: BLE001
+        return "gemma-4-26b-a4b-vision"
+
+
 def route_htr(
     file_path: Path,
     pymupdf_chars_per_page: float,
 ) -> tuple[HTRBackend, float]:
     """Pick the HTR backend + confidence for one file.
 
-    Args:
-        file_path: The absolute path to the file.
-        pymupdf_chars_per_page: The number of characters per page
-            pymupdf could extract (0 if pymupdf couldn't open the
-            file). Used to detect scanned PDFs.
-
-    Returns:
-        (backend, confidence)
+    Checks `has_handwritten_or_markup_annotations(file_path)` BEFORE routing
+    born-digital PDFs (>= 100 chars/page) to `PYMUPDF_TYPED`, ensuring iPad
+    Apple Pencil ink on Leaving Cert / academic PDFs is never discarded.
     """
+    file_path = Path(file_path)
     suffix = file_path.suffix.lower()
     name_lower = file_path.name.lower()
 
@@ -105,6 +113,29 @@ def route_htr(
 
     if any(token in name_lower for token in _HANDWRITTEN_FILENAME_TOKENS):
         return HTRBackend.MULTI_VLM_CONSENSUS, 0.5
+
+    # Inspect PDF annotations / vector pencil strokes / raster overlays BEFORE plain get_text()!
+    if suffix == ".pdf":
+        try:
+            from meaisinfhoghlaim.document_factory.annotated_pdf_layer_separator import (
+                has_handwritten_or_markup_annotations,
+            )
+
+            if has_handwritten_or_markup_annotations(file_path):
+                vlm_model = _resolve_htr_vlm_model("primary")
+                logger.info(
+                    "htr_annotated_pdf_routed_to_multimodal_vlm",
+                    path=str(file_path),
+                    pymupdf_chars_per_page=pymupdf_chars_per_page,
+                    vlm_model=vlm_model,
+                )
+                return HTRBackend.MULTI_VLM_CONSENSUS, 0.5
+        except Exception as exc:  # noqa: BLE001
+            logger.debug(
+                "htr_annotation_probe_skipped",
+                path=str(file_path),
+                error=str(exc),
+            )
 
     if pymupdf_chars_per_page < _SCANNED_CHARS_PER_PAGE_THRESHOLD:
         return HTRBackend.MULTI_VLM_CONSENSUS, 0.4

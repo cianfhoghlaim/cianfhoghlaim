@@ -1,87 +1,64 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["marimo>=0.20.0", "duckdb>=1.2.0", "pandas", "pyyaml"]
+# ///
 
-"""Cianfhoghlaim Deployment Control Panel — 5-tab marimo.
+"""Cianfhoghlaim Deployment Control Panel — 8-tab reactive marimo workbench.
 
-Reference: openspec/changes/2026-08-15-centralized-model-schema-registry-and-deployment-control-panel-v1
-Reference: openspec/specs/deployment-control-panel/spec.md
-
-The single marimo control panel that surfaces the
-``deployment-choice.yaml`` enablement file as a 5-tab interactive UI.
-Each tab reads from and writes to the canonical deployment-choice
-via ``notebooks._shared.schema:read_deployment_choice() /
-write_deployment_choice()``.
-
-The 5 tabs:
-
-  Tab 1. **Models** — every ``MODEL_REGISTRY`` entry grouped by
-    family (ocr_vision / text_llm / embedder / rerank / image_gen
-    / voice / translation). Toggle on/off.
-
-  Tab 2. **Pipelines** — every DLT source (from
-    ``list_dlt_sources()``) + every CocoIndex App (from
-    ``list_cocoindex_apps()``). Toggle on/off.
-
-  Tab 3. **Datasets** — read-only table showing every BIEP DuckDB
-    table + LanceDB mount + BAML class (from
-    ``schema_introspect_full()``).
-
-  Tab 4. **Stacks** — every Docker Compose stack in
-    ``bonneagar/stacks/``. Toggle on/off.
-
-  Tab 5. **Registry** — full ``MODEL_REGISTRY`` view + drift count
-    from ``mise run lint:registry``.
+Reads from and writes to `deployment-choice.yaml` via
+`notebooks._shared.schema` and surfaces live Bonneagar stacks, 16-service
+Lakehouse health, and `observability.*_runs` DuckLake lineage via
+`observability.hitl_ops_service`.
 
 Run with:
-
-    marimo edit notebooks/00_control_panel.py
-
-    # Or via the mise task:
-    mise run notebook:control-panel
+    uv run marimo edit notebooks/00_control_panel.py --port 2718
 """
 
 import marimo
 
 __generated_with = "0.23.13"
-app = marimo.App(width="medium", app_title="Cianfhoghlaim Control Panel")
+app = marimo.App(width="full", app_title="Cianfhoghlaim Control Panel")
 
 
 @app.cell
 def imports():
-    import marimo as mo
     import sys
-    sys.path.insert(0, ".")
-    sys.path.insert(0, "notebooks/_shared")
-
-    import pandas as pd
-    import yaml
     from pathlib import Path
-    from typing import Any
 
-    # The 5 introspection helpers (Phase 0/3)
-    import schema as schema_module
-    from schema import (
-        schema_introspect,
-        schema_introspect_full,
-        schema_introspect_table,
-        list_dlt_sources,
-        list_cocoindex_apps,
-        list_baml_classes,
-        read_deployment_choice,
-        write_deployment_choice,
-        deployment_choice_path,
+    import marimo as mo
+    import pandas as pd
+
+    repo_root = Path(__file__).resolve().parent.parent
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    if str(repo_root / "notebooks" / "_shared") not in sys.path:
+        sys.path.insert(0, str(repo_root / "notebooks" / "_shared"))
+
+    from db import connect_md
+    from meaisinfhoghlaim.models import MODEL_REGISTRY, filter_models
+    from observability.hitl_ops_service import (
+        get_architecture_topology_and_explanations,
+        get_bonneagar_and_lakehouse_status,
+        get_lakehouse_and_observability_snapshot,
     )
-
-    # The unified MODEL_REGISTRY (Phase 0/1)
-    from meaisinfhoghlaim.models import MODEL_REGISTRY, model_for, filter_models
-
-    # The shared lakehouse connection (Phase 3)
-    from db import connect_md, LAKEHOUSE_URI_DEFAULT
+    from schema import (
+        deployment_choice_path,
+        list_baml_classes,
+        list_cocoindex_apps,
+        list_dlt_sources,
+        read_deployment_choice,
+        schema_introspect_full,
+        write_deployment_choice,
+    )
 
     return (
         MODEL_REGISTRY,
         connect_md,
         deployment_choice_path,
         filter_models,
+        get_architecture_topology_and_explanations,
+        get_bonneagar_and_lakehouse_status,
+        get_lakehouse_and_observability_snapshot,
         list_baml_classes,
         list_cocoindex_apps,
         list_dlt_sources,
@@ -94,130 +71,75 @@ def imports():
 
 
 @app.cell
-def intro(mo):
-    mo.md(f"""
-    # Cianfhoghlaim Deployment Control Panel
-
-    The single source of truth for what models, pipelines, datasets,
-    and stacks are currently enabled in this deployment.
-
-    All 5 tabs read from and write to
-    `deployment-choice.yaml` at the repo root. The same file is
-    shared with the **web UI control panel** (`web/apps/...
-    /control-panel/`) and the **CLI** (`scripts/cianfhoghlaim-cli.ts`).
-
-    Use the 5 tabs to:
-    1. **Models** — toggle AI/LLM/VLM models on/off
-    2. **Pipelines** — toggle DLT sources + CocoIndex Apps on/off
-    3. **Datasets** — inspect BIEP DuckDB tables + LanceDB mounts + BAML classes
-    4. **Stacks** — toggle Docker Compose stacks on/off
-    5. **Registry** — inspect the full `MODEL_REGISTRY` + drift count
-    """)
-    return
-
-
-@app.cell
-def load_state(MODEL_REGISTRY_entries, read_deployment_choice):
-    # Load the current deployment-choice.yaml
+def load_state(MODEL_REGISTRY, read_deployment_choice):
+    all_model_entries = list(MODEL_REGISTRY.entries())
     state = read_deployment_choice()
     if not state:
-        # First boot — empty. Use MODEL_REGISTRY defaults.
         state = {
             "version": 1,
-            "enabled_models": {
-                e.key: e.available
-                for e in MODEL_REGISTRY_entries()
-            },
+            "enabled_models": {e.key: e.available for e in all_model_entries},
             "enabled_pipelines": {},
             "enabled_datasets": {},
             "enabled_stacks": {},
-            "monitoring": {
-                "registry_audit": True,
-                "baml_ts_codegen": True,
-            },
+            "monitoring": {"registry_audit": True, "baml_ts_codegen": True},
         }
-    return (state,)
+    return all_model_entries, state
 
 
 @app.cell
-def MODEL_REGISTRY_entries():
-    # Cache the full MODEL_REGISTRY entries (used by Tab 1 + Tab 5)
-    return
-
-
-@app.cell
-def tab_models(filter_models, mo, pd, state, write_deployment_choice):
-    """Tab 1: Models — toggle every MODEL_REGISTRY entry on/off."""
-    # Group entries by family
-    fam_models = filter_models("ocr_vision") + filter_models("text_llm") + \
-        filter_models("embedder") + filter_models("rerank") + \
-        filter_models("image_gen") + filter_models("voice") + \
-        filter_models("translation")
-
-    # Build the marimo table view
-    rows = []
-    for e in fam_models:
-        rows.append({
-            "enabled": state.get("enabled_models", {}).get(e.key, True),
-            "key": e.key,
-            "family": e.family,
-            "role": e.role,
-            "display_name": e.display_name,
-            "upstream_id": e.upstream_id,
-            "backend": e.backend,
-            "available": e.available,
-        })
-    df = pd.DataFrame(rows)
-
-    # Build the marimo checkbox grid
-    summary = mo.md(
-        f"""
-        ## Tab 1. Models ({len(fam_models)} entries across 7 families)
-
-        Total enabled: **{sum(state.get('enabled_models', {}).values())}**
-        | Total disabled: **{sum(1 for v in state.get('enabled_models', {}).values() if not v)}**
-        | Deprecated (always off): **{sum(1 for e in fam_models if not e.available)}**
-
-        Toggle entries via the checkbox grid below; changes write back
-        to `deployment-choice.yaml`.
-        """
-    )
-
-    # Simple checkbox grid (one checkbox per entry, grouped by family)
+def tab_models_cell(all_model_entries, filter_models, mo, pd, state, write_deployment_choice):
+    families = ("ocr_vision", "text_llm", "embedder", "rerank", "image_gen", "voice", "translation")
     family_checkboxes = {}
-    for fam in ("ocr_vision", "text_llm", "embedder", "rerank", "image_gen", "voice", "translation"):
+    for fam in families:
         fam_entries = filter_models(fam)
         family_checkboxes[fam] = mo.ui.multiselect(
             options=[e.key for e in fam_entries],
             value=[
-                k for k, v in state.get("enabled_models", {}).items()
+                k
+                for k, v in state.get("enabled_models", {}).items()
                 if v and k in {e.key for e in fam_entries}
             ],
-            label=f"{fam} ({len(fam_entries)} entries)",
+            label=f"{fam} ({len(fam_entries)})",
         )
 
-    controls = mo.vstack([
-        family_checkboxes["ocr_vision"],
-        family_checkboxes["text_llm"],
-        family_checkboxes["embedder"],
-        family_checkboxes["rerank"],
-        family_checkboxes["image_gen"],
-        family_checkboxes["voice"],
-        family_checkboxes["translation"],
-    ])
+    def _save_models(_: object) -> None:
+        selected = {k for cb in family_checkboxes.values() for k in cb.value}
+        updated = dict(state)
+        updated["enabled_models"] = {e.key: (e.key in selected) for e in all_model_entries}
+        write_deployment_choice(updated)
 
-    save_button = mo.ui.button(
-        label="Save to deployment-choice.yaml",
+    save_models_btn = mo.ui.button(
+        label="Save Models to deployment-choice.yaml",
         kind="success",
-        on_click=lambda _: _save_models(
-            family_checkboxes, state, write_deployment_choice,
-        ),
+        on_click=_save_models,
     )
-    return
+    models_df = pd.DataFrame(
+        [
+            {
+                "enabled": state.get("enabled_models", {}).get(e.key, e.available),
+                "key": e.key,
+                "family": e.family,
+                "role": e.role,
+                "backend": e.backend,
+                "available": e.available,
+            }
+            for e in all_model_entries
+        ]
+    )
+    tab_models_view = mo.vstack(
+        [
+            mo.md(f"## 1. Models ({len(all_model_entries)} entries across 7 families)"),
+            mo.hstack([family_checkboxes[f] for f in families[:4]], wrap=True),
+            mo.hstack([family_checkboxes[f] for f in families[4:]], wrap=True),
+            save_models_btn,
+            mo.ui.table(models_df, selection=None),
+        ]
+    )
+    return (tab_models_view,)
 
 
 @app.cell
-def tab_pipelines(
+def tab_pipelines_cell(
     list_cocoindex_apps,
     list_dlt_sources,
     mo,
@@ -225,365 +147,265 @@ def tab_pipelines(
     state,
     write_deployment_choice,
 ):
-    """Tab 2: Pipelines — toggle DLT sources + CocoIndex Apps."""
     dlt_rows = list_dlt_sources()
     coco_rows = list_cocoindex_apps()
-
-    dlt_df = pd.DataFrame(dlt_rows)
-    coco_df = pd.DataFrame(coco_rows)
-
-    summary = mo.md(
-        f"""
-        ## Tab 2. Pipelines
-
-        - **DLT sources**: {len(dlt_rows)} (across `dlt_sources/`)
-        - **CocoIndex Apps**: {len(coco_rows)} (across `cocoindex/`)
-
-        Toggle entries via the multiselects below; changes write back
-        to `deployment-choice.yaml`.
-        """
-    )
-
-    # DLT multiselect
     dlt_names = sorted({r["source_name"] for r in dlt_rows})
+    coco_names = sorted({r["app_name"] for r in coco_rows if r.get("app_name")})
+
     dlt_checkbox = mo.ui.multiselect(
-        options=dlt_names,
-        value=[
-            k for k, v in state.get("enabled_pipelines", {}).items()
-            if v and k in set(dlt_names)
-        ],
-        label=f"Enabled DLT sources ({len(dlt_names)} candidates)",
+        options=dlt_names[:200],
+        value=[k for k, v in state.get("enabled_pipelines", {}).items() if v and k in set(dlt_names[:200])],
+        label=f"Enabled DLT sources ({len(dlt_names)} total)",
     )
-
-    # CocoIndex multiselect
-    coco_names = sorted({r["app_name"] for r in coco_rows if r["app_name"]})
     coco_checkbox = mo.ui.multiselect(
-        options=coco_names,
-        value=[
-            k for k, v in state.get("enabled_pipelines", {}).items()
-            if v and k in set(coco_names)
-        ],
-        label=f"Enabled CocoIndex Apps ({len(coco_names)} candidates)",
+        options=coco_names[:200],
+        value=[k for k, v in state.get("enabled_pipelines", {}).items() if v and k in set(coco_names[:200])],
+        label=f"Enabled CocoIndex Apps ({len(coco_names)} total)",
     )
 
-    save_button = mo.ui.button(
-        label="Save to deployment-choice.yaml",
+    def _save_pipelines(_: object) -> None:
+        updated = dict(state)
+        enabled = dict(updated.get("enabled_pipelines", {}))
+        for k in dlt_names[:200]:
+            enabled[k] = k in set(dlt_checkbox.value)
+        for k in coco_names[:200]:
+            enabled[k] = k in set(coco_checkbox.value)
+        updated["enabled_pipelines"] = enabled
+        write_deployment_choice(updated)
+
+    save_pipelines_btn = mo.ui.button(
+        label="Save Pipelines to deployment-choice.yaml",
         kind="success",
-        on_click=lambda _: _save_pipelines(
-            dlt_checkbox, coco_checkbox, state, write_deployment_choice,
-        ),
+        on_click=_save_pipelines,
     )
-    return
+    tab_pipelines_view = mo.vstack(
+        [
+            mo.md(
+                f"## 2. Pipelines\n- **DLT sources**: {len(dlt_rows)}\n- **CocoIndex Apps**: {len(coco_rows)}"
+            ),
+            dlt_checkbox,
+            coco_checkbox,
+            save_pipelines_btn,
+            mo.ui.table(pd.DataFrame(dlt_rows[:100]), selection=None),
+        ]
+    )
+    return (tab_pipelines_view,)
 
 
 @app.cell
-def tab_datasets(connect_md, mo, pd, schema_introspect_full):
-    """Tab 3: Datasets — read-only introspection of every BIEP table."""
-    summary = mo.md(
-        """
-        ## Tab 3. Datasets (read-only)
-
-        Every BIEP DuckDB table + every LanceDB mount + every BAML
-        class. Data populated from `schema_introspect_full()`.
-
-        Note: this tab does NOT modify `deployment-choice.yaml`.
-        """
-    )
-
-    # Connect to the lakehouse (or fall back to :memory:)
+def tab_datasets_cell(connect_md, mo, pd, schema_introspect_full):
     try:
         conn = connect_md()
     except Exception:
         conn = None
-
-    # Get all introspection rows
     rows = schema_introspect_full(conn)
-    if rows:
-        df = pd.DataFrame(rows)
-    else:
-        df = pd.DataFrame([{
-            "schema_name": "<no lakehouse connection>",
-            "table_name": "(connect to MotherDuck or local DuckLake)",
-            "column_name": "",
-            "column_type": "",
-            "source": "metadata_only",
-        }])
-
-    # Source breakdown
-    by_source = df["source"].value_counts().to_dict() if "source" in df.columns else {}
-
-    source_summary = mo.md(
-        f"""
-        ### Source breakdown
-        - **DuckDB** (BIEP tables): {by_source.get('duckdb', 0)} columns
-        - **LanceDB** (vector mounts): {by_source.get('lance', 0)} columns
-        - **BAML** (typed classes): {by_source.get('baml', 0)} columns
-
-        Showing the first 200 rows.
-        """
+    df = pd.DataFrame(rows[:250]) if rows else pd.DataFrame([{"schema_name": "none", "table_name": "no tables", "source": "metadata"}])
+    by_source = pd.DataFrame(rows)["source"].value_counts().to_dict() if rows else {}
+    tab_datasets_view = mo.vstack(
+        [
+            mo.md(
+                f"## 3. Datasets (Read-Only)\n"
+                f"- **DuckDB**: {by_source.get('duckdb', 0)} cols | "
+                f"**LanceDB**: {by_source.get('lance', 0)} mounts | "
+                f"**BAML**: {by_source.get('baml', 0)} classes"
+            ),
+            mo.ui.table(df, selection=None),
+        ]
     )
-    return
+    return (tab_datasets_view,)
 
 
 @app.cell
-def tab_stacks(mo, state, write_deployment_choice):
-    """Tab 4: Stacks — toggle Docker Compose stacks on/off."""
-    summary = mo.md(
-        """
-        ## Tab 4. Stacks
-
-        Toggle Docker Compose stacks in `bonneagar/stacks/*`. The full
-        inventory comes from `bonneagar/stacks/INDEX.md` (auto-generated
-        by stack-doctor) — only the high-priority stacks are listed
-        below.
-
-        For the full list, run: `bun run cianfhoghlaim stacks list`.
-        """
-    )
-
-    HIGH_PRIORITY_STACKS = [
-        "litellm", "langfuse", "mlflow", "cognee", "graphiti",
-        "lakehouse", "openclaw", "openchamber", "hermes",
-        "dagster", "motherduck", "lancedb", "falkordb", "memgraph",
-        "locket", "komodo", "pangolin", "infisical",
-    ]
+def tab_stacks_cell(get_bonneagar_and_lakehouse_status, mo, pd, state, write_deployment_choice):
+    infra = get_bonneagar_and_lakehouse_status(include_live_docker=False)
+    stacks = infra.get("stacks", [])
+    stack_names = [s["stack_name"] for s in stacks]
 
     stack_checkbox = mo.ui.multiselect(
-        options=HIGH_PRIORITY_STACKS,
-        value=[
-            k for k, v in state.get("enabled_stacks", {}).items()
-            if v and k in set(HIGH_PRIORITY_STACKS)
-        ],
-        label=f"High-priority stacks ({len(HIGH_PRIORITY_STACKS)})",
+        options=stack_names,
+        value=[s["stack_name"] for s in stacks if s.get("enabled")],
+        label=f"Enabled bonneagar stacks ({len(stack_names)} discovered)",
     )
 
-    save_button = mo.ui.button(
-        label="Save to deployment-choice.yaml",
+    def _save_stacks(_: object) -> None:
+        selected = set(stack_checkbox.value)
+        updated = dict(state)
+        updated["enabled_stacks"] = {name: (name in selected) for name in stack_names}
+        write_deployment_choice(updated)
+
+    save_stacks_btn = mo.ui.button(
+        label="Save Stacks to deployment-choice.yaml",
         kind="success",
-        on_click=lambda _: _save_stacks(
-            stack_checkbox, state, write_deployment_choice,
-        ),
+        on_click=_save_stacks,
     )
-    return
+    lh_df = pd.DataFrame(infra.get("lakehouse_services", []))
+    stacks_df = pd.DataFrame(
+        [
+            {
+                "stack": s["stack_name"],
+                "enabled": s["enabled"],
+                "gold_standard": s["gold_standard"],
+                "port": s.get("port") or "-",
+                "category": s.get("category") or "-",
+            }
+            for s in stacks
+        ]
+    )
+    tab_stacks_view = mo.vstack(
+        [
+            mo.md(
+                f"## 4. Bonneagar Stacks & 16-Service Lakehouse\n"
+                f"Discovered **{len(stacks)}** stacks in `bonneagar/stacks/` "
+                f"(core lakehouse probes: **{sum(1 for r in infra.get('lakehouse_services', []) if r.get('up'))}/{len(infra.get('lakehouse_services', []))} UP**)."
+            ),
+            mo.ui.table(lh_df, selection=None),
+            stack_checkbox,
+            save_stacks_btn,
+            mo.ui.table(stacks_df, selection=None),
+        ]
+    )
+    return (tab_stacks_view,)
 
 
 @app.cell
-def tab_registry(MODEL_REGISTRY, filter_models, list_baml_classes, mo, pd):
-    """Tab 5: Registry — full MODEL_REGISTRY view + drift warnings +
-    memory-doctor surface (added by the 2026-08-15-lakehouse-memory-stack
-    change so operators have a one-click link to the 5-backend doctor).
-    """
-    summary = mo.md(
-        """
-        ## Tab 5. Registry
-
-        The full `MODEL_REGISTRY` view + drift count (run
-        `mise run lint:registry` for the canonical check) + the
-        memory-stack doctor shortcut.
-        """
-    )
-
-    # By family summary
+def tab_registry_cell(all_model_entries, filter_models, list_baml_classes, mo, pd):
     fam_rows = []
-    for fam in ("ocr_vision", "text_llm", "embedder", "rerank",
-                "image_gen", "voice", "translation"):
-        entries = filter_models(fam)
+    for _fam in ("ocr_vision", "text_llm", "embedder", "rerank", "image_gen", "voice", "translation"):
+        entries = filter_models(_fam)
         available = sum(1 for e in entries if e.available)
-        fam_rows.append({
-            "family": fam,
-            "total": len(entries),
-            "available": available,
-            "deprecated": len(entries) - available,
-        })
-    fam_df = pd.DataFrame(fam_rows)
-
-    # Full entry table
-    all_entries = list(MODEL_REGISTRY.entries())
-    all_df = pd.DataFrame([{
-        "key": e.key,
-        "family": e.family,
-        "role": e.role,
-        "display_name": e.display_name,
-        "upstream_id": e.upstream_id,
-        "backend": e.backend,
-        "available": e.available,
-        "languages": e.languages or "*",
-    } for e in all_entries])
-
-    # BAML count for comparison
-    baml_count = len(list_baml_classes())
-
-    # NEW 2026-08-15 — memory doctor card. Surfaces the latest JSON
-    # health report emitted by `mise run lakehouse:memory:doctor` so the
-    # operator can see the 5-backend status without leaving the control
-    # panel.
-    import glob
-    import json as _json
-    import os as _os
-
-    _reports = sorted(
-        glob.glob("stedding/memory-health/*.json"),
-        key=_os.path.getmtime,
-        reverse=True,
-    )[:5]
-    _report_rows = []
-    for _path in _reports:
-        try:
-            with open(_path) as _f:
-                _data = _json.load(_f)
-            _ts = _data.get("timestamp", "?")
-            _healthy = _data.get("healthy", "?")
-            _report_rows.append(
-                {"file": _os.path.basename(_path), "timestamp": _ts,
-                 "healthy": _healthy}
-            )
-        except (OSError, _json.JSONDecodeError):
-            continue
-
-    memory_doctor_card = mo.md(
-        f"""
-        ### 🩺 Memory Doctor (NEW 2026-08-15)
-
-        The 5-backend memory stack (cognee + graphiti + lancedb +
-        falkordb + memgraph) is wired into the canonical lakehouse via
-        the `2026-08-15-lakehouse-memory-stack-deep-integration-v1`
-        openspec change. One-click navigation:
-
-        - **Open the notebook**: `marimo edit notebooks/24_lakehouse_memory_doctor.py`
-        - **CLI doctor**: `mise run lakehouse:memory:doctor`
-        - **Recent health reports** (last 5):
-        {''.join(f'  - `{r["file"]}` — {r["timestamp"]} — {r["healthy"]} healthy\\n' for r in _report_rows) if _report_rows else '  - _No reports yet — run `mise run lakehouse:memory:doctor` to generate one_\\n'}
-
-        > The doctor writes JSON reports to `stedding/memory-health/<utc-ts>.json`
-        > and is invoked by `deploy:full --phase=7` after the data-stacks
-        > come up (see `agent-platform-cluster` spec delta R).
-        """
+        fam_rows.append({"family": _fam, "total": len(entries), "available": available, "deprecated": len(entries) - available})
+    tab_registry_view = mo.vstack(
+        [
+            mo.md(
+                f"## 5. Centralized Registry & BAML\n"
+                f"- **MODEL_REGISTRY**: {len(all_model_entries)} entries\n"
+                f"- **BAML classes**: {len(list_baml_classes())}\n"
+                f"- Run `mise run lint:registry --strict` for drift checks."
+            ),
+            mo.ui.table(pd.DataFrame(fam_rows), selection=None),
+        ]
     )
-
-    drift_warning = mo.md(
-        f"""
-        ### Drift check
-
-        Run `mise run lint:registry --strict` to detect hardcoded
-        model strings that bypass `MODEL_REGISTRY`. Audit count
-        (informational):
-
-        - **MODEL_REGISTRY entries**: {len(all_entries)} (across 7 families)
-        - **BAML classes**: {baml_count} (introspected from `baml_src/`)
-        - **Available models**: {sum(1 for e in all_entries if e.available)}
-        - **Deprecated models**: {sum(1 for e in all_entries if not e.available)}
-        """
-    )
-    return
+    return (tab_registry_view,)
 
 
 @app.cell
-def tab_codeolas(mo, pd):
-    """Tab 6: Códeolas Source Tracker & CocoIndex 1.4 Incremental Index."""
-    from pathlib import Path
+def tab_codeolas_cell(mo, pd):
+    from pathlib import Path as _Path
+    import duckdb as _duckdb
 
-    import duckdb
-
-    _db = Path("stedding/codeolas/tracker.duckdb")
-    mo.md("## 6. Códeolas Source Tracker & CocoIndex 1.4 Indexing")
-    if not _db.is_file():
-        mo.md(
-            "> _No Códeolas DuckDB found at `stedding/codeolas/tracker.duckdb`._ "
-            "Run `mise run codeolas:sync` to populate."
-        )
+    db = _Path("stedding/codeolas/tracker.duckdb")
+    if not db.is_file():
+        tab_codeolas_view = mo.md("## 6. Códeolas Source Tracker\nNo `stedding/codeolas/tracker.duckdb` found. Run `mise run codeolas:sync`.")
     else:
-        _con = duckdb.connect(str(_db), read_only=True)
+        con = _duckdb.connect(str(db), read_only=True)
         try:
-            _recent = _con.execute(
-                """
-                SELECT domain, source_id, kind, headline, CAST(detected_at AS VARCHAR) AS detected_at
-                FROM codeolas.changes
-                ORDER BY detected_at DESC
-                LIMIT 25
-                """
-            ).df()
-            _sources = _con.execute(
-                """
-                SELECT domain, kind, count(*) AS sources,
-                       sum(CASE WHEN last_status = 'error' THEN 1 ELSE 0 END) AS errors
-                FROM codeolas.sources
-                GROUP BY 1, 2
-                ORDER BY 1, 2
-                """
+            recent = con.execute(
+                "SELECT domain, source_id, kind, headline, CAST(detected_at AS VARCHAR) AS detected_at "
+                "FROM codeolas.changes ORDER BY detected_at DESC LIMIT 25"
             ).df()
         finally:
-            _con.close()
-        mo.vstack(
-            [
-                mo.md("### Tracked Sources by Domain"),
-                mo.ui.table(_sources, selection=None),
-                mo.md("### Recent Upstream & Lineage Changes"),
-                mo.ui.table(_recent, selection=None),
-            ]
-        )
-    return
+            con.close()
+        tab_codeolas_view = mo.vstack([mo.md("## 6. Códeolas Source Tracker"), mo.ui.table(recent, selection=None)])
+    return (tab_codeolas_view,)
 
 
 @app.cell
-def tab_interactive_workflows(mo, pd):
-    """Tab 7: Interactive Operator & Personal-Data Workflows (12 canonical workflows)."""
+def tab_workflows_cell(mo, pd):
     import json
+    from dlt_sources.infrastructure.interactive_workflows import collect_interactive_workflows
 
-    from dlt_sources.infrastructure.interactive_workflows import (
-        check_workflow_readiness,
-        collect_interactive_workflows,
-    )
-
-    _wf_rows = collect_interactive_workflows(check_services=False)
-    _wf_df = pd.DataFrame(
+    wf_rows = collect_interactive_workflows(check_services=False)
+    wf_df = pd.DataFrame(
         [
             {
                 "workflow_id": r["workflow_id"],
                 "privacy_tier": r["privacy_tier"],
-                "ready": "✅" if r["ready"] else "⚠️",
+                "ready": "YES" if r["ready"] else "WARN",
                 "files": r["total_landed_files"],
-                "duckdb_rows": r["duckdb_row_count"] if r["duckdb_row_count"] is not None else "-",
                 "adk_app": r["adk_app"] or "-",
                 "mise_tasks": ", ".join(json.loads(r["mise_tasks_json"])[:2]) or "-",
             }
-            for r in _wf_rows
+            for r in wf_rows
         ]
     )
-    _ai_status = check_workflow_readiness("ai_provider_migration", check_services=False)
-    mo.vstack(
-        [
-            mo.md(
-                "## 7. Interactive Operator & Personal-Data Workflows\n\n"
-                "Launch the interactive **Google ADK Operator Hub** with `mise run devops:adk:local` "
-                "(`http://127.0.0.1:8020` -> select `operator_hub`) or inspect in terminal via `mise run ops:workflows`."
-            ),
-            mo.ui.table(_wf_df, selection=None),
-            mo.md(
-                "### AI Provider Migration Readiness (`ai_provider_migration`)\n"
-                f"- **OPENAI_API_KEY present**: `{_ai_status['optional_env']['OPENAI_API_KEY']['present']}`\n"
-                f"- **ANTHROPIC_API_KEY present**: `{_ai_status['optional_env']['ANTHROPIC_API_KEY']['present']}`\n"
-                f"- **Landed files in `stedding/ai_provider_exports/`**: `{_ai_status['total_landed_files']}`\n"
-                f"- **Local DuckDB exists**: `{_ai_status['duckdb']['exists']}`"
-            ),
-        ]
-    )
-    return
+    tab_workflows_view = mo.vstack([mo.md("## 7. Interactive Operator Workflows"), mo.ui.table(wf_df, selection=None)])
+    return (tab_workflows_view,)
 
 
 @app.cell
-def status_footer(deployment_choice_path, mo):
-    mo.md(f"""
-    ---
+def tab_observability_cell(
+    get_architecture_topology_and_explanations,
+    get_lakehouse_and_observability_snapshot,
+    mo,
+    pd,
+):
+    snap = get_lakehouse_and_observability_snapshot()
+    topo = get_architecture_topology_and_explanations()
+    runs = snap.get("observability_runs", {})
+    fp_df = pd.DataFrame(runs.get("file_processing_runs", []))
+    mc_df = pd.DataFrame(runs.get("media_capture_runs", []))
+    ev_df = pd.DataFrame(runs.get("evaluation_runs", []))
+    planes_df = pd.DataFrame(
+        [
+            {
+                "plane": p["title"],
+                "probes_up": f"{sum(1 for pr in p['probes'] if pr['up'])}/{len(p['probes'])}",
+                "cli": p["cli"],
+            }
+            for p in topo.get("planes", [])
+        ]
+    )
+    tab_observability_view = mo.vstack(
+        [
+            mo.md(
+                "## 8. Observability, DuckLake Lineage & Architecture Planes\n"
+                f"HITL approved counts: `{snap.get('hitl_counts', {})}`"
+            ),
+            mo.ui.table(planes_df, selection=None),
+            mo.md("### Recent `observability.file_processing_runs`"),
+            mo.ui.table(fp_df, selection=None) if not fp_df.empty else mo.md("_No file processing runs recorded yet._"),
+            mo.md("### Recent `observability.media_capture_runs`"),
+            mo.ui.table(mc_df, selection=None) if not mc_df.empty else mo.md("_No media capture runs recorded yet._"),
+            mo.md("### Recent `observability.evaluation_runs`"),
+            mo.ui.table(ev_df, selection=None) if not ev_df.empty else mo.md("_No evaluation runs recorded yet._"),
+        ]
+    )
+    return (tab_observability_view,)
 
-    **State file**: `{deployment_choice_path()}`
 
-    Changes persist immediately. The CLI (`bun run cianfhoghlaim
-    models list`) and the web UI (`web/apps/...
-    /control-panel/`) read the same file.
-
-    For the canonical drift audit, run `mise run lint:registry
-    --strict` from the repo root.
-    """)
+@app.cell
+def render_tabs(
+    deployment_choice_path,
+    mo,
+    tab_codeolas_view,
+    tab_datasets_view,
+    tab_models_view,
+    tab_observability_view,
+    tab_pipelines_view,
+    tab_registry_view,
+    tab_stacks_view,
+    tab_workflows_view,
+):
+    mo.vstack(
+        [
+            mo.md(
+                f"# Cianfhoghlaim Deployment Control Panel\n"
+                f"State file: `{deployment_choice_path()}` | Shared with Web `/ops` (`:3087`) and HITL Workbench (`notebooks/00_hitl_workbench.py`)."
+            ),
+            mo.ui.tabs(
+                {
+                    "1. Models": tab_models_view,
+                    "2. Pipelines": tab_pipelines_view,
+                    "3. Datasets": tab_datasets_view,
+                    "4. Stacks & Lakehouse": tab_stacks_view,
+                    "5. Registry": tab_registry_view,
+                    "6. Códeolas": tab_codeolas_view,
+                    "7. Workflows": tab_workflows_view,
+                    "8. Observability & Lineage": tab_observability_view,
+                }
+            ),
+        ]
+    )
     return
 
 

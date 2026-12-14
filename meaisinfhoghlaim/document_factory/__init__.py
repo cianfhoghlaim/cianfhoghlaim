@@ -32,12 +32,17 @@ from .metrics_db import (
     MetricsDatabase,
 )
 from .pdf_factory import (
+    CONVERTER_REGISTRY,
     LazyPDFFactory,
     PDFConverter,
     get_pdf_factory,
 )
 
+CONVERTERS = CONVERTER_REGISTRY
+
 __all__ = [
+    "CONVERTERS",
+    "CONVERTER_REGISTRY",
     "ContentQuality",
     # Document model
     "CurriculumDocument",

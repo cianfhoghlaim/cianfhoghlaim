@@ -10,7 +10,10 @@ NAME="${1:?Usage: mise run devops:stack <name> <up|down|logs>}"
 ACTION="${2:?Usage: mise run devops:stack <name> <up|down|logs>}"
 shift 2 || true
 
-cd bonneagar
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+export TAISCE_DIR="${TAISCE_DIR:-bonneagar}"
+
+cd "$REPO_ROOT"
 case "$ACTION" in
   up)
     ./scripts/stack.sh "$NAME" up -d "$@"

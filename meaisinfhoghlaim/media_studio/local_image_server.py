@@ -28,20 +28,61 @@ import shutil
 import subprocess
 import time
 import uuid
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
+from observability.run_lineage import RunLineageRecorder, resolve_stedding_root
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_PORT: int = int(os.environ.get("LOCAL_IMAGE_GEN_PORT", "8890"))
-DEFAULT_OUTPUT_DIR = Path(
-    os.environ.get("IMAGE_GEN_OUTPUT_DIR", "/tmp/cianfhoghlaim/assets/image_gen")
+DEFAULT_OUTPUT_DIR = (
+    Path(os.environ["IMAGE_GEN_OUTPUT_DIR"])
+    if os.environ.get("IMAGE_GEN_OUTPUT_DIR")
+    else (resolve_stedding_root() / "assets" / "image_gen")
 )
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_STEDDING_HF_DIR = _REPO_ROOT / "stedding" / "huggingface"
+_STEDDING_HF_DIR = resolve_stedding_root() / "huggingface"
+
+
+def _record_local_image_lineage(
+    *,
+    subject_slug: str,
+    language_code: str,
+    asset_key: str,
+    asset_kind: str,
+    generator_model_key: str,
+    prompt_text: str,
+    output_uri: str,
+    output_sha256: str,
+    source_syllabus_sha256: str = "",
+    lineage_db_path: Path | str | None = None,
+) -> None:
+    with suppress(Exception):
+        src_sha = (
+            source_syllabus_sha256
+            if source_syllabus_sha256
+            else hashlib.sha256(f"{subject_slug}:{asset_kind}".encode("utf-8")).hexdigest()
+        )
+        prompt_sha = hashlib.sha256((prompt_text or "").encode("utf-8")).hexdigest()
+        RunLineageRecorder(
+            db_path=Path(lineage_db_path) if lineage_db_path is not None else None
+        ).record_asset_generation(
+            subject_slug=subject_slug or "general",
+            language_code=language_code or "ga",
+            asset_key=asset_key,
+            asset_kind=asset_kind,
+            generator_model_key=generator_model_key,
+            prompt_sha256=prompt_sha,
+            output_uri=output_uri,
+            output_sha256=output_sha256,
+            source_syllabus_sha256=src_sha,
+            passed_gate=True,
+        )
 
 
 class RenderedAsset(dict[str, Any]):
@@ -1232,6 +1273,18 @@ def render_scientific_diagram(
     png_path.write_bytes(png_bytes)
     svg_path.write_text(svg_text, encoding="utf-8")
 
+    _record_local_image_lineage(
+        subject_slug=subj_norm,
+        language_code=vernacular_lang,
+        asset_key=aid,
+        asset_kind=f"scientific_diagram:{kind_norm}",
+        generator_model_key="local/image/svg-diagram-bilingual",
+        prompt_text=title,
+        output_uri=str(png_path),
+        output_sha256=sha256,
+        source_syllabus_sha256=source_pdf_sha256,
+    )
+
     return RenderedAsset(
         asset_id=aid,
         title=title,
@@ -1561,6 +1614,17 @@ def render_local_image(
     out_png = out_dir / f"{aid}.png"
     if _try_gguf_metal_diffusion(prompt=prompt, width=width, height=height, seed=seed, out_png=out_png):
         png_bytes = out_png.read_bytes()
+        sha = hashlib.sha256(png_bytes).hexdigest()
+        _record_local_image_lineage(
+            subject_slug=subject or "general",
+            language_code="ga",
+            asset_key=aid,
+            asset_kind=f"gguf_diffusion:{role}",
+            generator_model_key=model,
+            prompt_text=prompt,
+            output_uri=str(out_png),
+            output_sha256=sha,
+        )
         return RenderedAsset(
             asset_id=aid,
             prompt=prompt,
@@ -1575,7 +1639,7 @@ def render_local_image(
             png_path=str(out_png),
             svg_path="",
             file_path=str(out_png),
-            sha256=hashlib.sha256(png_bytes).hexdigest(),
+            sha256=sha,
             size_bytes=len(png_bytes),
             renderer="gguf_diffusion",
             stub=False,
@@ -1593,6 +1657,16 @@ def render_local_image(
     )
     res["model"] = model
     res["role"] = role
+    _record_local_image_lineage(
+        subject_slug=subject or "general",
+        language_code="ga",
+        asset_key=aid,
+        asset_kind=f"procedural_celtic:{style or role}",
+        generator_model_key=model,
+        prompt_text=prompt,
+        output_uri=str(res["png_path"]),
+        output_sha256=str(res["sha256"]),
+    )
     return res
 
 
