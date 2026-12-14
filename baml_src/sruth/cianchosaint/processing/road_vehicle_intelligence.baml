@@ -189,3 +189,53 @@ function CompareMultiFrameVehicleBurst(
     {{ ctx.output_format }}
   "#
 }
+
+enum RoadHazardOffenceType {
+  LASER_POINTER_FROM_VEHICLE
+  ILLEGAL_DAYTIME_FOG_LIGHTS
+  CONSTANT_BRAKE_RIDING
+  FLASHING_OR_DAZZLING_LAMPS
+  SCHOOL_ZONE_SPEEDING
+  OBFUSCATED_OR_MISSING_PLATE
+  COORDINATED_STREET_RACING_OR_CONVOY
+  DANGEROUS_DRIVING_OR_HARASSMENT
+}
+
+class GeneralizedRoadIncidentRecord {
+  incident_summary string @description("Neutral, factual 2-3 sentence summary combining photographic evidence and witness description")
+  detected_offence_types RoadHazardOffenceType[]
+  plate_text_normalized string? @description("Normalized registration mark if visible in photo")
+  plate_format RoadPlateFormat
+  laser_beam_or_glare_visible bool @description("True if laser beam, lens flare, or directed light hazard is visible")
+  serious_escalation_recommended bool @description("True for Laser Misuse (Vehicles) Act 2018, Endangerment s.13, or organised dangerous driving")
+  applicable_statutes string[] @description("Applicable UK/NI/ROI statutory citations")
+  osint_ceiling_enforced bool @description("Always true: strictly public evidence preservation, zero keeper/private-group lookup")
+  analyst_review_required bool @description("Always true: manual human review required before any official portal submission")
+}
+
+function GeneralizeCitizenPhotoAndDescription(
+  img: image,
+  witness_description: string,
+  exif_context: string,
+  jurisdiction: string
+) -> GeneralizedRoadIncidentRecord {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    Combine this citizen road-safety photograph with the witness's brief description into a
+    canonical, factual, court-ready lakehouse intake record.
+
+    - Witness description: {{ witness_description }}
+    - EXIF & Geospatial Context: {{ exif_context }}
+    - Resolved Jurisdiction: {{ jurisdiction }}
+
+    {{ img }}
+
+    Classify all applicable `RoadHazardOffenceType` values (including `LASER_POINTER_FROM_VEHICLE`
+    under the UK Laser Misuse (Vehicles) Act 2018 or Ireland NFOAPA 1997 s.13 Endangerment),
+    extract any visible registration plate without guessing unseen characters, and enforce
+    `osint_ceiling_enforced: true` and `analyst_review_required: true`.
+
+    {{ ctx.output_format }}
+  "#
+}

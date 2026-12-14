@@ -463,8 +463,94 @@ async def check_batch_photo_hydration_ticket(ticket: str) -> dict[str, Any]:
     return rec or {"ticket": ticket, "status": "not_found"}
 
 
+async def ingest_citizen_photo_incident(
+    photo_path: str,
+    witness_description: str,
+    jurisdiction_override: str | None = None,
+    use_apple_vision: bool = True,
+    vault_dir_override: str | None = None,
+) -> dict[str, Any]:
+    """Generalise a citizen photo + brief witness description into DuckDB + LanceDB + a draft report dossier.
+
+    Hard legal guardrails:
+    - Never submits forms automatically (`auto_submitted = False`, `analyst_review_required = True`).
+    - Strictly enforces the public OSINT ceiling (`osint_ceiling_enforced = True`, citizen stops at Stage 0).
+    """
+    from sruth.cianchosaint.dlt_sources.road_safety.citizen_intake import (
+        ingest_single_citizen_photo_incident,
+    )
+
+    vault = Path(vault_dir_override) if vault_dir_override else DEFAULT_ROAD_VAULT_DIR
+    return await asyncio.to_thread(
+        ingest_single_citizen_photo_incident,
+        photo_path=photo_path,
+        witness_description=witness_description,
+        vault_dir=vault,
+        use_apple_vision=use_apple_vision,
+        enable_vlm_http=False,
+        jurisdiction_override=jurisdiction_override,
+        write_dossier=True,
+    )
+
+
+async def explain_statutory_investigation_chain(
+    jurisdiction_code: str,
+    offence_types: list[str] | None = None,
+    witness_description: str = "",
+    cross_border: bool = False,
+    vault_dir_override: str | None = None,
+) -> dict[str, Any]:
+    """Explain the lawful 7-stage Plate -> Registered Keeper -> Driver -> Social Media Group statutory chain.
+
+    Covers England & Wales (`UK-ENG`), Northern Ireland (`UK-NIR` / PSNI), and Republic of Ireland
+    (`IE` / An Garda Síochána), enriched with official statutory policy hits from LanceDB.
+    """
+    from sruth.cianchosaint.dlt_sources.road_safety.official_policy_scraper import (
+        search_official_policing_policies,
+    )
+    from sruth.cianchosaint.dlt_sources.road_safety.statutory_investigation_chain import (
+        build_statutory_investigation_roadmap,
+        classify_witness_description_offences,
+    )
+
+    resolved_offences = list(offence_types or [])
+    if witness_description.strip():
+        for code in classify_witness_description_offences(witness_description):
+            if code not in resolved_offences:
+                resolved_offences.append(code)
+
+    roadmap = build_statutory_investigation_roadmap(
+        jurisdiction_code,
+        offence_types=resolved_offences or None,
+        cross_border=cross_border,
+    )
+    vault = Path(vault_dir_override) if vault_dir_override else DEFAULT_ROAD_VAULT_DIR
+    policy_query = f"{jurisdiction_code} {' '.join(resolved_offences)} {witness_description[:160]}".strip()
+    policy_hits = await asyncio.to_thread(
+        search_official_policing_policies,
+        policy_query or jurisdiction_code,
+        vault_dir=vault,
+        limit=5,
+    )
+    return {
+        **roadmap,
+        "official_policy_hits": [
+            {
+                "policy_id": h.get("policy_id"),
+                "title": h.get("title"),
+                "jurisdiction_code": h.get("jurisdiction_code"),
+                "source_url": h.get("source_url"),
+                "verified_digest": h.get("verified_digest"),
+            }
+            for h in policy_hits
+        ],
+    }
+
+
 PUBLIC_ROAD_REPORTING_TOOLS = [
     query_road_safety_lakehouse,
+    ingest_citizen_photo_incident,
+    explain_statutory_investigation_chain,
     draft_public_road_traffic_report,
     start_batch_photo_hydration_ticket,
     check_batch_photo_hydration_ticket,
@@ -472,6 +558,8 @@ PUBLIC_ROAD_REPORTING_TOOLS = [
 
 INTERNAL_FORCE_ROAD_INTEL_TOOLS = [
     query_road_safety_lakehouse,
+    ingest_citizen_photo_incident,
+    explain_statutory_investigation_chain,
     ingest_force_watchlist_observation,
     draft_public_road_traffic_report,
     query_hmgcc_vehicle_dataset,
@@ -490,6 +578,8 @@ __all__ = [
     "PUBLIC_ROAD_REPORTING_TOOLS",
     "check_batch_photo_hydration_ticket",
     "draft_public_road_traffic_report",
+    "explain_statutory_investigation_chain",
+    "ingest_citizen_photo_incident",
     "ingest_force_watchlist_observation",
     "query_hmgcc_vehicle_dataset",
     "query_road_safety_lakehouse",

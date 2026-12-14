@@ -526,6 +526,14 @@ run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --
 description = "Hydrate all optical photos since 2026-10-30 in Bangor & Ards and North Down (Co. Down) and export plate ledger + GeoJSON + PSNI briefing"
 run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --all --optical-only --since 2026-10-30 --area ards-north-down --case-study bangor_co_down_since_2026_10_30"
 
+[tasks."cianchosaint:road:scrape-policies"]
+description = "Scrape 14 official UK/NI/ROI/EU policing & statutory policies into DuckDB + LanceDB using open-source Crawl4AI/httpx (ZERO Firecrawl)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_intake.py --scrape-policies-only"
+
+[tasks."cianchosaint:road:intake"]
+description = "Generalise a citizen vehicle/plate photo + brief witness description into DuckDB + LanceDB + non-auto-submitting draft report dossier"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_intake.py $argv"
+
 [tasks."cianchosaint:road:dashboard"]
 description = "Launch the reactive Marimo CIANCHOSAINT Road-Safety & HMGCC Vehicle Explorer"
 run = "uv run --directory ../.. marimo edit notebooks/dashboards/cianchosaint_road_safety_explorer.py"
