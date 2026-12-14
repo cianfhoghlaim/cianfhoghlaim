@@ -27,5 +27,6 @@ poll_for_updates = true
 environment = """
 CODEX_PORT=9810
 COMICS_PATH=/Users/cianmacandeisigh/dev/stedding/comics
+GDRIVE_COMICS_PATH=/Users/cianmacandeisigh/Library/CloudStorage/GoogleDrive-falmetomayene@gmail.com/My Drive/ruaridh/comics
 CBL_PATH=/Users/cianmacandeisigh/dev/stedding/cbl-reading-lists
 """

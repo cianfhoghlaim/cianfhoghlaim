@@ -28,6 +28,7 @@ services:
     volumes:
       - komga-config:/config
       - ${COMICS_PATH:-${STEDDING_DIR:-../../../stedding}/comics}:/data
+      - "${GDRIVE_COMICS_PATH:-/Users/cianmacandeisigh/Library/CloudStorage/GoogleDrive-falmetomayene@gmail.com/My Drive/ruaridh/comics}:/data-gdrive:ro"
     environment:
       - TZ=${TZ:-Europe/Dublin}
       - JAVA_OPTS=-Xmx1g
