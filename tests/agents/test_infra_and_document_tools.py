@@ -18,6 +18,7 @@ from agents.adk.tools.infra_and_document_tools import (
 from dlt_sources.infrastructure.infra_catalog import (
     collect_document_workflows,
     collect_infra_stacks,
+    collect_reconciliation_drift,
 )
 from meaisinfhoghlaim.document_factory.ipad_exam_bridge import (
     publish_exam_pdf_to_ipad,
@@ -121,3 +122,37 @@ def test_court_forms_catalog_and_adk_query() -> None:
 
     result = query_infra_catalog(search="docuseal", include_live_docker=False)
     assert result["stacks_count"] >= 1
+
+
+def test_four_plane_reconciliation_drift_detector() -> None:
+    fake_stacks = [
+        {
+            "stack_name": "docuseal",
+            "enabled_in_deployment_choice": True,
+            "running_locally": False,
+            "has_komodo_toml": True,
+            "pangolin_domain": "forms.cianfhoghlaim.ie",
+        },
+        {
+            "stack_name": "codex",
+            "enabled_in_deployment_choice": True,
+            "running_locally": True,
+            "has_komodo_toml": True,
+            "pangolin_domain": "codex.cianfhoghlaim.ie",
+        },
+    ]
+    fake_sites = [{"name": "macbook", "nice_id": "abc", "online": True}]
+    fake_resources = [{"nice_id": "codex", "full_domain": "codex.cianfhoghlaim.ie"}]
+
+    drift = collect_reconciliation_drift(
+        stacks=fake_stacks,
+        pangolin_sites=fake_sites,
+        pangolin_resources=fake_resources,
+        include_live_docker=True,
+        include_live_pangolin=True,
+    )
+    assert len(drift) == 1
+    assert drift[0]["stack_name"] == "docuseal"
+    assert "not_running" in drift[0]["drift_kinds"]
+    assert "missing_pangolin_route" in drift[0]["drift_kinds"]
+

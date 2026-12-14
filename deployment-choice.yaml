@@ -119,7 +119,14 @@ enabled_stacks:
   unsloth: true
   mylar3: true
   codex: true
+  komga: true
   clu: true
+  docuseal: true                  # One-button fillable PDF forms & Apple Pencil signing (forms.cianfhoghlaim.ie)
+  webdav_ipad: true               # Copyparty WebDAV two-way Apple Pencil sync (files.cianfhoghlaim.ie)
+  stirling_pdf: true              # AcroForm, OCR, flatten & split/merge toolkit (stirling.cianfhoghlaim.ie)
+  paperless_ngx: false            # Toggle true to auto-deploy Paperless-ngx (:8000, ~2 GB RAM)
+  newt: true                      # MacBook WireGuard tunnel to Pangolin (arm1-oci)
+  komodo: true                    # Local Komodo v2 Core + Periphery
   comfyui: false                  # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   libretro_retroarch: false       # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
   sam3_server: false              # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1

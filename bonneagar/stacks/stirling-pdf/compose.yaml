@@ -2,7 +2,7 @@ name: stirling-pdf
 
 services:
   stirling-pdf:
-    image: ${STIRLING_PDF_IMAGE:-stirlingtools/stirling-pdf:1.2.1}
+    image: ${STIRLING_PDF_IMAGE:-docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest}
     container_name: stirling-pdf
     restart: unless-stopped
     security_opt:

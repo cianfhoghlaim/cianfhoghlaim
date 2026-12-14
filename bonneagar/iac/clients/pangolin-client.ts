@@ -113,9 +113,63 @@ export class PangolinClient {
       opts,
     );
   }
-  listResources() {
-    return this.callGet<{ data: { siteResources: Array<{ siteResourceId: number; fullDomain: string; niceId: string; name: string }> } }>(
-      `/org/${this.orgId}/site-resources`,
+  async listResources() {
+    // Pangolin 1.28.3 uses /org/{orgId}/resources; fall back to /site-resources for older servers.
+    try {
+      const resp = await this.callGet<{
+        data: {
+          resources?: Array<{
+            resourceId?: number;
+            siteResourceId?: number;
+            fullDomain: string;
+            niceId: string;
+            name: string;
+            destination?: string;
+            destinationPort?: number;
+            enabled?: boolean;
+          }>;
+          siteResources?: Array<{ siteResourceId: number; fullDomain: string; niceId: string; name: string }>;
+        };
+      }>(`/org/${this.orgId}/resources`);
+      const list = resp.data?.siteResources ?? resp.data?.resources ?? [];
+      return {
+        data: {
+          siteResources: list.map((r) => ({
+            siteResourceId: r.siteResourceId ?? (r as { resourceId?: number }).resourceId ?? 0,
+            fullDomain: r.fullDomain,
+            niceId: r.niceId,
+            name: r.name,
+            destination: (r as { destination?: string }).destination,
+            destinationPort: (r as { destinationPort?: number }).destinationPort,
+            enabled: (r as { enabled?: boolean }).enabled,
+          })),
+        },
+      };
+    } catch {
+      return this.callGet<{
+        data: { siteResources: Array<{ siteResourceId: number; fullDomain: string; niceId: string; name: string }> };
+      }>(`/org/${this.orgId}/site-resources`);
+    }
+  }
+  getResourceByNiceId(niceId: string) {
+    return this.callGet<{ data: Record<string, unknown> }>(`/org/${this.orgId}/resource/${niceId}`);
+  }
+  listPublicResources() {
+    return this.callGet<{ data: { resources: Array<Record<string, unknown>> } }>(
+      `/org/${this.orgId}/public-resources`,
+    );
+  }
+  listUsers() {
+    return this.callGet<{ data: { users: Array<{ id?: string; email?: string; name?: string }> } }>(
+      `/org/${this.orgId}/users`,
+    );
+  }
+  restartSite(siteId: number) {
+    return this.call<{ data: unknown }>(`/site/${siteId}/restart`, {});
+  }
+  listResourcePolicies() {
+    return this.callGet<{ data: { policies: Array<Record<string, unknown>> } }>(
+      `/org/${this.orgId}/resource-policies`,
     );
   }
   createSiteResource(body: PangolinResource) {

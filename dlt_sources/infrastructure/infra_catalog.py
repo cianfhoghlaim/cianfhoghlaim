@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
+import urllib.request
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,6 +37,7 @@ except ImportError:  # pragma: no cover - allow pure-Python dry-run without dlt
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STACKS_DIR = REPO_ROOT / "bonneagar" / "stacks"
+KOMODO_STACKS_DIR = REPO_ROOT / "bonneagar" / "komodo" / "stacks"
 DEPLOYMENT_CHOICE_PATH = REPO_ROOT / "deployment-choice.yaml"
 CODEOLAS_CATALOG_DIR = REPO_ROOT / "packages" / "codeolas" / "catalog"
 DEFAULT_DUCKDB_PATH = REPO_ROOT / "stedding" / "lakehouse" / "infra_catalog.duckdb"
@@ -271,6 +274,12 @@ def collect_infra_stacks(
         else:
             status = "documented"
 
+        has_komodo_toml = (
+            (KOMODO_STACKS_DIR / f"{child.name}-bunchloch.toml").is_file()
+            or (KOMODO_STACKS_DIR / f"{child.name}-arm1-oci.toml").is_file()
+            or (KOMODO_STACKS_DIR / f"{child.name}.toml").is_file()
+        )
+
         rows.append(
             {
                 "stack_name": child.name,
@@ -278,6 +287,7 @@ def collect_infra_stacks(
                 "status": status,
                 "enabled_in_deployment_choice": is_enabled,
                 "running_locally": is_running,
+                "has_komodo_toml": has_komodo_toml,
                 "gold_standard_score": len(present),
                 "missing_gold_files": missing,
                 "pangolin_domain": _extract_pangolin_domain(child),
@@ -340,6 +350,131 @@ def collect_infra_sources() -> list[dict[str, Any]]:
     return rows
 
 
+def _load_env_var(key: str, default: str = "") -> str:
+    if os.environ.get(key):
+        return os.environ[key]
+    env_file = REPO_ROOT / ".env"
+    if env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k.strip() == key:
+                return v.strip().strip("\"'")
+    return default
+
+
+def _pangolin_get(path: str) -> dict[str, Any] | None:
+    api_key = _load_env_var("PANGOLIN_API_KEY")
+    if not api_key:
+        return None
+    base = _load_env_var("PANGOLIN_API", "https://pangolin.cianfhoghlaim.ie/v1").rstrip("/")
+    req = urllib.request.Request(
+        f"{base}{path}",
+        headers={"Authorization": f"Bearer {api_key}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
+
+
+def collect_pangolin_live_state() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fetch live sites & private resources from Pangolin 1.28.3 Integrations API."""
+    now = datetime.now(timezone.utc).isoformat()
+    org = _load_env_var("PANGOLIN_ORG_ID", "cianfhoghlaim")
+    sites_payload = _pangolin_get(f"/org/{org}/sites") or {}
+    raw_sites = (sites_payload.get("data") or {}).get("sites") or []
+    sites = [
+        {
+            "site_id": s.get("siteId") or s.get("id") or 0,
+            "nice_id": str(s.get("niceId") or ""),
+            "name": str(s.get("name") or ""),
+            "online": bool(s.get("online")),
+            "type": str(s.get("type") or ""),
+            "scanned_at": now,
+        }
+        for s in raw_sites
+        if isinstance(s, dict)
+    ]
+
+    res_payload = _pangolin_get(f"/org/{org}/resources") or _pangolin_get(f"/org/{org}/site-resources") or {}
+    res_data = res_payload.get("data") or {}
+    raw_res = res_data.get("resources") or res_data.get("siteResources") or []
+    resources = [
+        {
+            "resource_id": r.get("siteResourceId") or r.get("resourceId") or 0,
+            "nice_id": str(r.get("niceId") or ""),
+            "name": str(r.get("name") or ""),
+            "full_domain": str(r.get("fullDomain") or ""),
+            "destination": str(r.get("destination") or ""),
+            "destination_port": int(r.get("destinationPort") or 0),
+            "enabled": bool(r.get("enabled", True)),
+            "scanned_at": now,
+        }
+        for r in raw_res
+        if isinstance(r, dict)
+    ]
+    return sites, resources
+
+
+def collect_reconciliation_drift(
+    stacks: list[dict[str, Any]] | None = None,
+    pangolin_sites: list[dict[str, Any]] | None = None,
+    pangolin_resources: list[dict[str, Any]] | None = None,
+    include_live_docker: bool = True,
+    include_live_pangolin: bool = True,
+) -> list[dict[str, Any]]:
+    """Compute 4-plane drift across deployment-choice.yaml, Komodo TOMLs, Docker, and Pangolin."""
+    now = datetime.now(timezone.utc).isoformat()
+    stacks = stacks if stacks is not None else collect_infra_stacks(include_live_docker=include_live_docker)
+    if include_live_pangolin and (pangolin_sites is None or pangolin_resources is None):
+        live_sites, live_res = collect_pangolin_live_state()
+        pangolin_sites = live_sites if pangolin_sites is None else pangolin_sites
+        pangolin_resources = live_res if pangolin_resources is None else pangolin_resources
+    else:
+        pangolin_sites = pangolin_sites or []
+        pangolin_resources = pangolin_resources or []
+
+    routed_domains = {r["full_domain"].lower() for r in pangolin_resources if r.get("full_domain")}
+    routed_nice_ids = {r["nice_id"].lower() for r in pangolin_resources if r.get("nice_id")}
+    macbook_online = any(s["name"] in ("macbook", "bunchloch") and s["online"] for s in pangolin_sites)
+
+    drift_rows: list[dict[str, Any]] = []
+    for s in stacks:
+        if not s.get("enabled_in_deployment_choice"):
+            continue
+        name = s["stack_name"]
+        domain = (s.get("pangolin_domain") or "").lower()
+        kinds: list[str] = []
+
+        if not s.get("has_komodo_toml"):
+            kinds.append("missing_komodo_toml")
+        if include_live_docker and not s.get("running_locally"):
+            kinds.append("not_running")
+        if include_live_pangolin and pangolin_resources and domain:
+            if domain not in routed_domains and name.lower() not in routed_nice_ids:
+                kinds.append("missing_pangolin_route")
+        if include_live_pangolin and pangolin_sites and domain and not macbook_online:
+            kinds.append("site_offline")
+
+        if kinds:
+            drift_rows.append(
+                {
+                    "stack_name": name,
+                    "pangolin_domain": s.get("pangolin_domain") or "",
+                    "drift_kinds": kinds,
+                    "running_locally": bool(s.get("running_locally")),
+                    "has_komodo_toml": bool(s.get("has_komodo_toml")),
+                    "remediation_cmd": f"mise run devops:reconcile -- --only={name} --write-lakehouse",
+                    "scanned_at": now,
+                }
+            )
+    return drift_rows
+
+
 def collect_document_workflows() -> list[dict[str, Any]]:
     """Return the canonical cross-domain document workflow registry."""
     now = datetime.now(timezone.utc).isoformat()
@@ -349,10 +484,23 @@ def collect_document_workflows() -> list[dict[str, Any]]:
 if dlt is not None:
 
     @dlt.source(name="infra_catalog")
-    def infra_catalog_source(include_live_docker: bool = True) -> Iterator[Any]:
+    def infra_catalog_source(
+        include_live_docker: bool = True,
+        include_live_pangolin: bool = True,
+    ) -> Iterator[Any]:
+        stacks = collect_infra_stacks(include_live_docker=include_live_docker)
+        live_sites, live_res = collect_pangolin_live_state() if include_live_pangolin else ([], [])
+        drift = collect_reconciliation_drift(
+            stacks=stacks,
+            pangolin_sites=live_sites,
+            pangolin_resources=live_res,
+            include_live_docker=include_live_docker,
+            include_live_pangolin=include_live_pangolin,
+        )
+
         @dlt.resource(name="infra_stacks", write_disposition="replace", primary_key="stack_name")
         def infra_stacks() -> Iterator[dict[str, Any]]:
-            yield from collect_infra_stacks(include_live_docker=include_live_docker)
+            yield from stacks
 
         @dlt.resource(name="infra_sources", write_disposition="replace", primary_key="source_id")
         def infra_sources() -> Iterator[dict[str, Any]]:
@@ -366,9 +514,24 @@ if dlt is not None:
         def infra_document_workflows() -> Iterator[dict[str, Any]]:
             yield from collect_document_workflows()
 
+        @dlt.resource(name="infra_pangolin_sites", write_disposition="replace", primary_key="nice_id")
+        def infra_pangolin_sites() -> Iterator[dict[str, Any]]:
+            yield from live_sites
+
+        @dlt.resource(name="infra_pangolin_resources", write_disposition="replace", primary_key="nice_id")
+        def infra_pangolin_resources() -> Iterator[dict[str, Any]]:
+            yield from live_res
+
+        @dlt.resource(name="infra_reconciliation_drift", write_disposition="replace", primary_key="stack_name")
+        def infra_reconciliation_drift() -> Iterator[dict[str, Any]]:
+            yield from drift
+
         yield infra_stacks
         yield infra_sources
         yield infra_document_workflows
+        yield infra_pangolin_sites
+        yield infra_pangolin_resources
+        yield infra_reconciliation_drift
 
 else:  # pragma: no cover
 
@@ -390,6 +553,14 @@ def main(argv: list[str] | None = None) -> int:
     stacks = collect_infra_stacks(include_live_docker=not args.no_docker)
     sources = collect_infra_sources()
     workflows = collect_document_workflows()
+    live_sites, live_res = collect_pangolin_live_state()
+    drift = collect_reconciliation_drift(
+        stacks=stacks,
+        pangolin_sites=live_sites,
+        pangolin_resources=live_res,
+        include_live_docker=not args.no_docker,
+        include_live_pangolin=True,
+    )
 
     by_status: dict[str, int] = {}
     for s in stacks:
@@ -400,6 +571,9 @@ def main(argv: list[str] | None = None) -> int:
         "stacks_by_status": by_status,
         "sources_total": len(sources),
         "document_workflows_total": len(workflows),
+        "pangolin_sites_online": sum(1 for s in live_sites if s["online"]),
+        "pangolin_resources_live": len(live_res),
+        "reconciliation_drift_count": len(drift),
         "deployed_stacks": [s["stack_name"] for s in stacks if s["status"] == "deployed"],
     }
 

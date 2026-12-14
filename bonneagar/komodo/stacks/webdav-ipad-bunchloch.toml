@@ -1,0 +1,27 @@
+# =============================================================================
+# WEBDAV-IPAD-BUNCHLOCH — Komodo v2 Stack Registration (Copyparty Apple Pencil Sync)
+# =============================================================================
+[[stack]]
+name = "webdav-ipad-bunchloch"
+description = "Copyparty WebDAV + Web File Browser for iPadOS Files/GoodNotes Apple Pencil sync (:3923)"
+tags = [
+  "host:bunchloch",
+  "tier:education",
+  "type:documents",
+  "stack:webdav-ipad",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/webdav-ipad"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+auto_update = true
+poll_for_updates = true
+environment = """
+WEBDAV_IPAD_PORT=3923
+EDUCATION_DIR=/Users/cianmacandeisigh/dev/stedding/education
+ARTIFACTS_DIR=/Users/cianmacandeisigh/dev/stedding/artifacts
+"""

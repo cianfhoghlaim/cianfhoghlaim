@@ -1,0 +1,101 @@
+name: Bonneagar 4-Plane Reconcile (Pangolin API + Komodo + Lakehouse)
+
+on:
+  pull_request:
+    paths:
+      - "deployment-choice.yaml"
+      - "bonneagar/stacks/**"
+      - "bonneagar/komodo/**"
+      - "bonneagar/pangolin/**"
+      - "bonneagar/iac/**"
+      - "dlt_sources/infrastructure/**"
+  push:
+    branches: [main]
+    paths:
+      - "deployment-choice.yaml"
+      - "bonneagar/stacks/**/blueprint.yaml"
+      - "bonneagar/komodo/**"
+      - "bonneagar/pangolin/**"
+      - "bonneagar/iac/**"
+  workflow_dispatch:
+    inputs:
+      only_stacks:
+        description: "Optional comma-separated stack names (default: all enabled_stacks)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Run validation/diff only without mutating Pangolin"
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  plan-and-preflight:
+    name: Type-check IaC & Dry-Run Reconcile
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+      - name: Install Bonneagar IaC deps
+        working-directory: bonneagar/iac
+        run: bun install --frozen-lockfile || bun install
+      - name: TypeScript type-check (reconcile + Pangolin client)
+        working-directory: bonneagar/iac
+        run: |
+          bunx tsc --noEmit 2>&1 | grep -E 'reconcile\.ts|pangolin-client\.ts|wire-pocketid-as-oidc\.ts|sync-sites\.ts' && exit 1 || true
+      - name: Dry-run 4-plane reconcile
+        working-directory: bonneagar
+        env:
+          PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
+          PANGOLIN_ORG_ID: cianfhoghlaim
+        run: |
+          bun run iac/cli.ts reconcile --dry-run --skip-docker --emit-md=/tmp/reconcile-report.md
+          cat /tmp/reconcile-report.md
+      - name: Post reconciliation plan to PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('/tmp/reconcile-report.md')) return;
+            const body = fs.readFileSync('/tmp/reconcile-report.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+  reconcile-pangolin:
+    name: Reconcile Pangolin 1.28.3 Blueprints & Health Checks
+    needs: plan-and-preflight
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+      - name: Install Bonneagar IaC deps
+        working-directory: bonneagar/iac
+        run: bun install --frozen-lockfile || bun install
+      - name: Reconcile enabled stacks via Pangolin Integrations API
+        working-directory: bonneagar
+        env:
+          PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
+          PANGOLIN_ORG_ID: cianfhoghlaim
+        run: |
+          FLAGS="--skip-docker --emit-md=/tmp/reconcile-apply.md"
+          if [[ -z "${PANGOLIN_API_KEY:-}" || "${{ inputs.dry_run }}" == "true" ]]; then
+            echo "Running in dry-run mode (PANGOLIN_API_KEY unset or dry_run=true)"
+            FLAGS="$FLAGS --dry-run"
+          fi
+          if [[ -n "${{ inputs.only_stacks }}" ]]; then
+            FLAGS="$FLAGS --only=${{ inputs.only_stacks }}"
+          fi
+          bun run iac/cli.ts reconcile $FLAGS
+          cat /tmp/reconcile-apply.md

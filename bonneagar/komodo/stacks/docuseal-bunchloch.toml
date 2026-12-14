@@ -1,0 +1,26 @@
+# =============================================================================
+# DOCUSEAL-BUNCHLOCH — Komodo v2 Stack Registration (Zero-Egress Vault Forms)
+# =============================================================================
+[[stack]]
+name = "docuseal-bunchloch"
+description = "DocuSeal one-button fillable PDF forms & Apple Pencil signing on bunchloch (:3030)"
+tags = [
+  "host:bunchloch",
+  "tier:vault",
+  "type:forms",
+  "stack:docuseal",
+]
+
+[stack.config]
+server_id = "bunchloch"
+run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/docuseal"
+file_paths = [
+  "compose.yaml",
+  "sidecar.yaml",
+]
+auto_update = true
+poll_for_updates = true
+environment = """
+DOCUSEAL_PORT=3030
+DOCUSEAL_DATA_PATH=/Users/cianmacandeisigh/dev/stedding/dlithe_vault/docuseal
+"""

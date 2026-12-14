@@ -19,10 +19,11 @@ import { discoverStacks } from "./discover-stacks.ts";
 // is the MacBook's site.
 const FALLBACK_SITE_IDS: Record<string, number> = {
   oracle: 7,
-  bunchloch: 8,
+  macbook: 6,
+  bunchloch: 6,
 };
 
-const DEFAULT_SITE_NAME = "bunchloch";
+const DEFAULT_SITE_NAME = "macbook";
 
 export interface DiscoverResourcesOptions {
   /** Live site name -> numeric siteId map, from PangolinClient.listSites(). */
@@ -49,7 +50,8 @@ export function discoverResources(rootDir?: string, options: DiscoverResourcesOp
 }
 
 function resolveSiteId(siteName: string | undefined, siteIdsByName: Record<string, number>, stackName: string): number {
-  const name = siteName ?? DEFAULT_SITE_NAME;
+  const rawName = siteName ?? DEFAULT_SITE_NAME;
+  const name = rawName === "bunchloch" && siteIdsByName["macbook"] !== undefined ? "macbook" : rawName;
   const id = siteIdsByName[name];
   if (id === undefined) {
     // FAIL LOUDLY. The previous behavior silently defaulted every

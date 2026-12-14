@@ -30,7 +30,8 @@
     "sync:resources": "bun run cli.ts sync:resources",
     "sync:procedures": "bun run cli.ts sync:procedures",
     "sync:resource-syncs": "bun run cli.ts sync:resource-syncs",
-    "sync:clients": "bun run cli.ts sync:clients"
+    "sync:clients": "bun run cli.ts sync:clients",
+    "reconcile": "bun run cli.ts reconcile"
   },
   "devDependencies": {
     "@types/bun": "latest"

@@ -1,29 +1,33 @@
-name: Komodo Stack Sync (Dagger)
+name: Komodo Stack Sync (Bonneagar)
 
 on:
   push:
     branches: [main]
     paths:
-      - "infrastructure/komodo/**"
-      - "infrastructure/stacks/**"
+      - "bonneagar/komodo/**"
+      - "bonneagar/stacks/**"
+      - "deployment-choice.yaml"
   workflow_dispatch:
 
 jobs:
   komodo-sync:
-    name: dagger deploy-komodo-stacks
+    name: Validate & trigger Komodo v2 ResourceSync
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install mise + Dagger
-        run: |
-          curl -fsSL https://mise.jdx.dev/install.sh | sh
-          curl -fsSL https://dl.dagger.io/dagger/install.sh | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - run: mise install
-      - name: Sync Komodo stacks to arm1-oci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+      - name: Validate stack GOLD_STANDARD compliance
+        run: bash scripts/stack-doctor.sh --strict
+      - name: Trigger Komodo v2 ResourceSync webhook (if configured)
+        if: ${{ secrets.KOMODO_WEBHOOK_URL != '' }}
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          KOMODO_WEBHOOK_URL: ${{ secrets.KOMODO_WEBHOOK_URL }}
+          KOMODO_WEBHOOK_SECRET: ${{ secrets.KOMODO_WEBHOOK_SECRET }}
         run: |
-          cd infrastructure/dagger
-          dagger call deploy --source ../.. --environment=staging
+          curl -fsS -X POST "$KOMODO_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            ${KOMODO_WEBHOOK_SECRET:+-H "X-Komodo-Signature: $KOMODO_WEBHOOK_SECRET"} \
+            -d '{"source":"github-actions","ref":"main"}'

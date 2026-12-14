@@ -20,6 +20,7 @@ from dlt_sources.infrastructure.infra_catalog import (
     collect_document_workflows,
     collect_infra_sources,
     collect_infra_stacks,
+    collect_reconciliation_drift,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -203,9 +204,55 @@ def ingest_annotated_artefact(
     }
 
 
+def query_deployment_drift(
+    include_live_docker: bool = True,
+    include_live_pangolin: bool = True,
+) -> dict[str, Any]:
+    """Query 4-plane drift across deployment-choice.yaml, Komodo TOMLs, Docker, and Pangolin."""
+    drift = collect_reconciliation_drift(
+        include_live_docker=include_live_docker,
+        include_live_pangolin=include_live_pangolin,
+    )
+    return {
+        "drift_count": len(drift),
+        "drifted_stacks": drift,
+    }
+
+
+def reconcile_expected_deployments(
+    dry_run: bool = True,
+    only_stacks: str = "",
+) -> dict[str, Any]:
+    """Invoke `bun run iac/cli.ts reconcile` safely from ADK (defaults to dry_run=True)."""
+    import subprocess
+
+    cmd = ["bun", "run", "iac/cli.ts", "reconcile"]
+    if dry_run:
+        cmd.append("--dry-run")
+    if only_stacks:
+        cmd.append(f"--only={only_stacks}")
+    res = subprocess.run(
+        cmd,
+        cwd=str(REPO_ROOT / "bonneagar"),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    return {
+        "exit_code": res.returncode,
+        "dry_run": dry_run,
+        "only_stacks": only_stacks,
+        "stdout": res.stdout[-2500:],
+        "stderr": res.stderr[-1000:],
+    }
+
+
 INFRA_AND_DOCUMENT_TOOLS = [
     query_infra_catalog,
     query_documented_sources,
+    query_deployment_drift,
+    reconcile_expected_deployments,
     stage_education_paper_for_ipad,
     launch_fillable_form,
     ingest_annotated_artefact,
