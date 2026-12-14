@@ -386,3 +386,7 @@ leabharlann/saontacht_oideachais
 **/.DS_Store
 .ruff_cache/
 **/.ruff_cache/
+
+# Cloudflare Wrangler & Turborepo local caches
+**/.wrangler/
+**/.turbo/

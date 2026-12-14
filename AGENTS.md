@@ -10,12 +10,14 @@
 | [`paseo`](.agents/skills/paseo/SKILL.md) | Self-hosted Paseo (`paseo.sh`, `:6767`, `paseo.cianfhoghlaim.ie`) orchestrating Antigravity CLI worktrees via `agy acp` |
 | [`antigravity-sdk`](.agents/skills/antigravity-sdk/SKILL.md) | Google Antigravity (`agy`, `google-antigravity` SDK), Google DeepMind `google-genai` 3.7+ (Gemini 4), and `google-adk` 2.16+ |
 | [`antigravity-workflows`](.agents/skills/antigravity-workflows/SKILL.md) | Antigravity feature playbook (`/teamwork`, `/swarm`, `/run-workflow`, `/boost`, `/learn`, hooks, subagents) & 3-site Google AI ecosystem catalogs (`docs/antigravity/`) |
+| [`bombadil-ui-testing`](.agents/skills/bombadil-ui-testing/SKILL.md) | Property-based UI testing with Antithesis Bombadil (LTL invariants, autonomous Chromium exploration, binary trace replay) |
+| [`codeolas`](.agents/skills/codeolas/SKILL.md) | Source tracker catalog (`packages/codeolas/catalog/*.yaml`) + clipping freshness + `codeolas mcp` |
 | [`ccc`](.agents/skills/ccc/SKILL.md) | **Semantic code search** — run `bun run ccc:search` before `grep` / `find` |
 | [`indexing-and-cognition`](.agents/skills/INDEXING_AND_COGNITION.md) | Dual-search setup + MCP reference for `ccc` (code) + `cognee` (docs knowledge graph) + `firecrawl` (live web) |
 | [`motherduck`](.agents/skills/motherduck/SKILL.md) | DuckLake / DuckDB / MotherDuck storage router (`local`, `motherduck`, `bonneagar` Garage S3 + Postgres catalog) |
 | [`dagster`](.agents/skills/dagster/SKILL.md) & [`dlt`](.agents/skills/dlt/SKILL.md) | Dagster 1.13+ Components (`dg`) + `dlt` 1.33+ DuckLake pipelines |
 | [`tanstack-start`](.agents/skills/tanstack-start/SKILL.md) & [`copilotkit`](.agents/skills/copilotkit/SKILL.md) | Vite-native TanStack Start 1.0, Hono + oRPC, and CopilotKit + AG-UI 1.0 surfaces |
-| [`pangolin-cli`](.agents/skills/pangolin-cli/SKILL.md) & [`pangolin-ai-gateway`](.agents/skills/pangolin-ai-gateway/SKILL.md) | Pangolin EE 1.25+ Private HTTPS tunneling, machine-client WireGuard, and `ai.cianfhoghlaim.ie` gateway |
+| [`pangolin-cli`](.agents/skills/pangolin-cli/SKILL.md) & [`pangolin-ai-gateway`](.agents/skills/pangolin-ai-gateway/SKILL.md) | Pangolin EE 1.28.3 Private HTTPS tunneling, machine-client WireGuard, and `ai.cianfhoghlaim.ie` gateway |
 | [`unsloth`](.agents/skills/unsloth/SKILL.md) | Local Unsloth Studio (`:8888`) Gemma 4 (`26B-A4B` MoE & `E4B` multimodal) inference & QLoRA fine-tuning |
 | [`tuatha-asset-generation`](.agents/skills/tuatha-asset-generation/SKILL.md) & [`media-intel`](.agents/skills/media-intel/SKILL.md) | Tuatha MMO FIBO 3D/2.5D asset generation & description-only (`shippable = false`) cross-media `ANAM` descriptors |
 | [`openspec`](openspec/AGENTS.md) | OpenSpec v2.3 change governance (`epic-01`..`epic-10` in [`openspec/ACTIVE_ROADMAP.md`](openspec/ACTIVE_ROADMAP.md)) |
@@ -35,13 +37,20 @@
 # Domain omnibus tasks
 mise run core                     # sync + install + lint + test + format
 mise run core:ci                  # canonical CI gate (lint + test + openspec:validate-all + devops:validate-stacks)
+mise run core:verify              # omnibus domain verification (indexing + data + Bombadil UI + Pangolin infra)
+mise run core:dev:bootstrap       # reproducible bunchloch bootstrap (uv + bun + MCP sync + validators + README lint)
 mise run devops                   # IaC + Bonneagar stacks + Komodo v2 / Pangolin EE / Locket / Infisical
-mise run data                     # DuckLake + BIEP + Dagster (dg) + baml_src + CocoIndex 1.3 + MotherDuck + Marimo
+mise run devops:verify:local      # bunchloch + Pangolin doctor + blueprint preflight + stack-doctor
+mise run data                     # DuckLake + BIEP + Dagster (dg) + baml_src + CocoIndex 1.4 + MotherDuck + Marimo
+mise run data:verify              # offline-first Data Engineering gate (USE_LOCAL_SCRAPES=true)
 mise run ml                       # meaisinfhoghlaim (Gemma 4 Vision/OCR/HTR/Alignment) + ADK/Agno fleet + MODEL_REGISTRY
 mise run web                      # web/apps + web/packages + web/hono-api + Turborepo + Biome
+mise run web:verify:bombadil      # Bombadil LTL property-based UI verification (:3087; :soak / :pangolin / :cloudflare-dry-run)
 
 # High-frequency diagnostics & generators
 mise run core:lint:skills         # validate all .agents/skills/*/SKILL.md frontmatter & references
+mise run core:lint:readmes        # validate core subdirectory README coverage & zero broken relative links
+mise run core:index:health        # verify CocoIndex 1.4 codebase_indexing + ccc index freshness
 mise run core:lint:baml           # validate BAML schemas & client routing
 mise run baml:generate            # regenerate baml_client (Python) + baml_client_ts (TypeScript) + Zod contracts
 mise run sync:mcp-config          # sync .gemini/mcp_config.template.json -> ~/.gemini/config/mcp_config.json
@@ -61,14 +70,14 @@ openspec validate <id> --strict   # MUST pass for active epics / changes
 | Web workspaces (Vite-native TanStack Start 1.0, Hono+oRPC, Convex, AG-UI 1.0) | `web/{apps,packages,hono-api}/` |
 | Bounded domain verticals (strict no-cross-import isolation) | `sruth/{ciancheiltis,cianchosaint,ciandlithe,tuatha,gemini_hackathon}/` |
 | GitOps IaC, Komodo v2 TOMLs, Pangolin blueprints & Docker stacks | `bonneagar/{iac,stacks,komodo,pangolin,locket-shim}/` |
-| OpenSpec v2.3 specs & 10 consolidated active epics | `openspec/{specs,changes}/` |
+| OpenSpec v2.3 capability specs (217) & 10 consolidated active epics | `openspec/{specs,changes}/` |
 | Read-only external digital library (**separate git repo — NEVER write here**) | `/Users/cianmacandeisigh/dev/leabharlann` |
 | Gitignored local state, GGUF weights, DuckLake/Lance caches & private vaults | `./stedding` (`-> /Users/cianmacandeisigh/dev/stedding`) |
 
 ## 4. Infrastructure, Routing & Secrets (Critical for Antigravity Agents)
 
 ### Two-Tier Pangolin Convergence (`arm1-oci` + `bunchloch`)
-- **Control Plane (`arm1-oci` — `ssh oci.arm1`)**: Runs Pangolin EE `1.25.3`, Gerbil WireGuard relay, Pocket ID (Passkey OIDC), TinyAuth, and Komodo Core.
+- **Control Plane (`arm1-oci` — `ssh oci.arm1`)**: Runs Pangolin EE `1.28.3`, Gerbil `1.6.1` WireGuard relay, Pocket ID (Passkey OIDC), TinyAuth, and Komodo Core.
 - **Workload & AI Plane (`bunchloch` — MacBook Apple Silicon)**: Runs OrbStack Docker (`lakehouse`, `litellm`, `langfuse`, `paseo`, `adk-web`, `codex`, `mylar3`) AND native macOS **Unsloth Studio** (`unsloth studio -p 8888`) for Metal GPU Gemma 4 (`26B-A4B` & `E4B`) inference.
 - **DNS Verification Rule**: Before SSH-ing to `oci.arm1` for any `*.cianfhoghlaim.ie` service, run `dig +short <host>.cianfhoghlaim.ie`:
   - `100.96.x.x` → Pangolin/Headscale private resource terminating locally on `bunchloch` (operate locally, NOT on OCI!).

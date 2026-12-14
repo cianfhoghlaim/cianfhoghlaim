@@ -4,7 +4,7 @@
 
 The priority specs, commands, skills, and mise tasks at a glance
 (`openspec 2.3.0`: **217 specs**, **10 active epics**, **589 archived changes**,
-**109 stacks** in `bonneagar/stacks/`). **Read this first**; the rest of the
+**112 stacks** in `bonneagar/stacks/`). **Read this first**; the rest of the
 file is the capability catalogue and workflow reference.
 
 ### Priority specs (of 217)
@@ -86,7 +86,7 @@ mise run openspec:validate <id>   # validate one change with --strict (MUST pass
 mise run openspec:archive <id>    # archive a deployed change (merges deltas into canonical specs)
 mise run openspec:view            # interactive dashboard of all specs + changes
 mise run openspec:list-specs       # list all 217 capability specs
-mise run lint:skills               # validate .agents/skills/ metadata (172 skills pass)
+mise run lint:skills               # validate .agents/skills/ metadata (207 skills pass)
 mise run lint:drift-docs           # validate every AGENTS.md number claim against ground truth
 mise run sync:all                  # run all 14 sync layers (paths + ccc + cognee + skills + mcp + dagster + drift-docs + spec-agents + baml + stacks + dlt + agents + notebooks + firecrawl)
 ```

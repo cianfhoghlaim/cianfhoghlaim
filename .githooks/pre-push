@@ -64,6 +64,24 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       fi
     fi
   fi
+  if printf '%s\n' "$changed_files" | grep -qE '^(\.agents/|\.gemini/|GEMINI\.md$|AGENTS\.md$|scripts/_antigravity_validate\.py$)'; then
+    if ! python3 scripts/_antigravity_validate.py >/dev/null 2>&1; then
+      echo "❌ pre-push: Antigravity workspace validation failed (run: python3 scripts/_antigravity_validate.py)" >&2
+      exit_code=1
+    fi
+    if ! bash scripts/lint_mcp_runtime.sh >/dev/null 2>&1; then
+      echo "❌ pre-push: MCP runtime lint failed (run: mise run lint:mcp-runtime)" >&2
+      exit_code=1
+    fi
+  fi
+  if printf '%s\n' "$changed_files" | grep -qE '(^|/)README\.md$'; then
+    if [[ -f "scripts/lint_readmes.py" ]]; then
+      if ! python3 scripts/lint_readmes.py >/dev/null 2>&1; then
+        echo "❌ pre-push: README link/coverage lint failed (run: mise run core:lint:readmes)" >&2
+        exit_code=1
+      fi
+    fi
+  fi
 done
 
 exit "$exit_code"

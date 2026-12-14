@@ -1896,6 +1896,14 @@ run = "bunx turbo run dev --filter=@cianfhoghlaim/cianfhoghlaim-nua"
 description = "Verify CocoIndex 1.4 codebase_indexing + legacy ccc index freshness"
 run = "bash scripts/verify/index_health.sh"
 
+[tasks."core:lint:readmes"]
+description = "Verify core subdirectory README.md coverage and zero broken relative links"
+run = "python3 scripts/lint_readmes.py"
+
+[tasks."core:dev:bootstrap"]
+description = "Reproducible bunchloch local developer bootstrap (uv + bun + MCP sync + Antigravity/README/index checks)"
+run = "bash scripts/verify/dev_bootstrap.sh"
+
 [tasks."data:verify"]
 description = "DATA domain reproducible verification (BAML + DLT + Dagster, offline-first USE_LOCAL_SCRAPES=true)"
 env = { USE_LOCAL_SCRAPES = "true" }

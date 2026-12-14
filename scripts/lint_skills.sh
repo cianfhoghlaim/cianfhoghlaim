@@ -70,10 +70,10 @@ for d in .agents/skills/*/; do
     break
   fi
 
-  if ! python3 - "$skill_path" "$skill_name" << 'PYEOF'
+  if ! python3 - "$skill_path" "$skill_name" "$STRICT" << 'PYEOF'
 import sys
 
-skill_path, skill_name = sys.argv[1], sys.argv[2]
+skill_path, skill_name, strict_flag = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
 errors: list[str] = []
 warnings: list[str] = []
 
@@ -118,9 +118,9 @@ if len(desc) < 40:
     print(f"ERROR  {skill_name}: description is {len(desc)} chars (< 40) (rule 3)")
     sys.exit(1)
 
-# Optional (warning, not error): location: field
+# Optional (warning in --strict mode only): location: field
 m_loc = re.search(r"^location:\s*(\S+)", fm, re.MULTILINE)
-if not m_loc:
+if strict_flag and not m_loc:
     warnings.append(f"WARN   {skill_name}: no `location:` field (optional)")
 
 print(f"OK     {skill_name} {len(desc)} chars")

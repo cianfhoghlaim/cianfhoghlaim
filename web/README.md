@@ -4,13 +4,14 @@ The Cianfhoghlaim web monorepo — one unified TanStack Start 1.0+ application (
 
 ## Architecture
 
-### App (`web/apps/cianfhoghlaim-nua/`, port `3087`)
+### App ([`web/apps/cianfhoghlaim-nua/`](apps/cianfhoghlaim-nua/README.md), port `3087`)
 
 | Audience / Surface | Routes | Highlights |
 |:--|:--|:--|
 | **Student** (`(student)`) | `/`, `/lc/$subject/study-plan` | NI (CCEA) & ROI (NCCA/SEC) curriculum explorer, 12-week study plans, past papers |
 | **Educator** (`(educator)`) | `/educator`, `/educators` | Cross-border NI (CCEA) ↔ ROI (NCCA/SEC) equivalency graph |
 | **Researcher** (`(researcher)`) | `/researcher`, `/researchers`, `/ciandlithe`, `/cianchosaint` | DuckLake & LanceDB hybrid search, BLIG v1 Legal OSINT (`/ciandlithe`), Cianchosaint clearance-scoped OSINT (`/cianchosaint`) |
+| **Media & Tagging** | `/media` | Interactive photo/document tagging studio with zero-egress Local Gemma 4 (`:8888`) HITL proposals |
 | **Author** (`(author)`) | `/author` | Docling-Serve / PyMuPDF4LLM extraction review & Gradio studio fleet |
 | **MMO** (`(mmo)`) | `/mmo` | Túatha 2.5D Formative Assessment MMO portal (`sruth/tuatha`) |
 | **Admin** (`(admin)`) | `/admin` | Bonneagar v5 stack inventory, Paseo `:6767`, `MODEL_REGISTRY` status |
@@ -40,6 +41,11 @@ bun run dev:api                                  # Start @cianfhoghlaim/hono-api
 bun --filter @cianfhoghlaim/cianfhoghlaim-nua run typecheck
 bun --filter @cianfhoghlaim/cianfhoghlaim-nua run lint
 bunx turbo run build --filter='@cianfhoghlaim/*'
+
+# Property-based UI verification (Antithesis Bombadil) & Cloudflare dry-run
+mise run web:verify:bombadil
+mise run web:verify:pangolin
+mise run web:verify:cloudflare-dry-run
 ```
 
 ## Guardrails
@@ -52,6 +58,6 @@ bunx turbo run build --filter='@cianfhoghlaim/*'
 
 - [`web/AGENTS.md`](AGENTS.md)
 - [`openspec/specs/agentic-frontend-frameworks/spec.md`](../openspec/specs/agentic-frontend-frameworks/spec.md)
-- [`openspec/specs/web-monorepo-consolidation/spec.md`](../openspec/specs/web-monorepo-consolidation/spec.md)
+- [`openspec/changes/epic-04-web-tanstack-start-1-agui-1-unification/proposal.md`](../openspec/changes/epic-04-web-tanstack-start-1-agui-1-unification/proposal.md)
 - [`openspec/specs/deployment-control-panel/spec.md`](../openspec/specs/deployment-control-panel/spec.md)
 - [`.agents/skills/cianfhoghlaim-nua-v6-era/SKILL.md`](../.agents/skills/cianfhoghlaim-nua-v6-era/SKILL.md)

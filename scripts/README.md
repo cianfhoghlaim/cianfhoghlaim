@@ -1,27 +1,36 @@
-# Scripts
+# `scripts/` — Automation, Verification, Sync & Guardrail Scripts
 
-Scripts module for the Oideachais platform.
+Operational scripts powering `mise` tasks, Antigravity lifecycle hooks, CI validation gates, and lakehouse maintenance across `cianfhoghlaim`.
 
+## Subdirectories
 
-## Cross-References
+| Directory | Purpose | Entrypoints |
+|:--|:--|:--|
+| [`verify/`](verify/README.md) | Reproducible domain verification & bootstrap runners | `dev_bootstrap.sh`, `index_health.sh`, `run_bombadil.sh`, `infra_local_pangolin.sh` |
+| `hooks/` | Antigravity `PreToolUse` safety guard (`write_file`, `edit_file`, `run_command`) | [`hooks/antigravity_guard.py`](hooks/antigravity_guard.py) |
+| `sync/` | Knowledge-sync-loop layers (paths, CCC, Cognee, skills, MCP, Dagster, BAML, stacks, DLT) | `mise run sync:all` |
+| `lakehouse/` | Local DuckLake / Garage / Postgres / Iceberg bring-up helpers | `up_lakehouse_bridge.sh`, `init_lakehouse_postgres.sh`, `verify_bridge.py` |
+| `lint/` | Static conformance linters (CocoIndex 1.4 R6 API scan, etc.) | `mise run core:cocoindex:scan` |
 
-This module integrates with other components of the Oideachais platform:
-- See the main [Agent Architecture](../../AGENTS.md) for global orchestration rules.
-- View the [Skills Library](../../.skills/) for agent capability instructions.
-- Relevant modules: [visualization](../visualization/README.md), [clients](../clients/README.md), [ui](../ui/README.md)
+## Key Root Validators
 
-## scripts/lakehouse/ (Plan 5 of the 2026-10 convergence saga)
+- [`_antigravity_validate.py`](_antigravity_validate.py) — validates `GEMINI.md` / `AGENTS.md` (`< 24 KB`), `.gemini/mcp_config.template.json`, `.agents/agents/*.md`, and `.agents/hooks.json`.
+- [`lint_mcp_runtime.sh`](lint_mcp_runtime.sh) — enforces Streamable HTTP (`/mcp`) or Stdio MCP transports (blocks legacy `/sse`).
+- [`lint_skills.sh`](lint_skills.sh) — validates `.agents/skills/*/SKILL.md` frontmatter (`mise run core:lint:skills`).
+- [`lint_readmes.py`](lint_readmes.py) — checks required subdirectory `README.md` coverage and zero broken relative links (`mise run core:lint:readmes`).
+- [`lint_drift_docs.py`](lint_drift_docs.py) — checks `AGENTS.md` count claims against live repo ground truth (`mise run lint:drift-docs:dry-run`).
+- [`stack-doctor.sh`](stack-doctor.sh) — audits all `bonneagar/stacks/*/` against the 6-file `GOLD_STANDARD` contract (`mise run devops:validate-stacks:strict`).
 
-Three lakehouse-bridge helpers:
+## Lakehouse Bridge Bring-Up
 
-- **`init_lakehouse_postgres.sh`** — runs the canonical `bonnegar/stacks/lakehouse/init-db.sql` against the running lakehouse-postgres container. Idempotent.
-- **`up_lakehouse_bridge.sh`** — brings up the 12 currently-down lakehouse services in dependency order (garage → redis → lakekeeper → lance-namespace → nimtable → graph DB backends → olake → otel-collector).
-- **`verify_bridge.py`** — proves the LanceDB → DuckLake → Iceberg bridge works end-to-end (graceful stub fallback when offline).
-
-Run order:
 ```bash
-./scripts/lakehouse/up_lakehouse_bridge.sh   # bring up the 12 services
-./scripts/lakehouse/init_lakehouse_postgres.sh   # init the 14 databases
-uv run python scripts/lakehouse/verify_bridge.py   # verify the bridge
+./scripts/lakehouse/up_lakehouse_bridge.sh        # Bring up local lakehouse services
+./scripts/lakehouse/init_lakehouse_postgres.sh    # Initialize lakehouse databases (idempotent)
+uv run python scripts/lakehouse/verify_bridge.py  # Verify LanceDB -> DuckLake -> Iceberg bridge
 ```
 
+## Related Docs
+
+- [Agent Operational Guide](../AGENTS.md)
+- [Antigravity Playbook](../docs/antigravity/README.md)
+- [Verification & Test Suite](../tests/README.md)

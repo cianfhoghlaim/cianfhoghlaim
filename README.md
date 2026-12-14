@@ -10,11 +10,11 @@
 `cianfhoghlaim` unifies four architectural pillars inside a single flattened repository: a hardened two-host Docker/GitOps mesh ([`bonneagar/`](bonneagar/README.md)), a domain-agnostic 5-stage PDF/OCR/data/ML engineering core ([`packages/`](packages/README.md) + [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md)), strictly isolated domain verticals (`cianfhoghlaim` root + `sruth/*`), and an Antigravity + Google AI Ultra + Paseo + DeepMind ADK development environment.
 
 ```text
-  [Pillar 1: bonneagar/] arm1-oci (Pangolin EE 1.25.3 + Pocket ID + Komodo Core) <==WG==> bunchloch (OrbStack + Unsloth :8888)
+  [Pillar 1: bonneagar/] arm1-oci (Pangolin EE 1.28.3 + Pocket ID + Komodo Core) <==WG==> bunchloch (OrbStack + Unsloth :8888)
           │
           ▼
   [Pillar 2: 5-Stage Data & ML Core]
-    dlt 1.33+ (cache-first) ─▶ meaisinfhoghlaim (LazyPDFFactory + BAML 0.226.3) ─▶ CocoIndex 1.3 (embeddinggemma-2 768-d)
+    dlt 1.33+ (cache-first) ─▶ meaisinfhoghlaim (LazyPDFFactory + BAML 0.226.3) ─▶ CocoIndex 1.4 (embeddinggemma-2 768-d)
                                                                                            │
                                  ┌─────────────────────────────────────────────────────────┘
                                  ▼
@@ -32,11 +32,11 @@
 `bonneagar/` is the canonical GitOps and container mesh (mirrored one-way to external archives; never edit downstream mirrors directly):
 
 - **Split Two-Host Topology:**
-  - **Control Plane (`arm1-oci`):** Runs Fossorial **Pangolin EE `1.25.3`** + **Gerbil `1.5.2`** WireGuard relay + **Pocket ID `v2.19.1`** Passkey OIDC + **TinyAuth `v5.2.0`** ForwardAuth + **Komodo Core**.
+  - **Control Plane (`arm1-oci`):** Runs Fossorial **Pangolin EE `1.28.3`** + **Gerbil `1.6.1`** WireGuard relay + **Pocket ID `v2.19.1`** Passkey OIDC + **TinyAuth `v5.2.0`** ForwardAuth + **Komodo Core**.
   - **Workload & AI Plane (`bunchloch`):** Apple Silicon host running **OrbStack** Docker containers alongside native macOS **Unsloth Studio** Metal GPU inference on `:8888`.
 - **Komodo v2 Ed25519 PKI GitOps:** Declarative stack, server, procedure, and resource-sync TOMLs in [`bonneagar/komodo/`](bonneagar/komodo/README.md) authenticated via Ed25519 PKI key pairs (replacing legacy v1 plaintext passkeys).
 - **Zero-Disk Secrets (`Infisical` + `Locket v0.2.2`):** Secrets live in the Infisical `dev-baile` vault, templated via `infisical://dev-baile/...` URIs, and injected into ephemeral `tmpfs` mounts (`/run/secrets/locket/secrets.env`) by `locket-shim:infisical-0.2.2` sidecars—never stored in plaintext inside git-tracked compose or `.env` files.
-- **108+ Standardized `GOLD_STANDARD` Stacks:** Every stack under `bonneagar/stacks/*/` conforms to the 6-file [`GOLD_STANDARD`](bonneagar/stacks/GOLD_STANDARD.md) contract (`compose.yaml`, `sidecar.yaml`, `secrets.env`, `pangolin.yaml`, `blueprint.yaml`, `.env.example`), audited by `scripts/stack-doctor.sh`:
+- **112 Standardized `GOLD_STANDARD` Stacks:** Every stack under `bonneagar/stacks/*/` conforms to the 6-file [`GOLD_STANDARD`](bonneagar/stacks/GOLD_STANDARD.md) contract (`compose.yaml`, `sidecar.yaml`, `secrets.env`, `pangolin.yaml`, `blueprint.yaml`, `.env.example`), audited by `scripts/stack-doctor.sh`:
 
 | Stack Group | Key Services | Endpoint / Role |
 |:--|:--|:--|
@@ -61,7 +61,7 @@ The domain-agnostic data and ML core (`meaisinfhoghlaim/`, `packages/*`, `dlt_so
 |:--|:--|:--|
 | **1. Ingestion** | [`dlt_sources/`](dlt_sources/README.md) (`dlt 1.33+`) | Cache-first portal, API & filesystem pipelines (`USE_LOCAL_SCRAPES=true` over `stedding/ingest_queue/` before live scrapes) |
 | **2. Parse & Extract** | [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) + [`baml_src/`](baml_src/README.md) | [`LazyPDFFactory`](meaisinfhoghlaim/document_factory/pdf_factory.py) (Docling, Marker, PyMuPDF4LLM, Unstract, Gemma 4 `26B-A4B` Vision) + **BAML `0.226.3`** generating Python Pydantic (`baml_client/`) & TS Zod (`baml_client_ts/`) |
-| **3. Embed & Index** | [`cocoindex_flows/`](cocoindex_flows/README.md) (`CocoIndex 1.3`) | Shared `@coco.lifespan` embedding via **`google/embeddinggemma-2`** (`768-d` Matryoshka, `bfloat16` with `float32` CPU guard; `BAAI/bge-m3` Celtic fallback) |
+| **3. Embed & Index** | [`cocoindex_flows/`](cocoindex_flows/README.md) (`CocoIndex 1.4`) | Shared `@coco.lifespan` embedding via **`google/embeddinggemma-2`** (`768-d` Matryoshka, `bfloat16` with `float32` CPU guard; `BAAI/bge-m3` Celtic fallback) |
 | **4. Lakehouse & Memory** | [`motherduck/`](motherduck/README.md) + `lakehouse` | Local-first **DuckLake / DuckDB `1.5.5`** (`md:cianfhoghlaim` optional MotherDuck sync), **LanceDB** hybrid BM25 + dense RRF, **Cognee** + **Graphiti** |
 | **5. Surfaces & Agents** | [`notebooks/`](notebooks/README.md) + [`agents/`](agents/README.md) + [`web/`](web/README.md) | Dual-mode **Marimo `0.26+`** notebooks, **Google ADK `2.16+` / Agno `3.3+`** agents, TanStack Start `1.0` (`:3087`) + CopilotKit + AG-UI `1.0` + Hono/oRPC API (`:4010`) |
 
@@ -113,9 +113,10 @@ All LLM, VLM, and BAML callers route through `cianfhoghlaim.model_registry.MODEL
 | **Tier 2 (Fallback)** | Vertex AI Gemini | `gemini-3.5-flash` (`GOOGLE_CLOUD_PROJECT` + ADC) — automatic enterprise cloud fallback |
 | **Tier 3 (Local / Private)** | Unsloth Studio Metal GPU (`:8888`) | `unsloth/gemma-4-26B-A4B-it-GGUF` & `E4B` (`http://localhost:8888/v1`) — zero-egress private `stedding/` vaults, internal OSINT & offline OCR |
 
-- **Antigravity & `run_workflow`:** Workspace instructions load from [`GEMINI.md`](GEMINI.md) and [`AGENTS.md`](AGENTS.md) (`< 24 KB` cap verified via `python3 scripts/_antigravity_validate.py`), backed by **107** domain skills in `.agents/skills/*/SKILL.md` and multi-agent Python `run_workflow` scripts (see [`docs/operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md`](docs/operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md)).
-- **Search & MCP Surface:** Local semantic code search runs via CocoIndex Code (`bun run ccc:search`), docs knowledge graph via `cognee`, and live web retrieval via `firecrawl`, synced cleanly to `~/.gemini/config/mcp_config.json` with `mise run sync:mcp-config`.
-- **Paseo, ADK Web Studio & OpenSpec v2.3:** Self-hosted **Paseo** (`:6767`, [`agents/antigravity_sdk/`](agents/antigravity_sdk/__init__.py)) drives `agy acp` across isolated Git worktrees (`mise run devops:paseo:up`); **DeepMind ADK Web Studio** (`:8020`, `google-adk >= 2.16`) debugs agent graphs; and **OpenSpec v2.3** tracks `epic-01`..`epic-10` in [`openspec/ACTIVE_ROADMAP.md`](openspec/ACTIVE_ROADMAP.md) (`openspec validate <epic> --strict`).
+- **Antigravity & `run_workflow`:** Workspace instructions load from [`GEMINI.md`](GEMINI.md) and [`AGENTS.md`](AGENTS.md) (`< 24 KB` cap verified via `python3 scripts/_antigravity_validate.py`), backed by **109** domain skills in `.agents/skills/*/SKILL.md`, 7 custom subagents in `.agents/agents/`, and multi-agent Python `run_workflow` scripts (see [`docs/antigravity/README.md`](docs/antigravity/README.md) and [`docs/examples/README.md`](docs/examples/README.md)).
+- **Domain Verification & Bombadil PBT:** Run `mise run core:dev:bootstrap` for reproducible `bunchloch` setup and `mise run core:verify` (or per-domain `core:index:health`, `data:verify`, `web:verify:bombadil`, `web:verify:pangolin`, `devops:verify:local`, `web:verify:cloudflare-dry-run`, `core:lint:readmes`) — see [`scripts/verify/README.md`](scripts/verify/README.md) and [`tests/README.md`](tests/README.md).
+- **Search & MCP Surface:** Local semantic code search runs via CocoIndex Code (`bun run ccc:search`), source change tracking via `codeolas mcp`, docs knowledge graph via `cognee`, and live web retrieval via `firecrawl`, synced cleanly to `~/.gemini/config/mcp_config.json` with `mise run sync:mcp-config`.
+- **Paseo, ADK Web Studio & OpenSpec v2.3:** Self-hosted **Paseo** (`:6767`, [`agents/antigravity_sdk/`](agents/antigravity_sdk/__init__.py)) drives `agy acp` across isolated Git worktrees (`mise run devops:paseo:up`); **DeepMind ADK Web Studio** (`:8020`, `google-adk >= 2.16`) debugs agent graphs; and **OpenSpec v2.3** ([`openspec/README.md`](openspec/README.md)) tracks `epic-01`..`epic-10` in [`openspec/ACTIVE_ROADMAP.md`](openspec/ACTIVE_ROADMAP.md) (`openspec validate <epic> --strict`).
 
 ---
 
