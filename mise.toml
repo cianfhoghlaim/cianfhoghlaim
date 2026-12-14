@@ -2237,3 +2237,31 @@ run = 'uv run python3 scripts/deep_research/cli.py hydrate-case-studies "${@:-}"
 [tasks."research:run-api"]
 description = "RESEARCH run-api — Trigger a programmatic Gemini Interactions API (deep-research-preview-04-2026) run"
 run = 'uv run python3 scripts/deep_research/cli.py run-api "${@:-}"'
+
+# =============================================================================
+# AI PROVIDER MIGRATION (OPENAI & ANTHROPIC -> STEDDING -> GEMINI -> ERASURE)
+# =============================================================================
+
+[tasks."ai-export:request"]
+description = "AI EXPORT request — Guided HITL Chrome CDP flow to trigger OpenAI & Anthropic consumer .zip data exports"
+run = 'uv run python3 scripts/ai_provider_migration.py request-export "${@:-}"'
+
+[tasks."ai-export:api"]
+description = "AI EXPORT api — Snapshot OpenAI & Anthropic Developer Platform API resources into stedding/ai_provider_exports/"
+run = 'uv run python3 scripts/ai_provider_migration.py export-api "${@:-}"'
+
+[tasks."ai-export:ingest"]
+description = "AI EXPORT ingest — Verify SHA-256 receipts and ingest OpenAI & Anthropic exports into local stedding DuckDB via DLT"
+run = 'uv run python3 scripts/ai_provider_migration.py ingest "${@:-}"'
+
+[tasks."ai-export:prepare-gemini"]
+description = "AI EXPORT prepare-gemini — Validate .zip uploads (< 5 GB) and synthesize zero-egress local Gemma 4 memory summary for gemini.google.com"
+run = 'uv run python3 scripts/ai_provider_migration.py prepare-gemini "${@:-}"'
+
+[tasks."ai-export:assist-gemini"]
+description = "AI EXPORT assist-gemini — Open gemini.google.com via HITL Chrome CDP to upload .zip archives and paste reviewed memory summary"
+run = 'uv run python3 scripts/ai_provider_migration.py assist-gemini-import "${@:-}"'
+
+[tasks."ai-export:erase-dry-run"]
+description = "AI EXPORT erase-dry-run — Run verification gate, generate GDPR Art. 17 DSAR erasure packet, and preview API/UI deletions (no live deletes)"
+run = 'uv run python3 scripts/ai_provider_migration.py erase "${@:-}"'

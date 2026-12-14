@@ -24,6 +24,22 @@ Reference: openspec/changes/leabharlann-cocoindex-v1/
             + openspec/changes/2026-06-29-leabharlann-email-inbox-pipeline/
 """
 
+from ._ai_provider_parsers import (
+    GEMINI_MAX_UPLOAD_BYTES,
+    ExportVerificationReceipt,
+    compute_sha256,
+    parse_anthropic_export,
+    parse_developer_api_dump,
+    parse_openai_export,
+    verify_export_archive,
+)
+from .ai_provider_exports import (
+    DEFAULT_AI_EXPORTS_DUCKDB,
+    DEFAULT_AI_EXPORTS_ROOT,
+    SUPPORTED_PROVIDERS,
+    ai_provider_exports_source,
+    create_ai_provider_exports_pipeline,
+)
 from ._epub_extractor import EBOOKLIB_AVAILABLE, extract_epub_chapters
 from .email_inbox import (
     DEFAULT_MBOX_ROOT,
@@ -168,4 +184,17 @@ __all__ = [
     "extract_epub_chapters",
     "find_preview_for",
     "iter_books_with_previews",
+    # AI Provider Exports (OpenAI & Anthropic)
+    "DEFAULT_AI_EXPORTS_ROOT",
+    "DEFAULT_AI_EXPORTS_DUCKDB",
+    "SUPPORTED_PROVIDERS",
+    "GEMINI_MAX_UPLOAD_BYTES",
+    "ExportVerificationReceipt",
+    "compute_sha256",
+    "verify_export_archive",
+    "parse_openai_export",
+    "parse_anthropic_export",
+    "parse_developer_api_dump",
+    "ai_provider_exports_source",
+    "create_ai_provider_exports_pipeline",
 ]
