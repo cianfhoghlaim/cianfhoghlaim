@@ -1,0 +1,16 @@
+[project]
+name = "cianfhoghlaim-civic-resolver"
+version = "0.4.0"
+description = "Cache-first sync+async civic & official-media-fediverse resolver (Mastodon WebFinger, Bluesky ATProto XRPC, Wikipedia en/ga/cy/gd, UK Companies House + Irish CRO)."
+requires-python = ">=3.13,<3.15"
+dependencies = [
+    "httpx>=0.27,<1.0",
+    "pydantic>=2.10.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cianfhoghlaim"]
