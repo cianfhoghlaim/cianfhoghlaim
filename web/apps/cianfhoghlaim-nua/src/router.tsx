@@ -27,6 +27,7 @@ import * as React from "react";
 
 import { CianchosaintHubPage } from "../routes/(researcher)/cianchosaint";
 import { CiandlitheHubPage } from "../routes/(researcher)/ciandlithe";
+import { MediaTaggingStudioPage } from "../routes/media";
 import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
@@ -701,6 +702,7 @@ const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "
 const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorStudioPage });
 const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminControlPanelPage });
+const mediaRoute = createRoute({ getParentRoute: () => rootRoute, path: "/media", component: MediaTaggingStudioPage });
 
 const routeTree = rootRoute.addChildren([
   studentRoute,
@@ -714,6 +716,7 @@ const routeTree = rootRoute.addChildren([
   authorRoute,
   mmoRoute,
   adminRoute,
+  mediaRoute,
 ]);
 
 export function createAppRouter() {

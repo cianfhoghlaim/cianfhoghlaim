@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3087",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check --formatter-enabled=false --diagnostic-level=error ."
+    "lint": "biome check --formatter-enabled=false --diagnostic-level=error .",
+    "test:bombadil": "bombadil browser test --headless --exit-on-violation --time-limit 30s http://127.0.0.1:3087 tests/bombadil/suite.ts",
+    "test:bombadil:soak": "bombadil browser test --headless --exit-on-violation --time-limit 5m http://127.0.0.1:3087 tests/bombadil/suite.ts"
   },
   "dependencies": {
     "@ag-ui/client": "^1.0.5",
@@ -38,6 +40,7 @@
     "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "^0.8.1",
     "@tanstack/router-plugin": "~1.168.48",
     "@tanstack/virtual-file-routes": "^1.162.0",
     "@types/node": "^22.10.2",
@@ -45,6 +48,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.2.0",
     "typescript": "^5.8.3",
-    "vite": "^7.0.0"
+    "vite": "^7.0.0",
+    "wrangler": "^4.173.1"
   }
 }

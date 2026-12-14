@@ -41,6 +41,7 @@ VALID_AGENT_TOOLS = {
     "schedule",
     "search_marketplace",
     "list_plugin_accounts",
+    "call_mcp_tool",
 }
 
 VALID_HOOK_EVENTS = {
