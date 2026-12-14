@@ -45,6 +45,25 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       exit_code=1
     fi
   done < <(git rev-list "$range" 2>/dev/null)
+
+  # Fast CocoIndex 1.4 R6 API scan + Códeolas catalog gate when relevant files changed.
+  changed_files=$(git diff --name-only "$range" 2>/dev/null || true)
+  if printf '%s\n' "$changed_files" | grep -qE '^(cocoindex_flows/|sruth/[^/]+/cocoindex_flows/|sruth/tuatha/tuatha/cocoindex/|packages/codeolas/)'; then
+    if [[ -x ".venv/bin/python" ]]; then
+      if ! .venv/bin/python -W ignore scripts/lint/cocoindex_api_scan.py >/dev/null 2>&1; then
+        echo "❌ pre-push: CocoIndex 1.4 API scan failed (run: mise run core:cocoindex:scan)" >&2
+        exit_code=1
+      fi
+    fi
+  fi
+  if printf '%s\n' "$changed_files" | grep -qE '^packages/codeolas/catalog/'; then
+    if [[ -x ".venv/bin/codeolas" ]]; then
+      if ! .venv/bin/codeolas validate >/dev/null 2>&1; then
+        echo "❌ pre-push: Códeolas catalog validation failed (run: mise run codeolas:validate)" >&2
+        exit_code=1
+      fi
+    fi
+  fi
 done
 
 exit "$exit_code"

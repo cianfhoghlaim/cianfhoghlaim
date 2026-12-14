@@ -286,8 +286,38 @@ def compute_drift(pinned: str, latest: str) -> str:
     return f"behind-{delta}-minor"
 
 
-def audit_all(strict: bool = False, json_output: bool = False) -> list[DriftResult]:
-    """Run the full audit."""
+def _load_codeolas_versions(db_path: str | None = None) -> dict[str, str]:
+    """Read cached GitHub release tags from Códeolas DuckDB (locator -> version)."""
+    from pathlib import Path
+
+    path = Path(db_path) if db_path else Path("stedding/codeolas/tracker.duckdb")
+    if not path.is_file():
+        return {}
+    try:
+        import duckdb  # type: ignore[import-not-found]
+
+        con = duckdb.connect(str(path), read_only=True)
+        try:
+            rows = con.execute(
+                "SELECT lower(locator), current_version FROM codeolas.sources "
+                "WHERE kind = 'github_repo' AND current_version IS NOT NULL"
+            ).fetchall()
+            return {loc: str(ver).lstrip("v") for loc, ver in rows}
+        finally:
+            con.close()
+    except Exception:
+        return {}
+
+
+def audit_all(
+    strict: bool = False,
+    json_output: bool = False,
+    *,
+    from_codeolas: bool = False,
+    codeolas_db: str | None = None,
+) -> list[DriftResult]:
+    """Run the full audit (optionally using cached Códeolas DuckDB release tags)."""
+    codeolas_versions = _load_codeolas_versions(codeolas_db) if from_codeolas else {}
     results: list[DriftResult] = []
     for pkg in PACKAGE_TABLE:
         # Skip local-only images (we don't drift-track them)
@@ -301,7 +331,8 @@ def audit_all(strict: bool = False, json_output: bool = False) -> list[DriftResu
         elif pkg["kind"] == "docker":
             latest = fetch_docker_latest(pkg["image"])
         elif pkg["kind"] == "github":
-            latest = fetch_github_latest(pkg["owner"])
+            owner_key = str(pkg["owner"]).lower()
+            latest = codeolas_versions.get(owner_key) or fetch_github_latest(pkg["owner"])
 
         # Compute drift for each pinned value (take the worse one)
         drift_ciancho = compute_drift(pkg["pinned_ciancho"], latest)
@@ -358,9 +389,20 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="CIANCHOSAINT/CIANFHOGHLAIM package version audit")
     parser.add_argument("--json", action="store_true", help="Emit JSON output for CI")
     parser.add_argument("--strict", action="store_true", help="Exit 1 if any drift > 1 minor behind")
+    parser.add_argument(
+        "--from-codeolas",
+        action="store_true",
+        help="Read GitHub release tags from stedding/codeolas/tracker.duckdb before hitting GitHub API",
+    )
+    parser.add_argument("--codeolas-db", help="Override path to Códeolas tracker.duckdb")
     args = parser.parse_args(argv)
 
-    results = audit_all(strict=args.strict, json_output=args.json)
+    results = audit_all(
+        strict=args.strict,
+        json_output=args.json,
+        from_codeolas=args.from_codeolas,
+        codeolas_db=args.codeolas_db,
+    )
 
     if args.json:
         output = {

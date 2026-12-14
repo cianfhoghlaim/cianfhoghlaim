@@ -1,0 +1,16 @@
+# Códeolas catalog — Bonneagar IaC & self-hosted infrastructure stacks.
+#
+# Tracks upstream releases of the Docker services deployed across arm1-oci and
+# bunchloch (`bonneagar/stacks/*/compose.yaml`). Feeds `audit_package_versions.py
+# --from-codeolas` for zero-API-call drift detection against pinned image tags.
+
+- {id: github.pocket-id.pocket-id, kind: github_repo, domain: software_stack, title: Pocket ID, locator: pocket-id/pocket-id, tags: [infra, docker, bonneagar, auth]}
+- {id: github.moghtech.komodo, kind: github_repo, domain: software_stack, title: Komodo, locator: moghtech/komodo, tags: [infra, docker, bonneagar, gitops]}
+- {id: github.fosrl.newt, kind: github_repo, domain: software_stack, title: Newt (Pangolin Site), locator: fosrl/newt, tags: [infra, docker, bonneagar, tunnel]}
+- {id: github.deuxfleurs.garage, kind: github_repo, domain: software_stack, title: Garage S3, locator: deuxfleurs-org/garage, tags: [infra, docker, bonneagar, storage]}
+- {id: github.dgtlmoon.changedetection, kind: github_repo, domain: software_stack, title: ChangeDetection.io, locator: dgtlmoon/changedetection.io, tags: [infra, docker, bonneagar, monitoring]}
+- {id: github.n8n-io.n8n, kind: github_repo, domain: software_stack, title: n8n, locator: n8n-io/n8n, tags: [infra, docker, bonneagar, automation]}
+- {id: github.traefik.traefik, kind: github_repo, domain: software_stack, title: Traefik, locator: traefik/traefik, tags: [infra, docker, bonneagar, proxy]}
+- {id: github.docusealco.docuseal, kind: github_repo, domain: software_stack, title: DocuSeal, locator: docusealco/docuseal, tags: [infra, docker, bonneagar, pdf]}
+- {id: github.stirling-tools.stirling-pdf, kind: github_repo, domain: software_stack, title: Stirling-PDF, locator: Stirling-Tools/Stirling-PDF, tags: [infra, docker, bonneagar, pdf]}
+- {id: github.9001.copyparty, kind: github_repo, domain: software_stack, title: Copyparty, locator: 9001/copyparty, tags: [infra, docker, bonneagar, webdav]}

@@ -145,3 +145,13 @@ monitoring:
   media_intel_coverage: false     # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
                                     # The L6 asset_check that fails the run if any
                                     # of the 5 source classes has 0 rows.
+codeolas:
+  enabled: true
+  upstream_code_clones:
+    - github.cocoindex-io.cocoindex
+    - github.dlt-hub.dlt
+    - github.dagster-io.dagster
+    - github.boundaryml.baml
+  motherduck_mirror: false        # Opt-in: Dagster mirrors non-private rows to md:cianfhoghlaim.codeolas
+  live_debounce_ms: 250           # CocoIndex 1.4 per-file debounce default
+  cognee_heritage_sync: false     # Opt-in: ingest lineage + tuatha_history mirror into Cognee

@@ -1,0 +1,44 @@
+# Komodo v2 cron procedure: codeolas-sync (bunchloch)
+# Daily 03:30 UTC. Runs Códeolas incremental sync + CocoIndex 1.4 targeted
+# indexing + upstream repo code indexing + ccc 0.2.44 reindex + R6 API scan.
+# Secrets (GITHUB_TOKEN, optional MOTHERDUCK_TOKEN) are injected via Infisical + Locket.
+
+[[stage.action]]
+type = "RunShellCommand"
+name = "codeolas-sync-and-index"
+server_id = "bunchloch"
+command = "mise run codeolas:sync"
+timeout_s = 600
+description = "Snapshot all Códeolas sources, diff, mirror, and run CocoIndex 1.4 component_selector update"
+
+[[stage.action]]
+type = "RunShellCommand"
+name = "codeolas-upstream-code-index"
+server_id = "bunchloch"
+command = "uv run codeolas index --upstream-code --clone-missing"
+timeout_s = 900
+description = "Refresh shallow clones (cocoindex, dlt, dagster, baml) and incrementally index changed code"
+
+[[stage.action]]
+type = "RunShellCommand"
+name = "codeolas-version-drift"
+server_id = "bunchloch"
+command = "uv run python sruth/cianchosaint/scripts/audit/audit_package_versions.py --from-codeolas --json > stedding/codeolas/reports/drift-latest.json"
+timeout_s = 120
+description = "Compute package/Docker version drift using cached Códeolas GitHub release snapshots"
+
+[[stage.action]]
+type = "RunShellCommand"
+name = "ccc-reindex"
+server_id = "bunchloch"
+command = "ccc index"
+timeout_s = 600
+description = "Keep ccc 0.2.44 semantic code search index up to date"
+
+[[stage.action]]
+type = "RunShellCommand"
+name = "cocoindex-r6-api-scan"
+server_id = "bunchloch"
+command = "mise run core:cocoindex:scan"
+timeout_s = 120
+description = "Verify zero CocoIndex 1.4 API regressions across the monorepo"
