@@ -1,13 +1,17 @@
-# Pangolin private-resource blueprint (generated from pangolin.yaml label form)
-# See: https://docs.pangolin.net/manage/blueprints
+# Pangolin Private HTTPS resource blueprint for Stirling-PDF (AcroForm, OCR, Flatten, Split/Merge)
 private-resources:
   stirling-pdf:
-    name: "Stirling PDF"
+    name: "Stirling-PDF"
     mode: "http"
-    destination-port: 8080
-    full-domain: "stirling-pdf.cianfhoghlaim.ie"
-    protocol: "http"
-    roles:
-      - "Member"
+    scheme: "http"
+    ssl: true
     destination: "stirling-pdf"
-
+    destination-port: 8080
+    full-domain: "stirling.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

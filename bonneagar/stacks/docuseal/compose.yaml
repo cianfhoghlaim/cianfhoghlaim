@@ -1,0 +1,38 @@
+# =============================================================================
+# DocuSeal — Self-Hosted One-Button Fillable PDF Forms & Apple Pencil Signing
+# =============================================================================
+# Powers zero-egress court/legal forms (sruth/ciandlithe) and education rubrics
+# over Pangolin Private HTTPS (https://forms.cianfhoghlaim.ie).
+# Locked strictly to Admin / Vault role in Pangolin.
+# =============================================================================
+
+name: docuseal
+
+services:
+  docuseal:
+    image: ${DOCUSEAL_IMAGE:-docuseal/docuseal:2.1.6}
+    container_name: docuseal
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${DOCUSEAL_PORT:-3030}:3000"
+    environment:
+      - TZ=${TZ:-Europe/Dublin}
+      - FORCE_SSL=false
+      - HOST=forms.cianfhoghlaim.ie
+    volumes:
+      - ${DOCUSEAL_DATA_PATH:-${STEDDING_DIR:-../../../stedding}/dlithe_vault/docuseal}:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/up >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - cianfhoghlaim
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

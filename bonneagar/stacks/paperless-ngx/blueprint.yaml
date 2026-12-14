@@ -1,13 +1,18 @@
-# Pangolin private-resource blueprint (generated from pangolin.yaml label form)
-# See: https://docs.pangolin.net/manage/blueprints
+# Pangolin Private HTTPS resource blueprint for Paperless-ngx (Education & Document Archive)
+# Pocket ID v3 groups (teachers / students / admins) grant team access via Pangolin roles.
 private-resources:
-  paperless:
+  paperless-ngx:
     name: "Paperless-ngx"
     mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "paperless"
     destination-port: 8000
     full-domain: "paperless.cianfhoghlaim.ie"
-    protocol: "http"
-    roles:
-      - "Member"
-    destination: "paperless"
-
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

@@ -171,6 +171,12 @@ def _build_registry() -> dict[str, AgentWiring]:
             "comic_scholarship_agent",
             "Comic scholarship, VLM attribution, Issuarr/Codex CBL bridge & Tuatha design study.",
         ),
+        (
+            "infra_orchestrator_agent",
+            "agents.adk.infra_orchestrator_agent",
+            "infra_orchestrator_agent",
+            "Centralised bonneagar infra/source catalog & cross-domain iPad/Apple Pencil document workflows.",
+        ),
     ]
 
     for name, module_path, attr, description in baseline_agents:

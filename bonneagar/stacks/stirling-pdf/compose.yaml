@@ -1,15 +1,39 @@
+name: stirling-pdf
+
 services:
   stirling-pdf:
-    image: stirlingtools/stirling-pdf:latest
+    image: ${STIRLING_PDF_IMAGE:-stirlingtools/stirling-pdf:1.2.1}
     container_name: stirling-pdf
-    ports:
-      - '8080:8080'
-    volumes:
-      - ./stirling-data/tessdata:/usr/share/tessdata  # OCR language files
-      - ./stirling-data/configs:/configs               # Settings & database
-      - ./stirling-data/logs:/logs                     # Application logs
-      - ./stirling-data/pipeline:/pipeline             # Automation configs
-    environment:
-      - SECURITY_ENABLELOGIN=false    # Set true to enable user authentication
-      - LANGS=en_GB                   # Interface language
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${STIRLING_PDF_PORT:-8085}:8080"
+    volumes:
+      - stirling_tessdata:/usr/share/tessdata
+      - stirling_configs:/configs
+      - stirling_logs:/logs
+      - stirling_pipeline:/pipeline
+    environment:
+      - SECURITY_ENABLELOGIN=false
+      - LANGS=en_GB
+      - SYSTEM_DEFAULTLOCALE=en-GB
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v1/info/status >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - cianfhoghlaim
+
+volumes:
+  stirling_tessdata:
+  stirling_configs:
+  stirling_logs:
+  stirling_pipeline:
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

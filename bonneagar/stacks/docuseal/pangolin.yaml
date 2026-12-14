@@ -1,0 +1,9 @@
+pangolin:
+  private-resources:
+    docuseal:
+      name: DocuSeal Forms
+      mode: http
+      full-domain: forms.cianfhoghlaim.ie
+      destination-port: 3000
+      protocol: http
+      roles[0]: Admin

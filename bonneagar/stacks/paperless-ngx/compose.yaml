@@ -1,10 +1,10 @@
 name: paperless-ngx
 services:
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    image: ${PAPERLESS_IMAGE:-ghcr.io/paperless-ngx/paperless-ngx:2.18.4}
     container_name: paperless
     restart: unless-stopped
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:${PAPERLESS_PORT:-8000}:8000"]
     environment:
       - PAPERLESS_REDIS=redis://redis:6379
       - PAPERLESS_DBHOST=paperless-pg
@@ -18,11 +18,13 @@ services:
       - PAPERLESS_URL=https://paperless.cianfhoghlaim.ie
       - PAPERLESS_CONSUMER_POLLING=60
       - PAPERLESS_OCR_LANGUAGE=eng+gle
+      - PAPERLESS_APPS=${PAPERLESS_APPS:-allauth.socialaccount.providers.openid_connect}
+      - PAPERLESS_SOCIALACCOUNT_PROVIDERS=${PAPERLESS_SOCIALACCOUNT_PROVIDERS:-}
     volumes:
       - paperless_data:/usr/src/paperless/data
-      - paperless_media:/usr/src/paperless/media
-      - paperless_export:/usr/src/paperless/export
-      - paperless_consume:/usr/src/paperless/consume
+      - ${PAPERLESS_MEDIA_PATH:-${STEDDING_DIR:-../../../stedding}/paperless/media}:/usr/src/paperless/media
+      - ${PAPERLESS_EXPORT_PATH:-${STEDDING_DIR:-../../../stedding}/paperless/export}:/usr/src/paperless/export
+      - ${PAPERLESS_CONSUME_PATH:-${STEDDING_DIR:-../../../stedding}/paperless/consume}:/usr/src/paperless/consume
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/ || exit 1"]
       interval: 30s
@@ -66,4 +68,6 @@ volumes:
   paperless_consume: {driver: local}
   paperless_pg_data: {driver: local}
 networks:
-  cianfhoghlaim: {driver: bridge}
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

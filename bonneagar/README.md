@@ -191,6 +191,23 @@ The comic stack demonstrates the full `bonneagar/` loop — local acquisition, s
 
 ---
 
+## 7. Unified Lakehouse Infra Catalog, Google ADK & Cross-Domain iPad Document Pipelines
+
+The comic stack pattern above is generalised across **Education** (`cianfhoghlaim/` root — LC, JC, A-Level, GCSE) and **Courts / Policing / Defence** (`sruth/ciandlithe/`, `sruth/cianchosaint/`) using one shared **Lakehouse Catalog + Google ADK + Self-Hosted iPad Document Layer**:
+
+| Layer | Canonical Module / Stack | Purpose & Privacy Tier |
+|:--|:--|:--|
+| **Lakehouse Infra Catalog** | [`../dlt_sources/infrastructure/infra_catalog.py`](../dlt_sources/infrastructure/infra_catalog.py) | DLT source → DuckLake `infra.{infra_stacks,infra_sources,infra_document_workflows}` tracking deployed / planned / documented / archived stacks & `packages/codeolas` sources |
+| **Google ADK Orchestrator** | [`../agents/adk/infra_orchestrator_agent.py`](../agents/adk/infra_orchestrator_agent.py) + [`infra_and_document_tools.py`](../agents/adk/tools/infra_and_document_tools.py) | Registered in `AGENT_REGISTRY` (ADK Web Studio `:8020`); exposes 5 typed tools + `enforce_zero_egress_llm_route()` |
+| **iPad Apple Pencil WebDAV** | [`stacks/webdav-ipad/`](stacks/webdav-ipad/) (`copyparty/ac:1.19.16`, `:3923` → `https://files.cianfhoghlaim.ie`) | Two-way sync for native iPadOS **Files.app** & **GoodNotes** (`stedding/education` & `stedding/artifacts`; Pocket ID v3 team groups) |
+| **Bilingual Document Archive** | [`stacks/paperless-ngx/`](stacks/paperless-ngx/) (`2.18.4`, `:8000` → `https://paperless.cianfhoghlaim.ie`) | `eng+gle` OCR archive with Pocket ID v3 OIDC team SSO |
+| **PDF Manipulation** | [`stacks/stirling-pdf/`](stacks/stirling-pdf/) (`1.2.1`, `:8085` → `https://stirling.cianfhoghlaim.ie`) | Split, merge, AcroForm inspect, OCR & flatten Apple Pencil layers |
+| **One-Button Fillable Forms** | [`stacks/docuseal/`](stacks/docuseal/) (`2.1.6`, `:3030` → `https://forms.cianfhoghlaim.ie`) | One-button PDF forms & Apple Pencil signing; **Admin-only Pangolin access**, zero-egress storage in `stedding/dlithe_vault/docuseal` |
+| **Education iPad Bridge** | [`../meaisinfhoghlaim/document_factory/ipad_exam_bridge.py`](../meaisinfhoghlaim/document_factory/ipad_exam_bridge.py) + [`annotated_artefacts_sensor.py`](../orchestration/defs/1_ingestion/annotated_artefacts_sensor.py) | Stages blank LC/JC/A-Level/GCSE PDFs to WebDAV/Paperless & polls `stedding/artifacts/education/annotated/` via Dagster |
+| **Courts Form Pilot** | [`../sruth/ciandlithe/dlt_sources/court_forms_source.py`](../sruth/ciandlithe/dlt_sources/court_forms_source.py) | Official Irish Courts Service Domestic Violence Act 2018 forms → DocuSeal one-button URL → **Zero-Egress** `stedding/dlithe_vault/submitted/` (Tier-3 Local Gemma 4 `:8888` only) |
+
+---
+
 ## Sub-packages & Key Directories
 
 - **[`iac/`](iac/)** — TypeScript IaC CLI (`iac/commands/`), 3 typed clients (`KomodoClient`, `PangolinClient`, `InfisicalClient`), 4 source discoverers, and Pulumi modules. See [`iac/README.md`](iac/README.md).

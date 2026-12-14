@@ -1,0 +1,48 @@
+# =============================================================================
+# WebDAV iPad Sync (Copyparty) — Two-Way Apple Pencil Markup & GoodNotes Sync
+# =============================================================================
+# Exposes stedding/education and stedding/artifacts over WebDAV + Web UI
+# (`https://files.cianfhoghlaim.ie`) behind Pangolin Private HTTPS + Pocket ID.
+# Native iPadOS Files.app & GoodNotes connect directly with zero USB cables.
+# =============================================================================
+
+name: webdav-ipad
+
+services:
+  webdav-ipad:
+    image: ${WEBDAV_IPAD_IMAGE:-copyparty/ac:1.19.16}
+    container_name: webdav-ipad
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${WEBDAV_IPAD_PORT:-3923}:3923"
+    command:
+      - "-p"
+      - "3923"
+      - "--dav-auth"
+      - "-v"
+      - "/w/education:education:rw"
+      - "-v"
+      - "/w/artifacts:artifacts:rw"
+      - "-e2dsa"
+    volumes:
+      - ${EDUCATION_DIR:-${STEDDING_DIR:-../../../stedding}/education}:/w/education
+      - ${ARTIFACTS_DIR:-${STEDDING_DIR:-../../../stedding}/artifacts}:/w/artifacts
+      - webdav_cfg:/cfg
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3923/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - cianfhoghlaim
+
+volumes:
+  webdav_cfg:
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

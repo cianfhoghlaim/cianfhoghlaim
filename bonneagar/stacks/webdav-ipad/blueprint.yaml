@@ -1,0 +1,18 @@
+# Pangolin Private HTTPS resource blueprint for iPad WebDAV Files (Copyparty)
+# Education & annotated artefacts two-way sync for iPadOS Files.app & GoodNotes.
+private-resources:
+  webdav-ipad:
+    name: "iPad WebDAV Files"
+    mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "webdav-ipad"
+    destination-port: 3923
+    full-domain: "files.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

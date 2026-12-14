@@ -1,0 +1,18 @@
+# Pangolin Private HTTPS resource blueprint for DocuSeal (Zero-Egress Vault Forms)
+# Strictly locked to Admin user only — never exposed to general team roles.
+private-resources:
+  docuseal:
+    name: "DocuSeal Forms"
+    mode: "http"
+    scheme: "http"
+    ssl: true
+    destination: "docuseal"
+    destination-port: 3000
+    full-domain: "forms.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

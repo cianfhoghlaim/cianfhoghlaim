@@ -1,0 +1,9 @@
+pangolin:
+  private-resources:
+    webdav-ipad:
+      name: iPad WebDAV Files
+      mode: http
+      full-domain: files.cianfhoghlaim.ie
+      destination-port: 3923
+      protocol: http
+      roles[0]: Member
