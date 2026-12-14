@@ -12,6 +12,7 @@ source:
   shippable_default: false
   legal_notes: "Celtic-history STUB. GATED for the downstream theming change. The Déisí / Uí Liatháin → Dyfed migration is the historical seed (per the design history); the user's own clippings at `cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/` is the canonical source for the future theming change."
   acquisition_path: []
+  codeolas_ref: "wikipedia.en.dyfed"  # tracked in packages/codeolas/catalog/ (codeolas sync)
   input_sources:
     - "https://en.wikipedia.org/wiki/Dyfed"  # GATED
 status: stub

@@ -1,0 +1,118 @@
+"""Pydantic models for the Códeolas catalog and its snapshots."""
+
+from __future__ import annotations
+
+import hashlib
+from datetime import datetime
+from enum import StrEnum
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+Domain = Literal["software_stack", "tuatha_history", "tuatha_media", "lineage", "education"]
+
+NETWORK_KINDS: frozenset[str] = frozenset({"github_repo", "docs_site", "wikipedia_page"})
+LOCAL_KINDS: frozenset[str] = frozenset({"local_path", "media_dir"})
+
+
+class SourceKind(StrEnum):
+    GITHUB_REPO = "github_repo"
+    DOCS_SITE = "docs_site"
+    WIKIPEDIA_PAGE = "wikipedia_page"
+    LOCAL_PATH = "local_path"
+    MEDIA_DIR = "media_dir"
+
+
+class Source(BaseModel):
+    """One catalog entry."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]*$")
+    kind: SourceKind
+    domain: Domain
+    title: str
+    locator: str
+    """URL (docs), ``owner/repo`` (github), ``lang:Title`` (wikipedia) or path (local/media)."""
+    tags: list[str] = Field(default_factory=list)
+    track: list[str] = Field(default_factory=list)
+    """github: subset of releases/commits/tags. Ignored for other kinds."""
+    licence: str | None = None
+    private: bool = False
+    """Local-only: content never leaves the machine (stedding rule)."""
+    clipping: Path | None = None
+    """Repo-relative path of a saved clipping of this (wikipedia) page."""
+    notes: str | None = None
+
+    @field_validator("track")
+    @classmethod
+    def _track_values(cls, v: list[str]) -> list[str]:
+        bad = set(v) - {"releases", "commits", "tags"}
+        if bad:
+            raise ValueError(f"unknown track values: {sorted(bad)}")
+        return v
+
+    @model_validator(mode="after")
+    def _kind_rules(self) -> Source:
+        if self.kind == SourceKind.GITHUB_REPO and self.locator.count("/") != 1:
+            raise ValueError(f"{self.id}: github locator must be 'owner/repo'")
+        if self.kind == SourceKind.WIKIPEDIA_PAGE and ":" not in self.locator:
+            raise ValueError(f"{self.id}: wikipedia locator must be 'lang:Title'")
+        if self.kind == SourceKind.DOCS_SITE and not self.locator.startswith("https://"):
+            raise ValueError(f"{self.id}: docs locator must be an https URL")
+        if self.private and self.kind.value in NETWORK_KINDS:
+            raise ValueError(f"{self.id}: private=true is only valid for local_path/media_dir")
+        if self.clipping is not None and self.kind != SourceKind.WIKIPEDIA_PAGE:
+            raise ValueError(f"{self.id}: clipping is only valid for wikipedia_page")
+        return self
+
+    @property
+    def is_network(self) -> bool:
+        return self.kind.value in NETWORK_KINDS
+
+    @property
+    def wiki_lang_title(self) -> tuple[str, str]:
+        lang, _, title = self.locator.partition(":")
+        return lang, title
+
+
+class Snapshot(BaseModel):
+    """The observed state of one source at one point in time."""
+
+    source_id: str
+    taken_at: datetime
+    fingerprint: str
+    """Stable identity of the observed state (revision id, release|sha, content hash)."""
+    version_label: str | None = None
+    url: str | None = None
+    summary: dict[str, Any] = Field(default_factory=dict)
+    content: str | None = None
+    """Text used for diffs (wikipedia extract, docs text, file manifest)."""
+
+    @property
+    def snapshot_id(self) -> str:
+        return hashlib.sha256(f"{self.source_id}\x00{self.fingerprint}".encode()).hexdigest()[:32]
+
+
+class ChangeKind(StrEnum):
+    NEW = "new"
+    UPDATED = "updated"
+    ERROR = "error"
+
+
+class Change(BaseModel):
+    source_id: str
+    domain: str
+    detected_at: datetime
+    kind: ChangeKind
+    previous_fingerprint: str | None = None
+    new_fingerprint: str | None = None
+    headline: str
+    diff: str | None = None
+    details: dict[str, Any] = Field(default_factory=dict)
+
+    @property
+    def change_id(self) -> str:
+        raw = f"{self.source_id}\x00{self.kind}\x00{self.new_fingerprint}\x00{self.detected_at.isoformat()}"
+        return hashlib.sha256(raw.encode()).hexdigest()[:32]

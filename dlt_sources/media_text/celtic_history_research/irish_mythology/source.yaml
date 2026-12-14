@@ -12,6 +12,7 @@ source:
   shippable_default: false
   legal_notes: "Celtic-history STUB for the downstream theming change. GATED. The user's own clippings at `cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/` is the canonical source for the future theming change."
   acquisition_path: []         # GATED
+  codeolas_ref: "wikipedia.en.irish-mythology"  # tracked in packages/codeolas/catalog/ (codeolas sync)
   input_sources:
     - "https://en.wikipedia.org/wiki/Irish_mythology"  # GATED
 status: stub

@@ -12,6 +12,7 @@ source:
   shippable_default: false
   legal_notes: "Celtic-history STUB. GATED for the downstream theming change."
   acquisition_path: []
+  codeolas_ref: "wikipedia.en.isle-of-skye"  # tracked in packages/codeolas/catalog/ (codeolas sync)
   input_sources:
     - "https://en.wikipedia.org/wiki/Isle_of_Skye"  # GATED
 status: stub

@@ -1,0 +1,23 @@
+# Códeolas catalog — Celtic history research surface for Tuatha.
+#
+# Mirrors (and supersedes as the tracking surface) the stub manifests in
+# dlt_sources/media_text/celtic_history_research/*/source.yaml — each stub
+# carries `codeolas_ref:` pointing at an id here or in lineage.yaml.
+# Wikipedia text is CC-BY-SA-4.0.
+
+- {id: wikipedia.en.dyfed, kind: wikipedia_page, domain: tuatha_history, title: Dyfed, locator: "en:Dyfed", licence: CC-BY-SA-4.0, tags: [wales, dyfed]}
+- {id: wikipedia.en.aran-islands, kind: wikipedia_page, domain: tuatha_history, title: Aran Islands, locator: "en:Aran Islands", licence: CC-BY-SA-4.0, tags: [gaeltacht, galway]}
+- {id: wikipedia.en.brehon-law, kind: wikipedia_page, domain: tuatha_history, title: Brehon law, locator: "en:Brehon law", licence: CC-BY-SA-4.0, tags: [law]}
+- {id: wikipedia.en.celtic-law, kind: wikipedia_page, domain: tuatha_history, title: Celtic law, locator: "en:Celtic law", licence: CC-BY-SA-4.0, tags: [law]}
+- {id: wikipedia.en.celtic-mythology, kind: wikipedia_page, domain: tuatha_history, title: Celtic mythology, locator: "en:Celtic mythology", licence: CC-BY-SA-4.0, tags: [mythology]}
+- {id: wikipedia.en.irish-mythology, kind: wikipedia_page, domain: tuatha_history, title: Irish mythology, locator: "en:Irish mythology", licence: CC-BY-SA-4.0, tags: [mythology]}
+- {id: wikipedia.en.isle-of-man, kind: wikipedia_page, domain: tuatha_history, title: Isle of Man, locator: "en:Isle of Man", licence: CC-BY-SA-4.0, tags: [crown-dependency, manx]}
+- {id: wikipedia.en.isle-of-skye, kind: wikipedia_page, domain: tuatha_history, title: Isle of Skye, locator: "en:Isle of Skye", licence: CC-BY-SA-4.0, tags: [scotland, gaidhlig]}
+- {id: wikipedia.en.welsh-mythology, kind: wikipedia_page, domain: tuatha_history, title: Welsh mythology, locator: "en:Welsh mythology", licence: CC-BY-SA-4.0, tags: [mythology, wales]}
+- {id: wikipedia.en.mabinogion, kind: wikipedia_page, domain: tuatha_history, title: Mabinogion, locator: "en:Mabinogion", licence: CC-BY-SA-4.0, tags: [mythology, wales, dyfed]}
+- {id: wikipedia.en.ogham, kind: wikipedia_page, domain: tuatha_history, title: Ogham, locator: "en:Ogham", licence: CC-BY-SA-4.0, tags: [script, dyfed, deisi]}
+- {id: wikipedia.en.dal-riata, kind: wikipedia_page, domain: tuatha_history, title: Dál Riata, locator: "en:Dál Riata", licence: CC-BY-SA-4.0, tags: [scotland, ireland]}
+- {id: wikipedia.en.goidelic-languages, kind: wikipedia_page, domain: tuatha_history, title: Goidelic languages, locator: "en:Goidelic languages", licence: CC-BY-SA-4.0, tags: [language]}
+- {id: wikipedia.en.brittonic-languages, kind: wikipedia_page, domain: tuatha_history, title: Brittonic languages, locator: "en:Brittonic languages", licence: CC-BY-SA-4.0, tags: [language]}
+- {id: wikipedia.ga.tuatha-de-danann, kind: wikipedia_page, domain: tuatha_history, title: Tuatha Dé Danann (Gaeilge), locator: "ga:Tuatha Dé Danann", licence: CC-BY-SA-4.0, tags: [mythology, ga]}
+- {id: wikipedia.cy.mabinogi, kind: wikipedia_page, domain: tuatha_history, title: Mabinogi (Cymraeg), locator: "cy:Pedair Cainc y Mabinogi", licence: CC-BY-SA-4.0, tags: [mythology, cy]}

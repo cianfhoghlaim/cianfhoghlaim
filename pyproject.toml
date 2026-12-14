@@ -13,6 +13,7 @@ dependencies = [
     "baml-py>=0.226.3",
     "beautifulsoup4>=4.12",
     "cianfhoghlaim-agui-bridge",
+    "cianfhoghlaim-codeolas",
     "cianfhoghlaim-dlt-common",
     "cianfhoghlaim-fleet",
     "cianfhoghlaim-model-registry",
@@ -175,6 +176,7 @@ conflicts = [
 
 [tool.uv.sources]
 cianfhoghlaim-agui-bridge = { workspace = true }
+cianfhoghlaim-codeolas = { workspace = true }
 cianfhoghlaim-dlt-common = { workspace = true }
 cianfhoghlaim-fleet = { workspace = true }
 cianfhoghlaim-model-registry = { workspace = true }

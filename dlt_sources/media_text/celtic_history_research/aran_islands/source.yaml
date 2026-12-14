@@ -12,6 +12,7 @@ source:
   shippable_default: false
   legal_notes: "Celtic-history STUB. GATED for the downstream theming change. The Tailte Éireann Gaeltacht boundary data + the CSO Census 2022 Profile 8 data + the Gaeloideachas school lists (per `agents/tuatha/gaeilge.md`) are the canonical sources for the future theming change."
   acquisition_path: []
+  codeolas_ref: "wikipedia.en.aran-islands"  # tracked in packages/codeolas/catalog/ (codeolas sync)
   input_sources:
     - "https://en.wikipedia.org/wiki/Aran_Islands"  # GATED
 status: stub

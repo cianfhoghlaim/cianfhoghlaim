@@ -1,0 +1,36 @@
+# Códeolas catalog — Tuatha media (screenshots, captures, comic photos).
+#
+# private: true → local-only. Manifests (filename, hash, size, dimensions,
+# EXIF date) stay in the local DuckDB; nothing is uploaded and nothing is
+# committed (media-intel description-only / shippable=false rule).
+
+- id: media.comic-captures
+  kind: media_dir
+  domain: tuatha_media
+  title: Comic captures
+  locator: stedding/comic_captures
+  private: true
+  tags: [media-intel, comics]
+
+- id: media.comics
+  kind: media_dir
+  domain: tuatha_media
+  title: Comics (photos)
+  locator: stedding/comics
+  private: true
+  tags: [media-intel, comics]
+
+- id: media.screenshots
+  kind: media_dir
+  domain: tuatha_media
+  title: Project screenshots
+  locator: stedding/08-screenshots
+  private: true
+  tags: [screenshots]
+
+- id: local.tuatha-sources
+  kind: local_path
+  domain: tuatha_media
+  title: Tuatha source manifests
+  locator: sruth/tuatha/sources
+  tags: [media-intel, source-yaml]

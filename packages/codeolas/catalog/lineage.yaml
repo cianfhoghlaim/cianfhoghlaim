@@ -1,0 +1,111 @@
+# Códeolas catalog — lineage (Mac an Déisigh Uí Liatháin / Deacy-Lyons).
+#
+# Each Wikipedia page with a saved clipping is checked for edits made since it
+# was clipped. Clippings live in the tracked credential corpus:
+#   cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/
+# Wikipedia text is CC-BY-SA-4.0 (Contributors to Wikimedia projects).
+
+- id: wikipedia.en.deisi
+  kind: wikipedia_page
+  domain: lineage
+  title: Déisi
+  locator: "en:Déisi"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/deisi-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [deacy, ui-dheisigh, deisi-muman, dyfed]
+
+- id: wikipedia.en.ui-liathain
+  kind: wikipedia_page
+  domain: lineage
+  title: Uí Liatháin
+  locator: "en:Uí Liatháin"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/ui_liathain-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [lyons, ui-liathain, dyfed, cornwall]
+
+- id: wikipedia.en.kingdom-of-dyfed
+  kind: wikipedia_page
+  domain: lineage
+  title: Kingdom of Dyfed
+  locator: "en:Kingdom of Dyfed"
+  licence: CC-BY-SA-4.0
+  tags: [dyfed, wales, deisi-migration]
+  notes: "Early-medieval Brythonic kingdom whose ruling dynasty traced descent from the Déisi."
+
+- id: wikipedia.cy.teyrnas-dyfed
+  kind: wikipedia_page
+  domain: lineage
+  title: Teyrnas Dyfed (Cymraeg)
+  locator: "cy:Teyrnas Dyfed"
+  licence: CC-BY-SA-4.0
+  tags: [dyfed, wales, cy]
+
+- id: wikipedia.en.delbhna-tir-dha-locha
+  kind: wikipedia_page
+  domain: lineage
+  title: Delbhna Tír Dhá Locha
+  locator: "en:Delbhna Tír Dhá Locha"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/delbhna_tir_dha_locha-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [connacht, galway]
+
+- id: wikipedia.en.leath-cuinn-and-leath-moga
+  kind: wikipedia_page
+  domain: lineage
+  title: Leath Cuinn and Leath Moga
+  locator: "en:Leath Cuinn and Leath Moga"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/leath_cuinn_and_leath_moga-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [early-ireland]
+
+- id: wikipedia.en.tribes-of-galway
+  kind: wikipedia_page
+  domain: lineage
+  title: Tribes of Galway
+  locator: "en:Tribes of Galway"
+  licence: CC-BY-SA-4.0
+  tags: [galway, deacy]
+
+- id: wikipedia.en.eamonn-deacy-park
+  kind: wikipedia_page
+  domain: lineage
+  title: Eamonn Deacy Park
+  locator: "en:Eamonn Deacy Park"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/eamonn_deacy_park-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [deacy, galway, family]
+
+- id: wikipedia.en.cian
+  kind: wikipedia_page
+  domain: lineage
+  title: Cian
+  locator: "en:Cian"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/cian-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [mythology, name]
+
+- id: wikipedia.en.aos-si
+  kind: wikipedia_page
+  domain: lineage
+  title: Aos Sí
+  locator: "en:Aos Sí"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/aos_si-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [mythology]
+
+- id: wikipedia.en.tuatha-de-danann
+  kind: wikipedia_page
+  domain: lineage
+  title: Tuatha Dé Danann
+  locator: "en:Tuatha Dé Danann"
+  clipping: cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/tuatha_de_danann-wikipedia.md
+  licence: CC-BY-SA-4.0
+  tags: [mythology, tuatha]
+
+# The credential corpus itself — detects added/removed/modified documents.
+- id: local.credential-corpus
+  kind: local_path
+  domain: lineage
+  title: Credential + lineage corpus
+  locator: cian_mac_an_déisigh_uí_liatháin
+  tags: [credentials, teaching-registration, degrees]

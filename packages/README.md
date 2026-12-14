@@ -2,7 +2,7 @@
 
 > **Shared `cianfhoghlaim.*` substrate consumed across the root Education platform and isolated `sruth/*` verticals.**
 
-Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`[tool.uv.workspace] members = ["packages/*"]`), these six namespace packages (`version = "0.4.0"`, `requires-python = ">=3.13,<3.15"`) enforce the monorepo isolation rule: **`sruth/<flow_A>/` never imports from `sruth/<flow_B>/`**—shared primitives live here instead.
+Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`[tool.uv.workspace] members = ["packages/*"]`), these seven namespace packages (`version = "0.4.0"`, `requires-python = ">=3.13,<3.15"`) enforce the monorepo isolation rule: **`sruth/<flow_A>/` never imports from `sruth/<flow_B>/`**—shared primitives live here instead.
 
 ---
 
@@ -15,6 +15,7 @@ Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`
 | `cianfhoghlaim-agui-bridge` | `cianfhoghlaim.agui_bridge` | Shared AG-UI 1.0 streaming bridge: all 17 `AGUIEventType` variants + `GENERATIVE_UI` (`protocol.py`), `EventTranslator` / `AgentEvent` (`event_translator.py`), `SessionManager` / `Session` (`session_manager.py`), and FastAPI SSE streaming models (`AGUIMessage`, `AGUIRequest` in `streaming.py`). | [`agui-bridge/pyproject.toml`](agui-bridge/pyproject.toml) |
 | `cianfhoghlaim-observability` | `cianfhoghlaim.observability` | Bridge package extending `__path__` to root [`observability/`](../observability/README.md) (`init_observability`, `init_all_observability`, `get_tracer`, `get_langfuse_client`, `get_logger`) plus `env_config` (`ENV_VAR_MATRIX`, `LITELLM_URL`, `LANGFUSE_URL`, `MLFLOW_URL`, `FALKORDB_URL`, `LANCEDB_URL`, `LOGFIRE_TOKEN`, `resolve_cognee_backend_with_fallback`). | [`observability/pyproject.toml`](observability/pyproject.toml) |
 | `cianfhoghlaim-theming` | `cianfhoghlaim.theming` | British Isles 8-subnation & awarding-body palette registry (`JURISDICTIONS`, `BOARDS`, `SAFEGUARDING_BODIES`, `CANONICAL_SUBNATION_SLUGS`, `list_theme_names`, `load_theme` over `themes/*.json`) and CIE-Lab perceptual color math (`hex_to_rgb`, `rgb_to_lab`, `delta_e`, `is_valid_hex`, `DELTA_E_JND`, `DELTA_E_PERCEPTIBLE`). | [`theming/pyproject.toml`](theming/pyproject.toml) |
+| `cianfhoghlaim-codeolas` | `cianfhoghlaim.codeolas` | Códeolas source tracker: `load_catalog`, `Source`/`Snapshot`/`Change`, 5 fetchers (`github_repo`, `docs_site`, `wikipedia_page` + clipping freshness, `local_path`, `media_dir`), dlt → DuckDB `codeolas.{sources,snapshots,changes}`, CLI `codeolas validate\|list\|sync\|report\|diff`. | [`codeolas/pyproject.toml`](codeolas/pyproject.toml) |
 | `cianfhoghlaim-fleet` | `cianfhoghlaim.fleet` | `MODEL_REGISTRY`-backed `TuathaConfig`, 5 Google ADK `2.16+` educational agents (`ocr_router_agent`, `htr_fine_tuner_agent`, `schema_extractor_agent`, `eval_orchestrator_agent`, `alignment_worker_agent`), and OCR/VLM/HTR tools (`ocr_gemma4_26b`, `ocr_gemma4_e4b`, `ocr_docling`, `ocr_unstract`, `bilingual_align`, `eval_orchestrator`, `htr_finetune_unsloth_local`). | [`fleet/pyproject.toml`](fleet/pyproject.toml) |
 
 ---
@@ -24,6 +25,7 @@ Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`
 ```text
 packages/
 ├── agui-bridge/src/cianfhoghlaim/agui_bridge/      # AG-UI 1.0 protocol, translator, sessions, SSE streaming
+├── codeolas/src/cianfhoghlaim/codeolas/            # Códeolas source catalog (catalog/*.yaml) + change tracker
 ├── dlt-common/src/cianfhoghlaim/dlt_common/        # dlt destinations, DuckLake/LanceDB attach, cache-first HTTP
 ├── fleet/src/cianfhoghlaim/fleet/                  # TuathaConfig, ADK educational agents, Gemma 4 / Docling tools
 ├── model-registry/src/cianfhoghlaim/model_registry/# Bridge re-export of meaisinfhoghlaim.models.model_registry

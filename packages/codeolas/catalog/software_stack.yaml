@@ -1,0 +1,48 @@
+# Códeolas catalog — the software stack.
+#
+# github_repo: latest release/tag + recent commits on the default branch.
+# docs_site:   llms.txt / changelog pages, fingerprinted by normalised text.
+# Absorbs the URL sets of docs/firecrawl/monitors/upstream_packages/*.yml
+# (cocoindex / dlthub / lancedb / motherduck) — Firecrawl remains optional.
+
+# --- Data & orchestration ---------------------------------------------------
+- {id: github.dagster-io.dagster, kind: github_repo, domain: software_stack, title: Dagster, locator: dagster-io/dagster, tags: [orchestration]}
+- {id: github.dlt-hub.dlt, kind: github_repo, domain: software_stack, title: dlt, locator: dlt-hub/dlt, tags: [ingestion]}
+- {id: docs.dlthub.llms, kind: docs_site, domain: software_stack, title: dlt docs llms.txt, locator: "https://dlthub.com/docs/llms.txt", tags: [ingestion]}
+- {id: github.duckdb.duckdb, kind: github_repo, domain: software_stack, title: DuckDB, locator: duckdb/duckdb, tags: [sql]}
+- {id: github.duckdb.ducklake, kind: github_repo, domain: software_stack, title: DuckLake, locator: duckdb/ducklake, tags: [lakehouse]}
+- {id: docs.motherduck.release-notes, kind: docs_site, domain: software_stack, title: MotherDuck release notes, locator: "https://motherduck.com/docs/about-motherduck/release-notes/", tags: [sql, cloud]}
+- {id: github.cocoindex-io.cocoindex, kind: github_repo, domain: software_stack, title: CocoIndex, locator: cocoindex-io/cocoindex, tags: [indexing]}
+- {id: docs.cocoindex.llms-full, kind: docs_site, domain: software_stack, title: CocoIndex llms-full.txt, locator: "https://cocoindex.io/llms-full.txt", tags: [indexing]}
+- {id: github.lancedb.lancedb, kind: github_repo, domain: software_stack, title: LanceDB, locator: lancedb/lancedb, tags: [vector]}
+- {id: github.boundaryml.baml, kind: github_repo, domain: software_stack, title: BAML, locator: BoundaryML/baml, tags: [extraction]}
+- {id: github.marimo-team.marimo, kind: github_repo, domain: software_stack, title: marimo, locator: marimo-team/marimo, tags: [notebooks]}
+
+# --- Memory & graphs --------------------------------------------------------
+- {id: github.topoteretes.cognee, kind: github_repo, domain: software_stack, title: Cognee, locator: topoteretes/cognee, tags: [memory]}
+- {id: github.getzep.graphiti, kind: github_repo, domain: software_stack, title: Graphiti, locator: getzep/graphiti, tags: [memory, graph]}
+- {id: github.falkordb.falkordb, kind: github_repo, domain: software_stack, title: FalkorDB, locator: FalkorDB/FalkorDB, tags: [graph]}
+
+# --- Agents & AI ------------------------------------------------------------
+- {id: github.google.adk-python, kind: github_repo, domain: software_stack, title: Google ADK (Python), locator: google/adk-python, tags: [agents]}
+- {id: github.googleapis.python-genai, kind: github_repo, domain: software_stack, title: google-genai (Python), locator: googleapis/python-genai, tags: [agents, gemini]}
+- {id: github.berriai.litellm, kind: github_repo, domain: software_stack, title: LiteLLM, locator: BerriAI/litellm, tags: [llm-gateway]}
+- {id: github.langfuse.langfuse, kind: github_repo, domain: software_stack, title: Langfuse, locator: langfuse/langfuse, tags: [observability]}
+- {id: github.unslothai.unsloth, kind: github_repo, domain: software_stack, title: Unsloth, locator: unslothai/unsloth, tags: [training]}
+- {id: github.firecrawl.firecrawl, kind: github_repo, domain: software_stack, title: Firecrawl, locator: firecrawl/firecrawl, tags: [scraping]}
+- {id: github.unclecode.crawl4ai, kind: github_repo, domain: software_stack, title: Crawl4AI, locator: unclecode/crawl4ai, tags: [scraping]}
+
+# --- Web --------------------------------------------------------------------
+- {id: github.copilotkit.copilotkit, kind: github_repo, domain: software_stack, title: CopilotKit, locator: CopilotKit/CopilotKit, tags: [web, agents]}
+- {id: github.ag-ui-protocol.ag-ui, kind: github_repo, domain: software_stack, title: AG-UI, locator: ag-ui-protocol/ag-ui, tags: [web, agents]}
+- {id: github.get-convex.convex-backend, kind: github_repo, domain: software_stack, title: Convex, locator: get-convex/convex-backend, tags: [web]}
+- {id: github.honojs.hono, kind: github_repo, domain: software_stack, title: Hono, locator: honojs/hono, tags: [web]}
+- {id: docs.hono.llms, kind: docs_site, domain: software_stack, title: Hono llms.txt, locator: "https://hono.dev/llms.txt", tags: [web]}
+- {id: github.tanstack.router, kind: github_repo, domain: software_stack, title: TanStack Router / Start, locator: TanStack/router, tags: [web]}
+
+# --- Infrastructure & tooling -----------------------------------------------
+- {id: github.fosrl.pangolin, kind: github_repo, domain: software_stack, title: Pangolin, locator: fosrl/pangolin, tags: [infra]}
+- {id: github.infisical.infisical, kind: github_repo, domain: software_stack, title: Infisical, locator: Infisical/infisical, tags: [infra, secrets]}
+- {id: github.fission-ai.openspec, kind: github_repo, domain: software_stack, title: OpenSpec, locator: Fission-AI/OpenSpec, tags: [tooling]}
+- {id: github.jdx.mise, kind: github_repo, domain: software_stack, title: mise, locator: jdx/mise, tags: [tooling]}
+- {id: github.astral-sh.uv, kind: github_repo, domain: software_stack, title: uv, locator: astral-sh/uv, tags: [tooling]}

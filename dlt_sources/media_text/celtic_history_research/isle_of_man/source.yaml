@@ -12,6 +12,7 @@ source:
   shippable_default: false
   legal_notes: "Celtic-history STUB. GATED for the downstream theming change. The Tynwald + the Isle of Man Government + the Isle of Man Constabulary (per the new `dlt_sources/media/official/government/crown_dependencies/isle_of_man/`) are the official government sources."
   acquisition_path: []
+  codeolas_ref: "wikipedia.en.isle-of-man"  # tracked in packages/codeolas/catalog/ (codeolas sync)
   input_sources:
     - "https://en.wikipedia.org/wiki/Isle_of_Man"  # GATED
 status: stub

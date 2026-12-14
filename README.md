@@ -231,6 +231,7 @@ mise run core:ci                         # Full monorepo CI gate
 | [`agents/`](agents/README.md) | Google ADK `2.16+`, Agno `3.3+`, Antigravity SDK & Paseo client (`agents/antigravity_sdk/`), API & workflow handlers |
 | [`baml_src/`](baml_src/README.md) | BAML `0.226.3` extraction schemas & 3-tier clients (generates `baml_client/` & `baml_client_ts/`) |
 | [`bonneagar/`](bonneagar/README.md) | TypeScript IaC (`iac/`), 109 Docker stacks (`stacks/`), Komodo v2 (`komodo/`), Pangolin (`pangolin/`), `locket-shim/` |
+| [`cian_mac_an_déisigh_uí_liatháin/`](cian_mac_an_déisigh_uí_liatháin/README.md) | Maintainer's verified credential + lineage corpus (teaching registration, degrees, identity, Wikipedia lineage clippings) |
 | [`cocoindex_flows/`](cocoindex_flows/README.md) | CocoIndex `1.3` indexing flows (`google/embeddinggemma-2` 768-d `bfloat16` + LanceDB/FalkorDB) |
 | `data/` | Local development DuckDB/LanceDB fixtures & BIEP outputs |
 | [`dlt_sources/`](dlt_sources/README.md) | `dlt` `1.33+` ingestion sources, destinations & cache-first HTTP helpers |
@@ -242,13 +243,25 @@ mise run core:ci                         # Full monorepo CI gate
 | [`observability/`](observability/README.md) | Unified Langfuse v4, Logfire, MLflow 3 & structured logging configuration |
 | [`openspec/`](openspec/ACTIVE_ROADMAP.md) | OpenSpec v2.3 specs (`specs/`) and consolidated active epics (`epic-01`..`epic-10`) |
 | [`orchestration/`](orchestration/README.md) | Dagster `dg` `1.13+` definitions (configured via root [`dg.toml`](dg.toml)), YAML Components, 5-stage `defs/` & sensors |
-| [`packages/`](packages/README.md) | 6 shared Python `uv` workspace packages (`cianfhoghlaim.*`) |
+| [`packages/codeolas/`](packages/codeolas/README.md) | Códeolas source tracker — one catalog of GitHub repos, docs sites, Wikipedia pages, local files & media, with change snapshots |
+| [`packages/`](packages/README.md) | Shared Python `uv` workspace packages (`cianfhoghlaim.*`) |
 | [`scripts/`](scripts/README.md) | Validation, linting, stack-doctor, secret hydration & lakehouse bootstrap scripts |
 | `sruth/` | Strictly isolated domain verticals (`cianchosaint`, `ciandlithe`, `ciancheiltis`, `tuatha`, `gemini_hackathon`) |
 | `stedding/` & `downloads/` | Gitignored symlinks to local lakehouse state, ingest queues, GGUF weights & private vaults |
 | `storage/` & `templates/` | Local runtime session state (`storage/sessions/`) and repository workflow templates |
 | `tests/` | `pytest` unit and integration suites across data, agents, IaC, and verticals |
 | [`web/`](web/README.md) | Unified TanStack Start `1.0` app (`web/apps/cianfhoghlaim-nua/`), Hono+oRPC gateway (`web/hono-api/`), 6 shared `web/packages/*` |
+
+---
+
+## Credentials & Lineage
+
+The maintainer's verified credentials live in [`cian_mac_an_déisigh_uí_liatháin/`](cian_mac_an_déisigh_uí_liatháin/README.md):
+
+- **Teaching Council of Ireland registration** — [`teaching/teaching_registration.pdf`](cian_mac_an_déisigh_uí_liatháin/teaching/teaching_registration.pdf)
+- **BSc Mathematics & Education (First Class Honours)** and **Higher Diploma in Software Design (First Class Honours)**, University of Galway — [`achievement/`](cian_mac_an_déisigh_uí_liatháin/achievement/)
+- **MSc in Artificial Intelligence (2026–27)**, University of Galway
+- **Family lineage** — *Mac an Déisigh Uí Liatháin* (Deacy-Lyons): the Déisi and Uí Liatháin, whose early-medieval settlement of Dyfed in south-west Wales is recorded on Wikipedia. Clipped references are in [`identity/lineage/references/clippings/`](cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/) and are tracked for upstream edits by [Códeolas](packages/codeolas/README.md). The full narrative is in [`FAMILY_HISTORY.md`](cian_mac_an_déisigh_uí_liatháin/FAMILY_HISTORY.md).
 
 ---
 

@@ -1,5 +1,13 @@
 # Upstream Package Monitoring Capability
 
+> **Status (2026-12-13):** the code files listed under *Purpose* below
+> (`upstream_blog_monitor.py`, `upstream_api_surface.py`,
+> `upstream_monitoring.baml`, `dlt_sources/domains/cross/upstream/blog_post.py`)
+> **do not exist** in the tree. Release/docs change tracking for the stack is
+> now provided by the Códeolas source tracker (`packages/codeolas/`, catalog
+> `software_stack.yaml`; change `2026-12-13-codeolas-source-tracker-v1`). The
+> requirements below remain as the target for the Phase 2 embedding/graph work.
+
 ## Purpose
 
 `upstream-package-monitoring` is a capability of the Cianfhoghlaim
