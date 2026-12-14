@@ -455,22 +455,29 @@ def _make_code_app():  # noqa: ANN202
         Uses the canonical v1 pattern: RecursiveSplitter with
         detect_code_language (matches the codebase_indexing.py App).
         """
-        text = await file.content()
+        text = await file.read_text()
         if not text or not text.strip():
             return
-        lang = detect_code_language(file.file_path.path)  # type: ignore[union-attr]
+        file_path = str(file.file_path)
+        lang = detect_code_language(file_path)
         if lang is None:
             return
         chunks = RecursiveSplitter().split(  # type: ignore[union-attr, call-arg]
             text, chunk_size=1000, chunk_overlap=200, language=lang
         )
-        for i, chunk in enumerate(chunks):
-            chunk_text = chunk.text if hasattr(chunk, "text") else str(chunk)
-            row_id = f"code:{file.file_path.path}:{i}"
+        if not chunks:
+            return
+        embedder = coco.use_context(EMBEDDER)
+        chunk_texts = [c.text if hasattr(c, "text") else str(c) for c in chunks]
+        vecs = await asyncio.gather(*(embedder.embed(t) for t in chunk_texts))
+        for i, (chunk, chunk_text, vec) in enumerate(
+            zip(chunks, chunk_texts, vecs, strict=True)
+        ):
+            row_id = f"code:{file_path}:{i}"
             table.declare_row(
                 row=CodeChunkRow(
                     id=row_id,
-                    filename=file.file_path.path,
+                    filename=file_path,
                     language=lang,
                     chunk_type="block",
                     chunk_name="",
@@ -478,7 +485,7 @@ def _make_code_app():  # noqa: ANN202
                     end_line=getattr(chunk, "end", i + 1),
                     source_type="local",
                     text=chunk_text,
-                    embedding=None,  # type: ignore[arg-type]
+                    embedding=vec,
                 ),
             )
 
@@ -486,6 +493,8 @@ def _make_code_app():  # noqa: ANN202
     async def code_app_main(  # type: ignore[no-redef]
         code_root: pathlib.Path,
     ) -> None:
+        from cocoindex_flows._shared.live import live_walk
+
         target_table = await lancedb.mount_table_target(
             LANCE_DB,  # type: ignore[arg-type]
             table_name=LANCEDB_CODE_TABLE,
@@ -494,11 +503,11 @@ def _make_code_app():  # noqa: ANN202
             ),
         )
         target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="text")
         if not code_root.exists():
             return
-        files = localfs.walk_dir(  # type: ignore[call-arg]
+        files = live_walk(
             code_root,
-            recursive=True,
             path_matcher=PatternFilePathMatcher(
                 included_patterns=[
                     "*.py",
@@ -525,8 +534,7 @@ def _make_code_app():  # noqa: ANN202
                     "**/.git/**",
                 ],
             ),
-            live=True,
-            refresh_interval=REFRESH_INTERVAL,
+            rescan_interval=REFRESH_INTERVAL,
         )
         await coco.mount_each(process_code_file, files.items(), target_table)
 

@@ -26,39 +26,42 @@ from __future__ import annotations
 import asyncio
 import os
 import pathlib
-from collections.abc import AsyncIterator
+from dataclasses import dataclass
 from typing import Annotated, Any
 
 import structlog
+from numpy.typing import NDArray
 
 logger = structlog.get_logger(__name__)
 
 try:
     import cocoindex as coco
-    from cocoindex.connectors import lancedb, localfs
-    from cocoindex.ops.sentence_transformers import (
-        SentenceTransformerEmbedder,
-    )
+    from cocoindex.connectors import lancedb
+    from cocoindex.ops.text import RecursiveSplitter
+    from cocoindex.resources.file import FileLike, PatternFilePathMatcher
     from cocoindex.resources.id import IdGenerator
 
     COCOINDEX_AVAILABLE = True
 except ImportError as e:
     logger.warning("cocoindex_v1_not_available: %s", e)
     COCOINDEX_AVAILABLE = False
-    coco = None
-    lancedb = None
-    localfs = None
-    SentenceTransformerEmbedder = None
-    IdGenerator = None
+    coco = None  # type: ignore[assignment]
+    lancedb = None  # type: ignore[assignment]
+    RecursiveSplitter = None  # type: ignore[assignment]
+    FileLike = Any  # type: ignore[assignment,misc]
+    PatternFilePathMatcher = None  # type: ignore[assignment]
+    IdGenerator = None  # type: ignore[assignment]
 
 
-# The shared CocoIndex v1 lifespan
-from .._shared._lifespan import (  # noqa: E402
-    LANCE_DB,
+# The shared CocoIndex v1 lifespan (importing registers it)
+from .._shared._lifespan import (  # noqa: E402, F401
     EMBEDDER,
+    LANCE_DB,
     RESOLVED_FILE_REGISTRY,
     lifespan,
+    shared_lifespan,
 )
+from .._shared.live import COMMON_EXCLUDES, live_walk  # noqa: E402
 
 # The 5 NCCA root-level PDFs and their target tables
 _ROOT_PDFS = (
@@ -69,56 +72,106 @@ _ROOT_PDFS = (
     ("programme_statement", "AimsExpectations"),
 )
 
+DEFAULT_ROOT_PDFS_DIR = pathlib.Path(
+    os.getenv(
+        "CIANFHOGHLAIM_LC_ROOT_PDFS_DIR",
+        str(pathlib.Path.cwd() / "stedding" / "leaving_cert" / "root_pdfs"),
+    )
+)
+
+
+@dataclass
+class RootPdfChunk:
+    """One chunked + embedded row from an NCCA root-level programme PDF."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.lc.root.RootPdfChunk/v1"
+
+    id: int
+    table_slug: str
+    baml_type: str
+    source_path: str
+    content: str
+    extracted_at: str
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE else list[float]  # type: ignore[misc]
+
+
+_SPLITTER = RecursiveSplitter() if COCOINDEX_AVAILABLE and RecursiveSplitter is not None else None
+
 
 # The v1 App for the root PDFs
 if COCOINDEX_AVAILABLE:
-    app = coco.App(
-        name="root_pdfs_embedding",
-        description="Embeds the 5 NCCA root-level programme PDFs into LanceDB",
-    )
 
-    @coco.lifespan
-    async def root_pdfs_lifespan() -> AsyncIterator[None]:
-        """Delegate to the shared _lifespan.py."""
-        async with lifespan():
-            yield
-
-    for table_slug, baml_type in _ROOT_PDFS:
-        @coco.fn
-        def process_root_pdf(
-            content_key: Annotated[str, coco.ResolvedKey],
-            content: Annotated[dict, coco.source_files],
-        ) -> Annotated[dict, lancedb.target_fields]:
-            """Process one extracted PDF into a LanceDB row."""
-            return {
-                "id": IdGenerator().from_content(content_key),
-                "content": str(content),
-                "metadata": {
-                    "table_slug": table_slug,
-                    "baml_type": baml_type,
-                    "extracted_at": os.environ.get("CIANFHOGHLAIM_BUILD_TIME", ""),
-                },
-            }
-
-        @app.target(
-            name=f"cianfhoghlaim.lc.root.{table_slug}",
-            fields={
-                "id": str,
-                "content": str,
-                "metadata": dict,
-            },
-        )
-        def root_pdf_table(
-            embedder: Annotated[Any, EMBEDDER],
-            lance_db: Annotated[Any, LANCE_DB],
-        ) -> lancedb.TableTarget:
-            target_table = lancedb.TableTarget(
-                db=lance_db,
-                table_name=f"cianfhoghlaim.lc.root.{table_slug}",
-                embedding=embedder.embedding(),
+    @coco.fn(memo=True)
+    async def _process_root_pdf(
+        file: FileLike,  # type: ignore[valid-type]
+        table_slug: str,
+        baml_type: str,
+        table: lancedb.TableTarget[RootPdfChunk],
+    ) -> None:
+        """Process one extracted root PDF file into LanceDB rows."""
+        raw = await file.read()
+        text = raw.decode("utf-8", errors="replace")
+        if not text.strip():
+            return
+        chunks = _SPLITTER.split(text, chunk_size=1200, chunk_overlap=150, language="markdown")  # type: ignore[union-attr]
+        if not chunks:
+            return
+        embedder = coco.use_context(EMBEDDER)
+        vecs = await asyncio.gather(*(embedder.embed(c.text) for c in chunks))
+        id_gen = IdGenerator()
+        extracted_at = os.environ.get("CIANFHOGHLAIM_BUILD_TIME", "")
+        source_path = str(file.file_path)
+        for chunk, vec in zip(chunks, vecs, strict=True):
+            row_id = await id_gen.next_id(f"{table_slug}:{source_path}:{chunk.text[:64]}")
+            table.declare_row(
+                row=RootPdfChunk(
+                    id=row_id,
+                    table_slug=table_slug,
+                    baml_type=baml_type,
+                    source_path=source_path,
+                    content=chunk.text,
+                    extracted_at=extracted_at,
+                    embedding=vec,
+                )
             )
-            target_table.declare_vector_index(column="embedding")  # R4
-            return target_table
+
+    @coco.fn
+    async def _root_pdfs_main(source_root: pathlib.Path) -> None:
+        """Mount all 5 NCCA root PDF LanceDB tables and walk their source directories."""
+        schema = await lancedb.TableSchema.from_class(RootPdfChunk, primary_key=["id"])
+        for table_slug, baml_type in _ROOT_PDFS:
+            with coco.stats_group(table_slug):
+                target_table = await lancedb.mount_table_target(
+                    LANCE_DB,
+                    table_name=f"cianfhoghlaim.lc.root.{table_slug}",
+                    table_schema=schema,
+                )
+                target_table.declare_vector_index(column="embedding")
+                target_table.declare_fts_index(column="content")
+
+                slug_dir = source_root / table_slug
+                if not slug_dir.exists():
+                    continue
+                files = live_walk(
+                    slug_dir,
+                    path_matcher=PatternFilePathMatcher(
+                        included_patterns=["**/*.md", "**/*.txt", "**/*.json", "**/*.pdf"],
+                        excluded_patterns=list(COMMON_EXCLUDES),
+                    ),
+                )
+                await coco.mount_each(
+                    _process_root_pdf,
+                    files.items(),
+                    table_slug,
+                    baml_type,
+                    target_table,
+                )
+
+    app = coco.App(
+        coco.AppConfig(name="root_pdfs_embedding"),
+        _root_pdfs_main,
+        source_root=DEFAULT_ROOT_PDFS_DIR,
+    )
 else:
     app = None
     logger.warning("root_pdfs_embedding_app_disabled: cocoindex_not_available")
@@ -130,16 +183,13 @@ async def update_all_root_pdfs_async() -> None:
         logger.warning("root_pdfs_embedding_update_skipped: cocoindex_not_available")
         return
 
-    async def _run_update() -> None:
-        logger.info("root_pdfs_embedding_update_started")
-        try:
-            await app.update()
-            logger.info("root_pdfs_embedding_update_complete")
-        except Exception as e:
-            logger.error("root_pdfs_embedding_update_failed: %s", e)
-            raise
-
-    await _run_update()
+    logger.info("root_pdfs_embedding_update_started")
+    try:
+        await app.update()
+        logger.info("root_pdfs_embedding_update_complete")
+    except Exception as e:
+        logger.error("root_pdfs_embedding_update_failed: %s", e)
+        raise
 
 
 def update_all_root_pdfs() -> None:

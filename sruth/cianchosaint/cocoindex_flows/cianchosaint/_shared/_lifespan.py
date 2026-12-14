@@ -126,7 +126,7 @@ async def shared_lifespan() -> AsyncIterator[None]:
                     "CIANCHOSAINT_LANCEDB_URI",
                     os.environ.get("LANCEDB_URI", "./storage/data/lancedb"),
                 )
-                _state.lance_conn = coco_lancedb.connect_async(uri)
+                _state.lance_conn = await coco_lancedb.connect_async(uri)
                 logger.debug("LANCE_DB connection established at %s", uri)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("LANCE_DB connect failed: %s", exc)
@@ -138,7 +138,7 @@ async def shared_lifespan() -> AsyncIterator[None]:
                     "CIANCHOSAINT_EMBED_MODEL",
                     os.environ.get("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2"),
                 )
-                _state.embedder = SentenceTransformerEmbedder(model=model_name)
+                _state.embedder = SentenceTransformerEmbedder(model_name)
                 logger.debug("EMBEDDER initialized with model=%s", model_name)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("EMBEDDER init failed: %s", exc)

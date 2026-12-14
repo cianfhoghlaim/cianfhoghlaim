@@ -60,6 +60,84 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     if not args.dry_run and not args.no_report:
         path = write_report(started - timedelta(seconds=1))
         print(f"report → {path}")
+    if not args.dry_run and args.index:
+        from . import index as coco_index
+        from . import mirror
+
+        pruned = mirror.prune_mirror(load_catalog())
+        changed = sorted(set(res.mirror_changed) | set(pruned))
+        if changed:
+            print(f"indexing {len(changed)} changed mirror doc(s) via CocoIndex component_selector…")
+            coco_index.index_docs(changed)
+        else:
+            print("index: 0 mirror docs changed (nothing to re-index)")
+        if res.cloned_repos:
+            print(f"indexing {len(res.cloned_repos)} updated upstream repo(s)…")
+            coco_index.index_upstream_code()
+    return 0
+
+
+def _cmd_index(args: argparse.Namespace) -> int:
+    from . import index as coco_index
+    from . import mirror, repos
+
+    catalog = load_catalog()
+    if args.live:
+        return coco_index.run_live("code" if args.upstream_code else "docs")
+
+    if args.upstream_code:
+        if args.clone_missing:
+            for s in catalog:
+                if s.clone and not (repos.repo_path(s) / ".git").is_dir():
+                    print(f"shallow-cloning {s.locator}…")
+                    repos.sync_repo(s)
+        _, stats = coco_index.index_upstream_code(
+            preview=args.preview, full_reprocess=args.full_reprocess
+        )
+        print(f"upstream_code {'preview' if args.preview else 'index'} complete: {stats}")
+        return 0
+
+    hydrated = mirror.hydrate_mirror_from_store(catalog, store.latest_snapshots())
+    pruned = mirror.prune_mirror(catalog)
+    if hydrated:
+        print(f"hydrated {len(hydrated)} mirror file(s) from DuckDB snapshots")
+    if pruned:
+        print(f"pruned {len(pruned)} removed mirror file(s)")
+
+    sel = None
+    if args.id and not args.full:
+        selected = select(catalog, ids=args.id)
+        sel = [mirror.rel_mirror_path(s) for s in selected if s.is_network and not s.private]
+    _, stats = coco_index.index_docs(
+        sel,
+        full=args.full or sel is None,
+        preview=args.preview,
+        full_reprocess=args.full_reprocess,
+    )
+    print(f"docs {'preview' if args.preview else 'index'} complete: {stats}")
+    return 0
+
+
+def _cmd_search(args: argparse.Namespace) -> int:
+    from . import index as coco_index
+
+    rows = coco_index.search(
+        args.query,
+        scope="code" if args.code else "docs",
+        domain=args.domain,
+        repo_id=args.repo,
+        limit=args.limit,
+        mode=args.mode,
+    )
+    if not rows:
+        print("no hits")
+        return 0
+    for i, r in enumerate(rows, 1):
+        label = r.get("path") or r.get("title") or r.get("source_id")
+        meta = r.get("repo_id") or r.get("domain") or ""
+        snippet = (r.get("chunk_text") or "").replace("\n", " ")[:180]
+        print(f"{i:>2}. [{meta}] {label} (score={r.get('score', 0):.4f})")
+        print(f"    {snippet}")
     return 0
 
 
@@ -108,9 +186,37 @@ def build_parser() -> argparse.ArgumentParser:
     sy.add_argument("--local-only", action="store_true", help="only local_path/media_dir sources")
     sy.add_argument("--dry-run", action="store_true")
     sy.add_argument("--no-report", action="store_true")
+    sy.add_argument(
+        "--index",
+        action="store_true",
+        help="incrementally index changed mirror docs via CocoIndex component_selector",
+    )
     sy.add_argument("--workers", type=int, default=8)
     sy.add_argument("-v", "--verbose", action="store_true")
     sy.set_defaults(fn=_cmd_sync)
+
+    ix = sub.add_parser(
+        "index", help="run CocoIndex 1.4 incremental indexing on mirror docs or upstream repos"
+    )
+    ix.add_argument("--full", action="store_true", help="full catch-up update over all mirror docs")
+    ix.add_argument("--id", action="append", help="target specific source id(s) via component_selector")
+    ix.add_argument("--preview", action="store_true", help="dry-run preview (CocoIndex 1.3+ preview=True)")
+    ix.add_argument("--live", action="store_true", help="debounced live watching (CocoIndex 1.4)")
+    ix.add_argument("--full-reprocess", action="store_true", help="bypass memos and reprocess")
+    ix.add_argument("--upstream-code", action="store_true", help="index shallow-cloned clone:true repos")
+    ix.add_argument("--clone-missing", action="store_true", help="shallow-clone missing clone:true repos first")
+    ix.set_defaults(fn=_cmd_index)
+
+    sr = sub.add_parser(
+        "search", help="hybrid (vector + FTS RRF) search over indexed docs or upstream code"
+    )
+    sr.add_argument("query")
+    sr.add_argument("--domain", help="filter docs by domain (lineage, software_stack, tuatha_history)")
+    sr.add_argument("--code", action="store_true", help="search shallow-cloned upstream repo code")
+    sr.add_argument("--repo", help="filter --code results by repo_id")
+    sr.add_argument("--mode", choices=["hybrid", "vector", "fts"], default="hybrid")
+    sr.add_argument("--limit", type=int, default=8)
+    sr.set_defaults(fn=_cmd_search)
 
     rp = sub.add_parser("report", help="write markdown digest of recent changes")
     rp.add_argument("--days", type=float, default=7)

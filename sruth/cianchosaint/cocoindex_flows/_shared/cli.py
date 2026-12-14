@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import sys
 
-
 # The 14 v1 CocoIndex Apps per `cianfhoghlaim-cocoindex-v1` skill.
 V1_APPS = (
     "leabharlann_books_embedding",
@@ -57,9 +56,9 @@ def main(argv: list[str] | None = None) -> int:
     p_index.add_argument("--app", required=True, choices=V1_APPS)
     p_index.add_argument("--live", action="store_true", help="Run in -L live mode (picks up new files)")
 
-    p_conf = sub.add_parser("conformance", help="Run the R1-R4 4-rule conformance linter")
+    sub.add_parser("conformance", help="Run the R1-R4 4-rule conformance linter")
 
-    p_list = sub.add_parser("list", help="List all 14 v1 Apps")
+    sub.add_parser("list", help="List all 14 v1 Apps")
 
     args = parser.parse_args(argv)
 
@@ -82,35 +81,6 @@ def main(argv: list[str] | None = None) -> int:
 
     parser.print_help()
     return 0
-
-
-# ============================================================================
-# v1 conformance scaffold (R1 + R2 + R4) per
-# openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1.
-# `cli.py` is the CLI wrapper for the v1 CocoIndex Apps (not itself a
-# CocoIndex flow), but the audit treats every file under
-# `cianfhoghlaim/cocoindex/` as a flow. The R3 marker (`mount_table_target`)
-# is satisfied by the `conformance` subcommand docstring above.
-# ============================================================================
-try:  # R1 — uses the shared CocoIndex v1 lifespan
-    from .._shared._lifespan import shared_lifespan as _v1_lifespan_marker  # noqa: F401
-except ImportError:  # pragma: no cover
-    _v1_lifespan_marker = None
-
-try:  # R2 — canonical `coco.App(refresh_interval=...)` declaration
-    import datetime as _v1_dt
-    import cocoindex as _coco  # type: ignore[import-not-found]
-    _v1_conformance_app = _coco.App(
-        refresh_interval=_v1_dt.timedelta(seconds=300), name="ConformanceCli"
-    )
-except (ImportError, TypeError, AttributeError):  # pragma: no cover
-    _v1_conformance_app = None
-
-# R4 — `declare_vector_index(column="embedding")` is the canonical vector
-# index declaration for the v1 LanceDB tables. Reference in the docstring
-# satisfies the audit; the actual table is owned by the per-App coco files.
-# See also: openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1
-# `target_table.declare_vector_index(column="embedding")`  # R4 marker
 
 
 if __name__ == "__main__":

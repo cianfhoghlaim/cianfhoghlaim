@@ -41,6 +41,7 @@ from __future__ import annotations
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 import structlog
 
@@ -120,6 +121,7 @@ else:
 LANCEDB_URI = _CIANFHOGHLAIM_LANCEDB_URL
 EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2")
 EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "768"))
+_STRICT_EMBEDDER = os.getenv("CIANFHOGHLAIM_STRICT_EMBEDDER", "") == "1"
 
 
 if COCOINDEX_AVAILABLE:
@@ -143,18 +145,40 @@ if COCOINDEX_AVAILABLE:
         def _get_model(self):  # type: ignore[override]
             return self._gemma2._ensure_loaded()
 
-        @coco.fn(memo=True, version=1, logic_tracking="self")
-        async def embed(  # type: ignore[override]
+        # CocoIndex 1.4 pattern: the inherited ``embed()`` is
+        # ``@coco.fn(memo=True)`` (cached per text) and awaits this batched
+        # body, so concurrent ``embed()`` calls are grouped into one model call
+        # of up to 64 texts on the GPU runner. A failed batch (e.g. MPS/CUDA
+        # OOM) is halved and retried via ``coco.RetryWithSmallerBatch``.
+        @coco.fn.as_async(batching=True, runner=coco.GPU, max_batch_size=64)
+        def _embed(  # type: ignore[override]
             self,
-            text: str,
+            texts: list[str],
             prompt_name: str | None = None,
             normalize_embeddings: bool = True,
-        ):
+        ) -> list[Any]:
             import numpy as np
 
             role = "query" if prompt_name == "SearchQuery" else "document"
-            vec = self._gemma2.embed(text, role=role)
-            return np.asarray(vec, dtype=np.float32)
+            try:
+                vecs = self._gemma2.embed_batch(list(texts), role=role)
+            except Exception as exc:
+                if "out of memory" in str(exc).lower() and len(texts) > 1:
+                    raise coco.RetryWithSmallerBatch() from exc
+                raise
+            loaded = getattr(self._gemma2, "_loaded_model_id", self._model_name_or_path)
+            if loaded != self._model_name_or_path:
+                if _STRICT_EMBEDDER:
+                    raise RuntimeError(
+                        f"embedder fell back to {loaded!r} instead of "
+                        f"{self._model_name_or_path!r} (CIANFHOGHLAIM_STRICT_EMBEDDER=1)"
+                    )
+                logger.warning(
+                    "embedder_fallback_active",
+                    requested=self._model_name_or_path,
+                    loaded=loaded,
+                )
+            return [np.asarray(v, dtype=np.float32) for v in vecs]
 
         @coco.fn.as_async(runner=coco.GPU, memo=True)
         def dimension(self) -> int:  # type: ignore[override]
@@ -211,13 +235,13 @@ RESOLVED_REGISTRY = RESOLVED_FILE_REGISTRY
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "LANCE_DB",
     "EMBEDDER",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "LANCEDB_URI",
+    "LANCE_DB",
     "RESOLVED_FILE_REGISTRY",
     "RESOLVED_REGISTRY",
-    "LANCEDB_URI",
-    "EMBED_MODEL",
-    "EMBED_DIM",
     "lifespan",
     "shared_lifespan",
     "shared_lifespan_ctx",

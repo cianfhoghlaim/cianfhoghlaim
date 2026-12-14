@@ -6,16 +6,16 @@
 # (cocoindex / dlthub / lancedb / motherduck) — Firecrawl remains optional.
 
 # --- Data & orchestration ---------------------------------------------------
-- {id: github.dagster-io.dagster, kind: github_repo, domain: software_stack, title: Dagster, locator: dagster-io/dagster, tags: [orchestration]}
-- {id: github.dlt-hub.dlt, kind: github_repo, domain: software_stack, title: dlt, locator: dlt-hub/dlt, tags: [ingestion]}
+- {id: github.dagster-io.dagster, kind: github_repo, domain: software_stack, title: Dagster, locator: dagster-io/dagster, clone: true, tags: [orchestration]}
+- {id: github.dlt-hub.dlt, kind: github_repo, domain: software_stack, title: dlt, locator: dlt-hub/dlt, clone: true, tags: [ingestion]}
 - {id: docs.dlthub.llms, kind: docs_site, domain: software_stack, title: dlt docs llms.txt, locator: "https://dlthub.com/docs/llms.txt", tags: [ingestion]}
 - {id: github.duckdb.duckdb, kind: github_repo, domain: software_stack, title: DuckDB, locator: duckdb/duckdb, tags: [sql]}
 - {id: github.duckdb.ducklake, kind: github_repo, domain: software_stack, title: DuckLake, locator: duckdb/ducklake, tags: [lakehouse]}
 - {id: docs.motherduck.release-notes, kind: docs_site, domain: software_stack, title: MotherDuck release notes, locator: "https://motherduck.com/docs/about-motherduck/release-notes/", tags: [sql, cloud]}
-- {id: github.cocoindex-io.cocoindex, kind: github_repo, domain: software_stack, title: CocoIndex, locator: cocoindex-io/cocoindex, tags: [indexing]}
+- {id: github.cocoindex-io.cocoindex, kind: github_repo, domain: software_stack, title: CocoIndex, locator: cocoindex-io/cocoindex, clone: true, tags: [indexing]}
 - {id: docs.cocoindex.llms-full, kind: docs_site, domain: software_stack, title: CocoIndex llms-full.txt, locator: "https://cocoindex.io/llms-full.txt", tags: [indexing]}
 - {id: github.lancedb.lancedb, kind: github_repo, domain: software_stack, title: LanceDB, locator: lancedb/lancedb, tags: [vector]}
-- {id: github.boundaryml.baml, kind: github_repo, domain: software_stack, title: BAML, locator: BoundaryML/baml, tags: [extraction]}
+- {id: github.boundaryml.baml, kind: github_repo, domain: software_stack, title: BAML, locator: BoundaryML/baml, clone: true, tags: [extraction]}
 - {id: github.marimo-team.marimo, kind: github_repo, domain: software_stack, title: marimo, locator: marimo-team/marimo, tags: [notebooks]}
 
 # --- Memory & graphs --------------------------------------------------------

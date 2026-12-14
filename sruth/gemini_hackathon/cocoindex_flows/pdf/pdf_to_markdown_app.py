@@ -29,7 +29,6 @@ from __future__ import annotations
 import logging
 import pathlib
 import sys
-from typing import TYPE_CHECKING
 
 logger = logging.getLogger(__name__)
 
@@ -226,11 +225,6 @@ def run(
 # entry point.
 
 if COCOINDEX_AVAILABLE:
-    from typing import TYPE_CHECKING
-
-    if TYPE_CHECKING:
-        from cocoindex import coco as coco_types
-
     @coco.fn(memo=True)
     def _process_one_pdf_memo(
         pdf_path: pathlib.Path,

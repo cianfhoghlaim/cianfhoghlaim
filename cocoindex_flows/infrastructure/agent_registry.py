@@ -3,49 +3,49 @@ Agent Registry CocoIndex v1 App — the canonical Antigravity customization & MC
 
 Indexes workspace `.agents/skills/*/SKILL.md` playbooks, hierarchical `GEMINI.md` rules,
 and `.gemini/mcp_config.template.json` `mcpServers` blocks into the `agent_registry`
-LanceDB table, embedded with `EMBED_MODEL` (`BAAI/bge-m3` 1024-dim).
+LanceDB table, embedded with `EMBEDDER` (from `_shared/_lifespan.py`).
 
 Query helper: `await search_agents(query, kind="skill", mode=None, limit=10)`.
 """
 from __future__ import annotations
 
-import datetime
+import asyncio
 import json
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import structlog
+from numpy.typing import NDArray
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
+    EMBEDDER,
     EMBED_DIM,
     EMBED_MODEL,
+    LANCE_DB,
     LANCEDB_URI,
-    shared_lifespan,
+    shared_lifespan,  # noqa: F401
 )
+from .._shared.live import COMMON_EXCLUDES, live_walk
 
 logger = structlog.get_logger(__name__)
 
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
-    from cocoindex.connectors import lancedb, localfs  # type: ignore[import-not-found]
-    from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
-
-    if COCOINDEX_AVAILABLE:
-        from .._shared._lifespan import LANCE_DB  # type: ignore[assignment]
-    else:
-        LANCE_DB = None  # type: ignore[assignment]
+    from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
+    from cocoindex.resources.file import (  # type: ignore[import-not-found]
+        FileLike,
+        PatternFilePathMatcher,
+    )
 except ImportError as e:
     logger.warning("agent_registry_v1_not_available: %s", e)
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
-    localfs = None  # type: ignore[assignment]
-    IdGenerator = None  # type: ignore[assignment]
-    LANCE_DB = None  # type: ignore[assignment]
+    FileLike = Any  # type: ignore[assignment,misc]
+    PatternFilePathMatcher = None  # type: ignore[assignment]
 
 
 LANCEDB_TABLE = "agent_registry"
@@ -62,6 +62,8 @@ DEFAULT_MCP_CONFIG_JSON = pathlib.Path(
 class AgentRecord:
     """One row per Antigravity skill/rule OR MCP server in the agent_registry table."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.infrastructure.AgentRecord/v1"
+
     id: str
     kind: str  # "skill" | "rule" | "mcp"
     name: str
@@ -71,7 +73,7 @@ class AgentRecord:
     prompt: str
     command: str
     tags: str
-    embedding: Annotated[list[float], EMBED_MODEL]
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE else list[float]  # type: ignore[misc]
 
 
 def _extract_frontmatter_description(text: str) -> str:
@@ -88,88 +90,91 @@ def _extract_frontmatter_description(text: str) -> str:
 
 if COCOINDEX_AVAILABLE:
 
-    def _main_fn(builder: coco.AppBuilder):  # type: ignore[valid-type]
-        """Index Antigravity skills, GEMINI.md rules, and MCP servers into agent_registry."""
-        builder.set_dynamic_input_source(  # type: ignore[attr-defined]
-            "antigravity_mcp", localfs.read_file(path=DEFAULT_MCP_CONFIG_JSON)  # type: ignore[union-attr]
+    @coco.fn(memo=True)
+    async def _process_skill_file(
+        file: FileLike,  # type: ignore[valid-type]
+        table: lancedb.TableTarget[AgentRecord],
+    ) -> None:
+        """Index one `.agents/skills/<name>/SKILL.md` file."""
+        content = await file.read_text()
+        file_path = pathlib.Path(str(file.file_path))
+        name = file_path.parent.name
+        description = _extract_frontmatter_description(content)
+        embedder = coco.use_context(EMBEDDER)
+        vec = await embedder.embed(f"{name}\n{description}\n{content[:1000]}")
+        table.declare_row(
+            row=AgentRecord(
+                id=f"skill::{name}",
+                kind="skill",
+                name=name,
+                description=description,
+                model=os.environ.get("CIANFHOGHLAIM_DEFAULT_MODEL", "gemini-4-neon-aistudio"),
+                mode="progressive",
+                prompt=content[:4000],
+                command="",
+                tags="antigravity,skill",
+                embedding=vec,
+            )
         )
-        id_gen = IdGenerator()  # type: ignore[call-arg]
-        builder.add_flow("customizations", _customizations_flow(id_gen))  # type: ignore[attr-defined]
-        builder.add_flow("mcps", _mcps_flow(id_gen))  # type: ignore[attr-defined]
 
-    def _customizations_flow(id_gen: Any) -> Any:  # type: ignore[no-untyped-def]
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=4),  # type: ignore[attr-defined]
+    @coco.fn(memo=True)
+    async def _process_rule_file(
+        file: FileLike,  # type: ignore[valid-type]
+        table: lancedb.TableTarget[AgentRecord],
+    ) -> None:
+        """Index one `GEMINI.md` rule file."""
+        content = await file.read_text()
+        rel_name = str(file.file_path)
+        description = content.splitlines()[0].lstrip("# ").strip() if content else rel_name
+        embedder = coco.use_context(EMBEDDER)
+        vec = await embedder.embed(f"{rel_name}\n{description}\n{content[:1000]}")
+        table.declare_row(
+            row=AgentRecord(
+                id=f"rule::{rel_name}",
+                kind="rule",
+                name=rel_name,
+                description=description,
+                model=os.environ.get("CIANFHOGHLAIM_DEFAULT_MODEL", "gemini-4-neon-aistudio"),
+                mode="always_on",
+                prompt=content[:4000],
+                command="",
+                tags="antigravity,rule,gemini-md",
+                embedding=vec,
+            )
         )
-        async def parse_customizations(_mcp_path: str) -> AsyncIterator[AgentRecord]:  # type: ignore[no-untyped-def,unused-ignore]
-            """Parse .agents/skills/*/SKILL.md and GEMINI.md rule files."""
-            for skill_md in sorted((REPO_ROOT / ".agents" / "skills").glob("*/SKILL.md")):
-                content = skill_md.read_text(encoding="utf-8", errors="ignore")
-                name = skill_md.parent.name
-                yield AgentRecord(
-                    id=await id_gen.next_id(f"skill::{name}"),  # type: ignore[union-attr]
-                    kind="skill",
-                    name=name,
-                    description=_extract_frontmatter_description(content),
-                    model=os.environ.get("CIANFHOGHLAIM_DEFAULT_MODEL", "gemini-4-neon-aistudio"),
-                    mode="progressive",
-                    prompt=content[:4000],
-                    command="",
-                    tags="antigravity,skill",
-                    embedding=[],
-                )
-            for gemini_md in [REPO_ROOT / "GEMINI.md", *sorted((REPO_ROOT / "sruth").glob("*/GEMINI.md"))]:
-                if gemini_md.is_file():
-                    content = gemini_md.read_text(encoding="utf-8", errors="ignore")
-                    rel_name = str(gemini_md.relative_to(REPO_ROOT))
-                    yield AgentRecord(
-                        id=await id_gen.next_id(f"rule::{rel_name}"),  # type: ignore[union-attr]
-                        kind="rule",
-                        name=rel_name,
-                        description=content.splitlines()[0].lstrip("# ").strip() if content else rel_name,
-                        model=os.environ.get("CIANFHOGHLAIM_DEFAULT_MODEL", "gemini-4-neon-aistudio"),
-                        mode="always_on",
-                        prompt=content[:4000],
-                        command="",
-                        tags="antigravity,rule,gemini-md",
-                        embedding=[],
-                    )
 
-        _target = lancedb.mount_table_target(  # type: ignore[union-attr]
-            LANCE_DB,  # type: ignore[arg-type]
-            table_name=LANCEDB_TABLE,
-            table_schema=AgentRecord,
-            primary_key="id",
-        )
-        _target.declare_vector_index(column="embedding")
+    @coco.fn(memo=True)
+    async def _process_mcp_config_file(
+        file: FileLike,  # type: ignore[valid-type]
+        table: lancedb.TableTarget[AgentRecord],
+    ) -> None:
+        """Parse `mcpServers` blocks out of `.gemini/mcp_config.template.json`."""
+        content = await file.read_text()
+        config = json.loads(content)
+        mcps = config.get("mcpServers", {})
+        if not mcps:
+            return
+        embedder = coco.use_context(EMBEDDER)
+        items = list(mcps.items())
+        embed_inputs: list[str] = []
+        commands: list[str] = []
+        transports: list[str] = []
+        for name, block in items:
+            cmd = block.get("command", "")
+            args = " ".join(block.get("args", []) or [])
+            command_str = f"{cmd} {args}".strip() or str(block.get("url", ""))
+            transport = "http" if block.get("url") else "stdio"
+            commands.append(command_str)
+            transports.append(transport)
+            embed_inputs.append(f"{name} {command_str}")
 
-        @coco.index(  # type: ignore[misc]
-            target=_target,
-            refresh_interval=datetime.timedelta(seconds=300),
-        )
-        async def index_customizations(  # type: ignore[no-untyped-def,unused-ignore]
-            records: AsyncIterator[AgentRecord],
-        ) -> AsyncIterator[AgentRecord]:
-            async for record in records:
-                record.embedding = await _embed(f"{record.name}\n{record.description}\n{record.prompt[:1000]}")
-                yield record
-
-    def _mcps_flow(id_gen: Any) -> Any:  # type: ignore[no-untyped-def]
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=4),  # type: ignore[attr-defined]
-        )
-        async def parse_mcps(mcp_path: str) -> AsyncIterator[AgentRecord]:  # type: ignore[no-untyped-def,unused-ignore]
-            """Parse mcpServers blocks out of .gemini/mcp_config.template.json."""
-            content = pathlib.Path(mcp_path).read_text(encoding="utf-8")
-            config = json.loads(content)
-            mcps = config.get("mcpServers", {})
-            for name, block in mcps.items():
-                cmd = block.get("command", "")
-                args = " ".join(block.get("args", []) or [])
-                command_str = f"{cmd} {args}".strip() or str(block.get("url", ""))
-                transport = "http" if block.get("url") else "stdio"
-                yield AgentRecord(
-                    id=await id_gen.next_id(f"mcp::{name}"),  # type: ignore[union-attr]
+        vecs = await asyncio.gather(*(embedder.embed(text) for text in embed_inputs))
+        for (name, _block), command_str, transport, vec in zip(
+            items, commands, transports, vecs, strict=True
+        ):
+            table.declare_row(
+                row=AgentRecord(
+                    id=f"mcp::{name}",
                     kind="mcp",
                     name=name,
                     description=f"Antigravity {transport} MCP server: {name}",
@@ -178,37 +183,66 @@ if COCOINDEX_AVAILABLE:
                     prompt="",
                     command=command_str,
                     tags=f"antigravity,mcp,{transport}",
-                    embedding=[],
+                    embedding=vec,
                 )
+            )
 
-        _mcps_target = lancedb.mount_table_target(  # type: ignore[union-attr]
-            LANCE_DB,  # type: ignore[arg-type]
+    @coco.fn
+    async def _agent_registry_main(
+        repo_root: pathlib.Path,
+        mcp_config_json: pathlib.Path,
+    ) -> None:
+        """Index Antigravity skills, GEMINI.md rules, and MCP servers into agent_registry."""
+        target_table = await lancedb.mount_table_target(
+            LANCE_DB,
             table_name=LANCEDB_TABLE,
-            table_schema=AgentRecord,
-            primary_key="id",
+            table_schema=await lancedb.TableSchema.from_class(
+                AgentRecord,
+                primary_key=["id"],
+            ),
         )
-        _mcps_target.declare_vector_index(column="embedding")
+        target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="prompt")
 
-        @coco.index(  # type: ignore[misc]
-            target=_mcps_target,
-            refresh_interval=datetime.timedelta(seconds=300),
-        )
-        async def index_mcps(  # type: ignore[no-untyped-def,unused-ignore]
-            records: AsyncIterator[AgentRecord],
-        ) -> AsyncIterator[AgentRecord]:
-            async for record in records:
-                record.embedding = await _embed(f"{record.name} {record.command}")
-                yield record
+        skills_dir = repo_root / ".agents" / "skills"
+        if skills_dir.exists():
+            with coco.stats_group("skills"):
+                skill_files = live_walk(
+                    skills_dir,
+                    path_matcher=PatternFilePathMatcher(
+                        included_patterns=["*/SKILL.md"],
+                        excluded_patterns=list(COMMON_EXCLUDES),
+                    ),
+                )
+                await coco.mount_each(_process_skill_file, skill_files.items(), target_table)
 
-    async def _embed(text: str) -> list[float]:  # type: ignore[no-untyped-def]
-        from .._shared._lifespan import EMBEDDER  # type: ignore[assignment]
+        if repo_root.exists():
+            with coco.stats_group("rules"):
+                rule_files = live_walk(
+                    repo_root,
+                    path_matcher=PatternFilePathMatcher(
+                        included_patterns=["GEMINI.md", "sruth/*/GEMINI.md"],
+                        excluded_patterns=list(COMMON_EXCLUDES),
+                    ),
+                )
+                await coco.mount_each(_process_rule_file, rule_files.items(), target_table)
 
-        return await EMBEDDER.embed(text)  # type: ignore[union-attr]
+        if mcp_config_json.parent.exists():
+            with coco.stats_group("mcps"):
+                mcp_files = live_walk(
+                    mcp_config_json.parent,
+                    recursive=False,
+                    path_matcher=PatternFilePathMatcher(
+                        included_patterns=[mcp_config_json.name],
+                    ),
+                )
+                await coco.mount_each(_process_mcp_config_file, mcp_files.items(), target_table)
 
     agent_registry_app = coco.App(
-        "agent_registry",
-        _main_fn,
-        lifespan=shared_lifespan,
+        coco.AppConfig(name="agent_registry"),
+        _agent_registry_main,
+        repo_root=REPO_ROOT,
+        mcp_config_json=DEFAULT_MCP_CONFIG_JSON,
     )
 else:
     agent_registry_app = None
@@ -225,21 +259,43 @@ async def search_agents(
         logger.warning("search_agents: CocoIndex not available; returning empty list")
         return []
 
-    from .._shared._lifespan import EMBEDDER  # type: ignore[assignment]
-    from .._shared._lifespan import LANCE_DB as _LANCE_DB  # type: ignore[assignment]
+    from .._shared._lifespan import _build_embedder
 
-    query_embedding = await EMBEDDER.embed(query)  # type: ignore[union-attr]
+    embedder = _build_embedder()
+    query_embedding = await embedder.embed(query)
     where_clauses = [f"kind = '{kind}'"]
     if mode is not None:
         where_clauses.append(f"mode = '{mode}'")
     where = " AND ".join(where_clauses)
 
-    results: list[AgentRecord] = []
-    async for record in _LANCE_DB.search(  # type: ignore[attr-defined]
-        LANCEDB_TABLE,
-        query_embedding=query_embedding,
-        limit=limit,
-        where=where,
-    ):
-        results.append(record)
-    return results
+    conn = await lancedb.connect_async(LANCEDB_URI)
+    table = await conn.open_table(LANCEDB_TABLE)
+    rows = await table.vector_search(query_embedding).where(where).limit(limit).to_list()
+    return [
+        AgentRecord(
+            id=str(r.get("id", "")),
+            kind=str(r.get("kind", "")),
+            name=str(r.get("name", "")),
+            description=str(r.get("description", "")),
+            model=str(r.get("model", "")),
+            mode=str(r.get("mode", "")),
+            prompt=str(r.get("prompt", "")),
+            command=str(r.get("command", "")),
+            tags=str(r.get("tags", "")),
+            embedding=r.get("embedding", []),
+        )
+        for r in rows
+    ]
+
+
+__all__ = [
+    "AgentRecord",
+    "DEFAULT_MCP_CONFIG_JSON",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
+    "REPO_ROOT",
+    "agent_registry_app",
+    "search_agents",
+]

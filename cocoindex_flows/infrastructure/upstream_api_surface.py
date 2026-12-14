@@ -38,18 +38,19 @@ logger = structlog.get_logger(__name__)
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-    from cocoindex.llm import IdGenerator  # type: ignore[import-not-found]
+    from cocoindex.ops.text import RecursiveSplitter  # type: ignore[import-not-found]
+    from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
 
     COCOINDEX_AVAILABLE = True
 except ImportError:  # pragma: no cover
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
+    RecursiveSplitter = None  # type: ignore[assignment]
     IdGenerator = None  # type: ignore[assignment]
     COCOINDEX_AVAILABLE = False
 
 
 from .._shared._lifespan import (  # noqa: E402
-    EMBED_DIM,
     EMBEDDER,
     LANCE_DB,
     shared_lifespan_ctx,
@@ -72,16 +73,12 @@ WATCHED_DOCS_URLS: list[str] = [
 ]
 
 
-# Local cache root for the fetched markdown (avoids hammering
-# cocoindex.io on every run).
+_REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Local cache / Códeolas mirror root for watched docs markdown.
 CACHE_ROOT = pathlib.Path(
     os.getenv(
         "OIDEACHAIS_COCOINDEX_DOCS_CACHE",
-        str(
-            pathlib.Path(__file__).resolve().parents[5]
-            / "stedding"
-            / "cocoindex_docs_cache"
-        ),
+        str(_REPO_ROOT / "stedding" / "codeolas" / "mirror" / "software_stack"),
     )
 )
 
@@ -99,6 +96,8 @@ HNSW_DROP_THRESHOLD = 50
 @dataclass
 class ApiChangeChunk:
     """One embedded chunk of a BAML-extracted CocoIndex API change."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.upstream.ApiChangeChunk/v1"
 
     id: int
     symbol: str
@@ -122,20 +121,28 @@ class ApiChangeChunk:
 
 if COCOINDEX_AVAILABLE:
 
-    # R2-exempt: KG_DB_UPSTREAM is bound to a FalkorDB connection on
-    # graph `upstream_packages_graph`. Re-declared from
-    # `upstream_blog_monitor.py` so this App's lifespan is
-    # self-contained (each App declares all its ContextKeys).
+    # R2-exempt: App-scoped FalkorDB + BAML keys (unique names avoid collision
+    # with upstream_blog_monitor when both are imported in one process).
     KG_DB_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
-        "cianfhoghlaim_upstream_kg_db"
+        "cianfhoghlaim_upstream_api_kg_db"
+    )
+    BAML_CLIENT_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
+        "cianfhoghlaim_upstream_api_baml_client"
     )
 
-    # R2-exempt: BAML_CLIENT_UPSTREAM is the pre-initialised BAML
-    # client for the `upstream_monitoring.baml` schema. Pre-init
-    # avoids per-call client construction overhead.
-    BAML_CLIENT_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
-        "cianfhoghlaim_baml_client_upstream"
-    )
+    def _validate_doc_file(key: str, prev: tuple[int, bytes]) -> Any:
+        """CocoIndex 1.2+ DataDep validator: reuse memo iff file mtime/sha256 unchanged."""
+        try:
+            st = os.stat(key)
+        except FileNotFoundError:
+            return coco.MemoStateOutcome(state=prev)  # memo_valid=False
+        if st.st_mtime_ns == prev[0]:
+            return coco.MemoStateOutcome(state=prev, memo_valid=True)
+        digest = hashlib.sha256(pathlib.Path(key).read_bytes()).digest()
+        return coco.MemoStateOutcome(state=(st.st_mtime_ns, digest), memo_valid=digest == prev[1])
+
+    UPSTREAM_DOC_FILE_DEP = coco.DataDep("upstream_doc_file", validate=_validate_doc_file)
+    _splitter = RecursiveSplitter()
 
     @coco.lifespan
     async def upstream_api_lifespan(builder: Any) -> AsyncIterator[None]:
@@ -164,12 +171,28 @@ if COCOINDEX_AVAILABLE:
             yield
 
     @coco.fn(memo=True)
-    async def fetch_doc_markdown(url: str) -> str:
-        """Fetch markdown from a watched URL, with local-file cache."""
-        cache_path = CACHE_ROOT / (hashlib.sha256(url.encode()).hexdigest() + ".md")
+    async def fetch_doc_markdown(url: str, cache_root: pathlib.Path = CACHE_ROOT) -> str:
+        """Read watched docs markdown from the Códeolas mirror (or fetch + cache).
+
+        Records a ``coco.DataDep`` on the backing file so the memo automatically
+        invalidates whenever Códeolas updates the mirrored markdown.
+        """
+        cache_path = cache_root / (hashlib.sha256(url.encode()).hexdigest() + ".md")
+        # Prefer the canonical Códeolas mirror file when it matches the URL.
+        if url.endswith("llms-full.txt"):
+            mirror_cand = cache_root / "docs.cocoindex.llms-full.md"
+            if mirror_cand.is_file():
+                cache_path = mirror_cand
         cache_path.parent.mkdir(parents=True, exist_ok=True)
-        if cache_path.exists():
-            return cache_path.read_text(encoding="utf-8")
+        if cache_path.is_file():
+            st = os.stat(cache_path)
+            raw = cache_path.read_bytes()
+            coco.use_data_dep(
+                UPSTREAM_DOC_FILE_DEP,
+                key=str(cache_path.resolve()),
+                state=(st.st_mtime_ns, hashlib.sha256(raw).digest()),
+            )
+            return raw.decode("utf-8", errors="replace")
         try:
             import httpx  # type: ignore[import-not-found]
 
@@ -180,18 +203,21 @@ if COCOINDEX_AVAILABLE:
         except Exception as e:  # pragma: no cover
             logger.warning("doc_fetch_failed", url=url, error=str(e))
             return ""
-        cache_path.write_text(text, encoding="utf-8")
+        raw = text.encode("utf-8")
+        cache_path.write_bytes(raw)
+        st = os.stat(cache_path)
+        coco.use_data_dep(
+            UPSTREAM_DOC_FILE_DEP,
+            key=str(cache_path.resolve()),
+            state=(st.st_mtime_ns, hashlib.sha256(raw).digest()),
+        )
         return str(text)
 
     @coco.fn(memo=True)
     def chunk_markdown(markdown: str, chunk_size: int = 2000) -> list[str]:
-        """Naive chunker — splits on double newlines, returns non-empty chunks."""
-        chunks: list[str] = []
-        for block in markdown.split("\n\n"):
-            block = block.strip()
-            if block:
-                chunks.append(block[:chunk_size])
-        return chunks
+        """Split markdown with CocoIndex 1.4 RecursiveSplitter."""
+        chunks = _splitter.split(markdown, chunk_size=chunk_size, chunk_overlap=200, language="markdown")
+        return [c.text for c in chunks if c.text.strip()]
 
     @coco.fn
     async def process_doc_chunk(
@@ -242,7 +268,7 @@ if COCOINDEX_AVAILABLE:
                 example_code=change.example_code,
                 changelog_url=change.changelog_url or url,
                 detected_at=change.detected_at
-                or datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                or datetime.datetime.now(datetime.UTC).isoformat(),
                 v1_app_affected=change.v1_app_affected,
                 chunk_text=chunk_text,
                 embedding=embedding,
@@ -281,23 +307,20 @@ if COCOINDEX_AVAILABLE:
                 ApiChangeChunk,
                 primary_key=["id"],
             ),
-            vector_column="embedding",
-            vector_dim=EMBED_DIM,
         )
         target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="chunk_text")
         kg_db = coco.use_context(KG_DB_UPSTREAM)  # type: ignore[arg-type]
 
-        # In a real deployment, the Firecrawl `cocoindex_docs.yml`
-        # monitor feeds a S3-cached mirror. For this App, we walk the
-        # WATCHED_DOCS_URLS list and fetch each one through the
-        # memoised `fetch_doc_markdown` helper.
-        for url in WATCHED_DOCS_URLS:
-            markdown = await fetch_doc_markdown(url)
-            if not markdown:
-                continue
-            chunks = chunk_markdown(markdown)
-            for chunk_text in chunks:
-                await process_doc_chunk(chunk_text, url, target_table, kg_db)
+        with coco.stats_group("upstream_api_surface"):
+            for url in WATCHED_DOCS_URLS:
+                markdown = await fetch_doc_markdown(url, cache_root)
+                if not markdown:
+                    continue
+                chunks = chunk_markdown(markdown)
+                for chunk_text in chunks:
+                    with coco.timeout(datetime.timedelta(seconds=45)):
+                        await process_doc_chunk(chunk_text, url, target_table, kg_db)
 
     upstream_api_surface_app = coco.App(
         coco.AppConfig(name="UpstreamApiSurface"),

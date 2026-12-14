@@ -30,17 +30,19 @@ Mounts 4 LanceDB tables:
   ExtractSpeakerLineup outputs
 - `tg4_quality_audits` — per-episode AuditTranscriptQuality output
 
-R1–R4 v1 conformance (per `infrastructure/cocoindex_v1_conformance.py`):
+R1-R4 v1 conformance (per `infrastructure/cocoindex_v1_conformance.py`):
 - R1 — imports from `.._shared._lifespan`
 - R2 — no new `ContextKey[` outside `_lifespan.py`
 - R3 — `app = coco.App(...)` at module scope
 - R4 — at least one `@coco.fn` decorator
 
-Embedder: `BAAI/bge-m3` (multilingual 1024-dim, supports Irish).
+Embedder: shared `EMBEDDER` from `_lifespan.py`.
 """
 
 from __future__ import annotations
 
+import asyncio
+import datetime
 import json
 import os
 import re
@@ -54,9 +56,9 @@ import structlog
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
-    EMBED_MODEL,
-    LANCEDB_URI,
-    shared_lifespan,
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,  # noqa: F401
 )
 
 # CocoIndex is optional — degrade gracefully if not installed.
@@ -66,7 +68,7 @@ try:
     from numpy.typing import NDArray
 
     COCOINDEX_AVAILABLE_LOCAL = COCOINDEX_AVAILABLE
-except ImportError as e:  # pragma: no cover - degrade gracefully
+except ImportError:  # pragma: no cover - degrade gracefully
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
     NDArray = None  # type: ignore[assignment]
@@ -89,10 +91,10 @@ REFRESH_INTERVAL_SECS = int(os.getenv("TG4_FOGHLAIM_REFRESH_SECS", "86400"))  # 
 FRAME_SAMPLE_FPS = float(os.getenv("TG4_FOGHLAIM_FRAME_FPS", "0.1"))  # 1 frame / 10s
 QUALITY_AUDIT_SAMPLE_RATE = float(os.getenv("TG4_QUALITY_AUDIT_RATE", "0.05"))  # 5%
 
-# The DuckLake tables populated by the 2 DLT sources. The App reads from
-# both via the shared `coco.duckdb_source` connector.
+# The DuckLake tables populated by the 2 DLT sources.
 PLAYER_SHOWS_DUCKLAKE_TABLE = "cianfhoghlaim.tg4.player_shows"
 FOGHLAIM_LESSONS_DUCKLAKE_TABLE = "cianfhoghlaim.tg4.foghlaim_lessons"
+DUCKDB_URI = os.getenv("CIANFHOGHLAIM_DUCKDB_URI", ":memory:")
 
 # The staging dir for the per-episode MP4 + VTT files. Mirrors the
 # `dlt_sources/api_sources/tg4_player_shows.py:DEFAULT_STAGING_DIR`.
@@ -118,6 +120,8 @@ DEFAULT_STAGING_DIR = Path(
 class Tg4SegmentRecord:
     """One 30-second subtitle segment from one TG4 episode."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.media.Tg4SegmentRecord/v1"
+
     pid: str  # Brightcove 13-digit video ID
     segment_idx: int
     t_start_s: float
@@ -135,12 +139,14 @@ class Tg4SegmentRecord:
     biep_stage: str
     dialect: str  # connacht | munster | ulster | mixed | unknown
     irish_purity_score: float
-    embedding: Annotated[list[float], EMBED_MODEL] = field(default_factory=list)
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE_LOCAL else Any = field(default_factory=list)  # type: ignore[misc,assignment]
 
 
 @dataclass
 class Tg4FrameCaptionRecord:
     """One frame caption from one TG4 episode."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.media.Tg4FrameCaptionRecord/v1"
 
     pid: str
     frame_idx: int
@@ -153,12 +159,14 @@ class Tg4FrameCaptionRecord:
     diagram_points: list[str] = field(default_factory=list)
     biep_subject: str = ""
     image_path: str | None = None
-    embedding: Annotated[list[float], EMBED_MODEL] = field(default_factory=list)
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE_LOCAL else Any = field(default_factory=list)  # type: ignore[misc,assignment]
 
 
 @dataclass
 class Tg4TripleRecord:
     """One typed knowledge triple extracted by the 4 BAML fns."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.media.Tg4TripleRecord/v1"
 
     pid: str
     triple_kind: str  # "EpisodeClassification" | "SpeakerTurn" | "WorksheetQuestion" | "ConceptChain"
@@ -171,12 +179,14 @@ class Tg4TripleRecord:
     source_frame_idx: int | None = None
     chain_summary: str | None = None
     biep_subject: str = ""
-    embedding: Annotated[list[float], EMBED_MODEL] = field(default_factory=list)
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE_LOCAL else Any = field(default_factory=list)  # type: ignore[misc,assignment]
 
 
 @dataclass
 class Tg4QualityAuditRecord:
     """One row per episode for the AuditTranscriptQuality output."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.media.Tg4QualityAuditRecord/v1"
 
     pid: str
     coverage: float  # 0.0-1.0
@@ -189,11 +199,11 @@ class Tg4QualityAuditRecord:
     assessment: str  # "high_quality" | "medium_quality" | "low_quality"
     notes: str
     biep_subject: str
-    embedding: Annotated[list[float], EMBED_MODEL] = field(default_factory=list)
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE_LOCAL else Any = field(default_factory=list)  # type: ignore[misc,assignment]
 
 
 # ---------------------------------------------------------------------------
-# Helpers (subtitles + WhisperX + frame sampling)
+# Helpers (subtitles + WhisperX + frame sampling + DuckDB reads)
 # ---------------------------------------------------------------------------
 
 
@@ -204,10 +214,6 @@ def _parse_vtt(vtt_text: str) -> list[dict[str, Any]]:
     Falls back to a minimal parser if `webvtt-py` is not installed.
     """
     cues: list[dict[str, Any]] = []
-    # VTT block separator is blank line. Cue format:
-    #   [optional id]
-    #   HH:MM:SS.mmm --> HH:MM:SS.mmm [optional <v Speaker 1>]
-    #   <text...>
     pattern = re.compile(
         r"(?:(\S+)\n)?"
         r"(\d{2}:\d{2}:\d{2}\.\d{3})\s+-->\s+(\d{2}:\d{2}:\d{2}\.\d{3})"
@@ -251,12 +257,7 @@ def _s_to_vtt_ts(s: float) -> str:
 def _split_into_30s_windows(
     cues: list[dict[str, Any]],
 ) -> Iterator[dict[str, Any]]:
-    """Group cues into 30-second windows, yielding one record per window.
-
-    The YouTube KG flow uses the same windowing. The window text is
-    the concatenation of all cues whose `[start_s, end_s)` overlaps
-    the window.
-    """
+    """Group cues into 30-second windows, yielding one record per window."""
     if not cues:
         return
     start_s = cues[0]["start_s"]
@@ -270,7 +271,6 @@ def _split_into_30s_windows(
         text = " ".join(c["text"] for c in w_cues).strip()
         speakers = sorted({c["speaker"] for c in w_cues if c["speaker"]})
         speaker = speakers[0] if speakers else "narrator"
-        # Word-level timestamps = the cue timing structure.
         word_timestamps = json.dumps(
             [
                 {
@@ -294,10 +294,7 @@ def _split_into_30s_windows(
 
 
 def _sample_frames_at_fps(video_path: Path, fps: float = 0.1) -> list[Path]:
-    """Sample frames from `video_path` at `fps` (default: 1 per 10s) via ffmpeg.
-
-    Returns the list of PNG frame paths in a sibling dir.
-    """
+    """Sample frames from `video_path` at `fps` (default: 1 per 10s) via ffmpeg."""
     if not video_path.exists():
         return []
     out_dir = video_path.with_suffix("").parent / f"{video_path.stem}_frames"
@@ -319,42 +316,50 @@ def _sample_frames_at_fps(video_path: Path, fps: float = 0.1) -> list[Path]:
     except subprocess.TimeoutExpired as e:
         logger.warning("tg4_frame_sampling_timeout", path=str(video_path), error=str(e))
         return []
-    frames = sorted(out_dir.glob("frame_*.png"))
-    return frames
+    return sorted(out_dir.glob("frame_*.png"))
 
 
 def _resolve_model_for_role(role: str) -> str:
-    """Resolve a vision model ID via MODEL_REGISTRY (no literal IDs).
-
-    Per `meaisinfhoghlaim.AGENTS.md` DO NOT: never hardcode a model
-    string; route via `MODEL_REGISTRY.filter(family=...)` or
-    `model_for(family, role)`.
-    """
+    """Resolve a vision model ID via MODEL_REGISTRY (no literal IDs)."""
     try:
         from meaisinfhoghlaim.models.model_registry import model_for
 
         return model_for(family="ocr_vision", role=role)
-    except Exception as e:  # noqa: BLE001 — degrade gracefully
+    except Exception as e:
         logger.warning("model_registry_resolution_failed", role=role, error=str(e))
-        # Backstop only — runtime prefers the resolved ID.
         return ""
 
 
 def _should_audit(pid: str, has_worksheet: bool, biep_subject: str) -> bool:
-    """Decide whether to run the expensive WhisperX re-decode audit for this episode.
-
-    Per the cost-ordering in the proposal: 5% sample + every NCCA-tagged
-    lesson (the NCCA tag is detected via `biep_subject` not starting
-    with `non_curriculum` and not being one of the entertainment-only
-    slugs).
-    """
+    """Decide whether to run the expensive WhisperX re-decode audit for this episode."""
     if not biep_subject or biep_subject == "non_curriculum":
         return False
-    # Use a deterministic hash of the pid to gate the 5% sample.
     import hashlib
 
     h = int(hashlib.md5(pid.encode("utf-8")).hexdigest(), 16)
     return (h % 100) < int(QUALITY_AUDIT_SAMPLE_RATE * 100)
+
+
+def _read_ducklake_rows(table_name: str, database: str = DUCKDB_URI) -> list[dict[str, Any]]:
+    """Read rows from a DuckLake table using duckdb directly."""
+    import duckdb
+
+    try:
+        con = duckdb.connect(database, read_only=database != ":memory:")
+        try:
+            cur = con.execute(f"SELECT * FROM {table_name}")
+            cols = [desc[0] for desc in cur.description]
+            return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
+        finally:
+            con.close()
+    except Exception as e:
+        logger.warning(
+            "tg4_ducklake_read_failed",
+            table=table_name,
+            database=database,
+            error=str(e),
+        )
+        return []
 
 
 # ---------------------------------------------------------------------------
@@ -364,138 +369,89 @@ def _should_audit(pid: str, has_worksheet: bool, biep_subject: str) -> bool:
 
 if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
 
-    # [Wave 3 fix] @coco.App(shared_lifespan) was the v0 decorator; replaced with coco.App(...) at end of file
-    def _wave3_main_fn(builder: coco.AppBuilder):  # type: ignore[valid-type]
-        """Mount the 4 LanceDB tables + read from the 2 DuckLake tables.
+    @coco.fn(memo=True)
+    async def process_tg4_episode(
+        row: dict[str, Any],
+        segments_table: lancedb.TableTarget[Tg4SegmentRecord],
+        frames_table: lancedb.TableTarget[Tg4FrameCaptionRecord],
+        triples_table: lancedb.TableTarget[Tg4TripleRecord],
+        quality_audits_table: lancedb.TableTarget[Tg4QualityAuditRecord],
+    ) -> dict[str, list[Any]]:
+        """Per-episode pipeline: VTT canonical + frame captions + BAML + LanceDB rows."""
+        pid = str(row.get("pid", ""))
+        mp4_path = DEFAULT_STAGING_DIR / f"{pid}.mp4"
+        vtt_path = DEFAULT_STAGING_DIR / f"{pid}.vtt"
 
-        The R4 conformance (vector index) is added by the L3 Component
-        `defs.yaml` (not in the App code).
-        """
+        channel_title = "TG4"
+        language = "ga"
+        series = row.get("series", "") or ""
+        genre_gaelic = row.get("genre_gaelic", "") or ""
+        biep_subject = ""
+        biep_stage = row.get("biep_stage", "") or ""
+        dialect = "unknown"
+        irish_purity_score = 0.0
+        has_worksheet = bool(row.get("has_worksheet", False))
 
-        # The 2 DuckLake source tables — one per DLT source.
-        builder.set_source(  # type: ignore[attr-defined]
-            "player_shows",
-            coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name=PLAYER_SHOWS_DUCKLAKE_TABLE,
-                database="lakehouse",
-            ),
-        )
-        builder.set_source(  # type: ignore[attr-defined]
-            "foghlaim_lessons",
-            coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name=FOGHLAIM_LESSONS_DUCKLAKE_TABLE,
-                database="lakehouse",
-            ),
-        )
+        # --- Step 1: Subtitle canonical ---
+        segments_out: list[Tg4SegmentRecord] = []
+        triples_out: list[Tg4TripleRecord] = []
+        frames_out: list[Tg4FrameCaptionRecord] = []
+        quality_audit_out: list[Tg4QualityAuditRecord] = []
 
-        # Mount the 4 LanceDB targets.
-        segments_table = lancedb.mount_table_target(  # type: ignore[attr-defined]
-            None,
-            table_name=LANCEDB_TABLE_SEGMENTS,
-        )
-        frames_table = lancedb.mount_table_target(  # type: ignore[attr-defined]
-            None,
-            table_name=LANCEDB_TABLE_FRAME_CAPTIONS,
-        )
-        triples_table = lancedb.mount_table_target(  # type: ignore[attr-defined]
-            None,
-            table_name=LANCEDB_TABLE_TRIPLES,
-        )
-        quality_audits_table = lancedb.mount_table_target(  # type: ignore[attr-defined]
-            None,
-            table_name=LANCEDB_TABLE_QUALITY_AUDITS,
-        )
+        vtt_text = ""
+        if vtt_path.exists():
+            vtt_text = vtt_path.read_text(encoding="utf-8", errors="replace")
+        cues = _parse_vtt(vtt_text) if vtt_text else []
 
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=4),  # type: ignore[attr-defined]
-        )
-        async def process_tg4_episode(row: dict) -> dict[str, list[Any]]:  # type: ignore[no-untyped-def]
-            """Per-episode pipeline: VTT canonical + frame captions + BAML.
-
-            Returns a dict with four lists (one per LanceDB target).
-            """
-            pid = row.get("pid", "")
-            lesson_id = row.get("lesson_id") or pid
-            mp4_path = DEFAULT_STAGING_DIR / f"{pid}.mp4"
-            vtt_path = DEFAULT_STAGING_DIR / f"{pid}.vtt"
-
-            channel_title = "TG4"
-            language = "ga"
-            series = row.get("series", "") or ""
-            genre_gaelic = row.get("genre_gaelic", "") or ""
-            biep_subject = ""  # populated by ClassifyTg4Episode below
-            biep_stage = row.get("biep_stage", "") or ""
-            dialect = "unknown"
-            irish_purity_score = 0.0
-            has_worksheet = bool(row.get("has_worksheet", False))
-
-            # --- Step 1: Subtitle canonical ---
-            segments_out: list[Tg4SegmentRecord] = []
-            triples_out: list[Tg4TripleRecord] = []
-            frames_out: list[Tg4FrameCaptionRecord] = []
-            quality_audit_out: list[Tg4QualityAuditRecord] = []
-
-            vtt_text = ""
-            if vtt_path.exists():
-                vtt_text = vtt_path.read_text(encoding="utf-8", errors="replace")
-            cues = _parse_vtt(vtt_text) if vtt_text else []
-
-            for win in _split_into_30s_windows(cues):
-                segments_out.append(
-                    Tg4SegmentRecord(
-                        pid=pid,
-                        segment_idx=win["segment_idx"],
-                        t_start_s=win["t_start_s"],
-                        t_end_s=win["t_end_s"],
-                        speaker=win["speaker"],
-                        transcript=win["transcript"],
-                        word_timestamps=win["word_timestamps"],
-                        audio_audit_transcript="",  # populated below
-                        audio_audit_words="",
-                        channel_title=channel_title,
-                        language=language,
-                        series=series,
-                        genre_gaelic=genre_gaelic,
-                        biep_subject=biep_subject,
-                        biep_stage=biep_stage,
-                        dialect=dialect,
-                        irish_purity_score=irish_purity_score,
-                        embedding=[],  # populated by the embedder
-                    )
+        for win in _split_into_30s_windows(cues):
+            segments_out.append(
+                Tg4SegmentRecord(
+                    pid=pid,
+                    segment_idx=win["segment_idx"],
+                    t_start_s=win["t_start_s"],
+                    t_end_s=win["t_end_s"],
+                    speaker=win["speaker"],
+                    transcript=win["transcript"],
+                    word_timestamps=win["word_timestamps"],
+                    audio_audit_transcript="",
+                    audio_audit_words="",
+                    channel_title=channel_title,
+                    language=language,
+                    series=series,
+                    genre_gaelic=genre_gaelic,
+                    biep_subject=biep_subject,
+                    biep_stage=biep_stage,
+                    dialect=dialect,
+                    irish_purity_score=irish_purity_score,
                 )
+            )
 
-            # --- Step 2: Frame sampling ---
-            frame_paths = _sample_frames_at_fps(mp4_path, fps=FRAME_SAMPLE_FPS)
-            caption_model = _resolve_model_for_role("qwen3_vl_default")
-            diagram_model = _resolve_model_for_role("diagram_pointing")
-            for i, fp in enumerate(frame_paths):
-                # Caption + diagram pointing — placeholder; the real
-                # dispatch happens via the coco.App's downstream
-                # functions (or via the BAML fns if the model is
-                # BAML-routed). For now we record the frame metadata
-                # + the resolved model name; the downstream pipeline
-                # fills in `caption` + `has_diagram` + `diagram_points`.
-                frames_out.append(
-                    Tg4FrameCaptionRecord(
-                        pid=pid,
-                        frame_idx=i,
-                        t_start_s=float(i) / FRAME_SAMPLE_FPS,
-                        t_end_s=float(i + 1) / FRAME_SAMPLE_FPS,
-                        caption="",
-                        has_diagram=False,
-                        has_formula=False,
-                        has_text=False,
-                        diagram_points=[],
-                        biep_subject=biep_subject,
-                        image_path=str(fp),
-                        embedding=[],
-                    )
+        # --- Step 2: Frame sampling ---
+        frame_paths = _sample_frames_at_fps(mp4_path, fps=FRAME_SAMPLE_FPS)
+        _resolve_model_for_role("qwen3_vl_default")
+        _resolve_model_for_role("diagram_pointing")
+        for i, fp in enumerate(frame_paths):
+            frames_out.append(
+                Tg4FrameCaptionRecord(
+                    pid=pid,
+                    frame_idx=i,
+                    t_start_s=float(i) / FRAME_SAMPLE_FPS,
+                    t_end_s=float(i + 1) / FRAME_SAMPLE_FPS,
+                    caption="",
+                    has_diagram=False,
+                    has_formula=False,
+                    has_text=False,
+                    diagram_points=[],
+                    biep_subject=biep_subject,
+                    image_path=str(fp),
                 )
+            )
 
-            # --- Step 3: BAML classification ---
-            try:
-                from baml_src.media import ClassifyTg4Episode, ExtractSpeakerLineup
+        # --- Step 3: BAML classification ---
+        try:
+            from baml_src.media import ClassifyTg4Episode, ExtractSpeakerLineup
 
+            with coco.timeout(datetime.timedelta(minutes=5)):
                 classification = ClassifyTg4Episode(
                     title=row.get("title", ""),
                     description=row.get("description", ""),
@@ -523,16 +479,13 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                         source_frame_idx=None,
                         chain_summary=classification.rationale,
                         biep_subject=biep_subject,
-                        embedding=[],
                     )
                 )
-                # Backfill the per-segment biep_subject / dialect fields.
                 for seg in segments_out:
                     seg.biep_subject = biep_subject
                     seg.dialect = dialect
                     seg.irish_purity_score = irish_purity_score
 
-                # Speaker diarization from the VTT cues.
                 lineup = ExtractSpeakerLineup(
                     vtt_cues_json=json.dumps(cues, ensure_ascii=False),
                     duration_s=int(row.get("duration_s", 0)),
@@ -552,85 +505,204 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                             source_frame_idx=None,
                             chain_summary=turn.transcript[:500],
                             biep_subject=biep_subject,
-                            embedding=[],
                         )
                     )
-            except Exception as e:  # noqa: BLE001 — degrade gracefully
-                logger.warning(
-                    "tg4_baml_classify_failed",
-                    pid=pid,
-                    error=str(e),
+        except Exception as e:
+            logger.warning(
+                "tg4_baml_classify_failed",
+                pid=pid,
+                error=str(e),
+            )
+
+        # --- Step 4: Quality audit (5% sample + every NCCA-tagged) ---
+        if _should_audit(pid, has_worksheet, biep_subject):
+            try:
+                from baml_src.media import AuditTranscriptQuality
+
+                whisperx_segments_json = json.dumps(
+                    [
+                        {
+                            "t_start_s": seg.t_start_s,
+                            "t_end_s": seg.t_end_s,
+                            "text": seg.audio_audit_transcript,
+                        }
+                        for seg in segments_out
+                        if seg.audio_audit_transcript
+                    ]
                 )
-
-            # --- Step 4: Quality audit (5% sample + every NCCA-tagged) ---
-            if _should_audit(pid, has_worksheet, biep_subject):
-                try:
-                    from baml_src.media import AuditTranscriptQuality
-
-                    # The WhisperX transcript is loaded from the
-                    # `tg4_segments.audio_audit_transcript` column if
-                    # populated by a prior Dagster materialisation;
-                    # otherwise we leave the audit deferred.
-                    whisperx_segments_json = json.dumps(
-                        [
-                            {
-                                "t_start_s": seg.t_start_s,
-                                "t_end_s": seg.t_end_s,
-                                "text": seg.audio_audit_transcript,
-                            }
-                            for seg in segments_out
-                            if seg.audio_audit_transcript
-                        ]
-                    )
-                    if whisperx_segments_json != "[]":
+                if whisperx_segments_json != "[]":
+                    with coco.timeout(datetime.timedelta(minutes=5)):
                         audit = AuditTranscriptQuality(
                             vtt_cues_json=json.dumps(cues, ensure_ascii=False),
                             whisperx_segments_json=whisperx_segments_json,
                             show_context=series,
                         )
-                        quality_audit_out.append(
-                            Tg4QualityAuditRecord(
-                                pid=pid,
-                                coverage=audit.coverage,
-                                disagreement_rate=audit.disagreement_rate,
-                                insertion_rate=audit.insertion_rate,
-                                missing_cues_count=audit.missing_cues_count,
-                                total_vtt_cues=audit.total_vtt_cues,
-                                total_whisperx_segments=audit.total_whisperx_segments,
-                                matched_pairs=audit.matched_pairs,
-                                assessment=audit.assessment,
-                                notes=audit.notes,
-                                biep_subject=biep_subject,
-                                embedding=[],
-                            )
+                    quality_audit_out.append(
+                        Tg4QualityAuditRecord(
+                            pid=pid,
+                            coverage=audit.coverage,
+                            disagreement_rate=audit.disagreement_rate,
+                            insertion_rate=audit.insertion_rate,
+                            missing_cues_count=audit.missing_cues_count,
+                            total_vtt_cues=audit.total_vtt_cues,
+                            total_whisperx_segments=audit.total_whisperx_segments,
+                            matched_pairs=audit.matched_pairs,
+                            assessment=audit.assessment,
+                            notes=audit.notes,
+                            biep_subject=biep_subject,
                         )
-                except Exception as e:  # noqa: BLE001 — degrade gracefully
-                    logger.warning(
-                        "tg4_quality_audit_failed",
-                        pid=pid,
-                        error=str(e),
                     )
+            except Exception as e:
+                logger.warning(
+                    "tg4_quality_audit_failed",
+                    pid=pid,
+                    error=str(e),
+                )
 
-            return {
-                "segments": segments_out,
-                "frame_captions": frames_out,
-                "triples": triples_out,
-                "quality_audits": quality_audit_out,
-            }
+        # --- Step 5: Embed + declare rows into the 4 LanceDB targets ---
+        embedder = coco.use_context(EMBEDDER)
 
-        # Wire the 4 targets + the 1 process function.
-        builder.process(process_tg4_episode).out(  # type: ignore[attr-defined]
-            segments_table
-        ).out(frames_table).out(triples_table).out(quality_audits_table)
+        if segments_out:
+            seg_vecs = await asyncio.gather(
+                *(embedder.embed(s.transcript or s.series or s.pid) for s in segments_out)
+            )
+            for seg, vec in zip(segments_out, seg_vecs, strict=True):
+                seg.embedding = vec
+                segments_table.declare_row(row=seg)
 
-        # The module-level `app` symbol is what the L3 Component def
-        # references. Per the R3 conformance contract, it MUST be at
-        # module scope.
-        app = locals().get('tg4_foghlaim_embedding_app') or locals().get('tg4_app')  # type: ignore[assignment]
+        if frames_out:
+            frame_vecs = await asyncio.gather(
+                *(embedder.embed(f.caption or f.image_path or f.pid) for f in frames_out)
+            )
+            for frame, vec in zip(frames_out, frame_vecs, strict=True):
+                frame.embedding = vec
+                frames_table.declare_row(row=frame)
+
+        if triples_out:
+            triple_vecs = await asyncio.gather(
+                *(
+                    embedder.embed(f"{t.subject} {t.verb} {t.object} {t.chain_summary or ''}")
+                    for t in triples_out
+                )
+            )
+            for triple, vec in zip(triples_out, triple_vecs, strict=True):
+                triple.embedding = vec
+                triples_table.declare_row(row=triple)
+
+        if quality_audit_out:
+            audit_vecs = await asyncio.gather(
+                *(embedder.embed(f"{a.assessment}: {a.notes}") for a in quality_audit_out)
+            )
+            for audit_rec, vec in zip(quality_audit_out, audit_vecs, strict=True):
+                audit_rec.embedding = vec
+                quality_audits_table.declare_row(row=audit_rec)
+
+        return {
+            "segments": segments_out,
+            "frame_captions": frames_out,
+            "triples": triples_out,
+            "quality_audits": quality_audit_out,
+        }
+
+    @coco.fn
+    async def _sync_tg4_episodes(
+        segments_table: lancedb.TableTarget[Tg4SegmentRecord],
+        frames_table: lancedb.TableTarget[Tg4FrameCaptionRecord],
+        triples_table: lancedb.TableTarget[Tg4TripleRecord],
+        quality_audits_table: lancedb.TableTarget[Tg4QualityAuditRecord],
+    ) -> None:
+        with coco.stats_group("tg4_player_shows"):
+            show_rows = _read_ducklake_rows(PLAYER_SHOWS_DUCKLAKE_TABLE)
+            show_items = [
+                (f"show:{r.get('pid', idx)}", r) for idx, r in enumerate(show_rows)
+            ]
+            await coco.mount_each(
+                process_tg4_episode,
+                show_items,
+                segments_table,
+                frames_table,
+                triples_table,
+                quality_audits_table,
+            )
+
+        with coco.stats_group("tg4_foghlaim_lessons"):
+            lesson_rows = _read_ducklake_rows(FOGHLAIM_LESSONS_DUCKLAKE_TABLE)
+            lesson_items = [
+                (f"lesson:{r.get('lesson_id') or r.get('pid', idx)}", r)
+                for idx, r in enumerate(lesson_rows)
+            ]
+            await coco.mount_each(
+                process_tg4_episode,
+                lesson_items,
+                segments_table,
+                frames_table,
+                triples_table,
+                quality_audits_table,
+            )
+
+    @coco.fn
+    async def app_main() -> None:
+        """Mount the 4 LanceDB tables and periodically sync the 2 DuckLake sources."""
+        segments_table = await lancedb.mount_table_target(
+            LANCE_DB,
+            LANCEDB_TABLE_SEGMENTS,
+            await lancedb.TableSchema.from_class(
+                Tg4SegmentRecord, primary_key=["pid", "segment_idx"]
+            ),
+        )
+        segments_table.declare_vector_index(column="embedding")
+        segments_table.declare_fts_index(column="transcript")
+
+        frames_table = await lancedb.mount_table_target(
+            LANCE_DB,
+            LANCEDB_TABLE_FRAME_CAPTIONS,
+            await lancedb.TableSchema.from_class(
+                Tg4FrameCaptionRecord, primary_key=["pid", "frame_idx"]
+            ),
+        )
+        frames_table.declare_vector_index(column="embedding")
+        frames_table.declare_fts_index(column="caption")
+
+        triples_table = await lancedb.mount_table_target(
+            LANCE_DB,
+            LANCEDB_TABLE_TRIPLES,
+            await lancedb.TableSchema.from_class(
+                Tg4TripleRecord,
+                primary_key=["pid", "triple_kind", "subject", "verb"],
+            ),
+        )
+        triples_table.declare_vector_index(column="embedding")
+        triples_table.declare_fts_index(column="object")
+
+        quality_audits_table = await lancedb.mount_table_target(
+            LANCE_DB,
+            LANCEDB_TABLE_QUALITY_AUDITS,
+            await lancedb.TableSchema.from_class(
+                Tg4QualityAuditRecord, primary_key=["pid"]
+            ),
+        )
+        quality_audits_table.declare_vector_index(column="embedding")
+        quality_audits_table.declare_fts_index(column="notes")
+
+        await coco.mount(
+            coco.auto_refresh(
+                _sync_tg4_episodes,
+                interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
+            ),
+            segments_table,
+            frames_table,
+            triples_table,
+            quality_audits_table,
+        )
+
+    tg4_foghlaim_embedding_app = coco.App(
+        coco.AppConfig(name="tg4_foghlaim_embedding"),
+        app_main,
+    )
+    app = tg4_foghlaim_embedding_app
 
 else:
-    # CocoIndex unavailable — degrade gracefully. The downstream
-    # dagster-asset-sync + ccc-cognee ingestion still works.
+    tg4_foghlaim_embedding_app = None  # type: ignore[assignment]
     app = None  # type: ignore[assignment]
     logger.warning(
         "tg4_foghlaim_embedding_app_disabled: cocoindex not available"

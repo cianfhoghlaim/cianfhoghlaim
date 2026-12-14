@@ -4,68 +4,54 @@ Culture Heritage v1 CocoIndex embedding App.
 CocoIndex v1 App that embeds BAML-extracted `CultureHeritageClaim` chunks
 from the 6 personal-heritage Gemini Deep Research PDFs at
 `leabharlann/gemini_deep_research/culture/` into LanceDB table
-`cianfhoghlaim.culture_heritage_chunks`.
-
-The 12th v1 CocoIndex App in the platform (alongside the 11 existing Apps
-documented in `.agents/skills/cianfhoghlaim-cocoindex-v1/SKILL.md`).
+`culture_heritage_chunks`.
 
 Canonical v1 patterns enforced (REFACTORING.md item 12):
 
-- `coco.App(coco.AppConfig(name=...), app_main=..., lifespan=...)` at
-  module scope (the canonical v1 App wrapper; replaces the
-  non-canonical `@coco.flow(scope="global")` + `coco.index_flow(...)`
-  hybrid).
+- `coco.App(coco.AppConfig(name=...), app_main, source_root=...)` at
+  module scope.
 - `@coco.fn(memo=True)` for processing functions.
-- `@coco.lifespan` providing shared `EMBEDDER` + `LANCE_DB` context keys
-  via delegation to `shared_lifespan` (from
-  `cianfhoghlaim/cocoindex_flows/_lifespan.py`).
-- `localfs.walk_dir(sourcedir, recursive=True, live=True,
-  filename_pattern=...)` for the JSONL input.
-- `lancedb.mount_table_target(...)` for the output target.
-- `IdGenerator()` for stable IDs (derived from
-  `(pdf_sha256, claim_index)`).
-- `Annotated[NDArray, EMBEDDER]` = `BAAI/bge-large-en-v1.5` (1024-dim;
-  the value actually exported by `_lifespan.py:70`, per the
-  conformance skill note on the embedder-model discrepancy).
-- 100-row minimum upsert batch.
-- HNSW-DROP-THRESHOLD=50.
+- Shared `@coco.lifespan` providing `EMBEDDER` + `LANCE_DB` context keys
+  from `cianfhoghlaim/cocoindex_flows/_shared/_lifespan.py`.
+- `live_walk(source_root, path_matcher=PatternFilePathMatcher(...))` for
+  the JSONL input.
+- `lancedb.mount_table_target(LANCE_DB, ...)` for the output target.
+- `IdGenerator()` for stable IDs derived from `(pdf_sha256, claim_index)`.
 
 Reference: openspec/changes/ingest-culture-heritage/proposal.md
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import pathlib
 import sys
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import structlog
+from numpy.typing import NDArray
 
 logger = structlog.get_logger(__name__)
 
 # CocoIndex is optional — degrade gracefully if not installed.
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
-    from cocoindex.connectors import (
-        lancedb,  # type: ignore[import-not-found]
-        localfs,  # type: ignore[import-not-found]
-    )
-    from cocoindex.resources.id import (  # type: ignore[import-not-found]
-        IdGenerator,
-    )
+    from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
     from cocoindex.resources.file import (  # type: ignore[import-not-found]
         FileLike,
         PatternFilePathMatcher,
     )
+    from cocoindex.resources.id import (  # type: ignore[import-not-found]
+        IdGenerator,
+    )
+
     COCOINDEX_AVAILABLE = True
 except ImportError:  # pragma: no cover
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
-    localfs = None  # type: ignore[assignment]
     FileLike = None  # type: ignore[assignment]
     PatternFilePathMatcher = None  # type: ignore[assignment]
     IdGenerator = None  # type: ignore[assignment]
@@ -73,15 +59,18 @@ except ImportError:  # pragma: no cover
 
 
 # The shared CocoIndex v1 lifespan (REFACTORING.md item 12) — imported
-# from the canonical home so every v1 App declares the same
+# from the canonical home so every v1 App shares the same
 # EMBEDDER + LANCE_DB + RESOLVED_FILE_REGISTRY context keys.
-from .._shared._lifespan import (  # noqa: E402
+from .._shared._lifespan import (  # noqa: E402, F401
     EMBED_DIM,
     EMBED_MODEL,
     EMBEDDER,
+    LANCE_DB,
     LANCEDB_URI,
+    shared_lifespan,
     shared_lifespan_ctx,
 )
+from .._shared.live import COMMON_EXCLUDES, live_walk  # noqa: E402
 
 # ============================================================================
 # Configuration
@@ -118,6 +107,8 @@ HNSW_DROP_THRESHOLD = 50
 class CultureHeritageClaimChunk:
     """One embedded chunk of a BAML-extracted CultureHeritageClaim."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.portfolio.CultureHeritageClaimChunk/v1"
+
     id: int
     pdf_sha256: str
     pdf_filename: str
@@ -129,7 +120,7 @@ class CultureHeritageClaimChunk:
     evidence_quality: str
     wikipedia_links: list[str]
     confidence: float
-    embedding: Annotated[Any, EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[valid-type]
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[valid-type]
 
 
 # ============================================================================
@@ -144,22 +135,10 @@ def _make_app() -> Any:
     if not COCOINDEX_AVAILABLE:
         return None
 
-    @coco.lifespan
-    async def culture_heritage_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        # Delegate to the shared lifespan (REFACTORING.md item 12).
-        # The shared lifespan provides LANCE_DB + EMBEDDER +
-        # RESOLVED_FILE_REGISTRY; this App needs no App-specific
-        # additional context keys (the culture heritage dataset lives
-        # entirely in the shared LanceDB namespace).
-        async with shared_lifespan_ctx(builder):  # type: ignore[arg-type]
-            yield
-
     @coco.fn(memo=True)
     async def process_culture_heritage_jsonl(  # type: ignore[no-redef]
         jsonl_file: FileLike,  # type: ignore[valid-type]
-        table: lancedb.TableTarget,  # type: ignore[valid-type]
+        table: lancedb.TableTarget[CultureHeritageClaimChunk],  # type: ignore[valid-type]
     ) -> int:
         """Read one BAML-extracted JSONL of CultureHeritageClaim rows,
         embed each, and upsert into the LanceDB table target.
@@ -168,43 +147,36 @@ def _make_app() -> Any:
         `ExtractCultureHeritageClaims` function: one claim per line, each
         line is JSON with the same fields as `CultureHeritageClaimChunk`.
         """
-        if COCOINDEX_AVAILABLE:
-            from sentence_transformers import SentenceTransformer  # type: ignore
-
-            embedder = SentenceTransformer(EMBED_MODEL)
-
+        raw_text = await jsonl_file.read_text()
         rows: list[dict[str, Any]] = []
         text_to_embed: list[str] = []
-        with open(jsonl_file.path, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                claim = json.loads(line)
-                text_to_embed.append(claim["claim_text"])
-                rows.append(claim)
+        for line in raw_text.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            claim = json.loads(line)
+            text_to_embed.append(claim["claim_text"])
+            rows.append(claim)
 
         if not rows:
             logger.info(
                 "culture_heritage_empty_file",
-                path=str(jsonl_file.path),
+                path=str(jsonl_file.file_path),
             )
             return 0
 
-        # Batch embed (100-row minimum per the embedding-pipeline skill).
-        embeddings: list[list[float]] = []
-        for i in range(0, len(text_to_embed), EMBED_MIN_BATCH_SIZE):
-            batch = text_to_embed[i : i + EMBED_MIN_BATCH_SIZE]
-            emb = embedder.encode(batch, normalize_embeddings=True)
-            embeddings.extend(emb.tolist())
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[union-attr]
+        embeddings = await asyncio.gather(
+            *(embedder.embed(t) for t in text_to_embed)
+        )
 
-        id_gen = IdGenerator(prefix="culture_heritage_claim")
-        for claim, embedding in zip(rows, embeddings):
-            chunk_id = id_gen(
-                f"{claim['pdf_sha256']}_{claim['claim_index']}"
+        id_gen = IdGenerator()  # type: ignore[misc]
+        for claim, embedding in zip(rows, embeddings, strict=True):
+            chunk_id = await id_gen.next_id(
+                f"culture_heritage_claim:{claim['pdf_sha256']}_{claim['claim_index']}"
             )
-            await table.declare_record(
-                CultureHeritageClaimChunk(
+            table.declare_row(
+                row=CultureHeritageClaimChunk(
                     id=chunk_id,
                     pdf_sha256=claim["pdf_sha256"],
                     pdf_filename=claim["pdf_filename"],
@@ -222,7 +194,7 @@ def _make_app() -> Any:
 
         logger.info(
             "culture_heritage_processed",
-            path=str(jsonl_file.path),
+            path=str(jsonl_file.file_path),
             rows=len(rows),
         )
         return len(rows)
@@ -233,30 +205,30 @@ def _make_app() -> Any:
     ) -> None:
         """App entry point: walk the source directory, mount the LanceDB
         target, and process every JSONL file.
-
-        Mirrors the v1 canonical pattern from
-        `docs_skills_consolidation.py:docs_skills_app_main` and
-        `codebase_indexing.py:codebase_app_main`.
         """
         table = await lancedb.mount_table_target(  # type: ignore[union-attr]
-            uri=LANCEDB_URI,
-            table_name="culture_heritage_chunks",
-            vector_column="embedding",
-            vector_dim=EMBED_DIM,
+            LANCE_DB,
+            "culture_heritage_chunks",
+            await lancedb.TableSchema.from_class(  # type: ignore[union-attr]
+                CultureHeritageClaimChunk,
+                primary_key=["id"],
+            ),
         )
         table.declare_vector_index(column="embedding")  # R4
-        async for jsonl_file in localfs.walk_dir(  # type: ignore[union-attr]
+        table.declare_fts_index(column="claim_text")
+        files = live_walk(
             source_root,
-            recursive=True,
-            live=True,
-            filename_pattern=PatternFilePathMatcher("**/*.jsonl"),
-        ):
-            await process_culture_heritage_jsonl(jsonl_file, table)
+            path_matcher=PatternFilePathMatcher(
+                included_patterns=["**/*.jsonl"],
+                excluded_patterns=list(COMMON_EXCLUDES),
+            ),
+        )
+        await coco.mount_each(process_culture_heritage_jsonl, files.items(), table)
 
     return coco.App(  # type: ignore[union-attr]
         coco.AppConfig(name="culture_heritage_embedding"),  # type: ignore[union-attr]
         culture_heritage_embedding_app_main,
-        lifespan=culture_heritage_lifespan,
+        source_root=DEFAULT_CULTURE_HERITAGE_ROOT,
     )
 
 

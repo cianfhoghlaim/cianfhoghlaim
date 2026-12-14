@@ -22,7 +22,7 @@ from numpy.typing import NDArray
 
 import cocoindex as coco
 
-from ._shared import EMBEDDER, LANCE_DB, shared_lifespan
+from ._shared import EMBEDDER, LANCE_DB, shared_lifespan, walk_raw_source  # noqa: F401
 
 TABLE_NAME = "cianfhoghlaim.tuatha.hades.boons"
 RAW_BUCKET = os.environ.get(
@@ -32,6 +32,7 @@ RAW_BUCKET = os.environ.get(
 
 @dataclass
 class HadesBoonRow:
+    __coco_memo_type_id__ = "tuatha.anam.HadesBoonRow/v1"
     boon_id: str
     god: str
     tier: str
@@ -101,7 +102,7 @@ async def process_hades_keyframe(
     table: lancedb.TableTarget,
 ) -> None:
     """Per-keyframe: downscale → BAML extract → embed → row."""
-    raw = await file.read_bytes()
+    raw = await file.read()
     thumb = await _downscale(raw)
     boon = await _baml_extract_hades_boon(thumb)
     desc_text = f"{boon['god']} {boon['tier']} {boon['slot']}: {boon['effect_text']} — {boon['particle_motion']}"
@@ -144,7 +145,7 @@ async def app_main() -> None:
     # Walk the raw capture bucket. Pattern matches both keyframes (jpegs)
     # and burst frame thumbs. The full-resolution blobs never enter the
     # CocoIndex state path — only the downsampled thumb_blob row.
-    files = await lancedb.s3_walk_dir(
+    files = await walk_raw_source(
         RAW_BUCKET,
         path_matcher=PatternFilePathMatcher(
             included_patterns=["**/*.jpg", "**/*.jpeg"],
@@ -152,18 +153,18 @@ async def app_main() -> None:
         ),
         live=True,  # cocoindex update -L
     )
-    await coco.mount_each(process_hades_keyframe, files.items(), table)
+    await coco.mount_each(process_hades_keyframe, files, table)
 
 
 hades_boons_app = coco.App(
     coco.AppConfig(name="tuatha_hades_boons"),
     app_main,
-    lifespan=shared_lifespan,
 )
 
 
 if __name__ == "__main__":
-    import cocoindex as _ci
-
-    _ci.init()
-    hades_boons_app.update()
+    coco.start()
+    try:
+        hades_boons_app.update()
+    finally:
+        coco.stop()

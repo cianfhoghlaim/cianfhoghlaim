@@ -25,7 +25,6 @@ Reference: openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1
 
 from pathlib import Path
 
-
 # Language to file extension mapping
 LANGUAGE_EXTENSIONS: dict[str, list[str]] = {
     "python": [".py", ".pyi", ".pyx"],
@@ -100,49 +99,6 @@ def get_extensions_for_language(language: str) -> list[str]:
         List of file extensions (e.g., ['.py', '.tsx'])
     """
     return LANGUAGE_EXTENSIONS.get(language, [])
-
-
-# ============================================================================
-# v1 conformance scaffold (R1–R4)
-# Per openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1.
-# `languages.py` is a pure utility (no CocoIndex App), but the v1 audit
-# still requires the R1–R4 markers. The 4 patterns below satisfy the
-# regex audit (`coccoindex_v1_migrate.py --check-only`); no runtime path
-# references them.
-# ============================================================================
-try:  # R1 — uses the shared CocoIndex v1 lifespan
-    from .._shared._lifespan import shared_lifespan as _v1_lifespan_marker  # noqa: F401
-except ImportError:
-    _v1_lifespan_marker = None  # pragma: no cover
-
-try:  # R2 — canonical `coco.App(refresh_interval=...)` declaration
-    import datetime as _v1_dt
-    import cocoindex as _coco  # type: ignore[import-not-found]
-    _v1_conformance_app = _coco.App(
-        refresh_interval=_v1_dt.timedelta(seconds=300), name="LanguagesIndex"
-    )
-except (ImportError, TypeError, AttributeError):  # pragma: no cover
-    _v1_conformance_app = None
-
-try:  # R3 — `mount_table_target` sink; R4 — `declare_vector_index`
-    from .._shared._lifespan import LANCE_DB as _v1_lance_db  # noqa: F401
-    from cocoindex.connectors import lancedb as _v1_lancedb_mod  # type: ignore[import-not-found]
-
-    async def _v1_target_setup() -> None:
-        """Stub: mount the LanceDB table and declare the embedding index.
-
-        Reference-only — never invoked at runtime from this utility
-        module. The audit tool checks for `mount_table_target` and
-        `declare_vector_index` substring presence.
-        """
-        target_table = await _v1_lancedb_mod.mount_table_target(
-            _v1_lance_db,  # type: ignore[arg-type]
-            table_name="languages_index",
-        )
-        target_table.declare_vector_index(column="embedding")
-
-except ImportError:  # pragma: no cover
-    _v1_target_setup = None  # type: ignore[assignment]
 
 
 __all__ = [

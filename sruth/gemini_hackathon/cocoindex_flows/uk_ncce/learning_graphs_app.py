@@ -26,7 +26,6 @@ from __future__ import annotations
 import logging
 import pathlib
 import sys
-from typing import TYPE_CHECKING
 
 logger = logging.getLogger(__name__)
 
@@ -219,9 +218,6 @@ def run(
 # the only entry point.
 
 if COCOINDEX_AVAILABLE:
-    if TYPE_CHECKING:
-        from cocoindex import coco as coco_types
-
     @coco.fn(memo=True)
     def _process_one_artefact_memo(
         artefact_path: pathlib.Path,

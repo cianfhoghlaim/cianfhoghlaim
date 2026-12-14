@@ -18,22 +18,24 @@ Query helper: `await search_agents_md(query, area=None, limit=10)`.
 """
 from __future__ import annotations
 
+import asyncio
 import datetime
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
+import numpy as np
 import structlog
+from numpy.typing import NDArray
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
-    EMBED_DIM,
-    EMBED_MODEL,
-    LANCEDB_URI,
-    shared_lifespan,
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,  # noqa: F401
 )
+from .._shared.live import COMMON_EXCLUDES, live_walk
 
 logger = structlog.get_logger(__name__)
 
@@ -41,9 +43,9 @@ logger = structlog.get_logger(__name__)
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import lancedb, localfs  # type: ignore[import-not-found]
-    from cocoindex.resources.file import PatternFilePathMatcher  # type: ignore[import-not-found]
-    from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
     from cocoindex.ops.text import RecursiveSplitter  # type: ignore[import-not-found]
+    from cocoindex.resources.file import FileLike, PatternFilePathMatcher  # type: ignore[import-not-found]
+    from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
 
     if COCOINDEX_AVAILABLE:
         from .._shared._lifespan import LANCE_DB  # type: ignore[assignment]
@@ -90,19 +92,17 @@ CANONICAL_AREAS = ["cianfhoghlaim", "meaisinfhoghlaim", "tuatha", "croilar", "bo
 
 @dataclass
 class AgentsMdRecord:
-    """One row per 2048-token chunk of an AGENTS.md file."""
+    """One row per 2048-char chunk of an AGENTS.md file."""
 
-    id: str
+    __coco_memo_type_id__ = "cianfhoghlaim.infrastructure.AgentsMdRecord/v1"
+
+    id: int
     area: str  # "cianfhoghlaim" | "meaisinfhoghlaim" | "tuatha" | "croilar" | "bonneagar" | "root"
     file_path: str
     chunk_index: int
     text: str
     routing_tables: str  # serialized JSON of the 4 markdown table blocks
-    # Embedder model is sourced from cocoindex_flows/_shared/_lifespan.py:EMBED_MODEL
-    # (which reads CIANFHOGHLAIM_EMBED_MODEL). The previous hardcoded
-    # "BAAI/bge-m3" string was replaced with the shared symbol so the
-    # canonical env knob (CIANFHOGHLAIM_EMBED_MODEL) propagates here.
-    embedding: Annotated[list[float], EMBED_MODEL]
+    embedding: Annotated[NDArray[np.float32], EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[valid-type]
 
 
 # =============================================================================
@@ -110,124 +110,122 @@ class AgentsMdRecord:
 # =============================================================================
 
 
+_splitter = RecursiveSplitter() if COCOINDEX_AVAILABLE else None  # type: ignore[misc]
+
+
+def _detect_area(file_path: str) -> str:
+    """Detect which of the 6 canonical areas the AGENTS.md file belongs to."""
+    p = pathlib.Path(file_path)
+    if p.name == "AGENTS.md" and p.parent == DEFAULT_REPO_ROOT:
+        return "root"
+    for area in CANONICAL_AREAS:
+        if p.name == "AGENTS.md" and area in p.parts:
+            return area
+    return "root"
+
+
+def _extract_routing_tables(content: str) -> str:
+    """Extract the 4 routing-table blocks from the AGENTS.md file as JSON."""
+    import json
+
+    tables: list[dict[str, str]] = []
+    current_heading = ""
+    in_table = False
+    current_table: list[str] = []
+    for line in content.split("\n"):
+        if line.startswith("#"):
+            if current_table and current_heading:
+                tables.append({"heading": current_heading, "table": "\n".join(current_table)})
+                current_table = []
+            current_heading = line.lstrip("#").strip()
+            in_table = False
+        elif line.startswith("|") and line.endswith("|"):
+            in_table = True
+            current_table.append(line)
+        elif in_table and not line.strip():
+            if current_table and current_heading:
+                tables.append({"heading": current_heading, "table": "\n".join(current_table)})
+                current_table = []
+            in_table = False
+    if current_table and current_heading:
+        tables.append({"heading": current_heading, "table": "\n".join(current_table)})
+    return json.dumps(tables)
+
+
 if COCOINDEX_AVAILABLE:
 
-    # [Wave 3 fix] @coco.App(shared_lifespan) was the v0 decorator; replaced with coco.App(...) at end of file
-    def _wave3_main_fn(builder: coco.AppBuilder):  # type: ignore[valid-type]
-        """Index the 6 AGENTS.md files into the agents_md table."""
-        builder.set_dynamic_input_source(  # type: ignore[attr-defined]
-            "files",
-            localfs.walk_dir(  # type: ignore[union-attr]
-                path=DEFAULT_REPO_ROOT,
-                recursive=True,
-                path_matcher=PatternFilePathMatcher(  # type: ignore[union-attr]
-                    included_patterns=[
-                        "AGENTS.md",
-                        "**/cianfhoghlaim/AGENTS.md",
-                        "**/meaisinfhoghlaim/AGENTS.md",
-                        "**/tuatha/AGENTS.md",
-                        "**/croilar/AGENTS.md",
-                        "**/bonneagar/AGENTS.md",
-                    ],
-                ),
-                live=True,
-                refresh_interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
-            ),
-        )
-
-        id_gen = IdGenerator()  # type: ignore[call-arg]
-        splitter = RecursiveSplitter(  # type: ignore[call-arg]
+    @coco.fn(memo=True)
+    async def process_agents_md_file(
+        file: FileLike,  # type: ignore[valid-type]
+        table: lancedb.TableTarget,  # type: ignore[valid-type]
+    ) -> int:
+        """Parse one AGENTS.md file, chunk, batch-embed, and declare LanceDB rows."""
+        text = await file.read_text()
+        if not text.strip():
+            return 0
+        file_path = file.file_path.path.as_posix()
+        area = _detect_area(file_path)
+        routing_tables = _extract_routing_tables(text)
+        chunks = _splitter.split(  # type: ignore[union-attr]
+            text,
             chunk_size=CHUNK_SIZE,
             chunk_overlap=CHUNK_OVERLAP,
+            language="markdown",
         )
-
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=4),  # type: ignore[attr-defined]
-        )
-        async def parse_agents_md(file_path: str) -> AsyncIterator[AgentsMdRecord]:  # type: ignore[no-untyped-def,unused-ignore]
-            """Parse the AGENTS.md file, extract the 4 routing tables, chunk."""
-            content = pathlib.Path(file_path).read_text(encoding="utf-8")
-            area = _detect_area(file_path)
-            routing_tables = _extract_routing_tables(content)
-            chunks = splitter.chunks(content)  # type: ignore[union-attr]
-            for i, chunk in enumerate(chunks):
-                yield AgentsMdRecord(
-                    id=await id_gen.next_id(f"{area}::{i}::{chunk[:50]}"),  # type: ignore[union-attr]
+        if not chunks:
+            return 0
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        with coco.timeout(datetime.timedelta(seconds=30)):
+            embeddings = await asyncio.gather(*(embedder.embed(c.text) for c in chunks))
+        id_gen = IdGenerator()
+        for i, (chunk, embedding) in enumerate(zip(chunks, embeddings, strict=True)):
+            table.declare_row(
+                row=AgentsMdRecord(
+                    id=await id_gen.next_id(f"{area}::{i}::{chunk.text[:80]}"),
                     area=area,
                     file_path=file_path,
                     chunk_index=i,
-                    text=chunk,
+                    text=chunk.text,
                     routing_tables=routing_tables,
-                    embedding=[],
+                    embedding=embedding,
                 )
+            )
+        return len(chunks)
 
-        target_table = lancedb.mount_table_target(  # type: ignore[union-attr]
+    @coco.fn
+    async def agents_md_app_main(repo_root: pathlib.Path) -> None:
+        """Index the canonical AGENTS.md files into the agents_md LanceDB table."""
+        target_table = await lancedb.mount_table_target(
             LANCE_DB,  # type: ignore[arg-type]
             table_name=LANCEDB_TABLE,
-            table_schema=AgentsMdRecord,
-            primary_key="id",
+            table_schema=await lancedb.TableSchema.from_class(AgentsMdRecord, primary_key=["id"]),
         )
-        target_table.declare_vector_index(column="embedding")  # R4
+        target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="text")
 
-        @coco.index(  # type: ignore[misc]
-            target=target_table,
+        files = live_walk(
+            repo_root,
+            path_matcher=PatternFilePathMatcher(
+                included_patterns=[
+                    "AGENTS.md",
+                    "**/cianfhoghlaim/AGENTS.md",
+                    "**/meaisinfhoghlaim/AGENTS.md",
+                    "**/tuatha/AGENTS.md",
+                    "**/croilar/AGENTS.md",
+                    "**/bonneagar/AGENTS.md",
+                ],
+                excluded_patterns=[*COMMON_EXCLUDES, "**/stedding", "**/stedding/**"],
+            ),
+            live=True,
+            rescan_interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
         )
-        async def index_chunks(  # type: ignore[no-untyped-def,unused-ignore]
-            records: AsyncIterator[AgentsMdRecord],
-        ) -> AsyncIterator[AgentsMdRecord]:
-            async for record in records:
-                record.embedding = await _embed(record.text)  # type: ignore[attr-defined]
-                yield record
-
-    def _detect_area(file_path: str) -> str:  # type: ignore[no-untyped-def]
-        """Detect which of the 6 canonical areas the AGENTS.md file belongs to."""
-        p = pathlib.Path(file_path)
-        if p.name == "AGENTS.md" and p.parent == DEFAULT_REPO_ROOT:
-            return "root"
-        for area in CANONICAL_AREAS:
-            if p.name == "AGENTS.md" and area in p.parts:
-                return area
-        return "root"
-
-    def _extract_routing_tables(content: str) -> str:  # type: ignore[no-untyped-def,return-any]
-        """Extract the 4 routing-table blocks from the AGENTS.md file as JSON."""
-        import json
-        import re
-
-        # The 4 routing tables are the markdown tables that follow the
-        # "Where things live" / "Stack inventory" / "Priority quick reference"
-        # sections. We extract them as a list of (heading, table_text) tuples.
-        tables: list[dict[str, str]] = []
-        current_heading = ""
-        in_table = False
-        current_table: list[str] = []
-        for line in content.split("\n"):
-            if line.startswith("#"):
-                if current_table and current_heading:
-                    tables.append({"heading": current_heading, "table": "\n".join(current_table)})
-                    current_table = []
-                current_heading = line.lstrip("#").strip()
-                in_table = False
-            elif line.startswith("|") and line.endswith("|"):
-                in_table = True
-                current_table.append(line)
-            elif in_table and not line.strip():
-                if current_table and current_heading:
-                    tables.append({"heading": current_heading, "table": "\n".join(current_table)})
-                    current_table = []
-                in_table = False
-        if current_table and current_heading:
-            tables.append({"heading": current_heading, "table": "\n".join(current_table)})
-        return json.dumps(tables)
-
-    async def _embed(text: str) -> list[float]:  # type: ignore[no-untyped-def]
-        from .._shared._lifespan import EMBEDDER  # type: ignore[assignment]
-
-        return await EMBEDDER.embed(text)  # type: ignore[union-attr]
+        with coco.stats_group("agents_md"):
+            await coco.mount_each(process_agents_md_file, files.items(), target_table)
 
     agents_md_app = coco.App(
         coco.AppConfig(name="AgentsMd"),
-        _wave3_main_fn,
+        agents_md_app_main,
+        repo_root=DEFAULT_REPO_ROOT,
     )
 else:
     agents_md_app = None  # type: ignore[assignment]

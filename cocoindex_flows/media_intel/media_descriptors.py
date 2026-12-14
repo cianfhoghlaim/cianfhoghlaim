@@ -12,19 +12,22 @@ Reference: openspec/changes/2026-08-23-tuatha-media-intel-gameplay-capture-resea
 """
 from __future__ import annotations
 
-from cocoindex import App, dataclass
-from cocoindex.op import LanceDB
+from dataclasses import dataclass
+from typing import Annotated, Any
 
-# Per the existing `cocoindex_flows/_lifespan.py:107` shared
-# embedder, we use the BAAI/bge-m3 1024-d embedding. The
-# `MODEL_REGISTRY.resolve(family="ocr_vision", role="media_descriptor")`
-# resolution is the canonical way to look up the per-medium VLM;
-# for the embedder we use the shared BGE-M3 (the canonical
-# embedder across the entire platform).
+import cocoindex as coco
+from cocoindex.connectors import lancedb
+from numpy.typing import NDArray
+
+from .._shared._lifespan import EMBEDDER, LANCE_DB, shared_lifespan
+
+TABLE_NAME = "media_descriptors_lance"
 
 
 @dataclass
 class MediaDescriptorRecord:
+    __coco_memo_type_id__ = "cianfhoghlaim.media_intel.MediaDescriptorRecord/v1"
+
     work: str
     medium: str
     language: str
@@ -37,31 +40,40 @@ class MediaDescriptorRecord:
     narrative_beat_json: str
     transferability_json: str
     provenance_json: str
-
     acquisition_id: str
     firecrawl_plan: str
+    embedding: Annotated[NDArray[Any], EMBEDDER]
 
 
-# The CocoIndex v1 App. The App decorator follows the pattern
-# in `cocoindex_flows/codebase_indexing.py` (the codebase
-# indexing surface per the `media_intel_corpus/AGENTS.md`
-# reference).
-media_descriptors = App(
-    name="media_descriptors",
-    description=(
-        "The 7-axis MediaDescriptor storage surface for the "
-        "5-class source registry (comics, prose, animation, "
-        "games, official). Mounts the media_descriptors_lance "
-        "LanceDB table. R1-R4 conformant per the "
-        "dagster-5-layer-component-architecture spec."
-    ),
+@coco.fn
+async def app_main() -> None:
+    """Mount the 7-axis MediaDescriptor LanceDB table and indexes."""
+    table = await lancedb.mount_table_target(
+        LANCE_DB,
+        TABLE_NAME,
+        await lancedb.TableSchema.from_class(
+            MediaDescriptorRecord, primary_key=["acquisition_id"]
+        ),
+    )
+    table.declare_vector_index(
+        column="embedding",
+        metric="cosine",
+        index_type="hnsw_pq",
+    )
+    table.declare_fts_index(column="work")
+
+
+media_descriptors = coco.App(
+    coco.AppConfig(name="media_descriptors"),
+    app_main,
 )
+app = media_descriptors
 
-# The LanceDB target.
-media_descriptors.target_table = LanceDB(
-    table_name="media_descriptors_lance",
-    vector_dim=1024,
-    vector_index=LanceDB.HnswIndex(
-        distance=LanceDB.Distance.COSINE,
-    ),
-)
+__all__ = [
+    "TABLE_NAME",
+    "MediaDescriptorRecord",
+    "app",
+    "app_main",
+    "media_descriptors",
+    "shared_lifespan",
+]

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
-from . import store
+from . import mirror, repos, store
 from .diff import compare
 from .fetchers import FetchError, fetch, make_client, now
 from .models import Change, ChangeKind, Snapshot, Source
@@ -18,6 +19,8 @@ class SyncResult:
     changes: list[Change] = field(default_factory=list)
     snapshots: list[tuple[Source, Snapshot]] = field(default_factory=list)
     errors: dict[str, str] = field(default_factory=dict)
+    mirror_changed: list[Path] = field(default_factory=list)
+    cloned_repos: list[str] = field(default_factory=list)
 
 
 def _one(source: Source, client: Any) -> tuple[Source, Snapshot | None, str | None]:
@@ -69,4 +72,14 @@ def run_sync(sources: list[Source], *, dry_run: bool = False, workers: int = 8) 
 
     if not dry_run:
         store.load(sources, statuses, result.snapshots, result.changes)
+        for src, snap in result.snapshots:
+            rel = mirror.write_mirror(src, snap)
+            if rel is not None:
+                result.mirror_changed.append(rel)
+            if src.clone:
+                try:
+                    if repos.sync_repo(src) is not None:
+                        result.cloned_repos.append(src.id)
+                except Exception as exc:
+                    result.errors[f"clone:{src.id}"] = str(exc)
     return result

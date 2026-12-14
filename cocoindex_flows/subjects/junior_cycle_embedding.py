@@ -4,7 +4,7 @@ Junior Cycle CocoIndex v1 Embedding App (BIEP v2 canonical).
 Embeds the NCCA Junior Cycle subject specifications, exam papers, and
 CBAs into LanceDB for semantic search.
 
-Follows the canonical v1 pattern (R1–R4 conformance contract):
+Follows the canonical v1 pattern (R1-R4 conformance contract):
 
 - **R1** — `from .._shared._lifespan import shared_lifespan` (delegates to the
   shared lifespan in `_lifespan.py`)
@@ -14,7 +14,7 @@ Follows the canonical v1 pattern (R1–R4 conformance contract):
 
 Embedder: `BAAI/bge-m3` (multilingual 1024-dim) per the BIEP v1 spec.
 LanceDB tables: `cianfhoghlaim.jc.<subject>.<year>_<lang>` for each of the
-18 NCCA JC subjects × 3 years × 2 languages = 108 tables.
+18 NCCA JC subjects x 3 years x 2 languages = 108 tables.
 
 Driven by Dagster assets in
 `cianfhoghlaim/orchestration/defs/2_materials/junior_cycle/`.
@@ -23,25 +23,7 @@ Reference: openspec/changes/2026-07-20-biep-v2-junior-cycle-extraction-v1/
 """
 
 from __future__ import annotations
-from dataclasses import dataclass
 
-@dataclass
-class JCChunk:
-    chunk_id: str
-    subject: str
-    year: int
-    language: str
-    topic: str
-    strand: str
-    learning_outcome_id: str
-    learning_outcome_text: str
-    source_pdf: str
-    content_hash: str
-    chunk_text: str
-    embedding: Any = None
-
-
-import os
 import pathlib
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
@@ -56,7 +38,6 @@ logger = structlog.get_logger(__name__)
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-    from cocoindex.connectors import localfs  # type: ignore[import-not-found]
 
     COCOINDEX_AVAILABLE = True
 except ImportError as e:
@@ -64,14 +45,13 @@ except ImportError as e:
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
-    localfs = None  # type: ignore[assignment]
 
 
 # R1 — Re-export the shared lifespan from the canonical _lifespan.py.
 # Falls back to a stub if cocoindex is unavailable so the module is still
 # importable (needed for the dagster `dg check yaml` and lint steps).
 if COCOINDEX_AVAILABLE:
-    from cocoindex_flows._shared._lifespan import (  # type: ignore[attr-defined]  # noqa: E402
+    from cocoindex_flows._shared._lifespan import (  # type: ignore[attr-defined]
         EMBEDDER,
         LANCE_DB,
         shared_lifespan,
@@ -82,7 +62,7 @@ else:
 
     @dataclass
     class _StubLifespan:
-        async def __aenter__(self) -> "_StubLifespan":
+        async def __aenter__(self) -> _StubLifespan:
             return self
 
         async def __aexit__(self, *_args: Any) -> None:
@@ -115,7 +95,7 @@ JC_SUBJECTS: tuple[str, ...] = (
     "wood_technology",
 )
 
-# The 3 years × 2 languages = 6 LanceDB tables per subject.
+# The 3 years x 2 languages = 6 LanceDB tables per subject.
 JC_YEARS: tuple[str, ...] = ("year_1", "year_2", "year_3")
 JC_LANGUAGES: tuple[str, ...] = ("en", "ga")
 
@@ -123,6 +103,8 @@ JC_LANGUAGES: tuple[str, ...] = ("en", "ga")
 @dataclass
 class JuniorCycleChunk:
     """One chunked + embedded Junior Cycle row (per subject / year / language)."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.subjects.JuniorCycleChunk/v1"
 
     chunk_id: str
     subject: str
@@ -135,7 +117,10 @@ class JuniorCycleChunk:
     source_pdf: str
     content_hash: str
     chunk_text: str
-    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE else NDArray[Any]  # type: ignore[misc]
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE else Any = None  # type: ignore[misc,assignment]
+
+
+JCChunk = JuniorCycleChunk
 
 
 # R3 — `app = coco.App(coco.AppConfig(name=...))` at module scope.
@@ -155,14 +140,13 @@ def _table_name(subject: str, year: str, language: str) -> str:
 
 
 def _lc_table_count() -> int:
-    """Total LanceDB tables produced by this App: 18 subjects × 3 years × 2 langs = 108."""
+    """Total LanceDB tables produced by this App: 18 subjects x 3 years x 2 langs = 108."""
     return len(JC_SUBJECTS) * len(JC_YEARS) * len(JC_LANGUAGES)
 
 
 if COCOINDEX_AVAILABLE:
     # R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`.
-    @coco.fn(
-        )
+    @coco.fn
     async def jc_subject_embedding_flow(
         subject: str,
         year: int,
@@ -183,15 +167,20 @@ if COCOINDEX_AVAILABLE:
         """
         # Mount the per-subject per-year per-language LanceDB table.
         table_name = _table_name(subject, f"year_{year}", language)
-        target = lancedb.mount_table_target(  # type: ignore[union-attr]
+        target = await lancedb.mount_table_target(  # type: ignore[union-attr]
             LANCE_DB,
             table_name,
-            schema=JCChunk,
+            await lancedb.TableSchema.from_class(  # type: ignore[union-attr]
+                JCChunk, primary_key=["chunk_id"]
+            ),
         )
+        target.declare_vector_index(column="embedding")
+        target.declare_fts_index(column="chunk_text")
 
         chunk_id = f"{subject}/year_{year}/{language}/{content_hash[:16]}/{lo_id}"
-        embedding = await EMBEDDER.embed(chunk_text)  # type: ignore[union-attr]
-        yield JCChunk(
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[union-attr]
+        embedding = await embedder.embed(chunk_text)
+        row = JCChunk(
             chunk_id=chunk_id,
             subject=subject,
             year=year,
@@ -205,6 +194,8 @@ if COCOINDEX_AVAILABLE:
             chunk_text=chunk_text,
             embedding=embedding,
         )
+        target.declare_row(row=row)
+        yield row
 
 else:
     async def jc_subject_embedding_flow(*args: Any, **kwargs: Any) -> AsyncIterator[JCChunk]:
@@ -219,15 +210,15 @@ else:
 
 
 __all__: list[str] = [
+    "JC_LANGUAGES",
     "JC_SUBJECTS",
     "JC_YEARS",
-    "JC_LANGUAGES",
     "JCChunk",
-    "jc_subject_embedding_flow",
     "app",
+    "jc_subject_embedding_flow",
 ]
 
 
 def table_count() -> int:
-    """Return the total number of LanceDB tables produced (108 = 18 × 3 × 2)."""
+    """Return the total number of LanceDB tables produced (108 = 18 x 3 x 2)."""
     return _lc_table_count()

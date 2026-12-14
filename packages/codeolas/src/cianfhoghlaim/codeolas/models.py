@@ -51,6 +51,8 @@ class Source(BaseModel):
     """Local-only: content never leaves the machine (stedding rule)."""
     clipping: Path | None = None
     """Repo-relative path of a saved clipping of this (wikipedia) page."""
+    clone: bool = False
+    """If true (github_repo only), shallow-clone into stedding/codeolas/repos/ for code indexing."""
     notes: str | None = None
 
     @field_validator("track")
@@ -73,6 +75,8 @@ class Source(BaseModel):
             raise ValueError(f"{self.id}: private=true is only valid for local_path/media_dir")
         if self.clipping is not None and self.kind != SourceKind.WIKIPEDIA_PAGE:
             raise ValueError(f"{self.id}: clipping is only valid for wikipedia_page")
+        if self.clone and self.kind != SourceKind.GITHUB_REPO:
+            raise ValueError(f"{self.id}: clone=true is only valid for github_repo")
         return self
 
     @property
@@ -96,7 +100,9 @@ class Snapshot(BaseModel):
     url: str | None = None
     summary: dict[str, Any] = Field(default_factory=dict)
     content: str | None = None
-    """Text used for diffs (wikipedia extract, docs text, file manifest)."""
+    """Text stored in DuckDB for diffs (wikipedia extract, docs text <=200k, file manifest)."""
+    full_text: str | None = Field(default=None, exclude=True)
+    """Uncapped text written to the on-disk mirror for CocoIndex indexing (never stored in DuckDB)."""
 
     @property
     def snapshot_id(self) -> str:

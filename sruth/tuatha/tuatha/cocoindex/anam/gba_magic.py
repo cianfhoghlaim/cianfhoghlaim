@@ -20,7 +20,7 @@ from numpy.typing import NDArray
 
 import cocoindex as coco
 
-from ._shared import EMBEDDER, LANCE_DB, shared_lifespan
+from ._shared import EMBEDDER, LANCE_DB, shared_lifespan, walk_raw_source  # noqa: F401
 
 TABLE_NAME = "cianfhoghlaim.tuatha.gba.magic"
 RAW_BUCKET = os.environ.get(
@@ -30,6 +30,7 @@ RAW_BUCKET = os.environ.get(
 
 @dataclass
 class GbaMagicRow:
+    __coco_memo_type_id__ = "tuatha.anam.GbaMagicRow/v1"
     psynergy_name: str
     game: str
     room_id: str
@@ -89,7 +90,7 @@ async def _baml_extract_gba_magic(frame: bytes) -> dict[str, Any]:
 async def process_gba_frame(
     file: FileLike, table: lancedb.TableTarget
 ) -> None:
-    raw = await file.read_bytes()
+    raw = await file.read()
     thumb = await _downscale(raw)
     magic = await _baml_extract_gba_magic(thumb)
     desc = f"{magic['element']} {magic['psynergy_name']} {magic['sprite_description']}"
@@ -126,23 +127,23 @@ async def app_main() -> None:
     table.declare_fts_index(
         column="sprite_description", language="English", with_position=True
     )
-    files = await lancedb.s3_walk_dir(
+    files = await walk_raw_source(
         RAW_BUCKET,
         path_matcher=PatternFilePathMatcher(included_patterns=["**/frame-*.png"]),
         live=True,
     )
-    await coco.mount_each(process_gba_frame, files.items(), table)
+    await coco.mount_each(process_gba_frame, files, table)
 
 
 gba_magic_app = coco.App(
     coco.AppConfig(name="tuatha_gba_magic"),
     app_main,
-    lifespan=shared_lifespan,
 )
 
 
 if __name__ == "__main__":
-    import cocoindex as _ci
-
-    _ci.init()
-    gba_magic_app.update()
+    coco.start()
+    try:
+        gba_magic_app.update()
+    finally:
+        coco.stop()

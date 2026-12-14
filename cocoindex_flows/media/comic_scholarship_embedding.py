@@ -4,7 +4,7 @@ Conforms strictly to R1-R4 rules for CocoIndex v1 Apps:
   - R1: imports `shared_lifespan`, `EMBEDDER`, and `LANCE_DB` from `.._shared._lifespan`
   - R2: declares zero new `ContextKey` instances
   - R3: declares `app = coco.App(coco.AppConfig(name="comic_scholarship_embedding", ...))` at module scope
-  - R4: uses `@coco.fn(app=app)` processors
+  - R4: uses `@coco.fn` processors
 
 Enforces `provenance.shippable is False` (`provenance_shippable is False`) so
 copyrighted pixels or shippable assets are never written to LanceDB.
@@ -100,8 +100,8 @@ if COCOINDEX_AVAILABLE:
             )
             return False
 
-        embedder = coco.use(EMBEDDER)
-        db = coco.use(LANCE_DB)
+        embedder = coco.use_context(EMBEDDER)
+        db = coco.use_context(LANCE_DB)
 
         text_to_embed = build_scholarship_embedding_text(capture_row)
         vector = await embedder.embed(text_to_embed)

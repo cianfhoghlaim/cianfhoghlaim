@@ -28,28 +28,24 @@ except ImportError as e:
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
 
-# R1: shared lifespan
-from .._shared._lifespan import (  # noqa: E402
-    shared_lifespan,
-)
+# R1: shared lifespan (importing registers the @coco.lifespan)
+from .._shared._lifespan import shared_lifespan  # noqa: E402, F401
 
 if COCOINDEX_AVAILABLE:
-    # R3: module-scope app definition
-    app = coco.App(
-        coco.AppConfig(
-            name="curriculum_hydration",
-            lifespan=shared_lifespan,
-        )
-    )
-
     # R4: at least one @coco.fn decorator
-    @coco.fn(app=app)
+    @coco.fn
     async def mount_ducklake_schema() -> None:
         """
         Stub flow definition to declare the CocoIndex v1 app footprint.
         Actual row insertion happens via `scripts/curriculum_hydrate.py`.
         """
         logger.info("Mounted curriculum hydration schemas for DuckLake.")
+
+    # R3: module-scope app definition
+    app = coco.App(
+        coco.AppConfig(name="curriculum_hydration"),
+        mount_ducklake_schema,
+    )
 
 else:
     app = None  # type: ignore[assignment]

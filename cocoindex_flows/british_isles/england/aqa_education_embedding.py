@@ -94,6 +94,8 @@ AQA_LEVELS: tuple[str, ...] = ("gcse", "a_level")
 class AQAChunk:
     """One chunked + embedded AQA qualification row."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.england.aqa.AQAChunk/v1"
+
     chunk_id: str
     board: str
     subject: str
@@ -121,8 +123,13 @@ def _table_name(subject: str, level: str) -> str:
 
 
 if COCOINDEX_AVAILABLE:
-    # R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`.
-    @coco.fn()
+    @coco.fn
+    def _app_main() -> None:
+        return None
+
+    app = coco.App(coco.AppConfig(name="england_aqa_education_embedding"), _app_main)
+
+    @coco.fn(memo=True)
     async def aqa_qualification_embedding_flow(
         subject: str,
         qualification_level: str,
@@ -131,18 +138,21 @@ if COCOINDEX_AVAILABLE:
         topic: str = "",
         ao_id: str = "",
         content_hash: str = "",
-    ) -> AsyncIterator[AQAChunk]:
+    ) -> AQAChunk:
         """Embed one AQA qualification row into the per-(subject, level) LanceDB table."""
         table_name = _table_name(subject, qualification_level)
-        target = lancedb.mount_table_target(  # type: ignore[union-attr]
+        target = await lancedb.mount_table_target(  # type: ignore[union-attr]
             LANCE_DB,
             table_name,
-            schema=AQAChunk,
+            await lancedb.TableSchema.from_class(AQAChunk, primary_key=["chunk_id"]),  # type: ignore[union-attr]
         )
+        target.declare_vector_index(column="embedding")
+        target.declare_fts_index(column="text")
 
         chunk_id = f"aqa/{subject}/{qualification_level}/{content_hash[:16]}/{ao_id}"
-        embedding = await EMBEDDER.embed(chunk_text)  # type: ignore[union-attr]
-        yield AQAChunk(
+        embedder = coco.use_context(EMBEDDER)
+        embedding = await embedder.embed(chunk_text)
+        row = AQAChunk(
             chunk_id=chunk_id,
             board="aqa",
             subject=subject,
@@ -154,14 +164,24 @@ if COCOINDEX_AVAILABLE:
             content_hash=content_hash,
             embedding=embedding,
         )
+        target.declare_row(row=row)
+        return row
 else:
-    async def aqa_qualification_embedding_flow(*args: Any, **kwargs: Any) -> AsyncIterator[AQAChunk]:
-        if False:  # pragma: no cover - no-op
-            yield AQAChunk(  # type: ignore[call-arg]
-                chunk_id="", board="", subject="", qualification_level="",
-                topic="", assessment_objective_id="", text="", source_pdf="",
-                content_hash="", embedding=None,  # type: ignore[arg-type]
-            )
+    app = None  # type: ignore[assignment]
+
+    async def aqa_qualification_embedding_flow(*args: Any, **kwargs: Any) -> AQAChunk:
+        return AQAChunk(  # type: ignore[call-arg]
+            chunk_id="",
+            board="",
+            subject="",
+            qualification_level="",
+            topic="",
+            assessment_objective_id="",
+            text="",
+            source_pdf="",
+            content_hash="",
+            embedding=None,  # type: ignore[arg-type]
+        )
 
 
 __all__: list[str] = [
@@ -176,19 +196,3 @@ __all__: list[str] = [
 def aqa_table_count() -> int:
     """Total AQA LanceDB tables (9 subjects × 2 levels = 18)."""
     return len(AQA_SUBJECTS) * len(AQA_LEVELS)
-
-# [Wave 3 fix] Imperative coco.App() registration (the App is declared
-# at module scope per the R3 conformance contract, but the App can only
-# be instantiated AFTER `aqa_qualification_embedding_flow` is defined).
-if COCOINDEX_AVAILABLE:
-    try:
-        app = coco.App(  # type: ignore[call-arg]
-            coco.AppConfig(name="england_aqa_education_embedding"),
-            aqa_qualification_embedding_flow,  # type: ignore[arg-type]
-        )
-    except Exception as _exc:
-        app = None  # type: ignore[assignment]
-        import structlog as _slog
-        _slog.get_logger().warning(
-            "wave_3_aqa_app_registration_failed err=%s", str(_exc)
-        )

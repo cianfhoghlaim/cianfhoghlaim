@@ -376,6 +376,32 @@ def _check_v1_anti_patterns(tree: ast.Module, source: str) -> list[str]:
             violations.append(
                 f"ANTI-PATTERN FAIL — legacy `_v0_flow_def_compat` definition on line {node.lineno}"
             )
+        # R6 (CocoIndex 1.4): flag walk_dir(refresh_interval=...), @coco.index,
+        # bare coco.fn(batching=/max_batch_size=/runner=), and coco.App(refresh_interval=/name=).
+        if isinstance(node, ast.Call):
+            kws = {k.arg for k in node.keywords if k.arg}
+            f = node.func
+            fname = f.attr if isinstance(f, ast.Attribute) else (f.id if isinstance(f, ast.Name) else "")
+            if fname == "walk_dir" and "refresh_interval" in kws:
+                violations.append(
+                    f"R6 FAIL — `walk_dir(refresh_interval=...)` on line {node.lineno} (use `rescan_interval=` or `live_walk`)"
+                )
+            if isinstance(f, ast.Attribute) and f.attr == "index" and isinstance(f.value, ast.Name) and f.value.id in {"coco", "cocoindex"}:
+                violations.append(
+                    f"R6 FAIL — `@coco.index` on line {node.lineno} does not exist in CocoIndex 1.4"
+                )
+            if isinstance(f, ast.Attribute) and f.attr == "fn" and isinstance(f.value, ast.Name) and f.value.id in {"coco", "cocoindex"}:
+                bad = sorted(kws & {"batching", "max_batch_size", "runner"})
+                if bad:
+                    violations.append(
+                        f"R6 FAIL — `coco.fn({', '.join(bad)}=)` on line {node.lineno} must be `coco.fn.as_async(...)`"
+                    )
+            if isinstance(f, ast.Attribute) and f.attr == "App" and isinstance(f.value, ast.Name) and f.value.id in {"coco", "cocoindex"}:
+                bad = sorted(kws & {"refresh_interval", "name"})
+                if bad:
+                    violations.append(
+                        f"R6 FAIL — `coco.App({', '.join(bad)}=)` on line {node.lineno} (use `coco.App(coco.AppConfig(name=...), main)`)"
+                    )
     return violations
 
 

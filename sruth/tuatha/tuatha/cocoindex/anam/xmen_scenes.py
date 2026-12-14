@@ -28,7 +28,7 @@ from numpy.typing import NDArray
 
 import cocoindex as coco
 
-from ._shared import EMBEDDER, LANCE_DB, shared_lifespan
+from ._shared import EMBEDDER, LANCE_DB, shared_lifespan, walk_raw_source  # noqa: F401
 
 TABLE_NAME = "cianfhoghlaim.tuatha.xmen.scenes"
 RAW_BUCKET = os.environ.get(
@@ -38,6 +38,7 @@ RAW_BUCKET = os.environ.get(
 
 @dataclass
 class XmenSceneRow:
+    __coco_memo_type_id__ = "tuatha.anam.XmenSceneRow/v1"
     scene_id: str
     character: str
     team: str
@@ -126,7 +127,7 @@ async def process_xmen_keyframe(
     table: lancedb.TableTarget,
 ) -> None:
     """Per-keyframe: downscale → BAML extract → embed → row."""
-    raw = await file.read_bytes()
+    raw = await file.read()
     thumb = await _downscale(raw)
     scene = await _baml_extract_xmen_scene(thumb)
     desc_text = (
@@ -183,7 +184,7 @@ async def app_main() -> None:
     # (jpegs) per episode. The full-resolution blobs never enter
     # the CocoIndex state path — only the downsampled thumb_blob
     # row.
-    files = await lancedb.s3_walk_dir(
+    files = await walk_raw_source(
         RAW_BUCKET,
         path_matcher=PatternFilePathMatcher(
             included_patterns=["**/*.jpg", "**/*.jpeg"],
@@ -191,18 +192,18 @@ async def app_main() -> None:
         ),
         live=True,  # cocoindex update -L
     )
-    await coco.mount_each(process_xmen_keyframe, files.items(), table)
+    await coco.mount_each(process_xmen_keyframe, files, table)
 
 
 xmen_scenes_app = coco.App(
     coco.AppConfig(name="tuatha_xmen_scenes"),
     app_main,
-    lifespan=shared_lifespan,
 )
 
 
 if __name__ == "__main__":
-    import cocoindex as _ci
-
-    _ci.init()
-    xmen_scenes_app.update()
+    coco.start()
+    try:
+        xmen_scenes_app.update()
+    finally:
+        coco.stop()

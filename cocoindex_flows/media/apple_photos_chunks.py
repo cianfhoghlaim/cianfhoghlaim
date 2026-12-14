@@ -4,18 +4,13 @@ discovery surface for Apple Photos.
 
 Indexes the OCR'd text chunks from document scans + license plate
 reads (populated by the `apple_photos_document_scan_route` and
-`apple_photos_vehicle_route` Dagster assets) into a new
-`apple_photos_chunks` LanceDB table. Embedded with BAAI/bge-m3
-1024-dim.
+`apple_photos_vehicle_route` Dagster assets) into the
+`apple_photos_chunks` LanceDB table.
 
 Each row corresponds to one OCR chunk from one photo. The OCR
 engine is `paddleocr` (for license plates), `dots-ocr` (for
 VLM classification), or `docling-serve` (for full document
 OCR).
-
-This is one of the 4 v1 Apps added in the
-`2026-06-30-agent-platform-cluster-hermes-cocoindex` change. Brings
-the v1 App count from 13 → 17.
 
 Source: the `apple_photos_ocr_chunks` DuckLake table (populated by
 the 2 routing Dagster assets). IdGenerator() for stable IDs
@@ -24,18 +19,21 @@ across re-runs.
 from __future__ import annotations
 
 import datetime
-from collections.abc import AsyncIterator
+import os
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Any
 
 import structlog
+from numpy.typing import NDArray
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
-    EMBED_DIM,
-    EMBED_MODEL,
-    LANCEDB_URI,
-    shared_lifespan,
+    EMBED_DIM,  # noqa: F401
+    EMBED_MODEL,  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    LANCEDB_URI,  # noqa: F401
+    shared_lifespan,  # noqa: F401
 )
 
 logger = structlog.get_logger(__name__)
@@ -45,18 +43,12 @@ try:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
     from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
-
-    if COCOINDEX_AVAILABLE:
-        from .._shared._lifespan import LANCE_DB  # type: ignore[assignment]
-    else:
-        LANCE_DB = None  # type: ignore[assignment]
 except ImportError as e:
     logger.warning("apple_photos_chunks_v1_not_available: %s", e)
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
     IdGenerator = None  # type: ignore[assignment]
-    LANCE_DB = None  # type: ignore[assignment]
 
 
 # =============================================================================
@@ -65,6 +57,8 @@ except ImportError as e:
 
 
 LANCEDB_TABLE = "apple_photos_chunks"
+DUCKLAKE_TABLE = "apple_photos_ocr_chunks"
+DUCKDB_URI = os.getenv("CIANFHOGHLAIM_DUCKDB_URI", ":memory:")
 REFRESH_INTERVAL_SECS = 3600  # 1 hour
 
 
@@ -77,17 +71,40 @@ REFRESH_INTERVAL_SECS = 3600  # 1 hour
 class ApplePhotoChunkRecord:
     """One row per OCR chunk from one photo."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.media.ApplePhotoChunkRecord/v1"
+
     id: str
     photo_id: str  # FK to apple_photos_metadata
     chunk_index: int
     text: str
     ocr_engine: str  # "paddleocr" | "dots-ocr" | "docling-serve"
     confidence: float  # 0-1
-    # Embedder model is sourced from cocoindex_flows/_shared/_lifespan.py:EMBED_MODEL
-    # (which reads CIANFHOGHLAIM_EMBED_MODEL). The previous hardcoded
-    # "BAAI/bge-m3" string was replaced with the shared symbol so the
-    # canonical env knob (CIANFHOGHLAIM_EMBED_MODEL) propagates here.
-    embedding: Annotated[list[float], EMBED_MODEL]
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[misc]
+
+
+def _read_ducklake_chunks(
+    table_name: str = DUCKLAKE_TABLE,
+    database: str = DUCKDB_URI,
+) -> list[dict[str, Any]]:
+    """Read OCR chunk rows from DuckLake via duckdb."""
+    import duckdb
+
+    try:
+        con = duckdb.connect(database, read_only=database != ":memory:")
+        try:
+            cur = con.execute(f"SELECT * FROM {table_name}")
+            cols = [desc[0] for desc in cur.description]
+            return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
+        finally:
+            con.close()
+    except Exception as e:
+        logger.warning(
+            "apple_photos_chunks_ducklake_read_failed",
+            table=table_name,
+            database=database,
+            error=str(e),
+        )
+        return []
 
 
 # =============================================================================
@@ -97,55 +114,70 @@ class ApplePhotoChunkRecord:
 
 if COCOINDEX_AVAILABLE:
 
-    # [Wave 3 fix] @coco.App(shared_lifespan) was the v0 decorator; replaced with coco.App(...) at end of file
-    def _wave3_main_fn(builder: coco.AppBuilder):  # type: ignore[valid-type]
+    async def _embed(text: str) -> Any:
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[union-attr]
+        return await embedder.embed(text)
+
+    @coco.fn(memo=True)
+    async def index_chunk(
+        row: dict[str, Any],
+        table: lancedb.TableTarget[ApplePhotoChunkRecord],
+    ) -> ApplePhotoChunkRecord:
+        id_gen = IdGenerator()  # type: ignore[misc]
+        text = row.get("text", "")
+        chunk_idx = int(row.get("chunk_index", 0))
+        chunk_id = str(
+            await id_gen.next_id(f"{row['photo_id']}::{chunk_idx}::{text[:50]}")
+        )
+        embedding = await _embed(text)
+        record = ApplePhotoChunkRecord(
+            id=chunk_id,
+            photo_id=row["photo_id"],
+            chunk_index=chunk_idx,
+            text=text,
+            ocr_engine=row.get("ocr_engine", "docling-serve"),
+            confidence=float(row.get("confidence", 0.0)),
+            embedding=embedding,
+        )
+        table.declare_row(row=record)
+        return record
+
+    @coco.fn
+    async def _sync_chunks(
+        table: lancedb.TableTarget[ApplePhotoChunkRecord],
+    ) -> None:
+        rows = _read_ducklake_chunks()
+        items = [
+            (f"{r['photo_id']}::{r.get('chunk_index', idx)}", r)
+            for idx, r in enumerate(rows)
+        ]
+        await coco.mount_each(index_chunk, items, table)
+
+    @coco.fn
+    async def app_main() -> None:
         """Index the apple_photos_ocr_chunks DuckLake table into apple_photos_chunks."""
-        builder.set_source(  # type: ignore[attr-defined]
-            "chunks",
-            coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name="apple_photos_ocr_chunks",
-                database="lakehouse",
+        chunks_target = await lancedb.mount_table_target(  # type: ignore[union-attr]
+            LANCE_DB,
+            LANCEDB_TABLE,
+            await lancedb.TableSchema.from_class(  # type: ignore[union-attr]
+                ApplePhotoChunkRecord, primary_key=["id"]
             ),
         )
-
-        id_gen = IdGenerator()  # type: ignore[call-arg]
-
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=8),  # type: ignore[attr-defined]
+        chunks_target.declare_vector_index(column="embedding")
+        chunks_target.declare_fts_index(column="text")
+        await coco.mount(
+            coco.auto_refresh(
+                _sync_chunks,
+                interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
+            ),
+            chunks_target,
         )
-        async def index_chunk(row: dict) -> ApplePhotoChunkRecord:  # type: ignore[no-untyped-def,unused-ignore]
-            return ApplePhotoChunkRecord(
-                id=await id_gen.next_id(  # type: ignore[union-attr]
-                    f"{row['photo_id']}::{row['chunk_index']}::{row['text'][:50]}"
-                ),
-                photo_id=row["photo_id"],
-                chunk_index=int(row.get("chunk_index", 0)),
-                text=row.get("text", ""),
-                ocr_engine=row.get("ocr_engine", "docling-serve"),
-                confidence=float(row.get("confidence", 0.0)),
-                embedding=[],
-            )
 
-        _chunks_target = lancedb.mount_table_target(  # type: ignore[union-attr]
-            LANCE_DB,  # type: ignore[arg-type]
-            table_name=LANCEDB_TABLE,
-            table_schema=ApplePhotoChunkRecord,
-            primary_key="id",
-        )
-        _chunks_target.declare_vector_index(column="embedding")
-
-        @coco.index(  # type: ignore[misc]
-            target=_chunks_target,
-            refresh_interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
-        )
-        async def write_chunks(  # type: ignore[no-untyped-def,unused-ignore]
-            records: AsyncIterator[ApplePhotoChunkRecord],
-        ) -> AsyncIterator[ApplePhotoChunkRecord]:
-            async for record in records:
-                record.embedding = await _embed(record.text)  # type: ignore[attr-defined]
-                yield record
-
-    async def _embed(text: str) -> list[float]:  # type: ignore[no-untyped-def]
-        from .._shared._lifespan import EMBEDDER  # type: ignore[assignment]
-
-        return await EMBEDDER.embed(text)  # type: ignore[union-attr]
+    apple_photos_chunks_app = coco.App(
+        coco.AppConfig(name="apple_photos_chunks"),
+        app_main,
+    )
+    app = apple_photos_chunks_app
+else:
+    apple_photos_chunks_app = None  # type: ignore[assignment]
+    app = None  # type: ignore[assignment]

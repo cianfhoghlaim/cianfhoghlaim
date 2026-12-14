@@ -38,13 +38,26 @@ from typing import Annotated, Any
 
 import structlog
 
+from .._shared._lifespan import (
+    EMBED_DIM as _SHARED_EMBED_DIM,
+)
+from .._shared._lifespan import (
+    EMBED_MODEL as _SHARED_EMBED_MODEL,
+)
+from .._shared._lifespan import (
+    LANCEDB_URI as _SHARED_LANCEDB_URI,
+)
+from .._shared._lifespan import (
+    shared_lifespan_ctx,
+)
+from .._shared.live import COMMON_EXCLUDES, live_walk
+
 logger = structlog.get_logger(__name__)
 
 # CocoIndex is optional — degrade gracefully if not installed.
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import (
-        falkordb,  # type: ignore[import-not-found]
         lancedb,  # type: ignore[import-not-found]
         localfs,  # type: ignore[import-not-found]
     )
@@ -63,7 +76,6 @@ except ImportError as e:
     logger.warning("cocoindex_v1_not_available: %s", e)
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
-    falkordb = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
     localfs = None  # type: ignore[assignment]
     SentenceTransformerEmbedder = None  # type: ignore[assignment]
@@ -71,6 +83,14 @@ except ImportError as e:
     FileLike = None  # type: ignore[assignment]
     PatternFilePathMatcher = None  # type: ignore[assignment]
     IdGenerator = None  # type: ignore[assignment]
+
+try:
+    from cocoindex.connectors import falkordb  # type: ignore[import-not-found]
+
+    FALKORDB_AVAILABLE = True
+except ImportError:
+    falkordb = None  # type: ignore[assignment]
+    FALKORDB_AVAILABLE = False
 
 
 # =============================================================================
@@ -89,21 +109,22 @@ EMBED_MODEL = (
     or os.getenv("DOCS_SKILLS_EMBED_MODEL")
     or _SHARED_EMBED_MODEL
 )
-EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
+EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", str(_SHARED_EMBED_DIM)))
 DOCS_REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("DOCS_SKILLS_REFRESH_SECS", "30")))
 LANCEDB_TABLE = "docs_skills_chunks"
 
-# Default source roots.
+# Default source roots (2 levels above cocoindex_flows/infrastructure/).
+_REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_DOCS_ROOT = pathlib.Path(
     os.getenv(
         "DOCS_SKILLS_DOCS_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[5] / "docs"),
+        str(_REPO_ROOT / "docs"),
     )
 )
 DEFAULT_SKILLS_ROOT = pathlib.Path(
     os.getenv(
         "DOCS_SKILLS_SKILLS_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[5] / ".agents" / "skills"),
+        str(_REPO_ROOT / ".agents" / "skills"),
     )
 )
 
@@ -123,13 +144,12 @@ DEFAULT_SKILLS_ROOT = pathlib.Path(
 
 
 from .._shared._lifespan import (  # noqa: E402
-    EMBEDDER,  # noqa: F401 — re-exported for back-compat
-    LANCE_DB,  # noqa: F401 — re-exported for back-compat
+    EMBEDDER,
+    LANCE_DB,
     RESOLVED_FILE_REGISTRY,  # noqa: F401 — re-exported for back-compat
-    shared_lifespan_ctx,
-)
+    )
 
-if COCOINDEX_AVAILABLE:
+if COCOINDEX_AVAILABLE and FALKORDB_AVAILABLE:
     # R2-exempt: KG_DB is bound to the `docs_skills_graph` FalkorDB
     # graph, which is App-specific (this App declares
     # `DocSkillNode` + `ConceptNode` + `ConsolidationGroupNode`
@@ -152,6 +172,8 @@ else:
 class DocSkillChunk:
     """One embedded chunk of a doc or skill file."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.docs_skills.DocSkillChunk/v1"
+
     id: int
     path: str
     category: str
@@ -168,6 +190,8 @@ class DocSkillChunk:
 class DocSkillNode:
     """FalkorDB node: a single file with its tag and provenance."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.docs_skills.DocSkillNode/v1"
+
     path: str  # primary key (sha256 of content)
     abs_path: str
     category: str
@@ -183,12 +207,16 @@ class DocSkillNode:
 class ConceptNode:
     """FalkorDB node: a single canonical concept name."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.docs_skills.ConceptNode/v1"
+
     value: str  # primary key
 
 
 @dataclass
 class ConsolidationGroupNode:
     """FalkorDB node: a cluster of files that should be folded together."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.docs_skills.ConsolidationGroupNode/v1"
 
     group_id: str  # primary key
     canonical_path: str
@@ -201,6 +229,8 @@ class ConsolidationGroupNode:
 @dataclass
 class RelatesToEdge:
     """RELATES_TO edge payload. id is a stable hash of (subject, predicate, object)."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.docs_skills.RelatesToEdge/v1"
 
     id: int
     predicate: str
@@ -452,13 +482,14 @@ def _make_app():
             primary_key="id",
         )
 
-        # LanceDB chunk table (one row per chunk; vector index on `embedding`)
+        # LanceDB chunk table (one row per chunk; vector + FTS indexes)
         chunk_table = await lancedb.mount_table_target(
             LANCE_DB,
             table_name=LANCEDB_TABLE,
             table_schema=await lancedb.TableSchema.from_class(DocSkillChunk, primary_key=["id"]),
         )
         chunk_table.declare_vector_index(column="embedding")  # R4
+        chunk_table.declare_fts_index(column="chunk_text")
 
         # Phase 1: walk both roots, mount per-file processing
         per_file_results: list[dict[str, Any]] = []
@@ -477,9 +508,8 @@ def _make_app():
             if not sourcedir.exists():
                 logger.warning("source_root_missing", path=str(sourcedir))
                 continue
-            files = localfs.walk_dir(  # type: ignore[call-arg]
+            files = live_walk(
                 sourcedir,
-                recursive=True,
                 path_matcher=PatternFilePathMatcher(
                     included_patterns=[
                         "**/*.md",
@@ -488,24 +518,21 @@ def _make_app():
                         "**/*.txt",
                     ],
                     excluded_patterns=[
-                        "**/node_modules/**",
-                        "**/.venv/**",
-                        "**/__pycache__/**",
+                        *COMMON_EXCLUDES,
                         "**/.turbo/**",
-                        "**/dist/**",
-                        "**/build/**",
-                        "**/.cocoindex_code/**",
+                        "**/stedding",
                         "**/stedding/**",
                     ],
                 ),
                 live=True,
             )
-            async for path_key, file in files.items():
-                await coco.mount(
-                    coco.component_subpath("file", path_key),
-                    _per_file,
-                    file,
-                )
+            with coco.stats_group(f"docs_skills:{sourcedir.name}"):
+                async for path_key, file in files.items():
+                    await coco.mount(
+                        coco.component_subpath("file", path_key),
+                        _per_file,
+                        file,
+                    )
 
         # Phase 2: graph build (one per app run, blocked on Phase 1)
         await coco.mount(
@@ -566,21 +593,21 @@ async def search_docs_skills(
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "LANCEDB_URI",
-    "FALKORDB_URI",
-    "FALKORDB_GRAPH",
-    "EMBED_MODEL",
-    "EMBED_DIM",
-    "DOCS_REFRESH_INTERVAL",
-    "LANCEDB_TABLE",
     "DEFAULT_DOCS_ROOT",
     "DEFAULT_SKILLS_ROOT",
-    "DocSkillChunk",
-    "DocSkillNode",
+    "DOCS_REFRESH_INTERVAL",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "FALKORDB_GRAPH",
+    "FALKORDB_URI",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
     "ConceptNode",
     "ConsolidationGroupNode",
+    "DocSkillChunk",
+    "DocSkillNode",
     "RelatesToEdge",
     "search_docs_skills",
 ]
 if COCOINDEX_AVAILABLE and docs_skills_app is not None:
-    __all__ += ["docs_skills_app", "process_doc_skill_file", "build_graph"]
+    __all__ += ["build_graph", "docs_skills_app", "process_doc_skill_file"]

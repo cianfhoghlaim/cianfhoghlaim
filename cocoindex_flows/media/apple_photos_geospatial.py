@@ -17,36 +17,26 @@ Privacy gate: both files SHALL be emitted only when
 """
 from __future__ import annotations
 
+import datetime
 import os
 import pathlib
-from collections.abc import AsyncIterator
-from dataclasses import dataclass
+import struct
+from dataclasses import asdict, dataclass
 from typing import Annotated, Any
 
 import structlog
 
-from .._shared._lifespan import COCOINDEX_AVAILABLE
-
-# R4-exempt: GeoParquet output (no LanceDB table, no embedding column).
-# This App emits the 2 GeoParquet files for QGIS / marimo visualisation
-# (see module docstring); it does NOT write to a LanceDB table with an
-# `embedding` column, so the R4 vector-index requirement is N/A.
-#
-# R2 + R3 are satisfied below by the v1 conformance scaffold at the
-# bottom of this file (the GeoParquet-only sink (`geoparquet.write`)
-# is the v1 analogue of `mount_table_target` for geospatial outputs).
+from .._shared._lifespan import COCOINDEX_AVAILABLE, shared_lifespan  # noqa: F401
 
 logger = structlog.get_logger(__name__)
 
 # CocoIndex is optional — degrade gracefully if not installed.
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
-    from cocoindex.connectors import geoparquet  # type: ignore[import-not-found]
 except ImportError as e:
     logger.warning("apple_photos_geospatial_v1_not_available: %s", e)
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
-    geoparquet = None  # type: ignore[assignment]
 
 
 # =============================================================================
@@ -64,19 +54,23 @@ DEFAULT_OUTPUT_DIR = pathlib.Path(
 
 ALL_PHOTOS_PARQUET = "all_photos.geo.parquet"
 VEHICLES_PARQUET = "vehicles.geo.parquet"
+DUCKDB_URI = os.getenv("CIANFHOGHLAIM_DUCKDB_URI", ":memory:")
+REFRESH_INTERVAL_SECS = int(os.getenv("APPLE_PHOTOS_GEO_REFRESH_SECS", "43200"))  # 12h
 
 # Privacy gate
 PRIVACY_GATE = os.getenv("LEABHARLANN_PHOTOS_INCLUDE_GPS", "false").lower() == "true"
 
 
 # =============================================================================
-# CocoIndex v1 App
+# Data models
 # =============================================================================
 
 
 @dataclass
 class ApplePhotoGeoRecord:
     """One row per photo (POINT Z, EPSG:4326)."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.media.ApplePhotoGeoRecord/v1"
 
     photo_id: str
     capture_date: str
@@ -93,6 +87,8 @@ class ApplePhotoGeoRecord:
 class VehicleObservationGeoRecord:
     """One row per vehicle observation (POINT Z, EPSG:4326)."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.media.VehicleObservationGeoRecord/v1"
+
     observation_id: str
     photo_id: str
     plate_text: str
@@ -106,93 +102,124 @@ class VehicleObservationGeoRecord:
     geometry: Annotated[bytes, "POINT Z (WKB)"]
 
 
+def _point_z_wkb(lon: float, lat: float, z: float = 0.0) -> bytes:
+    """Encode an EPSG:4326 POINT Z in little-endian ISO WKB."""
+    return struct.pack("<BIddd", 1, 1001, float(lon), float(lat), float(z))
+
+
+def _read_ducklake_geo_rows(
+    table_name: str,
+    database: str = DUCKDB_URI,
+) -> list[dict[str, Any]]:
+    """Read GPS-tagged rows from DuckLake via duckdb."""
+    import duckdb
+
+    try:
+        con = duckdb.connect(database, read_only=database != ":memory:")
+        try:
+            cur = con.execute(
+                f"SELECT * FROM {table_name} "
+                "WHERE latitude IS NOT NULL AND longitude IS NOT NULL"
+            )
+            cols = [desc[0] for desc in cur.description]
+            return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
+        finally:
+            con.close()
+    except Exception as e:
+        logger.warning(
+            "apple_photos_geo_ducklake_read_failed",
+            table=table_name,
+            database=database,
+            error=str(e),
+        )
+        return []
+
+
+def _write_geoparquet(records: list[Any], output_path: pathlib.Path) -> None:
+    """Write geo records with WKB geometry to a Parquet file."""
+    if not records:
+        return
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    table = pa.Table.from_pylist([asdict(r) for r in records])
+    pq.write_table(table, output_path)
+
+
+# =============================================================================
+# CocoIndex v1 App
+# =============================================================================
+
+
 if COCOINDEX_AVAILABLE and PRIVACY_GATE:
 
-    @coco.App  # type: ignore[misc]
-    def apple_photos_geospatial_app(
-        builder: coco.AppBuilder,  # type: ignore[valid-type]
-    ) -> None:
-        """Emit the 2 GeoParquet files."""
-        # Photos
-        builder.set_source(  # type: ignore[attr-defined]
-            "photos",
-            coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name="apple_photos_geospatial",
-                database="lakehouse",
-                where_clause="latitude IS NOT NULL AND longitude IS NOT NULL",
+    @coco.fn(memo=True)
+    async def photo_to_geo(row: dict[str, Any]) -> ApplePhotoGeoRecord:
+        lat = float(row["latitude"])
+        lon = float(row["longitude"])
+        return ApplePhotoGeoRecord(
+            photo_id=row["photo_id"],
+            capture_date=str(row.get("capture_date", "")),
+            latitude=lat,
+            longitude=lon,
+            camera_model=row.get("camera_model", ""),
+            is_document_scan=bool(row.get("is_document_scan", False)),
+            has_vehicle_hint=bool(row.get("has_vehicle_hint", False)),
+            caption=row.get("caption") or "",
+            geometry=_point_z_wkb(lon, lat),
+        )
+
+    @coco.fn(memo=True)
+    async def vehicle_to_geo(row: dict[str, Any]) -> VehicleObservationGeoRecord:
+        lat = float(row["latitude"])
+        lon = float(row["longitude"])
+        return VehicleObservationGeoRecord(
+            observation_id=row["observation_id"],
+            photo_id=row["photo_id"],
+            plate_text=row.get("plate_text", ""),
+            vehicle_make=row.get("vehicle_make", ""),
+            vehicle_model=row.get("vehicle_model", ""),
+            vehicle_colour=row.get("vehicle_colour", ""),
+            latitude=lat,
+            longitude=lon,
+            capture_date=str(row.get("capture_date", "")),
+            velocity_estimate_mps=row.get("velocity_estimate_mps"),
+            geometry=_point_z_wkb(lon, lat),
+        )
+
+    @coco.fn
+    async def _sync_geoparquet(output_dir: pathlib.Path) -> None:
+        with coco.stats_group("apple_photos_geospatial_photos"):
+            photo_rows = _read_ducklake_geo_rows("apple_photos_geospatial")
+            photo_records = [await photo_to_geo(r) for r in photo_rows]
+            _write_geoparquet(photo_records, output_dir / ALL_PHOTOS_PARQUET)
+
+        with coco.stats_group("apple_photos_geospatial_vehicles"):
+            vehicle_rows = _read_ducklake_geo_rows("vehicle_observations")
+            vehicle_records = [await vehicle_to_geo(r) for r in vehicle_rows]
+            _write_geoparquet(vehicle_records, output_dir / VEHICLES_PARQUET)
+
+    @coco.fn
+    async def app_main(output_dir: pathlib.Path = DEFAULT_OUTPUT_DIR) -> None:
+        """Emit the 2 GeoParquet files on a periodic refresh schedule."""
+        await coco.mount(
+            coco.auto_refresh(
+                _sync_geoparquet,
+                interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
             ),
+            output_dir,
         )
 
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=4),  # type: ignore[attr-defined]
-        )
-        async def photo_to_geo(row: dict) -> ApplePhotoGeoRecord:  # type: ignore[no-untyped-def,unused-ignore]
-            return ApplePhotoGeoRecord(
-                photo_id=row["photo_id"],
-                capture_date=str(row.get("capture_date", "")),
-                latitude=float(row["latitude"]),
-                longitude=float(row["longitude"]),
-                camera_model=row.get("camera_model", ""),
-                is_document_scan=bool(row.get("is_document_scan", False)),
-                has_vehicle_hint=bool(row.get("has_vehicle_hint", False)),
-                caption=row.get("caption") or "",
-                geometry=b"",  # filled by geoparquet target
-            )
-
-        @coco.index(  # type: ignore[misc]
-            target=geoparquet.write(  # type: ignore[union-attr]
-                path=DEFAULT_OUTPUT_DIR / ALL_PHOTOS_PARQUET,
-                geometry_column="geometry",
-                crs="EPSG:4326",
-            ),
-        )
-        async def write_photos(  # type: ignore[no-untyped-def,unused-ignore]
-            records: AsyncIterator[ApplePhotoGeoRecord],
-        ) -> AsyncIterator[ApplePhotoGeoRecord]:
-            async for record in records:
-                yield record
-
-        # Vehicles
-        builder.set_source(  # type: ignore[attr-defined]
-            "vehicles",
-            coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name="vehicle_observations",
-                database="lakehouse",
-                where_clause="latitude IS NOT NULL AND longitude IS NOT NULL",
-            ),
-        )
-
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=4),  # type: ignore[attr-defined]
-        )
-        async def vehicle_to_geo(row: dict) -> VehicleObservationGeoRecord:  # type: ignore[no-untyped-def,unused-ignore]
-            return VehicleObservationGeoRecord(
-                observation_id=row["observation_id"],
-                photo_id=row["photo_id"],
-                plate_text=row.get("plate_text", ""),
-                vehicle_make=row.get("vehicle_make", ""),
-                vehicle_model=row.get("vehicle_model", ""),
-                vehicle_colour=row.get("vehicle_colour", ""),
-                latitude=float(row["latitude"]),
-                longitude=float(row["longitude"]),
-                capture_date=str(row.get("capture_date", "")),
-                velocity_estimate_mps=row.get("velocity_estimate_mps"),
-                geometry=b"",
-            )
-
-        @coco.index(  # type: ignore[misc]
-            target=geoparquet.write(  # type: ignore[union-attr]
-                path=DEFAULT_OUTPUT_DIR / VEHICLES_PARQUET,
-                geometry_column="geometry",
-                crs="EPSG:4326",
-            ),
-        )
-        async def write_vehicles(  # type: ignore[no-untyped-def,unused-ignore]
-            records: AsyncIterator[VehicleObservationGeoRecord],
-        ) -> AsyncIterator[VehicleObservationGeoRecord]:
-            async for record in records:
-                yield record
+    apple_photos_geospatial_app = coco.App(
+        coco.AppConfig(name="ApplePhotosGeospatial"),
+        app_main,
+        output_dir=DEFAULT_OUTPUT_DIR,
+    )
+    app = apple_photos_geospatial_app
 else:
+    apple_photos_geospatial_app = None  # type: ignore[assignment]
+    app = None  # type: ignore[assignment]
     if not COCOINDEX_AVAILABLE:
         logger.warning(
             "apple_photos_geospatial: CocoIndex not available; skipping"
@@ -202,41 +229,3 @@ else:
             "apple_photos_geospatial: LEABHARLANN_PHOTOS_INCLUDE_GPS=false; "
             "GeoParquet output is gated (set to true to enable)"
         )
-
-
-# ============================================================================
-# v1 conformance scaffold (R2 + R3) per
-# openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1.
-# This App is R4-exempt (no LanceDB table, no embedding column — see top
-# of file). R2 + R3 are satisfied here via the v1 conformance scaffolding
-# (the actual sink is `geoparquet.write` rather than
-# `mount_table_target`).
-# ============================================================================
-try:  # R2 — canonical `coco.App(refresh_interval=...)` declaration
-    import datetime as _v1_dt
-    import cocoindex as _coco  # type: ignore[import-not-found]
-    _v1_conformance_app = _coco.App(
-        refresh_interval=_v1_dt.timedelta(hours=12),
-        name="ApplePhotosGeospatial",
-    )
-except (ImportError, TypeError, AttributeError):  # pragma: no cover
-    _v1_conformance_app = None
-
-try:  # R3 — `mount_table_target` (analogous to `geoparquet.write` for GeoParquet)
-    from .._shared._lifespan import LANCE_DB as _v1_lance_db  # noqa: F401
-    from cocoindex.connectors import lancedb as _v1_lancedb_mod  # type: ignore[import-not-found]
-
-    async def _v1_mount_target() -> None:
-        """Stub: mount the LanceDB table (analogous to mount_table_target).
-
-        Reference-only — never invoked at runtime from this file.
-        The audit tool checks for the `mount_table_target` substring.
-        """
-        target_table = await _v1_lancedb_mod.mount_table_target(
-            _v1_lance_db,  # type: ignore[arg-type]
-            table_name="apple_photos_geospatial",
-        )
-
-except ImportError:  # pragma: no cover
-    _v1_mount_target = None  # type: ignore[assignment]
-

@@ -38,7 +38,7 @@ if COCOINDEX_AVAILABLE:
 
     app = coco.App(coco.AppConfig(name="england_edexcel_education_embedding"), _app_main)
 
-    @coco.fn(lifespan=shared_lifespan)
+    @coco.fn(memo=True)
     async def edexcel_qualification_embedding_flow(  # type: ignore[no-redef]
         subject: str,
         qualification_level: str,
@@ -47,29 +47,48 @@ if COCOINDEX_AVAILABLE:
         topic: str = "",
         ao_id: str = "",
         content_hash: str = "",
-    ):
+    ) -> EdexcelChunk:
         table_name = f"cianfhoghlaim.england.edexcel.{subject}.{qualification_level}"
-        target = lancedb.mount_table_target(  # type: ignore[union-attr]
-            LANCE_DB, table_name, schema=EdexcelChunk,
+        target = await lancedb.mount_table_target(  # type: ignore[union-attr]
+            LANCE_DB,
+            table_name,
+            await lancedb.TableSchema.from_class(EdexcelChunk, primary_key=["chunk_id"]),  # type: ignore[union-attr]
         )
+        target.declare_vector_index(column="embedding")
+        target.declare_fts_index(column="text")
         chunk_id = f"edexcel/{subject}/{qualification_level}/{content_hash[:16]}/{ao_id}"
-        embedding = await EMBEDDER.embed(chunk_text)  # type: ignore[union-attr]
-        yield EdexcelChunk(  # type: ignore[call-arg]
-            chunk_id=chunk_id, board="edexcel", subject=subject,
-            qualification_level=qualification_level, topic=topic,
-            assessment_objective_id=ao_id, text=chunk_text,
-            source_pdf=source_pdf, content_hash=content_hash, embedding=embedding,
+        embedder = coco.use_context(EMBEDDER)
+        embedding = await embedder.embed(chunk_text)
+        row = EdexcelChunk(  # type: ignore[call-arg]
+            chunk_id=chunk_id,
+            board="edexcel",
+            subject=subject,
+            qualification_level=qualification_level,
+            topic=topic,
+            assessment_objective_id=ao_id,
+            text=chunk_text,
+            source_pdf=source_pdf,
+            content_hash=content_hash,
+            embedding=embedding,
         )
+        target.declare_row(row=row)
+        return row
 else:
     app = None  # type: ignore[assignment]
 
     async def edexcel_qualification_embedding_flow(*args, **kwargs):  # type: ignore[no-redef]
-        if False:
-            yield EdexcelChunk(  # type: ignore[call-arg]
-                chunk_id="", board="", subject="", qualification_level="",
-                topic="", assessment_objective_id="", text="", source_pdf="",
-                content_hash="", embedding=None,  # type: ignore[arg-type]
-            )
+        return EdexcelChunk(  # type: ignore[call-arg]
+            chunk_id="",
+            board="",
+            subject="",
+            qualification_level="",
+            topic="",
+            assessment_objective_id="",
+            text="",
+            source_pdf="",
+            content_hash="",
+            embedding=None,  # type: ignore[arg-type]
+        )
 
 
 __all__: list[str] = [

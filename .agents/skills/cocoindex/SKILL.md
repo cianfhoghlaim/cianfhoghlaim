@@ -1,6 +1,6 @@
 ---
 name: cocoindex
-description: Toolkit for CocoIndex v1 library (pip v1.0.14, 2026-06-25; docs frozen on v1.0.7 / 2026-06-23 — verified live 2026-06-29). Use when users need pipelines with the v1 `coco.App` + `@coco.fn` + `ContextKey` + `mount_table_target` + `Annotated[NDArray, EMBEDDER]` model, 17 source/target connectors (S3, Doris, FalkorDB, Google Drive, Iggy, Kafka, LanceDB, LocalFS, Neo4j, OCI Object Storage, Postgres, Qdrant, SQLite, SurrealDB, Turbopuffer, Valkey, zvec), execution primitives (`memo=True`, `logic_tracking`, `version`, `deps`, `batching=True`, `runner=coco.GPU`, `as_async`), and lifecycle via `@coco.lifespan` + `coco.start() / coco.stop() / coco.runtime()`. Powers the 7 BIEP v1 Apps (6 LC subjects + `government_circulars`) + the canonical `_lifespan.py` shared embedder (`BAAI/bge-m3`, 1024-d). PyPI marks 1.0.8 as yanked; pin `>=1.0,<2.0,!=1.0.8`.
+description: Toolkit for CocoIndex v1 library (pip v1.4.0, verified 2026-12-14). Use when users need incremental indexing flows (`coco.App` + `@coco.fn` + `ContextKey` + `mount_table_target` + `Annotated[NDArray, EMBEDDER]`), 1.2-1.4 incremental primitives (`App.update(component_selector=...)`, `localfs.walk_dir(..., live=True, debounce=, debounce_max_wait=, rescan_interval=)`, `__coco_memo_type_id__`, `App.update(preview=True)`, `coco.DataDep`/`use_data_dep`, `coco.timeout`, `coco.stats_group`, `coco.auto_refresh`, `@coco.fn.as_async(batching=True, runner=coco.GPU)` + `RetryWithSmallerBatch`, LanceDB `declare_fts_index`), and the shared `_lifespan.py` (`google/embeddinggemma-2`, 768-d). Pin `>=1.4.0,<2.0.0`.
 ---
 
 # CocoIndex v1
@@ -20,6 +20,18 @@ for AI with incremental processing. This skill enables building
 apply transformations (chunking, embedding, LLM extraction), and
 export to typed targets (vector databases, graph databases, relational
 databases, custom sinks).
+
+## CocoIndex 1.2–1.4 Incremental Features (added 2026-12-14)
+
+All active flows in this monorepo target **`cocoindex>=1.4.0,<2.0.0`** (verified by `mise run core:cocoindex:scan` — 0 findings). Use these canonical 1.4 patterns:
+
+- **Shared live walk (`cocoindex_flows/_shared/live.py:live_walk`)**: wraps `localfs.walk_dir(..., recursive=True, live=True, rescan_interval=..., debounce=250ms, debounce_max_wait=5s)`. **Never** pass `refresh_interval=` (raises `TypeError` — enforced by R6).
+- **Partial / targeted updates (`App.update(component_selector=...)`, v1.3+)**: re-run only the components whose inputs changed (e.g. `codeolas sync --index` passes `[coco.ROOT_PATH / coco.Symbol("process_doc") / rel_path]`). Unselected components stay intact.
+- **Dry-run preview (`App.update(preview=True)`, v1.3+)**: previews additions AND deletions without writing to targets or LMDB.
+- **Stable memo type IDs (`__coco_memo_type_id__`, v1.3+)**: set `__coco_memo_type_id__ = "cianfhoghlaim.<area>.<Row>/v1"` on row dataclasses so memo caches survive module moves/renames; use `coco.prev_type_id(old_module, old_name)` when migrating existing caches.
+- **Data dependencies (`coco.DataDep` + `coco.use_data_dep()`, v1.2+, experimental)**: record external files/state read inside a `@coco.fn(memo=True)` body so the memo invalidates automatically when that file changes (see `cocoindex_flows/infrastructure/upstream_api_surface.py`).
+- **Batched GPU embedding**: `@coco.fn.as_async(batching=True, runner=coco.GPU, max_batch_size=64)` + `coco.RetryWithSmallerBatch` (bare `@coco.fn(batching=True)` raises `ValueError` since 1.0.26).
+- **Operational guardrails**: wrap slow per-item work in `with coco.timeout(timedelta(...)):`, slice metrics with `with coco.stats_group("slice"):`, and use `table.declare_fts_index(column=...)` alongside `declare_vector_index` for hybrid RRF search.
 
 ## v7 flattening migration notes (added 2026-07-19)
 

@@ -29,6 +29,7 @@ won't re-extract triples on the next sync.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import subprocess
 from dataclasses import dataclass, field
@@ -40,10 +41,12 @@ import structlog
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
+    EMBEDDER,
     EMBED_DIM,
     EMBED_MODEL,
+    LANCE_DB,
     LANCEDB_URI,
-    shared_lifespan,
+    shared_lifespan,  # noqa: F401
 )
 
 # CocoIndex is optional — degrade gracefully if not installed.
@@ -89,6 +92,8 @@ YOUTUBE_VIDEOS_DUCKLAKE_TABLE = "cianfhoghlaim.youtube.youtube_videos"
 class VideoSegmentRecord:
     """One 30-second audio transcript segment from one video."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.knowledge_graph.VideoSegmentRecord/v1"
+
     video_id: str
     segment_idx: int
     t_start_s: float
@@ -98,16 +103,14 @@ class VideoSegmentRecord:
     word_timestamps: str  # JSON-encoded [{word, t_start, t_end}, ...]
     channel_title: str
     language: str
-    # Embedder model is sourced from cocoindex_flows/_shared/_lifespan.py:EMBED_MODEL
-    # (which reads CIANFHOGHLAIM_EMBED_MODEL). The previous hardcoded
-    # "BAAI/bge-m3" string was replaced with the shared symbol so the
-    # canonical env knob (CIANFHOGHLAIM_EMBED_MODEL) propagates here.
-    embedding: Annotated[list[float], EMBED_MODEL] = field(default_factory=list)
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE_LOCAL else list[float] = field(default_factory=list)  # type: ignore[misc,assignment]
 
 
 @dataclass
 class VideoFrameCaptionRecord:
     """One frame caption from one video."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.knowledge_graph.VideoFrameCaptionRecord/v1"
 
     video_id: str
     frame_idx: int
@@ -119,16 +122,14 @@ class VideoFrameCaptionRecord:
     has_code: bool
     diagram_points: list[str] = field(default_factory=list)
     image_path: str | None = None  # local PNG path
-    # Embedder model is sourced from cocoindex_flows/_shared/_lifespan.py:EMBED_MODEL
-    # (which reads CIANFHOGHLAIM_EMBED_MODEL). The previous hardcoded
-    # "BAAI/bge-m3" string was replaced with the shared symbol so the
-    # canonical env knob (CIANFHOGHLAIM_EMBED_MODEL) propagates here.
-    embedding: Annotated[list[float], EMBED_MODEL] = field(default_factory=list)
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE_LOCAL else list[float] = field(default_factory=list)  # type: ignore[misc,assignment]
 
 
 @dataclass
 class VideoTripleRecord:
     """One typed knowledge triple extracted by BAML."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.knowledge_graph.VideoTripleRecord/v1"
 
     video_id: str
     subject: str
@@ -139,11 +140,7 @@ class VideoTripleRecord:
     source_frame_idx: int | None = None
     source_segment_idx: int | None = None
     chain_summary: str | None = None  # populated when extracted via ExtractConceptChain
-    # Embedder model is sourced from cocoindex_flows/_shared/_lifespan.py:EMBED_MODEL
-    # (which reads CIANFHOGHLAIM_EMBED_MODEL). The previous hardcoded
-    # "BAAI/bge-m3" string was replaced with the shared symbol so the
-    # canonical env knob (CIANFHOGHLAIM_EMBED_MODEL) propagates here.
-    embedding: Annotated[list[float], EMBED_MODEL] = field(default_factory=list)
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE_LOCAL else list[float] = field(default_factory=list)  # type: ignore[misc,assignment]
 
 
 # ---------------------------------------------------------------------------
@@ -151,56 +148,66 @@ class VideoTripleRecord:
 # ---------------------------------------------------------------------------
 
 
+def _load_youtube_videos_sync(
+    duckdb_path: str,
+    table_name: str,
+) -> dict[str, dict[str, Any]]:
+    """Read video metadata rows from DuckDB/DuckLake."""
+    try:
+        import duckdb
+    except ImportError:
+        logger.warning("youtube_kg.duckdb_unavailable")
+        return {}
+
+    try:
+        conn = duckdb.connect(duckdb_path, read_only=True)
+        try:
+            cursor = conn.execute(f"SELECT * FROM {table_name}")
+            columns = [desc[0] for desc in (cursor.description or [])]
+            rows = cursor.fetchall()
+        finally:
+            conn.close()
+    except Exception as exc:
+        logger.warning(
+            "youtube_kg.duckdb_read_failed",
+            duckdb_path=duckdb_path,
+            table_name=table_name,
+            error=str(exc),
+        )
+        return {}
+
+    items: dict[str, dict[str, Any]] = {}
+    for idx, values in enumerate(rows):
+        row = dict(zip(columns, values, strict=False))
+        key = str(row.get("video_id") or idx)
+        items[key] = row
+    return items
+
+
 if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
 
-    # [Wave 3 fix] @coco.App(shared_lifespan) was the v0 decorator; replaced with coco.App(...) at end of file
-    def _wave3_main_fn(builder: coco.AppBuilder):  # type: ignore[valid-type]
-        """Mount the 3 LanceDB tables + read from the DuckLake `youtube_videos` table."""
-
-        builder.set_source(  # type: ignore[attr-defined]
-            "videos",
-            coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name=YOUTUBE_VIDEOS_DUCKLAKE_TABLE,
-                database="lakehouse",
-            ),
+    @coco.fn(memo=True)
+    async def process_video(
+        row: dict[str, Any],
+        segments_table: lancedb.TableTarget[VideoSegmentRecord],
+        frames_table: lancedb.TableTarget[VideoFrameCaptionRecord],
+        triples_table: lancedb.TableTarget[VideoTripleRecord],
+    ) -> None:
+        """Per-video pipeline: WhisperX + ffmpeg + qwen3-vl-8b + BAML → LanceDB."""
+        video_id = str(row.get("video_id", ""))
+        mp4_path = (
+            Path(os.getenv("YOUTUBE_STAGING_DIR", "/tmp"))
+            / str(row.get("file_path", f"{video_id}.mp4"))
         )
-
-        # Mount the 3 LanceDB targets. The R4 conformance (vector index)
-        # is added by the L3 Component defs.yaml.
-        segments_table = lancedb.mount_table_target(  # type: ignore[attr-defined]
-            None,
-            table_name=LANCEDB_TABLE_SEGMENTS,
-        )
-        frames_table = lancedb.mount_table_target(  # type: ignore[attr-defined]
-            None,
-            table_name=LANCEDB_TABLE_FRAME_CAPTIONS,
-        )
-        triples_table = lancedb.mount_table_target(  # type: ignore[attr-defined]
-            None,
-            table_name=LANCEDB_TABLE_TRIPLES,
-        )
-
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=4),  # type: ignore[attr-defined]
-        )
-        async def process_video(row: dict) -> dict[str, list[Any]]:  # type: ignore[no-untyped-def]
-            """Per-video pipeline: WhisperX + ffmpeg + qwen3-vl-8b + BAML.
-
-            Returns a dict with three lists (one per LanceDB target).
-            """
-            video_id = row.get("video_id", "")
-            mp4_path = (
-                Path(os.getenv("YOUTUBE_STAGING_DIR", "/tmp"))
-                / row.get("file_path", f"{video_id}.mp4")
+        if not mp4_path.exists():
+            logger.warning(
+                "youtube_kg.missing_mp4",
+                video_id=video_id,
+                expected_path=str(mp4_path),
             )
-            if not mp4_path.exists():
-                logger.warning(
-                    "youtube_kg.missing_mp4",
-                    video_id=video_id,
-                    expected_path=str(mp4_path),
-                )
-                return {"segments": [], "frames": [], "triples": []}
+            return
 
+        with coco.timeout(timedelta(minutes=15)):
             # 1) Audio transcript via WhisperX.
             audio_path = await _extract_audio(mp4_path)
             transcript_segments = await _transcribe_with_whisperx(
@@ -218,63 +225,143 @@ if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
                 f"[{s['t_start_s']:.1f}-{s['t_end_s']:.1f}] {s['transcript']}"
                 for s in transcript_segments
             )
-            frame_caption_strings = [f.frame_idx if False else f.caption for f in frame_caption_records]
-            # ^ the comprehension above normalises to strings; the
-            # dataclass `.caption` is the field we emit.
-
             triples_records, chain = await _extract_via_baml(
                 video_id=video_id,
                 transcript=transcript_text,
                 frame_caption_strings=[f.caption for f in frame_caption_records],
             )
 
-            # Materialise the typed records.
-            segments_records = [
-                VideoSegmentRecord(
-                    video_id=video_id,
-                    segment_idx=i,
-                    t_start_s=s["t_start_s"],
-                    t_end_s=s["t_end_s"],
-                    speaker=s.get("speaker", "unknown"),
-                    transcript=s["transcript"],
-                    word_timestamps=s.get("word_timestamps", "[]"),
-                    channel_title=row.get("channel_title", ""),
-                    language=s.get("language") or row.get("language") or "en",
-                    embedding=[],  # populated by CocoIndex via @coco.fn(...)
+            embedder = coco.use_context(EMBEDDER)
+
+            if transcript_segments:
+                seg_vecs = await asyncio.gather(
+                    *(embedder.embed(s["transcript"]) for s in transcript_segments)
                 )
-                for i, s in enumerate(transcript_segments, start=1)
-            ]
-
-            return {
-                "segments": segments_records,
-                "frames": frame_caption_records,
-                "triples": [
-                    VideoTripleRecord(
-                        video_id=video_id,
-                        subject=t.subject,
-                        verb=t.verb,
-                        object=t.object,
-                        triple_kind=t.triple_kind.value if hasattr(t.triple_kind, "value") else str(t.triple_kind),
-                        confidence=t.confidence,
-                        source_frame_idx=t.source_frame_idx,
-                        source_segment_idx=t.source_segment_idx,
-                        chain_summary=chain.summary if chain else None,
-                        embedding=[],
+                for i, (s, vec) in enumerate(
+                    zip(transcript_segments, seg_vecs, strict=True), start=1
+                ):
+                    segments_table.declare_row(
+                        row=VideoSegmentRecord(
+                            video_id=video_id,
+                            segment_idx=i,
+                            t_start_s=s["t_start_s"],
+                            t_end_s=s["t_end_s"],
+                            speaker=s.get("speaker", "unknown"),
+                            transcript=s["transcript"],
+                            word_timestamps=s.get("word_timestamps", "[]"),
+                            channel_title=row.get("channel_title", ""),
+                            language=s.get("language") or row.get("language") or "en",
+                            embedding=vec,
+                        )
                     )
-                    for t in triples_records
-                ],
-            }
 
-        # Flow the per-video result into the 3 LanceDB targets.
-        for output_name, target_table in (
-            ("segments", segments_table),
-            ("frames", frames_table),
-            ("triples", triples_table),
-        ):
-            process_video[output_name].into(target_table)  # type: ignore[index]
-            # R4 conformance: declare the vector index on the
-            # `embedding` column for every mounted LanceDB table.
-            target_table.declare_vector_index(column="embedding")  # type: ignore[union-attr]
+            if frame_caption_records:
+                frame_vecs = await asyncio.gather(
+                    *(embedder.embed(f.caption) for f in frame_caption_records)
+                )
+                for f_rec, vec in zip(frame_caption_records, frame_vecs, strict=True):
+                    f_rec.embedding = vec
+                    frames_table.declare_row(row=f_rec)
+
+            if triples_records:
+                triple_texts = [f"{t.subject} {t.verb} {t.object}" for t in triples_records]
+                triple_vecs = await asyncio.gather(
+                    *(embedder.embed(text) for text in triple_texts)
+                )
+                for t, vec in zip(triples_records, triple_vecs, strict=True):
+                    triples_table.declare_row(
+                        row=VideoTripleRecord(
+                            video_id=video_id,
+                            subject=t.subject,
+                            verb=t.verb,
+                            object=t.object,
+                            triple_kind=(
+                                t.triple_kind.value
+                                if hasattr(t.triple_kind, "value")
+                                else str(t.triple_kind)
+                            ),
+                            confidence=t.confidence,
+                            source_frame_idx=t.source_frame_idx,
+                            source_segment_idx=t.source_segment_idx,
+                            chain_summary=chain.summary if chain else None,
+                            embedding=vec,
+                        )
+                    )
+
+    @coco.fn
+    async def _youtube_kg_poll(
+        duckdb_path: str,
+        table_name: str,
+        segments_table: lancedb.TableTarget[VideoSegmentRecord],
+        frames_table: lancedb.TableTarget[VideoFrameCaptionRecord],
+        triples_table: lancedb.TableTarget[VideoTripleRecord],
+    ) -> None:
+        videos = await asyncio.to_thread(_load_youtube_videos_sync, duckdb_path, table_name)
+        await coco.mount_each(
+            process_video,
+            videos.items(),
+            segments_table,
+            frames_table,
+            triples_table,
+        )
+
+    @coco.fn
+    async def _youtube_kg_main(
+        duckdb_path: str,
+        table_name: str,
+    ) -> None:
+        """Mount the 3 LanceDB tables and periodically poll DuckLake `youtube_videos`."""
+        segments_table = await lancedb.mount_table_target(
+            LANCE_DB,
+            table_name=LANCEDB_TABLE_SEGMENTS,
+            table_schema=await lancedb.TableSchema.from_class(
+                VideoSegmentRecord,
+                primary_key=["video_id", "segment_idx"],
+            ),
+        )
+        segments_table.declare_vector_index(column="embedding")
+        segments_table.declare_fts_index(column="transcript")
+
+        frames_table = await lancedb.mount_table_target(
+            LANCE_DB,
+            table_name=LANCEDB_TABLE_FRAME_CAPTIONS,
+            table_schema=await lancedb.TableSchema.from_class(
+                VideoFrameCaptionRecord,
+                primary_key=["video_id", "frame_idx"],
+            ),
+        )
+        frames_table.declare_vector_index(column="embedding")
+        frames_table.declare_fts_index(column="caption")
+
+        triples_table = await lancedb.mount_table_target(
+            LANCE_DB,
+            table_name=LANCEDB_TABLE_TRIPLES,
+            table_schema=await lancedb.TableSchema.from_class(
+                VideoTripleRecord,
+                primary_key=["video_id", "subject", "verb", "object"],
+            ),
+        )
+        triples_table.declare_vector_index(column="embedding")
+
+        refresher = coco.auto_refresh(
+            _youtube_kg_poll,
+            interval=timedelta(seconds=REFRESH_INTERVAL_SECS),
+        )
+        await coco.mount(
+            refresher,
+            duckdb_path,
+            table_name,
+            segments_table,
+            frames_table,
+            triples_table,
+        )
+
+    youtube_kg_embedding_app = coco.App(
+        coco.AppConfig(name="YoutubeKGEmbedding"),
+        _youtube_kg_main,
+        duckdb_path=os.getenv("YOUTUBE_KG_DUCKDB_PATH", "lakehouse.duckdb"),
+        table_name=YOUTUBE_VIDEOS_DUCKLAKE_TABLE,
+    )
 
 else:  # pragma: no cover - degrade gracefully
     youtube_kg_embedding_app = None

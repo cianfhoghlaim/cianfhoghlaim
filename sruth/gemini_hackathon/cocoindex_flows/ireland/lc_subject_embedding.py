@@ -18,15 +18,26 @@ Reference: cianfhoghlaim/cocoindex_flows/biep_parity/ireland_lc_factory.py:1-170
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import pathlib
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
+
+from numpy.typing import NDArray
 
 logger = logging.getLogger(__name__)
 
 # CocoIndex is optional — degrade gracefully if not installed.
 try:
     from cocoindex.connectors import lancedb as coco_lancedb  # type: ignore[import-not-found]
+    from cocoindex.connectors import localfs  # type: ignore[import-not-found]
+    from cocoindex.ops.text import RecursiveSplitter  # type: ignore[import-not-found]
+    from cocoindex.resources.file import (  # type: ignore[import-not-found]
+        FileLike,
+        PatternFilePathMatcher,
+    )
+    from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
 
     import cocoindex as coco  # type: ignore[import-not-found]
 
@@ -35,6 +46,11 @@ except ImportError:
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
     coco_lancedb = None  # type: ignore[assignment]
+    localfs = None  # type: ignore[assignment]
+    RecursiveSplitter = None  # type: ignore[assignment,misc]
+    FileLike = Any  # type: ignore[assignment,misc]
+    PatternFilePathMatcher = None  # type: ignore[assignment,misc]
+    IdGenerator = None  # type: ignore[assignment,misc]
 
 
 # The 8 NCCA LC subjects × 2 languages = 16 CocoIndex Apps for the gemini-hackathon
@@ -93,43 +109,108 @@ def build_lc_app_configs() -> list[LCAppConfig]:
     return configs
 
 
-if COCOINDEX_AVAILABLE and hasattr(coco, "app"):
-    # CocoIndex v1 dropped `@coco.app` decorator in favour of `coco.App(...)` at module scope.
-    # The slim shim was originally written for the v0.x decorator pattern — gracefully
-    # skip app construction when the API doesn't match. The 16 per-LC CocoIndex Apps
-    # will be re-introduced in Phase 5 (post NCCE PDF lift) using the modern pattern.
-    from .._shared._lifespan import shared_lifespan_ctx
+if COCOINDEX_AVAILABLE:
+    from .._shared._lifespan import EMBEDDER, LANCE_DB, shared_lifespan
 
-    @coco.app(
-        config=coco.AppConfig(
-            name="gemini_hackathon_lc_factory",
-            lifespan=shared_lifespan_ctx if shared_lifespan_ctx else None,
-        )
-    )
-    class GeminiHackathonLCFactory:
-        """The 16-App LC factory for the gemini-hackathon."""
+    _SPLITTER = RecursiveSplitter()
 
-        @coco.transform_flow()
-        def lc_per_subject_chunk_index(
-            self,
-            subject_slug: str,
-            language: str,
-        ) -> Any:
-            """Index chunks for one (subject, language) pair."""
-            next(
-                cfg
-                for cfg in build_lc_app_configs()
-                if cfg.subject_slug == subject_slug and cfg.language == language
+    @dataclass
+    class LCSubjectChunk:
+        __coco_memo_type_id__ = "gemini_hackathon.ireland.LCSubjectChunk/v1"
+        chunk_id: int
+        subject_slug: str
+        language: str
+        source_path: str
+        text: str
+        embedding: Annotated[NDArray[Any], EMBEDDER]
+
+    def build_lc_app(cfg: LCAppConfig) -> coco.App:
+        """Build a CocoIndex 1.4 App for one (subject, language) pair."""
+
+        @coco.fn(memo=True)
+        async def _process_file(
+            file: FileLike,
+            table: coco_lancedb.TableTarget,
+        ) -> None:
+            text = await file.read_text()
+            chunks = _SPLITTER.split(text, chunk_size=1800, chunk_overlap=300, language="markdown")
+            embedder = coco.use_context(EMBEDDER)
+            vecs = await asyncio.gather(*(embedder.embed(c.text) for c in chunks))
+            id_gen = IdGenerator()
+            for chunk, vec in zip(chunks, vecs, strict=True):
+                table.declare_row(
+                    row=LCSubjectChunk(
+                        chunk_id=await id_gen.next_id(
+                            f"{cfg.subject_slug}:{cfg.language}:{file.file_path}:{chunk.text[:64]}"
+                        ),
+                        subject_slug=cfg.subject_slug,
+                        language=cfg.language,
+                        source_path=str(file.file_path),
+                        text=chunk.text,
+                        embedding=vec,
+                    )
+                )
+
+        @coco.fn
+        async def _app_main() -> None:
+            if LANCE_DB is None:
+                logger.warning("lc_subject_embedding: LANCE_DB unavailable; skipping %s", cfg.table_name)
+                return
+            table = await coco_lancedb.mount_table_target(
+                LANCE_DB,
+                table_name=cfg.table_name,
+                table_schema=await coco_lancedb.TableSchema.from_class(
+                    LCSubjectChunk, primary_key=["chunk_id"]
+                ),
             )
-            # The actual App structure would be lifted here from
-            # cianfhoghlaim/cocoindex_flows/biep_parity/ireland_lc_factory.py:170
-            # (the canonical factory body).
-            return None
+            table.declare_vector_index(column="embedding")
+            table.declare_fts_index(column="text")
+            root = pathlib.Path(cfg.source_dir)
+            if not root.exists():
+                return
+            files = localfs.walk_dir(
+                root,
+                recursive=True,
+                path_matcher=PatternFilePathMatcher(
+                    included_patterns=["**/*.md", "**/*.txt", "**/*.json"],
+                ),
+                live=True,
+            )
+            await coco.mount_each(_process_file, files.items(), table)
+
+        return coco.App(
+            coco.AppConfig(name=f"lc_{cfg.subject_slug}_{cfg.language}"),
+            _app_main,
+        )
+
+    @coco.fn
+    async def _factory_main() -> None:
+        for cfg in build_lc_app_configs():
+            root = pathlib.Path(cfg.source_dir)
+            if not root.exists() or LANCE_DB is None:
+                continue
+            table = await coco_lancedb.mount_table_target(
+                LANCE_DB,
+                table_name=cfg.table_name,
+                table_schema=await coco_lancedb.TableSchema.from_class(
+                    LCSubjectChunk, primary_key=["chunk_id"]
+                ),
+            )
+            table.declare_vector_index(column="embedding")
+            table.declare_fts_index(column="text")
+
+    app: coco.App | None = coco.App(
+        coco.AppConfig(name="gemini_hackathon_lc_factory"),
+        _factory_main,
+    )
+else:
+    app = None
 
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
     "LC_SUBJECT_APPS",
     "LCAppConfig",
+    "app",
     "build_lc_app_configs",
 ]

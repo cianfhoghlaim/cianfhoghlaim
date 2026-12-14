@@ -20,7 +20,7 @@ from numpy.typing import NDArray
 
 import cocoindex as coco
 
-from ._shared import EMBEDDER, LANCE_DB, shared_lifespan
+from ._shared import EMBEDDER, LANCE_DB, shared_lifespan, walk_raw_source  # noqa: F401
 
 TABLE_NAME = "cianfhoghlaim.tuatha.comic.particles"
 RAW_BUCKET = os.environ.get(
@@ -30,6 +30,7 @@ RAW_BUCKET = os.environ.get(
 
 @dataclass
 class ComicParticleRow:
+    __coco_memo_type_id__ = "tuatha.anam.ComicParticleRow/v1"
     panel_id: str
     issue_id: str
     page_number: int
@@ -98,7 +99,7 @@ def _panel_id_from_path(file_path: pathlib.PurePath) -> tuple[str, int]:
 async def process_comic_page(
     file: FileLike, table: lancedb.TableTarget
 ) -> None:
-    raw = await file.read_bytes()
+    raw = await file.read()
     issue_id, page_number = _panel_id_from_path(file.file_path.path)
     thumb = await _downscale(raw)
     frame = await _baml_extract_comic_particle(thumb, issue_id, page_number)
@@ -136,7 +137,7 @@ async def app_main() -> None:
     table.declare_fts_index(
         column="motion_description", language="English", with_position=True
     )
-    files = await lancedb.s3_walk_dir(
+    files = await walk_raw_source(
         RAW_BUCKET,
         path_matcher=PatternFilePathMatcher(
             included_patterns=["**/page-*.jpg"],
@@ -144,18 +145,18 @@ async def app_main() -> None:
         ),
         live=True,
     )
-    await coco.mount_each(process_comic_page, files.items(), table)
+    await coco.mount_each(process_comic_page, files, table)
 
 
 comic_particles_app = coco.App(
     coco.AppConfig(name="tuatha_comic_particles"),
     app_main,
-    lifespan=shared_lifespan,
 )
 
 
 if __name__ == "__main__":
-    import cocoindex as _ci
-
-    _ci.init()
-    comic_particles_app.update()
+    coco.start()
+    try:
+        comic_particles_app.update()
+    finally:
+        coco.stop()

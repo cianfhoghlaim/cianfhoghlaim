@@ -53,4 +53,5 @@ def fetch(source: Source, client: httpx.Client) -> Snapshot:
             "etag": resp.headers.get("etag"),
         },
         content=text if len(text) <= MAX_CONTENT_CHARS else None,
+        full_text=text,
     )

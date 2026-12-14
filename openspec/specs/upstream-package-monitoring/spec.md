@@ -1,12 +1,13 @@
 # Upstream Package Monitoring Capability
 
-> **Status (2026-12-13):** the code files listed under *Purpose* below
-> (`upstream_blog_monitor.py`, `upstream_api_surface.py`,
-> `upstream_monitoring.baml`, `dlt_sources/domains/cross/upstream/blog_post.py`)
-> **do not exist** in the tree. Release/docs change tracking for the stack is
-> now provided by the Códeolas source tracker (`packages/codeolas/`, catalog
-> `software_stack.yaml`; change `2026-12-13-codeolas-source-tracker-v1`). The
-> requirements below remain as the target for the Phase 2 embedding/graph work.
+> **Status (2026-12-14):** `upstream_blog_monitor.py` and
+> `upstream_api_surface.py` live under `cocoindex_flows/infrastructure/` (updated
+> to CocoIndex 1.4 with `DataDep` invalidation and `RecursiveSplitter`). Only
+> `baml_src/upstream_monitoring.baml` and `dlt_sources/domains/cross/upstream/blog_post.py`
+> are absent; release/docs change tracking and mirror indexing are provided by
+> Códeolas (`packages/codeolas/` + `cocoindex_flows/infrastructure/codeolas_docs_index.py`,
+> changes `2026-12-13-codeolas-source-tracker-v1` and
+> `2026-12-14-cocoindex-1-4-incremental-indexing-v1`).
 
 ## Purpose
 

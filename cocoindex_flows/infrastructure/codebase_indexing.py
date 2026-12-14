@@ -35,21 +35,32 @@ Operational contract:
 
 from __future__ import annotations
 
+import asyncio
 import datetime
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from enum import Enum
 from typing import Annotated, Any
 
+import numpy as np
 import structlog
+from numpy.typing import NDArray
 
 from .._shared._lifespan import (
+    EMBED_DIM as _SHARED_EMBED_DIM,
+)
+from .._shared._lifespan import (
     EMBED_MODEL as _SHARED_EMBED_MODEL,
+)
+from .._shared._lifespan import (
     LANCEDB_URI as _SHARED_LANCEDB_URI,
 )
+from .._shared._lifespan import (
+    shared_lifespan,  # noqa: F401 — registers the canonical lifespan once
+)
 from .._shared.languages import EXTENSION_TO_LANGUAGE, get_supported_languages
+from .._shared.live import COMMON_EXCLUDES, RESCAN_INTERVAL, live_walk
 
 logger = structlog.get_logger(__name__)
 
@@ -103,19 +114,43 @@ EMBED_MODEL = (
     or os.getenv("CODEBASE_EMBED_MODEL")
     or _SHARED_EMBED_MODEL
 )
-EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
-REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("CODEBASE_REFRESH_SECS", "60")))
+EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", str(_SHARED_EMBED_DIM)))
+REFRESH_INTERVAL = datetime.timedelta(
+    seconds=int(os.getenv("CODEBASE_REFRESH_SECS", str(int(RESCAN_INTERVAL.total_seconds()))))
+)
 LANCEDB_TABLE = "codebase_chunks"
 LANCEDB_GRAPH_TABLE = "codebase_graph"
 TOP_K = 10
 
-# Default source root: the monorepo root (parents[5] = repo root from
-# cianfhoghlaim/cocoindex_flows/codebase_indexing.py).
-DEFAULT_REPO_ROOT = pathlib.Path(
-    os.getenv(
-        "CODEBASE_REPO_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[5]),
-    )
+
+def _resolve_default_repo_root() -> pathlib.Path:
+    """Resolve the monorepo root (2 levels above cocoindex_flows/infrastructure/)."""
+    env = os.getenv("CODEBASE_REPO_ROOT")
+    if env:
+        return pathlib.Path(env).expanduser().resolve()
+    root = pathlib.Path(__file__).resolve().parents[2]
+    if not (root / "pyproject.toml").is_file():
+        raise RuntimeError(f"Expected monorepo pyproject.toml under {root}; set CODEBASE_REPO_ROOT")
+    return root
+
+
+DEFAULT_REPO_ROOT = _resolve_default_repo_root()
+
+_CODEBASE_EXCLUDES: tuple[str, ...] = (
+    *COMMON_EXCLUDES,
+    "**/.*",
+    "**/venv/**",
+    "**/.turbo/**",
+    "**/stedding",
+    "**/stedding/**",
+    "**/downloads",
+    "**/downloads/**",
+    "**/_dormant_international",
+    "**/_dormant_international/**",
+    "**/docs/cocoindex/**",
+    "**/docs/research/clones/**",
+    "**/data/**",
+    "**/storage/**",
 )
 
 
@@ -242,11 +277,10 @@ def detect_language_for_path(file_path: str) -> str | None:
 
 
 from .._shared._lifespan import (  # noqa: E402
-    EMBEDDER,  # noqa: F401 — re-exported for back-compat
-    LANCE_DB,  # noqa: F401 — re-exported for back-compat
+    EMBEDDER,
+    LANCE_DB,
     RESOLVED_FILE_REGISTRY,  # noqa: F401 — re-exported for back-compat
-    shared_lifespan_ctx,
-)
+    )
 
 # =============================================================================
 # Data models
@@ -257,6 +291,8 @@ from .._shared._lifespan import (  # noqa: E402
 class CodeChunk:
     """One embedded chunk of a source file in the monorepo."""
 
+    __coco_memo_type_id__ = "cianfhoghlaim.codebase.CodeChunk/v1"
+
     id: int
     path: str
     language: str
@@ -264,7 +300,7 @@ class CodeChunk:
     chunk_text: str
     chunk_start: int
     chunk_end: int
-    embedding: Annotated[Any, EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[valid-type]
+    embedding: Annotated[NDArray[np.float32], EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[valid-type]
 
 
 @dataclass
@@ -272,6 +308,8 @@ class CodeNode:
     """One node in the codebase knowledge graph.
 
     Ported from `codeolas/cocoindex_flows/file_graph.py:GraphNode`."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.codebase.CodeNode/v1"
 
     id: str
     node_type: CodeNodeType
@@ -288,6 +326,8 @@ class CodeEdge:
     """One edge in the codebase knowledge graph.
 
     Ported from `codeolas/cocoindex_flows/file_graph.py:GraphEdge`."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.codebase.CodeEdge/v1"
 
     source_id: str
     target_id: str
@@ -346,10 +386,11 @@ if COCOINDEX_AVAILABLE:
 
         embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         id_gen = IdGenerator()
+        with coco.timeout(datetime.timedelta(seconds=60)):
+            embeddings = await asyncio.gather(*(embedder.embed(chunk.text) for chunk in chunks))
         count = 0
-        for chunk in chunks:
-            embedding = await embedder.embed(chunk.text)
-            await table.declare_row(
+        for chunk, embedding in zip(chunks, embeddings, strict=True):
+            table.declare_row(
                 row=CodeChunk(
                     id=await id_gen.next_id(chunk.text),
                     path=path.as_posix(),
@@ -408,7 +449,7 @@ def _ast_extract_nodes_and_edges(
     try:
         parser = tree_sitter_languages.get_parser(language)  # type: ignore[union-attr]
         tree = parser.parse(content.encode("utf-8"))
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning("AST_extraction_failed: file=%s err=%s", file_path, e)
         return nodes, edges
 
@@ -485,7 +526,7 @@ def _extract_name(node: Any) -> str | None:
 # =============================================================================
 
 
-def _make_graph_app():  # noqa: ANN202
+def _make_graph_app():
     """Construct the code graph v1 App. Returns None when cocoindex is missing.
 
     Writes to a second LanceDB table `codebase_graph` with the
@@ -496,17 +537,6 @@ def _make_graph_app():  # noqa: ANN202
     """
     if not COCOINDEX_AVAILABLE:
         return None
-
-    @coco.lifespan
-    async def codebase_graph_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        # Delegate to the shared lifespan (REFACTORING.md item 12).
-        # The shared lifespan provides LANCE_DB + EMBEDDER +
-        # RESOLVED_FILE_REGISTRY; this App only adds the graph table
-        # (in `codebase_graph_app_main` below).
-        async with shared_lifespan_ctx(builder):  # type: ignore[arg-type]
-            yield
 
     @coco.fn
     async def codebase_graph_app_main(  # type: ignore[no-redef]
@@ -527,28 +557,14 @@ def _make_graph_app():  # noqa: ANN202
             ),
         )
 
-        files = localfs.walk_dir(  # type: ignore[call-arg]
+        files = live_walk(
             repo_root,
-            recursive=True,
             path_matcher=PatternFilePathMatcher(
-                included_patterns=list(EXTENSION_TO_LANGUAGE.keys()),
-                excluded_patterns=[
-                    "**/.*",
-                    "**/node_modules/**",
-                    "**/__pycache__/**",
-                    "**/.venv/**",
-                    "**/venv/**",
-                    "**/target/**",
-                    "**/dist/**",
-                    "**/build/**",
-                    "**/.turbo/**",
-                    "**/.cocoindex_code/**",
-                    "**/stedding/**",
-                    "**/.git/**",
-                ],
+                included_patterns=[f"*{ext}" for ext in EXTENSION_TO_LANGUAGE],
+                excluded_patterns=list(_CODEBASE_EXCLUDES),
             ),
             live=True,
-            refresh_interval=REFRESH_INTERVAL,
+            rescan_interval=REFRESH_INTERVAL,
         )
 
         @coco.fn(memo=True)
@@ -568,13 +584,14 @@ def _make_graph_app():  # noqa: ANN202
             nodes, edges = _ast_extract_nodes_and_edges(text, path.as_posix(), language)
             count = 0
             for n in nodes:
-                await graph_table.declare_row(row=n)
+                graph_table.declare_row(row=n)
                 count += 1
             for e in edges:
-                await edge_table.declare_row(row=e)
+                edge_table.declare_row(row=e)
             return count
 
-        await coco.mount_each(process_code_graph_file, files.items())
+        with coco.stats_group("codebase_graph"):
+            await coco.mount_each(process_code_graph_file, files.items())
 
     return coco.App(
         coco.AppConfig(name="CodebaseGraph"),
@@ -596,14 +613,6 @@ def _make_app():
     if not COCOINDEX_AVAILABLE:
         return None
 
-    @coco.lifespan
-    async def codebase_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        # Delegate to the shared lifespan (REFACTORING.md item 12).
-        async with shared_lifespan_ctx(builder):  # type: ignore[arg-type]
-            yield
-
     @coco.fn
     async def codebase_app_main(repo_root: pathlib.Path) -> None:  # type: ignore[no-redef]
         target_table = await lancedb.mount_table_target(
@@ -612,10 +621,10 @@ def _make_app():
             table_schema=await lancedb.TableSchema.from_class(CodeChunk, primary_key=["id"]),
         )
         target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="chunk_text")
 
-        files = localfs.walk_dir(  # type: ignore[call-arg]
+        files = live_walk(
             repo_root,
-            recursive=True,
             path_matcher=PatternFilePathMatcher(
                 included_patterns=[
                     "*.py",
@@ -627,25 +636,13 @@ def _make_app():
                     "*.mdx",
                     "*.toml",
                 ],
-                excluded_patterns=[
-                    "**/.*",
-                    "**/node_modules/**",
-                    "**/__pycache__/**",
-                    "**/.venv/**",
-                    "**/venv/**",
-                    "**/target/**",
-                    "**/dist/**",
-                    "**/build/**",
-                    "**/.turbo/**",
-                    "**/.cocoindex_code/**",
-                    "**/stedding/**",
-                    "**/.git/**",
-                ],
+                excluded_patterns=list(_CODEBASE_EXCLUDES),
             ),
             live=True,
-            refresh_interval=REFRESH_INTERVAL,
+            rescan_interval=REFRESH_INTERVAL,
         )
-        await coco.mount_each(process_codebase_file, files.items(), target_table)
+        with coco.stats_group("codebase_chunks"):
+            await coco.mount_each(process_codebase_file, files.items(), target_table)
 
     return coco.App(
         coco.AppConfig(name="CodebaseIndex"),
@@ -667,26 +664,63 @@ async def search_codebase(
     limit: int = TOP_K,
     language: str | None = None,
     path_glob: str | None = None,
+    mode: str = "hybrid",
 ) -> list[dict[str, Any]]:
-    """Run a vector search against the `codebase_chunks` LanceDB table."""
+    """Run vector, FTS, or hybrid (RRF) search against ``codebase_chunks``."""
     if not COCOINDEX_AVAILABLE:
         return []
     embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
     conn = coco.use_context(LANCE_DB)  # type: ignore[arg-type]
-    query_vec = await embedder.embed(query)
     table = await conn.open_table(LANCEDB_TABLE)
-    search = table.search(query_vec, vector_column_name="embedding")
     conditions: list[str] = []
     if language:
         conditions.append(f"language = '{language}'")
     if path_glob:
         conditions.append(f"path LIKE '{path_glob}'")
-    if conditions:
-        search = search.where(" AND ".join(conditions))
-    rows = await search.limit(limit).to_list()
-    for r in rows:
-        r["score"] = 1.0 - r.get("_distance", 0.0)
-    return rows
+    where = " AND ".join(conditions)
+
+    vec_rows: list[dict[str, Any]] = []
+    fts_rows: list[dict[str, Any]] = []
+    if mode in ("vector", "hybrid"):
+        query_vec = await embedder.embed(query, prompt_name="SearchQuery")
+        s = await table.search(query_vec, vector_column_name="embedding")
+        if where:
+            s = s.where(where)
+        vec_rows = await s.limit(limit * 2 if mode == "hybrid" else limit).to_list()
+        for r in vec_rows:
+            r["score"] = 1.0 - float(r.get("_distance", 0.0))
+    if mode in ("fts", "hybrid"):
+        try:
+            s = await table.search(query, query_type="fts")
+            if where:
+                s = s.where(where)
+            fts_rows = await s.limit(limit * 2 if mode == "hybrid" else limit).to_list()
+        except Exception as exc:
+            logger.debug("codebase_fts_unavailable: %s", exc)
+    if mode == "vector" or not fts_rows:
+        return vec_rows[:limit]
+    if mode == "fts":
+        return fts_rows[:limit]
+
+    # Reciprocal Rank Fusion (k = 60)
+    k = 60.0
+    scores: dict[Any, float] = {}
+    by_id: dict[Any, dict[str, Any]] = {}
+    for rank, r in enumerate(vec_rows, 1):
+        rid = r["id"]
+        scores[rid] = scores.get(rid, 0.0) + 1.0 / (k + rank)
+        by_id[rid] = r
+    for rank, r in enumerate(fts_rows, 1):
+        rid = r["id"]
+        scores[rid] = scores.get(rid, 0.0) + 1.0 / (k + rank)
+        by_id.setdefault(rid, r)
+    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)[:limit]
+    out = []
+    for rid, score in ranked:
+        row = dict(by_id[rid])
+        row["score"] = score
+        out.append(row)
+    return out
 
 
 async def search_code_graph(
@@ -717,24 +751,24 @@ async def search_code_graph(
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "LANCEDB_URI",
-    "EMBED_MODEL",
-    "EMBED_DIM",
-    "REFRESH_INTERVAL",
-    "LANCEDB_TABLE",
-    "LANCEDB_GRAPH_TABLE",
-    "TOP_K",
     "DEFAULT_REPO_ROOT",
+    "EMBED_DIM",
+    "EMBED_MODEL",
     "EXTENSION_TO_LANGUAGE",
-    "get_supported_languages",
-    "CodeNodeType",
+    "LANCEDB_GRAPH_TABLE",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
+    "REFRESH_INTERVAL",
+    "TOP_K",
+    "CodeChunk",
+    "CodeEdge",
     "CodeEdgeType",
     "CodeNode",
-    "CodeEdge",
-    "CodeChunk",
+    "CodeNodeType",
     "detect_language_for_path",
-    "search_codebase",
+    "get_supported_languages",
     "search_code_graph",
+    "search_codebase",
 ]
 if COCOINDEX_AVAILABLE and codebase_app is not None:
     __all__.append("codebase_app")

@@ -8,19 +8,21 @@ shippable=false invariant: the row stores the description + thumb only;
 the panel pixel and the issue URL are kept in private Pangolin volume.
 """
 from __future__ import annotations
-import pathlib
 
+import datetime
 import os
-from collections.abc import AsyncIterator
+import pathlib
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import cocoindex as coco
-from cocoindex.connectors import lancedb
+from cocoindex.connectors import amazon_s3, lancedb
 from cocoindex.resources.file import FileLike, PatternFilePathMatcher
 from numpy.typing import NDArray
 
-from .._shared import EMBEDDER, LANCE_DB, shared_lifespan
+from cocoindex_flows._shared.live import COMMON_EXCLUDES, live_walk
+
+from .._shared import EMBEDDER, LANCE_DB, shared_lifespan  # noqa: F401
 
 TABLE_NAME = "cianfhoghlaim.tuatha.comic.particles"
 RAW_BUCKET = os.environ.get(
@@ -30,6 +32,8 @@ RAW_BUCKET = os.environ.get(
 
 @dataclass
 class ComicParticleRow:
+    __coco_memo_type_id__ = "cianfhoghlaim.tuatha_media_intel.ComicParticleRow/v1"
+
     panel_id: str
     issue_id: str
     page_number: int
@@ -41,8 +45,14 @@ class ComicParticleRow:
     run_id: str
     frame_index: int
     captured_at: str
-    embedding: Annotated[NDArray, EMBEDDER]
+    embedding: Annotated[NDArray[Any], EMBEDDER]
     thumb_blob: bytes
+
+
+def _parse_s3_uri(uri: str) -> tuple[str, str]:
+    stripped = uri[len("s3://") :]
+    bucket, _, prefix = stripped.partition("/")
+    return bucket, prefix
 
 
 async def _downscale(raw: bytes, max_side: int = 768) -> bytes:
@@ -96,12 +106,16 @@ def _panel_id_from_path(file_path: pathlib.PurePath) -> tuple[str, int]:
 
 @coco.fn(memo=True)
 async def process_comic_page(
-    file: FileLike, table: lancedb.TableTarget
+    file: FileLike, table: lancedb.TableTarget[ComicParticleRow]
 ) -> None:
-    raw = await file.read_bytes()
-    issue_id, page_number = _panel_id_from_path(file.file_path.path)
+    raw = await file.read()
+    raw_path = getattr(
+        file.file_path, "path", getattr(file.file_path, "object_key", str(file.file_path))
+    )
+    issue_id, page_number = _panel_id_from_path(pathlib.PurePosixPath(str(raw_path)))
     thumb = await _downscale(raw)
-    frame = await _baml_extract_comic_particle(thumb, issue_id, page_number)
+    with coco.timeout(datetime.timedelta(minutes=5)):
+        frame = await _baml_extract_comic_particle(thumb, issue_id, page_number)
     desc = f"{frame['particle_form']} {frame['motion_description']} {frame['character_attribution']}"
     _embedder = coco.use_context(EMBEDDER)
     vec = await _embedder.embed(desc)
@@ -128,8 +142,8 @@ async def process_comic_page(
 async def app_main() -> None:
     table = await lancedb.mount_table_target(
         LANCE_DB,
-        table_name=TABLE_NAME,
-        table_schema=await lancedb.TableSchema.from_class(
+        TABLE_NAME,
+        await lancedb.TableSchema.from_class(
             ComicParticleRow, primary_key=["panel_id"]
         ),
     )
@@ -137,21 +151,32 @@ async def app_main() -> None:
     table.declare_fts_index(
         column="motion_description", language="English", with_position=True
     )
-    files = await lancedb.s3_walk_dir(
-        RAW_BUCKET,
-        path_matcher=PatternFilePathMatcher(
-            included_patterns=["**/page-*.jpg"],
-            excluded_patterns=["**/thumbs"],
-        ),
-        live=True,
+    matcher = PatternFilePathMatcher(
+        included_patterns=["**/page-*.jpg"],
+        excluded_patterns=["**/thumbs", *COMMON_EXCLUDES],
     )
-    await coco.mount_each(process_comic_page, files.items(), table)
+    if RAW_BUCKET.startswith("s3://"):
+        import aiobotocore.session  # type: ignore[import-not-found]
+
+        bucket, prefix = _parse_s3_uri(RAW_BUCKET)
+        session = aiobotocore.session.get_session()
+        async with session.create_client("s3") as client:
+            walker = amazon_s3.list_objects(
+                client,
+                bucket,
+                prefix=prefix,
+                path_matcher=matcher,
+            )
+            items = [pair async for pair in walker.items()]
+            await coco.mount_each(process_comic_page, items, table)
+    else:
+        files = live_walk(pathlib.Path(RAW_BUCKET), path_matcher=matcher)
+        await coco.mount_each(process_comic_page, files.items(), table)
 
 
 comic_particles_app = coco.App(
     coco.AppConfig(name="tuatha_comic_particles"),
     app_main,
-    lifespan=shared_lifespan,
 )
 
 

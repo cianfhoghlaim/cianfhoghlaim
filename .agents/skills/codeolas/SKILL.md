@@ -11,9 +11,15 @@ description: "Códeolas source tracker (packages/codeolas/) — one catalog of e
 
 ```bash
 mise run codeolas:validate                 # catalog schema + clipping paths
-mise run codeolas:sync                     # all 64 sources (~10 s), writes stedding/codeolas/reports/<date>.md
-uv run codeolas sync --domain lineage -v   # one domain
-uv run codeolas sync --id github.dlt-hub.dlt
+mise run codeolas:sync                     # sync all 64 sources + incrementally index changed docs via CocoIndex 1.4
+mise run codeolas:index                    # full catch-up index of stedding/codeolas/mirror/ -> codeolas_chunks
+mise run codeolas:index:preview            # dry-run preview (CocoIndex 1.3+ preview=True)
+mise run codeolas:search "Uí Liatháin Dyfed" -- --domain lineage
+uv run codeolas index --id wikipedia.en.deisi          # targeted component_selector update (1 doc)
+uv run codeolas index --live                           # debounced live watching (CocoIndex 1.4)
+uv run codeolas index --upstream-code --clone-missing  # shallow-clone + index clone:true repos (cocoindex, dlt, dagster, baml)
+uv run codeolas search "component_selector" --code     # hybrid search over upstream repo source code
+uv run codeolas sync --domain lineage -v               # one domain
 uv run codeolas list --domain software_stack
 uv run codeolas diff wikipedia.en.deisi
 mise run codeolas:test                     # offline pytest suite
@@ -46,6 +52,12 @@ DuckDB `stedding/codeolas/tracker.duckdb`, dataset `codeolas`:
 - `snapshots`: written only when a fingerprint changes
 - `changes`: `new` / `updated` / `error`, with headline, diff and details
 
-## Phase 2 (not built yet)
+## CocoIndex 1.4 Indexing (wired)
 
-Dagster schedule + release sensor → `package-version-drift`; CocoIndex → LanceDB `codeolas_chunks`; Cognee ingestion of `lineage` + `tuatha_history`.
+- Mirrored markdown docs live in `stedding/codeolas/mirror/<domain>/<id>.md` (never `private: true` sources) and are indexed by `cocoindex_flows/infrastructure/codeolas_docs_index.py:codeolas_docs_app` (`codeolas_chunks`, vector + FTS hybrid RRF).
+- Shallow-cloned upstream repos (`clone: true`: cocoindex, dlt, dagster, baml) live in `stedding/codeolas/repos/<id>/` and are indexed by `upstream_code_app` (`upstream_code_chunks`).
+- Both Apps use `live_walk` (1.4 debounce), `__coco_memo_type_id__`, `App.update(component_selector=...)`, `preview=True`, `coco.timeout`, and `coco.stats_group`.
+
+## Remaining Phase 2 (optional follow-up)
+
+Dagster daily schedule + release sensor -> `package-version-drift`; Cognee ingestion of `lineage` + `tuatha_history`.

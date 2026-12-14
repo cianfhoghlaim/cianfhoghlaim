@@ -1160,7 +1160,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "baml-py", specifier = ">=0.226.3,<1.0" },
-    { name = "cocoindex", specifier = ">=1.3.1,<2.0" },
+    { name = "cocoindex", specifier = ">=1.4.0,<2.0" },
     { name = "dagster", specifier = ">=1.13.32,<2.0" },
     { name = "dagster-dbt", specifier = ">=0.29,<1.0" },
     { name = "dagster-dlt", specifier = ">=0.29,<1.0" },
@@ -1211,7 +1211,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "baml-py", specifier = ">=0.226.3" },
-    { name = "cocoindex", specifier = ">=1.3.1" },
+    { name = "cocoindex", specifier = ">=1.4.0" },
     { name = "dagster", specifier = ">=1.13.32" },
     { name = "dlt", extras = ["duckdb"], specifier = ">=1.33.0" },
     { name = "duckdb", specifier = ">=1.5.5" },
@@ -1338,7 +1338,7 @@ requires-dist = [
     { name = "cianfhoghlaim-model-registry", editable = "packages/model-registry" },
     { name = "cianfhoghlaim-observability", editable = "packages/observability" },
     { name = "cianfhoghlaim-theming", editable = "packages/theming" },
-    { name = "cocoindex", specifier = ">=1.3.1,<2.0.0" },
+    { name = "cocoindex", specifier = ">=1.4.0,<2.0.0" },
     { name = "dagster", specifier = ">=1.13.32" },
     { name = "dagster-dbt", specifier = ">=0.29" },
     { name = "dagster-dg-cli", specifier = ">=1.13.32" },
@@ -1529,7 +1529,7 @@ wheels = [
 
 [[package]]
 name = "cocoindex"
-version = "1.3.1"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
@@ -1541,17 +1541,17 @@ dependencies = [
     { name = "typing-extensions", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
     { name = "watchdog", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/54/f8/497bb3ff2213fd4c31c5c4e175f36796e51479dc8d017dc95c1c799ab649/cocoindex-1.3.1.tar.gz", hash = "sha256:95b3ea624d6e73329b9c6149bfb9d13858d68c80c12e90e25b9799f44617d5e1", size = 1039853, upload-time = "2026-11-27T22:07:01.267Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/bd/fffbe64537adb9f6b813fa8a6e00dd3445a6fe7ead08aace23ebe3c8fe77/cocoindex-1.4.0.tar.gz", hash = "sha256:9eca0fd4db4f999f59af9d2bd8b61ce8d3a9837bb231ab8d0d2f2538475e4b91", size = 1052547, upload-time = "2026-12-08T06:57:23.742Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e3/2d/58e8dc96316a5af7162358bac60b5c6c98b04ff61f7badb012a1e240b8fe/cocoindex-1.3.1-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:d623d2558687004dc4f34ed8cae6824957f12e13e5ad7206c554c11b047a5c8c", size = 10129306, upload-time = "2026-11-27T22:06:59.167Z" },
-    { url = "https://files.pythonhosted.org/packages/cf/31/2ff28d4da7abe756f775d4a49272aa0d24fa6920d6f75eb8e493443fcdfc/cocoindex-1.3.1-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:e5ed5f93b02286716de7f2577462f8b536d6864044aa766b20dfe345e08255f0", size = 10166234, upload-time = "2026-11-27T22:06:54.032Z" },
-    { url = "https://files.pythonhosted.org/packages/d1/2b/c09a3498dfc59cffce98b8702b1aa152803090e7b38780fbb68ca9504953/cocoindex-1.3.1-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:11cc318b76390232ed5811cda32c2796796f405adda3b053e0509838ca39f3c9", size = 10061360, upload-time = "2026-11-27T22:06:42.554Z" },
-    { url = "https://files.pythonhosted.org/packages/00/e4/a3f0b4615cc67679f5d50fcf4e6bdba570a30e7b6d3112472f9e68bb907e/cocoindex-1.3.1-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:3ae1c8ddea7283ececaded091ac125fb8ab14e07cc60a22f205c05f8b3001bcc", size = 10330197, upload-time = "2026-11-27T22:06:48.831Z" },
-    { url = "https://files.pythonhosted.org/packages/07/e3/6b603828f54940eb076baec8ec73725738f3b4d13b940a88896f74a75a52/cocoindex-1.3.1-cp311-abi3-win_amd64.whl", hash = "sha256:21b7be73bccd7db6f7636be5927a2f0aeaed8248c4cba7f20d32b9d3518d0e95", size = 10700864, upload-time = "2026-11-27T22:07:03.285Z" },
-    { url = "https://files.pythonhosted.org/packages/d0/92/f9ccf43a79a84a875b57b4432ebb85c040c8b280c7470410438c0620f976/cocoindex-1.3.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:3119c6cfbc08300e10236264e1e155f6c628d1c6220fba4dbbc5402fb636e7d3", size = 10145253, upload-time = "2026-11-27T22:06:56.81Z" },
-    { url = "https://files.pythonhosted.org/packages/6b/c1/34b5ffb8b331a24f8ba03bdf5111a73055fa889d0a0fc7ef4852896b762d/cocoindex-1.3.1-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:a07967817f16f0fb8f6ef22b4b003602a3b4c3f61113552608cd5fb6960a96bb", size = 10052058, upload-time = "2026-11-27T22:06:46.233Z" },
-    { url = "https://files.pythonhosted.org/packages/5e/36/f248f70572eae5e0f7d39b00b7e39febb4e83cfe6177f5d2a0a848da6d81/cocoindex-1.3.1-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:3514ee33edb9fded64241785dccdd422a4de9bbcb05eba483857c2532062c0ca", size = 10326184, upload-time = "2026-11-27T22:06:51.202Z" },
-    { url = "https://files.pythonhosted.org/packages/f9/7b/0af4a93d84078577ba92d180f25f212f7ff2a53755322ac5389a8b1b1615/cocoindex-1.3.1-cp314-cp314t-win_amd64.whl", hash = "sha256:101bba582618fe1a050c121f15e9db983785c16a11ea591601ea051b6a0f31ee", size = 10685717, upload-time = "2026-11-27T22:07:06.16Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/47/a2b6e786c6cf18c2f281c465e76263e29442edcdd11d13ab8e9c00d1ad7f/cocoindex-1.4.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:841e38608a230901dc7e12c850b760c2dfe8c793072de09054c6302e2bb9b77e", size = 10144032, upload-time = "2026-12-08T06:57:22.252Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/49/f17994762877e7f70c66e044ebbb3c4705e8520e7d9dd9c2957a47a811e8/cocoindex-1.4.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:a14f732f33cd6a3ec57e0c699189d8a9df0e136a65dc6df865fb024e81678651", size = 10178247, upload-time = "2026-12-08T06:57:18.673Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/cf/a4c05348d635eb73e1ece5807aa15ea63f7f71822205ba8a3261c24193c7/cocoindex-1.4.0-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:e756198f078347a1de5de4ae8b5549272cf9aac03ddf6bcf5d75e7265686b820", size = 10074376, upload-time = "2026-12-08T06:57:10.517Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/17/295e7ca02c2e205290c714e735ec56ce62c5bf5dea67950cdaaf017ddc03/cocoindex-1.4.0-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:12be46a49e8d54ff5570b1f14d492d221523efeb1ce5eddf03a6cedee882bc7a", size = 10347036, upload-time = "2026-12-08T06:57:14.937Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/26/39fcff3e1467a9365e36407dbc9012ecb6c6e7ef225f780eb5942738953f/cocoindex-1.4.0-cp311-abi3-win_amd64.whl", hash = "sha256:c73dffb4155ebc12172f26041b63c12eba136210c1305485f21a4164898c92c8", size = 10712897, upload-time = "2026-12-08T06:57:24.867Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/bc/8f480e656e0d6293cde06dcfc70750c080c9c3b16fb72501fe67dd26bf10/cocoindex-1.4.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:1ff24eeb698a10e2ee7f7752e9613bfa85649c5e37c89ebf6394a7e2ad556fde", size = 10159517, upload-time = "2026-12-08T06:57:20.542Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/ea/40302b6c7b2a0caca12360f187fb55700d45fccfb0e0530b1eec0e456001/cocoindex-1.4.0-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:57329ee06ecd1b7311aefb511cac86dd59f66cbc3f9acc276be9f52cf0020e38", size = 10066837, upload-time = "2026-12-08T06:57:12.943Z" },
+    { url = "https://files.pythonhosted.org/packages/59/c9/94f557d905afea6f08a1c699fb23c491202c5df1d08680f16ed4fcfc706e/cocoindex-1.4.0-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:6517aa6ebe3439868b5623c3d2344309e1347d97caafd8133a45098d40bea16b", size = 10339082, upload-time = "2026-12-08T06:57:16.685Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/f4/81e59a3af1d70bded5d8e411c8384d8832bc72c575c079085fed6afb7208/cocoindex-1.4.0-cp314-cp314t-win_amd64.whl", hash = "sha256:2b42ec704fa08ab80a66da8c48cd16972a9d3472f158e7e47b721818ddd96de9", size = 10698232, upload-time = "2026-12-08T06:57:26.756Z" },
 ]
 
 [[package]]
@@ -3613,7 +3613,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 cianfhoghlaim-parity = [
-    { name = "cocoindex", specifier = ">=1.3.1,<2.0" },
+    { name = "cocoindex", specifier = ">=1.4.0,<2.0" },
     { name = "cognee", specifier = ">=0.2" },
     { name = "ducklake", specifier = "<=0.1.1" },
     { name = "falkordb", specifier = ">=1.0" },
@@ -11473,8 +11473,8 @@ requires-dist = [
     { name = "baml-py", specifier = ">=0.226.3" },
     { name = "baml-py", marker = "extra == 'baml'", specifier = ">=0.226.3" },
     { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
-    { name = "cocoindex", specifier = ">=1.3.1,<2.0.0" },
-    { name = "cocoindex", marker = "extra == 'indexing'", specifier = ">=1.3.1,<2.0.0" },
+    { name = "cocoindex", specifier = ">=1.4.0,<2.0.0" },
+    { name = "cocoindex", marker = "extra == 'indexing'", specifier = ">=1.4.0,<2.0.0" },
     { name = "cognee", marker = "extra == 'memory'", specifier = ">=0.3" },
     { name = "dagster", specifier = ">=1.13.32" },
     { name = "dagster", marker = "extra == 'orchestration'", specifier = ">=1.13.32" },

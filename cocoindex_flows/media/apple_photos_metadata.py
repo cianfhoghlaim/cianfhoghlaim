@@ -4,20 +4,14 @@ metadata discovery surface.
 
 Indexes the 12-column metadata rows from the `apple_photos` DuckLake
 table (one row per photo, populated by the `apple_photos_source`
-dlt source) into a new `apple_photos_metadata` LanceDB table.
-Embedded with BAAI/bge-m3 1024-dim.
+dlt source) into the `apple_photos_metadata` LanceDB table.
 
 Privacy gate: when `LEABHARLANN_PHOTOS_INCLUDE_GPS=false` (the
 default), the `latitude` and `longitude` columns SHALL be `NULL`
 in the source rows; the v1 App preserves that gate.
 
-This is one of the 4 v1 Apps added in the
-`2026-06-30-agent-platform-cluster-hermes-cocoindex` change. Brings
-the v1 App count from 13 → 17.
-
 Source: the `apple_photos` DuckLake table (populated by
 `apple_photos_source` in `cianfhoghlaim/dlt/apple_photos/`).
-IdGenerator() for stable IDs across re-runs.
 
 Query helper: `await search_apple_photos(query, bbox=None, date_range=None, limit=10)`.
 """
@@ -25,19 +19,20 @@ from __future__ import annotations
 
 import datetime
 import os
-import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import structlog
+from numpy.typing import NDArray
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
-    EMBED_DIM,
-    EMBED_MODEL,
-    LANCEDB_URI,
-    shared_lifespan,
+    EMBED_DIM,  # noqa: F401
+    EMBED_MODEL,  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    LANCEDB_URI,  # noqa: F401
+    shared_lifespan,  # noqa: F401
 )
 
 logger = structlog.get_logger(__name__)
@@ -46,19 +41,11 @@ logger = structlog.get_logger(__name__)
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-    from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
-
-    if COCOINDEX_AVAILABLE:
-        from .._shared._lifespan import LANCE_DB  # type: ignore[assignment]
-    else:
-        LANCE_DB = None  # type: ignore[assignment]
 except ImportError as e:
     logger.warning("apple_photos_metadata_v1_not_available: %s", e)
     COCOINDEX_AVAILABLE = False
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
-    IdGenerator = None  # type: ignore[assignment]
-    LANCE_DB = None  # type: ignore[assignment]
 
 
 # =============================================================================
@@ -67,6 +54,8 @@ except ImportError as e:
 
 
 LANCEDB_TABLE = "apple_photos_metadata"
+DUCKLAKE_TABLE = "apple_photos_metadata"
+DUCKDB_URI = os.getenv("CIANFHOGHLAIM_DUCKDB_URI", ":memory:")
 REFRESH_INTERVAL_SECS = 3600  # 1 hour (the Apple Photos source is incremental)
 
 
@@ -78,6 +67,8 @@ REFRESH_INTERVAL_SECS = 3600  # 1 hour (the Apple Photos source is incremental)
 @dataclass
 class ApplePhotoMetadataRecord:
     """One row per photo in the apple_photos_metadata table."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.media.ApplePhotoMetadataRecord/v1"
 
     photo_id: str  # Apple's UUID (primary key)
     capture_date: str  # ISO 8601
@@ -93,11 +84,32 @@ class ApplePhotoMetadataRecord:
     has_vehicle_hint: bool
     caption: str  # filled by the apple_photos_captioning Dagster asset
     routed_to_paperless_at: str | None  # ISO 8601; NULL = not yet routed
-    # Embedder model is sourced from cocoindex_flows/_shared/_lifespan.py:EMBED_MODEL
-    # (which reads CIANFHOGHLAIM_EMBED_MODEL). The previous hardcoded
-    # "BAAI/bge-m3" string was replaced with the shared symbol so the
-    # canonical env knob (CIANFHOGHLAIM_EMBED_MODEL) propagates here.
-    embedding: Annotated[list[float], EMBED_MODEL]
+    embedding: Annotated[NDArray[Any], EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[misc]
+
+
+def _read_ducklake_photos(
+    table_name: str = DUCKLAKE_TABLE,
+    database: str = DUCKDB_URI,
+) -> list[dict[str, Any]]:
+    """Read photo metadata rows from DuckLake via duckdb."""
+    import duckdb
+
+    try:
+        con = duckdb.connect(database, read_only=database != ":memory:")
+        try:
+            cur = con.execute(f"SELECT * FROM {table_name}")
+            cols = [desc[0] for desc in cur.description]
+            return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
+        finally:
+            con.close()
+    except Exception as e:
+        logger.warning(
+            "apple_photos_metadata_ducklake_read_failed",
+            table=table_name,
+            database=database,
+            error=str(e),
+        )
+        return []
 
 
 # =============================================================================
@@ -107,65 +119,81 @@ class ApplePhotoMetadataRecord:
 
 if COCOINDEX_AVAILABLE:
 
-    # [Wave 3 fix] @coco.App(shared_lifespan) was the v0 decorator; replaced with coco.App(...) at end of file
-    def _wave3_main_fn(builder: coco.AppBuilder):  # type: ignore[valid-type]
+    async def _embed(text: str) -> Any:
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[union-attr]
+        return await embedder.embed(text)
+
+    @coco.fn(memo=True)
+    async def index_photo(
+        row: dict[str, Any],
+        table: lancedb.TableTarget[ApplePhotoMetadataRecord],
+    ) -> ApplePhotoMetadataRecord:
+        caption = row.get("caption") or ""
+        camera_model = row.get("camera_model", "")
+        is_document_scan = bool(row.get("is_document_scan", False))
+        has_vehicle_hint = bool(row.get("has_vehicle_hint", False))
+        text = (
+            f"{caption} {camera_model} "
+            f"{'document scan' if is_document_scan else ''} "
+            f"{'vehicle' if has_vehicle_hint else ''}"
+        ).strip()
+        embedding = await _embed(text or row["photo_id"])
+        record = ApplePhotoMetadataRecord(
+            photo_id=row["photo_id"],
+            capture_date=str(row.get("capture_date", "")),
+            latitude=row.get("latitude"),
+            longitude=row.get("longitude"),
+            camera_model=camera_model,
+            width=int(row.get("width", 0)),
+            height=int(row.get("height", 0)),
+            file_path=row.get("file_path", ""),
+            file_hash=row.get("file_hash", ""),
+            is_screenshot=bool(row.get("is_screenshot", False)),
+            is_document_scan=is_document_scan,
+            has_vehicle_hint=has_vehicle_hint,
+            caption=caption,
+            routed_to_paperless_at=row.get("routed_to_paperless_at"),
+            embedding=embedding,
+        )
+        table.declare_row(row=record)
+        return record
+
+    @coco.fn
+    async def _sync_photos(
+        table: lancedb.TableTarget[ApplePhotoMetadataRecord],
+    ) -> None:
+        rows = _read_ducklake_photos()
+        items = [(str(r["photo_id"]), r) for r in rows]
+        await coco.mount_each(index_photo, items, table)
+
+    @coco.fn
+    async def app_main() -> None:
         """Index the apple_photos DuckLake table into apple_photos_metadata."""
-        builder.set_source(  # type: ignore[attr-defined]
-            "photos",
-            coco.duckdb_source(  # type: ignore[attr-defined]
-                table_name="apple_photos_metadata",
-                database="lakehouse",
+        metadata_target = await lancedb.mount_table_target(  # type: ignore[union-attr]
+            LANCE_DB,
+            LANCEDB_TABLE,
+            await lancedb.TableSchema.from_class(  # type: ignore[union-attr]
+                ApplePhotoMetadataRecord, primary_key=["photo_id"]
             ),
         )
-
-        id_gen = IdGenerator()  # type: ignore[call-arg]
-
-        @coco.fn(  # type: ignore[misc]
-            executor=coco.FunctionExecutor(parallelism=8),  # type: ignore[attr-defined]
+        metadata_target.declare_vector_index(column="embedding")
+        metadata_target.declare_fts_index(column="caption")
+        await coco.mount(
+            coco.auto_refresh(
+                _sync_photos,
+                interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
+            ),
+            metadata_target,
         )
-        async def index_photo(row: dict) -> ApplePhotoMetadataRecord:  # type: ignore[no-untyped-def,unused-ignore]
-            return ApplePhotoMetadataRecord(
-                photo_id=row["photo_id"],
-                capture_date=str(row.get("capture_date", "")),
-                latitude=row.get("latitude"),
-                longitude=row.get("longitude"),
-                camera_model=row.get("camera_model", ""),
-                width=int(row.get("width", 0)),
-                height=int(row.get("height", 0)),
-                file_path=row.get("file_path", ""),
-                file_hash=row.get("file_hash", ""),
-                is_screenshot=bool(row.get("is_screenshot", False)),
-                is_document_scan=bool(row.get("is_document_scan", False)),
-                has_vehicle_hint=bool(row.get("has_vehicle_hint", False)),
-                caption=row.get("caption") or "",
-                routed_to_paperless_at=row.get("routed_to_paperless_at"),
-                embedding=[],
-            )
 
-        _metadata_target = lancedb.mount_table_target(  # type: ignore[union-attr]
-            LANCE_DB,  # type: ignore[arg-type]
-            table_name=LANCEDB_TABLE,
-            table_schema=ApplePhotoMetadataRecord,
-            primary_key="photo_id",
-        )
-        _metadata_target.declare_vector_index(column="embedding")
-
-        @coco.index(  # type: ignore[misc]
-            target=_metadata_target,
-            refresh_interval=datetime.timedelta(seconds=REFRESH_INTERVAL_SECS),
-        )
-        async def write_records(  # type: ignore[no-untyped-def,unused-ignore]
-            records: AsyncIterator[ApplePhotoMetadataRecord],
-        ) -> AsyncIterator[ApplePhotoMetadataRecord]:
-            async for record in records:
-                text = f"{record.caption} {record.camera_model} {'document scan' if record.is_document_scan else ''} {'vehicle' if record.has_vehicle_hint else ''}"
-                record.embedding = await _embed(text)  # type: ignore[attr-defined]
-                yield record
-
-    async def _embed(text: str) -> list[float]:  # type: ignore[no-untyped-def]
-        from .._shared._lifespan import EMBEDDER  # type: ignore[assignment]
-
-        return await EMBEDDER.embed(text)  # type: ignore[union-attr]
+    apple_photos_metadata_app = coco.App(
+        coco.AppConfig(name="apple_photos_metadata"),
+        app_main,
+    )
+    app = apple_photos_metadata_app
+else:
+    apple_photos_metadata_app = None  # type: ignore[assignment]
+    app = None  # type: ignore[assignment]
 
 
 # =============================================================================
@@ -179,37 +207,16 @@ async def search_apple_photos(
     date_range: tuple[str, str] | None = None,
     limit: int = 10,
 ) -> list[ApplePhotoMetadataRecord]:
-    """Search the apple_photos_metadata LanceDB table for the top-N matches.
-
-    Parameters
-    ----------
-    query : str
-        The natural-language query (e.g. "Galway 2022", "red Toyota
-        Corolla", "receipt from Tesco").
-    bbox : tuple[float, float, float, float] | None
-        Optional (min_lon, min_lat, max_lon, max_lat) bounding box
-        (WGS84). When set, photos outside the bbox are filtered
-        out (only effective when LEABHARLANN_PHOTOS_INCLUDE_GPS=true).
-    date_range : tuple[str, str] | None
-        Optional (start_iso, end_iso) date range filter.
-    limit : int
-        Number of results to return (default: 10).
-
-    Returns
-    -------
-    list[ApplePhotoMetadataRecord]
-        Ranked matches, sorted by BGE-m3 cosine similarity.
-    """
+    """Search the apple_photos_metadata LanceDB table for the top-N matches."""
     if not COCOINDEX_AVAILABLE:
         logger.warning(
             "search_apple_photos: CocoIndex not available; returning empty list"
         )
         return []
 
-    from .._shared._lifespan import EMBEDDER  # type: ignore[assignment]
-    from .._shared._lifespan import LANCE_DB as _LANCE_DB  # type: ignore[assignment]
-
-    query_embedding = await EMBEDDER.embed(query)  # type: ignore[union-attr]
+    embedder = coco.use_context(EMBEDDER)  # type: ignore[union-attr]
+    db = coco.use_context(LANCE_DB)  # type: ignore[union-attr]
+    query_embedding = await embedder.embed(query)
 
     where_clauses: list[str] = []
     if bbox is not None:
@@ -225,12 +232,9 @@ async def search_apple_photos(
         )
     where = " AND ".join(where_clauses)
 
-    results: list[ApplePhotoMetadataRecord] = []
-    async for record in _LANCE_DB.search(  # type: ignore[attr-defined]
-        LANCEDB_TABLE,
-        query_embedding=query_embedding,
-        limit=limit,
-        where=where,
-    ):
-        results.append(record)
-    return results
+    table = await db.open_table(LANCEDB_TABLE)
+    search_q = table.search(query_embedding).limit(limit)
+    if where:
+        search_q = search_q.where(where)
+    rows = await search_q.to_list()
+    return [ApplePhotoMetadataRecord(**r) for r in rows]

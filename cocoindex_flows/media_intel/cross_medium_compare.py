@@ -12,47 +12,61 @@ Reference: openspec/changes/2026-08-23-tuatha-media-intel-gameplay-capture-resea
 """
 from __future__ import annotations
 
-from cocoindex import App, dataclass
-from cocoindex.op import LanceDB
+from dataclasses import dataclass
+from typing import Annotated, Any
 
-# Per the shared `BAAI/bge-m3` 1024-d embedder convention.
+import cocoindex as coco
+from cocoindex.connectors import lancedb
+from numpy.typing import NDArray
+
+from .._shared._lifespan import EMBEDDER, LANCE_DB, shared_lifespan
+
+TABLE_NAME = "media_descriptors_cross_medium_lance"
 
 
 @dataclass
 class CrossMediumRecord:
+    __coco_memo_type_id__ = "cianfhoghlaim.media_intel.CrossMediumRecord/v1"
+
     element: str                 # earth | air | water | fire | spirit
-    comic_similarity: float       # average similarity across Hickman descriptors
-    prose_similarity: float       # average similarity across WoT descriptors
-    animation_similarity: float   # average similarity across ATLA descriptors
-    game_similarity: float        # average similarity across game descriptors
-    official_similarity: float    # average similarity across NCCA + Wikipedia descriptors
-    total_consistency: float      # the consistency score (variance across the 5 media classes)
-    descriptor_count: int         # the number of descriptors that contributed
+    comic_similarity: float      # average similarity across Hickman descriptors
+    prose_similarity: float      # average similarity across WoT descriptors
+    animation_similarity: float  # average similarity across ATLA descriptors
+    game_similarity: float       # average similarity across game descriptors
+    official_similarity: float   # average similarity across NCCA + Wikipedia descriptors
+    total_consistency: float     # the consistency score (variance across the 5 media classes)
+    descriptor_count: int        # the number of descriptors that contributed
+    embedding: Annotated[NDArray[Any], EMBEDDER]
 
 
-# The CocoIndex v1 App. The App decorator follows the pattern
-# in `cocoindex_flows/codebase_indexing.py` (the codebase
-# indexing surface per the `media_intel_corpus/AGENTS.md`
-# reference).
-cross_medium_compare = App(
-    name="cross_medium_compare",
-    description=(
-        "The multihop search that surfaces the *consistent "
-        "visual grammar* across the 5 source classes. The "
-        "canonical question the App answers: 'which element's "
-        "visual grammar is most consistent across WoT prose "
-        "+ ATLA animation + Hickman comics?' Mounts the "
-        "media_descriptors_cross_medium_lance LanceDB table. "
-        "R1-R4 conformant per the "
-        "dagster-5-layer-component-architecture spec."
-    ),
+@coco.fn
+async def app_main() -> None:
+    """Mount the cross-medium consistency LanceDB table and vector index."""
+    table = await lancedb.mount_table_target(
+        LANCE_DB,
+        TABLE_NAME,
+        await lancedb.TableSchema.from_class(
+            CrossMediumRecord, primary_key=["element"]
+        ),
+    )
+    table.declare_vector_index(
+        column="embedding",
+        metric="cosine",
+        index_type="hnsw_pq",
+    )
+
+
+cross_medium_compare = coco.App(
+    coco.AppConfig(name="cross_medium_compare"),
+    app_main,
 )
+app = cross_medium_compare
 
-# The LanceDB target.
-cross_medium_compare.target_table = LanceDB(
-    table_name="media_descriptors_cross_medium_lance",
-    vector_dim=1024,
-    vector_index=LanceDB.HnswIndex(
-        distance=LanceDB.Distance.COSINE,
-    ),
-)
+__all__ = [
+    "TABLE_NAME",
+    "CrossMediumRecord",
+    "app",
+    "app_main",
+    "cross_medium_compare",
+    "shared_lifespan",
+]

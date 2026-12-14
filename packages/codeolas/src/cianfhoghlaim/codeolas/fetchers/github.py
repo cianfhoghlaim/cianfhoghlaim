@@ -77,6 +77,9 @@ def fetch(source: Source, client: httpx.Client) -> Snapshot:
             }
             parts.append(f"rel={version_label}")
             lines.append(f"release {version_label} ({rel.get('published_at')})")
+            body = (rel.get("body") or "").strip()
+            if body:
+                summary["release_notes_preview"] = body[:2000]
         elif rr.status_code != 404:
             rr.raise_for_status()
 

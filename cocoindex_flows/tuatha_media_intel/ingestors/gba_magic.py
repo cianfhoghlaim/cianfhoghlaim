@@ -10,16 +10,20 @@ holds only a small thumb + the BAML-extracted structured description.
 """
 from __future__ import annotations
 
+import datetime
 import os
+import pathlib
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 import cocoindex as coco
-from cocoindex.connectors import lancedb
+from cocoindex.connectors import amazon_s3, lancedb
 from cocoindex.resources.file import FileLike, PatternFilePathMatcher
 from numpy.typing import NDArray
 
-from .._shared import EMBEDDER, LANCE_DB, shared_lifespan
+from cocoindex_flows._shared.live import COMMON_EXCLUDES, live_walk
+
+from .._shared import EMBEDDER, LANCE_DB, shared_lifespan  # noqa: F401
 
 TABLE_NAME = "cianfhoghlaim.tuatha.gba.magic"
 RAW_BUCKET = os.environ.get(
@@ -29,6 +33,8 @@ RAW_BUCKET = os.environ.get(
 
 @dataclass
 class GbaMagicRow:
+    __coco_memo_type_id__ = "cianfhoghlaim.tuatha_media_intel.GbaMagicRow/v1"
+
     psynergy_name: str
     game: str
     room_id: str
@@ -40,8 +46,14 @@ class GbaMagicRow:
     run_id: str
     frame_index: int
     captured_at: str
-    embedding: Annotated[NDArray, EMBEDDER]
+    embedding: Annotated[NDArray[Any], EMBEDDER]
     thumb_blob: bytes
+
+
+def _parse_s3_uri(uri: str) -> tuple[str, str]:
+    stripped = uri[len("s3://") :]
+    bucket, _, prefix = stripped.partition("/")
+    return bucket, prefix
 
 
 async def _downscale(raw: bytes, max_side: int = 480) -> bytes:
@@ -86,11 +98,12 @@ async def _baml_extract_gba_magic(frame: bytes) -> dict[str, Any]:
 
 @coco.fn(memo=True)
 async def process_gba_frame(
-    file: FileLike, table: lancedb.TableTarget
+    file: FileLike, table: lancedb.TableTarget[GbaMagicRow]
 ) -> None:
-    raw = await file.read_bytes()
+    raw = await file.read()
     thumb = await _downscale(raw)
-    magic = await _baml_extract_gba_magic(thumb)
+    with coco.timeout(datetime.timedelta(minutes=5)):
+        magic = await _baml_extract_gba_magic(thumb)
     desc = f"{magic['element']} {magic['psynergy_name']} {magic['sprite_description']}"
     _embedder = coco.use_context(EMBEDDER)
     vec = await _embedder.embed(desc)
@@ -117,8 +130,8 @@ async def process_gba_frame(
 async def app_main() -> None:
     table = await lancedb.mount_table_target(
         LANCE_DB,
-        table_name=TABLE_NAME,
-        table_schema=await lancedb.TableSchema.from_class(
+        TABLE_NAME,
+        await lancedb.TableSchema.from_class(
             GbaMagicRow, primary_key=["psynergy_name"]
         ),
     )
@@ -126,18 +139,32 @@ async def app_main() -> None:
     table.declare_fts_index(
         column="sprite_description", language="English", with_position=True
     )
-    files = await lancedb.s3_walk_dir(
-        RAW_BUCKET,
-        path_matcher=PatternFilePathMatcher(included_patterns=["**/frame-*.png"]),
-        live=True,
+    matcher = PatternFilePathMatcher(
+        included_patterns=["**/frame-*.png"],
+        excluded_patterns=list(COMMON_EXCLUDES),
     )
-    await coco.mount_each(process_gba_frame, files.items(), table)
+    if RAW_BUCKET.startswith("s3://"):
+        import aiobotocore.session  # type: ignore[import-not-found]
+
+        bucket, prefix = _parse_s3_uri(RAW_BUCKET)
+        session = aiobotocore.session.get_session()
+        async with session.create_client("s3") as client:
+            walker = amazon_s3.list_objects(
+                client,
+                bucket,
+                prefix=prefix,
+                path_matcher=matcher,
+            )
+            items = [pair async for pair in walker.items()]
+            await coco.mount_each(process_gba_frame, items, table)
+    else:
+        files = live_walk(pathlib.Path(RAW_BUCKET), path_matcher=matcher)
+        await coco.mount_each(process_gba_frame, files.items(), table)
 
 
 gba_magic_app = coco.App(
     coco.AppConfig(name="tuatha_gba_magic"),
     app_main,
-    lifespan=shared_lifespan,
 )
 
 

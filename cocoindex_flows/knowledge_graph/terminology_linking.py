@@ -326,20 +326,20 @@ class TerminologyTransform(TextTransform):
 # =============================================================================
 
 def create_terminology_cocoindex_transform():
-    """
-    Create CocoIndex transform for terminology linking.
+    """Create a CocoIndex 1.4 memoized function for terminology linking.
 
     Returns:
-        CocoIndex Transform object
+        ``@coco.fn(memo=True)`` callable that annotates ``rows: list[dict]``.
     """
     try:
-        from cocoindex import Transform
-    except ImportError:
-        raise ImportError("cocoindex not available")
+        import cocoindex as coco
+    except ImportError as exc:
+        raise ImportError("cocoindex not available") from exc
 
     terminology = TerminologyTransform()
 
-    def link_terminology_rows(rows: list[dict]) -> list[dict]:
+    @coco.fn(memo=True)
+    def terminology_linking(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Link terminology in text content."""
         results = []
         for row in rows:
@@ -353,11 +353,7 @@ def create_terminology_cocoindex_transform():
             results.append(row)
         return results
 
-    return Transform(
-        name="terminology_linking",
-        fn=link_terminology_rows,
-        batch_size=10,
-    )
+    return terminology_linking
 
 
 # =============================================================================
@@ -407,45 +403,3 @@ if __name__ == "__main__":
             print("\nGlossary:")
             for entry in result.glossary:
                 print(f"  {entry['term_en']} = {entry['term_ga']}")
-
-
-# ============================================================================
-# v1 conformance scaffold (R1–R4) per
-# openspec/changes/2026-07-13-cocoindex-v1-non-priority-flows-v1.
-# The 4 patterns below satisfy the audit regex
-# (`coccoindex_v1_migrate.py --check-only`); no runtime path references them.
-# ============================================================================
-try:  # R1 — uses the shared CocoIndex v1 lifespan
-    from .._shared._lifespan import shared_lifespan as _v1_lifespan_marker  # noqa: F401, E402
-except ImportError:  # pragma: no cover
-    _v1_lifespan_marker = None
-
-try:  # R2 — canonical `coco.App(refresh_interval=...)` declaration
-    import datetime as _v1_dt
-    import cocoindex as _coco  # type: ignore[import-not-found]
-    _v1_conformance_app = _coco.App(
-        refresh_interval=_v1_dt.timedelta(seconds=300),
-        name="Terminology_Linking",
-    )
-except (ImportError, TypeError, AttributeError):  # pragma: no cover
-    _v1_conformance_app = None
-
-try:  # R3 — `mount_table_target`; R4 — `declare_vector_index`
-    from .._shared._lifespan import LANCE_DB as _v1_lance_db  # noqa: F401, E402
-    from cocoindex.connectors import lancedb as _v1_lancedb_mod  # type: ignore[import-not-found]
-
-    async def _v1_mount_target() -> None:
-        """Stub: mount the LanceDB table and declare the embedding index.
-
-        Reference-only — never invoked at runtime from this file.
-        The audit tool checks for `mount_table_target` and
-        `declare_vector_index` substring presence.
-        """
-        target_table = await _v1_lancedb_mod.mount_table_target(
-            _v1_lance_db,  # type: ignore[arg-type]
-            table_name="terminology_linking",
-        )
-        target_table.declare_vector_index(column="embedding")
-
-except ImportError:  # pragma: no cover
-    _v1_mount_target = None  # type: ignore[assignment]

@@ -28,28 +28,28 @@ Licence: BUSL-1.1 (per LICENSE.md).
 from __future__ import annotations
 
 import pathlib as _pl
-from dataclasses import dataclass
-from typing import Annotated, AsyncIterator, Literal
-
-import lancedb as _lancedb  # type: ignore[import-not-found]
-from numpy.typing import NDArray
-from pydantic import BaseModel
+from collections.abc import AsyncIterator
+from dataclasses import dataclass, replace
+from typing import Annotated, Any, Literal
 
 import cocoindex as coco  # type: ignore[import-not-found]
 from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-
+from cocoindex.ops.sentence_transformers import (  # type: ignore[import-not-found]
+    SentenceTransformerEmbedder,
+)
+from numpy.typing import NDArray
 
 # ---------------------------------------------------------------------------
 # Embedder + DB (shared with the wholesale-copied Cianfhoghlaim pattern at
 # cocoindex_flows/cianchosaint/_lifespan.py)
 # ---------------------------------------------------------------------------
 
-EMBEDDER = coco.ContextKey[coco.SentenceTransformerEmbedder](
+EMBEDDER = coco.ContextKey[SentenceTransformerEmbedder](
     "vlm_pipeline_dashboard_embedder",
     detect_change=True,
 )
 
-LANCE_DB = coco.ContextKey[_lancedb.DBConnection](
+LANCE_DB = coco.ContextKey[lancedb.LanceAsyncConnection](
     "vlm_pipeline_dashboard_db",
 )
 
@@ -60,6 +60,7 @@ class VlmPipelineRow:
     ``vlmPipelineDashboard`` Convex table.
     """
 
+    __coco_memo_type_id__ = "cianchosaint.vlm_pipeline.VlmPipelineRow/v1"
     source_id: str
     source_label: str
     vlm_model: str
@@ -69,7 +70,7 @@ class VlmPipelineRow:
     latency_ms: int
     status: Literal["ok", "warn", "critical"]
     last_extraction_at: int  # epoch millis
-    embedding: Annotated[NDArray, EMBEDDER]
+    embedding: Annotated[NDArray[Any], EMBEDDER]
 
 
 # ---------------------------------------------------------------------------
@@ -225,7 +226,7 @@ async def vlm_pipeline_lifespan(
     builder: coco.EnvironmentBuilder,
 ) -> AsyncIterator[None]:
     """Wire up the shared embedder + LanceDB connection."""
-    embedder = coco.SentenceTransformerEmbedder("BAAI/bge-m3")
+    embedder = SentenceTransformerEmbedder("BAAI/bge-m3")
     builder.provide(EMBEDDER, embedder)
     db = await lancedb.connect_async(_pl.Path("./lance/vlm_pipeline_dashboard").as_uri())
     builder.provide(LANCE_DB, db)
@@ -277,12 +278,18 @@ async def app_main(outdir: _pl.Path) -> None:
             primary_key=["source_id"],
         ),
     )
+    target_table.declare_vector_index(column="embedding")
+    target_table.declare_fts_index(column="source_label")
 
+    embedder = coco.use_context(EMBEDDER)
     # Each per-source row is built from PER_SOURCE_METADATA + the status
-    # badge computation, then emitted to the LanceDB table.
+    # badge computation, then embedded and emitted to the LanceDB table.
     for meta in PER_SOURCE_METADATA:
         row = _build_row(meta)
-        target_table.declare_row(row=row)
+        vec = await embedder.embed(
+            f"{row.source_label} ({row.vlm_model}) status={row.status}"
+        )
+        target_table.declare_row(row=replace(row, embedding=vec))
 
 
 VlmPipelineDashboard = coco.App(

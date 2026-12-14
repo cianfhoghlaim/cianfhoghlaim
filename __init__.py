@@ -18,7 +18,7 @@ Canonical Layout
 * ``baml_src/``           — BAML 0.226.3 extraction contracts and 3-tier
   Gemini -> Vertex -> Unsloth Gemma 4 client routing (``baml_client/``,
   ``baml_client_ts/``).
-* ``cocoindex_flows/``    — CocoIndex 1.3 vector/graph apps using
+* ``cocoindex_flows/``    — CocoIndex 1.4 vector/graph apps using
   ``google/embeddinggemma-2`` (768-d Matryoshka, ``bfloat16``) with ``BAAI/bge-m3``
   Celtic fallback.
 * ``orchestration/``      — Dagster ``dg`` 1.13+ definitions (``dg.toml``),
@@ -41,6 +41,43 @@ Canonical Layout
 
 __path__ = __import__("pkgutil").extend_path(__path__, __name__)
 
+
+def _install_cocoindex_flows_alias() -> None:
+    """Make ``cianfhoghlaim.cocoindex_flows[.x]`` the SAME module objects as
+    ``cocoindex_flows[.x]``.
+
+    The repo root is both the ``cianfhoghlaim`` package and a ``sys.path``
+    entry, so without this alias a flow imported both ways is executed twice.
+    Since CocoIndex 1.2 a second ``coco.ContextKey("cianfhoghlaim_lance_db")``
+    raises ``AlreadyDeclaredError`` -- so the double load broke every flow
+    imported via the prefixed path (docs, tests, notebooks).
+    """
+    import importlib
+    import importlib.abc
+    import importlib.util
+    import sys
+
+    prefix = f"{__name__}.cocoindex_flows"
+
+    class _FlowsAlias(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname == prefix or fullname.startswith(prefix + "."):
+                return importlib.util.spec_from_loader(fullname, self)
+            return None
+
+        def create_module(self, spec):
+            return importlib.import_module(spec.name.removeprefix(f"{__name__}."))
+
+        def exec_module(self, module):
+            return None  # already executed under its top-level name
+
+    if not any(type(f).__name__ == "_FlowsAlias" for f in sys.meta_path):
+        sys.meta_path.insert(0, _FlowsAlias())
+
+
+_install_cocoindex_flows_alias()
+del _install_cocoindex_flows_alias
+
 __version__ = "0.4.0"
 __plan__ = "dec-2026-4-pillar-monorepo (epics 01-10)"
 __openspec_change__ = "epic-01-antigravity-gemini-gemma4-substrate"
@@ -61,5 +98,6 @@ __packages__ = (
     "cianfhoghlaim-observability",
     "cianfhoghlaim-theming",
     "cianfhoghlaim-fleet",
+    "cianfhoghlaim-codeolas",
 )
 __status__ = "active (4-pillar monorepo; sruth/* bounded; _dormant_international quarantined)"

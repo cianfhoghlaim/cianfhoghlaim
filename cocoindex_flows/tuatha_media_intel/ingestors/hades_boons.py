@@ -10,23 +10,21 @@ Phase 2 (stubbed): Hermes Agent computer-use controls the play; daemon
    is invoked via the same JSON-RPC socket.
 """
 from __future__ import annotations
-from typing import Any
 
-import json
+import datetime
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 import cocoindex as coco
-from cocoindex.connectors import lancedb
+from cocoindex.connectors import amazon_s3, lancedb
 from cocoindex.resources.file import FileLike, PatternFilePathMatcher
-from cocoindex.ops.text import RecursiveSplitter
 from numpy.typing import NDArray
 
-from .._shared import EMBEDDER, LANCE_DB, shared_lifespan
+from cocoindex_flows._shared.live import COMMON_EXCLUDES, live_walk
+
+from .._shared import EMBEDDER, LANCE_DB, shared_lifespan  # noqa: F401
 
 TABLE_NAME = "cianfhoghlaim.tuatha.hades.boons"
 RAW_BUCKET = os.environ.get(
@@ -36,6 +34,8 @@ RAW_BUCKET = os.environ.get(
 
 @dataclass
 class HadesBoonRow:
+    __coco_memo_type_id__ = "cianfhoghlaim.tuatha_media_intel.HadesBoonRow/v1"
+
     boon_id: str
     god: str
     tier: str
@@ -50,11 +50,14 @@ class HadesBoonRow:
     run_id: str
     frame_index: int
     captured_at: str
-    embedding: Annotated[NDArray, EMBEDDER]
+    embedding: Annotated[NDArray[Any], EMBEDDER]
     thumb_blob: bytes  # ≤1024px JPEG, stored in the Lance fat table
 
 
-_splitter = RecursiveSplitter()
+def _parse_s3_uri(uri: str) -> tuple[str, str]:
+    stripped = uri[len("s3://") :]
+    bucket, _, prefix = stripped.partition("/")
+    return bucket, prefix
 
 
 async def _downscale(raw: bytes, max_side: int = 1024) -> bytes:
@@ -102,12 +105,13 @@ async def _baml_extract_hades_boon(thumb: bytes) -> dict[str, Any]:
 @coco.fn(memo=True)
 async def process_hades_keyframe(
     file: FileLike,
-    table: lancedb.TableTarget,
+    table: lancedb.TableTarget[HadesBoonRow],
 ) -> None:
     """Per-keyframe: downscale → BAML extract → embed → row."""
-    raw = await file.read_bytes()
+    raw = await file.read()
     thumb = await _downscale(raw)
-    boon = await _baml_extract_hades_boon(thumb)
+    with coco.timeout(datetime.timedelta(minutes=5)):
+        boon = await _baml_extract_hades_boon(thumb)
     desc_text = f"{boon['god']} {boon['tier']} {boon['slot']}: {boon['effect_text']} — {boon['particle_motion']}"
     _embedder = coco.use_context(EMBEDDER)
     vec = await _embedder.embed(desc_text)
@@ -137,8 +141,8 @@ async def process_hades_keyframe(
 async def app_main() -> None:
     table = await lancedb.mount_table_target(
         LANCE_DB,
-        table_name=TABLE_NAME,
-        table_schema=await lancedb.TableSchema.from_class(
+        TABLE_NAME,
+        await lancedb.TableSchema.from_class(
             HadesBoonRow, primary_key=["boon_id"]
         ),
     )
@@ -146,24 +150,34 @@ async def app_main() -> None:
     table.declare_fts_index(
         column="effect_text", language="English", with_position=True
     )
-    # Walk the raw capture bucket. Pattern matches both keyframes (jpegs)
-    # and burst frame thumbs. The full-resolution blobs never enter the
-    # CocoIndex state path — only the downsampled thumb_blob row.
-    files = await lancedb.s3_walk_dir(
-        RAW_BUCKET,
-        path_matcher=PatternFilePathMatcher(
-            included_patterns=["**/*.jpg", "**/*.jpeg"],
-            excluded_patterns=["**/thumbs", "**/.tmp"],
-        ),
-        live=True,  # cocoindex update -L
+    matcher = PatternFilePathMatcher(
+        included_patterns=["**/*.jpg", "**/*.jpeg"],
+        excluded_patterns=["**/thumbs", "**/.tmp", *COMMON_EXCLUDES],
     )
-    await coco.mount_each(process_hades_keyframe, files.items(), table)
+    # Walk the raw capture bucket (S3 via amazon_s3 connector, or local dir).
+    # Only the downsampled thumb_blob row enters the CocoIndex state path.
+    if RAW_BUCKET.startswith("s3://"):
+        import aiobotocore.session  # type: ignore[import-not-found]
+
+        bucket, prefix = _parse_s3_uri(RAW_BUCKET)
+        session = aiobotocore.session.get_session()
+        async with session.create_client("s3") as client:
+            walker = amazon_s3.list_objects(
+                client,
+                bucket,
+                prefix=prefix,
+                path_matcher=matcher,
+            )
+            items = [pair async for pair in walker.items()]
+            await coco.mount_each(process_hades_keyframe, items, table)
+    else:
+        files = live_walk(pathlib.Path(RAW_BUCKET), path_matcher=matcher)
+        await coco.mount_each(process_hades_keyframe, files.items(), table)
 
 
 hades_boons_app = coco.App(
     coco.AppConfig(name="tuatha_hades_boons"),
     app_main,
-    lifespan=shared_lifespan,
 )
 
 

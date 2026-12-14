@@ -9,28 +9,36 @@ and writes embeddings to LanceDB.
 
 from __future__ import annotations
 
+import asyncio
+import os
 import pathlib
 from dataclasses import dataclass
 from typing import Annotated
 
 import cocoindex as coco
-from cocoindex.connectors import lancedb, localfs
+from cocoindex.connectors import lancedb
+from cocoindex.ops.text import RecursiveSplitter
 from cocoindex.resources.file import FileLike, PatternFilePathMatcher
 from numpy.typing import NDArray
 
-from ..._shared._lifespan import EMBEDDER, LANCE_DB, shared_lifespan
+from cocoindex_flows._shared._lifespan import EMBEDDER, LANCE_DB, shared_lifespan  # noqa: F401
+from cocoindex_flows._shared.live import COMMON_EXCLUDES, live_walk
 
 # Source directory (the Aistear PDFs from the stedding scrape)
 AISTEAR_RAW_ROOT: pathlib.Path = pathlib.Path(
-    __import__("os").environ.get(
+    os.environ.get(
         "BI_EP_AISTEAR_RAW_ROOT",
-        pathlib.Path.cwd() / "stedding" / "site_scrape_samples" / "aistear",
+        str(pathlib.Path.cwd() / "stedding" / "site_scrape_samples" / "aistear"),
     )
 )
+
+AISTEAR_TABLE_NAME = "cianhfhoghlaim.ireland.education.aistear"
 
 
 @dataclass(frozen=True)
 class AistearChunk:
+    __coco_memo_type_id__ = "cianfhoghlaim.ireland.education.AistearChunk/v1"
+
     chunk_id: str
     subject: str
     ga_term: str
@@ -44,44 +52,62 @@ class AistearChunk:
     embedding: Annotated[NDArray, EMBEDDER]
 
 
-_splitter = coco.SentenceSplitter()
+_SPLITTER = RecursiveSplitter()
 
 
-@coco.AppConfig(name="ireland_aistear_embedding")
-@coco.fn
-def aistear_app() -> None:
-    source_dir = AISTEAR_RAW_ROOT
-    table_name = "cianhfhoghlaim.ireland.education.aistear"
-
-    @coco.fn
-    async def process_file(file: FileLike) -> None:
-        text = file.content.decode("utf-8", errors="replace")
-        chunks = _splitter.split(text)
-        for i, chunk in enumerate(chunks):
-            await LANCE_DB.upsert(
-                table_name,
-                coco.Row(
-                    chunk_id=f"{file.path.name}::{i}",
-                    subject="aistear",
-                    ga_term="",
-                    ga_definition="",
-                    text_en=chunk,
-                    text_ga="",
-                    age_band="",
-                    pedagogy_theme="",
-                    source_pdf=file.path.name,
-                    page=0,
-                ),
-                embedding=await EMBEDDER.embed(chunk),
+@coco.fn(memo=True)
+async def _process_file(file: FileLike, table: lancedb.TableTarget[AistearChunk]) -> None:
+    raw = await file.read()
+    text = raw.decode("utf-8", errors="replace")
+    chunks = _SPLITTER.split(text, chunk_size=1200, chunk_overlap=150, language="markdown")
+    if not chunks:
+        return
+    embedder = coco.use_context(EMBEDDER)
+    vecs = await asyncio.gather(*(embedder.embed(c.text) for c in chunks))
+    file_name = pathlib.Path(str(file.file_path)).name
+    for i, (chunk, vec) in enumerate(zip(chunks, vecs, strict=True)):
+        table.declare_row(
+            row=AistearChunk(
+                chunk_id=f"{file_name}::{i}",
+                subject="aistear",
+                ga_term="",
+                ga_definition="",
+                text_en=chunk.text,
+                text_ga="",
+                age_band="",
+                pedagogy_theme="",
+                source_pdf=file_name,
+                page=0,
+                embedding=vec,
             )
+        )
 
-    files = localfs.walk_dir(
-        source_dir,
-        recursive=True,
-        path_matcher=PatternFilePathMatcher(included_patterns=["**/*.pdf", "**/*.txt", "**/*.md"]),
-        live=True,
+
+@coco.fn
+async def _aistear_main(source_dir: pathlib.Path) -> None:
+    table = await lancedb.mount_table_target(
+        LANCE_DB,
+        AISTEAR_TABLE_NAME,
+        await lancedb.TableSchema.from_class(AistearChunk, primary_key=["chunk_id"]),
     )
-    await coco.mount_each(process_file, files.items())
+    table.declare_vector_index(column="embedding")
+    table.declare_fts_index(column="text_en")
+
+    files = live_walk(
+        source_dir,
+        path_matcher=PatternFilePathMatcher(
+            included_patterns=["**/*.pdf", "**/*.txt", "**/*.md"],
+            excluded_patterns=list(COMMON_EXCLUDES),
+        ),
+    )
+    await coco.mount_each(_process_file, files.items(), table)
+
+
+aistear_app = coco.App(
+    coco.AppConfig(name="ireland_aistear_embedding"),
+    _aistear_main,
+    source_dir=AISTEAR_RAW_ROOT,
+)
 
 
 __all__ = ["aistear_app", "AistearChunk", "AISTEAR_RAW_ROOT"]

@@ -1,6 +1,6 @@
 ---
 name: ccc
-description: "Semantic code search via CocoIndex Code (ccc CLI). Use when code search, file/directory summary lookup, or concept-guide lookup is needed, when indexing the codebase after changes, or when the user asks about ccc, cocoindex-code, or the codebase index. RETAINED by user direction past the 2026-07-15 retirement; canonical replacement is the v1 App `codebase_indexing` at `cocoindex_flows/infrastructure/codebase_indexing.py`."
+description: "Semantic code search via CocoIndex Code (ccc CLI v0.2.44 — chunking-config re-embed fixes + chunk grouping). Use when code search, file/directory summary lookup, or concept-guide lookup is needed, when indexing the codebase after changes, or when the user asks about ccc, cocoindex-code, or the codebase index. RETAINED by user direction past the 2026-07-15 retirement; canonical CocoIndex 1.4 App is `codebase_indexing` at `cocoindex_flows/infrastructure/codebase_indexing.py` (live debounce + hybrid vector/FTS RRF)."
 ---
 
 > **DEPRECATION NOTICE (2026-07-06):** This skill was scheduled to retire

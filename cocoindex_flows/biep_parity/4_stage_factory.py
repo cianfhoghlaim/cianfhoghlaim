@@ -580,7 +580,7 @@ def _build_jc_app_main(
     subject: BIEPJuniorCycleSubjectConfig, language: str, Chunk, process_fn
 ):
     """Build the per-subject JC app main function."""
-    @coco.transform_flow()
+    @coco.fn
     async def jc_app_main() -> None:
         """Process all JC PDFs for the subject."""
         ...

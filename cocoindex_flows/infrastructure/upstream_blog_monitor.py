@@ -46,10 +46,10 @@ try:
         lancedb,  # type: ignore[import-not-found]
         localfs,  # type: ignore[import-not-found]
     )
-    from cocoindex.llm import IdGenerator  # type: ignore[import-not-found]
     from cocoindex.resources.file import (  # type: ignore[import-not-found]
         PatternFilePathMatcher,
     )
+    from cocoindex.resources.id import IdGenerator  # type: ignore[import-not-found]
 
     COCOINDEX_AVAILABLE = True
 except ImportError:  # pragma: no cover
@@ -285,6 +285,8 @@ if COCOINDEX_AVAILABLE:
     async def upstream_blog_monitor_app_main(
         payloads_root: pathlib.Path,
     ) -> None:
+        from cocoindex_flows._shared.live import COMMON_EXCLUDES, live_walk
+
         target_table = await lancedb.mount_table_target(
             LANCE_DB,  # type: ignore[arg-type]
             table_name="upstream_blog_chunks",
@@ -292,10 +294,9 @@ if COCOINDEX_AVAILABLE:
                 UpstreamBlogChunk,
                 primary_key=["id"],
             ),
-            vector_column="embedding",
-            vector_dim=EMBED_DIM,
         )
         target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="chunk_text")
 
         if not payloads_root.exists():
             logger.warning(
@@ -304,20 +305,20 @@ if COCOINDEX_AVAILABLE:
             )
             return
 
-        files = localfs.walk_dir(
+        files = live_walk(
             payloads_root,
-            recursive=True,
             path_matcher=PatternFilePathMatcher(
                 included_patterns=["**/*.jsonl", "**/*.json"],
-                excluded_patterns=["**/.DS_Store", "**/archive/**"],
+                excluded_patterns=[*COMMON_EXCLUDES, "**/archive/**"],
             ),
-            live=True,
         )
         kg_db = coco.use_context(KG_DB_UPSTREAM)  # type: ignore[arg-type]
 
         await coco.mount_each(
-            lambda f: process_blog_payload(f, target_table, kg_db),
+            process_blog_payload,
             files.items(),
+            target_table,
+            kg_db,
         )
 
     upstream_blog_monitor_app = coco.App(

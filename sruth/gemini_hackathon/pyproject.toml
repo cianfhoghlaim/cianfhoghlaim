@@ -198,7 +198,7 @@ cianfhoghlaim-parity = [
     # cocoindex-update` is a graceful no-op (the test in
     # tests/cocoindex/test_lancedb_local_mode.py is `@pytest.mark.integration`
     # and skips when these aren't installed).
-    "cocoindex>=1.3.1,<2.0",
+    "cocoindex>=1.4.0,<2.0",
     "sentence-transformers>=3.0,<7.0",
 ]
 
