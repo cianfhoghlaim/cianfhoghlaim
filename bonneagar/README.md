@@ -56,8 +56,10 @@ ls -d bonneagar/stacks/*/ | grep -v '_archived' | wc -l
 
 ```bash
 mise run devops:local:up         # Local Infisical (:8081) + Komodo v2 Core (:9120) & Periphery (:8120 PKI)
+mise run devops:newt:up          # MacBook Newt tunnel (fosrl/newt:1.22.2) -> Pangolin on arm1-oci
 mise run devops:paseo:up         # Local Paseo (:6767) driving Antigravity CLI (`agy acp`)
-mise run devops:comics:up        # Issuarr/Mylar3 (:8090) + Codex (:9810) + Locket sidecars
+mise run devops:comics:up        # Issuarr/Mylar3 (:8090) + Codex (:9810) + Komga (:25600) + Locket sidecars
+mise run devops:comics:publish   # Start MacBook Newt & apply Mylar3, Codex, Komga Pangolin blueprints
 mise run devops:comics:sync-cbl  # DieselTech CBL Reading Lists + Comicbox/Metron tag sync
 mise run data:hydrate:comics     # VLM + ADK + DuckLake/LanceDB hydration
 ```
@@ -115,6 +117,80 @@ For full 10-phase orchestration, `mise run devops:deploy:full` runs `scripts/dep
 
 ---
 
+## 5. Control-Plane Interactions: Pangolin 1.28.3, Pocket ID v3.0.0 & Infisical v0.167.8
+
+`bonneagar/` separates **secret storage**, **identity**, **encrypted tunneling**, and **declarative routing** across three cooperating control-plane systems:
+
+```mermaid
+flowchart LR
+  subgraph ControlPlane["arm1-oci (Control Plane)"]
+    INF["Infisical v0.167.8<br/>Secrets Source of Truth"]
+    PID["Pocket ID v3.0.0<br/>auth.cianfhoghlaim.ie<br/>Passkey OIDC + /api/admin/clients"]
+    PNG["Pangolin EE 1.28.3<br/>+ Gerbil 1.6.1 + Traefik 3.7.16<br/>Integrations API (/v1)"]
+    INF -. "Locket sidecar / REST" .-> PNG
+    PID -- "OIDC (/authorize + /api/oidc/token)" --> PNG
+  end
+
+  subgraph Workload["bunchloch (MacBook M4 — Zero Open Firewall Ports)"]
+    LCK["Locket Sidecars<br/>(tmpfs /run/secrets/locket)"]
+    APPS["Local Stacks on cianfhoghlaim net<br/>(mylar3, codex, komga, ...)"]
+    NEWT["Newt 1.22.2<br/>(outbound WireGuard)"]
+    LCK --> APPS
+    APPS --> NEWT
+  end
+
+  INF -. "HTTPS pull" .-> LCK
+  NEWT == "Outbound WireGuard Tunnel" ==> PNG
+  PNG == "Private HTTPS (Pangolin / Olm Client)" ==> DEVICES["iPad / Mobile / Remote Devices"]
+```
+
+### How the Pieces Interact
+1. **Infisical (`v0.167.8`) → Locket Sidecars & IaC REST:**
+   - Every stack runs a `locket-shim:infisical-0.2.2` sidecar (`sidecar.yaml`) that resolves `infisical://` templates from `secrets.env` into an in-memory `tmpfs` volume (`/run/secrets/locket`) — secrets are never baked into images or committed to Git.
+   - `bonneagar/iac/clients/infisical-rest.ts` talks directly to Infisical's REST API to persist newly provisioned OIDC client secrets and Newt site credentials alongside local `.env`.
+2. **Pocket ID (`v3.0.0`, distroless `65532:65532`) → OIDC SSO:**
+   - Serves live OIDC discovery at `https://auth.cianfhoghlaim.ie/.well-known/openid-configuration` (`/authorize`, `/api/oidc/token`, `/api/oidc/userinfo`) and v3 management REST endpoints under `/api/admin/clients` (authenticated via `X-API-Key: $POCKETID_API_KEY`).
+   - `bun run iac:wire-pocketid-as-oidc --domain=cianfhoghlaim.ie` ([`iac/commands/wire-pocketid-as-oidc.ts`](iac/commands/wire-pocketid-as-oidc.ts)) discovers Pocket ID's live endpoints, ensures the `pangolin` and `komodo` OIDC clients exist, and pushes the IdP config into Pangolin via the Integrations API.
+3. **Pangolin EE (`1.28.3`) Remote Access & Integrations API (`/v1`):**
+   - **Zero inbound firewall ports:** Workload hosts (`bunchloch`) bind services strictly to `127.0.0.1` and connect **outbound** via `fosrl/newt:1.22.2` (`mise run devops:newt:up`). Enrolled user devices (MacBook, iPad, iPhone) connect via the **Pangolin / Olm** client app and reach `https://<service>.cianfhoghlaim.ie` over encrypted Private HTTPS.
+   - **Docker DNS routing on macOS / OrbStack:** `stacks/pangolin/newt.yaml` attaches `newt` directly to the shared `cianfhoghlaim` Docker network so Pangolin blueprints can target container hostnames (`codex:9810`, `komga:25600`, `mylar3:8090`) reliably without exposing `0.0.0.0` host ports.
+   - **Integrations API (`iac/clients/pangolin-client.ts` & `pangolin/apply-blueprint.sh`):**
+     - **Blueprints:** `PUT /v1/org/{orgId}/blueprint` (base64-encoded JSON). `pangolin/apply-blueprint.sh` auto-loads `.env`, auto-resolves `PANGOLIN_SITE_NICE_ID` (`macbook`) and `ADMIN_EMAIL` from live org state, expands `${VAR:-default}` placeholders, runs `preflight-blueprint.py`, and applies idempotently.
+     - **Sites & Provisioning Keys:** `GET /v1/org/{orgId}/pick-site-defaults`, `PUT /v1/org/{orgId}/site`, and `PUT /v1/org/{orgId}/site-provisioning-key` (`bun run iac:sync:sites`, `bun run iac:deploy-newt`).
+     - **OIDC IdPs (root Server Admin key):** `GET /v1/idp`, `PUT /v1/idp/oidc`, `POST /v1/idp/{idpId}/oidc`, `PUT /v1/idp/{idpId}/org/{orgId}`.
+   - **Diagnostics & Break-Glass Recovery:**
+     - `pangolin/pangolin-doctor.sh` runs a 9-point audit (online sites, reachability from `newt`, client association cache, grant resolution, blueprint drift, pinned image tags, Locket sidecars, EE license CryptoJS health, and Pocket ID OIDC integrity).
+     - `scripts/refresh-pangolin-env.sh` interactively refreshes `.env` credentials (`PANGOLIN_API_KEY`, `NEWT_BUNCHLOCH_ID/SECRET`, `POCKETID_API_KEY`) and chains OIDC wiring → Newt startup → blueprint publish → doctor verification.
+     - Break-glass admin recovery on `arm1-oci` uses Pangolin's built-in `pangctl` (`docker exec -it pangolin pangctl set-admin-credentials` / `clear-license-keys` / `rotate-server-secret`).
+
+---
+
+## 6. End-to-End Case Study: Automated Comic Stack (`Mylar3 → Codex + Komga → Pangolin → iPad`)
+
+The comic stack demonstrates the full `bonneagar/` loop — local acquisition, shared library storage, Locket secret injection, outbound WireGuard tunneling, declarative Pangolin blueprints, and zero-cable mobile consumption:
+
+1. **Acquisition & Post-Processing — Mylar3 / Issuarr (`stacks/mylar3`, `:8090`):**
+   - Runs `ghcr.io/issuarr/issuarr:latest` with `mylar3-locket`.
+   - `stacks/mylar3/configure-mylar3.py` idempotently enforces `comic_dir = /comics`, `cbz_only = True`, `enable_meta = True` (embeds `ComicInfo.xml`), and `api_enabled = True`.
+   - Writes finished `.cbz` archives into the shared host library `${STEDDING_DIR}/comics` (`/Users/cianmacandeisigh/dev/stedding/comics`).
+2. **Centralised Library Servers — Codex (`:9810`) & Komga (`:25600`):**
+   - **Codex** (`stacks/codex`, `ghcr.io/ajslater/codex:latest`) mounts the exact same `/comics` folder, watches it via `inotify`, parses `ComicInfo.xml` / `.cbl` reading orders, and serves a **Web PWA** + **OPDS v1.2 / OPDS-PSE** (`/opds/v1.2/`, `/opds/v2.0/`).
+   - **Komga** (`stacks/komga`, `gotson/komga:1.21.2` + `komga-init` permission init container) mounts the same library at `/data` and serves native **Komga REST + OPDS** for offline tablet download queues.
+3. **One-Command Local Bring-Up & Remote Publish:**
+   ```bash
+   mise run devops:comics:up        # Starts Mylar3, Codex, Komga + Locket sidecars + configure-mylar3.py
+   mise run devops:comics:publish   # Starts MacBook Newt (1.22.2) & applies all 3 Pangolin blueprints
+   bonneagar/pangolin/pangolin-doctor.sh
+   ```
+4. **Published Private HTTPS Endpoints (Zero-Cable iPad Access via Pangolin / Olm Client):**
+   | Service | Private HTTPS URL | Newt Target (Docker DNS) | Primary Use |
+   |:--|:--|:--|:--|
+   | **Codex** | `https://codex.cianfhoghlaim.ie` | `codex:9810` | Open-source Web PWA (Safari → Add to Home Screen) & OPDS-PSE streaming (`/opds/v1.2/`) |
+   | **Komga** | `https://komga.cianfhoghlaim.ie` | `komga:25600` | Automated offline downloads & read-progress sync in **Panels** / **Aidoku** / **Paperback** |
+   | **Mylar3 (Issuarr)** | `https://mylar3.cianfhoghlaim.ie` | `mylar3:8090` | Comic pull-list & automated `.cbz` acquisition UI |
+
+---
+
 ## Sub-packages & Key Directories
 
 - **[`iac/`](iac/)** — TypeScript IaC CLI (`iac/commands/`), 3 typed clients (`KomodoClient`, `PangolinClient`, `InfisicalClient`), 4 source discoverers, and Pulumi modules. See [`iac/README.md`](iac/README.md).
@@ -123,7 +199,7 @@ For full 10-phase orchestration, `mise run devops:deploy:full` runs `scripts/dep
 - **[`pangolin/`](pangolin/)** — Pangolin EE reverse-proxy & WireGuard configs (`agent-fleet.yaml`, `blueprint.yaml`, `private-resources.blueprint.yaml`).
 - **[`locket-shim/`](locket-shim/)** — Infisical v0.161+ camelCase REST shim (`ghcr.io/cianfhoghlaim/locket-shim`) for `tmpfs` secret injection.
 - **[`deploy-runbooks/`](deploy-runbooks/)** — Operator deployment runbooks (`full-local-agent-platform-stack-2026-07.md`, `local-infisical-as-permanent-dev-env.md`, `pocketid-pangolin-komodo-onboarding.md`, `repair-pangolin-private-infisical-2026-07.md`, `agent-fleet-arm1-oci-2026-08.md`, `agent-fleet-bunchloch-2026-08.md`).
-- **Root automation scripts (`../scripts/`)** — `scripts/stack-doctor.sh`, `scripts/deploy-full.ts`, `scripts/deploy-full.sh`, `scripts/preflight-arm-oci.ts`, `scripts/onboard-pocketid.sh`, `scripts/wire-pocketid-pangolin-komodo.sh`, and `scripts/wire-pocketid-resource-idp.sh`.
+- **Automation scripts (`scripts/` & `../scripts/`)** — `scripts/start-macbook-newt.sh`, `scripts/refresh-pangolin-env.sh`, `pangolin/apply-blueprint.sh`, `pangolin/pangolin-doctor.sh`, `../scripts/stack-doctor.sh`, `../scripts/deploy-full.ts`, and `iac/commands/wire-pocketid-as-oidc.ts`.
 
 ## Cross-references
 

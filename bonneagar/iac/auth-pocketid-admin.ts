@@ -305,7 +305,7 @@ export async function pocketIdListOidcClients(
   const authHeaders: Record<string, string> = apiKey
     ? { "X-API-Key": apiKey }
     : { Cookie: adminCookie };
-  const r = await fetch(`${POCKETID_ISSUER}/api/oidc/clients`, {
+  const r = await fetch(`${POCKETID_ISSUER}/api/admin/clients`, {
     headers: authHeaders,
   });
   if (!r.ok) {
@@ -331,7 +331,7 @@ export async function pocketIdGetOidcClientSecret(
   const authHeaders: Record<string, string> = apiKey
     ? { "X-API-Key": apiKey }
     : { Cookie: adminCookie };
-  const r = await fetch(`${POCKETID_ISSUER}/api/oidc/clients/${clientId}/secret`, {
+  const r = await fetch(`${POCKETID_ISSUER}/api/admin/clients/${clientId}/secret`, {
     method: "POST",
     headers: authHeaders,
   });
@@ -360,7 +360,7 @@ export async function pocketIdCreateOidcClient(
   const authHeaders: Record<string, string> = apiKey
     ? { "X-API-Key": apiKey, "Content-Type": "application/json" }
     : { Cookie: adminCookie, "Content-Type": "application/json" };
-  const r = await fetch(`${POCKETID_ISSUER}/api/oidc/clients`, {
+  const r = await fetch(`${POCKETID_ISSUER}/api/admin/clients`, {
     method: "POST",
     headers: authHeaders,
     body: JSON.stringify({
@@ -401,7 +401,7 @@ export async function pocketIdGetOidcClient(
   const authHeaders: Record<string, string> = apiKey
     ? { "X-API-Key": apiKey }
     : { Cookie: adminCookie };
-  const r = await fetch(`${POCKETID_ISSUER}/api/oidc/clients/${id}`, {
+  const r = await fetch(`${POCKETID_ISSUER}/api/admin/clients/${id}`, {
     headers: authHeaders,
   });
   if (r.status === 404) return null;
