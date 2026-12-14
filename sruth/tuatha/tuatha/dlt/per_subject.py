@@ -45,11 +45,20 @@ def _resolve_db_path() -> Path:
     find the file the fetcher just wrote.
     """
     p = (
-        Path(__file__).resolve().parent.parent
+        Path(__file__).resolve().parents[2]
         / "sources"
         / "duckdb"
         / "tuatha_official_documents.duckdb"
     )
+    if not p.exists():
+        legacy = (
+            Path(__file__).resolve().parent.parent
+            / "sources"
+            / "duckdb"
+            / "tuatha_official_documents.duckdb"
+        )
+        if legacy.exists():
+            p = legacy
     s = str(p)
     if s.startswith("/private/tmp/"):
         return Path("/tmp/" + s[len("/private/tmp/"):])

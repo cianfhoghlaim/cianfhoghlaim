@@ -48,9 +48,9 @@ def _resolve_chemistry_provenance_sha256(duckdb_path: Path = DEFAULT_DUCKDB_PATH
         try:
             row = conn.execute(
                 """
-                SELECT title, sha256
+                SELECT source_name, sha256_hash
                 FROM official_documents
-                WHERE lower(subject) LIKE '%chem%' AND length(coalesce(sha256, '')) = 64
+                WHERE lower(subject) LIKE '%chem%' AND length(coalesce(sha256_hash, '')) = 64
                 LIMIT 1
                 """
             ).fetchone()

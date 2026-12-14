@@ -56,7 +56,12 @@ from cianfhoghlaim.model_registry import (
     is_offline_mode,
 )
 
-logger = logging.getLogger(__name__)
+try:
+    import structlog
+
+    logger = structlog.get_logger(__name__)
+except ImportError:  # pragma: no cover
+    logger = logging.getLogger(__name__)
 
 PathName = Literal["baml", "unstract", "gemma4_vision", "qwen3_vl", "gemma4"]
 
@@ -539,6 +544,9 @@ class EnsembledExtractor:
                     "row_kind": "path",
                     "path": path.path,
                     "raw_response": path.raw_response,
+                    "raw_llm_response": getattr(path, "raw_llm_response", None),
+                    "usage_input_tokens": getattr(path, "usage_input_tokens", None),
+                    "usage_output_tokens": getattr(path, "usage_output_tokens", None),
                     "confidence_score": path.confidence_score,
                     "schema_valid": path.schema_valid,
                     "ragas_faithfulness": path.ragas_faithfulness,

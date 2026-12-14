@@ -25,7 +25,7 @@ services:
   dragonfly:
     image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
     ports:
-      - "6381:6379"
+      - "6382:6379"  # Remapped from :6381 to avoid lakehouse-redis (:6381) collision
     volumes:
       - dragonfly-data:/data
     ulimits:

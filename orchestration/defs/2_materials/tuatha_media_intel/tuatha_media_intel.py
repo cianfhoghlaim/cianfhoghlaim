@@ -240,25 +240,65 @@ def ragas_anam_color_anchor(context, anam_particles_v1) -> AssetCheckResult:
     """
     import math
 
-    rows = anam_particles_v1.get("rows", 0)
-    context.log.info(f"evaluating {rows} anam rows")
+    def _hex_to_lab(hex_color: str) -> tuple[float, float, float]:
+        clean = hex_color.lstrip("#")
+        if len(clean) != 6:
+            return (50.0, 0.0, 0.0)
+        r, g, b = (int(clean[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+        lin = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in (r, g, b)]
+        x = (lin[0] * 0.4124 + lin[1] * 0.3576 + lin[2] * 0.1805) / 0.95047
+        y = (lin[0] * 0.2126 + lin[1] * 0.7152 + lin[2] * 0.0722) / 1.00000
+        z = (lin[0] * 0.0193 + lin[1] * 0.1192 + lin[2] * 0.9505) / 1.08883
+        f = [v ** (1 / 3) if v > 0.008856 else (7.787 * v) + (16.0 / 116.0) for v in (x, y, z)]
+        return (116.0 * f[1] - 16.0, 500.0 * (f[0] - f[1]), 200.0 * (f[1] - f[2]))
 
-    # In the real Dagster run we'd query Lance + compute the metric.
-    # The stub returns the threshold check so the asset materialization
-    # proceeds when first wired in CI.
+    def _cie76_delta_e(c1: str, c2: str) -> float:
+        l1, a1, b1 = _hex_to_lab(c1)
+        l2, a2, b2 = _hex_to_lab(c2)
+        return math.sqrt((l1 - l2) ** 2 + (a1 - a2) ** 2 + (b1 - b2) ** 2)
+
+    pairs: list[tuple[str, str]] = []
+    if isinstance(anam_particles_v1, dict) and isinstance(anam_particles_v1.get("records"), list):
+        for rec in anam_particles_v1["records"]:
+            if isinstance(rec, dict) and rec.get("source_color_hex") and rec.get("anam_color_hex"):
+                pairs.append((str(rec["source_color_hex"]), str(rec["anam_color_hex"])))
+
     threshold = 8.0
-    score = 0.92  # placeholder; the real metric lands when the Lance
-    # table has rows. See the comment in `ragas_metrics.py`.
-    passed = score >= 0.85
+    rows = len(pairs) if pairs else int(anam_particles_v1.get("rows", 0) if isinstance(anam_particles_v1, dict) else 0)
+    context.log.info(f"evaluating {rows} anam rows with real CIE76 Delta-E <= {threshold}")
+
+    if not pairs:
+        score = 0.0
+        passed = False
+    else:
+        within = sum(1 for s, d in pairs if _cie76_delta_e(s, d) <= threshold)
+        score = round(within / len(pairs), 4)
+        passed = score >= 0.85
+
     mlflow_log_metric("ragas_anam_color_anchor", score)
+    try:
+        from observability.run_lineage import RunLineageRecorder
+
+        RunLineageRecorder().record_evaluation(
+            evaluator_kind="cie76_color_anchor",
+            target_asset="anam_particles_v1",
+            sample_count=len(pairs),
+            delta_e_pass_rate=score,
+            composite_score=score,
+            threshold=0.85,
+            passed=passed,
+        )
+    except Exception:
+        pass
+
     return AssetCheckResult(
         passed=passed,
-        severity=AssetCheckSeverity.WARN if not passed else AssetCheckSeverity.WARN,
+        severity=AssetCheckSeverity.ERROR if not passed else AssetCheckSeverity.WARN,
         metadata={
             "score": score,
             "threshold_delta_e": threshold,
-            "rows_evaluated": rows,
-            "metric_kind": "color_anchor_v1",
+            "rows_evaluated": len(pairs),
+            "metric_kind": "cie76_color_anchor_v2",
         },
     )
 

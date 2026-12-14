@@ -37,10 +37,16 @@ __all__ = [
 #: The cross-subject competencies table.
 COMPETENCIES_TABLE = "cianfhoghlaim.lc.cross_subject.competencies"
 
-#: The embedder the corpus was built with. A query vector from any
-#: other model is not comparable to these embeddings.
-CORPUS_EMBEDDER = "BAAI/bge-m3"
-CORPUS_EMBEDDING_DIM = 1024
+#: The embedder the corpus was built with. Configurable via environment so
+#: Tuatha stays aligned with root `cocoindex_flows/_shared/_lifespan.py`
+#: (`BAAI/bge-m3` 1024-d or `google/embeddinggemma-2` 768-d).
+CORPUS_EMBEDDER = os.environ.get("CIANFHOGHLAIM_EMBED_MODEL", "BAAI/bge-m3")
+CORPUS_EMBEDDING_DIM = int(
+    os.environ.get(
+        "CIANFHOGHLAIM_EMBED_DIM",
+        "768" if "embeddinggemma" in CORPUS_EMBEDDER.lower() else "1024",
+    )
+)
 
 
 class CorpusUnavailableError(RuntimeError):

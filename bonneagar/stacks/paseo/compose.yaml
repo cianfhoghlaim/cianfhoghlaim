@@ -37,7 +37,8 @@ services:
       LITELLM_API_BASE: ${LITELLM_API_BASE:-http://host.docker.internal:4000/v1}
       UNSLOTH_API_BASE: ${UNSLOTH_API_BASE:-http://host.docker.internal:8888/v1}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-paseo}
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:3000/api/public/otel}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:3001/api/public/otel}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
     volumes:
       - paseo-home:/home/paseo
       - ${PASEO_WORKSPACE_MOUNT:-paseo-workspace}:/workspace

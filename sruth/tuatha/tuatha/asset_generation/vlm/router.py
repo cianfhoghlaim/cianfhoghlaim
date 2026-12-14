@@ -98,8 +98,11 @@ class UnslothVlmBackend(VlmBackend):
         )
 
         if client is None:
+            vlm_default_url = "http://localhost:8888/v1"
             client = UnslothClient(
-                base_url=os.environ.get("UNSLOTH_BASE_URL", DEFAULT_BASE_URL),
+                base_url=os.environ.get("UNSLOTH_VLM_BASE_URL")
+                or os.environ.get("UNSLOTH_BASE_URL")
+                or vlm_default_url,
                 api_key=os.environ.get("UNSLOTH_API_KEY"),
             )
         self._client = client

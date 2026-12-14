@@ -35,7 +35,7 @@ def _lance_uri() -> str:
     ``s3://garage/lance``, so the join ignored TUATHA_LANCE_URI and
     could not run against a local namespace.
     """
-    return os.environ.get("TUATHA_LANCE_URI", "s3://garage/lance")
+    return os.environ.get("TUATHA_LANCE_URI", "s3://lance")
 
 # The 3 source tables to join from. Update on schema change.
 SOURCE_TABLES = [

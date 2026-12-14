@@ -48,7 +48,8 @@ class HadesBoonRow:
     frame_index: int
     captured_at: str
     embedding: Annotated[NDArray, EMBEDDER]
-    thumb_blob: bytes  # ≤1024px JPEG, stored in the Lance fat table
+    shippable: bool = False
+    licence: str = "CRRA-2000-SI-567-2021-TDM-description-only"
 
 
 _splitter = RecursiveSplitter()
@@ -124,7 +125,8 @@ async def process_hades_keyframe(
             frame_index=boon["frame_index"],
             captured_at=boon["captured_at"],
             embedding=vec,
-            thumb_blob=thumb,
+            shippable=False,
+            licence="CRRA-2000-SI-567-2021-TDM-description-only",
         )
     )
 

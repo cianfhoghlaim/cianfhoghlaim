@@ -210,10 +210,10 @@ class PlatformTracer:
             span.complete("completed")
         except Exception as exc:  # noqa: BLE001
             span.complete("error", error=str(exc))
-            # Never raise — the tracer must be a graceful observer.
             logger.warning(
-                "PlatformTracer.span suppressed exception: %s", exc
+                "PlatformTracer.span recorded exception and re-raising: %s", exc
             )
+            raise
         finally:
             self._flush_span(span)
 
@@ -470,39 +470,28 @@ class PlatformTracer:
                 self._statuses["logfire"].last_error = str(exc)
 
     def _flush_to_langfuse(self, span: PlatformSpan) -> None:
-        """Emit a Langfuse generation for `span`.
-
-        Uses the `@observe` decorator pattern under the hood; falls
-        back to the legacy `create_generation` helper if the
-        decorator isn't available in the env.
-        """
+        """Emit a Langfuse v4 span/generation for `span`."""
         try:
-            from cianfhoghlaim.observability.langfuse_config import (
-                create_generation,
-                create_span,
-                log_llm_call,
-            )
+            from langfuse import get_client  # type: ignore[import-not-found]
         except ImportError:
             return  # langfuse not installed; the tracer will degrade
 
-        if span.span_type == "llm":
-            log_llm_call(
-                name=span.name,
-                model=str(span.metadata.get("model", "unknown")),
-                input_data=span.metadata,
-                output_data={"duration_ms": span.duration_ms},
-                metadata=span.metadata,
-            )
-        else:
-            create_span(name=span.name, metadata=span.metadata)
+        client = get_client()
+        obs_type = "generation" if span.span_type == "llm" else "span"
+        with client.start_as_current_observation(
+            name=span.name,
+            as_type=obs_type,
+            metadata={
+                **span.metadata,
+                "duration_ms": span.duration_ms,
+                "status": span.status,
+                "error": span.error,
+            },
+        ):
+            pass
 
     def _flush_to_mlflow(self, span: PlatformSpan) -> None:
-        """Emit an MLflow metric for `span`.
-
-        Per the agent-observability spec, MLflow is the canonical
-        experiment tracker; we log the duration + status as
-        metrics.
-        """
+        """Emit an MLflow metric for `span` via mlflow_config.log_agent_metrics."""
         try:
             from cianfhoghlaim.observability.mlflow_config import (
                 log_agent_metrics,
@@ -510,14 +499,12 @@ class PlatformTracer:
 
             log_agent_metrics(
                 agent_name=span.name,
-                metrics={
-                    "duration_ms": span.duration_ms,
-                    "status_code": 0 if span.status == "completed" else 1,
-                },
-                tags={
-                    "span_type": span.span_type,
-                    "tracer": "PlatformTracer",
-                    "metadata_keys": ",".join(sorted(span.metadata.keys())),
+                query=str(span.metadata.get("query", span.span_type)),
+                response_length=int(span.metadata.get("response_length", 0)),
+                latency_ms=float(span.duration_ms),
+                tool_calls=int(span.metadata.get("tool_calls", 0)),
+                extra_metrics={
+                    "status_code": 0.0 if span.status == "completed" else 1.0,
                 },
             )
         except ImportError:

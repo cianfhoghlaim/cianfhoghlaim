@@ -167,14 +167,27 @@ def langfuse_trace(
         default_metadata.update(metadata)
 
     try:
-        trace = client.trace(
-            name=name,
-            user_id=user_id,
-            session_id=session_id,
-            metadata=default_metadata,
-            tags=default_tags,
-        )
-        yield trace
+        if hasattr(client, "start_as_current_observation"):
+            with client.start_as_current_observation(
+                name=name,
+                as_type="span",
+                metadata={
+                    **default_metadata,
+                    "user_id": user_id,
+                    "session_id": session_id,
+                    "tags": default_tags,
+                },
+            ) as obs:
+                yield obs
+        else:
+            trace = client.trace(
+                name=name,
+                user_id=user_id,
+                session_id=session_id,
+                metadata=default_metadata,
+                tags=default_tags,
+            )
+            yield trace
     except Exception as e:
         logger.error(f"Langfuse trace failed: {e}")
         yield None
@@ -287,12 +300,21 @@ def score_trace(
         return
 
     try:
-        client.score(
-            trace_id=trace.id,
-            name=name,
-            value=value,
-            comment=comment,
-        )
+        trace_id = getattr(trace, "trace_id", None) or getattr(trace, "id", None)
+        if hasattr(client, "create_score"):
+            client.create_score(
+                trace_id=trace_id,
+                name=name,
+                value=value,
+                comment=comment,
+            )
+        else:
+            client.score(
+                trace_id=trace_id,
+                name=name,
+                value=value,
+                comment=comment,
+            )
     except Exception as e:
         logger.warning(f"Failed to score trace: {e}")
 

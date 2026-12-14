@@ -43,7 +43,8 @@ class ComicParticleRow:
     frame_index: int
     captured_at: str
     embedding: Annotated[NDArray, EMBEDDER]
-    thumb_blob: bytes
+    shippable: bool = False
+    licence: str = "CRRA-2000-SI-567-2021-TDM-description-only"
 
 
 async def _downscale(raw: bytes, max_side: int = 768) -> bytes:
@@ -119,7 +120,8 @@ async def process_comic_page(
             frame_index=frame["frame_index"],
             captured_at=frame["captured_at"],
             embedding=vec,
-            thumb_blob=thumb,
+            shippable=False,
+            licence="CRRA-2000-SI-567-2021-TDM-description-only",
         )
     )
 

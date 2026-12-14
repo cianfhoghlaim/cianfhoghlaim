@@ -47,8 +47,8 @@ services:
       - "127.0.0.1:4317:4317"
       # OTLP HTTP (fallback for services that don't speak gRPC) — same restriction.
       - "127.0.0.1:4318:4318"
-      # Collector health + metrics — same restriction.
-      - "127.0.0.1:8888:8888"
+      # Collector health + metrics — remapped to :18888 to avoid Unsloth Studio :8888 collision.
+      - "127.0.0.1:18888:8888"
       # Prometheus-format metrics (no local Prometheus container; expose
       # for future scraping by an external observability stack).
       - "127.0.0.1:8889:8889"

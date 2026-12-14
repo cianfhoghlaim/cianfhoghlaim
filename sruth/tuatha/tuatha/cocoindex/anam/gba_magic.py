@@ -43,7 +43,8 @@ class GbaMagicRow:
     frame_index: int
     captured_at: str
     embedding: Annotated[NDArray, EMBEDDER]
-    thumb_blob: bytes
+    shippable: bool = False
+    licence: str = "CRRA-2000-SI-567-2021-TDM-description-only"
 
 
 async def _downscale(raw: bytes, max_side: int = 480) -> bytes:
@@ -109,7 +110,8 @@ async def process_gba_frame(
             frame_index=magic["frame_index"],
             captured_at=magic["captured_at"],
             embedding=vec,
-            thumb_blob=thumb,
+            shippable=False,
+            licence="CRRA-2000-SI-567-2021-TDM-description-only",
         )
     )
 

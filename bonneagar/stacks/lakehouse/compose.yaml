@@ -954,7 +954,7 @@ services:
     ports:
       - "127.0.0.1:4317:4317"   # OTLP gRPC
       - "127.0.0.1:4318:4318"   # OTLP HTTP
-      - "127.0.0.1:8888:8888"   # Collector health
+      - "127.0.0.1:18888:8888"  # Collector health (remapped to avoid Unsloth Studio :8888)
       - "127.0.0.1:8889:8889"   # Collector metrics
     environment:
       # CHANGED 2026-08-25 (lakehouse-observability-and-cross-stack-integration-v1):

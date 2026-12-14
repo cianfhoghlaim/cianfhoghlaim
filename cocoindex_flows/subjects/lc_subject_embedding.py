@@ -72,8 +72,16 @@ from .._shared._lifespan import (  # noqa: E402
 import yaml  # type: ignore[import-not-found]
 
 _DEFAULT_ROOT = pathlib.Path(
-    pathlib.Path(__file__).resolve().parents[2]
-    / "leaving_certificate"
+    os.getenv(
+        "TUATHA_CORPUS_ROOT",
+        str(
+            pathlib.Path(__file__).resolve().parents[2]
+            / "downloads"
+            / "british_isles"
+            / "republic_of_ireland"
+            / "leaving_certificate"
+        ),
+    )
 )
 
 _CONFIG_PATH = pathlib.Path(

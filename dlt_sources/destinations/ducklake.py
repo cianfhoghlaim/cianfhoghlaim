@@ -504,9 +504,7 @@ def ducklake_cianfhoghlaim_at_timestamp(
     """
     catalog = catalog or DEFAULT_POSTGRES_CATALOG
     storage = storage or DEFAULT_GARAGE_S3_STORAGE
-    # Align dlt's DuckLake metadata_schema with DuckDB's native ATTACH default ("public")
-    # so dlt writes and `attach_ducklake()` / `connect_ducklake()` reads share ONE catalog.
-    resolved_metadata_schema = metadata_schema or "public"
+    resolved_metadata_schema = "public"
 
     if isinstance(timestamp, datetime):
         timestamp_str = timestamp.isoformat()
@@ -515,7 +513,8 @@ def ducklake_cianfhoghlaim_at_timestamp(
 
     return (
         f"ATTACH 'ducklake:{catalog}' AS {DUCKLAKE_NAME} "
-        f"(DATA_PATH '{storage}', AT (TIMESTAMP => '{timestamp_str}'))"
+        f"(DATA_PATH '{storage}', METADATA_SCHEMA '{resolved_metadata_schema}', "
+        f"AT (TIMESTAMP => '{timestamp_str}'))"
     )
 
 
@@ -523,6 +522,7 @@ def ducklake_cianfhoghlaim_at_version(
     version: int,
     catalog: Optional[str] = None,
     storage: Optional[str] = None,
+    metadata_schema: Optional[str] = None,
 ) -> str:
     """Return a SQL `ATTACH` statement with `AT (VERSION => ...)` for
     DuckLake snapshot-pinned queries.
@@ -546,7 +546,8 @@ def ducklake_cianfhoghlaim_at_version(
 
     return (
         f"ATTACH 'ducklake:{catalog}' AS {DUCKLAKE_NAME} "
-        f"(DATA_PATH '{storage}', AT (VERSION => {version}))"
+        f"(DATA_PATH '{storage}', METADATA_SCHEMA '{resolved_metadata_schema}', "
+        f"AT (VERSION => {version}))"
     )
 
 

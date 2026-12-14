@@ -750,3 +750,5 @@ litellm_settings:
   set_verbose: false
   telemetry: false
   cache: false
+  success_callback: ["langfuse_otel"]
+  failure_callback: ["langfuse_otel"]
