@@ -18,6 +18,7 @@ dependencies = [
     "cianfhoghlaim-fleet",
     "cianfhoghlaim-model-registry",
     "cianfhoghlaim-observability",
+    "cianfhoghlaim-oss-browser",
     "cianfhoghlaim-theming",
     "cocoindex>=1.4.0,<2.0.0",
     "dagster>=1.13.32",
@@ -181,6 +182,7 @@ cianfhoghlaim-dlt-common = { workspace = true }
 cianfhoghlaim-fleet = { workspace = true }
 cianfhoghlaim-model-registry = { workspace = true }
 cianfhoghlaim-observability = { workspace = true }
+cianfhoghlaim-oss-browser = { workspace = true }
 cianfhoghlaim-theming = { workspace = true }
 
 [tool.uv.workspace]

@@ -1,0 +1,23 @@
+# Self-hosted ChangeDetection.io watch seeds (replaces commercial Firecrawl monitors).
+# Mirrors packages/codeolas/catalog/software_stack.yaml docs_site entries.
+watches:
+  - tag: upstream_packages
+    title: CocoIndex llms-full.txt
+    url: https://cocoindex.io/llms-full.txt
+    check_interval_minutes: 60
+  - tag: upstream_packages
+    title: dlt docs llms.txt
+    url: https://dlthub.com/docs/llms.txt
+    check_interval_minutes: 60
+  - tag: upstream_packages
+    title: MotherDuck release notes
+    url: https://motherduck.com/docs/about-motherduck/release-notes/
+    check_interval_minutes: 60
+  - tag: upstream_packages
+    title: Hono llms.txt
+    url: https://hono.dev/llms.txt
+    check_interval_minutes: 60
+  - tag: education_ie
+    title: University of Galway Courses
+    url: https://www.universityofgalway.ie/courses/
+    check_interval_minutes: 1440

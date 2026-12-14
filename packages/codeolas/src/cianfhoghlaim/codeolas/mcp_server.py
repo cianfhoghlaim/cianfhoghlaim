@@ -109,11 +109,43 @@ def codeolas_sync(
     }
 
 
+def leabharlann_search(
+    query: str,
+    corpus: str | None = None,
+    limit: int = 8,
+) -> list[dict[str, Any]]:
+    """Search indexed passages from the read-only `/Users/cianmacandeisigh/dev/leabharlann/` 6-corpus library."""
+    from scripts.leabharlann.context_engine import search_leabharlann
+
+    return search_leabharlann(query, corpus=corpus, limit=limit)
+
+
+def leabharlann_brief(corpus: str = "gemini_deep_research") -> str:
+    """Read the compiled sanitized Repository Context Brief for a leabharlann corpus."""
+    from .paths import repo_root
+
+    mapping = {
+        "gemini_deep_research": "gemini_deep_research_brief.md",
+        "zotero": "zotero_methods_brief.md",
+        "ollscoil_na_gaillimhe": "uog_curriculum_map_brief.md",
+        "gaeilge": "gaeilge_corpus_brief.md",
+        "aigne": "aigne_pedagogy_brief.md",
+        "mata": "mata_engineering_canon_brief.md",
+    }
+    fname = mapping.get(corpus, f"{corpus}_brief.md")
+    p = repo_root() / "docs" / "research" / "leabharlann_briefs" / fname
+    if not p.is_file():
+        return f"Brief not found for {corpus!r}; run `mise run leabharlann:briefs`."
+    return p.read_text(encoding="utf-8")
+
+
 TOOLS = (
     codeolas_search,
     codeolas_whats_new,
     codeolas_clipping_freshness,
     codeolas_sync,
+    leabharlann_search,
+    leabharlann_brief,
 )
 
 

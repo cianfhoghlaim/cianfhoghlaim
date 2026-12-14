@@ -14,6 +14,8 @@ from cianfhoghlaim.codeolas.mcp_server import (
     codeolas_search,
     codeolas_sync,
     codeolas_whats_new,
+    leabharlann_brief,
+    leabharlann_search,
 )
 
 
@@ -53,6 +55,8 @@ CODEOLAS_ADK_TOOLS = [
     get_upstream_whats_new,
     check_lineage_clippings,
     sync_codeolas_domain,
+    leabharlann_search,
+    leabharlann_brief,
 ]
 
 __all__ = [

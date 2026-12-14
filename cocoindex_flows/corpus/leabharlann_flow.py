@@ -1,309 +1,299 @@
-"""CocoIndex leabharlann v1 App — filesystem pipeline for the
-personal-archive corpus (6 subdirs × 216 docs).
+"""CocoIndex 1.4 App for the read-only `/Users/cianmacandeisigh/dev/leabharlann/` 6-corpus library.
 
-Consolidates the 3 v1 CocoIndex Apps (leabharlann_books_embedding,
-leabharlann_zotero_embedding, leabharlann_takeout_embedding) into a
-single filesystem-source flow that walks the 6 leabharlann subdirs
-and mounts a shared `leabharlann_chunks` LanceDB table.
-
-The 6 subdirs are all Plan 1 ACTIVE:
-* aigne/ (12 docs — AI / ML papers)
-* gaeilge/ (45 docs — Irish-language texts)
-* gemini_deep_research/ (11 docs — Gemini deep-research outputs)
-* mata/ (20 docs — mathematics / statistics)
-* ollscoil_na_gaillimhe/ (8 docs — University of Galway coursework)
-* zotero/ (120 docs — Zotero library)
-
-The flow:
-1. Walks each subdir for PDFs / EPUBs / Markdown
-2. Chunks via RecursiveSplitter (markdown-aware)
-3. Embeds via BGE-M3 multilingual
-4. Mounts the LanceDB target `leabharlann_chunks`
-
-Migrated from the original skeleton (which had no `coco.App(...)` at
-module scope) to the canonical v1 pattern (R1–R4 conformance contract)
-by the `2026-07-09-cocoindex-v1-remaining-apps-v1` change.
-
-- **R1** — `from .._shared._lifespan import shared_lifespan`
-- **R2** — `leabharlann_flow_app = coco.App(coco.AppConfig(name=...))`
-- **R3** — `lancedb.mount_table_target(LANCE_DB, ...)`
-- **R4** — `target_table.declare_vector_index(column="embedding")`
+R1–R4 + R6 conformant CocoIndex 1.4 flow:
+- Strictly READ-ONLY on `/Users/cianmacandeisigh/dev/leabharlann/` (resolved via
+  `cianfhoghlaim.dlt_common.leabharlann_policy.resolve_leabharlann_root()`).
+- Enforces zero-egress privacy tiering: `airgapped_vault` files
+  (`gemini_deep_research/{law,medical}` & `aigne/neurogenesis` clinical PDFs) are
+  excluded from the general `leabharlann_chunks` table.
+- Uses `live_walk` (1.4 per-file debounce), `@coco.fn(memo=True)` + `coco.mount_each`,
+  `__coco_memo_type_id__`, `coco.timeout`, `coco.stats_group`, and LanceDB vector + FTS.
 """
+
 from __future__ import annotations
 
+import asyncio
+import datetime
+import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
+import numpy as np
 import structlog
 from numpy.typing import NDArray
 
+from cianfhoghlaim.dlt_common.leabharlann_policy import (
+    classify_leabharlann_path,
+    resolve_leabharlann_root,
+)
+
+from .._shared._lifespan import (
+    COCOINDEX_AVAILABLE,
+    EMBED_DIM,
+    EMBED_MODEL,
+    EMBEDDER,
+    LANCE_DB,
+    LANCEDB_URI,
+    shared_lifespan,  # noqa: F401
+)
+from .._shared.live import COMMON_EXCLUDES, live_walk
+
 logger = structlog.get_logger(__name__)
 
-try:
+if COCOINDEX_AVAILABLE:
     import cocoindex as coco  # type: ignore[import-not-found]
     from cocoindex.connectors import lancedb  # type: ignore[import-not-found]
-    from cocoindex.connectors import localfs  # type: ignore[import-not-found]
     from cocoindex.ops.text import RecursiveSplitter  # type: ignore[import-not-found]
-    from cocoindex.resources.file import (  # type: ignore[import-not-found]
-        FileLike,
-        PatternFilePathMatcher,
-    )
-
-    COCOINDEX_AVAILABLE = True
-except ImportError as e:
-    logger.warning("cocoindex_v1_not_available: %s", e)
-    COCOINDEX_AVAILABLE = False
+    from cocoindex.resources.file import FileLike, PatternFilePathMatcher  # type: ignore[import-not-found]
+else:  # pragma: no cover
     coco = None  # type: ignore[assignment]
     lancedb = None  # type: ignore[assignment]
-    localfs = None  # type: ignore[assignment]
     RecursiveSplitter = None  # type: ignore[assignment]
     FileLike = None  # type: ignore[assignment]
     PatternFilePathMatcher = None  # type: ignore[assignment]
 
 
-# R1: shared lifespan + canonical ContextKeys.
-from .._shared._lifespan import (  # noqa: E402
-    EMBEDDER,
-    LANCE_DB,
-    shared_lifespan,
-)
-
-
-@dataclass
+@dataclass(frozen=True)
 class LeabharlannCorpus:
-    """One leabharlann subdir with metadata."""
-
-    slug: str  # matches dir name under cianfhoghlaim/leabharlann/<slug>/
-    label_ga: str  # Irish label
+    slug: str
+    label_ga: str
     label_en: str
-    expected_doc_count: int
-    primary_languages: tuple[str, ...]  # ISO 639-1 codes
-    source_format_priority: tuple[str, ...]  # which extensions to prefer
-    notes: str = ""
+    primary_languages: tuple[str, ...]
+    source_format_priority: tuple[str, ...]
+    notes: str
 
 
-# The 6 leabharlann subdirs (Plan 1 active)
 LEABHARLANN_CORPORA: tuple[LeabharlannCorpus, ...] = (
-    LeabharlannCorpus(
-        slug="aigne",
-        label_ga="Aigne",
-        label_en="AI / ML papers",
-        expected_doc_count=12,
-        primary_languages=("en",),
-        source_format_priority=("pdf", "md", "txt"),
-        notes="AI/ML research papers; English-first; arXiv-style.",
-    ),
-    LeabharlannCorpus(
-        slug="gaeilge",
-        label_ga="Gaeilge",
-        label_en="Irish-language texts",
-        expected_doc_count=45,
-        primary_languages=("ga", "en"),
-        source_format_priority=("pdf", "epub", "md"),
-        notes="Irish-language texts; primary Plan 1 corpus for OCR eval.",
-    ),
     LeabharlannCorpus(
         slug="gemini_deep_research",
         label_ga="Taighde domhain Gemini",
         label_en="Gemini deep-research outputs",
-        expected_doc_count=11,
         primary_languages=("en",),
-        source_format_priority=("md", "pdf", "txt"),
-        notes="Gemini deep-research markdown reports; long-form.",
+        source_format_priority=("pdf", "md", "docx", "txt"),
+        notes="Technology, culture/lineage, politics (law/medical air-gapped out of general table).",
     ),
     LeabharlannCorpus(
-        slug="mata",
-        label_ga="Mata",
-        label_en="Mathematics",
-        expected_doc_count=20,
-        primary_languages=("en", "ga"),
-        source_format_priority=("pdf", "md", "txt"),
-        notes="Mathematics + statistics textbooks; heavy equations.",
+        slug="zotero",
+        label_ga="Zotero",
+        label_en="Zotero academic library",
+        primary_languages=("en", "ga", "cy", "gd"),
+        source_format_priority=("pdf", "txt", "tsv"),
+        notes="168 academic papers (Irish LLMs, HTR, Deep Lake, backtranslation).",
     ),
     LeabharlannCorpus(
         slug="ollscoil_na_gaillimhe",
         label_ga="Ollscoil na Gaillimhe",
         label_en="University of Galway coursework",
-        expected_doc_count=8,
         primary_languages=("en", "ga"),
-        source_format_priority=("pdf", "docx", "md"),
-        notes="UoG MSc in AI coursework (2026-2027).",
+        source_format_priority=("pdf", "docx", "ipynb", "md", "py", "java"),
+        notes="1,911 tertiary artefacts (education, mata, software_development, irish, past).",
     ),
     LeabharlannCorpus(
-        slug="zotero",
-        label_ga="Zotero",
-        label_en="Zotero library",
-        expected_doc_count=120,
-        primary_languages=("en", "ga", "cy", "gd"),
-        source_format_priority=("pdf", "epub"),
-        notes="Largest subdir; mixed academic papers across Celtic + global.",
+        slug="gaeilge",
+        label_ga="Gaeilge",
+        label_en="Irish-language & Belfast Gaelic heritage",
+        primary_languages=("ga", "en"),
+        source_format_priority=("pdf", "md"),
+        notes="Fuaimeanna na Gaeilge, Turas East/West Belfast materials, Atlas Bunscoile.",
+    ),
+    LeabharlannCorpus(
+        slug="aigne",
+        label_ga="Aigne",
+        label_en="Pedagogy & cognitive reflection (clinical/neurogenesis air-gapped)",
+        primary_languages=("en",),
+        source_format_priority=("pdf", "md"),
+        notes="Teacher-researcher critical reflection & attention science.",
+    ),
+    LeabharlannCorpus(
+        slug="mata",
+        label_ga="Mata",
+        label_en="Mathematics & data engineering textbooks",
+        primary_languages=("en", "ga"),
+        source_format_priority=("pdf", "csv"),
+        notes="DuckDB in Action, DDIA, Fluent Python, PML, MML, ISLP, LADR, Strang.",
     ),
 )
 
+DEFAULT_LEABHARLANN_ROOT = resolve_leabharlann_root()
+LANCEDB_TABLE = "leabharlann_chunks"
 
-def discover_documents(corpus: LeabharlannCorpus,
-                       root: Path = Path("cianfhoghlaim/leabharlann")) -> list[Path]:
-    """Walk a corpus subdir and return all documents in priority order."""
-    subdir = root / corpus.slug
-    if not subdir.exists():
+
+def discover_documents(
+    corpus: LeabharlannCorpus, root: Path | None = None, *, include_airgapped: bool = False
+) -> list[Path]:
+    """Read-only walk of a single leabharlann corpus respecting the privacy policy."""
+    base = (root or DEFAULT_LEABHARLANN_ROOT).resolve()
+    subdir = base / corpus.slug
+    if not subdir.is_dir():
         return []
     docs: list[Path] = []
     for ext in corpus.source_format_priority:
-        docs.extend(sorted(subdir.rglob(f"*.{ext}")))
+        for p in sorted(subdir.rglob(f"*.{ext}")):
+            if not p.is_file():
+                continue
+            cls = classify_leabharlann_path(p, base)
+            if cls.tier == "airgapped_vault" and not include_airgapped:
+                continue
+            docs.append(p)
     return docs
 
 
-# ============================================================================
-# Row schema
-# ============================================================================
+def extract_document_text(path: Path, max_chars: int = 120_000) -> str:
+    """Fast, strictly read-only text extractor for PDF, DOCX, IPYNB, and text files."""
+    suffix = path.suffix.lower()
+    try:
+        if suffix == ".pdf":
+            import pymupdf
 
-if COCOINDEX_AVAILABLE:
+            with pymupdf.open(str(path)) as doc:
+                parts: list[str] = []
+                total = 0
+                for page in doc:
+                    txt = page.get_text("text")
+                    if txt:
+                        parts.append(txt)
+                        total += len(txt)
+                        if total >= max_chars:
+                            break
+                return "\n".join(parts)[:max_chars]
+        if suffix == ".docx":
+            import docx
 
-    @dataclass
-    class LeabharlannChunk:
-        """One chunked + embedded paragraph from a leabharlann doc."""
+            d = docx.Document(str(path))
+            return "\n".join(p.text for p in d.paragraphs if p.text.strip())[:max_chars]
+        if suffix == ".ipynb":
+            nb = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+            cells = [
+                "".join(c.get("source", []))
+                for c in nb.get("cells", [])
+                if c.get("cell_type") in ("markdown", "code")
+            ]
+            return "\n\n".join(cells)[:max_chars]
+        return path.read_text(encoding="utf-8", errors="replace")[:max_chars]
+    except Exception as exc:
+        logger.debug("leabharlann_extract_failed", path=str(path), error=str(exc))
+        return ""
 
-        chunk_id: str
-        corpus_slug: str
-        filename: str
-        chunk_index: int
-        text: str
-        embedding: Annotated[NDArray, EMBEDDER]
+
+@dataclass
+class LeabharlannChunk:
+    """One chunked + embedded passage from the read-only leabharlann library."""
+
+    __coco_memo_type_id__ = "cianfhoghlaim.leabharlann.LeabharlannChunk/v1"
+
+    chunk_id: str
+    corpus_slug: str
+    rel_path: str
+    filename: str
+    tier: str
+    target_quadrant: str
+    chunk_index: int
+    text: str
+    embedding: Annotated[NDArray[np.float32], EMBEDDER] if COCOINDEX_AVAILABLE else Any  # type: ignore[valid-type]
 
 
-# ============================================================================
-# v1 App: LeabharlannFlow (consolidated filesystem pipeline)
-# ============================================================================
+_splitter = RecursiveSplitter() if COCOINDEX_AVAILABLE else None  # type: ignore[misc]
+
 
 if COCOINDEX_AVAILABLE:
 
     @coco.fn(memo=True)
-    async def process_leabharlann_chunk(
-        chunk_text: str,
-        corpus_slug: str,
-        filename: str,
-        chunk_index: int,
-        target_table: lancedb.TableTarget[LeabharlannChunk],  # type: ignore[type-var]
-    ) -> None:
-        """Process one chunk into a LanceDB row."""
-        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
-        vec = await embedder.embed(chunk_text)  # type: ignore[attr-defined]
-        chunk_id = f"{corpus_slug}::{filename}::{chunk_index}"
-        target_table.declare_row(
-            row=LeabharlannChunk(
-                chunk_id=chunk_id,
-                corpus_slug=corpus_slug,
-                filename=filename,
-                chunk_index=chunk_index,
-                text=chunk_text,
-                embedding=vec,
-            )
+    async def process_leabharlann_file(
+        file: FileLike,  # type: ignore[valid-type]
+        table: lancedb.TableTarget,  # type: ignore[valid-type]
+        root: Path,
+    ) -> int:
+        """Read-only memoized extraction + chunking + batched embedding for one leabharlann file."""
+        file_path = file.file_path.path
+        cls = classify_leabharlann_path(file_path, root)
+        # Hard privacy gate: never index airgapped_vault into the shared table.
+        if cls.tier == "airgapped_vault":
+            return 0
+        text = await asyncio.to_thread(extract_document_text, file_path)
+        if not text.strip():
+            return 0
+        chunks = _splitter.split(  # type: ignore[union-attr]
+            text, chunk_size=1200, chunk_overlap=150, language="markdown"
         )
+        if not chunks:
+            return 0
+        embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
+        with coco.timeout(datetime.timedelta(seconds=90)):
+            embeddings = await asyncio.gather(*(embedder.embed(c.text) for c in chunks))
+        for i, (chunk, embedding) in enumerate(zip(chunks, embeddings, strict=True)):
+            cid = hashlib.sha256(f"{cls.rel_path}::{i}::{chunk.text[:80]}".encode()).hexdigest()[:24]
+            table.declare_row(
+                row=LeabharlannChunk(
+                    chunk_id=cid,
+                    corpus_slug=cls.corpus,
+                    rel_path=cls.rel_path,
+                    filename=file_path.name,
+                    tier=cls.tier,
+                    target_quadrant=cls.target_quadrant,
+                    chunk_index=i,
+                    text=chunk.text,
+                    embedding=embedding,
+                )
+            )
+        return len(chunks)
 
     @coco.fn
-    async def leabharlann_flow_app_main(corpus_root: Path) -> None:
-        """Leabharlann v1 App entry point: walks the 6 subdirs + embeds each doc."""
-        target_table = await lancedb.mount_table_target(
+    async def leabharlann_flow_app_main(root: Path) -> None:
+        if not root.is_dir():
+            logger.warning("leabharlann_root_missing", path=str(root))
+            return
+        table = await lancedb.mount_table_target(
             LANCE_DB,  # type: ignore[arg-type]
-            table_name="leabharlann_chunks",
+            table_name=LANCEDB_TABLE,
             table_schema=await lancedb.TableSchema.from_class(
                 LeabharlannChunk, primary_key=["chunk_id"]
             ),
         )
-        target_table.declare_vector_index(column="embedding")
+        table.declare_vector_index(column="embedding")
+        table.declare_fts_index(column="text")
 
         for corpus in LEABHARLANN_CORPORA:
-            corpus_dir = corpus_root / corpus.slug
-            if not corpus_dir.exists():
-                logger.warning(
-                    "leabharlann_corpus_missing",
-                    corpus=corpus.slug,
-                    path=str(corpus_dir),
-                )
+            corpus_dir = root / corpus.slug
+            if not corpus_dir.is_dir():
                 continue
-
-            files = localfs.walk_dir(  # type: ignore[union-attr]
+            files = live_walk(
                 corpus_dir,
-                recursive=True,
                 path_matcher=PatternFilePathMatcher(
-                    included_patterns=[
-                        "*.pdf", "*.md", "*.txt", "*.epub", "*.docx",
+                    included_patterns=[f"**/*.{ext}" for ext in corpus.source_format_priority],
+                    excluded_patterns=[
+                        *COMMON_EXCLUDES,
+                        "**/law/**",
+                        "**/medical/**",
+                        "**/neurogenesis/**",
                     ],
                 ),
                 live=True,
             )
-            splitter = RecursiveSplitter()  # type: ignore[call-arg]
-            async for record in files.items():
-                file_path = Path(record["path"])
-                filename = file_path.name
-                text = ""
-                try:
-                    suffix = file_path.suffix.lower()
-                    if suffix == ".pdf":
-                        import pymupdf
-
-                        doc = pymupdf.open(str(file_path))
-                        text = "\n".join(page.get_text() for page in doc)
-                        doc.close()
-                    elif suffix == ".docx":
-                        from meaisinfhoghlaim.document_factory.converters.docx_converter import (
-                            DocxConverter,
-                        )
-
-                        res = DocxConverter().extract_sync(file_path)
-                        text = res.content_text if res.success else ""
-                    else:
-                        text = file_path.read_text(encoding="utf-8", errors="replace")
-                except Exception as e:  # noqa: BLE001
-                    logger.warning(
-                        "leabharlann_file_read_failed",
-                        file=str(file_path),
-                        error=str(e),
-                    )
-                    continue
-                if not text.strip():
-                    continue
-                chunks = splitter.split(  # type: ignore[union-attr]
-                    text,
-                    chunk_size=1000,
-                    chunk_overlap=200,
-                    language="markdown",
-                )
-                for i, chunk in enumerate(chunks):
-                    chunk_text = chunk.text if hasattr(chunk, "text") else str(chunk)
-                    await process_leabharlann_chunk(
-                        chunk_text,
-                        corpus.slug,
-                        filename,
-                        i,
-                        target_table,
-                    )
+            with coco.stats_group(f"leabharlann:{corpus.slug}"):
+                await coco.mount_each(process_leabharlann_file, files.items(), table, root)
 
     leabharlann_flow_app = coco.App(
         coco.AppConfig(name="LeabharlannFlow"),
         leabharlann_flow_app_main,
-        corpus_root=Path("cianfhoghlaim/leabharlann"),
+        root=DEFAULT_LEABHARLANN_ROOT,
     )
+else:  # pragma: no cover
+    leabharlann_flow_app = None  # type: ignore[assignment]
 
 
-def expected_total_documents() -> int:
-    """Return the expected total document count (216 docs across 6 subdirs)."""
-    return sum(c.expected_doc_count for c in LEABHARLANN_CORPORA)
-
-
-if __name__ == "__main__":
-    import sys
-
-    discovered = sum(len(discover_documents(c)) for c in LEABHARLANN_CORPORA)
-    expected = expected_total_documents()
-    print(
-        f"leabharlann: discovered {discovered} docs across "
-        f"{len(LEABHARLANN_CORPORA)} subdirs (expected {expected})"
-    )
-    if discovered != expected:
-        print(
-            f"WARNING: discovered {discovered} != expected {expected}",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+__all__ = [
+    "COCOINDEX_AVAILABLE",
+    "DEFAULT_LEABHARLANN_ROOT",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
+    "LEABHARLANN_CORPORA",
+    "LeabharlannChunk",
+    "LeabharlannCorpus",
+    "discover_documents",
+    "extract_document_text",
+    "leabharlann_flow_app",
+]

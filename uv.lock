@@ -67,6 +67,7 @@ members = [
     "cianfhoghlaim-fleet",
     "cianfhoghlaim-model-registry",
     "cianfhoghlaim-observability",
+    "cianfhoghlaim-oss-browser",
     "cianfhoghlaim-theming",
     "gemini-hackathon",
     "tuatha",
@@ -711,8 +712,8 @@ name = "beautifulsoup4"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "soupsieve", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "typing-extensions", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
+    { name = "soupsieve" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/43/65/318323f98dbee45d42dff61d8f047181bc6f2268a9068cfad035a46be5af/beautifulsoup4-4.15.0.tar.gz", hash = "sha256:288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7", size = 632571, upload-time = "2026-06-07T16:44:20.453Z" }
 wheels = [
@@ -1244,6 +1245,7 @@ dependencies = [
     { name = "cianfhoghlaim-fleet", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-model-registry", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-observability", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
+    { name = "cianfhoghlaim-oss-browser", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-theming", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cocoindex", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "dagster", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
@@ -1337,6 +1339,7 @@ requires-dist = [
     { name = "cianfhoghlaim-fleet", editable = "packages/fleet" },
     { name = "cianfhoghlaim-model-registry", editable = "packages/model-registry" },
     { name = "cianfhoghlaim-observability", editable = "packages/observability" },
+    { name = "cianfhoghlaim-oss-browser", editable = "packages/oss-browser" },
     { name = "cianfhoghlaim-theming", editable = "packages/theming" },
     { name = "cocoindex", specifier = ">=1.4.0,<2.0.0" },
     { name = "dagster", specifier = ">=1.13.32" },
@@ -1479,6 +1482,25 @@ source = { editable = "packages/model-registry" }
 name = "cianfhoghlaim-observability"
 version = "0.4.0"
 source = { editable = "packages/observability" }
+
+[[package]]
+name = "cianfhoghlaim-oss-browser"
+version = "0.4.0"
+source = { editable = "packages/oss-browser" }
+dependencies = [
+    { name = "beautifulsoup4" },
+    { name = "cianfhoghlaim-dlt-common" },
+    { name = "httpx" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "beautifulsoup4", specifier = ">=4.12" },
+    { name = "cianfhoghlaim-dlt-common", editable = "packages/dlt-common" },
+    { name = "httpx", specifier = ">=0.27,<1.0" },
+    { name = "pydantic", specifier = ">=2.10.0" },
+]
 
 [[package]]
 name = "cianfhoghlaim-theming"

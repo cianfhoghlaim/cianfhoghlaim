@@ -80,6 +80,10 @@
         "mcp"
       ]
     },
+    "crawl4ai-mcp": {
+      "url": "http://127.0.0.1:11235/mcp/sse",
+      "description": "Self-hosted Crawl4AI v0.9.x native MCP server ($0 OSS browser stack, replaces commercial Firecrawl)"
+    },
     "cognee": {
       "command": "uvx",
       "args": [

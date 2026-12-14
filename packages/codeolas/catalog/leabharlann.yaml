@@ -1,0 +1,85 @@
+# Códeolas catalog — Read-only `/Users/cianmacandeisigh/dev/leabharlann/` 6-corpus inventory.
+#
+# ALL entries are `private: true` (local manifest tracking only; copyrighted books,
+# academic papers, personal coursework, and air-gapped law/medical research NEVER
+# leave the machine and `/Users/cianmacandeisigh/dev/leabharlann/` is NEVER mutated).
+
+- id: local.leabharlann.deep-research.technology
+  kind: local_path
+  domain: deep_research
+  title: Leabharlann — Gemini Deep Research (Technology)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/gemini_deep_research/technology
+  private: true
+  tags: [leabharlann, deep-research, technology, architecture]
+
+- id: local.leabharlann.deep-research.culture
+  kind: local_path
+  domain: deep_research
+  title: Leabharlann — Gemini Deep Research (Culture & Lineage)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/gemini_deep_research/culture
+  private: true
+  tags: [leabharlann, deep-research, culture, lineage, tuatha]
+
+- id: local.leabharlann.deep-research.politics
+  kind: local_path
+  domain: deep_research
+  title: Leabharlann — Gemini Deep Research (Politics / OSINT)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/gemini_deep_research/politics
+  private: true
+  tags: [leabharlann, deep-research, politics, cianchosaint]
+
+- id: local.leabharlann.deep-research.law
+  kind: local_path
+  domain: deep_research
+  title: Leabharlann — Gemini Deep Research (Law — Air-Gapped Vault)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/gemini_deep_research/law
+  private: true
+  tags: [leabharlann, deep-research, law, airgapped-vault, ciandlithe]
+
+- id: local.leabharlann.deep-research.medical
+  kind: local_path
+  domain: deep_research
+  title: Leabharlann — Gemini Deep Research (Medical — Air-Gapped Vault)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/gemini_deep_research/medical
+  private: true
+  tags: [leabharlann, deep-research, medical, airgapped-vault, ciandlithe]
+
+- id: local.leabharlann.zotero
+  kind: local_path
+  domain: education
+  title: Leabharlann — Zotero Academic Library (168 files)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/zotero
+  private: true
+  tags: [leabharlann, zotero, academic, htr, irish-llm, lakehouse]
+
+- id: local.leabharlann.ollscoil-na-gaillimhe
+  kind: local_path
+  domain: education
+  title: Leabharlann — Ollscoil na Gaillimhe Coursework (1,911 files)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/ollscoil_na_gaillimhe
+  private: true
+  tags: [leabharlann, uog, tertiary, mata, software-dev, irish, education]
+
+- id: local.leabharlann.gaeilge
+  kind: local_path
+  domain: education
+  title: Leabharlann — Gaeilge & Belfast Gaelic Heritage (78 files)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/gaeilge
+  private: true
+  tags: [leabharlann, gaeilge, ciancheiltis, turas, phonology]
+
+- id: local.leabharlann.aigne
+  kind: local_path
+  domain: education
+  title: Leabharlann — Aigne (Teacher-Researcher & Cognitive/Air-Gapped)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/aigne
+  private: true
+  tags: [leabharlann, aigne, pedagogy, cognitive]
+
+- id: local.leabharlann.mata
+  kind: local_path
+  domain: education
+  title: Leabharlann — Mata & Data Engineering Textbooks (17 files)
+  locator: /Users/cianmacandeisigh/dev/leabharlann/mata
+  private: true
+  tags: [leabharlann, mata, duckdb, ddia, linear-algebra, ml]
