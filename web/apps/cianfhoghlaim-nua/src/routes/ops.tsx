@@ -166,7 +166,7 @@ export function PlatformOpsPage(): React.ReactElement {
                 dryRun: true,
               })
             }
-            className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+            className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
           >
             Preview Lakehouse Up
           </button>

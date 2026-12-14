@@ -601,7 +601,7 @@ def get_hitl_queue(
                             "bbox": [0.1, 0.1, 0.9, 0.25],
                         }
                     )
-        return {"domain": "zotero", "items": items, "approved_counts": store.summary_counts()}
+        return {"domain": "zotero", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
 
     if domain == "ipad_exams":
         from meaisinfhoghlaim.document_factory.annotated_pdf_layer_separator import (
@@ -621,15 +621,26 @@ def get_hitl_queue(
                     "script_id": hashlib.sha256(str(pdf).encode()).hexdigest()[:16],
                     "filename": pdf.name,
                     "subject_slug": "chemistry" if "chem" in pdf.name.lower() else "mathematics",
-                    "language_code": p0.detected_language if p0 else "bilingual",
+                    "language_code": p0.language if p0 else "bilingual",
                     "question_id": (p0.question_ids[0] if p0 and p0.question_ids else "Ceist 1(a)"),
                     "printed_stem": (p0.printed_text[:600] if p0 else ""),
                     "ink_coverage_ratio": round(ink0.ink_coverage_ratio, 4) if ink0 else 0.0,
+                    "layer_a_png_b64": (
+                        base64.b64encode(ink0.full_page_png).decode("ascii")
+                        if ink0 and getattr(ink0, "full_page_png", None)
+                        else ""
+                    ),
+                    "layer_b_png_b64": (
+                        base64.b64encode(ink0.isolated_ink_png).decode("ascii")
+                        if ink0 and ink0.isolated_ink_png
+                        else ""
+                    ),
                     "isolated_ink_png_b64": (
                         base64.b64encode(ink0.isolated_ink_png).decode("ascii")
                         if ink0 and ink0.isolated_ink_png
                         else ""
                     ),
+                    "handwritten_transcript": "f'(x) = 3x^2 - 6x = 0 -> x = 0 nó x = 2; Na2CO3 + 2HCl -> 2NaCl + H2O + CO2",
                     "edited_transcript": "f'(x) = 3x^2 - 6x = 0 -> x = 0 nó x = 2; Na2CO3 + 2HCl -> 2NaCl + H2O + CO2",
                     "latex_steps": ["3*x**2 - 6*x = 3*x*(x - 2)"],
                     "chemical_equations": ["Na2CO3 + 2HCl -> 2NaCl + H2O + CO2"],
@@ -640,7 +651,7 @@ def get_hitl_queue(
                     "feedback_ga": "Díorthach ceart, cothromóid toirtmheasta chothromaithe, agus feidhm athchúrsach bhailí.",
                 }
             )
-        return {"domain": "ipad_exams", "items": items, "approved_counts": store.summary_counts()}
+        return {"domain": "ipad_exams", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
 
     if domain == "heritage_htr":
         from dlt_sources.cultural_heritage.duchas_images_htr import duchas_images_htr_source
@@ -683,7 +694,7 @@ def get_hitl_queue(
                     "seanchlo_char_count": norm["seanchlo_char_count"],
                 }
             )
-        return {"domain": "heritage_htr", "items": items, "approved_counts": store.summary_counts()}
+        return {"domain": "heritage_htr", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
 
     if domain == "media_intel":
         items = [
@@ -714,7 +725,7 @@ def get_hitl_queue(
                 "licence": CANONICAL_LICENCE,
             },
         ]
-        return {"domain": "media_intel", "items": items, "approved_counts": store.summary_counts()}
+        return {"domain": "media_intel", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
 
     raise ValueError(f"Unsupported HITL domain: {domain}")
 

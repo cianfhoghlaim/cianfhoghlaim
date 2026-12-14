@@ -185,7 +185,7 @@ export function CianfhoghlaimOS({
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <ol className="flex flex-wrap items-center gap-1.5">
-            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-600 uppercase">
               Platform
             </li>
             {platformTabs.map((tab) => {
@@ -215,7 +215,7 @@ export function CianfhoghlaimOS({
           </ol>
 
           <ol className="flex flex-wrap items-center gap-1.5">
-            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-600 uppercase">
               Education
             </li>
             {educationTabs.map((tab) => {
