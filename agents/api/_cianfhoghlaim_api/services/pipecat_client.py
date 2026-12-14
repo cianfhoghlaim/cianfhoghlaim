@@ -1,4 +1,4 @@
-"""agents.api._oideachais_api.services.pipecat_client — the Pipecat HTTP bridge.
+"""agents.api._cianfhoghlaim_api.services.pipecat_client — the Pipecat HTTP bridge.
 
 Per the 2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1 change
 (Phase 1 §2.4 + Phase 6 wiring). Provides a typed HTTP client for

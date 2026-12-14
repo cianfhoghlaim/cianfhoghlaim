@@ -89,9 +89,12 @@ jersey_jurisdiction_pipeline = JerseyJurisdictionPipeline("jersey")
 
 __all__ = [
     "JerseyJurisdictionPipeline",
+    "je_education_pipeline",
     "jersey_jurisdiction_pipeline",
     "JERSEY_CACHE_ROOT",
     "JERSEY_LEVELS",
     "JERSEY_BOARD",
     "JERSEY_LANGUAGE",
 ]
+
+je_education_pipeline = jersey_jurisdiction_pipeline

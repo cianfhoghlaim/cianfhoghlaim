@@ -1,4 +1,4 @@
-"""agents.api._oideachais_api.services.tts_router — dialect-aware Celtic TTS dispatch.
+"""agents.api._cianfhoghlaim_api.services.tts_router — dialect-aware Celtic TTS dispatch.
 
 Per the 2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1 change (Phase 6 oral
 study plans) and `epic-09`. Routes TTS requests to the canonical provider per
@@ -103,7 +103,7 @@ def _waveform_to_wav_bytes(samples: Any, sample_rate: int = 16_000) -> bytes:
 async def _fallback_mock_audio(request: TTSRequest) -> bytes:
     """Generate mock audio bytes when heavy ML deps are absent."""
     try:
-        from agents.api._oideachais_api.services.chatterbox import MockTTSService
+        from agents.api._cianfhoghlaim_api.services.chatterbox import MockTTSService
 
         mock = MockTTSService()
         return await mock.synthesize(text=f"[{request.dialect}] {request.text}")
@@ -120,7 +120,7 @@ async def _fallback_mock_audio(request: TTSRequest) -> bytes:
 async def _synthesize_with_chatterbox(request: TTSRequest) -> TTSResponse:
     """Use the canonical ChatterboxTTSService (English + Irish standard)."""
     try:
-        from agents.api._oideachais_api.services.chatterbox import (
+        from agents.api._cianfhoghlaim_api.services.chatterbox import (
             ChatterboxTTSService,
         )
     except ImportError as e:

@@ -32,13 +32,13 @@ from pydantic import BaseModel
 
 # Initialize observability BEFORE any other imports that might use tracing
 from cianfhoghlaim.observability import (
+    configure_logging as setup_logging,
     init_langfuse,
     init_mlflow,
     init_observability,
     langfuse_flush,
     langfuse_shutdown,
     setup_datadog_apm,
-    setup_logging,
 )
 
 logger = logging.getLogger(__name__)
@@ -65,7 +65,7 @@ async def lifespan(app: FastAPI):
         logger.warning("Datadog disabled (DD_API_KEY not set)")
 
     # 3. Initialize MLflow for experiment tracking
-    init_mlflow(experiment_name="oideachais-celtic-education")
+    init_mlflow(experiment_name="cianfhoghlaim-celtic-education")
     logger.info("MLflow initialized")
 
     # 4. Initialize Langfuse for LLM tracing
@@ -145,6 +145,7 @@ app.add_middleware(AuthMiddleware)
 
 from .routes import (
     agent,
+    agui_registry,
     cross_archive_graph,
     curriculum,
     geospatial,
@@ -156,6 +157,7 @@ app.include_router(search.router)
 app.include_router(geospatial.router)
 app.include_router(curriculum.router)
 app.include_router(agent.router)
+app.include_router(agui_registry.router)
 app.include_router(cross_archive_graph.router)
 # Official-media pipeline (Phase 6 of the official-media-pipeline change)
 app.include_router(official_media.router)
@@ -196,20 +198,21 @@ async def health_check() -> HealthResponse:
         "langfuse": "unknown",
     }
 
-    # Check DuckDB
+    # Check DuckLake (canonical Domain 1-2 lakehouse_connection)
     try:
-        import duckdb
-        conn = duckdb.connect("./storage/data/celtic_education.duckdb", read_only=True)
-        conn.execute("SELECT 1").fetchone()
-        conn.close()
+        from cianfhoghlaim.dlt_common import lakehouse_connection
+
+        with lakehouse_connection(attach_lance=False, attach_lake=True, read_only=True) as conn:
+            conn.execute("SELECT 1").fetchone()
         services["duckdb"] = "healthy"
     except Exception:
         services["duckdb"] = "unavailable"
 
-    # Check LanceDB
+    # Check LanceDB (canonical Domain 1-4 open_lance_store)
     try:
-        import lancedb
-        lancedb.connect("./storage/data/lancedb")
+        from cianfhoghlaim.dlt_common import open_lance_store
+
+        open_lance_store()
         services["lancedb"] = "healthy"
     except Exception:
         services["lancedb"] = "unavailable"

@@ -124,7 +124,7 @@ class BIEPOCREnsembleComponent(Component, Resolvable):
                         "biep_ensemble_no_input_documents: no PDFs resolved "
                         f"from {len(workflows)} workflow scopes. Populate the "
                         "ingest queue (STEDDING_INGEST_QUEUE) or the Garage "
-                        "`oideachais` bucket first."
+                        "`cianfhoghlaim` bucket first."
                     )
                 )
 

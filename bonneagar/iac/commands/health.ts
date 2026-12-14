@@ -17,7 +17,7 @@
 //   10. docling-serve    (port 5001) — doctags
 //   11. mlx-omni         (port 10240) — MLX OpenAI-compatible gateway
 //   12. llama-swap       (port 8080) — GGUF model swapper
-//   13. ocr-router       (port 8090) — OCR capability router
+//   13. ocr-router       (port 8091) — OCR capability router (8090 reserved for mylar3)
 //
 // Exits 0 only if all 14 are healthy.
 
@@ -46,7 +46,7 @@ const WORKLOAD_PROBES: Array<[string, number, string]> = [
   ["docling-serve", 5001, "/health"],
   ["mlx-omni", 10240, "/v1/models"],
   ["llama-swap", 8080, "/health"],
-  ["ocr-router", 8090, "/health"],
+  ["ocr-router", 8091, "/health"],
 ];
 
 export async function health() {

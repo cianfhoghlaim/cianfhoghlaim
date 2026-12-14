@@ -29,8 +29,11 @@ import { EventEncoder } from "@ag-ui/encoder";
 import { Hono } from "hono";
 
 const CONVEX_URL: string =
-  (typeof process !== "undefined" && process.env?.CONVEX_URL) ||
-  "http://localhost:8000";
+  (typeof process !== "undefined" && process.env?.CONVEX_URL) || "";
+
+const PYTHON_AGENTS_API_URL: string =
+  (typeof process !== "undefined" && process.env?.PYTHON_AGENTS_API_URL) ||
+  "http://localhost:8010";
 
 export interface AguiStoredMessage {
   id: string;
@@ -151,6 +154,48 @@ async function generateModelResponse(
     process.env.NODE_ENV === "test" || process.env.BUN_ENV === "test";
 
   if (!isTestEnv) {
+    // Primary: bridge to Domain 6 Python FastAPI AG-UI (`AGENT_REGISTRY` + LanceDB/DuckLake)
+    try {
+      const pyRes = await fetch(
+        `${PYTHON_AGENTS_API_URL.replace(/\/$/, "")}/api/agui/run`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            agentId,
+            messages: [{ role: "user", content: prompt }],
+          }),
+          signal: AbortSignal.timeout(4000),
+        },
+      );
+      if (pyRes.ok) {
+        const sseText = await pyRes.text();
+        const deltas: string[] = [];
+        for (const line of sseText.split("\n")) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const evt = JSON.parse(line.slice(6)) as {
+              type?: string;
+              delta?: string;
+            };
+            if (evt.type === "TEXT_MESSAGE_CONTENT" && evt.delta) {
+              deltas.push(evt.delta);
+            }
+          } catch {
+            // Ignore malformed SSE lines
+          }
+        }
+        if (deltas.length > 0) {
+          return {
+            text: deltas.join(""),
+            provider: `python-agui:${agentId}`,
+          };
+        }
+      }
+    } catch {
+      // Fall through to LiteLLM / Gemini / Gemma 4 fallback
+    }
+
     const litellmBase =
       process.env.LITELLM_BASE_URL ?? process.env.LITELLM_URL;
     if (litellmBase) {

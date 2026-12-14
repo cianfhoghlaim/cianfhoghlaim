@@ -82,8 +82,10 @@ england_jurisdiction_pipeline = EnglandJurisdictionPipeline("england")
 
 __all__ = [
     "EnglandJurisdictionPipeline",
+    "eng_education_pipeline",
     "england_jurisdiction_pipeline",
     "ENGLAND_CACHE_ROOT",
     "ENGLAND_BOARDS",
     "ENGLAND_LEVELS",
 ]
+eng_education_pipeline = england_jurisdiction_pipeline

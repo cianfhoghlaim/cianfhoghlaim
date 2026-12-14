@@ -15,8 +15,8 @@ CREATE DIVE jc_curriculum_dive AS
 SELECT
     subject,
     -- "year_1" / "year_2" / "year_3" extracted from the table name
-    REGEXP_EXTRACT(table_name, r'oideachais\.jc\.([^.]+)\.year_(\d)_(en|ga)', 2) AS year,
-    REGEXP_EXTRACT(table_name, r'oideachais\.jc\.([^.]+)\.year_(\d)_(en|ga)', 3) AS language,
+    REGEXP_EXTRACT(table_name, r'(?:cianfhoghlaim|oideachais)\.jc\.([^.]+)\.year_(\d)_(en|ga)', 2) AS year,
+    REGEXP_EXTRACT(table_name, r'(?:cianfhoghlaim|oideachais)\.jc\.([^.]+)\.year_(\d)_(en|ga)', 3) AS language,
     COUNT(*) AS chunk_count,
     COUNT(DISTINCT strand) AS strand_count,
     COUNT(DISTINCT topic) AS topic_count,

@@ -19,9 +19,29 @@ try:
 except ImportError:
     ToolContext = Any  # Type stub for non-ADK usage
 
-# Storage paths (fallback)
-DATA_DIR = Path(__file__).parent.parent.parent / "storage" / "data"
-LANCEDB_URI = str(DATA_DIR / "lance" / "curriculum")
+# Storage paths (canonical Domain 1-4 LanceDB store)
+DATA_DIR = Path(__file__).parent.parent.parent / "data"
+LANCEDB_URI = str(DATA_DIR / "lancedb")
+
+_NATION_TO_ISO: dict[str, str] = {
+    "ireland": "ie",
+    "republic_of_ireland": "ie",
+    "ie": "ie",
+    "northern_ireland": "ni",
+    "ni": "ni",
+    "england": "eng",
+    "eng": "eng",
+    "scotland": "sct",
+    "sct": "sct",
+    "wales": "wls",
+    "wls": "wls",
+    "isle_of_man": "im",
+    "im": "im",
+    "jersey": "je",
+    "je": "je",
+    "guernsey": "gg",
+    "gg": "gg",
+}
 
 
 class CurriculumSearchResult(BaseModel):
@@ -45,11 +65,11 @@ class CurriculumComparison(BaseModel):
 
 
 async def search_curriculum(
-    query: str = Field(description="Search query (multilingual supported)"),
-    nation: str | None = Field(default=None, description="Filter by nation"),
-    subject: str | None = Field(default=None, description="Filter by subject"),
-    language: str | None = Field(default=None, description="Filter by language code (en, cy, ga, gd)"),
-    limit: int = Field(default=10, description="Maximum results"),
+    query: str,
+    nation: str | None = None,
+    subject: str | None = None,
+    language: str | None = None,
+    limit: int = 10,
     tool_context: ToolContext = None,
 ) -> list[CurriculumSearchResult]:
     """
@@ -63,47 +83,77 @@ async def search_curriculum(
     - search_curriculum("cothromóid chearnach", language="ga")  # Irish
     - search_curriculum("climate change", nation="scotland", subject="science")
     """
-    try:
-        # Use shared vector search module
-        from storage.curriculum_vectors import get_curriculum_search
+    iso_slug = _NATION_TO_ISO.get(nation.strip().lower()) if nation else None
+    output: list[CurriculumSearchResult] = []
 
-        search = get_curriculum_search()
-        results = await search.search(
-            query=query,
-            nation=nation,
-            subject=subject,
-            level=None,  # Language filtering not directly supported, filter post-search
-            limit=limit * 2 if language else limit,  # Get more results if filtering
+    # Primary: live Domain 4 LanceDB extracted curriculum chunks (BM25 + vector)
+    try:
+        from cocoindex_flows.corpus.ducklake_extracted_indexer import (
+            search_extracted_chunks,
         )
 
-        # Convert to CurriculumSearchResult and filter by language if needed
-        output = []
-        for r in results:
-            if language and r.get("language", "en") != language:
+        hits = search_extracted_chunks(
+            query,
+            lance_table="cianfhoghlaim_extracted_chunks",
+            limit=limit,
+            iso_slug=iso_slug,
+        )
+        for h in hits:
+            text = h.get("text", "")
+            has_fada = any(ch in text for ch in "áéíóúÁÉÍÓÚ")
+            detected_lang = "ga" if has_fada else "en"
+            if language and detected_lang != language:
                 continue
-
+            dist = float(h.get("distance", 0.0))
+            score = round(1.0 / (1.0 + max(dist, 0.0)), 4)
             output.append(
                 CurriculumSearchResult(
-                    text=r.get("text", r.get("title", "")),
-                    nation=r.get("nation", "unknown"),
-                    subject=r.get("subject", "unknown"),
-                    language=r.get("language", "en"),
-                    score=r.get("similarity_score", 0.0),
-                    learning_outcome_code=r.get("outcome_id"),
+                    text=text,
+                    nation=h.get("jurisdiction") or h.get("iso_slug") or "unknown",
+                    subject=subject or h.get("filename") or "curriculum",
+                    language=detected_lang,
+                    score=score,
+                    learning_outcome_code=h.get("chunk_id"),
                 )
             )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Primary LanceDB extracted chunk search failed: %s", exc)
 
-            if len(output) >= limit:
-                break
+    # Secondary: live DuckLake subject catalog (`lake.education.subjects`)
+    if len(output) < limit:
+        try:
+            from cianfhoghlaim.dlt_common import lakehouse_connection
 
-        return output
+            remaining = limit - len(output)
+            with lakehouse_connection(
+                attach_lance=False, attach_lake=True, read_only=True
+            ) as con:
+                q_like = f"%{query.strip()}%"
+                rows = con.execute(
+                    """
+                    SELECT jurisdiction, subject_name, qualification_level, exam_board
+                    FROM lake.education.subjects
+                    WHERE LOWER(subject_name) LIKE LOWER(?)
+                       OR LOWER(jurisdiction) LIKE LOWER(?)
+                    LIMIT ?
+                    """,
+                    [q_like, q_like, remaining],
+                ).fetchall()
+                for jur, subj_name, qual_level, board in rows:
+                    output.append(
+                        CurriculumSearchResult(
+                            text=f"{subj_name} ({qual_level}, {board})",
+                            nation=str(jur or "unknown"),
+                            subject=str(subj_name or "unknown"),
+                            language=language or "en",
+                            score=0.5,
+                            learning_outcome_code=None,
+                        )
+                    )
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("DuckLake subject fallback unavailable: %s", exc)
 
-    except ImportError:
-        logger.warning("storage.curriculum_vectors not available, using fallback")
-        return await _search_curriculum_fallback(query, nation, subject, language, limit)
-    except Exception as e:
-        logger.error(f"Search error: {e}")
-        return []
+    return output[:limit]
 
 
 async def _search_curriculum_fallback(

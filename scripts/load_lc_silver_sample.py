@@ -19,7 +19,7 @@ of time/cost re-running it for every subject in one session.
 Reuses:
 - dlt_sources.british_isles.republic_of_ireland.education._pdf_text.extract_pdf_text
   (pymupdf-based, already used elsewhere in this repo)
-- dlt_sources.filesystem.lc6_cross_check._load_baml (already handles the
+- dlt_sources.raw_files.lc6_cross_check._load_baml (already handles the
   known baml_client/baml_client packaging bug via a fallback import)
 - the same ExtractQwenCrossCheck baml_options={"client": ...} pattern the
   chemistry pilot proved
@@ -38,7 +38,7 @@ import structlog
 
 from dlt_sources.british_isles.republic_of_ireland.education._pdf_text import extract_pdf_text
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
-from dlt_sources.filesystem.lc6_cross_check import SECONDARY_CLIENT, _load_baml
+from dlt_sources.raw_files.lc6_cross_check import SECONDARY_CLIENT, _load_baml
 
 logger = structlog.get_logger(__name__)
 

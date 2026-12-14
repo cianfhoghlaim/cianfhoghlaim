@@ -13,7 +13,7 @@ CocoIndex apps, Dagster assets, DLT sources).
 Lifecycle:
   - The 4 BIEP v1 Dives are imported here as a registry tuple
     (`BIEP_DIVES`) for the MotherDuck `save_dive` MCP tool to push to
-    the oideachais workspace.
+    the cianfhoghlaim workspace.
   - The daily `lc_pdf_sync_flight` runs `cocoindex update lc_subjects`
     (the 6 LC subject CocoIndex v1 Apps) + `dagster asset materialize
     --select '*lc*'` (the 42 lc5/lc6 Dagster assets) + writes a status

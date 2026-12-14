@@ -318,6 +318,12 @@ class CelticModelLifecycleComponent(Component, Resolvable):
                 )
             return app
 
+        upstream_deps = (
+            [dg.AssetDep(dg.AssetKey(self.source_asset.split("/")))]
+            if self.source_asset
+            else []
+        )
+
         @dg.asset(
             name=asset_name,
             group_name=group_name,
@@ -328,6 +334,7 @@ class CelticModelLifecycleComponent(Component, Resolvable):
             ),
             automation_condition=automation_condition,
             is_virtual=True,
+            deps=upstream_deps,
             tags={t: "" for t in self.tags},
         )
         def _cocoindex_app_asset(
@@ -354,12 +361,9 @@ class CelticModelLifecycleComponent(Component, Resolvable):
                 else:
                     update()
             except Exception as exc:  # pragma: no cover
-                context.log.warning(
-                    f"cocoindex_update_failed name={app_name} err={exc}"
-                )
-                return dg.MaterializeResult(
-                    metadata={"skipped": True, "reason": str(exc)}
-                )
+                raise dg.Failure(
+                    description=f"cocoindex_update_failed name={app_name} err={exc}"
+                ) from exc
             result_metadata: dict[str, Any] = {
                 "app_name": app_name,
                 "module": module_path,

@@ -1,3 +1,22 @@
+enum CyberChefRecipeInputFormat {
+  RawText
+  Base64String
+  HexString
+  UrlEncodedString
+  PemBlob
+  JsonString
+  CsvBlob
+  XmlString
+}
+
+enum CyberChefRecipeOutputFormat {
+  RawText
+  StructuredJson
+  JsonTree
+  PrettyPrint
+  HexDump
+}
+
 // CIANCHOSAINT new-build: BAML extraction schema for the CyberChef
 // recipe generator (per the openspec/changes/cianchosaint-hmgcc-
 // gchq-tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md,
@@ -32,8 +51,8 @@
 class CyberChefRecipe {
   recipe_name string
   operations string[]
-  input_format "RawText" | "Base64String" | "HexString" | "UrlEncodedString" | "PemBlob" | "JsonString" | "CsvBlob" | "XmlString"
-  output_format "RawText" | "StructuredJson" | "JsonTree" | "PrettyPrint" | "HexDump"
+  input_format CyberChefRecipeInputFormat
+  output_format CyberChefRecipeOutputFormat
   description string?
   available_operations string[]
   osint_ceiling_enforced bool

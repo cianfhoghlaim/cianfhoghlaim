@@ -1,4 +1,4 @@
-"""ciancheiltis.dlt_sources.language._helpers — shared utilities for teanga DLT sources.
+"""ciancheiltis.dlt_sources.lexicographic._helpers — shared utilities for teanga DLT sources.
 
 Per the 2026-XX-XX-ciancheiltis-enrichment plan. Provides:
 - IIIF download helpers (duchas.ie manuscript images)

@@ -1,3 +1,8 @@
+enum WelshLondonPoliticalAccountabilityDossierJurisdiction {
+  WALESSENEDD @alias("WALES_SENEDD")
+  LONDONASSEMBLY @alias("LONDON_ASSEMBLY")
+}
+
 // =============================================================================
 // BAML context: extract_welsh_london_dossier.baml
 //
@@ -11,7 +16,7 @@
 
 class WelshLondonPoliticalAccountabilityDossier {
   dossier_id                    string
-  jurisdiction                  "WALES_SENEDD" | "LONDON_ASSEMBLY"
+  jurisdiction WelshLondonPoliticalAccountabilityDossierJurisdiction
   target_entity                 string
   focus                         string
   mentions_parties string[] @description("Plaid Cymru / Welsh Labour / Welsh Conservatives / Welsh Liberal Democrats / SNP (London campaigns)")

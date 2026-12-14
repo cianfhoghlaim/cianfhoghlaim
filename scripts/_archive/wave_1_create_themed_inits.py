@@ -52,7 +52,7 @@ def create_init(pkg_dir: Path, dry_run: bool = False) -> bool:
 Per the **2026-08-24-wave-1-dlt-sources-domain-restructure-v1** openspec
 change. The legacy `dlt_sources.language/`, `dlt_sources.media/`,
 `dlt_sources.api_sources/`, `dlt_sources.crypteolas/`,
-`dlt_sources.apple_photos/`, `dlt_sources.filesystem/`, and
+`dlt_sources.media_personal/`, `dlt_sources.raw_files/`, and
 `dlt_sources.portfolio/` packages have been split into these themed
 sub-packages.
 

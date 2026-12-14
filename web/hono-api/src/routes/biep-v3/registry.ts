@@ -8,14 +8,23 @@
  * Rate-limited to 60 req/min/IP (per the 2026-08-03 change).
  */
 import { Hono } from "hono";
+import { queryBiepRegistryRows } from "./_query";
 
 const app = new Hono();
 
 app.get("/api/v1/biep-v3/registry", async (c) => {
+  const page = parseInt(c.req.query("page") ?? "1", 10);
+  const perPage = Math.min(parseInt(c.req.query("per_page") ?? "100", 10), 100);
+  const result = await queryBiepRegistryRows(null, page, perPage);
+
   c.header("Cache-Control", "private, max-age=60, stale-while-revalidate=300");
 
   return c.json({
-    subjects: [],
+    subjects: result.rows,
+    total: result.total,
+    page: result.page,
+    per_page: result.per_page,
+    has_more: result.has_more,
     bridges: [
       { concept: "MATHEMATICS",     jurisdiction_slug_map: { ireland: "mathematics",     england: "mathematics",     scotland: "mathematics",     wales: "mathematics",     northern_ireland: "mathematics"     }},
       { concept: "ENGLISH",         jurisdiction_slug_map: { ireland: "english",         england: "english_language", scotland: "english",         wales: "english",         northern_ireland: "english"         }},

@@ -88,9 +88,12 @@ guernsey_jurisdiction_pipeline = GuernseyJurisdictionPipeline("guernsey")
 
 __all__ = [
     "GuernseyJurisdictionPipeline",
+    "gg_education_pipeline",
     "guernsey_jurisdiction_pipeline",
     "GUERNSEY_CACHE_ROOT",
     "GUERNSEY_LEVELS",
     "GUERNSEY_BOARD",
     "GUERNSEY_LANGUAGE",
 ]
+
+gg_education_pipeline = guernsey_jurisdiction_pipeline

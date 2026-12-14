@@ -1,3 +1,37 @@
+enum AnimationPowerEventScaleTier {
+  Personal @alias("personal")
+  Local @alias("local")
+  Regional @alias("regional")
+  Continental @alias("continental")
+  Planetary @alias("planetary")
+  Cosmic @alias("cosmic")
+}
+
+enum AnimationVfxVocabularyParticleClass {
+  Dust @alias("dust")
+  Ember @alias("ember")
+  Mist @alias("mist")
+  Spark @alias("spark")
+  Lattice @alias("lattice")
+  Ash @alias("ash")
+  Ink @alias("ink")
+  Glyph @alias("glyph")
+  ValNone @alias("none")
+}
+
+enum AnimationVfxVocabularyDensity {
+  Sparse @alias("sparse")
+  Moderate @alias("moderate")
+  Dense @alias("dense")
+  Overwhelming @alias("overwhelming")
+}
+
+enum AnimationProvenanceDerivationClass {
+  DescriptionOnly @alias("description_only")
+  StatutoryTdmFacts @alias("statutory_tdm_facts")
+  CrraS51ShortCitation @alias("crra_s51_short_citation")
+}
+
 // animation_descriptor.baml
 // Class C (Avatar: The Last Airbender + The Legend of Korra
 // + the Aang-film continuity) extractor function.
@@ -40,7 +74,7 @@ class AnimationPowerEvent {
   subdiscipline BendingSubdiscipline
   power_source string?      // e.g. "Avatar State", "Lion Turtle", "comet-boosted firebending"
   trigger string?           // e.g. "stance → gesture → effect chain"
-  scale_tier "personal" | "local" | "regional" | "continental" | "planetary" | "cosmic"
+  scale_tier AnimationPowerEventScaleTier
   cost string?              // e.g. "exhaustion", "spiritual burnout", "chi-blocking"
   consequence string?
   counter string?           // e.g. "chi-blocking", "metal-cuffs", "spirit vines"
@@ -64,8 +98,8 @@ class AnimationPalette {
 }
 
 class AnimationVfxVocabulary {
-  particle_class "dust" | "ember" | "mist" | "spark" | "lattice" | "ash" | "ink" | "glyph" | "none"
-  density "sparse" | "moderate" | "dense" | "overwhelming"
+  particle_class AnimationVfxVocabularyParticleClass
+  density AnimationVfxVocabularyDensity
   trail_behavior string?    // e.g. "ember trail", "water ripple", "earth shard", "air streak"
   dissipation string?
   light_interaction string?  // e.g. "luminance shift on firebending", "glow on Avatar State"
@@ -87,7 +121,7 @@ class AnimationProvenance {
   rights_holder string       // e.g. "Nickelodeon Animation Studios" (ATLA) or "ViacomCBS" (Korra) or "Paramount Pictures" + "Nickelodeon" (Aang film)
   licence string
   irish_copyright_basis IrishCopyrightBasis?
-  derivation_class "description_only" | "statutory_tdm_facts" | "crra_s51_short_citation"
+  derivation_class AnimationProvenanceDerivationClass
   shippable false
   shippable_art_path string?
 }

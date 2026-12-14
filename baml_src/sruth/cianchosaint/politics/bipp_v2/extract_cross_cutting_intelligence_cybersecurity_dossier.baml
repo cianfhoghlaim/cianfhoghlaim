@@ -1,3 +1,17 @@
+enum IntelligenceCybersecurityDossierJurisdiction {
+  UK
+  ROI
+  NI
+}
+
+enum IntelligenceCybersecurityDossierFocusTopic {
+  JOBCYCLES @alias("JOB_CYCLES")
+  PROPAGANDA
+  CYBERINFLUENCE @alias("CYBER_INFLUENCE")
+  RADICALIZATION
+  CYBERDEFENCE @alias("CYBER_DEFENCE")
+}
+
 // =============================================================================
 // BAML context: extract_cross_cutting_intelligence_cybersecurity_dossier.baml
 //
@@ -11,8 +25,8 @@
 
 class IntelligenceCybersecurityDossier {
   dossier_id                    string
-  jurisdiction                  "UK" | "ROI" | "NI"
-  focus_topic                    "JOB_CYCLES" | "PROPAGANDA" | "CYBER_INFLUENCE" | "RADICALIZATION" | "CYBER_DEFENCE"
+  jurisdiction IntelligenceCybersecurityDossierJurisdiction
+  focus_topic IntelligenceCybersecurityDossierFocusTopic
   mentions_intelligence_agencies string[] @description("MI5 / MI6 / GCHQ / DI / HMGCC / NCA")
   mentions_intelligence_jobs string[] @description("Per the intelligence agency software job cycles research")
   mentions_propaganda_patterns string[] @description("Per the propaganda language and intelligence agencies research")

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Lint DLT source layout rules (Wave 1 master plan §1.10).
+"""Lint DLT source layout rules (Wave 2 canonical domain structure).
 
 Enforces:
-1. Deprecated `dlt_sources/language/` grab-bag contains only `__init__.py`
-   (no stray `.py` source modules).
-2. Canonical `dlt_sources/destinations/` package and themed media sub-trees
-   (`media_comics`, `media_games`, `media_text`) are present.
+1. All 5 retired legacy shim directories (`filesystem`, `language`, `media`,
+   `apple_photos`, `crypteolas`) have been removed from `dlt_sources/`.
+2. Canonical `dlt_sources/destinations/`, `raw_files/`, `lexicographic/`,
+   `cultural_heritage/`, `language_models/`, `media_personal/`, and themed
+   media/crypteolas sub-trees are present.
 """
 
 from __future__ import annotations
@@ -16,8 +17,21 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DLT_ROOT = REPO_ROOT / "dlt_sources"
 
+RETIRED_SHIM_DIRS = (
+    "filesystem",
+    "language",
+    "media",
+    "apple_photos",
+    "crypteolas",
+)
+
 REQUIRED_DIRS = (
     "destinations",
+    "raw_files",
+    "lexicographic",
+    "cultural_heritage",
+    "language_models",
+    "media_personal",
     "media_comics",
     "media_games",
     "media_text",
@@ -27,18 +41,11 @@ REQUIRED_DIRS = (
 def main() -> int:
     errors: list[str] = []
 
-    language_dir = DLT_ROOT / "language"
-    if language_dir.exists():
-        stray_files = sorted(
-            p.relative_to(REPO_ROOT)
-            for p in language_dir.rglob("*.py")
-            if p.name != "__init__.py" and "__pycache__" not in p.parts
-        )
-        if stray_files:
+    for shim in RETIRED_SHIM_DIRS:
+        shim_dir = DLT_ROOT / shim
+        if shim_dir.exists():
             errors.append(
-                "Deprecated dlt_sources/language/ contains source modules "
-                "(only __init__.py is allowed):\n  - "
-                + "\n  - ".join(str(p) for p in stray_files)
+                f"Retired shim directory must not exist: dlt_sources/{shim}/"
             )
 
     for subdir in REQUIRED_DIRS:
@@ -53,8 +60,8 @@ def main() -> int:
         return 1
 
     print(
-        "OK: dlt_sources/language/ contains only __init__.py and canonical "
-        f"sub-trees ({', '.join(REQUIRED_DIRS)}) are present."
+        f"OK: all {len(RETIRED_SHIM_DIRS)} legacy shims retired and all "
+        f"{len(REQUIRED_DIRS)} canonical DLT sub-trees present."
     )
     return 0
 

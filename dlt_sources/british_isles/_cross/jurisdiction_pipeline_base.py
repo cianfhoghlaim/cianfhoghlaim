@@ -91,7 +91,46 @@ import dlt_sources
 # re-attempt the pipeline.run(...) call.
 from dlt.pipeline.helpers import retry_schema_update as _dlt_retry_schema_update
 
+from cianfhoghlaim.dlt_common import STANDARD_BI_SCHEMA_CONTRACT
 from dlt_sources.common.destinations_cianfhoghlaim import get_ducklake_destination
+
+REPO_ROOT: Path = Path(__file__).resolve().parents[3]
+DOWNLOADS_BI_ROOT: Path = REPO_ROOT / "downloads" / "british_isles"
+
+JURISDICTION_TO_SLUG: dict[str, str] = {
+    "republic_of_ireland": "ie",
+    "ireland": "ie",
+    "england": "eng",
+    "northern_ireland": "ni",
+    "scotland": "sct",
+    "wales": "wls",
+    "isle_of_man": "im",
+    "jersey": "je",
+    "guernsey": "gg",
+}
+
+JURISDICTION_TO_DIR: dict[str, str] = {
+    "republic_of_ireland": "republic_of_ireland",
+    "ireland": "republic_of_ireland",
+    "england": "england",
+    "northern_ireland": "northern_ireland",
+    "scotland": "scotland",
+    "wales": "wales",
+    "isle_of_man": "isle_of_man",
+    "jersey": "jersey",
+    "guernsey": "guernsey",
+}
+
+DOMAIN_TO_SCHEMA: dict[str, str] = {
+    "": "cianfhoghlaim",
+    "education": "cianfhoghlaim",
+    "curriculum": "cianfhoghlaim",
+    "law": "ciandlithe",
+    "courts": "ciandlithe",
+    "defence": "cianchosaint",
+    "policing": "cianchosaint",
+    "osint": "cianchosaint",
+}
 
 # §11: module-level helpers merged in from the legacy
 # ``dlt_sources.european_nations._shared.nation_source`` module so the
@@ -398,11 +437,43 @@ class JurisdictionPipelineBase:
         # home for the Ireland + England + Scotland + Wales + NI + JC
         # + A-Level + GCSE + LC jurisdictional pipelines is the
         # "cianfhoghlaim" Postgres metadata schema).
-        self.quadrant = quadrant or "cianfhoghlaim"
+        self.quadrant = quadrant or DOMAIN_TO_SCHEMA.get(self.domain, "cianfhoghlaim")
+        # Use the single unified DuckLake catalog (`metadata_schema=None` -> `public` in
+        # `ducklake_cianfhoghlaim`) and isolate domains by DuckLake SQL schema (`dataset_name`
+        # = `cianfhoghlaim` / `ciandlithe` / `cianchosaint`) so all readers (`attach_ducklake`)
+        # see and join across all tables in one catalog.
         self.destination = get_ducklake_destination(
-            metadata_schema=self.quadrant,
+            metadata_schema=quadrant,
             multischema=self.multischema,
         )
+
+    @property
+    def iso_slug(self) -> str:
+        """Canonical short subnation slug (`ie`, `eng`, `ni`, `sct`, `wls`, `im`, `je`, `gg`)."""
+        return JURISDICTION_TO_SLUG.get(self.jurisdiction, self.jurisdiction)
+
+    @property
+    def domain_schema(self) -> str:
+        """Canonical 2-part DuckLake domain schema (`cianfhoghlaim`, `ciandlithe`, `cianchosaint`)."""
+        return DOMAIN_TO_SCHEMA.get(self.domain, self.quadrant or "cianfhoghlaim")
+
+    @property
+    def pipeline_slug(self) -> str:
+        """Canonical pipeline identifier (`<iso_slug>_<domain>_pipeline`, e.g. `ie_education_pipeline`)."""
+        dom = self.domain or "education"
+        return f"{self.iso_slug}_{dom}_pipeline"
+
+    @property
+    def cohorts_table_name(self) -> str:
+        """Flat DuckLake table name for subject cohorts (`<iso_slug>_curriculum_cohorts`)."""
+        dom = self.domain or "curriculum"
+        suffix = "cohorts" if dom in ("education", "curriculum") else f"{dom}_records"
+        return f"{self.iso_slug}_{'curriculum' if dom == 'education' else dom}_{suffix}"
+
+    @property
+    def documents_table_name(self) -> str:
+        """Flat DuckLake table name for local/downloaded PDF & scrape files (`<iso_slug>_documents`)."""
+        return f"{self.iso_slug}_documents"
 
     @property
     def STAGE(self) -> str:
@@ -456,26 +527,19 @@ class JurisdictionPipelineBase:
 
     @property
     def ducklake_table(self) -> str:
-        """Canonical DuckLake namespace for the source.
-
-        In NationSource mode returns the legacy
-        ``cianfhoghlaim.<domain>.european_nations.<country_code>`` form.
-        In BIEP v3 mode returns the per-jurisdiction
-        ``cianfhoghlaim.education.<jurisdiction>`` form.
-        """
+        """Canonical flat 2-part DuckLake `<domain_schema>.<table>` target."""
         if self._is_nation_source_mode:
-            return (
-                f"cianfhoghlaim.{self.domain}.european_nations"
-                f".{self.country_code}"
-            )
-        return f"cianfhoghlaim.education.{self.jurisdiction}"
+            return f"{self.domain_schema}.{self.country_code}_{self.domain}_records"
+        return f"{self.domain_schema}.{self.cohorts_table_name}"
 
     def cache_path(self, language: str | None = None) -> Path:
-        """Return the canonical EU-nations-style cache directory.
-
-        Mirrors the legacy ``NationSource.cache_path()`` method.
-        Unchanged behaviour: language defaults to ``self.default_language``.
-        """
+        """Return the local cache directory (`downloads/british_isles/<subnation>` in BIEP v3 mode)."""
+        if not self._is_nation_source_mode:
+            sub_dir = JURISDICTION_TO_DIR.get(self.jurisdiction, self.jurisdiction)
+            dl_dir = DOWNLOADS_BI_ROOT / sub_dir
+            if dl_dir.exists():
+                return dl_dir
+            return REPO_ROOT / "stedding" / "ingest_queue" / sub_dir
         lang = language or self.default_language or "en"
         return (
             EU_NATIONS_CACHE_ROOT
@@ -488,11 +552,16 @@ class JurisdictionPipelineBase:
         self,
         language: str | None = None,
     ) -> Iterator[Path]:
-        """Yield every cached JSON snapshot under the canonical cache.
-
-        Mirrors the legacy ``NationSource.iter_local_cache()`` method.
-        Skips silently when the directory does not exist.
-        """
+        """Yield cached local documents (`.pdf`, `.md`, `.json`) under `cache_path`."""
+        if not self._is_nation_source_mode:
+            base_dir = self.cache_path(language)
+            if not base_dir.exists():
+                return
+            for ext in ("*.pdf", "*.md", "*.json"):
+                for file_path in sorted(base_dir.rglob(ext)):
+                    if not file_path.name.startswith("."):
+                        yield file_path
+            return
         lang = language or self.default_language or "en"
         lang_dir = self.cache_path(lang)
         if not lang_dir.exists():
@@ -585,13 +654,95 @@ class JurisdictionPipelineBase:
         injection — schemas must be attached via the per-resource
         decorator, NOT via ``dlt.pipeline(schema=...)``).
         """
-        dataset = dataset_name or f"{self.jurisdiction}_education"
+        dataset = dataset_name or self.domain_schema
         _ = schemas  # see docstring above for the multischema semantics
         return dlt.pipeline(
-            pipeline_name=f"{self.jurisdiction}_jurisdiction_pipeline",
+            pipeline_name=self.pipeline_slug,
             dataset_name=dataset,
             destination=self.destination,
         )
+
+    def build_cohorts_resource(self):
+        """Wrap `build_pipeline_resource()` in an idiomatic dlt 1.33+ `@dlt.resource`."""
+
+        @dlt.resource(
+            name=self.cohorts_table_name,
+            write_disposition=self.WRITE_DISPOSITION,
+            primary_key=self.PRIMARY_KEY,
+            schema_contract=STANDARD_BI_SCHEMA_CONTRACT,
+            columns={"display_name_local": {"data_type": "text", "nullable": True}},
+        )
+        def _cohorts():
+            yield from self.build_pipeline_resource()
+
+        return _cohorts()
+
+    def build_local_documents_resource(self, limit: int | None = None):
+        """Emit a typed `@dlt.resource` indexing local cached PDFs/scrapes for this jurisdiction."""
+
+        @dlt.resource(
+            name=self.documents_table_name,
+            write_disposition="merge",
+            primary_key="document_id",
+            schema_contract=STANDARD_BI_SCHEMA_CONTRACT,
+        )
+        def _local_docs():
+            count = 0
+            for path in self.iter_local_cache():
+                if limit is not None and count >= limit:
+                    break
+                try:
+                    stat = path.stat()
+                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                except OSError:
+                    continue
+                rel = (
+                    str(path.relative_to(REPO_ROOT))
+                    if path.is_relative_to(REPO_ROOT)
+                    else str(path)
+                )
+                doc_id = f"{self.iso_slug}_{digest[:20]}"
+                yield {
+                    "document_id": doc_id,
+                    "jurisdiction": self.jurisdiction,
+                    "iso_slug": self.iso_slug,
+                    "filename": path.name,
+                    "file_ext": path.suffix.lower().lstrip("."),
+                    "file_size": stat.st_size,
+                    "sha256": digest,
+                    "local_path": str(path),
+                    "relative_path": rel,
+                    "s3_uri": f"s3://{self.domain_schema}/{self.iso_slug}/{path.name}",
+                    "ingested_at": datetime.now(UTC).isoformat(),
+                }
+                count += 1
+
+        return _local_docs()
+
+    def build_source(
+        self,
+        *,
+        include_local_documents: bool | None = None,
+        doc_limit: int | None = None,
+    ):
+        """Build an idiomatic dlt 1.33+ `@dlt.source` combining cohorts and local PDF documents."""
+        include_docs = (
+            use_local_scrapes()
+            if include_local_documents is None
+            else include_local_documents
+        )
+
+        @dlt.source(
+            name=self.pipeline_slug,
+            schema_contract=STANDARD_BI_SCHEMA_CONTRACT,
+        )
+        def _jurisdiction_source():
+            resources = [self.build_cohorts_resource()]
+            if include_docs:
+                resources.append(self.build_local_documents_resource(limit=doc_limit))
+            return resources
+
+        return _jurisdiction_source()
 
     def build_pipeline_resource(self):
         """Override this to yield the per-jurisdiction cohorts.
@@ -620,19 +771,12 @@ class JurisdictionPipelineBase:
         exponential-backoff + jitter instead of failing the load.
         """
         pipeline = self.build_pipeline(dataset_name=dataset_name)
+        source = self.build_source()
         if tenacity_retry:
             with self._tenacity_retry_context():
-                load_info = pipeline.run(
-                    self.build_pipeline_resource(),
-                    write_disposition=self.WRITE_DISPOSITION,
-                    primary_key=self.PRIMARY_KEY,
-                )
+                load_info = pipeline.run(source)
         else:
-            load_info = pipeline.run(
-                self.build_pipeline_resource(),
-                write_disposition=self.WRITE_DISPOSITION,
-                primary_key=self.PRIMARY_KEY,
-            )
+            load_info = pipeline.run(source)
         return load_info
 
     # ─── §6.4 — ``retry_schema_update`` helper ────────────────────────────
@@ -688,24 +832,14 @@ class JurisdictionPipelineBase:
 
     # ─── §6.5 — ``abort_packages`` / ``fail_pending_job`` / ``retry_failed_job`` ──
 
-    def abort_failed_load_packages(self, pipeline: Any) -> int:
-        """Record what happened for the failed load packages on this
-        pipeline using the dlt 1.30 ``abort_packages`` API.
-
-        Replaces the deprecated ``Pipeline.drop_pending_packages(...)``
-        call (no live BIEP v3 call sites today, but the canonical
-        pattern is wired so any future abort goes through the new API).
-
-        Returns:
-            Number of load packages aborted.
-        """
-        pending = pipeline.list_pending_retry_jobs_in_package()
-        if not pending:
+    def abort_failed_load_packages(self, pipeline: Any = None) -> int:
+        """Abort pending/failed load packages using the dlt 1.33+ `pipeline.abort_packages()` API."""
+        target_pipeline = pipeline if pipeline is not None else self.build_pipeline()
+        plan = target_pipeline.abort_packages()
+        if not plan:
             return 0
-        # dlt 1.30: abort_packages records what happened; callers may
-        # also call retry_failed_job(...) for individual jobs.
-        pipeline.abort_packages(*pending)
-        return len(pending)
+        aborted = getattr(plan, "aborted_packages", None)
+        return len(aborted) if aborted is not None else 1
 
     def fail_pending_job_and_retry(self, pipeline: Any, load_id: str, job_id: str) -> bool:
         """Fail one pending job and retry it via the dlt 1.30
@@ -743,32 +877,18 @@ class JurisdictionPipelineBase:
         from dlt.extract.source import DltSource  # noqa: PLC0415
 
         limit = limit if limit is not None else self.DEFAULT_SMOKE_LIMIT
-        # Build a one-off pipeline so the smoke run uses a sandboxed
-        # dataset and the production pipeline is untouched.
-        smoke_dataset = dataset_name or f"{self.jurisdiction}_smoke"
+        smoke_dataset = dataset_name or self.domain_schema
         pipeline = self.build_pipeline(dataset_name=smoke_dataset)
 
-        # The pipeline.run(...) accepts a `DltSource` directly via the
-        # data argument; we pass a `DltSource.add_limit(limit)` chain
-        # only when the concrete resource supports it (transformers
-        # cannot be limited — DltSource.add_limit skips them
-        # automatically per dlt 1.30 docs).
-        resource = self.build_pipeline_resource()
-        # We intentionally allow `add_limit` to skip transformers (the
-        # dlt 1.30 documented behaviour). The smoke run is meant to be
-        # cheap; correctness comes from `write_disposition=replace`.
+        source = self.build_source(doc_limit=limit)
         try:
-            limited: DltSource | Any = resource
+            limited: DltSource | Any = source
             add_limit_fn = getattr(limited, "add_limit", None)
             if callable(add_limit_fn):
                 limited = add_limit_fn(limit)
         except Exception:  # pragma: no cover - defensive (transformer-like)
-            limited = resource
-        return pipeline.run(
-            limited,
-            write_disposition="merge",
-            primary_key=self.PRIMARY_KEY,
-        )
+            limited = source
+        return pipeline.run(limited)
 
 
 __all__ = [

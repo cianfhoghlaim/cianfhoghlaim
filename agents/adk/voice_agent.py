@@ -12,9 +12,9 @@ change (Phase 6 oral study plans):
 
 - Phase 1 ships a wired Pipecat client stub that logs the round-trip.
 - Phase 6 wires the real Pipecat HTTP client
-  (agents.api._oideachais_api.services.pipecat_client.call_pipecat_roundtrip)
+  (agents.api._cianfhoghlaim_api.services.pipecat_client.call_pipecat_roundtrip)
   + the dialect-aware TTS router
-  (agents.api._oideachais_api.services.tts_router).
+  (agents.api._cianfhoghlaim_api.services.tts_router).
 
 Requires: bonneagar/stacks/pipecat/ (port 8765)
 Reference: docs/meaisínfhoghlaim/README.md (audio model table)
@@ -56,7 +56,7 @@ class VoiceAgent:
     """High-level wrapper that abstracts the Pipecat real-time transport.
 
     Phase 6 (oral study plans) replaces the Phase 1 stub body with
-    a real Pipecat HTTP round-trip (agents.api._oideachais_api.services.
+    a real Pipecat HTTP round-trip (agents.api._cianfhoghlaim_api.services.
     pipecat_client.call_pipecat_roundtrip). Falls back to the Phase 1
     silent-WAV stub when the Pipecat service is unreachable (the
     canonical lightweight-container behaviour).
@@ -76,7 +76,7 @@ class VoiceAgent:
         """
         import base64
 
-        from agents.api._oideachais_api.services.pipecat_client import (
+        from agents.api._cianfhoghlaim_api.services.pipecat_client import (
             PipecatAudioRequest,
             PipecatUnreachable,
             b64_audio_from_bytes,

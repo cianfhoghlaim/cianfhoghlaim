@@ -1,3 +1,11 @@
+enum MediaPowerProvenanceDerivationClass {
+  DescriptionOnly @alias("description_only")
+  Derivative @alias("derivative")
+  FairUseQuote @alias("fair_use_quote")
+  StatutoryTdmFacts @alias("statutory_tdm_facts")
+  CrraS51ShortCitation @alias("crra_s51_short_citation")
+}
+
 // media_power_system.baml
 // The cross-media power/magic-system descriptor — the canonical BAML
 // contract for the media-intel expansion beyond retro games.
@@ -153,7 +161,7 @@ class MediaPowerProvenance {
   rights_holder string @description("The original publisher, e.g. 'Supergiant Games', 'Nickelodeon / Paramount', 'Marvel Comics', 'DC Comics', 'Tor Books'")
   licence string @description("Statutory Irish/EU posture, e.g. 'CRRA-2000-SI-567-2021-TDM-description-only'")
   irish_copyright_basis IrishCopyrightBasis? @description("Applicable CRRA 2000 / S.I. No. 567/2021 statutory exception")
-  derivation_class "description_only" | "derivative" | "fair_use_quote" | "statutory_tdm_facts" | "crra_s51_short_citation"
+  derivation_class MediaPowerProvenanceDerivationClass
   shippable false @description("ALWAYS false — description-only, never a source pixel/panel/frame")
   shippable_art_path string? @description("ALWAYS null — zero copyrighted pixels stored or shipped")
 }

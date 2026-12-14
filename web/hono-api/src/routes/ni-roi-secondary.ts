@@ -47,7 +47,7 @@ niRoiSecondaryRouter.get("/summary", async (c) => {
 
     return c.json({
       status: "ok",
-      lakehouse: "ducklake_cianfhoghlaim.oideachais",
+      lakehouse: "ducklake_cianfhoghlaim.cianfhoghlaim",
       cohortsByJurStage,
       niDocumentBreakdown: niDocStats,
       englishDeepDiveBreakdown: deepStats,

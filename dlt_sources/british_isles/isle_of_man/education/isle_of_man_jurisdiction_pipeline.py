@@ -87,9 +87,12 @@ isle_of_man_jurisdiction_pipeline = IsleOfManJurisdictionPipeline("isle_of_man")
 
 __all__ = [
     "IsleOfManJurisdictionPipeline",
+    "im_education_pipeline",
     "isle_of_man_jurisdiction_pipeline",
     "ISLE_OF_MAN_CACHE_ROOT",
     "ISLE_OF_MAN_LEVELS",
     "ISLE_OF_MAN_BOARD",
     "ISLE_OF_MAN_LANGUAGE",
 ]
+
+im_education_pipeline = isle_of_man_jurisdiction_pipeline

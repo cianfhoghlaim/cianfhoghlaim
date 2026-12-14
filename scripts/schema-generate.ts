@@ -300,7 +300,15 @@ async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const args = parseArgs(argv);
   const repoRoot = args.repoRoot || findRepoRoot(process.cwd());
-  const leavingCertDir = args.root || path.join(repoRoot, "leaving_certificate");
+  const downloadsLcDir = path.join(
+    repoRoot,
+    "downloads/british_isles/republic_of_ireland/leaving_certificate",
+  );
+  const leavingCertDir =
+    args.root ||
+    ((await fileExists(downloadsLcDir))
+      ? downloadsLcDir
+      : path.join(repoRoot, "leaving_certificate"));
   const registryOutPath = path.join(
     repoRoot,
     "web/apps/cianfhoghlaim-nua/src/lib/lineage-registry.ts",
@@ -391,8 +399,8 @@ async function main(): Promise<void> {
         console.log(`[bi-ep.gen] introspecting local DuckDB file: ${localDbCandidate}`);
         tables = await introspectDuckLake(repoRoot, { localDb: localDbCandidate });
       } else if (process.env.MOTHERDUCK_TOKEN) {
-        console.log("[bi-ep.gen] introspecting MotherDuck: md:oideachais");
-        tables = await introspectDuckLake(repoRoot, { motherduckUri: "md:oideachais" });
+        console.log("[bi-ep.gen] introspecting MotherDuck: md:cianfhoghlaim");
+        tables = await introspectDuckLake(repoRoot, { motherduckUri: "md:cianfhoghlaim" });
       } else {
         throw new Error(
           "no local DB found and MOTHERDUCK_TOKEN not set — use --offline or --local-db",
@@ -480,7 +488,7 @@ export async function introspectDuckLake(
 }
 
 /** Default local DuckDB file to try when no --local-db / --offline flag is given. */
-export const DEFAULT_LOCAL_DB = "data/oideachais.duckdb";
+export const DEFAULT_LOCAL_DB = "data/ni_roi_secondary_lakehouse.duckdb";
 
 export async function fileExists(p: string): Promise<boolean> {
   try {

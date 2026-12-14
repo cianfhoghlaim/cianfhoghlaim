@@ -15,7 +15,7 @@ Uses HttpClientFactory for resilient HTTP client with:
 - Automatic retries
 
 Usage:
-    from dlt_sources.language.duchas import duchas_source
+    from dlt_sources.lexicographic.duchas import duchas_source
 
     pipeline = dlt.pipeline(
         pipeline_name="duchas",

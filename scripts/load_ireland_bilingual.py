@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import dlt
 
-from dlt_sources.language.tearma import tearma_source
+from dlt_sources.lexicographic.tearma import tearma_source
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
 
 # gaois_combined_source() has a real dlt resource-reuse bug beyond what was

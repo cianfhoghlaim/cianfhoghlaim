@@ -1,3 +1,8 @@
+enum ReformUkDevolvedDossierJurisdiction {
+  NIASSEMBLY @alias("NI_ASSEMBLY")
+  HOLYROOD
+}
+
 // =============================================================================
 // BAML context: extract_reform_uk_devolved_dossier.baml
 //
@@ -10,7 +15,7 @@
 
 class ReformUkDevolvedDossier {
   dossier_id                    string
-  jurisdiction                  "NI_ASSEMBLY" | "HOLYROOD"
+  jurisdiction ReformUkDevolvedDossierJurisdiction
   target_entity                 string
   focus                         string
   mentions_reform_uk_branches string[] @description("Reform UK NI branch + Reform UK Scotland branch")

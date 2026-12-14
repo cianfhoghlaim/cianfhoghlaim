@@ -122,7 +122,7 @@ def _build_app_main(jurisdiction: BIJurisdictionConfig, ChunkClass, process_fn):
     """Build the per-jurisdiction app_main entry."""
     table_name = f"cianfhoghlaim.biep.{jurisdiction.slug}.education_chunks"
     source_dir = pathlib.Path(
-        f"dlt/british_isles/{jurisdiction.slug}/education",
+        f"downloads/british_isles/{jurisdiction.slug}",
     )
 
     @coco.fn
@@ -157,8 +157,9 @@ for _jurisdiction in JURISDICTION_CONFIG:
     _process_fn = _build_process_fn(_jurisdiction, _Chunk)
     _main = _build_app_main(_jurisdiction, _Chunk, _process_fn)
     _app_name = f"{_jurisdiction.slug}_education_embedding"
+    _registered_name = f"biep_parity_{_app_name}"
     _app = coco.App(
-        coco.AppConfig(name=_app_name),
+        coco.AppConfig(name=_registered_name),
         _main,
     )
     globals()[_app_name] = _app

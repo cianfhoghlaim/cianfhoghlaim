@@ -1,0 +1,235 @@
+"""Canonical Domain 2 -> Domain 3 DuckLake PDF & BAML Extraction Bridge.
+
+Reads staged document rows from `lake.<domain_schema>.<iso>_documents` (or any
+explicit PDF paths), converts PDFs to structured Markdown via `LazyPDFFactory`
+(with automatic converter fallback across `docling`, `marker`, `pymupdf4llm`),
+optionally executes a typed `baml_client` extraction function with `baml_py.Collector`
+telemetry + host-aware `build_baml_client_registry()`, computes Gaelic síneadh fada
+preservation counts, and persists results into `lake.<domain_schema>.extracted_documents`.
+
+Consumed directly by:
+- **Domain 4 (`cocoindex_flows`)**: embeds `extracted_documents.markdown_text` into LanceDB
+- **Domain 5 (`orchestration/components/layer2_materials.py`)**: powers real Dagster L2
+  materializations and `@asset_check` quality gates (`row_count`, `irish_fada`, `baml_fidelity`)
+"""
+from __future__ import annotations
+
+import asyncio
+import inspect
+import json
+import logging
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from cianfhoghlaim.dlt_common import lakehouse_connection
+from cianfhoghlaim.model_registry import build_baml_client_registry
+
+from .base import DocumentSource
+from .pdf_factory import LazyPDFFactory
+
+logger = logging.getLogger(__name__)
+
+_GAELIC_FADA_CHARS = frozenset("áéíóúÁÉÍÓÚ")
+
+
+def count_gaelic_fadas(text: str) -> int:
+    """Count Irish/Gaelic síneadh fada vowels preserved in extracted text."""
+    return sum(1 for ch in text if ch in _GAELIC_FADA_CHARS)
+
+
+def _invoke_baml_function(
+    baml_function: str | None,
+    markdown_text: str,
+    *,
+    source_path: str | Path | None = None,
+    subject: str | None = None,
+) -> tuple[str, str, dict[str, Any]]:
+    """Invoke a named BAML function with `Collector` + `ClientRegistry`, degrading cleanly if keys are offline."""
+    if not baml_function:
+        return ("skipped", "{}", {})
+    fn_name = baml_function.removeprefix("b.").strip()
+    try:
+        import baml_py
+        from baml_client.sync_client import b as b_sync
+
+        fn = getattr(b_sync, fn_name, None)
+        if fn is None:
+            return (f"missing_fn:{fn_name}", "{}", {})
+
+        collector = baml_py.Collector(name=f"ducklake_{fn_name}")
+        client_registry = build_baml_client_registry(source_path=source_path)
+        baml_opts: dict[str, Any] = {
+            "collector": collector,
+            "client_registry": client_registry,
+        }
+
+        sig = inspect.signature(fn)
+        kwargs: dict[str, Any] = {}
+        for idx, (param_name, param) in enumerate(sig.parameters.items()):
+            if param_name == "baml_options":
+                kwargs["baml_options"] = baml_opts
+            elif idx == 0 or any(
+                tok in param_name.lower()
+                for tok in ("text", "content", "markdown", "input", "doc", "raw")
+            ):
+                kwargs[param_name] = markdown_text[:12000]
+            elif "subject" in param_name.lower() and subject and param.default is inspect.Parameter.empty:
+                kwargs[param_name] = subject
+
+        result = fn(**kwargs)
+        payload = (
+            result.model_dump_json()
+            if hasattr(result, "model_dump_json")
+            else json.dumps(result, default=str)
+        )
+        usage_meta: dict[str, Any] = {}
+        last_log = getattr(collector, "last", None)
+        if last_log is not None and getattr(last_log, "usage", None) is not None:
+            usage_meta = {
+                "input_tokens": getattr(last_log.usage, "input_tokens", None),
+                "output_tokens": getattr(last_log.usage, "output_tokens", None),
+            }
+        return ("ok", payload, usage_meta)
+    except Exception as exc:  # noqa: BLE001
+        logger.info("BAML call %s degraded to markdown-only (%s)", fn_name, str(exc)[:140])
+        return (f"degraded:{type(exc).__name__}", "{}", {})
+
+
+async def extract_documents_to_ducklake_async(
+    *,
+    iso_slug: str = "ie",
+    domain_schema: str = "cianfhoghlaim",
+    output_table: str = "extracted_documents",
+    document_source: DocumentSource = DocumentSource.NCCA,
+    converter_name: str | None = "pymupdf4llm",
+    baml_function: str | None = None,
+    subject: str | None = None,
+    limit: int = 5,
+) -> dict[str, Any]:
+    """Read staged `<iso_slug>_documents` from DuckLake, extract Markdown (+ optional BAML), and upsert into DuckLake."""
+    source_table = f"{iso_slug}_documents"
+    with lakehouse_connection(attach_lance=False, attach_lake=True, read_only=True) as con:
+        staged_rows = con.execute(
+            f"""
+            SELECT document_id, jurisdiction, iso_slug, filename, file_ext, local_path, s3_uri
+            FROM lake.{domain_schema}.{source_table}
+            WHERE file_ext IN ('pdf', 'md', 'json')
+            LIMIT ?
+            """,
+            [limit],
+        ).fetchall()
+
+    factory = LazyPDFFactory()
+    extracted_rows: list[dict[str, Any]] = []
+
+    for doc_id, jurisdiction, slug, filename, file_ext, local_path, s3_uri in staged_rows:
+        path = Path(local_path)
+        if not path.exists():
+            continue
+        if file_ext == "pdf":
+            res = await factory.extract(
+                path,
+                converter_name=converter_name,
+                document_source=document_source,
+            )
+            if not res.success or not (res.content_text or "").strip():
+                # Retry automatic multi-converter fallback if explicit converter failed
+                res = await factory.extract(path, converter_name=None, document_source=document_source)
+            md_text = res.content_text or ""
+            used_conv = res.extractor_used or converter_name or "unknown"
+            duration_ms = float(res.extraction_duration_ms or 0.0)
+        else:
+            md_text = path.read_text(encoding="utf-8", errors="ignore")
+            used_conv = "raw_text"
+            duration_ms = 0.0
+
+        if not md_text.strip():
+            continue
+
+        baml_status, baml_json, usage_meta = _invoke_baml_function(
+            baml_function,
+            md_text,
+            source_path=path,
+            subject=subject,
+        )
+        extracted_rows.append(
+            {
+                "document_id": str(doc_id),
+                "jurisdiction": str(jurisdiction),
+                "iso_slug": str(slug),
+                "subject": subject or "",
+                "filename": str(filename),
+                "local_path": str(local_path),
+                "s3_uri": str(s3_uri),
+                "converter_used": used_conv,
+                "extraction_duration_ms": round(duration_ms, 2),
+                "char_count": len(md_text),
+                "fada_count": count_gaelic_fadas(md_text),
+                "markdown_text": md_text,
+                "baml_function": baml_function or "",
+                "baml_status": baml_status,
+                "baml_json": baml_json,
+                "token_usage_json": json.dumps(usage_meta),
+                "extracted_at": datetime.now(UTC).isoformat(),
+            }
+        )
+
+    if extracted_rows:
+        import pandas as pd
+
+        with lakehouse_connection(attach_lance=False, attach_lake=True, read_only=False) as con:
+            con.execute(f"CREATE SCHEMA IF NOT EXISTS lake.{domain_schema};")
+            con.execute(
+                f"""
+                CREATE TABLE IF NOT EXISTS lake.{domain_schema}.{output_table} (
+                    document_id VARCHAR,
+                    jurisdiction VARCHAR,
+                    iso_slug VARCHAR,
+                    subject VARCHAR,
+                    filename VARCHAR,
+                    local_path VARCHAR,
+                    s3_uri VARCHAR,
+                    converter_used VARCHAR,
+                    extraction_duration_ms DOUBLE,
+                    char_count BIGINT,
+                    fada_count BIGINT,
+                    markdown_text VARCHAR,
+                    baml_function VARCHAR,
+                    baml_status VARCHAR,
+                    baml_json VARCHAR,
+                    token_usage_json VARCHAR,
+                    extracted_at VARCHAR
+                );
+                """
+            )
+            doc_ids = [r["document_id"] for r in extracted_rows]
+            placeholders = ", ".join(["?"] * len(doc_ids))
+            con.execute(
+                f"DELETE FROM lake.{domain_schema}.{output_table} WHERE document_id IN ({placeholders});",
+                doc_ids,
+            )
+            df = pd.DataFrame(extracted_rows)
+            con.register("extracted_df", df)
+            con.execute(f"INSERT INTO lake.{domain_schema}.{output_table} SELECT * FROM extracted_df;")
+
+    return {
+        "staged_found": len(staged_rows),
+        "extracted_count": len(extracted_rows),
+        "total_chars": sum(r["char_count"] for r in extracted_rows),
+        "total_fadas": sum(r["fada_count"] for r in extracted_rows),
+        "output_table": f"lake.{domain_schema}.{output_table}",
+        "baml_statuses": [r["baml_status"] for r in extracted_rows],
+    }
+
+
+def extract_documents_to_ducklake(**kwargs: Any) -> dict[str, Any]:
+    """Synchronous wrapper for `extract_documents_to_ducklake_async` (used by Dagster L2 assets)."""
+    return asyncio.run(extract_documents_to_ducklake_async(**kwargs))
+
+
+__all__ = [
+    "count_gaelic_fadas",
+    "extract_documents_to_ducklake",
+    "extract_documents_to_ducklake_async",
+]

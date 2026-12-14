@@ -111,13 +111,13 @@ def build_baml_client_registry(
     import baml_py
 
     registry = baml_py.ClientRegistry()
-    effective_offline = (
-        offline_only if offline_only is not None else is_offline_mode(source_path)
+    raw_base = os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
+    in_docker = Path("/.dockerenv").exists() or os.environ.get("IN_DOCKER") == "1"
+    base_url = (
+        raw_base.replace("host.docker.internal", "localhost")
+        if not in_docker
+        else raw_base
     )
-    if not effective_offline:
-        return registry
-
-    base_url = os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
     api_key = os.environ.get("UNSLOTH_API_KEY", "local-unsloth")
     text_model = os.environ.get("UNSLOTH_MODEL", "unsloth/gemma-4-26B-A4B-it-GGUF")
     vision_model = os.environ.get(
@@ -136,6 +136,31 @@ def build_baml_client_registry(
         "model": vision_model,
         "temperature": 0.1,
     }
+
+    # Always override concrete Tier-3 Unsloth leaves on host so Tier-3 fallback
+    # in online mode never fails DNS on `host.docker.internal:8888`.
+    if not in_docker and "host.docker.internal" in raw_base:
+        registry.add_llm_client(
+            name="UnslothGemma4",
+            provider="openai-generic",
+            options=dict(text_options),
+        )
+        registry.add_llm_client(
+            name="UnslothGemma4Light",
+            provider="openai-generic",
+            options=dict(vision_options),
+        )
+        registry.add_llm_client(
+            name="UnslothGemma4Vision",
+            provider="openai-generic",
+            options=dict(vision_options),
+        )
+
+    effective_offline = (
+        offline_only if offline_only is not None else is_offline_mode(source_path)
+    )
+    if not effective_offline:
+        return registry
 
     for client_name in OFFLINE_TEXT_CLIENTS:
         registry.add_llm_client(

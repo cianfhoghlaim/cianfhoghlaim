@@ -121,27 +121,50 @@ class CelticIngestionComponent(Component, Resolvable):
     tags: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def _resolve_dlt_source_callable(self):
-        """Resolve `self.dlt_source` — a dotted "module.path.function_name"
-        string — to the actual @dlt.source-decorated callable via
-        importlib.
+    def _resolve_canonical_dataset_name(self) -> str:
+        """Map domain to canonical DuckLake schema (`cianfhoghlaim`, `ciandlithe`, `cianchosaint`)."""
+        dom = self.domain.strip().lower()
+        if dom in {"law", "courts", "legal", "ciandlithe"}:
+            return "ciandlithe"
+        if dom in {"defence", "policing", "security", "road_safety", "cianchosaint"}:
+            return "cianchosaint"
+        if dom in {
+            "curriculum",
+            "education",
+            "leaving_cert",
+            "junior_cycle",
+            "primary",
+            "tertiary",
+            "cianfhoghlaim",
+        }:
+            return "cianfhoghlaim"
+        return self.source_id.replace(".", "_").replace("-", "_")
 
-        Replaces the never-implemented `dlt_sources.common.source_factory`
-        registry (confirmed: that module doesn't exist anywhere in the
-        codebase, and no equivalent id->callable registry exists either).
-        """
+    def _resolve_dlt_source_callable(self):
+        """Resolve `self.dlt_source` (or `metadata['dlt_source']`) via importlib."""
         import importlib
 
-        if not self.dlt_source:
+        target = self.dlt_source or (
+            self.metadata.get("dlt_source") if isinstance(self.metadata, dict) else None
+        )
+        if not target:
             raise ValueError(
                 f"CelticIngestionComponent[{self.source_id}] has no "
                 "`dlt_source` configured — set `dlt_source: "
                 "<module.path>.<function_name>` in defs.yaml to point at "
-                "a @dlt.source-decorated callable."
+                "a @dlt.source-decorated callable or JurisdictionPipelineBase."
             )
-        module_path, _, func_name = self.dlt_source.rpartition(".")
-        module = importlib.import_module(module_path)
-        return getattr(module, func_name)
+        module_path, _, attr_name = str(target).rpartition(".")
+        try:
+            module = importlib.import_module(module_path)
+            return getattr(module, attr_name)
+        except (ImportError, AttributeError):
+            # Support module paths pointing directly at a jurisdiction pipeline module
+            module = importlib.import_module(str(target))
+            for candidate in ("run_smoke", "build_source", "pipeline"):
+                if hasattr(module, candidate):
+                    return getattr(module, candidate)
+            raise
 
     def _build_automation_condition(self) -> dg.AutomationCondition:
         """Translate the (automation, automation_cron) pair into a
@@ -172,7 +195,7 @@ class CelticIngestionComponent(Component, Resolvable):
         """The non-state-backed path: emit a single @asset with the
         canonical 5-layer group_name."""
         pipeline_name = f"sf_{self.source_id.replace('.', '_')}"
-        dataset_name = self.source_id.replace(".", "_").replace("-", "_")
+        dataset_name = self._resolve_canonical_dataset_name()
         group_name = f"1_ingestion_{self.domain}_{self.nation}"
         automation_condition = self._build_automation_condition()
 
@@ -180,7 +203,7 @@ class CelticIngestionComponent(Component, Resolvable):
             name=pipeline_name,
             group_name=group_name,
             compute_kind="dlt",
-            description=f"L1 Ingestion: {self.source_id} (refresh: {self.state_refresh_interval})",
+            description=f"L1 Ingestion: {self.source_id} -> lake.{dataset_name} (refresh: {self.state_refresh_interval})",
             automation_condition=automation_condition,
             tags={t: "" for t in self.tags},
         )
@@ -188,16 +211,41 @@ class CelticIngestionComponent(Component, Resolvable):
             from dlt_sources.destinations.ducklake import get_ducklake_destination
 
             os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
-            dlt = __import__("dlt")
-            destination = get_ducklake_destination()
-            pipeline = dlt.pipeline(
-                pipeline_name=pipeline_name,
-                destination=destination,
-                dataset_name=dataset_name,
-                dev_mode=False,
-            )
-            source_obj = self._resolve_dlt_source_callable()()
-            load_info = pipeline.run(source_obj)
+            resolved = self._resolve_dlt_source_callable()
+            load_id = ""
+            row_counts: dict[str, int] = {}
+
+            # Support canonical JurisdictionPipelineBase instances (Domain 2)
+            if hasattr(resolved, "run_smoke") and callable(resolved.run_smoke):
+                smoke_res = resolved.run_smoke(limit=10)
+                if getattr(smoke_res, "has_failed_jobs", False):
+                    raise dg.Failure(
+                        description=f"DLT smoke load failed for {self.source_id}: {smoke_res}"
+                    )
+                loads_ids = getattr(smoke_res, "loads_ids", None) or []
+                load_id = str(loads_ids[0]) if loads_ids else str(getattr(smoke_res, "load_id", ""))
+                row_counts = dict(getattr(smoke_res, "row_counts", {}) or {})
+            else:
+                dlt = __import__("dlt")
+                destination = get_ducklake_destination()
+                pipeline = dlt.pipeline(
+                    pipeline_name=pipeline_name,
+                    destination=destination,
+                    dataset_name=dataset_name,
+                    dev_mode=False,
+                )
+                source_obj = resolved() if callable(resolved) else resolved
+                load_info = pipeline.run(source_obj)
+                if getattr(load_info, "has_failed_jobs", False):
+                    raise dg.Failure(
+                        description=f"DLT load failed for {self.source_id}: {load_info}"
+                    )
+                load_id = str(load_info.loads_ids[0]) if load_info.loads_ids else ""
+                if pipeline.last_trace and pipeline.last_trace.last_normalize_info:
+                    row_counts = dict(
+                        pipeline.last_trace.last_normalize_info.row_counts or {}
+                    )
+
             result_metadata: dict[str, Any] = {
                 "source_id": self.source_id,
                 "dataset_name": dataset_name,
@@ -205,9 +253,9 @@ class CelticIngestionComponent(Component, Resolvable):
                 "nation": self.nation,
                 "layer": "1_ingestion",
                 "refresh_interval": self.state_refresh_interval,
-                "loads_ids": (
-                    str(load_info.loads_ids[0]) if load_info.loads_ids else ""
-                ),
+                "loads_ids": load_id,
+                "row_counts": row_counts,
+                "total_rows": sum(v for v in row_counts.values() if isinstance(v, int)),
             }
             if self.destination_table:
                 result_metadata["destination_table"] = self.destination_table
@@ -239,34 +287,13 @@ class CelticIngestionComponent(Component, Resolvable):
         and a system-level `dg utils refresh-defs-state` cron that runs
         at the start of each month.
         """
-        # NOTE: this used to eagerly "touch" a `dlt_sources.common.
-        # source_factory.get_default_factory()` singleton here before even
-        # checking for cached state — that module never existed anywhere in
-        # the codebase, so every state-backed source (all 6 LC6 subjects)
-        # raised ModuleNotFoundError at defs-build time, before the
-        # state_path.exists() check below ever ran. Removed: state
-        # resolution doesn't need a source factory, only
-        # `_resolve_dlt_source_callable()` (called lazily inside the asset
-        # body via `_build_default_defs`) does.
-        try:
-            state_path = self.defs_state.path_for_key(self.defs_state_key)
-        except AttributeError:
-            # The installed dagster-components' `DefsStateConfigArgs` no
-            # longer exposes `path_for_key` (it exposes
-            # `versioned_state_storage`/`key`/`management_type` instead) —
-            # this state-backed lifecycle predates that API change and
-            # needs a real redesign against the current state-backed-
-            # components API, out of scope here. Treat "can't resolve a
-            # state path" the same as "no cached state yet" so these
-            # assets still load (and materialise) via the default path
-            # instead of failing defs-build entirely.
-            state_path = None
-        if state_path and state_path.exists():
+        from pathlib import Path
+
+        state_root = Path(os.getenv("DAGSTER_HOME", ".dagster")) / "defs_state"
+        state_path = state_root / f"{self.source_id.replace('.', '_')}.json"
+        if state_path.exists():
             return self.build_defs_from_state(context, state_path)
 
-        # No cached state: fall back to the default path with a warning.
-        # The system-level `dg utils refresh-defs-state` cron will
-        # populate the cache on the next run.
         return self._build_default_defs(context)
 
     @property

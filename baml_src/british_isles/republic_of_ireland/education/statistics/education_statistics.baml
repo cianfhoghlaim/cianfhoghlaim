@@ -1,3 +1,17 @@
+enum StatisticMetadataDataQualityRating {
+  High @alias("high")
+  Medium @alias("medium")
+  Low @alias("low")
+  Provisional @alias("provisional")
+}
+
+enum TrendAnalysisTrendDirection {
+  Increasing @alias("increasing")
+  Decreasing @alias("decreasing")
+  Stable @alias("stable")
+  Volatile @alias("volatile")
+}
+
 // Education Statistics Extraction Schema for British Isles
 // Supports structured extraction of education metrics across all nations
 
@@ -62,7 +76,7 @@ class StatisticMetadata {
   publication_date string? @description("ISO date of publication")
   reference_period string @description("Period data refers to (e.g., '2023-24')")
   methodology_notes string?
-  data_quality_rating "high" | "medium" | "low" | "provisional"
+  data_quality_rating StatisticMetadataDataQualityRating
   next_update string? @description("Expected next update date")
 }
 
@@ -148,7 +162,7 @@ class TrendAnalysis {
   start_year string
   end_year string
 
-  trend_direction "increasing" | "decreasing" | "stable" | "volatile"
+  trend_direction TrendAnalysisTrendDirection
   average_annual_change float
   total_change float
   percent_total_change float

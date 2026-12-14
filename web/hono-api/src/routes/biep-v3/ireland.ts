@@ -15,6 +15,7 @@
  *   { rows: RegistryRow[], page, per_page, has_more, total }
  */
 import { Hono } from "hono";
+import { queryBiepRegistryRows } from "./_query";
 
 const app = new Hono();
 
@@ -22,16 +23,18 @@ app.get("/api/v1/biep-v3/ireland", async (c) => {
   const page = parseInt(c.req.query("page") ?? "1", 10);
   const perPage = Math.min(parseInt(c.req.query("per_page") ?? "50", 10), 100);
 
-  // Canonical namespace: cianfhoghlaim.education.ireland.<stage>.<subject>[.<variant>]
-  const tableName = "cianfhoghlaim.education.ireland";
+  // Canonical namespace: cianfhoghlaim.subject_registry (ireland / republic_of_ireland)
+  const tableName = "cianfhoghlaim.subject_registry";
+  const result = await queryBiepRegistryRows(
+    ["ireland", "republic_of_ireland"],
+    page,
+    perPage,
+  );
 
   c.header("Cache-Control", "private, max-age=60, stale-while-revalidate=300");
 
   return c.json({
-    rows: [],
-    page,
-    per_page: perPage,
-    has_more: false,
+    ...result,
     table_name: tableName,
     jurisdiction: "ireland",
   });

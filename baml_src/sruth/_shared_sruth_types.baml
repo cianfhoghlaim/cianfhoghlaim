@@ -1,3 +1,43 @@
+enum ReformUkAccountabilityDossierJurisdiction {
+  UKHOC @alias("UK_HOC")
+  ROIDAIL @alias("ROI_DAIL")
+  NIASSEMBLY @alias("NI_ASSEMBLY")
+  SENEDD
+  HOLYROOD
+}
+
+enum JudgmentReferencePrecedentialValue {
+  Binding
+  Persuasive
+  FirstInstance
+  Obiter
+}
+
+enum CasePartyRole {
+  Claimant
+  Defendant
+  Respondent
+  Applicant
+  InterestedParty
+  PublicOfficial
+}
+
+enum CompositePilotDossierCohort {
+  MedicalMalpractice
+  EmployerBreach
+  GardaDiscrimination
+  EducationDiscrimination
+  AdmissionBreach
+  CivilActionOutline
+  TenancyHarassment
+}
+
+enum CompositePilotDossierBurdenOfProof {
+  BalanceOfProbabilities
+  BeyondReasonableDoubt
+  BeyondReasonableDoubtCriminal @alias("BeyondReasonableDoubt_Criminal")
+}
+
 // Shared non-colliding types from absorbed sruth/* flows
 
 // Rescued from gemini_deep_research.baml
@@ -20,7 +60,7 @@ class ReformUkAccountabilityDossier {
   dossier_id                    string
   target_entity                 string
   focus                         string
-  jurisdiction                  "UK_HOC" | "ROI_DAIL" | "NI_ASSEMBLY" | "SENEDD" | "HOLYROOD"
+  jurisdiction ReformUkAccountabilityDossierJurisdiction
   mentions_entities             string[]
   mentions_donors               string[]
   mentions_companies_house      string[]
@@ -55,7 +95,7 @@ class JudgmentReference {
   judges                        string[]
   judgment_date                 string?
   ratio                         string?
-  precedential_value            "Binding" | "Persuasive" | "FirstInstance" | "Obiter"
+  precedential_value JudgmentReferencePrecedentialValue
   source_url                    string
 }
 
@@ -63,7 +103,7 @@ class JudgmentReference {
 class CaseParty {
   party_id           string
   display_name       string
-  role               "Claimant" | "Defendant" | "Respondent" | "Applicant" | "InterestedParty" | "PublicOfficial"
+  role CasePartyRole
   is_public_official bool @description("True if the party is a public official; False for private individuals (PoI clause applies if False)")
   jurisdiction       Jurisdiction
   source_pdf_url     string
@@ -86,7 +126,7 @@ class DamagesEstimate {
 // Rescued from reform_civil_suit_dossier.baml
 class CompositePilotDossier {
   case_id            string
-  cohort             "MedicalMalpractice" | "EmployerBreach" | "GardaDiscrimination" | "EducationDiscrimination" | "AdmissionBreach" | "CivilActionOutline" | "TenancyHarassment"
+  cohort CompositePilotDossierCohort
   jurisdiction       Jurisdiction
   court_level        CourtLevel
   parties            CaseParty[]
@@ -94,7 +134,7 @@ class CompositePilotDossier {
   statute_references StatuteReference[]
   precedent_judgments JudgmentReference[]
   damages_estimate   DamagesEstimate?
-  burden_of_proof    "BalanceOfProbabilities" | "BeyondReasonableDoubt" | "BeyondReasonableDoubt_Criminal"
+  burden_of_proof CompositePilotDossierBurdenOfProof
   limitation_period_years float?
   filing_form string? @description("e.g. 'Form 1', 'Form 5A', 'HC1', 'CC1', 'DC1', 'ET1'")
   filing_fee_eur     float?

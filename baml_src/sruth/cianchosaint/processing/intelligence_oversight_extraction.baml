@@ -1,3 +1,38 @@
+enum ISCReportPublicationClass {
+  AnnualReport
+  InquiryReport
+  SpecialReport
+  Statement
+}
+
+enum IPCOReportPublicationClass {
+  AnnualReport
+  QuarterlyReport
+  Statement
+}
+
+enum IPTDecisionChamber {
+  PresidentOnly
+  ThreeMember
+  FullPanel
+}
+
+enum IPTDecisionOutcome {
+  Dismissed
+  Upheld
+  Settled
+  Withdrawn
+}
+
+enum InvestigatoryPowersBillEvidenceSubmitterType {
+  GovernmentAgency
+  NGO
+  Academic
+  Industry
+  PrivateIndividual
+  ParliamentaryCommittee
+}
+
 // CIANCHOSAINT new-build: BAML extraction schemas for UK / NI
 // intelligence oversight bodies.
 //
@@ -21,7 +56,7 @@ class ISCReport {
   published_at string?
   source_url string
   report_period string?
-  publication_class "AnnualReport" | "InquiryReport" | "SpecialReport" | "Statement"
+  publication_class ISCReportPublicationClass
   jurisdiction "UK"
   mentions_topics string[]
   osint_ceiling_enforced bool
@@ -50,7 +85,7 @@ class IPCOReport {
   published_at string?
   source_url string
   report_period string?
-  publication_class "AnnualReport" | "QuarterlyReport" | "Statement"
+  publication_class IPCOReportPublicationClass
   jurisdiction "UK"
   mentions_topics string[]
   osint_ceiling_enforced bool
@@ -76,9 +111,9 @@ class IPTDecision {
   case_id string
   decision_date string?
   source_url string?
-  chamber "PresidentOnly" | "ThreeMember" | "FullPanel"
+  chamber IPTDecisionChamber
   jurisdiction "UK"
-  outcome "Dismissed" | "Upheld" | "Settled" | "Withdrawn"
+  outcome IPTDecisionOutcome
   redactions_applied bool
   osint_ceiling_enforced bool
   licence_posture string
@@ -105,7 +140,7 @@ class InvestigatoryPowersBillEvidence {
   bill_stage string
   submission_date string?
   source_url string?
-  submitter_type "GovernmentAgency" | "NGO" | "Academic" | "Industry" | "PrivateIndividual" | "ParliamentaryCommittee"
+  submitter_type InvestigatoryPowersBillEvidenceSubmitterType
   submitter_name string?
   jurisdiction "UK"
   key_arguments string[]

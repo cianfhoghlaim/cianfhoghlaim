@@ -1,3 +1,21 @@
+enum StroomLogEventType {
+  PAGECHANGE @alias("PAGE_CHANGE")
+  LLMOBSERVABILITYTRACE @alias("LLM_OBSERVABILITY_TRACE")
+  BROWSERNAVIGATION @alias("BROWSER_NAVIGATION")
+  HTTPREQUEST @alias("HTTP_REQUEST")
+  AUTHATTEMPT @alias("AUTH_ATTEMPT")
+  AGENTTOOLCALL @alias("AGENT_TOOL_CALL")
+}
+
+enum StroomLogSourceId {
+  Craw4ai @alias("craw4ai")
+  Langfuse @alias("langfuse")
+  Changedetection @alias("changedetection")
+  UnslothStudio @alias("unsloth_studio")
+  Litellm @alias("litellm")
+  CianchosaintAgent @alias("cianchosaint_agent")
+}
+
 // CIANCHOSAINT new-build: BAML extraction schema for the GCHQ stroom
 // log extraction (per the openspec/changes/cianchosaint-hmgcc-gchq-
 // tooling-v1/specs/cianchosaint-hmgcc-gchq-tooling/spec.md, stroom
@@ -30,8 +48,8 @@
 
 class StroomLog {
   event_id string
-  event_type "PAGE_CHANGE" | "LLM_OBSERVABILITY_TRACE" | "BROWSER_NAVIGATION" | "HTTP_REQUEST" | "AUTH_ATTEMPT" | "AGENT_TOOL_CALL"
-  source_id "craw4ai" | "langfuse" | "changedetection" | "unsloth_studio" | "litellm" | "cianchosaint_agent"
+  event_type StroomLogEventType
+  source_id StroomLogSourceId
   timestamp string
   pipeline_id string
   structured_data string

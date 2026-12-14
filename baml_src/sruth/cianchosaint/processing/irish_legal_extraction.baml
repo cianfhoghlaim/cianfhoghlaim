@@ -1,3 +1,42 @@
+enum IrishCourtJudgmentCourt {
+  ROIHighCourt
+  ROICircuitCourt
+  ROIDistrictCourt
+  ROISupremeCourt
+  ROICourtOfAppeal
+  IOSHighCourt
+  IOSDistrictCourt
+}
+
+enum IrishCourtJudgmentPrecedentialValue {
+  Binding
+  Persuasive
+  FirstInstance
+  Obiter
+}
+
+enum IrishCourtJudgmentReportingRestriction {
+  ValNone @alias("None")
+  AnonymisationOrder
+  Section42Contempt @alias("Section_4_2_Contempt")
+  GDPR
+}
+
+enum IrishStatuteReferenceJurisdiction {
+  Ireland
+  UK
+  Scotland
+  Wales
+  NI
+}
+
+enum FOIARequestAgency {
+  AnGarda
+  PSNI
+  UKMOJ
+  ROIDeptJustice @alias("ROI_Dept_Justice")
+}
+
 // CIANCHOSAINT new-build: BAML extraction schemas for Irish law.
 //
 // Per the openspec/changes/cianchosaint-baml-schemas-v1/spec.md,
@@ -15,7 +54,7 @@
 // Licence: BUSL-1.1 (per LICENSE.md)
 
 class IrishCourtJudgment {
-  court "ROIHighCourt" | "ROICircuitCourt" | "ROIDistrictCourt" | "ROISupremeCourt" | "ROICourtOfAppeal" | "IOSHighCourt" | "IOSDistrictCourt"
+  court IrishCourtJudgmentCourt
   neutral_citation string
   case_name string
   judges string[]
@@ -24,8 +63,8 @@ class IrishCourtJudgment {
   subject_matter string[]
   police_powers_invoked string[]
   legislation_referenced string[]
-  precedential_value "Binding" | "Persuasive" | "FirstInstance" | "Obiter"
-  reporting_restriction "None" | "AnonymisationOrder" | "Section_4_2_Contempt" | "GDPR"
+  precedential_value IrishCourtJudgmentPrecedentialValue
+  reporting_restriction IrishCourtJudgmentReportingRestriction
   pdf_url string
   osint_ceiling_enforced bool
   licence_posture string
@@ -54,7 +93,7 @@ function ExtractCourtJudgment(input: string) -> IrishCourtJudgment {
 }
 
 class IrishStatuteReference {
-  jurisdiction "Ireland" | "UK" | "Scotland" | "Wales" | "NI"
+  jurisdiction IrishStatuteReferenceJurisdiction
   statute_id string
   canonical_citation string
   title string
@@ -88,7 +127,7 @@ function ExtractStatuteReference(input: string) -> IrishStatuteReference {
 
 class FOIARequest {
   request_id string
-  agency "AnGarda" | "PSNI" | "UKMOJ" | "ROI_Dept_Justice"
+  agency FOIARequestAgency
   requester_category string?
   requested_records string[]
   response_summary string?

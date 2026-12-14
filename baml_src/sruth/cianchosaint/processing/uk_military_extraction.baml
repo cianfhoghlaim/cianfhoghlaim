@@ -1,3 +1,36 @@
+enum MODPressReleasePublicationClass {
+  CabinetPaper
+  CommandPaper
+  TreatySeries
+  DoctrineJSP
+  DoctrineJDP
+  AnnualReport
+  SelectCommitteeReport
+  NAOReport
+  PublicAccountsCommitteeEvidence
+}
+
+enum RAFDoctrinePublicationPublicationClass {
+  APRoyalAirForce
+  DoctrineJSP
+  DoctrineJDP
+  CommandPaper
+}
+
+enum RoyalNavyDoctrinePublicationPublicationClass {
+  BRRoyalNavy
+  DoctrineJSP
+  DoctrineJDP
+  CommandPaper
+}
+
+enum BritishArmyDoctrinePublicationPublicationClass {
+  ACISSArmy
+  DoctrineJSP
+  DoctrineJDP
+  CommandPaper
+}
+
 // CIANCHOSAINT new-build: BAML extraction schemas for the UK military.
 //
 // Per the openspec/changes/cianchosaint-baml-schemas-v1/spec.md,
@@ -21,7 +54,7 @@ class MODPressRelease {
   title string
   published_at string
   source_url string
-  publication_class "CabinetPaper" | "CommandPaper" | "TreatySeries" | "DoctrineJSP" | "DoctrineJDP" | "AnnualReport" | "SelectCommitteeReport" | "NAOReport" | "PublicAccountsCommitteeEvidence"
+  publication_class MODPressReleasePublicationClass
   jurisdiction "UK"
   mentions_topics string[]
   mentions_entities string[]
@@ -48,7 +81,7 @@ class RAFDoctrinePublication {
   title string
   published_at string?
   source_url string
-  publication_class "APRoyalAirForce" | "DoctrineJSP" | "DoctrineJDP" | "CommandPaper"
+  publication_class RAFDoctrinePublicationPublicationClass
   jurisdiction "UK"
   mentions_topics string[]
   osint_ceiling_enforced bool
@@ -75,7 +108,7 @@ class RoyalNavyDoctrinePublication {
   title string
   published_at string?
   source_url string
-  publication_class "BRRoyalNavy" | "DoctrineJSP" | "DoctrineJDP" | "CommandPaper"
+  publication_class RoyalNavyDoctrinePublicationPublicationClass
   jurisdiction "UK"
   mentions_topics string[]
   osint_ceiling_enforced bool
@@ -101,7 +134,7 @@ class BritishArmyDoctrinePublication {
   title string
   published_at string?
   source_url string
-  publication_class "ACISSArmy" | "DoctrineJSP" | "DoctrineJDP" | "CommandPaper"
+  publication_class BritishArmyDoctrinePublicationPublicationClass
   jurisdiction "UK"
   mentions_topics string[]
   osint_ceiling_enforced bool

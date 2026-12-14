@@ -1,3 +1,46 @@
+enum GameplayPowerEventElement {
+  Earth @alias("earth")
+  Air @alias("air")
+  Water @alias("water")
+  Fire @alias("fire")
+  Spirit @alias("spirit")
+  ValNone @alias("none")
+}
+
+enum GameplayPowerEventScaleTier {
+  Personal @alias("personal")
+  Local @alias("local")
+  Regional @alias("regional")
+  Continental @alias("continental")
+  Planetary @alias("planetary")
+  Cosmic @alias("cosmic")
+}
+
+enum GameplayVfxVocabularyParticleClass {
+  Dust @alias("dust")
+  Ember @alias("ember")
+  Mist @alias("mist")
+  Spark @alias("spark")
+  Lattice @alias("lattice")
+  Ash @alias("ash")
+  Ink @alias("ink")
+  Glyph @alias("glyph")
+  ValNone @alias("none")
+}
+
+enum GameplayVfxVocabularyDensity {
+  Sparse @alias("sparse")
+  Moderate @alias("moderate")
+  Dense @alias("dense")
+  Overwhelming @alias("overwhelming")
+}
+
+enum GameplayProvenanceDerivationClass {
+  DescriptionOnly @alias("description_only")
+  StatutoryTdmFacts @alias("statutory_tdm_facts")
+  CrraS51ShortCitation @alias("crra_s51_short_citation")
+}
+
 // gameplay_descriptor.baml
 // Class D (Hades 1 + 2 + WoW + Golden Sun + Pokémon) extractor
 // function.
@@ -23,10 +66,10 @@ enum GameGenre {
 
 class GameplayPowerEvent {
   actor string?             // e.g. "Zagreus" (Hades), "Thrall" (WoW), "Isaac" (Golden Sun)
-  element "earth" | "air" | "water" | "fire" | "spirit" | "none"
+  element GameplayPowerEventElement
   power_source string?      // e.g. "Olympian boon", "Talent tree", "Djinn summon", "TM move"
   trigger string?           // e.g. "skill-bar hotkey", "menu selection", "summon cast"
-  scale_tier "personal" | "local" | "regional" | "continental" | "planetary" | "cosmic"
+  scale_tier GameplayPowerEventScaleTier
   cost string?              // e.g. "boon slot", "mana cost", "Djinn equip slot", "PP"
   consequence string?
   counter string?           // e.g. "cooldown timer", "dodge invincibility frames", "type-chart resistance"
@@ -50,8 +93,8 @@ class GameplayPalette {
 }
 
 class GameplayVfxVocabulary {
-  particle_class "dust" | "ember" | "mist" | "spark" | "lattice" | "ash" | "ink" | "glyph" | "none"
-  density "sparse" | "moderate" | "dense" | "overwhelming"
+  particle_class GameplayVfxVocabularyParticleClass
+  density GameplayVfxVocabularyDensity
   trail_behavior string?    // e.g. "boon-orb sparkle", "Djinn burst", "type-chart flash"
   dissipation string?
   light_interaction string?
@@ -73,7 +116,7 @@ class GameplayProvenance {
   rights_holder string       // e.g. "Supergiant Games" (Hades) / "Blizzard Entertainment" (WoW) / "Camelot Software Planning" (Golden Sun) / "Game Freak" + "Nintendo" + "Creatures Inc." (Pokémon)
   licence string
   irish_copyright_basis IrishCopyrightBasis?
-  derivation_class "description_only" | "statutory_tdm_facts" | "crra_s51_short_citation"
+  derivation_class GameplayProvenanceDerivationClass
   shippable false
   shippable_art_path string?
 }

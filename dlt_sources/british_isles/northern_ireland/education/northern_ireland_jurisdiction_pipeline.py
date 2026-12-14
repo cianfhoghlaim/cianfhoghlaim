@@ -91,9 +91,12 @@ northern_ireland_jurisdiction_pipeline = NorthernIrelandJurisdictionPipeline("no
 
 __all__ = [
     "NorthernIrelandJurisdictionPipeline",
+    "ni_education_pipeline",
     "northern_ireland_jurisdiction_pipeline",
     "NORTHERN_IRELAND_CACHE_ROOT",
     "NORTHERN_IRELAND_LEVELS",
     "NORTHERN_IRELAND_BOARD",
     "NORTHERN_IRELAND_LANGUAGE",
 ]
+
+ni_education_pipeline = northern_ireland_jurisdiction_pipeline

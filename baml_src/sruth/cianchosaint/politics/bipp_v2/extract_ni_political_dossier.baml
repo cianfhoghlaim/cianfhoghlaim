@@ -1,3 +1,8 @@
+enum NiPoliticalAccountabilityDossierJurisdiction {
+  NIASSEMBLY @alias("NI_ASSEMBLY")
+  ROIDAIL @alias("ROI_DAIL")
+}
+
 // =============================================================================
 // BAML context: extract_ni_political_dossier.baml
 //
@@ -11,7 +16,7 @@
 
 class NiPoliticalAccountabilityDossier {
   dossier_id                    string
-  jurisdiction                  "NI_ASSEMBLY" | "ROI_DAIL"
+  jurisdiction NiPoliticalAccountabilityDossierJurisdiction
   target_entity                 string
   focus                         string
   mentions_parties string[] @description("Sinn Féin / DUP / SDLP / UUP / Alliance / PBP / TUV")

@@ -97,7 +97,7 @@ FILESYSTEM_SOURCES: tuple[str, ...] = (
 )
 def filesystem_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all filesystem sources (11 sources)."""
-    from dlt_sources.filesystem import (
+    from dlt_sources.raw_files import (
         leabharlann_books_source,
         gemini_deep_research_source,
         google_takeout_source,

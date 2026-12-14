@@ -20,7 +20,7 @@ import hashlib
 import dlt
 
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
-from dlt_sources.filesystem.lc6_cross_check import _load_baml
+from dlt_sources.raw_files.lc6_cross_check import _load_baml
 
 
 def main() -> int:

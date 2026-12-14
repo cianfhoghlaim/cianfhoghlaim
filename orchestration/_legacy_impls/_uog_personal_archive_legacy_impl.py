@@ -33,7 +33,7 @@ from dagster import (
 )
 
 # Defer-imported so Dagster's discovery does not hard-require
-# `dlt_sources.filesystem.*` to resolve at module-load time.
+# `dlt_sources.raw_files.*` to resolve at module-load time.
 _DAGSTER = __import__("dagster")
 _DEFAULT_DESTINATION = "local"
 

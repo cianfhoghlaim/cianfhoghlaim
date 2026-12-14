@@ -1,3 +1,40 @@
+enum PSNIPressReleaseDistrict {
+  Antrim
+  Ards
+  Armagh
+  Ballymena
+  Ballymoney
+  Banbridge
+  Belfast
+  Carrickfergus
+  Castlereagh
+  Coleraine
+  Cookstown
+  Craigavon
+  Derry
+  Down
+  Dungannon
+  Fermanagh
+  Larne
+  Limavady
+  Lisburn
+  Magherafelt
+  Moyle
+  Newry
+  Newtownabbey
+  NorthDown
+  Omagh
+  Strabane
+}
+
+enum NIJusticePublicationPublicationClass {
+  Strategy
+  AnnualReport
+  LegislationUpdate
+  ConsultationResponse
+  PolicyPaper
+}
+
 // CIANCHOSAINT new-build: BAML extraction schemas for PSNI + NI Justice +
 // NI Policing Board.
 //
@@ -21,7 +58,7 @@ class PSNIPressRelease {
   source_url string
   body_id string?
   jurisdiction "NI"
-  district "Antrim" | "Ards" | "Armagh" | "Ballymena" | "Ballymoney" | "Banbridge" | "Belfast" | "Carrickfergus" | "Castlereagh" | "Coleraine" | "Cookstown" | "Craigavon" | "Derry" | "Down" | "Dungannon" | "Fermanagh" | "Larne" | "Limavady" | "Lisburn" | "Magherafelt" | "Moyle" | "Newry" | "Newtownabbey" | "NorthDown" | "Omagh" | "Strabane"
+  district PSNIPressReleaseDistrict
   mentions_topics string[]
   mentions_entities string[]
   osint_ceiling_enforced bool
@@ -47,7 +84,7 @@ class NIJusticePublication {
   title string
   published_at string
   source_url string
-  publication_class "Strategy" | "AnnualReport" | "LegislationUpdate" | "ConsultationResponse" | "PolicyPaper"
+  publication_class NIJusticePublicationPublicationClass
   directorate string?
   mentions_topics string[]
   osint_ceiling_enforced bool

@@ -88,9 +88,12 @@ scotland_jurisdiction_pipeline = ScotlandJurisdictionPipeline("scotland")
 
 __all__ = [
     "ScotlandJurisdictionPipeline",
+    "sct_education_pipeline",
     "scotland_jurisdiction_pipeline",
     "SCOTLAND_CACHE_ROOT",
     "SCOTLAND_LEVELS",
     "SCOTLAND_BOARD",
     "SCOTLAND_LANGUAGE",
 ]
+
+sct_education_pipeline = scotland_jurisdiction_pipeline

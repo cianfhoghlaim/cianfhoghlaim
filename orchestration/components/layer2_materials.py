@@ -177,28 +177,79 @@ class CelticMaterialsComponent(Component, Resolvable):
         def _baml_asset(
             context: dg.AssetExecutionContext,
         ) -> dg.MaterializeResult:
-            # The actual BAML call is wired at build time via the
-            # baml_function reference. We emit metadata about the
-            # invocation; the real driver lives in
-            # baml_src/curriculum.baml (or the equivalent per-subject
-            # BAML file).
+            from meaisinfhoghlaim.document_factory.ducklake_extractor import (
+                extract_documents_to_ducklake,
+            )
+
             partition_key = (
                 context.partition_key if context.has_partition_key else "default"
             )
+            # Infer canonical iso_slug & domain_schema from source_assets/subject
+            joined_sources = " ".join(source_assets).lower()
+            iso_slug = "ie"
+            for candidate in ("ni", "eng", "sct", "wls", "im", "je", "gg"):
+                if f"/{candidate}/" in joined_sources or joined_sources.startswith(f"{candidate}_"):
+                    iso_slug = candidate
+                    break
+            domain_schema = (
+                "ciandlithe"
+                if any(tok in joined_sources for tok in ("law", "court", "piab", "wrc"))
+                else "cianchosaint"
+                if any(tok in joined_sources for tok in ("defence", "polic", "road_safety"))
+                else "cianfhoghlaim"
+            )
+            primary_baml_fn = baml_functions[0] if baml_functions else None
+
+            # Verify declared BAML functions against generated baml_client
+            resolved_fns: list[str] = []
+            missing_fns: list[str] = []
+            try:
+                from baml_client.sync_client import b as b_sync
+
+                for fn_ref in baml_functions:
+                    fn_name = fn_ref.removeprefix("b.").strip()
+                    if hasattr(b_sync, fn_name):
+                        resolved_fns.append(fn_name)
+                    else:
+                        missing_fns.append(fn_name)
+            except Exception as exc:  # noqa: BLE001
+                context.log.warning(f"baml_client import degraded: {exc}")
+
+            extraction_summary = extract_documents_to_ducklake(
+                iso_slug=iso_slug,
+                domain_schema=domain_schema,
+                baml_function=primary_baml_fn if resolved_fns else None,
+                subject=self.subject,
+                limit=5,
+            )
+            context.log.info(
+                f"L2 extracted {extraction_summary['extracted_count']} docs "
+                f"({extraction_summary['total_chars']} chars, "
+                f"{extraction_summary['total_fadas']} fadas) -> "
+                f"{extraction_summary['output_table']}"
+            )
             result_metadata: dict[str, Any] = {
                 "baml_functions": baml_functions,
+                "resolved_baml_functions": resolved_fns,
+                "missing_baml_functions": missing_fns,
                 "source_assets": source_assets,
                 "subject": self.subject,
                 "language": self.language,
                 "partition_key": partition_key,
                 "layer": "2_materials",
                 "partition_strategy": self.partition_strategy,
+                "iso_slug": iso_slug,
+                "domain_schema": domain_schema,
+                "extracted_count": extraction_summary["extracted_count"],
+                "total_chars": extraction_summary["total_chars"],
+                "total_fadas": extraction_summary["total_fadas"],
+                "output_table": self.output_table or extraction_summary["output_table"],
+                "baml_statuses": extraction_summary["baml_statuses"],
             }
             for key, value in (
                 ("auxiliary_baml_functions", self.auxiliary_baml_functions),
                 ("baml_explain_function", self.baml_explain_function),
                 ("validators", self.validators),
-                ("output_table", self.output_table),
                 ("privacy_gate", self.privacy_gate),
                 ("cross_source_linkage", self.cross_source_linkage),
             ):
@@ -219,16 +270,79 @@ class CelticMaterialsComponent(Component, Resolvable):
         def _baml_check(
             context: dg.AssetCheckExecutionContext,
         ) -> dg.AssetCheckResult:
+            from cianfhoghlaim.dlt_common import lakehouse_connection
+
             partition_key = (
                 context.partition_key if context.has_partition_key else "default"
             )
+            row_count = 0
+            total_chars = 0
+            total_fadas = 0
+            try:
+                with lakehouse_connection(
+                    attach_lance=False, attach_lake=True, read_only=True
+                ) as con:
+                    row = con.execute(
+                        """
+                        SELECT
+                            COUNT(*) AS cnt,
+                            COALESCE(SUM(char_count), 0) AS chars,
+                            COALESCE(SUM(fada_count), 0) AS fadas
+                        FROM lake.cianfhoghlaim.extracted_documents
+                        WHERE subject = ? OR ? = ''
+                        """,
+                        [self.subject, self.subject],
+                    ).fetchone()
+                    if row and row[0] == 0:
+                        # Fall back to whole extracted_documents table for cross-subject runs
+                        row = con.execute(
+                            """
+                            SELECT
+                                COUNT(*) AS cnt,
+                                COALESCE(SUM(char_count), 0) AS chars,
+                                COALESCE(SUM(fada_count), 0) AS fadas
+                            FROM lake.cianfhoghlaim.extracted_documents
+                            """
+                        ).fetchone()
+                    if row:
+                        row_count, total_chars, total_fadas = (
+                            int(row[0]),
+                            int(row[1]),
+                            int(row[2]),
+                        )
+            except Exception as exc:  # noqa: BLE001
+                return dg.AssetCheckResult(
+                    passed=False,
+                    metadata={
+                        "error": str(exc),
+                        "subject": self.subject,
+                        "partition_key": partition_key,
+                        "check_kind": self.asset_check_kind,
+                    },
+                )
+
+            avg_chars = (total_chars / row_count) if row_count > 0 else 0.0
+            if self.asset_check_kind == "row_count":
+                passed = row_count >= 1
+            elif self.asset_check_kind == "irish_fada":
+                needs_fada = self.language == "ga" or "gaeilge" in self.subject.lower()
+                passed = row_count >= 1 and (total_fadas > 0 if needs_fada else True)
+            elif self.asset_check_kind == "baml_fidelity":
+                passed = row_count >= 1 and avg_chars >= 100.0
+            else:  # lang_detect
+                passed = row_count >= 1 and total_chars > 0
+
             return dg.AssetCheckResult(
-                passed=True,
+                passed=passed,
                 metadata={
-                    "baml_function": self.baml_function,
+                    "baml_function": self.baml_function or ",".join(baml_functions),
                     "subject": self.subject,
                     "partition_key": partition_key,
                     "check_kind": self.asset_check_kind,
+                    "row_count": row_count,
+                    "total_chars": total_chars,
+                    "avg_chars": round(avg_chars, 1),
+                    "total_fadas": total_fadas,
                 },
             )
 

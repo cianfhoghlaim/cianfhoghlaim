@@ -26,7 +26,7 @@ Reference: openspec/changes/2026-07-06-british-isles-education-pipeline-v1/
            tasks.md — Phase 4 (item 4.1)
 
 Usage:
-    from dlt_sources.filesystem.pdf_download_source import (
+    from dlt_sources.raw_files.pdf_download_source import (
         pdf_download_source, pdf_download_lc6_partitions,
     )
 

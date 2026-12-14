@@ -1,3 +1,17 @@
+enum IDFPressReleaseBranch {
+  Army
+  NavalService
+  AirCorps
+  ReserveDefenceForce
+}
+
+enum IDFWhitePaperPublicationClass {
+  WhitePaper
+  GreenPaper
+  CommissionReport
+  StrategicReview
+}
+
 // CIANCHOSAINT new-build: BAML extraction schemas for the Defence
 // Forces of Ireland.
 //
@@ -20,7 +34,7 @@ class IDFPressRelease {
   source_url string
   body_id string?
   jurisdiction "IRELAND"
-  branch "Army" | "NavalService" | "AirCorps" | "ReserveDefenceForce"
+  branch IDFPressReleaseBranch
   mentions_topics string[]
   mentions_entities string[]
   osint_ceiling_enforced bool
@@ -50,7 +64,7 @@ class IDFWhitePaper {
   title string
   published_at string?
   source_url string
-  publication_class "WhitePaper" | "GreenPaper" | "CommissionReport" | "StrategicReview"
+  publication_class IDFWhitePaperPublicationClass
   jurisdiction "IRELAND"
   mentions_topics string[]
   mentions_entities string[]

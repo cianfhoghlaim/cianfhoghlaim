@@ -21,7 +21,7 @@ Two tables, both under the real DuckLake catalog attached as
 - `cianfhoghlaim.leaving_cert.syllabus_cross_check` — one row per
   subject's PRIMARY English-medium syllabus PDF (13 rows, one per
   subject that has one), real MiniMax-primary/Qwen-secondary extraction
-  via `dlt_sources.filesystem.lc6_cross_check.extract_with_cross_check`,
+  via `dlt_sources.raw_files.lc6_cross_check.extract_with_cross_check`,
   same function the chemistry pilot already proved works.
 
 Scope note: this does NOT run cross-check extraction on every one of the
@@ -74,7 +74,7 @@ for _name, _value in _ENDPOINT_DEFAULTS.items():
 
 import structlog  # noqa: E402
 
-from dlt_sources.filesystem.leaving_cert_source import (  # noqa: E402
+from dlt_sources.raw_files.leaving_cert_source import (  # noqa: E402
     DEFAULT_LC_ROOT,
     LC_ALL_SUBJECTS as ALL_LC_SUBJECTS,
     lc5_documents,
@@ -263,7 +263,7 @@ def run_syllabus_cross_checks(subjects: tuple[str, ...]) -> list[dict[str, Any]]
     (or no extractable text layer) are logged and skipped -- not
     fabricated, matching this whole pipeline's existing convention.
     """
-    from dlt_sources.filesystem.lc6_cross_check import extract_with_cross_check
+    from dlt_sources.raw_files.lc6_cross_check import extract_with_cross_check
 
     loaded_at = datetime.now(UTC).isoformat()
     rows: list[dict[str, Any]] = []

@@ -50,7 +50,67 @@ precedence is therefore: ``CIANFHOGHLAIM_*`` > legacy alias > in-docker default.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Final
+from urllib.parse import urlparse, urlunparse
+
+# ============================================================================
+# Host vs Container Runtime Detection & URL Normalisation
+# ============================================================================
+
+IN_DOCKER: Final[bool] = Path("/.dockerenv").exists() or os.getenv("IN_DOCKER") == "1"
+
+_DOCKER_INTERNAL_HOSTS: Final[frozenset[str]] = frozenset(
+    {
+        "host.docker.internal",
+        "litellm",
+        "langfuse",
+        "mlflow",
+        "falkordb",
+        "lakehouse-falkordb",
+        "lakehouse-lance-namespace",
+        "lakehouse-cognee",
+        "cognee",
+        "lakehouse-graphiti",
+        "graphiti",
+        "lakehouse-postgres",
+        "postgres",
+        "lakehouse-garage",
+        "garage",
+        "lakehouse-memgraph",
+        "memgraph",
+        "docling-serve",
+    }
+)
+
+_HOST_PORT_REMAP: Final[dict[tuple[str, int], int]] = {
+    ("lakehouse-cognee", 8000): 8100,
+    ("cognee", 8000): 8100,
+    ("lakehouse-graphiti", 8000): 8101,
+    ("graphiti", 8000): 8101,
+    ("lakehouse-postgres", 5432): 5433,
+    ("postgres", 5432): 5433,
+}
+
+
+def normalize_host_url(url: str) -> str:
+    """Rewrite in-Docker service hostnames/ports to ``localhost`` when running on the host OS."""
+    if IN_DOCKER or not url:
+        return url
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if host not in _DOCKER_INTERNAL_HOSTS:
+        return url
+    port = parsed.port
+    if port is not None:
+        port = _HOST_PORT_REMAP.get((host, port), port)
+    netloc = f"localhost:{port}" if port is not None else "localhost"
+    if parsed.username:
+        auth = f"{parsed.username}:{parsed.password}" if parsed.password else parsed.username
+        netloc = f"{auth}@{netloc}"
+    elif parsed.password:
+        netloc = f":{parsed.password}@{netloc}"
+    return urlunparse(parsed._replace(netloc=netloc))
 
 # ============================================================================
 # Helpers (defined first so the module-level constants below can use them)
@@ -282,19 +342,116 @@ ENV_VAR_MATRIX: Final[dict[str, dict[str, str]]] = {
 }
 
 
+# ============================================================================
+# 9. Host/Container-Aware Resolved Service Endpoints (Wave 2 Unified Spine)
+# ============================================================================
+
+LITELLM_HOST_URL: Final[str] = normalize_host_url(LITELLM_URL)
+LANCEDB_HOST_URL: Final[str] = normalize_host_url(LANCEDB_URL)
+LOCAL_LANCEDB_DIR: Final[Path] = Path(
+    os.getenv("CIANFHOGHLAIM_LANCEDB_LOCAL_DIR", "data/lancedb")
+)
+
+UNSLOTH_URL: Final[str] = normalize_host_url(
+    os.getenv(
+        "UNSLOTH_BASE_URL",
+        "http://host.docker.internal:8888/v1" if IN_DOCKER else "http://localhost:8888/v1",
+    )
+)
+
+DOCLING_URL: Final[str] = normalize_host_url(
+    os.getenv(
+        "DOCLING_URL",
+        "http://docling-serve:5001" if IN_DOCKER else "http://localhost:5001",
+    )
+)
+
+COGNEE_PORT_CANONICAL: Final[int] = 8000 if IN_DOCKER else int(os.getenv("COGNEE_PORT", "8100"))
+COGNEE_URL: Final[str] = normalize_host_url(
+    os.getenv(
+        "COGNEE_URL",
+        "http://lakehouse-cognee:8000" if IN_DOCKER else f"http://localhost:{COGNEE_PORT_CANONICAL}",
+    )
+)
+
+_raw_graphiti_port = int(os.getenv("GRAPHITI_PORT", "8101"))
+# Guard against historical 8085 drift when running against the 8101 lakehouse container
+GRAPHITI_PORT_CANONICAL: Final[int] = (
+    8000 if IN_DOCKER else (8101 if _raw_graphiti_port == 8085 else _raw_graphiti_port)
+)
+GRAPHITI_URL: Final[str] = normalize_host_url(
+    os.getenv(
+        "GRAPHITI_URL",
+        "http://lakehouse-graphiti:8000" if IN_DOCKER else f"http://localhost:{GRAPHITI_PORT_CANONICAL}",
+    )
+)
+
+FALKORDB_HOST_RESOLVED: Final[str] = (
+    FALKORDB_HOST if IN_DOCKER else ("localhost" if FALKORDB_HOST in _DOCKER_INTERNAL_HOSTS else FALKORDB_HOST)
+)
+# Guard against historical 6380 drift when lakehouse-falkordb binds 6379
+FALKORDB_PORT_CANONICAL: Final[int] = 6379 if FALKORDB_PORT == 6380 else FALKORDB_PORT
+
+MEMGRAPH_HOST_RESOLVED: Final[str] = (
+    os.getenv("MEMGRAPH_HOST", "lakehouse-memgraph") if IN_DOCKER else "localhost"
+)
+MEMGRAPH_PORT: Final[int] = int(os.getenv("MEMGRAPH_PORT", "7687"))
+
+POSTGRES_HOST_RESOLVED: Final[str] = (
+    os.getenv("POSTGRES_HOST", "lakehouse-postgres") if IN_DOCKER else "localhost"
+)
+POSTGRES_PORT_RESOLVED: Final[int] = (
+    5432 if IN_DOCKER else int(os.getenv("POSTGRES_PORT", "5433"))
+)
+
+GARAGE_S3_URL: Final[str] = normalize_host_url(
+    os.getenv(
+        "GARAGE_S3_ENDPOINT",
+        "http://garage:3900" if IN_DOCKER else "http://localhost:3900",
+    )
+)
+
+PYTHON_AGENTS_API_URL: Final[str] = normalize_host_url(
+    os.getenv("PYTHON_AGENTS_API_URL", "http://localhost:8010")
+)
+HONO_API_URL: Final[str] = normalize_host_url(
+    os.getenv("HONO_API_URL", "http://localhost:4010")
+)
+
+
 __all__ = [
+    "IN_DOCKER",
+    "normalize_host_url",
     "LITELLM_URL",
+    "LITELLM_HOST_URL",
     "LANGFUSE_URL",
     "MLFLOW_URL",
     "FALKORDB_URL",
     "FALKORDB_HOST",
+    "FALKORDB_HOST_RESOLVED",
     "FALKORDB_PORT",
+    "FALKORDB_PORT_CANONICAL",
     "FALKORDB_PASSWORD",
     "LANCEDB_URL",
+    "LANCEDB_HOST_URL",
+    "LOCAL_LANCEDB_DIR",
     "LOGFIRE_TOKEN",
     "COGNEE_BACKEND",
     "COGNEE_BACKEND_PRIMARY",
     "COGNEE_BACKEND_FALLBACK",
+    "COGNEE_PORT_CANONICAL",
+    "COGNEE_URL",
+    "GRAPHITI_PORT_CANONICAL",
+    "GRAPHITI_URL",
+    "MEMGRAPH_HOST_RESOLVED",
+    "MEMGRAPH_PORT",
+    "POSTGRES_HOST_RESOLVED",
+    "POSTGRES_PORT_RESOLVED",
+    "GARAGE_S3_URL",
+    "UNSLOTH_URL",
+    "DOCLING_URL",
+    "PYTHON_AGENTS_API_URL",
+    "HONO_API_URL",
     "resolve_cognee_backend_with_fallback",
     "ENV_VAR_MATRIX",
 ]

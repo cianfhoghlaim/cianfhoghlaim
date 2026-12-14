@@ -1,3 +1,11 @@
+enum METPressReleaseJurisdiction {
+  UK
+  IRELAND
+  NI
+  SCOTLAND
+  WALES
+}
+
 // CIANCHOSAINT new-build: BAML extraction schemas for UK police forces
 // via data.police.uk (the canonical open-data endpoint for the 43
 // England + Wales forces).
@@ -21,7 +29,7 @@ class METPressRelease {
   published_at string
   source_url string
   body_id string?
-  jurisdiction "UK" | "IRELAND" | "NI" | "SCOTLAND" | "WALES"
+  jurisdiction METPressReleaseJurisdiction
   force_id string?
   mentions_topics string[]
   mentions_entities string[]

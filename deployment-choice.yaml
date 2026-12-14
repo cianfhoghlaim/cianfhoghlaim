@@ -55,6 +55,15 @@ enabled_models:
   m2m100: true
   nllb: true
 enabled_pipelines:
+  ie_education_pipeline: true
+  eng_education_pipeline: true
+  sct_education_pipeline: true
+  wls_education_pipeline: true
+  ni_education_pipeline: true
+  im_education_pipeline: true
+  je_education_pipeline: true
+  gg_education_pipeline: true
+  # Legacy aliases kept enabled for transitional callers
   ireland_jurisdiction_pipeline: true
   england_jurisdiction_pipeline: true
   scotland_jurisdiction_pipeline: true

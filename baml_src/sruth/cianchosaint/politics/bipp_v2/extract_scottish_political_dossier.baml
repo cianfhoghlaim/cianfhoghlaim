@@ -1,3 +1,8 @@
+enum ScottishPoliticalAccountabilityDossierJurisdiction {
+  SCOTLAND
+  UKHOC @alias("UK_HOC")
+}
+
 // =============================================================================
 // BAML context: extract_scottish_political_dossier.baml
 //
@@ -11,7 +16,7 @@
 
 class ScottishPoliticalAccountabilityDossier {
   dossier_id                    string
-  jurisdiction                  "SCOTLAND" | "UK_HOC"
+  jurisdiction ScottishPoliticalAccountabilityDossierJurisdiction
   target_entity                 string
   focus                         string
   mentions_parties string[] @description("SNP / Scottish Labour / Scottish Conservatives / Scottish Greens / Scottish Liberal Democrats")

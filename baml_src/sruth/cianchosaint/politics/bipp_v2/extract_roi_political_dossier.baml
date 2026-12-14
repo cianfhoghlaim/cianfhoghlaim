@@ -1,3 +1,8 @@
+enum RoiPoliticalAccountabilityDossierJurisdiction {
+  ROIDAIL @alias("ROI_DAIL")
+  ROISEANAD @alias("ROI_SEANAD")
+}
+
 // =============================================================================
 // BAML context: extract_roi_political_dossier.baml
 //
@@ -11,7 +16,7 @@
 
 class RoiPoliticalAccountabilityDossier {
   dossier_id                    string
-  jurisdiction                  "ROI_DAIL" | "ROI_SEANAD"
+  jurisdiction RoiPoliticalAccountabilityDossierJurisdiction
   target_entity                 string
   focus                         string
   mentions_parties string[] @description("Fine Gael / Fianna Fail / Sinn Fein / Labour / Green Party / Social Democrats / Solidarity-PBP / Aontu / Independent Ireland / Irish Freedom Party / National Party / Rise")

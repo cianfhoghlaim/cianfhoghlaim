@@ -84,7 +84,7 @@ for _name, _value in _ENDPOINT_DEFAULTS.items():
 import ibis  # noqa: E402
 import structlog  # noqa: E402
 
-from dlt_sources.filesystem.leaving_cert_source import lc5_documents  # noqa: E402
+from dlt_sources.raw_files.leaving_cert_source import lc5_documents  # noqa: E402
 from notebooks._shared.db import lakehouse_uri  # noqa: E402
 from notebooks._shared.schema import (  # noqa: E402
     schema_introspect,
@@ -208,7 +208,7 @@ def collect_documents_rows() -> list[dict[str, Any]]:
     explicitly anyway for auditability. All row fields are scalars, so
     every field is kept as-is.
     """
-    from dlt_sources.filesystem.leaving_cert_source import DEFAULT_LC_ROOT
+    from dlt_sources.raw_files.leaving_cert_source import DEFAULT_LC_ROOT
 
     root = DEFAULT_LC_ROOT
     if not root.exists():
@@ -246,7 +246,7 @@ def _scalar(value: Any) -> Any:
 
 def run_cross_checks() -> list[dict[str, Any]]:
     """Run the 3 Phase 2b cross-check extractions and shape load rows."""
-    from dlt_sources.filesystem.lc6_cross_check import (
+    from dlt_sources.raw_files.lc6_cross_check import (
         MAX_TEXT_CHARS,
         extract_with_cross_check,
     )

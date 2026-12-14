@@ -2,11 +2,26 @@ import { InfisicalSDK } from "@infisical/sdk";
 import * as fs from "fs";
 import * as path from "path";
 
+const IN_DOCKER = fs.existsSync("/.dockerenv") || process.env.IN_DOCKER === "1";
+
+function normalizeHostInfisicalUrl(rawUrl: string): string {
+    if (!IN_DOCKER && rawUrl.includes("host.docker.internal")) {
+        return rawUrl.replace("host.docker.internal", "localhost");
+    }
+    return rawUrl;
+}
+
 const CONFIG = {
     infisicalClientId: process.env.INFISICAL_CLIENT_ID || "",
     infisicalClientSecret: process.env.INFISICAL_CLIENT_SECRET || "",
     infisicalProjectId: process.env.INFISICAL_PROJECT_ID || "",
-    infisicalUrl: process.env.INFISICAL_URL || "http://localhost:8081",
+    infisicalUrl: normalizeHostInfisicalUrl(process.env.INFISICAL_URL || "http://localhost:8081"),
+};
+
+const CANONICAL_PORT_OVERRIDES: Record<string, string> = {
+    GRAPHITI_PORT: "8101",
+    FALKORDB_PORT: "6379",
+    UNSLOTH_BASE_URL: IN_DOCKER ? "http://host.docker.internal:8888/v1" : "http://localhost:8888/v1",
 };
 
 async function main() {
@@ -113,6 +128,59 @@ async function main() {
                 }
             }
         });
+    }
+
+    const pullMode = process.argv.includes("--pull") || process.argv.includes("--rehydrate");
+
+    if (pullMode) {
+        console.log("Pulling secrets from Infisical into local .env (--pull)...");
+        const mappings: Array<{ envKey: string; env: string; path: string; name: string }> = [];
+        if (fs.existsSync(infisicalEnvPath)) {
+            const templateContent = fs.readFileSync(infisicalEnvPath, "utf-8");
+            templateContent.split("\n").forEach(line => {
+                const match = line.match(/^([A-Z0-9_]+)=.*?infisical:\/\/([^\/]+)\/(.*?)\/([^\/]+)$/i);
+                if (match) {
+                    const [_, envKey, targetEnv, targetPath, targetName] = match;
+                    mappings.push({ envKey, env: targetEnv, path: "/" + targetPath, name: targetName });
+                }
+            });
+        }
+        let pulled = 0;
+        for (const m of mappings) {
+            try {
+                const sec = await client.secrets().getSecret({
+                    secretName: m.name,
+                    projectId: CONFIG.infisicalProjectId,
+                    environment: m.env,
+                    secretPath: m.path,
+                });
+                if (sec?.secretValue) {
+                    localEnv[m.envKey] = sec.secretValue;
+                    pulled++;
+                }
+            } catch {
+                // Keep existing local value if not present in vault
+            }
+        }
+        for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
+            localEnv[k] = v;
+        }
+        if (fs.existsSync(envLocalPath)) {
+            const lines = fs.readFileSync(envLocalPath, "utf-8").split("\n");
+            const seen = new Set<string>();
+            const updated = lines.map(line => {
+                if (!line.trim() || line.startsWith("#") || !line.includes("=")) return line;
+                const key = line.split("=")[0].trim();
+                seen.add(key);
+                return localEnv[key] !== undefined ? `${key}=${localEnv[key]}` : line;
+            });
+            for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
+                if (!seen.has(k)) updated.push(`${k}=${v}`);
+            }
+            fs.writeFileSync(envLocalPath, updated.join("\n"), "utf-8");
+        }
+        console.log(`\nRehydrated ${pulled} secret(s) and aligned canonical local ports into .env!`);
+        return;
     }
 
     console.log("Setting up folder structure...");

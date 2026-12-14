@@ -135,8 +135,10 @@ DEFAULT_POSTGRES_CATALOG: str = _resolve_default_postgres_catalog()
 DEFAULT_GARAGE_S3_STORAGE: str = _resolve_default_garage_s3_storage()
 """The canonical Garage S3 storage path for `ducklake_cianfhoghlaim`."""
 
-# DuckLake name (per dlt: the `ATTACH` alias).
-DUCKLAKE_NAME: str = "cianfhoghlaim"
+# DuckLake name (per dlt: the `ATTACH` alias — kept distinct from domain schemas
+# `cianfhoghlaim` / `ciandlithe` / `cianchosaint` to prevent DuckDB binder ambiguity,
+# and aligned with `cianfhoghlaim.dlt_common.attach_ducklake(..., alias="lake")`).
+DUCKLAKE_NAME: str = "lake"
 """The `ATTACH` name for the consolidated DuckLake namespace."""
 
 # The 5 per-quadrant Postgres metadata schemas inside the shared
@@ -311,6 +313,9 @@ def get_ducklake_destination(
     """
     catalog = catalog or DEFAULT_POSTGRES_CATALOG
     storage = storage or DEFAULT_GARAGE_S3_STORAGE
+    # Align dlt's DuckLake metadata_schema with DuckDB's native ATTACH default ("public")
+    # so dlt writes and `attach_ducklake()` / `connect_ducklake()` reads share ONE catalog.
+    resolved_metadata_schema = metadata_schema or "public"
 
     resolved_storage: Any = storage
     if isinstance(storage, str) and storage.startswith("s3://"):
@@ -343,7 +348,7 @@ def get_ducklake_destination(
         catalog=catalog,
         storage=resolved_storage,
         ducklake_name=ducklake_name,
-        metadata_schema=metadata_schema,
+        metadata_schema=resolved_metadata_schema,
     )
     # DuckLake 1.0 data_inlining_row_limit is a per-table setting
     # applied via `ALTER TABLE ... SET (data_inlining_row_limit = N)`
@@ -499,6 +504,9 @@ def ducklake_cianfhoghlaim_at_timestamp(
     """
     catalog = catalog or DEFAULT_POSTGRES_CATALOG
     storage = storage or DEFAULT_GARAGE_S3_STORAGE
+    # Align dlt's DuckLake metadata_schema with DuckDB's native ATTACH default ("public")
+    # so dlt writes and `attach_ducklake()` / `connect_ducklake()` reads share ONE catalog.
+    resolved_metadata_schema = metadata_schema or "public"
 
     if isinstance(timestamp, datetime):
         timestamp_str = timestamp.isoformat()
@@ -532,6 +540,9 @@ def ducklake_cianfhoghlaim_at_version(
     """
     catalog = catalog or DEFAULT_POSTGRES_CATALOG
     storage = storage or DEFAULT_GARAGE_S3_STORAGE
+    # Align dlt's DuckLake metadata_schema with DuckDB's native ATTACH default ("public")
+    # so dlt writes and `attach_ducklake()` / `connect_ducklake()` reads share ONE catalog.
+    resolved_metadata_schema = metadata_schema or "public"
 
     return (
         f"ATTACH 'ducklake:{catalog}' AS {DUCKLAKE_NAME} "

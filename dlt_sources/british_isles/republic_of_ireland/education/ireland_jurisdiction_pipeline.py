@@ -70,12 +70,20 @@ class IrelandJurisdictionPipeline(JurisdictionPipelineBase):
             row_stage = getattr(row, "stage", None) or self.STAGE
             yield self.subject_to_row(row, row_stage)
 
+    def build_tertiary_source(self):
+        """Return the wired University of Galway deep tertiary extraction `@dlt.source`."""
+        from .university_of_galway_deep import university_of_galway_deep_source
 
-ireland_jurisdiction_pipeline = IrelandJurisdictionPipeline("republic_of_ireland")
+        return university_of_galway_deep_source()
+
+
+ie_education_pipeline = IrelandJurisdictionPipeline("republic_of_ireland")
+ireland_jurisdiction_pipeline = ie_education_pipeline
 
 
 __all__ = [
     "IrelandJurisdictionPipeline",
+    "ie_education_pipeline",
     "ireland_jurisdiction_pipeline",
     "IRELAND_CACHE_ROOT",
 ]

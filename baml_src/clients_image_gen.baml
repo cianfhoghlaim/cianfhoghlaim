@@ -1,3 +1,9 @@
+enum ImageAssetMetadataLanguage {
+  En @alias("en")
+  Ga @alias("ga")
+  Both @alias("both")
+}
+
 // BAML Client Configuration for the 5 image_gen MODEL_REGISTRY entries
 //
 // Per the 2026-08-15 centralized-model-registry openspec change:
@@ -104,7 +110,7 @@ class ImageAssetMetadata {
   palette string[]?
   width int
   height int
-  language "en" | "ga" | "both"
+  language ImageAssetMetadataLanguage
   baml_routing_role string  // one of: default, fast, bilingual, legacy, diagrams
   cocoindex_record_id string
   created_at string

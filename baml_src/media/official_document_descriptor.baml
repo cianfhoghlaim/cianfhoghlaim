@@ -1,3 +1,46 @@
+enum OfficialPowerEventElement {
+  Earth @alias("earth")
+  Air @alias("air")
+  Water @alias("water")
+  Fire @alias("fire")
+  Spirit @alias("spirit")
+  ValNone @alias("none")
+}
+
+enum OfficialPowerEventScaleTier {
+  Personal @alias("personal")
+  Local @alias("local")
+  Regional @alias("regional")
+  Continental @alias("continental")
+  Planetary @alias("planetary")
+  Cosmic @alias("cosmic")
+}
+
+enum OfficialVfxVocabularyParticleClass {
+  Dust @alias("dust")
+  Ember @alias("ember")
+  Mist @alias("mist")
+  Spark @alias("spark")
+  Lattice @alias("lattice")
+  Ash @alias("ash")
+  Ink @alias("ink")
+  Glyph @alias("glyph")
+  ValNone @alias("none")
+}
+
+enum OfficialVfxVocabularyDensity {
+  Sparse @alias("sparse")
+  Moderate @alias("moderate")
+  Dense @alias("dense")
+  Overwhelming @alias("overwhelming")
+}
+
+enum OfficialProvenanceDerivationClass {
+  DescriptionOnly @alias("description_only")
+  Derivative @alias("derivative")
+  FairUseQuote @alias("fair_use_quote")
+}
+
 // official_document_descriptor.baml
 // Class E (NCCA + SEC / examinations.ie + DfE + SQA + WJEC
 // + DESC + Met Éireann + OSi + Met Office + Wikipedia + CELT
@@ -25,10 +68,10 @@ class OfficialDocumentType {
 
 class OfficialPowerEvent {
   actor string?            // e.g. "The State" (in the Irish Constitution)
-  element "earth" | "air" | "water" | "fire" | "spirit" | "none"
+  element OfficialPowerEventElement
   power_source string?     // e.g. "the Constitution", "the syllabus"
   trigger string?          // e.g. "the certification event"
-  scale_tier "personal" | "local" | "regional" | "continental" | "planetary" | "cosmic"
+  scale_tier OfficialPowerEventScaleTier
   cost string?             // e.g. "the examination fee", "the hours of study"
   consequence string?
   counter string?
@@ -52,8 +95,8 @@ class OfficialPalette {
 }
 
 class OfficialVfxVocabulary {
-  particle_class "dust" | "ember" | "mist" | "spark" | "lattice" | "ash" | "ink" | "glyph" | "none"
-  density "sparse" | "moderate" | "dense" | "overwhelming"
+  particle_class OfficialVfxVocabularyParticleClass
+  density OfficialVfxVocabularyDensity
   trail_behavior string?    // n/a for official documents
   dissipation string?       // n/a for official documents
   light_interaction string?  // n/a for official documents
@@ -74,7 +117,7 @@ class OfficialTransferability {
 class OfficialProvenance {
   rights_holder string       // e.g. "NCCA" (Ireland) / "SEC" (examinations.ie) / "DfE" (England) / "SQA" (Scotland) / "WJEC" (Wales) / "DESC" (Isle of Man) / "CSO" / "NISRA" / "OSi" / "Met Éireann" / "Met Office" / "Wikipedia Foundation" / "CELT" / "Dúchas"
   licence string             // e.g. "CC-BY-SA-4.0" (Wikipedia + CELT + Dúchas) / "CC0" (CSO + NISRA + OSi open data) / "fair-use-description" (NCCA / SEC / SQA / WJEC / DESC)
-  derivation_class "description_only" | "derivative" | "fair_use_quote"
+  derivation_class OfficialProvenanceDerivationClass
   shippable false
   shippable_art_path string?
 }

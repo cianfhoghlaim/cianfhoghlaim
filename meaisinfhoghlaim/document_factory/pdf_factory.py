@@ -282,7 +282,7 @@ class LazyPDFFactory(DocumentFactory):
 
         start_time = time.time()
 
-        # Get converter
+        # Build ordered candidate converter list (explicit single choice vs recommended fallback chain)
         if converter_name:
             converter = self.get_converter(converter_name)
             if converter is None:
@@ -290,29 +290,46 @@ class LazyPDFFactory(DocumentFactory):
                     success=False,
                     error_message=f"Converter not available: {converter_name}",
                 )
+            candidates = [converter]
         else:
-            converter = self.get_best_converter(file_path, document_source)
-            if converter is None:
+            recommended = RECOMMENDED_CONVERTERS.get(
+                document_source,
+                RECOMMENDED_CONVERTERS[DocumentSource.UNKNOWN],
+            )
+            ordered_names = list(recommended) + [
+                n for n in CONVERTER_REGISTRY if n not in recommended
+            ]
+            candidates = [
+                c for name in ordered_names if (c := self._load_converter(name)) is not None
+            ]
+            if not candidates:
                 return ExtractionResult(
                     success=False,
                     error_message="No PDF converters available",
                 )
 
-        # Extract
-        try:
-            result = await converter.extract(file_path)
-            result.extractor_used = converter.name
-            result.extraction_duration_ms = (time.time() - start_time) * 1000
-            return result
+        last_error = "No PDF converters succeeded"
+        last_name = candidates[0].name
+        for converter in candidates:
+            last_name = converter.name
+            try:
+                result = await converter.extract(file_path)
+                if result.success and (result.content_text or "").strip():
+                    result.extractor_used = converter.name
+                    result.extraction_duration_ms = (time.time() - start_time) * 1000
+                    return result
+                last_error = result.error_message or f"{converter.name} returned empty content"
+                logger.warning("Converter %s failed/empty on %s (%s); trying next fallback", converter.name, file_path.name, last_error)
+            except Exception as e:
+                last_error = str(e)
+                logger.warning("Converter %s raised on %s (%s); trying next fallback", converter.name, file_path.name, e)
 
-        except Exception as e:
-            logger.error(f"Extraction failed: {e}")
-            return ExtractionResult(
-                success=False,
-                error_message=str(e),
-                extractor_used=converter.name,
-                extraction_duration_ms=(time.time() - start_time) * 1000,
-            )
+        return ExtractionResult(
+            success=False,
+            error_message=last_error,
+            extractor_used=last_name,
+            extraction_duration_ms=(time.time() - start_time) * 1000,
+        )
 
     async def compare_extractors(
         self,

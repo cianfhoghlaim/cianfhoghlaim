@@ -106,13 +106,22 @@ def verify(check_media: bool = False) -> dict[str, Any]:
 
     # Check 3: Lakehouse HTTP service plane
     print("\n  CHECK 3: Lakehouse HTTP service plane")
+    try:
+        from observability.env_config import COGNEE_URL, GRAPHITI_URL
+
+        cognee_health = COGNEE_URL.rstrip("/") + "/health"
+        graphiti_health = GRAPHITI_URL.rstrip("/") + "/healthcheck"
+    except Exception:
+        cognee_health = f"http://localhost:{os.environ.get('COGNEE_PORT', '8100')}/health"
+        graphiti_health = f"http://localhost:{os.environ.get('GRAPHITI_PORT', '8101')}/healthcheck"
+
     endpoints = [
         ("garage_admin", os.environ.get("GARAGE_ADMIN_URL", "http://localhost:3904") + "/health"),
         ("lakekeeper", f"http://localhost:{os.environ.get('LAKEKEEPER_PORT', '8181')}/health"),
         ("lance_namespace", f"http://localhost:{os.environ.get('LANCE_NAMESPACE_PORT', '8182')}/health"),
         ("lancedb_viewer", f"http://localhost:{os.environ.get('LANCEDB_VIEWER_PORT', '8088')}/"),
-        ("cognee", f"http://localhost:{os.environ.get('COGNEE_PORT', '8100')}/health"),
-        ("graphiti", f"http://localhost:{os.environ.get('GRAPHITI_PORT', '8101')}/healthcheck"),
+        ("cognee", cognee_health),
+        ("graphiti", graphiti_health),
     ]
     for name, url in endpoints:
         ok, detail = _http_ok(url)

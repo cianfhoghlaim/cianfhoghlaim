@@ -1,3 +1,46 @@
+enum WheelOfTimePowerEventElement {
+  Earth @alias("earth")
+  Air @alias("air")
+  Water @alias("water")
+  Fire @alias("fire")
+  Spirit @alias("spirit")
+  ValNone @alias("none")
+}
+
+enum WheelOfTimePowerEventScaleTier {
+  Personal @alias("personal")
+  Local @alias("local")
+  Regional @alias("regional")
+  Continental @alias("continental")
+  Planetary @alias("planetary")
+  Cosmic @alias("cosmic")
+}
+
+enum WheelOfTimeVfxVocabularyParticleClass {
+  Dust @alias("dust")
+  Ember @alias("ember")
+  Mist @alias("mist")
+  Spark @alias("spark")
+  Lattice @alias("lattice")
+  Ash @alias("ash")
+  Ink @alias("ink")
+  Glyph @alias("glyph")
+  ValNone @alias("none")
+}
+
+enum WheelOfTimeVfxVocabularyDensity {
+  Sparse @alias("sparse")
+  Moderate @alias("moderate")
+  Dense @alias("dense")
+  Overwhelming @alias("overwhelming")
+}
+
+enum WheelOfTimeProvenanceDerivationClass {
+  DescriptionOnly @alias("description_only")
+  Derivative @alias("derivative")
+  FairUseQuote @alias("fair_use_quote")
+}
+
 // prose_descriptor.baml
 // Class B (Wheel of Time) extractor function.
 //
@@ -14,10 +57,10 @@
 
 class WheelOfTimePowerEvent {
   actor string?            // e.g. "Rand al'Thor", "Egwene al'Vere"
-  element "earth" | "air" | "water" | "fire" | "spirit" | "none"
+  element WheelOfTimePowerEventElement
   power_source string?      // e.g. "saidar", "saidin", "One Power", "True Power"
   trigger string?          // e.g. "deliberate channel", "angreal-amplified", "ta'veren"
-  scale_tier "personal" | "local" | "regional" | "continental" | "planetary" | "cosmic"
+  scale_tier WheelOfTimePowerEventScaleTier
   cost string?             // e.g. "burning out", "stilling", "untethering from the Source"
   consequence string?
   counter string?          // e.g. "shielding", "stillness", "bonding"
@@ -41,8 +84,8 @@ class ProsePalette {
 }
 
 class WheelOfTimeVfxVocabulary {
-  particle_class "dust" | "ember" | "mist" | "spark" | "lattice" | "ash" | "ink" | "glyph" | "none"
-  density "sparse" | "moderate" | "dense" | "overwhelming"
+  particle_class WheelOfTimeVfxVocabularyParticleClass
+  density WheelOfTimeVfxVocabularyDensity
   trail_behavior string?    // narrative pacing descriptor
   dissipation string?       // narrative resolution descriptor
   light_interaction string?  // n/a for prose
@@ -63,7 +106,7 @@ class WheelOfTimeTransferability {
 class WheelOfTimeProvenance {
   rights_holder string       // "Robert Jordan" (deceased) + "Brandon Sanderson" (for books 12-14)
   licence string             // "fair-use-description"
-  derivation_class "description_only" | "derivative" | "fair_use_quote"
+  derivation_class WheelOfTimeProvenanceDerivationClass
   shippable false
   shippable_art_path string?
 }

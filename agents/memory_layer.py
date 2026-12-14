@@ -82,38 +82,72 @@ class MemoryLayer(Protocol):
 # ---------------------------------------------------------------------------
 
 
-MEMORY_LAYERS: dict[str, dict[str, Any]] = {
-    "cognee": {
-        "port": 8000,
-        "host": "localhost",
-        "kind": "cognee",
-        "description": "Structured knowledge graph (entities + relationships)",
-    },
-    "graphiti": {
-        "port": 8001,
-        "host": "localhost",
-        "kind": "graphiti",
-        "description": "Temporal knowledge graph (bi-temporal)",
-    },
-    "lancedb": {
-        "port": 8002,
-        "host": "localhost",
-        "kind": "lancedb",
-        "description": "Vector RAG (HNSW)",
-    },
-    "falkordb": {
-        "port": 8003,
-        "host": "localhost",
-        "kind": "falkordb",
-        "description": "Vector + graph hybrid (Redis-compatible)",
-    },
-    "memgraph": {
-        "port": 7687,
-        "host": "localhost",
-        "kind": "memgraph",
-        "description": "Production graph (Cypher + MAGE)",
-    },
-}
+def _parse_host_port(url: str, default_host: str, default_port: int) -> tuple[str, int]:
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url)
+    return (parsed.hostname or default_host, parsed.port or default_port)
+
+
+def _build_memory_layers() -> dict[str, dict[str, Any]]:
+    try:
+        from observability.env_config import (
+            COGNEE_URL,
+            FALKORDB_HOST_RESOLVED,
+            FALKORDB_PORT_CANONICAL,
+            GRAPHITI_URL,
+            LANCEDB_HOST_URL,
+            MEMGRAPH_HOST,
+            MEMGRAPH_PORT,
+        )
+
+        cognee_host, cognee_port = _parse_host_port(COGNEE_URL, "localhost", 8100)
+        graphiti_host, graphiti_port = _parse_host_port(GRAPHITI_URL, "localhost", 8101)
+        lancedb_host, lancedb_port = _parse_host_port(LANCEDB_HOST_URL, "localhost", 8182)
+        falkor_host, falkor_port = FALKORDB_HOST_RESOLVED, int(FALKORDB_PORT_CANONICAL)
+        memgraph_host, memgraph_port = MEMGRAPH_HOST, int(MEMGRAPH_PORT)
+    except Exception:  # noqa: BLE001
+        cognee_host, cognee_port = "localhost", 8100
+        graphiti_host, graphiti_port = "localhost", 8101
+        lancedb_host, lancedb_port = "localhost", 8182
+        falkor_host, falkor_port = "localhost", 6379
+        memgraph_host, memgraph_port = "localhost", 7687
+
+    return {
+        "cognee": {
+            "port": cognee_port,
+            "host": cognee_host,
+            "kind": "cognee",
+            "description": "Structured knowledge graph (entities + relationships)",
+        },
+        "graphiti": {
+            "port": graphiti_port,
+            "host": graphiti_host,
+            "kind": "graphiti",
+            "description": "Temporal knowledge graph (bi-temporal)",
+        },
+        "lancedb": {
+            "port": lancedb_port,
+            "host": lancedb_host,
+            "kind": "lancedb",
+            "description": "Vector RAG + BM25 FTS (local data/lancedb + REST :8182)",
+        },
+        "falkordb": {
+            "port": falkor_port,
+            "host": falkor_host,
+            "kind": "falkordb",
+            "description": "Vector + graph hybrid (Redis-compatible)",
+        },
+        "memgraph": {
+            "port": memgraph_port,
+            "host": memgraph_host,
+            "kind": "memgraph",
+            "description": "Production graph (Cypher + MAGE)",
+        },
+    }
+
+
+MEMORY_LAYERS: dict[str, dict[str, Any]] = _build_memory_layers()
 
 
 # ---------------------------------------------------------------------------
@@ -238,8 +272,11 @@ def get_default_memory_layer() -> MemoryLayer:
                     backend_info["host"],
                     backend_info["port"],
                 )
-                _memory_layer_cache = _concrete_layer(kind, backend_info)
-                return _memory_layer_cache
+                layer = _concrete_layer(kind, backend_info)
+                if not isinstance(layer, InMemoryMemoryLayer):
+                    _memory_layer_cache = layer
+                    return _memory_layer_cache
+                continue
             except (OSError, TimeoutError):
                 logger.debug(
                     "get_default_memory_layer(): %s unreachable at %s:%d",
@@ -464,12 +501,20 @@ class _LanceDBAdapter:
         top_k: int = 5,
         dataset_name: str | None = None,
     ) -> list[str]:
-        logger.debug(
-            "_LanceDBAdapter.search(%s): not implemented in lightweight "
-            "wiring layer",
-            dataset_name,
-        )
-        return []
+        try:
+            from cocoindex_flows.corpus.ducklake_extracted_indexer import (
+                search_extracted_chunks,
+            )
+
+            table_name = dataset_name or "cianfhoghlaim_extracted_chunks"
+            hits = search_extracted_chunks(query, lance_table=table_name, limit=top_k)
+            return [
+                f"[{h.get('iso_slug', '')}] {h.get('filename', '')}: {h.get('text', '')}"
+                for h in hits
+            ]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("_LanceDBAdapter.search() failed: %s", exc)
+            return []
 
 
 class _FalkorDBAdapter:

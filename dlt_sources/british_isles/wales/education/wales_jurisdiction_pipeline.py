@@ -91,9 +91,12 @@ wales_jurisdiction_pipeline = WalesJurisdictionPipeline("wales")
 
 __all__ = [
     "WalesJurisdictionPipeline",
+    "wls_education_pipeline",
     "wales_jurisdiction_pipeline",
     "WALES_CACHE_ROOT",
     "WALES_LEVELS",
     "WALES_BOARD",
     "WALES_LANGUAGE",
 ]
+
+wls_education_pipeline = wales_jurisdiction_pipeline

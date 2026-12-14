@@ -35,7 +35,7 @@ services:
     ports:
       # 127.0.0.1 binding — public access is via the Pangolin private route
       # `ocr-router.cianfhoghlaim.ie` (see pangolin.yaml + blueprint.yaml).
-      - "127.0.0.1:${OCR_ROUTER_PORT:-8090}:8090"
+      - "127.0.0.1:${OCR_ROUTER_PORT:-8091}:8090"
     environment:
       # API key for the router itself (clients send `Authorization: Bearer
       # $OCR_ROUTER_API_KEY`).
