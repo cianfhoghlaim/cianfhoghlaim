@@ -168,6 +168,12 @@ def _cmd_diff(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_mcp(_: argparse.Namespace) -> int:
+    from .mcp_server import run_stdio
+
+    return run_stdio()
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="codeolas", description="Códeolas source catalog + change tracker"
@@ -226,6 +232,10 @@ def build_parser() -> argparse.ArgumentParser:
     df = sub.add_parser("diff", help="show the last recorded diff for a source")
     df.add_argument("id")
     df.set_defaults(fn=_cmd_diff)
+
+    sub.add_parser("mcp", help="run the Códeolas stdio MCP server for Antigravity/Paseo").set_defaults(
+        fn=_cmd_mcp
+    )
     return p
 
 

@@ -1,0 +1,64 @@
+"""Google ADK 2.16+ tools exposing Códeolas + CocoIndex 1.4 search & freshness.
+
+Plain typed Python functions are accepted directly by Google ADK ``Agent(tools=...)``.
+Import ``CODEOLAS_ADK_TOOLS`` into any specialist agent (research, education_research,
+bunchloch_research, tuatha curriculum/history agents).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from cianfhoghlaim.codeolas.mcp_server import (
+    codeolas_clipping_freshness,
+    codeolas_search,
+    codeolas_sync,
+    codeolas_whats_new,
+)
+
+
+def search_upstream_and_heritage(
+    query: str,
+    domain: str | None = None,
+    search_upstream_code: bool = False,
+    limit: int = 6,
+) -> list[dict[str, Any]]:
+    """Search Códeolas mirrored docs, Wikipedia lineage/history pages, or cloned upstream repos."""
+    return codeolas_search(
+        query=query,
+        scope="code" if search_upstream_code else "docs",
+        domain=domain,
+        limit=limit,
+        mode="hybrid",
+    )
+
+
+def get_upstream_whats_new(days: float = 7.0, domain: str | None = None) -> list[dict[str, Any]]:
+    """Return upstream releases, commits, and doc changes detected by Códeolas in the last N days."""
+    return codeolas_whats_new(days=days, domain=domain)
+
+
+def check_lineage_clippings() -> list[dict[str, Any]]:
+    """Check whether Déisi, Uí Liatháin, Dyfed, or other lineage Wikipedia clippings were edited upstream."""
+    return codeolas_clipping_freshness()
+
+
+def sync_codeolas_domain(domain: str = "software_stack") -> dict[str, Any]:
+    """Trigger an incremental Códeolas sync + targeted CocoIndex 1.4 re-index for one domain."""
+    return codeolas_sync(domain=domain, index=True)
+
+
+CODEOLAS_ADK_TOOLS = [
+    search_upstream_and_heritage,
+    get_upstream_whats_new,
+    check_lineage_clippings,
+    sync_codeolas_domain,
+]
+
+__all__ = [
+    "CODEOLAS_ADK_TOOLS",
+    "check_lineage_clippings",
+    "get_upstream_whats_new",
+    "search_upstream_and_heritage",
+    "sync_codeolas_domain",
+]

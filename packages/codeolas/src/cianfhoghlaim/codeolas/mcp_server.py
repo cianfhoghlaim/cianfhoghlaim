@@ -1,0 +1,151 @@
+"""Códeolas stdio MCP server for Antigravity, Paseo (`agy acp`), and Gemini agents.
+
+Supports both ``mcp >= 2.0`` (``mcp.server.mcpserver.MCPServer``) and
+``mcp 1.x`` (``mcp.server.fastmcp.FastMCP``). Launch via ``uv run codeolas mcp``.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from . import index as coco_index
+from . import mirror, store
+from .catalog import load_catalog, select
+from .models import SourceKind
+from .sync import run_sync
+
+
+def codeolas_search(
+    query: str,
+    scope: str = "docs",
+    domain: str | None = None,
+    repo_id: str | None = None,
+    mode: str = "hybrid",
+    limit: int = 8,
+) -> list[dict[str, Any]]:
+    """Hybrid (vector + FTS RRF) search over Códeolas mirrored docs or cloned upstream repos."""
+    rows = coco_index.search(
+        query, scope=scope, domain=domain, repo_id=repo_id, limit=limit, mode=mode
+    )
+    return [
+        {
+            "source_id": r.get("source_id") or r.get("repo_id"),
+            "domain": r.get("domain") or r.get("repo_id"),
+            "title": r.get("title") or r.get("path"),
+            "url": r.get("url") or r.get("path"),
+            "score": round(float(r.get("score", 0.0)), 4),
+            "snippet": (r.get("chunk_text") or "")[:400],
+        }
+        for r in rows
+    ]
+
+
+def codeolas_whats_new(days: float = 7.0, domain: str | None = None) -> list[dict[str, Any]]:
+    """Return upstream releases, commits, and doc changes recorded in the last N days."""
+    since = datetime.now(UTC) - timedelta(days=days)
+    rows = store.changes_since(since)
+    if domain:
+        rows = [r for r in rows if r.get("domain") == domain]
+    return [
+        {
+            "source_id": r.get("source_id"),
+            "domain": r.get("domain"),
+            "kind": r.get("kind"),
+            "headline": r.get("headline"),
+            "detected_at": str(r.get("detected_at")),
+        }
+        for r in rows
+    ]
+
+
+def codeolas_clipping_freshness() -> list[dict[str, Any]]:
+    """Return freshness status for all Wikipedia pages with saved lineage/history clippings."""
+    latest = store.latest_snapshots()
+    out: list[dict[str, Any]] = []
+    for s in load_catalog():
+        if s.kind != SourceKind.WIKIPEDIA_PAGE or s.clipping is None:
+            continue
+        summ = (latest.get(s.id) or {}).get("summary") or {}
+        edits = summ.get("edits_since_clipped") or []
+        out.append(
+            {
+                "source_id": s.id,
+                "title": s.title,
+                "clipping": str(s.clipping),
+                "clipped_at": summ.get("clipped_at"),
+                "latest_revid": summ.get("revid"),
+                "latest_rev_timestamp": summ.get("rev_timestamp"),
+                "edited_since_clipped": bool(summ.get("edited_since_clipped")),
+                "edit_count": len(edits),
+                "url": (latest.get(s.id) or {}).get("url"),
+            }
+        )
+    return out
+
+
+def codeolas_sync(
+    domain: str | None = None,
+    ids: list[str] | None = None,
+    index: bool = True,
+) -> dict[str, Any]:
+    """Run an on-demand incremental sync and targeted CocoIndex 1.4 component_selector update."""
+    catalog = load_catalog()
+    selected = select(catalog, domain=domain, ids=ids)
+    res = run_sync(selected)
+    indexed = 0
+    if index:
+        pruned = mirror.prune_mirror(catalog)
+        changed = sorted(set(res.mirror_changed) | set(pruned))
+        if changed:
+            coco_index.index_docs(changed)
+            indexed = len(changed)
+    return {
+        "checked": res.checked,
+        "changes": len(res.changes),
+        "errors": res.errors,
+        "mirror_docs_indexed": indexed,
+        "cloned_repos_updated": res.cloned_repos,
+    }
+
+
+TOOLS = (
+    codeolas_search,
+    codeolas_whats_new,
+    codeolas_clipping_freshness,
+    codeolas_sync,
+)
+
+
+def list_tool_names() -> list[str]:
+    return [fn.__name__ for fn in TOOLS]
+
+
+def build_server() -> Any:
+    try:
+        from mcp.server.mcpserver import MCPServer as _Server  # mcp >= 2.0
+    except ImportError:
+        from mcp.server.fastmcp import FastMCP as _Server  # type: ignore[no-redef]
+
+    server = _Server("codeolas")
+    for fn in TOOLS:
+        server.tool()(fn)
+    return server
+
+
+def run_stdio() -> int:
+    server = build_server()
+    server.run(transport="stdio")
+    return 0
+
+
+__all__ = [
+    "TOOLS",
+    "build_server",
+    "codeolas_clipping_freshness",
+    "codeolas_search",
+    "codeolas_sync",
+    "codeolas_whats_new",
+    "list_tool_names",
+    "run_stdio",
+]

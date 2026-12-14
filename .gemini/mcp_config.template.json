@@ -72,6 +72,14 @@
         "mcp"
       ]
     },
+    "codeolas": {
+      "command": "uv",
+      "args": [
+        "run",
+        "codeolas",
+        "mcp"
+      ]
+    },
     "cognee": {
       "command": "uvx",
       "args": [
