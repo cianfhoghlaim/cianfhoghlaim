@@ -1,0 +1,10 @@
+# Códeolas catalog — Crypteolas Web3 & Soulbound Credential stack.
+#
+# Tracks upstream Foundry, Coinbase x402 HTTP payment protocol, viem/wagmi,
+# and OpenZeppelin Solidity contracts for sruth/crypteolas + packages/web3-credentials.
+
+- {id: github.foundry-rs.foundry, kind: github_repo, domain: software_stack, title: Foundry, locator: foundry-rs/foundry, tags: [web3, crypteolas]}
+- {id: github.coinbase.x402, kind: github_repo, domain: software_stack, title: Coinbase x402, locator: coinbase/x402, tags: [web3, crypteolas]}
+- {id: github.wevm.viem, kind: github_repo, domain: software_stack, title: viem, locator: wevm/viem, tags: [web3, crypteolas]}
+- {id: github.wevm.wagmi, kind: github_repo, domain: software_stack, title: wagmi, locator: wevm/wagmi, tags: [web3, crypteolas]}
+- {id: github.openzeppelin.openzeppelin-contracts, kind: github_repo, domain: software_stack, title: OpenZeppelin Contracts, locator: OpenZeppelin/openzeppelin-contracts, tags: [web3, crypteolas]}

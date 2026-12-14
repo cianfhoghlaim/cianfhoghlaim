@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crypteolas"
+version = "0.1.0"
+description = "Bounded Tier-3 vertical for Web3 protocol intelligence, Soulbound educational credentials, ERC-4361 SIWE, and x402 HTTP 402 paywalls."
+readme = "README.md"
+license = "BUSL-1.1"
+requires-python = ">=3.13,<3.15"
+
+dependencies = [
+    "cianfhoghlaim-web3-credentials",
+    "mcp>=2.0.0",
+    "numpy>=2.0.0",
+    "pydantic>=2.10.0",
+    "structlog>=25.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.11.0",
+]
+
+[tool.uv.sources]
+cianfhoghlaim-web3-credentials = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agents", "cocoindex_flows"]

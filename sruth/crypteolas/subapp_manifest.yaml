@@ -1,0 +1,40 @@
+# subapp_manifest.yaml — the 3-tier subapp declaration for sruth/crypteolas.
+# Read by cianfhoghlaim/scripts/sync/sync_subapps.py.
+# See openspec/specs/web-frontend-3-tier/spec.md for the full spec.
+
+api_version: cianfhoghlaim/v1
+kind: subapp
+
+metadata:
+  name: crypteolas
+  display_name: Crypteolas — Web3 Protocol Intel, Soulbound Credentials & x402
+  upstream_repo: github.com/cianmacandeisigh/crypteolas
+  upstream_branch: main
+  parent: cianfhoghlaim
+
+spec:
+  # TIER 3 is the only valid value for subapps.
+  tier: 3
+
+  # The 5 valid pace layers: daily | weekly | monthly | quarterly | per_openspec_change
+  pace_layer: weekly
+
+  # The 4 valid deployment targets: gcp_cloud_run | bare_metal | private_cloud | parent
+  deployment_target: parent
+
+  # The 5 valid licences: MIT | BUSL-1.1 | BUSL-1.1-v2-cianchosaint | BUSL-1.1-v2-ciandlithe | pending
+  licence: BUSL-1.1
+
+  # Tier-1 packages this subapp depends on (zero cross-sruth imports).
+  depends_on_tier_1:
+    - web3-credentials
+    - model-registry
+    - observability
+    - dlt-common
+    - agui-bridge
+    - ui-kit
+
+  baml_surfaces: []
+
+  openspec_changes:
+    - 2026-08-08-learn-to-earn-x402-credential-pipeline-v1
