@@ -478,6 +478,53 @@ def tab_registry(MODEL_REGISTRY, filter_models, list_baml_classes, mo, pd):
 
 
 @app.cell
+def tab_codeolas(mo, pd):
+    """Tab 6: Códeolas Source Tracker & CocoIndex 1.4 Incremental Index."""
+    from pathlib import Path
+
+    import duckdb
+
+    _db = Path("stedding/codeolas/tracker.duckdb")
+    mo.md("## 6. Códeolas Source Tracker & CocoIndex 1.4 Indexing")
+    if not _db.is_file():
+        mo.md(
+            "> _No Códeolas DuckDB found at `stedding/codeolas/tracker.duckdb`._ "
+            "Run `mise run codeolas:sync` to populate."
+        )
+    else:
+        _con = duckdb.connect(str(_db), read_only=True)
+        try:
+            _recent = _con.execute(
+                """
+                SELECT domain, source_id, kind, headline, CAST(detected_at AS VARCHAR) AS detected_at
+                FROM codeolas.changes
+                ORDER BY detected_at DESC
+                LIMIT 25
+                """
+            ).df()
+            _sources = _con.execute(
+                """
+                SELECT domain, kind, count(*) AS sources,
+                       sum(CASE WHEN last_status = 'error' THEN 1 ELSE 0 END) AS errors
+                FROM codeolas.sources
+                GROUP BY 1, 2
+                ORDER BY 1, 2
+                """
+            ).df()
+        finally:
+            _con.close()
+        mo.vstack(
+            [
+                mo.md("### Tracked Sources by Domain"),
+                mo.ui.table(_sources, selection=None),
+                mo.md("### Recent Upstream & Lineage Changes"),
+                mo.ui.table(_recent, selection=None),
+            ]
+        )
+    return
+
+
+@app.cell
 def status_footer(deployment_choice_path, mo):
     mo.md(f"""
     ---

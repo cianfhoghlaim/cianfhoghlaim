@@ -155,6 +155,57 @@ def _fetch_new_breaking_changes(cursor: SensorCursor) -> list[BreakingChangeRow]
     return rows
 
 
+def _fetch_codeolas_release_changes(cursor: SensorCursor) -> list[BreakingChangeRow]:
+    """Poll local Códeolas DuckDB for new software_stack release/doc updates."""
+    from pathlib import Path
+
+    db_path = Path(os.getenv("CODEOLAS_DUCKDB_PATH", "stedding/codeolas/tracker.duckdb"))
+    if not db_path.is_file():
+        return []
+    try:
+        import duckdb  # type: ignore[import-not-found]
+    except ImportError:
+        return []
+    try:
+        conn = duckdb.connect(str(db_path), read_only=True)
+        try:
+            result = conn.execute(
+                """
+                SELECT
+                    c.source_id,
+                    COALESCE(s.current_version, c.new_fingerprint, '') AS version,
+                    COALESCE(s.locator, '') AS locator,
+                    c.headline,
+                    CAST(c.detected_at AS VARCHAR) AS detected_at,
+                    COALESCE(c.new_fingerprint, c.change_id) AS fp
+                FROM codeolas.changes c
+                LEFT JOIN codeolas.sources s ON s.id = c.source_id
+                WHERE c.domain = 'software_stack'
+                  AND c.kind = 'updated'
+                  AND c.detected_at > ?::TIMESTAMPTZ
+                ORDER BY c.detected_at ASC
+                LIMIT 50
+                """,
+                [cursor.last_seen_at],
+            ).fetchall()
+        finally:
+            conn.close()
+    except Exception as exc:
+        logger.debug("codeolas_release_poll_skipped", error=str(exc))
+        return []
+    return [
+        BreakingChangeRow(
+            package=str(rec[0]),
+            version=str(rec[1]),
+            release_notes_url=str(rec[2]),
+            breaking_changes=(str(rec[3]),),
+            fetched_at=str(rec[4]),
+            content_sha256=str(rec[5]),
+        )
+        for rec in result
+    ]
+
+
 def _max_fetched_at(rows: list[BreakingChangeRow]) -> str:
     if not rows:
         return SensorCursor().last_seen_at
@@ -183,7 +234,7 @@ if DAGSTER_AVAILABLE:
     ):
         """Emit one downstream materialisation request per new breaking change."""
         cursor = SensorCursor.loads(context.cursor)
-        rows = _fetch_new_breaking_changes(cursor)
+        rows = _fetch_new_breaking_changes(cursor) + _fetch_codeolas_release_changes(cursor)
         if not rows:
             yield SkipReason("No new upstream breaking changes detected.")
             return
