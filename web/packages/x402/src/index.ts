@@ -6,7 +6,7 @@ export {
   type X402PaymentPayload,
   type X402PaymentRequirement,
   type X402PaywallOptions,
-} from "./middleware.ts";
+} from "./middleware";
 export {
   formatSiweMessage,
   parseSiweMessage,
@@ -14,4 +14,4 @@ export {
   type SiweMessage,
   type SiweVerifyOptions,
   type SiweVerifyResult,
-} from "./siwe.ts";
+} from "./siwe";

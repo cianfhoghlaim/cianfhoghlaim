@@ -62,6 +62,7 @@ members = [
     "ciandlithe",
     "cianfhoghlaim",
     "cianfhoghlaim-agui-bridge",
+    "cianfhoghlaim-civic-resolver",
     "cianfhoghlaim-codeolas",
     "cianfhoghlaim-dlt-common",
     "cianfhoghlaim-fleet",
@@ -69,6 +70,8 @@ members = [
     "cianfhoghlaim-observability",
     "cianfhoghlaim-oss-browser",
     "cianfhoghlaim-theming",
+    "cianfhoghlaim-web3-credentials",
+    "crypteolas",
     "gemini-hackathon",
     "tuatha",
 ]
@@ -1240,6 +1243,7 @@ dependencies = [
     { name = "baml-py", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "beautifulsoup4", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-agui-bridge", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
+    { name = "cianfhoghlaim-civic-resolver", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-codeolas", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-dlt-common", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-fleet", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
@@ -1247,6 +1251,7 @@ dependencies = [
     { name = "cianfhoghlaim-observability", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-oss-browser", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cianfhoghlaim-theming", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
+    { name = "cianfhoghlaim-web3-credentials", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "cocoindex", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "dagster", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
     { name = "dagster-dbt", marker = "extra == 'project-13-cianfhoghlaim' or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
@@ -1334,6 +1339,7 @@ requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.12" },
     { name = "beautifulsoup4", marker = "extra == 'celtic'", specifier = ">=4.12" },
     { name = "cianfhoghlaim-agui-bridge", editable = "packages/agui-bridge" },
+    { name = "cianfhoghlaim-civic-resolver", editable = "packages/civic-resolver" },
     { name = "cianfhoghlaim-codeolas", editable = "packages/codeolas" },
     { name = "cianfhoghlaim-dlt-common", editable = "packages/dlt-common" },
     { name = "cianfhoghlaim-fleet", editable = "packages/fleet" },
@@ -1341,6 +1347,7 @@ requires-dist = [
     { name = "cianfhoghlaim-observability", editable = "packages/observability" },
     { name = "cianfhoghlaim-oss-browser", editable = "packages/oss-browser" },
     { name = "cianfhoghlaim-theming", editable = "packages/theming" },
+    { name = "cianfhoghlaim-web3-credentials", editable = "packages/web3-credentials" },
     { name = "cocoindex", specifier = ">=1.4.0,<2.0.0" },
     { name = "dagster", specifier = ">=1.13.32" },
     { name = "dagster-dbt", specifier = ">=0.29" },
@@ -1408,6 +1415,21 @@ dev = [
 name = "cianfhoghlaim-agui-bridge"
 version = "0.4.0"
 source = { editable = "packages/agui-bridge" }
+
+[[package]]
+name = "cianfhoghlaim-civic-resolver"
+version = "0.4.0"
+source = { editable = "packages/civic-resolver" }
+dependencies = [
+    { name = "httpx" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27,<1.0" },
+    { name = "pydantic", specifier = ">=2.10.0" },
+]
 
 [[package]]
 name = "cianfhoghlaim-codeolas"
@@ -1506,6 +1528,29 @@ requires-dist = [
 name = "cianfhoghlaim-theming"
 version = "0.4.0"
 source = { editable = "packages/theming" }
+
+[[package]]
+name = "cianfhoghlaim-web3-credentials"
+version = "0.1.0"
+source = { editable = "packages/web3-credentials" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2.10.0" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8.0" },
+    { name = "ruff", specifier = ">=0.11.0" },
+]
 
 [[package]]
 name = "click"
@@ -1891,6 +1936,39 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/37/57/2e2a65aee2a70483cb28e2b7e15a072d00a523207593b44400d4717bb100/croniter-6.2.4.tar.gz", hash = "sha256:fc124f751b1b04805c2a04b061898b436b45ab2320b045e1e052ea895de65189", size = 166267, upload-time = "2026-07-10T09:52:59.955Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cd/ba/d678e5bd329646ca51d3c92addbc77804e86d21f4b6b6a027218e6abb010/croniter-6.2.4-py3-none-any.whl", hash = "sha256:8ef3d544107a5c05a150a2d78f8bf5a8eb9c5c4d93405a736b824109574e3f4d", size = 46677, upload-time = "2026-07-10T09:52:58.425Z" },
+]
+
+[[package]]
+name = "crypteolas"
+version = "0.1.0"
+source = { editable = "sruth/crypteolas" }
+dependencies = [
+    { name = "cianfhoghlaim-web3-credentials" },
+    { name = "mcp" },
+    { name = "numpy" },
+    { name = "pydantic" },
+    { name = "structlog" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cianfhoghlaim-web3-credentials", editable = "packages/web3-credentials" },
+    { name = "mcp", specifier = ">=2.0.0" },
+    { name = "numpy", specifier = ">=2.0.0" },
+    { name = "pydantic", specifier = ">=2.10.0" },
+    { name = "structlog", specifier = ">=25.0.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8.0" },
+    { name = "ruff", specifier = ">=0.11.0" },
 ]
 
 [[package]]
@@ -6657,21 +6735,21 @@ name = "mcp"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "anyio", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "httpx2", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "jsonschema", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "mcp-types", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "opentelemetry-api", version = "1.42.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.14' and extra != 'group-13-cianfhoghlaim-cognee') or (platform_python_implementation == 'PyPy' and extra != 'group-13-cianfhoghlaim-cognee') or ('Darwin Kernel Version 22.' not in platform_version and 'Darwin Kernel Version 23.' not in platform_version and extra != 'group-13-cianfhoghlaim-cognee') or (sys_platform != 'darwin' and extra != 'group-13-cianfhoghlaim-cognee') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-13-cianfhoghlaim') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
-    { name = "opentelemetry-api", version = "1.45.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.14' and platform_python_implementation != 'PyPy' and 'Darwin Kernel Version 22.' in platform_version and sys_platform == 'darwin' and extra != 'group-13-cianfhoghlaim-cognee') or (python_full_version >= '3.14' and platform_python_implementation != 'PyPy' and 'Darwin Kernel Version 23.' in platform_version and sys_platform == 'darwin' and extra != 'group-13-cianfhoghlaim-cognee') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-13-cianfhoghlaim') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
-    { name = "pydantic", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "pyjwt", extra = ["crypto"], marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "python-multipart", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "pywin32", marker = "(sys_platform == 'win32' and extra != 'group-13-cianfhoghlaim-cognee') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-13-cianfhoghlaim') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
-    { name = "sse-starlette", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "starlette", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "typing-extensions", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "typing-inspection", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "uvicorn", marker = "(sys_platform != 'emscripten' and extra != 'group-13-cianfhoghlaim-cognee') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-10-ciandlithe') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-ciancheiltis') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-12-cianchosaint') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-13-cianfhoghlaim') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-16-gemini-hackathon') or (extra == 'group-13-cianfhoghlaim-cognee' and extra == 'project-6-tuatha')" },
+    { name = "anyio" },
+    { name = "httpx2" },
+    { name = "jsonschema" },
+    { name = "mcp-types" },
+    { name = "opentelemetry-api", version = "1.42.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14' or platform_python_implementation == 'PyPy' or ('Darwin Kernel Version 22.' not in platform_version and 'Darwin Kernel Version 23.' not in platform_version) or sys_platform != 'darwin'" },
+    { name = "opentelemetry-api", version = "1.45.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.14' and platform_python_implementation != 'PyPy' and 'Darwin Kernel Version 22.' in platform_version and sys_platform == 'darwin') or (python_full_version >= '3.14' and platform_python_implementation != 'PyPy' and 'Darwin Kernel Version 23.' in platform_version and sys_platform == 'darwin')" },
+    { name = "pydantic" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "python-multipart" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+    { name = "sse-starlette" },
+    { name = "starlette" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
+    { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz", hash = "sha256:8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8", size = 4171955, upload-time = "2026-10-02T22:06:56.091Z" }
 wheels = [
@@ -6683,8 +6761,8 @@ name = "mcp-types"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pydantic", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "typing-extensions", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
+    { name = "pydantic" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/2d/7c251e34207f6c51000312fc8839111ac45cfe02023f90b44e7f1051dd8e/mcp_types-2.3.0.tar.gz", hash = "sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362", size = 65898, upload-time = "2026-10-02T22:06:57.863Z" }
 wheels = [
@@ -10834,8 +10912,8 @@ name = "sse-starlette"
 version = "3.7.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "anyio", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
-    { name = "starlette", marker = "extra != 'group-13-cianfhoghlaim-cognee' or extra == 'group-16-gemini-hackathon-cianfhoghlaim-parity' or extra == 'project-10-ciandlithe' or extra == 'project-12-ciancheiltis' or extra == 'project-12-cianchosaint' or extra == 'project-13-cianfhoghlaim' or extra == 'project-16-gemini-hackathon' or extra == 'project-6-tuatha'" },
+    { name = "anyio" },
+    { name = "starlette" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/12/c0/eb8c9eec5c0e29ce2a1c4d4654ddfb06c77b52b4db63ab40226198456be6/sse_starlette-3.7.1.tar.gz", hash = "sha256:9a8256e3e80a0fdc8d1dec14f2bb0b3f304c99f23a6d4d26c61ff50145761597", size = 45764, upload-time = "2026-11-22T19:19:59.535Z" }
 wheels = [

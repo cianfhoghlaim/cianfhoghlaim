@@ -15,7 +15,7 @@ import {
   buildX402Challenge,
   verifySiweMessage,
   x402Paywall,
-} from "../../../../packages/x402/src/index.ts";
+} from "../../../../packages/x402/src/index";
 
 const X402_PAY_TO =
   process.env.CRYPTEOLAS_X402_PAY_TO ??

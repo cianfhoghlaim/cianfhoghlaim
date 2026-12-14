@@ -13,6 +13,7 @@ dependencies = [
     "baml-py>=0.226.3",
     "beautifulsoup4>=4.12",
     "cianfhoghlaim-agui-bridge",
+    "cianfhoghlaim-civic-resolver",
     "cianfhoghlaim-codeolas",
     "cianfhoghlaim-dlt-common",
     "cianfhoghlaim-fleet",
@@ -20,6 +21,7 @@ dependencies = [
     "cianfhoghlaim-observability",
     "cianfhoghlaim-oss-browser",
     "cianfhoghlaim-theming",
+    "cianfhoghlaim-web3-credentials",
     "cocoindex>=1.4.0,<2.0.0",
     "dagster>=1.13.32",
     "dagster-dbt>=0.29",
@@ -177,6 +179,7 @@ conflicts = [
 
 [tool.uv.sources]
 cianfhoghlaim-agui-bridge = { workspace = true }
+cianfhoghlaim-civic-resolver = { workspace = true }
 cianfhoghlaim-codeolas = { workspace = true }
 cianfhoghlaim-dlt-common = { workspace = true }
 cianfhoghlaim-fleet = { workspace = true }
@@ -184,6 +187,7 @@ cianfhoghlaim-model-registry = { workspace = true }
 cianfhoghlaim-observability = { workspace = true }
 cianfhoghlaim-oss-browser = { workspace = true }
 cianfhoghlaim-theming = { workspace = true }
+cianfhoghlaim-web3-credentials = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*", "sruth/*"]

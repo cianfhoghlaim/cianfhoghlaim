@@ -13,12 +13,14 @@ import biepV2Router from "./routes/biep-v2";
 import biepV3Router from "./routes/biep-v3";
 import bonneagarRouter from "./routes/bonneagar";
 import copilotkitRouter from "./routes/copilotkit";
+import crypteolasRouter from "./routes/crypteolas";
 import lineageBySubject from "./routes/lineage/[subject]";
 import mediaRouter from "./routes/media";
 import niRoiSecondaryRouter from "./routes/ni-roi-secondary";
 import orpcRouter from "./routes/orpc";
 import pdfWildcard from "./routes/pdf/[...r2-key]";
 import plannerRouter from "./routes/planner";
+import portfolioRouter from "./routes/portfolio";
 import sruthRouter from "./routes/sruth";
 
 export const app = new Hono();
@@ -161,6 +163,8 @@ app.route("/api/media", mediaRouter);
 
 // Sruth Workbenches: Cianchosaint (Zero-Egress) & Túatha (`/api/sruth/*`)
 app.route("/api/sruth", sruthRouter);
+app.route("/api/crypteolas", crypteolasRouter);
+app.route("/api/portfolio", portfolioRouter);
 
 // BIEP v1 lineage + PDF signed URLs + BIEP v2 + BIEP v3 + NI/ROI secondary curriculum routers
 app.route("/", lineageBySubject);
