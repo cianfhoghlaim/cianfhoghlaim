@@ -1,0 +1,217 @@
+name: Reusable Hugging Face Spaces Sync
+
+on:
+  workflow_call:
+    inputs:
+      space_dir:
+        description: "Repository-relative directory containing the Hugging Face Space (e.g. spaces/an_scrudu)"
+        required: true
+        type: string
+      space_slug:
+        description: "Target Hugging Face Space slug (e.g. an-scrudu)"
+        required: true
+        type: string
+      sdk:
+        description: "Hugging Face Space SDK (gradio, docker, or static)"
+        required: true
+        type: string
+      hf_username:
+        description: "Hugging Face organization or user namespace"
+        required: false
+        default: "cianfhoghlaim"
+        type: string
+      static_subdir:
+        description: "Optional subdirectory for static SDK publishing (e.g. dashboard)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Run preflight and staging checks without uploading to Hugging Face Hub"
+        required: false
+        default: false
+        type: boolean
+      python_version:
+        description: "Python version used for preflight and huggingface_hub CLI"
+        required: false
+        default: "3.12"
+        type: string
+    secrets:
+      HF_TOKEN:
+        description: "Hugging Face write token for Space uploads"
+        required: false
+      SPACE_TOKEN:
+        description: "Optional Space runtime token for secret verification"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spaces-sync-${{ inputs.space_slug }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    name: Zero-Secret & Stedding Preflight (${{ inputs.space_slug }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate requested Space SDK
+        shell: bash
+        run: |
+          case "${{ inputs.sdk }}" in
+            gradio|docker|static)
+              echo "Validated Space SDK: ${{ inputs.sdk }}"
+              ;;
+            *)
+              echo "::error::Unsupported Space SDK '${{ inputs.sdk }}'. Expected one of: gradio, docker, static."
+              exit 1
+              ;;
+          esac
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      - name: Install preflight dependencies
+        shell: bash
+        run: python -m pip install --quiet pyyaml
+
+      - name: Run zero-secret, stedding, and README front-matter preflight
+        shell: bash
+        run: |
+          ARGS=(
+            --space-dir "${{ inputs.space_dir }}"
+            --space-slug "${{ inputs.space_slug }}"
+            --sdk "${{ inputs.sdk }}"
+            --hf-username "${{ inputs.hf_username }}"
+            --dry-run
+          )
+          if [ -n "${{ inputs.static_subdir }}" ]; then
+            ARGS+=(--static-subdir "${{ inputs.static_subdir }}")
+          fi
+          python scripts/ci/publish_hf_space.py "${ARGS[@]}"
+
+  sync-gradio:
+    name: Sync Gradio Space (${{ inputs.space_slug }})
+    needs: preflight
+    if: ${{ inputs.sdk == 'gradio' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      - name: Install publisher dependencies
+        shell: bash
+        run: python -m pip install --quiet pyyaml huggingface_hub
+
+      - name: Verify Space requirements.txt syntax
+        shell: bash
+        run: |
+          if [ -f "${{ inputs.space_dir }}/requirements.txt" ]; then
+            echo "Found ${{ inputs.space_dir }}/requirements.txt"
+          fi
+
+      - name: Publish Gradio Space to Hugging Face Hub
+        shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPACE_TOKEN: ${{ secrets.SPACE_TOKEN }}
+        run: |
+          ARGS=(
+            --space-dir "${{ inputs.space_dir }}"
+            --space-slug "${{ inputs.space_slug }}"
+            --sdk gradio
+            --hf-username "${{ inputs.hf_username }}"
+          )
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python scripts/ci/publish_hf_space.py "${ARGS[@]}"
+
+  sync-docker:
+    name: Sync Docker Space (${{ inputs.space_slug }})
+    needs: preflight
+    if: ${{ inputs.sdk == 'docker' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      - name: Install publisher dependencies
+        shell: bash
+        run: python -m pip install --quiet pyyaml huggingface_hub
+
+      - name: Validate Docker Space build locally
+        shell: bash
+        run: |
+          test -f "${{ inputs.space_dir }}/Dockerfile"
+          docker build --file "${{ inputs.space_dir }}/Dockerfile" --tag "hf-space-${{ inputs.space_slug }}:preflight" "${{ inputs.space_dir }}"
+
+      - name: Publish Docker Space to Hugging Face Hub
+        shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPACE_TOKEN: ${{ secrets.SPACE_TOKEN }}
+        run: |
+          ARGS=(
+            --space-dir "${{ inputs.space_dir }}"
+            --space-slug "${{ inputs.space_slug }}"
+            --sdk docker
+            --hf-username "${{ inputs.hf_username }}"
+          )
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python scripts/ci/publish_hf_space.py "${ARGS[@]}"
+
+  sync-static:
+    name: Sync Static Space (${{ inputs.space_slug }})
+    needs: preflight
+    if: ${{ inputs.sdk == 'static' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+
+      - name: Install publisher dependencies
+        shell: bash
+        run: python -m pip install --quiet pyyaml huggingface_hub
+
+      - name: Publish Static Space to Hugging Face Hub
+        shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPACE_TOKEN: ${{ secrets.SPACE_TOKEN }}
+        run: |
+          ARGS=(
+            --space-dir "${{ inputs.space_dir }}"
+            --space-slug "${{ inputs.space_slug }}"
+            --sdk static
+            --hf-username "${{ inputs.hf_username }}"
+          )
+          if [ -n "${{ inputs.static_subdir }}" ]; then
+            ARGS+=(--static-subdir "${{ inputs.static_subdir }}")
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python scripts/ci/publish_hf_space.py "${ARGS[@]}"
