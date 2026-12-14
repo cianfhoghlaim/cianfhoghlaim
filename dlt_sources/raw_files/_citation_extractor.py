@@ -1,65 +1,163 @@
+"""Citation & Works-Cited bibliography extractor for Gemini Deep Research exports.
+
+Supports `.docx`, `.pdf`, and `.md` exports from Google Docs / Gemini Deep Research:
+  1. DOCX `<w:hyperlink>` targets from `word/_rels/document.xml.rels` with anchor & heading.
+  2. PyMuPDF link annotations across ALL PDF pages.
+  3. Numbered `Works cited` / `References` plain-text bibliographies (`1. Title, https://...`),
+     including automatic re-joining of PDF soft-wrapped URLs split across line breaks.
+  4. Inline Markdown `[anchor](url)` and `Source: https://...` citations.
+
+Tolerant of files without citations (never raises; returns empty lists).
 """
-Citation extractor for Gemini Deep Research PDFs.
-
-Gemini's deep-research output includes:
-1. Markdown headings (`# Topic`, `## Subtopic`).
-2. Inline URL references in `Source: <url>` or `[label](url)` form.
-3. PyMuPDF link annotations on the underlying PDF (when exported as PDF).
-
-This module extracts (a) the heading hierarchy of the first page and
-(b) the union of URLs from all three sources.
-
-Tolerant of PDFs without citations (returns an empty list, never raises).
-"""
-
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import structlog
 
 logger = structlog.get_logger(__name__)
 
 
-# ============================================================================
-# Data classes
-# ============================================================================
-
-
 @dataclass(frozen=True)
 class CitedUrl:
-    """One citation extracted from a Gemini PDF."""
+    """One citation extracted from a Gemini Deep Research document."""
 
     url: str
     anchor_text: str = ""
-    source: str = ""  # "pymupdf_link" | "markdown_inline" | "first_page_header"
+    source: str = ""  # "docx_hyperlink" | "pymupdf_link" | "works_cited_numbered" | "markdown_inline"
+    section_heading: str = ""
+    citation_number: int | None = None
+
+    @property
+    def host(self) -> str:
+        try:
+            return (urlparse(self.url).hostname or "").lower()
+        except ValueError:
+            return ""
 
 
-# ============================================================================
-# Patterns
-# ============================================================================
-
-
-# `[anchor](url)` form, tolerant of newlines and parens in the URL.
 _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
-# Bare URLs.
-_BARE_URL_RE = re.compile(r"(?<![\(\[])(https?://[^\s\)\]]+)")
-# `Source: <url>` lines (very common in Gemini output).
+_BARE_URL_RE = re.compile(r"(?<![\(\[])(https?://[^\s\)\],;\"'<>]+)")
 _SOURCE_LINE_RE = re.compile(r"(?:^|\n)\s*Source:\s*(https?://\S+)", re.IGNORECASE)
-# `### Heading` / `## Heading` / `# Heading`.
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
+_WORKS_CITED_SPLIT_RE = re.compile(
+    r"(?:^|\n)\s*(?:#{1,6}\s*)?(?:Works\s+cited|References)\s*(?:\n|$)",
+    re.IGNORECASE,
+)
+# Matches numbered bibliography items: `12. Title text, https://...`
+_NUMBERED_CITE_RE = re.compile(
+    r"(?:^|\s)(\d{1,3})\.\s+([^0-9\n][^\n]*?)(?=(?:\s+\d{1,3}\.\s+)|\Z)",
+    re.DOTALL,
+)
 
 
-# ============================================================================
-# Extraction
-# ============================================================================
+def _clean_url(raw_url: str) -> str:
+    return raw_url.rstrip(".,;:)]}>\"'")
+
+
+def _rejoin_wrapped_pdf_urls(text: str) -> str:
+    """Re-join URLs soft-wrapped across PDF line breaks inside `Works cited`.
+
+    Google Docs PDF export wraps long URLs across lines without hyphens, e.g.:
+        https://github.com/cianfhoghlaim/blob/main/indexing-and-cogniti
+        on/spec.md 42. Next title...
+    """
+    lines = text.splitlines()
+    joined: list[str] = []
+    in_url = False
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            in_url = False
+            joined.append("")
+            continue
+        # If previous line ended inside an http(s) URL and this line doesn't start
+        # a new numbered entry, glue continuation fragment directly onto the URL.
+        if (
+            in_url
+            and joined
+            and not re.match(r"^\d{1,3}\.\s+", stripped)
+            and not stripped.lower().startswith("http")
+        ):
+            first_token, *rest = stripped.split(" ", 1)
+            joined[-1] = joined[-1] + first_token
+            if rest:
+                joined[-1] = joined[-1] + " " + rest[0]
+            in_url = bool(re.search(r"https?://\S+$", joined[-1]))
+        else:
+            joined.append(stripped)
+            in_url = bool(re.search(r"https?://\S+$", stripped))
+    return "\n".join(joined)
+
+
+def _extract_works_cited_entries(text: str) -> list[CitedUrl]:
+    """Parse Gemini Deep Research's numbered `Works cited` section."""
+    parts = _WORKS_CITED_SPLIT_RE.split(text)
+    if len(parts) < 2:
+        return []
+    tail = _rejoin_wrapped_pdf_urls(parts[-1])
+    # Collapse single newlines into spaces so numbered items parse cleanly
+    flat = re.sub(r"\s+", " ", tail).strip()
+    out: list[CitedUrl] = []
+    seen: set[str] = set()
+
+    for m in _NUMBERED_CITE_RE.finditer(flat):
+        num = int(m.group(1))
+        entry = m.group(2).strip()
+        url_match = _BARE_URL_RE.search(entry)
+        if not url_match:
+            continue
+        url = _clean_url(url_match.group(1))
+        if url in seen:
+            continue
+        seen.add(url)
+        title = entry[: url_match.start()].strip(" ,:-—–")
+        out.append(
+            CitedUrl(
+                url=url,
+                anchor_text=title[:240],
+                source="works_cited_numbered",
+                section_heading="Works cited",
+                citation_number=num,
+            )
+        )
+    return out
+
+
+def _extract_markdown_citations(text: str) -> list[CitedUrl]:
+    """Extract URLs from Markdown links, `Source:` lines, and bare URLs."""
+    out: list[CitedUrl] = []
+    seen: set[str] = set()
+    for match in _MD_LINK_RE.finditer(text):
+        url = _clean_url(match.group(2))
+        if url not in seen:
+            seen.add(url)
+            out.append(
+                CitedUrl(
+                    url=url,
+                    anchor_text=match.group(1).strip(),
+                    source="markdown_inline",
+                )
+            )
+    for match in _SOURCE_LINE_RE.finditer(text):
+        url = _clean_url(match.group(1))
+        if url not in seen:
+            seen.add(url)
+            out.append(CitedUrl(url=url, anchor_text="", source="markdown_inline"))
+    for match in _BARE_URL_RE.finditer(text):
+        url = _clean_url(match.group(1))
+        if url not in seen:
+            seen.add(url)
+            out.append(CitedUrl(url=url, anchor_text="", source="markdown_inline"))
+    return out
 
 
 def _extract_pymupdf_links(path: Path) -> list[CitedUrl]:
-    """Use PyMuPDF link annotations to extract URLs."""
+    """Extract all HTTP(S) URI link annotations across every PDF page."""
     try:
         import pymupdf  # type: ignore[import-untyped]
     except ImportError:
@@ -71,95 +169,35 @@ def _extract_pymupdf_links(path: Path) -> list[CitedUrl]:
         for page in doc:
             for link in page.get_links():
                 uri = link.get("uri")
-                if not uri:
+                if not uri or not (uri.startswith("http://") or uri.startswith("https://")):
                     continue
-                if not (uri.startswith("http://") or uri.startswith("https://")):
-                    continue
-                anchor = link.get("from") or ""
-                if hasattr(anchor, "get"):
-                    anchor = anchor.get("text", "") or ""
                 out.append(
                     CitedUrl(
-                        url=uri,
-                        anchor_text=str(anchor) if anchor else "",
+                        url=_clean_url(uri),
+                        anchor_text="",
                         source="pymupdf_link",
                     )
                 )
         doc.close()
-    except (OSError, ValueError, RuntimeError) as e:
-        logger.debug("pymupdf_link_extract_failed", path=str(path), error=str(e))
+    except (OSError, ValueError, RuntimeError) as exc:
+        logger.debug("pymupdf_link_extract_failed", path=str(path), error=str(exc))
     return out
 
 
-def _extract_markdown_citations(text: str) -> list[CitedUrl]:
-    """Extract URLs from markdown link and `Source:` patterns."""
-    out: list[CitedUrl] = []
-    seen: set[str] = set()
-    for match in _MD_LINK_RE.finditer(text):
-        url = match.group(2)
-        if url in seen:
-            continue
-        seen.add(url)
-        out.append(
-            CitedUrl(
-                url=url,
-                anchor_text=match.group(1),
-                source="markdown_inline",
-            )
-        )
-    for match in _SOURCE_LINE_RE.finditer(text):
-        url = match.group(1)
-        if url in seen:
-            continue
-        seen.add(url)
-        out.append(CitedUrl(url=url, anchor_text="", source="markdown_inline"))
-    for match in _BARE_URL_RE.finditer(text):
-        url = match.group(1)
-        if url in seen:
-            continue
-        seen.add(url)
-        out.append(CitedUrl(url=url, anchor_text="", source="markdown_inline"))
-    return out
-
-
-def _extract_first_page_heading(path: Path) -> tuple[str, list[CitedUrl]]:
-    """
-    Extract the first markdown heading from the first page.
-
-    Returns (heading_text, []). Citations are returned separately
-    by `extract_citations` — kept separate for future tests / caller reuse.
-    """
-    try:
-        import pymupdf  # type: ignore[import-untyped]
-    except ImportError:
-        return "", []
-
-    try:
-        doc = pymupdf.open(str(path))
-        if len(doc) == 0:
-            doc.close()
-            return "", []
-        first_page_text = doc[0].get_text() or ""
-        doc.close()
-    except (OSError, ValueError, RuntimeError):
-        return "", []
-
-    match = _HEADING_RE.search(first_page_text)
+def _extract_first_heading_from_text(text: str) -> str:
+    match = _HEADING_RE.search(text[:2000])
     if match:
-        return match.group(2).strip(), []
-    return "", []
+        return match.group(2).strip()
+    for line in text[:1200].splitlines():
+        cleaned = line.strip()
+        if len(cleaned) >= 10:
+            return cleaned[:180]
+    return ""
 
 
 def extract_citations(path: Path) -> dict[str, Any]:
-    """
-    Extract citations + the first-page heading from a Gemini PDF.
-
-    Returns a dict with:
-        - `first_page_heading: str`
-        - `cited_urls: list[CitedUrl]`
-        - `citation_count: int`
-        - `status: "success" | "error"`
-    """
+    """Extract citations + first heading from a Gemini `.docx`, `.pdf`, or `.md` export."""
+    path = Path(path)
     if not path.exists():
         return {
             "first_page_heading": "",
@@ -169,34 +207,55 @@ def extract_citations(path: Path) -> dict[str, Any]:
             "error": f"file not found: {path}",
         }
 
-    heading, _ = _extract_first_page_heading(path)
-    pymupdf_links = _extract_pymupdf_links(path)
-    markdown_citations: list[CitedUrl] = []
+    suffix = path.suffix.lower()
+    full_text = ""
+    structural_links: list[CitedUrl] = []
 
-    # Extract text from the first 5 pages and look for markdown citations.
-    try:
-        import pymupdf  # type: ignore[import-untyped]
+    if suffix == ".docx":
+        from meaisinfhoghlaim.document_factory.converters.docx_converter import (
+            DocxConverter,
+        )
 
-        doc = pymupdf.open(str(path))
-        snippet_parts: list[str] = []
-        max_pages = min(len(doc), 5)
-        for i in range(max_pages):
-            snippet_parts.append(doc[i].get_text() or "")
-        doc.close()
-        snippet = "\n".join(snippet_parts)
-        markdown_citations = _extract_markdown_citations(snippet)
-    except (ImportError, OSError, ValueError, RuntimeError) as e:
-        logger.debug("citation_text_extract_failed", path=str(path), error=str(e))
+        res = DocxConverter().extract_sync(path)
+        if res.success:
+            full_text = res.content_text
+            for h in res.metadata.get("hyperlinks", []):
+                url = _clean_url(h.get("url", ""))
+                if url.startswith(("http://", "https://")):
+                    structural_links.append(
+                        CitedUrl(
+                            url=url,
+                            anchor_text=h.get("anchor_text", ""),
+                            source="docx_hyperlink",
+                            section_heading=h.get("section_heading", ""),
+                        )
+                    )
+    elif suffix == ".pdf":
+        structural_links = _extract_pymupdf_links(path)
+        try:
+            import pymupdf  # type: ignore[import-untyped]
 
-    # De-duplicate by URL, preferring pymupdf_link source.
+            doc = pymupdf.open(str(path))
+            full_text = "\n\n".join((page.get_text() or "") for page in doc)
+            doc.close()
+        except (ImportError, OSError, ValueError, RuntimeError) as exc:
+            logger.debug("pdf_citation_text_failed", path=str(path), error=str(exc))
+    else:
+        full_text = path.read_text(encoding="utf-8", errors="replace")
+
+    works_cited = _extract_works_cited_entries(full_text)
+    inline_links = _extract_markdown_citations(_rejoin_wrapped_pdf_urls(full_text))
+    heading = _extract_first_heading_from_text(full_text)
+
+    # Merge deduplicated by URL (priority: docx_hyperlink / works_cited_numbered > pymupdf_link > markdown_inline)
     merged: dict[str, CitedUrl] = {}
-    for c in markdown_citations:
+    for c in inline_links:
         merged.setdefault(c.url, c)
-    for c in pymupdf_links:
-        if c.url not in merged:
-            merged[c.url] = c
-        else:
-            # pymupdf wins on conflict (more authoritative)
+    for c in structural_links:
+        merged[c.url] = c
+    for c in works_cited:
+        existing = merged.get(c.url)
+        if existing is None or not existing.anchor_text:
             merged[c.url] = c
 
     return {

@@ -99,6 +99,10 @@ CONVERTER_REGISTRY: dict[str, tuple[str, str]] = {
         "meaisinfhoghlaim.document_factory.converters.unstructured_converter",
         "UnstructuredConverter",
     ),
+    "docx": (
+        "meaisinfhoghlaim.document_factory.converters.docx_converter",
+        "DocxConverter",
+    ),
 }
 
 # Recommended converters by document source

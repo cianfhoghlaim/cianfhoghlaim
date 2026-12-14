@@ -152,26 +152,23 @@ function ExtractGeminiReport(
   client ExtractEn
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting author/creator metadata from an archival document.
+    You are an expert at extracting structured intelligence from a Gemini Deep Research
+    report (exported as PDF or DOCX from gemini.google.com).
 
-    Source type: PDF text + filename
-
-    Extract:
-    - author_name: full name of the primary author/creator
-    - author_role: their role/title at time of creation
-    - organization: the affiliated organization (if any)
-    - publication_year: ISO year of publication or creation
-    - archive_collection: the canonical archive collection name
-    - shelfmark: the canonical shelfmark / call number
-
-    
-
-    The author archive includes a mix of academics, politicians, and educators. Use the document content (not the filename) to determine role and organization.
+    Extract every field of `GeminiDeepResearchReport`:
+    - topic: one-sentence core topic
+    - domain: canonical `GeminiDomain` enum value
+    - summary: 2-3 sentence executive synthesis
+    - key_findings: 3-7 concise bullet findings
+    - cited_urls: inline or bibliography URLs with anchor text and source kind
+    - gemini_account: optional account label if present, else null
+    - research_date: ISO-8601 date (YYYY-MM-DD) if discernible, else null
+    - confidence: extraction confidence 0.0-1.0
 
     {{ ctx.output_format }}
 
     pdf_text: {{ pdf_text }}
-file_name: {{ file_name }}
+    file_name: {{ file_name }}
   "#
 }
 

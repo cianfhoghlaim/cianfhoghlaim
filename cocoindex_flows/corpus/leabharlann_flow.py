@@ -239,11 +239,20 @@ if COCOINDEX_AVAILABLE:
                 filename = file_path.name
                 text = ""
                 try:
-                    if str(file_path).lower().endswith(".pdf"):
-                        import fitz  # PyMuPDF
-                        doc = fitz.open(str(file_path))
+                    suffix = file_path.suffix.lower()
+                    if suffix == ".pdf":
+                        import pymupdf
+
+                        doc = pymupdf.open(str(file_path))
                         text = "\n".join(page.get_text() for page in doc)
                         doc.close()
+                    elif suffix == ".docx":
+                        from meaisinfhoghlaim.document_factory.converters.docx_converter import (
+                            DocxConverter,
+                        )
+
+                        res = DocxConverter().extract_sync(file_path)
+                        text = res.content_text if res.success else ""
                     else:
                         text = file_path.read_text(encoding="utf-8", errors="replace")
                 except Exception as e:  # noqa: BLE001

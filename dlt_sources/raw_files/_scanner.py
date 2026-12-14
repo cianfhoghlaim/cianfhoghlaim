@@ -274,23 +274,26 @@ def _extract_text_from_pdf(path: Path, max_pages: int = 500) -> dict[str, Any]:
 
 
 def _extract_text_from_word(path: Path) -> dict[str, Any]:
-    """Extract text content from a Word document via python-docx."""
+    """Extract Markdown (paragraphs, GFM tables, headings, hyperlinks, media) from `.docx`."""
     try:
-        from docx import Document  # type: ignore[import-untyped]
-    except ImportError:
-        return {"status": "error", "error": "python-docx not installed"}
+        from meaisinfhoghlaim.document_factory.converters.docx_converter import (
+            DocxConverter,
+        )
 
-    try:
-        doc = Document(str(path))
-        paragraphs = [para.text for para in doc.paragraphs if para.text.strip()]
-        full_text = "\n\n".join(paragraphs)
-        return {
-            "status": "success",
-            "paragraph_count": len(paragraphs),
-            "total_chars": len(full_text),
-            "full_text": full_text,
-        }
-    except (OSError, ValueError, KeyError) as e:
+        res = DocxConverter().extract_sync(path)
+        if res.success:
+            return {
+                "status": "success",
+                "paragraph_count": res.metadata.get("paragraph_count", 0),
+                "table_count": res.metadata.get("table_count", 0),
+                "hyperlink_count": res.metadata.get("hyperlink_count", 0),
+                "media_count": res.metadata.get("media_count", 0),
+                "sections": res.metadata.get("sections", []),
+                "total_chars": len(res.content_text),
+                "full_text": res.content_text,
+            }
+        return {"status": "error", "error": res.error_message or "docx extraction failed"}
+    except Exception as e:  # noqa: BLE001
         logger.warning("word_extraction_failed", path=str(path), error=str(e))
         return {"status": "error", "error": str(e)}
 

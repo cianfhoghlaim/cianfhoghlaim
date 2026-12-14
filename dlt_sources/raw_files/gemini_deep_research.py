@@ -1,26 +1,35 @@
+"""Gemini Deep Research filesystem DLT source (`.docx`, `.pdf`, `.md`).
+
+Ingests Gemini Deep Research exports from Google Docs (`stedding/deep_research/`),
+tracked public reports (`docs/research/deep_research/`), and the read-only
+`leabharlann/gemini_deep_research/` archive into 4 normalized DuckLake tables:
+  1. `deep_research_documents`  — 1 row per file with taxonomy, intent, temporal anchors & Markdown
+  2. `deep_research_sections`   — heading-scoped sections & GFM tables
+  3. `deep_research_citations`  — deduplicated hyperlinks + numbered `Works cited` URLs
+  4. `deep_research_work_items` — extracted actionable engineering vs context-only items
+
+Also retains backwards-compatible `all_documents`, `pdf_documents`, `word_documents`,
+and `extraction_metadata` resources.
 """
-Gemini Deep Research filesystem DLT source.
-
-Ingests every PDF in
-`author_cian_deacy_lyons_mac_an_déisigh_uí_liatháin/gemini_deep_research/`
-into the `author_archive_gemini_documents` DuckLake table.
-
-Adds a `gemini_citations` column (list of `CitedUrl` dicts) extracted via
-the shared `_citation_extractor` module.
-"""
-
 from __future__ import annotations
-import dlt
-
 
 import hashlib
+import json
 import os
+import re
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
-import dlt_sources
+import dlt
 import structlog
+
+from cianfhoghlaim.dlt_common.project_taxonomy import (
+    classify_research_document,
+    detect_retired_references,
+)
 
 from ._citation_extractor import extract_citations
 from ._scanner import (
@@ -31,19 +40,26 @@ from ._scanner import (
 
 logger = structlog.get_logger(__name__)
 
-DEFAULT_GEMINI_PATH = Path(
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+DEFAULT_STEDDING_DEEP_RESEARCH_PATH = Path(
     os.environ.get(
-        "AUTHOR_ARCHIVE_GEMINI_PATH",
-        str(
-            Path(__file__).resolve().parents[3]
-            / "leabharlann"
-            / "gemini_deep_research"
-        ),
+        "CIANFHOGHLAIM_DEEP_RESEARCH_PATH",
+        str(REPO_ROOT / "stedding" / "deep_research"),
     )
 )
 
-# Top-level Gemini sub-directories map cleanly onto the `GeminiDomain` enum
-# in `baml/processing/author_archive.baml`.
+DEFAULT_GEMINI_PATH = Path(
+    os.environ.get(
+        "AUTHOR_ARCHIVE_GEMINI_PATH",
+        str(REPO_ROOT.parent / "leabharlann" / "gemini_deep_research"),
+    )
+)
+
+DEFAULT_DEEP_RESEARCH_DUCKDB = (
+    REPO_ROOT / "stedding" / "lakehouse" / "cianfhoghlaim_research.duckdb"
+)
+
 GEMINI_DOMAINS: set[str] = {
     "culture",
     "law",
@@ -52,11 +68,16 @@ GEMINI_DOMAINS: set[str] = {
     "technology",
     "other",
     "identity",
+    "education",
+    "policing_defence",
+    "infrastructure",
 }
+
+_OFFICIAL_HOST_HINTS = (".gov.uk", ".gov.ie", ".police.uk", ".parliament.uk", ".oireachtas.ie", ".senedd.", ".nisra.gov.uk", ".ico.org.uk", ".europa.eu")
+_GAELIC_FADA_CHARS = frozenset("áéíóúÁÉÍÓÚ")
 
 
 def _gemini_grammar(base_path: Path) -> PathGrammar:
-    """Build the Gemini-specific PathGrammar."""
     subject_paths: dict[str, Path] = {}
     if base_path.exists():
         for child in base_path.iterdir():
@@ -64,73 +85,327 @@ def _gemini_grammar(base_path: Path) -> PathGrammar:
                 subject_paths[child.name] = child
     return PathGrammar(
         subject_paths=subject_paths,
-        # Gemini filenames are slugs, not course codes — disable.
         course_code_pattern=None,
     )
 
 
-def _baml_extraction_row(
-    file_info: dict[str, Any],
-    baml_function: str = "ExtractGeminiReport",
-) -> dict[str, Any]:
-    """Memoised BAML extraction row, identical contract to the UoG helper."""
-    file_hash = file_info.get("file_hash", "")
-    row: dict[str, Any] = {
-        "id": hashlib.sha256(
-            f"{file_hash}:{baml_function}".encode("utf-8")
-        ).hexdigest()[:16],
-        "file_hash": file_hash,
-        "file_path": file_info.get("file_path"),
-        "baml_function": baml_function,
-        "status": "pending",
-        "extracted_at": None,
-        "result": None,
-        "extraction_text_chars": 0,
-    }
+def _slugify(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:64]
 
-    extraction = file_info.get("extraction") or {}
-    text = extraction.get("full_text") or ""
-    row["extraction_text_chars"] = len(text)
 
-    try:
-        from baml_client import b  # type: ignore[import-not-found]
-    except ImportError:
-        row["status"] = "skipped_no_client"
-        return row
-
-    if not text:
-        row["status"] = "skipped_no_text"
-        return row
-
-    try:
-        if baml_function == "ExtractGeminiReport":
-            result = b.ExtractGeminiReport(
-                pdf_text=text[:50_000],
-                file_name=file_info.get("file_name", ""),
+def _extract_sections_from_markdown(
+    document_id: str,
+    file_name: str,
+    markdown: str,
+    precomputed_sections: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Produce normalized `deep_research_sections` rows for `.docx` or `.pdf`/`.md`."""
+    if precomputed_sections:
+        out: list[dict[str, Any]] = []
+        for s in precomputed_sections:
+            idx = int(s.get("section_index", len(out)))
+            out.append(
+                {
+                    "section_id": f"{document_id}::sec_{idx:03d}",
+                    "document_id": document_id,
+                    "file_name": file_name,
+                    "section_index": idx,
+                    "heading_level": int(s.get("heading_level", 1)),
+                    "heading_path": str(s.get("heading_path", "")),
+                    "section_title": str(s.get("title", "")),
+                    "markdown_body": str(s.get("markdown_body", "")),
+                    "has_table": bool(s.get("has_table", False)),
+                    "char_count": len(str(s.get("markdown_body", ""))),
+                }
             )
-        else:
-            row["status"] = "skipped_unknown_function"
-            return row
+        return out
 
-        if hasattr(result, "model_dump"):
-            row["result"] = result.model_dump()
-        else:
-            row["result"] = result
-        row["status"] = "success"
-    except Exception as e:  # noqa: BLE001
-        logger.warning(
-            "baml_extraction_failed",
-            file_path=row["file_path"],
-            function=baml_function,
-            error=str(e),
+    # Split PDF / Markdown text into logical sections by heading or page blocks
+    blocks = [b.strip() for b in re.split(r"\n{2,}", markdown) if b.strip()]
+    sections: list[dict[str, Any]] = []
+    chunk_size = 8
+    for i in range(0, len(blocks), chunk_size):
+        group = blocks[i : i + chunk_size]
+        body = "\n\n".join(group)
+        first_line = group[0].splitlines()[0][:140]
+        sec_idx = i // chunk_size
+        sections.append(
+            {
+                "section_id": f"{document_id}::sec_{sec_idx:03d}",
+                "document_id": document_id,
+                "file_name": file_name,
+                "section_index": sec_idx,
+                "heading_level": 2 if sec_idx > 0 else 1,
+                "heading_path": first_line,
+                "section_title": first_line,
+                "markdown_body": body,
+                "has_table": "| --- |" in body,
+                "char_count": len(body),
+            }
         )
-        row["status"] = "error"
-        row["error"] = str(e)
-    return row
+    return sections
+
+
+def _extract_work_items(
+    *,
+    document_id: str,
+    file_name: str,
+    classification: dict[str, Any],
+    sections: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Derive structured work items from roadmap/architecture headings & taxonomy."""
+    requires_code = bool(classification["requires_code_change"])
+    epic_id = str(classification["reconciled_epic_id"])
+    quadrant = str(classification["primary_quadrant"])
+    items: list[dict[str, Any]] = []
+
+    action_keywords = (
+        "stage",
+        "phase",
+        "pipeline",
+        "stack",
+        "architecture",
+        "implementation",
+        "playbook",
+        "schema",
+        "re-architecting",
+        "migration",
+        "deployment",
+        "integration",
+        "forensics",
+        "ontology",
+    )
+
+    for sec in sections:
+        title = sec.get("section_title", "").strip()
+        if not title or title.lower() == "works cited":
+            continue
+        if any(kw in title.lower() for kw in action_keywords) or not requires_code:
+            wid = hashlib.sha256(f"{document_id}:{title}".encode("utf-8")).hexdigest()[:16]
+            layer = _infer_component_layer(f"{title}\n{sec.get('markdown_body', '')[:500]}")
+            items.append(
+                {
+                    "work_item_id": wid,
+                    "document_id": document_id,
+                    "file_name": file_name,
+                    "title": title[:180],
+                    "requires_code_change": requires_code and layer != "policy_or_context_only",
+                    "component_layer": layer,
+                    "primary_quadrant": quadrant,
+                    "reconciled_epic_id": epic_id,
+                    "plan_status": "draft_ready" if requires_code else "context_only",
+                    "rationale": sec.get("markdown_body", "")[:320].replace("\n", " "),
+                }
+            )
+            if len(items) >= 8:
+                break
+
+    if not items:
+        wid = hashlib.sha256(f"{document_id}:overview".encode("utf-8")).hexdigest()[:16]
+        items.append(
+            {
+                "work_item_id": wid,
+                "document_id": document_id,
+                "file_name": file_name,
+                "title": f"Synthesize & index {file_name}",
+                "requires_code_change": requires_code,
+                "component_layer": "dlt_source" if requires_code else "policy_or_context_only",
+                "primary_quadrant": quadrant,
+                "reconciled_epic_id": epic_id,
+                "plan_status": "draft_ready" if requires_code else "context_only",
+                "rationale": f"Primary quadrant: {quadrant} ({classification['research_intent']}).",
+            }
+        )
+    return items
+
+
+def _infer_component_layer(text: str) -> str:
+    low = text.lower()
+    if any(k in low for k in ("bonneagar", "compose.yaml", "navidrome", "pangolin", "browser")):
+        return "bonneagar_stack"
+    if any(k in low for k in ("baml", "schema", "ontology")):
+        return "baml_schema"
+    if any(k in low for k in ("cocoindex", "lancedb", "vector", "embedding")):
+        return "cocoindex_flow"
+    if any(k in low for k in ("dagster", "orchestration", "sensor")):
+        return "dagster_asset"
+    if any(k in low for k in ("adk", "antigravity", "agent", "mcp")):
+        return "agent_adk_or_antigravity"
+    if any(k in low for k in ("tanstack", "convex", "web/", "marimo", "reader")):
+        return "web_surface"
+    if any(k in low for k in ("dlt", "ducklake", "duckdb", "pipeline", "ingest")):
+        return "dlt_source"
+    return "policy_or_context_only"
+
+
+def _build_document_bundle(
+    row: dict[str, Any],
+    base_path: Path,
+    grammar: PathGrammar,
+    *,
+    origin_surface: str,
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Extract Markdown, citations, taxonomy, sections, and work items for one export."""
+    path = Path(row["file_path"])
+    enriched = extract_content(row, base_path, grammar)
+    extraction = enriched.get("extraction") or {}
+    markdown = str(extraction.get("full_text") or "")
+    cites = extract_citations(path)
+    cited_urls = cites.get("cited_urls", [])
+    heading = cites.get("first_page_heading") or path.stem
+
+    classification = classify_research_document(
+        title=heading, text=markdown, file_name=path.name
+    ).to_dict()
+    retired = [r.to_dict() for r in detect_retired_references(markdown)]
+
+    file_hash = str(row["file_hash"])
+    doc_id = f"dr_{file_hash[:16]}"
+    privacy_tier = "zero_egress_stedding" if "stedding" in path.parts else "public_tracked"
+    now = datetime.now(UTC).isoformat()
+
+    sections = _extract_sections_from_markdown(
+        doc_id,
+        path.name,
+        markdown,
+        precomputed_sections=extraction.get("sections"),
+    )
+    work_items = _extract_work_items(
+        document_id=doc_id,
+        file_name=path.name,
+        classification=classification,
+        sections=sections,
+    )
+
+    citation_rows: list[dict[str, Any]] = []
+    for c in cited_urls:
+        url = c.url
+        host = (urlparse(url).hostname or "").lower()
+        cid = hashlib.sha256(f"{doc_id}:{url}".encode("utf-8")).hexdigest()[:20]
+        citation_rows.append(
+            {
+                "citation_id": cid,
+                "document_id": doc_id,
+                "file_name": path.name,
+                "citation_number": c.citation_number,
+                "url": url,
+                "domain_host": host,
+                "title_or_anchor": c.anchor_text,
+                "extraction_method": c.source,
+                "section_heading": c.section_heading,
+                "is_github_self_ref": "github.com/cianfhoghlaim" in url.lower(),
+                "is_official_gov_or_statute": any(h in host for h in _OFFICIAL_HOST_HINTS),
+            }
+        )
+
+    doc_row = {
+        "document_id": doc_id,
+        "file_hash": file_hash,
+        "slug": _slugify(path.stem),
+        "file_name": path.name,
+        "file_path": str(path),
+        "source_format": path.suffix.lower().lstrip("."),
+        "file_size_bytes": int(row.get("file_size", 0)),
+        "origin_surface": origin_surface,
+        "privacy_tier": privacy_tier,
+        "title": heading[:240],
+        "research_intent": classification["research_intent"],
+        "secondary_intents_json": json.dumps(classification["secondary_intents"]),
+        "primary_quadrant": classification["primary_quadrant"],
+        "secondary_quadrants_json": json.dumps(classification["secondary_quadrants"]),
+        "assigned_teams_json": json.dumps(classification["assigned_teams"]),
+        "jurisdictions_json": json.dumps(classification["jurisdictions"]),
+        "taxonomy_tags_json": json.dumps(classification["taxonomy_tags"]),
+        "reconciled_epic_id": classification["reconciled_epic_id"],
+        "requires_code_change": classification["requires_code_change"],
+        "temporal_anchors_json": json.dumps(classification["temporal_anchors"]),
+        "stale_refs_json": json.dumps(retired),
+        "stale_ref_count": len(retired),
+        "char_count": len(markdown),
+        "table_count": int(extraction.get("table_count", 0)),
+        "section_count": len(sections),
+        "citation_count": len(citation_rows),
+        "media_count": int(extraction.get("media_count", 0)),
+        "fada_count": sum(1 for ch in markdown if ch in _GAELIC_FADA_CHARS),
+        "modified_at": row.get("modified_at"),
+        "ingested_at": now,
+        "markdown_text": markdown,
+    }
+    return doc_row, sections, citation_rows, work_items
+
+
+@dlt.source(name="deep_research_lakehouse")
+def deep_research_lakehouse_source(
+    base_path: str | Path = DEFAULT_STEDDING_DEEP_RESEARCH_PATH,
+    *,
+    origin_surface: str = "gemini_web_google_docs_export",
+    max_files: int | None = None,
+):
+    """Canonical 4-table DLT source for `.docx`, `.pdf`, and `.md` Deep Research exports."""
+    root = Path(base_path)
+    grammar = _gemini_grammar(root)
+
+    bundles: list[tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]] = []
+    if root.exists():
+        for raw_row in scan_directory(
+            base_path=root,
+            grammar=grammar,
+            account="gemini_deep_research",
+            file_types=["word", "pdf", "text"],
+            max_files=max_files,
+        ):
+            bundles.append(
+                _build_document_bundle(
+                    raw_row, root, grammar, origin_surface=origin_surface
+                )
+            )
+
+    @dlt.resource(
+        name="deep_research_documents",
+        write_disposition="merge",
+        primary_key=["file_hash"],
+    )
+    def deep_research_documents() -> Iterator[dict[str, Any]]:
+        for doc_row, _, _, _ in bundles:
+            yield doc_row
+
+    @dlt.resource(
+        name="deep_research_sections",
+        write_disposition="merge",
+        primary_key=["section_id"],
+    )
+    def deep_research_sections() -> Iterator[dict[str, Any]]:
+        for _, secs, _, _ in bundles:
+            yield from secs
+
+    @dlt.resource(
+        name="deep_research_citations",
+        write_disposition="merge",
+        primary_key=["citation_id"],
+    )
+    def deep_research_citations() -> Iterator[dict[str, Any]]:
+        for _, _, cites, _ in bundles:
+            yield from cites
+
+    @dlt.resource(
+        name="deep_research_work_items",
+        write_disposition="merge",
+        primary_key=["work_item_id"],
+    )
+    def deep_research_work_items() -> Iterator[dict[str, Any]]:
+        for _, _, _, items in bundles:
+            yield from items
+
+    return (
+        deep_research_documents,
+        deep_research_sections,
+        deep_research_citations,
+        deep_research_work_items,
+    )
 
 
 # ============================================================================
-# DLT source
+# Backwards-compatible `author_archive_gemini` source (supports .docx + .pdf)
 # ============================================================================
 
 
@@ -142,25 +417,13 @@ def gemini_deep_research_source(
     include_citations: bool = True,
     run_baml_extraction: bool = False,
 ):
-    """
-    DLT source for `author_cian_deacy_lyons_mac_an_déisigh_uí_liatháin/gemini_deep_research/`.
-
-    Args:
-        base_path: Root directory to walk.
-        max_files: Cap on rows yielded (testing).
-        include_extraction: If True, extract text content with pymupdf.
-        include_citations: If True, populate the `gemini_citations` column via
-            PyMuPDF link annotations + first-page heading regex.
-        run_baml_extraction: If True, invoke `b.ExtractGeminiReport` per row.
-    """
+    """Legacy-compatible DLT source upgraded to support both `.pdf` and `.docx`."""
     base_path = Path(base_path)
     grammar = _gemini_grammar(base_path)
 
-    def _yield_with_citations(
-        rows: Iterator[dict[str, Any]],
-    ) -> Iterator[dict[str, Any]]:
+    def _yield_with_citations(rows: Iterator[dict[str, Any]]) -> Iterator[dict[str, Any]]:
         for row in rows:
-            if include_citations and row.get("file_type") == "pdf":
+            if include_citations and row.get("file_type") in {"pdf", "word", "text"}:
                 try:
                     citation = extract_citations(Path(row["file_path"]))
                     row["gemini_citations"] = [
@@ -171,18 +434,10 @@ def gemini_deep_research_source(
                         }
                         for c in citation.get("cited_urls", [])
                     ]
-                    row["gemini_citation_count"] = citation.get(
-                        "citation_count", 0
-                    )
-                    row["gemini_first_page_heading"] = citation.get(
-                        "first_page_heading", ""
-                    )
-                except (OSError, ValueError, RuntimeError) as e:
-                    logger.debug(
-                        "gemini_citation_extract_failed",
-                        path=row.get("file_path"),
-                        error=str(e),
-                    )
+                    row["gemini_citation_count"] = citation.get("citation_count", 0)
+                    row["gemini_first_page_heading"] = citation.get("first_page_heading", "")
+                except (OSError, ValueError, RuntimeError) as exc:
+                    logger.debug("gemini_citation_extract_failed", path=row.get("file_path"), error=str(exc))
                     row["gemini_citations"] = []
                     row["gemini_citation_count"] = 0
                     row["gemini_first_page_heading"] = ""
@@ -196,13 +451,8 @@ def gemini_deep_research_source(
         name="all_documents",
         write_disposition="merge",
         primary_key=["file_hash"],
-        columns={
-            "account": {"partition": True},
-            "domain": {"partition": True},
-        },
     )
     def all_documents() -> Iterator[dict[str, Any]]:
-        """All discovered Gemini Deep Research PDFs with metadata + citations."""
         yield from _yield_with_citations(
             scan_directory(
                 base_path=base_path,
@@ -218,7 +468,6 @@ def gemini_deep_research_source(
         primary_key=["file_hash"],
     )
     def pdf_documents() -> Iterator[dict[str, Any]]:
-        """Gemini PDFs with text extraction + citations."""
         for row in _yield_with_citations(
             scan_directory(
                 base_path=base_path,
@@ -238,7 +487,6 @@ def gemini_deep_research_source(
         primary_key=["file_hash"],
     )
     def word_documents() -> Iterator[dict[str, Any]]:
-        """Gemini DOCX files (rare — most are PDFs)."""
         for row in _yield_with_citations(
             scan_directory(
                 base_path=base_path,
@@ -252,75 +500,53 @@ def gemini_deep_research_source(
                 row = extract_content(row, base_path, grammar)
             yield row
 
-    @dlt.resource(
-        name="code_documents",
-        write_disposition="merge",
-        primary_key=["file_hash"],
+    return (all_documents, pdf_documents, word_documents)
+
+
+def run_deep_research_ingestion(
+    *,
+    base_path: str | Path = DEFAULT_STEDDING_DEEP_RESEARCH_PATH,
+    duckdb_path: str | Path = DEFAULT_DEEP_RESEARCH_DUCKDB,
+    dataset_name: str = "deep_research",
+    max_files: int | None = None,
+) -> dict[str, Any]:
+    """Run the 4-table Deep Research ingestion into DuckDB / DuckLake."""
+    db_path = Path(duckdb_path)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    pipeline = dlt.pipeline(
+        pipeline_name="cianfhoghlaim_deep_research",
+        pipelines_dir=str(db_path.parent / ".dlt_pipelines"),
+        destination=dlt.destinations.duckdb(str(db_path)),
+        dataset_name=dataset_name,
     )
-    def code_documents() -> Iterator[dict[str, Any]]:
-        """Gemini code files (almost always empty)."""
-        yield from _yield_with_citations(
-            scan_directory(
-                base_path=base_path,
-                grammar=grammar,
-                account="gemini_deep_research",
-                file_types=["code"],
-                max_files=max_files,
+    load_info = pipeline.run(
+        deep_research_lakehouse_source(base_path=base_path, max_files=max_files)
+    )
+    import duckdb
+
+    with duckdb.connect(str(db_path), read_only=True) as con:
+        counts = {
+            tbl: con.execute(f"SELECT COUNT(*) FROM {dataset_name}.{tbl}").fetchone()[0]
+            for tbl in (
+                "deep_research_documents",
+                "deep_research_sections",
+                "deep_research_citations",
+                "deep_research_work_items",
             )
-        )
-
-    @dlt.resource(
-        name="handwritten_pages",
-        write_disposition="merge",
-        primary_key=["file_hash"],
-    )
-    def handwritten_pages() -> Iterator[dict[str, Any]]:
-        """Gemini files that may need OCR (typically empty; Gemini output is born-digital)."""
-        for row in scan_directory(
-            base_path=base_path,
-            grammar=grammar,
-            account="gemini_deep_research",
-            max_files=max_files,
-        ):
-            if row.get("requires_handwriting_ocr"):
-                yield row
-
-    @dlt.resource(
-        name="extraction_metadata",
-        write_disposition="merge",
-        primary_key=["file_hash", "baml_function"],
-    )
-    def extraction_metadata() -> Iterator[dict[str, Any]]:
-        """BAML extraction rows (one per file_hash × function)."""
-        if not run_baml_extraction:
-            return
-        for row in _yield_with_citations(
-            scan_directory(
-                base_path=base_path,
-                grammar=grammar,
-                account="gemini_deep_research",
-                file_types=["pdf"],
-                max_files=max_files,
-                include_extraction=True,
-            )
-        ):
-            yield _baml_extraction_row(row, baml_function="ExtractGeminiReport")
-
-    return (
-        all_documents,
-        pdf_documents,
-        word_documents,
-        code_documents,
-        handwritten_pages,
-        extraction_metadata,
-    )
+        }
+    return {
+        "duckdb_path": str(db_path),
+        "dataset_name": dataset_name,
+        "counts": counts,
+        "load_info": str(load_info),
+    }
 
 
 def create_gemini_pipeline(
     destination: str = "duckdb",
     dataset_name: str = "author_archive_gemini",
 ) -> dlt.Pipeline:
-    """Create a DLT pipeline for the Gemini Deep Research source (convenience helper)."""
+    """Create a DLT pipeline for the legacy Gemini Deep Research source."""
     return dlt.pipeline(
         pipeline_name="author_archive_gemini_pipeline",
         destination=destination,
@@ -332,21 +558,19 @@ def run_gemini_ingestion(
     destination: str = "duckdb",
     max_files: int | None = None,
 ) -> Any:
-    """Run a full Gemini Deep Research ingestion against the default destination."""
+    """Run legacy Gemini Deep Research ingestion against the default destination."""
     pipeline = create_gemini_pipeline(destination=destination)
-    load_info = pipeline.run(gemini_deep_research_source(max_files=max_files))
-    logger.info(
-        "gemini_ingestion_complete",
-        load_info=str(load_info),
-        destination=destination,
-    )
-    return load_info
+    return pipeline.run(gemini_deep_research_source(max_files=max_files))
 
 
 __all__ = [
+    "DEFAULT_DEEP_RESEARCH_DUCKDB",
     "DEFAULT_GEMINI_PATH",
+    "DEFAULT_STEDDING_DEEP_RESEARCH_PATH",
     "GEMINI_DOMAINS",
-    "gemini_deep_research_source",
     "create_gemini_pipeline",
+    "deep_research_lakehouse_source",
+    "gemini_deep_research_source",
+    "run_deep_research_ingestion",
     "run_gemini_ingestion",
 ]

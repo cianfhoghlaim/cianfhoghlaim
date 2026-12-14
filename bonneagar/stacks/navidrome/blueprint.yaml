@@ -1,0 +1,15 @@
+# =============================================================================
+# NAVIDROME — Pangolin Private Resource Blueprint
+# =============================================================================
+
+private-resources:
+  navidrome:
+    name: "Navidrome Sovereign Music"
+    full-domain: "music.cianfhoghlaim.ie"
+    mode: http
+    destination-port: 4533
+    protocol: http
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    roles:
+      - Member

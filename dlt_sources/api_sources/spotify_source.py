@@ -48,16 +48,16 @@ def get_spotify_token(client_id: str, client_secret: str) -> str:
     Raises:
         ValueError: If token request fails
     """
-    # Debug: check if we're getting 1Password references instead of actual values
-    if client_id and client_id.startswith("op://"):
+    # Guard against unresolved secret-reference strings (canonical provider is Infisical)
+    if client_id and client_id.startswith("infisical://"):
         raise ValueError(
-            f"Got 1Password reference instead of resolved value for client_id: {client_id}. "
-            "Run with: op run --env-file=.env -- dagster dev ..."
+            f"Got unresolved Infisical reference for client_id: {client_id}. "
+            "Hydrate secrets via `mise` / `bun run secrets:init` before running."
         )
-    if client_secret and client_secret.startswith("op://"):
+    if client_secret and client_secret.startswith("infisical://"):
         raise ValueError(
-            "Got 1Password reference instead of resolved value for client_secret. "
-            "Run with: op run --env-file=.env -- dagster dev ..."
+            "Got unresolved Infisical reference for client_secret. "
+            "Hydrate secrets via `mise` / `bun run secrets:init` before running."
         )
 
     auth_header = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()

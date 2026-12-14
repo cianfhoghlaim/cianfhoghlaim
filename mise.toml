@@ -2077,6 +2077,10 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar/stacks/clu && docker compose -f comp
 description = "DEVOPS comics sync-cbl — Pull DieselTech/CBL-ReadingLists and sync CBL reading orders + Metron/ComicVine tags across Issuarr & Codex"
 run = '.venv/bin/python3 bonneagar/scripts/sync-cbl-and-metron.py "${@:-}"'
 
+[tasks."devops:reconcile"]
+description = "DEVOPS reconcile — 4-plane closed-loop reconciler: deployment-choice.yaml -> Docker/Komodo -> Pangolin 1.28.3 Integrations API -> DuckLake"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts reconcile "${@:-}"'
+
 [tasks."devops:pangolin:observability"]
 description = "DEVOPS pangolin observability — Reconcile Pangolin 1.18+ standalone health checks & alert rules"
 run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:pangolin-observability "${@:-}"'
@@ -2085,3 +2089,31 @@ run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:pangolin-
 description = "DATA hydrate comics — Run VLM series/creator attribution, colorist hex swatches, Codex/Issuarr catalog sync & Tuatha descriptors into DuckLake & LanceDB"
 alias = ["core:hydrate:comics"]
 run = '.venv/bin/python3 scripts/comic_intel_hydrate.py "${@:-}"'
+
+# =============================================================================
+# GEMINI DEEP RESEARCH -> LAKEHOUSE, 7 CASE STUDIES & PLAN COMPILER
+# =============================================================================
+
+[tasks."research:ingest"]
+description = "RESEARCH ingest — Ingest Gemini Deep Research (.docx/.pdf) exports + official Google AI docs into DuckDB/DuckLake, LanceDB FTS, and Cognee/Graphiti edges"
+run = 'uv run python3 scripts/deep_research/cli.py ingest "${@:-}"'
+
+[tasks."research:compile-plan"]
+description = "RESEARCH compile-plan — Compile ground-truth reconciled Antigravity /plan + OpenSpec drafts (and Context Briefs for context-only reports)"
+run = 'uv run python3 scripts/deep_research/cli.py compile-plan "${@:-}"'
+
+[tasks."research:search"]
+description = "RESEARCH search — Hybrid FTS search over indexed Deep Research chunks in LanceDB"
+run = 'uv run python3 scripts/deep_research/cli.py search "${@:-}"'
+
+[tasks."research:hydrate-politics"]
+description = "RESEARCH hydrate-politics — Hydrate 5-nation 14-party leadership, official government/party portals & ad-free Instagram media timeline"
+run = 'uv run python3 scripts/deep_research/cli.py hydrate-politics "${@:-}"'
+
+[tasks."research:hydrate-case-studies"]
+description = "RESEARCH hydrate-case-studies — Hydrate all 7 Deep Research case-study pipelines into DuckDB/DuckLake"
+run = 'uv run python3 scripts/deep_research/cli.py hydrate-case-studies "${@:-}"'
+
+[tasks."research:run-api"]
+description = "RESEARCH run-api — Trigger a programmatic Gemini Interactions API (deep-research-preview-04-2026) run"
+run = 'uv run python3 scripts/deep_research/cli.py run-api "${@:-}"'

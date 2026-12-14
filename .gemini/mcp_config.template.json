@@ -118,6 +118,9 @@
     "huggingface": {
       "url": "https://huggingface.co/mcp?login"
     },
+    "gemini-docs": {
+      "url": "https://gemini-docs.dev/mcp"
+    },
     "design-system": {
       "command": "uv",
       "args": [

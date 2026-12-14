@@ -10,7 +10,15 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Domain = Literal["software_stack", "tuatha_history", "tuatha_media", "lineage", "education"]
+Domain = Literal[
+    "software_stack",
+    "tuatha_history",
+    "tuatha_media",
+    "lineage",
+    "education",
+    "deep_research",
+    "politics",
+]
 
 NETWORK_KINDS: frozenset[str] = frozenset({"github_repo", "docs_site", "wikipedia_page"})
 LOCAL_KINDS: frozenset[str] = frozenset({"local_path", "media_dir"})

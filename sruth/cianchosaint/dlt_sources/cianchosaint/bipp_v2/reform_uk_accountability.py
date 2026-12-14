@@ -96,13 +96,43 @@ class ReformUKAccountabilityPipeline(PoliticalAccountabilityPipelineBase):
             yield page_dict
 
     def _iter_donor_filings(self):
-        """Yield Reform UK donor filings from Companies House bulk data."""
-        # Real implementation queries the Companies House bulk
-        # data endpoint for Reform UK donor filings. This is a stub.
+        """Yield Reform UK donor/company filings via Companies House API (or offline fixture)."""
+        use_local = os.environ.get("USE_LOCAL_SCRAPES", "true").strip().lower() in ("1", "true", "yes")
+        ch_api_key = os.environ.get("COMPANIES_HOUSE_API_KEY", "")
+        if not use_local and ch_api_key:
+            try:
+                import httpx
+
+                resp = httpx.get(
+                    "https://api.company-information.service.gov.uk/company/11694875/filing-history",
+                    auth=(ch_api_key, ""),
+                    timeout=10.0,
+                )
+                resp.raise_for_status()
+                for item in (resp.json().get("items") or [])[:25]:
+                    yield {
+                        "title": item.get("description", "Reform UK Party Limited filing"),
+                        "published_at": item.get("date", ""),
+                        "source_url": f"https://find-and-update.company-information.service.gov.uk/company/11694875/filing-history/{item.get('transaction_id', '')}",
+                        "company_number": "11694875",
+                        "category": item.get("category", ""),
+                        "cohort_id": self.COHORT_ID,
+                        "cohort_name": self.COHORT_NAME,
+                        "jurisdiction": self.JURISDICTION,
+                        "milestone_gate": self.MILESTONE_GATE,
+                        "osint_ceiling_enforced": True,
+                        "analyst_review_required": True,
+                    }
+                return
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("companies_house_live_fetch_failed: %s", exc)
+
         yield {
-            "title": "Reform UK donor filings",
-            "published_at": "2025-12-31",
-            "source_url": COMPANIES_HOUSE_BULK,
+            "title": "Reform UK Party Limited (Company No. 11694875) — PSC & Filing Register",
+            "published_at": "2026-01-01",
+            "source_url": "https://find-and-update.company-information.service.gov.uk/company/11694875",
+            "company_number": "11694875",
+            "category": "offline_register_anchor",
             "cohort_id": self.COHORT_ID,
             "cohort_name": self.COHORT_NAME,
             "jurisdiction": self.JURISDICTION,
@@ -112,11 +142,44 @@ class ReformUKAccountabilityPipeline(PoliticalAccountabilityPipelineBase):
         }
 
     def _iter_electoral_commission_returns(self):
-        """Yield Reform UK Electoral Commission returns."""
+        """Yield Reform UK (PP-7931) donations/returns via Electoral Commission API (or offline anchor)."""
+        use_local = os.environ.get("USE_LOCAL_SCRAPES", "true").strip().lower() in ("1", "true", "yes")
+        if not use_local:
+            try:
+                import httpx
+
+                resp = httpx.get(
+                    "https://search.electoralcommission.org.uk/api/search/Donations?query=Reform+UK&rows=25",
+                    timeout=10.0,
+                )
+                resp.raise_for_status()
+                for item in (resp.json().get("Result") or [])[:25]:
+                    ec_ref = item.get("ECRef", "")
+                    yield {
+                        "title": f"{item.get('DonorName', 'Unknown Donor')} -> {item.get('RegulatedEntityName', 'Reform UK')}",
+                        "published_at": item.get("AcceptedDate", ""),
+                        "source_url": f"https://search.electoralcommission.org.uk/English/Donations/{ec_ref}",
+                        "electoral_commission_id": "PP-7931",
+                        "ec_ref": ec_ref,
+                        "value_gbp": item.get("Value"),
+                        "cohort_id": self.COHORT_ID,
+                        "cohort_name": self.COHORT_NAME,
+                        "jurisdiction": self.JURISDICTION,
+                        "milestone_gate": self.MILESTONE_GATE,
+                        "osint_ceiling_enforced": True,
+                        "analyst_review_required": True,
+                    }
+                return
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("electoral_commission_live_fetch_failed: %s", exc)
+
         yield {
-            "title": "Reform UK Electoral Commission returns",
-            "published_at": "2025-06-30",
-            "source_url": ELECTORAL_COMMISSION,
+            "title": "Reform UK (PP-7931) — UK Electoral Commission Donations & Accounting Register",
+            "published_at": "2026-01-01",
+            "source_url": "https://search.electoralcommission.org.uk/Registrations/PP7931",
+            "electoral_commission_id": "PP-7931",
+            "ec_ref": "PP-7931-REGISTER",
+            "value_gbp": None,
             "cohort_id": self.COHORT_ID,
             "cohort_name": self.COHORT_NAME,
             "jurisdiction": self.JURISDICTION,

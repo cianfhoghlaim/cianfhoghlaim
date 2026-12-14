@@ -59,3 +59,4 @@ If you use **Gems** on `gemini.google.com` alongside Antigravity, these 3 person
 - **Google AI Plans (Pro & Ultra)**: `https://one.google.com/about/google-ai-plans/`
 - **NotebookLM**: `https://notebooklm.google.com/`
 - **Google AI Studio (API Keys & Prompt Testing)**: `https://aistudio.google.com/`
+- **End-to-End Deep Research → Lakehouse Subscriber Guide**: [`../../guides/gemini-deep-research-lakehouse-pipeline.md`](../../guides/gemini-deep-research-lakehouse-pipeline.md) (`mise run research:ingest`, `mise run research:compile-plan`, `mise run research:run-api`)

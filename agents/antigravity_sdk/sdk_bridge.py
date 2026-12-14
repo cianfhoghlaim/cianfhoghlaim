@@ -300,3 +300,57 @@ class AntigravityBridge:
             backend="agy-cli",
             raw=completed,
         )
+
+    def dispatch_compiled_plan_to_paseo(
+        self,
+        plan_path: Path | str,
+        *,
+        paseo_url: str | None = None,
+        branch_slug: str | None = None,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Dispatch a compiled Deep Research implementation plan to Paseo (`agy acp` worktree).
+
+        Keeps `stedding/` plans local to `bunchloch` Paseo (`:6767`) so zero private
+        content ever leaves the machine.
+        """
+        resolved = Path(plan_path).expanduser().resolve()
+        if not resolved.exists():
+            raise FileNotFoundError(f"Compiled plan not found: {resolved}")
+
+        slug = branch_slug or resolved.stem.replace("_", "-").lower()[:48]
+        target_url = paseo_url or os.environ.get("PASEO_URL", "http://localhost:6767")
+        prompt = (
+            f"Execute the reconciled Cianfhoghlaim implementation plan at `{resolved}`. "
+            "Respect GEMINI.md invariants (sruth/* isolation, MODEL_REGISTRY-only, "
+            "no direct .env edits, no leabharlann/ writes) and run all verification gates."
+        )
+        payload = {
+            "agent_name": self.name,
+            "model": self.config.resolved_model,
+            "workspace_root": str(self.config.workspace_root),
+            "paseo_url": target_url,
+            "worktree_branch": f"research/{slug}",
+            "plan_path": str(resolved),
+            "prompt": prompt,
+            "dispatched": False,
+        }
+        if dry_run:
+            payload["mode"] = "dry_run"
+            return payload
+
+        try:
+            from .paseo_client import PaseoClient
+
+            client = PaseoClient(base_url=target_url)
+            session = client.create_session(
+                title=f"Deep Research Plan: {slug}",
+                prompt=prompt,
+                cwd=str(self.config.workspace_root),
+            )
+            payload["dispatched"] = True
+            payload["session"] = session
+        except Exception as exc:  # noqa: BLE001
+            payload["mode"] = "paseo_unavailable_fallback"
+            payload["error"] = str(exc)
+        return payload

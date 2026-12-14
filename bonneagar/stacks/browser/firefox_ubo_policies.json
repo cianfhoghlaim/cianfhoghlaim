@@ -1,0 +1,32 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisablePocket": true,
+    "DisableFirefoxStudies": true,
+    "ExtensionSettings": {
+      "uBlock0@raymondhill.net": {
+        "installation_mode": "force_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+      }
+    },
+    "3rdparty": {
+      "Extensions": {
+        "uBlock0@raymondhill.net": {
+          "adminSettings": {
+            "selectedFilterLists": [
+              "user-filters",
+              "ublock-filters",
+              "ublock-badware",
+              "ublock-privacy",
+              "ublock-quick-fixes",
+              "ublock-unbreak",
+              "easylist",
+              "easyprivacy"
+            ],
+            "userFilters": "www.instagram.com##+js(json-prune, xdt_api__v1__feed__timeline__connection.edges.[-].node.explore_story.media.explore.title)\ninstagram.com##article > div span[style^='--x---base-line-clamp'] span:has-text(/Suggested for you|Sponsored/):upward(article > div)\ninstagram.com##div[role='button']:has-text(/Suggested for you/)\n"
+          }
+        }
+      }
+    }
+  }
+}

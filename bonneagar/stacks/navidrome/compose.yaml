@@ -1,0 +1,38 @@
+# =============================================================================
+# navidrome — Sovereign Open-Source Music Server + Beets Tagger (bunchloch)
+# =============================================================================
+# 6-file GOLD_STANDARD stack hydrated from CIANFHOGHLAIM & BONNEAGAR Music
+# Pipeline Deep Research. Exposes Subsonic/OpenSubsonic API via Pangolin
+# (`music.cianfhoghlaim.ie:4533`) backed by local music storage in `stedding/`.
+# =============================================================================
+
+services:
+  navidrome:
+    image: deluan/navidrome:0.55.2
+    container_name: ${COMPOSE_PROJECT_NAME:-navidrome}-server
+    restart: unless-stopped
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ND_SCANSCHEDULE: ${ND_SCANSCHEDULE:-1h}
+      ND_LOGLEVEL: ${ND_LOGLEVEL:-info}
+      ND_SESSIONTIMEOUT: ${ND_SESSIONTIMEOUT:-24h}
+      ND_BASEURL: ${ND_BASEURL:-https://music.cianfhoghlaim.ie}
+      ND_ENABLETRANSCODINGCONFIG: "true"
+    ports:
+      - "127.0.0.1:${NAVIDROME_PORT:-4533}:4533"
+    volumes:
+      - ${NAVIDROME_DATA_DIR:-../../stedding/music/navidrome_data}:/data
+      - ${NAVIDROME_MUSIC_DIR:-../../stedding/music/library}:/music:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4533/ping || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - navidrome-net
+
+networks:
+  navidrome-net:
+    name: ${COMPOSE_PROJECT_NAME:-navidrome}-net

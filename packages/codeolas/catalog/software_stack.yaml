@@ -26,6 +26,15 @@
 # --- Agents & AI ------------------------------------------------------------
 - {id: github.google.adk-python, kind: github_repo, domain: software_stack, title: Google ADK (Python), locator: google/adk-python, tags: [agents]}
 - {id: github.googleapis.python-genai, kind: github_repo, domain: software_stack, title: google-genai (Python), locator: googleapis/python-genai, tags: [agents, gemini]}
+- {id: docs.antigravity.llms, kind: docs_site, domain: software_stack, title: Google Antigravity llms.txt, locator: "https://antigravity.google/llms.txt", tags: [agents, antigravity, google-ai]}
+- {id: docs.antigravity.llms-full, kind: docs_site, domain: software_stack, title: Google Antigravity llms-full.txt, locator: "https://antigravity.google/llms-full.txt", tags: [agents, antigravity, google-ai]}
+- {id: docs.antigravity.learning-index, kind: docs_site, domain: software_stack, title: Google Antigravity learning index, locator: "https://antigravity.google/api/learning-index.json", tags: [agents, antigravity, google-ai]}
+- {id: docs.antigravity.releases, kind: docs_site, domain: software_stack, title: Google Antigravity releases, locator: "https://antigravity.google/api/releases.json", tags: [agents, antigravity, google-ai]}
+- {id: docs.gemini-api.llms, kind: docs_site, domain: software_stack, title: Gemini API & AI Studio llms.txt, locator: "https://aistudio.google.com/llms.txt", tags: [agents, gemini, google-ai]}
+- {id: docs.gemini-api.interactions, kind: docs_site, domain: software_stack, title: Gemini Interactions API docs, locator: "https://ai.google.dev/gemini-api/docs/interactions.md", tags: [agents, gemini, interactions, google-ai]}
+- {id: docs.gemini-api.deep-research, kind: docs_site, domain: software_stack, title: Gemini Deep Research Agent docs, locator: "https://ai.google.dev/gemini-api/docs/deep-research.md", tags: [agents, gemini, deep-research, google-ai]}
+- {id: docs.deepmind.models, kind: docs_site, domain: software_stack, title: Google DeepMind Models catalog, locator: "https://deepmind.google/models/", tags: [agents, deepmind, gemma, gemini, google-ai]}
+- {id: docs.gemma.docs, kind: docs_site, domain: software_stack, title: Google Gemma 4 developer docs, locator: "https://ai.google.dev/gemma/docs", tags: [agents, gemma, local-llm, google-ai]}
 - {id: github.berriai.litellm, kind: github_repo, domain: software_stack, title: LiteLLM, locator: BerriAI/litellm, tags: [llm-gateway]}
 - {id: github.langfuse.langfuse, kind: github_repo, domain: software_stack, title: Langfuse, locator: langfuse/langfuse, tags: [observability]}
 - {id: github.unslothai.unsloth, kind: github_repo, domain: software_stack, title: Unsloth, locator: unslothai/unsloth, tags: [training]}

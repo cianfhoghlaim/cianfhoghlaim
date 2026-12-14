@@ -1,0 +1,13 @@
+# =============================================================================
+# NAVIDROME — Pangolin Private-Resource Discovery Labels
+# =============================================================================
+
+services:
+  navidrome:
+    labels:
+      - "pangolin.private-resources.navidrome.name=Navidrome Sovereign Music"
+      - "pangolin.private-resources.navidrome.mode=http"
+      - "pangolin.private-resources.navidrome.full-domain=music.cianfhoghlaim.ie"
+      - "pangolin.private-resources.navidrome.destination-port=4533"
+      - "pangolin.private-resources.navidrome.protocol=http"
+      - "pangolin.private-resources.navidrome.roles[0]=Member"

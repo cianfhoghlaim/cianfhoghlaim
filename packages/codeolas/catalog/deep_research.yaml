@@ -1,0 +1,29 @@
+# Códeolas catalog — Gemini Deep Research exports & compiled research queues.
+#
+# Local exports under `stedding/deep_research/` are strictly `private: true`
+# (content never leaves the machine; redacted to fingerprints + counts on cloud
+# destinations). Public/sanitized reports promoted to `docs/research/deep_research/`
+# are tracked without redaction.
+
+- id: local.stedding.deep-research
+  kind: local_path
+  domain: deep_research
+  title: Gemini Deep Research Google Docs Exports (.docx / .pdf)
+  locator: stedding/deep_research
+  private: true
+  tags: [gemini, deep-research, docx, pdf, local-vault]
+  notes: >-
+    Active drop-zone for Google AI Pro / Ultra Deep Research exports from
+    gemini.google.com (Export to Google Docs -> .docx/.pdf). Processed via
+    `mise run research:ingest` with zero-egress Tier-3 Gemma 4 default.
+
+- id: local.docs.antigravity-ecosystem
+  kind: local_path
+  domain: deep_research
+  title: Canonical Antigravity / DeepMind / Gemini Ecosystem Catalogs
+  locator: docs/antigravity/ecosystem
+  private: false
+  tags: [antigravity, deepmind, gemini, primary-source]
+  notes: >-
+    In-tree curated mirrors of antigravity.google, deepmind.google, ai.google.dev,
+    and gemini.google.com capabilities.
