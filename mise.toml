@@ -2214,6 +2214,14 @@ run = '.venv/bin/python3 scripts/comic_intel_hydrate.py "${@:-}"'
 # GEMINI DEEP RESEARCH -> LAKEHOUSE, 7 CASE STUDIES & PLAN COMPILER
 # =============================================================================
 
+[tasks."research:sync-gdrive"]
+description = "RESEARCH sync-gdrive — Incrementally sync Gemini Deep Research Google Docs from Google Drive -> stedding/deep_research/gdrive_exports/ (.md)"
+run = 'uv run python3 scripts/deep_research/cli.py sync-gdrive "${@:-}"'
+
+[tasks."research:sync-and-index"]
+description = "RESEARCH sync-and-index — Sync Google Drive Deep Research exports, ingest into DuckLake + LanceDB (EmbeddingGemma-2), and compile Antigravity /plan drafts"
+run = 'uv run python3 scripts/deep_research/cli.py sync-gdrive "${@:-}" && uv run python3 scripts/deep_research/cli.py ingest --embed && uv run python3 scripts/deep_research/cli.py compile-plan'
+
 [tasks."research:ingest"]
 description = "RESEARCH ingest — Ingest Gemini Deep Research (.docx/.pdf) exports + official Google AI docs into DuckDB/DuckLake, LanceDB FTS, and Cognee/Graphiti edges"
 run = 'uv run python3 scripts/deep_research/cli.py ingest "${@:-}"'

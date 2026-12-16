@@ -238,6 +238,31 @@ def _infer_component_layer(text: str) -> str:
     return "policy_or_context_only"
 
 
+def _parse_markdown_frontmatter(text: str) -> tuple[dict[str, str], str]:
+    """Extract simple YAML frontmatter key/value pairs from `gdrive_sync.py` Markdown."""
+    if not text.startswith("---\n"):
+        return {}, text
+    end_idx = text.find("\n---\n", 4)
+    if end_idx == -1:
+        return {}, text
+    meta: dict[str, str] = {}
+    for line in text[4:end_idx].splitlines():
+        if ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        key = k.strip()
+        if key:
+            meta[key] = v.strip().strip('"').strip("'")
+    return meta, text[end_idx + 5 :]
+
+
+def _is_excluded_research_path(path: Path) -> bool:
+    """Skip generated artifacts like `compiled_plans/` and `.gdrive_manifest.json`."""
+    if path.name == ".gdrive_manifest.json":
+        return True
+    return "compiled_plans" in path.parts
+
+
 def _build_document_bundle(
     row: dict[str, Any],
     base_path: Path,
@@ -249,10 +274,20 @@ def _build_document_bundle(
     path = Path(row["file_path"])
     enriched = extract_content(row, base_path, grammar)
     extraction = enriched.get("extraction") or {}
-    markdown = str(extraction.get("full_text") or "")
+    raw_markdown = str(extraction.get("full_text") or "")
+    frontmatter: dict[str, str] = {}
+    if path.suffix.lower() == ".md":
+        frontmatter, markdown = _parse_markdown_frontmatter(raw_markdown)
+    else:
+        markdown = raw_markdown
     cites = extract_citations(path)
     cited_urls = cites.get("cited_urls", [])
-    heading = cites.get("first_page_heading") or path.stem
+    heading = (
+        frontmatter.get("gdrive_title")
+        or cites.get("first_page_heading")
+        or path.stem
+    )
+    effective_origin = frontmatter.get("origin_surface") or origin_surface
 
     classification = classify_research_document(
         title=heading, text=markdown, file_name=path.name
@@ -306,7 +341,10 @@ def _build_document_bundle(
         "file_path": str(path),
         "source_format": path.suffix.lower().lstrip("."),
         "file_size_bytes": int(row.get("file_size", 0)),
-        "origin_surface": origin_surface,
+        "origin_surface": effective_origin,
+        "gdrive_doc_id": frontmatter.get("gdrive_doc_id", ""),
+        "gdrive_url": frontmatter.get("gdrive_url", ""),
+        "gdrive_modified_time": frontmatter.get("gdrive_modified_time", ""),
         "privacy_tier": privacy_tier,
         "title": heading[:240],
         "research_intent": classification["research_intent"],
@@ -354,6 +392,8 @@ def deep_research_lakehouse_source(
             file_types=["word", "pdf", "text"],
             max_files=max_files,
         ):
+            if _is_excluded_research_path(Path(raw_row["file_path"])):
+                continue
             bundles.append(
                 _build_document_bundle(
                     raw_row, root, grammar, origin_surface=origin_surface

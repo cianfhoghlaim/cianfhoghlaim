@@ -165,7 +165,7 @@ def test_google_ai_primitives_and_adk_workflow(tmp_path: Path) -> None:
     assert wf is not None
     card = get_a2a_agent_card()
     assert card["name"] == "cianfhoghlaim-deep-research-lakehouse-agent"
-    assert len(card["skills"]) == 4
+    assert len(card["skills"]) == 5
 
 
 def test_deep_research_ingestion_and_plan_compiler_e2e(tmp_path: Path) -> None:

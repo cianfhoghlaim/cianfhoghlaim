@@ -51,11 +51,33 @@ class AdkWorkflowDescriptor:
         "Stage3_PlanCompilerLoop(max_iterations=2)",
     )
     a2a_skills: tuple[str, ...] = (
+        "sync_gdrive_deep_research",
         "ingest_deep_research_export",
         "classify_project_taxonomy",
         "reconcile_repo_ground_truth",
         "compile_antigravity_openspec_plan",
     )
+
+
+def tool_sync_gdrive_deep_research(
+    folder_name: str = "Gemini Deep Research",
+    scan_root: bool = False,
+    export_format: str = "md",
+    dry_run: bool = False,
+    max_files: int | None = None,
+) -> dict[str, Any]:
+    """ADK FunctionTool: incrementally sync Gemini Deep Research Google Docs into `stedding/deep_research/gdrive_exports/`."""
+    from scripts.deep_research.gdrive_sync import sync_gdrive_deep_research
+
+    fmt = "docx" if export_format == "docx" else "md"
+    result = sync_gdrive_deep_research(
+        folder_name=folder_name,
+        scan_root=scan_root,
+        export_format=fmt,
+        dry_run=dry_run,
+        max_files=max_files,
+    )
+    return result.to_dict()
 
 
 def tool_normalize_research_file(file_path: str) -> dict[str, Any]:
@@ -126,7 +148,7 @@ def build_deep_research_adk_workflow(*, model: str | None = None) -> Any:
             "Call tool_normalize_research_file on the input export path and preserve all "
             "heading paths, tables, and Works Cited URLs."
         ),
-        tools=[tool_normalize_research_file],
+        tools=[tool_sync_gdrive_deep_research, tool_normalize_research_file],
         output_key="normalized_doc",
     )
 
@@ -205,6 +227,7 @@ def get_a2a_agent_card(base_url: str = "https://adk.cianfhoghlaim.ie") -> dict[s
         "version": "1.0.0",
         "capabilities": {"streaming": True, "stateTransitionHistory": True},
         "skills": [
+            {"id": "sync_gdrive_deep_research", "name": "Sync Google Drive Deep Research Exports"},
             {"id": "ingest_deep_research_export", "name": "Ingest Deep Research Export"},
             {"id": "classify_project_taxonomy", "name": "Classify Project Taxonomy & Intent"},
             {"id": "reconcile_repo_ground_truth", "name": "Reconcile Repo Ground Truth"},
@@ -220,4 +243,5 @@ __all__ = [
     "get_a2a_agent_card",
     "tool_classify_and_reconcile",
     "tool_normalize_research_file",
+    "tool_sync_gdrive_deep_research",
 ]

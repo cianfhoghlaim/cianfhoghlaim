@@ -2,6 +2,7 @@
 """Unified CLI for Cianfhoghlaim Gemini Deep Research → Lakehouse, Case Studies & Plan Compiler.
 
 Subcommands:
+  sync-gdrive          Incrementally sync Google Docs from Google Drive -> stedding/deep_research/gdrive_exports/
   ingest               Ingest `.docx`/`.pdf`/`.md` exports + Google AI ecosystem docs into DuckDB/DuckLake, LanceDB, and graph edges
   compile-plan         Compile reconciled Antigravity `/plan` + OpenSpec drafts (and Context Briefs for context-only docs)
   search               Hybrid FTS/SQL search over `deep_research_chunks` in LanceDB
@@ -190,6 +191,45 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sync_gdrive(args: argparse.Namespace) -> int:
+    from scripts.deep_research.gdrive_sync import (
+        DEFAULT_FOLDER_ID,
+        DEFAULT_FOLDER_NAME,
+        DEFAULT_OUTPUT_DIR,
+        sync_gdrive_deep_research,
+    )
+
+    out_dir = Path(args.output_dir) if args.output_dir else DEFAULT_OUTPUT_DIR
+    res = sync_gdrive_deep_research(
+        output_dir=out_dir,
+        folder_name=args.folder or DEFAULT_FOLDER_NAME,
+        folder_id=args.folder_id or DEFAULT_FOLDER_ID,
+        scan_root=args.scan_root,
+        from_local_stubs=args.from_local_stubs,
+        export_format=args.format,
+        only_deep_research=args.only_deep_research,
+        max_files=args.max_files,
+        force=args.force,
+        dry_run=args.dry_run,
+        transport=args.transport,
+    )
+    payload: dict[str, Any] = {"sync": res.to_dict()}
+
+    if args.then_ingest and not args.dry_run and res.exported_count > 0:
+        ingest_args = argparse.Namespace(
+            source_dir=None,
+            duckdb=None,
+            max_files=None,
+            embed=args.embed,
+            live_graphiti=False,
+        )
+        _cmd_ingest(ingest_args)
+        payload["chained_ingest"] = True
+
+    print(json.dumps(payload, indent=2))
+    return 0 if res.failed_count == 0 else 1
+
+
 def _cmd_run_api(args: argparse.Namespace) -> int:
     from cianfhoghlaim.model_registry.google_ai_primitives import (
         InteractionsDeepResearchClient,
@@ -205,6 +245,25 @@ def _cmd_run_api(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Cianfhoghlaim Deep Research → Lakehouse CLI")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_sync = sub.add_parser(
+        "sync-gdrive",
+        help="Incrementally sync Gemini Deep Research Google Docs from Google Drive",
+    )
+    p_sync.add_argument("--folder", default=None, help="Drive folder name (default: 'Gemini Deep Research')")
+    p_sync.add_argument("--folder-id", default=None, help="Explicit Google Drive folder ID")
+    p_sync.add_argument("--output-dir", default=None, help="Output dir (default: stedding/deep_research/gdrive_exports)")
+    p_sync.add_argument("--scan-root", action="store_true", help="Also scan My Drive root .gdoc files (backfill mode)")
+    p_sync.add_argument("--from-local-stubs", action="store_true", help="Discover doc_ids from local macOS .gdoc stubs")
+    p_sync.add_argument("--format", choices=["md", "docx"], default="md", help="Export format (default: md)")
+    p_sync.add_argument("--only-deep-research", action="store_true", help="Heuristic filter for Deep Research reports")
+    p_sync.add_argument("--max-files", type=int, default=None)
+    p_sync.add_argument("--force", action="store_true", help="Re-export even if unchanged in manifest")
+    p_sync.add_argument("--dry-run", action="store_true", help="Preview what would be exported without writing")
+    p_sync.add_argument("--transport", choices=["auto", "gdrive-cli", "drive-api"], default="auto")
+    p_sync.add_argument("--then-ingest", action="store_true", help="Chain into `ingest` when new docs are exported")
+    p_sync.add_argument("--embed", action="store_true", help="Compute EmbeddingGemma-2 vectors if --then-ingest")
+    p_sync.set_defaults(func=_cmd_sync_gdrive)
 
     p_ing = sub.add_parser("ingest", help="Ingest Deep Research exports + Google AI docs")
     p_ing.add_argument("--source-dir", default=None)

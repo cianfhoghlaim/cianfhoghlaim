@@ -7,6 +7,7 @@ Canonical operational documentation for running Google Antigravity, Gemini 4 tie
 | Path | Purpose |
 |:--|:--|
 | [`PLAYBOOK.md`](PLAYBOOK.md) | Feature selection decision tree (`/plan /grill-me`, `/boost`, `/run-workflow`, `/swarm`, `/teamwork`, `/goal`, `/learn`), 3-tier model policy, and `/teamwork` optimization recipe |
+| [`deep-research-gdrive-sync.md`](deep-research-gdrive-sync.md) | Step-by-step runbook for syncing Gemini Deep Research Google Docs from Google Drive into `stedding/deep_research/`, DuckLake, CocoIndex 1.4 (LanceDB), and Google ADK 2.16+ |
 | [`ecosystem/README.md`](ecosystem/README.md) | 3-site Google AI ecosystem index (`antigravity.google`, `deepmind.google` / `ai.google.dev`, `gemini.google.com`) |
 | [`../examples/antigravity/README.md`](../examples/antigravity/README.md) | Copy-paste prompt recipes and reusable `/run-workflow` Python scripts (`audit_sruth_and_skills.py`, `review_bonneagar_stacks.py`, `verify_all_domains.py`, `hydrate_deep_research_case_studies.py`) |
 
