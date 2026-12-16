@@ -28,7 +28,7 @@ def test_sec_numeric_code_and_subject_keyword_classification() -> None:
 def test_wave3_ragas_eval_batch_persists_evaluation_runs(tmp_path: Path) -> None:
     db = tmp_path / "lineage.duckdb"
     summary = run_wave3_ragas_eval(lineage_db_path=db)
-    assert summary["subjects_evaluated"] == 6
+    assert summary["subjects_evaluated"] == 8
     assert summary["all_passed"] is True
 
     con = duckdb.connect(str(db), read_only=True)
@@ -38,5 +38,5 @@ def test_wave3_ragas_eval_batch_persists_evaluation_runs(tmp_path: Path) -> None
         ).fetchall()
     finally:
         con.close()
-    assert len(rows) == 6
+    assert len(rows) == 8
     assert all(passed is True and score >= 0.85 for _, score, passed in rows)

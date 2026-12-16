@@ -694,11 +694,193 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
             "optional_media_inspiration": {"shippable": False, "note": "Optional ANAM swarm glow."},
         },
     },
+    "physics": {
+        "subject": "physics",
+        "display_name": "Leaving Certificate Physics",
+        "display_name_ga": "Fisic na hArdteistiméireachta",
+        "ncca_code": "NCCA-LC-PHY-2.1",
+        "source_pdf": "leaving_cert/physics/en/NCCA_LC_Physics_Syllabus.pdf",
+        "page_number": 22,
+        "sha256_8": "7e4a91b3",
+        "tile_1_source_page": {
+            "page_title": "Mechanics — Simple Harmonic Motion & Measurement of g by Simple Pendulum",
+            "page_subtitle": "Mandatory experiment apparatus, T² vs l linear regression, and SEC marking rubric",
+            "regions": [
+                {
+                    "region_id": "phy_hdr_filter",
+                    "kind": "irrelevant_filtered",
+                    "label": "Header & Page Chrome",
+                    "bbox": {"x": 4, "y": 2, "w": 92, "h": 9},
+                    "verbatim_text": "Department of Education · Leaving Certificate Physics Syllabus · Page 22",
+                    "filter_reason": "Header chrome excluded from retrieval index.",
+                },
+                {
+                    "region_id": "phy_lo_text",
+                    "kind": "relevant_text",
+                    "label": "Mandatory Experiment — Measurement of g Using a Simple Pendulum",
+                    "bbox": {"x": 5, "y": 15, "w": 55, "h": 36},
+                    "verbatim_text": (
+                        "Measure the length l from the split cork to the centre of the bob and time 30 small-angle "
+                        "oscillations (θ < 10°) to determine periodic time T. Plot T² against l and compute "
+                        "g = 4π² / slope (≈ 9.81 m s⁻²)."
+                    ),
+                },
+                {
+                    "region_id": "phy_diag_pendulum",
+                    "kind": "relevant_diagram",
+                    "label": "Figure 2.1 — Split Cork, Retort Stand & Bob Oscillations",
+                    "bbox": {"x": 63, "y": 15, "w": 32, "h": 54},
+                    "verbatim_text": "Figure 2.1: Retort stand clamping split cork, inextensible thread of length l, spherical bob, fiducial marker.",
+                    "diagram_svg_kind": "pendulum_apparatus",
+                },
+            ],
+        },
+        "tile_2_indexing": {
+            "ocr_engine": "Docling-Serve + Formula LaTeX Preserver",
+            "kept_region_count": 2,
+            "filtered_region_count": 1,
+            "cocoindex_flow": "cocoindex_flows/british_isles/republic_of_ireland/leaving_cert_embedding.py",
+            "embedder": "BAAI/bge-m3 (1024-d)",
+            "lance_table": "cianfhoghlaim.lc.physics.hl_en",
+            "ducklake_table": "cianfhoghlaim.leaving_cert.physics_syllabus",
+            "chunk_ids": ["lc_phy_p22_c01", "lc_phy_p22_fig2_1"],
+            "extracted_markdown": "## 2.1 Simple Pendulum (Page 22)\n- Small-angle SHM: $T = 2\\pi\\sqrt{l/g} \\Rightarrow g = 4\\pi^2 (l / T^2)$.",
+        },
+        "tile_3_baml_schema": {
+            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml", "baml_src/media/extract_syllabus_diagram.baml"],
+            "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
+            "validated_json": {
+                "learning_outcome_code": "LC-PHY-2.1",
+                "subject": "physics",
+                "language": "en",
+                "page_number": 22,
+                "mandatory_apparatus": ["split_cork", "retort_stand", "inextensible_thread", "spherical_bob", "stopwatch", "metre_stick"],
+                "formula": "g = 4*pi^2 * l / T^2",
+                "diagram": {"diagram_id": _det_id("physics", "22", "Figure 2.1"), "source_region_id": "phy_diag_pendulum"},
+            },
+        },
+        "tile_4_generated_artifacts": {
+            "model_tier": "Gemini 4 Neon + SymPy Dimensional Gate",
+            "ragas_faithfulness": 0.97,
+            "ragas_answer_relevancy": 0.95,
+            "deterministic_validator": "sympy_dimensional_analysis",
+            "validator_passed": True,
+            "items": [
+                {
+                    "item_id": "phy_art_1",
+                    "category": "Verified Experiment Calculation",
+                    "title": "Linearised T² vs l Slope Extraction of g",
+                    "detail": "For l = 0.800 m and T = 1.795 s, g = 4π²(0.800) / (1.795)² = 9.80 m s⁻².",
+                    "formula_or_spec": "[L][T]⁻² verified · θ < 10° small-angle approximation",
+                    "citation_region_ids": ["phy_lo_text", "phy_diag_pendulum"],
+                    "baml_field_path": "formula + mandatory_apparatus",
+                    "verification_note": "SymPy dimensional check passes (m·s⁻²); split-cork pivot cited.",
+                }
+            ],
+        },
+        "tile_5_downstream_secondary": {
+            "priority_note": "Secondary Visual Layer — interactive SHM pendulum & T²-vs-l graph lab driven by verified Tile 4 schema.",
+            "stdb_table": "tuath-realm::physics_apparatus_desc",
+            "client_surface": "3D Mechanics Bench & Live T² vs l Plotter",
+            "optional_media_inspiration": {"shippable": False, "note": "Optional brass-instrument PBR finish."},
+        },
+    },
+    "biology": {
+        "subject": "biology",
+        "display_name": "Leaving Certificate Biology",
+        "display_name_ga": "Bitheolaíocht na hArdteistiméireachta",
+        "ncca_code": "NCCA-LC-BIO-2.2",
+        "source_pdf": "leaving_cert/biology/en/NCCA_LC_Biology_Syllabus.pdf",
+        "page_number": 31,
+        "sha256_8": "3c8d45a1",
+        "tile_1_source_page": {
+            "page_title": "Unit 2 — Cell Metabolism: Enzyme Immobilisation & Bioreactor Catalysis",
+            "page_subtitle": "Sodium alginate gel entrapment of sucrase (yeast) and Benedict's/Clinistix glucose test",
+            "regions": [
+                {
+                    "region_id": "bio_hdr_filter",
+                    "kind": "irrelevant_filtered",
+                    "label": "Header Bar",
+                    "bbox": {"x": 4, "y": 2, "w": 92, "h": 9},
+                    "verbatim_text": "NCCA · Leaving Certificate Biology Syllabus · Page 31",
+                    "filter_reason": "Header chrome excluded from retrieval index.",
+                },
+                {
+                    "region_id": "bio_lo_text",
+                    "kind": "relevant_text",
+                    "label": "Mandatory Practical — Prepare Immobilised Yeast & Examine Its Application",
+                    "bbox": {"x": 5, "y": 15, "w": 55, "h": 36},
+                    "verbatim_text": (
+                        "Mix yeast suspension with sodium alginate solution and drop into calcium chloride (CaCl₂) "
+                        "to form gel beads. Pass sucrose solution through a separating funnel containing the beads "
+                        "and confirm glucose production using glucose test strips."
+                    ),
+                },
+                {
+                    "region_id": "bio_diag_bioreactor",
+                    "kind": "relevant_diagram",
+                    "label": "Figure 2.2 — Separating Funnel Enzyme Immobilisation Column",
+                    "bbox": {"x": 63, "y": 15, "w": 32, "h": 54},
+                    "verbatim_text": "Figure 2.2: Separating funnel packed with sodium-alginate immobilised yeast beads, sucrose inflow, glucose product.",
+                    "diagram_svg_kind": "enzyme_bioreactor",
+                },
+            ],
+        },
+        "tile_2_indexing": {
+            "ocr_engine": "Docling-Serve + Diagram Label Extractor",
+            "kept_region_count": 2,
+            "filtered_region_count": 1,
+            "cocoindex_flow": "cocoindex_flows/british_isles/republic_of_ireland/leaving_cert_embedding.py",
+            "embedder": "BAAI/bge-m3 (1024-d)",
+            "lance_table": "cianfhoghlaim.lc.biology.hl_en",
+            "ducklake_table": "cianfhoghlaim.leaving_cert.biology_syllabus",
+            "chunk_ids": ["lc_bio_p31_c01", "lc_bio_p31_fig2_2"],
+            "extracted_markdown": "## 2.2 Enzyme Immobilisation (Page 31)\n- Sodium alginate + CaCl₂ beads trap yeast sucrase; reusable continuous sucrose → glucose + fructose.",
+        },
+        "tile_3_baml_schema": {
+            "baml_files": ["baml_src/british_isles/_shared/lc_extraction_template.baml", "baml_src/media/extract_syllabus_diagram.baml"],
+            "functions": ["ExtractCurriculumSyllabus", "ExtractFIBOSyllabusDiagram"],
+            "validated_json": {
+                "learning_outcome_code": "LC-BIO-2.2",
+                "subject": "biology",
+                "language": "en",
+                "page_number": 31,
+                "reagents": ["sodium_alginate", "calcium_chloride", "yeast_sucrase", "sucrose_solution"],
+                "product_test": "glucose_test_strip",
+                "diagram": {"diagram_id": _det_id("biology", "31", "Figure 2.2"), "source_region_id": "bio_diag_bioreactor"},
+            },
+        },
+        "tile_4_generated_artifacts": {
+            "model_tier": "Gemini 4 Neon + Stoichiometry & Reagent Gate",
+            "ragas_faithfulness": 0.96,
+            "ragas_answer_relevancy": 0.94,
+            "deterministic_validator": "reagent_and_reaction_balance_check",
+            "validator_passed": True,
+            "items": [
+                {
+                    "item_id": "bio_art_1",
+                    "category": "Verified Practical Protocol",
+                    "title": "Alginate-CaCl₂ Immobilised Yeast Sucrase Bioreactor",
+                    "detail": "Sucrose (C₁₂H₂₂O₁₁) + H₂O —[sucrase]→ Glucose (C₆H₁₂O₆) + Fructose (C₆H₁₂O₆); reusable, pure product.",
+                    "formula_or_spec": "C₁₂H₂₂O₁₁ + H₂O → 2 C₆H₁₂O₆ (balanced)",
+                    "citation_region_ids": ["bio_lo_text", "bio_diag_bioreactor"],
+                    "baml_field_path": "reagents + product_test",
+                    "verification_note": "Hydrolysis atom balance verified; all 4 mandatory reagents cited.",
+                }
+            ],
+        },
+        "tile_5_downstream_secondary": {
+            "priority_note": "Secondary Visual Layer — interactive bioreactor flow column driven by verified Tile 4 schema.",
+            "stdb_table": "tuath-realm::biology_bioreactor_desc",
+            "client_surface": "3D Biology Wet-Lab Immobilisation Column",
+            "optional_media_inspiration": {"shippable": False, "note": "Optional translucent alginate bead shader."},
+        },
+    },
 }
 
 
 def list_provenance_subjects() -> list[dict[str, Any]]:
-    """Return the 6 core deep-trace pilot subjects."""
+    """Return the 8 deep-trace English-first provenance subjects."""
     return [
         {
             "subject": data["subject"],

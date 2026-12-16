@@ -155,7 +155,25 @@ WAVE2_SEEDS: tuple[SeedTarget, ...] = (
         kind="discover_pdfs",
         allowed_domains=("sqa.org.uk",),
     ),
-    # --- Wales (Tier 2 Transfer: WJEC GCSE & A-Level) ---
+    # --- Wales (Tier 2 Transfer: Curriculum for Wales GOV.WALES + WJEC GCSE & A-Level) ---
+    SeedTarget(
+        subnation="wl",
+        subnation_dir="wales",
+        qualification="gov_policies",
+        subject="curriculum_for_wales",
+        url="https://www.gov.wales/statements-what-matters-code",
+        kind="discover_pdfs",
+        allowed_domains=("gov.wales",),
+    ),
+    SeedTarget(
+        subnation="wl",
+        subnation_dir="wales",
+        qualification="gov_policies",
+        subject="curriculum_for_wales",
+        url="https://www.gov.wales/progression-code",
+        kind="discover_pdfs",
+        allowed_domains=("gov.wales",),
+    ),
     SeedTarget(
         subnation="wl",
         subnation_dir="wales",
