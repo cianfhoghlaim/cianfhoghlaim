@@ -314,7 +314,7 @@ def save_manifest(manifest_path: Path, manifest: dict[str, Any]) -> None:
 
 
 class GDriveCliExporter:
-    """Transport backed by the installed Antigravity `gdrive` plugin CLI."""
+    """Transport backed by the installed Antigravity `gdrive` plugin CLI (`gdrive readonly ...`)."""
 
     name = "gdrive-cli"
 
@@ -325,6 +325,30 @@ class GDriveCliExporter:
     def is_available(cls) -> bool:
         return shutil.which("gdrive") is not None
 
+    def _run_json(self, args: list[str]) -> list[dict[str, Any]]:
+        proc = subprocess.run(
+            [self.binary, *args, "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"gdrive CLI failed (rc={proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
+            )
+        stdout = (proc.stdout or "").strip()
+        if not stdout or stdout == "null":
+            return []
+        raw = json.loads(stdout)
+        items = raw.get("files", raw) if isinstance(raw, dict) else raw
+        return [item for item in items if isinstance(item, dict) and item.get("id")]
+
+    def _resolve_folder_id(self, folder_name: str) -> str | None:
+        items = self._run_json(
+            ["readonly", "search", "--type", "folder", "--name-exact", folder_name, "--max", "5"]
+        )
+        return str(items[0]["id"]) if items else None
+
     def list_folder_docs(
         self,
         *,
@@ -332,56 +356,52 @@ class GDriveCliExporter:
         folder_id: str | None = None,
         scan_root: bool = False,
     ) -> list[GDriveDocRecord]:
-        # Prefer local FileProvider stub discovery when mounted (zero extra list calls)
-        local_root = detect_local_gdrive_my_drive()
-        if local_root is not None:
-            stubs = discover_local_gdoc_stubs(
-                local_root, folder_name=folder_name, scan_root=scan_root
-            )
-            if stubs:
-                return stubs
+        target_folder_id = folder_id or self._resolve_folder_id(folder_name)
+        raw_items: list[dict[str, Any]] = []
+        if target_folder_id:
+            raw_items.extend(self._run_json(["readonly", "ls", target_folder_id, "--max", "0"]))
+        if scan_root:
+            raw_items.extend(self._run_json(["readonly", "ls", "--max", "0"]))
 
-        query = "mimeType='application/vnd.google-apps.document' and trashed=false"
-        if folder_id:
-            query = f"'{folder_id}' in parents and {query}"
-        proc = subprocess.run(
-            [self.binary, "files", "list", "--query", query, "--json"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(
-                f"gdrive CLI list failed (rc={proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
+        seen_ids: set[str] = set()
+        records: list[GDriveDocRecord] = []
+        for item in raw_items:
+            if item.get("mimeType") != "application/vnd.google-apps.document":
+                continue
+            did = str(item["id"])
+            if did in seen_ids:
+                continue
+            seen_ids.add(did)
+            records.append(
+                GDriveDocRecord(
+                    doc_id=did,
+                    title=str(item.get("name") or did),
+                    modified_time=str(item.get("modifiedTime") or datetime.now(UTC).isoformat()),
+                    web_view_link=str(
+                        item.get("webViewLink")
+                        or f"https://docs.google.com/document/d/{did}/edit"
+                    ),
+                    source_mode="gdrive_cli",
+                )
             )
-        raw = json.loads(proc.stdout or "[]")
-        items = raw.get("files", raw) if isinstance(raw, dict) else raw
-        return [
-            GDriveDocRecord(
-                doc_id=str(item["id"]),
-                title=str(item.get("name") or item["id"]),
-                modified_time=str(item.get("modifiedTime") or datetime.now(UTC).isoformat()),
-                web_view_link=str(
-                    item.get("webViewLink")
-                    or f"https://docs.google.com/document/d/{item['id']}/edit"
-                ),
-                source_mode="gdrive_cli",
-            )
-            for item in items
-            if isinstance(item, dict) and item.get("id")
-        ]
+        return records
 
     def export_doc(self, doc_id: str, *, export_format: ExportFormat) -> bytes:
-        mime = EXPORT_MIME_TYPES[export_format]
-        proc = subprocess.run(
-            [self.binary, "files", "export", doc_id, "--mime", mime],
-            capture_output=True,
-            check=False,
-        )
-        if proc.returncode != 0:
-            err = proc.stderr.decode("utf-8", errors="replace").strip()
-            raise RuntimeError(f"gdrive CLI export failed for {doc_id}: {err}")
-        return proc.stdout
+        import tempfile
+
+        fmt = "docx" if export_format == "docx" else "md"
+        with tempfile.TemporaryDirectory(prefix="gdrive_export_") as tmpdir:
+            out_path = Path(tmpdir) / f"{doc_id}.{fmt}"
+            proc = subprocess.run(
+                [self.binary, "readonly", "export", doc_id, str(out_path), "--format", fmt],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0 or not out_path.is_file():
+                err = (proc.stderr or proc.stdout or "").strip()
+                raise RuntimeError(f"gdrive CLI export failed for {doc_id}: {err}")
+            return out_path.read_bytes()
 
 
 class GoogleDriveApiExporter:
