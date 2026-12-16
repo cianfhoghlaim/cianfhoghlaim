@@ -224,6 +224,32 @@ mise run core:ci                         # Full monorepo CI gate
 
 ---
 
+## Recent Architecture, HITL Workbench & $0/Month Public Deployment Guides
+
+The latest platform wave unifies **official syllabus provenance**, **physical-to-lakehouse storage mapping**, a **transferrable 5-domain PDF/Image HITL Workbench**, and a **replicable $0/month Oracle Cloud Always-Free + Garage S3 + Cloudflare public deployment** pattern:
+
+### Core Architecture & Deployment Guides
+
+| Guide | Purpose & Scope |
+|:--|:--|
+| [**OCI Always-Free + Garage S3 + Cloudflare Public Guide**](docs/deployment/OCI_FREE_TIER_AND_CLOUDFLARE_PUBLIC_GUIDE.md) | Step-by-step, replicable **$0/month** deployment guide: Oracle Cloud Always-Free ARM64 (`4 OCPU / 24 GB RAM / 200 GB`), read-only Bun Hono snapshot API, Garage S3 `[s3_web]` hosting **all 5,195+ full PDFs** (`Accept-Ranges: bytes`), `cloudflared` zero-open-port tunnel, Cloudflare Workers Static Assets + Mozilla PDF.js viewer, and zero-leak verification checklist |
+| [**Data Storage & Lakehouse Map**](docs/architecture/DATA_STORAGE_AND_LAKEHOUSE_MAP.md) | Complete physical-to-logical map of all `5,195+` PDFs (`13.5 GB`) across 6 British Isles subnations (`IE`, `EN`, `NI`, `SC`, `WL`, `IM`), local `stedding/` DuckDB files, Garage S3 (`:3900`), DuckLake Postgres (`:5433`), and the Two-Zone `cianchosaint` boundary |
+| [**5-Tile Syllabus Provenance Pipeline**](docs/architecture/SYLLABUS_PROVENANCE_PIPELINE.md) | End-to-end English-first provenance trace (`Source PDF -> Docling/CocoIndex -> BAML -> RAGAS/Deterministic Validators -> Downstream UI`) across 8 core Leaving Certificate subjects (`chemistry`, `mathematics`, `computer_science`, `geography`, `english`, `gaeilge`, `physics`, `biology`) |
+| [**Deep Research Google Drive Sync**](docs/antigravity/deep-research-gdrive-sync.md) | Incremental Google Drive / `.gdoc` export, deduplication, citation extraction, and stale-reference verification workflow |
+| [**Antigravity Audit Workflow Example**](docs/examples/antigravity/workflows/audit_syllabus_provenance.py) | Executable `run_workflow` script auditing syllabus provenance citations, irrelevant-chrome exclusion, and RAGAS gates |
+
+### Interactive Local Workbenches & Debugging Surfaces
+
+| Surface | Local URL / Entrypoint | Capabilities |
+|:--|:--|:--|
+| **5-Tile Syllabus Provenance** | `http://localhost:3087/provenance` | 6-subnation subject catalog (244 subjects), interactive `<DocumentWorkbenchCanvas />` PDF page & bbox overlays synchronized with Tile 4 citations |
+| **Unified 6-Domain HITL Studio** | `http://localhost:3087/hitl` | Transferrable PDF/Image/HEIC visualiser, drag-to-draw bounding boxes, inline word/char diff with live **CER/WER**, Model A/B voting, iPad dual-layer ink slider, Dúchas Seanchló keypad, Zotero `/Ink` + highlight tagger, Deep Research citation verifier, and Apple Photos Paperless-NGX / vehicle plate routing gate → `stedding/lakehouse/hitl_reviews.duckdb` + gold JSONL exporters |
+| **Two-Zone `cianchosaint` Workbench** | `http://localhost:3087/cianchosaint` | Strict **Zone A (Public OSINT)** 5-subnation politics & policing provenance vs. **Zone B (Air-Gapped `chosaint_vault`)** local-only road-safety lakehouse (hard-blocked in `PUBLIC_READONLY_MODE=true`) |
+| **Platform Ops & Storage Map** | `http://localhost:3087/ops` | Live 6-plane Bonneagar health, physical-to-Garage-to-DuckLake storage inventory, and live `observability.evaluation_runs` RAGAS telemetry |
+| **Marimo E2E & HITL Notebooks** | [`notebooks/00_e2e_pipeline_debugger.py`](notebooks/00_e2e_pipeline_debugger.py) & [`notebooks/00_hitl_workbench.py`](notebooks/00_hitl_workbench.py) | Reactive DuckDB/DuckLake/LanceDB pipeline debugger, live SymPy/Chem/Caighdeán/CIE76 validators, and unified 5-domain HITL telemetry tables |
+
+---
+
 ## Canonical Repository Map
 
 | Path | Role |
