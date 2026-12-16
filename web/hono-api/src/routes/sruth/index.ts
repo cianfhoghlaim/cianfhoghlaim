@@ -9,6 +9,10 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { Hono } from "hono";
+import {
+  blockInPublicReadonlyMode,
+  requireAdminInProduction,
+} from "../../middleware";
 
 function resolveRepoRoot(): string {
   const candidates = [
@@ -75,24 +79,64 @@ async function fetchOptionalJson(
 }
 
 export const sruthRouter = new Hono()
-  .get("/cianchosaint/overview", async (c) => {
+  // Zone A (ClearanceScope.PUBLIC): Open-source political & statutory policing OSINT
+  .get("/cianchosaint/public-politics", async (c) => {
     try {
-      const data = await runSruthBridge(["cianchosaint-overview"]);
+      const data = await runSruthBridge(["cianchosaint-public-politics"]);
       return c.json(data);
     } catch (err) {
       return c.json(
-        {
-          privacy_tier: "vault_zero_egress",
-          error: err instanceof Error ? err.message : String(err),
-          table_counts: {},
-          recent_incidents: [],
-        },
+        { ok: false, error: err instanceof Error ? err.message : String(err) },
         500,
       );
     }
   })
 
-  .post("/cianchosaint/classify-offence", async (c) => {
+  .get("/cianchosaint/provenance/:subnation", async (c) => {
+    const subnation = c.req.param("subnation");
+    try {
+      const data = await runSruthBridge([
+        "cianchosaint-provenance",
+        "--subnation",
+        subnation,
+      ]);
+      return c.json(data);
+    } catch (err) {
+      return c.json(
+        { ok: false, error: err instanceof Error ? err.message : String(err) },
+        400,
+      );
+    }
+  })
+
+  // Zone B (vault_zero_egress): Hard-blocked in PUBLIC_READONLY_MODE & admin-gated in prod
+  .get(
+    "/cianchosaint/overview",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      try {
+        const data = await runSruthBridge(["cianchosaint-overview"]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          {
+            privacy_tier: "vault_zero_egress",
+            error: err instanceof Error ? err.message : String(err),
+            table_counts: {},
+            recent_incidents: [],
+          },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/cianchosaint/classify-offence",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as {
       description?: string;
       jurisdiction?: string;

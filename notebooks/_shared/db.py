@@ -189,12 +189,14 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
     repo_root = Path(__file__).resolve().parent.parent.parent
     conn = ibis.duckdb.connect(":memory:", read_only=False)
 
-    # 1. Attach local offline hydrated DuckDB stores (workbench + official PDFs + lineage + HITL)
+    # 1. Attach local offline hydrated DuckDB stores (workbench + official PDFs + lineage + HITL + corpus manifest + public politics)
     local_attachments = [
         ("workbench", repo_root / "stedding" / "lakehouse" / "tuatha_workbench.duckdb"),
         ("official_docs", repo_root / "sruth" / "tuatha" / "sources" / "duckdb" / "tuatha_official_documents.duckdb"),
         ("lineage_db", repo_root / "stedding" / "lakehouse" / "observability_lineage.duckdb"),
         ("hitl_db", repo_root / "stedding" / "lakehouse" / "hitl_reviews.duckdb"),
+        ("manifest_db", repo_root / "stedding" / "lakehouse" / "british_isles_corpus_manifest.duckdb"),
+        ("politics_db", repo_root / "stedding" / "lakehouse" / "british_isles_politics.duckdb"),
     ]
     for alias, db_path in local_attachments:
         if db_path.exists():
@@ -230,13 +232,18 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
 
     pg_db = os.environ.get("DUCKLAKE_POSTGRES_DB", "ducklake_cianfhoghlaim")
     pg_user = os.environ.get("DUCKLAKE_POSTGRES_USER", "lakekeeper")
-    pg_password = os.environ.get("DUCKLAKE_POSTGRES_PASSWORD") or os.environ.get(
-        "POSTGRES_PASSWORD", "devpassword"
-    )
+    pg_password = os.environ.get("DUCKLAKE_POSTGRES_PASSWORD") or os.environ.get("POSTGRES_PASSWORD")
+    if not pg_password:
+        env_dev = repo_root / "bonneagar" / "stacks" / "lakehouse" / ".env.dev"
+        if env_dev.exists():
+            for line in env_dev.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if line.startswith("POSTGRES_PASSWORD="):
+                    pg_password = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    break
+    pg_password = pg_password or "devpassword"
     garage_endpoint = os.environ.get(
         "AWS_ENDPOINT_URL", os.environ.get("GARAGE_S3_ENDPOINT", "http://localhost:3900")
     )
-    namespace = "cianfhoghlaim"
     garage_bucket = os.environ.get("DUCKLAKE_BUCKET", "ducklake")
     garage_access_key = os.environ.get(
         "AWS_ACCESS_KEY_ID", os.environ.get("GARAGE_ACCESS_KEY_ID", "")
@@ -263,7 +270,7 @@ def connect_local_lakehouse(*, read_only: bool = True) -> Any:
         conn.raw_sql(
             f"""
             ATTACH 'ducklake:postgres:dbname={pg_db} host={pg_host} port={pg_port} user={pg_user} password={pg_password}'
-            AS lakehouse (DATA_PATH 's3://{garage_bucket}/{namespace}/')
+            AS lakehouse (DATA_PATH 's3://{garage_bucket}/')
             """
         )
     except Exception:  # noqa: BLE001
@@ -363,8 +370,8 @@ def connect_lance(*, namespace: str = "cianfhoghlaim") -> Any:
     try:
         return lancedb.connect(uri)
     except Exception:  # noqa: BLE001
-        # Fall back to the local path
-        local_path = os.environ.get("LANCEDB_LOCAL_PATH", "storage/data/lancedb")
+        # Fall back to the canonical local LanceDB store
+        local_path = os.environ.get("LANCEDB_LOCAL_PATH", "data/lancedb")
         return lancedb.connect(local_path)
 
 

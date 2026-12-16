@@ -11,7 +11,7 @@
  *   - `POST /api/media/documents/render-diagram` — Proxy to Media Studio (:8890) `/v1/diagrams/render`
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { Hono } from "hono";
@@ -97,7 +97,7 @@ export const mediaRouter = new Hono()
     if (!requestedPath) {
       return c.json({ error: "path query parameter required" }, 400);
     }
-    // Strict path-traversal guard: only serve files inside stedding/
+    // Strict symlink-safe path-traversal + air-gapped vault denylist guard
     const resolved = resolve(requestedPath);
     if (
       !resolved.startsWith(`${STEDDING_ROOT}/`) ||
@@ -110,6 +110,15 @@ export const mediaRouter = new Hono()
     }
     if (!existsSync(resolved)) {
       return c.json({ error: "not_found" }, 404);
+    }
+    const real = realpathSync(resolved);
+    const realStedding = existsSync(STEDDING_ROOT) ? realpathSync(STEDDING_ROOT) : STEDDING_ROOT;
+    if (!real.startsWith(`${realStedding}/`)) {
+      return c.json({ error: "forbidden_symlink_escape" }, 403);
+    }
+    const forbiddenVaultSegments = ["/identity/", "/dlithe_vault/"];
+    if (forbiddenVaultSegments.some((seg) => real.includes(seg))) {
+      return c.json({ error: "forbidden_airgapped_vault_path" }, 403);
     }
     const ext = extname(resolved).toLowerCase();
     const contentType = CONTENT_TYPES[ext];

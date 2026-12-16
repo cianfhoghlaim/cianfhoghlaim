@@ -29,6 +29,20 @@ interface StorageMapResponse {
   }>;
   garage_buckets: Array<{ bucket: string; objects: number; size_human: string }>;
   ducklake_tables: string[];
+  cianchosaint_two_zone?: {
+    zone_a_public_osint?: {
+      clearance_scope: string;
+      cloud_eligible: boolean;
+      politics_row_count: number;
+      leabharlann_politics_files: number;
+    };
+    zone_b_airgapped_vault?: {
+      clearance_scope: string;
+      cloud_eligible: boolean;
+      sync_policy: string;
+      vault_row_count: number;
+    };
+  };
   sync_gap_note: string;
   sync_command: string;
 }
@@ -445,6 +459,32 @@ export function PlatformOpsPage(): React.ReactElement {
               </tbody>
             </table>
           </div>
+
+          {storageQ.data?.cianchosaint_two_zone ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-1">
+                <div className="font-bold text-emerald-950">
+                  Cianchosaint Zone A · Public OSINT (OCI / Cloud Eligible)
+                </div>
+                <div className="text-emerald-900">
+                  <code>british_isles_politics.duckdb</code>:{" "}
+                  <strong>{storageQ.data.cianchosaint_two_zone.zone_a_public_osint?.politics_row_count ?? 0}</strong> rows ·{" "}
+                  <code>leabharlann/.../politics/</code>:{" "}
+                  <strong>{storageQ.data.cianchosaint_two_zone.zone_a_public_osint?.leabharlann_politics_files ?? 0}</strong> files
+                </div>
+              </div>
+              <div className="rounded-xl border border-rose-300 bg-rose-50/70 p-4 space-y-1">
+                <div className="font-bold text-rose-950">
+                  Cianchosaint Zone B · Air-Gapped chosaint_vault (LOCAL ONLY)
+                </div>
+                <div className="text-rose-900">
+                  <code>cianchosaint_road_lakehouse.duckdb</code>:{" "}
+                  <strong>{(storageQ.data.cianchosaint_two_zone.zone_b_airgapped_vault?.vault_row_count ?? 0).toLocaleString()}</strong> rows ·{" "}
+                  <strong>{storageQ.data.cianchosaint_two_zone.zone_b_airgapped_vault?.sync_policy}</strong>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : tab === "stacks" ? (
         <div className="space-y-4">

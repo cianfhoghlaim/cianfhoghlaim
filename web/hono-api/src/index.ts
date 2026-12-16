@@ -4,10 +4,18 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
 
 import controlPanelApp from "../control-panel";
 import { auth } from "./auth";
-import { requireAuth, requireOrg } from "./middleware";
+import {
+  blockInPublicReadonlyMode,
+  createSlidingWindowRateLimiter,
+  isPublicReadonlyMode,
+  requireAdminInProduction,
+  requireAuth,
+  requireOrg,
+} from "./middleware";
 import aguiApp from "./routes/agui";
 import biepV2Router from "./routes/biep-v2";
 import biepV3Router from "./routes/biep-v3";
@@ -26,30 +34,67 @@ import sruthRouter from "./routes/sruth";
 
 export const app = new Hono();
 
-app.use(
-  "*",
-  cors({
-    origin: [
+const isProd = process.env.NODE_ENV === "production";
+const allowedOrigins = isProd
+  ? [
+      process.env.PUBLIC_WEB_URL ?? "https://app.cianfhoghlaim.ie",
+      process.env.PUBLIC_AUTH_URL ?? "https://api.cianfhoghlaim.ie",
+      "https://cianfhoghlaim.ie",
+      "https://app.cianfhoghlaim.ie",
+      "https://croilar.cianfhoghlaim.ie",
+      "https://convex.croilar.cianfhoghlaim.ie",
+      "https://auth.cianfhoghlaim.ie",
+    ]
+  : [
       process.env.PUBLIC_WEB_URL ?? "http://localhost:3000",
       process.env.PUBLIC_AUTH_URL ?? "http://localhost:4010",
       "http://localhost:3087",
       "http://localhost:3082",
       "http://localhost:3080",
+      "https://cianfhoghlaim.ie",
+      "https://app.cianfhoghlaim.ie",
       "https://croilar.cianfhoghlaim.ie",
       "https://convex.croilar.cianfhoghlaim.ie",
-      "https://auth.croilar.cianfhoghlaim.ie",
-    ],
+      "https://auth.cianfhoghlaim.ie",
+    ];
+
+app.use("*", secureHeaders());
+app.use(
+  "*",
+  cors({
+    origin: allowedOrigins,
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization", "Accept"],
   }),
 );
 
+// Rate limiting on auth and LLM execution endpoints
+const authLimiter = createSlidingWindowRateLimiter(30, 60_000);
+const llmLimiter = createSlidingWindowRateLimiter(40, 60_000);
+app.use("/api/auth/*", authLimiter);
+app.use("/api/agui/*", llmLimiter);
+app.use("/api/copilotkit/*", llmLimiter);
+app.use("/api/planner/*", llmLimiter);
+
+// Hard-block operational, HITL-mutation, subprocess, and local-vault routes in PUBLIC_READONLY_MODE
+// and require croilar-admin authentication in production
+for (const guardedPrefix of [
+  "/api/ops/*",
+  "/api/hitl/*",
+  "/api/bonneagar/*",
+  "/api/control-panel/*",
+  "/api/media/*",
+]) {
+  app.use(guardedPrefix, blockInPublicReadonlyMode, requireAdminInProduction);
+}
+
 app.get("/api/health", (c) => {
   return c.json({
     status: "ok",
     service: "croilar-hono-api",
     version: "1.0.0",
+    public_readonly_mode: isPublicReadonlyMode(),
     timestamp: new Date().toISOString(),
   });
 });

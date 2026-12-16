@@ -35,12 +35,20 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg" }),
   secret,
   baseURL: issuerUrl,
-  trustedOrigins: [
-    webOrigin,
-    "http://localhost:3087",
-    "http://localhost:3080",
-    "http://localhost:3082",
-  ],
+  trustedOrigins:
+    process.env.NODE_ENV === "production"
+      ? [
+          webOrigin,
+          "https://cianfhoghlaim.ie",
+          "https://app.cianfhoghlaim.ie",
+          "https://croilar.cianfhoghlaim.ie",
+        ]
+      : [
+          webOrigin,
+          "http://localhost:3087",
+          "http://localhost:3080",
+          "http://localhost:3082",
+        ],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
@@ -119,7 +127,7 @@ export const auth = betterAuth({
           clientSecret: process.env.POCKETID_CLIENT_SECRET ?? "",
           discoveryUrl:
             process.env.POCKETID_DISCOVERY_URL ??
-            "https://id.cianfhoghlaim.ie/.well-known/openid-configuration",
+            "https://auth.cianfhoghlaim.ie/.well-known/openid-configuration",
         },
         {
           providerId: "apple",

@@ -22,7 +22,12 @@ if str(_REPO_ROOT) not in sys.path:
 
 
 def cmd_cianchosaint_overview() -> int:
-    db_path = _REPO_ROOT / "stedding" / "chosaint_vault" / "cianchosaint_road_lakehouse.duckdb"
+    candidates = [
+        _REPO_ROOT.parent / "stedding" / "chosaint_vault" / "road_safety" / "cianchosaint_road_lakehouse.duckdb",
+        _REPO_ROOT / "stedding" / "chosaint_vault" / "road_safety" / "cianchosaint_road_lakehouse.duckdb",
+        _REPO_ROOT / "stedding" / "chosaint_vault" / "cianchosaint_road_lakehouse.duckdb",
+    ]
+    db_path = next((p for p in candidates if p.exists()), candidates[0])
     result: dict[str, Any] = {
         "privacy_tier": "vault_zero_egress",
         "db_path": str(db_path),
@@ -39,11 +44,13 @@ def cmd_cianchosaint_overview() -> int:
             conn = duckdb.connect(str(db_path), read_only=True)
             try:
                 tables = [
-                    "road_safety._res_manifest",
-                    "road_safety._res_observations",
-                    "road_safety._res_kinematics",
-                    "road_safety._res_plates",
-                    "road_safety._res_hmgcc",
+                    "road_safety.photo_library_catalog",
+                    "road_safety.road_media_manifest",
+                    "road_safety.road_vehicle_observations",
+                    "road_safety.hmgcc_vehicle_dataset_records",
+                    "road_safety.road_repeat_plates_ledger",
+                    "road_safety.road_sequence_kinematics",
+                    "road_safety.official_policing_policies",
                     "road_safety.citizen_incident_reports",
                 ]
                 for tbl in tables:
@@ -55,7 +62,7 @@ def cmd_cianchosaint_overview() -> int:
 
                 for key, tbl in [
                     ("recent_incidents", "road_safety.citizen_incident_reports"),
-                    ("recent_plates", "road_safety._res_plates"),
+                    ("recent_plates", "road_safety.road_repeat_plates_ledger"),
                 ]:
                     try:
                         cur = conn.execute(f"SELECT * FROM {tbl} LIMIT 25")
@@ -133,12 +140,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Sruth workbench bridge")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("cianchosaint-overview")
+    sub.add_parser("cianchosaint-public-politics")
+    p_prov = sub.add_parser("cianchosaint-provenance")
+    p_prov.add_argument("--subnation", default="ie")
     p_cls = sub.add_parser("classify-offence")
     p_cls.add_argument("--payload-json", required=True)
 
     args = parser.parse_args()
     if args.command == "cianchosaint-overview":
         return cmd_cianchosaint_overview()
+    if args.command == "cianchosaint-public-politics":
+        from observability.cianchosaint_provenance_service import get_public_politics_overview
+
+        print(json.dumps(get_public_politics_overview(), default=str))
+        return 0
+    if args.command == "cianchosaint-provenance":
+        from observability.cianchosaint_provenance_service import get_cianchosaint_provenance
+
+        print(json.dumps(get_cianchosaint_provenance(args.subnation), default=str))
+        return 0
     if args.command == "classify-offence":
         return cmd_classify_offence(args)
     return 1

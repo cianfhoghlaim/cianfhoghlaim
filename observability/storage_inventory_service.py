@@ -215,6 +215,13 @@ def get_storage_and_lakehouse_map(
     ducklake_tables = _probe_ducklake_tables() if include_live_docker else []
     garage_objects = sum(b["objects"] for b in garage)
 
+    try:
+        from observability.cianchosaint_provenance_service import get_cianchosaint_two_zone_storage
+
+        cianchosaint_zones = get_cianchosaint_two_zone_storage()
+    except Exception:  # noqa: BLE001
+        cianchosaint_zones = {}
+
     return {
         "checked_at": datetime.now(UTC).isoformat(),
         "downloads_root": str(downloads_dir or downloads_root()),
@@ -229,6 +236,7 @@ def get_storage_and_lakehouse_map(
         "subnations": subnations,
         "garage_buckets": garage,
         "ducklake_tables": ducklake_tables,
+        "cianchosaint_two_zone": cianchosaint_zones,
         "sync_gap_note": (
             f"{total_pdfs:,} PDFs ({round(total_mb / 1024.0, 2)} GB) on local disk vs. "
             f"{garage_objects:,} objects currently mirrored in Garage S3 (:3900)."
