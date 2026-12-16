@@ -34,7 +34,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF (avoid legacy `import fitz` stdout deprecation warning)
 from PIL import Image
 
 from meaisinfhoghlaim.document_factory.region_envelope import NormalizedBBox
