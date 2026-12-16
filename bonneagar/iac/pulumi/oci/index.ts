@@ -193,27 +193,55 @@ const instance = new oci.core.Instance("arm-free-instance", {
 
 // Only create DNS records if zone ID is provided
 const dnsRecords = cloudflareZoneId ? (() => {
-    // Wildcard A record for *.cianfhoghlaim.ie
+    // Dedicated unproxied A record for WireGuard UDP (:51820 / :21820) & Gerbil/Newt/Olm tunnels
+    const wireguardRecord = new cloudflare.Record("wireguard-dns", {
+        zoneId: cloudflareZoneId,
+        name: "wg",
+        content: instance.publicIp,
+        type: "A",
+        ttl: 300,
+        proxied: false, // UDP WireGuard requires direct grey-cloud DNS
+    });
+
+    // Orange-Cloud proxied public web records (WAF, Bot Fight, DDoS, Full Strict TLS + mTLS)
+    const rootRecord = new cloudflare.Record("root-dns", {
+        zoneId: cloudflareZoneId,
+        name: "@",
+        content: instance.publicIp,
+        type: "A",
+        ttl: 1,
+        proxied: true,
+    });
+
+    const appRecord = new cloudflare.Record("app-dns", {
+        zoneId: cloudflareZoneId,
+        name: "app",
+        content: instance.publicIp,
+        type: "A",
+        ttl: 1,
+        proxied: true,
+    });
+
+    const apiRecord = new cloudflare.Record("api-dns", {
+        zoneId: cloudflareZoneId,
+        name: "api",
+        content: instance.publicIp,
+        type: "A",
+        ttl: 1,
+        proxied: true,
+    });
+
+    // Wildcard A record for remaining *.cianfhoghlaim.ie Pangolin subdomains
     const wildcardRecord = new cloudflare.Record("wildcard-dns", {
         zoneId: cloudflareZoneId,
         name: "*",
         content: instance.publicIp,
         type: "A",
         ttl: 300,
-        proxied: false, // Direct connection needed for WireGuard/SSH
-    });
-
-    // Root domain A record
-    const rootRecord = new cloudflare.Record("root-dns", {
-        zoneId: cloudflareZoneId,
-        name: "@",
-        content: instance.publicIp,
-        type: "A",
-        ttl: 300,
         proxied: false,
     });
 
-    return { wildcardRecord, rootRecord };
+    return { wireguardRecord, rootRecord, appRecord, apiRecord, wildcardRecord };
 })() : null;
 
 // Outputs

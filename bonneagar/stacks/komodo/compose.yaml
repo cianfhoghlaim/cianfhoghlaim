@@ -128,7 +128,7 @@ services:
       ferretdb:
         condition: service_healthy
     ports:
-      - "${KOMODO_PORT:-9120}:9120"
+      - "127.0.0.1:${KOMODO_PORT:-9120}:9120"
     environment:
       # Database — Komodo speaks MongoDB wire protocol; FerretDB v2
       # translates it into Postgres queries on the other side.
@@ -146,8 +146,8 @@ services:
       KOMODO_LOCAL_AUTH: ${KOMODO_LOCAL_AUTH:-true}
       KOMODO_INIT_ADMIN_USERNAME: ${KOMODO_INIT_ADMIN_USERNAME:-ciansedai}
       KOMODO_INIT_ADMIN_PASSWORD: ${KOMODO_INIT_ADMIN_PASSWORD:-}
-      KOMODO_AUTH_RATE_LIMIT_DISABLED: "true"
-      KOMODO_AUTH_RATE_LIMIT_MAX_ATTEMPTS: "250"
+      KOMODO_AUTH_RATE_LIMIT_DISABLED: "false"
+      KOMODO_AUTH_RATE_LIMIT_MAX_ATTEMPTS: "25"
 
       # OIDC (optional)
       KOMODO_OIDC_ENABLED: ${KOMODO_OIDC_ENABLED:-false}

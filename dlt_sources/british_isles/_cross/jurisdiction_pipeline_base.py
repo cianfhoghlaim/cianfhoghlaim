@@ -95,7 +95,14 @@ from cianfhoghlaim.dlt_common import STANDARD_BI_SCHEMA_CONTRACT
 from dlt_sources.common.destinations_cianfhoghlaim import get_ducklake_destination
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[3]
-DOWNLOADS_BI_ROOT: Path = REPO_ROOT / "downloads" / "british_isles"
+_STEDDING_BI_CANDIDATE: Path = REPO_ROOT.parent / "stedding" / "downloads" / "british_isles"
+_LEGACY_BI_CANDIDATE: Path = REPO_ROOT / "downloads" / "british_isles"
+DOWNLOADS_BI_ROOT: Path = Path(
+    os.getenv(
+        "BIEP_DOWNLOADS_ROOT",
+        str(_STEDDING_BI_CANDIDATE if _STEDDING_BI_CANDIDATE.exists() else _LEGACY_BI_CANDIDATE),
+    )
+)
 
 JURISDICTION_TO_SLUG: dict[str, str] = {
     "republic_of_ireland": "ie",

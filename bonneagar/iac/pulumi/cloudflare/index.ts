@@ -33,8 +33,8 @@ const blockWafRule = new cloudflare.Ruleset("geo-restriction-rule", {
     rules: [
         {
             action: "block",
-            expression: `(http.host in {"cianlyons.co.uk" "ciandeacy.co.uk" "cianfhoghlaim.ie" "crypteolas.ie"}) and not (ip.geoip.country in {${allowedCountries.map(c => `"${c}"`).join(" ")}})`,
-            description: "Block unpermitted regions",
+            expression: `(http.host eq "cianfhoghlaim.ie" or ends_with(http.host, ".cianfhoghlaim.ie") or http.host eq "crypteolas.ie" or ends_with(http.host, ".crypteolas.ie") or http.host in {"cianlyons.co.uk" "ciandeacy.co.uk"}) and not (ip.geoip.country in {${allowedCountries.map(c => `"${c}"`).join(" ")}})`,
+            description: "Block unpermitted regions across apex and subdomains",
             enabled: true,
         },
     ],
