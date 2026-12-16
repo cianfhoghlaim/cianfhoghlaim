@@ -3,7 +3,35 @@ import * as React from "react";
 
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 
-type OpsTab = "architecture" | "stacks" | "pipelines" | "observability";
+type OpsTab = "architecture" | "storage" | "stacks" | "pipelines" | "observability";
+
+interface StorageMapResponse {
+  checked_at: string;
+  downloads_root: string;
+  totals: {
+    pdf_count: number;
+    total_files: number;
+    size_mb: number;
+    size_gb: number;
+    garage_objects: number;
+    ducklake_table_count: number;
+  };
+  subnations: Array<{
+    code: string;
+    name: string;
+    tier: string;
+    authorities: string;
+    pdf_count: number;
+    total_files: number;
+    size_mb: number;
+    path: string;
+    qualification_dirs: Record<string, number>;
+  }>;
+  garage_buckets: Array<{ bucket: string; objects: number; size_human: string }>;
+  ducklake_tables: string[];
+  sync_gap_note: string;
+  sync_command: string;
+}
 
 interface ArchitecturePlane {
   id: string;
@@ -107,6 +135,12 @@ export function PlatformOpsPage(): React.ReactElement {
     queryKey: ["ops", "observability"],
     queryFn: () => apiJson<ObservabilityResponse>("/api/ops/observability"),
     enabled: tab === "observability",
+  });
+
+  const storageQ = useQuery<StorageMapResponse>({
+    queryKey: ["ops", "storage-map"],
+    queryFn: () => apiJson<StorageMapResponse>("/api/ops/storage-map"),
+    enabled: tab === "storage",
   });
 
   const toggleStackMutation = useMutation({
@@ -247,9 +281,10 @@ export function PlatformOpsPage(): React.ReactElement {
         {(
           [
             ["architecture", "1. 6-Plane Architecture Map"],
-            ["stacks", "2. 16-Service Lakehouse & Bonneagar Stacks"],
-            ["pipelines", "3. Data Engineering Runner & DuckLake"],
-            ["observability", "4. Observability & Run Lineage"],
+            ["storage", "2. PDF Storage & Lakehouse Map"],
+            ["stacks", "3. 16-Service Lakehouse & Bonneagar Stacks"],
+            ["pipelines", "4. Data Engineering Runner & DuckLake"],
+            ["observability", "5. Observability & Run Lineage"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -335,6 +370,81 @@ export function PlatformOpsPage(): React.ReactElement {
               </div>
             </div>
           ) : null}
+        </div>
+      ) : tab === "storage" ? (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-1.5">
+            <div className="font-bold">Live Disk-to-Lakehouse Sync Status</div>
+            <div>{storageQ.data?.sync_gap_note ?? "Scanning local disk, Garage S3, and DuckLake…"}</div>
+            <div className="font-mono rounded bg-slate-900 px-3 py-2 text-emerald-300">
+              $ {storageQ.data?.sync_command ?? "uv run python scripts/sync_british_isles_corpus_to_lakehouse.py --subnation all --dry-run"}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="text-slate-500">Scraped PDFs on Disk</div>
+              <div className="text-2xl font-bold text-slate-900">
+                {(storageQ.data?.totals.pdf_count ?? 0).toLocaleString()}
+              </div>
+              <div className="text-slate-500">{storageQ.data?.totals.size_gb ?? 0} GB total</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="text-slate-500">Total Files in stedding/</div>
+              <div className="text-2xl font-bold text-slate-900">
+                {(storageQ.data?.totals.total_files ?? 0).toLocaleString()}
+              </div>
+              <div className="font-mono text-[10px] text-slate-500 truncate">
+                {storageQ.data?.downloads_root ?? "../stedding/downloads/british_isles"}
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="text-slate-500">Garage S3 Objects (:3900)</div>
+              <div className="text-2xl font-bold text-indigo-700">
+                {(storageQ.data?.totals.garage_objects ?? 0).toLocaleString()}
+              </div>
+              <div className="text-slate-500">{storageQ.data?.garage_buckets.length ?? 0} buckets probed</div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="text-slate-500">DuckLake Tables (:5433)</div>
+              <div className="text-2xl font-bold text-emerald-700">
+                {storageQ.data?.totals.ducklake_table_count ?? 0}
+              </div>
+              <div className="text-slate-500">ducklake_cianfhoghlaim</div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <h3 className="mb-3 text-sm font-bold text-slate-900">
+              Sub-Nation Disk Breakdown (`../stedding/downloads/british_isles/`)
+            </h3>
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="p-2">Tier</th>
+                  <th className="p-2">Sub-Nation</th>
+                  <th className="p-2">PDFs</th>
+                  <th className="p-2">Total Files</th>
+                  <th className="p-2">Size (MB)</th>
+                  <th className="p-2">Authorities</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {(storageQ.data?.subnations ?? []).map((s) => (
+                  <tr key={s.code}>
+                    <td className="p-2 font-mono text-[11px]">
+                      {s.tier === "tier_1_priority" ? "Tier 1" : "Tier 2"}
+                    </td>
+                    <td className="p-2 font-bold text-slate-900">{s.name}</td>
+                    <td className="p-2 font-mono font-bold text-indigo-700">{s.pdf_count.toLocaleString()}</td>
+                    <td className="p-2 font-mono">{s.total_files.toLocaleString()}</td>
+                    <td className="p-2 font-mono">{s.size_mb.toLocaleString()} MB</td>
+                    <td className="p-2 text-slate-600">{s.authorities}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : tab === "stacks" ? (
         <div className="space-y-4">

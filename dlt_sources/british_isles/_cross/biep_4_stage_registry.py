@@ -76,25 +76,23 @@ TOTAL_DLT_FLOWS: int = len(LC_SUBJECTS) + len(JC_SUBJECTS) + (len(GCSE_SUBJECTS)
 # PDF source directories (the canonical paths)
 # ============================================================================
 
+_STEDDING_BI_ROOT = Path(
+    os.getenv("BIEP_DOWNLOADS_ROOT", "../stedding/downloads/british_isles")
+)
 PDF_ROOT = Path(
-    os.getenv("BIEP_LC_PDF_ROOT", "downloads/british_isles/republic_of_ireland/leaving_certificate")
+    os.getenv("BIEP_LC_PDF_ROOT", str(_STEDDING_BI_ROOT / "republic_of_ireland" / "leaving_certificate"))
 )
 JUNIOR_CYCLE_PDF_ROOT = Path(
-    os.getenv("BIEP_JC_PDF_ROOT", "downloads/british_isles/republic_of_ireland/junior_cycle")
+    os.getenv("BIEP_JC_PDF_ROOT", str(_STEDDING_BI_ROOT / "republic_of_ireland" / "junior_cycle"))
 )
 NI_SECONDARY_PDF_ROOT = Path(
-    os.getenv("BIEP_NI_PDF_ROOT", "downloads/british_isles/northern_ireland")
+    os.getenv("BIEP_NI_PDF_ROOT", str(_STEDDING_BI_ROOT / "northern_ireland"))
 )
 ENGLAND_GCSE_PDF_ROOT = Path(
-    os.getenv("BIEP_GCSE_PDF_ROOT", "stedding/site_scrape_samples/england/gcse")
+    os.getenv("BIEP_GCSE_PDF_ROOT", str(_STEDDING_BI_ROOT / "england" / "gcse"))
 )
 ENGLAND_A_LEVEL_PDF_ROOT = Path(
-    os.getenv("BIEP_A_LEVEL_PDF_ROOT", "stedding/site_scrape_samples/england/a_level")
-)
-
-# JC PDF directory (per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1 change)
-JUNIOR_CYCLE_PDF_ROOT = Path(
-    os.getenv("BIEP_JC_PDF_ROOT", "junior_cycle")
+    os.getenv("BIEP_A_LEVEL_PDF_ROOT", str(_STEDDING_BI_ROOT / "england" / "a_level"))
 )
 
 

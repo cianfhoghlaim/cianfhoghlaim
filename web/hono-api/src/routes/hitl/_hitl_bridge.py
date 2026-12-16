@@ -29,7 +29,11 @@ from observability.hitl_ops_service import (  # noqa: E402
     revalidate_ipad_response,
     seed_hitl_demo_workspace,
 )
+from observability.storage_inventory_service import (  # noqa: E402
+    get_storage_and_lakehouse_map,
+)
 from observability.syllabus_provenance_service import (  # noqa: E402
+    get_british_isles_subject_catalog,
     get_syllabus_provenance,
     list_provenance_subjects,
 )
@@ -63,9 +67,13 @@ def main() -> int:
 
     sub.add_parser("ops-action")
     sub.add_parser("observability")
+    sub.add_parser("storage-map")
     sub.add_parser("provenance-subjects")
+    sub.add_parser("provenance-catalog")
     p_prov = sub.add_parser("provenance-syllabus")
     p_prov.add_argument("--subject", required=True)
+    p_prov.add_argument("--subnation", default="ie")
+    p_prov.add_argument("--qualification", default="leaving_certificate")
 
     args = parser.parse_args()
     try:
@@ -123,10 +131,18 @@ def main() -> int:
             )
         elif args.cmd == "observability":
             out = get_lakehouse_and_observability_snapshot()
+        elif args.cmd == "storage-map":
+            out = get_storage_and_lakehouse_map(include_live_docker=True)
         elif args.cmd == "provenance-subjects":
             out = {"subjects": list_provenance_subjects()}
+        elif args.cmd == "provenance-catalog":
+            out = get_british_isles_subject_catalog()
         elif args.cmd == "provenance-syllabus":
-            out = get_syllabus_provenance(args.subject)
+            out = get_syllabus_provenance(
+                args.subject,
+                subnation=args.subnation,
+                qualification=args.qualification,
+            )
         else:
             raise ValueError(f"Unknown command: {args.cmd}")
 

@@ -1,19 +1,44 @@
 /**
  * Flagship Interactive 5-Tile Syllabus-to-Schema Provenance Infographic (`/provenance`).
  *
- * Generalised across all subjects (Chemistry hero, Mathematics, Computer Science,
- * Geography, English, Gaeilge). Visually demonstrates:
- *   Tile 1: Official Syllabus PDF Page + Relevant Text/Diagram vs Filtered Irrelevant Chrome
- *   Tile 2: Multi-Engine Indexing (Docling/PyMuPDF4LLM -> CocoIndex bge-m3 + DuckLake)
- *   Tile 3: Typed BAML Schema Extraction (ExtractCurriculumSyllabus + ExtractFIBOSyllabusDiagram)
- *   Tile 4: Provenance-Linked Generative AI (Click any item to highlight exact page/diagram source)
- *   Tile 5: Secondary Downstream Layer (Subject Lab & Optional Game Graphics — secondary to accuracy)
+ * Complete Sub-Nation -> Qualification -> Subject Navigator:
+ *   Tier 1 (Priority): Republic of Ireland (LC, JC, Gov Policies),
+ *                      Northern Ireland (GCSE, A-Level, DENI),
+ *                      England (GCSE, A-Level, NCCE, DfE)
+ *   Tier 2 (Transfer): Scotland (N5, Higher), Wales (WJEC GCSE/A-Level), Isle of Man (DESC)
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { getApiBaseUrl } from "../copilot/agui-bridge";
+
+interface CatalogSubject {
+  subject: string;
+  label: string;
+  disk_pdf_count: number;
+  status: "pilot_verified" | "hydrated_on_disk" | "scaffolded_wave2";
+  has_deep_pilot: boolean;
+}
+
+interface CatalogQualification {
+  qualification: string;
+  label: string;
+  dir_pdf_count: number;
+  subject_count: number;
+  hydrated_subject_count: number;
+  subjects: CatalogSubject[];
+}
+
+interface CatalogSubnation {
+  code: string;
+  name: string;
+  tier: "tier_1_priority" | "tier_2_transfer";
+  authorities: string;
+  total_disk_pdfs: number;
+  total_disk_mb: number;
+  qualifications: CatalogQualification[];
+}
 
 interface PageRegion {
   region_id: string;
@@ -36,8 +61,18 @@ interface GeneratedArtifactItem {
   verification_note: string;
 }
 
+interface TransferLink {
+  subnation: string;
+  subnation_name: string;
+  qualification: string;
+  subject: string;
+}
+
 interface SyllabusProvenanceBundle {
   subject: string;
+  subnation?: string;
+  subnation_name?: string;
+  qualification?: string;
   display_name: string;
   display_name_ga: string;
   stage_label: string;
@@ -45,11 +80,8 @@ interface SyllabusProvenanceBundle {
   source_pdf: string;
   page_number: number;
   sha256_8: string;
-  live_duckdb_stats?: {
-    official_docs_db_present: boolean;
-    workbench_db_present: boolean;
-    matched_official_docs: number;
-  };
+  disk_sample_pdfs?: string[];
+  transfer_links?: TransferLink[];
   tile_1_source_page: {
     page_title: string;
     page_subtitle: string;
@@ -86,15 +118,6 @@ interface SyllabusProvenanceBundle {
     optional_media_inspiration: { shippable: boolean; note: string };
   };
 }
-
-const SUBJECTS = [
-  { slug: "chemistry", label: "Chemistry (Hero: Titration)" },
-  { slug: "mathematics", label: "Mathematics (Calculus)" },
-  { slug: "computer_science", label: "Computer Science (Recursion)" },
-  { slug: "geography", label: "Geography (Fluvial)" },
-  { slug: "english", label: "English (Comparative)" },
-  { slug: "gaeilge", label: "Gaeilge (EN-Anchored)" },
-] as const;
 
 async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(`${getApiBaseUrl()}${path}`, { credentials: "include" });
@@ -137,23 +160,65 @@ function DiagramMiniSvg({ kind }: { kind?: string }): React.ReactElement {
 }
 
 export function SyllabusProvenancePage(): React.ReactElement {
+  const [subnation, setSubnation] = React.useState<string>("ie");
+  const [qualification, setQualification] = React.useState<string>("leaving_certificate");
   const [subject, setSubject] = React.useState<string>("chemistry");
+  const [subjectSearch, setSubjectSearch] = React.useState<string>("");
   const [showFiltered, setShowFiltered] = React.useState<boolean>(true);
   const [activeArtifactId, setActiveArtifactId] = React.useState<string | null>(null);
   const [activeRegionId, setActiveRegionId] = React.useState<string | null>(null);
 
-  const provQ = useQuery<SyllabusProvenanceBundle>({
-    queryKey: ["provenance", "syllabus", subject],
-    queryFn: () => fetchJson<SyllabusProvenanceBundle>(`/api/provenance/syllabus/${subject}`),
+  const catalogQ = useQuery<{ subnations: CatalogSubnation[] }>({
+    queryKey: ["provenance", "catalog"],
+    queryFn: () => fetchJson<{ subnations: CatalogSubnation[] }>("/api/provenance/catalog"),
   });
 
-  const data = provQ.data;
+  const provQ = useQuery<SyllabusProvenanceBundle>({
+    queryKey: ["provenance", "syllabus", subnation, qualification, subject],
+    queryFn: () =>
+      fetchJson<SyllabusProvenanceBundle>(
+        `/api/provenance/syllabus/${subject}?subnation=${encodeURIComponent(subnation)}&qualification=${encodeURIComponent(qualification)}`,
+      ),
+  });
 
+  const subnations = catalogQ.data?.subnations ?? [];
+  const tier1 = subnations.filter((s) => s.tier === "tier_1_priority");
+  const tier2 = subnations.filter((s) => s.tier === "tier_2_transfer");
+  const activeSub = subnations.find((s) => s.code === subnation) ?? subnations[0];
+  const activeQual =
+    activeSub?.qualifications.find((q) => q.qualification === qualification) ??
+    activeSub?.qualifications[0];
+
+  const handleSelectSubnation = (code: string) => {
+    setSubnation(code);
+    const nextSub = subnations.find((s) => s.code === code);
+    const firstQual = nextSub?.qualifications[0];
+    if (firstQual) {
+      setQualification(firstQual.qualification);
+      const preferred =
+        firstQual.subjects.find((s) => s.subject === subject) ??
+        firstQual.subjects.find((s) => s.disk_pdf_count > 0) ??
+        firstQual.subjects[0];
+      if (preferred) setSubject(preferred.subject);
+    }
+  };
+
+  const handleSelectQualification = (qualId: string) => {
+    setQualification(qualId);
+    const nextQual = activeSub?.qualifications.find((q) => q.qualification === qualId);
+    const preferred =
+      nextQual?.subjects.find((s) => s.subject === subject) ??
+      nextQual?.subjects.find((s) => s.disk_pdf_count > 0) ??
+      nextQual?.subjects[0];
+    if (preferred) setSubject(preferred.subject);
+  };
+
+  const data = provQ.data;
   React.useEffect(() => {
     const first = data?.tile_4_generated_artifacts.items[0];
     setActiveArtifactId(first?.item_id ?? null);
     setActiveRegionId(first?.citation_region_ids[0] ?? null);
-  }, [data?.subject]);
+  }, [data?.subject, data?.subnation, data?.qualification]);
 
   const activeArtifact =
     data?.tile_4_generated_artifacts.items.find((i) => i.item_id === activeArtifactId) ??
@@ -166,118 +231,200 @@ export function SyllabusProvenancePage(): React.ReactElement {
     data?.tile_1_source_page.regions.find((r) => citedRegionSet.has(r.region_id)) ??
     null;
 
+  const filteredSubjects = (activeQual?.subjects ?? []).filter((s) =>
+    s.label.toLowerCase().includes(subjectSearch.toLowerCase()),
+  );
+
   return (
     <div className="space-y-6">
-      {/* Editorial Hero Header */}
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+      {/* Editorial Hero Header + Sub-Nation Hierarchy */}
+      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-900">
-                Stage 1 · Primary Focus: English-First Syllabus Accuracy
+                Stage 1 · English-First British Isles Syllabus Provenance
               </span>
-              <span className="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-semibold text-slate-700">
-                5-Tile Citation-Verified Pipeline
+              <span className="rounded-full bg-indigo-100 px-3 py-0.5 text-xs font-semibold text-indigo-900">
+                6 Sub-Nations · Complete Subject Catalog
               </span>
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-              Syllabus Page → Indexed Text &amp; Diagrams → Proven BAML Schema → Grounded Generation
+              Sub-Nation → Qualification → Syllabus Page → Proven BAML Schema
             </h2>
             <p className="text-sm text-slate-600">
-              Click any generated experiment detail, formula, or rubric point in <strong>Tile 4</strong> to trace it
-              directly back to its exact originating text passage and relevant diagram box on the official syllabus page
-              in <strong>Tile 1</strong>. Game graphics are intentionally secondary (<strong>Tile 5</strong>), and
-              HTR/Zotero research is deferred until English-first extraction accuracy is proven.
+              Prioritising <strong>Republic of Ireland, Northern Ireland &amp; England</strong> (Tier 1)
+              with <strong>Scotland, Wales &amp; Isle of Man</strong> (Tier 2) wired for English-medium
+              cross-jurisdiction transfer. Click any detail in <strong>Tile 4</strong> to trace its exact
+              page &amp; diagram source in <strong>Tile 1</strong>.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              to="/hitl"
-              className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Review in HITL Studio →
-            </Link>
-            <Link
               to="/ops"
               className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Lakehouse &amp; Ops
+              13.5 GB Storage Map →
+            </Link>
+            <Link
+              to="/hitl"
+              className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              HITL Review Studio →
             </Link>
           </div>
         </div>
 
-        {/* Generalised Subject Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Select subject syllabus">
-            {SUBJECTS.map((s) => (
+        {/* Tier 1 + Tier 2 Sub-Nation Selector */}
+        <div className="space-y-3 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+              Tier 1 Priority:
+            </span>
+            {tier1.map((s) => (
               <button
-                key={s.slug}
+                key={s.code}
                 type="button"
-                role="tab"
-                aria-selected={subject === s.slug}
-                onClick={() => setSubject(s.slug)}
+                onClick={() => handleSelectSubnation(s.code)}
                 className={
                   "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
-                  (subject === s.slug
-                    ? "border-indigo-700 bg-indigo-700 text-white shadow-2xs"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-white")
+                  (subnation === s.code
+                    ? "border-indigo-700 bg-indigo-700 text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-800 hover:border-indigo-300")
                 }
               >
-                {s.label}
+                {s.name}{" "}
+                <span className="ml-1 rounded-full bg-black/15 px-1.5 py-0.5 font-mono text-[10px]">
+                  {s.total_disk_pdfs.toLocaleString()} PDFs
+                </span>
+              </button>
+            ))}
+            <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Tier 2 Transfer:
+            </span>
+            {tier2.map((s) => (
+              <button
+                key={s.code}
+                type="button"
+                onClick={() => handleSelectSubnation(s.code)}
+                className={
+                  "rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
+                  (subnation === s.code
+                    ? "border-indigo-700 bg-indigo-700 text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300")
+                }
+              >
+                {s.name}{" "}
+                <span className="ml-1 rounded-full bg-black/10 px-1.5 py-0.5 font-mono text-[10px]">
+                  {s.total_disk_pdfs} PDFs
+                </span>
               </button>
             ))}
           </div>
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showFiltered}
-              onChange={(e) => setShowFiltered(e.target.checked)}
-              className="rounded border-slate-300"
-            />
-            Show filtered irrelevant chrome
-          </label>
+
+          {/* Qualification Tabs & Subject Search */}
+          {activeSub ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {activeSub.qualifications.map((q) => (
+                  <button
+                    key={q.qualification}
+                    type="button"
+                    onClick={() => handleSelectQualification(q.qualification)}
+                    className={
+                      "rounded-md border px-2.5 py-1 text-xs font-semibold " +
+                      (activeQual?.qualification === q.qualification
+                        ? "border-emerald-700 bg-emerald-700 text-white"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-emerald-400")
+                    }
+                  >
+                    {q.label} ({q.hydrated_subject_count}/{q.subject_count})
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <input
+                  value={subjectSearch}
+                  onChange={(e) => setSubjectSearch(e.target.value)}
+                  placeholder="Filter subjects…"
+                  className="w-48 rounded-lg border border-slate-300 px-2.5 py-1 text-xs"
+                />
+                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showFiltered}
+                    onChange={(e) => setShowFiltered(e.target.checked)}
+                  />
+                  Show filtered chrome
+                </label>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Complete Subject Matrix Pills for Selected Sub-Nation & Qualification */}
+          <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pt-1">
+            {filteredSubjects.map((s) => (
+              <button
+                key={s.subject}
+                type="button"
+                onClick={() => setSubject(s.subject)}
+                className={
+                  "rounded-lg border px-2.5 py-1 text-xs font-medium transition " +
+                  (subject === s.subject
+                    ? "border-indigo-700 bg-indigo-700 text-white"
+                    : s.status === "pilot_verified"
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-900 hover:border-emerald-500"
+                      : s.status === "hydrated_on_disk"
+                        ? "border-teal-200 bg-teal-50/70 text-teal-900 hover:border-teal-400"
+                        : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400")
+                }
+              >
+                {s.label}
+                {s.status === "pilot_verified" ? (
+                  <span className="ml-1 text-[10px] font-bold">★</span>
+                ) : s.disk_pdf_count > 0 ? (
+                  <span className="ml-1 font-mono text-[10px]">({s.disk_pdf_count})</span>
+                ) : null}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
       {provQ.isLoading || !data ? (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-          Loading verified syllabus provenance for <strong>{subject}</strong>…
+          Loading 5-tile provenance for <strong>{subnation.toUpperCase()} · {subject}</strong>…
         </div>
       ) : (
         <>
-          {/* 5-Tile Progress Ribbon */}
-          <ol className="grid grid-cols-1 gap-2 sm:grid-cols-5 text-xs">
-            {[
-              ["Tile 1", "Official Syllabus Page", "Text + relevant diagrams kept; chrome filtered"],
-              ["Tile 2", "Index & Vectorise", `${data.tile_2_indexing.embedder} + DuckLake`],
-              ["Tile 3", "Typed BAML Schema", data.tile_3_baml_schema.functions.join(" + ")],
-              ["Tile 4", "Proven GenAI Output", `RAGAS ${Math.round(data.tile_4_generated_artifacts.ragas_faithfulness * 100)}% · Click to cite`],
-              ["Tile 5", "Secondary Visuals", "Driven strictly by verified Tile 4 schema"],
-            ].map(([num, title, sub], idx) => (
-              <li
-                key={num}
-                className={
-                  "rounded-xl border p-3 " +
-                  (idx < 4
-                    ? "border-indigo-200 bg-indigo-50/40"
-                    : "border-slate-200 bg-slate-50/80")
-                }
-              >
-                <div className="font-mono text-[11px] font-bold text-indigo-700">{num}</div>
-                <div className="font-bold text-slate-900">{title}</div>
-                <div className="mt-0.5 text-[11px] text-slate-600">{sub}</div>
-              </li>
-            ))}
-          </ol>
+          {/* Cross-Subnation Transfer Strip */}
+          {data.transfer_links && data.transfer_links.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-2.5 text-xs">
+              <span className="font-bold text-indigo-950">Cross-Subnation Transfer Equivalencies:</span>
+              {data.transfer_links.map((tl) => (
+                <button
+                  key={`${tl.subnation}-${tl.qualification}-${tl.subject}`}
+                  type="button"
+                  onClick={() => {
+                    setSubnation(tl.subnation);
+                    setQualification(tl.qualification);
+                    setSubject(tl.subject);
+                  }}
+                  className="rounded-md border border-indigo-300 bg-white px-2.5 py-1 font-semibold text-indigo-800 hover:bg-indigo-100"
+                >
+                  {tl.subnation_name} ({tl.qualification.replace("_", " ").toUpperCase()}) ⇄
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           {/* Primary Interactive Workspace: Tile 1 (Left) <-> Tile 4 Citation Trace (Right) */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* TILE 1: Official Syllabus Page Visual Inspector */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 lg:col-span-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-mono text-xs font-bold text-indigo-700">
-                    TILE 1 · OFFICIAL SYLLABUS PAGE
+                    TILE 1 · {data.subnation_name?.toUpperCase() ?? "OFFICIAL"} SYLLABUS PAGE
                   </span>
                   <h3 className="text-base font-bold text-slate-900">
                     {data.tile_1_source_page.page_title}
@@ -291,7 +438,6 @@ export function SyllabusProvenancePage(): React.ReactElement {
                 Source PDF: <strong>{data.source_pdf}</strong> ({data.ncca_code})
               </div>
 
-              {/* Interactive Page Canvas with Clickable Bounding Boxes */}
               <div className="space-y-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 p-4">
                 {data.tile_1_source_page.regions
                   .filter((r) => showFiltered || r.kind !== "irrelevant_filtered")
@@ -341,17 +487,10 @@ export function SyllabusProvenancePage(): React.ReactElement {
                         {region.kind === "relevant_diagram" ? (
                           <div className="mt-2 grid grid-cols-1 items-center gap-3 sm:grid-cols-3">
                             <DiagramMiniSvg kind={region.diagram_svg_kind} />
-                            <p className="text-xs text-slate-700 sm:col-span-2">
-                              {region.verbatim_text}
-                            </p>
+                            <p className="text-xs text-slate-700 sm:col-span-2">{region.verbatim_text}</p>
                           </div>
                         ) : (
-                          <p
-                            className={
-                              "mt-1.5 text-xs " +
-                              (isFiltered ? "text-rose-800 line-through" : "text-slate-700")
-                            }
-                          >
+                          <p className={"mt-1.5 text-xs " + (isFiltered ? "text-rose-800 line-through" : "text-slate-700")}>
                             {region.verbatim_text}
                           </p>
                         )}
@@ -411,9 +550,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                       }
                     >
                       <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="font-bold uppercase tracking-wide text-indigo-700">
-                          {item.category}
-                        </span>
+                        <span className="font-bold uppercase tracking-wide text-indigo-700">{item.category}</span>
                         <span className="font-mono text-emerald-800 font-semibold">
                           Cites: {item.citation_region_ids.join(", ")}
                         </span>
@@ -424,9 +561,7 @@ export function SyllabusProvenancePage(): React.ReactElement {
                         <code className="rounded bg-slate-900 px-2 py-0.5 font-mono text-emerald-300">
                           {item.formula_or_spec}
                         </code>
-                        <span className="text-slate-600">
-                          BAML: <code>{item.baml_field_path}</code>
-                        </span>
+                        <span className="text-slate-600">BAML: <code>{item.baml_field_path}</code></span>
                       </div>
                       <div className="mt-1.5 text-[11px] font-medium text-emerald-800">
                         ✓ {item.verification_note}
@@ -444,45 +579,10 @@ export function SyllabusProvenancePage(): React.ReactElement {
               <span className="font-mono text-xs font-bold text-indigo-700">
                 TILE 2 · MULTI-ENGINE INDEXING &amp; DUCKLAKE
               </span>
-              <h3 className="text-base font-bold text-slate-900">
-                {data.tile_2_indexing.ocr_engine}
-              </h3>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-lg bg-emerald-50 p-2.5">
-                  <div className="text-slate-600">Kept Regions</div>
-                  <div className="text-lg font-bold text-emerald-800">
-                    {data.tile_2_indexing.kept_region_count}
-                  </div>
-                </div>
-                <div className="rounded-lg bg-rose-50 p-2.5">
-                  <div className="text-slate-600">Filtered Chrome</div>
-                  <div className="text-lg font-bold text-rose-800">
-                    {data.tile_2_indexing.filtered_region_count}
-                  </div>
-                </div>
-              </div>
+              <h3 className="text-base font-bold text-slate-900">{data.tile_2_indexing.ocr_engine}</h3>
               <div className="space-y-1 text-xs text-slate-700">
-                <div>
-                  <strong>DuckLake Table:</strong>{" "}
-                  <code className="rounded bg-slate-100 px-1.5 py-0.5">
-                    {data.tile_2_indexing.ducklake_table}
-                  </code>
-                </div>
-                <div>
-                  <strong>LanceDB Mount:</strong>{" "}
-                  <code className="rounded bg-slate-100 px-1.5 py-0.5">
-                    {data.tile_2_indexing.lance_table}
-                  </code>{" "}
-                  ({data.tile_2_indexing.embedder})
-                </div>
-                <div>
-                  <strong>Indexed Chunks:</strong>{" "}
-                  {data.tile_2_indexing.chunk_ids.map((cid) => (
-                    <code key={cid} className="mr-1 rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-800">
-                      {cid}
-                    </code>
-                  ))}
-                </div>
+                <div><strong>DuckLake:</strong> <code className="rounded bg-slate-100 px-1.5 py-0.5">{data.tile_2_indexing.ducklake_table}</code></div>
+                <div><strong>LanceDB:</strong> <code className="rounded bg-slate-100 px-1.5 py-0.5">{data.tile_2_indexing.lance_table}</code></div>
               </div>
               <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-[11px] text-slate-100 whitespace-pre-wrap">
                 {data.tile_2_indexing.extracted_markdown}
@@ -490,28 +590,10 @@ export function SyllabusProvenancePage(): React.ReactElement {
             </section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="font-mono text-xs font-bold text-indigo-700">
-                    TILE 3 · TYPED BAML SCHEMA EXTRACTION
-                  </span>
-                  <h3 className="text-base font-bold text-slate-900">
-                    {data.tile_3_baml_schema.functions.join(" · ")}
-                  </h3>
-                </div>
-                {activeArtifact ? (
-                  <span className="rounded bg-emerald-100 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-900">
-                    Active path: {activeArtifact.baml_field_path}
-                  </span>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap gap-1.5 text-[11px]">
-                {data.tile_3_baml_schema.baml_files.map((f) => (
-                  <code key={f} className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
-                    {f}
-                  </code>
-                ))}
-              </div>
+              <span className="font-mono text-xs font-bold text-indigo-700">
+                TILE 3 · TYPED BAML SCHEMA EXTRACTION
+              </span>
+              <h3 className="text-base font-bold text-slate-900">{data.tile_3_baml_schema.functions.join(" · ")}</h3>
               <pre className="max-h-72 overflow-auto rounded-lg bg-slate-900 p-3.5 text-[11px] text-emerald-300">
                 {JSON.stringify(data.tile_3_baml_schema.validated_json, null, 2)}
               </pre>
@@ -532,21 +614,15 @@ export function SyllabusProvenancePage(): React.ReactElement {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs pt-1">
               <div className="rounded-lg border border-slate-200 bg-white p-3">
                 <div className="font-semibold text-slate-500">SpacetimeDB Gate-G7 Table</div>
-                <div className="mt-1 font-mono font-bold text-slate-900">
-                  {data.tile_5_downstream_secondary.stdb_table}
-                </div>
+                <div className="mt-1 font-mono font-bold text-slate-900">{data.tile_5_downstream_secondary.stdb_table}</div>
               </div>
               <div className="rounded-lg border border-slate-200 bg-white p-3">
                 <div className="font-semibold text-slate-500">Subject Interactive Client</div>
-                <div className="mt-1 font-semibold text-slate-900">
-                  {data.tile_5_downstream_secondary.client_surface}
-                </div>
+                <div className="mt-1 font-semibold text-slate-900">{data.tile_5_downstream_secondary.client_surface}</div>
               </div>
               <div className="rounded-lg border border-slate-200 bg-white p-3">
                 <div className="font-semibold text-slate-500">Optional Game Graphics Inspiration</div>
-                <div className="mt-1 text-slate-700">
-                  {data.tile_5_downstream_secondary.optional_media_inspiration.note}
-                </div>
+                <div className="mt-1 text-slate-700">{data.tile_5_downstream_secondary.optional_media_inspiration.note}</div>
               </div>
             </div>
           </section>

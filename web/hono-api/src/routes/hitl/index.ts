@@ -199,6 +199,18 @@ opsRouter.get("/observability", async (c) => {
   }
 });
 
+opsRouter.get("/storage-map", async (c) => {
+  try {
+    const data = await runHitlBridge(["storage-map"]);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      500,
+    );
+  }
+});
+
 // ─── /api/provenance/* ────────────────────────────────────────────────────
 
 provenanceRouter.get("/subjects", async (c) => {
@@ -213,10 +225,32 @@ provenanceRouter.get("/subjects", async (c) => {
   }
 });
 
+provenanceRouter.get("/catalog", async (c) => {
+  try {
+    const data = await runHitlBridge(["provenance-catalog"]);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      500,
+    );
+  }
+});
+
 provenanceRouter.get("/syllabus/:subject", async (c) => {
   const subject = c.req.param("subject");
+  const subnation = c.req.query("subnation") ?? "ie";
+  const qualification = c.req.query("qualification") ?? "leaving_certificate";
   try {
-    const data = await runHitlBridge(["provenance-syllabus", "--subject", subject]);
+    const data = await runHitlBridge([
+      "provenance-syllabus",
+      "--subject",
+      subject,
+      "--subnation",
+      subnation,
+      "--qualification",
+      qualification,
+    ]);
     return c.json(data);
   } catch (err) {
     return c.json(
