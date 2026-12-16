@@ -162,6 +162,17 @@ def main() -> int:
     p_elec.add_argument("--params-json", default="{}")
     p_sim = sub.add_parser("cianchosaint-elections-simulate")
     p_sim.add_argument("--payload-json", required=True)
+    p_dr_pub = sub.add_parser("deep-research-public")
+    p_dr_pub.add_argument("--params-json", default="{}")
+    sub.add_parser("ciandlithe-cases")
+    p_cd = sub.add_parser("ciandlithe-case-detail")
+    p_cd.add_argument("--params-json", default="{}")
+    p_ca = sub.add_parser("ciandlithe-annotate")
+    p_ca.add_argument("--payload-json", required=True)
+    p_cl = sub.add_parser("ciandlithe-analyze-local")
+    p_cl.add_argument("--payload-json", required=True)
+    p_ce = sub.add_parser("ciandlithe-export-schedule")
+    p_ce.add_argument("--payload-json", required=True)
 
     args = parser.parse_args()
     if args.command == "cianchosaint-overview":
@@ -331,6 +342,95 @@ def main() -> int:
                     transfer_strength=float(payload.get("transfer_strength", 1.0)),
                     weight_by_deprivation=bool(payload.get("weight_by_deprivation", False)),
                 ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "deep-research-public":
+        from dlt_sources.raw_files.gemini_deep_research import build_two_zone_deep_research_catalog
+
+        params = json.loads(args.params_json or "{}")
+        domain = str(params.get("domain") or "all")
+        cat = build_two_zone_deep_research_catalog(extract_public_excerpts=True)
+        items = cat["public_items"]
+        if domain != "all":
+            items = [i for i in items if i["primary_domain"] == domain or domain in i.get("domains", [])]
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "clearance_scope": "PUBLIC",
+                    "public_count": len(items),
+                    "total_public_count": cat["public_count"],
+                    "public_by_domain": cat["public_by_domain"],
+                    "items": items,
+                },
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "ciandlithe-cases":
+        from sruth.ciandlithe.case_studies import list_private_case_studies
+
+        print(json.dumps(list_private_case_studies(), default=str))
+        return 0
+    if args.command == "ciandlithe-case-detail":
+        from sruth.ciandlithe.case_studies import get_private_case_detail
+
+        params = json.loads(args.params_json or "{}")
+        print(
+            json.dumps(
+                get_private_case_detail(
+                    case_id=str(params.get("case_id") or "uog_dean_of_students_and_mgo"),
+                    modality=params.get("modality"),
+                    sub_folder=params.get("sub_folder"),
+                    search=params.get("search"),
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "ciandlithe-annotate":
+        from sruth.ciandlithe.case_studies import save_case_hitl_annotation
+
+        payload = json.loads(args.payload_json)
+        print(
+            json.dumps(
+                save_case_hitl_annotation(
+                    case_id=str(payload["case_id"]),
+                    artifact_id=str(payload["artifact_id"]),
+                    verified_event_date=str(payload.get("verified_event_date") or ""),
+                    actor_role=str(payload.get("actor_role") or ""),
+                    breach_tags=list(payload.get("breach_tags") or []),
+                    disability_context_linked=bool(payload.get("disability_context_linked", False)),
+                    exhibit_priority=str(payload.get("exhibit_priority") or "standard"),
+                    analyst_notes=str(payload.get("analyst_notes") or ""),
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "ciandlithe-analyze-local":
+        from sruth.ciandlithe.case_studies import analyze_case_artifact_local
+
+        payload = json.loads(args.payload_json)
+        print(
+            json.dumps(
+                analyze_case_artifact_local(
+                    case_id=str(payload["case_id"]),
+                    artifact_id=str(payload["artifact_id"]),
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "ciandlithe-export-schedule":
+        from sruth.ciandlithe.case_studies import export_case_evidence_schedule
+
+        payload = json.loads(args.payload_json)
+        print(
+            json.dumps(
+                export_case_evidence_schedule(case_id=str(payload["case_id"])),
                 default=str,
             )
         )

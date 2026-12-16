@@ -44,7 +44,7 @@ try:
 
     pillow_heif.register_heif_opener()
     HAS_PILLOW_HEIF = True
-except Exception:  # noqa: BLE001
+except Exception:
     HAS_PILLOW_HEIF = False
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -62,15 +62,16 @@ ALLOWED_ROOTS: tuple[Path, ...] = (
 
 ALWAYS_BLOCKED_SEGMENTS: tuple[str, ...] = (
     "/identity/",
-    "/dlithe_vault/",
     "/.git/",
 )
 
 PUBLIC_READONLY_BLOCKED_SEGMENTS: tuple[str, ...] = (
+    "/dlithe_vault/",
     "/chosaint_vault/",
     "/leabharlann/photos/",
     "/stedding/deep_research/",
     "/stedding/paperless_queue/",
+    "/stedding/new_disability_allowance_application/",
     "/documents/iphone/",
 )
 

@@ -31,6 +31,13 @@ export interface PublicProvenanceBundle {
   tuatha_historical_atlas?: Record<string, Record<string, unknown>>;
   cianchosaint_elections_atlas?: Record<string, SnapshotContestBundle>;
   cianchosaint_policing_pdfs?: Record<string, unknown>;
+  public_deep_research_context?: {
+    ok?: boolean;
+    clearance_scope?: string;
+    public_count?: number;
+    public_by_domain?: Record<string, number>;
+    items?: Array<Record<string, unknown>>;
+  };
 }
 
 let _cachedBundle: PublicProvenanceBundle | null = null;
@@ -217,5 +224,29 @@ export function getPublicCianchosaintPolicingPdfs(): Record<string, unknown> | n
     ...snap.cianchosaint_policing_pdfs,
     source_mode: "public_oci_snapshot",
     exported_at: snap.exported_at,
+  };
+}
+
+export function getPublicDeepResearchContext(domain?: string): Record<string, unknown> | null {
+  const snap = loadPublicSnapshot();
+  const ctx = snap?.public_deep_research_context;
+  if (!ctx) return null;
+  const allItems = ctx.items ?? [];
+  const filtered =
+    domain && domain !== "all"
+      ? allItems.filter((item) => {
+          const domains = Array.isArray(item.domains) ? (item.domains as string[]) : [];
+          return item.primary_domain === domain || domains.includes(domain);
+        })
+      : allItems;
+  return {
+    ok: true,
+    clearance_scope: "PUBLIC",
+    source_mode: "public_oci_snapshot",
+    exported_at: snap?.exported_at,
+    public_count: filtered.length,
+    total_public_count: allItems.length,
+    public_by_domain: ctx.public_by_domain ?? {},
+    items: filtered,
   };
 }

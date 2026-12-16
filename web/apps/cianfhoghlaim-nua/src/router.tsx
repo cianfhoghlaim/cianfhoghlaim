@@ -36,6 +36,7 @@ import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
 import { CianchosaintElectionsPage } from "./routes/cianchosaint-elections";
 import { CianchosaintWorkbenchPage } from "./routes/cianchosaint-workbench";
+import { CiandlitheWorkbenchPage } from "./routes/ciandlithe-workbench";
 import { HitlStudioPage } from "./routes/hitl";
 import { PlatformOpsPage } from "./routes/ops";
 import { SyllabusProvenancePage } from "./routes/provenance";
@@ -710,6 +711,11 @@ const educatorsAliasRoute = createRoute({ getParentRoute: () => rootRoute, path:
 const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researcher", component: ResearcherLandingPage });
 const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: ResearcherLandingPage });
 const ciandlitheRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciandlithe", component: CiandlitheHubPage });
+const ciandlitheWorkbenchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ciandlithe-workbench",
+  component: CiandlitheWorkbenchPage,
+});
 const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cianchosaint", component: CianchosaintHubPage });
 const cianchosaintWorkbenchRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -743,6 +749,7 @@ const routeTree = rootRoute.addChildren([
   researcherRoute,
   researchersAliasRoute,
   ciandlitheRoute,
+  ciandlitheWorkbenchRoute,
   cianchosaintRoute,
   cianchosaintWorkbenchRoute,
   cianchosaintElectionsRoute,

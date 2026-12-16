@@ -99,10 +99,22 @@ describe("PUBLIC_READONLY_MODE native TS snapshot & simulator parity", () => {
     expect(totalCouncillors).toBe(85);
   });
 
-  test("hard-blocks Zone-B private photo workbench & Ulster vault routes with 403", async () => {
+  test("serves Zone-A public Deep Research context shelf without Python", async () => {
+    if (!existsSync(SNAPSHOT_PATH)) return;
+    const res = await sruthRouter.request("/deep-research/public?domain=all");
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as { ok: boolean; clearance_scope: string; public_count: number };
+    expect(data.ok).toBe(true);
+    expect(data.clearance_scope).toBe("PUBLIC");
+    expect(data.public_count).toBeGreaterThanOrEqual(10);
+  });
+
+  test("hard-blocks Zone-B private photo workbench, Ulster vault & Ciandlithe cases with 403", async () => {
     for (const path of [
       "/cianchosaint/photos",
       "/cianchosaint/ulster-geospatial",
+      "/ciandlithe/cases",
+      "/ciandlithe/case-detail",
     ]) {
       const res = await sruthRouter.request(path);
       expect(res.status).toBe(403);

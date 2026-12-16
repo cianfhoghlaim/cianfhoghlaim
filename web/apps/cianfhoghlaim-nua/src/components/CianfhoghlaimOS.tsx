@@ -141,10 +141,11 @@ export function CianfhoghlaimOS({
     resolvedActive === "educator" ||
     resolvedActive === "researcher";
 
-  // Standalone full-screen chrome for CIANCHOSAINT & TUATHA geospatial workbenches
+  // Standalone full-screen chrome for CIANCHOSAINT, CIANDLITHE & TUATHA workbenches
   if (
     pathname.startsWith("/cianchosaint-workbench") ||
     pathname.startsWith("/cianchosaint-elections") ||
+    pathname.startsWith("/ciandlithe-workbench") ||
     pathname.startsWith("/tuatha-atlas")
   ) {
     return (

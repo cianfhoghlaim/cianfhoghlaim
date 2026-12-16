@@ -49,6 +49,14 @@ FORBIDDEN_VAULT_TOKENS = (
     ".HEIC",
     "plate_text_confirmed",
     "ulster_9_counties_metrics",
+    "private_case_evidence",
+    "dean_of_students",
+    "meehan",
+    "OMB-152443",
+    "OMB-160020",
+    "INT:2025:0305",
+    "cian_disability",
+    "medical_records",
 )
 
 TUATHA_ERA_IDS = (
@@ -137,6 +145,21 @@ def _export_public_policing_policy_digests() -> dict[str, Any]:
     }
 
 
+def _export_public_deep_research_context() -> dict[str, Any]:
+    """Export strictly Zone-A ClearanceZone.PUBLIC Gemini Deep Research thematic briefs."""
+    from dlt_sources.raw_files.gemini_deep_research import build_two_zone_deep_research_catalog
+
+    cat = build_two_zone_deep_research_catalog(extract_public_excerpts=True)
+    return {
+        "ok": True,
+        "clearance_scope": "PUBLIC",
+        "source_mode": "public_oci_snapshot",
+        "public_count": cat["public_count"],
+        "public_by_domain": cat["public_by_domain"],
+        "items": cat["public_items"],
+    }
+
+
 def export_public_snapshot(
     *,
     output_dir: Path | None = None,
@@ -156,6 +179,7 @@ def export_public_snapshot(
     tuatha_atlas = _export_tuatha_historical_atlas(out_geo_dir)
     elections_atlas = _export_cianchosaint_elections_atlas(out_geo_dir, politics_db_path)
     policing_digests = _export_public_policing_policy_digests()
+    public_deep_research = _export_public_deep_research_context()
 
     payload: dict[str, Any] = {
         "exported_at": datetime.now(UTC).isoformat(),
@@ -166,6 +190,7 @@ def export_public_snapshot(
         "tuatha_historical_atlas": tuatha_atlas,
         "cianchosaint_elections_atlas": elections_atlas,
         "cianchosaint_policing_pdfs": policing_digests,
+        "public_deep_research_context": public_deep_research,
     }
 
     db_target = out / "public_oci_snapshot.duckdb"
@@ -252,6 +277,7 @@ def export_public_snapshot(
         "tuatha_eras_exported": len(tuatha_atlas),
         "elections_contests_exported": len(elections_atlas),
         "policing_policy_digests_exported": policing_digests["total_documents"],
+        "public_deep_research_exported": public_deep_research["public_count"],
         "public_osint_tables": payload["public_osint_tables"],
         "vault_leak_check": "PASS (0 forbidden tokens)",
     }

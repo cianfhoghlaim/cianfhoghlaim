@@ -19,6 +19,7 @@ import {
   getPublicCianchosaintPolicingPdfs,
   getPublicCianchosaintPolitics,
   getPublicCianchosaintProvenance,
+  getPublicDeepResearchContext,
   getPublicTuathaHistoricalAtlas,
   simulatePublicCianchosaintElection,
 } from "../../services/public-snapshot";
@@ -376,6 +377,149 @@ export const sruthRouter = new Hono()
       );
     }
   })
+
+  // Zone A (PUBLIC): Unified Public Gemini Deep Research Context Shelf
+  .get("/deep-research/public", async (c) => {
+    const domain = c.req.query("domain") || "all";
+    if (isPublicReadonlyMode()) {
+      const snap = getPublicDeepResearchContext(domain);
+      if (snap) return c.json(snap);
+      return c.json({ ok: false, error: "public_snapshot_unavailable" }, 503);
+    }
+    try {
+      const data = await runSruthBridge([
+        "deep-research-public",
+        "--params-json",
+        JSON.stringify({ domain }),
+      ]);
+      return c.json(data);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : String(err) },
+        500,
+      );
+    }
+  })
+
+  // Zone B (PRIVATE_VAULT): Ciandlithe Legal, Email-Chronology & Disability Case-Study Workbench
+  .get(
+    "/ciandlithe/cases",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      try {
+        const data = await runSruthBridge(["ciandlithe-cases"]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .get(
+    "/ciandlithe/case-detail",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const q = c.req.query();
+      try {
+        const data = await runSruthBridge([
+          "ciandlithe-case-detail",
+          "--params-json",
+          JSON.stringify({
+            case_id: q.case_id || "uog_dean_of_students_and_mgo",
+            modality: q.modality || undefined,
+            sub_folder: q.sub_folder || undefined,
+            search: q.search || undefined,
+          }),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/ciandlithe/annotate",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!body.case_id || !body.artifact_id) {
+        return c.json({ error: "case_id and artifact_id are required" }, 400);
+      }
+      try {
+        const data = await runSruthBridge([
+          "ciandlithe-annotate",
+          "--payload-json",
+          JSON.stringify(body),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/ciandlithe/analyze-local",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!body.case_id || !body.artifact_id) {
+        return c.json({ error: "case_id and artifact_id are required" }, 400);
+      }
+      try {
+        const data = await runSruthBridge([
+          "ciandlithe-analyze-local",
+          "--payload-json",
+          JSON.stringify(body),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/ciandlithe/export-schedule",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!body.case_id) {
+        return c.json({ error: "case_id is required" }, 400);
+      }
+      try {
+        const data = await runSruthBridge([
+          "ciandlithe-export-schedule",
+          "--payload-json",
+          JSON.stringify(body),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
 
   // Túatha (PUBLIC CC-BY-SA-4.0): Dual-World Modern Syllabus <-> Historical Éire Atlas
   .get("/tuatha/historical-atlas", async (c) => {

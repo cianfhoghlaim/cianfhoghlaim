@@ -181,7 +181,7 @@ def _extract_work_items(
         if not title or title.lower() == "works cited":
             continue
         if any(kw in title.lower() for kw in action_keywords) or not requires_code:
-            wid = hashlib.sha256(f"{document_id}:{title}".encode("utf-8")).hexdigest()[:16]
+            wid = hashlib.sha256(f"{document_id}:{title}".encode()).hexdigest()[:16]
             layer = _infer_component_layer(f"{title}\n{sec.get('markdown_body', '')[:500]}")
             items.append(
                 {
@@ -201,7 +201,7 @@ def _extract_work_items(
                 break
 
     if not items:
-        wid = hashlib.sha256(f"{document_id}:overview".encode("utf-8")).hexdigest()[:16]
+        wid = hashlib.sha256(f"{document_id}:overview".encode()).hexdigest()[:16]
         items.append(
             {
                 "work_item_id": wid,
@@ -316,7 +316,7 @@ def _build_document_bundle(
     for c in cited_urls:
         url = c.url
         host = (urlparse(url).hostname or "").lower()
-        cid = hashlib.sha256(f"{doc_id}:{url}".encode("utf-8")).hexdigest()[:20]
+        cid = hashlib.sha256(f"{doc_id}:{url}".encode()).hexdigest()[:20]
         citation_rows.append(
             {
                 "citation_id": cid,
@@ -603,11 +603,176 @@ def run_gemini_ingestion(
     return pipeline.run(gemini_deep_research_source(max_files=max_files))
 
 
+def build_two_zone_deep_research_catalog(
+    *,
+    leabharlann_root: Path = DEFAULT_GEMINI_PATH,
+    stedding_root: Path = DEFAULT_STEDDING_DEEP_RESEARCH_PATH,
+    duckdb_path: Path = DEFAULT_DEEP_RESEARCH_DUCKDB,
+    extract_public_excerpts: bool = True,
+) -> dict[str, Any]:
+    """Unify read-only `leabharlann/gemini_deep_research/` + `stedding/deep_research/` into Two-Zone catalog.
+
+    - Zone A (`PUBLIC`): Explicitly allowlisted general thematic reports (culture, politics,
+      statutory/clinical policy, education/EdTech) with zero PII/personal markers.
+    - Zone B (`PRIVATE_VAULT`): All `stedding/` exports (Google Docs Drive sync, local `.docx`/`.pdf`)
+      and all personal legal/medical/disability/lineage reports — fail-closed, never exported publicly.
+    """
+    import duckdb
+    import pymupdf as fitz
+
+    from cianfhoghlaim.dlt_common.modality_substrate import (
+        ClearanceZone,
+        classify_clearance_and_domains,
+        compute_sha256,
+    )
+
+    discovered: list[tuple[Path, str]] = []
+    if leabharlann_root.exists():
+        for p in sorted(leabharlann_root.rglob("*")):
+            if p.is_file() and p.suffix.lower() in {".pdf", ".md", ".docx"} and p.name != "README.md":
+                discovered.append((p, "leabharlann_corpus"))
+
+    if stedding_root.exists():
+        for p in sorted(stedding_root.rglob("*")):
+            if not p.is_file():
+                continue
+            if "compiled_plans" in p.parts or p.name.startswith("."):
+                continue
+            if p.suffix.lower() in {".pdf", ".md", ".docx"}:
+                origin = "gdrive_gdoc_export" if "gdrive_exports" in p.parts else "stedding_local"
+                discovered.append((p, origin))
+
+    public_items: list[dict[str, Any]] = []
+    private_items: list[dict[str, Any]] = []
+    now_iso = datetime.now(UTC).isoformat()
+
+    for path, origin in discovered:
+        title = path.stem.replace("_", " ").strip()
+        sample_text = ""
+        page_count = 1
+        # Only read brief excerpt from PUBLIC candidates or lightweight .md frontmatter
+        if path.suffix.lower() == ".md":
+            try:
+                sample_text = path.read_text(encoding="utf-8", errors="replace")[:2500]
+            except OSError:
+                sample_text = ""
+
+        zone, reason, domains = classify_clearance_and_domains(path, title=title, text_sample=sample_text)
+
+        # If candidate passed allowlist for PUBLIC and is a PDF, verify body sample & grab executive excerpt
+        if zone == ClearanceZone.PUBLIC and path.suffix.lower() == ".pdf" and extract_public_excerpts:
+            try:
+                doc = fitz.open(str(path))
+                try:
+                    page_count = len(doc)
+                    sample_text = "\n".join(doc[i].get_text("text") for i in range(min(2, page_count)))[:2500]
+                finally:
+                    doc.close()
+                # Re-run fail-closed check with body sample!
+                zone, reason, domains = classify_clearance_and_domains(path, title=title, text_sample=sample_text)
+            except Exception:
+                sample_text = ""
+
+        sha = compute_sha256(path)
+        doc_id = f"dr_{sha[:14]}"
+        domain_values = [d.value for d in domains]
+        excerpt = re.sub(r"\s+", " ", sample_text[:360]).strip() if zone == ClearanceZone.PUBLIC else ""
+        rec = {
+            "document_id": doc_id,
+            "sha256": sha,
+            "title": title,
+            "file_name": path.name,
+            "source_origin": origin,
+            "folder_topic": path.parent.name,
+            "clearance_zone": zone.value,
+            "clearance_reason": reason,
+            "domains": domain_values,
+            "primary_domain": domain_values[0] if domain_values else "legal_statutory",
+            "page_count": page_count,
+            "file_size_bytes": path.stat().st_size,
+            "public_excerpt": excerpt,
+            "indexed_at_utc": now_iso,
+            # Store source_path ONLY on private items (strip before public export)
+            "source_path": str(path) if zone == ClearanceZone.PRIVATE_VAULT else "",
+        }
+        if zone == ClearanceZone.PUBLIC:
+            public_items.append(rec)
+        else:
+            private_items.append(rec)
+
+    duckdb_path.parent.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(str(duckdb_path))
+    try:
+        con.execute("CREATE SCHEMA IF NOT EXISTS deep_research")
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS deep_research.two_zone_catalog (
+                document_id VARCHAR PRIMARY KEY,
+                sha256 VARCHAR NOT NULL,
+                title VARCHAR NOT NULL,
+                file_name VARCHAR NOT NULL,
+                source_origin VARCHAR NOT NULL,
+                folder_topic VARCHAR NOT NULL,
+                clearance_zone VARCHAR NOT NULL,
+                clearance_reason VARCHAR NOT NULL,
+                domains_json VARCHAR NOT NULL,
+                primary_domain VARCHAR NOT NULL,
+                page_count INTEGER NOT NULL,
+                file_size_bytes BIGINT NOT NULL,
+                public_excerpt VARCHAR NOT NULL,
+                source_path VARCHAR NOT NULL,
+                indexed_at_utc VARCHAR NOT NULL
+            )
+            """
+        )
+        for item in (*public_items, *private_items):
+            con.execute(
+                "INSERT OR REPLACE INTO deep_research.two_zone_catalog VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    item["document_id"],
+                    item["sha256"],
+                    item["title"],
+                    item["file_name"],
+                    item["source_origin"],
+                    item["folder_topic"],
+                    item["clearance_zone"],
+                    item["clearance_reason"],
+                    json.dumps(item["domains"]),
+                    item["primary_domain"],
+                    int(item["page_count"]),
+                    int(item["file_size_bytes"]),
+                    item["public_excerpt"],
+                    item["source_path"],
+                    item["indexed_at_utc"],
+                ],
+            )
+    finally:
+        con.close()
+
+    by_domain_public: dict[str, int] = {}
+    for item in public_items:
+        d = item["primary_domain"]
+        by_domain_public[d] = by_domain_public.get(d, 0) + 1
+
+    return {
+        "ok": True,
+        "duckdb_path": str(duckdb_path),
+        "total_documents": len(public_items) + len(private_items),
+        "public_count": len(public_items),
+        "private_vault_count": len(private_items),
+        "public_by_domain": by_domain_public,
+        "public_items": [
+            {k: v for k, v in item.items() if k != "source_path"} for item in public_items
+        ],
+    }
+
+
 __all__ = [
     "DEFAULT_DEEP_RESEARCH_DUCKDB",
     "DEFAULT_GEMINI_PATH",
     "DEFAULT_STEDDING_DEEP_RESEARCH_PATH",
     "GEMINI_DOMAINS",
+    "build_two_zone_deep_research_catalog",
     "create_gemini_pipeline",
     "deep_research_lakehouse_source",
     "gemini_deep_research_source",
