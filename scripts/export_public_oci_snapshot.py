@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -37,7 +39,102 @@ from observability.syllabus_provenance_service import (  # noqa: E402
     list_provenance_subjects,
 )
 
-FORBIDDEN_VAULT_TOKENS = ("chosaint_vault", "dlithe_vault", "stedding/identity", "road_repeat_plates_ledger", "citizen_incident_reports")
+FORBIDDEN_VAULT_TOKENS = (
+    "chosaint_vault",
+    "dlithe_vault",
+    "stedding/identity",
+    "road_repeat_plates_ledger",
+    "citizen_incident_reports",
+    "Documents/iphone",
+    ".HEIC",
+    "plate_text_confirmed",
+    "ulster_9_counties_metrics",
+)
+
+TUATHA_ERA_IDS = (
+    "era_0_mythological_sidhe",
+    "era_1_leath_cuinn_leath_moga",
+    "era_2_early_medieval_tuatha",
+    "era_3_high_medieval_overkingdoms",
+)
+
+ELECTIONS_CONTEST_IDS = (
+    "ni_2027",
+    "liverpool_2027",
+    "roi_ge",
+    "england_ge",
+)
+
+
+def _export_tuatha_historical_atlas(out_geo_dir: Path) -> dict[str, Any]:
+    """Export all 4 public CC-BY-SA-4.0 Túatha historical Éire eras + GeoParquet."""
+    from sruth.tuatha.tuatha.geospatial.historical_ireland_atlas import (
+        DEFAULT_TUATHA_GEO_DIR,
+        build_tuatha_historical_atlas_bundle,
+    )
+
+    eras_payload: dict[str, Any] = {}
+    for era_id in TUATHA_ERA_IDS:
+        bundle = build_tuatha_historical_atlas_bundle(
+            era_id=era_id,
+            world_mode="dual",
+            persist_geoparquet=False,
+        )
+        # Strip any absolute local filesystem paths before exporting publicly
+        bundle.pop("geoparquet_path", None)
+        bundle.pop("duckdb_path", None)
+        eras_payload[era_id] = bundle
+
+    src_parquet = DEFAULT_TUATHA_GEO_DIR / "tuatha_historical_polities.parquet"
+    if src_parquet.is_file():
+        out_geo_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_parquet, out_geo_dir / src_parquet.name)
+
+    return eras_payload
+
+
+def _export_cianchosaint_elections_atlas(out_geo_dir: Path, politics_db_path: Path | None) -> dict[str, Any]:
+    """Export all 4 Zone-A PUBLIC electoral & census statistical-geography contests + GeoParquet."""
+    from sruth.cianchosaint.dlt_sources.cianchosaint.elections_2027.electoral_and_census_atlas import (
+        DEFAULT_ELECTIONS_GEO_DIR,
+        DEFAULT_POLITICS_DB,
+        build_elections_2027_atlas_bundle,
+    )
+
+    db_target = politics_db_path or DEFAULT_POLITICS_DB
+    contests_payload: dict[str, Any] = {}
+    for cid in ELECTIONS_CONTEST_IDS:
+        bundle = build_elections_2027_atlas_bundle(
+            contest_id=cid,
+            db_path=db_target,
+            persist_geoparquet=False,
+        )
+        bundle.pop("geoparquet_path", None)
+        bundle.pop("duckdb_path", None)
+        contests_payload[cid] = bundle
+
+        src_parquet = DEFAULT_ELECTIONS_GEO_DIR / f"elections_{cid}.parquet"
+        if src_parquet.is_file():
+            out_geo_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_parquet, out_geo_dir / src_parquet.name)
+
+    return contests_payload
+
+
+def _export_public_policing_policy_digests() -> dict[str, Any]:
+    """Export strictly public official NI/ROI policing & civic guidance digests (zero local paths)."""
+    from sruth.cianchosaint.scripts.hydrate_ulster_policing_and_civic_pdfs import (
+        ULSTER_POLICING_AND_CIVIC_SEEDS,
+    )
+
+    items = [asdict(s) for s in ULSTER_POLICING_AND_CIVIC_SEEDS]
+    return {
+        "ok": True,
+        "clearance_scope": "PUBLIC",
+        "source_mode": "public_oci_snapshot",
+        "total_documents": len(items),
+        "items": items,
+    }
 
 
 def export_public_snapshot(
@@ -55,12 +152,20 @@ def export_public_snapshot(
         for s in list_provenance_subjects()
     }
 
+    out_geo_dir = out / "geospatial"
+    tuatha_atlas = _export_tuatha_historical_atlas(out_geo_dir)
+    elections_atlas = _export_cianchosaint_elections_atlas(out_geo_dir, politics_db_path)
+    policing_digests = _export_public_policing_policy_digests()
+
     payload: dict[str, Any] = {
         "exported_at": datetime.now(UTC).isoformat(),
         "clearance_scope": "PUBLIC",
         "catalog": catalog,
         "pilot_traces": pilot_traces,
         "public_osint_tables": {},
+        "tuatha_historical_atlas": tuatha_atlas,
+        "cianchosaint_elections_atlas": elections_atlas,
+        "cianchosaint_policing_pdfs": policing_digests,
     }
 
     db_target = out / "public_oci_snapshot.duckdb"
@@ -114,6 +219,8 @@ def export_public_snapshot(
                 "political_parties_master",
                 "political_people_roles",
                 "political_social_media_timeline",
+                "statistical_unit_crosswalk",
+                "electoral_atlas_units",
             ):
                 try:
                     con.execute(
@@ -121,7 +228,7 @@ def export_public_snapshot(
                     )
                     cnt = con.execute(f"SELECT count(*) FROM public_osint_politics.{tbl}").fetchone()[0]
                     payload["public_osint_tables"][tbl] = int(cnt)
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
             con.execute("DETACH src_pol")
     finally:
@@ -140,7 +247,11 @@ def export_public_snapshot(
         "clearance_scope": "PUBLIC",
         "duckdb_path": str(db_target),
         "json_path": str(json_target),
+        "geospatial_dir": str(out_geo_dir),
         "catalog_subject_rows": len(rows),
+        "tuatha_eras_exported": len(tuatha_atlas),
+        "elections_contests_exported": len(elections_atlas),
+        "policing_policy_digests_exported": policing_digests["total_documents"],
         "public_osint_tables": payload["public_osint_tables"],
         "vault_leak_check": "PASS (0 forbidden tokens)",
     }

@@ -10,6 +10,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  type SnapshotContestBundle,
+  simulateElectoralScenarioFromSnapshot,
+} from "./elections-simulator";
 
 const MODULE_DIR = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = resolve(MODULE_DIR, "../../../..");
@@ -24,6 +28,9 @@ export interface PublicProvenanceBundle {
   };
   pilot_traces?: Record<string, Record<string, unknown>>;
   public_osint_tables?: Record<string, Array<Record<string, unknown>>>;
+  tuatha_historical_atlas?: Record<string, Record<string, unknown>>;
+  cianchosaint_elections_atlas?: Record<string, SnapshotContestBundle>;
+  cianchosaint_policing_pdfs?: Record<string, unknown>;
 }
 
 let _cachedBundle: PublicProvenanceBundle | null = null;
@@ -146,5 +153,69 @@ export function getPublicCianchosaintProvenance(subnation: string): Record<strin
     parties: parties.slice(0, 20),
     people: people.slice(0, 20),
     timeline: timeline.slice(0, 20),
+  };
+}
+
+export function getPublicTuathaHistoricalAtlas(
+  eraId: string,
+  worldMode: string,
+): Record<string, unknown> | null {
+  const snap = loadPublicSnapshot();
+  if (!snap?.tuatha_historical_atlas) return null;
+  const entry =
+    snap.tuatha_historical_atlas[eraId] ??
+    snap.tuatha_historical_atlas.era_2_early_medieval_tuatha ??
+    Object.values(snap.tuatha_historical_atlas)[0];
+  if (!entry) return null;
+  return {
+    ...entry,
+    world_mode: worldMode || "dual",
+    source_mode: "public_oci_snapshot",
+    exported_at: snap.exported_at,
+  };
+}
+
+export function getPublicCianchosaintElectionsAtlas(
+  contestId: string,
+): Record<string, unknown> | null {
+  const snap = loadPublicSnapshot();
+  if (!snap?.cianchosaint_elections_atlas) return null;
+  const entry =
+    snap.cianchosaint_elections_atlas[contestId] ??
+    snap.cianchosaint_elections_atlas.ni_2027 ??
+    Object.values(snap.cianchosaint_elections_atlas)[0];
+  if (!entry) return null;
+  return {
+    ...entry,
+    source_mode: "public_oci_snapshot",
+    exported_at: snap.exported_at,
+  };
+}
+
+export function simulatePublicCianchosaintElection(
+  payload: Record<string, unknown>,
+): Record<string, unknown> | null {
+  const snap = loadPublicSnapshot();
+  if (!snap?.cianchosaint_elections_atlas) return null;
+  const contestId = String(payload.contest_id ?? "ni_2027");
+  const bundle =
+    snap.cianchosaint_elections_atlas[contestId] ??
+    snap.cianchosaint_elections_atlas.ni_2027;
+  if (!bundle) return null;
+  return simulateElectoralScenarioFromSnapshot(bundle, {
+    party_swings: (payload.party_swings as Record<string, number> | undefined) ?? {},
+    transfer_strength:
+      typeof payload.transfer_strength === "number" ? payload.transfer_strength : 1.0,
+    weight_by_deprivation: Boolean(payload.weight_by_deprivation),
+  });
+}
+
+export function getPublicCianchosaintPolicingPdfs(): Record<string, unknown> | null {
+  const snap = loadPublicSnapshot();
+  if (!snap?.cianchosaint_policing_pdfs) return null;
+  return {
+    ...snap.cianchosaint_policing_pdfs,
+    source_mode: "public_oci_snapshot",
+    exported_at: snap.exported_at,
   };
 }

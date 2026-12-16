@@ -159,10 +159,11 @@ In **Rules → Transform Rules → Modify Response Header** (for `docs.<your-dom
 ---
 
 ### Step 6: Deploy the Public Frontend to Cloudflare Workers Static Assets
-Build the Vite SPA pointing at your public API and full-PDF CDN, then deploy with Wrangler (free tier):
+Build the Vite SPA pointing at your public API and full-PDF CDN, then deploy with Wrangler (free tier) — or run the single automated script `./scripts/deploy_public_oci.sh`:
 
 ```bash
 cd web/apps/cianfhoghlaim-nua
+VITE_PUBLIC_DEMO_MODE="true" \
 VITE_API_URL="https://api.<your-domain>" \
 VITE_PUBLIC_DOCS_BASE_URL="https://docs.<your-domain>" \
 bun run build
@@ -172,6 +173,19 @@ npx wrangler deploy
 
 Attach your custom domains (`<your-domain>` and `app.<your-domain>`) under **Cloudflare Workers & Pages → Settings → Domains & Routes**.
 
+#### Optional GPU-Free ARM64 Companion Profiles on `arm1-oci`
+Because Tier A (`hono-api` + `garage-public` + `cloudflared`) uses only ~220 MB out of 24 GB RAM, `compose.public-oci.yaml` also includes opt-in GPU-free ARM64 profiles:
+```bash
+# Public read-only Marimo server for Notebooks 43 (Túatha) & 44 (2027 Elections) (~450 MB RAM)
+docker compose -f compose.public-oci.yaml --profile notebooks up -d
+
+# Lightweight Komodo Periphery GitOps agent (~80 MB RAM)
+docker compose -f compose.public-oci.yaml --profile ops up -d
+
+# CPU-only Rust SpacetimeDB for Túatha /mmo (~300 MB RAM)
+docker compose -f compose.public-oci.yaml --profile mmo up -d
+```
+
 ---
 
 ### Step 7: Security Hardening & Live Verification Checklist
@@ -179,10 +193,15 @@ Attach your custom domains (`<your-domain>` and `app.<your-domain>`) under **Clo
 2. **Cloudflare WAF**: Apply [bonneagar/iac/pulumi/cloudflare/index.ts](../../bonneagar/iac/pulumi/cloudflare/index.ts) (geo-allowlist + `/api/*` rate-limiting at 60 req/min per IP).
 3. **Run the Zero-Leak & Public Smoke Verification**:
    ```bash
-   # 1. Public endpoints MUST return 200
+   # 1. Public endpoints MUST return 200 (Education, Túatha Dual-World Atlas, Cianchosaint 2027 Elections + Live Simulator)
    curl -sf https://api.<your-domain>/api/health
    curl -sf https://api.<your-domain>/api/provenance/subjects | head -c 200
    curl -sf https://api.<your-domain>/api/sruth/cianchosaint/provenance/ie | head -c 200
+   curl -sf "https://api.<your-domain>/api/sruth/tuatha/historical-atlas?era=era_2_early_medieval_tuatha" | head -c 200
+   curl -sf "https://api.<your-domain>/api/sruth/cianchosaint/elections-atlas?contest=ni_2027" | head -c 200
+   curl -sf -X POST -H "Content-Type: application/json" \
+     -d '{"contest_id":"liverpool_2027","party_swings":{"Lab":-4,"LD":3}}' \
+     https://api.<your-domain>/api/sruth/cianchosaint/elections-simulate | head -c 200
 
    # 2. Full PDF byte-range fetch MUST return 206 Partial Content
    curl -sI -H "Range: bytes=0-1023" \
@@ -190,7 +209,7 @@ Attach your custom domains (`<your-domain>` and `app.<your-domain>`) under **Clo
      | grep -iE "HTTP/|content-range|accept-ranges|cf-cache-status"
 
    # 3. Private / mutation / vault endpoints MUST return 403
-   for ep in /api/hitl/queue/zotero /api/ops/architecture /api/render/page /api/sruth/cianchosaint/overview; do
+   for ep in /api/hitl/queue/zotero /api/ops/architecture /api/render/page /api/sruth/cianchosaint/overview /api/sruth/cianchosaint/photos /api/sruth/cianchosaint/ulster-geospatial; do
      code=$(curl -s -o /dev/null -w "%{http_code}" "https://api.<your-domain>${ep}")
      echo "${ep} -> HTTP ${code} (expected 403)"
    done

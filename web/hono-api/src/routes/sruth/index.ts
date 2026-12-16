@@ -15,8 +15,12 @@ import {
   requireAdminInProduction,
 } from "../../middleware";
 import {
+  getPublicCianchosaintElectionsAtlas,
+  getPublicCianchosaintPolicingPdfs,
   getPublicCianchosaintPolitics,
   getPublicCianchosaintProvenance,
+  getPublicTuathaHistoricalAtlas,
+  simulatePublicCianchosaintElection,
 } from "../../services/public-snapshot";
 
 function resolveRepoRoot(): string {
@@ -311,6 +315,11 @@ export const sruthRouter = new Hono()
   .get(
     "/cianchosaint/policing-pdfs",
     async (c) => {
+      if (isPublicReadonlyMode()) {
+        const snap = getPublicCianchosaintPolicingPdfs();
+        if (snap) return c.json(snap);
+        return c.json({ ok: false, error: "public_snapshot_unavailable" }, 503);
+      }
       try {
         const data = await runSruthBridge(["cianchosaint-policing-pdfs"]);
         return c.json(data);
@@ -326,6 +335,11 @@ export const sruthRouter = new Hono()
   // Zone A (PUBLIC): 2027-2029 Electoral & Census Statistical-Geography Atlas + STV/FPTP Simulator
   .get("/cianchosaint/elections-atlas", async (c) => {
     const contest_id = c.req.query("contest") || "ni_2027";
+    if (isPublicReadonlyMode()) {
+      const snap = getPublicCianchosaintElectionsAtlas(contest_id);
+      if (snap) return c.json(snap);
+      return c.json({ ok: false, error: "public_snapshot_unavailable" }, 503);
+    }
     try {
       const data = await runSruthBridge([
         "cianchosaint-elections-atlas",
@@ -343,6 +357,11 @@ export const sruthRouter = new Hono()
 
   .post("/cianchosaint/elections-simulate", async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+    if (isPublicReadonlyMode()) {
+      const sim = simulatePublicCianchosaintElection(body);
+      if (sim) return c.json(sim);
+      return c.json({ ok: false, error: "public_snapshot_unavailable" }, 503);
+    }
     try {
       const data = await runSruthBridge([
         "cianchosaint-elections-simulate",
@@ -362,6 +381,11 @@ export const sruthRouter = new Hono()
   .get("/tuatha/historical-atlas", async (c) => {
     const era_id = c.req.query("era") || "era_2_early_medieval_tuatha";
     const world_mode = c.req.query("world_mode") || "dual";
+    if (isPublicReadonlyMode()) {
+      const snap = getPublicTuathaHistoricalAtlas(era_id, world_mode);
+      if (snap) return c.json(snap);
+      return c.json({ ok: false, error: "public_snapshot_unavailable" }, 503);
+    }
     try {
       const data = await runSruthBridge([
         "tuatha-historical-atlas",

@@ -39,6 +39,12 @@ export interface CianfhoghlaimOSProps {
   onSelectRouteGroup?: (group: AudienceGroup) => void;
 }
 
+const IS_PUBLIC_DEMO_MODE =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.VITE_PUBLIC_DEMO_MODE === "true";
+
+const LOCAL_ONLY_GROUPS = new Set<AudienceGroup>(["hitl", "ops", "admin", "media"]);
+
 const WORKBENCH_TABS: ReadonlyArray<{
   group: AudienceGroup;
   label: string;
@@ -159,8 +165,16 @@ export function CianfhoghlaimOS({
             <h1 className="text-lg font-bold tracking-tight text-white">
               cianfhoghlaim-nua
             </h1>
-            <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-200 ring-1 ring-indigo-400/30">
-              Self-Hosted Workbench
+            <span
+              className={
+                IS_PUBLIC_DEMO_MODE
+                  ? "rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-200 ring-1 ring-emerald-400/30"
+                  : "rounded bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-200 ring-1 ring-indigo-400/30"
+              }
+            >
+              {IS_PUBLIC_DEMO_MODE
+                ? "Public Demo · OCI + Cloudflare"
+                : "Self-Hosted Workbench"}
             </span>
           </div>
 
@@ -204,7 +218,9 @@ export function CianfhoghlaimOS({
             <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-600 uppercase">
               Platform
             </li>
-            {platformTabs.map((tab) => {
+            {platformTabs
+              .filter((tab) => !(IS_PUBLIC_DEMO_MODE && LOCAL_ONLY_GROUPS.has(tab.group)))
+              .map((tab) => {
               const isActive = tab.group === resolvedActive;
               return (
                 <li key={tab.group}>
@@ -228,6 +244,22 @@ export function CianfhoghlaimOS({
                 </li>
               );
             })}
+            <li>
+              <Link
+                to={"/tuatha-atlas" as never}
+                className="inline-block rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 transition hover:bg-teal-100"
+              >
+                Túatha Atlas ↗
+              </Link>
+            </li>
+            <li>
+              <Link
+                to={"/cianchosaint-elections" as never}
+                className="inline-block rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 transition hover:bg-amber-100"
+              >
+                2027 Elections ↗
+              </Link>
+            </li>
           </ol>
 
           <ol className="flex flex-wrap items-center gap-1.5">

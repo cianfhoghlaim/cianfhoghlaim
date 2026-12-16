@@ -1,10 +1,15 @@
 # =============================================================================
 # Oracle Cloud Always-Free ARM64 Public Stack (~220 MB RAM / 0 Open HTTP Ports)
 # =============================================================================
-# Services:
-#   1. hono-api      (oven/bun:1.4-slim, PUBLIC_READONLY_MODE=true, native TS snapshot)
-#   2. garage-public (dxflrs/garage:v2.4.1, [s3_web] :3903 hosting ALL 5,195+ full PDFs)
-#   3. cloudflared   (outbound-only Cloudflare Tunnel -> api.* & docs.*)
+# Services (Tier A Core — default ~220 MB RAM / 0 Open HTTP Ports):
+#   1. hono-api      (oven/bun:1.4-slim, PUBLIC_READONLY_MODE=true, native TS snapshot + PR-STV/FPTP simulator)
+#   2. garage-public (dxflrs/garage:v2.4.1, [s3_web] :3903 hosting ALL 5,195+ full PDFs + GeoParquet)
+#   3. cloudflared   (outbound-only Cloudflare Tunnel -> api.*, docs.*, notebooks.*)
+#
+# Optional GPU-Free ARM64 Profiles (enable with `docker compose --profile <name> up -d`):
+#   --profile notebooks : marimo-public (~450 MB RAM, read-only Notebooks 43 & 44)
+#   --profile ops       : komodo-periphery (~80 MB RAM, GitOps agent over WireGuard)
+#   --profile mmo       : spacetimedb (~300 MB RAM, CPU-only Rust state for /mmo)
 #
 # Full step-by-step guide: docs/deployment/OCI_FREE_TIER_AND_CLOUDFLARE_PUBLIC_GUIDE.md
 # =============================================================================
@@ -13,8 +18,8 @@ services:
   hono-api:
     image: ${HONO_API_IMAGE:-ghcr.io/cianfhoghlaim/hono-api:latest}
     build:
-      context: ../../../web/hono-api
-      dockerfile: Dockerfile
+      context: ../../..
+      dockerfile: web/hono-api/Dockerfile
     container_name: oci-hono-api-public
     restart: unless-stopped
     read_only: true
@@ -68,6 +73,60 @@ services:
     depends_on:
       - hono-api
       - garage-public
+    networks:
+      - public-oci-net
+
+  # Optional Tier-B Profile: Read-Only Public Marimo Notebook Server (~450 MB RAM)
+  # Route via Cloudflare Tunnel: notebooks.cianfhoghlaim.ie -> http://marimo-public:2718
+  marimo-public:
+    profiles: ["notebooks"]
+    image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+    container_name: oci-marimo-public
+    restart: unless-stopped
+    working_dir: /notebooks
+    command:
+      - sh
+      - -c
+      - "uvx --with duckdb --with altair --with pyarrow marimo run --host 0.0.0.0 --port 2718 --headless /notebooks/43_tuatha_historical_and_syllabus_atlas.py"
+    environment:
+      PUBLIC_READONLY_MODE: "true"
+      CIANFHOGHLAIM_STEDDING_ROOT: /data
+    volumes:
+      - ./public_oci_export:/data/public_oci_export:ro
+      - ../../../notebooks/43_tuatha_historical_and_syllabus_atlas.py:/notebooks/43_tuatha_historical_and_syllabus_atlas.py:ro
+      - ../../../notebooks/44_cianchosaint_elections_and_census_atlas.py:/notebooks/44_cianchosaint_elections_and_census_atlas.py:ro
+    mem_limit: 768m
+    networks:
+      - public-oci-net
+
+  # Optional Tier-B Profile: Lightweight Komodo Periphery Agent (~80 MB RAM)
+  komodo-periphery:
+    profiles: ["ops"]
+    image: ghcr.io/moghtech/komodo-periphery:latest
+    container_name: oci-komodo-periphery
+    restart: unless-stopped
+    environment:
+      PERIPHERY_PORT: "8120"
+      PERIPHERY_PASSKEYS: ${KOMODO_PASSKEY:-change-me-in-env}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/opt/cianfhoghlaim
+    ports:
+      - "127.0.0.1:8120:8120"
+    mem_limit: 192m
+    networks:
+      - public-oci-net
+
+  # Optional Tier-B Profile: CPU-Only Rust SpacetimeDB for Túatha /mmo (~300 MB RAM)
+  spacetimedb:
+    profiles: ["mmo"]
+    image: clockworklabs/spacetime:latest
+    container_name: oci-spacetimedb-tuatha
+    restart: unless-stopped
+    command: start --listen-addr 0.0.0.0:3000
+    volumes:
+      - ./spacetimedb-data:/root/.local/share/spacetime/data
+    mem_limit: 512m
     networks:
       - public-oci-net
 
