@@ -4,6 +4,13 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 
+import { isPublicReadonlyMode } from "../../middleware";
+import {
+  getPublicProvenanceCatalog,
+  getPublicProvenanceSubjects,
+  getPublicProvenanceSyllabus,
+} from "../../services/public-snapshot";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BRIDGE_SCRIPT = resolve(__dirname, "_hitl_bridge.py");
 const REPO_ROOT = resolve(__dirname, "../../../../..");
@@ -279,6 +286,10 @@ opsRouter.get("/storage-map", async (c) => {
 // ─── /api/provenance/* ────────────────────────────────────────────────────
 
 provenanceRouter.get("/subjects", async (c) => {
+  if (isPublicReadonlyMode()) {
+    const snap = getPublicProvenanceSubjects();
+    if (snap) return c.json(snap);
+  }
   try {
     const data = await runHitlBridge(["provenance-subjects"]);
     return c.json(data);
@@ -291,6 +302,10 @@ provenanceRouter.get("/subjects", async (c) => {
 });
 
 provenanceRouter.get("/catalog", async (c) => {
+  if (isPublicReadonlyMode()) {
+    const snap = getPublicProvenanceCatalog();
+    if (snap) return c.json(snap);
+  }
   try {
     const data = await runHitlBridge(["provenance-catalog"]);
     return c.json(data);
@@ -306,6 +321,10 @@ provenanceRouter.get("/syllabus/:subject", async (c) => {
   const subject = c.req.param("subject");
   const subnation = c.req.query("subnation") ?? "ie";
   const qualification = c.req.query("qualification") ?? "leaving_certificate";
+  if (isPublicReadonlyMode()) {
+    const snap = getPublicProvenanceSyllabus(subject);
+    if (snap) return c.json(snap);
+  }
   try {
     const data = await runHitlBridge([
       "provenance-syllabus",

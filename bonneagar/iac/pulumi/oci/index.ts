@@ -12,7 +12,8 @@ const sshPublicKey = cfg.require("sshPublicKey");
 const maybeSubnetOcid = cfg.get("subnetOcid");
 const maybeAd = cfg.get("availabilityDomain");
 const maybeImageOcid = cfg.get("imageOcid");
-const allowedSshCidr = cfg.get("allowedSshCidr") ?? "0.0.0.0/0"; // For demo; restrict in production.
+const allowedSshCidr = cfg.require("allowedSshCidr"); // Explicit operator CIDR (e.g. "203.0.113.10/32") — never 0.0.0.0/0
+const exposeDirectHttp = cfg.getBoolean("exposeDirectHttp") ?? false; // Default false: use outbound cloudflared tunnel (0 open HTTP ports)
 
 // Cloudflare configuration
 const cloudflareConfig = new pulumi.Config("cloudflare");
@@ -78,24 +79,21 @@ if (!maybeSubnetOcid) {
                     max: 22,
                 },
             },
-            // HTTP
-            {
-                protocol: "6",
-                source: "0.0.0.0/0",
-                tcpOptions: {
-                    min: 80,
-                    max: 80,
-                },
-            },
-            // HTTPS
-            {
-                protocol: "6",
-                source: "0.0.0.0/0",
-                tcpOptions: {
-                    min: 443,
-                    max: 443,
-                },
-            },
+            // Direct HTTP/HTTPS only when explicitly opted-in (default: closed, served via cloudflared)
+            ...(exposeDirectHttp
+                ? [
+                      {
+                          protocol: "6",
+                          source: "0.0.0.0/0",
+                          tcpOptions: { min: 80, max: 80 },
+                      },
+                      {
+                          protocol: "6",
+                          source: "0.0.0.0/0",
+                          tcpOptions: { min: 443, max: 443 },
+                      },
+                  ]
+                : []),
             // WireGuard server (UDP)
             {
                 protocol: "17", // UDP
@@ -231,17 +229,26 @@ const dnsRecords = cloudflareZoneId ? (() => {
         proxied: true,
     });
 
-    // Wildcard A record for remaining *.cianfhoghlaim.ie Pangolin subdomains
+    const docsRecord = new cloudflare.Record("docs-dns", {
+        zoneId: cloudflareZoneId,
+        name: "docs",
+        content: instance.publicIp,
+        type: "A",
+        ttl: 1,
+        proxied: true,
+    });
+
+    // Proxied wildcard A record so arbitrary subdomains never expose the OCI origin IP
     const wildcardRecord = new cloudflare.Record("wildcard-dns", {
         zoneId: cloudflareZoneId,
         name: "*",
         content: instance.publicIp,
         type: "A",
-        ttl: 300,
-        proxied: false,
+        ttl: 1,
+        proxied: true,
     });
 
-    return { wireguardRecord, rootRecord, appRecord, apiRecord, wildcardRecord };
+    return { wireguardRecord, rootRecord, appRecord, apiRecord, docsRecord, wildcardRecord };
 })() : null;
 
 // Outputs

@@ -82,7 +82,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate Chemistry",
         "display_name_ga": "Ceimic na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-CHEM-4.2",
-        "source_pdf": "leaving_cert/chemistry/en/NCCA_LC_Chemistry_Specification_2025.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/chemistry/en/SC-Chemistry-Specification-EN.pdf",
         "page_number": 34,
         "sha256_8": "7f3a9c12",
         "tile_1_source_page": {
@@ -165,7 +165,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                 "learning_outcome_code": "LC-CHEM-4.2.1",
                 "subject": "chemistry",
                 "language": "en",
-                "source_pdf": "leaving_cert/chemistry/en/NCCA_LC_Chemistry_Specification_2025.pdf",
+                "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/chemistry/en/SC-Chemistry-Specification-EN.pdf",
                 "page_number": 34,
                 "mandatory_activity": "Standardise HCl using 0.10 M Na2CO3 primary standard",
                 "balanced_equation": "Na2CO3 + 2HCl -> 2NaCl + H2O + CO2",
@@ -232,7 +232,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate Mathematics (HL)",
         "display_name_ga": "Matamaitic na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-MATH-5.1",
-        "source_pdf": "leaving_cert/mathematics/en/NCCA_LC_Mathematics_Syllabus_HL.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/mathematics/en/SCSEC25_Maths_syllabus_examination-2015_English.pdf",
         "page_number": 41,
         "sha256_8": "2c8e4b19",
         "tile_1_source_page": {
@@ -294,7 +294,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
                 "learning_outcome_code": "LC-MATH-5.1",
                 "subject": "mathematics",
                 "language": "en",
-                "source_pdf": "leaving_cert/mathematics/en/NCCA_LC_Mathematics_Syllabus_HL.pdf",
+                "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/mathematics/en/SCSEC25_Maths_syllabus_examination-2015_English.pdf",
                 "page_number": 41,
                 "core_rule": "f'(x) = 0; classify via sign of f''(x)",
                 "diagram": {"diagram_id": _det_id("mathematics", "41", "Figure 5.1"), "source_region_id": "math_diag_curve"},
@@ -341,7 +341,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate Computer Science",
         "display_name_ga": "Ríomheolaíocht na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-CS-2.16",
-        "source_pdf": "leaving_cert/computer_science/en/NCCA_LC_Computer_Science_Spec.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/computer_science/en/LC-Computer-Science-specification-updated.pdf",
         "page_number": 27,
         "sha256_8": "9d14f0a3",
         "tile_1_source_page": {
@@ -430,7 +430,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate Geography",
         "display_name_ga": "Tíreolaíocht na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-GEO-1.3",
-        "source_pdf": "leaving_cert/geography/en/NCCA_LC_Geography_Syllabus.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/geography/en/SC-Geography-Spec-ENG-INT.pdf",
         "page_number": 19,
         "sha256_8": "4a71e2c5",
         "tile_1_source_page": {
@@ -520,7 +520,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate English",
         "display_name_ga": "Béarla na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-ENG-COMP",
-        "source_pdf": "leaving_cert/english/en/NCCA_LC_English_Syllabus.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/english/SC-English-Spec-ENG-INT.pdf",
         "page_number": 22,
         "sha256_8": "e5b318d0",
         "tile_1_source_page": {
@@ -610,7 +610,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate Gaeilge (English-Anchored Spec)",
         "display_name_ga": "Gaeilge na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-GA-2.4",
-        "source_pdf": "leaving_cert/gaeilge/en/NCCA_LC_Gaeilge_Specification_Overview_EN.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/gaeilge/SCSEC16_Gaeilge_guidelines.pdf",
         "page_number": 16,
         "sha256_8": "1b9c64f2",
         "tile_1_source_page": {
@@ -699,7 +699,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate Physics",
         "display_name_ga": "Fisic na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-PHY-2.1",
-        "source_pdf": "leaving_cert/physics/en/NCCA_LC_Physics_Syllabus.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/physics/en/LC_Physics_Syllabus_EN.pdf",
         "page_number": 22,
         "sha256_8": "7e4a91b3",
         "tile_1_source_page": {
@@ -790,7 +790,7 @@ _SUBJECT_PROVENANCE: dict[str, dict[str, Any]] = {
         "display_name": "Leaving Certificate Biology",
         "display_name_ga": "Bitheolaíocht na hArdteistiméireachta",
         "ncca_code": "NCCA-LC-BIO-2.2",
-        "source_pdf": "leaving_cert/biology/en/NCCA_LC_Biology_Syllabus.pdf",
+        "source_pdf": "downloads/british_isles/republic_of_ireland/leaving_certificate/biology/en/SC-BIOLOGY-Spec-ENG.pdf",
         "page_number": 31,
         "sha256_8": "3c8d45a1",
         "tile_1_source_page": {
@@ -1052,8 +1052,6 @@ def get_british_isles_subject_catalog(*, downloads_dir: Path | None = None) -> d
             subj_rows = []
             for slug in subjects:
                 disk_pdfs = subj_counts.get(slug, 0)
-                if disk_pdfs == 0 and qual_id == "junior_cycle":
-                    disk_pdfs = 1 if qual_counts.get("junior_cycle", 0) > 0 else 0
                 has_deep_pilot = slug in _SUBJECT_PROVENANCE and code == "ie" and qual_id == "leaving_certificate"
                 if has_deep_pilot:
                     status = "pilot_verified"

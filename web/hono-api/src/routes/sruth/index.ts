@@ -11,8 +11,13 @@ import { resolve } from "node:path";
 import { Hono } from "hono";
 import {
   blockInPublicReadonlyMode,
+  isPublicReadonlyMode,
   requireAdminInProduction,
 } from "../../middleware";
+import {
+  getPublicCianchosaintPolitics,
+  getPublicCianchosaintProvenance,
+} from "../../services/public-snapshot";
 
 function resolveRepoRoot(): string {
   const candidates = [
@@ -81,6 +86,10 @@ async function fetchOptionalJson(
 export const sruthRouter = new Hono()
   // Zone A (ClearanceScope.PUBLIC): Open-source political & statutory policing OSINT
   .get("/cianchosaint/public-politics", async (c) => {
+    if (isPublicReadonlyMode()) {
+      const snap = getPublicCianchosaintPolitics();
+      if (snap) return c.json(snap);
+    }
     try {
       const data = await runSruthBridge(["cianchosaint-public-politics"]);
       return c.json(data);
@@ -94,6 +103,10 @@ export const sruthRouter = new Hono()
 
   .get("/cianchosaint/provenance/:subnation", async (c) => {
     const subnation = c.req.param("subnation");
+    if (isPublicReadonlyMode()) {
+      const snap = getPublicCianchosaintProvenance(subnation);
+      if (snap) return c.json(snap);
+    }
     try {
       const data = await runSruthBridge([
         "cianchosaint-provenance",
@@ -158,6 +171,157 @@ export const sruthRouter = new Hono()
       );
     }
   })
+
+  // Zone B: Standalone Photo/Plate/Civic-Defect HITL Workbench & All-Ulster Geospatial APIs
+  .get(
+    "/cianchosaint/photos",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const q = c.req.query();
+      const params = {
+        city: q.city || undefined,
+        corridor: q.corridor || undefined,
+        optical_only: q.optical_only === "true",
+        has_plate_only: q.has_plate_only === "true",
+        review_status: q.review_status || undefined,
+        tag: q.tag || undefined,
+        search: q.search || undefined,
+        limit: Number(q.limit || 60),
+        offset: Number(q.offset || 0),
+      };
+      try {
+        const data = await runSruthBridge([
+          "cianchosaint-photos",
+          "--params-json",
+          JSON.stringify(params),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/cianchosaint/photos/analyze",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!body.media_id) {
+        return c.json({ error: "media_id is required" }, 400);
+      }
+      try {
+        const data = await runSruthBridge([
+          "cianchosaint-photo-analyze",
+          "--payload-json",
+          JSON.stringify(body),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/cianchosaint/photos/annotate",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!body.media_id) {
+        return c.json({ error: "media_id is required" }, 400);
+      }
+      try {
+        const data = await runSruthBridge([
+          "cianchosaint-photo-annotate",
+          "--payload-json",
+          JSON.stringify(body),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .post(
+    "/cianchosaint/civic-report/draft",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!body.media_id) {
+        return c.json({ error: "media_id is required" }, 400);
+      }
+      try {
+        const data = await runSruthBridge([
+          "cianchosaint-civic-draft",
+          "--payload-json",
+          JSON.stringify(body),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .get(
+    "/cianchosaint/ulster-geospatial",
+    blockInPublicReadonlyMode,
+    requireAdminInProduction,
+    async (c) => {
+      const q = c.req.query();
+      const params = {
+        corridor_id: q.corridor_id || "a21_bangor_road_conlig",
+        buffer_m: Number(q.buffer_m || 2000),
+        dusk_window_only: q.dusk_window_only === "true",
+      };
+      try {
+        const data = await runSruthBridge([
+          "cianchosaint-ulster-geo",
+          "--params-json",
+          JSON.stringify(params),
+        ]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
+
+  .get(
+    "/cianchosaint/policing-pdfs",
+    async (c) => {
+      try {
+        const data = await runSruthBridge(["cianchosaint-policing-pdfs"]);
+        return c.json(data);
+      } catch (err) {
+        return c.json(
+          { error: err instanceof Error ? err.message : String(err) },
+          500,
+        );
+      }
+    },
+  )
 
   .get("/tuatha/overview", async (c) => {
     const skipProbe =

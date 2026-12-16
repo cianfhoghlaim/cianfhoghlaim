@@ -121,6 +121,10 @@ def scan_subnation_disk(dir_name: str, root: Path | None = None) -> dict[str, An
                     "gcse",
                     "a_level",
                     "lesson_plans",
+                    "national_5",
+                    "higher",
+                    "gov_policies",
+                    "senior_cycle",
                 ):
                     subj = rel[1].lower()
                     subject_pdfs[subj] = subject_pdfs.get(subj, 0) + 1

@@ -441,6 +441,12 @@ export function SyllabusProvenancePage(): React.ReactElement {
 
               <DocumentWorkbenchCanvas
                 sourcePath={data.source_pdf}
+                publicPdfUrl={
+                  (data as unknown as { public_pdf_url?: string }).public_pdf_url ||
+                  (import.meta.env.VITE_PUBLIC_DOCS_BASE_URL && data.source_pdf
+                    ? `${String(import.meta.env.VITE_PUBLIC_DOCS_BASE_URL).replace(/\/$/, "")}/${data.source_pdf.replace(/^downloads\//, "")}`
+                    : undefined)
+                }
                 pageNumber={data.page_number}
                 apiBase={`${getApiBaseUrl()}/api`}
                 regions={data.tile_1_source_page.regions

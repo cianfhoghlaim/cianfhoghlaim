@@ -31,30 +31,29 @@ app.get("/api/pdf/*", async (c) => {
   // matches one of the 4 NCCA root PDFs. We avoid leaking arbitrary
   // filesystem paths by only honouring the known prefixes.
   const safe =
-    /^leaving_cert\/[a-z_]+\/(en|ga)\/[A-Za-z0-9_.\-]+\.pdf$/i.test(r2Key) ||
-    /^(key-competencies-in-senior-cycle_en|scr-advisory-report_en|the-potential-of-(online-learning-environments|technology-to-support-online-certification-and-reporting)_en|SC-L1-L2-Programme-Statement)\.pdf$/i.test(r2Key);
+    /^(british_isles|leaving_cert)\/[a-z0-9_\-/]+\.pdf$/i.test(r2Key) &&
+    !r2Key.includes("..");
 
   if (!safe) {
     return c.json({ error: "invalid_r2_key", r2_key: r2Key }, 400);
   }
 
-  c.header("Cache-Control", "private, max-age=60, stale-while-revalidate=300");
+  c.header("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
 
-  // Production: call `hono-api /api/r2/sign` (which exists per R14) with the
-  // Garage S3 backend. For dev, return a stub URL pointing at the
-  // local `leaving_certificate/<key>` path so the iframe can be inspected
-  // without a live R2 bucket.
-  const localDev = !process.env.MOTHERDUCK_TOKEN && !process.env.GARAGE_S3_ENDPOINT;
-  const url = localDev
-    ? `file:///${process.cwd()}/leaving_certificate/${r2Key.replace(/^leaving_cert\//, "")}#page=${page}&lang=${lang}`
-    : buildSignedUrlStub(r2Key, page, lang);
+  // Production / Public CDN: serve directly from Garage S3 [s3_web] fronted by Cloudflare CDN
+  // (e.g. https://docs.cianfhoghlaim.ie/british_isles/...) with Accept-Ranges: bytes support.
+  const docsBase = process.env.PUBLIC_DOCS_BASE_URL?.replace(/\/$/, "");
+  const cleanKey = r2Key.replace(/^downloads\//, "");
+  const url = docsBase
+    ? `${docsBase}/${cleanKey}#page=${page}`
+    : `/api/render/page?path=${encodeURIComponent(r2Key)}&page=${page}&dpi=150`;
 
   return c.json({
     url,
-    r2_key: r2Key,
+    r2_key: cleanKey,
     page,
     lang,
-    expires_in_seconds: 15 * 60,
+    range_supported: Boolean(docsBase),
     signed_at: new Date().toISOString(),
   });
 });

@@ -13,6 +13,8 @@ export interface WorkbenchRegion {
 export interface DocumentWorkbenchCanvasProps {
   /** Absolute or workspace-relative file path passed to `/api/render/page` */
   sourcePath?: string;
+  /** Optional public CDN full-PDF URL (e.g. `https://docs.cianfhoghlaim.ie/british_isles/.../file.pdf`) */
+  publicPdfUrl?: string;
   /** Optional direct image src (e.g. `data:image/png;base64,...` for iPad dual-layer PNGs) */
   imageDataUrl?: string;
   /** Optional second image overlay (e.g. `isolated_ink_png_b64` or ColPali heatmap) */
@@ -72,6 +74,7 @@ function regionColor(kind: string): { stroke: string; fill: string } {
 
 export function DocumentWorkbenchCanvas({
   sourcePath,
+  publicPdfUrl,
   imageDataUrl,
   overlayDataUrl,
   overlayLabel = "Ink / Heatmap Overlay",
@@ -192,6 +195,16 @@ export function DocumentWorkbenchCanvas({
         </div>
 
         <div className="flex items-center gap-2">
+          {publicPdfUrl && (
+            <a
+              href={`${publicPdfUrl}#page=${pageNumber}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700 hover:bg-indigo-100"
+            >
+              Open Full PDF ↗
+            </a>
+          )}
           {overlayDataUrl && (
             <label className="flex items-center gap-1.5 text-slate-600">
               <span>{overlayLabel}</span>

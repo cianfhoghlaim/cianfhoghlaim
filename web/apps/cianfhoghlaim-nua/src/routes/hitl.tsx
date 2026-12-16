@@ -229,6 +229,43 @@ export function HitlStudioPage(): React.ReactElement {
         diplomatic_text: diplomaticText,
         caighdean_text: caighdeanText,
       });
+    } else if (domain === "deep_research") {
+      void apiJson("/api/hitl/deep-research/verify", {
+        method: "POST",
+        body: JSON.stringify({
+          verification_id: activeItem.verification_id,
+          source_path: activeItem.source_path,
+          citation_url: activeItem.citation_url,
+          link_bbox: drawnBbox ?? activeItem.bbox,
+          claim_status: drClaimStatus,
+          stale_term_resolution: drStaleFix,
+        }),
+      })
+        .then(() => {
+          setBanner("Approved Deep Research citation verification -> DuckDB.");
+          void queryClient.invalidateQueries({ queryKey: ["hitl"] });
+        })
+        .catch((err) => setBanner(`Deep Research save failed: ${String(err)}`));
+    } else if (domain === "apple_photos") {
+      void apiJson("/api/hitl/photo-route", {
+        method: "POST",
+        body: JSON.stringify({
+          photo_id: activeItem.photo_id,
+          file_path: activeItem.file_path,
+          predicted_route: activeItem.predicted_route,
+          corrected_route: photoRoute,
+          paperless_correspondent: photoCorrespondent,
+          plate_text_raw: activeItem.plate_text_raw,
+          plate_text_gold: photoPlateGold,
+          crop_bbox: drawnBbox ?? activeItem.crop_bbox,
+          approved_for_downstream: true,
+        }),
+      })
+        .then(() => {
+          setBanner("Approved Apple Photos routing decision -> DuckDB gate.");
+          void queryClient.invalidateQueries({ queryKey: ["hitl"] });
+        })
+        .catch((err) => setBanner(`Apple Photos save failed: ${String(err)}`));
     }
   }, [
     activeItem,
@@ -300,6 +337,12 @@ export function HitlStudioPage(): React.ReactElement {
           </button>
         </div>
       </header>
+
+      {queueQ.isError ? (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-900">
+          Failed to load HITL queue ({domain}): {queueQ.error instanceof Error ? queueQ.error.message : String(queueQ.error)}
+        </div>
+      ) : null}
 
       {banner ? (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
@@ -446,6 +489,43 @@ export function HitlStudioPage(): React.ReactElement {
               <div className="font-mono text-xs text-slate-600">
                 Source PDF: <code>{String(activeItem.source_pdf ?? "")}</code>
               </div>
+              <DocumentWorkbenchCanvas
+                sourcePath={String(activeItem.source_pdf ?? "")}
+                pageNumber={Number(activeItem.page_number ?? 1)}
+                apiBase={`${getApiBaseUrl()}/api`}
+                regions={[
+                  {
+                    region_id: String(activeItem.region_id ?? "syl_1"),
+                    label: String(activeItem.label ?? "Syllabus Region"),
+                    kind: String(activeItem.kind ?? "relevant_text"),
+                    bbox: (drawnBbox ??
+                      (activeItem.bbox && typeof activeItem.bbox === "object"
+                        ? activeItem.bbox
+                        : [0.05, 0.14, 0.92, 0.48])) as
+                      | [number, number, number, number]
+                      | { x: number; y: number; w: number; h: number },
+                    highlighted: true,
+                    filtered: String(activeItem.kind ?? "") === "irrelevant_filtered",
+                  },
+                ]}
+                onDrawBBox={(box) => {
+                  setDrawnBbox(box);
+                  void apiJson("/api/hitl/region", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      domain: "syllabus_provenance",
+                      source_path: String(activeItem.source_pdf ?? ""),
+                      page_number: Number(activeItem.page_number ?? 1),
+                      bbox: box,
+                      region_kind: String(activeItem.kind ?? "relevant_text"),
+                      raw_ocr_text: String(activeItem.verbatim_text ?? ""),
+                      edited_text: String(activeItem.verbatim_text ?? ""),
+                    }),
+                  })
+                    .then(() => setBanner("Saved refined syllabus bounding box -> DuckDB."))
+                    .catch((err) => setBanner(`Save bbox failed: ${String(err)}`));
+                }}
+              />
               <blockquote className="rounded-lg border-l-4 border-indigo-500 bg-slate-50 p-3 text-sm text-slate-800">
                 {String(activeItem.verbatim_text ?? "")}
               </blockquote>

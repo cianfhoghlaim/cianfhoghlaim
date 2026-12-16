@@ -86,6 +86,7 @@ for (const guardedPrefix of [
   "/api/bonneagar/*",
   "/api/control-panel/*",
   "/api/media/*",
+  "/api/render/*",
 ]) {
   app.use(guardedPrefix, blockInPublicReadonlyMode, requireAdminInProduction);
 }

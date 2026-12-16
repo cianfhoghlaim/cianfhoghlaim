@@ -1,0 +1,76 @@
+# =============================================================================
+# Oracle Cloud Always-Free ARM64 Public Stack (~220 MB RAM / 0 Open HTTP Ports)
+# =============================================================================
+# Services:
+#   1. hono-api      (oven/bun:1.4-slim, PUBLIC_READONLY_MODE=true, native TS snapshot)
+#   2. garage-public (dxflrs/garage:v2.4.1, [s3_web] :3903 hosting ALL 5,195+ full PDFs)
+#   3. cloudflared   (outbound-only Cloudflare Tunnel -> api.* & docs.*)
+#
+# Full step-by-step guide: docs/deployment/OCI_FREE_TIER_AND_CLOUDFLARE_PUBLIC_GUIDE.md
+# =============================================================================
+
+services:
+  hono-api:
+    image: ${HONO_API_IMAGE:-ghcr.io/cianfhoghlaim/hono-api:latest}
+    build:
+      context: ../../../web/hono-api
+      dockerfile: Dockerfile
+    container_name: oci-hono-api-public
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    environment:
+      NODE_ENV: production
+      PORT: "4010"
+      PUBLIC_READONLY_MODE: "true"
+      PUBLIC_OCI_SNAPSHOT_JSON: /data/public_oci_export/public_provenance_bundle.json
+      PUBLIC_DOCS_BASE_URL: ${PUBLIC_DOCS_BASE_URL:-https://docs.cianfhoghlaim.ie}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-https://app.cianfhoghlaim.ie}
+      PUBLIC_AUTH_URL: ${PUBLIC_AUTH_URL:-https://api.cianfhoghlaim.ie}
+    volumes:
+      - ./public_oci_export:/data/public_oci_export:ro
+    ports:
+      - "127.0.0.1:4010:4010"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:4010/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - public-oci-net
+
+  garage-public:
+    image: dxflrs/garage:v2.4.1
+    container_name: oci-garage-public
+    restart: unless-stopped
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?Set 64-char hex GARAGE_RPC_SECRET in .env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in .env}
+    volumes:
+      - ./garage.public.toml:/etc/garage.toml:ro
+      - ./garage-meta:/var/lib/garage/meta
+      - ./garage-data:/var/lib/garage/data
+    ports:
+      # S3 API bound strictly to loopback — sync PDFs over SSH tunnel or WireGuard only!
+      - "127.0.0.1:3900:3900"
+    mem_limit: 256m
+    networks:
+      - public-oci-net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: oci-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    mem_limit: 128m
+    depends_on:
+      - hono-api
+      - garage-public
+    networks:
+      - public-oci-net
+
+networks:
+  public-oci-net:
+    driver: bridge
