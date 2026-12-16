@@ -162,5 +162,34 @@ def live_validators_output(
     return
 
 
+@app.cell
+def unified_workbench_analytics(HitlReviewStore, mo):
+    _store = HitlReviewStore()
+    _regions = _store.list_region_annotations(limit=50)
+    _comparisons = _store.list_model_comparisons(limit=50)
+    _photos = _store.list_photo_routing_decisions(limit=50)
+    _dr = _store.list_deep_research_verifications(limit=50)
+    mo.vstack(
+        [
+            mo.md(
+                "## Unified 5-Domain Document Workbench Telemetry\n"
+                f"- **Region BBox / Transcription Annotations**: `{len(_regions)}`\n"
+                f"- **Side-by-Side Model Comparisons**: `{len(_comparisons)}`\n"
+                f"- **Apple Photos Routing Gate Decisions**: `{len(_photos)}`\n"
+                f"- **Deep Research Citation Verifications**: `{len(_dr)}`"
+            ),
+            mo.ui.tabs(
+                {
+                    "Region Annotations": mo.ui.table(_regions) if _regions else mo.md("_No region annotations yet._"),
+                    "Model A/B Votes": mo.ui.table(_comparisons) if _comparisons else mo.md("_No A/B votes yet._"),
+                    "Apple Photos Gate": mo.ui.table(_photos) if _photos else mo.md("_No photo routing decisions yet._"),
+                    "Deep Research Citations": mo.ui.table(_dr) if _dr else mo.md("_No citation verifications yet._"),
+                }
+            ),
+        ]
+    )
+    return
+
+
 if __name__ == "__main__":
     app.run()

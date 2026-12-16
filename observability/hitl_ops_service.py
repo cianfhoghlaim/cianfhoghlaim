@@ -25,6 +25,7 @@ import socket
 import subprocess
 import sys
 import unicodedata
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -118,6 +119,73 @@ _HITL_DDL: tuple[str, ...] = (
         reviewed_at TIMESTAMP
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS hitl_review.region_annotations (
+        annotation_id VARCHAR PRIMARY KEY,
+        domain VARCHAR NOT NULL,
+        source_path VARCHAR NOT NULL,
+        source_sha256 VARCHAR,
+        page_number INTEGER DEFAULT 1,
+        bbox_norm_json VARCHAR NOT NULL,
+        polygon_json VARCHAR,
+        region_kind VARCHAR NOT NULL,
+        semantic_tag VARCHAR,
+        raw_ocr_text VARCHAR,
+        edited_text VARCHAR,
+        cer_delta DOUBLE,
+        wer_delta DOUBLE,
+        reviewer_note VARCHAR,
+        status VARCHAR NOT NULL,
+        reviewed_at TIMESTAMP
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS hitl_review.model_comparisons (
+        comparison_id VARCHAR PRIMARY KEY,
+        domain VARCHAR NOT NULL,
+        source_sha256 VARCHAR,
+        page_number INTEGER DEFAULT 1,
+        region_id VARCHAR,
+        model_a VARCHAR NOT NULL,
+        output_a VARCHAR,
+        model_b VARCHAR NOT NULL,
+        output_b VARCHAR,
+        winner VARCHAR NOT NULL,
+        rubric_json VARCHAR,
+        latency_a_ms DOUBLE,
+        latency_b_ms DOUBLE,
+        reviewed_at TIMESTAMP
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS hitl_review.photo_routing_decisions (
+        photo_id VARCHAR PRIMARY KEY,
+        file_path VARCHAR NOT NULL,
+        predicted_route VARCHAR,
+        corrected_route VARCHAR NOT NULL,
+        document_type VARCHAR,
+        paperless_correspondent VARCHAR,
+        plate_text_raw VARCHAR,
+        plate_text_gold VARCHAR,
+        crop_bbox_json VARCHAR,
+        approved_for_downstream BOOLEAN NOT NULL DEFAULT FALSE,
+        reviewed_at TIMESTAMP
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS hitl_review.deep_research_verifications (
+        verification_id VARCHAR PRIMARY KEY,
+        doc_sha256 VARCHAR,
+        source_path VARCHAR,
+        section_id VARCHAR,
+        citation_url VARCHAR,
+        link_bbox_json VARCHAR,
+        claim_status VARCHAR NOT NULL,
+        stale_term_resolution VARCHAR,
+        reviewer_note VARCHAR,
+        reviewed_at TIMESTAMP
+    )
+    """,
 )
 
 
@@ -150,10 +218,18 @@ class HitlReviewStore:
                 ("ipad_exams", "hitl_review.ipad_exam_approvals"),
                 ("heritage_htr", "hitl_review.heritage_htr_approvals"),
                 ("media_intel", "hitl_review.media_descriptor_approvals"),
+                ("region_annotations", "hitl_review.region_annotations"),
             ):
                 row = conn.execute(
                     f"SELECT count(*) FROM {tbl} WHERE status = 'approved'"
                 ).fetchone()
+                out[key] = int(row[0]) if row else 0
+            for key, tbl in (
+                ("model_comparisons", "hitl_review.model_comparisons"),
+                ("apple_photos", "hitl_review.photo_routing_decisions"),
+                ("deep_research", "hitl_review.deep_research_verifications"),
+            ):
+                row = conn.execute(f"SELECT count(*) FROM {tbl}").fetchone()
                 out[key] = int(row[0]) if row else 0
             return out
         finally:
@@ -370,6 +446,279 @@ class HitlReviewStore:
 
         target.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
         return {"output_path": str(target), "exported_count": len(lines)}
+
+    def save_region_annotation(self, payload: dict[str, Any]) -> dict[str, Any]:
+        from observability.document_render_service import compute_text_diff
+
+        now = datetime.now(UTC).replace(tzinfo=None)
+        raw_text = str(payload.get("raw_ocr_text", ""))
+        edited_text = str(payload.get("edited_text", raw_text))
+        diff = compute_text_diff(raw_text, edited_text)
+        ann_id = str(payload.get("annotation_id") or f"reg_{uuid.uuid4().hex[:12]}")
+        conn = self._connect()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO hitl_review.region_annotations VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+                """,
+                [
+                    ann_id,
+                    str(payload.get("domain", "syllabus_provenance")),
+                    str(payload.get("source_path", "")),
+                    str(payload.get("source_sha256", "")),
+                    int(payload.get("page_number", 1)),
+                    json.dumps(payload.get("bbox", [0.0, 0.0, 1.0, 1.0])),
+                    json.dumps(payload["polygon"]) if payload.get("polygon") else None,
+                    str(payload.get("region_kind", "relevant_text")),
+                    str(payload.get("semantic_tag", "")),
+                    raw_text,
+                    edited_text,
+                    float(diff["cer"]),
+                    float(diff["wer"]),
+                    str(payload.get("reviewer_note", "")),
+                    str(payload.get("status", "approved")),
+                    now,
+                ],
+            )
+        finally:
+            conn.close()
+        return {"ok": True, "annotation_id": ann_id, "cer": diff["cer"], "wer": diff["wer"]}
+
+    def list_region_annotations(self, domain: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+        conn = self._connect()
+        try:
+            if domain:
+                rows = conn.execute(
+                    "SELECT * FROM hitl_review.region_annotations WHERE domain = ? ORDER BY reviewed_at DESC LIMIT ?",
+                    [domain, int(limit)],
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM hitl_review.region_annotations ORDER BY reviewed_at DESC LIMIT ?",
+                    [int(limit)],
+                ).fetchall()
+            cols = [d[0] for d in conn.description]
+        finally:
+            conn.close()
+        return [dict(zip(cols, r, strict=False)) for r in rows]
+
+    def save_model_comparison(self, payload: dict[str, Any]) -> dict[str, Any]:
+        now = datetime.now(UTC).replace(tzinfo=None)
+        cid = str(payload.get("comparison_id") or f"cmp_{uuid.uuid4().hex[:12]}")
+        conn = self._connect()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO hitl_review.model_comparisons VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+                """,
+                [
+                    cid,
+                    str(payload.get("domain", "syllabus_provenance")),
+                    str(payload.get("source_sha256", "")),
+                    int(payload.get("page_number", 1)),
+                    str(payload.get("region_id", "")),
+                    str(payload.get("model_a", "docling")),
+                    str(payload.get("output_a", "")),
+                    str(payload.get("model_b", "gemma4_vision")),
+                    str(payload.get("output_b", "")),
+                    str(payload.get("winner", "tie")),
+                    json.dumps(payload.get("rubric", {})),
+                    float(payload["latency_a_ms"]) if payload.get("latency_a_ms") is not None else None,
+                    float(payload["latency_b_ms"]) if payload.get("latency_b_ms") is not None else None,
+                    now,
+                ],
+            )
+        finally:
+            conn.close()
+        return {"ok": True, "comparison_id": cid, "winner": str(payload.get("winner", "tie"))}
+
+    def list_model_comparisons(self, limit: int = 100) -> list[dict[str, Any]]:
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                "SELECT * FROM hitl_review.model_comparisons ORDER BY reviewed_at DESC LIMIT ?",
+                [int(limit)],
+            ).fetchall()
+            cols = [d[0] for d in conn.description]
+        finally:
+            conn.close()
+        return [dict(zip(cols, r, strict=False)) for r in rows]
+
+    def save_photo_routing_decision(self, payload: dict[str, Any]) -> dict[str, Any]:
+        now = datetime.now(UTC).replace(tzinfo=None)
+        pid = str(payload.get("photo_id") or f"ph_{uuid.uuid4().hex[:12]}")
+        conn = self._connect()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO hitl_review.photo_routing_decisions VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+                """,
+                [
+                    pid,
+                    str(payload.get("file_path", "")),
+                    str(payload.get("predicted_route", "archive")),
+                    str(payload.get("corrected_route", "archive")),
+                    str(payload.get("document_type", "")),
+                    str(payload.get("paperless_correspondent", "")),
+                    str(payload.get("plate_text_raw", "")),
+                    str(payload.get("plate_text_gold", "")),
+                    json.dumps(payload["crop_bbox"]) if payload.get("crop_bbox") else None,
+                    bool(payload.get("approved_for_downstream", True)),
+                    now,
+                ],
+            )
+        finally:
+            conn.close()
+        return {"ok": True, "photo_id": pid, "corrected_route": str(payload.get("corrected_route", "archive"))}
+
+    def list_photo_routing_decisions(self, limit: int = 100) -> list[dict[str, Any]]:
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                "SELECT * FROM hitl_review.photo_routing_decisions ORDER BY reviewed_at DESC LIMIT ?",
+                [int(limit)],
+            ).fetchall()
+            cols = [d[0] for d in conn.description]
+        finally:
+            conn.close()
+        return [dict(zip(cols, r, strict=False)) for r in rows]
+
+    def save_deep_research_verification(self, payload: dict[str, Any]) -> dict[str, Any]:
+        now = datetime.now(UTC).replace(tzinfo=None)
+        vid = str(payload.get("verification_id") or f"dr_{uuid.uuid4().hex[:12]}")
+        conn = self._connect()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO hitl_review.deep_research_verifications VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+                """,
+                [
+                    vid,
+                    str(payload.get("doc_sha256", "")),
+                    str(payload.get("source_path", "")),
+                    str(payload.get("section_id", "")),
+                    str(payload.get("citation_url", "")),
+                    json.dumps(payload["link_bbox"]) if payload.get("link_bbox") else None,
+                    str(payload.get("claim_status", "verified")),
+                    str(payload.get("stale_term_resolution", "")),
+                    str(payload.get("reviewer_note", "")),
+                    now,
+                ],
+            )
+        finally:
+            conn.close()
+        return {"ok": True, "verification_id": vid, "claim_status": str(payload.get("claim_status", "verified"))}
+
+    def list_deep_research_verifications(self, limit: int = 100) -> list[dict[str, Any]]:
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                "SELECT * FROM hitl_review.deep_research_verifications ORDER BY reviewed_at DESC LIMIT ?",
+                [int(limit)],
+            ).fetchall()
+            cols = [d[0] for d in conn.description]
+        finally:
+            conn.close()
+        return [dict(zip(cols, r, strict=False)) for r in rows]
+
+    def export_gold_dataset(self, domain: str, output_dir: Path | None = None) -> dict[str, Any]:
+        """Export human-approved records for any of the 5 unified workbench domains."""
+        out_root = output_dir or (resolve_stedding_root() / "lakehouse" / "hitl_gold_exports")
+        out_root.mkdir(parents=True, exist_ok=True)
+        if domain in ("heritage_htr", "heritage_qlora_htr"):
+            return self.export_approved_heritage_qlora_jsonl(out_root / "heritage_qlora_htr.jsonl")
+
+        conn = self._connect()
+        try:
+            if domain in ("education", "education_baml_ragas", "syllabus_provenance"):
+                rows = conn.execute(
+                    "SELECT annotation_id, source_path, page_number, bbox_norm_json, region_kind, raw_ocr_text, edited_text, cer_delta "
+                    "FROM hitl_review.region_annotations WHERE domain IN ('syllabus_provenance', 'ipad_exams') AND status = 'approved'"
+                ).fetchall()
+                records = [
+                    {
+                        "id": r[0],
+                        "source_path": r[1],
+                        "page_number": r[2],
+                        "bbox_norm": json.loads(r[3]),
+                        "region_kind": r[4],
+                        "baseline_text": r[5],
+                        "gold_text": r[6],
+                        "cer_delta": r[7],
+                    }
+                    for r in rows
+                ]
+                target = out_root / "education_baml_ragas.jsonl"
+            elif domain in ("zotero", "zotero_highlights"):
+                rows = conn.execute(
+                    "SELECT annotation_id, paper_name, page_number, semantic_tag, highlighted_text, author_comment, synthesis_note "
+                    "FROM hitl_review.zotero_approvals WHERE status = 'approved'"
+                ).fetchall()
+                records = [
+                    {
+                        "id": r[0],
+                        "paper_name": r[1],
+                        "page_number": r[2],
+                        "semantic_tag": r[3],
+                        "highlighted_text": r[4],
+                        "author_comment": r[5],
+                        "synthesis_note": r[6],
+                    }
+                    for r in rows
+                ]
+                target = out_root / "zotero_highlights.jsonl"
+            elif domain in ("deep_research", "deep_research_verified"):
+                rows = conn.execute(
+                    "SELECT verification_id, source_path, section_id, citation_url, claim_status, stale_term_resolution, reviewer_note "
+                    "FROM hitl_review.deep_research_verifications"
+                ).fetchall()
+                records = [
+                    {
+                        "id": r[0],
+                        "source_path": r[1],
+                        "section_id": r[2],
+                        "citation_url": r[3],
+                        "claim_status": r[4],
+                        "stale_term_resolution": r[5],
+                        "reviewer_note": r[6],
+                    }
+                    for r in rows
+                ]
+                target = out_root / "deep_research_verified.jsonl"
+            elif domain in ("apple_photos", "apple_photos_paperless_queue"):
+                rows = conn.execute(
+                    "SELECT photo_id, file_path, corrected_route, document_type, paperless_correspondent, plate_text_gold, crop_bbox_json "
+                    "FROM hitl_review.photo_routing_decisions WHERE approved_for_downstream = TRUE"
+                ).fetchall()
+                records = [
+                    {
+                        "photo_id": r[0],
+                        "file_path": r[1],
+                        "route": r[2],
+                        "document_type": r[3],
+                        "paperless_correspondent": r[4],
+                        "plate_text_gold": r[5],
+                        "crop_bbox": json.loads(r[6]) if r[6] else None,
+                    }
+                    for r in rows
+                ]
+                target = out_root / "apple_photos_paperless_queue.jsonl"
+            else:
+                raise ValueError(f"Unsupported export domain: {domain}")
+        finally:
+            conn.close()
+
+        lines = [json.dumps(rec, ensure_ascii=False) for rec in records]
+        target.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+        return {"domain": domain, "output_path": str(target), "exported_count": len(records)}
 
 
 # ---------------------------------------------------------------------------
@@ -781,6 +1130,106 @@ def get_hitl_queue(
             },
         ]
         return {"domain": "media_intel", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
+
+    if domain == "deep_research":
+        items: list[dict[str, Any]] = []
+        dev_root = REPO_ROOT.parent
+        search_dirs = [
+            dev_root / "leabharlann" / "gemini_deep_research",
+            resolve_stedding_root() / "deep_research" / "gdrive_exports",
+        ]
+        for sdir in search_dirs:
+            if not sdir.exists():
+                continue
+            for fp in sorted(sdir.rglob("*")):
+                if fp.suffix.lower() not in (".pdf", ".md", ".docx") or len(items) >= 12:
+                    continue
+                items.append(
+                    {
+                        "verification_id": f"dr_{hashlib.sha256(str(fp).encode()).hexdigest()[:10]}",
+                        "title": fp.stem.replace("_", " "),
+                        "source_path": str(fp),
+                        "file_type": fp.suffix.lower().lstrip("."),
+                        "page_number": 1,
+                        "citation_url": "https://www.gov.ie/en/organisation/department-of-education/",
+                        "claim_status": "pending",
+                        "stale_terms": [],
+                        "excerpt": f"Deep Research source document ({fp.suffix.lower()}) ready for citation & stale-term review.",
+                        "bbox": [0.06, 0.14, 0.92, 0.42],
+                    }
+                )
+        if not items:
+            items.append(
+                {
+                    "verification_id": "dr_demo_01",
+                    "title": "British Isles Education Lakehouse Deep Research Synthesis",
+                    "source_path": "",
+                    "file_type": "md",
+                    "page_number": 1,
+                    "citation_url": "https://www.curriculumonline.ie/",
+                    "claim_status": "pending",
+                    "stale_terms": ["legacy-minio-endpoint"],
+                    "excerpt": "Verify official curriculum citation and replace deprecated MinIO reference with Garage S3 (:3900).",
+                    "bbox": [0.06, 0.14, 0.92, 0.42],
+                }
+            )
+        return {"domain": "deep_research", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
+
+    if domain == "apple_photos":
+        items = []
+        dev_root = REPO_ROOT.parent
+        photo_dirs = [
+            dev_root / "leabharlann" / "photos",
+            resolve_stedding_root() / "media",
+        ]
+        for pdir in photo_dirs:
+            if not pdir.exists():
+                continue
+            for fp in sorted(pdir.rglob("*")):
+                if fp.suffix.lower() not in (".jpg", ".jpeg", ".png", ".heic", ".webp") or len(items) >= 12:
+                    continue
+                lower = fp.name.lower()
+                predicted = "vehicle_observations" if any(k in lower for k in ("plate", "car", "road", "dash")) else (
+                    "paperless_ngx" if any(k in lower for k in ("scan", "doc", "receipt", "letter")) else "archive"
+                )
+                items.append(
+                    {
+                        "photo_id": f"ph_{hashlib.sha256(str(fp).encode()).hexdigest()[:10]}",
+                        "file_name": fp.name,
+                        "file_path": str(fp),
+                        "predicted_route": predicted,
+                        "corrected_route": predicted,
+                        "document_type": "official_correspondence" if predicted == "paperless_ngx" else "",
+                        "paperless_correspondent": "Revenue / Education" if predicted == "paperless_ngx" else "",
+                        "plate_text_raw": "241-D-12345" if predicted == "vehicle_observations" else "",
+                        "plate_text_gold": "241-D-12345" if predicted == "vehicle_observations" else "",
+                        "crop_bbox": [0.18, 0.35, 0.82, 0.72],
+                        "candidates": [
+                            {"model_id": "docling-serve", "text": f"OCR preview for {fp.name}"},
+                            {"model_id": "gemma4-e4b-local", "text": f"Zero-egress Gemma 4 E4B classification: {predicted}"},
+                        ],
+                    }
+                )
+        if not items:
+            items.append(
+                {
+                    "photo_id": "ph_demo_scan_01",
+                    "file_name": "demo_document_scan.jpg",
+                    "file_path": "",
+                    "predicted_route": "paperless_ngx",
+                    "corrected_route": "paperless_ngx",
+                    "document_type": "exam_receipt",
+                    "paperless_correspondent": "State Examinations Commission",
+                    "plate_text_raw": "",
+                    "plate_text_gold": "",
+                    "crop_bbox": [0.12, 0.14, 0.88, 0.84],
+                    "candidates": [
+                        {"model_id": "docling-serve", "text": "SEC Leaving Certificate Candidate Receipt — Verified"},
+                        {"model_id": "gemma4-e4b-local", "text": "Document Scan (98% conf) -> Route to Paperless-NGX"},
+                    ],
+                }
+            )
+        return {"domain": "apple_photos", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
 
     raise ValueError(f"Unsupported HITL domain: {domain}")
 

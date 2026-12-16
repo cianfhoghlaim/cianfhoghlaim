@@ -31,6 +31,8 @@ class CitedUrl:
     source: str = ""  # "docx_hyperlink" | "pymupdf_link" | "works_cited_numbered" | "markdown_inline"
     section_heading: str = ""
     citation_number: int | None = None
+    page_number: int | None = None
+    link_bbox: tuple[float, float, float, float] | None = None
 
     @property
     def host(self) -> str:
@@ -167,15 +169,30 @@ def _extract_pymupdf_links(path: Path) -> list[CitedUrl]:
     try:
         doc = pymupdf.open(str(path))
         for page in doc:
+            pw = float(page.rect.width or 1.0)
+            ph = float(page.rect.height or 1.0)
             for link in page.get_links():
                 uri = link.get("uri")
                 if not uri or not (uri.startswith("http://") or uri.startswith("https://")):
                     continue
+                rect = link.get("from")
+                norm_bbox = (
+                    (
+                        round(max(0.0, min(1.0, rect.x0 / pw)), 5),
+                        round(max(0.0, min(1.0, rect.y0 / ph)), 5),
+                        round(max(0.0, min(1.0, rect.x1 / pw)), 5),
+                        round(max(0.0, min(1.0, rect.y1 / ph)), 5),
+                    )
+                    if rect is not None
+                    else None
+                )
                 out.append(
                     CitedUrl(
                         url=_clean_url(uri),
                         anchor_text="",
                         source="pymupdf_link",
+                        page_number=int(page.number) + 1,
+                        link_bbox=norm_bbox,
                     )
                 )
         doc.close()

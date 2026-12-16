@@ -12,6 +12,7 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { getApiBaseUrl } from "../copilot/agui-bridge";
+import { DocumentWorkbenchCanvas } from "../components/workbench/DocumentWorkbenchCanvas";
 
 interface CatalogSubject {
   subject: string;
@@ -437,6 +438,25 @@ export function SyllabusProvenancePage(): React.ReactElement {
               <div className="font-mono text-[11px] text-slate-600 break-all">
                 Source PDF: <strong>{data.source_pdf}</strong> ({data.ncca_code})
               </div>
+
+              <DocumentWorkbenchCanvas
+                sourcePath={data.source_pdf}
+                pageNumber={data.page_number}
+                apiBase={`${getApiBaseUrl()}/api`}
+                regions={data.tile_1_source_page.regions
+                  .filter((r) => showFiltered || r.kind !== "irrelevant_filtered")
+                  .map((r) => ({
+                    region_id: r.region_id,
+                    label: r.label,
+                    kind: r.kind,
+                    bbox: r.bbox,
+                    highlighted: citedRegionSet.has(r.region_id),
+                    filtered: r.kind === "irrelevant_filtered",
+                  }))}
+                selectedRegionId={selectedRegion?.region_id ?? null}
+                onSelectRegion={(rid) => setActiveRegionId(rid)}
+                emptyFallbackLabel={`PDF page ${data.page_number} (${data.source_pdf}) — interactive normalized bbox blueprint`}
+              />
 
               <div className="space-y-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 p-4">
                 {data.tile_1_source_page.regions

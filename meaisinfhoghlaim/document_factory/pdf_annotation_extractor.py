@@ -36,17 +36,23 @@ logger = structlog.get_logger(__name__)
 # Supported PyMuPDF PDF annotation type codes:
 #   0 = /Text (sticky note)
 #   2 = /FreeText
+#   7 = /Polygon
 #   8 = /Highlight
 #   9 = /Underline
 #  10 = /Squiggly
 #  11 = /StrikeOut
+#  13 = /Stamp
+#  15 = /Ink (iPad / Apple Pencil handwritten margin notes)
 SUPPORTED_PDF_ANNOT_TYPES: dict[int, str] = {
     0: "Text",
     2: "FreeText",
+    7: "Polygon",
     8: "Highlight",
     9: "Underline",
     10: "Squiggly",
     11: "StrikeOut",
+    13: "Stamp",
+    15: "Ink",
 }
 
 # Zotero 6/7 internal `itemAnnotations.type` integer / string codes mapped to (name, fitz_code).
@@ -57,6 +63,7 @@ _ZOTERO_SQLITE_TYPE_MAP: dict[int | str, tuple[str, int]] = {
     4: ("Highlight", 8),
     5: ("Underline", 9),
     6: ("FreeText", 2),
+    7: ("Ink", 15),
     "highlight": ("Highlight", 8),
     "note": ("Text", 0),
     "underline": ("Underline", 9),
@@ -64,6 +71,7 @@ _ZOTERO_SQLITE_TYPE_MAP: dict[int | str, tuple[str, int]] = {
     "text": ("Text", 0),
     "strikeout": ("StrikeOut", 11),
     "squiggly": ("Squiggly", 10),
+    "ink": ("Ink", 15),
 }
 
 CONTEXT_WINDOW_CHARS: int = 220

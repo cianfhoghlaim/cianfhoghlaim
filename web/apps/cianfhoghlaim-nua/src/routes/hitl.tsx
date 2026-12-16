@@ -3,13 +3,17 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { getApiBaseUrl } from "../copilot/agui-bridge";
+import { DocumentWorkbenchCanvas } from "../components/workbench/DocumentWorkbenchCanvas";
+import { MultiModelDiffPane } from "../components/workbench/MultiModelDiffPane";
 
 type HitlDomain =
   | "syllabus_provenance"
   | "media_intel"
   | "ipad_exams"
   | "heritage_htr"
-  | "zotero";
+  | "zotero"
+  | "deep_research"
+  | "apple_photos";
 
 interface QueueResponse {
   domain: HitlDomain;
@@ -33,9 +37,16 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 export function HitlStudioPage(): React.ReactElement {
   const queryClient = useQueryClient();
   const [domain, setDomain] = React.useState<HitlDomain>("syllabus_provenance");
-  const [showDeferredRoadmap, setShowDeferredRoadmap] = React.useState<boolean>(false);
+  const [showDeferredRoadmap, setShowDeferredRoadmap] = React.useState<boolean>(true);
   const [selectedIdx, setSelectedIdx] = React.useState<number>(0);
   const [banner, setBanner] = React.useState<string>("");
+  const [drawnBbox, setDrawnBbox] = React.useState<[number, number, number, number] | null>(null);
+  const [votedWinner, setVotedWinner] = React.useState<string | null>(null);
+  const [drClaimStatus, setDrClaimStatus] = React.useState<string>("verified");
+  const [drStaleFix, setDrStaleFix] = React.useState<string>("");
+  const [photoRoute, setPhotoRoute] = React.useState<string>("paperless_ngx");
+  const [photoPlateGold, setPhotoPlateGold] = React.useState<string>("");
+  const [photoCorrespondent, setPhotoCorrespondent] = React.useState<string>("State Examinations Commission");
 
   // Stage 1 Syllabus Provenance state
   const [syllabusDecision, setSyllabusDecision] = React.useState<string>("keep_relevant");
@@ -355,6 +366,8 @@ export function HitlStudioPage(): React.ReactElement {
                 ["ipad_exams", "iPad Handwritten LC Exams", counts.ipad_exams ?? 0],
                 ["heritage_htr", "Dúchas & HiddenHeritages Seanchló HTR", counts.heritage_htr ?? 0],
                 ["zotero", "Zotero Tertiary Highlights", counts.zotero ?? 0],
+                ["deep_research", "Deep Research Citations", counts.deep_research ?? 0],
+                ["apple_photos", "Apple Photos Triage & OCR", counts.apple_photos ?? 0],
               ] as const
             ).map(([id, label, count]) => (
               <button
@@ -535,8 +548,41 @@ export function HitlStudioPage(): React.ReactElement {
           ) : domain === "ipad_exams" ? (
             <div className="space-y-4">
               <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
-                Phase 3 Deferred · Local Unsloth Gemma 4 (:8888)
+                Dual-Layer Apple Pencil Ink · Local Unsloth Gemma 4 (:8888)
               </span>
+              <DocumentWorkbenchCanvas
+                imageDataUrl={
+                  activeItem.layer_a_png_b64
+                    ? `data:image/png;base64,${String(activeItem.layer_a_png_b64)}`
+                    : undefined
+                }
+                overlayDataUrl={
+                  activeItem.isolated_ink_png_b64
+                    ? `data:image/png;base64,${String(activeItem.isolated_ink_png_b64)}`
+                    : undefined
+                }
+                overlayLabel="Isolated Ink Layer"
+                apiBase={`${getApiBaseUrl()}/api`}
+                regions={
+                  drawnBbox
+                    ? [{ region_id: "drawn_ink", label: "Selected Ink Box", kind: "ink_annotation", bbox: drawnBbox }]
+                    : []
+                }
+                onDrawBBox={(box) => {
+                  setDrawnBbox(box);
+                  void apiJson("/api/hitl/region", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      domain: "ipad_exams",
+                      source_path: String(activeItem.script_id ?? "ipad_script"),
+                      bbox: box,
+                      region_kind: "ink_annotation",
+                      raw_ocr_text: ipadTranscript,
+                      edited_text: ipadTranscript,
+                    }),
+                  }).then(() => setBanner("Saved iPad ink bounding box to DuckDB."));
+                }}
+              />
               <label className="block text-xs font-semibold text-slate-700">
                 Handwritten Transcript
                 <textarea rows={3} value={ipadTranscript} onChange={(e) => setIpadTranscript(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2 font-mono text-xs" />
@@ -567,11 +613,212 @@ export function HitlStudioPage(): React.ReactElement {
                 </pre>
               ) : null}
             </div>
+          ) : domain === "deep_research" ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[11px] font-semibold text-teal-900">
+                  Deep Research Citation &amp; Stale-Term Verification
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void apiJson<{ output_path: string; exported_count: number }>(
+                      "/api/hitl/export-gold/deep_research_verified",
+                      { method: "POST" },
+                    ).then((r) => setBanner(`Exported ${r.exported_count} Deep Research verifications -> ${r.output_path}`))
+                  }
+                  className="rounded-lg border border-teal-600 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800"
+                >
+                  Export Verified JSONL
+                </button>
+              </div>
+              <DocumentWorkbenchCanvas
+                sourcePath={String(activeItem.source_path ?? "")}
+                pageNumber={Number(activeItem.page_number ?? 1)}
+                apiBase={`${getApiBaseUrl()}/api`}
+                regions={[
+                  {
+                    region_id: String(activeItem.verification_id ?? "dr_1"),
+                    label: String(activeItem.title ?? "Citation Region"),
+                    kind: "citation_link",
+                    bbox: (Array.isArray(activeItem.bbox)
+                      ? activeItem.bbox
+                      : [0.06, 0.14, 0.92, 0.42]) as [number, number, number, number],
+                    highlighted: true,
+                  },
+                ]}
+                onDrawBBox={(box) => setDrawnBbox(box)}
+              />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Claim Status
+                  <select
+                    value={drClaimStatus}
+                    onChange={(e) => setDrClaimStatus(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  >
+                    <option value="verified">Verified against official source</option>
+                    <option value="needs_update">Needs update / stale reference</option>
+                    <option value="unsupported">Unsupported claim</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Stale Term Resolution
+                  <input
+                    value={drStaleFix}
+                    onChange={(e) => setDrStaleFix(e.target.value)}
+                    placeholder="e.g. Replace MinIO with Garage S3 (:3900)"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  />
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void apiJson("/api/hitl/deep-research/verify", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      verification_id: activeItem.verification_id,
+                      source_path: activeItem.source_path,
+                      citation_url: activeItem.citation_url,
+                      link_bbox: drawnBbox ?? activeItem.bbox,
+                      claim_status: drClaimStatus,
+                      stale_term_resolution: drStaleFix,
+                    }),
+                  }).then(() => {
+                    setBanner("Saved Deep Research citation verification to DuckDB.");
+                    void queryClient.invalidateQueries({ queryKey: ["hitl"] });
+                  })
+                }
+                className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+              >
+                Save Citation Verification
+              </button>
+            </div>
+          ) : domain === "apple_photos" ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full bg-cyan-100 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-900">
+                  Apple Photos Zero-Egress Triage · Paperless-NGX &amp; Plate Crop Gate
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void apiJson<{ output_path: string; exported_count: number }>(
+                      "/api/hitl/export-gold/apple_photos_paperless_queue",
+                      { method: "POST" },
+                    ).then((r) => setBanner(`Exported ${r.exported_count} approved photo routes -> ${r.output_path}`))
+                  }
+                  className="rounded-lg border border-cyan-600 bg-cyan-50 px-3 py-1.5 text-xs font-semibold text-cyan-800"
+                >
+                  Export Approved Paperless Queue
+                </button>
+              </div>
+              <DocumentWorkbenchCanvas
+                sourcePath={String(activeItem.file_path ?? "")}
+                apiBase={`${getApiBaseUrl()}/api`}
+                regions={[
+                  {
+                    region_id: String(activeItem.photo_id ?? "ph_1"),
+                    label: photoRoute === "vehicle_observations" ? "Plate Crop" : "Document Quad",
+                    kind: photoRoute === "vehicle_observations" ? "plate_crop" : "document_quad",
+                    bbox: (drawnBbox ??
+                      (Array.isArray(activeItem.crop_bbox)
+                        ? activeItem.crop_bbox
+                        : [0.15, 0.2, 0.85, 0.8])) as [number, number, number, number],
+                    highlighted: true,
+                  },
+                ]}
+                onDrawBBox={(box) => setDrawnBbox(box)}
+              />
+              <MultiModelDiffPane
+                baselineLabel="Raw OCR / Plate Read"
+                editedLabel="Verified Gold"
+                baselineText={String(activeItem.plate_text_raw || activeItem.file_name || "")}
+                editedText={photoPlateGold || String(activeItem.plate_text_gold || activeItem.file_name || "")}
+                candidates={
+                  Array.isArray(activeItem.candidates)
+                    ? (activeItem.candidates as Array<{ model_id: string; text: string }>)
+                    : []
+                }
+                votedWinner={votedWinner}
+                onVoteComparison={(winner) => {
+                  setVotedWinner(winner);
+                  void apiJson("/api/hitl/compare", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      domain: "apple_photos",
+                      region_id: String(activeItem.photo_id ?? ""),
+                      model_a: "docling-serve",
+                      model_b: "gemma4-e4b-local",
+                      winner,
+                    }),
+                  }).then(() => setBanner(`Recorded model comparison vote (${winner}) in DuckDB.`));
+                }}
+              />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Routing Destination
+                  <select
+                    value={photoRoute}
+                    onChange={(e) => setPhotoRoute(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  >
+                    <option value="paperless_ngx">Paperless-NGX (Document Scan)</option>
+                    <option value="vehicle_observations">Vehicle Observations (Plate OCR)</option>
+                    <option value="archive">Personal Archive Only</option>
+                    <option value="skip">Skip / Exclude</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Paperless Correspondent
+                  <input
+                    value={photoCorrespondent}
+                    onChange={(e) => setPhotoCorrespondent(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Gold Plate Text (if vehicle)
+                  <input
+                    value={photoPlateGold}
+                    onChange={(e) => setPhotoPlateGold(e.target.value)}
+                    placeholder="e.g. 241-D-12345"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs"
+                  />
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void apiJson("/api/hitl/photo-route", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      photo_id: activeItem.photo_id,
+                      file_path: activeItem.file_path,
+                      predicted_route: activeItem.predicted_route,
+                      corrected_route: photoRoute,
+                      paperless_correspondent: photoCorrespondent,
+                      plate_text_raw: activeItem.plate_text_raw,
+                      plate_text_gold: photoPlateGold,
+                      crop_bbox: drawnBbox ?? activeItem.crop_bbox,
+                      approved_for_downstream: true,
+                    }),
+                  }).then(() => {
+                    setBanner("Approved Apple Photos routing decision -> DuckDB gate.");
+                    void queryClient.invalidateQueries({ queryKey: ["hitl"] });
+                  })
+                }
+                className="rounded-lg bg-cyan-700 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-800"
+              >
+                Approve Downstream Route
+              </button>
+            </div>
           ) : (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
-                  Phase 3 Deferred · {String(activeItem.source_kind ?? "duchas").toUpperCase()}
+                  Seanchló HTR Workbench · {String(activeItem.source_kind ?? "duchas").toUpperCase()}
                 </span>
                 <button
                   type="button"
@@ -597,6 +844,12 @@ export function HitlStudioPage(): React.ReactElement {
                 <textarea rows={4} value={diplomaticText} onChange={(e) => setDiplomaticText(e.target.value)} className="w-full rounded-lg border border-slate-300 p-2 font-serif text-sm" />
                 <textarea rows={4} value={caighdeanText} onChange={(e) => setCaighdeanText(e.target.value)} className="w-full rounded-lg border border-slate-300 p-2 text-sm" />
               </div>
+              <MultiModelDiffPane
+                baselineLabel="Diplomatic / Raw HTR"
+                editedLabel="Caighdeán Oifigiúil"
+                baselineText={diplomaticText}
+                editedText={caighdeanText}
+              />
               <button
                 type="button"
                 onClick={() => validateMutation.mutate({ domain: "heritage_htr", diplomatic_text: diplomaticText })}

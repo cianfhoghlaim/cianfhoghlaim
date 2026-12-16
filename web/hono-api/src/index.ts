@@ -30,6 +30,7 @@ import orpcRouter from "./routes/orpc";
 import pdfWildcard from "./routes/pdf/[...r2-key]";
 import plannerRouter from "./routes/planner";
 import portfolioRouter from "./routes/portfolio";
+import { renderRouter } from "./routes/render";
 import sruthRouter from "./routes/sruth";
 
 export const app = new Hono();
@@ -209,8 +210,9 @@ app.route("/api/hitl", hitlRouter);
 app.route("/api/ops", opsRouter);
 app.route("/api/provenance", provenanceRouter);
 
-// Meaisínfhoghlaim Media, Image Tagging & Document Workbench (`/api/media/*`)
+// Meaisínfhoghlaim Media, Image Tagging & Document Workbench (`/api/media/*`, `/api/render/*`)
 app.route("/api/media", mediaRouter);
+app.route("/api/render", renderRouter);
 
 // Sruth Workbenches: Cianchosaint (Zero-Egress) & Túatha (`/api/sruth/*`)
 app.route("/api/sruth", sruthRouter);

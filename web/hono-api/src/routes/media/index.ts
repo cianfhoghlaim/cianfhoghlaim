@@ -121,6 +121,15 @@ export const mediaRouter = new Hono()
       return c.json({ error: "forbidden_airgapped_vault_path" }, 403);
     }
     const ext = extname(resolved).toLowerCase();
+    if (ext === ".pdf" || ext === ".heic" || ext === ".heif") {
+      const qs = new URLSearchParams({
+        path: real,
+        page: c.req.query("page") ?? "1",
+        dpi: "110",
+        max_width: "480",
+      });
+      return c.redirect(`/api/render/page?${qs.toString()}`, 307);
+    }
     const contentType = CONTENT_TYPES[ext];
     if (!contentType) {
       return c.json({ error: "unsupported_media_type" }, 415);

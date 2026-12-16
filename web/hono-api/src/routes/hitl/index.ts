@@ -147,6 +147,71 @@ hitlRouter.post("/export-qlora", async (c) => {
   }
 });
 
+hitlRouter.post("/region", async (c) => {
+  try {
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const data = await runHitlBridge(["save-region"], body);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      400,
+    );
+  }
+});
+
+hitlRouter.post("/compare", async (c) => {
+  try {
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const data = await runHitlBridge(["save-comparison"], body);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      400,
+    );
+  }
+});
+
+hitlRouter.post("/photo-route", async (c) => {
+  try {
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const data = await runHitlBridge(["save-photo-route"], body);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      400,
+    );
+  }
+});
+
+hitlRouter.post("/deep-research/verify", async (c) => {
+  try {
+    const body = (await c.req.json()) as Record<string, unknown>;
+    const data = await runHitlBridge(["save-deep-research"], body);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      400,
+    );
+  }
+});
+
+hitlRouter.post("/export-gold/:domain", async (c) => {
+  try {
+    const domain = c.req.param("domain");
+    const data = await runHitlBridge(["export-gold", "--domain", domain]);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      400,
+    );
+  }
+});
+
 // ─── /api/ops/* ───────────────────────────────────────────────────────────
 
 opsRouter.get("/architecture", async (c) => {

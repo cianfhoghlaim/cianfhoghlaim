@@ -60,6 +60,12 @@ def main() -> int:
     sub.add_parser("validate")
     sub.add_parser("approve")
     sub.add_parser("export-qlora")
+    sub.add_parser("save-region")
+    sub.add_parser("save-comparison")
+    sub.add_parser("save-photo-route")
+    sub.add_parser("save-deep-research")
+    p_exp = sub.add_parser("export-gold")
+    p_exp.add_argument("--domain", required=True)
     sub.add_parser("architecture")
 
     p_st = sub.add_parser("stacks")
@@ -118,6 +124,24 @@ def main() -> int:
             out["hitl_counts"] = store.summary_counts()
         elif args.cmd == "export-qlora":
             out = HitlReviewStore().export_approved_heritage_qlora_jsonl()
+        elif args.cmd == "save-region":
+            store = HitlReviewStore()
+            out = store.save_region_annotation(_read_stdin_json())
+            out["hitl_counts"] = store.summary_counts()
+        elif args.cmd == "save-comparison":
+            store = HitlReviewStore()
+            out = store.save_model_comparison(_read_stdin_json())
+            out["hitl_counts"] = store.summary_counts()
+        elif args.cmd == "save-photo-route":
+            store = HitlReviewStore()
+            out = store.save_photo_routing_decision(_read_stdin_json())
+            out["hitl_counts"] = store.summary_counts()
+        elif args.cmd == "save-deep-research":
+            store = HitlReviewStore()
+            out = store.save_deep_research_verification(_read_stdin_json())
+            out["hitl_counts"] = store.summary_counts()
+        elif args.cmd == "export-gold":
+            out = HitlReviewStore().export_gold_dataset(args.domain)
         elif args.cmd == "architecture":
             out = get_architecture_topology_and_explanations()
         elif args.cmd == "stacks":
