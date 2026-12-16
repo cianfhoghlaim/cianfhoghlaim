@@ -46,6 +46,6 @@ trees remain the source of truth.
 """
 from __future__ import annotations
 
-from dlt_sources.law_enforcement import ireland  # noqa: F401
+from . import ireland, northern_ireland  # noqa: F401
 
-__all__ = ["ireland"]
+__all__ = ["ireland", "northern_ireland"]

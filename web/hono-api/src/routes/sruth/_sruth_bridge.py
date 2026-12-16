@@ -106,8 +106,8 @@ def cmd_classify_offence(args: argparse.Namespace) -> int:
 
         offences = classify_witness_description_offences(description)
         roadmap = build_statutory_investigation_roadmap(
-            jurisdiction=jurisdiction,
-            offence_codes=offences,
+            jurisdiction,
+            offence_types=offences,
         )
         print(
             json.dumps(
@@ -145,6 +145,23 @@ def main() -> int:
     p_prov.add_argument("--subnation", default="ie")
     p_cls = sub.add_parser("classify-offence")
     p_cls.add_argument("--payload-json", required=True)
+    p_photos = sub.add_parser("cianchosaint-photos")
+    p_photos.add_argument("--params-json", default="{}")
+    p_analyze = sub.add_parser("cianchosaint-photo-analyze")
+    p_analyze.add_argument("--payload-json", required=True)
+    p_ann = sub.add_parser("cianchosaint-photo-annotate")
+    p_ann.add_argument("--payload-json", required=True)
+    p_civic = sub.add_parser("cianchosaint-civic-draft")
+    p_civic.add_argument("--payload-json", required=True)
+    p_geo = sub.add_parser("cianchosaint-ulster-geo")
+    p_geo.add_argument("--params-json", default="{}")
+    sub.add_parser("cianchosaint-policing-pdfs")
+    p_tuatha = sub.add_parser("tuatha-historical-atlas")
+    p_tuatha.add_argument("--params-json", default="{}")
+    p_elec = sub.add_parser("cianchosaint-elections-atlas")
+    p_elec.add_argument("--params-json", default="{}")
+    p_sim = sub.add_parser("cianchosaint-elections-simulate")
+    p_sim.add_argument("--payload-json", required=True)
 
     args = parser.parse_args()
     if args.command == "cianchosaint-overview":
@@ -158,6 +175,165 @@ def main() -> int:
         from observability.cianchosaint_provenance_service import get_cianchosaint_provenance
 
         print(json.dumps(get_cianchosaint_provenance(args.subnation), default=str))
+        return 0
+    if args.command == "cianchosaint-photos":
+        from sruth.cianchosaint.dlt_sources.road_safety.photo_hitl_and_civic_reports import (
+            list_photo_triage_queue,
+        )
+
+        params = json.loads(args.params_json or "{}")
+        print(
+            json.dumps(
+                list_photo_triage_queue(
+                    city=params.get("city"),
+                    corridor=params.get("corridor"),
+                    optical_only=bool(params.get("optical_only", False)),
+                    has_plate_only=bool(params.get("has_plate_only", False)),
+                    review_status=params.get("review_status"),
+                    tag=params.get("tag"),
+                    search=params.get("search"),
+                    limit=int(params.get("limit", 60)),
+                    offset=int(params.get("offset", 0)),
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "cianchosaint-photo-analyze":
+        from sruth.cianchosaint.dlt_sources.road_safety.photo_hitl_and_civic_reports import (
+            analyze_single_photo_local,
+        )
+
+        payload = json.loads(args.payload_json)
+        print(
+            json.dumps(
+                analyze_single_photo_local(
+                    media_id=str(payload["media_id"]),
+                    file_path=payload.get("file_path"),
+                    prefer_unsloth_vlm=bool(payload.get("prefer_unsloth_vlm", True)),
+                    run_apple_vision=bool(payload.get("run_apple_vision", True)),
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "cianchosaint-photo-annotate":
+        from sruth.cianchosaint.dlt_sources.road_safety.photo_hitl_and_civic_reports import (
+            save_photo_human_annotation,
+        )
+
+        payload = json.loads(args.payload_json)
+        print(
+            json.dumps(
+                save_photo_human_annotation(
+                    media_id=str(payload["media_id"]),
+                    plate_text_confirmed=payload.get("plate_text_confirmed"),
+                    plate_status=str(payload.get("plate_status") or "CONFIRMED"),
+                    custom_tags=list(payload.get("custom_tags") or []),
+                    civic_defect_types=list(payload.get("civic_defect_types") or []),
+                    drawn_bboxes=list(payload.get("drawn_bboxes") or []),
+                    reviewer_note=str(payload.get("reviewer_note") or ""),
+                    vlm_model_used=payload.get("vlm_model_used"),
+                    vlm_analysis=payload.get("vlm_analysis"),
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "cianchosaint-civic-draft":
+        from sruth.cianchosaint.dlt_sources.road_safety.photo_hitl_and_civic_reports import (
+            generate_civic_defect_report_draft,
+        )
+
+        payload = json.loads(args.payload_json)
+        print(
+            json.dumps(
+                generate_civic_defect_report_draft(
+                    media_id=str(payload["media_id"]),
+                    defect_type=str(payload.get("defect_type") or "CRASH_DAMAGED_RAILING_OR_BARRIER"),
+                    reviewer_note=str(payload.get("reviewer_note") or ""),
+                    jurisdiction_override=payload.get("jurisdiction_override"),
+                    city_override=payload.get("city_override"),
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "cianchosaint-ulster-geo":
+        from sruth.cianchosaint.dlt_sources.road_safety.ulster_geospatial_case_study import (
+            build_ulster_geospatial_bundle,
+        )
+
+        params = json.loads(args.params_json or "{}")
+        print(
+            json.dumps(
+                build_ulster_geospatial_bundle(
+                    corridor_id=str(params.get("corridor_id") or "a21_bangor_road_conlig"),
+                    buffer_m=float(params.get("buffer_m", 2000.0)),
+                    dusk_window_only=bool(params.get("dusk_window_only", False)),
+                    persist_geoparquet=False,
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "cianchosaint-policing-pdfs":
+        from sruth.cianchosaint.scripts.hydrate_ulster_policing_and_civic_pdfs import (
+            list_policing_and_civic_pdfs,
+        )
+
+        print(json.dumps({"items": list_policing_and_civic_pdfs()}, default=str))
+        return 0
+    if args.command == "tuatha-historical-atlas":
+        from sruth.tuatha.tuatha.geospatial.historical_ireland_atlas import (
+            build_tuatha_historical_atlas_bundle,
+        )
+
+        params = json.loads(args.params_json or "{}")
+        print(
+            json.dumps(
+                build_tuatha_historical_atlas_bundle(
+                    era_id=str(params.get("era_id") or "era_2_early_medieval_tuatha"),
+                    world_mode=str(params.get("world_mode") or "dual"),
+                    persist_geoparquet=False,
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "cianchosaint-elections-atlas":
+        from sruth.cianchosaint.dlt_sources.cianchosaint.elections_2027.electoral_and_census_atlas import (
+            build_elections_2027_atlas_bundle,
+        )
+
+        params = json.loads(args.params_json or "{}")
+        print(
+            json.dumps(
+                build_elections_2027_atlas_bundle(
+                    contest_id=str(params.get("contest_id") or "ni_2027"),
+                    persist_geoparquet=False,
+                ),
+                default=str,
+            )
+        )
+        return 0
+    if args.command == "cianchosaint-elections-simulate":
+        from sruth.cianchosaint.dlt_sources.cianchosaint.elections_2027.simulator import (
+            simulate_electoral_scenario,
+        )
+
+        payload = json.loads(args.payload_json)
+        print(
+            json.dumps(
+                simulate_electoral_scenario(
+                    contest_id=str(payload.get("contest_id") or "ni_2027"),
+                    party_swings=dict(payload.get("party_swings") or {}),
+                    transfer_strength=float(payload.get("transfer_strength", 1.0)),
+                    weight_by_deprivation=bool(payload.get("weight_by_deprivation", False)),
+                ),
+                default=str,
+            )
+        )
         return 0
     if args.command == "classify-offence":
         return cmd_classify_offence(args)

@@ -534,6 +534,36 @@ run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_intake.py --s
 description = "Generalise a citizen vehicle/plate photo + brief witness description into DuckDB + LanceDB + non-auto-submitting draft report dossier"
 run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_intake.py $argv"
 
+[tasks."cianchosaint:road:catalog-full"]
+description = "Catalog ALL ~9,057 photos in /Users/cianmacandeisigh/Documents/iphone into DuckDB photo_library_catalog (including HEIC, PNG, JPG)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/road_safety_hydrate.py --catalog-only --all"
+
+[tasks."cianchosaint:road:hydrate-ulster-pdfs"]
+description = "Wave-2 parity polite NI & ROI policing, cross-border road-safety & municipal PDF/policy hydrator (Zero Firecrawl)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python scripts/hydrate_ulster_policing_and_civic_pdfs.py --live"
+
+[tasks."cianchosaint:road:build-ulster-geo"]
+description = "Build 9-County All-Ulster DuckDB Spatial GeoParquet & A21 Bangor Road (Conlig) Investigator Case Study layers"
+run = "PYTHONPATH=../.. ../../.venv/bin/python -c 'from sruth.cianchosaint.dlt_sources.road_safety.ulster_geospatial_case_study import build_ulster_geospatial_bundle; import json; r = build_ulster_geospatial_bundle(); print(json.dumps({k: v for k, v in r.items() if k != \"geojson\"}, indent=2, default=str))'"
+
+[tasks."cianchosaint:ui"]
+description = "Launch the standalone CIANCHOSAINT Photo/Plate/Civic-Defect & All-Ulster Map Workbench (Hono :4010 + Vite :3087/cianchosaint-workbench)"
+run = """
+echo "Starting CIANCHOSAINT Standalone Workbench -> http://127.0.0.1:3087/cianchosaint-workbench"
+(cd ../../web/hono-api && bun run dev) &
+HONO_PID=$!
+trap "kill $HONO_PID 2>/dev/null || true" EXIT
+cd ../../web/apps/cianfhoghlaim-nua && bun run dev
+"""
+
+[tasks."cianchosaint:elections:hydrate"]
+description = "Hydrate Zone-A 2027-2029 British Isles Electoral & Census Statistical-Geography GeoParquet (NI 2027 · Liverpool 2027 · ROI GE · England GE)"
+run = "PYTHONPATH=../.. ../../.venv/bin/python -c 'from sruth.cianchosaint.dlt_sources.cianchosaint.elections_2027 import build_elections_2027_atlas_bundle; [build_elections_2027_atlas_bundle(contest_id=c, persist_geoparquet=True) for c in (\"ni_2027\", \"liverpool_2027\", \"roi_ge\", \"england_ge\")]; print(\"Hydrated all 4 electoral GeoParquet atlases.\")'"
+
+[tasks."cianchosaint:elections:notebook"]
+description = "Launch the reactive Marimo 2027-2029 Electoral & Census Atlas + STV/FPTP Simulator"
+run = "../../.venv/bin/marimo edit ../../notebooks/44_cianchosaint_elections_and_census_atlas.py"
+
 [tasks."cianchosaint:road:dashboard"]
 description = "Launch the reactive Marimo CIANCHOSAINT Road-Safety & HMGCC Vehicle Explorer"
 run = "uv run --directory ../.. marimo edit notebooks/dashboards/cianchosaint_road_safety_explorer.py"

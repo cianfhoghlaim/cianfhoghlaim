@@ -9,7 +9,6 @@ from typing import Any
 
 import dlt
 
-
 NORTHERN_IRELAND_LAW_ENFORCEMENT_SUBVERTICALS: tuple[str, ...] = (
     "defence",
     "policing",
@@ -34,15 +33,30 @@ def northern_ireland_defence(language: str = "en") -> Iterator[dict[str, Any]]:
 
 @dlt.resource(name="northern_ireland_policing", write_disposition="merge", primary_key=["url", "language"])
 def northern_ireland_policing(language: str = "en") -> Iterator[dict[str, Any]]:
-    """Yield PSNI + NI Policing Board + DOJ(NI) rows.
+    """Yield hydrated PSNI + NI Policing Board + CJINI + Cross-Border Policing Strategy rows."""
+    from datetime import UTC, datetime
 
-    TODO(2026-09-XX): wire the PSNI published FOI responses +
-    NI Policing Board annual reports + DOJ(NI) oversight reports.
-    The existing sources at
-    `dlt_sources/cianchosaint/ni/{psni_press_releases,
-    policing_board_ni, justice_ni}.py` are the Phase 4 carve targets.
-    """
-    return iter([])
+    from sruth.cianchosaint.scripts.hydrate_ulster_policing_and_civic_pdfs import (
+        ULSTER_POLICING_AND_CIVIC_SEEDS,
+    )
+
+    now_iso = datetime.now(UTC).isoformat()
+    for seed in ULSTER_POLICING_AND_CIVIC_SEEDS:
+        if seed.jurisdiction in {"UK-NIR", "BI-CROSS-BORDER"} and seed.sub_vertical in {"policing", "road_safety", "cross_border"}:
+            yield {
+                "jurisdiction": "northern_ireland",
+                "sub_vertical": "policing",
+                "language": language,
+                "url": seed.source_url,
+                "title": seed.title,
+                "institution": seed.institution,
+                "document_type": seed.sub_vertical,
+                "region": "Ulster / Northern Ireland",
+                "official_status": "allowlist_verified",
+                "summary": seed.verified_summary,
+                "extracted_at": now_iso,
+                "source": "cianchosaint_ulster_policing_pdfs",
+            }
 
 
 @dlt.resource(name="northern_ireland_intel_oversight", write_disposition="merge", primary_key=["url", "language"])

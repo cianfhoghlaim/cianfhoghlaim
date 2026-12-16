@@ -323,6 +323,60 @@ export const sruthRouter = new Hono()
     },
   )
 
+  // Zone A (PUBLIC): 2027-2029 Electoral & Census Statistical-Geography Atlas + STV/FPTP Simulator
+  .get("/cianchosaint/elections-atlas", async (c) => {
+    const contest_id = c.req.query("contest") || "ni_2027";
+    try {
+      const data = await runSruthBridge([
+        "cianchosaint-elections-atlas",
+        "--params-json",
+        JSON.stringify({ contest_id }),
+      ]);
+      return c.json(data);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : String(err) },
+        500,
+      );
+    }
+  })
+
+  .post("/cianchosaint/elections-simulate", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+    try {
+      const data = await runSruthBridge([
+        "cianchosaint-elections-simulate",
+        "--payload-json",
+        JSON.stringify(body),
+      ]);
+      return c.json(data);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : String(err) },
+        500,
+      );
+    }
+  })
+
+  // Túatha (PUBLIC CC-BY-SA-4.0): Dual-World Modern Syllabus <-> Historical Éire Atlas
+  .get("/tuatha/historical-atlas", async (c) => {
+    const era_id = c.req.query("era") || "era_2_early_medieval_tuatha";
+    const world_mode = c.req.query("world_mode") || "dual";
+    try {
+      const data = await runSruthBridge([
+        "tuatha-historical-atlas",
+        "--params-json",
+        JSON.stringify({ era_id, world_mode }),
+      ]);
+      return c.json(data);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : String(err) },
+        500,
+      );
+    }
+  })
+
   .get("/tuatha/overview", async (c) => {
     const skipProbe =
       process.env.NODE_ENV === "test" ||

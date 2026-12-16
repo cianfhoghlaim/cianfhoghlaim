@@ -34,9 +34,12 @@ import { MediaTaggingStudioPage } from "../routes/media";
 import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
+import { CianchosaintElectionsPage } from "./routes/cianchosaint-elections";
+import { CianchosaintWorkbenchPage } from "./routes/cianchosaint-workbench";
 import { HitlStudioPage } from "./routes/hitl";
 import { PlatformOpsPage } from "./routes/ops";
 import { SyllabusProvenancePage } from "./routes/provenance";
+import { TuathaAtlasPage } from "./routes/tuatha-atlas";
 
 interface LakehouseSummary {
   status: string;
@@ -609,6 +612,9 @@ function MmoPortalPage(): React.ReactElement {
           </p>
         </div>
         <div className="flex gap-2 text-xs">
+          <Link to="/tuatha-atlas" className="rounded-lg bg-teal-600 px-3.5 py-2 font-bold text-white hover:bg-teal-500">
+            Open Dual-World Historical Éire &amp; Syllabus Atlas →
+          </Link>
           <a href={`${tuathaUrl}/realm/english`} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3.5 py-2 font-semibold text-white">
             Open English Realm ↗
           </a>
@@ -705,6 +711,21 @@ const researcherRoute = createRoute({ getParentRoute: () => rootRoute, path: "/r
 const researchersAliasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/researchers", component: ResearcherLandingPage });
 const ciandlitheRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciandlithe", component: CiandlitheHubPage });
 const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cianchosaint", component: CianchosaintHubPage });
+const cianchosaintWorkbenchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/cianchosaint-workbench",
+  component: CianchosaintWorkbenchPage,
+});
+const cianchosaintElectionsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/cianchosaint-elections",
+  component: CianchosaintElectionsPage,
+});
+const tuathaAtlasRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/tuatha-atlas",
+  component: TuathaAtlasPage,
+});
 const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/author", component: AuthorLandingPage });
 const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminLandingPage });
@@ -723,6 +744,9 @@ const routeTree = rootRoute.addChildren([
   researchersAliasRoute,
   ciandlitheRoute,
   cianchosaintRoute,
+  cianchosaintWorkbenchRoute,
+  cianchosaintElectionsRoute,
+  tuathaAtlasRoute,
   authorRoute,
   mmoRoute,
   adminRoute,

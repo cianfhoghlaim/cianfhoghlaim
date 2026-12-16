@@ -390,3 +390,7 @@ leabharlann/saontacht_oideachais
 # Cloudflare Wrangler & Turborepo local caches
 **/.wrangler/
 **/.turbo/
+
+# Local CIANCHOSAINT road-safety runtime vault/DLT state (never commit)
+sruth/cianchosaint/road_safety/
+**/.dlt_pipelines/

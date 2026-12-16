@@ -71,6 +71,7 @@ PUBLIC_READONLY_BLOCKED_SEGMENTS: tuple[str, ...] = (
     "/leabharlann/photos/",
     "/stedding/deep_research/",
     "/stedding/paperless_queue/",
+    "/documents/iphone/",
 )
 
 IMAGE_SUFFIXES: frozenset[str] = frozenset({".jpg", ".jpeg", ".png", ".webp", ".gif", ".tif", ".tiff", ".bmp"})
@@ -105,11 +106,20 @@ def resolve_safe_document_path(raw_path: str, *, allow_extra_roots: tuple[Path, 
             raise PermissionError(f"Blocked vault/sensitive path segment: {seg.strip('/')}")
 
     if _is_public_readonly():
+        norm_lower = norm_str.lower()
         for seg in PUBLIC_READONLY_BLOCKED_SEGMENTS:
-            if seg in norm_str:
+            if seg in norm_lower:
                 raise PermissionError(f"Blocked in PUBLIC_READONLY_MODE: {seg.strip('/')}")
 
-    roots = ALLOWED_ROOTS + tuple(r.resolve() for r in allow_extra_roots)
+    local_photo_roots: tuple[Path, ...] = ()
+    if not _is_public_readonly():
+        img_dir = Path(
+            os.environ.get("CIANCHOSAINT_IMAGE_CAPTURE_DIR", "/Users/cianmacandeisigh/Documents/iphone")
+        ).expanduser()
+        if img_dir.exists():
+            local_photo_roots = (img_dir.resolve(),)
+
+    roots = ALLOWED_ROOTS + local_photo_roots + tuple(r.resolve() for r in allow_extra_roots)
     if not any(candidate == r or r in candidate.parents for r in roots):
         raise PermissionError(f"Path outside allowed document roots: {candidate}")
 

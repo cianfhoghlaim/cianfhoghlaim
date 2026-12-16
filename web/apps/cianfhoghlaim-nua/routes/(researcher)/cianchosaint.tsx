@@ -199,6 +199,18 @@ export function CianchosaintHubPage(): React.ReactElement {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link
+              to="/cianchosaint-elections"
+              className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+            >
+              2027–2029 Elections &amp; Census Atlas (NI · Liverpool · ROI · England) →
+            </Link>
+            <Link
+              to="/cianchosaint-workbench"
+              className="rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-cyan-500"
+            >
+              Launch Standalone Photo, Plate &amp; All-Ulster Map Workbench →
+            </Link>
             <button
               type="button"
               onClick={() => {

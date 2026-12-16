@@ -135,6 +135,19 @@ export function CianfhoghlaimOS({
     resolvedActive === "educator" ||
     resolvedActive === "researcher";
 
+  // Standalone full-screen chrome for CIANCHOSAINT & TUATHA geospatial workbenches
+  if (
+    pathname.startsWith("/cianchosaint-workbench") ||
+    pathname.startsWith("/cianchosaint-elections") ||
+    pathname.startsWith("/tuatha-atlas")
+  ) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100">
+        {children}
+      </div>
+    );
+  }
+
   const platformTabs = WORKBENCH_TABS.filter((t) => t.section === "platform");
   const educationTabs = WORKBENCH_TABS.filter((t) => t.section === "education");
 

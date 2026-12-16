@@ -27,3 +27,30 @@
 - {id: docs.gaois.hiddenheritages, kind: docs_site, domain: tuatha_history, title: "Decoding Hidden Heritages — UCD NFC & Edinburgh SSS Transcribed Gaelic Folktales", locator: "https://www.hiddenheritages.ai/en/s", tags: [folklore, gaois, ga, gd, atu, htr]}
 - {id: docs.ria.corpas, kind: docs_site, domain: tuatha_history, title: "Corpas Stairiúil na Gaeilge (1600–1926) — Royal Irish Academy", locator: "https://corpas.ria.ie", tags: [corpus, ria, ga, historical-irish]}
 - {id: docs.dias.isos, kind: docs_site, domain: tuatha_history, title: "Irish Script on Screen (Meamram Páipéar Ríomhaire) — DIAS", locator: "https://www.isos.dias.ie", tags: [manuscripts, dias, ga, paleography, seanchlo]}
+
+# --- All-Ireland Historical Polities, Provinces & Royal Seats (Phase 1 Tuatha Geospatial Atlas, CC-BY-SA-4.0) ---
+- {id: wikipedia.en.aileach, kind: wikipedia_page, domain: tuatha_history, title: "Aileach (Kingdom of Aileach)", locator: "en:Aileach", licence: CC-BY-SA-4.0, tags: [aileach, ulster, donegal, ui-neill, leath-cuinn]}
+- {id: wikipedia.en.grianan-of-aileach, kind: wikipedia_page, domain: tuatha_history, title: "Grianan of Aileach", locator: "en:Grianan of Aileach", licence: CC-BY-SA-4.0, tags: [aileach, donegal, sidhe, northern-ui-neill]}
+- {id: wikipedia.en.northern-ui-neill, kind: wikipedia_page, domain: tuatha_history, title: "Northern Uí Néill", locator: "en:Northern Uí Néill", licence: CC-BY-SA-4.0, tags: [aileach, ui-neill, ulster, leath-cuinn]}
+- {id: wikipedia.en.cenel-neogain, kind: wikipedia_page, domain: tuatha_history, title: "Cenél nEógain", locator: "en:Cenél nEógain", licence: CC-BY-SA-4.0, tags: [aileach, tyrone, derry, ulster]}
+- {id: wikipedia.en.cenel-conaill, kind: wikipedia_page, domain: tuatha_history, title: "Cenél Conaill", locator: "en:Cenél Conaill", licence: CC-BY-SA-4.0, tags: [donegal, tir-chonaill, ulster]}
+- {id: wikipedia.en.ulaid, kind: wikipedia_page, domain: tuatha_history, title: "Ulaid", locator: "en:Ulaid", licence: CC-BY-SA-4.0, tags: [ulster, antrim, down, emain-macha]}
+- {id: wikipedia.en.airgialla, kind: wikipedia_page, domain: tuatha_history, title: "Airgíalla", locator: "en:Airgíalla", licence: CC-BY-SA-4.0, tags: [ulster, armagh, monaghan, fermanagh]}
+- {id: wikipedia.en.connachta, kind: wikipedia_page, domain: tuatha_history, title: "Connachta", locator: "en:Connachta", licence: CC-BY-SA-4.0, tags: [connacht, leath-cuinn, cruachan]}
+- {id: wikipedia.en.kingdom-of-connacht, kind: wikipedia_page, domain: tuatha_history, title: "Kingdom of Connacht", locator: "en:Kingdom of Connacht", licence: CC-BY-SA-4.0, tags: [connacht, galway, mayo, roscommon]}
+- {id: wikipedia.en.ui-briuin, kind: wikipedia_page, domain: tuatha_history, title: "Uí Briúin", locator: "en:Uí Briúin", licence: CC-BY-SA-4.0, tags: [connacht, galway, breifne]}
+- {id: wikipedia.en.ui-fiachrach, kind: wikipedia_page, domain: tuatha_history, title: "Uí Fiachrach", locator: "en:Uí Fiachrach", licence: CC-BY-SA-4.0, tags: [connacht, galway, mayo, sligo]}
+- {id: wikipedia.en.cruachan, kind: wikipedia_page, domain: tuatha_history, title: "Cruachan (Rathcroghan)", locator: "en:Rathcroghan", licence: CC-BY-SA-4.0, tags: [connacht, sidhe, royal-seat]}
+- {id: wikipedia.en.kingdom-of-munster, kind: wikipedia_page, domain: tuatha_history, title: "Kingdom of Munster", locator: "en:Kingdom of Munster", licence: CC-BY-SA-4.0, tags: [munster, leath-moga, cashel]}
+- {id: wikipedia.en.eoganachta, kind: wikipedia_page, domain: tuatha_history, title: "Eóganachta", locator: "en:Eóganachta", licence: CC-BY-SA-4.0, tags: [munster, cashel, ui-liathain]}
+- {id: wikipedia.en.deisi-muman, kind: wikipedia_page, domain: tuatha_history, title: "Déisi Muman", locator: "en:Déisi Muman", licence: CC-BY-SA-4.0, tags: [deisi, waterford, tipperary, munster]}
+- {id: wikipedia.en.expulsion-of-the-deisi, kind: wikipedia_page, domain: tuatha_history, title: "The Expulsion of the Déisi", locator: "en:The Expulsion of the Déisi", licence: CC-BY-SA-4.0, tags: [deisi, dyfed, ui-liathain, migration]}
+- {id: wikipedia.en.dal-gcais, kind: wikipedia_page, domain: tuatha_history, title: "Dál gCais", locator: "en:Dál gCais", licence: CC-BY-SA-4.0, tags: [deisi-tuisceart, thomond, clare, brian-boru]}
+- {id: wikipedia.en.ui-fidgenti, kind: wikipedia_page, domain: tuatha_history, title: "Uí Fidgenti", locator: "en:Uí Fidgenti", licence: CC-BY-SA-4.0, tags: [munster, limerick, ui-liathain]}
+- {id: wikipedia.en.brycheiniog, kind: wikipedia_page, domain: tuatha_history, title: "Brycheiniog", locator: "en:Brycheiniog", licence: CC-BY-SA-4.0, tags: [wales, ui-liathain, brychan]}
+- {id: wikipedia.en.esker-riada, kind: wikipedia_page, domain: tuatha_history, title: "Esker Riada", locator: "en:Esker Riada", licence: CC-BY-SA-4.0, tags: [leath-cuinn, leath-moga, geography, ridge]}
+- {id: wikipedia.en.kingdom-of-meath, kind: wikipedia_page, domain: tuatha_history, title: "Kingdom of Meath (Mide)", locator: "en:Kingdom of Meath", licence: CC-BY-SA-4.0, tags: [mide, tara, uisneach, leath-cuinn]}
+- {id: wikipedia.en.southern-ui-neill, kind: wikipedia_page, domain: tuatha_history, title: "Southern Uí Néill", locator: "en:Southern Uí Néill", licence: CC-BY-SA-4.0, tags: [mide, tara, ui-neill]}
+- {id: wikipedia.en.kingdom-of-leinster, kind: wikipedia_page, domain: tuatha_history, title: "Kingdom of Leinster (Laigin)", locator: "en:Kingdom of Leinster", licence: CC-BY-SA-4.0, tags: [leinster, laigin, leath-moga]}
+- {id: wikipedia.en.osraige, kind: wikipedia_page, domain: tuatha_history, title: "Osraige", locator: "en:Osraige", licence: CC-BY-SA-4.0, tags: [osraige, kilkenny, laois, leath-moga]}
+- {id: wikipedia.en.provinces-of-ireland, kind: wikipedia_page, domain: tuatha_history, title: "Provinces of Ireland (Cúige)", locator: "en:Provinces of Ireland", licence: CC-BY-SA-4.0, tags: [cuige, ireland, provinces, geography]}

@@ -239,3 +239,59 @@ function GeneralizeCitizenPhotoAndDescription(
     {{ ctx.output_format }}
   "#
 }
+
+enum CivicInfrastructureDefectType {
+  TORN_OPEN_ELECTRICITY_BOX
+  CRASH_DAMAGED_RAILING_OR_BARRIER
+  DAMAGED_OR_OBSCURED_ROAD_SIGN
+  UNREPAIRED_CARRIAGEWAY_OR_FOOTPATH_HAZARD
+  STREET_LIGHTING_OUTAGE
+  ILLEGAL_DUMPING_OR_OBSTRUCTION
+  NONE_OBSERVED
+}
+
+enum MunicipalReportingTarget {
+  GALWAY_CITY_COUNCIL_ROADS
+  ESB_NETWORKS_DANGEROUS_PLANT
+  DFI_ROADS_NIDIRECT
+  NIE_NETWORKS_EMERGENCY
+  BELFAST_CITY_COUNCIL
+  ARDS_AND_NORTH_DOWN_COUNCIL
+  DONEGAL_COUNTY_COUNCIL_ROADS
+  NONE
+}
+
+class UnifiedPhotoTriageExtraction {
+  scene_summary string @description("Concise factual description of what is visible in the archived photo")
+  vehicle_present bool @description("True if a motor vehicle or registration plate is visible")
+  plate_text_raw string? @description("Raw visible registration plate characters, or null if none visible")
+  plate_format PlateFormat @description("British Isles registration mark format")
+  lighting_anomalies LightingAnomalyType[] @description("Observed illegal or hazardous vehicle lighting")
+  road_offences RoadHazardOffenceType[] @description("Applicable road-safety hazard classifications")
+  civic_defects CivicInfrastructureDefectType[] @description("Visible municipal or utility public-safety hazards such as torn-open electricity boxes or crash-damaged railings")
+  suggested_tags string[] @description("Concise snake_case tags suggested for human confirmation in the triage workbench")
+  recommended_municipal_target MunicipalReportingTarget @description("Statutory council or utility authority for any observed civic defect")
+  immediate_public_safety_hazard bool @description("True if exposed live electrical equipment, collapsed crash barrier, or active road endangerment is visible")
+  analyst_review_required bool @description("Always true — human confirmation required before any report draft")
+}
+
+function ExtractUnifiedPhotoAndCivicHazards(
+  photo: image,
+  gps_locality: string,
+  capture_timestamp_utc: string
+) -> UnifiedPhotoTriageExtraction {
+  client Primary
+  prompt #"
+    You are a local zero-egress British Isles road-safety and civic-infrastructure triage analyst.
+    Inspect this archived photograph captured at {{ capture_timestamp_utc }} in {{ gps_locality }}.
+
+    {{ photo }}
+
+    Extract:
+    1. Any visible vehicle registration plate characters verbatim (never invent unseen characters) and any illegal lighting or road-safety hazards.
+    2. Any visible civic or utility infrastructure defects requiring council or utility attention — specifically torn-open electricity street boxes/pillars (ESB Networks in ROI / NIE Networks in NI), crash-damaged pedestrian railings or road barriers (Galway City Council / DfI Roads nidirect / Belfast City Council / Ards & North Down), obscured speed signs, or carriageway hazards.
+    3. Suggested snake_case tags for rapid human-in-the-loop confirmation. Always set `analyst_review_required: true`.
+
+    {{ ctx.output_format }}
+  "#
+}

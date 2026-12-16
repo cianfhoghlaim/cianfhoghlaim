@@ -30,7 +30,6 @@ from typing import Any
 
 import dlt
 
-
 # ─── The 6 sub-verticals ──────────────────────────────────────────────────
 
 IRELAND_LAW_ENFORCEMENT_SUBVERTICALS: tuple[str, ...] = (
@@ -101,15 +100,30 @@ def ireland_defence(language: str = "en") -> Iterator[dict[str, Any]]:
     },
 )
 def ireland_policing(language: str = "en") -> Iterator[dict[str, Any]]:
-    """Yield An Garda Síochána + GSOC + Policing Authority rows.
+    """Yield hydrated An Garda Síochána, RSA Ireland & Cross-Border JATF roads-policing rows."""
+    from datetime import UTC, datetime
 
-    TODO(2026-09-XX): wire An Garda Síochána FOI requests + GSOC
-    investigation summaries + Policing Authority annual reports
-    once the `.ie` data portal scraper is built. PULSE per-incident
-    records are OUT OF SCOPE (per osint_allowlist.yaml — only
-    published aggregates permitted).
-    """
-    return iter([])  # SKELETON
+    from sruth.cianchosaint.scripts.hydrate_ulster_policing_and_civic_pdfs import (
+        ULSTER_POLICING_AND_CIVIC_SEEDS,
+    )
+
+    now_iso = datetime.now(UTC).isoformat()
+    for seed in ULSTER_POLICING_AND_CIVIC_SEEDS:
+        if seed.jurisdiction in {"IE", "BI-CROSS-BORDER"} and seed.sub_vertical in {"policing", "road_safety", "cross_border"}:
+            yield {
+                "jurisdiction": "ireland",
+                "sub_vertical": "policing",
+                "language": language,
+                "url": seed.source_url,
+                "title": seed.title,
+                "institution": seed.institution,
+                "document_type": seed.sub_vertical,
+                "region": "Republic of Ireland / Ulster Border",
+                "official_status": "allowlist_verified",
+                "extracted_at": now_iso,
+                "source": "cianchosaint_ulster_policing_pdfs",
+                "source_file": f"stedding/downloads/cianchosaint/{seed.sub_vertical}/{seed.doc_id}.md",
+            }
 
 
 @dlt.resource(

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import logging
 
-from dlt_sources._cross.jurisdiction_pipeline_base import (
+from ..._cross.jurisdiction_pipeline_base import (
     JurisdictionPipelineBase,
 )
 
