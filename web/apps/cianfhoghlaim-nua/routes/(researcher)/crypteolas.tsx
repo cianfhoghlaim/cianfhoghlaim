@@ -10,7 +10,7 @@ import * as React from "react";
 import { useWorkbenchState } from "../../src/copilot/CopilotKitProvider";
 import { getApiBaseUrl } from "../../src/copilot/agui-bridge";
 
-export const Route = createFileRoute("/crypteolas")({
+export const Route = createFileRoute("/crypteolas" as never)({
   component: CrypteolasHubPage,
 });
 

@@ -20,7 +20,7 @@ import * as React from "react";
 
 import { getApiBaseUrl } from "../../src/copilot/agui-bridge";
 
-export const Route = createFileRoute("/portfolio/")({
+export const Route = createFileRoute("/portfolio/" as never)({
   component: CroilarPortfolioHubPage,
 });
 

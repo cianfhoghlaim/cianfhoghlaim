@@ -29,6 +29,10 @@ from observability.hitl_ops_service import (  # noqa: E402
     revalidate_ipad_response,
     seed_hitl_demo_workspace,
 )
+from observability.syllabus_provenance_service import (  # noqa: E402
+    get_syllabus_provenance,
+    list_provenance_subjects,
+)
 
 
 def _read_stdin_json() -> dict[str, Any]:
@@ -59,6 +63,9 @@ def main() -> int:
 
     sub.add_parser("ops-action")
     sub.add_parser("observability")
+    sub.add_parser("provenance-subjects")
+    p_prov = sub.add_parser("provenance-syllabus")
+    p_prov.add_argument("--subject", required=True)
 
     args = parser.parse_args()
     try:
@@ -88,7 +95,9 @@ def main() -> int:
             payload = _read_stdin_json()
             domain = str(payload.get("domain", ""))
             store = HitlReviewStore()
-            if domain == "zotero":
+            if domain == "syllabus_provenance":
+                out = store.approve_syllabus_provenance(payload)
+            elif domain == "zotero":
                 out = store.approve_zotero(payload)
             elif domain == "ipad_exams":
                 out = store.approve_ipad_exam(payload)
@@ -114,6 +123,10 @@ def main() -> int:
             )
         elif args.cmd == "observability":
             out = get_lakehouse_and_observability_snapshot()
+        elif args.cmd == "provenance-subjects":
+            out = {"subjects": list_provenance_subjects()}
+        elif args.cmd == "provenance-syllabus":
+            out = get_syllabus_provenance(args.subject)
         else:
             raise ValueError(f"Unknown command: {args.cmd}")
 

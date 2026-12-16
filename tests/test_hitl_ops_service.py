@@ -81,7 +81,11 @@ def test_hitl_store_approvals_and_qlora_export(tmp_path: Path) -> None:
         store.approve_media_descriptor({"descriptor_id": "bad", "shippable": True})
 
     counts = store.summary_counts()
-    assert counts == {"zotero": 1, "ipad_exams": 1, "heritage_htr": 1, "media_intel": 1}
+    assert counts["zotero"] == 1
+    assert counts["ipad_exams"] == 1
+    assert counts["heritage_htr"] == 1
+    assert counts["media_intel"] == 1
+    assert counts["syllabus_provenance"] == 0
 
     qlora = store.export_approved_heritage_qlora_jsonl(tmp_path / "qlora.jsonl")
     assert qlora["exported_count"] == 1

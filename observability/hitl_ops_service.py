@@ -103,6 +103,21 @@ _HITL_DDL: tuple[str, ...] = (
         reviewed_at TIMESTAMP
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS hitl_review.syllabus_provenance_approvals (
+        region_id VARCHAR PRIMARY KEY,
+        subject VARCHAR NOT NULL,
+        source_pdf VARCHAR NOT NULL,
+        page_number INTEGER,
+        kind VARCHAR NOT NULL,
+        label VARCHAR NOT NULL,
+        verbatim_text VARCHAR NOT NULL,
+        reviewer_decision VARCHAR NOT NULL,
+        reviewer_note VARCHAR,
+        status VARCHAR NOT NULL,
+        reviewed_at TIMESTAMP
+    )
+    """,
 )
 
 
@@ -130,6 +145,7 @@ class HitlReviewStore:
         try:
             out: dict[str, int] = {}
             for key, tbl in (
+                ("syllabus_provenance", "hitl_review.syllabus_provenance_approvals"),
                 ("zotero", "hitl_review.zotero_approvals"),
                 ("ipad_exams", "hitl_review.ipad_exam_approvals"),
                 ("heritage_htr", "hitl_review.heritage_htr_approvals"),
@@ -142,6 +158,34 @@ class HitlReviewStore:
             return out
         finally:
             conn.close()
+
+    def approve_syllabus_provenance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        now = datetime.now(UTC).replace(tzinfo=None)
+        conn = self._connect()
+        try:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO hitl_review.syllabus_provenance_approvals VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+                """,
+                [
+                    str(payload["region_id"]),
+                    str(payload.get("subject", "chemistry")),
+                    str(payload.get("source_pdf", "")),
+                    int(payload.get("page_number", 1)),
+                    str(payload.get("kind", "relevant_text")),
+                    str(payload.get("label", "")),
+                    str(payload.get("verbatim_text", "")),
+                    str(payload.get("reviewer_decision", "keep")),
+                    str(payload.get("reviewer_note", "")),
+                    str(payload.get("status", "approved")),
+                    now,
+                ],
+            )
+        finally:
+            conn.close()
+        return {"ok": True, "domain": "syllabus_provenance", "id": str(payload["region_id"])}
 
     def approve_zotero(self, payload: dict[str, Any]) -> dict[str, Any]:
         now = datetime.now(UTC).replace(tzinfo=None)
@@ -558,6 +602,17 @@ def get_hitl_queue(
 ) -> dict[str, Any]:
     """Fetch interactive review items for one of the 4 HITL domains."""
     store = HitlReviewStore(db_path=hitl_db_path)
+
+    if domain == "syllabus_provenance":
+        from observability.syllabus_provenance_service import get_syllabus_hitl_queue
+
+        items = get_syllabus_hitl_queue(limit=limit)
+        return {
+            "domain": "syllabus_provenance",
+            "items": items,
+            "approved_counts": store.summary_counts(),
+            "hitl_counts": store.summary_counts(),
+        }
 
     if domain == "zotero":
         from meaisinfhoghlaim.document_factory.pdf_annotation_extractor import (

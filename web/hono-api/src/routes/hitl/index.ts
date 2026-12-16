@@ -73,6 +73,7 @@ function runHitlBridge<T = unknown>(
 
 export const hitlRouter = new Hono();
 export const opsRouter = new Hono();
+export const provenanceRouter = new Hono();
 
 // ─── /api/hitl/* ──────────────────────────────────────────────────────────
 
@@ -194,6 +195,33 @@ opsRouter.get("/observability", async (c) => {
     return c.json(
       { ok: false, error: err instanceof Error ? err.message : String(err) },
       500,
+    );
+  }
+});
+
+// ─── /api/provenance/* ────────────────────────────────────────────────────
+
+provenanceRouter.get("/subjects", async (c) => {
+  try {
+    const data = await runHitlBridge(["provenance-subjects"]);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      500,
+    );
+  }
+});
+
+provenanceRouter.get("/syllabus/:subject", async (c) => {
+  const subject = c.req.param("subject");
+  try {
+    const data = await runHitlBridge(["provenance-syllabus", "--subject", subject]);
+    return c.json(data);
+  } catch (err) {
+    return c.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      400,
     );
   }
 });

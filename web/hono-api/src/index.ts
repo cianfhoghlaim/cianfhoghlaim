@@ -14,7 +14,7 @@ import biepV3Router from "./routes/biep-v3";
 import bonneagarRouter from "./routes/bonneagar";
 import copilotkitRouter from "./routes/copilotkit";
 import crypteolasRouter from "./routes/crypteolas";
-import { hitlRouter, opsRouter } from "./routes/hitl";
+import { hitlRouter, opsRouter, provenanceRouter } from "./routes/hitl";
 import lineageBySubject from "./routes/lineage/[subject]";
 import mediaRouter from "./routes/media";
 import niRoiSecondaryRouter from "./routes/ni-roi-secondary";
@@ -159,9 +159,10 @@ app.route("/", controlPanelApp);
 // Bonneagar Ops Hub, Self-Hosted Dashboards & 4-Plane Reconciler (`/api/bonneagar/*`)
 app.route("/api/bonneagar", bonneagarRouter);
 
-// Human-in-the-Loop (HITL) Review Studio & Platform Dev-Ops / Architecture Explainer (`/api/hitl/*`, `/api/ops/*`)
+// Human-in-the-Loop (HITL) Review Studio, Platform Dev-Ops & 5-Tile Syllabus Provenance
 app.route("/api/hitl", hitlRouter);
 app.route("/api/ops", opsRouter);
+app.route("/api/provenance", provenanceRouter);
 
 // Meaisínfhoghlaim Media, Image Tagging & Document Workbench (`/api/media/*`)
 app.route("/api/media", mediaRouter);

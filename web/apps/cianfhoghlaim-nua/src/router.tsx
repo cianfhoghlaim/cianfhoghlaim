@@ -36,6 +36,7 @@ import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
 import { HitlStudioPage } from "./routes/hitl";
 import { PlatformOpsPage } from "./routes/ops";
+import { SyllabusProvenancePage } from "./routes/provenance";
 
 interface LakehouseSummary {
   status: string;
@@ -708,6 +709,7 @@ const authorRoute = createRoute({ getParentRoute: () => rootRoute, path: "/autho
 const mmoRoute = createRoute({ getParentRoute: () => rootRoute, path: "/mmo", component: MmoPortalPage });
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminLandingPage });
 const mediaRoute = createRoute({ getParentRoute: () => rootRoute, path: "/media", component: MediaTaggingStudioPage });
+const provenanceRoute = createRoute({ getParentRoute: () => rootRoute, path: "/provenance", component: SyllabusProvenancePage });
 const hitlRoute = createRoute({ getParentRoute: () => rootRoute, path: "/hitl", component: HitlStudioPage });
 const opsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ops", component: PlatformOpsPage });
 const controlPanelRoute = createRoute({ getParentRoute: () => rootRoute, path: "/control-panel", component: PlatformOpsPage });
@@ -725,6 +727,7 @@ const routeTree = rootRoute.addChildren([
   mmoRoute,
   adminRoute,
   mediaRoute,
+  provenanceRoute,
   hitlRoute,
   opsRoute,
   controlPanelRoute,
