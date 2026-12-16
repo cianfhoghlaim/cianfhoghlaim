@@ -1,18 +1,24 @@
 import { Hono } from "hono";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROUTE_DIR = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = resolve(ROUTE_DIR, "../../../../..");
 const BRIDGE_SCRIPT = resolve(ROUTE_DIR, "_render_bridge.py");
+const VENV_PYTHON = resolve(REPO_ROOT, ".venv/bin/python");
 
 function runRenderBridge(
   args: string[],
   stdinPayload?: Record<string, unknown>,
 ): Promise<{ stdout: Buffer; stderr: string; exitCode: number }> {
   return new Promise((resolvePromise, rejectPromise) => {
-    const child = spawn("uv", ["run", "python", BRIDGE_SCRIPT, ...args], {
+    const cmd = existsSync(VENV_PYTHON) ? VENV_PYTHON : "uv";
+    const cmdArgs = existsSync(VENV_PYTHON)
+      ? [BRIDGE_SCRIPT, ...args]
+      : ["run", "--quiet", "python", BRIDGE_SCRIPT, ...args];
+    const child = spawn(cmd, cmdArgs, {
       cwd: REPO_ROOT,
       env: process.env,
       stdio: ["pipe", "pipe", "pipe"],
