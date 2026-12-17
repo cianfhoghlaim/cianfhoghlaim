@@ -48,6 +48,12 @@ class _FakeExporter:
     ) -> list[GDriveDocRecord]:
         return list(self._docs)
 
+    def get_doc_metadata(self, doc_id: str) -> GDriveDocRecord:
+        for d in self._docs:
+            if d.doc_id == doc_id:
+                return d
+        raise KeyError(doc_id)
+
     def export_doc(self, doc_id: str, *, export_format: str = "md") -> bytes:
         self.export_calls.append((doc_id, export_format))
         return self._bodies[doc_id]
@@ -195,6 +201,102 @@ def test_excluded_paths_and_adk_registration() -> None:
         adk_runtime_available=False,
     )
     assert "sync_gdrive_deep_research" in desc.a2a_skills
+    assert "query_deep_research_lakehouse" in desc.a2a_skills
     card = get_a2a_agent_card()
     assert any(s["id"] == "sync_gdrive_deep_research" for s in card["skills"])
+    assert any(s["id"] == "query_deep_research_lakehouse" for s in card["skills"])
     assert callable(tool_sync_gdrive_deep_research)
+
+
+def test_extract_doc_id_and_direct_doc_url_sync(tmp_path: Path) -> None:
+    import pytest
+    from scripts.deep_research.gdrive_sync import extract_doc_id_from_url
+
+    url = "https://docs.google.com/document/d/1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0/edit?usp=drivesdk"
+    assert extract_doc_id_from_url(url) == "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0"
+    assert extract_doc_id_from_url("1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0") == "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0"
+    with pytest.raises(ValueError):
+        extract_doc_id_from_url("not a valid url or id!!")
+
+    doc = GDriveDocRecord(
+        doc_id="1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0",
+        title="Counterfeit Phone Hardware Anomaly Detection",
+        modified_time="2026-12-17T19:06:43.710Z",
+        web_view_link=url,
+    )
+    body = b"# Counterfeit Phone Hardware Anomaly Detection\n\n## Works Cited\n- https://www.gov.uk/government/organisations/hmgcc\n" + (b"x" * 1300)
+    exporter = _FakeExporter([doc], {doc.doc_id: body})
+    out_dir = tmp_path / "gdrive_exports"
+    res = sync_gdrive_deep_research(output_dir=out_dir, doc_urls=[url], exporter=exporter)
+    assert res.exported_count == 1
+    assert res.failed_count == 0
+    assert Path(res.changed_paths[0]).is_file()
+
+
+def test_adk_normalize_markdown_and_auth_doctor(tmp_path: Path) -> None:
+    from agents.adk.workflows.deep_research_workflow import tool_normalize_research_file
+    from scripts.deep_research.auth_doctor import run_auth_doctor
+
+    md_file = tmp_path / "sample__1CxW3pe7JT.md"
+    md_file.write_text(
+        '---\ngdrive_doc_id: "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0"\n'
+        'gdrive_title: "Counterfeit Phone Hardware Anomaly Detection"\n---\n\n'
+        "# Section 1\nBody with https://www.gov.uk/hmgcc reference.\n",
+        encoding="utf-8",
+    )
+    norm = tool_normalize_research_file(str(md_file))
+    assert norm["status"] == "ok"
+    assert norm["metadata"]["format"] == "markdown"
+    assert norm["metadata"]["frontmatter"]["gdrive_doc_id"] == "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0"
+
+    report = run_auth_doctor(
+        oauth_client_path=tmp_path / "missing_client.json",
+        token_path=tmp_path / "missing_token.json",
+        adc_path=tmp_path / "missing_adc.json",
+        infisical_url="http://127.0.0.1:19999",
+    )
+    data = report.to_dict()
+    assert len(data["tiers"]) == 3
+    assert data["overall_status"] in {"ready", "degraded", "action_required"}
+
+
+def test_antigravity_grounding_and_counterfeit_phone_ontology() -> None:
+    import asyncio
+    from agents.antigravity_sdk import (
+        DeepResearchContextPacket,
+        build_grounded_antigravity_prompt,
+        run_grounded_antigravity_task,
+    )
+    from sruth.cianchosaint.dlt_sources.hardware_forensics import (
+        hmgcc_counterfeit_phone_ontology_source,
+    )
+
+    pkt = DeepResearchContextPacket(
+        doc_id="1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0",
+        slug="counterfeit_phone_hardware_anomaly_detection_1cxw3pe7jt",
+        title="Counterfeit Phone Hardware Anomaly Detection",
+        file_name="counterfeit_phone_hardware_anomaly_detection__1CxW3pe7JT.docx",
+        gdrive_url="https://docs.google.com/document/d/1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0/edit",
+        primary_quadrant="sruth/cianchosaint",
+        research_intent="external_challenge_blueprint",
+        reconciled_epic_id="epic-03",
+        requires_code_change=True,
+    )
+    prompt = build_grounded_antigravity_prompt(pkt, "Design X-ray anomaly schema")
+    assert "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0" in prompt
+    assert "Design X-ray anomaly schema" in prompt
+
+    res = asyncio.run(
+        run_grounded_antigravity_task(
+            "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0",
+            "Summarize dataset licensing boundaries",
+            dry_run=True,
+        )
+    )
+    assert res.backend == "dry-run"
+    assert "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0" in res.output
+
+    src = hmgcc_counterfeit_phone_ontology_source()
+    resources = list(src.resources.values())
+    assert len(resources) == 3
+    assert sum(len(list(r)) for r in resources) == 8

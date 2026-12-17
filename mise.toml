@@ -2250,6 +2250,14 @@ run = '.venv/bin/python3 scripts/train_irish_htr_gemma4.py "${@:-}"'
 # GEMINI DEEP RESEARCH -> LAKEHOUSE, 7 CASE STUDIES & PLAN COMPILER
 # =============================================================================
 
+[tasks."research:auth-doctor"]
+description = "RESEARCH auth-doctor — Verify 3-tier Google-first credentials (gdrive/gdocs plugin, headless OAuth/Infisical, Gemini/ADK/Antigravity)"
+run = 'uv run python3 scripts/deep_research/cli.py auth-doctor'
+
+[tasks."research:ingest-doc"]
+description = "RESEARCH ingest-doc — Sync a specific Google Docs URL/ID -> DuckLake -> LanceDB -> Compiled Antigravity /plan"
+run = 'uv run python3 scripts/deep_research/cli.py sync-gdrive --then-ingest --embed --then-compile-plan "${@:-}"'
+
 [tasks."research:sync-gdrive"]
 description = "RESEARCH sync-gdrive — Incrementally sync Gemini Deep Research Google Docs from Google Drive -> stedding/deep_research/gdrive_exports/ (.md)"
 run = 'uv run python3 scripts/deep_research/cli.py sync-gdrive "${@:-}"'

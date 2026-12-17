@@ -146,6 +146,9 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
     from sruth.cianchosaint.dlt_sources.cianchosaint.bipp_v2.reform_uk_accountability import (
         reform_uk_accountability_source,
     )
+    from sruth.cianchosaint.dlt_sources.hardware_forensics.hmgcc_counterfeit_phone_ontology import (
+        hmgcc_counterfeit_phone_ontology_source,
+    )
     from sruth.cianchosaint.dlt_sources.road_safety.multi_jurisdiction_road_ontology import (
         hmgcc_road_forensics_ontology_source,
     )
@@ -163,6 +166,7 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
     jobs: list[tuple[str, Any]] = [
         ("psni_road_harm", psni_all_island_road_harm_source()),
         ("hmgcc_forensics", hmgcc_road_forensics_ontology_source()),
+        ("hmgcc_counterfeit_phone", hmgcc_counterfeit_phone_ontology_source()),
         ("ni_education", ni_full_lifecycle_education_source()),
         ("tuatha_media", tuatha_curriculum_media_bridge_source()),
         ("music_isrc", music_screenshot_isrc_source()),
@@ -191,6 +195,32 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_auth_doctor(_args: argparse.Namespace) -> int:
+    from scripts.deep_research.auth_doctor import run_auth_doctor
+
+    report = run_auth_doctor()
+    print(json.dumps(report.to_dict(), indent=2))
+    return 0 if report.overall_status != "action_required" else 1
+
+
+def _cmd_ground_context(args: argparse.Namespace) -> int:
+    from agents.antigravity_sdk.deep_research_context import (
+        build_grounded_antigravity_prompt,
+        load_deep_research_context,
+    )
+
+    packet = load_deep_research_context(
+        args.doc_url or args.doc_id,
+        query=args.query,
+        limit=args.limit,
+    )
+    payload: dict[str, Any] = {"context_packet": packet.to_dict()}
+    if args.task:
+        payload["grounded_prompt"] = build_grounded_antigravity_prompt(packet, args.task)
+    print(json.dumps(payload, indent=2))
+    return 0
+
+
 def _cmd_sync_gdrive(args: argparse.Namespace) -> int:
     from scripts.deep_research.gdrive_sync import (
         DEFAULT_FOLDER_ID,
@@ -204,6 +234,7 @@ def _cmd_sync_gdrive(args: argparse.Namespace) -> int:
         output_dir=out_dir,
         folder_name=args.folder or DEFAULT_FOLDER_NAME,
         folder_id=args.folder_id or DEFAULT_FOLDER_ID,
+        doc_urls=args.doc_url or None,
         scan_root=args.scan_root,
         from_local_stubs=args.from_local_stubs,
         export_format=args.format,
@@ -215,7 +246,10 @@ def _cmd_sync_gdrive(args: argparse.Namespace) -> int:
     )
     payload: dict[str, Any] = {"sync": res.to_dict()}
 
-    if args.then_ingest and not args.dry_run and res.exported_count > 0:
+    should_chain = not args.dry_run and (
+        res.exported_count > 0 or (bool(args.doc_url) and res.failed_count == 0)
+    )
+    if args.then_ingest and should_chain:
         ingest_args = argparse.Namespace(
             source_dir=None,
             duckdb=None,
@@ -225,6 +259,16 @@ def _cmd_sync_gdrive(args: argparse.Namespace) -> int:
         )
         _cmd_ingest(ingest_args)
         payload["chained_ingest"] = True
+
+    if args.then_compile_plan and should_chain:
+        plan_args = argparse.Namespace(
+            duckdb=None,
+            output_dir=None,
+            slug=None,
+            actionable_only=False,
+        )
+        _cmd_compile_plan(plan_args)
+        payload["chained_compile_plan"] = True
 
     print(json.dumps(payload, indent=2))
     return 0 if res.failed_count == 0 else 1
@@ -246,12 +290,35 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Cianfhoghlaim Deep Research → Lakehouse CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p_auth = sub.add_parser(
+        "auth-doctor",
+        help="Verify all 3 Google-first credential tiers (gdrive/gdocs plugin, headless OAuth/Infisical, Gemini/ADK/Antigravity)",
+    )
+    p_auth.set_defaults(func=_cmd_auth_doctor)
+
+    p_ctx = sub.add_parser(
+        "ground-context",
+        help="Build a grounded Antigravity SDK context packet from the hydrated lakehouse for a Google Doc",
+    )
+    p_ctx.add_argument("--doc-url", default=None, help="Google Docs URL")
+    p_ctx.add_argument("--doc-id", default=None, help="Google Doc ID")
+    p_ctx.add_argument("--query", default=None, help="Optional LanceDB FTS query to focus snippets")
+    p_ctx.add_argument("--task", default=None, help="Optional coding task prompt to wrap with grounded context")
+    p_ctx.add_argument("--limit", type=int, default=5)
+    p_ctx.set_defaults(func=_cmd_ground_context)
+
     p_sync = sub.add_parser(
         "sync-gdrive",
         help="Incrementally sync Gemini Deep Research Google Docs from Google Drive",
     )
     p_sync.add_argument("--folder", default=None, help="Drive folder name (default: 'Gemini Deep Research')")
     p_sync.add_argument("--folder-id", default=None, help="Explicit Google Drive folder ID")
+    p_sync.add_argument(
+        "--doc-url",
+        action="append",
+        default=[],
+        help="Specific Google Docs URL or Doc ID to sync directly (repeatable)",
+    )
     p_sync.add_argument("--output-dir", default=None, help="Output dir (default: stedding/deep_research/gdrive_exports)")
     p_sync.add_argument("--scan-root", action="store_true", help="Also scan My Drive root .gdoc files (backfill mode)")
     p_sync.add_argument("--from-local-stubs", action="store_true", help="Discover doc_ids from local macOS .gdoc stubs")
@@ -261,7 +328,8 @@ def main(argv: list[str] | None = None) -> int:
     p_sync.add_argument("--force", action="store_true", help="Re-export even if unchanged in manifest")
     p_sync.add_argument("--dry-run", action="store_true", help="Preview what would be exported without writing")
     p_sync.add_argument("--transport", choices=["auto", "gdrive-cli", "drive-api"], default="auto")
-    p_sync.add_argument("--then-ingest", action="store_true", help="Chain into `ingest` when new docs are exported")
+    p_sync.add_argument("--then-ingest", action="store_true", help="Chain into `ingest` when docs are synced")
+    p_sync.add_argument("--then-compile-plan", action="store_true", help="Chain into `compile-plan` after ingest")
     p_sync.add_argument("--embed", action="store_true", help="Compute EmbeddingGemma-2 vectors if --then-ingest")
     p_sync.set_defaults(func=_cmd_sync_gdrive)
 

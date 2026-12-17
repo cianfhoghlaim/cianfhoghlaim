@@ -53,6 +53,7 @@ class AdkWorkflowDescriptor:
     a2a_skills: tuple[str, ...] = (
         "sync_gdrive_deep_research",
         "ingest_deep_research_export",
+        "query_deep_research_lakehouse",
         "classify_project_taxonomy",
         "reconcile_repo_ground_truth",
         "compile_antigravity_openspec_plan",
@@ -61,17 +62,19 @@ class AdkWorkflowDescriptor:
 
 def tool_sync_gdrive_deep_research(
     folder_name: str = "Gemini Deep Research",
+    doc_url: str | None = None,
     scan_root: bool = False,
     export_format: str = "md",
     dry_run: bool = False,
     max_files: int | None = None,
 ) -> dict[str, Any]:
-    """ADK FunctionTool: incrementally sync Gemini Deep Research Google Docs into `stedding/deep_research/gdrive_exports/`."""
+    """ADK FunctionTool: incrementally sync Gemini Deep Research Google Docs (folder or single URL) into `stedding/deep_research/gdrive_exports/`."""
     from scripts.deep_research.gdrive_sync import sync_gdrive_deep_research
 
     fmt = "docx" if export_format == "docx" else "md"
     result = sync_gdrive_deep_research(
         folder_name=folder_name,
+        doc_urls=[doc_url] if doc_url else None,
         scan_root=scan_root,
         export_format=fmt,
         dry_run=dry_run,
@@ -81,19 +84,25 @@ def tool_sync_gdrive_deep_research(
 
 
 def tool_normalize_research_file(file_path: str) -> dict[str, Any]:
-    """ADK FunctionTool: convert a `.docx` or `.pdf` Deep Research export to Markdown + citations."""
+    """ADK FunctionTool: convert a `.docx`, `.pdf`, or `.md` Deep Research export to Markdown + citations."""
     from dlt_sources.raw_files._citation_extractor import extract_citations
     from meaisinfhoghlaim.document_factory.converters.docx_converter import DocxConverter
+    from scripts.deep_research.gdrive_sync import parse_frontmatter
 
     path = Path(file_path)
     if not path.exists():
         return {"status": "error", "error": f"File not found: {file_path}"}
 
-    if path.suffix.lower() == ".docx":
+    suffix = path.suffix.lower()
+    if suffix == ".docx":
         conv = DocxConverter()
         extracted = conv.extract_sync(path)
         markdown = extracted.content_text
         meta = extracted.metadata
+    elif suffix in {".md", ".markdown", ".txt"}:
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        frontmatter, markdown = parse_frontmatter(raw)
+        meta = {"format": "markdown", "frontmatter": frontmatter}
     else:
         import pymupdf
 
@@ -110,6 +119,46 @@ def tool_normalize_research_file(file_path: str) -> dict[str, Any]:
         "citation_count": cites.get("citation_count", 0),
         "metadata": meta,
         "preview": markdown[:1200],
+    }
+
+
+def tool_query_deep_research_lakehouse(
+    query: str,
+    doc_id: str | None = None,
+    limit: int = 5,
+) -> dict[str, Any]:
+    """ADK FunctionTool: query hydrated DuckDB/DuckLake + LanceDB Deep Research chunks & work items."""
+    from agents.antigravity_sdk.deep_research_context import load_deep_research_context
+
+    if doc_id:
+        packet = load_deep_research_context(doc_id, query=query, limit=limit)
+        return packet.to_dict()
+
+    import lancedb
+
+    repo_root = Path(__file__).resolve().parents[3]
+    lance_dir = repo_root / "stedding" / "lakehouse" / "lancedb"
+    if not lance_dir.exists():
+        return {"status": "empty", "hits": [], "reason": f"LanceDB not found at {lance_dir}"}
+
+    db = lancedb.connect(str(lance_dir))
+    if "deep_research_chunks" not in db.table_names():
+        return {"status": "empty", "hits": [], "reason": "deep_research_chunks table not hydrated"}
+    tbl = db.open_table("deep_research_chunks")
+    hits = tbl.search(query, query_type="fts").limit(limit).to_list()
+    return {
+        "status": "ok",
+        "query": query,
+        "hits": [
+            {
+                "file_name": h.get("file_name"),
+                "gdrive_doc_id": h.get("gdrive_doc_id", ""),
+                "primary_quadrant": h.get("primary_quadrant"),
+                "heading_path": h.get("heading_path"),
+                "snippet": (h.get("text") or "")[:360],
+            }
+            for h in hits
+        ],
     }
 
 
@@ -160,7 +209,7 @@ def build_deep_research_adk_workflow(*, model: str | None = None) -> Any:
             "Call tool_classify_and_reconcile to assign primary quadrant, target sruth/* verticals, "
             "teams, jurisdiction tags, and ResearchIntentClass (actionable plan vs context-only)."
         ),
-        tools=[tool_classify_and_reconcile],
+        tools=[tool_classify_and_reconcile, tool_query_deep_research_lakehouse],
         output_key="taxonomy_result",
     )
 
@@ -229,6 +278,7 @@ def get_a2a_agent_card(base_url: str = "https://adk.cianfhoghlaim.ie") -> dict[s
         "skills": [
             {"id": "sync_gdrive_deep_research", "name": "Sync Google Drive Deep Research Exports"},
             {"id": "ingest_deep_research_export", "name": "Ingest Deep Research Export"},
+            {"id": "query_deep_research_lakehouse", "name": "Query Hydrated Deep Research Lakehouse"},
             {"id": "classify_project_taxonomy", "name": "Classify Project Taxonomy & Intent"},
             {"id": "reconcile_repo_ground_truth", "name": "Reconcile Repo Ground Truth"},
             {"id": "compile_antigravity_openspec_plan", "name": "Compile Reconciled Plan"},
@@ -243,5 +293,6 @@ __all__ = [
     "get_a2a_agent_card",
     "tool_classify_and_reconcile",
     "tool_normalize_research_file",
+    "tool_query_deep_research_lakehouse",
     "tool_sync_gdrive_deep_research",
 ]

@@ -9,6 +9,12 @@ Provides typed Python wrappers around:
    Git worktrees (:mod:`agents.antigravity_sdk.paseo_client`).
 """
 
+from agents.antigravity_sdk.deep_research_context import (
+    DeepResearchContextPacket,
+    build_grounded_antigravity_prompt,
+    load_deep_research_context,
+    run_grounded_antigravity_task,
+)
 from agents.antigravity_sdk.paseo_client import (
     PaseoClient,
     PaseoClientError,
@@ -35,12 +41,16 @@ __all__ = [
     "AntigravityCapabilities",
     "AntigravityLocalConfig",
     "AntigravitySDKNotInstalledError",
+    "DeepResearchContextPacket",
     "PaseoClient",
     "PaseoClientError",
     "PaseoDaemonStatus",
     "PaseoSession",
     "WorktreeStatus",
+    "build_grounded_antigravity_prompt",
     "create_local_agent",
     "is_antigravity_sdk_available",
+    "load_deep_research_context",
     "resolve_antigravity_model",
+    "run_grounded_antigravity_task",
 ]

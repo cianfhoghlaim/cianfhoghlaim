@@ -63,6 +63,26 @@ EXPORT_MIME_TYPES: dict[ExportFormat, str] = {
 
 _DUP_SUFFIX_RE = re.compile(r"(?:\s*\(\d+\))+$")
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
+_GOOGLE_DOC_URL_RE = re.compile(
+    r"(?:/document/d/|/file/d/|[?&]id=)([A-Za-z0-9_-]{10,})"
+)
+_RAW_DOC_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,}$")
+
+
+def extract_doc_id_from_url(url_or_id: str) -> str:
+    """Extract a Google Doc ID from a full Docs/Drive URL or validate a raw ID."""
+    cleaned = url_or_id.strip()
+    if not cleaned:
+        raise ValueError("Empty Google Doc URL or ID.")
+    m = _GOOGLE_DOC_URL_RE.search(cleaned)
+    if m:
+        return m.group(1)
+    if _RAW_DOC_ID_RE.match(cleaned):
+        return cleaned
+    raise ValueError(
+        f"Could not extract a Google Doc ID from {url_or_id!r}. "
+        "Pass a Google Docs URL (https://docs.google.com/document/d/<ID>/edit) or raw Doc ID."
+    )
 
 
 def detect_local_gdrive_my_drive() -> Path | None:
@@ -128,6 +148,8 @@ class DriveExporter(Protocol):
         folder_id: str | None = None,
         scan_root: bool = False,
     ) -> list[GDriveDocRecord]: ...
+
+    def get_doc_metadata(self, doc_id: str) -> GDriveDocRecord: ...
 
     def export_doc(self, doc_id: str, *, export_format: ExportFormat) -> bytes: ...
 
@@ -318,20 +340,69 @@ class GDriveCliExporter:
 
     name = "gdrive-cli"
 
-    def __init__(self, binary: str = "gdrive") -> None:
+    def __init__(
+        self,
+        binary: str = "gdrive",
+        quota_project_id: str | None = None,
+    ) -> None:
         self.binary = binary
+        self.quota_project_id = (
+            quota_project_id
+            or os.environ.get("GDRIVE_QUOTA_PROJECT_ID", "").strip()
+            or None
+        )
+
+    def _base_cmd(self, args: list[str]) -> list[str]:
+        cmd = [self.binary, *args]
+        if self.quota_project_id:
+            cmd.extend(["--quota_project_id", self.quota_project_id])
+        return cmd
+
+    def _run_with_retry(
+        self,
+        args: list[str],
+        *,
+        retries: int = 2,
+        timeout: float = 20.0,
+    ) -> subprocess.CompletedProcess[str]:
+        import time
+
+        last_proc: subprocess.CompletedProcess[str] | None = None
+        for attempt in range(retries + 1):
+            try:
+                proc = subprocess.run(
+                    self._base_cmd(args),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=timeout,
+                )
+            except subprocess.TimeoutExpired as exc:
+                last_proc = subprocess.CompletedProcess(
+                    args=exc.cmd,
+                    returncode=124,
+                    stdout="",
+                    stderr=f"gdrive CLI timed out after {timeout}s",
+                )
+                return last_proc
+            last_proc = proc
+            if proc.returncode == 0:
+                return proc
+            combined = f"{proc.stderr}\n{proc.stdout}"
+            if "RATE_LIMIT_EXCEEDED" in combined or "rateLimitExceeded" in combined:
+                if attempt < retries:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+            return proc
+        assert last_proc is not None
+        return last_proc
 
     @classmethod
     def is_available(cls) -> bool:
         return shutil.which("gdrive") is not None
 
     def _run_json(self, args: list[str]) -> list[dict[str, Any]]:
-        proc = subprocess.run(
-            [self.binary, *args, "--json"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        proc = self._run_with_retry([*args, "--json"])
         if proc.returncode != 0:
             raise RuntimeError(
                 f"gdrive CLI failed (rc={proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
@@ -386,22 +457,63 @@ class GDriveCliExporter:
             )
         return records
 
+    def get_doc_metadata(self, doc_id: str) -> GDriveDocRecord:
+        proc = self._run_with_retry(["readonly", "info", doc_id, "--json"])
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"gdrive CLI info failed for {doc_id} (rc={proc.returncode}): "
+                f"{proc.stderr.strip() or proc.stdout.strip()}"
+            )
+        item = json.loads((proc.stdout or "{}").strip())
+        did = str(item.get("id") or doc_id)
+        return GDriveDocRecord(
+            doc_id=did,
+            title=str(item.get("name") or did),
+            modified_time=str(item.get("modifiedTime") or datetime.now(UTC).isoformat()),
+            web_view_link=str(
+                item.get("webViewLink")
+                or f"https://docs.google.com/document/d/{did}/edit"
+            ),
+            source_mode="gdrive_cli",
+        )
+
     def export_doc(self, doc_id: str, *, export_format: ExportFormat) -> bytes:
         import tempfile
 
         fmt = "docx" if export_format == "docx" else "md"
         with tempfile.TemporaryDirectory(prefix="gdrive_export_") as tmpdir:
             out_path = Path(tmpdir) / f"{doc_id}.{fmt}"
-            proc = subprocess.run(
-                [self.binary, "readonly", "export", doc_id, str(out_path), "--format", fmt],
-                capture_output=True,
-                text=True,
-                check=False,
+            proc = self._run_with_retry(
+                ["readonly", "export", doc_id, str(out_path), "--format", fmt],
+                timeout=15.0 if fmt == "md" else 60.0,
             )
-            if proc.returncode != 0 or not out_path.is_file():
-                err = (proc.stderr or proc.stdout or "").strip()
-                raise RuntimeError(f"gdrive CLI export failed for {doc_id}: {err}")
-            return out_path.read_bytes()
+            if proc.returncode == 0 and out_path.is_file():
+                return out_path.read_bytes()
+
+            # Large image-heavy Google Docs can stall Drive's text/markdown export
+            # (which base64-inlines images). Fall back to .docx + local DocxConverter.
+            if fmt == "md":
+                docx_path = Path(tmpdir) / f"{doc_id}.docx"
+                docx_proc = self._run_with_retry(
+                    ["readonly", "export", doc_id, str(docx_path), "--format", "docx"],
+                    timeout=60.0,
+                )
+                if docx_proc.returncode == 0 and docx_path.is_file():
+                    from meaisinfhoghlaim.document_factory.converters.docx_converter import (
+                        DocxConverter,
+                    )
+
+                    extracted = DocxConverter().extract_sync(docx_path)
+                    if extracted.success and extracted.content_text.strip():
+                        logger.info(
+                            "gdrive_md_export_docx_fallback_used",
+                            doc_id=doc_id,
+                            docx_bytes=docx_path.stat().st_size,
+                        )
+                        return extracted.content_text.encode("utf-8")
+
+            err = (proc.stderr or proc.stdout or "").strip()
+            raise RuntimeError(f"gdrive CLI export failed for {doc_id}: {err}")
 
 
 class GoogleDriveApiExporter:
@@ -536,6 +648,28 @@ class GoogleDriveApiExporter:
                     break
         return records
 
+    def get_doc_metadata(self, doc_id: str) -> GDriveDocRecord:
+        svc = self._get_service()
+        item = (
+            svc.files()
+            .get(
+                fileId=doc_id,
+                fields="id, name, modifiedTime, webViewLink, mimeType",
+            )
+            .execute()
+        )
+        did = str(item.get("id") or doc_id)
+        return GDriveDocRecord(
+            doc_id=did,
+            title=str(item.get("name") or did),
+            modified_time=str(item.get("modifiedTime") or datetime.now(UTC).isoformat()),
+            web_view_link=str(
+                item.get("webViewLink")
+                or f"https://docs.google.com/document/d/{did}/edit"
+            ),
+            source_mode="drive_api",
+        )
+
     def export_doc(self, doc_id: str, *, export_format: ExportFormat) -> bytes:
         svc = self._get_service()
         mime = EXPORT_MIME_TYPES[export_format]
@@ -559,6 +693,7 @@ def sync_gdrive_deep_research(
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     folder_name: str = DEFAULT_FOLDER_NAME,
     folder_id: str | None = DEFAULT_FOLDER_ID,
+    doc_urls: list[str] | None = None,
     scan_root: bool = False,
     from_local_stubs: bool = False,
     local_gdrive_root: Path | None = None,
@@ -584,7 +719,20 @@ def sync_gdrive_deep_research(
     discovered: list[GDriveDocRecord] = []
     active_exporter = exporter
 
-    if from_local_stubs:
+    if doc_urls:
+        if active_exporter is None:
+            active_exporter = select_exporter(transport)
+        res.transport = active_exporter.name
+        for raw_ref in doc_urls:
+            try:
+                did = extract_doc_id_from_url(raw_ref)
+                discovered.append(active_exporter.get_doc_metadata(did))
+            except Exception as exc:
+                res.errors.append(f"{raw_ref}: {exc}")
+                res.failed_count += 1
+        if not discovered:
+            return res
+    elif from_local_stubs:
         root = local_gdrive_root or detect_local_gdrive_my_drive()
         if root is None:
             res.errors.append(
@@ -710,6 +858,7 @@ __all__ = [
     "collapse_duplicate_docs",
     "detect_local_gdrive_my_drive",
     "discover_local_gdoc_stubs",
+    "extract_doc_id_from_url",
     "format_markdown_with_frontmatter",
     "is_likely_deep_research_markdown",
     "load_manifest",
