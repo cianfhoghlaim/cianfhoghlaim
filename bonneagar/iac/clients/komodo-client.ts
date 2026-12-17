@@ -2,6 +2,11 @@
 // Hand-rolled fetch() (the komodo_client npm package has a localStorage browser-only bug).
 // Extends the v0 KomodoRpc with 18 NEW methods (9 types: Procedure, ResourceSync, Monitor, Alert, Variable, Schedule, ActionRecipient, Repo, Builder).
 
+import {
+  KomodoClient as UpstreamKomodoClient,
+  type InitOptions,
+  postQuantumSignaturesSupported,
+} from "komodo_client";
 import { CONFIG } from "../config.ts";
 import type {
   KomodoServer,
@@ -19,15 +24,52 @@ import type {
   KomodoAction,
 } from "../models/komodo.ts";
 
-export class KomodoClient {
-  constructor(
-    private url: string = CONFIG.komodoUrl,
-    private jwt: string = CONFIG.komodoJwt,
-  ) {}
+export interface KomodoClientAuthOptions {
+  jwt?: string;
+  apiKey?: string;
+  apiSecret?: string;
+  signingPrivateKey?: string;
+}
 
-  // -----------------------------------------------------------------------
-  // Auth
-  // -----------------------------------------------------------------------
+export class KomodoClient {
+  private sdk: ReturnType<typeof UpstreamKomodoClient>;
+  public readonly authMode: "signing-key" | "api-key" | "jwt";
+
+  constructor(
+    public readonly url: string = CONFIG.komodoUrl,
+    public jwt: string = CONFIG.komodoJwt,
+    authOpts?: KomodoClientAuthOptions,
+  ) {
+    const signingKey = authOpts?.signingPrivateKey ?? process.env.KOMODO_SIGNING_PRIVATE_KEY ?? "";
+    const apiKey = authOpts?.apiKey ?? process.env.KOMODO_API_KEY ?? "";
+    const apiSecret = authOpts?.apiSecret ?? process.env.KOMODO_API_SECRET ?? "";
+    const token = authOpts?.jwt ?? this.jwt;
+
+    let init: InitOptions;
+    if (signingKey) {
+      this.authMode = "signing-key";
+      init = { type: "signing-key", params: { privateKey: signingKey } };
+    } else if (apiKey && apiSecret && !token) {
+      this.authMode = "api-key";
+      init = { type: "api-key", params: { key: apiKey, secret: apiSecret } };
+    } else if (token) {
+      this.authMode = "jwt";
+      init = { type: "jwt", params: { jwt: token } };
+    } else {
+      this.authMode = "api-key";
+      init = { type: "api-key", params: { key: apiKey, secret: apiSecret } };
+    }
+    this.sdk = UpstreamKomodoClient(this.url, init);
+  }
+
+  static postQuantumReady(): boolean {
+    try {
+      return Boolean(postQuantumSignaturesSupported());
+    } catch {
+      return false;
+    }
+  }
+
   async login(username: string, password: string): Promise<{ jwt: string }> {
     const r = await fetch(`${this.url}/auth/login`, {
       method: "POST",
@@ -35,32 +77,29 @@ export class KomodoClient {
       body: JSON.stringify({ type: "LoginLocalUser", params: { username, password } }),
     });
     if (!r.ok) throw new Error(`komodo login failed: ${r.status} ${await r.text()}`);
-    const data = (await r.json()) as { data: { jwt: string } };
-    this.jwt = data.data.jwt;
-    return { jwt: this.jwt };
-  }
-
-  // -----------------------------------------------------------------------
-  // Core RPC (read / write / execute)
-  // -----------------------------------------------------------------------
-  private async call<T>(path: string, params: unknown = {}): Promise<T> {
-    const r = await fetch(`${this.url}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.jwt}` },
-      body: JSON.stringify(params),
-    });
-    if (!r.ok) throw new Error(`komodo ${path} failed: ${r.status} ${await r.text()}`);
-    return r.json() as Promise<T>;
+    const data = (await r.json()) as { data?: { jwt?: string }; jwt?: string };
+    const jwt = data.data?.jwt ?? data.jwt ?? "";
+    this.jwt = jwt;
+    this.sdk = UpstreamKomodoClient(this.url, { type: "jwt", params: { jwt } });
+    return { jwt };
   }
 
   read<T = unknown>(name: string, params: Record<string, unknown> = {}): Promise<T> {
-    return this.call<T>(`/read/${name}`, params);
+    return (this.sdk.read as (n: string, p: Record<string, unknown>) => Promise<T>)(name, params);
   }
   write<T = unknown>(name: string, params: Record<string, unknown> = {}): Promise<T> {
-    return this.call<T>(`/write/${name}`, params);
+    return (this.sdk.write as (n: string, p: Record<string, unknown>) => Promise<T>)(name, params);
   }
   execute<T = unknown>(name: string, params: Record<string, unknown> = {}): Promise<T> {
-    return this.call<T>(`/execute/${name}`, params);
+    return (this.sdk.execute as (n: string, p: Record<string, unknown>) => Promise<T>)(name, params);
+  }
+
+  getCoreInfo() {
+    return this.read<Record<string, unknown>>("GetCoreInfo", {});
+  }
+
+  runSync(sync: string) {
+    return this.execute<{ _id?: { $oid: string }; status?: string }>("RunSync", { sync });
   }
 
   // -----------------------------------------------------------------------

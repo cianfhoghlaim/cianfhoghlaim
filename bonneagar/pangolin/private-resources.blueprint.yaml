@@ -64,6 +64,27 @@
 
 private-resources:
   # ---------------------------------------------------------------------------
+  # Komodo Core v2.4+ — Central GitOps Orchestrator on arm1-oci (:9120)
+  # ---------------------------------------------------------------------------
+  # Single authoritative Komodo Core on `arm1-oci` managing both `arm1-oci`
+  # and MacBook (`bunchloch`) outbound PKI Periphery nodes.
+  komodo:
+    name: Komodo Core (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: komodo-core
+    destination-port: 9120
+    full-domain: komodo.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
   # Paseo — Always-on arm1-oci Agent Workspace & Antigravity ACP Orchestrator (:6767)
   # ---------------------------------------------------------------------------
   # Primary 24/7 Paseo control plane on `arm1-oci` behind Cloudflare + Pangolin

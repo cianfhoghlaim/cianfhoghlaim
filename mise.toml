@@ -477,6 +477,31 @@ description = "DEVOPS infisical upgrade — check the latest Infisical version +
 alias = ["infisical:upgrade"]
 run = "bash -c 'echo \"=== Infisical Latest Version ===\"; LATEST=$(curl -sS https://api.github.com/repos/Infisical/cli/releases/latest | grep tag_name | head -1 | cut -d\\\" -f4); echo \"Latest Infisical: $LATEST\"; echo \"Local infisical: $(infisical --version 2>/dev/null || echo unknown)\"; echo \"Changelog: https://github.com/Infisical/cli/releases\"'"
 
+[tasks."devops:komodo:upgrade"]
+description = "DEVOPS komodo upgrade — check latest moghtech/komodo release & komodo_client npm SDK version"
+alias = ["komodo:upgrade"]
+run = "bash -c 'echo \"=== Komodo v2.4+ Latest Versions ===\"; CORE=$(curl -sS https://api.github.com/repos/moghtech/komodo/releases/latest | grep tag_name | head -1 | cut -d\\\" -f4); SDK=$(curl -sS https://registry.npmjs.org/komodo_client/latest | python3 -c \"import sys,json; print(json.load(sys.stdin).get(\\\"version\\\",\\\"unknown\\\"))\" 2>/dev/null || echo unknown); echo \"Latest Komodo Core: $CORE\"; echo \"Latest komodo_client npm: $SDK\"; echo \"Changelog: https://github.com/moghtech/komodo/releases\"'"
+
+[tasks."devops:komodo:core:up"]
+description = "DEVOPS komodo core up — Deploy/verify authoritative Komodo Core v2.4+ on arm1-oci + Pangolin blueprint (komodo.cianfhoghlaim.ie)"
+run = 'bash bonneagar/scripts/bootstrap-arm1-oci-dev-host.sh "$@"'
+
+[tasks."devops:komodo:periphery:mac"]
+description = "DEVOPS komodo periphery mac — Mint Komodo v2.4 Onboarding Key & start outbound PKI Periphery on MacBook (bunchloch -> arm1-oci)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts deploy-periphery --connect-as=bunchloch --start "$@"'
+
+[tasks."devops:komodo:sync"]
+description = "DEVOPS komodo sync — Trigger typed komodo_client@2.4.0 RunSync + Pangolin Integrations API reconcile"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts komodo:sync "$@"'
+
+[tasks."devops:komodo:deploy-stack"]
+description = "DEVOPS komodo deploy-stack — Pure GitOps stack deploy via komodo_client@2.4.0 SDK (--stack=<name> --server=arm1-oci)"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts komodo:deploy-stack "$@"'
+
+[tasks."devops:gitops:verify"]
+description = "DEVOPS gitops verify — Verify strict GitOps ethos across Komodo ResourceSyncs, stack-doctor, OCI overlays, and Pangolin blueprints"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts gitops:verify "$@"'
+
 # Root-level aliases for the ml:agents tasks moved to agents/mise.toml
 [tasks."ml:agents:smoke"]
 description = "ML agents smoke (root alias → //ml:agents:smoke in agents/) — 3 agent-fleet smoke tests"
@@ -2195,20 +2220,20 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar/stacks/clu && docker compose -f comp
 
 [tasks."devops:comics:sync-cbl"]
 description = "DEVOPS comics sync-cbl — Pull DieselTech/CBL-ReadingLists and sync CBL reading orders + Metron/ComicVine tags across Issuarr & Codex"
-run = '.venv/bin/python3 bonneagar/scripts/sync-cbl-and-metron.py "${@:-}"'
+run = '.venv/bin/python3 bonneagar/scripts/sync-cbl-and-metron.py "$@"'
 
 [tasks."devops:reconcile"]
-description = "DEVOPS reconcile — 4-plane closed-loop reconciler: deployment-choice.yaml -> Docker/Komodo -> Pangolin 1.28.3 Integrations API -> DuckLake"
-run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts reconcile "${@:-}"'
+description = "DEVOPS reconcile — 4-plane closed-loop reconciler: deployment-choice.yaml -> Komodo v2.4 SDK -> Pangolin 1.28.3 Integrations API -> DuckLake"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts reconcile "$@"'
 
 [tasks."devops:pangolin:observability"]
 description = "DEVOPS pangolin observability — Reconcile Pangolin 1.18+ standalone health checks & alert rules"
-run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:pangolin-observability "${@:-}"'
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:pangolin-observability "$@"'
 
 [tasks."data:hydrate:comics"]
 description = "DATA hydrate comics — Run VLM series/creator attribution, colorist hex swatches, Codex/Issuarr catalog sync & Tuatha descriptors into DuckLake & LanceDB"
 alias = ["core:hydrate:comics"]
-run = '.venv/bin/python3 scripts/comic_intel_hydrate.py "${@:-}"'
+run = '.venv/bin/python3 scripts/comic_intel_hydrate.py "$@"'
 
 # =============================================================================
 # LEAVING CERT iPAD EXAM FILLING, CELTIC HTR & CLOUDFLARE/PANGOLIN TWO-ZONE OPS
@@ -2224,15 +2249,15 @@ run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/start-macbook-newt.s
 
 [tasks."devops:cloudflare:plan"]
 description = "DEVOPS cloudflare plan — Audit Cloudflare Free-Tier 5-slot WAF, Rate Limit, PDF Cache/CORS Transform Rules & Zero Trust Tunnel config"
-run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:cloudflare --dry-run "${@:-}"'
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:cloudflare --dry-run "$@"'
 
 [tasks."data:cloudflare:sync-edge"]
 description = "DATA cloudflare sync-edge — Zero-leak, quota-guarded (<=8.5 GB R2 / <=4 GB D1) public blank SEC exam & catalog edge manifest builder"
-run = '.venv/bin/python3 scripts/sync_cloudflare_edge_data.py --dry-run "${@:-}"'
+run = '.venv/bin/python3 scripts/sync_cloudflare_edge_data.py --dry-run "$@"'
 
 [tasks."data:exams:stage-ipad"]
 description = "DATA exams stage-ipad — Classify downloaded SEC LC Mathematics (L003) & Computer Science (L219) EN/GA booklets & 0-byte APFS-stage to stedding/education/"
-run = '.venv/bin/python3 -m meaisinfhoghlaim.document_factory.sec_exam_booklet_stager --apply "${@:-}"'
+run = '.venv/bin/python3 -m meaisinfhoghlaim.document_factory.sec_exam_booklet_stager --apply "$@"'
 
 [tasks."ml:exams:extract"]
 description = "ML exams extract — Sync WebDAV in-place & completed iPad exam PDFs -> Layer-B ink crops -> air-gapped Tier-3 Gemma 4 (:8888) HTR + SymPy/AST validation"

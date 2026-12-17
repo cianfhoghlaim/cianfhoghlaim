@@ -34,7 +34,10 @@
     "sync:ai-gateway": "bun run cli.ts sync:ai-gateway",
     "sync:cloudflare": "bun run cli.ts sync:cloudflare",
     "sync:pangolin-observability": "bun run cli.ts sync:pangolin-observability",
-    "reconcile": "bun run cli.ts reconcile"
+    "reconcile": "bun run cli.ts reconcile",
+    "komodo:sync": "bun run cli.ts komodo:sync",
+    "komodo:deploy-stack": "bun run cli.ts komodo:deploy-stack",
+    "gitops:verify": "bun run cli.ts gitops:verify"
   },
   "devDependencies": {
     "@types/bun": "latest"
@@ -44,6 +47,6 @@
   },
   "dependencies": {
     "@infisical/sdk": "^5.0.2",
-    "komodo_client": "^2.1.1"
+    "komodo_client": "^2.4.0"
   }
 }

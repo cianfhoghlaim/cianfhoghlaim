@@ -1,4 +1,4 @@
-name: Komodo Stack Sync (Bonneagar)
+name: Komodo v2.4+ GitOps Sync & Pangolin Reconcile (Bonneagar)
 
 on:
   push:
@@ -6,12 +6,24 @@ on:
     paths:
       - "bonneagar/komodo/**"
       - "bonneagar/stacks/**"
+      - "bonneagar/pangolin/**"
+      - "bonneagar/iac/**"
       - "deployment-choice.yaml"
   workflow_dispatch:
+    inputs:
+      sync_name:
+        description: "Komodo ResourceSync name to trigger (default: arm1-oci)"
+        required: false
+        default: "arm1-oci"
+      dry_run:
+        description: "Validate only without mutating live Komodo/Pangolin"
+        type: boolean
+        required: false
+        default: false
 
 jobs:
-  komodo-sync:
-    name: Validate & trigger Komodo v2 ResourceSync
+  komodo-gitops-sync:
+    name: Validate GitOps, Trigger komodo_client@2.4.0 RunSync & Reconcile Pangolin
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -19,10 +31,31 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.0
-      - name: Validate stack GOLD_STANDARD compliance
-        run: bash scripts/stack-doctor.sh --strict
-      - name: Trigger Komodo v2 ResourceSync webhook (if configured)
-        if: ${{ secrets.KOMODO_WEBHOOK_URL != '' }}
+
+      - name: Install Bonneagar IaC deps (komodo_client@2.4.0)
+        working-directory: bonneagar/iac
+        run: bun install --frozen-lockfile || bun install
+
+      - name: Run GitOps ethos & GOLD_STANDARD preflight
+        working-directory: bonneagar
+        run: bun run iac/cli.ts gitops:verify --dry-run
+
+      - name: Trigger Komodo v2.4+ ResourceSync via typed komodo_client SDK
+        working-directory: bonneagar
+        env:
+          KOMODO_URL: ${{ secrets.KOMODO_URL || 'https://komodo.cianfhoghlaim.ie' }}
+          KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
+          KOMODO_API_SECRET: ${{ secrets.KOMODO_API_SECRET }}
+          KOMODO_SIGNING_PRIVATE_KEY: ${{ secrets.KOMODO_SIGNING_PRIVATE_KEY }}
+        run: |
+          FLAGS="--sync=${{ inputs.sync_name || 'arm1-oci' }}"
+          if [[ "${{ inputs.dry_run }}" == "true" ]]; then
+            FLAGS="$FLAGS --dry-run"
+          fi
+          bun run iac/cli.ts komodo:sync $FLAGS
+
+      - name: Fallback webhook trigger (when only KOMODO_WEBHOOK_URL is configured)
+        if: ${{ secrets.KOMODO_WEBHOOK_URL != '' && secrets.KOMODO_API_KEY == '' && secrets.KOMODO_SIGNING_PRIVATE_KEY == '' && inputs.dry_run != true }}
         env:
           KOMODO_WEBHOOK_URL: ${{ secrets.KOMODO_WEBHOOK_URL }}
           KOMODO_WEBHOOK_SECRET: ${{ secrets.KOMODO_WEBHOOK_SECRET }}

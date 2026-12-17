@@ -79,6 +79,9 @@ export async function dispatch(command: string) {
     case "sync:ai-gateway": return (await import("./commands/sync-ai-gateway.ts")).syncAiGateway();
     case "sync:cloudflare": return (await import("./commands/sync-cloudflare.ts")).syncCloudflare();
     case "reconcile": return (await import("./commands/reconcile.ts")).reconcile();
+    case "komodo:sync": return (await import("./commands/gitops-verify.ts")).komodoSync();
+    case "komodo:deploy-stack": return (await import("./commands/gitops-verify.ts")).komodoDeployStack();
+    case "gitops:verify": return (await import("./commands/gitops-verify.ts")).gitopsVerify();
     default:
       logError(`unknown command: ${command}`);
       log(`Available commands: plan, deploy, bootstrap, teardown, health, sync:<target>, bootstrap-pangolin-client`);

@@ -18,6 +18,8 @@
 //   bun run iac:deploy-periphery --connect-as=oci.arm1-oci --komodo-url=https://komodo.cianfhoghlaim.ie
 
 import { writeFileSync, mkdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { log, logStep, logOk, logError, logWarn } from "../cli.ts";
 import { ensureKomodoAuth } from "../auth.ts";
@@ -50,9 +52,12 @@ export async function deployPeriphery(opts?: DeployPeripheryOpts): Promise<Deplo
   logStep("iac:deploy-periphery — provisions Komodo Periphery on a managed host");
 
   const args = process.argv.slice(2);
+  const defaultRoot =
+    process.platform === "darwin" ? join(homedir(), ".config", "komodo") : "/etc/komodo";
   const connectAs = opts?.connectAs ?? getArg("connect-as", args) ?? require("os").hostname();
-  const rootDirectory = opts?.rootDirectory ?? getArg("root-dir", args) ?? "/etc/komodo";
+  const rootDirectory = opts?.rootDirectory ?? getArg("root-dir", args) ?? defaultRoot;
   const komodoUrl = opts?.komodoUrl ?? getArg("komodo-url", args) ?? process.env.KOMODO_URL ?? "https://komodo.cianfhoghlaim.ie";
+  const autoStart = args.includes("--start");
 
   if (!connectAs) {
     throw new Error("--connect-as is required (e.g. --connect-as=bunchloch)");
@@ -206,6 +211,17 @@ networks:
   const composePath = join(rootDirectory, "docker-compose.yml");
   writeFileSync(composePath, composeYaml);
   logOk(`  docker-compose.yaml written to ${composePath}`);
+
+  if (autoStart) {
+    log(`Step 4: Starting outbound PKI Periphery (${connectAs}) via docker compose up -d`);
+    const up = spawnSync("docker", ["compose", "-f", composePath, "up", "-d"], {
+      stdio: "inherit",
+    });
+    if (up.status !== 0) {
+      throw new Error(`Failed to start Komodo Periphery container (exit ${up.status})`);
+    }
+    logOk(`  Periphery '${connectAs}' started (outbound WSS -> ${komodoUrl})`);
+  }
 
   // 6. Audit record
   const result: DeployPeripheryResult = {

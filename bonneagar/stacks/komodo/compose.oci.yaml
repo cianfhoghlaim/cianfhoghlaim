@@ -1,0 +1,18 @@
+# =============================================================================
+# KOMODO CORE v2.4+ — arm1-oci Pangolin Newt Network Attachment Overlay
+# =============================================================================
+# Attaches `komodo-core` to `arm1-oci`'s `newt_default` network so Pangolin's
+# Newt container reaches `komodo-core:9120` over private Docker DNS (zero public
+# host ports required). Use on `arm1-oci`:
+#   docker compose -f compose.yaml -f compose.oci.yaml -f pangolin.yaml up -d
+# =============================================================================
+
+services:
+  core:
+    networks:
+      - komodo
+      - newt_default
+
+networks:
+  newt_default:
+    external: true

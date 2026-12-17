@@ -111,6 +111,7 @@ export async function reconcile() {
   const hasApiKey = Boolean(CONFIG.pangolinApiKey);
   const pangolin = hasApiKey ? new PangolinClient() : null;
   let macbookNiceId = process.env.PANGOLIN_SITE_NICE_ID ?? "";
+  let ociNiceId = process.env.PANGOLIN_OCI_SITE_NICE_ID ?? "";
   let adminEmail = process.env.ADMIN_EMAIL ?? "";
   const validSiteIds = new Set<string>();
   const onlineSiteIds = new Set<string>();
@@ -121,8 +122,16 @@ export async function reconcile() {
       for (const s of sitesData.sites ?? []) {
         if (s.niceId) validSiteIds.add(s.niceId);
         if (s.niceId && s.online) onlineSiteIds.add(s.niceId);
-        if (!macbookNiceId && (s.name === "macbook" || s.name === "bunchloch") && s.niceId) {
+        const lname = (s.name ?? "").toLowerCase();
+        if (!macbookNiceId && (lname === "macbook" || lname === "bunchloch") && s.niceId) {
           macbookNiceId = s.niceId;
+        }
+        if (
+          !ociNiceId &&
+          ["arm1-oci", "oci-arm1", "oci", "oci-free", "prod", "oracle", "arm1"].includes(lname) &&
+          s.niceId
+        ) {
+          ociNiceId = s.niceId;
         }
       }
       const { data: usersData } = await pangolin.listUsers().catch(() => ({ data: { users: [] } }));
@@ -130,12 +139,19 @@ export async function reconcile() {
         const firstEmail = (usersData.users ?? []).find((u) => u.email)?.email;
         if (firstEmail) adminEmail = firstEmail;
       }
-      logOk(`Pangolin live state: ${validSiteIds.size} sites (${onlineSiteIds.size} online), macbook=${macbookNiceId || "(unset)"}`);
+      logOk(
+        `Pangolin live state: ${validSiteIds.size} sites (${onlineSiteIds.size} online), macbook=${macbookNiceId || "(unset)"}, oci=${ociNiceId || "(unset)"}`,
+      );
     } catch (e) {
       logWarn(`Pangolin API probe failed (${(e as Error).message}) — continuing in offline validation mode`);
     }
   } else {
     logWarn("PANGOLIN_API_KEY not set — Pangolin apply will run in validation-only mode");
+  }
+
+  if (process.argv.includes("--komodo-sync")) {
+    const { komodoSync } = await import("./gitops-verify.ts");
+    await komodoSync();
   }
 
   const running = skipDocker ? new Set<string>() : runningContainers();

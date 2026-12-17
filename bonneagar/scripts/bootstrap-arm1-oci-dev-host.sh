@@ -107,6 +107,12 @@ done
 # 4. Ensure newt_default exists & deploy Paseo (:6767) + Forgejo (:3030) attached to it
 sudo docker network inspect newt_default >/dev/null 2>&1 || sudo docker network create newt_default
 
+echo "[arm1-oci] Starting Komodo Core v2.4+ stack (attached to newt_default)..."
+(
+  cd "$HOME/cianfhoghlaim/bonneagar/stacks/komodo"
+  sudo docker compose -f compose.yaml -f compose.oci.yaml -f pangolin.yaml --env-file .env.example up -d
+)
+
 echo "[arm1-oci] Building & starting Paseo stack (attached to newt_default)..."
 (
   cd "$HOME/cianfhoghlaim/bonneagar/stacks/paseo"
@@ -125,10 +131,10 @@ if sudo docker ps --format '{{.Names}}' | grep -qx 'infisical-backend'; then
   sudo docker network connect newt_default infisical-backend 2>/dev/null || true
 fi
 
-# 5. Gate 2 Health Check: fail fast if paseo or forgejo crash-loops
-echo "[arm1-oci] Waiting for paseo & forgejo stability..."
+# 5. Gate 2 Health Check: fail fast if komodo-core, paseo, or forgejo crash-loops
+echo "[arm1-oci] Waiting for komodo-core, paseo & forgejo stability..."
 sleep 6
-for svc in paseo forgejo; do
+for svc in komodo-core paseo forgejo; do
   state="$(sudo docker inspect "$svc" --format '{{.State.Status}}' 2>/dev/null || echo missing)"
   restarts="$(sudo docker inspect "$svc" --format '{{.RestartCount}}' 2>/dev/null || echo 99)"
   if [[ "$state" != "running" ]] || [[ "$restarts" -gt 0 ]]; then
@@ -146,7 +152,7 @@ done
 echo "[arm1-oci] Gate 2 PASSED:"
 echo "  - Antigravity Remote Server: $(ls -d "$HOME/.antigravity-ide-server" 2>/dev/null || echo 'not-yet-connected')"
 echo "  - Repo HEAD: $(git -C "$HOME/cianfhoghlaim" rev-parse --short HEAD)"
-sudo docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Networks}}' | grep -E 'NAMES|paseo|forgejo|infisical|pangolin|newt|pocket-id'
+sudo docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Networks}}' | grep -E 'NAMES|komodo|paseo|forgejo|infisical|pangolin|newt|pocket-id'
 EOF
 )
 
@@ -184,7 +190,7 @@ fi
 # Gate 4: End-to-end HTTP reachability probe
 echo "=== Gate 4: Post-Deploy Pangolin Reachability Probe ==="
 FAILED=0
-for sub in paseo git infisical; do
+for sub in komodo paseo git infisical; do
   code="$(curl -sk -o /dev/null -w '%{http_code}' --max-time 6 "https://${sub}.cianfhoghlaim.ie" || echo 000)"
   echo "  https://${sub}.cianfhoghlaim.ie -> HTTP ${code}"
   if [[ "$code" == "000" || "$code" == "404" || "$code" == "502" || "$code" == "503" ]]; then

@@ -5,14 +5,15 @@ description: Expert assistance for Komodo infrastructure management platform. Us
 
 # Komodo - Infrastructure Management Platform
 
-**Version:** 2.2.0 | **Last Updated:** 2026-06-29
+**Version:** 2.4.0 | **Last Updated:** 2026-12-17
 
 ## Overview
 
-Komodo is an open-source Docker infrastructure management platform:
+Komodo v2.4+ (`komo.do` / `moghtech/komodo`) is an open-source Docker & Swarm infrastructure management platform:
 
-- **Core/Periphery Architecture**: Central server with lightweight agents
-- **GitOps**: Declarative infrastructure as code
+- **Core/Periphery PKI Architecture**: Central Komodo Core (`arm1-oci`, `:9120`, `https://komodo.cianfhoghlaim.ie`) with Ed25519 + post-quantum (`ML-DSA-65`) mutual PKI authentication, reusable **Onboarding Keys**, and **outbound WSS Periphery** (`bunchloch` MacBook connects outbound with zero inbound firewall ports).
+- **Official Typed SDK (`komodo_client@2.4.0`)**: Wrapped in `bonneagar/iac/clients/komodo-client.ts` supporting Ed25519 Signing Keys (`KOMODO_SIGNING_PRIVATE_KEY`), API Key + Secret (`KOMODO_API_KEY`/`KOMODO_API_SECRET`), and JWTs.
+- **GitOps**: Declarative `ResourceSync` TOMLs (`managed = true`, `delete = false`), verified via `mise run devops:gitops:verify` and `.github/workflows/komodo-sync.yaml`.
 - **Resource Types**: Stacks, Deployments, Builds, Procedures, Actions
 - **Automation**: TypeScript actions, multi-stage procedures
 - **Monitoring**: Built-in alerting and health checks

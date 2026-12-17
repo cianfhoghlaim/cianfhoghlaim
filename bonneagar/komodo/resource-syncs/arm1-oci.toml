@@ -34,10 +34,10 @@ name = "arm1-oci"
 description = "Control-plane stack + procedure declarations for arm1-oci (mesh backbone)"
 
 [resource_sync.config]
-# Repository configuration - Forgejo at git.cianfhoghlaim.ie
-# Same repo + branch as the storage-infrastructure sync (GitOps is mono-repo).
-repo = "cianfhoghlaim/bonneagar"
-git_account = "forgejo"
+# Repository configuration — GitHub primary (instant GitOps from main);
+# Forgejo at git.cianfhoghlaim.ie serves as the off-site backup mirror.
+repo = "cianfhoghlaim/cianfhoghlaim"
+git_account = "github"
 branch = "main"
 
 # Resource paths under <repo-root>/<branch>/ :
@@ -69,7 +69,7 @@ managed = true
 delete = false
 
 # Git provider for webhook + clone semantics.
-git_provider = "git.cianfhoghlaim.ie"
+git_provider = "github.com"
 
 # Sync triggers
 on_sync = true
