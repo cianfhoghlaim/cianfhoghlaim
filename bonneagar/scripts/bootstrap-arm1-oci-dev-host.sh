@@ -21,6 +21,7 @@ DRY_RUN=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    "") shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --host) SSH_HOST="$2"; shift 2 ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
@@ -43,17 +44,30 @@ if ! command -v mise >/dev/null 2>&1; then
   curl -fsSL https://mise.run | sh
 fi
 if ! command -v bun >/dev/null 2>&1; then
+  if ! command -v unzip >/dev/null 2>&1; then
+    echo "[arm1-oci] Installing unzip prerequisite for bun..."
+    sudo apt-get update -qq && sudo apt-get install -y -qq unzip
+  fi
   echo "[arm1-oci] Installing bun..."
   curl -fsSL https://bun.sh/install | bash
 fi
 export PATH="$HOME/.local/bin:$HOME/.bun/bin:$HOME/.local/share/mise/shims:$PATH"
+if ! grep -q 'mise activate bash' "$HOME/.bashrc" 2>/dev/null; then
+  echo 'export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"' >> "$HOME/.bashrc"
+  echo 'eval "$($HOME/.local/bin/mise activate bash)"' >> "$HOME/.bashrc"
+fi
 
 # 2. Centralized repo sync + bare mirror backup (/srv/git)
 if [[ -d "$HOME/cianfhoghlaim/.git" ]]; then
-  echo "[arm1-oci] Fast-forwarding $HOME/cianfhoghlaim..."
+  echo "[arm1-oci] Syncing $HOME/cianfhoghlaim to origin/main..."
   git -C "$HOME/cianfhoghlaim" fetch origin main
   git -C "$HOME/cianfhoghlaim" checkout main
-  git -C "$HOME/cianfhoghlaim" pull --ff-only origin main || echo "[arm1-oci] WARN: local changes in ~/cianfhoghlaim; skipped ff-only pull"
+  if ! git -C "$HOME/cianfhoghlaim" pull --ff-only origin main; then
+    BACKUP_BR="backup/pre-bootstrap-$(date +%Y%m%d-%H%M%S)"
+    echo "[arm1-oci] Diverged history detected; preserving old HEAD as $BACKUP_BR and resetting main -> origin/main..."
+    git -C "$HOME/cianfhoghlaim" branch -f "$BACKUP_BR" HEAD
+    git -C "$HOME/cianfhoghlaim" reset --hard origin/main
+  fi
 else
   echo "[arm1-oci] Cloning cianfhoghlaim into $HOME/cianfhoghlaim..."
   git clone https://github.com/cianfhoghlaim/cianfhoghlaim.git "$HOME/cianfhoghlaim"
@@ -63,7 +77,7 @@ sudo mkdir -p /srv/git && sudo chown -R "$USER:$USER" /srv/git
 if [[ ! -d /srv/git/cianfhoghlaim.git ]]; then
   git clone --mirror "$HOME/cianfhoghlaim" /srv/git/cianfhoghlaim.git
 else
-  git -C /srv/git/cianfhoghlaim.git remote update --prune || true
+  git -C /srv/git/cianfhoghlaim.git fetch --prune origin '+refs/heads/*:refs/heads/*' || true
 fi
 
 # 3. Retire legacy openchamber containers (replaced by Paseo v0.20.1)
@@ -76,11 +90,11 @@ for legacy in openchamber openchamber-locket-dev; do
 done
 
 # 4. Deploy Paseo (:6767) & Forgejo (:3030) behind Pangolin
-echo "[arm1-oci] Starting Paseo stack..."
+echo "[arm1-oci] Building & starting Paseo stack..."
 (
   cd "$HOME/cianfhoghlaim/bonneagar/stacks/paseo"
   PASEO_WORKSPACE_MOUNT="$HOME/cianfhoghlaim" \
-    sudo -E docker compose -f compose.yaml -f pangolin.yaml --env-file .env.example up -d
+    sudo -E docker compose -f compose.yaml -f pangolin.yaml --env-file .env.example up -d --build
 )
 
 echo "[arm1-oci] Starting Forgejo stack..."

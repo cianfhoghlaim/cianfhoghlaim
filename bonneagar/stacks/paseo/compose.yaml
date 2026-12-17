@@ -15,7 +15,10 @@ name: paseo
 
 services:
   paseo:
-    image: ghcr.io/getpaseo/paseo:v0.20.1
+    image: paseo:local-0.21.6
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-paseo}
     restart: unless-stopped
     security_opt:

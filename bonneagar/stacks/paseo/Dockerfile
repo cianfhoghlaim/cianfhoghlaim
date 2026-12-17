@@ -1,43 +1,34 @@
 # =============================================================================
-# PASEO Extended Toolchain Image (extends ghcr.io/getpaseo/paseo:v0.20.1)
+# PASEO Self-Contained Multi-Arch Image (@getpaseo/cli@0.21.6)
 # =============================================================================
-# Adds Node.js, Bun, uv (Astral Python toolchain), and git for containerized
-# Linux deployments (`arm1-oci`) so Paseo worktree sessions have full repo
-# tooling available inside the container.
-#
-# HOST-NATIVE MODE ON MACOS (`bunchloch`):
-#   On Apple Silicon (`bunchloch`), Paseo can also run as a host-native daemon
-#   installed via `@getpaseo/cli@0.20.1` (`bun add -g @getpaseo/cli@0.20.1`)
-#   bound to `127.0.0.1:6767`. Host-native mode directly invokes
-#   `/usr/local/bin/agy acp` (Google Antigravity Agent Client Protocol) with
-#   native access to macOS Keychain, `mise` toolchains, OrbStack Docker, and
-#   local Unsloth Studio Gemma 4 (`26B-A4B` MoE & `E4B` multimodal).
+# Builds natively on arm64 (arm1-oci) and amd64 from node:22-bookworm-slim
+# with @getpaseo/cli, Astral uv, Bun, Python 3, and git for isolated worktrees.
 # =============================================================================
 
-FROM ghcr.io/getpaseo/paseo:v0.20.1
+FROM node:22-bookworm-slim
 
 USER root
 
-# Install git, curl, ca-certificates, unzip, and Node.js if not already in base
-RUN if command -v apt-get >/dev/null 2>&1; then \
-      apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl git nodejs npm python3 unzip wget \
-      && rm -rf /var/lib/apt/lists/*; \
-    elif command -v apk >/dev/null 2>&1; then \
-      apk add --no-cache bash ca-certificates curl git nodejs npm python3 unzip wget; \
-    fi
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash ca-certificates curl git python3 unzip wget \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install Astral uv (pinned binary copy from official image)
+# Install Astral uv & Bun
 COPY --from=ghcr.io/astral-sh/uv:0.7.12 /uv /uvx /usr/local/bin/
-
-# Install Bun runtime into /usr/local/bin
 COPY --from=oven/bun:1.2.15 /usr/local/bin/bun /usr/local/bin/bun
 RUN ln -sf /usr/local/bin/bun /usr/local/bin/bunx
 
-# Ensure /home/paseo and /workspace exist with non-root ownership
+# Install pinned Paseo CLI (@getpaseo/cli)
+RUN npm install -g @getpaseo/cli@0.21.6
+
+# Ensure non-root home & workspace directories exist
 RUN mkdir -p /home/paseo/worktrees /workspace \
     && chown -R 1000:1000 /home/paseo /workspace
 
 USER 1000:1000
+ENV HOME=/home/paseo
 WORKDIR /workspace
 EXPOSE 6767
+
+ENTRYPOINT ["paseo"]
+CMD ["daemon", "start", "--host", "0.0.0.0", "--port", "6767"]
