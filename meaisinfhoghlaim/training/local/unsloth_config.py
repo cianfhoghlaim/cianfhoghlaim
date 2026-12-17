@@ -211,6 +211,42 @@ class UnslothConfig:
         )
 
     @classmethod
+    def for_celtic_exam_htr(
+        cls,
+        dataset_path: str = "./stedding/datasets/celtic_htr_v1/unsloth",
+        output_dir: str = "./stedding/models/adapters/celtic-exam-htr-gemma4",
+        *,
+        lightweight: bool = True,
+        epochs: int = 3,
+    ) -> "UnslothConfig":
+        """Local M4 Max 48 GB QLoRA configuration for unified Irish/Scottish Gaelic + LC Exam HTR."""
+        model = LIGHTWEIGHT_GEMMA4_VISION_QLORA_MODEL if lightweight else DEFAULT_GEMMA4_VISION_QLORA_MODEL
+        return cls(
+            model_name=model,
+            load_in_4bit=True,
+            output_dir=output_dir,
+            dataset_path=dataset_path,
+            train_file="train.jsonl",
+            eval_file="val.jsonl",
+            mlflow_experiment_name="celtic-exam-htr-gemma4",
+            lora=LoRAConfig(
+                r=8,
+                lora_alpha=16,
+            ),
+            vision=VisionConfig(
+                finetune_vision_layers=True,
+                min_pixels=256 * 28 * 28,
+                max_pixels=1280 * 28 * 28,
+            ),
+            training=TrainingConfig(
+                per_device_train_batch_size=1,
+                gradient_accumulation_steps=8,
+                learning_rate=2e-4,
+                num_train_epochs=epochs,
+            ),
+        )
+
+    @classmethod
     def for_quick_test(cls) -> "UnslothConfig":
         """
         Quick configuration for testing pipeline.

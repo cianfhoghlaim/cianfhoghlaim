@@ -44,6 +44,8 @@ from .annotated_pdf_layer_separator import (
     InkBoundingBox,
     PageInkLayer,
     PrintedPageLayer,
+    crop_ink_regions_for_htr,
+    extract_page_question_anchors,
     separate_annotated_pdf_layers,
 )
 from .ipad_exam_bridge import (
@@ -844,6 +846,36 @@ CREATE TABLE IF NOT EXISTS education_annotated_responses (
 """
 
 
+_HTR_ALIGNED_REGIONS_DDL = """
+CREATE TABLE IF NOT EXISTS education_htr_aligned_regions (
+    region_id VARCHAR PRIMARY KEY,
+    script_id VARCHAR NOT NULL,
+    response_id VARCHAR NOT NULL,
+    bilingual_pair_id VARCHAR NOT NULL,
+    subject_slug VARCHAR NOT NULL,
+    exam_year INTEGER NOT NULL,
+    level VARCHAR NOT NULL,
+    language_code VARCHAR NOT NULL,
+    page_number INTEGER NOT NULL,
+    question_id VARCHAR NOT NULL,
+    bbox_norm_json VARCHAR NOT NULL,
+    isolated_ink_crop_path VARCHAR NOT NULL,
+    full_context_crop_path VARCHAR NOT NULL,
+    stroke_sidecar_path VARCHAR,
+    printed_question_stem VARCHAR,
+    vlm_draft_transcript VARCHAR,
+    gold_transcript VARCHAR,
+    latex_steps_json VARCHAR,
+    code_blocks_json VARCHAR,
+    has_fada BOOLEAN NOT NULL,
+    fada_count INTEGER NOT NULL,
+    ink_coverage_ratio DOUBLE NOT NULL,
+    hitl_status VARCHAR NOT NULL,
+    updated_at TIMESTAMP NOT NULL
+)
+"""
+
+
 def process_annotated_exam_directory(
     input_dir: Path | str,
     db_path: Path | str | None = None,
@@ -879,6 +911,8 @@ def process_annotated_exam_directory(
 
     script_rows: list[dict[str, Any]] = []
     response_rows: list[dict[str, Any]] = []
+    aligned_region_rows: list[dict[str, Any]] = []
+    crops_root = resolve_stedding_root() / "lakehouse" / "lc_exam_htr_crops"
 
     for artefact in artefacts:
         started = time.monotonic()
@@ -911,11 +945,33 @@ def process_annotated_exam_directory(
         script_fadas = 0
         script_responses_emitted = 0
 
+        page_anchors_by_num: dict[int, list[Any]] = {}
+        if src_path.suffix.lower() == ".pdf":
+            try:
+                import pymupdf as fitz  # noqa: PLC0415
+
+                _doc_anc = fitz.open(str(src_path))
+                try:
+                    for p_i, pg in enumerate(_doc_anc):
+                        page_anchors_by_num[p_i + 1] = extract_page_question_anchors(pg)
+                finally:
+                    _doc_anc.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+        stroke_sidecar = src_path.with_suffix(".strokes.json")
+        stroke_sidecar_str = str(stroke_sidecar) if stroke_sidecar.is_file() else ""
+        bilingual_pair_id = f"{artefact.jurisdiction}_lc_{artefact.subject}_{artefact.year}_{artefact.level}"
+
         for printed_page, ink_page in zip(
             separation.printed_pages,
             separation.ink_layers,
             strict=False,
         ):
+            # Skip completely blank unannotated pages in multi-page exam booklets
+            if separation.has_annotations and not ink_page.has_ink:
+                continue
+
             if vlm_extractor is not None:
                 page_data = vlm_extractor(
                     artefact=artefact,
@@ -1014,6 +1070,61 @@ def process_annotated_exam_directory(
                     }
                 )
 
+            # Save isolated-ink & full-context region crops aligned to Layer-A question anchors
+            if not dry_run and ink_page.has_ink:
+                page_crops = crop_ink_regions_for_htr(
+                    ink_page,
+                    printed_page,
+                    crops_root / script_id,
+                    anchors=page_anchors_by_num.get(printed_page.page_number, []),
+                )
+                first_resp_for_page = next(
+                    (
+                        r
+                        for r in reversed(response_rows)
+                        if r["script_id"] == script_id and r["page_number"] == printed_page.page_number
+                    ),
+                    None,
+                )
+                for crop in page_crops:
+                    reg_hash = hashlib.sha256(
+                        f"{script_id}:{crop['page_number']}:{crop['region_index']}:{crop['bbox_norm']}".encode("utf-8")
+                    ).hexdigest()[:16]
+                    draft_tx = (
+                        first_resp_for_page["student_handwritten_transcript"]
+                        if first_resp_for_page
+                        else ""
+                    )
+                    tx_fadas = count_preserved_fadas(draft_tx)
+                    aligned_region_rows.append(
+                        {
+                            "region_id": f"reg_{reg_hash}",
+                            "script_id": script_id,
+                            "response_id": first_resp_for_page["response_id"] if first_resp_for_page else f"rsp_{reg_hash}",
+                            "bilingual_pair_id": bilingual_pair_id,
+                            "subject_slug": artefact.subject,
+                            "exam_year": artefact.year,
+                            "level": artefact.level,
+                            "language_code": first_resp_for_page["language_code"] if first_resp_for_page else artefact.language,
+                            "page_number": crop["page_number"],
+                            "question_id": crop["question_id"],
+                            "bbox_norm_json": json.dumps(crop["bbox_norm"]),
+                            "isolated_ink_crop_path": crop["isolated_ink_crop_path"],
+                            "full_context_crop_path": crop["full_context_crop_path"],
+                            "stroke_sidecar_path": stroke_sidecar_str,
+                            "printed_question_stem": crop["printed_question_stem"],
+                            "vlm_draft_transcript": draft_tx,
+                            "gold_transcript": "",
+                            "latex_steps_json": first_resp_for_page["latex_steps_json"] if first_resp_for_page else "[]",
+                            "code_blocks_json": first_resp_for_page["code_blocks_json"] if first_resp_for_page else "[]",
+                            "has_fada": tx_fadas > 0,
+                            "fada_count": tx_fadas,
+                            "ink_coverage_ratio": ink_page.ink_coverage_ratio,
+                            "hitl_status": "pending",
+                            "updated_at": datetime.now(UTC).replace(tzinfo=None),
+                        }
+                    )
+
         overall_en = " ".join(overall_fb_en_parts).strip()
         overall_ga = " ".join(overall_fb_ga_parts).strip()
         script_fadas += count_preserved_fadas(overall_ga)
@@ -1072,6 +1183,7 @@ def process_annotated_exam_directory(
         try:
             con.execute(_SCRIPTS_DDL)
             con.execute(_RESPONSES_DDL)
+            con.execute(_HTR_ALIGNED_REGIONS_DDL)
             for s_row in script_rows:
                 con.execute(
                     """
@@ -1097,12 +1209,22 @@ def process_annotated_exam_directory(
                     """,
                     list(r_row.values()),
                 )
+            for reg_row in aligned_region_rows:
+                con.execute(
+                    """
+                    INSERT OR REPLACE INTO education_htr_aligned_regions VALUES (
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    )
+                    """,
+                    list(reg_row.values()),
+                )
         finally:
             con.close()
 
     return {
         "scripts_processed": len(script_rows),
         "responses_extracted": len(response_rows),
+        "aligned_regions_cropped": len(aligned_region_rows),
         "total_fadas_preserved": sum(r["fada_count"] for r in script_rows),
         "vlm_model_key": registry_key,
         "vlm_gguf_model": gguf_model_id,
@@ -1111,6 +1233,7 @@ def process_annotated_exam_directory(
         "db_path": str(target_db),
         "scripts": script_rows,
         "responses": response_rows,
+        "aligned_regions": aligned_region_rows,
     }
 
 

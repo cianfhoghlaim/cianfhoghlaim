@@ -228,8 +228,16 @@ class UnslothTrainer:
                 # Create placeholder if image missing
                 image = Image.new("RGB", (224, 224), color="white")
 
-            # Get transcription
+            # Get transcription & language-aware user prompt
             transcription = sample.get("transcription") or sample.get("text", "")
+            user_prompt = "Transcribe the handwritten Irish text in this image exactly as written."
+            convs = sample.get("conversations")
+            if isinstance(convs, list) and convs:
+                first_msg = convs[0]
+                if isinstance(first_msg, dict) and first_msg.get("content"):
+                    user_prompt = str(first_msg["content"])
+                if not transcription and len(convs) > 1 and isinstance(convs[1], dict):
+                    transcription = str(convs[1].get("content") or "")
 
             # Build conversation
             conversation = [
@@ -239,7 +247,7 @@ class UnslothTrainer:
                         {"type": "image"},
                         {
                             "type": "text",
-                            "text": "Transcribe the handwritten Irish text in this image exactly as written.",
+                            "text": user_prompt,
                         },
                     ],
                 },

@@ -208,7 +208,7 @@ def query_deployment_drift(
     include_live_docker: bool = True,
     include_live_pangolin: bool = True,
 ) -> dict[str, Any]:
-    """Query 4-plane drift across deployment-choice.yaml, Komodo TOMLs, Docker, and Pangolin."""
+    """Query 5-plane drift across deployment-choice.yaml, Komodo TOMLs, Docker, Pangolin, and Cloudflare."""
     drift = collect_reconciliation_drift(
         include_live_docker=include_live_docker,
         include_live_pangolin=include_live_pangolin,
@@ -216,6 +216,23 @@ def query_deployment_drift(
     return {
         "drift_count": len(drift),
         "drifted_stacks": drift,
+    }
+
+
+def query_two_zone_edge_and_pangolin_posture() -> dict[str, Any]:
+    """Return unified Cloudflare Free-Tier Edge + Pangolin Private Resources & AI Gateway posture."""
+    from dlt_sources.infrastructure.infra_catalog import (
+        collect_cloudflare_free_tier_posture,
+        collect_pangolin_observability_and_ai_gateway,
+    )
+
+    checks, gateways = collect_pangolin_observability_and_ai_gateway()
+    cf_posture = collect_cloudflare_free_tier_posture()
+    return {
+        "cloudflare_free_tier": cf_posture[0] if cf_posture else {},
+        "pangolin_health_checks_count": len(checks),
+        "pangolin_health_checks": checks,
+        "pangolin_ai_gateways": gateways,
     }
 
 

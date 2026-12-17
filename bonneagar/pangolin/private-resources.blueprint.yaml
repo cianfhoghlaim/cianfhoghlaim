@@ -541,6 +541,74 @@ private-resources:
     machines: []
 
   # ---------------------------------------------------------------------------
+  # iPad Document & Apple Pencil Exam Fleet (Two-Way WebDAV, Stirling, DocuSeal, Paperless)
+  # ---------------------------------------------------------------------------
+  # Unified here so full-org blueprint reconciliation never drops iPad document routes.
+  webdav-ipad:
+    name: iPad WebDAV Files (Copyparty)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: webdav-ipad
+    destination-port: 3923
+    full-domain: files.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  stirling-pdf:
+    name: Stirling-PDF Toolkit
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: stirling-pdf
+    destination-port: 8080
+    full-domain: stirling.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  docuseal:
+    name: DocuSeal Fillable Forms
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: docuseal
+    destination-port: 3000
+    full-domain: forms.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  paperless-ngx:
+    name: Paperless-ngx Archive (opt-in)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    destination: paperless-ngx
+    destination-port: 8000
+    full-domain: paperless.cianfhoghlaim.ie
+    enabled: false
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
   # TEMPLATE — copy, rename the key, and verify before applying.
   # ---------------------------------------------------------------------------
   # my-service:

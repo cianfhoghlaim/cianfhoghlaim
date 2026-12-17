@@ -54,6 +54,7 @@ SEC_NUMERIC_SUBJECTS: dict[str, str] = {
     "027": "music",
     "028": "home_economics",
     "032": "computer_science",
+    "219": "computer_science",
     "033": "accounting",
     "034": "business",
     "035": "economics",

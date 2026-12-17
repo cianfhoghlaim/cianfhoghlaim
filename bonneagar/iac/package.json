@@ -31,6 +31,9 @@
     "sync:procedures": "bun run cli.ts sync:procedures",
     "sync:resource-syncs": "bun run cli.ts sync:resource-syncs",
     "sync:clients": "bun run cli.ts sync:clients",
+    "sync:ai-gateway": "bun run cli.ts sync:ai-gateway",
+    "sync:cloudflare": "bun run cli.ts sync:cloudflare",
+    "sync:pangolin-observability": "bun run cli.ts sync:pangolin-observability",
     "reconcile": "bun run cli.ts reconcile"
   },
   "devDependencies": {

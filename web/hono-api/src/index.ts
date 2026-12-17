@@ -23,6 +23,7 @@ import bonneagarRouter from "./routes/bonneagar";
 import copilotkitRouter from "./routes/copilotkit";
 import crypteolasRouter from "./routes/crypteolas";
 import { hitlRouter, opsRouter, provenanceRouter } from "./routes/hitl";
+import { ipadExamsRouter } from "./routes/ipad-exams";
 import lineageBySubject from "./routes/lineage/[subject]";
 import mediaRouter from "./routes/media";
 import niRoiSecondaryRouter from "./routes/ni-roi-secondary";
@@ -83,6 +84,7 @@ app.use("/api/planner/*", llmLimiter);
 for (const guardedPrefix of [
   "/api/ops/*",
   "/api/hitl/*",
+  "/api/ipad-exams/*",
   "/api/bonneagar/*",
   "/api/control-panel/*",
   "/api/media/*",
@@ -214,6 +216,7 @@ app.route("/api/provenance", provenanceRouter);
 // Meaisínfhoghlaim Media, Image Tagging & Document Workbench (`/api/media/*`, `/api/render/*`)
 app.route("/api/media", mediaRouter);
 app.route("/api/render", renderRouter);
+app.route("/api/ipad-exams", ipadExamsRouter);
 
 // Sruth Workbenches: Cianchosaint (Zero-Egress) & Túatha (`/api/sruth/*`)
 app.route("/api/sruth", sruthRouter);

@@ -54,6 +54,38 @@ health-checks:
     timeoutSecs: 5
     failureThreshold: 3
 
+  - name: bunchloch-webdav-ipad
+    type: http
+    target: http://webdav-ipad:3923/
+    expectedStatus: 200
+    intervalSecs: 30
+    timeoutSecs: 5
+    failureThreshold: 3
+
+  - name: bunchloch-stirling-pdf
+    type: http
+    target: http://stirling-pdf:8080/api/v1/info/status
+    expectedStatus: 200
+    intervalSecs: 60
+    timeoutSecs: 10
+    failureThreshold: 3
+
+  - name: bunchloch-unsloth-gemma4
+    type: http
+    target: http://host.docker.internal:8888/v1/models
+    expectedStatus: 200
+    intervalSecs: 30
+    timeoutSecs: 10
+    failureThreshold: 3
+
+  - name: bunchloch-hono-api
+    type: http
+    target: http://host.docker.internal:4010/api/health
+    expectedStatus: 200
+    intervalSecs: 30
+    timeoutSecs: 5
+    failureThreshold: 3
+
 alert-rules:
   - name: macbook-site-offline
     sourceType: site
@@ -67,6 +99,17 @@ alert-rules:
   - name: comic-stack-health-alert
     sourceType: health-check
     sourceNiceId: bunchloch-codex-comics
+    trigger: state_change
+    actions:
+      - type: email
+        emails:
+          - ${ADMIN_EMAIL:-admin@example.com}
+      - type: webhook
+        url: http://host.docker.internal:9120/listener/pangolin-alert
+
+  - name: ipad-exam-pipeline-alert
+    sourceType: health-check
+    sourceNiceId: bunchloch-webdav-ipad
     trigger: state_change
     actions:
       - type: email

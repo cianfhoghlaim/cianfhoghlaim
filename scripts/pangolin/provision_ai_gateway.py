@@ -35,15 +35,24 @@ API_KEY = os.environ.get("PANGOLIN_API_KEY", "")
 
 PROVIDERS = [
     {
-        "slug": "unsloth-local",
-        "name": "unsloth-serve (bunchloch CPU/MPS, Qwen3-VL-8B Q4_K_M)",
-        "api_base": "http://192.168.148.5:8889/v1",
+        "slug": "unsloth-gemma4-bunchloch",
+        "name": "Unsloth Studio Gemma 4 (bunchloch M4 Metal :8888)",
+        "api_base": "http://host.docker.internal:8888/v1",
         "capability": "openai",
         "notes": (
-            "Docker network IP for the unsloth-serve container on the cianfhoghlaim "
-            "docker network. Reachable from the bunchloch host AND from any container "
-            "on the same network (e.g. litellm, newt, opencode). "
-            "Find the current IP with: docker inspect unsloth-serve --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{\"\\n\"}}{{end}}'"
+            "Native macOS Metal Unsloth Studio server (unsloth/gemma-4-26B-A4B-it-GGUF "
+            "& unsloth/gemma-4-E4B-it-GGUF). Reachable from bunchloch Docker/Newt via "
+            "host.docker.internal:8888/v1 with zero cloud egress."
+        ),
+    },
+    {
+        "slug": "litellm-bunchloch",
+        "name": "LiteLLM 3-Tier Gateway (bunchloch :4000)",
+        "api_base": "http://litellm:4000/v1",
+        "capability": "openai",
+        "notes": (
+            "Unified 3-tier LiteLLM gateway (Google AI Ultra Gemini 4 -> Vertex AI -> "
+            "Unsloth Gemma 4) on the shared cianfhoghlaim Docker network."
         ),
     },
 ]
@@ -55,9 +64,9 @@ RESOURCES = [
         "type": "ai-gateway",
         "auth": "client_identity",
         "roles": ["Member"],
-        "providers": ["unsloth-local"],
+        "providers": ["unsloth-gemma4-bunchloch", "litellm-bunchloch"],
         "key_placeholder": "none",
-        "notes": "Reachable only via Pangolin.app / Pangolin CLI tunnel.",
+        "notes": "Reachable only via Pangolin.app / Olm iPad / Pangolin CLI tunnel (Bearer none).",
     },
     {
         "name": "ai-public",
@@ -65,12 +74,12 @@ RESOURCES = [
         "type": "ai-gateway",
         "auth": "virtual_api_key",
         "roles": ["CI-Agent"],
-        "providers": ["unsloth-local"],
+        "providers": ["litellm-bunchloch"],
         "budgets": [
             {"scope": "role", "role": "CI-Agent", "limit_usd_per_day": 5.0},
             {"scope": "global", "limit_usd_per_day": 50.0},
         ],
-        "notes": "Reachable from anywhere; requires virtual API key per call.",
+        "notes": "Reachable over public HTTPS with virtual API key (vk_*) and daily USD caps.",
     },
 ]
 

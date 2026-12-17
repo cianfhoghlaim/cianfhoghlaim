@@ -728,13 +728,130 @@ def separate_annotated_pdf_layers(
     )
 
 
+@dataclass(frozen=True)
+class QuestionAnchorSpan:
+    """Printed Layer-A question stem anchor with normalized vertical span on a page."""
+
+    question_id: str
+    y0_norm: float
+    y1_norm: float
+    printed_stem: str
+    language: str
+
+
+def extract_page_question_anchors(page: Any) -> list[QuestionAnchorSpan]:
+    """Extract ordered `QuestionAnchorSpan` blocks (`Ceist 1(a)` / `Q1(a)`) with normalized Y ranges."""
+    page_rect = getattr(page, "rect", None)
+    page_h = max(float(getattr(page_rect, "height", 842.0) or 842.0), 1.0)
+    try:
+        blocks = page.get_text("blocks") or []
+    except Exception:  # noqa: BLE001
+        return []
+
+    anchors: list[QuestionAnchorSpan] = []
+    for blk in sorted(blocks, key=lambda b: (float(b[1]), float(b[0]))):
+        if len(blk) < 5:
+            continue
+        txt = str(blk[4] or "").strip()
+        if not txt:
+            continue
+        q_ids = parse_question_ids(txt)
+        if not q_ids:
+            continue
+        y0 = max(0.0, min(1.0, float(blk[1]) / page_h))
+        y1 = max(0.0, min(1.0, float(blk[3]) / page_h))
+        anchors.append(
+            QuestionAnchorSpan(
+                question_id=q_ids[0],
+                y0_norm=round(y0, 4),
+                y1_norm=round(y1, 4),
+                printed_stem=txt[:600],
+                language=detect_page_language(txt),
+            )
+        )
+    return anchors
+
+
+def crop_ink_regions_for_htr(
+    ink_layer: PageInkLayer,
+    printed_layer: PrintedPageLayer,
+    out_dir: Path,
+    *,
+    anchors: list[QuestionAnchorSpan] | None = None,
+    padding_px: int = 12,
+) -> list[dict[str, Any]]:
+    """Save per-region isolated-ink & full-context PNG crops mapped to their enclosing `Ceist`/`Q` anchor."""
+    if not ink_layer.has_ink or not ink_layer.bounding_boxes:
+        return []
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    full_img = Image.open(io.BytesIO(ink_layer.full_page_png)).convert("RGB")
+    ink_img = Image.open(io.BytesIO(ink_layer.isolated_ink_png)).convert("RGB")
+    w_px, h_px = full_img.size
+    eff_anchors = anchors or []
+
+    crops: list[dict[str, Any]] = []
+    for idx, box in enumerate(ink_layer.bounding_boxes):
+        x0 = max(0, box.x0 - padding_px)
+        y0 = max(0, box.y0 - padding_px)
+        x1 = min(w_px, box.x1 + padding_px)
+        y1 = min(h_px, box.y1 + padding_px)
+        if x1 - x0 < 8 or y1 - y0 < 8:
+            continue
+
+        y_mid_norm = ((y0 + y1) * 0.5) / max(1, h_px)
+        matched_anchor: QuestionAnchorSpan | None = None
+        for anc in eff_anchors:
+            if anc.y0_norm <= y_mid_norm + 0.05:
+                matched_anchor = anc
+        if matched_anchor is None and eff_anchors:
+            matched_anchor = eff_anchors[0]
+
+        qid = (
+            matched_anchor.question_id
+            if matched_anchor is not None
+            else (
+                printed_layer.question_ids[0]
+                if printed_layer.question_ids
+                else ("Ceist 1(a)" if printed_layer.language == "ga" else "Q1(a)")
+            )
+        )
+        stem = matched_anchor.printed_stem if matched_anchor is not None else printed_layer.printed_text[:600]
+
+        ink_crop_path = out_dir / f"p{ink_layer.page_number:02d}_r{idx:02d}_ink.png"
+        full_crop_path = out_dir / f"p{ink_layer.page_number:02d}_r{idx:02d}_full.png"
+        ink_img.crop((x0, y0, x1, y1)).save(ink_crop_path, format="PNG")
+        full_img.crop((x0, y0, x1, y1)).save(full_crop_path, format="PNG")
+
+        crops.append(
+            {
+                "region_index": idx,
+                "page_number": ink_layer.page_number,
+                "question_id": qid,
+                "printed_question_stem": stem,
+                "bbox_norm": [
+                    round(x0 / max(1, w_px), 5),
+                    round(y0 / max(1, h_px), 5),
+                    round(x1 / max(1, w_px), 5),
+                    round(y1 / max(1, h_px), 5),
+                ],
+                "isolated_ink_crop_path": str(ink_crop_path),
+                "full_context_crop_path": str(full_crop_path),
+            }
+        )
+    return crops
+
+
 __all__ = [
     "AnnotatedPdfSeparation",
     "InkBoundingBox",
     "PageInkLayer",
     "PrintedPageLayer",
+    "QuestionAnchorSpan",
+    "crop_ink_regions_for_htr",
     "detect_page_language",
     "doc_has_handwritten_or_markup_annotations",
+    "extract_page_question_anchors",
     "has_handwritten_or_markup_annotations",
     "page_has_handwritten_or_markup_annotations",
     "parse_question_ids",

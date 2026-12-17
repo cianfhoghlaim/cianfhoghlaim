@@ -328,6 +328,37 @@ class HitlReviewStore:
             )
         finally:
             conn.close()
+
+        # Propagate gold transcript back into education_htr_aligned_regions for HTR dataset builder
+        edu_db = resolve_stedding_root() / "lakehouse" / "education_annotated.duckdb"
+        if edu_db.is_file():
+            try:
+                edu_conn = duckdb.connect(str(edu_db))
+                try:
+                    tbls = {
+                        r[0]
+                        for r in edu_conn.execute(
+                            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
+                        ).fetchall()
+                    }
+                    if "education_htr_aligned_regions" in tbls:
+                        gold_tx = unicodedata.normalize("NFC", str(payload.get("edited_transcript", "")))
+                        region_id = str(payload.get("region_id") or "")
+                        if region_id:
+                            edu_conn.execute(
+                                "UPDATE education_htr_aligned_regions SET gold_transcript = ?, hitl_status = 'approved', updated_at = ? WHERE region_id = ?",
+                                [gold_tx, now, region_id],
+                            )
+                        else:
+                            edu_conn.execute(
+                                "UPDATE education_htr_aligned_regions SET gold_transcript = ?, hitl_status = 'approved', updated_at = ? WHERE script_id = ? AND question_id = ?",
+                                [gold_tx, now, str(payload["script_id"]), str(payload.get("question_id", "Q1(a)"))],
+                            )
+                finally:
+                    edu_conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+
         return {
             "ok": True,
             "domain": "ipad_exams",
@@ -1013,6 +1044,71 @@ def get_hitl_queue(
         )
 
         stedding = resolve_stedding_root()
+        items: list[dict[str, Any]] = []
+        edu_db = stedding / "lakehouse" / "education_annotated.duckdb"
+        if edu_db.is_file():
+            try:
+                econ = duckdb.connect(str(edu_db), read_only=True)
+                try:
+                    tbls = {
+                        r[0]
+                        for r in econ.execute(
+                            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
+                        ).fetchall()
+                    }
+                    if "education_htr_aligned_regions" in tbls:
+                        rows = econ.execute(
+                            """
+                            SELECT region_id, script_id, subject_slug, language_code, page_number,
+                                   question_id, printed_question_stem, isolated_ink_crop_path,
+                                   full_context_crop_path, vlm_draft_transcript, gold_transcript,
+                                   latex_steps_json, code_blocks_json, ink_coverage_ratio, hitl_status
+                            FROM education_htr_aligned_regions
+                            ORDER BY CASE WHEN hitl_status = 'pending' THEN 0 ELSE 1 END, updated_at DESC
+                            LIMIT ?
+                            """,
+                            [limit],
+                        ).fetchall()
+                        for r in rows:
+                            ink_b64 = ""
+                            full_b64 = ""
+                            if r[7] and Path(str(r[7])).is_file():
+                                ink_b64 = base64.b64encode(Path(str(r[7])).read_bytes()).decode("ascii")
+                            if r[8] and Path(str(r[8])).is_file():
+                                full_b64 = base64.b64encode(Path(str(r[8])).read_bytes()).decode("ascii")
+                            tx = str(r[10] or r[9] or "")
+                            items.append(
+                                {
+                                    "region_id": str(r[0]),
+                                    "script_id": str(r[1]),
+                                    "filename": f"{r[2]}_p{r[4]}_{r[5]}",
+                                    "subject_slug": str(r[2]),
+                                    "language_code": str(r[3]),
+                                    "page_number": int(r[4]),
+                                    "question_id": str(r[5]),
+                                    "printed_stem": str(r[6] or "")[:600],
+                                    "ink_coverage_ratio": round(float(r[13] or 0.0), 4),
+                                    "layer_a_png_b64": full_b64,
+                                    "layer_b_png_b64": ink_b64,
+                                    "isolated_ink_png_b64": ink_b64,
+                                    "handwritten_transcript": tx,
+                                    "edited_transcript": tx,
+                                    "latex_steps": json.loads(r[11] or "[]"),
+                                    "chemical_equations": [],
+                                    "code_blocks": json.loads(r[12] or "[]"),
+                                    "awarded_marks": 0.0,
+                                    "max_marks": 25.0,
+                                    "hitl_status": str(r[14] or "pending"),
+                                }
+                            )
+                finally:
+                    econ.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+        if items:
+            return {"domain": "ipad_exams", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
+
         ann_dir = stedding / "artifacts" / "education" / "annotated"
         pdfs = sorted(ann_dir.rglob("*.pdf"))[:limit] if ann_dir.exists() else []
         items = []

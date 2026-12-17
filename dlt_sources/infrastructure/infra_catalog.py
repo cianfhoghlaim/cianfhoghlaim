@@ -76,22 +76,31 @@ DOCUMENT_WORKFLOWS: list[dict[str, Any]] = [
     {
         "workflow_id": "education_ie_lc_jc",
         "domain": "education",
-        "title": "Irish Leaving Cert & Junior Cycle Exam / Syllabus Apple Pencil Pipeline",
-        "privacy_tier": "team_education",
-        "llm_tier": "tier1_gemini_neon",
-        "acquire_tool": "dlt_sources/british_isles/republic_of_ireland + examinations.ie",
-        "enrich_tool": "meaisinfhoghlaim/document_factory/pdf_factory.py + BAML lc6",
+        "title": "Irish Leaving Cert & Junior Cycle Exam / Syllabus Apple Pencil -> Celtic HTR Pipeline",
+        "privacy_tier": "zero_egress_student_scripts",
+        "llm_tier": "tier3_local_gemma4_8888",
+        "acquire_tool": "sec_exam_booklet_stager.py + dlt_sources/british_isles/republic_of_ireland",
+        "enrich_tool": "annotated_pdf_layer_separator.py + ipad_exam_processor.py + Local Gemma 4 (:8888) + celtic_exam_htr_dataset.py",
         "storage_root": "stedding/education/ie",
-        "serving_tools": ["webdav-ipad", "paperless-ngx", "stirling-pdf"],
+        "serving_tools": ["cianfhoghlaim-nua", "webdav-ipad", "stirling-pdf", "paperless-ngx"],
         "pangolin_urls": [
+            "https://app.cianfhoghlaim.ie/ipad-exams",
             "https://files.cianfhoghlaim.ie/education/ie",
-            "https://paperless.cianfhoghlaim.ie",
             "https://stirling.cianfhoghlaim.ie",
+            "https://ai.cianfhoghlaim.ie",
         ],
-        "ipad_clients": ["iPadOS Files.app (Apple Pencil Markup)", "GoodNotes (WebDAV)", "Paperless-ngx PWA"],
+        "cloudflare_public_urls": [
+            "https://app.cianfhoghlaim.ie/api/edge/blank-exams",
+            "https://docs.cianfhoghlaim.ie/british_isles/republic_of_ireland/",
+        ],
+        "ipad_clients": [
+            "cianfhoghlaim-nua (/ipad-exams Apple Pencil Canvas)",
+            "iPadOS Files.app (Apple Pencil Markup over WebDAV)",
+            "Saber OSS (WebDAV)",
+        ],
         "pocketid_groups": ["admins", "teachers", "students"],
         "adk_tools": "agents.adk.tools.infra_and_document_tools",
-        "status": "planned",
+        "status": "deployed",
     },
     {
         "workflow_id": "education_uk_alevel_gcse",
@@ -478,6 +487,84 @@ def collect_reconciliation_drift(
 from .interactive_workflows import collect_interactive_workflows
 
 
+def collect_pangolin_observability_and_ai_gateway() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Collect Pangolin 1.18+ standalone health checks and AI Gateway providers/resources."""
+    now = datetime.now(timezone.utc).isoformat()
+    health_yaml = REPO_ROOT / "bonneagar" / "pangolin" / "health-and-alerts.yaml"
+    checks: list[dict[str, Any]] = []
+    if health_yaml.is_file():
+        doc = yaml.safe_load(health_yaml.read_text(encoding="utf-8")) or {}
+        for item in doc.get("health-checks") or []:
+            if not isinstance(item, dict):
+                continue
+            checks.append(
+                {
+                    "check_name": str(item.get("name") or ""),
+                    "check_type": str(item.get("type") or "http"),
+                    "target": str(item.get("target") or ""),
+                    "interval_secs": int(item.get("intervalSecs") or 30),
+                    "failure_threshold": int(item.get("failureThreshold") or 3),
+                    "source": "declarative_manifest",
+                    "scanned_at": now,
+                }
+            )
+
+    ai_gateways: list[dict[str, Any]] = [
+        {
+            "gateway_id": "ai-private",
+            "fqdn": "ai.cianfhoghlaim.ie",
+            "auth_mode": "client_identity",
+            "providers": ["unsloth-gemma4-bunchloch", "litellm-bunchloch"],
+            "daily_budget_usd": 0.0,
+            "zone": "pangolin_private_100_96",
+            "scanned_at": now,
+        },
+        {
+            "gateway_id": "ai-public",
+            "fqdn": "ai.cianfhoghlaim.ie",
+            "auth_mode": "virtual_api_key",
+            "providers": ["litellm-bunchloch"],
+            "daily_budget_usd": 50.0,
+            "zone": "public_key_gated",
+            "scanned_at": now,
+        },
+    ]
+    return checks, ai_gateways
+
+
+def collect_cloudflare_free_tier_posture() -> list[dict[str, Any]]:
+    """Audit Cloudflare Free-Tier declarative IaC & Wrangler bindings (5th reconciliation plane)."""
+    now = datetime.now(timezone.utc).isoformat()
+    cf_pulumi = REPO_ROOT / "bonneagar" / "iac" / "pulumi" / "cloudflare" / "index.ts"
+    wrangler_path = REPO_ROOT / "web" / "apps" / "cianfhoghlaim-nua" / "wrangler.toml"
+
+    src = cf_pulumi.read_text(encoding="utf-8") if cf_pulumi.is_file() else ""
+    w_src = wrangler_path.read_text(encoding="utf-8") if wrangler_path.is_file() else ""
+
+    waf_slots = len([m for m in src.splitlines() if "Slot " in m and "/5:" in m])
+    return [
+        {
+            "plane_id": "cloudflare_free_tier_zone",
+            "domain": "cianfhoghlaim.ie",
+            "waf_custom_rules_used": waf_slots,
+            "waf_custom_rules_limit": 5,
+            "rate_limit_rule_configured": 'phase: "http_ratelimit"' in src,
+            "pdf_cache_rule_configured": 'phase: "http_request_cache_settings"' in src,
+            "cors_transform_configured": 'phase: "http_response_headers_transform"' in src,
+            "ai_crawl_control_enabled": "GPTBot" in src and "ClaudeBot" in src,
+            "private_surface_edge_shield": "/api/ipad-exams/" in src and "/api/hitl/" in src,
+            "declarative_cloudflared_tunnel": "ZeroTrustTunnelCloudflared" in src,
+            "edge_worker_configured": "edge-worker.ts" in w_src,
+            "r2_soft_cap_gb": 8.5,
+            "r2_free_limit_gb": 10.0,
+            "d1_soft_cap_mb": 4000,
+            "d1_free_limit_mb": 5120,
+            "free_tier_compliant": waf_slots <= 5,
+            "scanned_at": now,
+        }
+    ]
+
+
 def collect_document_workflows() -> list[dict[str, Any]]:
     """Return the canonical cross-domain document workflow registry."""
     now = datetime.now(timezone.utc).isoformat()
@@ -529,6 +616,9 @@ if dlt is not None:
         def infra_reconciliation_drift() -> Iterator[dict[str, Any]]:
             yield from drift
 
+        health_checks, ai_gateways = collect_pangolin_observability_and_ai_gateway()
+        cf_posture = collect_cloudflare_free_tier_posture()
+
         @dlt.resource(
             name="infra_interactive_workflows",
             write_disposition="replace",
@@ -537,12 +627,39 @@ if dlt is not None:
         def infra_interactive_workflows() -> Iterator[dict[str, Any]]:
             yield from collect_interactive_workflows(check_services=False)
 
+        @dlt.resource(
+            name="infra_pangolin_health_checks",
+            write_disposition="replace",
+            primary_key="check_name",
+        )
+        def infra_pangolin_health_checks() -> Iterator[dict[str, Any]]:
+            yield from health_checks
+
+        @dlt.resource(
+            name="infra_pangolin_ai_gateways",
+            write_disposition="replace",
+            primary_key="gateway_id",
+        )
+        def infra_pangolin_ai_gateways() -> Iterator[dict[str, Any]]:
+            yield from ai_gateways
+
+        @dlt.resource(
+            name="infra_cloudflare_edge",
+            write_disposition="replace",
+            primary_key="plane_id",
+        )
+        def infra_cloudflare_edge() -> Iterator[dict[str, Any]]:
+            yield from cf_posture
+
         yield infra_stacks
         yield infra_sources
         yield infra_document_workflows
         yield infra_interactive_workflows
         yield infra_pangolin_sites
         yield infra_pangolin_resources
+        yield infra_pangolin_health_checks
+        yield infra_pangolin_ai_gateways
+        yield infra_cloudflare_edge
         yield infra_reconciliation_drift
 
 else:  # pragma: no cover

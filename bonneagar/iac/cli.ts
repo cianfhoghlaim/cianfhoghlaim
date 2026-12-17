@@ -76,6 +76,8 @@ export async function dispatch(command: string) {
     case "sync:olm": return (await import("./commands/sync-olm.ts")).syncOlm();
     case "sync:clients": return (await import("./commands/sync-clients.ts")).syncClients();
     case "sync:pangolin-observability": return (await import("./commands/sync-pangolin-observability.ts")).syncPangolinObservability();
+    case "sync:ai-gateway": return (await import("./commands/sync-ai-gateway.ts")).syncAiGateway();
+    case "sync:cloudflare": return (await import("./commands/sync-cloudflare.ts")).syncCloudflare();
     case "reconcile": return (await import("./commands/reconcile.ts")).reconcile();
     default:
       logError(`unknown command: ${command}`);
@@ -118,7 +120,9 @@ Commands:
   sync:olm                           Sync Pangolin OLM clients
   sync:clients                       Sync Pangolin clients (user + machine)
   sync:pangolin-observability        Sync Pangolin 1.18+ standalone health checks & alert rules
-  reconcile                         4-plane reconcile: deployment-choice.yaml -> Docker/Komodo -> Pangolin -> DuckLake
+  sync:ai-gateway                    Sync Pangolin overlapping AI Gateway (Unsloth Gemma 4 + LiteLLM)
+  sync:cloudflare                    Audit & sync Cloudflare Free-Tier WAF/Cache/Transform/Tunnel rulesets
+  reconcile                         5-plane reconcile: deployment-choice.yaml -> Docker/Komodo -> Pangolin -> Cloudflare -> DuckLake
 
 Flags:
   --dry-run                          Don't mutate anything

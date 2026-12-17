@@ -38,6 +38,7 @@ import { CianchosaintElectionsPage } from "./routes/cianchosaint-elections";
 import { CianchosaintWorkbenchPage } from "./routes/cianchosaint-workbench";
 import { CiandlitheWorkbenchPage } from "./routes/ciandlithe-workbench";
 import { HitlStudioPage } from "./routes/hitl";
+import { IpadExamsStudioPage } from "./routes/ipad-exams";
 import { PlatformOpsPage } from "./routes/ops";
 import { SyllabusProvenancePage } from "./routes/provenance";
 import { TuathaAtlasPage } from "./routes/tuatha-atlas";
@@ -738,6 +739,7 @@ const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin"
 const mediaRoute = createRoute({ getParentRoute: () => rootRoute, path: "/media", component: MediaTaggingStudioPage });
 const provenanceRoute = createRoute({ getParentRoute: () => rootRoute, path: "/provenance", component: SyllabusProvenancePage });
 const hitlRoute = createRoute({ getParentRoute: () => rootRoute, path: "/hitl", component: HitlStudioPage });
+const ipadExamsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ipad-exams", component: IpadExamsStudioPage });
 const opsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ops", component: PlatformOpsPage });
 const controlPanelRoute = createRoute({ getParentRoute: () => rootRoute, path: "/control-panel", component: PlatformOpsPage });
 
@@ -760,6 +762,7 @@ const routeTree = rootRoute.addChildren([
   mediaRoute,
   provenanceRoute,
   hitlRoute,
+  ipadExamsRoute,
   opsRoute,
   controlPanelRoute,
 ]);

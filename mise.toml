@@ -2211,6 +2211,42 @@ alias = ["core:hydrate:comics"]
 run = '.venv/bin/python3 scripts/comic_intel_hydrate.py "${@:-}"'
 
 # =============================================================================
+# LEAVING CERT iPAD EXAM FILLING, CELTIC HTR & CLOUDFLARE/PANGOLIN TWO-ZONE OPS
+# =============================================================================
+
+[tasks."devops:exams:up"]
+description = "DEVOPS exams up — Start webdav-ipad (Copyparty :3923) + stirling-pdf (:8085) with Locket sidecars for iPad Apple Pencil exam workflows"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && (cd stacks/webdav-ipad && docker compose -f compose.yaml -f sidecar.yaml up -d) && (cd stacks/stirling-pdf && docker compose -f compose.yaml -f sidecar.yaml up -d)"
+
+[tasks."devops:exams:publish"]
+description = "DEVOPS exams publish — Start MacBook Newt tunnel, reconcile unified Pangolin Private Resources + Health Checks + AI Gateway, and run pangolin-doctor"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bash scripts/start-macbook-newt.sh && bash pangolin/apply-blueprint.sh pangolin/private-resources.blueprint.yaml && bun run iac/cli.ts sync:pangolin-observability && bun run iac/cli.ts sync:ai-gateway && bash pangolin/pangolin-doctor.sh"
+
+[tasks."devops:cloudflare:plan"]
+description = "DEVOPS cloudflare plan — Audit Cloudflare Free-Tier 5-slot WAF, Rate Limit, PDF Cache/CORS Transform Rules & Zero Trust Tunnel config"
+run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts sync:cloudflare --dry-run "${@:-}"'
+
+[tasks."data:cloudflare:sync-edge"]
+description = "DATA cloudflare sync-edge — Zero-leak, quota-guarded (<=8.5 GB R2 / <=4 GB D1) public blank SEC exam & catalog edge manifest builder"
+run = '.venv/bin/python3 scripts/sync_cloudflare_edge_data.py --dry-run "${@:-}"'
+
+[tasks."data:exams:stage-ipad"]
+description = "DATA exams stage-ipad — Classify downloaded SEC LC Mathematics (L003) & Computer Science (L219) EN/GA booklets & 0-byte APFS-stage to stedding/education/"
+run = '.venv/bin/python3 -m meaisinfhoghlaim.document_factory.sec_exam_booklet_stager --apply "${@:-}"'
+
+[tasks."ml:exams:extract"]
+description = "ML exams extract — Sync WebDAV in-place & completed iPad exam PDFs -> Layer-B ink crops -> air-gapped Tier-3 Gemma 4 (:8888) HTR + SymPy/AST validation"
+run = '.venv/bin/python3 -c "from meaisinfhoghlaim.document_factory.ipad_exam_bridge import sync_in_place_webdav_annotations, ANNOTATED_WRITEBACK_DIR, EDUCATION_WEBDAV_ROOT; from meaisinfhoghlaim.document_factory.ipad_exam_processor import process_annotated_exam_directory; import json; s = sync_in_place_webdav_annotations(EDUCATION_WEBDAV_ROOT, ANNOTATED_WRITEBACK_DIR); r = process_annotated_exam_directory(ANNOTATED_WRITEBACK_DIR, webdav_root=EDUCATION_WEBDAV_ROOT); print(json.dumps({\"in_place_synced\": len(s), \"scripts_processed\": r[\"scripts_processed\"], \"responses_extracted\": r[\"responses_extracted\"], \"aligned_regions_cropped\": r[\"aligned_regions_cropped\"]}, indent=2))"'
+
+[tasks."ml:htr:build-dataset"]
+description = "ML htr build-dataset — Build unified tri-corpus Celtic HTR dataset (Personal LC ga/en + Dúchas ga + Scottish Gaelic gd) in Unsloth + HF Parquet/Croissant + PyLaia formats"
+run = '.venv/bin/python3 scripts/train_irish_htr_gemma4.py --build-dataset --dry-run "${@:-}"'
+
+[tasks."ml:htr:train-local"]
+description = "ML htr train-local — Run local M4 Max Unsloth Gemma 4 Vision QLoRA fine-tune on unified Celtic & LC Exam HTR dataset"
+run = '.venv/bin/python3 scripts/train_irish_htr_gemma4.py "${@:-}"'
+
+# =============================================================================
 # GEMINI DEEP RESEARCH -> LAKEHOUSE, 7 CASE STUDIES & PLAN COMPILER
 # =============================================================================
 

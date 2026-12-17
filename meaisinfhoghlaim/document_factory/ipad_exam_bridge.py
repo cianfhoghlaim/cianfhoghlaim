@@ -186,13 +186,15 @@ def parse_exam_metadata_from_path(
     tokens = _tokenize_name("/".join([*dir_parts, stem]))
     stem_tokens = _tokenize_name(stem)
 
-    # 3. Infer canonical subject from filename tokens if directory was flat or 'general'
+    # 3. Infer canonical subject from filename tokens or SEC 202xL003/L219 barcode
     if subject == "general":
         joined_lower = stem.lower().replace("-", "_")
-        if "applied_math" in joined_lower:
-            subject = "applied_mathematics"
-        elif "computer_science" in joined_lower or "comp_sci" in joined_lower:
+        if "l219" in joined_lower or "computer_science" in joined_lower or "comp_sci" in joined_lower:
             subject = "computer_science"
+        elif "applied_math" in joined_lower or "l020" in joined_lower:
+            subject = "applied_mathematics"
+        elif "l003" in joined_lower:
+            subject = "mathematics"
         else:
             for tok in stem_tokens:
                 if tok in _SUBJECT_TOKEN_MAP:
@@ -208,9 +210,9 @@ def parse_exam_metadata_from_path(
         exam = "a_level"
 
     # 5. Infer language ('ga' vs 'en')
-    sec_iv_match = bool(re.search(r"(?:ALP|GLP|BLP)\d*IV\b", stem, re.IGNORECASE))
+    sec_iv_match = bool(re.search(r"(?:ALP|GLP|BLP)\d*IV\b|L(?:003|219)[A-Z0-9]*I[SLV]\b", stem, re.IGNORECASE))
     explicit_en = "en" in stem_tokens or "english_version" in stem.lower() or bool(
-        re.search(r"(?:ALP|GLP|BLP)\d*EV\b", stem, re.IGNORECASE)
+        re.search(r"(?:ALP|GLP|BLP)\d*EV\b|L(?:003|219)[A-Z0-9]*E[SLV]\b", stem, re.IGNORECASE)
     )
     explicit_ga = (
         sec_iv_match
@@ -419,3 +421,82 @@ def scan_annotated_education_artefacts(
             )
         )
     return artefacts
+
+
+def sync_in_place_webdav_annotations(
+    webdav_root: Path = EDUCATION_WEBDAV_ROOT,
+    writeback_dir: Path = ANNOTATED_WRITEBACK_DIR,
+    *,
+    blank_originals_by_staged_path: dict[str, tuple[str, str]] | None = None,
+    db_path: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Detect in-place Apple Pencil Markup edits inside `stedding/education/` on WebDAV.
+
+    When a user opens a blank exam booklet directly in iPadOS Files.app over WebDAV
+    (`https://files.cianfhoghlaim.ie/education/ie/leaving_cert/...`) and writes on it
+    with Apple Pencil, this helper:
+      1. Detects that the staged PDF now contains handwritten `/Ink` or markup annotations.
+      2. Snapshots the completed exam artefact into `stedding/artifacts/education/annotated/...`.
+      3. Restores the pristine blank template in `stedding/education/` from its original
+         `source_path` in `education_blank_exam_catalog` (when known).
+    """
+    import duckdb
+
+    from .annotated_pdf_layer_separator import has_handwritten_or_markup_annotations
+
+    if not webdav_root.is_dir():
+        return []
+
+    originals: dict[str, tuple[str, str]] = dict(blank_originals_by_staged_path or {})
+    eff_db = db_path or (STEDDING_ROOT / "lakehouse" / "education_annotated.duckdb")
+    if not originals and eff_db.is_file():
+        con = duckdb.connect(str(eff_db), read_only=True)
+        try:
+            tbls = {
+                r[0]
+                for r in con.execute(
+                    "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
+                ).fetchall()
+            }
+            if "education_blank_exam_catalog" in tbls:
+                for staged_p, source_p, blank_sha in con.execute(
+                    "SELECT staged_path, source_path, sha256 FROM education_blank_exam_catalog"
+                ).fetchall():
+                    originals[str(Path(staged_p).resolve())] = (str(source_p), str(blank_sha))
+        finally:
+            con.close()
+
+    synced: list[dict[str, Any]] = []
+    for pdf in sorted(webdav_root.rglob("*.pdf")):
+        if not pdf.is_file():
+            continue
+        cur_sha = _sha256_file(pdf)
+        orig_info = originals.get(str(pdf.resolve()))
+        if orig_info is not None and orig_info[1] == cur_sha:
+            continue
+        if not has_handwritten_or_markup_annotations(pdf):
+            continue
+
+        rel = pdf.relative_to(webdav_root)
+        meta = parse_exam_metadata_from_path(pdf, rel.parts)
+        dest_dir = writeback_dir / meta["jurisdiction"] / meta["exam"] / meta["subject"] / str(meta["year"])
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / f"{pdf.stem}_completed_{cur_sha[:8]}.pdf"
+        if not dest.exists():
+            shutil.copy2(pdf, dest)
+
+        restored_blank = False
+        if orig_info is not None and Path(orig_info[0]).is_file():
+            shutil.copy2(Path(orig_info[0]), pdf)
+            restored_blank = True
+
+        synced.append(
+            {
+                "source_webdav_pdf": str(pdf),
+                "completed_artefact_path": str(dest),
+                "sha256": cur_sha,
+                "restored_blank_template": restored_blank,
+                **meta,
+            }
+        )
+    return synced

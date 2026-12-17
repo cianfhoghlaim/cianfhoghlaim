@@ -379,6 +379,41 @@ export class PangolinClient {
   }
 
   // -----------------------------------------------------------------------
+  // Pangolin AI Gateway (Custom Providers + Overlapping Public/Private FQDNs)
+  // -----------------------------------------------------------------------
+  listAiProviders() {
+    return this.callGet<{ data: Array<{ id?: number; slug?: string; name: string; kind: string; url?: string }> }>(
+      `/org/${this.orgId}/ai-providers`,
+    );
+  }
+  createCustomAiProvider(opts: {
+    name: string;
+    url: string;
+    capabilities?: string[];
+  }) {
+    return this.call<{ data: Record<string, unknown> }>(`/org/${this.orgId}/ai-providers`, {
+      name: opts.name,
+      kind: "custom",
+      url: opts.url,
+      capabilities: opts.capabilities ?? ["openai"],
+    });
+  }
+  createAiGatewayResource(opts: {
+    name: string;
+    fullDomain: string;
+    auth: "client_identity" | "virtual_api_key";
+    roles: string[];
+    providers: string[];
+    keyPlaceholder?: string;
+    budgets?: Array<{ scope: string; role?: string; limit_usd_per_day: number }>;
+  }) {
+    return this.call<{ data: Record<string, unknown> }>(`/org/${this.orgId}/resources`, {
+      type: "ai-gateway",
+      ...opts,
+    });
+  }
+
+  // -----------------------------------------------------------------------
   // Health
   // -----------------------------------------------------------------------
   async health(): Promise<{ healthy: boolean; detail: string }> {

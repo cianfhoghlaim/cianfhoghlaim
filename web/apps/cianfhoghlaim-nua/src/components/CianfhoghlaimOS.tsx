@@ -25,6 +25,7 @@ export type AudienceGroup =
   | "admin"
   | "ops"
   | "hitl"
+  | "ipad_exams"
   | "media"
   | "researcher"
   | "cianchosaint"
@@ -52,6 +53,7 @@ const WORKBENCH_TABS: ReadonlyArray<{
   section: "platform" | "education";
 }> = [
   { group: "provenance", label: "Syllabus Provenance", to: "/provenance", section: "platform" },
+  { group: "ipad_exams", label: "iPad Exam Studio", to: "/ipad-exams", section: "platform" },
   { group: "hitl", label: "HITL Review", to: "/hitl", section: "platform" },
   { group: "ops", label: "Platform Ops", to: "/ops", section: "platform" },
   { group: "admin", label: "Bonneagar Hub", to: "/admin", section: "platform" },
@@ -66,6 +68,7 @@ const WORKBENCH_TABS: ReadonlyArray<{
 
 function inferAudienceFromPathname(pathname: string): AudienceGroup {
   if (pathname.startsWith("/provenance")) return "provenance";
+  if (pathname.startsWith("/ipad-exams")) return "ipad_exams";
   if (pathname.startsWith("/ops") || pathname.startsWith("/control-panel")) return "ops";
   if (pathname.startsWith("/hitl")) return "hitl";
   if (pathname.startsWith("/admin")) return "admin";
