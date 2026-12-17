@@ -1,0 +1,34 @@
+# Códeolas catalog — Policing, Hardware Forensics & Security Publications.
+# Feeds `sruth/cianchosaint` (HMGCC Co-Creation, PSNI, An Garda Síochána).
+
+- id: security.hmgcc
+  kind: blog_feed
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: HMGCC Official Publications & Co-Creation Announcements
+  locator: "https://www.gov.uk/search/news-and-communications.atom?keywords=HMGCC"
+  max_posts: 12
+  tags: [hmgcc, co-creation, hardware-forensics, uk, security]
+  notes: Official GOV.UK Atom feed for HMGCC and Co-Creation innovation challenges.
+
+- id: policing.psni
+  kind: blog_feed
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: Police Service of Northern Ireland (PSNI) Latest News & Statistics
+  locator: "https://www.psni.police.uk/latest-news"
+  url_prefix: "/latest-news/"
+  max_posts: 12
+  tags: [psni, northern-ireland, policing, road-safety, statistics]
+  notes: Official PSNI newsroom and statistical bulletin feed for NI road-harm and policing pipelines.
+
+- id: policing.garda
+  kind: blog_feed
+  domain: policing_security
+  sruth_vertical: sruth/cianchosaint
+  title: An Garda Síochána Press Releases & Official Publications
+  locator: "https://www.garda.ie/en/about-us/our-departments/office-of-corporate-communications/press-releases/"
+  url_prefix: "/press-releases/"
+  max_posts: 12
+  tags: [garda, ireland, policing, road-safety, publications]
+  notes: Official An Garda Síochána press releases and road-safety/policing announcements.

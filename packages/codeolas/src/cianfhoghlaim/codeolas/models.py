@@ -18,15 +18,19 @@ Domain = Literal[
     "education",
     "deep_research",
     "politics",
+    "celtic_research",
+    "policing_security",
+    "government_politics",
 ]
 
-NETWORK_KINDS: frozenset[str] = frozenset({"github_repo", "docs_site", "wikipedia_page"})
+NETWORK_KINDS: frozenset[str] = frozenset({"github_repo", "docs_site", "blog_feed", "wikipedia_page"})
 LOCAL_KINDS: frozenset[str] = frozenset({"local_path", "media_dir"})
 
 
 class SourceKind(StrEnum):
     GITHUB_REPO = "github_repo"
     DOCS_SITE = "docs_site"
+    BLOG_FEED = "blog_feed"
     WIKIPEDIA_PAGE = "wikipedia_page"
     LOCAL_PATH = "local_path"
     MEDIA_DIR = "media_dir"
@@ -53,6 +57,12 @@ class Source(BaseModel):
     """Repo-relative path of a saved clipping of this (wikipedia) page."""
     clone: bool = False
     """If true (github_repo only), shallow-clone into stedding/codeolas/repos/ for code indexing."""
+    max_posts: int = 12
+    """blog_feed only: maximum number of recent articles fetched per sync."""
+    url_prefix: str | None = None
+    """blog_feed only: optional URL substring/prefix filter for sitemap or HTML link discovery."""
+    sruth_vertical: str | None = None
+    """Optional consumer vertical (e.g. cianfhoghlaim, sruth/ciancheiltis, sruth/cianchosaint, sruth/ciandlithe)."""
     notes: str | None = None
 
     @field_validator("track")
@@ -69,8 +79,8 @@ class Source(BaseModel):
             raise ValueError(f"{self.id}: github locator must be 'owner/repo'")
         if self.kind == SourceKind.WIKIPEDIA_PAGE and ":" not in self.locator:
             raise ValueError(f"{self.id}: wikipedia locator must be 'lang:Title'")
-        if self.kind == SourceKind.DOCS_SITE and not self.locator.startswith("https://"):
-            raise ValueError(f"{self.id}: docs locator must be an https URL")
+        if self.kind in {SourceKind.DOCS_SITE, SourceKind.BLOG_FEED} and not self.locator.startswith("https://"):
+            raise ValueError(f"{self.id}: {self.kind.value} locator must be an https URL")
         if self.private and self.kind.value in NETWORK_KINDS:
             raise ValueError(f"{self.id}: private=true is only valid for local_path/media_dir")
         if self.clipping is not None and self.kind != SourceKind.WIKIPEDIA_PAGE:
@@ -89,6 +99,23 @@ class Source(BaseModel):
         return lang, title
 
 
+class Article(BaseModel):
+    """One scraped blog post, news item, or official publication from a ``blog_feed`` source."""
+
+    article_id: str
+    source_id: str
+    domain: str
+    sruth_vertical: str | None = None
+    title: str
+    url: str
+    published_at: str | None = None
+    author: str | None = None
+    summary: str | None = None
+    content: str | None = None
+    content_sha256: str
+    fetched_at: datetime
+
+
 class Snapshot(BaseModel):
     """The observed state of one source at one point in time."""
 
@@ -103,6 +130,8 @@ class Snapshot(BaseModel):
     """Text stored in DuckDB for diffs (wikipedia extract, docs text <=200k, file manifest)."""
     full_text: str | None = Field(default=None, exclude=True)
     """Uncapped text written to the on-disk mirror for CocoIndex indexing (never stored in DuckDB)."""
+    articles: list[Article] = Field(default_factory=list, exclude=True)
+    """Individual scraped articles for ``blog_feed`` sources (loaded to ``codeolas.articles``)."""
 
     @property
     def snapshot_id(self) -> str:

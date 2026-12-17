@@ -76,6 +76,7 @@ def run_sync(sources: list[Source], *, dry_run: bool = False, workers: int = 8) 
             rel = mirror.write_mirror(src, snap)
             if rel is not None:
                 result.mirror_changed.append(rel)
+            result.mirror_changed.extend(mirror.write_article_mirrors(src, snap))
             if src.clone:
                 try:
                     if repos.sync_repo(src) is not None:

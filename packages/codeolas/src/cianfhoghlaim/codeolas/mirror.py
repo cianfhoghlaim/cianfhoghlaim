@@ -12,12 +12,56 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from pathlib import Path
+import re
 from typing import Any
 
 import yaml
 
-from .models import Snapshot, Source
+from .models import Article, Snapshot, Source
 from .paths import mirror_dir
+
+_SLUG_RE = re.compile(r"[^a-z0-9]+")
+
+
+def _article_slug(article: Article) -> str:
+    date_part = (article.published_at or "")[:10]
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_part):
+        date_part = article.fetched_at.strftime("%Y-%m-%d")
+    slug = _SLUG_RE.sub("-", article.title.lower()).strip("-")[:60] or "post"
+    return f"{date_part}-{slug}-{article.article_id[:8]}"
+
+
+def write_article_mirrors(source: Source, snap: Snapshot) -> list[Path]:
+    """Write individual per-article markdown mirrors for ``blog_feed`` sources."""
+    if source.private or not source.is_network or not snap.articles:
+        return []
+    root = mirror_dir()
+    written: list[Path] = []
+    for art in snap.articles:
+        body = (art.content or art.summary or "").strip()
+        if not body:
+            continue
+        rel = Path(source.domain) / source.id / f"{_article_slug(art)}.md"
+        dest = root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        header = {
+            "source_id": source.id,
+            "article_id": art.article_id,
+            "domain": source.domain,
+            "kind": source.kind.value,
+            "sruth_vertical": art.sruth_vertical or source.sruth_vertical or "",
+            "title": art.title,
+            "url": art.url,
+            "published_at": art.published_at or "",
+            "author": art.author or "",
+            "fingerprint": f"sha256:{art.content_sha256}",
+            "licence": source.licence or "",
+            "fetched_at": art.fetched_at.isoformat(),
+        }
+        fm = yaml.safe_dump(header, sort_keys=False, allow_unicode=True).strip()
+        dest.write_text(f"---\n{fm}\n---\n\n# {art.title}\n\n{body}\n", encoding="utf-8")
+        written.append(rel)
+    return written
 
 
 def rel_mirror_path(source: Source) -> Path:
@@ -72,13 +116,22 @@ def write_mirror(source: Source, snap: Snapshot) -> Path | None:
 def prune_mirror(catalog_sources: Iterable[Source]) -> list[Path]:
     """Delete mirror files whose source id is no longer in the catalog. Returns deleted rel paths."""
     root = mirror_dir()
-    expected = {rel_mirror_path(s) for s in catalog_sources if not s.private and s.is_network}
+    sources_list = list(catalog_sources)
+    expected = {rel_mirror_path(s) for s in sources_list if not s.private and s.is_network}
+    active_blog_dirs = {
+        (s.domain, s.id)
+        for s in sources_list
+        if not s.private and s.is_network and s.kind.value == "blog_feed"
+    }
     removed: list[Path] = []
     for p in sorted(root.rglob("*.md")):
         rel = p.relative_to(root)
-        if rel not in expected:
-            p.unlink(missing_ok=True)
-            removed.append(rel)
+        if rel in expected:
+            continue
+        if len(rel.parts) == 3 and (rel.parts[0], rel.parts[1]) in active_blog_dirs:
+            continue
+        p.unlink(missing_ok=True)
+        removed.append(rel)
     return removed
 
 

@@ -74,6 +74,14 @@ def headline(
         case SourceKind.DOCS_SITE:
             a, r = _line_counts((prev or {}).get("content"), new.content)
             return (f"content changed (+{a}/-{r} lines)" if a or r else "content changed"), {}
+        case SourceKind.BLOG_FEED:
+            old_urls = set(p.get("latest_urls") or [])
+            new_urls = list(s.get("latest_urls") or [])
+            new_titles = list(s.get("latest_titles") or [])
+            fresh_count = sum(1 for u in new_urls if u not in old_urls)
+            latest = new_titles[0] if new_titles else "feed updated"
+            label = f"{fresh_count} new article(s), latest: {latest}" if fresh_count else f"articles updated ({s.get('article_count', 0)} tracked)"
+            return label, {"article_count": s.get("article_count", 0), "latest_urls": new_urls[:5]}
         case SourceKind.LOCAL_PATH | SourceKind.MEDIA_DIR:
             old, cur = _manifest((prev or {}).get("content")), _manifest(new.content)
             added = sorted(set(cur) - set(old))

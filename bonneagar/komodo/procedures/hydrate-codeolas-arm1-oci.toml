@@ -1,0 +1,30 @@
+# =============================================================================
+# HYDRATE-CODEOLAS-ARM1-OCI — Scheduled Upstream Intelligence Procedure
+# =============================================================================
+# Runs on `arm1-oci` every 6 hours to fetch all 15+ priority engineering blogs,
+# Celtic research feeds, policing/security publications, and ROI/NI/UK gov
+# feeds into DuckDB/DuckLake + CocoIndex 1.4 LanceDB (`codeolas_chunks`),
+# keeping Paseo (`agy acp`) and Antigravity Remote SSH grounded in live docs.
+# =============================================================================
+
+[[procedure]]
+name = "hydrate-codeolas-arm1-oci"
+description = "Sync Códeolas upstream blogs/docs/gov feeds and incrementally update CocoIndex 1.4 LanceDB on arm1-oci"
+tags = [
+  "host:arm1-oci",
+  "tier:data-intelligence",
+  "schedule:every-6h",
+  "component:codeolas",
+]
+
+[procedure.config]
+server_id = "arm1-oci"
+schedule = "0 0 */6 * * *"
+schedule_enabled = true
+
+[[procedure.config.stage]]
+name = "Sync Repo & Hydrate Códeolas + CocoIndex 1.4"
+enabled = true
+executions = [
+  { execution = { type = "RunAction", params = { action = "arm1-oci-codeolas-sync" } }, enabled = true },
+]

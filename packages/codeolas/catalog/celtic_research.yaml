@@ -1,0 +1,22 @@
+# Códeolas catalog — Celtic & Linguistic Research Groups (CLARIN-UK & Gaois DCU).
+# Feeds `sruth/ciancheiltis` and `cianfhoghlaim` bilingual Gaeilge/Celtic pipelines.
+
+- id: research.clarin-uk
+  kind: blog_feed
+  domain: celtic_research
+  sruth_vertical: sruth/ciancheiltis
+  title: CLARIN-UK Research Group News & Corpus Releases
+  locator: "https://www.clarin.ac.uk/"
+  max_posts: 10
+  tags: [celtic, linguistics, corpus, clarin-uk, research]
+  notes: UK consortium of CLARIN ERIC language resources and Celtic/British Isles corpus releases.
+
+- id: research.gaois-dcu
+  kind: blog_feed
+  domain: celtic_research
+  sruth_vertical: sruth/ciancheiltis
+  title: Gaois Research Group (Fiontar & Scoil na Gaeilge, DCU)
+  locator: "https://www.gaois.ie/en/"
+  max_posts: 10
+  tags: [gaeilge, irish, gaois, tearma, logainm, duchas, dcu, research]
+  notes: Gaois / DCU publications covering Téarma.ie, Logainm.ie, Dúchas.ie, and Corpas Náisiúnta na Gaeilge.

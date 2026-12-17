@@ -64,15 +64,30 @@
 
 private-resources:
   # ---------------------------------------------------------------------------
-  # Paseo — Self-hosted agent workspace & Antigravity ACP orchestrator (:6767)
+  # Paseo — Always-on arm1-oci Agent Workspace & Antigravity ACP Orchestrator (:6767)
   # ---------------------------------------------------------------------------
-  # Reached from the laptop/phone Pangolin client at
-  # https://paseo.cianfhoghlaim.ie. Drives Google Antigravity CLI (`/usr/local/bin/agy`)
-  # over `agy acp` (Agent Client Protocol) with Git worktree isolation.
-  # Bound to 127.0.0.1:6767 on the workload host (containerized or host-native
-  # `@getpaseo/cli@0.20.1` daemon) and reached via OrbStack `host.docker.internal`.
+  # Primary 24/7 Paseo control plane on `arm1-oci` behind Cloudflare + Pangolin
+  # + Pocket ID OIDC SSO (`https://paseo.cianfhoghlaim.ie`). Drives `agy acp`
+  # with Git worktree isolation over centralized `/home/ubuntu/cianfhoghlaim`.
   paseo:
-    name: Paseo
+    name: Paseo (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}}
+    destination: paseo
+    destination-port: 6767
+    full-domain: paseo.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # MacBook M4 Max local Paseo daemon (for Metal GPU / Unsloth :8888 workloads)
+  paseo-mac:
+    name: Paseo (MacBook M4 Max)
     mode: http
     scheme: http
     ssl: true
@@ -80,7 +95,26 @@ private-resources:
       - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
     destination: host.docker.internal
     destination-port: 6767
-    full-domain: paseo.cianfhoghlaim.ie
+    full-domain: paseo-mac.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  # ---------------------------------------------------------------------------
+  # Forgejo — Private Centralized Git Mirror & Backup Hub on arm1-oci (:3000)
+  # ---------------------------------------------------------------------------
+  forgejo:
+    name: Forgejo Git Hub (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}}
+    destination: forgejo
+    destination-port: 3000
+    full-domain: git.cianfhoghlaim.ie
     enabled: true
     users:
       - ${ADMIN_EMAIL:-admin@example.com}
@@ -119,14 +153,14 @@ private-resources:
   # secrets from Infisical, so while it is unreachable, stacks that depend on
   # it rely on LOCKET_FALLBACK_FILE until connectivity recovers.
   infisical:
-    name: Infisical
+    name: Infisical (arm1-oci)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}   # site "macbook"
-    destination: host.docker.internal
-    destination-port: 8081
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}}   # site "arm1-oci"
+    destination: infisical-backend
+    destination-port: 8080
     full-domain: infisical.cianfhoghlaim.ie
     enabled: true
     users:

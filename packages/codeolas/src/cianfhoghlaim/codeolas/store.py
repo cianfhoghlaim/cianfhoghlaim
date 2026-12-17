@@ -74,6 +74,22 @@ def change_columns() -> dict[str, dict[str, Any]]:
     )
 
 
+def article_columns() -> dict[str, dict[str, Any]]:
+    return _hints(
+        text=(
+            "sruth_vertical",
+            "title",
+            "url",
+            "published_at",
+            "author",
+            "summary",
+            "content",
+            "content_sha256",
+        ),
+        ts=("fetched_at",),
+    )
+
+
 def destination_kind() -> str:
     kind = os.getenv("CODEOLAS_DESTINATION", "duckdb").lower()
     if kind not in {"duckdb", "motherduck"}:
@@ -175,6 +191,48 @@ def source_status() -> list[dict[str, Any]]:
         con.close()
 
 
+def recent_articles(
+    *,
+    source_id: str | None = None,
+    domain: str | None = None,
+    query: str | None = None,
+    limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Query scraped blog/news/publication articles from ``codeolas.articles``."""
+    con = _connect_read()
+    if con is None:
+        return []
+    try:
+        if not _has_table(con, "articles"):
+            return []
+        clauses: list[str] = []
+        params: list[Any] = []
+        if source_id:
+            clauses.append("source_id = ?")
+            params.append(source_id)
+        if domain:
+            clauses.append("domain = ?")
+            params.append(domain)
+        if query:
+            clauses.append("(lower(title) LIKE ? OR lower(coalesce(content, '')) LIKE ?)")
+            like = f"%{query.lower()}%"
+            params.extend([like, like])
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit)
+        return _rows(
+            con,
+            f"""SELECT article_id, source_id, domain, sruth_vertical, title, url,
+                       published_at, author, summary, content, content_sha256, fetched_at
+                FROM {DATASET}.articles
+                {where}
+                ORDER BY coalesce(published_at, '') DESC, fetched_at DESC
+                LIMIT ?""",
+            params,
+        )
+    finally:
+        con.close()
+
+
 def _redact(source: Source, snap: Snapshot) -> dict[str, Any]:
     row = snap.model_dump(mode="json")
     row["snapshot_id"] = snap.snapshot_id
@@ -200,7 +258,14 @@ def load(
         row = s.model_dump(mode="json")
         row.update(statuses.get(s.id, {}))
         src_rows.append(row)
-    snap_rows = [_redact(src, snap) for src, snap in snapshots]
+    snap_list = list(snapshots)
+    snap_rows = [_redact(src, snap) for src, snap in snap_list]
+    article_rows: list[dict[str, Any]] = []
+    for src, snap in snap_list:
+        if src.private:
+            continue
+        for art in snap.articles:
+            article_rows.append(art.model_dump(mode="json"))
     change_rows = []
     for c in changes:
         row = c.model_dump(mode="json")
@@ -231,6 +296,15 @@ def load(
     def _changes() -> Iterator[dict[str, Any]]:
         yield from change_rows
 
+    @dlt.resource(
+        name="articles",
+        write_disposition="merge",
+        primary_key="article_id",
+        columns=article_columns(),
+    )
+    def _articles() -> Iterator[dict[str, Any]]:
+        yield from article_rows
+
     pipeline = dlt.pipeline(
         pipeline_name=PIPELINE,
         destination=_destination(),
@@ -242,4 +316,6 @@ def load(
         resources.append(_snapshots())
     if change_rows:
         resources.append(_changes())
+    if article_rows:
+        resources.append(_articles())
     return pipeline.run(resources)

@@ -2290,6 +2290,14 @@ run = 'uv run python3 scripts/deep_research/cli.py hydrate-case-studies "${@:-}"
 description = "RESEARCH run-api — Trigger a programmatic Gemini Interactions API (deep-research-preview-04-2026) run"
 run = 'uv run python3 scripts/deep_research/cli.py run-api "${@:-}"'
 
+[tasks."research:case-study:jev"]
+description = "RESEARCH case-study:jev — End-to-end MotherDuck Jev (prompt_jev) blog extraction -> AI Ultra Deep Research -> verified System-1 triage"
+run = 'uv run python3 scripts/deep_research/jev_blog_deep_research_case_study.py "${@:-}"'
+
+[tasks."devops:arm1:bootstrap"]
+description = "DEVOPS arm1:bootstrap — Converge Oracle Cloud Free Tier (arm1-oci) repos, Forgejo (:3030), Paseo (:6767), and toolchains"
+run = 'bash bonneagar/scripts/bootstrap-arm1-oci-dev-host.sh "${@:-}"'
+
 # =============================================================================
 # AI PROVIDER MIGRATION (OPENAI & ANTHROPIC -> STEDDING -> GEMINI -> ERASURE)
 # =============================================================================

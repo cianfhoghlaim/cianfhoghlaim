@@ -55,3 +55,13 @@
 - {id: github.fission-ai.openspec, kind: github_repo, domain: software_stack, title: OpenSpec, locator: Fission-AI/OpenSpec, tags: [tooling]}
 - {id: github.jdx.mise, kind: github_repo, domain: software_stack, title: mise, locator: jdx/mise, tags: [tooling]}
 - {id: github.astral-sh.uv, kind: github_repo, domain: software_stack, title: uv, locator: astral-sh/uv, tags: [tooling]}
+
+# --- Priority Engineering & AI Blogs (multi-article blog_feed) --------------
+- {id: blog.motherduck, kind: blog_feed, domain: software_stack, sruth_vertical: cianfhoghlaim, title: MotherDuck Engineering Blog, locator: "https://motherduck.com/rss.xml", url_prefix: "/blog/", max_posts: 15, tags: [sql, cloud, ducklake, jev, blog]}
+- {id: blog.dlthub, kind: blog_feed, domain: software_stack, sruth_vertical: cianfhoghlaim, title: dltHub Data Load Tool Blog, locator: "https://dlthub.com/blog/", url_prefix: "/blog/", max_posts: 12, tags: [ingestion, dlt, blog]}
+- {id: blog.lancedb, kind: blog_feed, domain: software_stack, sruth_vertical: meaisinfhoghlaim, title: LanceDB Multimodal Vector Blog, locator: "https://lancedb.com/blog/", url_prefix: "/blog/", max_posts: 12, tags: [vector, multimodal, lance, blog]}
+- {id: blog.duckdb, kind: blog_feed, domain: software_stack, sruth_vertical: cianfhoghlaim, title: DuckDB Official News & Blog, locator: "https://duckdb.org/feed.xml", max_posts: 12, tags: [sql, duckdb, ducklake, blog]}
+- {id: blog.cocoindex, kind: blog_feed, domain: software_stack, sruth_vertical: cianfhoghlaim, title: CocoIndex Context & Indexing Blog, locator: "https://cocoindex.io/blogs/", url_prefix: "/blogs/", max_posts: 12, tags: [indexing, context-engineering, cocoindex, blog]}
+- {id: blog.unsloth, kind: blog_feed, domain: software_stack, sruth_vertical: meaisinfhoghlaim, title: Unsloth AI Fine-Tuning & Gemma Blog, locator: "https://unsloth.ai/blog", url_prefix: "/blog/", max_posts: 12, tags: [training, gemma4, unsloth, blog]}
+- {id: docs.unsloth.llms, kind: docs_site, domain: software_stack, sruth_vertical: meaisinfhoghlaim, title: Unsloth Docs llms.txt, locator: "https://docs.unsloth.ai/llms.txt", tags: [training, gemma4, unsloth]}
+- {id: blog.deepmind, kind: blog_feed, domain: software_stack, sruth_vertical: cianfhoghlaim, title: Google DeepMind Official Blog, locator: "https://deepmind.google/blog/rss.xml", max_posts: 12, tags: [agents, gemini, deepmind, google-ai, blog]}

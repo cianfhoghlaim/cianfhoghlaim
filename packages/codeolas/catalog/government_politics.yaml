@@ -1,0 +1,45 @@
+# Códeolas catalog — Official Government Publications & Political Priorities
+# across Republic of Ireland (gov.ie), Northern Ireland Executive/Assembly, and UK/England (gov.uk).
+# Complements `sruth/cianchosaint/dlt_sources/cianchosaint/politicians/british_isles_party_hydrator.py`.
+
+- id: gov.roi-official
+  kind: blog_feed
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Republic of Ireland Government (gov.ie) Official News & Circulars
+  locator: "https://www.gov.ie/en/news/"
+  url_prefix: "/en/news/"
+  max_posts: 12
+  tags: [ireland, roi, gov-ie, policy, circulars, politics]
+  notes: Official gov.ie newsroom and departmental publications informing BIEP, ciandlithe, and ROI political priority tracking.
+
+- id: gov.ni-official
+  kind: blog_feed
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: Northern Ireland Executive & Department of Education News
+  locator: "https://www.education-ni.gov.uk/news"
+  url_prefix: "/news/"
+  max_posts: 12
+  tags: [northern-ireland, stormont, education-ni, policy, politics]
+  notes: Official NI Executive / DE-NI news and policy releases complementing NI Assembly & 3-party priority tracking.
+
+- id: gov.uk-news
+  kind: blog_feed
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: UK & England Government (gov.uk) Official News & Communications
+  locator: "https://www.gov.uk/search/news-and-communications.atom"
+  max_posts: 12
+  tags: [uk, england, gov-uk, policy, westminster, politics]
+  notes: Official GOV.UK Atom feed for ministerial news and communications.
+
+- id: gov.uk-policy-papers
+  kind: blog_feed
+  domain: government_politics
+  sruth_vertical: sruth/ciandlithe
+  title: UK & England Government (gov.uk) Policy Papers & Consultations
+  locator: "https://www.gov.uk/search/policy-papers-and-consultations.atom"
+  max_posts: 12
+  tags: [uk, england, gov-uk, policy-papers, consultations, politics]
+  notes: Official GOV.UK Atom feed for white papers, statutory consultations, and legislative priorities.

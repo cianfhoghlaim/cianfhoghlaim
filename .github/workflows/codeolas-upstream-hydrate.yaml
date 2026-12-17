@@ -1,0 +1,103 @@
+name: Códeolas Upstream Docs, Blogs & Gov Hydration
+
+on:
+  schedule:
+    # Every 6 hours UTC — fetches MotherDuck, dlt, LanceDB, DuckDB, CocoIndex,
+    # Unsloth, DeepMind, CLARIN-UK, Gaois, HMGCC, PSNI, Garda, and ROI/NI/UK Gov feeds.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: "Optional Códeolas domain filter (e.g. software_stack, policing_security, celtic_research, government_politics)"
+        required: false
+        default: ""
+      source_id:
+        description: "Optional single source ID (e.g. blog.motherduck)"
+        required: false
+        default: ""
+      push_motherduck:
+        description: "Mirror non-private public rows into MotherDuck (requires MOTHERDUCK_TOKEN)"
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+    paths:
+      - "packages/codeolas/**"
+      - "cocoindex_flows/infrastructure/codeolas_docs_index.py"
+      - ".github/workflows/codeolas-upstream-hydrate.yaml"
+
+concurrency:
+  group: codeolas-upstream-hydrate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-hydrate:
+    name: Validate Catalog & Hydrate Upstream Intelligence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install Códeolas package
+        run: uv sync --package cianfhoghlaim-codeolas --no-dev || uv pip install -e packages/codeolas
+
+      - name: Validate Códeolas catalog schema & unit tests
+        run: |
+          uv run codeolas validate
+          uv run pytest packages/codeolas/tests/ -q
+
+      - name: Restore cached Códeolas tracker state
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: stedding/codeolas
+          key: codeolas-state-${{ github.run_id }}
+          restore-keys: |
+            codeolas-state-
+
+      - name: Sync public upstream feeds & emit visible digest
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+          CODEOLAS_DESTINATION: ${{ (inputs.push_motherduck && secrets.MOTHERDUCK_TOKEN != '') && 'motherduck' || 'duckdb' }}
+        run: |
+          ARGS=()
+          if [[ -n "${{ inputs.domain }}" ]]; then
+            ARGS+=("--domain" "${{ inputs.domain }}")
+          fi
+          if [[ -n "${{ inputs.source_id }}" ]]; then
+            ARGS+=("--id" "${{ inputs.source_id }}")
+          fi
+          uv run codeolas sync "${ARGS[@]}" -v || true
+          LATEST_REPORT=$(ls -t stedding/codeolas/reports/*.md 2>/dev/null | head -n 1 || true)
+          {
+            echo "## Códeolas Upstream Intelligence Digest"
+            echo ""
+            echo "- Destination: \`${CODEOLAS_DESTINATION}\`"
+            echo "- Domain filter: \`${{ inputs.domain || 'all' }}\`"
+            echo ""
+            if [[ -n "$LATEST_REPORT" && -f "$LATEST_REPORT" ]]; then
+              head -n 120 "$LATEST_REPORT"
+            else
+              echo "No changes report emitted on this run."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload upstream digest artifact
+        if: github.event_name != 'pull_request' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeolas-upstream-digest-${{ github.run_id }}
+          path: |
+            stedding/codeolas/reports/*.md
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,11 +1,10 @@
-# Pangolin auto-discovery labels for Forgejo
-# Include with: docker compose -f compose.yaml -f pangolin.yaml up -d
-# NOTE: No middleware - Forgejo handles its own authentication
+# Forgejo — Pangolin Private-Resource Discovery Labels (`git.cianfhoghlaim.ie`)
 services:
   forgejo:
     labels:
-      - "pangolin.public-resources.forgejo.name=Forgejo"
-      - "pangolin.public-resources.forgejo.full-domain=git.cianfhoghlaim.ie"
-      - "pangolin.public-resources.forgejo.protocol=http"
-      - "pangolin.public-resources.forgejo.targets[0].method=http"
-      - "pangolin.public-resources.forgejo.targets[0].port=3000"
+      - "pangolin.private-resources.forgejo.name=Forgejo Git Hub"
+      - "pangolin.private-resources.forgejo.mode=http"
+      - "pangolin.private-resources.forgejo.full-domain=git.cianfhoghlaim.ie"
+      - "pangolin.private-resources.forgejo.destination-port=3000"
+      - "pangolin.private-resources.forgejo.protocol=http"
+      - "pangolin.private-resources.forgejo.roles[0]=Member"

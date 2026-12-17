@@ -139,9 +139,61 @@ def leabharlann_brief(corpus: str = "gemini_deep_research") -> str:
     return p.read_text(encoding="utf-8")
 
 
+def codeolas_recent_articles(
+    source_id: str | None = None,
+    domain: str | None = None,
+    query: str | None = None,
+    limit: int = 12,
+) -> list[dict[str, Any]]:
+    """Return recently scraped blog posts, research releases, policing bulletins, or gov publications."""
+    rows = store.recent_articles(source_id=source_id, domain=domain, query=query, limit=limit)
+    return [
+        {
+            "article_id": r.get("article_id"),
+            "source_id": r.get("source_id"),
+            "domain": r.get("domain"),
+            "sruth_vertical": r.get("sruth_vertical"),
+            "title": r.get("title"),
+            "url": r.get("url"),
+            "published_at": r.get("published_at"),
+            "summary": (r.get("summary") or "")[:320],
+        }
+        for r in rows
+    ]
+
+
+def codeolas_context_brief(
+    query: str,
+    domain: str | None = None,
+    limit: int = 6,
+) -> str:
+    """Compile a concise Markdown Context Engineering Brief from scraped articles & LanceDB chunks."""
+    articles = store.recent_articles(domain=domain, query=query, limit=limit)
+    hits = codeolas_search(query, scope="docs", domain=domain, limit=limit)
+    lines = [f"# Códeolas Upstream Context Brief: {query}", ""]
+    if articles:
+        lines.append("## Matching Scraped Articles (`codeolas.articles`)")
+        for a in articles:
+            lines.append(
+                f"- **[{a.get('source_id')}] {a.get('title')}** ({a.get('published_at') or 'undated'}) — {a.get('url')}"
+            )
+            if a.get("summary"):
+                lines.append(f"  > {str(a['summary'])[:240]}")
+        lines.append("")
+    if hits:
+        lines.append("## Semantic & FTS Chunks (`codeolas_chunks`)")
+        for h in hits:
+            lines.append(f"- **[{h.get('source_id')}] {h.get('title')}** (score={h.get('score')}): {h.get('snippet')}")
+    if not articles and not hits:
+        lines.append("No matching upstream articles or chunks indexed yet. Run `mise run codeolas:sync`.")
+    return "\n".join(lines)
+
+
 TOOLS = (
     codeolas_search,
     codeolas_whats_new,
+    codeolas_recent_articles,
+    codeolas_context_brief,
     codeolas_clipping_freshness,
     codeolas_sync,
     leabharlann_search,
