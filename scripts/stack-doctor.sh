@@ -382,6 +382,13 @@ if [ -z "$EMIT_MD" ]; then
   echo "Run with --json for CI integration."
 fi
 
+# Pangolin declarative blueprint syntax guard (forbid nested ${A:-${B}} which breaks apply-blueprint.sh)
+PANGOLIN_BP="$REPO_ROOT/bonneagar/pangolin/private-resources.blueprint.yaml"
+if [ -f "$PANGOLIN_BP" ] && grep -qE '\$\{[^}]*\$\{' "$PANGOLIN_BP"; then
+  echo "pangolin-blueprint: nested \${A:-\${B}} placeholder detected in $PANGOLIN_BP (use flat \${VAR:-default})" >> "$CRITICALS_FILE"
+  critical_count=$((critical_count + 1))
+fi
+
 exit_code=0
 [ "$critical_count" -gt 0 ] && exit_code=1
 # Per the 2026-08-21 audit: warnings no longer fail the gate (deferred

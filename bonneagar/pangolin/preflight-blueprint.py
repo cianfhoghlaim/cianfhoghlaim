@@ -82,7 +82,12 @@ def main():
         if not refs:
             errors.append(f"{name}: no sites declared (blueprint will fail with 'No valid sites found')")
         for ref in refs:
-            if ref not in site_ids:
+            if "${" in str(ref) or "}" in str(ref):
+                errors.append(
+                    f"{name}: site {ref!r} contains unexpanded placeholder syntax "
+                    f"(check PANGOLIN_SITE_NICE_ID / PANGOLIN_OCI_SITE_NICE_ID and forbid nested ${{A:-${{B}}}})"
+                )
+            elif ref not in site_ids:
                 errors.append(
                     f"{name}: site {ref!r} is not a site niceId.\n"
                     f"        Blueprints match sites.niceId, not the display name. Valid:\n"

@@ -1,0 +1,18 @@
+# =============================================================================
+# FORGEJO — arm1-oci Pangolin Newt Network Attachment Overlay
+# =============================================================================
+# Attaches `forgejo` to the `arm1-oci` `newt_default` network so Pangolin's Newt
+# tunnel container reaches `forgejo:3000` over private Docker DNS (zero public
+# host ports required). Use on `arm1-oci`:
+#   docker compose -f compose.yaml -f compose.oci.yaml -f pangolin.yaml up -d
+# =============================================================================
+
+services:
+  forgejo:
+    networks:
+      - forgejo-net
+      - newt_default
+
+networks:
+  newt_default:
+    external: true

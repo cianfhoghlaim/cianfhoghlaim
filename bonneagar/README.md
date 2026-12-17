@@ -153,9 +153,16 @@ flowchart LR
    - `bun run iac:wire-pocketid-as-oidc --domain=cianfhoghlaim.ie` ([`iac/commands/wire-pocketid-as-oidc.ts`](iac/commands/wire-pocketid-as-oidc.ts)) discovers Pocket ID's live endpoints, ensures the `pangolin` and `komodo` OIDC clients exist, and pushes the IdP config into Pangolin via the Integrations API.
 3. **Pangolin EE (`1.28.3`) Remote Access & Integrations API (`/v1`):**
    - **Zero inbound firewall ports:** Workload hosts (`bunchloch`) bind services strictly to `127.0.0.1` and connect **outbound** via `fosrl/newt:1.22.2` (`mise run devops:newt:up`). Enrolled user devices (MacBook, iPad, iPhone) connect via the **Pangolin / Olm** client app and reach `https://<service>.cianfhoghlaim.ie` over encrypted Private HTTPS.
-   - **Docker DNS routing on macOS / OrbStack:** `stacks/pangolin/newt.yaml` attaches `newt` directly to the shared `cianfhoghlaim` Docker network so Pangolin blueprints can target container hostnames (`codex:9810`, `komga:25600`, `mylar3:8090`) reliably without exposing `0.0.0.0` host ports.
+   - **Docker DNS routing on `arm1-oci` vs `bunchloch`:**
+     - On `bunchloch` (macOS / OrbStack), `stacks/pangolin/newt.yaml` attaches `newt` directly to the shared `cianfhoghlaim` Docker network (`codex:9810`, `komga:25600`, `mylar3:8090`).
+     - On `arm1-oci` (Oracle Cloud Free Tier), `newt` runs on **`newt_default`** with **no Docker socket mount** (`Mounts=[]`). Therefore `pangolin.yaml` Docker labels are **inert** on `arm1-oci`, and every `arm1-oci` service fronted by Pangolin (`paseo`, `forgejo`, `infisical-backend`) MUST attach to `newt_default` (via `compose.oci.yaml` or `docker network connect newt_default <container>`) so `newt` reaches `paseo:6767`, `forgejo:3000`, and `infisical-backend:8080` over internal Docker DNS.
    - **Integrations API (`iac/clients/pangolin-client.ts` & `pangolin/apply-blueprint.sh`):**
-     - **Blueprints:** `PUT /v1/org/{orgId}/blueprint` (base64-encoded JSON). `pangolin/apply-blueprint.sh` auto-loads `.env`, auto-resolves `PANGOLIN_SITE_NICE_ID` (`macbook`) and `ADMIN_EMAIL` from live org state, expands `${VAR:-default}` placeholders, runs `preflight-blueprint.py`, and applies idempotently.
+     - **Blueprints (Authoritative):** `PUT /v1/org/{orgId}/blueprint` (base64-encoded JSON). `pangolin/apply-blueprint.sh` auto-loads `.env`, auto-resolves **both** `PANGOLIN_SITE_NICE_ID` (`macbook`) and `PANGOLIN_OCI_SITE_NICE_ID` (`arm1-oci`) plus `ADMIN_EMAIL` from live org state, expands flat `${VAR:-default}` placeholders (nested `${A:-${B}}` is forbidden and rejected by `apply-blueprint.sh`, `preflight-blueprint.py`, and `stack-doctor.sh`), runs `preflight-blueprint.py`, and applies idempotently.
+     - **Mandatory 4-Gate `arm1-oci` Deploy Sequence (`mise run devops:arm1:bootstrap`):**
+       1. `bun run preflight:arm-oci` + `mise run devops:validate-stacks`
+       2. `docker compose -f compose.yaml -f compose.oci.yaml -f pangolin.yaml up -d --build` + assert `newt_default` attachment & `running`/`healthy` (`RestartCount == 0`)
+       3. Local `bash bonneagar/pangolin/apply-blueprint.sh` (keeps `PANGOLIN_API_KEY` off `arm1-oci`)
+       4. Live HTTPS reachability probe (`https://{paseo,git,infisical}.cianfhoghlaim.ie` != `404`/`502`).
      - **Sites & Provisioning Keys:** `GET /v1/org/{orgId}/pick-site-defaults`, `PUT /v1/org/{orgId}/site`, and `PUT /v1/org/{orgId}/site-provisioning-key` (`bun run iac:sync:sites`, `bun run iac:deploy-newt`).
      - **OIDC IdPs (root Server Admin key):** `GET /v1/idp`, `PUT /v1/idp/oidc`, `POST /v1/idp/{idpId}/oidc`, `PUT /v1/idp/{idpId}/org/{orgId}`.
    - **Diagnostics & Break-Glass Recovery:**

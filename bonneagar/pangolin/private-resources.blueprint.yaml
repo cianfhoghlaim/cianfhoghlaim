@@ -75,7 +75,7 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_OCI_SITE_NICE_ID:-${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}}
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
     destination: paseo
     destination-port: 6767
     full-domain: paseo.cianfhoghlaim.ie
@@ -111,7 +111,7 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_OCI_SITE_NICE_ID:-${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}}
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
     destination: forgejo
     destination-port: 3000
     full-domain: git.cianfhoghlaim.ie
@@ -158,7 +158,7 @@ private-resources:
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_OCI_SITE_NICE_ID:-${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}}   # site "arm1-oci"
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}   # site "arm1-oci"
     destination: infisical-backend
     destination-port: 8080
     full-domain: infisical.cianfhoghlaim.ie

@@ -28,6 +28,8 @@
 mise run devops:validate-stacks             # bash scripts/stack-doctor.sh (108 active stacks)
 mise run devops:validate-stacks:strict      # bash scripts/stack-doctor.sh --strict --check-grammar
 mise run devops:preflight:arm-oci           # Mandatory safety gate before arm1-oci mutations
+mise run devops:arm1:bootstrap              # 4-Gate arm1-oci converge (preflight -> newt_default + health -> apply-blueprint.sh -> probe)
+bash bonneagar/pangolin/apply-blueprint.sh  # Authoritative dual-site Pangolin blueprint reconciliation (PANGOLIN_OCI_SITE_NICE_ID + PANGOLIN_SITE_NICE_ID)
 mise run devops:deploy:full                 # 10-phase resumable orchestrator (scripts/deploy-full.ts)
 mise run devops:local:up                    # Local Infisical (:8081) + Komodo v2 (:9120/:8120)
 mise run devops:paseo:up                    # Paseo (:6767) Antigravity ACP workbench

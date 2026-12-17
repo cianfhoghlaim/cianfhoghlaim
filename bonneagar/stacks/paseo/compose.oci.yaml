@@ -1,0 +1,18 @@
+# =============================================================================
+# PASEO — arm1-oci Pangolin Newt Network Attachment Overlay
+# =============================================================================
+# Attaches `paseo` to the `arm1-oci` `newt_default` network so Pangolin's Newt
+# tunnel container reaches `paseo:6767` over private Docker DNS (zero public
+# host ports required). Use on `arm1-oci`:
+#   docker compose -f compose.yaml -f compose.oci.yaml -f pangolin.yaml up -d --build
+# =============================================================================
+
+services:
+  paseo:
+    networks:
+      - paseo-net
+      - newt_default
+
+networks:
+  newt_default:
+    external: true

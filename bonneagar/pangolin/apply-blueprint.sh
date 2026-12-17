@@ -39,7 +39,7 @@ if [[ -z "${PANGOLIN_API_KEY:-}" ]] && [[ -f "$REPO_ROOT/.env" ]]; then
     val="${val#\"}" ; val="${val%\"}"
     val="${val#\'}" ; val="${val%\'}"
     case "$key" in
-      PANGOLIN_API_KEY|PANGOLIN_API|PANGOLIN_ORG_ID|PANGOLIN_SITE_NICE_ID|ADMIN_EMAIL)
+      PANGOLIN_API_KEY|PANGOLIN_API|PANGOLIN_ORG_ID|PANGOLIN_SITE_NICE_ID|PANGOLIN_OCI_SITE_NICE_ID|ADMIN_EMAIL)
         [[ -z "${!key:-}" ]] && export "$key=$val"
         ;;
     esac
@@ -65,7 +65,7 @@ SITES_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$O
 CLIENTS_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/clients" || echo '{}')"
 USERS_JSON="$(curl -sS -H "Authorization: Bearer $PANGOLIN_API_KEY" "$API/org/$ORG/users" || echo '{}')"
 
-# Auto-resolve PANGOLIN_SITE_NICE_ID (macbook site) and ADMIN_EMAIL if unset
+# Auto-resolve PANGOLIN_SITE_NICE_ID (macbook) and PANGOLIN_OCI_SITE_NICE_ID (arm1-oci)
 if [[ -z "${PANGOLIN_SITE_NICE_ID:-}" ]]; then
   PANGOLIN_SITE_NICE_ID="$(python3 -c '
 import json, sys
@@ -77,6 +77,23 @@ for target in ("macbook", "bunchloch"):
             print(s["niceId"]); sys.exit(0)
 ' "$SITES_JSON" 2>/dev/null || true)"
   export PANGOLIN_SITE_NICE_ID
+fi
+if [[ -z "${PANGOLIN_OCI_SITE_NICE_ID:-}" ]]; then
+  PANGOLIN_OCI_SITE_NICE_ID="$(python3 -c '
+import json, sys
+data = (json.loads(sys.argv[1]).get("data") or {})
+sites = data.get("sites", data) if isinstance(data, dict) else data
+preferred = ("arm1-oci", "oci-arm1", "oci", "oci-free", "prod", "oracle", "arm1")
+for target in preferred:
+    for s in sites:
+        if isinstance(s, dict) and str(s.get("name", "")).lower() == target and s.get("niceId"):
+            print(s["niceId"]); sys.exit(0)
+for s in sites:
+    name = str(s.get("name", "")).lower() if isinstance(s, dict) else ""
+    if s.get("online") and s.get("niceId") and name not in ("macbook", "bunchloch"):
+        print(s["niceId"]); sys.exit(0)
+' "$SITES_JSON" 2>/dev/null || true)"
+  export PANGOLIN_OCI_SITE_NICE_ID
 fi
 if [[ -z "${ADMIN_EMAIL:-}" ]]; then
   ADMIN_EMAIL="$(python3 -c '
@@ -91,18 +108,23 @@ for u in users:
 fi
 
 # Render ${VAR} and ${VAR:-default} placeholders into a temp YAML file
+# Reject nested ${A:-${B}} syntax explicitly so malformed YAML can never be sent.
 RENDERED_BLUEPRINT="$(mktemp "${TMPDIR:-/tmp}/pangolin-blueprint.XXXXXX.yaml")"
 trap 'rm -f "$RENDERED_BLUEPRINT"' EXIT
 python3 -c '
 import os, re, sys
 text = open(sys.argv[1]).read()
+if re.search(r"\$\{[^}]*\$\{", text):
+    sys.stderr.write("error: nested ${VAR:-${OTHER}} placeholders are forbidden in Pangolin blueprints; use flat ${VAR:-default}\n")
+    sys.exit(2)
 pattern = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 def repl(m):
     val = os.environ.get(m.group(1), "")
     if val:
         return val
     return m.group(2) if m.group(2) is not None else m.group(0)
-open(sys.argv[2], "w").write(pattern.sub(repl, text))
+rendered = pattern.sub(repl, text)
+open(sys.argv[2], "w").write(rendered)
 ' "$BLUEPRINT" "$RENDERED_BLUEPRINT"
 
 # -----------------------------------------------------------------------------

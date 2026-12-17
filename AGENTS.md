@@ -95,8 +95,9 @@ openspec validate <id> --strict   # MUST pass for active epics / changes
 | **`infisical`** | `8081` | `http://localhost:8081` | `dev-baile` zero-disk secrets vault hydrated via `mise` & Locket `tmpfs` |
 
 ### Host & Container Preflight Safety
-1. **Always run `bun run preflight:arm-oci`** before `iac:bootstrap`, `iac:plan`, or `km deploy stack <arm-oci-*>`.
+1. **Always run `bun run preflight:arm-oci`** before `iac:bootstrap`, `iac:plan`, `devops:arm1:bootstrap`, or `km deploy stack <arm-oci-*>`.
 2. **Never run `iac:bootstrap` from inside a container** or a process sharing a namespace with `paseo`, `komodo`, `pangolin`, or `infisical`.
-3. **Strict Secret Hydration**: Never hand-craft `.env` files. Add `infisical://dev-baile/...` entries to `.infisical.env`, sync via `bun run secrets:init`, and let `mise` hooks / `locket` sidecars inject at runtime.
-4. **Ingestion Cache First**: Set `USE_LOCAL_SCRAPES=true` when testing `dlt` scrapers so runs read from `stedding/ingest_queue/` before spending live Firecrawl credits.
-5. **Relative/Local Data Imports**: Inside `dlt_sources/` and `orchestration/`, import `from dlt_sources...` / `from orchestration...` directly (never legacy `cianfhoghlaim.data_platform...`).
+3. **4-Gate `arm1-oci` Pangolin Blueprint Contract**: On `arm1-oci`, `newt` runs on `newt_default` with **no Docker socket mount**, so `pangolin.yaml` container labels are inert. Every `arm1-oci` stack MUST: (a) attach to `newt_default` via `compose.oci.yaml` (never isolated bridge-only + `127.0.0.1`-only), (b) verify `running`/`healthy` with `0` restarts, (c) reconcile via local `bash bonneagar/pangolin/apply-blueprint.sh` using flat `${PANGOLIN_OCI_SITE_NICE_ID:-...}` / `${PANGOLIN_SITE_NICE_ID:-...}` placeholders (nested `${A:-${B}}` is forbidden and rejected by `preflight-blueprint.py` & `stack-doctor.sh`), and (d) pass a live HTTPS probe (no `404`/`502`).
+4. **Strict Secret Hydration**: Never hand-craft `.env` files. Add `infisical://dev-baile/...` entries to `.infisical.env`, sync via `bun run secrets:init`, and let `mise` hooks / `locket` sidecars inject at runtime.
+5. **Ingestion Cache First**: Set `USE_LOCAL_SCRAPES=true` when testing `dlt` scrapers so runs read from `stedding/ingest_queue/` before spending live Firecrawl credits.
+6. **Relative/Local Data Imports**: Inside `dlt_sources/` and `orchestration/`, import `from dlt_sources...` / `from orchestration...` directly (never legacy `cianfhoghlaim.data_platform...`).
