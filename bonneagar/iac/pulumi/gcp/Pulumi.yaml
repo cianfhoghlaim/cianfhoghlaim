@@ -1,0 +1,6 @@
+name: gcp-infrastructure
+runtime:
+  name: nodejs
+  options:
+    packagemanager: bun
+description: "GCP APIs, GitHub Actions OIDC Workload Identity Federation, and Secret Manager shells for Cianfhoghlaim"

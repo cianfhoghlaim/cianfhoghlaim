@@ -2365,6 +2365,10 @@ run = '.venv/bin/python3 scripts/train_irish_htr_gemma4.py "${@:-}"'
 description = "RESEARCH auth-doctor — Verify 3-tier Google-first credentials (gdrive/gdocs plugin, headless OAuth/Infisical, Gemini/ADK/Antigravity)"
 run = 'uv run python3 scripts/deep_research/cli.py auth-doctor'
 
+[tasks."secrets:google-oauth"]
+description = "SECRETS google-oauth — Import ~/Downloads/client_secret_*.json into stedding/credentials/, Infisical (/google-workspace/*), and rclone (zero LLM exposure)"
+run = 'uv run python3 scripts/import_google_oauth_client.py "${@:-}"'
+
 [tasks."research:ingest-doc"]
 description = "RESEARCH ingest-doc — Sync a specific Google Docs URL/ID -> DuckLake -> LanceDB -> Compiled Antigravity /plan"
 run = 'uv run python3 scripts/deep_research/cli.py sync-gdrive --then-ingest --embed --then-compile-plan "${@:-}"'
@@ -2467,6 +2471,20 @@ run = 'uv run python3 -m dlt_sources.infrastructure.interactive_workflows --tabl
 # =============================================================================
 # GENERAL RAW EXTERNAL HARD DRIVES (ZERO-LOCAL-COPY -> GOOGLE DRIVE 20 TB)
 # =============================================================================
+
+[tasks."raw:drive:auth"]
+description = "RAW DRIVE auth — Reproducibly configure rclone [gdrive] remote using Infisical/stedding Desktop OAuth client (zero secret stdout)"
+run = 'uv run python3 scripts/import_google_oauth_client.py configure-rclone "${@:-}"'
+
+[tasks."iac:gcp:preview"]
+description = "IAC GCP preview — Preview Pulumi GCP stack (Drive/Docs/SecretManager APIs + GitHub Actions OIDC WIF)"
+raw = true
+run = 'cd bonneagar/iac/pulumi/gcp && bun install && pulumi stack select prod --create && pulumi preview "$@"'
+
+[tasks."iac:gcp:up"]
+description = "IAC GCP up — Apply Pulumi GCP stack (enables drive.googleapis.com, WIF OIDC, and Secret Manager shells)"
+raw = true
+run = 'cd bonneagar/iac/pulumi/gcp && bun install && pulumi stack select prod --create && pulumi up "$@"'
 
 [tasks."raw:drive:scan"]
 description = "RAW DRIVE scan — Zero-copy catalog of a mounted external hard drive into raw_external_drives.* (DuckLake/DuckDB)"

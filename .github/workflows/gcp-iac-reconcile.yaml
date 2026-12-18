@@ -1,0 +1,132 @@
+name: GCP IaC & Google OAuth Vault Reconcile (Keyless OIDC + Pulumi)
+
+# Keyless GitOps model:
+#   - Authenticates to GCP via Workload Identity Federation (OIDC) — ZERO static JSON keys.
+#   - PRs run TypeScript type-check, Python zero-leak tests, and `pulumi preview`.
+#   - Pushes to `main` or manual dispatch (`dry_run=false`) reconcile GCP APIs (`drive`,
+#     `docs`, `sheets`, `secretmanager`, `aiplatform`) and Secret Manager shells.
+#   - Skips live GCP calls cleanly with a notice until `vars.GCP_WIF_PROVIDER` &
+#     `vars.GCP_SERVICE_ACCOUNT` are populated after the one-time `mise run iac:gcp:up`.
+
+on:
+  pull_request:
+    paths:
+      - "bonneagar/iac/pulumi/gcp/**"
+      - "bonneagar/iac/commands/sync-google-oauth.ts"
+      - "bonneagar/komodo/procedures/verify-google-oauth-vault.toml"
+      - "scripts/import_google_oauth_client.py"
+      - "tests/scripts/test_import_google_oauth_client.py"
+      - ".infisical.env"
+      - ".github/workflows/gcp-iac-reconcile.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "bonneagar/iac/pulumi/gcp/**"
+      - "bonneagar/iac/commands/sync-google-oauth.ts"
+      - "bonneagar/komodo/procedures/verify-google-oauth-vault.toml"
+      - ".github/workflows/gcp-iac-reconcile.yaml"
+  workflow_dispatch:
+    inputs:
+      stack:
+        description: "Pulumi stack name (default: prod)"
+        required: false
+        default: "prod"
+      dry_run:
+        description: "Run pulumi preview only without applying changes"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+jobs:
+  validate-and-preview:
+    name: Type-check, Test Zero-Leak Importer & Pulumi Preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Type-check Pulumi GCP stack
+        working-directory: bonneagar/iac/pulumi/gcp
+        run: |
+          bun install --frozen-lockfile || bun install
+          bun run typecheck
+
+      - name: Verify Bonneagar IaC CLI sync:google-oauth dry-run
+        working-directory: bonneagar/iac
+        run: |
+          bun install --frozen-lockfile || bun install
+          cd .. && bun run iac/cli.ts sync:google-oauth --dry-run
+
+      - name: Run zero-leak Google OAuth importer unit tests
+        run: uv run pytest tests/scripts/test_import_google_oauth_client.py -q
+
+      - name: Keyless GCP Auth via Workload Identity Federation (OIDC)
+        if: ${{ vars.GCP_WIF_PROVIDER != '' && vars.GCP_SERVICE_ACCOUNT != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Pulumi Preview (GCP APIs + WIF + Secret Manager shells)
+        if: ${{ vars.GCP_WIF_PROVIDER != '' && vars.GCP_SERVICE_ACCOUNT != '' && secrets.PULUMI_ACCESS_TOKEN != '' }}
+        uses: pulumi/actions@v6
+        with:
+          command: preview
+          stack-name: ${{ inputs.stack || 'prod' }}
+          work-dir: bonneagar/iac/pulumi/gcp
+          comment-on-pr: true
+        env:
+          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+
+      - name: Notice if WIF bootstrap variables are not yet configured
+        if: ${{ vars.GCP_WIF_PROVIDER == '' || vars.GCP_SERVICE_ACCOUNT == '' }}
+        run: |
+          echo "::notice::GCP_WIF_PROVIDER / GCP_SERVICE_ACCOUNT repo variables are not set yet. Run 'mise run iac:gcp:up' once locally to bootstrap Workload Identity Federation, then add the exported values as GitHub Actions repository variables."
+
+  reconcile-gcp:
+    name: Apply Pulumi GCP IaC (Keyless OIDC)
+    needs: validate-and-preview
+    if: >-
+      github.event_name != 'pull_request' &&
+      vars.GCP_WIF_PROVIDER != '' &&
+      vars.GCP_SERVICE_ACCOUNT != '' &&
+      secrets.PULUMI_ACCESS_TOKEN != '' &&
+      (github.event_name == 'push' || inputs.dry_run == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+
+      - name: Install Pulumi GCP dependencies
+        working-directory: bonneagar/iac/pulumi/gcp
+        run: bun install --frozen-lockfile || bun install
+
+      - name: Keyless GCP Auth via Workload Identity Federation (OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Pulumi Up (Reconcile GCP APIs & Secret Manager shells)
+        uses: pulumi/actions@v6
+        with:
+          command: up
+          stack-name: ${{ inputs.stack || 'prod' }}
+          work-dir: bonneagar/iac/pulumi/gcp
+        env:
+          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}

@@ -55,6 +55,7 @@ export async function dispatch(command: string) {
     case "teardown-stack": return (await import("./commands/teardown-stack.ts")).teardownStack();
     case "health": return (await import("./commands/health.ts")).health();
     case "sync:secrets": return (await import("./commands/sync-secrets.ts")).syncSecrets();
+    case "sync:google-oauth": return (await import("./commands/sync-google-oauth.ts")).syncGoogleOauth();
     case "sync:resources": return (await import("./commands/sync-resources.ts")).syncResources();
     case "sync:sites": return (await import("./commands/sync-sites.ts")).syncSites();
     case "sync:procedures": return (await import("./commands/sync-procedures.ts")).syncProcedures();

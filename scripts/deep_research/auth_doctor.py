@@ -13,6 +13,7 @@ Tiers checked:
 """
 from __future__ import annotations
 
+import configparser
 import importlib.util
 import json
 import os
@@ -32,6 +33,7 @@ from scripts.deep_research.gdrive_sync import (
 
 DEFAULT_INFISICAL_URL = os.environ.get("INFISICAL_API_URL", "http://localhost:8081")
 DEFAULT_ADC_PATH = Path.home() / ".config" / "gcloud" / "application_default_credentials.json"
+DEFAULT_RCLONE_CONF_PATH = Path.home() / ".config" / "rclone" / "rclone.conf"
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,49 @@ def _probe_infisical_health(base_url: str = DEFAULT_INFISICAL_URL) -> dict[str, 
         return {"reachable": False, "url": base_url, "error": str(exc)[:160]}
 
 
+def _probe_rclone_gdrive_remote(
+    rclone_conf_path: Path = DEFAULT_RCLONE_CONF_PATH,
+    remote_name: str = "gdrive",
+) -> dict[str, Any]:
+    """Read-only boolean check for `[gdrive]` and custom `client_id` in rclone.conf."""
+    if not rclone_conf_path.is_file():
+        return {
+            "config_exists": False,
+            "path": str(rclone_conf_path),
+            "remote_configured": False,
+            "has_custom_client_id": False,
+            "has_custom_client_secret": False,
+        }
+    parser = configparser.RawConfigParser()
+    try:
+        parser.read(rclone_conf_path, encoding="utf-8")
+    except (configparser.Error, OSError) as exc:
+        return {
+            "config_exists": True,
+            "path": str(rclone_conf_path),
+            "remote_configured": False,
+            "has_custom_client_id": False,
+            "has_custom_client_secret": False,
+            "error": str(exc)[:160],
+        }
+    if not parser.has_section(remote_name):
+        return {
+            "config_exists": True,
+            "path": str(rclone_conf_path),
+            "remote_configured": False,
+            "has_custom_client_id": False,
+            "has_custom_client_secret": False,
+        }
+    return {
+        "config_exists": True,
+        "path": str(rclone_conf_path),
+        "remote_configured": True,
+        "remote_type": parser.get(remote_name, "type", fallback="").strip(),
+        "has_custom_client_id": bool(parser.get(remote_name, "client_id", fallback="").strip()),
+        "has_custom_client_secret": bool(parser.get(remote_name, "client_secret", fallback="").strip()),
+    }
+
+
 def _file_perm_summary(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {"exists": False, "path": str(path)}
@@ -124,6 +169,7 @@ def run_auth_doctor(
     token_path: Path = DEFAULT_TOKEN_PATH,
     adc_path: Path = DEFAULT_ADC_PATH,
     infisical_url: str = DEFAULT_INFISICAL_URL,
+    rclone_conf_path: Path = DEFAULT_RCLONE_CONF_PATH,
 ) -> AuthDoctorReport:
     """Run read-only diagnostics across all 3 Google-first credential tiers."""
     # Tier 1: Antigravity gdrive / gdocs plugins
@@ -154,6 +200,7 @@ def run_auth_doctor(
     client_info = _file_perm_summary(oauth_client_path)
     token_info = _file_perm_summary(token_path)
     adc_info = _file_perm_summary(adc_path)
+    rclone_info = _probe_rclone_gdrive_remote(rclone_conf_path)
     infisical_cli = shutil.which("infisical")
     infisical_health = _probe_infisical_health(infisical_url)
     drive_api_installed = _check_module("googleapiclient") and _check_module("google_auth_oauthlib")
@@ -187,6 +234,7 @@ def run_auth_doctor(
             "oauth_client_json": client_info,
             "oauth_token_json": token_info,
             "gcloud_adc": adc_info,
+            "rclone_gdrive": rclone_info,
             "infisical_cli_installed": infisical_cli is not None,
             "infisical_server": infisical_health,
             "infisical_secret_prefix": "infisical://dev-baile/cianfhoghlaim/google-workspace/",

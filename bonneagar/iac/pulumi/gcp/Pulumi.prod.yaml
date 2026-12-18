@@ -1,0 +1,6 @@
+config:
+  gcp:project: project-bdd532db-5438-4f5d-8da
+  gcp:region: europe-west1
+  gcp-infrastructure:githubRepository: cianfhoghlaim/cianfhoghlaim
+  gcp-infrastructure:githubBranch: main
+encryptionsalt: v1:onQPMy9ipf8=:v1:kzPLFlA9TpKGm5kV:rrHRnAHxOCHuO8NGf2Tf0I06uPzrvA==

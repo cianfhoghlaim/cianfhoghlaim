@@ -1,0 +1,30 @@
+# =============================================================================
+# VERIFY GOOGLE OAUTH VAULT & RCLONE DRIFT (ZERO-SECRET GITOPS CHECK)
+# =============================================================================
+# Pulled automatically by Komodo Core v2.4+ via ResourceSync every 60s.
+# Verifies that:
+#   1. `.infisical.env` declares the canonical `/google-workspace/oauth_client_*` refs.
+#   2. Infisical (`dev-baile` / `dev`) contains non-empty `/google-workspace` keys.
+#   3. Local `stedding/credentials/gdrive_oauth_client.json` (0o600) and `rclone`
+#      `[gdrive]` custom `client_id` status are healthy — NEVER printing secret values.
+# =============================================================================
+
+[[action]]
+name = "verify-infisical-google-oauth-contract"
+type = "command"
+description = "Run zero-secret Bonneagar IaC sync:google-oauth check against Infisical"
+command = """
+cd ${CIANFHOGHLAIM_ROOT:-/Users/cianmacandeisigh/dev/cianfhoghlaim}/bonneagar || cd /etc/komodo/sruth/bonneagar
+bun run iac/cli.ts sync:google-oauth --dry-run
+"""
+timeout = 60
+
+[[action]]
+name = "verify-local-credentials-and-rclone"
+type = "command"
+description = "Check stedding/credentials/ (0o600), Infisical key lengths, and rclone [gdrive] boolean status"
+command = """
+cd ${CIANFHOGHLAIM_ROOT:-/Users/cianmacandeisigh/dev/cianfhoghlaim} || cd /etc/komodo/sruth
+uv run python3 scripts/import_google_oauth_client.py status
+"""
+timeout = 60
