@@ -47,8 +47,9 @@ fi
 step "2/6 Komodo Core v2.4+ (arm1-oci)"
 bash "$SCRIPT_DIR/bootstrap-komodo-oci.sh" ${FLAG_DRY[@]+"${FLAG_DRY[@]}"}
 
-step "3/6 Komodo API Key Mint & Verify (.env 0600)"
+step "3/6 Komodo API Key Mint, Verify & GitOps ResourceSync Wiring"
 (cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts komodo:mint-key ${FLAG_DRY[@]+"${FLAG_DRY[@]}"})
+(cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts komodo:wire ${FLAG_DRY[@]+"${FLAG_DRY[@]}"})
 
 if [[ "$SKIP_MACBOOK" == "false" ]]; then
   step "4/6 MacBook (bunchloch) Pangolin Newt Tunnel"

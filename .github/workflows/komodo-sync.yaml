@@ -66,8 +66,12 @@ jobs:
             echo "::notice::No Komodo credentials configured; Komodo ResourceSync will pull this commit on its 60s poll."
             exit 0
           fi
-          if ! curl -fsS --max-time 8 -o /dev/null "${KOMODO_URL}"; then
-            echo "::notice::${KOMODO_URL} is not reachable from GitHub-hosted runners (Pangolin private resource); relying on ResourceSync pull."
+          if ! curl -fsS --max-time 8 -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-Api-Key: ${KOMODO_API_KEY}" \
+            -H "X-Api-Secret: ${KOMODO_API_SECRET}" \
+            -d '{}' "${KOMODO_URL%/}/read/GetVersion" 2>/dev/null | grep -q '"version"'; then
+            echo "::notice::${KOMODO_URL} API is behind Pangolin SSO/private network (not directly reachable from GitHub-hosted runners); relying on pull-based ResourceSync."
             exit 0
           fi
           bun run iac/cli.ts komodo:sync --sync="${SYNC_NAME}"
