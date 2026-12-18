@@ -243,6 +243,10 @@ async function main(): Promise<void> {
     { envKey: "KOMODO_API_SECRET", path: "/komodo", name: "api_secret" },
     { envKey: "PANGOLIN_API_KEY", path: "/pangolin", name: "api_key" },
     { envKey: "MOTHERDUCK_TOKEN", path: "/oideachais", name: "motherduck_token" },
+    { envKey: "GEMINI_API_KEY", path: "/oideachais", name: "gemini_api_key" },
+    { envKey: "FIRECRAWL_API_KEY", path: "/oideachais", name: "firecrawl_api_key" },
+    { envKey: "CLOUDFLARE_API_TOKEN", path: "/cloudflare", name: "api_token" },
+    { envKey: "CLOUDFLARE_ACCOUNT_ID", path: "/cloudflare", name: "account_id" },
   ];
   const seenKeys = new Set(mappings.map((m) => m.envKey));
   for (const extra of coreExtras) {

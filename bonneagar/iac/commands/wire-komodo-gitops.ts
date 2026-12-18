@@ -118,7 +118,15 @@ export async function wireKomodoGitops(): Promise<void> {
     const syncConfig = {
       repo: "cianfhoghlaim/cianfhoghlaim",
       branch: "main",
-      resource_path: ["bonneagar/komodo/resource-syncs/arm1-oci.toml"],
+      resource_path: [
+        "bonneagar/komodo/stacks/arm1-oci-control-plane.toml",
+        "bonneagar/komodo/stacks/arm1-oci-devtools.toml",
+        "bonneagar/komodo/stacks/infisical-arm1-oci.toml",
+        "bonneagar/komodo/stacks/paseo-arm1-oci.toml",
+        "bonneagar/komodo/stacks/adk-web-arm1-oci.toml",
+        "bonneagar/komodo/procedures",
+        "bonneagar/komodo/servers",
+      ],
       managed: true,
       delete: false,
       webhook_enabled: true,

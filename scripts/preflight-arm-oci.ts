@@ -96,20 +96,39 @@ async function checkKomodo(): Promise<CheckResult> {
   }
 }
 
-/** Check 3: Infisical health */
+/** Check 3: Infisical health (supports Universal Auth or legacy INFISICAL_TOKEN) */
 async function checkInfisical(): Promise<CheckResult> {
   const start = Date.now();
-  const url = process.env.INFISICAL_URL ?? "https://infisical.cianfhoghlaim.ie";
+  const url = (process.env.INFISICAL_URL ?? "http://localhost:8081").replace(/\/+$/, "");
+  const clientId = process.env.INFISICAL_CLIENT_ID ?? process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_ID;
+  const clientSecret = process.env.INFISICAL_CLIENT_SECRET ?? process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET;
   const token = process.env.INFISICAL_TOKEN;
-  if (!token) {
+
+  if (!token && (!clientId || !clientSecret)) {
     return {
       name: "Infisical health",
       ok: false,
-      message: `INFISICAL_TOKEN is not set in the environment`,
+      message: `Neither INFISICAL_CLIENT_ID/INFISICAL_CLIENT_SECRET nor INFISICAL_TOKEN is set in the environment`,
       durationMs: Date.now() - start,
     };
   }
   try {
+    if (clientId && clientSecret) {
+      const login = await fetch(`${url}/api/v1/auth/universal-auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ clientId, clientSecret }).toString(),
+        signal: AbortSignal.timeout(5000),
+      });
+      return {
+        name: "Infisical health",
+        ok: login.ok,
+        message: login.ok
+          ? `Infisical Universal Auth OK (${login.status} at ${url})`
+          : `Infisical Universal Auth returned ${login.status} at ${url}`,
+        durationMs: Date.now() - start,
+      };
+    }
     const res = await fetch(`${url}/api/status`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(5000),
