@@ -233,7 +233,7 @@ services:
     environment:
       CLICKHOUSE_DB: ${CLICKHOUSE_DB:-default}
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-clickhouse}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD must be set via Locket/Infisical}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-disabled-legacy-clickhouse}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     volumes:
       - lakehouse-clickhouse-data:/var/lib/clickhouse
