@@ -561,8 +561,12 @@ description = "DATA lakehouse migrate-oci — Deploy ClickHouse-free 24/7 Lakeho
 run = 'bash bonneagar/scripts/migrate-lakehouse-to-oci.sh "$@"'
 
 [tasks."data:lakehouse:connect"]
-description = "DATA lakehouse connect — Bridge 24/7 arm1-oci Lakehouse ports (:5432, :3900, :8181, :6379, :7687) to MacBook localhost (start|stop|status)"
+description = "DATA lakehouse connect — Bridge 24/7 arm1-oci Lakehouse ports (:5432, :3900, :8181, :6379, :7687) to MacBook localhost (start|stop|status, auto port-conflict fallback)"
 run = 'bash bonneagar/scripts/lakehouse-tunnel.sh "$@"'
+
+[tasks."data:lakehouse:backup-to-mac"]
+description = "DATA lakehouse backup-to-mac — Pull compressed off-cloud backups of arm1-oci Postgres (Lakehouse, Infisical, Komodo, Pangolin) + Garage S3 -> stedding/backups/oci/"
+run = 'bash bonneagar/scripts/backup-oci-to-mac.sh "$@"'
 
 [tasks."devops:control-plane:setup"]
 description = "DEVOPS control-plane setup — Single idempotent command to set up Infisical (OCI + local fallback), Komodo Core v2.4+, API keys, MacBook Newt, Pangolin private resources, and GitHub secrets"
@@ -1452,31 +1456,44 @@ depends = [
 run = "echo 'data omnibus complete (4 data gates passed).'"
 
 [tasks."data:up"]
-description = "Bring up the unified 16-service lakehouse stack (11 data plane + 5 graph DB)"
+description = "Connect MacBook to the 24/7 ClickHouse-free arm1-oci Lakehouse (pass --local to boot offline local MacBook fallback instead)"
 alias = ["lakehouse:up"]
-depends = ["sync"]
-run = "bash scripts/lakehouse_unified_up.sh ${@:-}"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${1:-}" == "--local" ]]; then
+  shift
+  bash scripts/lakehouse_unified_up.sh "$@"
+else
+  bash bonneagar/scripts/lakehouse-tunnel.sh start "$@"
+fi
+'''
 
 [tasks."data:down"]
-description = "Teardown the unified 16-service lakehouse stack"
+description = "Disconnect the arm1-oci Lakehouse tunnel (pass --local to stop offline local MacBook lakehouse containers)"
 alias = ["lakehouse:down"]
-depends = ["sync"]
-run = "bash scripts/lakehouse_unified_down.sh ${@:-}"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${1:-}" == "--local" ]]; then
+  shift
+  bash scripts/lakehouse_unified_down.sh "$@"
+else
+  bash bonneagar/scripts/lakehouse-tunnel.sh stop
+fi
+'''
 
-# 2026-08-25-lakehouse-observability-and-cross-stack-integration-v1 (PR #4)
-# The lakehouse:all:up / lakehouse:all:down tasks bring up the COMPLETE data plane
-# in dependency order: lakehouse → logfire → langfuse → mlflow → dagster.
+# 2026-12-18 Two-Node Split: connects to 24/7 arm1-oci Lakehouse + starts Apple Silicon MacBook compute tier.
 [tasks."data:all:up"]
-description = "Bring up the complete data plane: lakehouse + logfire + langfuse + mlflow + dagster (in dependency order). Per the 2026-08-25-lakehouse-observability-and-cross-stack-integration-v1 change."
+description = "Connect to 24/7 arm1-oci Lakehouse + bring up MacBook Apple Silicon compute tier (docling-serve, crawl4ai, litellm, marimo)"
 alias = ["lakehouse:all:up"]
 depends = ["data:up"]
 run = """
-bash scripts/lakehouse_unified_up.sh &&
 (cd bonneagar/stacks/docling-serve && docker compose --env-file ../../../.env -f compose.yaml up -d) &&
 (cd bonneagar/stacks/crawl4ai && docker compose --env-file ../../../.env -f compose.yaml up -d) &&
 (cd bonneagar/stacks/litellm && docker compose --env-file ../../../.env -f compose.yaml up -d) &&
 (cd bonneagar/stacks/marimo && docker compose --env-file ../../../.env -f compose.yaml up -d) &&
-echo 'Complete data plane is up.'
+echo '24/7 arm1-oci Lakehouse connected + MacBook Apple Silicon compute tier is up.'
 """
 
 [tasks."data:all:down"]

@@ -21,7 +21,7 @@ tags = ["host:arm1-oci","tier:production","type:tool","domain:vikunja.cianfhoghl
 [stack.config]
 server_id = "arm1-oci"
 run_directory = "/etc/komodo/sruth/team-workflow-stack/vikunja"
-file_paths = ["compose.yaml","sidecar.yaml","pangolin.yaml","blueprint.yaml"]
+file_paths = ["compose.yaml","sidecar.yaml","pangolin.yaml"]
 environment = """
 VIKUNJA_SERVICE_PUBLICURL=https://vikunja.cianfhoghlaim.ie/
 INFISICAL_URL=http://infisical-backend:8080
@@ -35,7 +35,7 @@ tags = ["host:arm1-oci","tier:production","type:tool","domain:calcom.cianfhoghla
 [stack.config]
 server_id = "arm1-oci"
 run_directory = "/etc/komodo/sruth/team-workflow-stack/cal-diy"
-file_paths = ["compose.yaml","sidecar.yaml","pangolin.yaml","blueprint.yaml"]
+file_paths = ["compose.yaml","sidecar.yaml","pangolin.yaml"]
 environment = """
 CALCOM_NEXTAUTH_URL=https://calcom.cianfhoghlaim.ie
 CALCOM_ALLOWED_HOSTNAMES=calcom.cianfhoghlaim.ie
@@ -50,7 +50,7 @@ tags = ["host:arm1-oci","tier:production","type:engineering","domain:n8n.cianfho
 [stack.config]
 server_id = "arm1-oci"
 run_directory = "/etc/komodo/sruth/team-workflow-stack/n8n"
-file_paths = ["compose.yaml","sidecar.yaml","pangolin.yaml","blueprint.yaml"]
+file_paths = ["compose.yaml","sidecar.yaml","pangolin.yaml"]
 environment = """
 N8N_HOST=n8n.cianfhoghlaim.ie
 N8N_WEBHOOK_URL=https://n8n.cianfhoghlaim.ie/

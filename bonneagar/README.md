@@ -38,17 +38,20 @@ ls -d bonneagar/stacks/*/ | grep -v '_archived' | wc -l
 - **Paseo + ADK Web Studio for agent orchestration** — all agent workbench orchestration is consolidated onto **`paseo`** (`:6767`, `https://paseo.cianfhoghlaim.ie`, driving Antigravity CLI over `agy acp` with Git worktree isolation) and **`adk-web`** (`:8020`, `https://adk.cianfhoghlaim.ie`, Google DeepMind ADK 2.16+ workflow & trace UI).
 - **A 6-file `GOLD_STANDARD` per stack** (`compose.yaml` + `sidecar.yaml` + `secrets.env` + `.env.example` + `blueprint.yaml` + `pangolin.yaml`) — every stack conforms to one contract audited by `scripts/stack-doctor.sh`.
 
-## Quick start — for a new operator
+## Quick start — for a new operator (2026-12-18 Two-Node Split)
+
+> **Topology (since 2026-12-18)**: `arm1-oci` (Oracle Cloud Free Tier, site `oci.arm1`) hosts the **24/7 Control Plane + ClickHouse-free Unified Lakehouse** (`Garage S3`, `Postgres 16` 17 DBs, `Lakekeeper`, `LanceDB`, `FalkorDB`, `Memgraph`). MacBook M4 Max (`bunchloch`, site `macbook`) is dedicated to **Apple Silicon Metal GPU / high-RAM compute** (`Unsloth Studio :8888`, `LiteLLM :4000`, `Docling`, `Crawl4AI`, `Marimo`), iPad/Comics, local Infisical fallback (`:8081`), and air-gapped `GEMINI.md` private vaults.
 
 | # | Step | Mise task |
 |:--|:--|:--|
-| 1 | Verify mise + hydrated env matrix | `mise run core:validate-env` |
-| 2 | Check Komodo + Pangolin + Infisical + Newt + Pocket ID + Tinyauth | `cd bonneagar && mise run devops:health` |
-| 3 | Plan (read-only diff between IaC-declared and actual state) | `cd bonneagar && mise run devops:plan` |
-| 4 | Validate all 108 active stacks against the 6-file `GOLD_STANDARD` | `mise run devops:validate-stacks` |
-| 5 | Strict CI gate (checks `infisical://` grammar in `secrets.env`) | `mise run devops:validate-stacks:strict` |
-| 6 | Mandatory `arm1-oci` safety preflight | `mise run devops:preflight:arm-oci` |
-| 7 | Full cluster bootstrap or 10-phase deploy | `cd bonneagar && mise run devops:bootstrap` / `mise run devops:deploy:full` |
+| 1 | Unified 6-plane health check (Pangolin, Infisical, Komodo, Locket, Cloudflare, MCP) | `mise run devops:doctor` |
+| 2 | Full idempotent control-plane setup (Infisical + Komodo v2.4 + Periphery + Pangolin + GH secrets) | `mise run devops:control-plane:setup` |
+| 3 | Zero-UI headless local Infisical (`:8081`) bootstrap + vault hydration | `mise run devops:infisical:bootstrap-local` |
+| 4 | Reconcile Pangolin private resources + verify zero `502 Bad Gateway`s in-Newt | `mise run devops:pangolin:reconcile-private && mise run devops:pangolin:verify-upstreams -- --core-only` |
+| 5 | Bridge 24/7 `arm1-oci` Lakehouse to MacBook localhost (auto port-conflict fallback) | `mise run data:lakehouse:connect start` |
+| 6 | Off-cloud backup (`arm1-oci` Postgres + Garage S3 → MacBook `stedding/backups/oci/`) | `mise run data:lakehouse:backup-to-mac` |
+| 7 | Validate all 108 active stacks against the 6-file `GOLD_STANDARD` | `mise run devops:validate-stacks` |
+| 8 | Mandatory `arm1-oci` safety preflight (Universal Auth + Komodo + Pangolin) | `mise run devops:preflight:arm-oci` |
 
 ---
 

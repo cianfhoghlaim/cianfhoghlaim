@@ -1,5 +1,10 @@
 # Lakehouse — Unified Data Plane + Graph DB Stack
 
+> **2026-12-18 Architecture Update**:
+> - **Hosted 24/7 on Oracle Cloud (`arm1-oci`)** via `compose.yaml` + `compose.oci.yaml` (attached to `newt_default`, exposed privately via Pangolin `oci.arm1` at `s3.`, `lakekeeper.`, `lance-viewer.`, `falkordb.`, `memgraph.cianfhoghlaim.ie`).
+> - **ClickHouse Retired**: Moved behind opt-in `profiles: ["legacy-clickhouse"]` (replaced by **DuckLake + Garage S3 Parquet** for OLAP and **Pydantic Logfire / MLflow v3 OTel** for observability, reclaiming `~1.95 GiB` RAM + `18.5 GB` internal log bloat).
+> - **MacBook (`bunchloch`) Access**: Run `mise run data:lakehouse:connect start` (or `mise run lakehouse:up`) to bridge `arm1-oci` Lakehouse ports to `127.0.0.1` while keeping MacBook M4 Max RAM/GPU free for `Unsloth Studio` (`:8888`) and `LiteLLM` (`:4000`). Use `mise run lakehouse:up -- --local` only for offline local fallback.
+
 ## Overview
 
 The lakehouse stack is the **single canonical entry point** for the entire Cianfhoghlaim data plane. As of 2026-08-15 (`2026-08-15-lakehouse-unified-data-plane-v1`), it hosts **16 services** in one Docker Compose project on one shared network:

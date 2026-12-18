@@ -76,12 +76,10 @@ openspec validate <id> --strict   # MUST pass for active epics / changes
 
 ## 4. Infrastructure, Routing & Secrets (Critical for Antigravity Agents)
 
-### Two-Tier Pangolin Convergence (`arm1-oci` + `bunchloch`)
-- **Control Plane (`arm1-oci` — `ssh oci.arm1`)**: Runs Pangolin EE `1.28.3`, Gerbil `1.6.1` WireGuard relay, Pocket ID (Passkey OIDC), TinyAuth, and Komodo Core.
-- **Workload & AI Plane (`bunchloch` — MacBook Apple Silicon)**: Runs OrbStack Docker (`lakehouse`, `litellm`, `langfuse`, `paseo`, `adk-web`, `codex`, `mylar3`) AND native macOS **Unsloth Studio** (`unsloth studio -p 8888`) for Metal GPU Gemma 4 (`26B-A4B` & `E4B`) inference.
-- **DNS Verification Rule**: Before SSH-ing to `oci.arm1` for any `*.cianfhoghlaim.ie` service, run `dig +short <host>.cianfhoghlaim.ie`:
-  - `100.96.x.x` → Pangolin/Headscale private resource terminating locally on `bunchloch` (operate locally, NOT on OCI!).
-  - `140.238.x.x` or Cloudflare proxy → `arm1-oci` control-plane surface.
+### Two-Tier Pangolin Convergence (`arm1-oci` + `bunchloch`, updated 2026-12-18)
+- **24/7 Control Plane & Unified Lakehouse (`arm1-oci` — `ssh arm1-oci`, Pangolin site `oci.arm1` / Newt `1.22.2`)**: Runs Pangolin EE `1.28.3`, Gerbil, Pocket ID, TinyAuth, **Komodo Core `v2.4.0` + Periphery**, **Infisical** (`infisical.cianfhoghlaim.ie`), **Forgejo** (`git.cianfhoghlaim.ie`), **Paseo** (`paseo.cianfhoghlaim.ie`), AND the **ClickHouse-free 24/7 Lakehouse** (`Garage S3`, `Postgres 16 pgvector` 17 DBs / 6 `ducklake_*`, `Lakekeeper Iceberg`, `LanceDB Namespace & Viewer`, `FalkorDB`, `Memgraph`).
+- **Apple Silicon AI Compute & Air-Gapped Vaults (`bunchloch` — MacBook M4 Max)**: Dedicated to Metal GPU & high-RAM workloads — native macOS **Unsloth Studio** (`:8888`, Gemma 4 `26B-A4B` & `E4B`), **`LiteLLM`** (`:4000`), `llama-swap`, `Docling-Serve`, `Crawl4AI`, `Marimo`, iPad/Comics (`codex`, `komga`, `mylar3`, `docuseal`, `webdav-ipad`), local Infisical fallback (`:8081`), and air-gapped `GEMINI.md` private vaults (`dlithe_vault`, `chosaint_vault`, `identity`). Connects to `arm1-oci` Lakehouse via `mise run data:lakehouse:connect start`.
+- **Zero-`502` Pangolin Rule**: Always reconcile with `mise run devops:pangolin:reconcile-private` and verify live reachability from inside `newt` via `mise run devops:pangolin:verify-upstreams -- --core-only`.
 
 ### Priority Self-Hosted Services
 | Stack / Service | Port | Endpoint | Role |
