@@ -1,6 +1,7 @@
 name = "cianfhoghlaim-nua"
 main = "worker/edge-worker.ts"
 compatibility_date = "2026-12-01"
+workers_dev = true
 routes = [
   { pattern = "demo.cianfhoghlaim.ie", custom_domain = true },
 ]

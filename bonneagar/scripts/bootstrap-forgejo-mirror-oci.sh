@@ -58,9 +58,9 @@ source <(sudo cat "$ENV_FILE")
 set +a
 
 # Ensure admin user exists
-if ! docker exec forgejo forgejo admin user list --config /etc/gitea/app.ini 2>/dev/null | grep -qw "${FORGEJO_ADMIN_USER}"; then
+if ! docker exec forgejo forgejo admin user list --config /var/lib/gitea/custom/conf/app.ini 2>/dev/null | grep -qw "${FORGEJO_ADMIN_USER}"; then
   docker exec forgejo forgejo admin user create \
-    --config /etc/gitea/app.ini \
+    --config /var/lib/gitea/custom/conf/app.ini \
     --username "${FORGEJO_ADMIN_USER}" \
     --password "${FORGEJO_ADMIN_PASSWORD}" \
     --email "${FORGEJO_ADMIN_EMAIL}" \

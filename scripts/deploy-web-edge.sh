@@ -63,13 +63,8 @@ else
   echo "=== [web:deploy:edge] 5/5 Record GitHub Deployment (cloudflare-edge-demo) ==="
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     HEAD_SHA="$(git -C "$REPO_ROOT" rev-parse HEAD)"
-    DEP_ID="$(gh api -X POST "repos/cianfhoghlaim/cianfhoghlaim/deployments" \
-      -f ref="$HEAD_SHA" \
-      -f environment="cloudflare-edge-demo" \
-      -f description="Cloudflare Workers public showcase deploy (demo.cianfhoghlaim.ie)" \
-      -F auto_merge=false \
-      -F required_contexts='[]' \
-      --jq '.id' 2>/dev/null || true)"
+    DEP_ID="$(printf '{"ref":"%s","environment":"cloudflare-edge-demo","description":"Cloudflare Workers public showcase deploy (demo.cianfhoghlaim.ie)","auto_merge":false,"required_contexts":[]}' "$HEAD_SHA" | \
+      gh api -X POST "repos/cianfhoghlaim/cianfhoghlaim/deployments" --input - --jq '.id' 2>/dev/null || true)"
     if [[ -n "$DEP_ID" ]]; then
       gh api -X POST "repos/cianfhoghlaim/cianfhoghlaim/deployments/${DEP_ID}/statuses" \
         -f state="success" \
