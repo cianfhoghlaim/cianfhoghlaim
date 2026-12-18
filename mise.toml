@@ -556,10 +556,6 @@ run = 'bun run scripts/generate-edge-showcase-snapshot.ts'
 description = "WEB verify edge — Assert zero-HTML-fallthrough JSON contracts + run Antithesis Bombadil LTL against live Cloudflare Worker"
 run = 'TARGET_MODE=edge bash scripts/verify/run_bombadil.sh "$@"'
 
-[tasks."web:dev:full"]
-description = "WEB dev full — Start arm1-oci SSH tunnel + Hono API (:4010) + cianfhoghlaim-nua (:3087) for full-stack local dev"
-run = 'bash bonneagar/scripts/lakehouse-tunnel.sh start && (cd web/hono-api && bun run dev &) && cd web/apps/cianfhoghlaim-nua && bun run dev'
-
 [tasks."devops:pangolin:reconcile-private"]
 description = "DEVOPS pangolin reconcile-private — Pre-flight and apply bonneagar/pangolin/private-resources.blueprint.yaml to live Pangolin org"
 run = 'bash bonneagar/pangolin/apply-blueprint.sh bonneagar/pangolin/private-resources.blueprint.yaml'
