@@ -486,6 +486,17 @@ run = "bash -c 'echo \"=== Komodo v2.4+ Latest Versions ===\"; CORE=$(curl -sS h
 description = "DEVOPS infisical setup — Idempotent Infisical setup on arm1-oci (newt_default + KMS check) and local bunchloch fallback (:8081)"
 run = 'bash bonneagar/scripts/bootstrap-infisical-oci.sh "$@"'
 
+[tasks."devops:infisical:bootstrap-local"]
+description = "DEVOPS infisical bootstrap-local — Zero-UI headless bootstrap of local Infisical (:8081) -> dev-baile project + bons-iac Machine Identity + full .env hydration"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+cd "${MISE_PROJECT_ROOT:-.}/bonneagar"
+bun run iac/cli.ts infisical:bootstrap-headless --url=http://localhost:8081 "$@"
+cd "${MISE_PROJECT_ROOT:-.}"
+bun run scripts/init-vault.ts
+'''
+
 [tasks."devops:komodo:core:up"]
 description = "DEVOPS komodo core up — Reproducibly deploy/verify authoritative Komodo Core v2.4+ on arm1-oci (attached to newt_default)"
 run = 'bash bonneagar/scripts/bootstrap-komodo-oci.sh "$@"'

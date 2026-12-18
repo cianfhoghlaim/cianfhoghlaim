@@ -1,234 +1,321 @@
-import { InfisicalSDK } from "@infisical/sdk";
-import * as fs from "fs";
-import * as path from "path";
+// =============================================================================
+// scripts/init-vault.ts — Canonical `.env` <-> Infisical Vault Synchronizer
+// =============================================================================
+// Uses direct Infisical v0.167+ REST APIs (form-encoded Universal Auth login,
+// recursive `/api/v1/folders` creation, and camelCase `/api/v4/secrets` CRUD)
+// to avoid `@infisical/sdk` v5.0.2 parameter quirks.
+//
+// Features:
+//   - Parses `.infisical.env` (`KEY=infisical://<env>/<path>/<name>`)
+//   - Recursively creates nested folders top-down
+//   - Upserts secrets from `.env` into `<env>` (e.g., `dev-baile`) AND mirrors
+//     into `dev` by default so Locket sidecars defaulting to `dev` resolve live!
+//   - Supports `--pull` / `--rehydrate` to pull vault values back into `.env`
+//   - Never prints raw secret values.
+// =============================================================================
+
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 const IN_DOCKER = fs.existsSync("/.dockerenv") || process.env.IN_DOCKER === "1";
 
 function normalizeHostInfisicalUrl(rawUrl: string): string {
-    if (!IN_DOCKER && rawUrl.includes("host.docker.internal")) {
-        return rawUrl.replace("host.docker.internal", "localhost");
-    }
-    return rawUrl;
+  const clean = rawUrl.replace(/\/+$/, "");
+  if (!IN_DOCKER && clean.includes("host.docker.internal")) {
+    return clean.replace("host.docker.internal", "localhost");
+  }
+  return clean;
 }
 
-const CONFIG = {
-    infisicalClientId: process.env.INFISICAL_CLIENT_ID || "",
-    infisicalClientSecret: process.env.INFISICAL_CLIENT_SECRET || "",
-    infisicalProjectId: process.env.INFISICAL_PROJECT_ID || "",
-    infisicalUrl: normalizeHostInfisicalUrl(process.env.INFISICAL_URL || "http://localhost:8081"),
-};
+function loadEnvFile(filePath: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!fs.existsSync(filePath)) return out;
+  for (const raw of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") || !line.includes("=")) continue;
+    const idx = line.indexOf("=");
+    const key = line.slice(0, idx).trim();
+    let val = line.slice(idx + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    out[key] = val;
+  }
+  return out;
+}
 
 const CANONICAL_PORT_OVERRIDES: Record<string, string> = {
-    GRAPHITI_PORT: "8101",
-    FALKORDB_PORT: "6379",
-    UNSLOTH_BASE_URL: IN_DOCKER ? "http://host.docker.internal:8888/v1" : "http://localhost:8888/v1",
+  GRAPHITI_PORT: "8101",
+  FALKORDB_PORT: "6379",
+  UNSLOTH_BASE_URL: IN_DOCKER ? "http://host.docker.internal:8888/v1" : "http://localhost:8888/v1",
 };
 
-async function main() {
-    let missing = [];
-    if (!CONFIG.infisicalClientId) missing.push("INFISICAL_CLIENT_ID");
-    if (!CONFIG.infisicalClientSecret) missing.push("INFISICAL_CLIENT_SECRET");
-    if (!CONFIG.infisicalProjectId) missing.push("INFISICAL_PROJECT_ID");
-
-    if (missing.length > 0) {
-        console.error("Missing required Infisical environment variables:");
-        missing.forEach(m => console.error(`  - ${m}`));
-        console.error("\nPlease add them to your .env file.");
-        process.exit(1);
-    }
-
-    console.log("Initializing Infisical Client...");
-    const client = new InfisicalSDK({
-        siteUrl: CONFIG.infisicalUrl
-    });
-
-    console.log("Authenticating...");
-    try {
-        await client.auth().universalAuth.login({
-            clientId: CONFIG.infisicalClientId,
-            clientSecret: CONFIG.infisicalClientSecret
-        });
-    } catch (e: any) {
-        const msg = String(e?.message || e);
-        console.error("\nInfisical authentication FAILED.\n");
-        if (msg.includes("401") || msg.includes("Unauthorized") || msg.includes("Invalid credentials")) {
-            console.error(
-                "The INFISICAL_CLIENT_ID / INFISICAL_CLIENT_SECRET in .env are\n" +
-                "stale or rotated. You need a new machine identity token from the\n" +
-                "Infisical UI:\n\n" +
-                "  1. Open " + CONFIG.infisicalUrl + "\n" +
-                "  2. Organization Settings -> Machine Identities -> + New\n" +
-                "  3. Grant: read+write on the dev-baile project\n" +
-                "  4. Copy the client_id + client_secret to .env as\n" +
-                "       INFISICAL_CLIENT_ID=<id>\n" +
-                "       INFISICAL_CLIENT_SECRET=<secret>\n" +
-                "  5. Re-run: mise run secrets:init\n"
-            );
-        } else if (msg.includes("405")) {
-            console.error(
-                "The Infisical SDK returned 405 (Method Not Allowed). This\n" +
-                "usually means INFISICAL_URL points to a host that doesn't expose\n" +
-                "/api/v1/auth/universal-auth/login. Set INFISICAL_URL in .env:\n\n" +
-                "  INFISICAL_URL=https://infisical.cianfhoghlaim.ie\n"
-            );
-        } else if (msg.includes("ENOTFOUND") || msg.includes("ECONNREFUSED")) {
-            console.error(
-                "Couldn't reach " + CONFIG.infisicalUrl + ". The Infisical\n" +
-                "service may be down, or INFISICAL_URL is wrong. Check:\n\n" +
-                "  curl -sI " + CONFIG.infisicalUrl + "\n"
-            );
-        } else {
-            console.error("Unknown error: " + msg);
-        }
-        process.exit(1);
-    }
-
-    const envLocalPath = path.join(process.cwd(), ".env");
-    const infisicalEnvPath = path.join(process.cwd(), ".infisical.env");
-    
-    // Load local actual values
-    let localEnv: Record<string, string> = {};
-    if (fs.existsSync(envLocalPath)) {
-        console.log(`Found .env at ${envLocalPath}, reading values...`);
-        const envContent = fs.readFileSync(envLocalPath, "utf-8");
-        envContent.split("\n").forEach(line => {
-            if (line.trim() && !line.startsWith("#")) {
-                const [key, ...valParts] = line.split("=");
-                if (!valParts.length) return;
-                localEnv[key.trim()] = valParts.join("=").replace(/['"]/g, "").trim();
-            }
-        });
-    } else {
-        console.log("No .env found, using process.env");
-        localEnv = process.env as Record<string, string>;
-    }
-
-    // Load mappings from .infisical.env
-    let secretsToSeed: Array<{env: string, path: string, name: string, value: string}> = [];
-    const foldersToCreate: Set<string> = new Set();
-    const envsFound: Set<string> = new Set();
-
-    if (fs.existsSync(infisicalEnvPath)) {
-        console.log(`Found .infisical.env at ${infisicalEnvPath}, parsing mappings...`);
-        const templateContent = fs.readFileSync(infisicalEnvPath, "utf-8");
-        templateContent.split("\n").forEach(line => {
-            const match = line.match(/^([A-Z0-9_]+)=.*?infisical:\/\/([^\/]+)\/(.*?)\/([^\/]+)$/i);
-            if (match) {
-                const [_, envKey, targetEnv, targetPath, targetName] = match;
-                if (localEnv[envKey]) {
-                    const fullPath = "/" + targetPath;
-                    secretsToSeed.push({
-                        env: targetEnv,
-                        path: fullPath,
-                        name: targetName,
-                        value: localEnv[envKey]
-                    });
-                    foldersToCreate.add(`${targetEnv}:${fullPath}`);
-                    envsFound.add(targetEnv);
-                }
-            }
-        });
-    }
-
-    const pullMode = process.argv.includes("--pull") || process.argv.includes("--rehydrate");
-
-    if (pullMode) {
-        console.log("Pulling secrets from Infisical into local .env (--pull)...");
-        const mappings: Array<{ envKey: string; env: string; path: string; name: string }> = [];
-        if (fs.existsSync(infisicalEnvPath)) {
-            const templateContent = fs.readFileSync(infisicalEnvPath, "utf-8");
-            templateContent.split("\n").forEach(line => {
-                const match = line.match(/^([A-Z0-9_]+)=.*?infisical:\/\/([^\/]+)\/(.*?)\/([^\/]+)$/i);
-                if (match) {
-                    const [_, envKey, targetEnv, targetPath, targetName] = match;
-                    mappings.push({ envKey, env: targetEnv, path: "/" + targetPath, name: targetName });
-                }
-            });
-        }
-        let pulled = 0;
-        for (const m of mappings) {
-            try {
-                const sec = await client.secrets().getSecret({
-                    secretName: m.name,
-                    projectId: CONFIG.infisicalProjectId,
-                    environment: m.env,
-                    secretPath: m.path,
-                });
-                if (sec?.secretValue) {
-                    localEnv[m.envKey] = sec.secretValue;
-                    pulled++;
-                }
-            } catch {
-                // Keep existing local value if not present in vault
-            }
-        }
-        for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
-            localEnv[k] = v;
-        }
-        if (fs.existsSync(envLocalPath)) {
-            const lines = fs.readFileSync(envLocalPath, "utf-8").split("\n");
-            const seen = new Set<string>();
-            const updated = lines.map(line => {
-                if (!line.trim() || line.startsWith("#") || !line.includes("=")) return line;
-                const key = line.split("=")[0].trim();
-                seen.add(key);
-                return localEnv[key] !== undefined ? `${key}=${localEnv[key]}` : line;
-            });
-            for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
-                if (!seen.has(k)) updated.push(`${k}=${v}`);
-            }
-            fs.writeFileSync(envLocalPath, updated.join("\n"), "utf-8");
-        }
-        console.log(`\nRehydrated ${pulled} secret(s) and aligned canonical local ports into .env!`);
-        return;
-    }
-
-    console.log("Setting up folder structure...");
-    for (const folderKey of Array.from(foldersToCreate)) {
-        const [environment, p] = folderKey.split(":");
-        try {
-            await client.folders().create({
-                environment: environment,
-                projectId: CONFIG.infisicalProjectId,
-                path: "/",
-                name: p.replace("/", "")
-            });
-            console.log(`  Created folder: ${p} in ${environment}`);
-        } catch (e: any) {
-            if (e.message?.includes("already exists") || e.message?.includes("Folder already exists") || e.message?.includes("already") || e.message?.includes("400")) {
-                console.log(`  Folder already exists: ${p} in ${environment}`);
-            } else {
-                console.log(`  Failed to create folder ${p} in ${environment}:`, e.message);
-            }
-        }
-    }
-
-    console.log(`Seeding ${secretsToSeed.length} secrets into Vault...`);
-    for (const secret of secretsToSeed) {
-        try {
-            await client.secrets().createSecret(secret.name, {
-                projectId: CONFIG.infisicalProjectId,
-                environment: secret.env,
-                secretPath: secret.path,
-                secretValue: secret.value
-            });
-            console.log(`  Created: [${secret.env}] ${secret.path}/${secret.name}`);
-        } catch (e: any) {
-            try {
-                await client.secrets().updateSecret(secret.name, {
-                    projectId: CONFIG.infisicalProjectId,
-                    environment: secret.env,
-                    secretPath: secret.path,
-                    secretValue: secret.value
-                });
-                console.log(`  Updated: [${secret.env}] ${secret.path}/${secret.name}`);
-            } catch (err: any) {
-                console.log(`  Failed to process [${secret.env}] ${secret.path}/${secret.name}:`, err.message);
-            }
-        }
-    }
-
-    console.log("\nVault successfully synchronized with local .env!");
+async function loginUniversalAuth(
+  baseUrl: string,
+  clientId: string,
+  clientSecret: string,
+): Promise<string> {
+  const res = await fetch(`${baseUrl}/api/v1/auth/universal-auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ clientId, clientSecret }).toString(),
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Universal Auth login failed (${res.status}): ${txt.slice(0, 250)}`);
+  }
+  const data = (await res.json()) as { accessToken?: string };
+  if (!data.accessToken) throw new Error("Universal Auth login returned no accessToken");
+  return data.accessToken;
 }
 
-main().catch(console.error);
+async function ensureFolderRecursive(
+  baseUrl: string,
+  token: string,
+  projectId: string,
+  environment: string,
+  fullPath: string,
+  createdCache: Set<string>,
+): Promise<void> {
+  const segments = fullPath.split("/").filter(Boolean);
+  let parentPath = "/";
+  for (const seg of segments) {
+    const nextPath = parentPath === "/" ? `/${seg}` : `${parentPath}/${seg}`;
+    const cacheKey = `${environment}:${nextPath}`;
+    if (!createdCache.has(cacheKey)) {
+      const res = await fetch(`${baseUrl}/api/v1/folders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          workspaceId: projectId,
+          environment,
+          name: seg,
+          path: parentPath,
+        }),
+      });
+      if (!res.ok && res.status !== 400 && res.status !== 409) {
+        const txt = await res.text();
+        if (!txt.toLowerCase().includes("already exists")) {
+          console.warn(`  warn: folder ${nextPath} in ${environment}: ${res.status} ${txt.slice(0, 120)}`);
+        }
+      }
+      createdCache.add(cacheKey);
+    }
+    parentPath = nextPath;
+  }
+}
+
+async function upsertSecret(
+  baseUrl: string,
+  token: string,
+  projectId: string,
+  environment: string,
+  secretPath: string,
+  secretName: string,
+  secretValue: string,
+): Promise<"created" | "updated" | "failed"> {
+  const encodedName = encodeURIComponent(secretName);
+  const createRes = await fetch(`${baseUrl}/api/v4/secrets/${encodedName}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      projectId,
+      environment,
+      secretPath,
+      secretValue,
+      type: "shared",
+    }),
+  });
+  if (createRes.ok) return "created";
+
+  // Already exists -> PATCH update
+  const patchRes = await fetch(`${baseUrl}/api/v4/secrets/${encodedName}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      projectId,
+      environment,
+      secretPath,
+      secretValue,
+      type: "shared",
+    }),
+  });
+  if (patchRes.ok) return "updated";
+  const errTxt = await patchRes.text();
+  console.warn(`  warn: [${environment}] ${secretPath}/${secretName} -> ${patchRes.status} ${errTxt.slice(0, 120)}`);
+  return "failed";
+}
+
+async function getSecret(
+  baseUrl: string,
+  token: string,
+  projectId: string,
+  environment: string,
+  secretPath: string,
+  secretName: string,
+): Promise<string | null> {
+  const qs = new URLSearchParams({
+    projectId,
+    environment,
+    secretPath,
+    type: "shared",
+    expandSecretReferences: "true",
+    includeImports: "true",
+  });
+  const res = await fetch(
+    `${baseUrl}/api/v4/secrets/${encodeURIComponent(secretName)}?${qs.toString()}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { secret?: { secretValue?: string } };
+  return data.secret?.secretValue ?? null;
+}
+
+async function main(): Promise<void> {
+  const envLocalPath = path.join(process.cwd(), ".env");
+  const infisicalEnvPath = path.join(process.cwd(), ".infisical.env");
+  const localEnv = loadEnvFile(envLocalPath);
+
+  const clientId =
+    localEnv.INFISICAL_CLIENT_ID ||
+    localEnv.INFISICAL_UNIVERSAL_AUTH_CLIENT_ID ||
+    process.env.INFISICAL_CLIENT_ID ||
+    process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_ID ||
+    "";
+  const clientSecret =
+    localEnv.INFISICAL_CLIENT_SECRET ||
+    localEnv.INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET ||
+    process.env.INFISICAL_CLIENT_SECRET ||
+    process.env.INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET ||
+    "";
+  const projectId = localEnv.INFISICAL_PROJECT_ID || process.env.INFISICAL_PROJECT_ID || "";
+  const baseUrl = normalizeHostInfisicalUrl(
+    localEnv.INFISICAL_URL || process.env.INFISICAL_URL || "http://localhost:8081",
+  );
+
+  const missing: string[] = [];
+  if (!clientId) missing.push("INFISICAL_CLIENT_ID");
+  if (!clientSecret) missing.push("INFISICAL_CLIENT_SECRET");
+  if (!projectId) missing.push("INFISICAL_PROJECT_ID");
+  if (missing.length > 0) {
+    console.error("Missing required Infisical environment variables:");
+    for (const m of missing) console.error(`  - ${m}`);
+    console.error("\nRun `mise run devops:infisical:bootstrap-local` to bootstrap headless.");
+    process.exit(1);
+  }
+
+  console.log(`Authenticating to Infisical at ${baseUrl} (project=${projectId})...`);
+  const token = await loginUniversalAuth(baseUrl, clientId, clientSecret);
+  console.log("  ✓ Authenticated via Universal Auth");
+
+  // Parse mappings from `.infisical.env`
+  const mappings: Array<{ envKey: string; env: string; path: string; name: string }> = [];
+  if (fs.existsSync(infisicalEnvPath)) {
+    const templateContent = fs.readFileSync(infisicalEnvPath, "utf8");
+    for (const raw of templateContent.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) continue;
+      const match = line.match(/^([A-Z0-9_]+)=.*?infisical:\/\/([^\/]+)\/(.*?)\/([^\/\s]+)$/i);
+      if (match) {
+        const [, envKey, targetEnv, targetPath, targetName] = match;
+        mappings.push({
+          envKey,
+          env: targetEnv,
+          path: "/" + targetPath.replace(/^\/+|\/+$/g, ""),
+          name: targetName,
+        });
+      }
+    }
+  }
+
+  // Also ensure core control-plane secrets (Komodo + Pangolin + MotherDuck) are always hydrated
+  const coreExtras: Array<{ envKey: string; path: string; name: string }> = [
+    { envKey: "KOMODO_API_KEY", path: "/komodo", name: "api_key" },
+    { envKey: "KOMODO_API_SECRET", path: "/komodo", name: "api_secret" },
+    { envKey: "PANGOLIN_API_KEY", path: "/pangolin", name: "api_key" },
+    { envKey: "MOTHERDUCK_TOKEN", path: "/oideachais", name: "motherduck_token" },
+  ];
+  const seenKeys = new Set(mappings.map((m) => m.envKey));
+  for (const extra of coreExtras) {
+    if (!seenKeys.has(extra.envKey)) {
+      mappings.push({ envKey: extra.envKey, env: "dev-baile", path: extra.path, name: extra.name });
+    }
+  }
+
+  const pullMode = process.argv.includes("--pull") || process.argv.includes("--rehydrate");
+  if (pullMode) {
+    console.log("Pulling secrets from Infisical into local .env (--pull)...");
+    let pulled = 0;
+    for (const m of mappings) {
+      const val = await getSecret(baseUrl, token, projectId, m.env, m.path, m.name);
+      if (val) {
+        localEnv[m.envKey] = val;
+        pulled++;
+      }
+    }
+    for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
+      localEnv[k] = v;
+    }
+    if (fs.existsSync(envLocalPath)) {
+      const lines = fs.readFileSync(envLocalPath, "utf8").split(/\r?\n/);
+      const seen = new Set<string>();
+      const updated = lines.map((line) => {
+        if (!line.trim() || line.startsWith("#") || !line.includes("=")) return line;
+        const key = line.split("=")[0].trim();
+        seen.add(key);
+        return localEnv[key] !== undefined ? `${key}=${localEnv[key]}` : line;
+      });
+      for (const [k, v] of Object.entries(CANONICAL_PORT_OVERRIDES)) {
+        if (!seen.has(k)) updated.push(`${k}=${v}`);
+      }
+      fs.writeFileSync(envLocalPath, updated.join("\n"), { mode: 0o600 });
+    }
+    console.log(`Rehydrated ${pulled} secret(s) into .env.`);
+    return;
+  }
+
+  const mirrorDev = !process.argv.includes("--no-mirror-dev");
+  const toSeed = mappings.filter((m) => {
+    const val = localEnv[m.envKey];
+    return Boolean(val && !val.startsWith("infisical://") && !val.startsWith("{{"));
+  });
+
+  console.log(`Hydrating ${toSeed.length} secret(s) from .env into Infisical (mirrorDev=${mirrorDev})...`);
+  const folderCache = new Set<string>();
+  let created = 0;
+  let updated = 0;
+  let failed = 0;
+
+  for (const item of toSeed) {
+    const val = localEnv[item.envKey];
+    const targetEnvs =
+      mirrorDev && item.env === "dev-baile" ? ["dev-baile", "dev"] : [item.env];
+
+    for (const targetEnv of targetEnvs) {
+      await ensureFolderRecursive(baseUrl, token, projectId, targetEnv, item.path, folderCache);
+      const status = await upsertSecret(baseUrl, token, projectId, targetEnv, item.path, item.name, val);
+      if (status === "created") created++;
+      else if (status === "updated") updated++;
+      else failed++;
+    }
+  }
+
+  console.log(
+    `\nVault hydration complete: created=${created}, updated=${updated}, failed=${failed} (values redacted).`,
+  );
+  if (failed > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error("ERROR:", err instanceof Error ? err.message : err);
+  process.exit(1);
+});

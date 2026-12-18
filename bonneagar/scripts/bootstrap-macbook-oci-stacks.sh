@@ -34,11 +34,15 @@ FLAG_DRY=()
 
 step() { printf '\n=== [control-plane] %s ===\n' "$*"; }
 
-step "1/6 Infisical (arm1-oci primary + bunchloch fallback)"
+step "1/6 Infisical (arm1-oci primary + bunchloch fallback + headless hydration)"
 INF_ARGS=()
 [[ "$DRY_RUN" == "true" ]] && INF_ARGS+=(--dry-run)
 [[ "$SKIP_MACBOOK" == "true" ]] && INF_ARGS+=(--oci-only)
 bash "$SCRIPT_DIR/bootstrap-infisical-oci.sh" ${INF_ARGS[@]+"${INF_ARGS[@]}"}
+if [[ "$SKIP_MACBOOK" == "false" ]] && [[ "$DRY_RUN" == "false" ]]; then
+  (cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts infisical:bootstrap-headless --url=http://localhost:8081)
+  (cd "$REPO_ROOT" && bun run scripts/init-vault.ts)
+fi
 
 step "2/6 Komodo Core v2.4+ (arm1-oci)"
 bash "$SCRIPT_DIR/bootstrap-komodo-oci.sh" ${FLAG_DRY[@]+"${FLAG_DRY[@]}"}
