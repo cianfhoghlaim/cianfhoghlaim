@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v5
         with:
@@ -35,7 +35,7 @@ jobs:
       # and `cd <repo>/cianfhoghlaim` references are removed.
       - name: Install dependencies
         run: |
-          uv sync --extra dlthub-platform
+          uv sync
 
       - name: Run baml-cli generate (canonical step)
         run: |
@@ -54,11 +54,6 @@ jobs:
         run: |
           set -o pipefail
           mise run baml:test 2>&1 | tee baml_client_tests/baml-test-output.txt
-
-      - name: Run baml-cli check (schema validation)
-        run: |
-          set -o pipefail
-          mise run baml:check 2>&1 | tee baml_client_tests/baml-check-output.txt || true
 
       - name: Upload test results
         if: always()

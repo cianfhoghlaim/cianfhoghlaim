@@ -23,7 +23,14 @@ paths = [
   '''\.env\.dev$''',
   '''\.env\.local$''',
   '''openspec/changes/archive/.*''',
-  '''dlt_sources/common/secrets_test\.py$'''
+  '''dlt_sources/common/secrets_test\.py$''',
+  # 2026-12-18 triage: verified false positives (content-addressed Tuatha
+  # asset_key slugs + test fixtures that intentionally write fake tokens).
+  '''sruth/tuatha/.*/asset_manifest\.json$''',
+  '''sruth/tuatha/tuatha/stdb_sync/publish_syllabus_static_data\.py$''',
+  '''sruth/tuatha/tuatha/web/apps/tuatha-ui/src/components/Realm3DMount\.tsx$''',
+  '''tests/test_observability_lineage\.py$''',
+  '''tests/test_wave6_spaces_and_tutorial\.py$'''
 ]
 
 regexes = [

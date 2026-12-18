@@ -1,0 +1,22 @@
+# Locket overrides for the dev-only app services (api, ui, game) declared in
+# compose.dev.yaml. Use together with compose.dev.yaml + sidecar.yaml:
+#   docker compose -f compose.yaml -f compose.dev.yaml -f sidecar.yaml -f sidecar.dev.yaml up -d
+services:
+  api:
+    depends_on:
+      locket:
+        condition: service_healthy
+    volumes:
+      - stack-secrets:/run/secrets/locket:ro
+  ui:
+    depends_on:
+      locket:
+        condition: service_healthy
+    volumes:
+      - stack-secrets:/run/secrets/locket:ro
+  game:
+    depends_on:
+      locket:
+        condition: service_healthy
+    volumes:
+      - stack-secrets:/run/secrets/locket:ro

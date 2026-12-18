@@ -47,6 +47,7 @@
   },
   "dependencies": {
     "@infisical/sdk": "^5.0.2",
-    "komodo_client": "^2.4.0"
+    "komodo_client": "^2.4.0",
+    "yaml": "^2.8.0"
   }
 }

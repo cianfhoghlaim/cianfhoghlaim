@@ -33,15 +33,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.0
 
-      - name: Run stack-doctor --strict
-        run: bash scripts/stack-doctor.sh --strict --emit-md bonneagar/stacks/INDEX.md
+      - name: Run stack-doctor (CRITICALS fail; WARNINGS reported)
+        # --strict also fails on WARNINGS (stacks without sidecar/blueprint),
+        # which the 2026-08-21 audit explicitly downgraded to non-blocking.
+        run: bash scripts/stack-doctor.sh --emit-md bonneagar/stacks/INDEX.md
 
       - name: Upload INDEX.md as artifact
         if: always()

@@ -42,24 +42,6 @@ services:
     - infrastructure
     extra_hosts:
     - host.docker.internal:host-gateway
-  api:
-    depends_on:
-      locket:
-        condition: service_healthy
-    volumes:
-    - stack-secrets:/run/secrets/locket:ro
-  ui:
-    depends_on:
-      locket:
-        condition: service_healthy
-    volumes:
-    - stack-secrets:/run/secrets/locket:ro
-  game:
-    depends_on:
-      locket:
-        condition: service_healthy
-    volumes:
-    - stack-secrets:/run/secrets/locket:ro
 secrets:
   infisical_secret:
     file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}

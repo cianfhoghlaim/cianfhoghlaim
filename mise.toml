@@ -502,6 +502,10 @@ run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts komodo:deploy-
 description = "DEVOPS gitops verify — Verify strict GitOps ethos across Komodo ResourceSyncs, stack-doctor, OCI overlays, and Pangolin blueprints"
 run = 'cd ${MISE_PROJECT_ROOT:-.}/bonneagar && bun run iac/cli.ts gitops:verify "$@"'
 
+[tasks."devops:gh:secrets:sync"]
+description = "DEVOPS gh secrets sync — Push an allowlist of hydrated .env values (Pangolin/Komodo/MotherDuck) to GitHub Actions secrets without printing values (--dry-run supported)"
+run = 'bash scripts/sync-github-secrets.sh "$@"'
+
 # Root-level aliases for the ml:agents tasks moved to agents/mise.toml
 [tasks."ml:agents:smoke"]
 description = "ML agents smoke (root alias → //ml:agents:smoke in agents/) — 3 agent-fleet smoke tests"

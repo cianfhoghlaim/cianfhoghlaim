@@ -80,9 +80,18 @@ def export_notebook_to_wasm(notebook_path: Path, output_root: Path) -> dict[str,
     bundle_size = 0
     used_real_export = False
     if shutil.which("marimo"):
-        # Run marimo export wasm (marimo 0.13+)
+        # Run marimo export html-wasm (the `wasm` subcommand was renamed in marimo 0.13+)
         result = subprocess.run(
-            ["marimo", "export", "wasm", str(notebook_path), "--output", str(output_dir / "wasm")],
+            [
+                "marimo",
+                "export",
+                "html-wasm",
+                str(notebook_path),
+                "--output",
+                str(output_dir / "wasm"),
+                "--mode",
+                "run",
+            ],
             capture_output=True,
             text=True,
         )

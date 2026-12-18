@@ -8,29 +8,34 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build-images:
     name: dagger build-images
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           lfs: true
       - name: Install mise + Dagger
         run: |
+          mkdir -p "$HOME/.local/bin"
           curl -fsSL https://mise.jdx.dev/install.sh | sh
-          curl -fsSL https://dl.dagger.io/dagger/install.sh | sh
+          curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR="$HOME/.local/bin" sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: mise install
       - name: Build + push images to ghcr.io
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ inputs.tag }}"
           if [ -z "$TAG" ]; then TAG=$(git rev-parse --short HEAD); fi
-          echo "$GH_TOKEN" | docker login ghcr.io -u cianfhoghlaim --password-stdin
-          cd infrastructure/dagger
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          cd bonneagar/dagger
           dagger call build-images \
             --source ../.. \
             --registry=ghcr.io/cianfhoghlaim \

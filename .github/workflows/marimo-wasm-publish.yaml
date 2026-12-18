@@ -7,11 +7,14 @@ on:
       - "scripts/marimo_wasm_export.py"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -20,7 +23,7 @@ jobs:
 
       - name: Install marimo
         run: |
-          pip install marimo[wasm]>=0.7
+          pip install "marimo>=0.13"
 
       - name: Run marimo check on all BIEP v3 notebooks (fail-fast on broken notebooks)
         run: |

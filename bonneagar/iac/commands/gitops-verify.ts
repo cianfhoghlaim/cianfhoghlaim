@@ -42,6 +42,23 @@ export async function komodoSync() {
   return res;
 }
 
+export async function komodoRunProcedure() {
+  const dryRun = CLI_FLAGS.dryRun || process.argv.includes("--dry-run");
+  const procedure = process.argv.find((a) => a.startsWith("--procedure="))?.slice(12);
+  if (!procedure) {
+    throw new Error("Usage: bun run iac/cli.ts komodo:run-procedure --procedure=<name>");
+  }
+  logStep(`komodo:run-procedure (procedure=${procedure}, dryRun=${dryRun})`);
+  if (dryRun || !hasKomodoCreds()) {
+    logWarn(`DRY-RUN / no Komodo credentials: would call RunProcedure(${procedure})`);
+    return { status: "skipped", procedure, dryRun };
+  }
+  const kc = new KomodoClient();
+  const res = await kc.runProcedure(procedure);
+  logOk(`RunProcedure('${procedure}') queued via ${kc.authMode}`);
+  return res;
+}
+
 export async function komodoDeployStack() {
   const dryRun = CLI_FLAGS.dryRun || process.argv.includes("--dry-run");
   const stack =

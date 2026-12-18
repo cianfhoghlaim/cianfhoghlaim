@@ -1,21 +1,45 @@
 name: Backup (croilar)
 
+# Triggers the `croilar-backup` Komodo Procedure via the typed komodo_client@2.4.0
+# SDK. Komodo is a Pangolin PRIVATE resource, so this step skips cleanly when
+# credentials are absent or Komodo is unreachable from GitHub-hosted runners.
+# The canonical schedule for this backup is the Komodo Procedure itself on arm1-oci.
+
 on:
   schedule:
     - cron: "0 3 * * *"  # daily 03:00 UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     name: komodo backup (croilar)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Trigger Komodo backup procedure
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+      - name: Install Bonneagar IaC deps
+        working-directory: bonneagar/iac
+        run: bun install
+      - name: Trigger croilar-backup Komodo Procedure
+        working-directory: bonneagar
         env:
+          KOMODO_URL: ${{ vars.KOMODO_URL || 'https://komodo.cianfhoghlaim.ie' }}
           KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
+          KOMODO_API_SECRET: ${{ secrets.KOMODO_API_SECRET }}
+          KOMODO_SIGNING_PRIVATE_KEY: ${{ secrets.KOMODO_SIGNING_PRIVATE_KEY }}
         run: |
-          curl -X POST \
-            -H "X-Api-Key: ${KOMODO_API_KEY}" \
-            https://komodo.cianfhoghlaim.ie/procedure/run \
-            -d '{"procedure": "croilar-backup"}'
+          if [ -z "${KOMODO_SIGNING_PRIVATE_KEY}" ] && { [ -z "${KOMODO_API_KEY}" ] || [ -z "${KOMODO_API_SECRET}" ]; }; then
+            echo "::notice::No Komodo credentials configured; backup runs via the Komodo-native schedule on arm1-oci."
+            exit 0
+          fi
+          if ! curl -fsS --max-time 8 -o /dev/null "${KOMODO_URL}"; then
+            echo "::notice::${KOMODO_URL} unreachable from GitHub-hosted runners (Pangolin private resource); skipping."
+            exit 0
+          fi
+          bun run iac/cli.ts komodo:run-procedure --procedure=croilar-backup

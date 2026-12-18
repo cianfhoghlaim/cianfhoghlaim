@@ -235,21 +235,15 @@ services:
       NODE_ENV: ${ENVIRONMENT:-development}
       VITE_HONO_API_URL: ${VITE_HONO_API_URL:-http://hono-api:4010}
       VITE_API_URL: ${VITE_API_URL:-http://api:8000}
-    volumes:
-      - ../../../..:/workspace:rw
-    depends_on:
-      - hono-api
       VITE_API_PUBLIC_URL: ${VITE_API_PUBLIC_URL:-http://localhost:8000}
       VITE_CONVEX_URL: ${VITE_CONVEX_URL:-http://localhost:3210}
       VITE_BETTER_AUTH_URL: ${VITE_BETTER_AUTH_URL:-http://localhost:3002}
-    # Canonical depends_on for the locket sidecar (declared in
-    # sidecar.yaml). Each app service MUST wait for locket to be
-    # healthy before starting so the secrets volume is mounted
-    # and the env file is loaded.
-    # depends_on: # locket sidecar is injected at deploy time via -f sidecar.yaml
-    # (no other dependencies)
-    # Secrets injected at runtime via shared locket_secrets tmpfs volume.
+    depends_on:
+      - hono-api
+    # Locket sidecar dependency is injected at deploy time via -f sidecar.yaml.
+    # Secrets are delivered through the shared locket_secrets tmpfs volume.
     volumes:
+      - ../../../..:/workspace:rw
       - locket_secrets:/run/secrets/locket:ro
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
