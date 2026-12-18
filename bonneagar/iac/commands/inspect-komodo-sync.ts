@@ -84,6 +84,7 @@ export async function inspectKomodoSync(): Promise<void> {
       name: string;
       info?: {
         pending_error?: string;
+        remote_errors?: Array<{ path?: string; contents?: string }>;
         resource_updates?: Array<{ target?: { type?: string; id?: string }; data?: { type?: string } }>;
         variable_updates?: unknown[];
         user_group_updates?: unknown[];
@@ -94,7 +95,12 @@ export async function inspectKomodoSync(): Promise<void> {
 
     const info = sync.info ?? {};
     if (info.pending_error) {
-      logWarn(`Pending parse error: ${info.pending_error}`);
+      logWarn(`Pending parse error: ${info.pending_error.replace(/<[^>]+>/g, "")}`);
+    }
+    if (info.remote_errors?.length) {
+      for (const err of info.remote_errors) {
+        logWarn(`  [${err.path ?? "toml"}] ${(err.contents ?? "").replace(/<[^>]+>/g, "").slice(0, 300)}`);
+      }
     }
     const updates = info.resource_updates ?? [];
     logOk(`ResourceSync '${syncArg}' @ ${info.pending_hash?.slice(0, 9) ?? "HEAD"}: ${updates.length} pending resource update(s)`);

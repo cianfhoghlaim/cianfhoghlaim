@@ -124,7 +124,6 @@ export async function wireKomodoGitops(): Promise<void> {
         "bonneagar/komodo/stacks/infisical-arm1-oci.toml",
         "bonneagar/komodo/stacks/paseo-arm1-oci.toml",
         "bonneagar/komodo/stacks/adk-web-arm1-oci.toml",
-        "bonneagar/komodo/procedures",
         "bonneagar/komodo/servers",
       ],
       managed: true,
