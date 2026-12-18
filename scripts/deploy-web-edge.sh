@@ -46,9 +46,14 @@ echo "=== [web:deploy:edge] 4/4 Wrangler Edge Worker Deploy (dry_run=$DRY_RUN) =
 if [[ "$DRY_RUN" == "true" ]]; then
   (cd "$APP_DIR" && bunx wrangler deploy --dry-run)
 else
-  if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
-    echo "ERROR: CLOUDFLARE_API_TOKEN is not set in .env; pass --dry-run to preview." >&2
-    exit 1
+  # Prefer valid CLOUDFLARE_API_TOKEN; fall back to Wrangler OAuth if token is missing/expired
+  if [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+    TOKEN_OK="$(curl -sS "https://api.cloudflare.com/client/v4/user/tokens/verify" \
+      -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" 2>/dev/null | grep -c '"success":true' || true)"
+    if [[ "$TOKEN_OK" -eq 0 ]]; then
+      echo "  ⚠ CLOUDFLARE_API_TOKEN in .env is invalid/expired; falling back to Wrangler OAuth session..."
+      unset CLOUDFLARE_API_TOKEN
+    fi
   fi
-  (cd "$APP_DIR" && bunx wrangler deploy)
+  (cd "$APP_DIR" && bun --no-env-file "$REPO_ROOT/node_modules/.bin/wrangler" deploy)
 fi
