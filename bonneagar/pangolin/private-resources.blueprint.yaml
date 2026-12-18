@@ -255,7 +255,7 @@ private-resources:
     sites:
       - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
     destination: lakehouse-lancedb-viewer
-    destination-port: 8081
+    destination-port: 8080
     full-domain: lance-viewer.cianfhoghlaim.ie
     enabled: true
     users:

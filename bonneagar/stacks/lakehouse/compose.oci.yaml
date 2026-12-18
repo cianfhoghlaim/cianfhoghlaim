@@ -46,7 +46,7 @@ services:
 
   lancedb-viewer:
     ports: !override
-      - "127.0.0.1:${LANCEDB_VIEWER_PORT:-8088}:8081"
+      - "127.0.0.1:${LANCEDB_VIEWER_PORT:-8088}:8080"
     networks:
       - lakehouse
       - newt_default

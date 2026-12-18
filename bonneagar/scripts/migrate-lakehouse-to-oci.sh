@@ -91,8 +91,9 @@ GARAGE_ADMIN_TOKEN=${LOCAL_GARAGE_ADMIN:-$(openssl rand -hex 32)}
 GARAGE_ACCESS_KEY_ID=${GARAGE_ACCESS_KEY_ID:-GK000000000000000000000000}
 GARAGE_SECRET_ACCESS_KEY=${GARAGE_SECRET_ACCESS_KEY:-$(openssl rand -hex 32)}
 LAKEKEEPER_ENCRYPTION_KEY=${LOCAL_LK_ENC}
+LANCEDB_VIEWER_ADMIN_TOKEN=${LANCEDB_VIEWER_ADMIN_TOKEN:-$(openssl rand -hex 24)}
 FALKORDB_PASSWORD=${FALKORDB_PASSWORD:-$(openssl rand -hex 16)}
-REDIS_PASSWORD=${REDIS_PASSWORD:-}
+REDIS_PASSWORD=${REDIS_PASSWORD:-$(openssl rand -hex 16)}
 LLM_API_KEY=${OPENAI_API_KEY:-${GEMINI_API_KEY:-placeholder}}
 EOF
 )"
@@ -122,15 +123,17 @@ REMOTE
 
 step "4/6 Migrate all 14 PostgreSQL databases (pg_dumpall -> arm1-oci)"
 if docker ps --format '{{.Names}}' | grep -qx "lakehouse-postgres"; then
-  PG_USER="$(docker inspect lakehouse-postgres --format '{{range .Config.Env}}{{println .}}{{end}}' | awk -F= '$1=="POSTGRES_USER"{print $2}')"
-  PG_USER="${PG_USER:-cianfhoghlaim}"
-  docker exec lakehouse-postgres pg_dumpall -U "$PG_USER" --clean --if-exists | \
+  LOCAL_PG_USER="$(docker inspect lakehouse-postgres --format '{{range .Config.Env}}{{println .}}{{end}}' | awk -F= '$1=="POSTGRES_USER"{print $2}')"
+  LOCAL_PG_USER="${LOCAL_PG_USER:-cianfhoghlaim}"
+  REMOTE_PG_USER="$(ssh -o ConnectTimeout=10 -o BatchMode=yes "$OCI_HOST" "docker inspect lakehouse-postgres --format '{{range .Config.Env}}{{println .}}{{end}}' | awk -F= '\$1==\"POSTGRES_USER\"{print \$2}'")"
+  REMOTE_PG_USER="${REMOTE_PG_USER:-cianfhoghlaim}"
+  docker exec lakehouse-postgres pg_dumpall -U "$LOCAL_PG_USER" --clean --if-exists | \
     gzip -1 | \
     ssh -o ConnectTimeout=10 -o BatchMode=yes "$OCI_HOST" \
-      "gunzip | docker exec -i lakehouse-postgres psql -U $PG_USER -d postgres >/dev/null 2>&1 || true"
-  echo "  ✓ Streamed pg_dumpall into arm1-oci lakehouse-postgres"
+      "gunzip | docker exec -i lakehouse-postgres psql -U $REMOTE_PG_USER -d postgres >/dev/null 2>&1 || true"
+  echo "  ✓ Streamed pg_dumpall ($LOCAL_PG_USER -> $REMOTE_PG_USER) into arm1-oci lakehouse-postgres"
   ssh -o ConnectTimeout=10 -o BatchMode=yes "$OCI_HOST" \
-    "docker exec lakehouse-postgres psql -U $PG_USER -d postgres -tAc \"SELECT datname FROM pg_database WHERE datistemplate = false ORDER BY datname;\""
+    "docker exec lakehouse-postgres psql -U $REMOTE_PG_USER -d postgres -tAc \"SELECT datname FROM pg_database WHERE datistemplate = false ORDER BY datname;\""
 else
   echo "  ⚠ Local lakehouse-postgres not running; skipping pg_dumpall"
 fi
