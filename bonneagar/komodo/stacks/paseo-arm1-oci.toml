@@ -19,12 +19,12 @@ tags = [
 
 [stack.config]
 server_id = "arm1-oci"
-run_directory = "/etc/komodo/sruth/bonneagar/stacks/paseo"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/paseo"
 file_paths = [
   "compose.yaml",
-  "sidecar.yaml",
-  "pangolin.yaml",
-  "blueprint.yaml",
+  "compose.oci.yaml",
 ]
 environment = """
 LOCKET_MODE=watch

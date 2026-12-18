@@ -248,15 +248,47 @@ private-resources:
   # LanceDB viewer — read-only table browser for the Lance vector store.
   # ---------------------------------------------------------------------------
   lance-viewer:
-    name: LanceDB Viewer
+    name: LanceDB Viewer (arm1-oci)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
-    destination-port: 8088
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-lancedb-viewer
+    destination-port: 8081
     full-domain: lance-viewer.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  lakekeeper:
+    name: Lakekeeper Iceberg REST Catalog (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-lakekeeper
+    destination-port: 8181
+    full-domain: lakekeeper.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  garage-s3:
+    name: Garage S3 Lakehouse (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-garage
+    destination-port: 3900
+    full-domain: s3.cianfhoghlaim.ie
     enabled: true
     users:
       - ${ADMIN_EMAIL:-admin@example.com}
@@ -373,7 +405,7 @@ private-resources:
     ssl: true
     sites:
       - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
+    destination: komodo-core
     destination-port: 9120
     full-domain: komodo-local.cianfhoghlaim.ie
     enabled: true
@@ -564,14 +596,14 @@ private-resources:
     machines: []
 
   falkordb:
-    name: FalkorDB Graph Browser
+    name: FalkorDB Graph Browser (arm1-oci)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
-    destination-port: 3002
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-falkordb
+    destination-port: 3000
     full-domain: falkordb.cianfhoghlaim.ie
     enabled: true
     users:
@@ -580,14 +612,14 @@ private-resources:
     machines: []
 
   memgraph:
-    name: Memgraph Lab Graph UI
+    name: Memgraph Lab Graph UI (arm1-oci)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
-    destination-port: 3003
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: lakehouse-memgraph-lab
+    destination-port: 3000
     full-domain: memgraph.cianfhoghlaim.ie
     enabled: true
     users:

@@ -83,7 +83,11 @@ if [[ -z "${PANGOLIN_OCI_SITE_NICE_ID:-}" ]]; then
 import json, sys
 data = (json.loads(sys.argv[1]).get("data") or {})
 sites = data.get("sites", data) if isinstance(data, dict) else data
-preferred = ("arm1-oci", "oci-arm1", "oci", "oci-free", "prod", "oracle", "arm1")
+preferred = ("oci.arm1", "arm1-oci", "oci-arm1", "arm1", "oci", "oci-free", "prod", "oracle")
+for target in preferred:
+    for s in sites:
+        if isinstance(s, dict) and str(s.get("name", "")).lower() == target and s.get("online") and s.get("niceId"):
+            print(s["niceId"]); sys.exit(0)
 for target in preferred:
     for s in sites:
         if isinstance(s, dict) and str(s.get("name", "")).lower() == target and s.get("niceId"):

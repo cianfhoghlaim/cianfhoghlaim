@@ -75,6 +75,13 @@ def main():
         if mode not in VALID_MODES:
             errors.append(f"{name}: mode {mode!r} must be one of {sorted(VALID_MODES)}")
 
+        # --- 502 prevention: scheme/ssl inversion guard ------------------
+        if mode == "http" and spec.get("scheme") == "https" and spec.get("ssl") is False:
+            errors.append(
+                f"{name}: inverted TLS settings (scheme='https' with ssl=false) — "
+                f"will cause upstream TLS handshake 502 Bad Gateway; use scheme='http' and ssl=true"
+            )
+
         # --- sites: the single most common failure -----------------------
         refs = list(spec.get("sites") or [])
         if spec.get("site"):

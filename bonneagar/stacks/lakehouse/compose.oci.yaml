@@ -1,0 +1,89 @@
+# =============================================================================
+# LAKEHOUSE — arm1-oci 24/7 Stateful Data Plane Overlay (ClickHouse Retired)
+# =============================================================================
+# Attaches the 24/7 Lakehouse services on Oracle Cloud (`arm1-oci`) to
+# `newt_default` so Pangolin (`oci.arm1` / Newt 1.22.2) routes:
+#   - lakehouse-garage:3900         -> s3.cianfhoghlaim.ie
+#   - lakehouse-lakekeeper:8181     -> lakekeeper.cianfhoghlaim.ie
+#   - lakehouse-lancedb-viewer:8081 -> lance-viewer.cianfhoghlaim.ie
+#   - lakehouse-falkordb:3000       -> falkordb.cianfhoghlaim.ie
+#   - lakehouse-memgraph-lab:3000   -> memgraph.cianfhoghlaim.ie
+# All host port bindings are restricted to 127.0.0.1 (zero public exposure).
+# =============================================================================
+
+services:
+  garage:
+    ports: !override
+      - "127.0.0.1:${GARAGE_RPC_PORT:-3901}:3901"
+      - "127.0.0.1:${GARAGE_S3_API_PORT:-3900}:3900"
+      - "127.0.0.1:${GARAGE_K2V_API_PORT:-3902}:3902"
+      - "127.0.0.1:${GARAGE_WEB_PORT:-3903}:3903"
+      - "127.0.0.1:${GARAGE_ADMIN_PORT:-3904}:3904"
+    networks:
+      - lakehouse
+      - newt_default
+
+  postgres:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - lakehouse
+      - newt_default
+
+  lakekeeper:
+    ports: !override
+      - "127.0.0.1:${LAKEKEEPER_PORT:-8181}:8181"
+    networks:
+      - lakehouse
+      - newt_default
+
+  lance-namespace:
+    ports: !override
+      - "127.0.0.1:${LANCE_NAMESPACE_PORT:-8182}:8182"
+    networks:
+      - lakehouse
+      - newt_default
+
+  lancedb-viewer:
+    ports: !override
+      - "127.0.0.1:${LANCEDB_VIEWER_PORT:-8088}:8081"
+    networks:
+      - lakehouse
+      - newt_default
+
+  falkordb:
+    ports: !override
+      - "127.0.0.1:${FALKORDB_PORT:-6379}:6379"
+      - "127.0.0.1:${FALKORDB_UI_PORT:-3002}:3000"
+    networks:
+      - lakehouse
+      - newt_default
+
+  memgraph:
+    ports: !override
+      - "127.0.0.1:${MEMGRAPH_BOLT_PORT:-7687}:7687"
+      - "127.0.0.1:${MEMGRAPH_HTTP_PORT:-7444}:7444"
+    networks:
+      - lakehouse
+      - newt_default
+
+  memgraph-lab:
+    ports: !override
+      - "127.0.0.1:${MEMGRAPH_LAB_PORT:-3003}:3000"
+    networks:
+      - lakehouse
+      - newt_default
+
+  cognee:
+    networks:
+      - lakehouse
+      - newt_default
+
+  graphiti:
+    networks:
+      - lakehouse
+      - newt_default
+
+networks:
+  newt_default:
+    external: true

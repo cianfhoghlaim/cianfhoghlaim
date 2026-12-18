@@ -87,6 +87,7 @@ export async function dispatch(command: string) {
     case "komodo:sync:diff": return (await import("./commands/inspect-komodo-sync.ts")).inspectKomodoSync();
     case "komodo:periphery:oci": return (await import("./commands/enroll-komodo-periphery-oci.ts")).enrollKomodoPeripheryOci();
     case "infisical:bootstrap-headless": return (await import("./commands/bootstrap-infisical-headless.ts")).bootstrapInfisicalHeadless();
+    case "pangolin:verify-upstreams": return (await import("./commands/pangolin-verify-upstreams.ts")).pangolinVerifyUpstreams();
     case "doctor": return (await import("./commands/control-plane-doctor.ts")).controlPlaneDoctor();
     case "gitops:verify": return (await import("./commands/gitops-verify.ts")).gitopsVerify();
     default:

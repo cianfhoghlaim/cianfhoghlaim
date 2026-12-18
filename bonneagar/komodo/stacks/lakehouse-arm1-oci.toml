@@ -1,0 +1,30 @@
+# =============================================================================
+# LAKEHOUSE-ARM1-OCI — 24/7 Unified Data Plane on Oracle Cloud (Komodo v2.4)
+# =============================================================================
+# DuckLake + Postgres 16 (pgvector, 14 DBs) + Garage S3 (9 buckets) +
+# Lakekeeper Iceberg + LanceDB + FalkorDB + Memgraph + Cognee + Graphiti.
+# ClickHouse is retired (behind opt-in legacy-clickhouse profile).
+# =============================================================================
+
+[[stack]]
+name = "lakehouse-arm1-oci"
+description = "24/7 Unified Lakehouse on arm1-oci (Garage S3, Postgres 16 DuckLake, Lakekeeper Iceberg, LanceDB, FalkorDB, Memgraph, Cognee, Graphiti)"
+tags = [
+  "host:arm1-oci",
+  "tier:data-plane",
+  "type:lakehouse",
+  "domain:lakekeeper.cianfhoghlaim.ie",
+  "domain:lance-viewer.cianfhoghlaim.ie",
+  "domain:falkordb.cianfhoghlaim.ie",
+  "domain:memgraph.cianfhoghlaim.ie",
+]
+
+[stack.config]
+server_id = "arm1-oci"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/lakehouse"
+file_paths = [
+  "compose.yaml",
+  "compose.oci.yaml",
+]

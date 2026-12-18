@@ -218,7 +218,12 @@ services:
   # analytics + LANGFUSE_S3_BATCH_EXPORT).
   # Tight resource caps — ClickHouse is memory-hungry.
   # ---------------------------------------------------------------------------
+  # CLICKHOUSE (RETIRED 2026-12-18 — behind opt-in `legacy-clickhouse` profile)
+  # Replaced by DuckLake + Garage S3 Parquet for OLAP and Logfire / MLflow v3
+  # OTel tracing for observability (reclaims ~1.95 GiB RAM + 18.5 GB log bloat).
+  # ---------------------------------------------------------------------------
   clickhouse:
+    profiles: ["legacy-clickhouse"]
     image: clickhouse/clickhouse-server:25.8
     container_name: lakehouse-clickhouse
     restart: unless-stopped
