@@ -84,6 +84,7 @@ export async function dispatch(command: string) {
     case "komodo:run-procedure": return (await import("./commands/gitops-verify.ts")).komodoRunProcedure();
     case "komodo:mint-key": return (await import("./commands/mint-komodo-api-key.ts")).mintKomodoApiKey();
     case "komodo:wire": return (await import("./commands/wire-komodo-gitops.ts")).wireKomodoGitops();
+    case "komodo:periphery:oci": return (await import("./commands/enroll-komodo-periphery-oci.ts")).enrollKomodoPeripheryOci();
     case "infisical:bootstrap-headless": return (await import("./commands/bootstrap-infisical-headless.ts")).bootstrapInfisicalHeadless();
     case "gitops:verify": return (await import("./commands/gitops-verify.ts")).gitopsVerify();
     default:

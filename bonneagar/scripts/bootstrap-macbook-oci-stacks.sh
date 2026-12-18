@@ -47,17 +47,23 @@ fi
 step "2/6 Komodo Core v2.4+ (arm1-oci)"
 bash "$SCRIPT_DIR/bootstrap-komodo-oci.sh" ${FLAG_DRY[@]+"${FLAG_DRY[@]}"}
 
-step "3/6 Komodo API Key Mint, Verify & GitOps ResourceSync Wiring"
+step "3/6 Komodo API Key Mint, GitOps ResourceSync Wiring & arm1-oci Periphery"
 (cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts komodo:mint-key ${FLAG_DRY[@]+"${FLAG_DRY[@]}"})
 (cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts komodo:wire ${FLAG_DRY[@]+"${FLAG_DRY[@]}"})
+(cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts komodo:periphery:oci ${FLAG_DRY[@]+"${FLAG_DRY[@]}"})
 
 if [[ "$SKIP_MACBOOK" == "false" ]]; then
-  step "4/6 MacBook (bunchloch) Pangolin Newt Tunnel"
+  step "4/6 MacBook (bunchloch) Pangolin Newt Tunnel & Locket Sidecars"
   if [[ "$DRY_RUN" == "true" ]]; then
-    echo "[dry-run] Would start MacBook Newt via bonneagar/scripts/start-macbook-newt.sh"
-  elif [[ -x "$SCRIPT_DIR/start-macbook-newt.sh" ]]; then
-    bash "$SCRIPT_DIR/start-macbook-newt.sh" || echo "WARN: start-macbook-newt.sh returned non-zero (continuing)"
-    sleep 5
+    echo "[dry-run] Would start MacBook Newt and refresh local Locket sidecars"
+  else
+    if [[ -x "$SCRIPT_DIR/start-macbook-newt.sh" ]]; then
+      bash "$SCRIPT_DIR/start-macbook-newt.sh" || echo "WARN: start-macbook-newt.sh returned non-zero (continuing)"
+      sleep 5
+    fi
+    if [[ -x "$SCRIPT_DIR/refresh-local-locket.sh" ]]; then
+      bash "$SCRIPT_DIR/refresh-local-locket.sh" || echo "WARN: refresh-local-locket.sh returned non-zero (continuing)"
+    fi
   fi
 fi
 
