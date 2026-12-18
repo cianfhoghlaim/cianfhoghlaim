@@ -1,0 +1,18 @@
+# =============================================================================
+# INFISICAL — arm1-oci Pangolin Newt Network Attachment Overlay
+# =============================================================================
+# Attaches `infisical-backend` to `arm1-oci`'s `newt_default` network so
+# Pangolin's Newt container reaches `infisical-backend:8080` over private
+# Docker DNS (zero public host ports required). Use on `arm1-oci`:
+#   docker compose -f compose.yaml -f compose.oci.yaml -f pangolin.yaml up -d
+# =============================================================================
+
+services:
+  backend:
+    networks:
+      - bunchloch-infra
+      - newt_default
+
+networks:
+  newt_default:
+    external: true

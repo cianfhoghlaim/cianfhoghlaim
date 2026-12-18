@@ -127,6 +127,14 @@ rendered = pattern.sub(repl, text)
 open(sys.argv[2], "w").write(rendered)
 ' "$BLUEPRINT" "$RENDERED_BLUEPRINT"
 
+# Choose a Python interpreter that has PyYAML installed (preferring uv venv if system python3 lacks it)
+PY_CMD=(python3)
+if ! python3 -c 'import yaml' >/dev/null 2>&1; then
+  if command -v uv >/dev/null 2>&1; then
+    PY_CMD=(uv run --project "$REPO_ROOT" python)
+  fi
+fi
+
 # -----------------------------------------------------------------------------
 # PRE-FLIGHT
 # -----------------------------------------------------------------------------
@@ -134,7 +142,7 @@ open(sys.argv[2], "w").write(rendered)
 # to bypass (not recommended).
 if [[ "${SKIP_PREFLIGHT:-}" != "1" ]]; then
   echo "Pre-flight ..."
-  if ! python3 "$PF_DIR/preflight-blueprint.py" \
+  if ! "${PY_CMD[@]}" "$PF_DIR/preflight-blueprint.py" \
         "$RENDERED_BLUEPRINT" "$SITES_JSON" "$CLIENTS_JSON" "$USERS_JSON"; then
     echo "Pre-flight failed; nothing was applied." >&2
     exit 1
@@ -144,7 +152,7 @@ fi
 
 # YAML -> JSON -> base64. `base64 -w0` is GNU-only, so encode in Python to
 # keep this portable across macOS/BSD and Linux.
-ENCODED="$(python3 -c '
+ENCODED="$("${PY_CMD[@]}" -c '
 import base64, json, sys, yaml
 with open(sys.argv[1]) as fh:
     doc = yaml.safe_load(fh)

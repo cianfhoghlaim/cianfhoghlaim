@@ -82,6 +82,7 @@ export async function dispatch(command: string) {
     case "komodo:sync": return (await import("./commands/gitops-verify.ts")).komodoSync();
     case "komodo:deploy-stack": return (await import("./commands/gitops-verify.ts")).komodoDeployStack();
     case "komodo:run-procedure": return (await import("./commands/gitops-verify.ts")).komodoRunProcedure();
+    case "komodo:mint-key": return (await import("./commands/mint-komodo-api-key.ts")).mintKomodoApiKey();
     case "gitops:verify": return (await import("./commands/gitops-verify.ts")).gitopsVerify();
     default:
       logError(`unknown command: ${command}`);
