@@ -1,0 +1,62 @@
+# =============================================================================
+# KOMODO PERIPHERY v2 — MacBook Apple Silicon (`bunchloch`) Node
+# =============================================================================
+# Standalone outbound Periphery v2 agent connecting to the single authoritative
+# Komodo Core v2.4+ on `arm1-oci` via Ed25519 + Post-Quantum mutual PKI
+# (PeripheryToCore mode). Replaces the retired duplicate local `komodo-core`,
+# `komodo-ferretdb`, and `komodo-postgres` containers on MacBook.
+#
+# Prerequisite:
+#   bash bonneagar/scripts/lakehouse-tunnel.sh start   # forwards :9120 -> arm1-oci:9120
+#
+# Usage:
+#   docker compose -f bonneagar/stacks/komodo/compose.bunchloch-periphery.yaml up -d
+# =============================================================================
+
+name: komodo-bunchloch
+
+services:
+  periphery:
+    image: ghcr.io/moghtech/komodo-periphery:${KOMODO_IMAGE_TAG:-2}
+    container_name: komodo-periphery-bunchloch
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PERIPHERY_PORT:-8120}:8120"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PERIPHERY_PRIVATE_KEY: file:/config/keys/periphery.key
+      PERIPHERY_CORE_PUBLIC_KEYS: ${ARM1_KOMODO_CORE_PUBLIC_KEY:-MCowBQYDK2VuAyEAjJyllFCYdJS749mUsBENrbC56rThbhKHnbSfKII9xT0=.HevN3WuBm/HUY1ouNaMTQRbcY3WGN+JUBWNXSBMc/VY=}
+      PERIPHERY_CORE_ADDRESSES: ${PERIPHERY_CORE_ADDRESSES:-http://host.docker.internal:9120}
+      PERIPHERY_CONNECT_AS: bunchloch
+      PERIPHERY_CORE_TLS_INSECURE_SKIP_VERIFY: "true"
+      PERIPHERY_SSL_ENABLED: "true"
+      PERIPHERY_STATS_POLL_INTERVAL: "10s"
+      PERIPHERY_ROOT_DIRECTORY: /etc/komodo
+    volumes:
+      - ${DOCKER_SOCK:-${HOME}/.orbstack/run/docker.sock}:/var/run/docker.sock
+      - komodo_keys:/config/keys
+      - komodo_komodo-periphery-root:/etc/komodo
+      - ${CIANFHOGHLAIM_ROOT:-../../..}:/workspace/cianfhoghlaim
+      - ${STEDDING_DIR:-../../../../stedding}:/stedding
+      - ${HOME}/.locket:/root/.locket:ro
+    healthcheck:
+      test: ["CMD-SHELL", "periphery --version >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - cianfhoghlaim
+
+volumes:
+  komodo_keys:
+    external: true
+  komodo_komodo-periphery-root:
+    external: true
+
+networks:
+  cianfhoghlaim:
+    external: true
+    name: cianfhoghlaim

@@ -50,6 +50,13 @@ case "$ACTION" in
       PG_PORT=5432; S3_PORT=3900; S3_ADM=3904; LK_PORT=8181; FK_PORT=6379; MG_PORT=7687
     fi
 
+    # Komodo Core (:9120) — bind 9120 when free (normal after retiring local komodo-core), else 19120
+    if port_in_use 9120; then
+      KM_PORT=19120
+    else
+      KM_PORT=9120
+    fi
+
     ssh -f -N \
       -o ConnectTimeout=10 \
       -o BatchMode=yes \
@@ -62,6 +69,7 @@ case "$ACTION" in
       -L "127.0.0.1:${LK_PORT}:127.0.0.1:8181" \
       -L "127.0.0.1:${FK_PORT}:127.0.0.1:6379" \
       -L "127.0.0.1:${MG_PORT}:127.0.0.1:7687" \
+      -L "127.0.0.1:${KM_PORT}:127.0.0.1:9120" \
       "$OCI_HOST"
 
     pgrep -f "127.0.0.1:${PG_PORT}:127.0.0.1:5432.*$OCI_HOST" | head -n 1 > "$PID_FILE" || true
@@ -72,6 +80,7 @@ LAKEHOUSE_GARAGE_ADMIN_PORT=${S3_ADM}
 LAKEHOUSE_LAKEKEEPER_PORT=${LK_PORT}
 LAKEHOUSE_FALKORDB_PORT=${FK_PORT}
 LAKEHOUSE_MEMGRAPH_PORT=${MG_PORT}
+KOMODO_CORE_PORT=${KM_PORT}
 EOF
     echo "✓ Lakehouse tunnel active (pid=$(cat "$PID_FILE")) -> $OCI_HOST (offset=$USE_OFFSET)"
     cat "$PORTS_FILE"

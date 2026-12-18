@@ -144,7 +144,7 @@ for vol in lakehouse_lakehouse-garage-data lakehouse_lakehouse-garage-meta lakeh
     echo "  Syncing volume $vol -> $OCI_HOST..."
     docker run --rm -v "${vol}:/src:ro" alpine:3.20 tar -czf - -C /src . | \
       ssh -o ConnectTimeout=10 -o BatchMode=yes "$OCI_HOST" \
-        "docker run --rm -i -v ${vol}:/dst alpine:3.20 sh -c 'tar -xzf - -C /dst'"
+        "docker run --rm -i -v ${vol}:/dst alpine:3.20 sh -c 'rm -rf /dst/* /dst/.[!.]* && tar -xzf - -C /dst'"
   fi
 done
 # Restart garage/falkordb/memgraph/lakekeeper on arm1-oci so they pick up restored files cleanly
@@ -186,7 +186,7 @@ if [[ "$SKIP_CORPUS" == "false" ]] && [[ -d "$STEDDING_SRC" ]]; then
     [[ -d "$STEDDING_SRC/$d" ]] && RSYNC_SRCS+=("$STEDDING_SRC/$d")
   done
   if [[ ${#RSYNC_SRCS[@]} -gt 0 ]]; then
-    rsync -az --info=stats2 \
+    rsync -az --stats \
       --exclude='dlithe_vault' \
       --exclude='chosaint_vault' \
       --exclude='identity' \

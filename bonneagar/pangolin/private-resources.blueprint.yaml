@@ -395,24 +395,8 @@ private-resources:
     roles: []
     machines: []
 
-  # ---------------------------------------------------------------------------
-  # Komodo Local v2 — bunchloch local dev control plane UI & OpenAPI /docs
-  # ---------------------------------------------------------------------------
-  komodo-local:
-    name: Komodo Local (bunchloch)
-    mode: http
-    scheme: http
-    ssl: true
-    sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: komodo-core
-    destination-port: 9120
-    full-domain: komodo-local.cianfhoghlaim.ie
-    enabled: true
-    users:
-      - ${ADMIN_EMAIL:-admin@example.com}
-    roles: []
-    machines: []
+  # (Retired 2026-12-18: `komodo-local` removed — MacBook `bunchloch` now runs
+  #  standalone `komodo-periphery-bunchloch` enrolled into `arm1-oci` Komodo Core.)
 
   # ---------------------------------------------------------------------------
   # Cianfhoghlaim Nua — Primary & NI/ROI Secondary Education Web App (:3087)
