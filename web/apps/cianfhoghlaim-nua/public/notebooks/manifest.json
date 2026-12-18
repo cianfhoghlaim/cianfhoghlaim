@@ -1,0 +1,152 @@
+{
+  "exported_at": "2026-12-18T16:44:00.593499+00:00",
+  "count": 16,
+  "real_export_count": 16,
+  "placeholder_count": 0,
+  "notebooks": [
+    {
+      "name": "19_ireland_pipeline_dashboard",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/19_ireland_pipeline_dashboard.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/19_ireland_pipeline_dashboard",
+      "exported_at": "2026-12-18T16:43:46.284402+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23016.33203125
+    },
+    {
+      "name": "20_england_pipeline_dashboard",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/20_england_pipeline_dashboard.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/20_england_pipeline_dashboard",
+      "exported_at": "2026-12-18T16:43:47.224931+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23012.2802734375
+    },
+    {
+      "name": "21_sct_wls_ni_pipeline_dashboard",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/21_sct_wls_ni_pipeline_dashboard.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/21_sct_wls_ni_pipeline_dashboard",
+      "exported_at": "2026-12-18T16:43:48.199978+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23010.0009765625
+    },
+    {
+      "name": "22_crown_dependencies_dashboard",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/22_crown_dependencies_dashboard.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/22_crown_dependencies_dashboard",
+      "exported_at": "2026-12-18T16:43:49.108469+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23009.4033203125
+    },
+    {
+      "name": "23_8_jurisdiction_overview",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/23_8_jurisdiction_overview.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/23_8_jurisdiction_overview",
+      "exported_at": "2026-12-18T16:43:50.177374+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23013.01953125
+    },
+    {
+      "name": "24_deployment_control_panel",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/24_deployment_control_panel.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/24_deployment_control_panel",
+      "exported_at": "2026-12-18T16:43:51.106748+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23026.5830078125
+    },
+    {
+      "name": "26_aistear_dashboard",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/26_aistear_dashboard.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/26_aistear_dashboard",
+      "exported_at": "2026-12-18T16:43:51.997379+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23011.13671875
+    },
+    {
+      "name": "27_primary_dashboard",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/27_primary_dashboard.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/27_primary_dashboard",
+      "exported_at": "2026-12-18T16:43:52.926884+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23010.5556640625
+    },
+    {
+      "name": "40_leaving_cert_subject_panel",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/40_leaving_cert_subject_panel.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/40_leaving_cert_subject_panel",
+      "exported_at": "2026-12-18T16:43:53.785995+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23017.3525390625
+    },
+    {
+      "name": "meaisin_ops_console",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/meaisin_ops_console.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/meaisin_ops_console",
+      "exported_at": "2026-12-18T16:43:54.747480+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23011.0419921875
+    },
+    {
+      "name": "celtic_languages",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/celtic_languages.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/celtic_languages",
+      "exported_at": "2026-12-18T16:43:55.679701+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23010.3193359375
+    },
+    {
+      "name": "corpus_overview",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/corpus_overview.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/corpus_overview",
+      "exported_at": "2026-12-18T16:43:56.709996+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23010.271484375
+    },
+    {
+      "name": "speedrun_mmo",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/speedrun_mmo.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/speedrun_mmo",
+      "exported_at": "2026-12-18T16:43:57.765689+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23010.322265625
+    },
+    {
+      "name": "academic_history",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/academic_history.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/academic_history",
+      "exported_at": "2026-12-18T16:43:58.733906+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23010.2470703125
+    },
+    {
+      "name": "irish_law",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/irish_law.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/irish_law",
+      "exported_at": "2026-12-18T16:43:59.649036+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23010.287109375
+    },
+    {
+      "name": "sync_health",
+      "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/sync_health.py",
+      "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/sync_health",
+      "exported_at": "2026-12-18T16:44:00.593299+00:00",
+      "marimo_version": "0.13+",
+      "real_export": true,
+      "bundle_size_kb": 23011.2080078125
+    }
+  ]
+}

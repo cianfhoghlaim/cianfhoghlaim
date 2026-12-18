@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="./favicon.ico" />
+    <!-- Preload is necessary because we show these images when we disconnect from the server,
+    but at that point we cannot load these images from the server -->
+    <link rel="preload" href="./assets/gradient-yHQUC_QB.png" as="image" />
+    <link rel="preload" href="./assets/noise-60BoTA8O.png" as="image" />
+    <!-- Preload the fonts -->
+    <link rel="preload" href="./assets/Lora-VariableFont_wght-CZceb_kH.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Regular-Bam3NpBI.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Bold-C_DwAp7Z.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Regular-CEsLFVD9.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Medium-D5MAsWEG.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Bold-C6PDArdf.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="a marimo app" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
+
+    <style>body{--removed-body-scroll-bar-size:0px}</style>
+
+    <script data-marimo="true">
+      function __resizeIframe(obj) {
+        const scrollbarHeight = 20; // Max between windows, mac, and linux
+
+        function setHeight() {
+          // Guard against race condition where iframe isn't ready
+          if (!obj.contentWindow?.document?.documentElement) {
+            return;
+          }
+          const element = obj.contentWindow.document.documentElement;
+          // If there is no vertical scrollbar, we don't need to resize the iframe
+          if (element.scrollHeight === element.clientHeight) {
+            return;
+          }
+
+          // Create a new height that includes the scrollbar height if it's visible
+          const hasHorizontalScrollbar = element.scrollWidth > element.clientWidth;
+          const newHeight = element.scrollHeight + (hasHorizontalScrollbar ? scrollbarHeight : 0);
+
+          // Only update the height if it's different from the current height
+          if (obj.style.height !== `${newHeight}px`) {
+            obj.style.height = `${newHeight}px`;
+          }
+        }
+
+        // Resize the iframe to the height of the content and bottom scrollbar height
+        setHeight();
+
+        // Resize the iframe when the content changes
+        const resizeObserver = new ResizeObserver((_entries) => {
+          setHeight();
+        });
+        // Only observe if iframe content is ready
+        if (obj.contentWindow?.document?.body) {
+          resizeObserver.observe(obj.contentWindow.document.body);
+        }
+      }
+    </script>
+    <marimo-filename hidden>notebook.py</marimo-filename>
+    <!-- TODO(Trevor): Legacy, required by VS Code plugin. Remove when plugin is updated (see marimo/server/_templates/template.py) -->
+    <marimo-version data-version="0.26.1" hidden></marimo-version>
+    <marimo-user-config data-config="{&quot;display&quot;: {&quot;theme&quot;: &quot;light&quot;, &quot;code_editor_font_size&quot;: 14, &quot;cell_output&quot;: &quot;below&quot;, &quot;default_width&quot;: &quot;medium&quot;, &quot;dataframes&quot;: &quot;rich&quot;, &quot;default_table_page_size&quot;: 10, &quot;default_table_max_columns&quot;: 50, &quot;reference_highlighting&quot;: true, &quot;code_lens&quot;: true}, &quot;formatting&quot;: {&quot;line_length&quot;: 79, &quot;infer_types&quot;: &quot;off&quot;}, &quot;keymap&quot;: {&quot;preset&quot;: &quot;default&quot;, &quot;overrides&quot;: {}}, &quot;runtime&quot;: {&quot;auto_instantiate&quot;: false, &quot;auto_reload&quot;: &quot;off&quot;, &quot;reactive_tests&quot;: true, &quot;on_cell_change&quot;: &quot;autorun&quot;, &quot;watcher_on_save&quot;: &quot;lazy&quot;, &quot;output_max_bytes&quot;: 8000000, &quot;serve_cached_sessions_in_apps&quot;: false, &quot;std_stream_max_bytes&quot;: 1000000, &quot;pythonpath&quot;: [], &quot;default_sql_output&quot;: &quot;auto&quot;, &quot;default_auto_download&quot;: [], &quot;default_csv_encoding&quot;: &quot;utf-8&quot;, &quot;show_tracebacks&quot;: false, &quot;cache_cells&quot;: false, &quot;pin_modules&quot;: true}, &quot;save&quot;: {&quot;autosave&quot;: &quot;off&quot;, &quot;autosave_delay&quot;: 1000, &quot;format_on_save&quot;: false}, &quot;server&quot;: {&quot;host&quot;: &quot;127.0.0.1&quot;, &quot;port&quot;: null, &quot;proxy&quot;: null, &quot;base_url&quot;: &quot;&quot;, &quot;allow_origins&quot;: [], &quot;headless&quot;: false, &quot;watch&quot;: false, &quot;skew_protection&quot;: true, &quot;timeout&quot;: null, &quot;token_password&quot;: null, &quot;token_password_file&quot;: null, &quot;include_code&quot;: false, &quot;redirect_console_to_browser&quot;: false, &quot;skip_update_check&quot;: false, &quot;session_cookie_secure&quot;: false, &quot;session_cookie_partitioned&quot;: false, &quot;session_secret&quot;: null, &quot;browser&quot;: &quot;default&quot;, &quot;follow_symlink&quot;: false, &quot;disable_file_downloads&quot;: false}, &quot;package_management&quot;: {&quot;manager&quot;: &quot;uv&quot;}, &quot;language_servers&quot;: {&quot;pylsp&quot;: {&quot;enabled&quot;: false, &quot;enable_mypy&quot;: true, &quot;enable_ruff&quot;: true, &quot;enable_flake8&quot;: false, &quot;enable_pydocstyle&quot;: false, &quot;enable_pylint&quot;: false, &quot;enable_pyflakes&quot;: false}}, &quot;diagnostics&quot;: {&quot;sql_linter&quot;: true}, &quot;lint&quot;: {&quot;select&quot;: [], &quot;ignore&quot;: []}, &quot;experimental&quot;: {&quot;isolate_apps&quot;: false, &quot;debugger&quot;: false, &quot;line_timing&quot;: false, &quot;execution_type&quot;: &quot;relaxed&quot;}, &quot;snippets&quot;: {&quot;custom_paths&quot;: [], &quot;include_default_snippets&quot;: true}, &quot;datasources&quot;: {}, &quot;file_browser&quot;: null, &quot;sharing&quot;: null, &quot;venv&quot;: {&quot;path&quot;: null, &quot;writable&quot;: false}, &quot;cache&quot;: {&quot;verification&quot;: &quot;off&quot;, &quot;store&quot;: null, &quot;loader&quot;: &quot;lazy&quot;}, &quot;signing&quot;: {&quot;trusted_signers&quot;: {}, &quot;private_key_path&quot;: null}}" hidden></marimo-user-config>
+    <marimo-server-token data-token="unused" hidden></marimo-server-token>
+    <!-- /TODO -->
+    <title>24 deployment control panel</title>
+    <script type="module" crossorigin src="./assets/index-BS9OPV3Q.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BWaJ3C7D.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-CaKr0epQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-dom-D1vpmnA3.js">
+    <link rel="modulepreload" crossorigin href="./assets/compiler-runtime-9wvElW8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/isArrayLikeObject-DH7ctiDt.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseSet-DAbS0RDv.js">
+    <link rel="modulepreload" crossorigin href="./assets/objects-rLPlQ3X_.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-COAsv3dY.js">
+    <link rel="modulepreload" crossorigin href="./assets/jsx-runtime-lTuChwRC.js">
+    <link rel="modulepreload" crossorigin href="./assets/fullscreen-1ZlO9MEQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/now-CtjbmM3c.js">
+    <link rel="modulepreload" crossorigin href="./assets/clsx-DB0hHKMi.js">
+    <link rel="modulepreload" crossorigin href="./assets/cn-BKfX5HOQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEvent-9NY2PKGK.js">
+    <link rel="modulepreload" crossorigin href="./assets/menu-items-VvkswZPD.js">
+    <link rel="modulepreload" crossorigin href="./assets/urls-Bmkau2Zk.js">
+    <link rel="modulepreload" crossorigin href="./assets/uuid-BTvr7n5Y.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-CGU8CBNi.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-toast-B1oMBlNq.js">
+    <link rel="modulepreload" crossorigin href="./assets/createLucideIcon-DrOsZ82w.js">
+    <link rel="modulepreload" crossorigin href="./assets/check-DvDXCyTc.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-restore-focus-DoCpFgIj.js">
+    <link rel="modulepreload" crossorigin href="./assets/circle-B6rWE--X.js">
+    <link rel="modulepreload" crossorigin href="./assets/button-Cb9ETn9D.js">
+    <link rel="modulepreload" crossorigin href="./assets/once-Cr6lHalz.js">
+    <link rel="modulepreload" crossorigin href="./assets/numbers-DU2LW74J.js">
+    <link rel="modulepreload" crossorigin href="./assets/input-3AN5uE3r.js">
+    <link rel="modulepreload" crossorigin href="./assets/select-DIXNMrX4.js">
+    <link rel="modulepreload" crossorigin href="./assets/toast-BDi22Oyo.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-BXqG7rap.js">
+    <link rel="modulepreload" crossorigin href="./assets/paths-Dy0H32lC.js">
+    <link rel="modulepreload" crossorigin href="./assets/database-zap-Doxb5Eic.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-dialog-Cl_n5y-X.js">
+    <link rel="modulepreload" crossorigin href="./assets/requests-DCYXw25u.js">
+    <link rel="modulepreload" crossorigin href="./assets/write-secret-modal-DbbX27NB.js">
+    <link rel="modulepreload" crossorigin href="./assets/trash-2-D7BpN5uv.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-CRzLMJPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/purify.es-BXhPiKO5.js">
+    <link rel="modulepreload" crossorigin href="./assets/errors-B5n99Weg.js">
+    <link rel="modulepreload" crossorigin href="./assets/cjs-B2XXOp2p.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-4gTaBdHM.js">
+    <link rel="modulepreload" crossorigin href="./assets/marked.esm-Xy0JXi05.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-hs9TsZfv.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-CR_81mKA.js">
+    <link rel="modulepreload" crossorigin href="./assets/capabilities-CVJpoLmI.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-nQN6MJFa.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Dj1uoOq1.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DQOZjU_1.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DKeU3t07.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BUO58MVG.js">
+    <link rel="modulepreload" crossorigin href="./assets/stex-DunGacnT.js">
+    <link rel="modulepreload" crossorigin href="./assets/lru-wBHae9DZ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DeVsmLP8.js">
+    <link rel="modulepreload" crossorigin href="./assets/useAsyncData-SP3ZJH4Y.js">
+    <link rel="modulepreload" crossorigin href="./assets/cells-DQqazDuD.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseFlatten-Fcj9_CzB.js">
+    <link rel="modulepreload" crossorigin href="./assets/_flatRest-BUIHfcAF.js">
+    <link rel="modulepreload" crossorigin href="./assets/hasIn-BaGBDzqj.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-DYGb7JVP.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-DnV5ei1o.js">
+    <link rel="modulepreload" crossorigin href="./assets/reload-safe-BEuG5oPF.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DoSmp4Cr.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-sq6ZEctG.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-icon-DoMz3N7F.js">
+    <link rel="modulepreload" crossorigin href="./assets/ErrorBoundary-B4d5ET6l.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-right-DhBKN7P7.js">
+    <link rel="modulepreload" crossorigin href="./assets/dropdown-menu-DxPuXOJ6.js">
+    <link rel="modulepreload" crossorigin href="./assets/lazy-mount-v0sYPRtT.js">
+    <link rel="modulepreload" crossorigin href="./assets/html-to-image-eqHUzR3C.js">
+    <link rel="modulepreload" crossorigin href="./assets/download-DMkMBIOL.js">
+    <link rel="modulepreload" crossorigin href="./assets/switch-K7d7X7IP.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-DL05ehq-.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-C3OYYCDi.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-left-Bt4RwxPa.js">
+    <link rel="modulepreload" crossorigin href="./assets/eye-off-McXkW3zb.js">
+    <link rel="modulepreload" crossorigin href="./assets/refresh-cw-BihnsYRY.js">
+    <link rel="modulepreload" crossorigin href="./assets/tree-actions-N9nyBr7D.js">
+    <link rel="modulepreload" crossorigin href="./assets/ellipsis-HzuwI-0E.js">
+    <link rel="modulepreload" crossorigin href="./assets/external-link-BiPpzChy.js">
+    <link rel="modulepreload" crossorigin href="./assets/package-Bh6oTnly.js">
+    <link rel="modulepreload" crossorigin href="./assets/terminal-Bk8l_Y5Q.js">
+    <link rel="modulepreload" crossorigin href="./assets/multi-map-Dyt-qqHB.js">
+    <link rel="modulepreload" crossorigin href="./assets/datasource-B48drssO.js">
+    <link rel="modulepreload" crossorigin href="./assets/useRunCells-BbzXLP10.js">
+    <link rel="modulepreload" crossorigin href="./assets/output-cell-ClpmVjE0.js">
+    <link rel="modulepreload" crossorigin href="./assets/RenderHTML-CgQN1oIy.js">
+    <link rel="modulepreload" crossorigin href="./assets/kbd-BY6yDCM9.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-entries-B8c__xW1.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-D4hrJkEE.js">
+    <link rel="modulepreload" crossorigin href="./assets/useInstallPackage-BHn_rPvU.js">
+    <link rel="modulepreload" crossorigin href="./assets/create-keyed-selector-hook-C2X-OjEi.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-NsGt2qCV.js">
+    <link rel="modulepreload" crossorigin href="./assets/MarimoErrorOutput-BOOX-GG1.js">
+    <link rel="modulepreload" crossorigin href="./assets/spinner-mSpDhQjr.js">
+    <link rel="modulepreload" crossorigin href="./assets/en-US-RujG-7Y2.js">
+    <link rel="modulepreload" crossorigin href="./assets/isValid-DtFn3E_4.js">
+    <link rel="modulepreload" crossorigin href="./assets/dates-DeaDa7cr.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDateFormatter-QOV9Rbxo.js">
+    <link rel="modulepreload" crossorigin href="./assets/micromark-factory-space-DpF9uukC.js">
+    <link rel="modulepreload" crossorigin href="./assets/chunk-7TTQLYRW-CMusWEwW.js">
+    <link rel="modulepreload" crossorigin href="./assets/LazyAnyLanguageCodeMirror-Bo1mivJY.js">
+    <link rel="modulepreload" crossorigin href="./assets/markdown-renderer-DV8igiCJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-CNPGWpMu.js">
+    <link rel="modulepreload" crossorigin href="./assets/precisionRound-Bq_nmf5u.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-D5bOh7g6.js">
+    <link rel="modulepreload" crossorigin href="./assets/vega-loader.browser-rkCEl7-e.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-BzaOYApT.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-icons.esm-Bk00LeT5.js">
+    <link rel="modulepreload" crossorigin href="./assets/extends-CvVTau-c.js">
+    <link rel="modulepreload" crossorigin href="./assets/objectWithoutPropertiesLoose-Do6ywDBO.js">
+    <link rel="modulepreload" crossorigin href="./assets/useIframeCapabilities-B98MuskG.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-banner-DcRIX3wr.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDeepCompareMemoize-Dzg7Lr5A.js">
+    <link rel="modulepreload" crossorigin href="./assets/utils-DfElfBpz.js">
+    <link rel="modulepreload" crossorigin href="./assets/formats-Up4h7KCc.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-BlqJUGTJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-resizable-panels.browser.esm-CBPhkuD1.js">
+    <link rel="modulepreload" crossorigin href="./assets/useStateForKey-C9MNFTF1.js">
+    <link rel="modulepreload" crossorigin href="./assets/JsonOutput-gZZMoNRT.js">
+    <link rel="modulepreload" crossorigin href="./assets/file-headphone-Dw3n4EW9.js">
+    <link rel="modulepreload" crossorigin href="./assets/semaphore-DDThflM1.js">
+    <link rel="stylesheet" crossorigin href="./assets/cells-0PFKL3SH.css">
+    <link rel="stylesheet" crossorigin href="./assets/markdown-renderer-DjIHoF9Z.css">
+    <link rel="stylesheet" crossorigin href="./assets/JsonOutput-wjAPD6xX.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-rP4HkGp8.css">
+  <marimo-wasm hidden=""></marimo-wasm>
+    <script>
+        if (window.location.protocol === 'file:') {
+            alert('Warning: This file must be served by an HTTP server to function correctly.');
+        }
+    </script>
+    
+    <style>
+        #save-button {
+            display: none !important;
+        }
+        #filename-input {
+            display: none !important;
+        }
+    </style>
+    
+<script data-marimo="true">
+    Object.defineProperty(window, "__MARIMO_EXPORT_CONTEXT__", {
+        value: Object.freeze({
+            trusted: true,
+            notebookCode: "import marimo\n\n__generated_with = \"0.26.1\"\napp = marimo.App(width=\"full\")\n\n\n@app.cell\ndef _intro(mo, setup_biep_registry_header):\n    \"\"\"R1 \u2014 `setup_biep_registry_header()` collapses the 14-line header.\"\"\"\n    _ctx = setup_biep_registry_header()\n    mo.md(\n        f\"\"\"\n        # \ud83c\udf9b\ufe0f Deployment Control Panel\n\n        The **sync health + model registry + schema + stacks** dashboard.\n\n        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)\n        **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n\n        ## Run modes\n\n        - **Marimo mode**: `marimo edit notebooks/24_deployment_control_panel.py`\n        - **CLI mode**: `python notebooks/24_deployment_control_panel.py --milestone m0 --asset-check documents_ingested`\n\n        Per https://docs.marimo.io/guides/scripts/ \u2014 the CLI mode\n        emits a JSON payload to stdout (for `mise run sync:all`\n        consumption).\n        \"\"\"\n    )\n\n\napp._unparsable_cell(\n    \"\"\"\n    \\\"\\\"\\\"Parse the latest sync report from stedding/sync-reports/.\\\"\\\"\\\"\n    from pathlib import Path\n    from datetime import datetime, timezone\n\n    REPORTS_DIR = Path(\\\"stedding/sync-reports\\\")\n    latest = None\n    if REPORTS_DIR.is_dir():\n        reports = sorted(REPORTS_DIR.glob(\\\"all-*.md\\\"), reverse=True)\n        if reports:\n            latest = reports[0]\n    if latest is None:\n        mo.output.replace(\n            mo.md(\n                f\\\"# Deployment Control Panel\\\\n\\\\n\\\"\n                f\\\"**No sync reports found in `{REPORTS_DIR}/`.**\\\\n\\\\n\\\"\n                f\\\"Run `mise run sync:all` to generate the first report.\\\\n\\\"\n            )\n        )\n    else:\n        mtime = datetime.fromtimestamp(latest.stat().st_mtime, tz=timezone.utc)\n        text = latest.read_text()\n        mo.md(\n            f\\\"# Deployment Control Panel\\\\n\\\\n\\\"\n            f\\\"**Sync report:** `{latest}` (modified {mtime.isoformat()})\\\\n\\\\n\\\"\n        )\n        return (mtime, text, latest)\n    \"\"\",\n    name=\"_sync_reports\",\n)\n\n\napp._unparsable_cell(\n    \"\"\"\n    \\\"\\\"\\\"Parse the 11 sync layer statuses from the report text.\\\"\\\"\\\"\n    statuses = {}\n    if text is None:\n        return (statuses,)\n\n    # Layer 1: paths (drift detection)\n    if \\\"OK: 0 pre-v7 path drift\\\" in text:\n        statuses[\\\"paths\\\"] = \\\"ok\\\"\n    else:\n        statuses[\\\"paths\\\"] = \\\"fail\\\"\n\n    # Layer 2: skills (canonical .agents/skills/ validation)\n    if \\\"53 skills pass\\\" in text or \\\"157 skills pass\\\" in text or \\\"skills pass\\\" in text:\n        statuses[\\\"skills\\\"] = \\\"ok\\\"\n    else:\n        statuses[\\\"skills\\\"] = \\\"fail\\\"\n\n    # Layer 6: Dagster (per 2026-08-15-retroactive-pre-v7-cleanup-v1)\n    if \\\"OK:\\\" in text and \\\"assets registered across the 5-layer defs/\\\" in text:\n        statuses[\\\"dagster\\\"] = \\\"ok\\\"\n    else:\n        statuses[\\\"dagster\\\"] = \\\"fail\\\"\n\n    # Layer 7: BAML (per 2026-08-15-baml-sync-loop-v1)\n    if \\\"OK:\\\" in text and \\\".baml files registered across the 7 clusters\\\" in text:\n        statuses[\\\"baml\\\"] = \\\"ok\\\"\n    else:\n        statuses[\\\"baml\\\"] = \\\"fail\\\"\n\n    # Layer 8: Stacks (per 2026-08-15-stacks-sync-loop-v1)\n    if \\\"OK:\\\" in text and (\\\"stacks registered across the 87-stack catalog\\\" in text or \\\"stacks registered across the\\\" in text):\n        statuses[\\\"stacks\\\"] = \\\"ok\\\"\n    else:\n        statuses[\\\"stacks\\\"] = \\\"fail\\\"\n\n    # Layer 10: Agents (per 2026-08-15-agent-definitions-sync-loop-v1)\n    if \\\"OK:\\\" in text and \\\".py files registered across the 7 agent subdirs\\\" in text:\n        statuses[\\\"agents\\\"] = \\\"ok\\\"\n    else:\n        statuses[\\\"agents\\\"] = \\\"fail\\\"\n\n    # Layers 3, 4, 5 (CCC + cognee + mcp) are informational\n    statuses[\\\"ccc\\\"] = \\\"info\\\"\n    statuses[\\\"cognee\\\"] = \\\"info\\\"\n    statuses[\\\"mcp\\\"] = \\\"info\\\"\n    \"\"\",\n    name=\"_sync_statuses\",\n)\n\n\napp._unparsable_cell(\n    \"\"\"\n    \\\"\\\"\\\"Display the 11 sync layer statuses in a `mo.ui.tabs` operator console (P1).\\\"\\\"\\\"\n    if not statuses:\n        return\n\n    pass_count = sum(1 for s in statuses.values() if s == \\\"ok\\\")\n    fail_count = sum(1 for s in statuses.values() if s == \\\"fail\\\")\n    info_count = sum(1 for s in statuses.values() if s == \\\"info\\\")\n\n    # The 11 layer status grid\n    grid_md = (\n        f\\\"## 11 Sync Layer Statuses\\\\n\\\\n\\\"\n        f\\\"- **paths**: {statuses.get('paths', '?')} {'\u2705' if statuses.get('paths') == 'ok' else '\u274c'}\\\\n\\\"\n        f\\\"- **ccc**: {statuses.get('ccc', '?')} (informational)\\\\n\\\"\n        f\\\"- **cognee**: {statuses.get('cognee', '?')} (informational)\\\\n\\\"\n        f\\\"- **skills**: {statuses.get('skills', '?')} {'\u2705' if statuses.get('skills') == 'ok' else '\u274c'}\\\\n\\\"\n        f\\\"- **mcp**: {statuses.get('mcp', '?')} (informational)\\\\n\\\"\n        f\\\"- **dagster**: {statuses.get('dagster', '?')} {'\u2705' if statuses.get('dagster') == 'ok' else '\u274c'} (Layer 6)\\\\n\\\"\n        f\\\"- **baml**: {statuses.get('baml', '?')} {'\u2705' if statuses.get('baml') == 'ok' else '\u274c'} (Layer 7)\\\\n\\\"\n        f\\\"- **stacks**: {statuses.get('stacks', '?')} {'\u2705' if statuses.get('stacks') == 'ok' else '\u274c'} (Layer 8)\\\\n\\\"\n        f\\\"- **agents**: {statuses.get('agents', '?')} {'\u2705' if statuses.get('agents') == 'ok' else '\u274c'} (Layer 10)\\\\n\\\\n\\\"\n        f\\\"**Summary**: {pass_count} pass / {fail_count} fail / {info_count} info\\\\n\\\"\n    )\n\n    # The MCP server inventory\n    from pathlib import Path\n    import json as _json\n    mcp_config = Path(\\\".gemini/mcp_config.template.json\\\")\n    mcp_servers = {}\n    if mcp_config.is_file():\n        cfg = _json.loads(mcp_config.read_text())\n        mcp_servers = cfg.get(\\\"mcpServers\\\", {})\n\n    mcp_md = f\\\"## {len(mcp_servers)} Antigravity MCP Servers\\\\n\\\\n\\\" + \\\"\\\\n\\\".join(\n        f\\\"- **{name}** ({'streamable-http' if srv.get('url') else 'stdio'})\\\"\n        for name, srv in mcp_servers.items()\n        if isinstance(srv, dict)\n    )\n\n    # The skills inventory\n    skills_dir = Path(\\\".agents/skills\\\")\n    skills = sorted(\n        p.parent.name\n        for p in skills_dir.rglob(\\\"SKILL.md\\\")\n    ) if skills_dir.is_dir() else []\n    skills_md = f\\\"## {len(skills)} Agent Skills\\\\n\\\\n\\\" + \\\", \\\".join(f\\\"`{s}`\\\" for s in skills[:30]) + (\n        f\\\", ... (+{len(skills) - 30} more)\\\" if len(skills) \u003E 30 else \\\"\\\"\n    )\n\n    # Wrap in mo.ui.tabs (P1) \u2014 the operator console has 4 tabs now\n    tabs = mo.ui.tabs({\n        \\\"Status Grid\\\": mo.md(grid_md),\n        \\\"MCP Servers\\\": mo.md(mcp_md),\n        \\\"Skills\\\": mo.md(skills_md),\n        \\\"\ud83e\udd16 Ask BAML\\\": _llm_tab(mo),  # P3 \u2014 LLM tab\n    })\n    tabs\n    \"\"\",\n    name=\"_status_grid\",\n)\n\n\n@app.cell\ndef _llm_tab(llm_chat_with_prompts, mo):\n    \"\"\"P3 \u2014 LLM-assisted analysis tab via mo.ui.chat + mo.ai.llm.openai().\"\"\"\n    _chat = llm_chat_with_prompts(\n        system_message=(\n            \"You are the cianfhoghlaim deployment control panel assistant. \"\n            \"You have access to the 11 sync layer statuses, the 14 MCP servers, \"\n            \"and the 70+ model names. When the user asks about a sync layer, \"\n            \"refer to the stedding/sync-reports/all-\u003Cdate\u003E.md file.\"\n        ),\n        prompts=[\n            \"\ud83d\udca1 Which sync layers are currently failing?\",\n            \"\ud83d\udca1 Show me the most recent 5 sync reports.\",\n            \"\ud83d\udca1 Which MCP servers are unhealthy?\",\n            \"\ud83d\udca1 How many models are enabled in deployment-choice.yaml?\",\n            \"\ud83d\udca1 What's the status of the BAML schema sync?\",\n        ],\n    )\n    mo.vstack([mo.md(\"## \ud83e\udd16 Ask the Deployment Control Panel (via litellm)\"), _chat])\n\n\nif __name__ == \"__main__\":\n    app.run()\n",
+        }),
+        writable: false,
+        configurable: false,
+    });
+</script>
+<marimo-code hidden="">import%20marimo%0A%0A__generated_with%20%3D%20%220.26.1%22%0Aapp%20%3D%20marimo.App(width%3D%22full%22)%0A%0A%0A%40app.cell%0Adef%20_intro(mo%2C%20setup_biep_registry_header)%3A%0A%20%20%20%20%22%22%22R1%20%E2%80%94%20%60setup_biep_registry_header()%60%20collapses%20the%2014-line%20header.%22%22%22%0A%20%20%20%20_ctx%20%3D%20setup_biep_registry_header()%0A%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20f%22%22%22%0A%20%20%20%20%20%20%20%20%23%20%F0%9F%8E%9B%EF%B8%8F%20Deployment%20Control%20Panel%0A%0A%20%20%20%20%20%20%20%20The%20**sync%20health%20%2B%20model%20registry%20%2B%20schema%20%2B%20stacks**%20dashboard.%0A%0A%20%20%20%20%20%20%20%20**Registry**%3A%20%60%7B_ctx%5B'registry_summary'%5D%7D%60%20(%7B_ctx%5B'dlt_source_count'%5D%7D%20DLT%20%2B%20%7B_ctx%5B'coco_app_count'%5D%7D%20CocoIndex%20%2B%20%7B_ctx%5B'baml_class_count'%5D%7D%20BAML)%0A%20%20%20%20%20%20%20%20**Default%20LLM**%3A%20%60%7B_ctx%5B'default_llm'%5D%7D%60%20(%7B_ctx%5B'enabled_models'%5D%7D%20enabled)%0A%0A%20%20%20%20%20%20%20%20%23%23%20Run%20modes%0A%0A%20%20%20%20%20%20%20%20-%20**Marimo%20mode**%3A%20%60marimo%20edit%20notebooks%2F24_deployment_control_panel.py%60%0A%20%20%20%20%20%20%20%20-%20**CLI%20mode**%3A%20%60python%20notebooks%2F24_deployment_control_panel.py%20--milestone%20m0%20--asset-check%20documents_ingested%60%0A%0A%20%20%20%20%20%20%20%20Per%20https%3A%2F%2Fdocs.marimo.io%2Fguides%2Fscripts%2F%20%E2%80%94%20the%20CLI%20mode%0A%20%20%20%20%20%20%20%20emits%20a%20JSON%20payload%20to%20stdout%20(for%20%60mise%20run%20sync%3Aall%60%0A%20%20%20%20%20%20%20%20consumption).%0A%20%20%20%20%20%20%20%20%22%22%22%0A%20%20%20%20)%0A%0A%0Aapp._unparsable_cell(%0A%20%20%20%20%22%22%22%0A%20%20%20%20%5C%22%5C%22%5C%22Parse%20the%20latest%20sync%20report%20from%20stedding%2Fsync-reports%2F.%5C%22%5C%22%5C%22%0A%20%20%20%20from%20pathlib%20import%20Path%0A%20%20%20%20from%20datetime%20import%20datetime%2C%20timezone%0A%0A%20%20%20%20REPORTS_DIR%20%3D%20Path(%5C%22stedding%2Fsync-reports%5C%22)%0A%20%20%20%20latest%20%3D%20None%0A%20%20%20%20if%20REPORTS_DIR.is_dir()%3A%0A%20%20%20%20%20%20%20%20reports%20%3D%20sorted(REPORTS_DIR.glob(%5C%22all-*.md%5C%22)%2C%20reverse%3DTrue)%0A%20%20%20%20%20%20%20%20if%20reports%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20latest%20%3D%20reports%5B0%5D%0A%20%20%20%20if%20latest%20is%20None%3A%0A%20%20%20%20%20%20%20%20mo.output.replace(%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%5C%22%23%20Deployment%20Control%20Panel%5C%5Cn%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%5C%22**No%20sync%20reports%20found%20in%20%60%7BREPORTS_DIR%7D%2F%60.**%5C%5Cn%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%5C%22Run%20%60mise%20run%20sync%3Aall%60%20to%20generate%20the%20first%20report.%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20mtime%20%3D%20datetime.fromtimestamp(latest.stat().st_mtime%2C%20tz%3Dtimezone.utc)%0A%20%20%20%20%20%20%20%20text%20%3D%20latest.read_text()%0A%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20f%5C%22%23%20Deployment%20Control%20Panel%5C%5Cn%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20%20%20%20%20f%5C%22**Sync%20report%3A**%20%60%7Blatest%7D%60%20(modified%20%7Bmtime.isoformat()%7D)%5C%5Cn%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20return%20(mtime%2C%20text%2C%20latest)%0A%20%20%20%20%22%22%22%2C%0A%20%20%20%20name%3D%22_sync_reports%22%2C%0A)%0A%0A%0Aapp._unparsable_cell(%0A%20%20%20%20%22%22%22%0A%20%20%20%20%5C%22%5C%22%5C%22Parse%20the%2011%20sync%20layer%20statuses%20from%20the%20report%20text.%5C%22%5C%22%5C%22%0A%20%20%20%20statuses%20%3D%20%7B%7D%0A%20%20%20%20if%20text%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20(statuses%2C)%0A%0A%20%20%20%20%23%20Layer%201%3A%20paths%20(drift%20detection)%0A%20%20%20%20if%20%5C%22OK%3A%200%20pre-v7%20path%20drift%5C%22%20in%20text%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22paths%5C%22%5D%20%3D%20%5C%22ok%5C%22%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22paths%5C%22%5D%20%3D%20%5C%22fail%5C%22%0A%0A%20%20%20%20%23%20Layer%202%3A%20skills%20(canonical%20.agents%2Fskills%2F%20validation)%0A%20%20%20%20if%20%5C%2253%20skills%20pass%5C%22%20in%20text%20or%20%5C%22157%20skills%20pass%5C%22%20in%20text%20or%20%5C%22skills%20pass%5C%22%20in%20text%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22skills%5C%22%5D%20%3D%20%5C%22ok%5C%22%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22skills%5C%22%5D%20%3D%20%5C%22fail%5C%22%0A%0A%20%20%20%20%23%20Layer%206%3A%20Dagster%20(per%202026-08-15-retroactive-pre-v7-cleanup-v1)%0A%20%20%20%20if%20%5C%22OK%3A%5C%22%20in%20text%20and%20%5C%22assets%20registered%20across%20the%205-layer%20defs%2F%5C%22%20in%20text%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22dagster%5C%22%5D%20%3D%20%5C%22ok%5C%22%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22dagster%5C%22%5D%20%3D%20%5C%22fail%5C%22%0A%0A%20%20%20%20%23%20Layer%207%3A%20BAML%20(per%202026-08-15-baml-sync-loop-v1)%0A%20%20%20%20if%20%5C%22OK%3A%5C%22%20in%20text%20and%20%5C%22.baml%20files%20registered%20across%20the%207%20clusters%5C%22%20in%20text%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22baml%5C%22%5D%20%3D%20%5C%22ok%5C%22%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22baml%5C%22%5D%20%3D%20%5C%22fail%5C%22%0A%0A%20%20%20%20%23%20Layer%208%3A%20Stacks%20(per%202026-08-15-stacks-sync-loop-v1)%0A%20%20%20%20if%20%5C%22OK%3A%5C%22%20in%20text%20and%20(%5C%22stacks%20registered%20across%20the%2087-stack%20catalog%5C%22%20in%20text%20or%20%5C%22stacks%20registered%20across%20the%5C%22%20in%20text)%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22stacks%5C%22%5D%20%3D%20%5C%22ok%5C%22%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22stacks%5C%22%5D%20%3D%20%5C%22fail%5C%22%0A%0A%20%20%20%20%23%20Layer%2010%3A%20Agents%20(per%202026-08-15-agent-definitions-sync-loop-v1)%0A%20%20%20%20if%20%5C%22OK%3A%5C%22%20in%20text%20and%20%5C%22.py%20files%20registered%20across%20the%207%20agent%20subdirs%5C%22%20in%20text%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22agents%5C%22%5D%20%3D%20%5C%22ok%5C%22%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20statuses%5B%5C%22agents%5C%22%5D%20%3D%20%5C%22fail%5C%22%0A%0A%20%20%20%20%23%20Layers%203%2C%204%2C%205%20(CCC%20%2B%20cognee%20%2B%20mcp)%20are%20informational%0A%20%20%20%20statuses%5B%5C%22ccc%5C%22%5D%20%3D%20%5C%22info%5C%22%0A%20%20%20%20statuses%5B%5C%22cognee%5C%22%5D%20%3D%20%5C%22info%5C%22%0A%20%20%20%20statuses%5B%5C%22mcp%5C%22%5D%20%3D%20%5C%22info%5C%22%0A%20%20%20%20%22%22%22%2C%0A%20%20%20%20name%3D%22_sync_statuses%22%2C%0A)%0A%0A%0Aapp._unparsable_cell(%0A%20%20%20%20%22%22%22%0A%20%20%20%20%5C%22%5C%22%5C%22Display%20the%2011%20sync%20layer%20statuses%20in%20a%20%60mo.ui.tabs%60%20operator%20console%20(P1).%5C%22%5C%22%5C%22%0A%20%20%20%20if%20not%20statuses%3A%0A%20%20%20%20%20%20%20%20return%0A%0A%20%20%20%20pass_count%20%3D%20sum(1%20for%20s%20in%20statuses.values()%20if%20s%20%3D%3D%20%5C%22ok%5C%22)%0A%20%20%20%20fail_count%20%3D%20sum(1%20for%20s%20in%20statuses.values()%20if%20s%20%3D%3D%20%5C%22fail%5C%22)%0A%20%20%20%20info_count%20%3D%20sum(1%20for%20s%20in%20statuses.values()%20if%20s%20%3D%3D%20%5C%22info%5C%22)%0A%0A%20%20%20%20%23%20The%2011%20layer%20status%20grid%0A%20%20%20%20grid_md%20%3D%20(%0A%20%20%20%20%20%20%20%20f%5C%22%23%23%2011%20Sync%20Layer%20Statuses%5C%5Cn%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**paths**%3A%20%7Bstatuses.get('paths'%2C%20'%3F')%7D%20%7B'%E2%9C%85'%20if%20statuses.get('paths')%20%3D%3D%20'ok'%20else%20'%E2%9D%8C'%7D%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**ccc**%3A%20%7Bstatuses.get('ccc'%2C%20'%3F')%7D%20(informational)%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**cognee**%3A%20%7Bstatuses.get('cognee'%2C%20'%3F')%7D%20(informational)%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**skills**%3A%20%7Bstatuses.get('skills'%2C%20'%3F')%7D%20%7B'%E2%9C%85'%20if%20statuses.get('skills')%20%3D%3D%20'ok'%20else%20'%E2%9D%8C'%7D%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**mcp**%3A%20%7Bstatuses.get('mcp'%2C%20'%3F')%7D%20(informational)%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**dagster**%3A%20%7Bstatuses.get('dagster'%2C%20'%3F')%7D%20%7B'%E2%9C%85'%20if%20statuses.get('dagster')%20%3D%3D%20'ok'%20else%20'%E2%9D%8C'%7D%20(Layer%206)%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**baml**%3A%20%7Bstatuses.get('baml'%2C%20'%3F')%7D%20%7B'%E2%9C%85'%20if%20statuses.get('baml')%20%3D%3D%20'ok'%20else%20'%E2%9D%8C'%7D%20(Layer%207)%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**stacks**%3A%20%7Bstatuses.get('stacks'%2C%20'%3F')%7D%20%7B'%E2%9C%85'%20if%20statuses.get('stacks')%20%3D%3D%20'ok'%20else%20'%E2%9D%8C'%7D%20(Layer%208)%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22-%20**agents**%3A%20%7Bstatuses.get('agents'%2C%20'%3F')%7D%20%7B'%E2%9C%85'%20if%20statuses.get('agents')%20%3D%3D%20'ok'%20else%20'%E2%9D%8C'%7D%20(Layer%2010)%5C%5Cn%5C%5Cn%5C%22%0A%20%20%20%20%20%20%20%20f%5C%22**Summary**%3A%20%7Bpass_count%7D%20pass%20%2F%20%7Bfail_count%7D%20fail%20%2F%20%7Binfo_count%7D%20info%5C%5Cn%5C%22%0A%20%20%20%20)%0A%0A%20%20%20%20%23%20The%20MCP%20server%20inventory%0A%20%20%20%20from%20pathlib%20import%20Path%0A%20%20%20%20import%20json%20as%20_json%0A%20%20%20%20mcp_config%20%3D%20Path(%5C%22.gemini%2Fmcp_config.template.json%5C%22)%0A%20%20%20%20mcp_servers%20%3D%20%7B%7D%0A%20%20%20%20if%20mcp_config.is_file()%3A%0A%20%20%20%20%20%20%20%20cfg%20%3D%20_json.loads(mcp_config.read_text())%0A%20%20%20%20%20%20%20%20mcp_servers%20%3D%20cfg.get(%5C%22mcpServers%5C%22%2C%20%7B%7D)%0A%0A%20%20%20%20mcp_md%20%3D%20f%5C%22%23%23%20%7Blen(mcp_servers)%7D%20Antigravity%20MCP%20Servers%5C%5Cn%5C%5Cn%5C%22%20%2B%20%5C%22%5C%5Cn%5C%22.join(%0A%20%20%20%20%20%20%20%20f%5C%22-%20**%7Bname%7D**%20(%7B'streamable-http'%20if%20srv.get('url')%20else%20'stdio'%7D)%5C%22%0A%20%20%20%20%20%20%20%20for%20name%2C%20srv%20in%20mcp_servers.items()%0A%20%20%20%20%20%20%20%20if%20isinstance(srv%2C%20dict)%0A%20%20%20%20)%0A%0A%20%20%20%20%23%20The%20skills%20inventory%0A%20%20%20%20skills_dir%20%3D%20Path(%5C%22.agents%2Fskills%5C%22)%0A%20%20%20%20skills%20%3D%20sorted(%0A%20%20%20%20%20%20%20%20p.parent.name%0A%20%20%20%20%20%20%20%20for%20p%20in%20skills_dir.rglob(%5C%22SKILL.md%5C%22)%0A%20%20%20%20)%20if%20skills_dir.is_dir()%20else%20%5B%5D%0A%20%20%20%20skills_md%20%3D%20f%5C%22%23%23%20%7Blen(skills)%7D%20Agent%20Skills%5C%5Cn%5C%5Cn%5C%22%20%2B%20%5C%22%2C%20%5C%22.join(f%5C%22%60%7Bs%7D%60%5C%22%20for%20s%20in%20skills%5B%3A30%5D)%20%2B%20(%0A%20%20%20%20%20%20%20%20f%5C%22%2C%20...%20(%2B%7Blen(skills)%20-%2030%7D%20more)%5C%22%20if%20len(skills)%20%3E%2030%20else%20%5C%22%5C%22%0A%20%20%20%20)%0A%0A%20%20%20%20%23%20Wrap%20in%20mo.ui.tabs%20(P1)%20%E2%80%94%20the%20operator%20console%20has%204%20tabs%20now%0A%20%20%20%20tabs%20%3D%20mo.ui.tabs(%7B%0A%20%20%20%20%20%20%20%20%5C%22Status%20Grid%5C%22%3A%20mo.md(grid_md)%2C%0A%20%20%20%20%20%20%20%20%5C%22MCP%20Servers%5C%22%3A%20mo.md(mcp_md)%2C%0A%20%20%20%20%20%20%20%20%5C%22Skills%5C%22%3A%20mo.md(skills_md)%2C%0A%20%20%20%20%20%20%20%20%5C%22%F0%9F%A4%96%20Ask%20BAML%5C%22%3A%20_llm_tab(mo)%2C%20%20%23%20P3%20%E2%80%94%20LLM%20tab%0A%20%20%20%20%7D)%0A%20%20%20%20tabs%0A%20%20%20%20%22%22%22%2C%0A%20%20%20%20name%3D%22_status_grid%22%2C%0A)%0A%0A%0A%40app.cell%0Adef%20_llm_tab(llm_chat_with_prompts%2C%20mo)%3A%0A%20%20%20%20%22%22%22P3%20%E2%80%94%20LLM-assisted%20analysis%20tab%20via%20mo.ui.chat%20%2B%20mo.ai.llm.openai().%22%22%22%0A%20%20%20%20_chat%20%3D%20llm_chat_with_prompts(%0A%20%20%20%20%20%20%20%20system_message%3D(%0A%20%20%20%20%20%20%20%20%20%20%20%20%22You%20are%20the%20cianfhoghlaim%20deployment%20control%20panel%20assistant.%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%22You%20have%20access%20to%20the%2011%20sync%20layer%20statuses%2C%20the%2014%20MCP%20servers%2C%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%22and%20the%2070%2B%20model%20names.%20When%20the%20user%20asks%20about%20a%20sync%20layer%2C%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%22refer%20to%20the%20stedding%2Fsync-reports%2Fall-%3Cdate%3E.md%20file.%22%0A%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20prompts%3D%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%F0%9F%92%A1%20Which%20sync%20layers%20are%20currently%20failing%3F%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%F0%9F%92%A1%20Show%20me%20the%20most%20recent%205%20sync%20reports.%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%F0%9F%92%A1%20Which%20MCP%20servers%20are%20unhealthy%3F%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%F0%9F%92%A1%20How%20many%20models%20are%20enabled%20in%20deployment-choice.yaml%3F%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%F0%9F%92%A1%20What's%20the%20status%20of%20the%20BAML%20schema%20sync%3F%22%2C%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20)%0A%20%20%20%20mo.vstack(%5Bmo.md(%22%23%23%20%F0%9F%A4%96%20Ask%20the%20Deployment%20Control%20Panel%20(via%20litellm)%22)%2C%20_chat%5D)%0A%0A%0Aif%20__name__%20%3D%3D%20%22__main__%22%3A%0A%20%20%20%20app.run()%0A</marimo-code></head>
+  <body>
+    <div id="root"></div>
+    <script data-marimo="true">
+      Object.defineProperty(window, "__MARIMO_MOUNT_CONFIG__", {
+        value: Object.freeze({
+            "filename": "notebook.py",
+            "cwd": "",
+            "lspWorkspace": null,
+            "mode": "read",
+            "version": "0.26.1",
+            "serverToken": "unused",
+            "config": {"cache": {"loader": "lazy", "store": null, "verification": "off"}, "datasources": {}, "diagnostics": {"sql_linter": true}, "display": {"cell_output": "below", "code_editor_font_size": 14, "code_lens": true, "dataframes": "rich", "default_table_max_columns": 50, "default_table_page_size": 10, "default_width": "medium", "reference_highlighting": true, "theme": "light"}, "experimental": {"debugger": false, "execution_type": "relaxed", "isolate_apps": false, "line_timing": false}, "file_browser": null, "formatting": {"infer_types": "off", "line_length": 79}, "keymap": {"overrides": {}, "preset": "default"}, "language_servers": {"pylsp": {"enable_flake8": false, "enable_mypy": true, "enable_pydocstyle": false, "enable_pyflakes": false, "enable_pylint": false, "enable_ruff": true, "enabled": false}}, "lint": {"ignore": [], "select": []}, "package_management": {"manager": "uv"}, "runtime": {"auto_instantiate": false, "auto_reload": "off", "cache_cells": false, "default_auto_download": [], "default_csv_encoding": "utf-8", "default_sql_output": "auto", "on_cell_change": "autorun", "output_max_bytes": 8000000, "pin_modules": true, "pythonpath": [], "reactive_tests": true, "serve_cached_sessions_in_apps": false, "show_tracebacks": false, "std_stream_max_bytes": 1000000, "watcher_on_save": "lazy"}, "save": {"autosave": "off", "autosave_delay": 1000, "format_on_save": false}, "server": {"allow_origins": [], "base_url": "", "browser": "default", "disable_file_downloads": false, "follow_symlink": false, "headless": false, "host": "127.0.0.1", "include_code": false, "port": null, "proxy": null, "redirect_console_to_browser": false, "session_cookie_partitioned": false, "session_cookie_secure": false, "session_secret": null, "skew_protection": true, "skip_update_check": false, "timeout": null, "token_password": null, "token_password_file": null, "watch": false}, "sharing": null, "signing": {"private_key_path": null, "trusted_signers": {}}, "snippets": {"custom_paths": [], "include_default_snippets": true}, "venv": {"path": null, "writable": false}},
+            "configOverrides": {},
+            "appConfig": {"sql_output": "auto", "width": "full"},
+            "layout": null,
+            "view": {"showAppCode": false},
+            "notebook": null,
+            "session": null,
+            "runtimeConfig": null,
+            "pairConfig": {"command": "uvx marimo@latest", "hostEnabled": false, "templates": {"notebook": "Notebook: {notebook} (use --notebook for execution)\n", "prompt": "Pair with me on this running marimo notebook.\n\nURL: {url}\n{notebook}{session}\nRun `{command} pair --help` first.\nUse `{command}` for all marimo commands.{authentication}", "session": "Session: {session}\n", "token": "\n\nFor explicit server authentication, set `export MARIMO_TOKEN={token}` in the shell that runs marimo.", "token_file": "\n\nFor explicit server authentication, pass `--token-file {token_file}`."}}
+        }),
+        writable: false,
+        configurable: false,
+      });
+    </script>
+  </body>
+</html>

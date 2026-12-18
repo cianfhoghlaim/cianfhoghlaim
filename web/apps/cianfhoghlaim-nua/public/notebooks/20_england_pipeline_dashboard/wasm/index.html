@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="./favicon.ico" />
+    <!-- Preload is necessary because we show these images when we disconnect from the server,
+    but at that point we cannot load these images from the server -->
+    <link rel="preload" href="./assets/gradient-yHQUC_QB.png" as="image" />
+    <link rel="preload" href="./assets/noise-60BoTA8O.png" as="image" />
+    <!-- Preload the fonts -->
+    <link rel="preload" href="./assets/Lora-VariableFont_wght-CZceb_kH.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Regular-Bam3NpBI.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Bold-C_DwAp7Z.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Regular-CEsLFVD9.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Medium-D5MAsWEG.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Bold-C6PDArdf.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="a marimo app" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
+
+    <style>body{--removed-body-scroll-bar-size:0px}</style>
+
+    <script data-marimo="true">
+      function __resizeIframe(obj) {
+        const scrollbarHeight = 20; // Max between windows, mac, and linux
+
+        function setHeight() {
+          // Guard against race condition where iframe isn't ready
+          if (!obj.contentWindow?.document?.documentElement) {
+            return;
+          }
+          const element = obj.contentWindow.document.documentElement;
+          // If there is no vertical scrollbar, we don't need to resize the iframe
+          if (element.scrollHeight === element.clientHeight) {
+            return;
+          }
+
+          // Create a new height that includes the scrollbar height if it's visible
+          const hasHorizontalScrollbar = element.scrollWidth > element.clientWidth;
+          const newHeight = element.scrollHeight + (hasHorizontalScrollbar ? scrollbarHeight : 0);
+
+          // Only update the height if it's different from the current height
+          if (obj.style.height !== `${newHeight}px`) {
+            obj.style.height = `${newHeight}px`;
+          }
+        }
+
+        // Resize the iframe to the height of the content and bottom scrollbar height
+        setHeight();
+
+        // Resize the iframe when the content changes
+        const resizeObserver = new ResizeObserver((_entries) => {
+          setHeight();
+        });
+        // Only observe if iframe content is ready
+        if (obj.contentWindow?.document?.body) {
+          resizeObserver.observe(obj.contentWindow.document.body);
+        }
+      }
+    </script>
+    <marimo-filename hidden>notebook.py</marimo-filename>
+    <!-- TODO(Trevor): Legacy, required by VS Code plugin. Remove when plugin is updated (see marimo/server/_templates/template.py) -->
+    <marimo-version data-version="0.26.1" hidden></marimo-version>
+    <marimo-user-config data-config="{&quot;display&quot;: {&quot;theme&quot;: &quot;light&quot;, &quot;code_editor_font_size&quot;: 14, &quot;cell_output&quot;: &quot;below&quot;, &quot;default_width&quot;: &quot;medium&quot;, &quot;dataframes&quot;: &quot;rich&quot;, &quot;default_table_page_size&quot;: 10, &quot;default_table_max_columns&quot;: 50, &quot;reference_highlighting&quot;: true, &quot;code_lens&quot;: true}, &quot;formatting&quot;: {&quot;line_length&quot;: 79, &quot;infer_types&quot;: &quot;off&quot;}, &quot;keymap&quot;: {&quot;preset&quot;: &quot;default&quot;, &quot;overrides&quot;: {}}, &quot;runtime&quot;: {&quot;auto_instantiate&quot;: false, &quot;auto_reload&quot;: &quot;off&quot;, &quot;reactive_tests&quot;: true, &quot;on_cell_change&quot;: &quot;autorun&quot;, &quot;watcher_on_save&quot;: &quot;lazy&quot;, &quot;output_max_bytes&quot;: 8000000, &quot;serve_cached_sessions_in_apps&quot;: false, &quot;std_stream_max_bytes&quot;: 1000000, &quot;pythonpath&quot;: [], &quot;default_sql_output&quot;: &quot;auto&quot;, &quot;default_auto_download&quot;: [], &quot;default_csv_encoding&quot;: &quot;utf-8&quot;, &quot;show_tracebacks&quot;: false, &quot;cache_cells&quot;: false, &quot;pin_modules&quot;: true}, &quot;save&quot;: {&quot;autosave&quot;: &quot;off&quot;, &quot;autosave_delay&quot;: 1000, &quot;format_on_save&quot;: false}, &quot;server&quot;: {&quot;host&quot;: &quot;127.0.0.1&quot;, &quot;port&quot;: null, &quot;proxy&quot;: null, &quot;base_url&quot;: &quot;&quot;, &quot;allow_origins&quot;: [], &quot;headless&quot;: false, &quot;watch&quot;: false, &quot;skew_protection&quot;: true, &quot;timeout&quot;: null, &quot;token_password&quot;: null, &quot;token_password_file&quot;: null, &quot;include_code&quot;: false, &quot;redirect_console_to_browser&quot;: false, &quot;skip_update_check&quot;: false, &quot;session_cookie_secure&quot;: false, &quot;session_cookie_partitioned&quot;: false, &quot;session_secret&quot;: null, &quot;browser&quot;: &quot;default&quot;, &quot;follow_symlink&quot;: false, &quot;disable_file_downloads&quot;: false}, &quot;package_management&quot;: {&quot;manager&quot;: &quot;uv&quot;}, &quot;language_servers&quot;: {&quot;pylsp&quot;: {&quot;enabled&quot;: false, &quot;enable_mypy&quot;: true, &quot;enable_ruff&quot;: true, &quot;enable_flake8&quot;: false, &quot;enable_pydocstyle&quot;: false, &quot;enable_pylint&quot;: false, &quot;enable_pyflakes&quot;: false}}, &quot;diagnostics&quot;: {&quot;sql_linter&quot;: true}, &quot;lint&quot;: {&quot;select&quot;: [], &quot;ignore&quot;: []}, &quot;experimental&quot;: {&quot;isolate_apps&quot;: false, &quot;debugger&quot;: false, &quot;line_timing&quot;: false, &quot;execution_type&quot;: &quot;relaxed&quot;}, &quot;snippets&quot;: {&quot;custom_paths&quot;: [], &quot;include_default_snippets&quot;: true}, &quot;datasources&quot;: {}, &quot;file_browser&quot;: null, &quot;sharing&quot;: null, &quot;venv&quot;: {&quot;path&quot;: null, &quot;writable&quot;: false}, &quot;cache&quot;: {&quot;verification&quot;: &quot;off&quot;, &quot;store&quot;: null, &quot;loader&quot;: &quot;lazy&quot;}, &quot;signing&quot;: {&quot;trusted_signers&quot;: {}, &quot;private_key_path&quot;: null}}" hidden></marimo-user-config>
+    <marimo-server-token data-token="unused" hidden></marimo-server-token>
+    <!-- /TODO -->
+    <title>20 england pipeline dashboard</title>
+    <script type="module" crossorigin src="./assets/index-BS9OPV3Q.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BWaJ3C7D.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-CaKr0epQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-dom-D1vpmnA3.js">
+    <link rel="modulepreload" crossorigin href="./assets/compiler-runtime-9wvElW8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/isArrayLikeObject-DH7ctiDt.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseSet-DAbS0RDv.js">
+    <link rel="modulepreload" crossorigin href="./assets/objects-rLPlQ3X_.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-COAsv3dY.js">
+    <link rel="modulepreload" crossorigin href="./assets/jsx-runtime-lTuChwRC.js">
+    <link rel="modulepreload" crossorigin href="./assets/fullscreen-1ZlO9MEQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/now-CtjbmM3c.js">
+    <link rel="modulepreload" crossorigin href="./assets/clsx-DB0hHKMi.js">
+    <link rel="modulepreload" crossorigin href="./assets/cn-BKfX5HOQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEvent-9NY2PKGK.js">
+    <link rel="modulepreload" crossorigin href="./assets/menu-items-VvkswZPD.js">
+    <link rel="modulepreload" crossorigin href="./assets/urls-Bmkau2Zk.js">
+    <link rel="modulepreload" crossorigin href="./assets/uuid-BTvr7n5Y.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-CGU8CBNi.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-toast-B1oMBlNq.js">
+    <link rel="modulepreload" crossorigin href="./assets/createLucideIcon-DrOsZ82w.js">
+    <link rel="modulepreload" crossorigin href="./assets/check-DvDXCyTc.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-restore-focus-DoCpFgIj.js">
+    <link rel="modulepreload" crossorigin href="./assets/circle-B6rWE--X.js">
+    <link rel="modulepreload" crossorigin href="./assets/button-Cb9ETn9D.js">
+    <link rel="modulepreload" crossorigin href="./assets/once-Cr6lHalz.js">
+    <link rel="modulepreload" crossorigin href="./assets/numbers-DU2LW74J.js">
+    <link rel="modulepreload" crossorigin href="./assets/input-3AN5uE3r.js">
+    <link rel="modulepreload" crossorigin href="./assets/select-DIXNMrX4.js">
+    <link rel="modulepreload" crossorigin href="./assets/toast-BDi22Oyo.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-BXqG7rap.js">
+    <link rel="modulepreload" crossorigin href="./assets/paths-Dy0H32lC.js">
+    <link rel="modulepreload" crossorigin href="./assets/database-zap-Doxb5Eic.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-dialog-Cl_n5y-X.js">
+    <link rel="modulepreload" crossorigin href="./assets/requests-DCYXw25u.js">
+    <link rel="modulepreload" crossorigin href="./assets/write-secret-modal-DbbX27NB.js">
+    <link rel="modulepreload" crossorigin href="./assets/trash-2-D7BpN5uv.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-CRzLMJPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/purify.es-BXhPiKO5.js">
+    <link rel="modulepreload" crossorigin href="./assets/errors-B5n99Weg.js">
+    <link rel="modulepreload" crossorigin href="./assets/cjs-B2XXOp2p.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-4gTaBdHM.js">
+    <link rel="modulepreload" crossorigin href="./assets/marked.esm-Xy0JXi05.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-hs9TsZfv.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-CR_81mKA.js">
+    <link rel="modulepreload" crossorigin href="./assets/capabilities-CVJpoLmI.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-nQN6MJFa.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Dj1uoOq1.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DQOZjU_1.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DKeU3t07.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BUO58MVG.js">
+    <link rel="modulepreload" crossorigin href="./assets/stex-DunGacnT.js">
+    <link rel="modulepreload" crossorigin href="./assets/lru-wBHae9DZ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-DeVsmLP8.js">
+    <link rel="modulepreload" crossorigin href="./assets/useAsyncData-SP3ZJH4Y.js">
+    <link rel="modulepreload" crossorigin href="./assets/cells-DQqazDuD.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseFlatten-Fcj9_CzB.js">
+    <link rel="modulepreload" crossorigin href="./assets/_flatRest-BUIHfcAF.js">
+    <link rel="modulepreload" crossorigin href="./assets/hasIn-BaGBDzqj.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-DYGb7JVP.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-DnV5ei1o.js">
+    <link rel="modulepreload" crossorigin href="./assets/reload-safe-BEuG5oPF.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DoSmp4Cr.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-sq6ZEctG.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-icon-DoMz3N7F.js">
+    <link rel="modulepreload" crossorigin href="./assets/ErrorBoundary-B4d5ET6l.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-right-DhBKN7P7.js">
+    <link rel="modulepreload" crossorigin href="./assets/dropdown-menu-DxPuXOJ6.js">
+    <link rel="modulepreload" crossorigin href="./assets/lazy-mount-v0sYPRtT.js">
+    <link rel="modulepreload" crossorigin href="./assets/html-to-image-eqHUzR3C.js">
+    <link rel="modulepreload" crossorigin href="./assets/download-DMkMBIOL.js">
+    <link rel="modulepreload" crossorigin href="./assets/switch-K7d7X7IP.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-DL05ehq-.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-C3OYYCDi.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-left-Bt4RwxPa.js">
+    <link rel="modulepreload" crossorigin href="./assets/eye-off-McXkW3zb.js">
+    <link rel="modulepreload" crossorigin href="./assets/refresh-cw-BihnsYRY.js">
+    <link rel="modulepreload" crossorigin href="./assets/tree-actions-N9nyBr7D.js">
+    <link rel="modulepreload" crossorigin href="./assets/ellipsis-HzuwI-0E.js">
+    <link rel="modulepreload" crossorigin href="./assets/external-link-BiPpzChy.js">
+    <link rel="modulepreload" crossorigin href="./assets/package-Bh6oTnly.js">
+    <link rel="modulepreload" crossorigin href="./assets/terminal-Bk8l_Y5Q.js">
+    <link rel="modulepreload" crossorigin href="./assets/multi-map-Dyt-qqHB.js">
+    <link rel="modulepreload" crossorigin href="./assets/datasource-B48drssO.js">
+    <link rel="modulepreload" crossorigin href="./assets/useRunCells-BbzXLP10.js">
+    <link rel="modulepreload" crossorigin href="./assets/output-cell-ClpmVjE0.js">
+    <link rel="modulepreload" crossorigin href="./assets/RenderHTML-CgQN1oIy.js">
+    <link rel="modulepreload" crossorigin href="./assets/kbd-BY6yDCM9.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-entries-B8c__xW1.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-D4hrJkEE.js">
+    <link rel="modulepreload" crossorigin href="./assets/useInstallPackage-BHn_rPvU.js">
+    <link rel="modulepreload" crossorigin href="./assets/create-keyed-selector-hook-C2X-OjEi.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-NsGt2qCV.js">
+    <link rel="modulepreload" crossorigin href="./assets/MarimoErrorOutput-BOOX-GG1.js">
+    <link rel="modulepreload" crossorigin href="./assets/spinner-mSpDhQjr.js">
+    <link rel="modulepreload" crossorigin href="./assets/en-US-RujG-7Y2.js">
+    <link rel="modulepreload" crossorigin href="./assets/isValid-DtFn3E_4.js">
+    <link rel="modulepreload" crossorigin href="./assets/dates-DeaDa7cr.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDateFormatter-QOV9Rbxo.js">
+    <link rel="modulepreload" crossorigin href="./assets/micromark-factory-space-DpF9uukC.js">
+    <link rel="modulepreload" crossorigin href="./assets/chunk-7TTQLYRW-CMusWEwW.js">
+    <link rel="modulepreload" crossorigin href="./assets/LazyAnyLanguageCodeMirror-Bo1mivJY.js">
+    <link rel="modulepreload" crossorigin href="./assets/markdown-renderer-DV8igiCJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-CNPGWpMu.js">
+    <link rel="modulepreload" crossorigin href="./assets/precisionRound-Bq_nmf5u.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-D5bOh7g6.js">
+    <link rel="modulepreload" crossorigin href="./assets/vega-loader.browser-rkCEl7-e.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-BzaOYApT.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-icons.esm-Bk00LeT5.js">
+    <link rel="modulepreload" crossorigin href="./assets/extends-CvVTau-c.js">
+    <link rel="modulepreload" crossorigin href="./assets/objectWithoutPropertiesLoose-Do6ywDBO.js">
+    <link rel="modulepreload" crossorigin href="./assets/useIframeCapabilities-B98MuskG.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-banner-DcRIX3wr.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDeepCompareMemoize-Dzg7Lr5A.js">
+    <link rel="modulepreload" crossorigin href="./assets/utils-DfElfBpz.js">
+    <link rel="modulepreload" crossorigin href="./assets/formats-Up4h7KCc.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-BlqJUGTJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-resizable-panels.browser.esm-CBPhkuD1.js">
+    <link rel="modulepreload" crossorigin href="./assets/useStateForKey-C9MNFTF1.js">
+    <link rel="modulepreload" crossorigin href="./assets/JsonOutput-gZZMoNRT.js">
+    <link rel="modulepreload" crossorigin href="./assets/file-headphone-Dw3n4EW9.js">
+    <link rel="modulepreload" crossorigin href="./assets/semaphore-DDThflM1.js">
+    <link rel="stylesheet" crossorigin href="./assets/cells-0PFKL3SH.css">
+    <link rel="stylesheet" crossorigin href="./assets/markdown-renderer-DjIHoF9Z.css">
+    <link rel="stylesheet" crossorigin href="./assets/JsonOutput-wjAPD6xX.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-rP4HkGp8.css">
+  <marimo-wasm hidden=""></marimo-wasm>
+    <script>
+        if (window.location.protocol === 'file:') {
+            alert('Warning: This file must be served by an HTTP server to function correctly.');
+        }
+    </script>
+    
+    <style>
+        #save-button {
+            display: none !important;
+        }
+        #filename-input {
+            display: none !important;
+        }
+    </style>
+    
+<script data-marimo="true">
+    Object.defineProperty(window, "__MARIMO_EXPORT_CONTEXT__", {
+        value: Object.freeze({
+            trusted: true,
+            notebookCode: "import marimo\n\n__generated_with = \"0.26.1\"\napp = marimo.App(width=\"full\")\n\n\n@app.cell(column=0, hide_code=True)\ndef _intro(mo):\n    \"\"\"The England BIEP v3 intro cell \u2014 E1 (section header) + E4 (milestone callout).\n\n    2026-08-08 fix (per issue #152): the marimo `app.run()` script-runner\n    invokes cell functions in a sandboxed namespace that does NOT see\n    the module-scope imports. Re-import the function locally so the\n    name is in the cell's local scope (works for the `marimo edit`\n    UI; the CLI mode takes a different path).\n    \"\"\"\n    from notebooks._shared.marimo_patterns import setup_biep_registry_header\n    _ctx = setup_biep_registry_header()\n    mo.callout(\n        mo.md(\n            \"\"\"\n            \ud83c\udfaf **M3 + M4 acceptance gates** (per `2026-08-13-biep-v3-systematic-download-ireland-england-v1`):\n\n            - `england_a_level_documents_ingested \u003E= 147 + england_a_level_extractions_ragas \u003E= 0.70 + england_a_level_lance_chunks \u003E= 147_000`\n            - `england_gcse_documents_ingested \u003E= 129 + england_gcse_extractions_ragas \u003E= 0.70 + england_gcse_lance_chunks \u003E= 129_000`\n\n            Run `mise run biep:v3:england:gate --milestone=m3` for CI consumption.\n            \"\"\"\n        ),\n        kind=\"warn\",\n    )\n    mo.md(\n        f\"\"\"\n        # \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f BIEP v3 \u2014 England Pipeline Dashboard\n\n        **276 cohorts** across 147 A-Level (49 \u00d7 3 boards) + 129 GCSE\n        (43 \u00d7 3 boards: AQA + OCR + Edexcel).\n\n        **Registry**: `{_ctx['registry_summary']}` ({_ctx['dlt_source_count']} DLT + {_ctx['coco_app_count']} CocoIndex + {_ctx['baml_class_count']} BAML)\n        **Default LLM**: `{_ctx['default_llm']}` ({_ctx['enabled_models']} enabled)\n\n        ## Run modes\n\n        - **Marimo mode**: `marimo edit notebooks/20_england_pipeline_dashboard.py`\n        - **CLI mode**: `python notebooks/20_england_pipeline_dashboard.py --milestone m3 --asset-check documents_ingested`\n\n        \ud83d\udcda **References**:\n        - `openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-england-v1/`\n        - `openspec/changes/2026-08-10-marimo-v14-ireland-england-dashboards-refactor-v1/`\n        - `notebooks/_shared/area_shims/biep_v3_dashboard.py:build_biep_v3_dashboard()`\n        - `.agents/skills/marimo/SKILL.md`\n        \"\"\"\n    )\n\n\n@app.cell(column=1)\ndef _dashboard(build_biep_v3_dashboard):\n    \"\"\"The single composable call \u2014 the entire 7-tab operator console.\"\"\"\n    tabs = build_biep_v3_dashboard(\n        jurisdiction=\"england\",\n        milestone=\"M3\",\n        deferred=False,\n    )\n    tabs\n\n\nif __name__ == \"__main__\":\n    app.run()\n",
+        }),
+        writable: false,
+        configurable: false,
+    });
+</script>
+<marimo-code hidden="">import%20marimo%0A%0A__generated_with%20%3D%20%220.26.1%22%0Aapp%20%3D%20marimo.App(width%3D%22full%22)%0A%0A%0A%40app.cell(column%3D0%2C%20hide_code%3DTrue)%0Adef%20_intro(mo)%3A%0A%20%20%20%20%22%22%22The%20England%20BIEP%20v3%20intro%20cell%20%E2%80%94%20E1%20(section%20header)%20%2B%20E4%20(milestone%20callout).%0A%0A%20%20%20%202026-08-08%20fix%20(per%20issue%20%23152)%3A%20the%20marimo%20%60app.run()%60%20script-runner%0A%20%20%20%20invokes%20cell%20functions%20in%20a%20sandboxed%20namespace%20that%20does%20NOT%20see%0A%20%20%20%20the%20module-scope%20imports.%20Re-import%20the%20function%20locally%20so%20the%0A%20%20%20%20name%20is%20in%20the%20cell's%20local%20scope%20(works%20for%20the%20%60marimo%20edit%60%0A%20%20%20%20UI%3B%20the%20CLI%20mode%20takes%20a%20different%20path).%0A%20%20%20%20%22%22%22%0A%20%20%20%20from%20notebooks._shared.marimo_patterns%20import%20setup_biep_registry_header%0A%20%20%20%20_ctx%20%3D%20setup_biep_registry_header()%0A%20%20%20%20mo.callout(%0A%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%22%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%F0%9F%8E%AF%20**M3%20%2B%20M4%20acceptance%20gates**%20(per%20%602026-08-13-biep-v3-systematic-download-ireland-england-v1%60)%3A%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20-%20%60england_a_level_documents_ingested%20%3E%3D%20147%20%2B%20england_a_level_extractions_ragas%20%3E%3D%200.70%20%2B%20england_a_level_lance_chunks%20%3E%3D%20147_000%60%0A%20%20%20%20%20%20%20%20%20%20%20%20-%20%60england_gcse_documents_ingested%20%3E%3D%20129%20%2B%20england_gcse_extractions_ragas%20%3E%3D%200.70%20%2B%20england_gcse_lance_chunks%20%3E%3D%20129_000%60%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20Run%20%60mise%20run%20biep%3Av3%3Aengland%3Agate%20--milestone%3Dm3%60%20for%20CI%20consumption.%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%22%22%0A%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20kind%3D%22warn%22%2C%0A%20%20%20%20)%0A%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20f%22%22%22%0A%20%20%20%20%20%20%20%20%23%20%F0%9F%8F%B4%F3%A0%81%A7%F3%A0%81%A2%F3%A0%81%A5%F3%A0%81%AE%F3%A0%81%A7%F3%A0%81%BF%20BIEP%20v3%20%E2%80%94%20England%20Pipeline%20Dashboard%0A%0A%20%20%20%20%20%20%20%20**276%20cohorts**%20across%20147%20A-Level%20(49%20%C3%97%203%20boards)%20%2B%20129%20GCSE%0A%20%20%20%20%20%20%20%20(43%20%C3%97%203%20boards%3A%20AQA%20%2B%20OCR%20%2B%20Edexcel).%0A%0A%20%20%20%20%20%20%20%20**Registry**%3A%20%60%7B_ctx%5B'registry_summary'%5D%7D%60%20(%7B_ctx%5B'dlt_source_count'%5D%7D%20DLT%20%2B%20%7B_ctx%5B'coco_app_count'%5D%7D%20CocoIndex%20%2B%20%7B_ctx%5B'baml_class_count'%5D%7D%20BAML)%0A%20%20%20%20%20%20%20%20**Default%20LLM**%3A%20%60%7B_ctx%5B'default_llm'%5D%7D%60%20(%7B_ctx%5B'enabled_models'%5D%7D%20enabled)%0A%0A%20%20%20%20%20%20%20%20%23%23%20Run%20modes%0A%0A%20%20%20%20%20%20%20%20-%20**Marimo%20mode**%3A%20%60marimo%20edit%20notebooks%2F20_england_pipeline_dashboard.py%60%0A%20%20%20%20%20%20%20%20-%20**CLI%20mode**%3A%20%60python%20notebooks%2F20_england_pipeline_dashboard.py%20--milestone%20m3%20--asset-check%20documents_ingested%60%0A%0A%20%20%20%20%20%20%20%20%F0%9F%93%9A%20**References**%3A%0A%20%20%20%20%20%20%20%20-%20%60openspec%2Fchanges%2F2026-08-13-biep-v3-systematic-download-ireland-england-v1%2F%60%0A%20%20%20%20%20%20%20%20-%20%60openspec%2Fchanges%2F2026-08-10-marimo-v14-ireland-england-dashboards-refactor-v1%2F%60%0A%20%20%20%20%20%20%20%20-%20%60notebooks%2F_shared%2Farea_shims%2Fbiep_v3_dashboard.py%3Abuild_biep_v3_dashboard()%60%0A%20%20%20%20%20%20%20%20-%20%60.agents%2Fskills%2Fmarimo%2FSKILL.md%60%0A%20%20%20%20%20%20%20%20%22%22%22%0A%20%20%20%20)%0A%0A%0A%40app.cell(column%3D1)%0Adef%20_dashboard(build_biep_v3_dashboard)%3A%0A%20%20%20%20%22%22%22The%20single%20composable%20call%20%E2%80%94%20the%20entire%207-tab%20operator%20console.%22%22%22%0A%20%20%20%20tabs%20%3D%20build_biep_v3_dashboard(%0A%20%20%20%20%20%20%20%20jurisdiction%3D%22england%22%2C%0A%20%20%20%20%20%20%20%20milestone%3D%22M3%22%2C%0A%20%20%20%20%20%20%20%20deferred%3DFalse%2C%0A%20%20%20%20)%0A%20%20%20%20tabs%0A%0A%0Aif%20__name__%20%3D%3D%20%22__main__%22%3A%0A%20%20%20%20app.run()%0A</marimo-code></head>
+  <body>
+    <div id="root"></div>
+    <script data-marimo="true">
+      Object.defineProperty(window, "__MARIMO_MOUNT_CONFIG__", {
+        value: Object.freeze({
+            "filename": "notebook.py",
+            "cwd": "",
+            "lspWorkspace": null,
+            "mode": "read",
+            "version": "0.26.1",
+            "serverToken": "unused",
+            "config": {"cache": {"loader": "lazy", "store": null, "verification": "off"}, "datasources": {}, "diagnostics": {"sql_linter": true}, "display": {"cell_output": "below", "code_editor_font_size": 14, "code_lens": true, "dataframes": "rich", "default_table_max_columns": 50, "default_table_page_size": 10, "default_width": "medium", "reference_highlighting": true, "theme": "light"}, "experimental": {"debugger": false, "execution_type": "relaxed", "isolate_apps": false, "line_timing": false}, "file_browser": null, "formatting": {"infer_types": "off", "line_length": 79}, "keymap": {"overrides": {}, "preset": "default"}, "language_servers": {"pylsp": {"enable_flake8": false, "enable_mypy": true, "enable_pydocstyle": false, "enable_pyflakes": false, "enable_pylint": false, "enable_ruff": true, "enabled": false}}, "lint": {"ignore": [], "select": []}, "package_management": {"manager": "uv"}, "runtime": {"auto_instantiate": false, "auto_reload": "off", "cache_cells": false, "default_auto_download": [], "default_csv_encoding": "utf-8", "default_sql_output": "auto", "on_cell_change": "autorun", "output_max_bytes": 8000000, "pin_modules": true, "pythonpath": [], "reactive_tests": true, "serve_cached_sessions_in_apps": false, "show_tracebacks": false, "std_stream_max_bytes": 1000000, "watcher_on_save": "lazy"}, "save": {"autosave": "off", "autosave_delay": 1000, "format_on_save": false}, "server": {"allow_origins": [], "base_url": "", "browser": "default", "disable_file_downloads": false, "follow_symlink": false, "headless": false, "host": "127.0.0.1", "include_code": false, "port": null, "proxy": null, "redirect_console_to_browser": false, "session_cookie_partitioned": false, "session_cookie_secure": false, "session_secret": null, "skew_protection": true, "skip_update_check": false, "timeout": null, "token_password": null, "token_password_file": null, "watch": false}, "sharing": null, "signing": {"private_key_path": null, "trusted_signers": {}}, "snippets": {"custom_paths": [], "include_default_snippets": true}, "venv": {"path": null, "writable": false}},
+            "configOverrides": {},
+            "appConfig": {"sql_output": "auto", "width": "full"},
+            "layout": null,
+            "view": {"showAppCode": false},
+            "notebook": null,
+            "session": null,
+            "runtimeConfig": null,
+            "pairConfig": {"command": "uvx marimo@latest", "hostEnabled": false, "templates": {"notebook": "Notebook: {notebook} (use --notebook for execution)\n", "prompt": "Pair with me on this running marimo notebook.\n\nURL: {url}\n{notebook}{session}\nRun `{command} pair --help` first.\nUse `{command}` for all marimo commands.{authentication}", "session": "Session: {session}\n", "token": "\n\nFor explicit server authentication, set `export MARIMO_TOKEN={token}` in the shell that runs marimo.", "token_file": "\n\nFor explicit server authentication, pass `--token-file {token_file}`."}}
+        }),
+        writable: false,
+        configurable: false,
+      });
+    </script>
+  </body>
+</html>
