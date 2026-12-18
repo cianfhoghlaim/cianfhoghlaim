@@ -69,11 +69,11 @@ jobs:
       - name: Validate Codeolas source catalog
         run: mise exec -- uv run codeolas validate
 
-      - name: Typecheck bonneagar/iac (Komodo v2.4+ & Pangolin SDK)
-        working-directory: bonneagar/iac
+      - name: Verify bonneagar/iac GitOps CLI (Komodo v2.4+ & Pangolin SDK)
+        working-directory: bonneagar
         run: |
-          mise exec -- bun install --frozen-lockfile
-          mise exec -- bunx tsc --noEmit
+          mise exec -- bun install --frozen-lockfile --cwd iac
+          mise exec -- bun run iac/cli.ts gitops:verify --dry-run
 
   dagger-test:
     name: dagger test-all (manual)
