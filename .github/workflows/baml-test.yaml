@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p baml_client_tests
           set -o pipefail
-          mise run baml:generate 2>&1 | tee baml_client_tests/baml-generate-output.txt
+          uv run baml-cli generate 2>&1 | tee baml_client_tests/baml-generate-output.txt
 
       - name: Drift check (generated client diff)
         run: |
