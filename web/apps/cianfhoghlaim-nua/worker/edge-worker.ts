@@ -175,6 +175,93 @@ export default {
       });
     }
 
+    // 2.5. Sanitized Edge Showcase Snapshot & Read-Only Public API Router (Zero HTML Fallthrough)
+    if (pathname.startsWith("/api/")) {
+      const loadShowcase = async (): Promise<Record<string, unknown> | null> => {
+        if (env.SNAPSHOT_KV) {
+          const kvSnap = await env.SNAPSHOT_KV.get("showcase_v1", "json");
+          if (kvSnap && typeof kvSnap === "object") return kvSnap as Record<string, unknown>;
+        }
+        const assetRes = await env.ASSETS.fetch(new Request(new URL("/edge-snapshots/showcase.v1.json", url.origin)));
+        if (assetRes.ok) {
+          return (await assetRes.json()) as Record<string, unknown>;
+        }
+        return null;
+      };
+
+      const jsonHeaders = {
+        "Cache-Control": "public, max-age=120",
+        "X-Cianfhoghlaim-Mode": "edge-snapshot",
+      };
+
+      // Hard-block Zone-B private vault & mutating endpoints at the edge
+      if (
+        request.method !== "GET" ||
+        pathname.includes("/overview") && pathname.includes("/cianchosaint/") ||
+        pathname.includes("/photos") ||
+        pathname.includes("/ulster-geospatial") ||
+        pathname.includes("/ciandlithe/cases") ||
+        pathname.includes("/ciandlithe/case-detail") ||
+        pathname.startsWith("/api/hitl/") ||
+        pathname.startsWith("/api/ipad-exams/")
+      ) {
+        recordTelemetry(env, pathname, 403, "blocked_public_edge");
+        return Response.json(
+          {
+            ok: false,
+            error: "forbidden_on_public_edge",
+            message: "Zone-B private vaults and writeback mutations are isolated to bunchloch localhost (:3087) / Pangolin VPN.",
+          },
+          { status: 403, headers: { "X-Cianfhoghlaim-Mode": "edge-snapshot" } },
+        );
+      }
+
+      const snap = await loadShowcase();
+      if (snap) {
+        if (pathname === "/api/edge/showcase") return Response.json(snap, { headers: jsonHeaders });
+        if (pathname === "/api/bonneagar/two-node" || pathname === "/api/ops/transfers") {
+          return Response.json(snap.two_node ?? {}, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/bonneagar/services") {
+          return Response.json(snap.bonneagar_services ?? { total: 0, up_count: 0, services: [] }, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/curriculum/british-isles/overview" || pathname === "/api/curriculum/british-isles/crosswalk") {
+          return Response.json(snap.british_isles_education ?? {}, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/curriculum/ni-roi/summary") {
+          return Response.json(snap.ni_roi_summary ?? {}, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/sruth/ciancheiltis/overview") {
+          return Response.json(snap.ciancheiltis ?? {}, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/sruth/cianchosaint/hmgcc-case-study") {
+          return Response.json(snap.cianchosaint_hmgcc ?? {}, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/sruth/cianchosaint/public-politics") {
+          return Response.json(snap.public_politics ?? {}, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/sruth/ciandlithe/public-statutes") {
+          return Response.json(snap.ciandlithe_statutes ?? {}, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/sruth/deep-research/public") {
+          return Response.json(snap.public_deep_research ?? { ok: true, public_count: 0, items: [] }, { headers: jsonHeaders });
+        }
+      }
+
+      // Never fall through to SPA index.html for unknown /api/* paths
+      recordTelemetry(env, pathname, 404, "api_not_found_edge");
+      return Response.json(
+        {
+          ok: false,
+          error: "edge_api_route_unavailable",
+          mode: "edge-snapshot",
+          path: pathname,
+          hint: "Connect via Pangolin VPN (https://nua.cianfhoghlaim.ie) or run `mise run web:dev:full` locally for live Hono :4010 endpoints.",
+        },
+        { status: 404, headers: { "X-Cianfhoghlaim-Mode": "edge-snapshot" } },
+      );
+    }
+
     // 3. Hot Public Blank PDF Byte-Range Streaming from R2 (with OCI Garage fallback)
     if (pathname.startsWith("/edge-docs/")) {
       const key = decodeURIComponent(pathname.slice("/edge-docs/".length)).replace(/^\/+/, "");

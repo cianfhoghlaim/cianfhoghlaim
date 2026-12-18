@@ -20,6 +20,7 @@ import aguiApp from "./routes/agui";
 import biepV2Router from "./routes/biep-v2";
 import biepV3Router from "./routes/biep-v3";
 import bonneagarRouter from "./routes/bonneagar";
+import britishIslesEducationRouter from "./routes/british-isles-education";
 import copilotkitRouter from "./routes/copilotkit";
 import crypteolasRouter from "./routes/crypteolas";
 import { hitlRouter, opsRouter, provenanceRouter } from "./routes/hitl";
@@ -229,6 +230,7 @@ app.route("/", pdfWildcard);
 app.route("/", biepV2Router);
 app.route("/", biepV3Router);
 app.route("/api/curriculum/ni-roi", niRoiSecondaryRouter);
+app.route("/api/curriculum/british-isles", britishIslesEducationRouter);
 
 // Canonical Syllabus Study Planner (`/api/planner/study-plan`, `/api/planner/health`)
 app.route("/api/planner", plannerRouter);

@@ -35,6 +35,9 @@ trap cleanup EXIT
 if [[ "$TARGET_MODE" == "pangolin" ]]; then
   TARGET_URL="${PANGOLIN_APP_URL:-https://nua.cianfhoghlaim.ie}"
   echo "=== [web:verify:pangolin] Bombadil LTL verification against $TARGET_URL ($TIME_LIMIT) ==="
+elif [[ "$TARGET_MODE" == "edge" ]]; then
+  TARGET_URL="${EDGE_APP_URL:-https://cianfhoghlaim-nua.cianmacliathain.workers.dev}"
+  echo "=== [web:verify:edge] Bombadil LTL verification against $TARGET_URL ($TIME_LIMIT) ==="
 else
   TARGET_URL="${LOCAL_APP_URL:-http://127.0.0.1:3087}"
   echo "=== [web:verify:bombadil] Bombadil LTL verification against $TARGET_URL ($TIME_LIMIT) ==="

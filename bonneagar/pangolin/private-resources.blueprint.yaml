@@ -418,16 +418,16 @@ private-resources:
     machines: []
 
   # ---------------------------------------------------------------------------
-  # Cianfhoghlaim Hono API — NI/ROI Secondary Lakehouse & Control Panel (:4010)
+  # Cianfhoghlaim Hono API — 24/7 Staging Lakehouse API on arm1-oci (:4010)
   # ---------------------------------------------------------------------------
   cianfhoghlaim-api:
-    name: Cianfhoghlaim Hono API
+    name: Cianfhoghlaim Hono API (arm1-oci Staging)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: hono-api-staging
     destination-port: 4010
     full-domain: api.cianfhoghlaim.ie
     enabled: true

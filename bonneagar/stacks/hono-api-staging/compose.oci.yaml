@@ -1,0 +1,46 @@
+# =============================================================================
+# 24/7 Staging Lakehouse Hono API on arm1-oci (`hono-api-staging`)
+# =============================================================================
+# Serves Zone-A public/staging read-only API endpoints 24/7 directly over
+# `arm1-oci:/srv/stedding` (read-only) and the 11-service ClickHouse-Free
+# Lakehouse on `newt_default`. All Zone-B private vault routes & mutating
+# endpoints are strictly blocked (HTTP 403) via `PUBLIC_READONLY_MODE=true`.
+# =============================================================================
+
+name: hono-api-staging
+
+services:
+  hono-api-staging:
+    build:
+      context: ../../..
+      dockerfile: web/hono-api/Dockerfile
+    image: cianfhoghlaim/hono-api-staging:latest
+    container_name: hono-api-staging
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "4010"
+      PUBLIC_READONLY_MODE: "true"
+      STEDDING_DIR: /srv/stedding
+      PUBLIC_OCI_SNAPSHOT_JSON: /srv/stedding/public_oci_export/public_provenance_bundle.json
+      PUBLIC_WEB_URL: https://cianfhoghlaim-nua.cianmacliathain.workers.dev
+      PUBLIC_AUTH_URL: https://api.cianfhoghlaim.ie
+    volumes:
+      - /srv/stedding:/srv/stedding:ro
+    networks:
+      - newt_default
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e 'fetch(\"http://127.0.0.1:4010/api/health\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+networks:
+  newt_default:
+    external: true

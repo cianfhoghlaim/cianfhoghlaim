@@ -6,8 +6,9 @@
 """Cianfhoghlaim Deployment Control Panel — 8-tab reactive marimo workbench.
 
 Reads from and writes to `deployment-choice.yaml` via
-`notebooks._shared.schema` and surfaces live Bonneagar stacks, 16-service
-Lakehouse health, and `observability.*_runs` DuckLake lineage via
+`notebooks._shared.schema` and surfaces live Bonneagar stacks, Two-Node
+`arm1-oci` (11-service ClickHouse-Free Lakehouse) + `bunchloch` Apple Silicon
+health, and `observability.*_runs` DuckLake lineage via
 `observability.hitl_ops_service`.
 
 Run with:

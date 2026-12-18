@@ -21,6 +21,7 @@ import {
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 
 export type AudienceGroup =
+  | "showcase"
   | "provenance"
   | "admin"
   | "ops"
@@ -28,7 +29,10 @@ export type AudienceGroup =
   | "ipad_exams"
   | "media"
   | "researcher"
+  | "education"
   | "cianchosaint"
+  | "ciancheiltis"
+  | "ciandlithe"
   | "mmo"
   | "student"
   | "educator"
@@ -42,9 +46,11 @@ export interface CianfhoghlaimOSProps {
 
 const IS_PUBLIC_DEMO_MODE =
   (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-    ?.VITE_PUBLIC_DEMO_MODE === "true";
+    ?.VITE_PUBLIC_DEMO_MODE === "true" ||
+  (typeof window !== "undefined" &&
+    window.location.hostname.endsWith(".workers.dev"));
 
-const LOCAL_ONLY_GROUPS = new Set<AudienceGroup>(["hitl", "ops", "admin", "media"]);
+const LOCAL_ONLY_GROUPS = new Set<AudienceGroup>(["hitl", "media"]);
 
 const WORKBENCH_TABS: ReadonlyArray<{
   group: AudienceGroup;
@@ -52,21 +58,24 @@ const WORKBENCH_TABS: ReadonlyArray<{
   to: string;
   section: "platform" | "education";
 }> = [
-  { group: "provenance", label: "Syllabus Provenance", to: "/provenance", section: "platform" },
-  { group: "ipad_exams", label: "iPad Exam Studio", to: "/ipad-exams", section: "platform" },
-  { group: "hitl", label: "HITL Review", to: "/hitl", section: "platform" },
-  { group: "ops", label: "Platform Ops", to: "/ops", section: "platform" },
-  { group: "admin", label: "Bonneagar Hub", to: "/admin", section: "platform" },
-  { group: "media", label: "Media & Tagging", to: "/media", section: "platform" },
+  { group: "showcase", label: "Command Center", to: "/", section: "platform" },
+  { group: "ops", label: "Two-Node Ops", to: "/ops", section: "platform" },
+  { group: "admin", label: "Self-Hosted UIs", to: "/admin", section: "platform" },
   { group: "researcher", label: "Lakehouse & Flows", to: "/researcher", section: "platform" },
-  { group: "cianchosaint", label: "Cianchosaint", to: "/cianchosaint", section: "platform" },
-  { group: "mmo", label: "Túatha", to: "/mmo", section: "platform" },
-  { group: "student", label: "Student", to: "/", section: "education" },
-  { group: "educator", label: "Educator", to: "/educator", section: "education" },
-  { group: "author", label: "Author", to: "/author", section: "education" },
+  { group: "education", label: "Cianfhoghlaim (8 Isles)", to: "/education", section: "education" },
+  { group: "cianchosaint", label: "Cianchosaint (ROI·NI·ENG)", to: "/cianchosaint", section: "education" },
+  { group: "ciancheiltis", label: "Ciancheiltis (8 Langs)", to: "/ciancheiltis", section: "education" },
+  { group: "ciandlithe", label: "Ciandlithe (ROI·NI·ENG)", to: "/ciandlithe", section: "education" },
+  { group: "mmo", label: "Túatha MMO", to: "/mmo", section: "education" },
+  { group: "student", label: "NI+ROI Student", to: "/student", section: "education" },
+  { group: "provenance", label: "Provenance", to: "/provenance", section: "platform" },
+  { group: "ipad_exams", label: "iPad Exams", to: "/ipad-exams", section: "platform" },
 ];
 
 function inferAudienceFromPathname(pathname: string): AudienceGroup {
+  if (pathname === "/") return "showcase";
+  if (pathname.startsWith("/education")) return "education";
+  if (pathname.startsWith("/student") || pathname.startsWith("/lc/")) return "student";
   if (pathname.startsWith("/provenance")) return "provenance";
   if (pathname.startsWith("/ipad-exams")) return "ipad_exams";
   if (pathname.startsWith("/ops") || pathname.startsWith("/control-panel")) return "ops";
@@ -74,16 +83,13 @@ function inferAudienceFromPathname(pathname: string): AudienceGroup {
   if (pathname.startsWith("/admin")) return "admin";
   if (pathname.startsWith("/media")) return "media";
   if (pathname.startsWith("/cianchosaint")) return "cianchosaint";
-  if (
-    pathname.startsWith("/researcher") ||
-    pathname.startsWith("/ciandlithe")
-  ) {
-    return "researcher";
-  }
-  if (pathname.startsWith("/mmo")) return "mmo";
+  if (pathname.startsWith("/ciancheiltis")) return "ciancheiltis";
+  if (pathname.startsWith("/ciandlithe")) return "ciandlithe";
+  if (pathname.startsWith("/researcher")) return "researcher";
+  if (pathname.startsWith("/mmo") || pathname.startsWith("/tuatha")) return "mmo";
   if (pathname.startsWith("/educator")) return "educator";
   if (pathname.startsWith("/author")) return "author";
-  return "student";
+  return "showcase";
 }
 
 interface PulseResponse {

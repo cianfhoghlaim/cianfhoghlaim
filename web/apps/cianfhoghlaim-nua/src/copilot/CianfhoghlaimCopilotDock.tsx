@@ -48,16 +48,16 @@ const AGENT_OPTIONS = [
 
 const QUICK_PROMPTS = [
   {
+    label: "Two-Node Bottlenecks",
+    prompt: "Summarize arm1-oci <-> bunchloch transfers, Komodo v2.4 PKI status & active bottlenecks.",
+  },
+  {
+    label: "MotherDuck Jev Loop",
+    prompt: "Explain how Códeolas + MotherDuck Jev System-1 informs Gemini Deep Research and DuckLake.",
+  },
+  {
     label: "Check Bonneagar Drift",
     prompt: "Run a dry-run Bonneagar 4-plane reconciliation drift check.",
-  },
-  {
-    label: "Open Komodo & Glance",
-    prompt: "Navigate to the Ops dashboard with Komodo and Glance links.",
-  },
-  {
-    label: "Auto-Tag Selected Photos",
-    prompt: "Propose tags for the currently selected images in Media Studio.",
   },
 ] as const;
 

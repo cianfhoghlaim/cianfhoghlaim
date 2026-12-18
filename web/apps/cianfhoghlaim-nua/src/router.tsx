@@ -25,23 +25,68 @@ import {
 } from "@tanstack/react-router";
 import * as React from "react";
 
-import { AdminLandingPage } from "../routes/(admin)/index";
 import { AuthorLandingPage } from "../routes/(author)/index";
 import { CianchosaintHubPage } from "../routes/(researcher)/cianchosaint";
 import { CiandlitheHubPage } from "../routes/(researcher)/ciandlithe";
 import { ResearcherLandingPage } from "../routes/(researcher)/index";
-import { MediaTaggingStudioPage } from "../routes/media";
 import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
-import { CianchosaintElectionsPage } from "./routes/cianchosaint-elections";
-import { CianchosaintWorkbenchPage } from "./routes/cianchosaint-workbench";
-import { CiandlitheWorkbenchPage } from "./routes/ciandlithe-workbench";
-import { HitlStudioPage } from "./routes/hitl";
-import { IpadExamsStudioPage } from "./routes/ipad-exams";
-import { PlatformOpsPage } from "./routes/ops";
-import { SyllabusProvenancePage } from "./routes/provenance";
-import { TuathaAtlasPage } from "./routes/tuatha-atlas";
+import { ShowcasePage } from "./routes/showcase";
+
+const lazyPage = (loader: () => Promise<{ default: React.ComponentType<Record<string, never>> }>) => {
+  const LazyComp = React.lazy(loader);
+  return function LazyRouteWrapper(): React.ReactElement {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-500">
+            Loading workbench module…
+          </div>
+        }
+      >
+        <LazyComp />
+      </React.Suspense>
+    );
+  };
+};
+
+const AdminLandingPage = lazyPage(() =>
+  import("../routes/(admin)/index").then((m) => ({ default: m.AdminLandingPage })),
+);
+const MediaTaggingStudioPage = lazyPage(() =>
+  import("../routes/media").then((m) => ({ default: m.MediaTaggingStudioPage })),
+);
+const BritishIslesEducationPage = lazyPage(() =>
+  import("./routes/education").then((m) => ({ default: m.BritishIslesEducationPage })),
+);
+const CiancheiltisWorkbenchPage = lazyPage(() =>
+  import("./routes/ciancheiltis").then((m) => ({ default: m.CiancheiltisWorkbenchPage })),
+);
+const CianchosaintElectionsPage = lazyPage(() =>
+  import("./routes/cianchosaint-elections").then((m) => ({ default: m.CianchosaintElectionsPage })),
+);
+const CianchosaintWorkbenchPage = lazyPage(() =>
+  import("./routes/cianchosaint-workbench").then((m) => ({ default: m.CianchosaintWorkbenchPage })),
+);
+const CiandlitheWorkbenchPage = lazyPage(() =>
+  import("./routes/ciandlithe-workbench").then((m) => ({ default: m.CiandlitheWorkbenchPage })),
+);
+const HitlStudioPage = lazyPage(() =>
+  import("./routes/hitl").then((m) => ({ default: m.HitlStudioPage })),
+);
+const IpadExamsStudioPage = lazyPage(() =>
+  import("./routes/ipad-exams").then((m) => ({ default: m.IpadExamsStudioPage })),
+);
+const PlatformOpsPage = lazyPage(() =>
+  import("./routes/ops").then((m) => ({ default: m.PlatformOpsPage })),
+);
+const SyllabusProvenancePage = lazyPage(() =>
+  import("./routes/provenance").then((m) => ({ default: m.SyllabusProvenancePage })),
+);
+const TuathaAtlasPage = lazyPage(() =>
+  import("./routes/tuatha-atlas").then((m) => ({ default: m.TuathaAtlasPage })),
+);
 
 interface LakehouseSummary {
   status: string;
@@ -701,7 +746,10 @@ function AdminControlPanelPage(): React.ReactElement {
   );
 }
 
-const studentRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: StudentDashboard });
+const showcaseRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: ShowcasePage });
+const educationRoute = createRoute({ getParentRoute: () => rootRoute, path: "/education", component: BritishIslesEducationPage });
+const ciancheiltisRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ciancheiltis", component: CiancheiltisWorkbenchPage });
+const studentRoute = createRoute({ getParentRoute: () => rootRoute, path: "/student", component: StudentDashboard });
 const studyPlanRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lc/$subject/study-plan",
@@ -744,6 +792,9 @@ const opsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/ops", co
 const controlPanelRoute = createRoute({ getParentRoute: () => rootRoute, path: "/control-panel", component: PlatformOpsPage });
 
 const routeTree = rootRoute.addChildren([
+  showcaseRoute,
+  educationRoute,
+  ciancheiltisRoute,
   studentRoute,
   studyPlanRoute,
   educatorRoute,

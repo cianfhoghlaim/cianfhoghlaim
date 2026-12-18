@@ -16,10 +16,12 @@ export { defaultActions } from "@antithesishq/bombadil/browser/defaults";
 export {
   boundedDomNodes,
   noHttpErrorCodes,
+  noJsonSyntaxErrorsInUi,
   noReactErrorBoundary,
   noUncaughtExceptions,
   noUnhandledPromiseRejections,
   rootMountedAndTitled,
+  zeroVaultMarkersInPublicDom,
 } from "./invariants/core.ts";
 
 export {

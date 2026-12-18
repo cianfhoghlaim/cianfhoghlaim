@@ -39,6 +39,9 @@ echo "  ✓ bi-ep.gen.ts contracts verified"
 echo "=== [web:deploy:edge] 2/4 Cloudflare Free-Tier Perimeter Audit ==="
 (cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts sync:cloudflare --dry-run)
 
+echo "=== [web:deploy:edge] 2.5/4 Generate Sanitized Edge Showcase Snapshot (Zero-Vault) ==="
+(cd "$REPO_ROOT" && bun run scripts/generate-edge-showcase-snapshot.ts)
+
 echo "=== [web:deploy:edge] 3/4 Build cianfhoghlaim-nua ==="
 (cd "$APP_DIR" && bun run build)
 

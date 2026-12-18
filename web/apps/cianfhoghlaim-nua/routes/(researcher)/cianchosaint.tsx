@@ -140,6 +140,19 @@ export function CianchosaintHubPage(): React.ReactElement {
     enabled: zone === "zone_a_public",
   });
 
+  const hmgccQ = useQuery<{
+    ok: boolean;
+    title: string;
+    source_pipeline: string;
+    jurisdiction_focus: string;
+    modalities: Array<{ id: string; name: string; signal: string; model: string }>;
+    lakehouse_links: { duckdb: string; sruth_module: string; research_docs: number; citations: number; graph_edges: number };
+  }>({
+    queryKey: ["cianchosaint", "hmgcc-case-study"],
+    queryFn: () => apiJson("/api/sruth/cianchosaint/hmgcc-case-study"),
+    enabled: zone === "zone_a_public",
+  });
+
   const vaultQ = useQuery<VaultOverviewResponse>({
     queryKey: ["cianchosaint", "vault-overview"],
     queryFn: () => apiJson<VaultOverviewResponse>("/api/sruth/cianchosaint/overview"),
@@ -456,6 +469,33 @@ export function CianchosaintHubPage(): React.ReactElement {
           )}
         </div>
       )}
+
+      {/* HMGCC Co-Creation Counterfeit Phone Hardware Anomaly Deep Research Case Study (Zone A ENG/UK + Cross-Border) */}
+      {zone === "zone_a_public" && hmgccQ.data ? (
+        <section className="rounded-2xl border border-amber-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">
+                Zone A · England / UK HMGCC Co-Creation Case Study · Google Docs Deep Research → DuckLake
+              </span>
+              <h3 className="text-lg font-bold text-slate-900">{hmgccQ.data.title}</h3>
+              <p className="text-xs text-slate-600">{hmgccQ.data.source_pipeline}</p>
+            </div>
+            <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] font-mono text-slate-700">
+              {hmgccQ.data.lakehouse_links.research_docs} docs · {hmgccQ.data.lakehouse_links.citations} citations · {hmgccQ.data.lakehouse_links.graph_edges} graph edges
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+            {hmgccQ.data.modalities.map((m) => (
+              <div key={m.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+                <div className="font-bold text-slate-900">{m.name}</div>
+                <p className="text-[11px] text-slate-600">{m.signal}</p>
+                <div className="pt-1 font-mono text-[10px] font-semibold text-indigo-700">{m.model}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

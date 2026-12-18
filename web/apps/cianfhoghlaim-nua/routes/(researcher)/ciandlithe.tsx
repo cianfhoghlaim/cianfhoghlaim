@@ -89,6 +89,28 @@ const DOMAIN_FILTERS = [
 
 export function CiandlitheHubPage(): React.ReactElement {
   const [domainFilter, setDomainFilter] = React.useState<string>("all");
+  const [selectedStatuteIdx, setSelectedStatuteIdx] = React.useState<number>(0);
+
+  const statutesQ = useQuery<{
+    ok: boolean;
+    research_graph_counts: { documents: number; sections: number; citations: number; graph_edges: number; two_zone_catalog: number };
+    domains: Array<{
+      id: string;
+      name: string;
+      roi: string;
+      ni: string;
+      eng: string;
+      escalation: string[];
+      docuseal_template: string;
+    }>;
+  }>({
+    queryKey: ["ciandlithe-public-statutes"],
+    queryFn: async () => {
+      const res = await fetch(`${getApiBaseUrl()}/api/sruth/ciandlithe/public-statutes`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+  });
 
   const publicDrQ = useQuery<PublicDeepResearchResponse>({
     queryKey: ["deep-research-public", domainFilter],
@@ -282,6 +304,66 @@ export function CiandlitheHubPage(): React.ReactElement {
           </div>
         ) : null}
       </div>
+
+      {/* Tri-Jurisdiction (ROI <-> NI <-> England) 6-Domain Statutory Cross-Walk & DocuSeal Stepper */}
+      {statutesQ.data?.domains?.length ? (() => {
+        const activeDom = statutesQ.data.domains[selectedStatuteIdx] ?? statutesQ.data.domains[0];
+        if (!activeDom) return null;
+        return (
+          <div className="rounded-xl border border-indigo-200 bg-white p-5 shadow-2xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                  ROI · NI · England Comparative Law Cross-Walk ({statutesQ.data.research_graph_counts.citations} Citations · {statutesQ.data.research_graph_counts.graph_edges} Graph Edges)
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Tri-Jurisdiction Statutory Diff, Procedural Escalation &amp; DocuSeal Templates
+                </h3>
+              </div>
+              <select
+                aria-label="Select statutory domain"
+                value={selectedStatuteIdx}
+                onChange={(e) => setSelectedStatuteIdx(Number(e.target.value))}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+              >
+                {statutesQ.data.domains.map((d, idx) => (
+                  <option key={d.id} value={idx}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-1">
+                <div className="font-bold text-emerald-900">Republic of Ireland (ROI)</div>
+                <p className="text-slate-700">{activeDom.roi}</p>
+              </div>
+              <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-1">
+                <div className="font-bold text-indigo-900">Northern Ireland (NI Dual-Regime)</div>
+                <p className="text-slate-700">{activeDom.ni}</p>
+              </div>
+              <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3.5 space-y-1">
+                <div className="font-bold text-amber-900">England &amp; Wales (ENG)</div>
+                <p className="text-slate-700">{activeDom.eng}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+              <div className="space-y-1">
+                <div className="font-semibold text-slate-900">Statutory Escalation Ladder (Non-Auto-Submitting):</div>
+                <div className="font-mono text-[11px] text-indigo-900">{activeDom.escalation.join(" → ")}</div>
+              </div>
+              <a
+                href="https://forms.cianfhoghlaim.ie"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                DocuSeal: {activeDom.docuseal_template} ↗
+              </a>
+            </div>
+          </div>
+        );
+      })() : null}
 
       <DataTable
         componentId="blig-practice-domains-table"

@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { InteractivePlatformExplorer } from "../components/architecture/InteractivePlatformExplorer";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 
-type OpsTab = "architecture" | "storage" | "stacks" | "pipelines" | "observability";
+type OpsTab = "two_node" | "architecture" | "storage" | "stacks" | "pipelines" | "observability";
 
 interface StorageMapResponse {
   checked_at: string;
@@ -122,7 +123,7 @@ const ALLOWLISTED_PIPELINES = [
 
 export function PlatformOpsPage(): React.ReactElement {
   const queryClient = useQueryClient();
-  const [tab, setTab] = React.useState<OpsTab>("architecture");
+  const [tab, setTab] = React.useState<OpsTab>("two_node");
   const [selectedPlaneId, setSelectedPlaneId] = React.useState<string>("unified_lakehouse");
   const [stackSearch, setStackSearch] = React.useState("");
   const [pendingPlan, setPendingPlan] = React.useState<OpsActionPlan | null>(null);
@@ -196,12 +197,13 @@ export function PlatformOpsPage(): React.ReactElement {
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">
-            Platform Architecture, Lakehouse &amp; Bonneagar Dev-Ops
+            Two-Node Platform Control Pane (`arm1-oci` ↔ `bunchloch`) &amp; Bonneagar Dev-Ops
           </h2>
           <p className="mt-1 text-xs text-slate-600">
-            6-plane interactive explainer, 16-service Lakehouse + ~108{" "}
-            <code>bonneagar/stacks/</code> matrix, non-destructive 2-step Dry-Run → Confirm
-            execution (<code>--keep-volumes</code> enforced), and DuckLake lineage.
+            Interactive Two-Node transfers &amp; bottlenecks, 11-service ClickHouse-free{" "}
+            <code>arm1-oci</code> Lakehouse + <code>bonneagar/stacks/</code> matrix, non-destructive
+            2-step Dry-Run → Confirm execution (<code>--keep-volumes</code> enforced), and DuckLake
+            lineage.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -294,9 +296,10 @@ export function PlatformOpsPage(): React.ReactElement {
       <div className="flex flex-wrap gap-2">
         {(
           [
+            ["two_node", "0. Two-Node Transfers, Bottlenecks & Flow Simulator"],
             ["architecture", "1. 6-Plane Architecture Map"],
             ["storage", "2. PDF Storage & Lakehouse Map"],
-            ["stacks", "3. 16-Service Lakehouse & Bonneagar Stacks"],
+            ["stacks", "3. 11-Service Lakehouse & Bonneagar Stacks"],
             ["pipelines", "4. Data Engineering Runner & DuckLake"],
             ["observability", "5. Observability & Run Lineage"],
           ] as const
@@ -316,6 +319,8 @@ export function PlatformOpsPage(): React.ReactElement {
           </button>
         ))}
       </div>
+
+      {tab === "two_node" ? <InteractivePlatformExplorer /> : null}
 
       {tab === "architecture" ? (
         <div className="space-y-4">

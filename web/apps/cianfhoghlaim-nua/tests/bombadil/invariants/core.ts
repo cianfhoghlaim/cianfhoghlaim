@@ -24,6 +24,24 @@ const hasErrorBoundaryText = extract((state) => {
 
 const domNodeCount = extract((state) => state.resources.dom_nodes);
 
+const hasJsonFallthroughError = extract((state) => {
+  const text = state.document.body?.innerText ?? "";
+  return (
+    text.includes("Unexpected token '<'") ||
+    text.includes("is not valid JSON") ||
+    text.includes("SyntaxError: JSON")
+  );
+});
+
+const hasPrivateVaultLeak = extract((state) => {
+  const text = state.document.body?.innerText ?? "";
+  return (
+    text.includes("BEGIN OPENSSH PRIVATE KEY") ||
+    text.includes("BEGIN RSA PRIVATE KEY") ||
+    /cfut_[A-Za-z0-9_-]{16,}/.test(text)
+  );
+});
+
 /**
  * The app must hydrate into a non-empty document with a non-blank <title>
  * within 10 seconds of any navigation or reload.
@@ -38,6 +56,16 @@ export const rootMountedAndTitled = always(() =>
  * React / TanStack Start error boundaries must never surface during exploration.
  */
 export const noReactErrorBoundary = always(() => !hasErrorBoundaryText.current);
+
+/**
+ * Public edge & staging API calls must never fall through to SPA HTML causing JSON parse errors.
+ */
+export const noJsonSyntaxErrorsInUi = always(() => !hasJsonFallthroughError.current);
+
+/**
+ * Private keys or secret tokens must never leak into rendered DOM text.
+ */
+export const zeroVaultMarkersInPublicDom = always(() => !hasPrivateVaultLeak.current);
 
 /**
  * Guard against runaway DOM node / memory leaks during autonomous exploration.

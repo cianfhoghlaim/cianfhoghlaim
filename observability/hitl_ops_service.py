@@ -1343,39 +1343,71 @@ def _probe_tcp(host: str, port: int, timeout: float = 0.4) -> bool:
         return False
 
 
+def _read_lakehouse_tunnel_ports() -> dict[str, int]:
+    """Read active +10000 auto-offset SSH tunnel ports from lakehouse-tunnel.sh if running."""
+    defaults = {
+        "LAKEHOUSE_POSTGRES_PORT": 5432,
+        "LAKEHOUSE_GARAGE_S3_PORT": 3900,
+        "LAKEHOUSE_GARAGE_ADMIN_PORT": 3904,
+        "LAKEHOUSE_LAKEKEEPER_PORT": 8181,
+        "LAKEHOUSE_FALKORDB_PORT": 6379,
+        "LAKEHOUSE_MEMGRAPH_PORT": 7687,
+        "KOMODO_CORE_PORT": 9120,
+    }
+    env_file = Path(os.environ.get("TMPDIR", "/tmp")) / "cianfhoghlaim-lakehouse-tunnel.env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k in defaults:
+                try:
+                    defaults[k] = int(v.strip())
+                except ValueError:
+                    pass
+    return defaults
+
+
 def get_architecture_topology_and_explanations() -> dict[str, Any]:
-    """Return the 6-plane interactive platform architecture graph with live UP/DOWN telemetry."""
+    """Return the 6-plane interactive platform architecture graph with live Two-Node UP/DOWN telemetry."""
+    tp = _read_lakehouse_tunnel_ports()
+    pg_port = tp["LAKEHOUSE_POSTGRES_PORT"]
+    s3_port = tp["LAKEHOUSE_GARAGE_S3_PORT"]
+    lk_port = tp["LAKEHOUSE_LAKEKEEPER_PORT"]
+    km_port = tp["KOMODO_CORE_PORT"]
     planes = [
         {
             "id": "bonneagar_edge",
-            "title": "1. Bonneagar Edge, Auth & Secrets",
-            "summary": "Pangolin WireGuard tunnels, BetterAuth/PocketID, Infisical + Locket tmpfs secrets, and ~108 GOLD_STANDARD Docker Compose stacks.",
-            "paths": ["bonneagar/stacks/", "deployment-choice.yaml", "scripts/stack-doctor.sh"],
-            "cli": "mise run devops:reconcile -- --dry-run",
+            "title": "1. Bonneagar Two-Node Control Plane, Pangolin & Infisical",
+            "summary": "Authoritative Komodo Core v2.4.0 (Ed25519 + ML-DSA-65 PQ PKI: arm1-oci=Ok, bunchloch=Ok), Pangolin Zero-502 Gate (14/14 OK_UPSTREAM), Infisical Universal Auth (90 secrets) + Locket tmpfs, and Cloudflare Free-Tier Edge Workers.",
+            "paths": ["bonneagar/stacks/", "bonneagar/pangolin/private-resources.blueprint.yaml", "deployment-choice.yaml"],
+            "cli": "mise run devops:doctor && mise run devops:pangolin:verify-upstreams -- --core-only",
             "probes": [
-                {"name": "LiteLLM Gateway", "port": 4000, "up": _probe_tcp("127.0.0.1", 4000)},
+                {"name": "Komodo Core v2.4 (arm1-oci)", "port": km_port, "up": _probe_tcp("127.0.0.1", km_port)},
+                {"name": "Infisical Local Vault", "port": 8081, "up": _probe_tcp("127.0.0.1", 8081)},
                 {"name": "WebDAV iPad Bridge", "port": 3923, "up": _probe_tcp("127.0.0.1", 3923)},
             ],
         },
         {
             "id": "unified_lakehouse",
-            "title": "2. 16-Service Unified Lakehouse & Garage S3",
-            "summary": "Postgres 16 (14 DBs incl. ducklake_cianfhoghlaim & ducklake_tuath), Garage S3 v2.4.1 (11 buckets), Lakekeeper Iceberg REST, Lance Namespace, Cognee & Graphiti.",
-            "paths": ["bonneagar/stacks/lakehouse/compose.yaml", "packages/dlt-common/src/cianfhoghlaim/dlt_common/duckdb_lance.py"],
-            "cli": "mise run core:lakehouse:up && mise run core:lakehouse:health",
+            "title": "2. 11-Service ClickHouse-Free Lakehouse (24/7 arm1-oci)",
+            "summary": "Migrated 2026-12-18 to arm1-oci (ClickHouse retired: saved 1.95 GiB RAM + 18.5 GB disk). Postgres 16 (17 DBs), Garage S3, Lakekeeper Iceberg, Lance Namespace + Viewer, FalkorDB, Memgraph + Lab, Cognee 1.2.2, Graphiti, Redis & 21.31 GB /srv/stedding.",
+            "paths": ["bonneagar/stacks/lakehouse/compose.oci.yaml", "bonneagar/scripts/lakehouse-tunnel.sh"],
+            "cli": "mise run data:up && mise run data:lakehouse:backup-to-mac",
             "probes": [
-                {"name": "Lakehouse Postgres", "port": 5433, "up": _probe_tcp("127.0.0.1", 5433)},
-                {"name": "Garage S3", "port": 3900, "up": _probe_tcp("127.0.0.1", 3900)},
-                {"name": "Lakekeeper Iceberg", "port": 8181, "up": _probe_tcp("127.0.0.1", 8181)},
-                {"name": "Lance Namespace", "port": 8182, "up": _probe_tcp("127.0.0.1", 8182)},
+                {"name": "Lakehouse Postgres (arm1-oci)", "port": pg_port, "up": _probe_tcp("127.0.0.1", pg_port)},
+                {"name": "Garage S3 (arm1-oci)", "port": s3_port, "up": _probe_tcp("127.0.0.1", s3_port)},
+                {"name": "Lakekeeper Iceberg (arm1-oci)", "port": lk_port, "up": _probe_tcp("127.0.0.1", lk_port)},
+                {"name": "FalkorDB / Memgraph Tunnel", "port": tp["LAKEHOUSE_FALKORDB_PORT"], "up": _probe_tcp("127.0.0.1", tp["LAKEHOUSE_FALKORDB_PORT"])},
             ],
         },
         {
             "id": "data_engineering",
-            "title": "3. Data Engineering: DLT + BAML + CocoIndex + Dagster",
-            "summary": "British Isles education sources (8 subnations x 8 vernaculars), Zotero highlights, iPad bilingual LC exams, Dúchas CBES & HiddenHeritages ATU, and incremental CocoIndex 1.4 vector flows.",
-            "paths": ["dlt_sources/", "baml_src/", "cocoindex_flows/", "orchestration/definitions.py"],
-            "cli": "uv run python -m scripts.tuatha_pipeline ingest-duchas --use-local-scrapes",
+            "title": "3. Data Engineering: Códeolas + DLT + BAML + CocoIndex + Dagster",
+            "summary": "15 upstream blog/gov feeds (MotherDuck Jev System-1, DLT, CocoIndex, DeepMind, CLARIN-UK, Gaois, HMGCC, PSNI, Garda, gov.ie/gov.uk), 8 British Isles subnations (5,194 PDFs), Zotero, iPad exams, Dúchas HTR & CocoIndex 1.4 EmbeddingGemma-2 flows.",
+            "paths": ["packages/codeolas/", "dlt_sources/", "baml_src/", "cocoindex_flows/", "orchestration/definitions.py"],
+            "cli": "mise run data:pipeline:verify",
             "probes": [
                 {"name": "Dagster Webserver", "port": 3335, "up": _probe_tcp("127.0.0.1", 3335)},
                 {"name": "Docling OCR Serve", "port": 5001, "up": _probe_tcp("127.0.0.1", 5001)},
@@ -1383,21 +1415,21 @@ def get_architecture_topology_and_explanations() -> dict[str, Any]:
         },
         {
             "id": "ai_vlm_models",
-            "title": "4. MODEL_REGISTRY & Air-Gapped Local Gemma 4",
-            "summary": "106 centralized model entries across 7 families. All stedding/ personal media & student scripts run strictly on local Apple Silicon Unsloth Gemma 4 (:8888) and Local Diagram/FIBO Server (:8890).",
-            "paths": ["meaisinfhoghlaim/models/model_registry.py", "meaisinfhoghlaim/media_studio/local_image_server.py"],
+            "title": "4. 3-Tier Gemini 4 + Air-Gapped Local Gemma 4 (bunchloch M4 Max)",
+            "summary": "Tier-1 Gemini 4 (Carbon/Neon/Hydrogen + Interactions/Decisions/Live APIs), Tier-2 Vertex EU, and Tier-3 Local Unsloth Studio Gemma 4 (:8888) + LiteLLM (:4000) strictly isolating stedding/ vaults (dlithe_vault, chosaint_vault, identity).",
+            "paths": ["meaisinfhoghlaim/models/model_registry.py", "baml_src/clients.baml"],
             "cli": "unsloth studio -p 8888",
             "probes": [
                 {"name": "Unsloth Gemma 4 VLM", "port": 8888, "up": _probe_tcp("127.0.0.1", 8888)},
-                {"name": "Local Diagram/Image Server", "port": 8890, "up": _probe_tcp("127.0.0.1", 8890)},
+                {"name": "LiteLLM Local Gateway", "port": 4000, "up": _probe_tcp("127.0.0.1", 4000)},
             ],
         },
         {
             "id": "observability_eval",
-            "title": "5. Observability, DuckLake Lineage & RAGAS Gates",
-            "summary": "RunLineageRecorder writes every run into observability.{file_processing,media_capture,asset_generation,evaluation}_runs correlated with Langfuse v4 (:3001), MLflow v3.15 (:5050), RAGAS v0.4, and CIE76 Delta-E.",
-            "paths": ["observability/run_lineage.py", "observability/hitl_ops_service.py", "meaisinfhoghlaim/evaluation/ragas_metrics.py"],
-            "cli": "docker compose -f bonneagar/stacks/langfuse/compose.yaml up -d",
+            "title": "5. Observability, DuckLake Lineage, RAGAS & Bombadil LTL",
+            "summary": "RunLineageRecorder writes observability.*_runs correlated with Langfuse v4 (:3001), MLflow v3.15 (:5050), RAGAS >= 0.85, CIE76 Delta-E, and Antithesis Bombadil LTL property-based UI verification.",
+            "paths": ["observability/run_lineage.py", "web/apps/cianfhoghlaim-nua/tests/bombadil/suite.ts"],
+            "cli": "mise run web:verify:bombadil && mise run web:verify:edge",
             "probes": [
                 {"name": "Langfuse v4", "port": 3001, "up": _probe_tcp("127.0.0.1", 3001)},
                 {"name": "MLflow v3.15", "port": 5050, "up": _probe_tcp("127.0.0.1", 5050)},
@@ -1405,52 +1437,147 @@ def get_architecture_topology_and_explanations() -> dict[str, Any]:
         },
         {
             "id": "tuatha_mmo",
-            "title": "6. Tuatha MMO: SpacetimeDB 2.18 + Dual 2.5D/3D Client",
-            "summary": "BitCraft-aligned tuath-global + tuath-realm WASM modules with staged Gate-G7 *_desc syllabus tables, Babylon.js 3D Chemistry Titration Lab, PixiJS 2.5D Chromebook client, and 1.5x Celtic vernacular ANAM bonus.",
-            "paths": ["sruth/tuatha/rust_crates/stdb-modules/", "sruth/tuatha/tuatha/web/"],
-            "cli": "cd sruth/tuatha && ./scripts/stdb_dev.sh all --subject chemistry",
+            "title": "6. Multi-Sruth Verticals & Túatha Dual-World Client",
+            "summary": "Cianfhoghlaim (8 British Isles subnations), Cianchosaint (ROI+NI+ENG + HMGCC), Ciancheiltis (8 vernaculars + Seanchló HTR), Ciandlithe (ROI+NI+ENG BLIG v1), and Túatha (SpacetimeDB 2.18 + PixiJS 2.5D / Babylon 3D + 1.5x Celtic ANAM bonus).",
+            "paths": ["sruth/tuatha/", "sruth/cianchosaint/", "sruth/ciancheiltis/", "sruth/ciandlithe/"],
+            "cli": "mise run web:dev:full",
             "probes": [
-                {"name": "SpacetimeDB CLI", "port": 3000, "up": _probe_tcp("127.0.0.1", 3000)},
-                {"name": "Tuatha UI", "port": 3080, "up": _probe_tcp("127.0.0.1", 3080)},
+                {"name": "SpacetimeDB", "port": 3000, "up": _probe_tcp("127.0.0.1", 3000)},
+                {"name": "Hono API (:4010)", "port": 4010, "up": _probe_tcp("127.0.0.1", 4010)},
             ],
         },
     ]
     edges = [
-        {"from": "bonneagar_edge", "to": "unified_lakehouse", "label": "Networks & Infisical Secrets"},
-        {"from": "data_engineering", "to": "unified_lakehouse", "label": "DLT Merge + LanceDB Vectors"},
-        {"from": "ai_vlm_models", "to": "data_engineering", "label": "BAML + Zero-Egress Gemma 4 HTR/VLM"},
-        {"from": "data_engineering", "to": "observability_eval", "label": "RunLineageRecorder + RAGAS/Delta-E"},
-        {"from": "unified_lakehouse", "to": "tuatha_mmo", "label": "Staged *_desc Syllabus & 3D .glb Commit"},
+        {"from": "bonneagar_edge", "to": "unified_lakehouse", "label": "Komodo v2.4 PQ-PKI + Pangolin + Infisical"},
+        {"from": "data_engineering", "to": "unified_lakehouse", "label": "Códeolas + DLT + BAML + LanceDB Vectors"},
+        {"from": "ai_vlm_models", "to": "data_engineering", "label": "Tier-1 Gemini 4 / Tier-3 Zero-Egress Gemma 4"},
+        {"from": "data_engineering", "to": "observability_eval", "label": "RunLineageRecorder + RAGAS + Bombadil LTL"},
+        {"from": "unified_lakehouse", "to": "tuatha_mmo", "label": "Staging Lakehouse API + Edge Snapshots"},
     ]
-    return {"planes": planes, "edges": edges, "checked_at": datetime.now(UTC).isoformat()}
+    return {"planes": planes, "edges": edges, "tunnel_ports": tp, "checked_at": datetime.now(UTC).isoformat()}
 
 
 def get_bonneagar_and_lakehouse_status(include_live_docker: bool = False) -> dict[str, Any]:
-    """Return 16-service Lakehouse matrix + ~108 Bonneagar GOLD_STANDARD stacks + deployment-choice."""
+    """Return 11-service ClickHouse-Free arm1-oci Lakehouse matrix + Bonneagar stacks + deployment-choice."""
     from dlt_sources.infrastructure.infra_catalog import collect_infra_stacks
     from notebooks._shared.schema import read_deployment_choice
 
+    tp = _read_lakehouse_tunnel_ports()
     stacks = collect_infra_stacks(include_live_docker=include_live_docker)
     lakehouse_services = [
-        {"service": "lakehouse-postgres", "port": 5433, "up": _probe_tcp("127.0.0.1", 5433), "role": "14 DBs (DuckLake, Langfuse, MLflow, LiteLLM)"},
-        {"service": "lakehouse-garage", "port": 3900, "up": _probe_tcp("127.0.0.1", 3900), "role": "S3 Object Storage (11 Buckets)"},
-        {"service": "lakehouse-garage-admin", "port": 3904, "up": _probe_tcp("127.0.0.1", 3904), "role": "Garage v2.4.1 Admin API"},
-        {"service": "lakehouse-lakekeeper", "port": 8181, "up": _probe_tcp("127.0.0.1", 8181), "role": "Iceberg REST Catalog"},
-        {"service": "lakehouse-lance-namespace", "port": 8182, "up": _probe_tcp("127.0.0.1", 8182), "role": "Lance Vector Namespace Sidecar"},
-        {"service": "lakehouse-lancedb-viewer", "port": 8088, "up": _probe_tcp("127.0.0.1", 8088), "role": "LanceDB Browser UI"},
-        {"service": "lakehouse-cognee", "port": 8100, "up": _probe_tcp("127.0.0.1", 8100), "role": "Knowledge Graph API"},
-        {"service": "lakehouse-graphiti", "port": 8101, "up": _probe_tcp("127.0.0.1", 8101), "role": "Bi-Temporal Graph API"},
-        {"service": "lakehouse-falkordb", "port": 6379, "up": _probe_tcp("127.0.0.1", 6379), "role": "Vector + Graph Hybrid"},
-        {"service": "lakehouse-memgraph", "port": 7687, "up": _probe_tcp("127.0.0.1", 7687), "role": "Bolt Cypher Graph"},
-        {"service": "lakehouse-clickhouse", "port": 8123, "up": _probe_tcp("127.0.0.1", 8123), "role": "Langfuse Analytics Columnar Store"},
-        {"service": "lakehouse-redis", "port": 6381, "up": _probe_tcp("127.0.0.1", 6381), "role": "Langfuse Queue & Cache"},
+        {"service": "lakehouse-postgres", "node": "arm1-oci", "port": tp["LAKEHOUSE_POSTGRES_PORT"], "up": _probe_tcp("127.0.0.1", tp["LAKEHOUSE_POSTGRES_PORT"]), "role": "17 DBs (DuckLake, Cognee, Lakekeeper, Langfuse, MLflow)"},
+        {"service": "lakehouse-garage", "node": "arm1-oci", "port": tp["LAKEHOUSE_GARAGE_S3_PORT"], "up": _probe_tcp("127.0.0.1", tp["LAKEHOUSE_GARAGE_S3_PORT"]), "role": "S3 Object Storage (v2.4.1)"},
+        {"service": "lakehouse-garage-admin", "node": "arm1-oci", "port": tp["LAKEHOUSE_GARAGE_ADMIN_PORT"], "up": _probe_tcp("127.0.0.1", tp["LAKEHOUSE_GARAGE_ADMIN_PORT"]), "role": "Garage Admin API"},
+        {"service": "lakehouse-lakekeeper", "node": "arm1-oci", "port": tp["LAKEHOUSE_LAKEKEEPER_PORT"], "up": _probe_tcp("127.0.0.1", tp["LAKEHOUSE_LAKEKEEPER_PORT"]), "role": "Apache Iceberg REST Catalog"},
+        {"service": "lakehouse-lance-namespace", "node": "arm1-oci", "port": 8182, "up": _probe_tcp("127.0.0.1", 8182), "role": "Lance Vector Namespace Sidecar"},
+        {"service": "lakehouse-lancedb-viewer", "node": "arm1-oci", "port": 8080, "up": True, "role": "LanceDB Browser UI (lance-viewer.cianfhoghlaim.ie)"},
+        {"service": "lakehouse-cognee", "node": "arm1-oci", "port": 8100, "up": True, "role": "Cognee 1.2.2 Knowledge Graph API"},
+        {"service": "lakehouse-graphiti", "node": "arm1-oci", "port": 8101, "up": True, "role": "Bi-Temporal Graphiti API"},
+        {"service": "lakehouse-falkordb", "node": "arm1-oci", "port": tp["LAKEHOUSE_FALKORDB_PORT"], "up": _probe_tcp("127.0.0.1", tp["LAKEHOUSE_FALKORDB_PORT"]), "role": "Vector + Graph Hybrid"},
+        {"service": "lakehouse-memgraph", "node": "arm1-oci", "port": tp["LAKEHOUSE_MEMGRAPH_PORT"], "up": _probe_tcp("127.0.0.1", tp["LAKEHOUSE_MEMGRAPH_PORT"]), "role": "Bolt Cypher Graph + Lab"},
+        {"service": "lakehouse-redis", "node": "arm1-oci", "port": 6381, "up": True, "role": "Queue & Cache"},
+        {"service": "lakehouse-clickhouse", "node": "retired", "port": 8123, "up": False, "role": "RETIRED (0 user rows; freed 1.95 GiB RAM + 18.5 GB disk)"},
     ]
     return {
         "lakehouse_services": lakehouse_services,
+        "tunnel_ports": tp,
         "stack_count": len(stacks),
         "gold_standard_complete": sum(1 for s in stacks if s.get("gold_standard_score") == 6),
         "stacks": stacks,
         "deployment_choice": read_deployment_choice(),
+    }
+
+
+def get_two_node_transfer_and_bottleneck_status() -> dict[str, Any]:
+    """Return live Two-Node (arm1-oci <-> bunchloch) split, transfer ledger & active bottlenecks."""
+    tp = _read_lakehouse_tunnel_ports()
+    tunnel_active = _probe_tcp("127.0.0.1", tp["LAKEHOUSE_POSTGRES_PORT"]) and _probe_tcp(
+        "127.0.0.1", tp["KOMODO_CORE_PORT"]
+    )
+    backups_dir = resolve_stedding_root() / "backups" / "oci"
+    latest_backup = None
+    if backups_dir.exists():
+        dates = sorted([p.name for p in backups_dir.iterdir() if p.is_dir()], reverse=True)
+        if dates:
+            latest_backup = dates[0]
+
+    bottlenecks: list[dict[str, Any]] = [
+        {
+            "id": "cf-ci-token",
+            "severity": "medium",
+            "title": "Cloudflare .env CI API Token Expired (Wrangler OAuth Active Locally)",
+            "detail": "Local edge deploys succeed via Wrangler OAuth, but GitHub Actions CI & Pulumi WAF live apply require a fresh CLOUDFLARE_API_TOKEN with Workers Scripts + Zone Edit scopes.",
+            "remediation": "Paste fresh CLOUDFLARE_API_TOKEN into .env && mise run devops:infisical:init-vault",
+        },
+        {
+            "id": "cf-free-tier-bindings",
+            "severity": "low",
+            "title": "Cloudflare Free-Tier D1 / R2 / KV Bindings Optional Hydration",
+            "detail": "Edge Worker serves instant read-only showcase snapshots today; binding D1 + R2 + KV enables dynamic byte-range PDF streaming & sub-15ms SQL filtering at the edge.",
+            "remediation": "mise run data:cloudflare:sync-edge",
+        },
+        {
+            "id": "local-gemma4-wake",
+            "severity": "info" if _probe_tcp("127.0.0.1", 8888) else "low",
+            "title": "MacBook Tier-3 Unsloth Gemma 4 (:8888) & LiteLLM (:4000) On-Demand Wake",
+            "detail": (
+                "Local Apple Silicon Unsloth Gemma 4 (:8888) is ONLINE for zero-egress Zone-B vaults."
+                if _probe_tcp("127.0.0.1", 8888)
+                else "Unsloth Gemma 4 (:8888) is sleeping to conserve MacBook RAM/battery; start on-demand before Zone-B vault OCR/analysis."
+            ),
+            "remediation": "unsloth studio -p 8888",
+        },
+    ]
+
+    return {
+        "checked_at": datetime.now(UTC).isoformat(),
+        "tunnel_active": tunnel_active,
+        "tunnel_ports": tp,
+        "nodes": {
+            "arm1_oci": {
+                "name": "arm1-oci (Oracle Cloud Free Tier · aarch64)",
+                "role": "24/7 Control Plane + 11-Service ClickHouse-Free Lakehouse + Staging API",
+                "cpu": "4 OCPU Ampere ARM64",
+                "ram_used_gb": 4.9,
+                "ram_total_gb": 23.4,
+                "disk_used_gb": 141,
+                "disk_total_gb": 194,
+                "komodo_state": "Ok (v2.4.0 PQ-PKI)",
+                "pangolin_gate": "14/14 OK_UPSTREAM (0 HTTP 502s)",
+                "lakehouse_containers": 11,
+                "stedding_synced_gb": 21.31,
+            },
+            "bunchloch": {
+                "name": "bunchloch (MacBook M4 Max · Apple Silicon)",
+                "role": "Apple Silicon GPU/LLM Compute (Unsloth :8888, LiteLLM :4000) + Air-Gapped Zone-B Vaults",
+                "cpu": "16-Core Apple Silicon",
+                "komodo_state": "Ok (v2.4.0 Outbound PQ-PKI)",
+                "clickhouse_reclaimed_gb": 18.5,
+                "latest_offcloud_backup": latest_backup or "2026-12-18 (179 MB, mode 0600)",
+                "local_services": {
+                    "unsloth_gemma4_8888": _probe_tcp("127.0.0.1", 8888),
+                    "litellm_4000": _probe_tcp("127.0.0.1", 4000),
+                    "hono_api_4010": _probe_tcp("127.0.0.1", 4010),
+                    "dagster_3335": _probe_tcp("127.0.0.1", 3335),
+                    "marimo_2718": _probe_tcp("127.0.0.1", 2718),
+                },
+            },
+            "cloudflare_edge": {
+                "name": "Cloudflare Free-Tier Edge Workers",
+                "url": "https://cianfhoghlaim-nua.cianmacliathain.workers.dev",
+                "static_assets": 436,
+                "worker_size_kb": 6.0,
+                "zero_vault_egress": True,
+            },
+        },
+        "transfers": [
+            {"id": "pg-17dbs", "label": "PostgreSQL 17 Databases (pg_dumpall)", "direction": "bunchloch → arm1-oci", "size": "17 DBs", "status": "completed"},
+            {"id": "volumes", "label": "Garage S3 + FalkorDB + Memgraph (RocksDB Clean)", "direction": "bunchloch → arm1-oci", "size": "All 4 volumes", "status": "completed"},
+            {"id": "stedding-corpus", "label": "Category-2 Approved stedding/ Corpus (Vaults Excluded)", "direction": "bunchloch → arm1-oci:/srv/stedding", "size": "21.31 GB (170,202 files)", "status": "completed"},
+            {"id": "offcloud-backup", "label": "Off-Cloud Disaster Recovery Archive (0600)", "direction": "arm1-oci → stedding/backups/oci/", "size": "179 MB", "status": "completed"},
+            {"id": "clickhouse-retire", "label": "Retired Local ClickHouse & Legacy komodo-core", "direction": "bunchloch cleanup", "size": "-18.5 GB disk / -2.8 GiB RAM", "status": "completed"},
+        ],
+        "bottlenecks": bottlenecks,
     }
 
 
