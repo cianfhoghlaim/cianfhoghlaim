@@ -35,15 +35,16 @@ FLAG_DRY=()
 step() { printf '\n=== [control-plane] %s ===\n' "$*"; }
 
 step "1/6 Infisical (arm1-oci primary + bunchloch fallback)"
-INF_ARGS=("${FLAG_DRY[@]}")
+INF_ARGS=()
+[[ "$DRY_RUN" == "true" ]] && INF_ARGS+=(--dry-run)
 [[ "$SKIP_MACBOOK" == "true" ]] && INF_ARGS+=(--oci-only)
-bash "$SCRIPT_DIR/bootstrap-infisical-oci.sh" "${INF_ARGS[@]}"
+bash "$SCRIPT_DIR/bootstrap-infisical-oci.sh" ${INF_ARGS[@]+"${INF_ARGS[@]}"}
 
 step "2/6 Komodo Core v2.4+ (arm1-oci)"
-bash "$SCRIPT_DIR/bootstrap-komodo-oci.sh" "${FLAG_DRY[@]}"
+bash "$SCRIPT_DIR/bootstrap-komodo-oci.sh" ${FLAG_DRY[@]+"${FLAG_DRY[@]}"}
 
 step "3/6 Komodo API Key Mint & Verify (.env 0600)"
-(cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts komodo:mint-key "${FLAG_DRY[@]}")
+(cd "$REPO_ROOT/bonneagar" && bun run iac/cli.ts komodo:mint-key ${FLAG_DRY[@]+"${FLAG_DRY[@]}"})
 
 if [[ "$SKIP_MACBOOK" == "false" ]]; then
   step "4/6 MacBook (bunchloch) Pangolin Newt Tunnel"
@@ -51,6 +52,7 @@ if [[ "$SKIP_MACBOOK" == "false" ]]; then
     echo "[dry-run] Would start MacBook Newt via bonneagar/scripts/start-macbook-newt.sh"
   elif [[ -x "$SCRIPT_DIR/start-macbook-newt.sh" ]]; then
     bash "$SCRIPT_DIR/start-macbook-newt.sh" || echo "WARN: start-macbook-newt.sh returned non-zero (continuing)"
+    sleep 5
   fi
 fi
 
@@ -63,6 +65,6 @@ else
 fi
 
 step "6/6 GitHub Actions Secrets Sync (allowlisted)"
-bash "$REPO_ROOT/scripts/sync-github-secrets.sh" "${FLAG_DRY[@]}"
+bash "$REPO_ROOT/scripts/sync-github-secrets.sh" ${FLAG_DRY[@]+"${FLAG_DRY[@]}"}
 
 printf '\n=== [control-plane] Setup complete ===\n'

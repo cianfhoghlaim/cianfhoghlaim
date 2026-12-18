@@ -139,7 +139,7 @@ EOF
       fi
 
       log "Starting local Infisical fallback stack..."
-      (cd "$INFISICAL_STACK" && docker compose --env-file .env.dev up -d)
+      (cd "$INFISICAL_STACK" && env -u ENCRYPTION_KEY -u AUTH_SECRET -u DB_CONNECTION_URI -u REDIS_URL -u SITE_URL docker compose --env-file .env.dev up -d)
 
       # Wait for /api/status on localhost:8081
       for _ in $(seq 1 30); do

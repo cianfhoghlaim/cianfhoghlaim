@@ -189,44 +189,25 @@ export async function mintKomodoApiKey(): Promise<void> {
     const { username, password } = readRemoteKomodoAdmin();
     log(`Authenticating to Komodo Core v2 as '${username}' via SSH tunnel...`);
 
-    // Komodo v2 /auth LoginLocalUser
-    const loginRes = await fetch(`${localUrl}/auth`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "LoginLocalUser",
-        params: { username, password },
-      }),
-    });
-    if (!loginRes.ok) {
-      const txt = await loginRes.text();
-      throw new Error(`LoginLocalUser failed (${loginRes.status}): ${txt.slice(0, 200)}`);
-    }
-    const loginJson = (await loginRes.json()) as { type?: string; data?: { jwt?: string }; jwt?: string };
-    const jwt = loginJson.jwt ?? loginJson.data?.jwt;
+    // Komodo v2.4+ official SDK: auth.login("LoginLocalUser", ...) -> /auth/login/LoginLocalUser
+    const anonClient = KomodoClient(localUrl, { type: "jwt", params: { jwt: "" } });
+    const loginRes = (await anonClient.auth.login("LoginLocalUser", {
+      username,
+      password,
+    })) as { type?: string; data?: { jwt?: string }; jwt?: string };
+    const jwt = loginRes?.jwt ?? loginRes?.data?.jwt;
     if (!jwt) {
-      throw new Error("LoginLocalUser succeeded but returned no JWT");
+      throw new Error(`LoginLocalUser succeeded but returned no JWT (type=${loginRes?.type ?? "unknown"})`);
     }
 
-    // CreateApiKey via /auth with Bearer JWT
+    // CreateApiKey via Komodo v2.4+ official SDK -> /auth/manage/CreateApiKey
+    const jwtClient = KomodoClient(localUrl, { type: "jwt", params: { jwt } });
     const keyName = `bons-iac-automation-${new Date().toISOString().slice(0, 10)}`;
-    const createRes = await fetch(`${localUrl}/auth`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: jwt,
-      },
-      body: JSON.stringify({
-        type: "CreateApiKey",
-        params: { name: keyName, expires: 0 },
-      }),
-    });
-    if (!createRes.ok) {
-      const txt = await createRes.text();
-      throw new Error(`CreateApiKey failed (${createRes.status}): ${txt.slice(0, 200)}`);
-    }
-    const created = (await createRes.json()) as { key?: string; secret?: string };
-    if (!created.key || !created.secret) {
+    const created = (await jwtClient.auth.manage("CreateApiKey", {
+      name: keyName,
+      expires: 0,
+    })) as { key?: string; secret?: string };
+    if (!created?.key || !created?.secret) {
       throw new Error("CreateApiKey did not return key + secret");
     }
 
