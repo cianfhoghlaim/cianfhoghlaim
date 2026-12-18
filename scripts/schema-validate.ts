@@ -165,14 +165,14 @@ function defaultTargets(repoRoot: string): Array<{ genPath: string; lockPath: st
       lockPath: path.join(repoRoot, "web/packages/contracts/src/generated/bi-ep.gen.lock.json"),
     },
     {
-      label: "cianfhoghlaim-leaving-cert (legacy)",
+      label: "cianfhoghlaim-nua",
       genPath: path.join(
         repoRoot,
-        "web/apps/cianfhoghlaim-leaving-cert/apps/web/src/lib/bi-ep.gen.ts",
+        "web/apps/cianfhoghlaim-nua/src/lib/bi-ep.gen.ts",
       ),
       lockPath: path.join(
         repoRoot,
-        "web/apps/cianfhoghlaim-leaving-cert/apps/web/src/lib/bi-ep.gen.lock.json",
+        "web/apps/cianfhoghlaim-nua/src/lib/bi-ep.gen.lock.json",
       ),
     },
   ];

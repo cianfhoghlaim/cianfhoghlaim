@@ -169,9 +169,9 @@ def bun_container(source: Directory) -> Container:
         dag.container()
         .from_(_BUN_BASE)
         .with_mounted_cache("/root/.bun", bun_cache())
-        .with_exec(["bun", "install", "--frozen-lockfile"])
     )
-    return _mount_source(c, source)
+    c = _mount_source(c, source)
+    return c.with_exec(["bun", "install", "--frozen-lockfile"])
 
 
 def rust_container(source: Directory) -> Container:

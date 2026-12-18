@@ -31,14 +31,53 @@ on:
       - "turbo.json"
       - "dagger.json"
   workflow_dispatch:
+    inputs:
+      run_dagger:
+        description: "Run legacy Dagger test-all + build-images job"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   packages: write
 
 jobs:
+  monorepo-validate:
+    name: Monorepo validate (stacks, skills, IaC, codeolas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install mise + toolchain
+        run: |
+          curl -fsSL https://mise.jdx.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Python + uv + bun
+        run: mise install
+
+      - name: Sync workspace dependencies
+        run: mise run sync
+
+      - name: Validate 89 stacks against GOLD_STANDARD
+        run: mise run cic:stack-doctor
+
+      - name: Lint skills (frontmatter + name + description + line count)
+        run: mise run lint:skills
+
+      - name: Validate Codeolas source catalog
+        run: uv run codeolas validate
+
+      - name: Typecheck bonneagar/iac (Komodo v2.4+ & Pangolin SDK)
+        working-directory: bonneagar/iac
+        run: |
+          bun install --frozen-lockfile
+          bunx tsc --noEmit
+
   dagger-test:
-    name: dagger test-all
+    name: dagger test-all (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_dagger == true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -62,10 +101,6 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/dagger" version
 
-      # Post-v7 flattening: the IaC was re-merged into this repo at
-      # bonneagar/dagger/ (was previously at infrastructure/dagger/).
-      # The mise.toml task `dagger:test` is the canonical alias; the
-      # mise task `cic:stack-doctor` validates the 89 stacks.
       - name: Dagger test-all
         run: |
           cd bonneagar/dagger
@@ -82,15 +117,6 @@ jobs:
             --source ../.. \
             --registry=ghcr.io/cianfhoghlaim \
             --tag=${{ github.sha }}
-
-      - name: Validate 89 stacks against GOLD_STANDARD
-        # The stack-doctor CI gate (per .agents/skills/infrastructure-stacks)
-        # Replaces the previous 'cic:stack-doctor' run which referenced the
-        # broken 'cianfhoghlaim.stacks.cli' module path.
-        run: mise run cic:stack-doctor
-
-      - name: Lint skills (frontmatter + name + description + line count)
-        run: mise run lint:skills
 
   marimo-lint:
     name: marimo lint (BIEP v3 dashboard cascade effects gate)

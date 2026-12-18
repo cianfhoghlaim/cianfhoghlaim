@@ -52,6 +52,7 @@
 # --- Infrastructure & tooling -----------------------------------------------
 - {id: github.fosrl.pangolin, kind: github_repo, domain: software_stack, title: Pangolin, locator: fosrl/pangolin, tags: [infra]}
 - {id: github.infisical.infisical, kind: github_repo, domain: software_stack, title: Infisical, locator: Infisical/infisical, tags: [infra, secrets]}
+- {id: github.bpbradley.locket, kind: github_repo, domain: software_stack, title: Locket (upstream; fleet uses locket-shim until v0.18.0 stable), locator: bpbradley/locket, tags: [infra, secrets]}
 - {id: github.fission-ai.openspec, kind: github_repo, domain: software_stack, title: OpenSpec, locator: Fission-AI/OpenSpec, tags: [tooling]}
 - {id: github.jdx.mise, kind: github_repo, domain: software_stack, title: mise, locator: jdx/mise, tags: [tooling]}
 - {id: github.astral-sh.uv, kind: github_repo, domain: software_stack, title: uv, locator: astral-sh/uv, tags: [tooling]}

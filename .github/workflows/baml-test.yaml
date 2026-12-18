@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: "3.13"
 
+      - uses: oven-sh/setup-bun@v2
+
       - name: Install uv
         run: pip install uv
 
