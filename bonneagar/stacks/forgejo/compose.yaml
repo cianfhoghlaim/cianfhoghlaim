@@ -25,6 +25,9 @@ services:
       FORGEJO__server__ROOT_URL: ${FORGEJO_ROOT_URL:-https://git.cianfhoghlaim.ie/}
       FORGEJO__server__SSH_PORT: "2222"
       FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__mirror__ENABLED: "true"
+      FORGEJO__mirror__MIN_INTERVAL: "5m"
       FORGEJO__service__DISABLE_REGISTRATION: "true"
       FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
       FORGEJO__openid__ENABLE_OPENID_SIGNIN: "false"

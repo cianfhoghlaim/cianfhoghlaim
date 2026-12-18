@@ -1,0 +1,14 @@
+# =============================================================================
+# Komodo ResourceSync — Forgejo v11 Sovereign Git Mirror on arm1-oci
+# =============================================================================
+[[stack]]
+name = "forgejo-arm1-oci"
+tags = ["arm1-oci", "gitops", "forgejo", "mirror"]
+[stack.config]
+server = "arm1-oci"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/forgejo"
+file_paths = ["compose.yaml", "compose.oci.yaml"]
+additional_env_files = ["/etc/komodo/forgejo.env"]
+auto_pull = false

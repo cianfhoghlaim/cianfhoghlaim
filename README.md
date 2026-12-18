@@ -1,11 +1,38 @@
 # Cianfhoghlaim
 
-> **Polyglot Monorepo (`bun` + `uv` + `turbo` + `mise`) for Self-Hosted Zero-Trust Infrastructure, Domain-Transferable AI/Data Engineering, and Bounded British Isles Verticals (Dec 2026).**
+> **Polyglot Monorepo (`bun` + `uv` + `turbo` + `mise`) for Self-Hosted Zero-Trust Infrastructure, Domain-Transferable AI/Data Engineering, and Bounded British Isles Verticals.**
 
+[![Live Edge Demo](https://img.shields.io/badge/Live_Demo-demo.cianfhoghlaim.ie-10b981?style=flat&logo=cloudflare)](https://demo.cianfhoghlaim.ie)
+[![GitHub Deployments](https://img.shields.io/badge/GitHub-Deployments-24292e?style=flat&logo=github)](https://github.com/cianfhoghlaim/cianfhoghlaim/deployments)
 [![License: BUSL-1.1](https://img.shields.io/badge/license-BUSL_1.1-green)](LICENSE.md)
 [![Docs Hub](https://img.shields.io/badge/docs-Documentation_Hub-blue)](docs/README.md)
-[![OpenSpec v2.3](https://img.shields.io/badge/openspec-epic--01..10-informational)](openspec/ACTIVE_ROADMAP.md)
-[![AI Ultra Playbook](https://img.shields.io/badge/AI_Ultra-Orchestration_Playbook-blueviolet)](docs/operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md)
+[![Antigravity Playbook](https://img.shields.io/badge/Antigravity-Playbook-blueviolet)](docs/antigravity/PLAYBOOK.md)
+
+> [!WARNING]
+> **Living Research & Systems Workbench (Active WIP through 2027 MSc in AI) — Expect Frequent Change**
+>
+> Please do **not** expect the overall application, live demo UI ([`demo.cianfhoghlaim.ie`](https://demo.cianfhoghlaim.ie)), schemas, or directory layout to stay similar or look "finished" for quite some time. This repository is a continuously evolving personal research, infrastructure, and multi-domain engineering laboratory — not a frozen SaaS product with semantic-versioning guarantees.
+>
+> **Why browse or fork it anyway?** Almost every subsystem inside this monorepo is built as a standalone, documented, production-tested pattern. Whether you are working on self-hosted DevOps, local-first lakehouses, BAML/OCR extraction, agentic React UIs, property-based browser testing, Celtic NLP/HTR, or comparative British Isles education/law/OSINT, **take the directory or skill that matches your own specialty or tangent**.
+
+### Reuse What Fits Your Specialty or Tangent (Standalone Entrypoints)
+
+| If your specialty / tangent is… | Start directly in… | What you can borrow independently |
+| :--- | :--- | :--- |
+| **Self-Hosted Zero-Trust DevOps & GitOps** | [`bonneagar/`](bonneagar/README.md) · [`GOLD_STANDARD.md`](bonneagar/stacks/GOLD_STANDARD.md) | 110+ standardized 6-file Compose stacks, Pangolin WireGuard Zero-`502` API gate (`pangolin-verify-upstreams.ts`), Komodo v2.4 post-quantum PKI GitOps, Infisical Universal Auth + RAM-only `Locket` `tmpfs` sidecars, headless Forgejo pull-mirror, and OCI↔Mac off-cloud backup scripts |
+| **Local-First / ARM64 Data Engineering & Lakehouse** | [`bonneagar/stacks/lakehouse/`](bonneagar/stacks/lakehouse/README.md) · [`dlt_sources/`](dlt_sources/README.md) · [`cocoindex_flows/`](cocoindex_flows/README.md) · `packages/codeolas/` | ClickHouse-free 11-service Lakehouse (DuckLake + DuckDB + Garage S3 + Lakekeeper Iceberg + LanceDB `EmbeddingGemma-2` + FalkorDB/Memgraph + Cognee/Graphiti), 290+ cache-first `@dlt.source` pipelines, CocoIndex 1.4 incremental flows, and Códeolas upstream blog/gov tracker |
+| **Typed Multimodal PDF/OCR & LLM Extraction** | [`baml_src/`](baml_src/README.md) · [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md) | `LazyPDFFactory` (Docling + VLM ensemble), 210+ `.baml` schemas generating Python Pydantic + TypeScript Zod/Convex types, and RAGAS faithfulness `@asset_check` gates |
+| **Agentic Web Frontends & Property-Based UI Testing** | [`web/apps/cianfhoghlaim-nua/`](web/apps/cianfhoghlaim-nua/README.md) · `web/packages/a2ui/` · `tests/bombadil/` | React 19 + TanStack Router/Query + Hono + CopilotKit AG-UI 1.0 + DeepMind A2UI v1.0 bounded catalogs, zero-fallthrough Cloudflare Edge Workers, and **Antithesis Bombadil** LTL headless Chromium fuzzing |
+| **Google Antigravity, Gemini 4 & Local Gemma 4** | [`docs/antigravity/PLAYBOOK.md`](docs/antigravity/PLAYBOOK.md) · [`docs/examples/antigravity/`](docs/examples/antigravity/README.md) · `.agents/skills/` | 109 progressive-disclosure agent skills, `/run-workflow` parallel Python scripts, `/teamwork` benchmark briefs, Paseo (`agy acp`), and strict 3-tier routing (Cloud Gemini 4 → Vertex → Air-gapped local Apple Silicon Gemma 4 `:8888`) |
+| **Celtic / Low-Resource NLP, Palaeography & Speech** | [`sruth/ciancheiltis/`](sruth/ciancheiltis/README.md) | 8 British Isles & Celtic vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `sco`, `nrf`, `br`), Gaois/Dúchas Seanchló HTR → Caighdeán alignment, CLARIN-UK UD pipelines, and Pipecat/MMS-TTS/Chatterbox dialect routing |
+| **British Isles Education, Law, OSINT & Rust MMO** | [`sruth/ciandlithe/`](sruth/ciandlithe/README.md) · [`sruth/cianchosaint/`](sruth/cianchosaint/README.md) · [`sruth/tuatha/`](sruth/tuatha/README.md) | 8-subnation British Isles curriculum crosswalks (NCCA/CCEA/NCCE/SQA/WJEC), `ROI/NI/ENG` comparative statutory matrices, Two-Zone OSINT & PR-STV/FPTP electoral simulator, HMGCC hardware anomaly research, and Rust SpacetimeDB + PixiJS/Babylon formative MMO |
+
+> **3-Tier Live Architecture & Privacy Boundary:**
+> 1. **Public Demo ([`demo.cianfhoghlaim.ie`](https://demo.cianfhoghlaim.ie) · [`workers.dev`](https://cianfhoghlaim-nua.cianmacliathain.workers.dev))** — `$0` Cloudflare Free-Tier Workers serving sanitized, zero-vault read-only JSON snapshots & interactive architecture visualisations (synced via GitHub Deployments).
+> 2. **24/7 Staging & Control Plane (`arm1-oci` Oracle Cloud Free Tier)** — Pangolin WireGuard (`14+` core upstreams, Zero-`502` gate), Komodo Core v2.4 PQ-PKI, Forgejo (`git.cianfhoghlaim.ie` 10-minute sovereign GitHub pull-mirror), Paseo (`agy acp`), Infisical, `hono-api-staging`, and the 11-service ClickHouse-free Lakehouse.
+> 3. **Local Operator Compute (`bunchloch` MacBook M4 Max)** — Apple Silicon Unsloth Gemma 4 (`:8888`), LiteLLM (`:4000`), and strictly air-gapped Zone-B private vaults (`stedding/{dlithe_vault,chosaint_vault,identity}/`, HTTP `403` blocked on OCI/Cloudflare).
+
+---
 
 `cianfhoghlaim` unifies four architectural pillars inside a single flattened repository: a hardened two-host Docker/GitOps mesh ([`bonneagar/`](bonneagar/README.md)), a domain-agnostic 5-stage PDF/OCR/data/ML engineering core ([`packages/`](packages/README.md) + [`meaisinfhoghlaim/`](meaisinfhoghlaim/README.md)), strictly isolated domain verticals (`cianfhoghlaim` root + `sruth/*`), and an Antigravity + Google AI Ultra + Paseo + DeepMind ADK development environment.
 

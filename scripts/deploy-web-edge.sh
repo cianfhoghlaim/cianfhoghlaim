@@ -59,4 +59,27 @@ else
     fi
   fi
   (cd "$APP_DIR" && bun --no-env-file "$REPO_ROOT/node_modules/.bin/wrangler" deploy)
+
+  echo "=== [web:deploy:edge] 5/5 Record GitHub Deployment (cloudflare-edge-demo) ==="
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    HEAD_SHA="$(git -C "$REPO_ROOT" rev-parse HEAD)"
+    DEP_ID="$(gh api -X POST "repos/cianfhoghlaim/cianfhoghlaim/deployments" \
+      -f ref="$HEAD_SHA" \
+      -f environment="cloudflare-edge-demo" \
+      -f description="Cloudflare Workers public showcase deploy (demo.cianfhoghlaim.ie)" \
+      -F auto_merge=false \
+      -F required_contexts='[]' \
+      --jq '.id' 2>/dev/null || true)"
+    if [[ -n "$DEP_ID" ]]; then
+      gh api -X POST "repos/cianfhoghlaim/cianfhoghlaim/deployments/${DEP_ID}/statuses" \
+        -f state="success" \
+        -f environment="cloudflare-edge-demo" \
+        -f environment_url="https://demo.cianfhoghlaim.ie" \
+        -f description="Live on demo.cianfhoghlaim.ie & cianfhoghlaim-nua.cianmacliathain.workers.dev" \
+        -F auto_inactive=true >/dev/null 2>&1 && \
+        echo "  ✓ Recorded GitHub Deployment #${DEP_ID} -> https://demo.cianfhoghlaim.ie"
+    fi
+  else
+    echo "  ℹ gh CLI not authenticated; skipped GitHub Deployment status update"
+  fi
 fi

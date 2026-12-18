@@ -80,13 +80,16 @@ export function ShowcasePage(): React.ReactElement {
       <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 text-white shadow-sm space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
           <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-200 ring-1 ring-emerald-400/30">
-            arm1-oci 24/7 Lakehouse + Control Plane
+            GitHub Deployments · Cloudflare Edge
+          </span>
+          <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-cyan-200 ring-1 ring-cyan-400/30">
+            Pangolin · Komodo v2.4 · Forgejo Mirror
           </span>
           <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-indigo-200 ring-1 ring-indigo-400/30">
-            bunchloch M4 Max GPU + Zone-B Vaults (:8888)
+            arm1-oci Lakehouse ↔ bunchloch M4 Max (:8888)
           </span>
           <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-amber-200 ring-1 ring-amber-400/30">
-            A2UI v1.0 · AG-UI 1.0 · Bombadil LTL Verified
+            A2UI v1.0 · AG-UI 1.0 · Bombadil LTL
           </span>
         </div>
         <h2 className="text-2xl font-bold tracking-tight">
@@ -99,6 +102,48 @@ export function ShowcasePage(): React.ReactElement {
           tri-jurisdiction <code>sruth/*</code> verticals.
         </p>
       </header>
+
+      {/* Honest Living Research Workbench (WIP) & Pick-Your-Specialty Callout */}
+      <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs text-slate-800 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-bold text-amber-950">
+            Living Research Monorepo (Active WIP through 2027) — Expect Frequent Change, Borrow Any Specialty
+          </div>
+          <a
+            href="https://github.com/cianfhoghlaim/cianfhoghlaim"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700"
+          >
+            View Source &amp; Deployments on GitHub ↗
+          </a>
+        </div>
+        <p className="leading-relaxed text-slate-700">
+          This demo and repository evolve continuously and will not remain static or &ldquo;finished&rdquo; for
+          quite some time. Individual subsystems, however, are modular and reusable for your own
+          specialty or tangent:
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            ["bonneagar/ (DevOps · Pangolin · Komodo · Infisical)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/bonneagar"],
+            ["dlt_sources/ & cocoindex_flows/ (Lakehouse)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/dlt_sources"],
+            ["baml_src/ & meaisinfhoghlaim/ (OCR & BAML)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/baml_src"],
+            ["docs/antigravity/ & .agents/skills/ (109 Skills)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/docs/antigravity"],
+            ["tests/bombadil/ (LTL Browser Fuzzing)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/web/apps/cianfhoghlaim-nua/tests/bombadil"],
+            ["sruth/ (Celtic · Law · OSINT · MMO)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/sruth"],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-800 hover:border-indigo-400 hover:text-indigo-700"
+            >
+              {label} ↗
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* 4 Domain Pillar Cards */}
       <section className="space-y-3">
