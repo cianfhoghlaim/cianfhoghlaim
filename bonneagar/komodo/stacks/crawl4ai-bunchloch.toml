@@ -25,6 +25,7 @@ tags = [
 
 [stack.config]
 server_id = "bunchloch"
+project_name = "crawl4ai"
 run_directory = "/etc/komodo/crawl4ai"
 file_paths = [
   "bonneagar/stacks/crawl4ai/compose.yaml",

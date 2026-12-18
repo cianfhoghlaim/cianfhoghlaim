@@ -5,7 +5,8 @@
 name = "forgejo-arm1-oci"
 tags = ["arm1-oci", "gitops", "forgejo", "mirror"]
 [stack.config]
-server = "arm1-oci"
+server_id = "arm1-oci"
+project_name = "forgejo"
 repo = "cianfhoghlaim/cianfhoghlaim"
 branch = "main"
 run_directory = "bonneagar/stacks/forgejo"

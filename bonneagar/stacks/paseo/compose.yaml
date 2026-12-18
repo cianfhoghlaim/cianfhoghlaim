@@ -48,7 +48,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6767/health >/dev/null 2>&1 || wget -q --spider http://127.0.0.1:6767/"]
+      test: ["CMD-SHELL", "[ \"$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6767/)\" != \"000\" ]"]
       interval: 30s
       timeout: 5s
       retries: 3

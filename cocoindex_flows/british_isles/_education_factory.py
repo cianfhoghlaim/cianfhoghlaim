@@ -2,7 +2,7 @@
 
 Builds live incremental CocoIndex 1.3+ apps across all 8 British Isles subnations (`ie`, `eng`, `ni`, `sct`,
 `wls`, `im`, `je`, `gg`), Primary & Secondary phases, and ISO languages (`en`, `ga`, `gd`, `sco`, `uls`,
-`cy`, `gv`, `nrf`). Uses shared `LANCE_DB` and `EMBEDDER` (`BAAI/bge-m3` 1024-d) lifespan context keys and
+`cy`, `gv`, `nrf`). Uses shared `LANCE_DB` and `EMBEDDER` (`google/embeddinggemma-2` 768-d Matryoshka) lifespan context keys and
 declares dual vector + full-text BM25 indices for Reciprocal Rank Fusion (RRF) retrieval.
 """
 from __future__ import annotations
@@ -45,9 +45,20 @@ class BIEducationChunk:
     embedding: Annotated[NDArray, EMBEDDER]
 
 
+def _resolve_bi_downloads_root() -> pathlib.Path:
+    import os
+
+    env_root = os.getenv("BIEP_DOWNLOADS_ROOT")
+    if env_root:
+        return pathlib.Path(env_root)
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    stedding_bi = repo_root.parent / "stedding" / "downloads" / "british_isles"
+    return stedding_bi if stedding_bi.exists() else (repo_root / "downloads" / "british_isles")
+
+
 def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
     table_name = f"cianfhoghlaim.{spec.subnation_slug}.education.{spec.phase}_{spec.language}_chunks"
-    corpus_dir = pathlib.Path("downloads/british_isles") / spec.subnation_dir
+    corpus_dir = _resolve_bi_downloads_root() / spec.subnation_dir
     if spec.subdir_filter and (corpus_dir / spec.subdir_filter).exists():
         corpus_dir = corpus_dir / spec.subdir_filter
 

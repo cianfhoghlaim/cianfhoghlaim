@@ -1,0 +1,16 @@
+# =============================================================================
+# Komodo ResourceSync — 24/7 ClickHouse-Free MLflow Tracking & Registry on arm1-oci
+# =============================================================================
+[[stack]]
+name = "mlflow-arm1-oci"
+description = "ClickHouse-free MLflow Experiment Tracking & Model Registry on arm1-oci (:5000 -> mlflow.cianfhoghlaim.ie, Postgres + Garage S3)"
+tags = ["host:arm1-oci", "tier:data-plane", "stack:mlflow", "domain:mlflow.cianfhoghlaim.ie"]
+
+[stack.config]
+server_id = "arm1-oci"
+project_name = "mlflow"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/mlflow"
+file_paths = ["compose.oci.yaml"]
+auto_pull = false

@@ -1,0 +1,98 @@
+# =============================================================================
+# DAGSTER — arm1-oci 24/7 Unified Orchestrator (Webserver + Singleton Daemon)
+# =============================================================================
+name: dagster
+
+services:
+  dagster:
+    build:
+      context: .
+      dockerfile: Dockerfile.dagster.oci
+    image: cianfhoghlaim/dagster-oci:latest
+    container_name: dagster-unified
+    restart: unless-stopped
+    entrypoint: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "/opt/dagster/home/workspace.yaml"]
+    ports:
+      - "127.0.0.1:3335:3000"
+    env_file:
+      - /etc/komodo/lakehouse.env
+    environment:
+      DAGSTER_HOME: /opt/dagster/home
+      DAGSTER_PG_HOST: lakehouse-postgres
+      DAGSTER_PG_PORT: "5432"
+      DAGSTER_PG_USER: ${POSTGRES_USER:-lakekeeper}
+      DAGSTER_PG_PASSWORD: ${POSTGRES_PASSWORD}
+      DAGSTER_PG_DB: dagster_local
+      USE_DUCKLAKE: "true"
+      DUCKLAKE_POSTGRES_HOST: lakehouse-postgres
+      DUCKLAKE_POSTGRES_PORT: "5432"
+      DUCKLAKE_POSTGRES_USER: ${POSTGRES_USER:-lakekeeper}
+      DUCKLAKE_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AWS_ENDPOINT_URL: http://lakehouse-garage:3900
+      AWS_REGION: garage
+      LANCEDB_URI: rest://lakehouse-lance-namespace:8182
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      STEDDING_DIR: /srv/stedding
+    volumes:
+      - dagster-storage:/opt/dagster/storage
+      - dagster-home:/opt/dagster/home
+      - ./dagster.yaml:/opt/dagster/home/dagster.yaml:ro
+      - ./workspace.yaml:/opt/dagster/home/workspace.yaml:ro
+      - /home/ubuntu/cianfhoghlaim:/opt/workspace:ro
+      - /srv/stedding:/srv/stedding:ro
+    networks:
+      - lakehouse
+      - newt_default
+
+  dagster-daemon:
+    image: cianfhoghlaim/dagster-oci:latest
+    container_name: dagster-daemon
+    restart: unless-stopped
+    entrypoint: ["dagster-daemon", "run", "-w", "/opt/dagster/home/workspace.yaml"]
+    depends_on:
+      - dagster
+    env_file:
+      - /etc/komodo/lakehouse.env
+    environment:
+      DAGSTER_HOME: /opt/dagster/home
+      DAGSTER_PG_HOST: lakehouse-postgres
+      DAGSTER_PG_PORT: "5432"
+      DAGSTER_PG_USER: ${POSTGRES_USER:-lakekeeper}
+      DAGSTER_PG_PASSWORD: ${POSTGRES_PASSWORD}
+      DAGSTER_PG_DB: dagster_local
+      USE_DUCKLAKE: "true"
+      DUCKLAKE_POSTGRES_HOST: lakehouse-postgres
+      DUCKLAKE_POSTGRES_PORT: "5432"
+      DUCKLAKE_POSTGRES_USER: ${POSTGRES_USER:-lakekeeper}
+      DUCKLAKE_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AWS_ENDPOINT_URL: http://lakehouse-garage:3900
+      AWS_REGION: garage
+      LANCEDB_URI: rest://lakehouse-lance-namespace:8182
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      STEDDING_DIR: /srv/stedding
+    volumes:
+      - dagster-storage:/opt/dagster/storage
+      - dagster-home:/opt/dagster/home
+      - ./dagster.yaml:/opt/dagster/home/dagster.yaml:ro
+      - ./workspace.yaml:/opt/dagster/home/workspace.yaml:ro
+      - /home/ubuntu/cianfhoghlaim:/opt/workspace:ro
+      - /srv/stedding:/srv/stedding:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f dagster-daemon >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - lakehouse
+      - newt_default
+
+volumes:
+  dagster-storage:
+  dagster-home:
+
+networks:
+  lakehouse:
+    name: lakehouse_lakehouse
+    external: true
+  newt_default:
+    external: true

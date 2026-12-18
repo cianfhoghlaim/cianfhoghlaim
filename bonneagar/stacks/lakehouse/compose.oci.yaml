@@ -38,6 +38,9 @@ services:
       - newt_default
 
   lance-namespace:
+    environment:
+      ICEBERG_ENDPOINT: http://lakekeeper:8181/catalog
+      ICEBERG_WAREHOUSE: cf114dfc-fb1d-11f1-92ad-272f082af8f6
     ports: !override
       - "127.0.0.1:${LANCE_NAMESPACE_PORT:-8182}:8182"
     networks:
@@ -75,6 +78,9 @@ services:
       - newt_default
 
   cognee:
+    environment:
+      EMBEDDING_MODEL: google/embeddinggemma-2
+      EMBEDDING_DIMENSIONS: "768"
     networks:
       - lakehouse
       - newt_default

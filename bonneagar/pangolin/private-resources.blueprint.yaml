@@ -148,13 +148,13 @@ private-resources:
   # Interactive multi-agent workflow studio (`adk web` / `adk api_server`)
   # wired to Gemini 4, LiteLLM, local Unsloth Studio Gemma 4, and Langfuse/Logfire.
   adk-web:
-    name: ADK Web Studio
+    name: ADK Web Studio (arm1-oci)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: adk-web
     destination-port: 8020
     full-domain: adk.cianfhoghlaim.ie
     enabled: true
@@ -548,15 +548,47 @@ private-resources:
   # Dagster Orchestration UI (:3335), Docling-Serve (:5001), FalkorDB (:3002), Memgraph (:3003)
   # ---------------------------------------------------------------------------
   dagster:
-    name: Dagster Orchestration UI
+    name: Dagster Orchestration UI (arm1-oci)
     mode: http
     scheme: http
     ssl: true
     sites:
-      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
-    destination: host.docker.internal
-    destination-port: 3335
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: dagster-unified
+    destination-port: 3000
     full-domain: dagster.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  mlflow:
+    name: MLflow Experiment & Model Registry (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: mlflow
+    destination-port: 5000
+    full-domain: mlflow.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
+  changedetection:
+    name: ChangeDetection Upstream Monitor (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: changedetection
+    destination-port: 5000
+    full-domain: changes.cianfhoghlaim.ie
     enabled: true
     users:
       - ${ADMIN_EMAIL:-admin@example.com}

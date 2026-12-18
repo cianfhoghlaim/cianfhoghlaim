@@ -1,0 +1,54 @@
+# =============================================================================
+# MLFLOW — arm1-oci 24/7 ClickHouse-Free Experiment Tracking & Model Registry
+# =============================================================================
+name: mlflow
+
+services:
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    image: mlflow-local:v3.12.0
+    container_name: mlflow
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file:
+      - /etc/komodo/lakehouse.env
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql://${POSTGRES_USER:-lakekeeper}:${POSTGRES_PASSWORD}@lakehouse-postgres:5432/mlflow
+      MLFLOW_S3_ENDPOINT_URL: http://lakehouse-garage:3900
+      MLFLOW_DEFAULT_ARTIFACT_ROOT: s3://mlflow-artifacts/
+      MLFLOW_S3_IGNORE_TLS: "true"
+      AWS_DEFAULT_REGION: garage
+      MLFLOW_ALLOWED_HOSTS: "localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:5000,mlflow.cianfhoghlaim.ie"
+      MLFLOW_SERVER_ALLOWED_HOSTS: "localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:5000,mlflow.cianfhoghlaim.ie"
+      MLFLOW_CORS_ALLOWED_ORIGINS: "https://mlflow.cianfhoghlaim.ie,https://nua.cianfhoghlaim.ie,https://demo.cianfhoghlaim.ie,http://localhost:2718"
+      MLFLOW_SERVER_CORS_ALLOWED_ORIGINS: "https://mlflow.cianfhoghlaim.ie,https://nua.cianfhoghlaim.ie,https://demo.cianfhoghlaim.ie,http://localhost:2718"
+    command:
+      - mlflow
+      - server
+      - --backend-store-uri
+      - postgresql://${POSTGRES_USER:-lakekeeper}:${POSTGRES_PASSWORD}@lakehouse-postgres:5432/mlflow
+      - --default-artifact-root
+      - s3://mlflow-artifacts/
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "5000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - lakehouse
+      - newt_default
+
+networks:
+  lakehouse:
+    name: lakehouse_lakehouse
+    external: true
+  newt_default:
+    external: true

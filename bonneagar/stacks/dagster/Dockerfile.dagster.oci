@@ -1,0 +1,58 @@
+# =============================================================================
+# DAGSTER OCI — Lean 24/7 ARM64 Orchestrator Image (Heavy OCR/VLM on bunchloch)
+# =============================================================================
+FROM python:3.13-slim-bookworm
+
+COPY --from=ghcr.io/astral-sh/uv:0.7.12 /uv /uvx /usr/local/bin/
+
+ENV DAGSTER_HOME=/opt/dagster/home \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/opt/workspace
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    curl \
+    ca-certificates \
+    git \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --shell /bin/bash dagster \
+    && mkdir -p /opt/dagster/home /opt/dagster/storage /opt/workspace \
+    && chown -R dagster:dagster /opt/dagster /opt/workspace
+
+ARG DAGSTER_VERSION=1.13.32
+RUN uv pip install --system --no-cache \
+    "dagster==${DAGSTER_VERSION}" \
+    "dagster-webserver==${DAGSTER_VERSION}" \
+    "dagster-postgres" \
+    "dagster-duckdb" \
+    "dagster-aws" \
+    "dagster-dlt==0.29.32" \
+    "grpcio<1.70,>=1.66.2" \
+    "grpcio-health-checking<1.70,>=1.66.2" \
+    "protobuf<6,>=5.26" \
+    "dlt[duckdb,parquet]>=1.12.0" \
+    "duckdb>=1.2.0" \
+    "lancedb>=0.24.0" \
+    "pyarrow>=17.0.0" \
+    "baml-py>=0.214.0" \
+    "psycopg2-binary" \
+    "boto3" \
+    "structlog" \
+    "pydantic>=2.8.0" \
+    "pydantic-settings>=2.4.0" \
+    "python-dotenv>=1.0.0" \
+    "pyyaml>=6.0" \
+    "httpx>=0.27.0" \
+    "rich" \
+    "click>=8.1.0"
+
+RUN echo '/opt/workspace' > /usr/local/lib/python3.13/site-packages/cianfhoghlaim.pth
+
+USER dagster
+WORKDIR /opt/dagster
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=45s --retries=5 \
+    CMD curl -sf http://127.0.0.1:3000/server_info >/dev/null || exit 1
+
+ENTRYPOINT ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "/opt/dagster/home/workspace.yaml"]

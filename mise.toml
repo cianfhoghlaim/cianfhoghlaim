@@ -2526,3 +2526,54 @@ run = 'uv run python3 -m dlt_sources.raw_files.external_drives sync "${@:-}"'
 [tasks."raw:drive:verify"]
 description = "RAW DRIVE verify — Checksum parity verification (rclone check --one-way) between mounted drive and Google Drive"
 run = 'uv run python3 -m dlt_sources.raw_files.external_drives verify "${@:-}"'
+
+# =============================================================================
+# TWO-NODE CONSOLIDATION (ARM1-OCI 24/7 DATA PLANE <-> MACBOOK APPLE SILICON)
+# =============================================================================
+
+[tasks."devops:oci:data-services:up"]
+description = "DEVOPS oci:data-services:up — Deploy 24/7 ClickHouse-free MLflow (:5000), Dagster (:3335), ChangeDetection, and ADK-Web (:8020) on arm1-oci"
+run = 'bash bonneagar/scripts/deploy-oci-data-services.sh "$@"'
+
+[tasks."ai:local-vlm:up"]
+description = "AI local-vlm:up — Start native Apple Silicon Metal llama-server on 127.0.0.1:8888 (Unsloth Gemma 4 GGUF) for zero-egress vaults, Photos & Irish HTR"
+run = 'bash bonneagar/scripts/start-local-metal-vlm.sh up'
+
+[tasks."ai:local-vlm:down"]
+description = "AI local-vlm:down — Stop native Apple Silicon Metal VLM server on :8888"
+run = 'bash bonneagar/scripts/start-local-metal-vlm.sh down'
+
+[tasks."ai:local-vlm:status"]
+description = "AI local-vlm:status — Check native Apple Silicon Metal VLM server health on :8888"
+run = 'bash bonneagar/scripts/start-local-metal-vlm.sh status'
+
+[tasks."media:comics:up"]
+description = "MEDIA comics:up — Start on-demand comic study servers (Komga :25600, Codex :9810, Mylar3 :8090) on MacBook"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && for s in mylar3 codex komga; do (cd stacks/$s && docker compose -f compose.yaml -f sidecar.yaml up -d); done"
+
+[tasks."media:comics:down"]
+description = "MEDIA comics:down — Stop comic study servers (Komga, Codex, Mylar3) on MacBook to reclaim ~1.2 GiB RAM for ML/HTR/Photos runs"
+run = "cd ${MISE_PROJECT_ROOT:-.}/bonneagar && for s in komga codex mylar3; do (cd stacks/$s && docker compose -f compose.yaml -f sidecar.yaml stop 2>/dev/null || docker stop $s ${s}-locket 2>/dev/null || true); done"
+
+[tasks."ocr:fleet:up"]
+description = "OCR fleet:up — Start local MacBook multi-stack OCR/VLM router (:8091) + docling-serve (:5001) + stirling-pdf (:8085) (pass --all for paddleocr/dots-ocr/olmocr)"
+run = '''
+docker network inspect cianfhoghlaim >/dev/null 2>&1 || docker network create cianfhoghlaim
+(cd bonneagar/stacks/docling-serve && docker compose -f compose.yaml up -d)
+(cd bonneagar/stacks/ocr-router && docker compose -f compose.yaml up -d --build)
+(cd bonneagar/stacks/stirling-pdf && docker compose -f compose.yaml up -d)
+if [[ "${1:-}" == "--all" ]]; then
+  for s in paddleocr dots-ocr olmocr; do
+    (cd "bonneagar/stacks/$s" && docker compose -f compose.yaml up -d)
+  done
+fi
+curl -sf http://127.0.0.1:8091/capabilities && echo ""
+'''
+
+[tasks."ocr:fleet:status"]
+description = "OCR fleet:status — Query live OCR/VLM backend reachability matrix from ocr-router (:8091)"
+run = "curl -sf http://127.0.0.1:8091/capabilities | python3 -m json.tool"
+
+[tasks."data:hydrate:track1-education"]
+description = "DATA hydrate:track1-education — Stratified 8-subnation British Isles + Leabharlann pilot via local ocr-router (:8091) + 768-d EmbeddingGemma-2 -> arm1-oci DuckLake/LanceDB/Cognee/MLflow"
+run = 'uv run python3 scripts/hydrate_track1_education.py "$@"'

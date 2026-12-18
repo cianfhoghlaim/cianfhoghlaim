@@ -50,11 +50,7 @@ services:
           memory: 36G
     networks:
       - cianfhoghlaim
-      - lakehouse
 
 networks:
   cianfhoghlaim:
     driver: bridge
-  lakehouse:
-    name: lakehouse_lakehouse
-    external: true

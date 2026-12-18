@@ -17,13 +17,14 @@ tags = [
 
 [stack.config]
 server_id = "bunchloch"
+project_name = "mylar3"
 run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/mylar3"
 file_paths = [
   "compose.yaml",
   "sidecar.yaml",
 ]
-auto_update = true
-poll_for_updates = true
+auto_update = false
+poll_for_updates = false
 environment = """
 MYLAR_PORT=8090
 COMICS_PATH=/Users/cianmacandeisigh/dev/stedding/comics

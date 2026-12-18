@@ -13,6 +13,7 @@ tags = [
 
 [stack.config]
 server_id = "bunchloch"
+project_name = "docuseal"
 run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/docuseal"
 file_paths = [
   "compose.yaml",

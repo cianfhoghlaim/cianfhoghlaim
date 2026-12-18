@@ -25,6 +25,7 @@ tags = [
 
 [stack.config]
 server_id = "bunchloch"
+project_name = "docling-serve"
 run_directory = "/etc/komodo/docling-serve"
 file_paths = [
   "bonneagar/stacks/docling-serve/compose.yaml",

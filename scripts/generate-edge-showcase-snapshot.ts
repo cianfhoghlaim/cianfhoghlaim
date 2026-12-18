@@ -52,6 +52,54 @@ const sruthVerticals = countDirEntries("sruth", (n) => !n.endsWith(".py") && !n.
 
 const publicOci = loadPublicOciBundle();
 
+function loadTrack1Bundle(): Record<string, unknown> | null {
+  const candidates = [
+    resolve(REPO_ROOT, "../stedding/public_oci_export/track1_showcase.json"),
+    resolve(REPO_ROOT, "stedding/public_oci_export/track1_showcase.json"),
+    "/srv/stedding/public_oci_export/track1_showcase.json",
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) {
+      try {
+        return JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+const track1 = loadTrack1Bundle();
+
+// Track 2 is a PREVIEW. No metrics are reported because nothing has been run.
+const track2Preview = {
+  status: "preview_not_yet_run",
+  headline: "Track 2 — Irish Handwritten Text Recognition (Seanchló → Caighdeán)",
+  note: "Nothing on this card has been executed. All metrics are pending; the sample below is synthetic.",
+  stages: [
+    { id: "segment", title: "Line & ink segmentation", detail: "Dúchas IIIF page lines and Apple Pencil exam ink regions are cropped into line images." },
+    { id: "normalise", title: "Diplomatic ↔ Caighdeán", detail: "Dotted-consonant Seanchló and Tironian ⁊ are preserved verbatim, then mapped deterministically to modern standard spelling." },
+    { id: "export", title: "Tri-format dataset", detail: "Unsloth vision JSONL, PyLaia line-HTR and HuggingFace Parquet + Croissant, with leakage-free group splits." },
+    { id: "evaluate", title: "Local fine-tune & evaluation", detail: "Gemma 4 vision QLoRA on Apple Silicon; CER, WER and diacritic (fada) recall logged to MLflow." },
+    { id: "hitl", title: "Human-in-the-loop queue", detail: "Low-confidence lines are queued for review before anything is treated as gold." },
+  ],
+  synthetic_sample: {
+    label: "SYNTHETIC — illustrative only, not a real manuscript",
+    diplomatic_seanchlo: "Ḃí fear fadó ina ċónaí láimh le Baile Áṫa Cliaṫ ⁊ ġluais sé soir.",
+    caighdean: "Bhí fear fadó ina chónaí láimh le Baile Átha Cliath agus ghluais sé soir.",
+  },
+  metrics: { cer: "pending", wer: "pending", diacritic_fada_recall: "pending" },
+  next_week_plan: {
+    title: "Next week: refreshed Google AI Ultra credits",
+    items: [
+      "Gemini 4 Carbon to cross-check gold transcriptions of public Dúchas pages (public, Zone-A material only).",
+      "Gemini Deep Research on HTR and Irish orthography literature to inform evaluation design.",
+      "Personal iPad exam ink and vault material stay local on Apple Silicon (Gemma 4, zero egress).",
+    ],
+  },
+};
+
 const snapshot = {
   schema_version: "showcase.v1",
   generated_at: new Date().toISOString(),
@@ -70,7 +118,7 @@ const snapshot = {
     stedding_corpus_files: 170202,
     british_isles_pdfs: 5194,
     github_actions_passing: "8/8",
-    pangolin_core_upstreams: "14/14 OK_UPSTREAM (0 HTTP 502s)",
+    pangolin_core_upstreams: "16/16 OK_UPSTREAM (0 HTTP 502s)",
     komodo_servers: "arm1-oci=Ok · bunchloch=Ok (v2.4.0 PQ-PKI)",
     infisical_secrets_hydrated: 90,
   },
@@ -90,12 +138,12 @@ const snapshot = {
         name: "arm1-oci (Oracle Cloud Free Tier · aarch64)",
         role: "24/7 Control Plane + 11-Service ClickHouse-Free Lakehouse + Staging API",
         cpu: "4 OCPU Ampere ARM64",
-        ram_used_gb: 4.9,
+        ram_used_gb: 7.0,
         ram_total_gb: 23.4,
         disk_used_gb: 141,
         disk_total_gb: 194,
         komodo_state: "Ok (v2.4.0 PQ-PKI)",
-        pangolin_gate: "14/14 OK_UPSTREAM (0 HTTP 502s)",
+        pangolin_gate: "16/16 OK_UPSTREAM (0 HTTP 502s)",
         lakehouse_containers: 11,
         stedding_synced_gb: 21.31,
       },
@@ -207,8 +255,8 @@ const snapshot = {
       { code: "br", name: "Brezhoneg (Breton)", branch: "Brittonic Continuum", regions: "Brittany (Cross-Channel Anchor)", dlt_sources: ["clarin.py", "universal_dependencies.py"], tts_asr: ["Brittonic Cross-Walk"], toponym_cognates: { settlement: "Kêr / Tre", fort: "Din / Ker", church: "Lan", hill: "Menez / Bre" } },
     ],
     htr_samples: [
-      { id: "duchas-cbes-001", collection: "Dúchas Schools' Collection (1937–39)", county: "Corcaigh / Uí Liatháin", dialect: "Munster", diplomatic_seanchlo: "Ḃí fear fadó ina ċónaí láimh le Baile Áṫa Cliaṫ ⁊ ġluais sé soir cois farraige.", caighdean: "Bhí fear fadó ina chónaí láimh le Baile Átha Cliath agus ghluais sé soir cois farraige.", english_gloss: "Long ago a man lived near Dublin and travelled east along the sea.", atu_motif: "ATU 300 / Seanchas", cer_pct: 2.4 },
-      { id: "duchas-cbes-002", collection: "Dúchas Schools' Collection (1937–39)", county: "Dún na nGall", dialect: "Ulster", diplomatic_seanchlo: "D'ḟág siad an t-oileán roimh ḃreacaḋ an lae ⁊ ṫáinig siad i dtír ag an ċalaḋ.", caighdean: "D'fhág siad an t-oileán roimh bhreacadh an lae agus tháinig siad i dtír ag an chaladh.", english_gloss: "They left the island before daybreak and came ashore at the landing-place.", atu_motif: "ATU 675 / Maritime Lore", cer_pct: 1.9 },
+      { id: "duchas-cbes-001", collection: "Dúchas Schools' Collection (1937–39)", county: "Corcaigh / Uí Liatháin", dialect: "Munster", diplomatic_seanchlo: "Ḃí fear fadó ina ċónaí láimh le Baile Áṫa Cliaṫ ⁊ ġluais sé soir cois farraige.", caighdean: "Bhí fear fadó ina chónaí láimh le Baile Átha Cliath agus ghluais sé soir cois farraige.", english_gloss: "Long ago a man lived near Dublin and travelled east along the sea.", atu_motif: "ATU 300 / Seanchas", cer_status: "pending_track2" },
+      { id: "duchas-cbes-002", collection: "Dúchas Schools' Collection (1937–39)", county: "Dún na nGall", dialect: "Ulster", diplomatic_seanchlo: "D'ḟág siad an t-oileán roimh ḃreacaḋ an lae ⁊ ṫáinig siad i dtír ag an ċalaḋ.", caighdean: "D'fhág siad an t-oileán roimh bhreacadh an lae agus tháinig siad i dtír ag an chaladh.", english_gloss: "They left the island before daybreak and came ashore at the landing-place.", atu_motif: "ATU 675 / Maritime Lore", cer_status: "pending_track2" },
     ],
   },
   cianchosaint_hmgcc: {
@@ -239,6 +287,8 @@ const snapshot = {
       { id: "housing", name: "Housing, Tenancy & Municipal Accountability", roi: "Residential Tenancies Acts 2004–2024 · RTB Determination Orders.", ni: "Private Tenancies Act (NI) 2022 · Council Environmental Health · NIPSO.", eng: "Housing Act / Renters' Rights · Housing Ombudsman Service.", escalation: ["1. Written Notice & Evidence Log", "2. Mediation / Formal Dispute", "3. RTB / Housing Ombudsman Determination"], docuseal_template: "Tenancy Dispute & Maintenance Chronology" },
     ],
   },
+  track1_education: track1 ?? { status: "not_generated", note: "Run scripts/export_track1_showcase.py" },
+  track2_preview: track2Preview,
   public_deep_research: (publicOci?.deep_research_public as Record<string, unknown> | undefined) ?? {
     ok: true,
     clearance_scope: "PUBLIC",
@@ -261,6 +311,7 @@ const serialized = JSON.stringify(snapshot, null, 2);
 // Hard GEMINI.md Rule #2 Zero-Vault & Secret Redaction Gate
 const FORBIDDEN_PATTERNS = [
   /dlithe_vault\//i,
+  /\/Users\//,
   /chosaint_vault\//i,
   /\.strokes\.json/i,
   /BEGIN (RSA|OPENSSH|EC) PRIVATE KEY/,
@@ -270,6 +321,17 @@ const FORBIDDEN_PATTERNS = [
 for (const pat of FORBIDDEN_PATTERNS) {
   if (pat.test(serialized)) {
     console.error(`FATAL: Forbidden vault/secret pattern matched in edge showcase snapshot: ${pat}`);
+    process.exit(1);
+  }
+}
+
+// Strict gate for the Track 1 / Track 2 sections: private academic corpora may only appear as
+// anonymous counts. No corpus names, filenames, local paths or object-store URIs.
+const STRICT_TRACK_PATTERNS = [/leabharlann/i, /ollscoil/i, /zotero/i, /\/Users\//, /s3:\/\/[a-z0-9-]+\//i];
+const trackSections = JSON.stringify({ t1: snapshot.track1_education, t2: snapshot.track2_preview });
+for (const pat of STRICT_TRACK_PATTERNS) {
+  if (pat.test(trackSections)) {
+    console.error(`FATAL: Private-corpus marker matched in Track 1/2 snapshot sections: ${pat}`);
     process.exit(1);
   }
 }

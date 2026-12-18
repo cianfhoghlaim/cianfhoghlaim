@@ -45,6 +45,14 @@ from typing import Any
 
 import structlog
 
+# Auto-load MacBook -> arm1-oci SSH tunnel ports (/tmp/cianfhoghlaim-lakehouse-tunnel.env)
+try:
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
+except Exception:
+    pass
+
 # Canonical env-var matrix (CIANFHOGHLAIM_*); the legacy LANCEDB_URI
 # env var is honoured as a backwards-compat alias.
 try:
@@ -52,7 +60,7 @@ try:
         LANCEDB_URL as _CIANFHOGHLAIM_LANCEDB_URL,
     )
 except ImportError:  # pragma: no cover - the env-config module ships in the same wheel
-    _CIANFHOGHLAIM_LANCEDB_URL = "rest://lakehouse-lance-namespace:8182"
+    _CIANFHOGHLAIM_LANCEDB_URL = os.getenv("LANCEDB_URI", "rest://lakehouse-lance-namespace:8182")
 
 logger = structlog.get_logger(__name__)
 

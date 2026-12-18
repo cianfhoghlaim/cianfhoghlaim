@@ -31,11 +31,12 @@ const ALWAYS_ON_CORE = new Set([
   "garage-s3",
   "falkordb",
   "memgraph",
-  "komodo-local",
-  "codex",
-  "komga",
+  "mlflow",
+  "dagster",
+  "changedetection",
+  "adk-web",
+  "cianfhoghlaim-api",
   "docuseal",
-  "mylar3",
   "webdav-ipad",
 ]);
 

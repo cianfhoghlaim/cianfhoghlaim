@@ -13,6 +13,8 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { InteractivePlatformExplorer } from "../components/architecture/InteractivePlatformExplorer";
+import { Track1Sample } from "../components/education/Track1Sample";
+import { Track2Preview } from "../components/education/Track2Preview";
 
 const DOMAIN_PILLARS = [
   {
@@ -196,6 +198,10 @@ export function ShowcasePage(): React.ReactElement {
           ))}
         </div>
       </section>
+
+      {/* Track 1 sample (real, sanitized) and Track 2 preview (clearly labelled, not yet run) */}
+      <Track1Sample />
+      <Track2Preview />
 
       {/* Interactive Platform Infra, Two-Node & Agentic Explorer */}
       <InteractivePlatformExplorer />

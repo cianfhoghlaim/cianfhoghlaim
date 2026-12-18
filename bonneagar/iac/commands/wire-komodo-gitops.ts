@@ -112,47 +112,77 @@ export async function wireKomodoGitops(): Promise<void> {
       }
     }
 
-    // 2. Ensure ResourceSync `arm1-oci` exists and points to cianfhoghlaim/cianfhoghlaim
-    const syncs = (await client.read("ListResourceSyncs", {})) as Array<{ name: string; id: string }>;
-    const existingSync = syncs.find((s) => s.name === "arm1-oci");
-    const syncConfig = {
-      repo: "cianfhoghlaim/cianfhoghlaim",
-      branch: "main",
-      resource_path: [
-        "bonneagar/komodo/stacks/arm1-oci-control-plane.toml",
-        "bonneagar/komodo/stacks/arm1-oci-devtools.toml",
-        "bonneagar/komodo/stacks/infisical-arm1-oci.toml",
-        "bonneagar/komodo/stacks/paseo-arm1-oci.toml",
-        "bonneagar/komodo/stacks/adk-web-arm1-oci.toml",
-        "bonneagar/komodo/servers",
-      ],
-      managed: true,
-      delete: false,
-      webhook_enabled: true,
-    };
-
-    let syncId = existingSync?.id;
-    if (!existingSync) {
-      const created = (await client.write("CreateResourceSync", {
+    // 2. Ensure ResourceSyncs `arm1-oci` and `bunchloch` exist and point to cianfhoghlaim/cianfhoghlaim
+    const syncs = (await client.read("ListResourceSyncs", {})) as Array<{ name: string; id?: string; _id?: { $oid?: string } }>;
+    const desiredSyncs: Array<{ name: string; resource_path: string[] }> = [
+      {
         name: "arm1-oci",
-        config: syncConfig,
-      } as never)) as { _id?: { $oid?: string }; id?: string };
-      syncId = created?.id ?? created?._id?.$oid;
-      logOk(`Created ResourceSync 'arm1-oci' (id=${syncId ?? "ok"})`);
-    } else {
-      await client.write("UpdateResourceSync", {
-        id: existingSync.id,
-        config: syncConfig,
-      } as never);
-      logOk(`Updated ResourceSync 'arm1-oci' (id=${existingSync.id})`);
-    }
+        resource_path: [
+          "bonneagar/komodo/stacks/arm1-oci-control-plane.toml",
+          "bonneagar/komodo/stacks/arm1-oci-devtools.toml",
+          "bonneagar/komodo/stacks/infisical-arm1-oci.toml",
+          "bonneagar/komodo/stacks/paseo-arm1-oci.toml",
+          "bonneagar/komodo/stacks/adk-web-arm1-oci.toml",
+          "bonneagar/komodo/stacks/lakehouse-arm1-oci.toml",
+          "bonneagar/komodo/stacks/dagster-arm1-oci.toml",
+          "bonneagar/komodo/stacks/mlflow-arm1-oci.toml",
+          "bonneagar/komodo/stacks/hono-api-staging.toml",
+          "bonneagar/komodo/stacks/forgejo-arm1-oci.toml",
+          "bonneagar/komodo/servers",
+        ],
+      },
+      {
+        name: "bunchloch",
+        resource_path: [
+          "bonneagar/komodo/stacks/docling-serve-bunchloch.toml",
+          "bonneagar/komodo/stacks/crawl4ai-bunchloch.toml",
+          "bonneagar/komodo/stacks/litellm-bunchloch.toml",
+          "bonneagar/komodo/stacks/marimo-bunchloch.toml",
+          "bonneagar/komodo/stacks/newt-bunchloch.toml",
+          "bonneagar/komodo/stacks/docuseal-bunchloch.toml",
+          "bonneagar/komodo/stacks/webdav-ipad-bunchloch.toml",
+          "bonneagar/komodo/stacks/stirling-pdf-bunchloch.toml",
+          "bonneagar/komodo/stacks/paperless-ngx-bunchloch.toml",
+          "bonneagar/komodo/stacks/komga-bunchloch.toml",
+          "bonneagar/komodo/stacks/codex-bunchloch.toml",
+          "bonneagar/komodo/stacks/mylar3-bunchloch.toml",
+          "bonneagar/komodo/servers",
+        ],
+      },
+    ];
 
-    // 3. Trigger RefreshResourceSyncPending so Komodo Core parses the TOML immediately
-    try {
-      await client.write("RefreshResourceSyncPending", { sync: "arm1-oci" } as never);
-      logOk("Triggered RefreshResourceSyncPending for 'arm1-oci'");
-    } catch (e) {
-      logWarn(`RefreshResourceSyncPending note: ${(e as Error).message}`);
+    for (const spec of desiredSyncs) {
+      const existingSync = syncs.find((s) => s.name === spec.name);
+      const syncConfig = {
+        repo: "cianfhoghlaim/cianfhoghlaim",
+        branch: "main",
+        resource_path: spec.resource_path,
+        managed: true,
+        delete: false,
+        webhook_enabled: true,
+      };
+      const existingId = existingSync?.id ?? existingSync?._id?.$oid;
+      if (!existingId) {
+        const created = (await client.write("CreateResourceSync", {
+          name: spec.name,
+          config: syncConfig,
+        } as never)) as { _id?: { $oid?: string }; id?: string };
+        const syncId = created?.id ?? created?._id?.$oid;
+        logOk(`Created ResourceSync '${spec.name}' (id=${syncId ?? "ok"})`);
+      } else {
+        await client.write("UpdateResourceSync", {
+          id: existingId,
+          config: syncConfig,
+        } as never);
+        logOk(`Updated ResourceSync '${spec.name}' (id=${existingId})`);
+      }
+
+      try {
+        await client.write("RefreshResourceSyncPending", { sync: spec.name } as never);
+        logOk(`Triggered RefreshResourceSyncPending for '${spec.name}'`);
+      } catch (e) {
+        logWarn(`RefreshResourceSyncPending (${spec.name}) note: ${(e as Error).message}`);
+      }
     }
   } finally {
     try {

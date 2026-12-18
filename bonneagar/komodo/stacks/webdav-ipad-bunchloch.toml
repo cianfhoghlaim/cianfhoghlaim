@@ -13,6 +13,7 @@ tags = [
 
 [stack.config]
 server_id = "bunchloch"
+project_name = "webdav-ipad"
 run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/webdav-ipad"
 file_paths = [
   "compose.yaml",

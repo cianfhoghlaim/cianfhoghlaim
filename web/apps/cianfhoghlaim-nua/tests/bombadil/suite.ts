@@ -28,3 +28,9 @@ export {
   noRawI18nKeys,
   routesSettleCleanly,
 } from "./invariants/routing-and-bilingual.ts";
+
+export {
+  noFabricatedHtrMetrics,
+  noPrivateCorpusMarkersInPublicDom,
+  track2PreviewAlwaysLabelled,
+} from "./invariants/track-sections.ts";

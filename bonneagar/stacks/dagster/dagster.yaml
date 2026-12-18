@@ -9,9 +9,7 @@
 # config (storage backend, run coordinator, telemetry, etc).
 # =============================================================================
 
-instance_class:
-  module: dagster._core.instance.core
-  class: DagsterInstance
+# Default DagsterInstance is used automatically in Dagster 1.13+
 
 # Storage backend: unified PostgreSQL on lakehouse-postgres (dagster_local)
 storage:
@@ -19,8 +17,7 @@ storage:
     postgres_db:
       hostname:
         env: DAGSTER_PG_HOST
-      port:
-        env: DAGSTER_PG_PORT
+      port: 5432
       username:
         env: DAGSTER_PG_USER
       password:

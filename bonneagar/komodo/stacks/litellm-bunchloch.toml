@@ -25,6 +25,7 @@ tags = [
 
 [stack.config]
 server_id = "bunchloch"
+project_name = "litellm"
 run_directory = "/etc/komodo/litellm"
 file_paths = [
   "bonneagar/stacks/litellm/compose.yaml",

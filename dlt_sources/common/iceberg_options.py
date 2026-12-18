@@ -17,13 +17,19 @@ import dlt_sources
 
 def build_iceberg_local_destination(
     namespace: str = "cianfhoghlaim",
-    catalog_uri: str = "http://localhost:8181",
-    warehouse: str = "s3://garage/iceberg/",
+    catalog_uri: str | None = None,
+    warehouse: str = "s3://iceberg/",
 ) -> Any:
-    """Build the canonical local Iceberg destination via dlt."""
+    """Build the canonical local/tunneled Iceberg destination via dlt."""
+    import os
+
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
+    resolved_uri = catalog_uri or os.getenv("LAKEKEEPER_URI", "http://localhost:8181")
     return dlt.destinations.iceberg(
         credentials={
-            "uri": catalog_uri,
+            "uri": resolved_uri,
             "warehouse": warehouse,
             "namespace": namespace,
         },

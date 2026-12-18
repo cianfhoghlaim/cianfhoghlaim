@@ -30,7 +30,7 @@ interface HtrSample {
   caighdean: string;
   english_gloss: string;
   atu_motif: string;
-  cer_pct: number;
+  cer_status?: string;
 }
 
 interface CiancheiltisPayload {
@@ -201,7 +201,7 @@ export function CiancheiltisWorkbenchPage(): React.ReactElement {
                   {sample.collection} — {sample.county} ({sample.dialect})
                 </span>
                 <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-900">
-                  CER {sample.cer_pct}% · {sample.atu_motif}
+                  CER: pending (Track 2 not yet run) · {sample.atu_motif}
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-2 md:grid-cols-3">

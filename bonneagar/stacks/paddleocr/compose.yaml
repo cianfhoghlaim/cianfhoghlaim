@@ -20,7 +20,6 @@ services:
     deploy:
       resources:
         limits: {memory: 8G, cpus: '4'}
-    networks: [cianfhoghlaim, lakehouse]
+    networks: [cianfhoghlaim]
 networks:
   cianfhoghlaim: {driver: bridge}
-  lakehouse: {name: lakehouse_lakehouse, external: true}

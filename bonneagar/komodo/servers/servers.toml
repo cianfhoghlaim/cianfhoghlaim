@@ -6,15 +6,19 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# OCI FREE TIER - Control Plane (arm1-oci)
+# OCI FREE TIER - 24/7 Control & Unified Data Plane (arm1-oci)
 # -----------------------------------------------------------------------------
 # 4 ARM OCPUs, 24 GB RAM, 200 GB storage
-# Runs: Pangolin, Komodo, Infisical, Garage, Beszel, Dozzle, Qdrant, Pocket-ID
+# Runs: Pangolin EE + Gerbil + Pocket-ID + TinyAuth, Komodo Core v2.4,
+#       Infisical, Forgejo v11 (10m GitHub mirror), 11-Service ClickHouse-Free
+#       Lakehouse (Postgres/pgvector, Garage S3, Lakekeeper Iceberg, LanceDB,
+#       FalkorDB, Memgraph, Cognee, Graphiti, Redis), Dagster, MLflow,
+#       ChangeDetection, Paseo (:6767), ADK Web (:8020), Hono Staging API (:4010)
 # -----------------------------------------------------------------------------
 [[server]]
 name = "arm1-oci"
-description = "Oracle Cloud ARM - Control Plane"
-tags = ["location:oracle-london", "role:control-plane", "arch:arm64"]
+description = "Oracle Cloud ARM - 24/7 Control & Unified Lakehouse Plane"
+tags = ["location:oracle-london", "role:control-and-data-plane", "arch:arm64"]
 
 [server.config]
 # Empty address = Periphery connects outbound to Core (recommended for cloud servers)
@@ -24,17 +28,18 @@ enabled = true
 public_key = "MCowBQYDK2VuAyEAQbp8iLZRZQN+fpIU0hXWySQq+V4iCVixdDAR+zNCkhE="
 
 # -----------------------------------------------------------------------------
-# MACBOOK M4 MAX - Primary Workloads & Analytics (bunchloch)
+# MACBOOK M4 MAX - Apple Silicon Heavy Compute & Zone-B Vault Host (bunchloch)
 # -----------------------------------------------------------------------------
-# ~14 cores, 48 GB RAM, local NVMe
-# Runs: Memgraph, FalkorDB, Graphiti, LanceDB, Cognee, Langfuse, MLflow, 
-#       LakeFS, Lakekeeper, OLake-UI, Convex, Scraping Stack (Crawl4AI), 
-#       ML Inference, Perplexica/Vane
+# ~14 cores, 48+ GB Unified Memory, Metal GPU / ANE, local NVMe
+# Runs: Native Metal Gemma 4 / VLM (:8888), LiteLLM (:4000), Docling-Serve (:5001),
+#       Crawl4AI (:11235), Marimo (:2718), Local Air-Gapped Infisical (:8081) +
+#       Locket sidecars, DocuSeal (:3030), Copyparty WebDAV (:3923), and
+#       on-demand Media-Study (Komga, Codex, Mylar3) + Classical OCR/HTR
 # -----------------------------------------------------------------------------
 [[server]]
 name = "bunchloch"
-description = "MacBook M4 Max - Primary Workloads"
-tags = ["location:local", "role:primary-workloads", "arch:arm64"]
+description = "MacBook M4 Max - Apple Silicon Compute & Zone-B Vault Host"
+tags = ["location:local", "role:compute-and-vault-plane", "arch:arm64"]
 
 [server.config]
 # Empty address = Periphery connects outbound to Core (recommended)

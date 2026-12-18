@@ -29,9 +29,17 @@
 
 services:
   ocr-router:
-    image: ghcr.io/cianfhoghlaim/ocr-router:v0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile.ocr-router
+    image: ghcr.io/cianfhoghlaim/ocr-router:v0.2.0
     container_name: ocr-router
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - /Users/cianmacandeisigh/dev/stedding:/Users/cianmacandeisigh/dev/stedding:ro
+      - /Users/cianmacandeisigh/dev/leabharlann:/Users/cianmacandeisigh/dev/leabharlann:ro
     ports:
       # 127.0.0.1 binding — public access is via the Pangolin private route
       # `ocr-router.cianfhoghlaim.ie` (see pangolin.yaml + blueprint.yaml).
@@ -46,19 +54,20 @@ services:
       OCR_WEBHOOK_TOKEN: ${OCR_WEBHOOK_TOKEN:-}
       # Backend endpoint URLs (no-secrets; resolved by Docker DNS on the
       # cianfhoghlaim network).
-      OCR_PADDLEOCR_URL: ${OCR_PADDLEOCR_URL:-http://paddleocr:8000/v1}
-      OCR_MLX_OMNI_URL: ${OCR_MLX_OMNI_URL:-http://mlx-omni:10240/v1}
-      OCR_OLMOCR_URL: ${OCR_OLMOCR_URL:-http://olmocr:8003/v1}
-      OCR_DOCLING_SERVE_URL: ${OCR_DOCLING_SERVE_URL:-http://docling-serve:5001/v1}
-      OCR_LLAMA_SWAP_URL: ${OCR_LLAMA_SWAP_URL:-http://llama-swap:8080/v1}
-      OCR_DOTS_OCR_URL: ${OCR_DOTS_OCR_URL:-http://dots-ocr:8001/v1}
+      OCR_PADDLEOCR_URL: ${OCR_PADDLEOCR_URL:-http://host.docker.internal:8000}
+      OCR_MLX_OMNI_URL: ${OCR_MLX_OMNI_URL:-http://host.docker.internal:10240}
+      OCR_OLMOCR_URL: ${OCR_OLMOCR_URL:-http://host.docker.internal:8003}
+      OCR_DOCLING_SERVE_URL: ${OCR_DOCLING_SERVE_URL:-http://host.docker.internal:5001}
+      OCR_LLAMA_SWAP_URL: ${OCR_LLAMA_SWAP_URL:-http://host.docker.internal:8080}
+      OCR_DOTS_OCR_URL: ${OCR_DOTS_OCR_URL:-http://host.docker.internal:8001}
+      OCR_STIRLING_PDF_URL: ${OCR_STIRLING_PDF_URL:-http://host.docker.internal:8085}
       # Unsloth Studio (per the 2026-08-21 change). The 6 unsloth VLMs
       # (qwen3-vl-8b-instruct + qwen3-vl-32b-instruct + glm-4.6v-flash +
       # deepseek-ocr-2 + qwen3-vl-30b-a3b + qwen3-vl-235b-a22b) route
       # through this URL when the dispatch matrix resolves the
       # `vlm_strong` / `vlm_fast` / `vlm_ocr` / `vlm_default` /
       # `vlm_heavy` / `vlm_reasoning` capability classes.
-      OCR_UNSLOTH_URL: ${OCR_UNSLOTH_URL:-http://unsloth:8889/v1}
+      OCR_UNSLOTH_URL: ${OCR_UNSLOTH_URL:-http://host.docker.internal:8888}
       # Per-request timeout (ms).
       OCR_ROUTER_TIMEOUT_MS: ${OCR_ROUTER_TIMEOUT_MS:-30000}
       # Observability (per Change 1 of the env-contract-and-observability-fanout
@@ -84,12 +93,8 @@ services:
     # (no other dependencies)
     networks:
       - cianfhoghlaim
-      - lakehouse
 
 networks:
   cianfhoghlaim:
     name: cianfhoghlaim
-    external: true
-  lakehouse:
-    name: lakehouse_lakehouse
     external: true

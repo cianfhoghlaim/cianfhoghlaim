@@ -243,6 +243,23 @@ export default {
         if (pathname === "/api/sruth/ciandlithe/public-statutes") {
           return Response.json(snap.ciandlithe_statutes ?? {}, { headers: jsonHeaders });
         }
+        if (pathname === "/api/curriculum/track1/summary") {
+          const t1 = (snap.track1_education ?? {}) as Record<string, unknown>;
+          return Response.json({ model: t1.model, counts: t1.counts, mix: t1.mix, coverage: t1.coverage, pilot: t1.pilot, generated_at: t1.generated_at }, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/curriculum/track1/samples") {
+          const t1 = (snap.track1_education ?? {}) as Record<string, unknown>;
+          return Response.json({ samples: t1.samples ?? [] }, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/curriculum/track1/search-demo") {
+          const t1 = (snap.track1_education ?? {}) as { searches?: Array<{ id: string }> };
+          const id = url.searchParams.get("q");
+          const all = t1.searches ?? [];
+          return Response.json(id ? all.filter((s) => s.id === id) : all, { headers: jsonHeaders });
+        }
+        if (pathname === "/api/curriculum/track2/preview") {
+          return Response.json(snap.track2_preview ?? {}, { headers: jsonHeaders });
+        }
         if (pathname === "/api/sruth/deep-research/public") {
           return Response.json(snap.public_deep_research ?? { ok: true, public_count: 0, items: [] }, { headers: jsonHeaders });
         }

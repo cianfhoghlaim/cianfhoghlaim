@@ -108,7 +108,7 @@ HTR_SAMPLES: list[dict[str, Any]] = [
         "caighdean": "Bhí fear fadó ina chónaí láimh le Baile Átha Cliath agus ghluais sé soir cois farraige.",
         "english_gloss": "Long ago a man lived near Dublin and he travelled east along the sea.",
         "atu_motif": "ATU 300 / Seanchas Áitiúil",
-        "cer_pct": 2.4,
+        "cer_status": "pending_track2",
     },
     {
         "id": "duchas-cbes-002",
@@ -119,7 +119,7 @@ HTR_SAMPLES: list[dict[str, Any]] = [
         "caighdean": "D'fhág siad an t-oileán roimh bhreacadh an lae agus tháinig siad i dtír ag an chaladh.",
         "english_gloss": "They left the island before daybreak and came ashore at the landing-place.",
         "atu_motif": "ATU 675 / Maritime Lore",
-        "cer_pct": 1.9,
+        "cer_status": "pending_track2",
     },
     {
         "id": "duchas-cbes-003",
@@ -130,7 +130,7 @@ HTR_SAMPLES: list[dict[str, Any]] = [
         "caighdean": "Chonaic sé solas beag ag lonrú ar bharr an chnoic san oíche.",
         "english_gloss": "He saw a small light shining on the hilltop in the night.",
         "atu_motif": "ATU 503 / Sídhe Folklore",
-        "cer_pct": 2.1,
+        "cer_status": "pending_track2",
     },
 ]
 

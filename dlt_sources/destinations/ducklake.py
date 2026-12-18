@@ -84,12 +84,13 @@ from ._common import DUCKLAKE_NAMESPACE
 def _resolve_default_postgres_catalog() -> str:
     """Resolve the canonical Postgres catalog URI for `ducklake_cianfhoghlaim`.
 
-    Honors `CIANFHOGHLAIM_DUCKLAKE_POSTGRES` first. Otherwise constructs the
-    URI from `DUCKLAKE_POSTGRES_HOST` / `DUCKLAKE_POSTGRES_PORT` /
-    `DUCKLAKE_POSTGRES_USER` / `DUCKLAKE_POSTGRES_PASSWORD` /
-    `DUCKLAKE_POSTGRES_DB`, auto-selecting container port `5432` when running
-    in Docker (or targeting `lakehouse-postgres`) and host port `5433` on host.
+    Honors `CIANFHOGHLAIM_DUCKLAKE_POSTGRES` first. Otherwise auto-loads
+    `/tmp/cianfhoghlaim-lakehouse-tunnel.env` (when running on macOS outside
+    Docker) and constructs the URI from `DUCKLAKE_POSTGRES_*`.
     """
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
     explicit = os.getenv("CIANFHOGHLAIM_DUCKLAKE_POSTGRES")
     if explicit:
         return explicit
@@ -311,8 +312,11 @@ def get_ducklake_destination(
     Reference: openspec/changes/2026-08-24-wave-4-ducklake-v1-hardening-v1/
     + openspec/changes/2026-08-24-dlt-sources-to-multi-repo-scaffold-v1/ §6, §7.
     """
-    catalog = catalog or DEFAULT_POSTGRES_CATALOG
-    storage = storage or DEFAULT_GARAGE_S3_STORAGE
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
+    catalog = catalog or _resolve_default_postgres_catalog()
+    storage = storage or _resolve_default_garage_s3_storage()
     # Align dlt's DuckLake metadata_schema with DuckDB's native ATTACH default ("public")
     # so dlt writes and `attach_ducklake()` / `connect_ducklake()` reads share ONE catalog.
     resolved_metadata_schema = metadata_schema or "public"
@@ -502,8 +506,11 @@ def ducklake_cianfhoghlaim_at_timestamp(
 
     Reference: `ducklake.select/docs/stable/duckdb/usage/time_travel`
     """
-    catalog = catalog or DEFAULT_POSTGRES_CATALOG
-    storage = storage or DEFAULT_GARAGE_S3_STORAGE
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
+    catalog = catalog or _resolve_default_postgres_catalog()
+    storage = storage or _resolve_default_garage_s3_storage()
     resolved_metadata_schema = "public"
 
     if isinstance(timestamp, datetime):
@@ -538,8 +545,11 @@ def ducklake_cianfhoghlaim_at_version(
 
     Reference: `ducklake.select/docs/stable/duckdb/usage/time_travel`
     """
-    catalog = catalog or DEFAULT_POSTGRES_CATALOG
-    storage = storage or DEFAULT_GARAGE_S3_STORAGE
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
+    catalog = catalog or _resolve_default_postgres_catalog()
+    storage = storage or _resolve_default_garage_s3_storage()
     # Align dlt's DuckLake metadata_schema with DuckDB's native ATTACH default ("public")
     # so dlt writes and `attach_ducklake()` / `connect_ducklake()` reads share ONE catalog.
     resolved_metadata_schema = metadata_schema or "public"

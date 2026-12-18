@@ -1,0 +1,16 @@
+# =============================================================================
+# Komodo ResourceSync — 24/7 Unified Dagster Orchestrator on arm1-oci
+# =============================================================================
+[[stack]]
+name = "dagster-arm1-oci"
+description = "24/7 Dagster Webserver + Singleton Daemon on arm1-oci (:3335 -> dagster.cianfhoghlaim.ie)"
+tags = ["host:arm1-oci", "tier:data-plane", "stack:dagster", "domain:dagster.cianfhoghlaim.ie"]
+
+[stack.config]
+server_id = "arm1-oci"
+project_name = "dagster"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/dagster"
+file_paths = ["compose.oci.yaml"]
+auto_pull = false

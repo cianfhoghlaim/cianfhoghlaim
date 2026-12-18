@@ -15,6 +15,7 @@ tags = [
 
 [stack.config]
 server_id = "arm1-oci"
+project_name = "adk-web"
 repo = "cianfhoghlaim/cianfhoghlaim"
 branch = "main"
 run_directory = "bonneagar/stacks/adk-web"

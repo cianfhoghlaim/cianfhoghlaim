@@ -18,8 +18,8 @@ description = "Storage stack infrastructure as code"
 # `github.com/cianfhoghlaim/bonneagar` repo into this monorepo; the
 # `cliste/bonneagar` value would have been silently failing or polling
 # a stale fork, masked by Komodo's `delete = false` safety.
-repo = "cianfhoghlaim/bonneagar"
-git_account = "forgejo"
+repo = "cianfhoghlaim/cianfhoghlaim"
+git_account = "github"
 branch = "main"
 
 # Resource paths to sync

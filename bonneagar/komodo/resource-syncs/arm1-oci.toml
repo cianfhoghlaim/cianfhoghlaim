@@ -52,6 +52,8 @@ resource_path = [
   "bonneagar/komodo/stacks/paseo-arm1-oci.toml",
   "bonneagar/komodo/stacks/adk-web-arm1-oci.toml",
   "bonneagar/komodo/stacks/lakehouse-arm1-oci.toml",
+  "bonneagar/komodo/stacks/dagster-arm1-oci.toml",
+  "bonneagar/komodo/stacks/mlflow-arm1-oci.toml",
   "bonneagar/komodo/stacks/hono-api-staging.toml",
   "bonneagar/komodo/stacks/forgejo-arm1-oci.toml",
   "bonneagar/komodo/procedures/*.toml",

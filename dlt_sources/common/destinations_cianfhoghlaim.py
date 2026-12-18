@@ -42,6 +42,9 @@ def _verify_ducklake_connectivity(env: str = "local") -> bool:
     import os
     import socket
 
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
     host = os.environ.get("DUCKLAKE_POSTGRES_HOST", "localhost")
     port = int(os.environ.get("DUCKLAKE_POSTGRES_PORT", "5433"))
     try:

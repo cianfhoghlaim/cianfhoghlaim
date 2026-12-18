@@ -1,0 +1,36 @@
+# =============================================================================
+# CHANGEDETECTION — arm1-oci 24/7 Upstream Syllabus & Circular Monitor
+# =============================================================================
+name: changedetection
+
+services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.50.14
+    container_name: changedetection
+    hostname: changedetection
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5055:5000"
+    environment:
+      BASE_URL: https://changes.cianfhoghlaim.ie
+      USE_X_SETTINGS: "1"
+      HIDE_REFERER: "true"
+      DISABLE_VERSION_CHECK: "true"
+      FETCH_WORKERS: "4"
+    volumes:
+      - changedetection-data:/datastore
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - newt_default
+
+volumes:
+  changedetection-data:
+
+networks:
+  newt_default:
+    external: true

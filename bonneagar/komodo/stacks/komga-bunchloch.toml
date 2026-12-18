@@ -13,13 +13,14 @@ tags = [
 
 [stack.config]
 server_id = "bunchloch"
+project_name = "komga"
 run_directory = "/workspace/cianfhoghlaim/bonneagar/stacks/komga"
 file_paths = [
   "compose.yaml",
   "sidecar.yaml",
 ]
-auto_update = true
-poll_for_updates = true
+auto_update = false
+poll_for_updates = false
 environment = """
 KOMGA_PORT=25600
 COMICS_PATH=/Users/cianmacandeisigh/dev/stedding/comics

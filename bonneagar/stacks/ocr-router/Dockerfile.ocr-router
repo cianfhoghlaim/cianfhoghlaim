@@ -1,0 +1,26 @@
+FROM python:3.13-slim-bookworm
+
+COPY --from=ghcr.io/astral-sh/uv:0.7.12 /uv /uvx /usr/local/bin/
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --shell /bin/bash ocrrouter
+
+RUN uv pip install --system --no-cache \
+    "fastapi>=0.115.0" \
+    "uvicorn>=0.32.0" \
+    "httpx>=0.27.0" \
+    "python-multipart>=0.0.12" \
+    "pymupdf>=1.24.0" \
+    "pymupdf4llm>=0.0.17" \
+    "rapidocr-onnxruntime>=1.3.0" \
+    "python-docx>=1.1.2"
+
+WORKDIR /app
+COPY app.py /app/app.py
+USER ocrrouter
+EXPOSE 8090
+
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8090"]

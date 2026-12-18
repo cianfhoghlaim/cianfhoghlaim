@@ -5,7 +5,8 @@
 name = "hono-api-staging"
 tags = ["arm1-oci", "staging", "lakehouse-api"]
 [stack.config]
-server = "arm1-oci"
+server_id = "arm1-oci"
+project_name = "hono-api-staging"
 repo = "cianfhoghlaim/cianfhoghlaim"
 branch = "main"
 run_directory = "bonneagar/stacks/hono-api-staging"

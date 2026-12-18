@@ -1,0 +1,19 @@
+# =============================================================================
+# ADK-WEB — arm1-oci 24/7 Google DeepMind ADK Web Studio (:8020)
+# =============================================================================
+services:
+  adk-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: adk-web:local-2.16.0
+    volumes:
+      - adk-web-data:/data
+      - /home/ubuntu/cianfhoghlaim/agents/adk:/app/agents/adk:ro
+    networks:
+      - adk-web-net
+      - newt_default
+
+networks:
+  newt_default:
+    external: true
