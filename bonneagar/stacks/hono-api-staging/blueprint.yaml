@@ -1,0 +1,15 @@
+# =============================================================================
+# HONO-API-STAGING — Pangolin Private Resource Blueprint
+# =============================================================================
+
+private-resources:
+  hono-api-staging:
+    name: "Hono Staging Lakehouse API"
+    full-domain: "api.cianfhoghlaim.ie"
+    mode: http
+    destination-port: 4010
+    protocol: http
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+    roles:
+      - Member

@@ -1,0 +1,41 @@
+# =============================================================================
+# hono-api-staging — Local / Reference Compose Wrapper
+# =============================================================================
+# Canonical 24/7 deployment on `arm1-oci` uses `compose.oci.yaml`.
+# This file mirrors the contract for GOLD_STANDARD compliance and local dev.
+# =============================================================================
+
+name: hono-api-staging
+
+services:
+  hono-api-staging:
+    build:
+      context: ../../..
+      dockerfile: web/hono-api/Dockerfile
+    image: cianfhoghlaim/hono-api-staging:latest
+    container_name: hono-api-staging
+    restart: unless-stopped
+    ports:
+      - "${HONO_API_STAGING_PORT:-4010}:4010"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: "4010"
+      PUBLIC_READONLY_MODE: "${PUBLIC_READONLY_MODE:-true}"
+      STEDDING_DIR: ${STEDDING_DIR:-/srv/stedding}
+      PUBLIC_OCI_SNAPSHOT_JSON: ${PUBLIC_OCI_SNAPSHOT_JSON:-/srv/stedding/public_oci_export/public_provenance_bundle.json}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-https://cianfhoghlaim-nua.cianmacliathain.workers.dev}
+      PUBLIC_AUTH_URL: ${PUBLIC_AUTH_URL:-https://api.cianfhoghlaim.ie}
+    volumes:
+      - ${STEDDING_DIR:-../../../stedding}:/srv/stedding:ro
+    networks:
+      - hono-api-staging-net
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e 'fetch(\"http://127.0.0.1:4010/api/health\").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  hono-api-staging-net:
+    driver: bridge

@@ -1,0 +1,13 @@
+# =============================================================================
+# HONO-API-STAGING — Pangolin Private-Resource Discovery Labels
+# =============================================================================
+
+services:
+  hono-api-staging:
+    labels:
+      - "pangolin.private-resources.hono-api-staging.name=Hono Staging Lakehouse API"
+      - "pangolin.private-resources.hono-api-staging.mode=http"
+      - "pangolin.private-resources.hono-api-staging.full-domain=api.cianfhoghlaim.ie"
+      - "pangolin.private-resources.hono-api-staging.destination-port=4010"
+      - "pangolin.private-resources.hono-api-staging.protocol=http"
+      - "pangolin.private-resources.hono-api-staging.roles[0]=Member"
