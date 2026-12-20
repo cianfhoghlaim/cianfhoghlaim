@@ -721,20 +721,46 @@ def apply_bucket_partitioning_to_table(
     return f"ALTER TABLE {table} SET PARTITIONED BY (bucket({bucket_count}, {bucket_column}))"
 
 
+def _split_ducklake_table_ref(
+    table: str,
+    *,
+    alias: str = DUCKLAKE_NAME,
+) -> tuple[str, str]:
+    """Normalize `alias.schema.table` / `schema.table` / `table` into `(schema, table)`."""
+    parts = [p.strip('"') for p in table.strip().split(".") if p]
+    if len(parts) >= 3 and parts[0] == alias:
+        parts = parts[1:]
+    if len(parts) >= 2:
+        return parts[-2], parts[-1]
+    if len(parts) == 1:
+        return "main", parts[0]
+    raise ValueError(f"Invalid DuckLake table reference: {table!r}")
+
+
 def apply_data_inlining_to_table(
     table: str,
     row_limit: int = 100,
+    *,
+    ducklake: str = DUCKLAKE_NAME,
 ) -> str:
-    """Return the SQL to apply `data_inlining_row_limit` to a table.
+    """Return DuckDB 1.5.5 (`ducklake d8a1881e`) SQL to set `data_inlining_row_limit` on a table.
 
     Args:
-        table: Fully-qualified table name.
+        table: Qualified (`schema.table` or `lake.schema.table`) or unqualified table name.
         row_limit: The inlining threshold. Default: 100.
+        ducklake: Attached DuckLake catalog alias. Default: `DUCKLAKE_NAME` (`"lake"`).
 
     Returns:
-        The SQL `ALTER TABLE ... SET (data_inlining_row_limit = N)` statement.
+        The `CALL ducklake_set_option(...)` statement supported by DuckLake 1.0+.
     """
-    return f"ALTER TABLE {table} SET (data_inlining_row_limit = {row_limit})"
+    schema_name, table_name = _split_ducklake_table_ref(table, alias=ducklake)
+    safe_dl = ducklake.replace("'", "''")
+    safe_schema = schema_name.replace("'", "''")
+    safe_table = table_name.replace("'", "''")
+    return (
+        f"CALL ducklake_set_option('{safe_dl}', 'data_inlining_row_limit', "
+        f"{int(row_limit)}, schema => '{safe_schema}', table_name => '{safe_table}')"
+    )
 
 
 # ─── DuckLake nightly maintenance SQL (§7.3) ──────────────────────────────
@@ -767,23 +793,16 @@ def ducklake_expire_snapshots_sql(
     snapshot_retention_days: int = 7,
     ducklake: str = DUCKLAKE_NAME,
 ) -> str:
-    """Return SQL for `ducklake_expire_snapshots(older_than => ...)` (§7.3).
+    """Return DuckDB 1.5.5 SQL for `ducklake_expire_snapshots(older_than => ...)` (§7.3).
 
     Expires old catalog snapshot rows beyond the retention window so
-    the DuckLake catalog does not grow unbounded.
-
-    Args:
-        snapshot_retention_days: Snapshot retention in days. Default: 7.
-        ducklake: The DuckLake name (ATTACH alias). Default: `"cianfhoghlaim"`.
-
-    Returns:
-        The `CALL ...` SQL string to pass to `duckdb.execute(...)`.
-
-    Reference: `ducklake.select/docs/stable/duckdb/maintenance`.
+    the DuckLake catalog does not grow unbounded. In `ducklake d8a1881e`,
+    `older_than` expects `TIMESTAMP WITH TIME ZONE`.
     """
+    safe_dl = ducklake.replace("'", "''")
     return (
-        f"CALL ducklake_expire_snapshots('{ducklake}', "
-        f"older_than => INTERVAL '{snapshot_retention_days} days')"
+        f"CALL ducklake_expire_snapshots('{safe_dl}', "
+        f"older_than => now() - INTERVAL '{int(snapshot_retention_days)} days')"
     )
 
 
@@ -792,46 +811,39 @@ def ducklake_cleanup_old_files_sql(
     snapshot_retention_days: int = 7,
     ducklake: str = DUCKLAKE_NAME,
 ) -> str:
-    """Return SQL for `ducklake_cleanup_old_files(...)` (§7.3).
+    """Return DuckDB 1.5.5 SQL for `ducklake_cleanup_old_files(older_than => ...)` (§7.3).
 
     Removes orphan Parquet files left over from expired snapshots.
-    Should run AFTER `ducklake_expire_snapshots_sql()` so it has a
-    full picture of which snapshots are still referenced.
-
-    Args:
-        snapshot_retention_days: Mirror the same value used by
-            `ducklake_expire_snapshots_sql(...)`. Default: 7.
-        ducklake: The DuckLake name. Default: `"cianfhoghlaim"`.
-
-    Returns:
-        The `CALL ...` SQL string.
+    Should run AFTER `ducklake_expire_snapshots_sql()`.
     """
+    safe_dl = ducklake.replace("'", "''")
     return (
-        f"CALL ducklake_cleanup_old_files('{ducklake}', "
-        f"snapshot_retention => INTERVAL '{snapshot_retention_days} days')"
+        f"CALL ducklake_cleanup_old_files('{safe_dl}', "
+        f"older_than => now() - INTERVAL '{int(snapshot_retention_days)} days')"
     )
 
 
 def ducklake_merge_adjacent_files_sql(
-    table: str,
+    table: str | None = None,
     *,
     ducklake: str = DUCKLAKE_NAME,
 ) -> str:
-    """Return SQL for `ducklake_merge_adjacent_files(<ducklake>, <table>)` (§7.3).
+    """Return DuckDB 1.5.5 SQL for `ducklake_merge_adjacent_files` (§7.3).
 
-    Coalesces small adjacent Parquet files into larger ones. Runs per
-    table — the asset group iterates `JURISDICTION_SORTED_BY_TABLES`
-    + the 3 high-traffic dbt fact tables.
-
-    Args:
-        table: Fully-qualified table name (e.g.
-            `leabharlann_books.leabharlann_books`).
-        ducklake: The DuckLake name. Default: `"cianfhoghlaim"`.
-
-    Returns:
-        The `CALL ...` SQL string.
+    When `table` is omitted, compacts adjacent files across the entire
+    attached DuckLake catalog; when provided (`schema.table`), scopes
+    compaction to that schema and table.
     """
-    return f"CALL ducklake_merge_adjacent_files('{ducklake}', '{table}')"
+    safe_dl = ducklake.replace("'", "''")
+    if not table:
+        return f"CALL ducklake_merge_adjacent_files('{safe_dl}')"
+    schema_name, table_name = _split_ducklake_table_ref(table, alias=ducklake)
+    safe_schema = schema_name.replace("'", "''")
+    safe_table = table_name.replace("'", "''")
+    return (
+        f"CALL ducklake_merge_adjacent_files('{safe_dl}', '{safe_table}', "
+        f"schema => '{safe_schema}')"
+    )
 
 
 def ducklake_rewrite_data_files_sql(
@@ -1202,6 +1214,305 @@ def resolve_ducklake_destination_switch(
     return get_destination(destination)
 
 
+# ─── DuckDB 1.5.5 + DuckLake (`d8a1881e`) Live Secret-Aware & CDC Helpers ──
+
+
+def _sanitize_sql_ident(ident: str) -> str:
+    cleaned = ident.strip()
+    if not cleaned or not all(ch.isalnum() or ch == "_" for ch in cleaned):
+        raise ValueError(f"Unsafe SQL identifier: {ident!r}")
+    return cleaned
+
+
+def create_s3_secret_sql(
+    name: str = "cianfhoghlaim_garage_s3",
+    *,
+    endpoint: str | None = None,
+    key_id: str | None = None,
+    secret: str | None = None,
+    region: str | None = None,
+    url_style: str = "path",
+    use_ssl: bool | None = None,
+    scope: str | None = None,
+) -> str:
+    """Build typed `CREATE OR REPLACE SECRET` SQL (`TYPE S3`), replacing deprecated `SET s3_*` GUCs."""
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
+    sec_name = _sanitize_sql_ident(name)
+    in_docker = Path("/.dockerenv").exists() or os.getenv("IN_DOCKER") == "1"
+    raw_endpoint = (
+        endpoint
+        or os.getenv("GARAGE_S3_ENDPOINT")
+        or os.getenv("AWS_ENDPOINT_URL")
+        or ("http://garage:3900" if in_docker else "http://127.0.0.1:3900")
+    ).strip()
+
+    inferred_ssl = raw_endpoint.lower().startswith("https://")
+    clean_endpoint = (
+        raw_endpoint.removeprefix("https://")
+        .removeprefix("HTTPS://")
+        .removeprefix("http://")
+        .removeprefix("HTTP://")
+        .rstrip("/")
+    )
+    resolved_ssl = inferred_ssl if use_ssl is None else bool(use_ssl)
+    resolved_region = (
+        region or os.getenv("GARAGE_REGION") or os.getenv("AWS_REGION") or "garage"
+    )
+    resolved_key = key_id if key_id is not None else (
+        os.getenv("GARAGE_ACCESS_KEY_ID") or os.getenv("AWS_ACCESS_KEY_ID") or ""
+    )
+    resolved_secret = secret if secret is not None else (
+        os.getenv("GARAGE_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_ACCESS_KEY") or ""
+    )
+
+    esc = lambda s: str(s).replace("'", "''")
+    fields = [
+        "TYPE S3",
+        f"ENDPOINT '{esc(clean_endpoint)}'",
+        f"REGION '{esc(resolved_region)}'",
+        f"URL_STYLE '{esc(url_style)}'",
+        f"USE_SSL {'true' if resolved_ssl else 'false'}",
+    ]
+    if resolved_key:
+        fields.append(f"KEY_ID '{esc(resolved_key)}'")
+    if resolved_secret:
+        fields.append(f"SECRET '{esc(resolved_secret)}'")
+    if scope:
+        fields.append(f"SCOPE '{esc(scope)}'")
+
+    inner = ",\n    ".join(fields)
+    return f"CREATE OR REPLACE SECRET {sec_name} (\n    {inner}\n)"
+
+
+def configure_s3_secret(
+    con: Any,
+    name: str = "cianfhoghlaim_garage_s3",
+    *,
+    endpoint: str | None = None,
+    key_id: str | None = None,
+    secret: str | None = None,
+    region: str | None = None,
+    url_style: str = "path",
+    use_ssl: bool | None = None,
+    scope: str | None = None,
+) -> str:
+    """Load `httpfs` and execute `CREATE OR REPLACE SECRET` (`TYPE S3`) on `con`."""
+    con.execute("LOAD httpfs;")
+    sql = create_s3_secret_sql(
+        name=name,
+        endpoint=endpoint,
+        key_id=key_id,
+        secret=secret,
+        region=region,
+        url_style=url_style,
+        use_ssl=use_ssl,
+        scope=scope,
+    )
+    con.execute(sql)
+    return name
+
+
+def attach_ducklake_secret_aware(
+    con: Any | None = None,
+    *,
+    catalog: str | Path | None = None,
+    data_path: str | Path | None = None,
+    alias: str = DUCKLAKE_NAME,
+    metadata_schema: str | None = None,
+    data_inlining_row_limit: int | None = 100,
+    read_only: bool = False,
+    override_data_path: bool = False,
+    s3_secret_name: str = "cianfhoghlaim_garage_s3",
+    s3_endpoint: str | None = None,
+    s3_key_id: str | None = None,
+    s3_secret_key: str | None = None,
+    s3_region: str | None = None,
+    s3_url_style: str = "path",
+    s3_use_ssl: bool | None = None,
+) -> Any:
+    """Attach a DuckLake 1.5.5 catalog (Garage S3 + Postgres OR local-file dev/test catalog).
+
+    Uses typed `CREATE OR REPLACE SECRET` (`TYPE S3`) whenever `data_path` uses `s3://`,
+    avoiding deprecated `SET s3_*` GUCs. Idempotent if `alias` is already attached.
+    """
+    import duckdb
+
+    from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+
+    load_lakehouse_tunnel_env()
+    safe_alias = _sanitize_sql_ident(alias)
+    if con is None:
+        con = duckdb.connect()
+
+    con.execute("LOAD ducklake;")
+
+    resolved_catalog = str(catalog) if catalog is not None else _resolve_default_postgres_catalog()
+    resolved_data = str(data_path) if data_path is not None else _resolve_default_garage_s3_storage()
+
+    is_pg_catalog = resolved_catalog.startswith(("postgres://", "postgresql://", "postgres:"))
+    if is_pg_catalog:
+        try:
+            con.execute("LOAD postgres;")
+        except duckdb.Error:
+            con.execute("INSTALL postgres; LOAD postgres;")
+
+    if resolved_data.startswith("s3://"):
+        configure_s3_secret(
+            con,
+            name=s3_secret_name,
+            endpoint=s3_endpoint,
+            key_id=s3_key_id,
+            secret=s3_secret_key,
+            region=s3_region,
+            url_style=s3_url_style,
+            use_ssl=s3_use_ssl,
+        )
+    else:
+        Path(resolved_data).expanduser().mkdir(parents=True, exist_ok=True)
+
+    existing = {
+        row[0]
+        for row in con.execute("SELECT database_name FROM duckdb_databases()").fetchall()
+    }
+    if safe_alias in existing:
+        return con
+
+    esc = lambda s: str(s).replace("'", "''")
+    attach_target = (
+        resolved_catalog
+        if resolved_catalog.startswith("ducklake:")
+        else f"ducklake:{resolved_catalog}"
+    )
+
+    opts: list[str] = [f"DATA_PATH '{esc(resolved_data)}'"]
+    if is_pg_catalog or metadata_schema:
+        opts.append(f"METADATA_SCHEMA '{esc(metadata_schema or 'public')}'")
+    if data_inlining_row_limit is not None:
+        opts.append(f"DATA_INLINING_ROW_LIMIT {int(data_inlining_row_limit)}")
+    if override_data_path:
+        opts.append("OVERRIDE_DATA_PATH true")
+    if read_only:
+        opts.append("READ_ONLY")
+
+    opts_sql = ", ".join(opts)
+    con.execute(f"ATTACH '{esc(attach_target)}' AS {safe_alias} ({opts_sql});")
+    return con
+
+
+def ducklake_snapshots(
+    con: Any,
+    alias: str = DUCKLAKE_NAME,
+) -> list[dict[str, Any]]:
+    """Return committed DuckLake snapshots for `alias` as a list of dicts (DuckDB 1.5.5)."""
+    safe_alias = _sanitize_sql_ident(alias)
+    try:
+        cur = con.execute("SELECT * FROM ducklake_snapshots(?) ORDER BY snapshot_id ASC", [safe_alias])
+    except Exception:
+        cur = con.execute(f"SELECT * FROM {safe_alias}.snapshots() ORDER BY snapshot_id ASC")
+    cols = [d[0] for d in cur.description]
+    return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
+
+
+def ducklake_table_changes(
+    con: Any,
+    table: str,
+    start_version: int = 0,
+    end_version: int | None = None,
+    alias: str = DUCKLAKE_NAME,
+) -> Any:
+    """Return zero-copy PyArrow CDC change feed via `ducklake_table_changes` (`d8a1881e`).
+
+    Automatically resolves/clamps `end_version` to the latest committed snapshot ID
+    when `end_version` is `None` or exceeds the current head snapshot.
+    """
+    safe_alias = _sanitize_sql_ident(alias)
+    schema_name, table_name = _split_ducklake_table_ref(table, alias=safe_alias)
+
+    snaps = ducklake_snapshots(con, alias=safe_alias)
+    max_snap = max((int(s["snapshot_id"]) for s in snaps), default=0)
+    resolved_start = max(0, min(int(start_version), max_snap))
+    resolved_end = max_snap if end_version is None else min(int(end_version), max_snap)
+    if resolved_end < resolved_start:
+        resolved_end = resolved_start
+
+    cur = con.execute(
+        "SELECT * FROM ducklake_table_changes(?, ?, ?, ?, ?)",
+        [safe_alias, schema_name, table_name, resolved_start, resolved_end],
+    )
+    to_arrow = getattr(cur, "to_arrow_table", None) or cur.fetch_arrow_table
+    return to_arrow()
+
+
+def ducklake_maintenance(
+    con: Any,
+    alias: str = DUCKLAKE_NAME,
+    expire_older_than: int | str | datetime | None = None,
+    compact: bool = True,
+) -> dict[str, Any]:
+    """Run live-capability-checked DuckLake 1.5.5 maintenance (compaction, expiry, `CHECKPOINT`).
+
+    Args:
+        con: Active `duckdb.DuckDBPyConnection` with `alias` attached.
+        alias: Attached DuckLake alias (default `"lake"`).
+        expire_older_than: Optional retention cutoff — integer days (e.g. `7`),
+            interval string (e.g. `"7 days"`), or explicit `datetime`.
+        compact: If `True` (default), coalesces small Parquet files via
+            `ducklake_merge_adjacent_files` and flushes inlined data if supported.
+    """
+    safe_alias = _sanitize_sql_ident(alias)
+    esc_alias = safe_alias.replace("'", "''")
+    available_funcs = {
+        row[0].lower()
+        for row in con.execute(
+            "SELECT DISTINCT function_name FROM duckdb_functions() WHERE function_name ILIKE 'ducklake_%'"
+        ).fetchall()
+    }
+
+    report: dict[str, Any] = {
+        "alias": safe_alias,
+        "compacted": False,
+        "expired_snapshots": False,
+        "cleaned_old_files": False,
+        "checkpointed": False,
+        "available_ducklake_functions": len(available_funcs),
+    }
+
+    if compact and "ducklake_merge_adjacent_files" in available_funcs:
+        merged = con.execute(f"CALL ducklake_merge_adjacent_files('{esc_alias}')").fetchall()
+        report["compacted"] = True
+        report["merged_files_count"] = len(merged)
+
+    if expire_older_than is not None:
+        if isinstance(expire_older_than, int):
+            cutoff_expr = f"now() - INTERVAL '{int(expire_older_than)} days'"
+        elif isinstance(expire_older_than, datetime):
+            ts_iso = expire_older_than.isoformat().replace("'", "''")
+            cutoff_expr = f"TIMESTAMPTZ '{ts_iso}'"
+        else:
+            clean_iv = str(expire_older_than).strip().replace("'", "''")
+            cutoff_expr = f"now() - INTERVAL '{clean_iv}'"
+
+        if "ducklake_expire_snapshots" in available_funcs:
+            expired = con.execute(
+                f"CALL ducklake_expire_snapshots('{esc_alias}', older_than => {cutoff_expr})"
+            ).fetchall()
+            report["expired_snapshots"] = True
+            report["expired_count"] = len(expired)
+
+        if "ducklake_cleanup_old_files" in available_funcs:
+            cleaned = con.execute(
+                f"CALL ducklake_cleanup_old_files('{esc_alias}', older_than => {cutoff_expr})"
+            ).fetchall()
+            report["cleaned_old_files"] = True
+            report["cleaned_files_count"] = len(cleaned)
+
+    con.execute(f"CHECKPOINT {safe_alias};")
+    report["checkpointed"] = True
+    return report
+
+
 __all__ = [
     # 3-way switch
     "DestinationChoice",
@@ -1241,6 +1552,13 @@ __all__ = [
     "ducklake_cianfhoghlaim_at_version",
     # Change feed
     "ducklake_cianfhoghlaim_table_changes",
+    # DuckDB 1.5.5 + DuckLake (d8a1881e) secret-aware & live CDC/maintenance helpers
+    "create_s3_secret_sql",
+    "configure_s3_secret",
+    "attach_ducklake_secret_aware",
+    "ducklake_snapshots",
+    "ducklake_table_changes",
+    "ducklake_maintenance",
     # Optimisation helpers
     "apply_sort_to_table",
     "apply_jurisdiction_sort_to_table",
