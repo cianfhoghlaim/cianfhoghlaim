@@ -1,62 +1,50 @@
 # Crawl4AI
 
 ## Overview
-Crawl4AI is an LLM-friendly web crawler and scraper designed for AI data pipelines. Created by unclecode, it provides a REST API at port 11235 with full browser rendering (Chromium), LLM-powered extraction strategies, and configurable provider support for OpenAI, Anthropic, DeepSeek, Mistral, and others. The stack runs as a single container with Gunicorn serving the API.
-
-## Why This Matters for Kings' College Galway
-Crawl4AI is the primary ingestion engine for Celtic education content from public websites — scraping Irish curriculum specifications from `curriculumonline.ie`, Leaving Cert exam papers from `examinations.ie`, and bilingual Irish/English educational resources. The LLM-powered extraction strategies parse unstructured HTML into structured educational content with language detection and topic classification. In production, it routes through Gluetun's VPN tunnel for geo-resilient scraping and feeds directly into the DevDocs pipeline and the Dagster-orchestrated data platform.
+Crawl4AI (`unclecode/crawl4ai:0.9.6`, multi-arch `linux/amd64` + `linux/arm64`) is the primary self-hosted web crawler, Markdown extractor, and native MCP server for Cianfhoghlaim data pipelines. It runs as a single container serving both the REST API and native MCP endpoints on port `11235`.
 
 ## Key Features
-- REST API with `/health`, `/crawl`, and `/crawl_stream` endpoints on port 11235
-- LLM-powered extraction strategies (OpenAI, Anthropic, DeepSeek, Groq, Together, Mistral, Gemini)
-- Full Chromium browser rendering with shared `/dev/shm` for performance
-- 4GB memory allocation with configurable GPU support
-- Configurable via `.llm.env` for API keys
+- REST API on port `11235` (`/health`, `/crawl`, `/crawl_stream`)
+- Native MCP endpoints on port `11235`:
+  - SSE: `/mcp/sse`
+  - WebSocket: `/mcp/ws`
+  - Schema: `/mcp/schema`
+- Secure-by-default auth: set `CRAWL4AI_API_TOKEN` for bearer authentication and non-loopback container binding (`CRAWL4AI_JWT_SECRET` supported for JWT-enabled `config.yml` mode)
+- Isolated `shm_size: "1gb"` (no host `/dev/shm` bind-mount) and configurable concurrency (`MAX_CONCURRENT_TASKS`)
 
 ## Deployment
 
-### Docker Compose (Local Development)
+### Local Development
 ```bash
-cd infrastructure/stacks/crawl4ai
-docker compose up -d
+cd bonneagar/stacks/crawl4ai
+cp .env.example .env.local
+docker compose --env-file .env.local up -d
 ```
 
-### Docker Compose (Production with Locket Secret Injection)
+### Oracle Cloud Free Tier (`arm1-oci`, ARM64 Ampere A1)
+Uses `compose.oci.yaml` to join `newt_default`, bind `127.0.0.1:11235:11235`, cap memory at `2560M`, and limit `MAX_CONCURRENT_TASKS=2` (0B swap safety):
 ```bash
-cd infrastructure/stacks/crawl4ai
-docker compose -f compose.yaml -f sidecar.yaml -f pangolin.yaml up -d
+cd bonneagar/stacks/crawl4ai
+docker compose -f compose.yaml -f compose.oci.yaml -f sidecar.yaml up -d
 ```
 
-### Komodo (GitOps)
-This stack is deployed via Komodo on arm1-oci. Komodo syncs from the Forgejo repository and applies `compose.yaml` + `sidecar.yaml`. No `.env` file is needed — Locket resolves all secrets from the Infisical `dev-baile` vault at runtime.
+Managed via Komodo stack `bonneagar/komodo/stacks/crawl4ai-arm1-oci.toml`.
 
-## Environment Variables
-| Variable | Required | Description | Default |
-|:--|:--|:--|:--|
-| `OPENAI_API_KEY` | No | OpenAI API key | — |
-| `DEEPSEEK_API_KEY` | No | DeepSeek API key | — |
-| `ANTHROPIC_API_KEY` | No | Anthropic Claude API key | — |
-| `GROQ_API_KEY` | No | Groq API key | — |
-| `TOGETHER_API_KEY` | No | Together AI API key | — |
-| `MISTRAL_API_KEY` | No | Mistral API key | — |
-| `GEMINI_API_TOKEN` | No | Google Gemini API token | — |
-| `LLM_PROVIDER` | No | Override default extraction provider | — |
-| `IMAGE` | No | Docker image override | `unclecode/crawl4ai:latest` |
-| `TAG` | No | Image tag override | `latest` |
-| `INSTALL_TYPE` | No | Build install type | `default` |
-| `ENABLE_GPU` | No | Enable GPU support at build time | `false` |
+## Destination & Lakehouse Integration (6-Plane Architecture)
+- **Cold raw archive (Plane 3, 20 TB Google Drive):** Stream scraped PDFs/media via `dlt_sources/destinations/gdrive_rclone.py` (`RcloneBlobDestination` -> `archive-raw:cianfhoghlaim_raw/public/...`). Never send Zone-B vault files to `archive-raw`.
+- **Hot lakehouse (Plane 2 on `arm1-oci`):** Reuse existing `lakehouse-garage` (`:3900`), `lakehouse-postgres` (`ducklake_cianfhoghlaim`), and `lakehouse-lakekeeper` (`:8181`) over `newt_default` — do not deploy duplicate Garage or LiteLLM instances inside the browser stack.
 
 ## Access
-- **URL**: `https://crawl4ai.cianfhoghlaim.ie` (private, Pangolin Member role required)
-- **Internal port**: 11235
-- **Auth**: No built-in auth — protected by Pangolin/TinyAuth upstream
+- **URL**: `https://crawl4ai-mcp.cianfhoghlaim.ie` (private, Pangolin `Member` role required)
+- **Internal / Loopback Port**: `127.0.0.1:11235`
+- **Auth**: Pangolin/TinyAuth upstream + `Authorization: Bearer $CRAWL4AI_API_TOKEN`
 
 ## Health Check
 ```bash
-docker ps --filter name=crawl4ai --format "table {{.Names}}\t{{.Status}}"
+curl -fsS http://127.0.0.1:11235/health
 ```
 
 ## Upstream
 - **Repository**: https://github.com/unclecode/crawl4ai
 - **Documentation**: https://crawl4ai.com
-- **Latest release**: Pulls `unclecode/crawl4ai:latest` — a continuously updated LLM-friendly web crawler with multi-provider extraction support.
+- **Pinned image**: `unclecode/crawl4ai:0.9.6` (multi-arch `amd64`/`arm64`)

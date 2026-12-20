@@ -74,28 +74,7 @@ def _crawl_examinations(
     if local_count > 0:
         return
 
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        yield {
-            "url": "https://www.examinations.ie",
-            "status": "firecrawl_not_installed",
-            "source": "examinations",
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
-
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        yield {
-            "url": "https://www.examinations.ie",
-            "status": "no_api_key",
-            "source": "examinations",
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
+    from dlt_sources.common.firecrawl_source import crawl_website
 
     # Build include paths based on content type
     include_paths = []
@@ -109,54 +88,38 @@ def _crawl_examinations(
     if content_type and content_type in content_type_paths:
         include_paths = content_type_paths[content_type]
     else:
-        # Include all content types
         for paths in content_type_paths.values():
             include_paths.extend(paths)
 
-    try:
-        from firecrawl.v2.types import ScrapeOptions
-
-        scrape_opts = ScrapeOptions(formats=["markdown", "links"])
-
-        result = app.crawl(
-            "https://www.examinations.ie",
-            limit=max_pages,
-            max_discovery_depth=3,
-            include_paths=include_paths,
-            scrape_options=scrape_opts,
-            poll_interval=5,
-        )
-
-        # Handle both CrawlJob object and dict response
-        pages = result.data if hasattr(result, "data") else result.get("data", [])
-
-        for page in pages:
-            # Convert Document to dict if needed
-            if hasattr(page, "model_dump"):
-                page = page.model_dump()
-            elif hasattr(page, "dict"):
-                page = page.dict()
-
-            metadata = page.get("metadata", {})
+    for page in crawl_website(
+        base_url="https://www.examinations.ie",
+        include_paths=include_paths,
+        max_pages=max_pages,
+        max_depth=3,
+        formats=["markdown", "links"],
+    ):
+        status = page.get("status", "unknown")
+        if status != "success":
+            if "error" in page:
+                logger.error("examinations_crawl_failed", error=page["error"])
             yield {
-                "url": metadata.get("url") or metadata.get("sourceURL"),
-                "title": metadata.get("title"),
-                "description": metadata.get("description"),
-                "markdown": page.get("markdown"),
-                "links": page.get("links", []),
-                "content_type": content_type,
+                "url": page.get("url", "https://www.examinations.ie"),
                 "source": "examinations",
-                "crawled_at": datetime.now(UTC).isoformat(),
-                "status": "success",
+                "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
+                "status": status,
+                **({"error": page["error"]} if "error" in page else {}),
             }
-    except (RuntimeError, ConnectionError, TimeoutError, ValueError) as e:
-        logger.error("examinations_crawl_failed", error=str(e))
+            continue
         yield {
-            "url": "https://www.examinations.ie",
-            "error": str(e),
+            "url": page.get("url"),
+            "title": page.get("title"),
+            "description": page.get("description"),
+            "markdown": page.get("markdown"),
+            "links": page.get("links", []),
+            "content_type": content_type,
             "source": "examinations",
-            "crawled_at": datetime.now(UTC).isoformat(),
-            "status": "error",
+            "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
+            "status": "success",
         }
 
 def _get_exam_materials_browser(
@@ -275,39 +238,15 @@ def _get_exam_materials_browser(
         }
 
 def _map_examiner_reports(max_urls: int = 500) -> Iterator[dict[str, Any]]:
-    """Map examiner report PDF URLs from examinations.ie."""
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        return
-
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        return
-
-    app = FirecrawlApp(api_key=api_key)
+    """Map examiner report PDF URLs from examinations.ie via OssBrowserRouter."""
+    from dlt_sources.common.firecrawl_source import map_urls
 
     try:
-        result = app.map(
+        for url in map_urls(
             "https://www.examinations.ie",
             search="examiners_reports",
-            limit=max_urls,
-        )
-
-        # Handle both MapResult object and dict response
-        links = result.links if hasattr(result, "links") else result.get("links", [])
-
-        for link in links:
-            # Handle both string and LinkResult objects
-            if isinstance(link, str):
-                url = link
-            elif hasattr(link, "url"):
-                url = link.url
-            elif hasattr(link, "href"):
-                url = link.href
-            else:
-                continue
-
+            max_urls=max_urls,
+        ):
             if not url or ".pdf" not in url.lower():
                 continue
 

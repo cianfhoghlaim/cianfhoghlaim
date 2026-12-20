@@ -207,32 +207,32 @@ async def _fetch_firecrawl(
     content = ""
     metadata: dict[str, Any] = {}
 
+    api_key = os.environ.get("FIRECRAWL_API_KEY")
+    if not api_key:
+        return RecoveredPage(
+            url=url,
+            status=0,
+            backend_used=backend,
+            error="FIRECRAWL_API_KEY not set",
+        )
+
     try:
         # Try the Firecrawl Python SDK first (deterministic, testable).
         from firecrawl import FirecrawlApp  # type: ignore[import-not-found]
 
-        api_key = os.environ.get("FIRECRAWL_API_KEY")
-        if api_key:
-            app = FirecrawlApp(api_key=api_key)
-            result = app.scrape_url(
-                url,
-                params={
-                    "formats": ["markdown", "links"],
-                    "waitFor": int(wait_for * 1000),
-                    "proxy": proxy,
-                    "onlyMainContent": True,
-                },
-            )
-            if isinstance(result, dict):
-                content = (result.get("markdown") or "") + (result.get("html") or "")
-                metadata = result.get("metadata") or {}
-        else:
-            return RecoveredPage(
-                url=url,
-                status=0,
-                backend_used=backend,
-                error="FIRECRAWL_API_KEY not set",
-            )
+        app = FirecrawlApp(api_key=api_key)
+        result = app.scrape_url(
+            url,
+            params={
+                "formats": ["markdown", "links"],
+                "waitFor": int(wait_for * 1000),
+                "proxy": proxy,
+                "onlyMainContent": True,
+            },
+        )
+        if isinstance(result, dict):
+            content = (result.get("markdown") or "") + (result.get("html") or "")
+            metadata = result.get("metadata") or {}
     except ImportError:
         # Firecrawl SDK unavailable — defer to the MCP via the structured
         # FirecrawlMCPClient pattern documented in the firecrawl skill.

@@ -3,7 +3,7 @@ name: crawl4ai
 # Shared configuration for all environments
 x-base-config: &base-config
   ports:
-    - "11235:11235"  # Gunicorn port
+    - "127.0.0.1:11235:11235"  # Gunicorn + native MCP port (loopback-only; expose via Pangolin)
   env_file:
     - path: .llm.env
       required: false
@@ -15,9 +15,16 @@ x-base-config: &base-config
     - TOGETHER_API_KEY=${TOGETHER_API_KEY:-}
     - MISTRAL_API_KEY=${MISTRAL_API_KEY:-}
     - GEMINI_API_TOKEN=${GEMINI_API_TOKEN:-}
-    - LLM_PROVIDER=${LLM_PROVIDER:-}  # Optional: Override default provider (e.g., "anthropic/claude-3-opus")
-  volumes:
-    - /dev/shm:/dev/shm  # Chromium performance
+    - LLM_PROVIDER=${LLM_PROVIDER:-}  # Optional: Override default provider
+    # v0.9.x secure-by-default auth:
+    #   CRAWL4AI_API_TOKEN enables bearer auth and unlocks non-loopback binding inside the container.
+    #   CRAWL4AI_JWT_SECRET is supported for legacy/JWT-enabled config.yml workflows.
+    - CRAWL4AI_API_TOKEN=${CRAWL4AI_API_TOKEN:-}
+    - CRAWL4AI_JWT_SECRET=${CRAWL4AI_JWT_SECRET:-}
+    # Concurrency & memory guardrails (tune lower on OCI Free Tier via compose.oci.yaml)
+    - MAX_CONCURRENT_TASKS=${MAX_CONCURRENT_TASKS:-4}
+    - MEMORY_THRESHOLD_PERCENT=${MEMORY_THRESHOLD_PERCENT:-80}
+  shm_size: "1gb"  # Isolated SHM for Chromium (avoid host /dev/shm bind-mount)
   deploy:
     resources:
       limits:
@@ -31,7 +38,6 @@ x-base-config: &base-config
     timeout: 10s
     retries: 3
     start_period: 40s
-    # Per openspec/changes/2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1
     # v0.9.x native MCP endpoints (same port 11235, paths differ):
     #   SSE:     http://localhost:11235/mcp/sse
     #   WS:      ws://localhost:11235/mcp/ws

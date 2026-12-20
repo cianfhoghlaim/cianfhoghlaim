@@ -73,78 +73,40 @@ def _iter_local_cache(language: str) -> Iterator[dict[str, Any]]:
 
 
 def _iter_live_crawl(language: str, max_pages: int) -> Iterator[dict[str, Any]]:
-    """Crawl ncca.ie/en/senior-cycle/english live via Firecrawl."""
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        yield {
-            "url": "https://ncca.ie",
-            "title": "English (NCCA — Firecrawl not installed)",
-            "language": language,
-            "subject": "english",
-            "source": "ncca",
-            "crawled_at": _now_iso(),
-            "status": "firecrawl_not_installed",
-        }
-        return
+    """Crawl ncca.ie/en/senior-cycle/english via OssBrowserRouter (Crawl4AI primary)."""
+    from dlt_sources.common.firecrawl_source import crawl_website
 
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        yield {
-            "url": "https://ncca.ie",
-            "title": "English (NCCA — FIRECRAWL_API_KEY missing)",
-            "language": language,
-            "subject": "english",
-            "source": "ncca",
-            "crawled_at": _now_iso(),
-            "status": "no_api_key",
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
     base = "https://ncca.ie/ga" if language == "ga" else "https://ncca.ie/en"
     keyword = "bearla" if language == "ga" else "english"
-    include_paths = [f"{base}/senior-cycle/{keyword}/*"]
-    try:
-        result = app.crawl(
-            url=base,
-            limit=max_pages,
-            include_paths=include_paths,
-            scrape_options={"formats": ["markdown", "links"]},
-            poll_interval=5,
-        )
-    except Exception as exc:
+    include_paths = [f"{base}/senior-cycle/{keyword}/"]
+    for page in crawl_website(
+        base_url=base,
+        include_paths=include_paths,
+        max_pages=max_pages,
+        formats=["markdown", "links"],
+    ):
+        status = page.get("status", "unknown")
+        if status != "success":
+            yield {
+                "url": page.get("url", base),
+                "title": f"English (NCCA — {status})",
+                "language": language,
+                "subject": "english",
+                "source": "ncca",
+                "crawled_at": page.get("crawled_at", _now_iso()),
+                "status": status,
+                **({"error": page["error"]} if "error" in page else {}),
+            }
+            continue
         yield {
-            "url": base,
-            "title": f"English crawl failed: {exc}",
+            "url": page.get("url", ""),
+            "title": page.get("title", "") or "",
+            "description": page.get("description", "") or "",
+            "markdown": page.get("markdown", "") or "",
             "language": language,
             "subject": "english",
             "source": "ncca",
-            "crawled_at": _now_iso(),
-            "status": "crawl_error",
-            "error": str(exc),
-        }
-        return
-
-    for page in getattr(result, "data", []) or []:
-        metadata = getattr(page, "metadata", None) or {}
-        if hasattr(metadata, "sourceURL"):
-            url = getattr(metadata, "sourceURL", "") or ""
-            title = getattr(metadata, "title", "") or ""
-            description = getattr(metadata, "description", "") or ""
-        else:
-            url = metadata.get("sourceURL", "") or ""
-            title = metadata.get("title", "") or ""
-            description = metadata.get("description", "") or ""
-        yield {
-            "url": url,
-            "title": title,
-            "description": description,
-            "markdown": getattr(page, "markdown", "") or page.get("markdown", ""),
-            "language": language,
-            "subject": "english",
-            "source": "ncca",
-            "crawled_at": _now_iso(),
+            "crawled_at": page.get("crawled_at", _now_iso()),
             "status": "success",
         }
 

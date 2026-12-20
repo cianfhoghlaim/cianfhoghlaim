@@ -240,7 +240,9 @@ def _discover_with_agent(
     return app.agent(**agent_params)
 
 def _get_firecrawl_client() -> Any:
-    """Get Firecrawl client instance."""
+    """Get Firecrawl client instance (opt-in paid fallback via USE_FIRECRAWL_FALLBACK=1)."""
+    if os.getenv("USE_FIRECRAWL_FALLBACK", "").lower().strip() not in {"1", "true", "yes", "on"}:
+        raise ValueError("Paid Firecrawl fallback disabled (set USE_FIRECRAWL_FALLBACK=1 to enable)")
     from firecrawl import FirecrawlApp
 
     api_key = os.getenv("FIRECRAWL_API_KEY")
@@ -254,7 +256,7 @@ def _map_education_urls(
     max_urls: int = 500,
 ) -> list[str]:
     """
-    Map URLs from an educational website.
+    Map URLs from an educational website via OssBrowserRouter (Crawl4AI primary).
 
     Args:
         base_url: Base URL to map
@@ -264,14 +266,9 @@ def _map_education_urls(
     Returns:
         List of discovered URLs
     """
-    app = _get_firecrawl_client()
-
-    map_params: dict[str, Any] = {"limit": max_urls}
-    if search_term:
-        map_params["search"] = search_term
+    from dlt_sources.common.firecrawl_source import map_urls
 
     try:
-        result = app.map_url(base_url, params=map_params)
-        return result.get("links", [])
+        return list(map_urls(base_url, search=search_term, max_urls=max_urls))
     except Exception:
         return []

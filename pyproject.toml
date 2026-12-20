@@ -32,7 +32,6 @@ dependencies = [
     "duckdb>=1.5.5",
     "ebooklib>=0.18",
     "fastapi>=0.115.0,<0.140",
-    "firecrawl>=4.28.2",
     "google-adk>=2.16.0,<3",
     "google-antigravity>=0.1.24; sys_platform == 'darwin' or sys_platform == 'linux' or sys_platform == 'win32'",
     "google-genai>=3.7.0",
@@ -90,6 +89,9 @@ celtic = [
     "beautifulsoup4>=4.12",
     "ebooklib>=0.18",
     "sentence-transformers>=3.0.0",
+]
+firecrawl = [
+    "firecrawl>=4.28.2",
 ]
 
 [build-system]

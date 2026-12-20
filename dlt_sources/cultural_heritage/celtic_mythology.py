@@ -105,129 +105,76 @@ def _crawl_wikipedia_mythology(
     category: str | None = None,
     max_pages: int = 50,
 ) -> Iterator[dict[str, Any]]:
-    """Crawl Wikipedia for Celtic mythology articles."""
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        yield {
-            "url": "https://en.wikipedia.org",
-            "status": "firecrawl_not_installed",
-            "tradition": tradition,
-            "source": "wikipedia",
-            "crawled_at": datetime.now(timezone.utc).isoformat(),
-        }
-        return
-
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        yield {
-            "url": "https://en.wikipedia.org",
-            "status": "no_api_key",
-            "tradition": tradition,
-            "source": "wikipedia",
-            "crawled_at": datetime.now(timezone.utc).isoformat(),
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
+    """Crawl Wikipedia for Celtic mythology articles via OssBrowserRouter (Crawl4AI primary)."""
+    from dlt_sources.common.firecrawl_source import scrape_page
 
     # Get articles for this tradition
     tradition_sources = MYTHOLOGY_SOURCES.get(tradition, {})
     if category and category in tradition_sources:
         articles = tradition_sources[category]
     else:
-        # Combine all categories for the tradition
         articles = []
         for cat_articles in tradition_sources.values():
             articles.extend(cat_articles)
 
-    # Limit articles
     articles = articles[:max_pages]
 
     for article in articles:
         url = f"https://en.wikipedia.org/wiki/{article}"
-        try:
-            result = app.scrape_url(
-                url,
-                params={
-                    "formats": ["markdown"],
-                    "onlyMainContent": True,
-                },
-            )
-
-            if result:
-                metadata = result.get("metadata", {})
-                yield {
-                    "url": url,
-                    "article_id": article,
-                    "title": metadata.get("title", article.replace("_", " ")),
-                    "description": metadata.get("description"),
-                    "markdown": result.get("markdown"),
-                    "tradition": tradition,
-                    "category": category,
-                    "source": "wikipedia",
-                    "crawled_at": datetime.now(timezone.utc).isoformat(),
-                    "status": "success",
-                }
-        except Exception as e:
+        result = scrape_page(url, formats=["markdown"])
+        if result.get("status") == "success":
+            yield {
+                "url": result.get("url", url),
+                "article_id": article,
+                "title": result.get("title") or article.replace("_", " "),
+                "description": result.get("description"),
+                "markdown": result.get("markdown"),
+                "tradition": tradition,
+                "category": category,
+                "source": "wikipedia",
+                "crawled_at": result.get("scraped_at", datetime.now(timezone.utc).isoformat()),
+                "status": "success",
+            }
+        else:
             yield {
                 "url": url,
                 "article_id": article,
-                "error": str(e),
+                "error": result.get("error", result.get("status", "scrape_failed")),
                 "tradition": tradition,
                 "source": "wikipedia",
-                "crawled_at": datetime.now(timezone.utc).isoformat(),
+                "crawled_at": result.get("scraped_at", datetime.now(timezone.utc).isoformat()),
                 "status": "error",
             }
 
 
 def _crawl_celt_corpus(max_pages: int = 50) -> Iterator[dict[str, Any]]:
-    """Crawl CELT (Corpus of Electronic Texts) for Irish mythology."""
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        return
+    """Crawl CELT (Corpus of Electronic Texts) for Irish mythology via OssBrowserRouter."""
+    from dlt_sources.common.firecrawl_source import crawl_website
 
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        return
-
-    app = FirecrawlApp(api_key=api_key)
-
-    # CELT mythology sections
     celt_sections = [
         "/published/T300000/",  # Mythological texts
         "/published/T300001/",  # Saga texts
     ]
 
-    try:
-        result = app.crawl_url(
-            "https://celt.ucc.ie",
-            params={
-                "limit": max_pages,
-                "maxDepth": 2,
-                "includePaths": celt_sections,
-                "scrapeOptions": {
-                    "formats": ["markdown"],
-                },
-            },
-            poll_interval=5,
-        )
-
-        for page in result.get("data", []):
-            metadata = page.get("metadata", {})
-            yield {
-                "url": metadata.get("sourceURL"),
-                "title": metadata.get("title"),
-                "markdown": page.get("markdown"),
-                "tradition": "irish",
-                "source": "celt",
-                "content_type": "primary_text",
-                "crawled_at": datetime.now(timezone.utc).isoformat(),
-                "status": "success",
-            }
-    except Exception:
-        pass
+    for page in crawl_website(
+        base_url="https://celt.ucc.ie",
+        include_paths=celt_sections,
+        max_pages=max_pages,
+        max_depth=2,
+        formats=["markdown"],
+    ):
+        if page.get("status") != "success":
+            continue
+        yield {
+            "url": page.get("url"),
+            "title": page.get("title"),
+            "markdown": page.get("markdown"),
+            "tradition": "irish",
+            "source": "celt",
+            "content_type": "primary_text",
+            "crawled_at": page.get("crawled_at", datetime.now(timezone.utc).isoformat()),
+            "status": "success",
+        }
 
 
 def _generate_mythology_entities() -> Iterator[dict[str, Any]]:

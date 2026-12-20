@@ -1,0 +1,38 @@
+# =============================================================================
+# CRAWL4AI-ARM1-OCI — Komodo Stack (Oracle Cloud Free Tier ARM64 Ampere A1)
+# =============================================================================
+# Runs a single lean Crawl4AI v0.9.6 container (`newt_default`, 127.0.0.1:11235,
+# 2560M RAM limit, MAX_CONCURRENT_TASKS=2) routed privately via Pangolin as
+# `crawl4ai-mcp.cianfhoghlaim.ie`.
+# =============================================================================
+
+[[stack]]
+name = "crawl4ai-arm1-oci"
+description = "Self-hosted Crawl4AI v0.9.6 REST + native MCP server on arm1-oci (:11235 -> crawl4ai-mcp.cianfhoghlaim.ie)"
+tags = [
+  "host:arm1-oci",
+  "tier:ingestion",
+  "type:browser-mcp",
+  "stack:crawl4ai",
+  "domain:crawl4ai-mcp.cianfhoghlaim.ie",
+]
+
+[stack.config]
+server_id = "arm1-oci"
+project_name = "crawl4ai"
+repo = "cianfhoghlaim/cianfhoghlaim"
+branch = "main"
+run_directory = "bonneagar/stacks/crawl4ai"
+file_paths = [
+  "compose.yaml",
+  "compose.oci.yaml",
+  "sidecar.yaml",
+  "pangolin.yaml",
+]
+environment = """
+LOCKET_MODE=watch
+INFISICAL_URL=https://infisical.cianfhoghlaim.ie
+INFISICAL_ENV=dev-baile
+INFISICAL_SECRET_FILE=/etc/komodo/secrets/infisical_secret
+MAX_CONCURRENT_TASKS=2
+"""

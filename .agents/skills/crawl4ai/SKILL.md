@@ -5,13 +5,13 @@ description: Complete toolkit for web crawling and data extraction using Crawl4A
 
 # Crawl4AI
 
-**Version:** 0.9.2 | **Last Updated:** 2026-08-21
+**Version:** 0.9.6 | **Last Updated:** 2026-12-20
 
 ## Overview
 
 This skill provides comprehensive support for web crawling and data extraction using the Crawl4AI library, including the complete SDK reference, ready-to-use scripts for common patterns, and optimized workflows for efficient data extraction.
 
-> **NEW in v0.9.x**: The Crawl4AI Docker image (`unclecode/crawl4ai:v0.9.2`) ships with a **native Model Context Protocol (MCP) server** on port 11235. See the **MCP server section** below for the 7 tools + SSE/WS endpoints.
+> **v0.9.x (pinned `0.9.6`)**: The Crawl4AI multi-arch Docker image (`unclecode/crawl4ai:0.9.6`, supporting `linux/amd64` + `linux/arm64`) ships with security hardening (SSRF protections, browser-context isolation) and a **native Model Context Protocol (MCP) server** on port 11235. See the **MCP server section** below for endpoints, auth, and ARM64 tuning.
 
 ## Quick Start
 
@@ -439,15 +439,33 @@ endpoints, the 7 exposed tools, and the JWT auth pattern.
 | `crawl` | The full deep-crawl primitive |
 | `ask` | LLM-mediated page query |
 
-### Auth setup (v0.9.0 secure-by-default)
+### Auth setup (v0.9.0+ secure-by-default)
 
-Per the v0.9.0 contract, the server binds loopback unless a JWT
-secret is set. To enable the MCP surface:
+Per the v0.9.0+ contract, if **`CRAWL4AI_API_TOKEN`** is omitted the server binds strictly to loopback (`127.0.0.1`) inside the container and resets external port connections. For JWT-based `config.yml` deployments (`security.jwt_enabled: true`), `CRAWL4AI_JWT_SECRET` / `SECRET_KEY` is also used.
 
-1. Generate a JWT secret (e.g. `openssl rand -hex 32`)
-2. Add to `.infisical.env` as `CRAWL4AI_JWT_SECRET=infisical://dev-baile/cianfhoghlaim/crawl4ai-jwt-secret`
+1. Generate a secure token (e.g. `openssl rand -hex 32`)
+2. Store in Infisical and wire `CRAWL4AI_API_TOKEN` (and `CRAWL4AI_JWT_SECRET` if JWT mode is enabled in `config.yml`) into `bonneagar/stacks/crawl4ai/secrets.env` and `compose.yaml` `environment:`
 3. Run `bun run secrets:init` to sync to the Infisical vault
-4. The `bonneagar/stacks/crawl4ai/secrets.env` injects the secret into the container
+4. Pass `Authorization: Bearer <token>` on all endpoints except public `/health`
+
+### MCP transport: SSE vs Streamable HTTP (Google ADK / Antigravity)
+
+- Self-hosted Crawl4AI Docker exposes **SSE** (`/mcp/sse`), **WebSocket** (`/mcp/ws`), and schema introspection (`/mcp/schema`).
+- Hosted Crawl4AI (`https://api.crawl4ai.com/mcp`) and **Google ADK `McpToolset`** prefer **Streamable HTTP** (single bidirectional HTTP endpoint superseding legacy SSE). When wiring self-hosted Crawl4AI into ADK / Antigravity, use `/mcp/sse` with `Authorization: Bearer <token>` if the self-hosted `0.9.6` container does not expose a Streamable HTTP route, or place a lightweight SSE→Streamable HTTP bridge in front of it.
+
+### ARM64 / OCI Ampere A1 runtime tuning
+
+- **Image**: `unclecode/crawl4ai:0.9.6` ships multi-arch (`linux/amd64` + `linux/arm64`) glibc/Playwright binaries — avoid custom Alpine/musl builds for Chromium.
+- **Shared memory**: Set `shm_size: "1gb"` (or `"2gb"`) — do not leave Docker's default 64 MB `/dev/shm` (causes Chromium `SIGSEGV`/exit 135). Prefer `shm_size` over host `/dev/shm:/dev/shm` bind mounts.
+- **Memory & concurrency**: Cap container memory (e.g. `2.5G`–`4G` on OCI A1), set `MAX_CONCURRENT_TASKS=2` / `MAX_CONCURRENT_BROWSERS=2` (~1 worker per OCPU), and bind `127.0.0.1:11235:11235` behind Pangolin.
+- **Host swap**: OCI Ampere A1 defaults to **no swap** — provision a 2–4 GB swapfile to absorb browser spikes without triggering the OOM killer.
+
+### Key v0.9.x SDK features (Memory, Deep/Adaptive Crawl, PDF)
+
+- **`MemoryAdaptiveDispatcher`**: Throttles concurrency dynamically using `psutil` RAM monitoring (`MemoryAdaptiveDispatcher(memory_threshold=0.8)`) alongside browser pool reuse and `session_id` cleanup.
+- **Deep crawl crash recovery & discovery**: Use `resume_state` to recover long BFS/DFS/Best-First crawls, plus `AsyncUrlSeeder` (sitemap / Common Crawl) and `DomainMapper`.
+- **`AdaptiveCrawler` + `AdaptiveConfig`**: Query-driven crawling that stops when coverage is sufficient — supports zero-API `Statistical` (default) and semantic `Embedding` strategies.
+- **Native PDF extraction**: Extracts text, layouts, and tables from local/remote PDFs into Markdown/JSON via **`pypdf`** (replaces deprecated `PyPDF2`). For large scraped PDFs destined for cold archive, stream to Plane 3 Google Drive via `dlt_sources/destinations/gdrive_rclone.py` (`archive-raw:`).
 
 ### Smoke test
 

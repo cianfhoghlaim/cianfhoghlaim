@@ -210,38 +210,9 @@ def _crawl_ncca(
     Yields:
         Dict with crawled page data
     """
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        yield {
-            "url": "https://ncca.ie",
-            "status": "firecrawl_not_installed",
-            "language": language,
-            "cycle": cycle,
-            "subject": subject,
-            "source": "ncca",
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
+    from dlt_sources.common.firecrawl_source import crawl_website
 
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        yield {
-            "url": "https://ncca.ie",
-            "status": "no_api_key",
-            "language": language,
-            "cycle": cycle,
-            "subject": subject,
-            "source": "ncca",
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
-
-    # Build include paths based on language, cycle, and subject
     include_paths = _get_include_paths(language, cycle, subject)
-
 
     try:
         logger.info(
@@ -251,52 +222,36 @@ def _crawl_ncca(
             subject=subject,
             max_pages=max_pages,
             include_paths=include_paths,
-            recovery_strategy="stealth",
-        )
-
-        # Phase 1 endpoint recovery: ncca.ie returns 403 to plain HTTP
-        # (WAF). Route via Firecrawl stealth proxy. Falls back to
-        # Wayback Machine on stealth failure. Honours USE_LOCAL_SCRAPES.
-        from dlt_sources.common.endpoint_recovery import (
-            EndpointRecoveryStrategy,
-            fetch,
-        )
-
-        async def _recover() -> list[dict[str, Any]]:
-            page = await fetch(
-                "https://ncca.ie/en/",
-                strategy=EndpointRecoveryStrategy.STEALTH,
-                wait_for=10.0,
-            )
-            if not page.ok or not page.content:
-                return []
-            return [{"markdown": page.content, "metadata": page.firecrawl_metadata}]
-
-        # The result is consumed synchronously via the FirecrawlApp
-        # contract — when live mode is enabled, switch to the asyncio
-        # runner; otherwise the legacy FirecrawlApp path is unchanged.
-        result = app.crawl(
-            url="https://ncca.ie",
-            limit=max_pages,
-            max_discovery_depth=3,
-            include_paths=include_paths,
-            scrape_options={
-                "formats": ["markdown", "links"],
-                "proxy": "stealth",
-            },
-            poll_interval=5,
         )
 
         page_count = 0
-        for page in getattr(result, "data", []):
-            metadata = getattr(page, "metadata", {}) if hasattr(page, "metadata") else page.get("metadata", {})
+        for page in crawl_website(
+            base_url="https://ncca.ie",
+            include_paths=include_paths,
+            max_pages=max_pages,
+            max_depth=3,
+            formats=["markdown", "links"],
+        ):
+            status = page.get("status", "unknown")
+            if status != "success":
+                yield {
+                    "url": page.get("url", "https://ncca.ie"),
+                    "status": status,
+                    "language": language,
+                    "cycle": cycle,
+                    "subject": subject,
+                    "source": "ncca",
+                    "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
+                    **({"error": page["error"]} if "error" in page else {}),
+                }
+                continue
             page_count += 1
             yield {
-                "url": getattr(metadata, "sourceURL", "") if hasattr(metadata, "sourceURL") else metadata.get("sourceURL", ""),
-                "title": getattr(metadata, "title", "") if hasattr(metadata, "title") else metadata.get("title", ""),
-                "description": getattr(metadata, "description", "") if hasattr(metadata, "description") else metadata.get("description", ""),
-                "markdown": getattr(page, "markdown", "") if hasattr(page, "markdown") else page.get("markdown", ""),
-                "links": getattr(page, "links", []) if hasattr(page, "links") else page.get("links", []),
+                "url": page.get("url", ""),
+                "title": page.get("title", "") or "",
+                "description": page.get("description", "") or "",
+                "markdown": page.get("markdown", "") or "",
+                "links": page.get("links", []) or [],
                 "language": language,
                 "cycle": cycle,
                 "subject": subject,

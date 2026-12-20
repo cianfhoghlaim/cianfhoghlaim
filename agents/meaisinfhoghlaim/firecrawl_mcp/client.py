@@ -703,18 +703,63 @@ class FirecrawlMCPClient:
 
     # ----- Internal -----
 
+    def _oss_browser_fallback(self, tool: str, params: dict[str, Any]) -> dict[str, Any] | None:
+        """Route core scraping ops through self-hosted `OssBrowserRouter` ($0)."""
+        if tool not in {"firecrawl_scrape", "firecrawl_map", "firecrawl_crawl"}:
+            return None
+        url = params.get("url")
+        if not url:
+            return None
+        try:
+            from cianfhoghlaim.oss_browser import OssBrowserRouter  # type: ignore[import-not-found]
+        except ImportError:
+            return None
+        router = OssBrowserRouter()
+        try:
+            if tool == "firecrawl_scrape":
+                res = router.scrape(url)
+                return {
+                    "markdown": res.markdown,
+                    "links": res.links,
+                    "metadata": {
+                        "title": res.title,
+                        "statusCode": res.status_code,
+                        "backend": res.backend,
+                        "content_sha256": res.content_sha256,
+                    },
+                    "credits_used": 0,
+                }
+            if tool == "firecrawl_map":
+                limit = int(params.get("limit") or 100)
+                res = router.map_urls(url, max_urls=limit)
+                return {"urls": res.urls, "credits_used": 0}
+            # tool == "firecrawl_crawl"
+            limit = int(params.get("limit") or 15)
+            depth = int(params.get("maxDiscoveryDepth") or 1)
+            pages = router.crawl(url, max_depth=depth, max_pages=limit)
+            return {
+                "job_id": "oss-browser-local",
+                "total": len(pages),
+                "completed": len(pages),
+                "status": "completed",
+                "credits_used": 0,
+            }
+        except Exception as exc:  # pragma: no cover — runtime errors
+            logger.warning(
+                "firecrawl_mcp.oss_browser_fallback_failed",
+                extra={"tool": tool, "url": url, "error": str(exc)},
+            )
+            return {"_meta": {"runtime": "oss_browser_error", "tool": tool, "error": str(exc)}}
+
     def _call_mcp(self, tool: str, params: dict[str, Any]) -> dict[str, Any]:
-        """Call the platform-level Firecrawl MCP server via JSON-RPC.
+        """Call the platform-level Firecrawl MCP server, falling back to `OssBrowserRouter`.
 
-        The protocol is the standard MCP JSON-RPC over
-        Server-Sent Events. The host + port are read from
-        `mcp_url` (default `https://mcp.firecrawl.dev/v2/mcp`).
-        The API key (when present) is sent as the `Authorization`
-        header.
-
-        For CI / test environments without network access, the call
-        returns an empty dict + a `metadata={"error": "..."}` field
-        downstream.
+        When the optional runtime transport (`firecrawl_mcp._runtime_call`) is
+        not wired, core scraping tools (`firecrawl_scrape`, `firecrawl_map`,
+        `firecrawl_crawl`) execute locally via `$0` self-hosted
+        `cianfhoghlaim.oss_browser.OssBrowserRouter` (Crawl4AI v0.9.x ->
+        Playwright CDP -> cache-first httpx). Tools that require a live MCP
+        server or paid Firecrawl API return an explicit unavailable envelope.
         """
         if not self._has_auth and tool not in {
             "firecrawl_search",
@@ -725,14 +770,8 @@ class FirecrawlMCPClient:
                 "firecrawl_mcp.unauthenticated",
                 extra={"tool": tool, "hint": "FIRECRAWL_API_KEY unset"},
             )
-        # The actual MCP transport is wired at runtime by the
-        # agents runtime (the opencode / cline / roo client). At
-        # import time the wrapper validates the response shape via
-        # Pydantic; at runtime the dispatch is performed by the
-        # agent harness. This is the contract.
         try:
-            # Lazy import so the module can be imported in CI
-            # environments without the MCP runtime.
+            # Optional external MCP runtime hook if provided by an agent host.
             from firecrawl_mcp import _runtime_call  # type: ignore[import-not-found]
 
             return _runtime_call(
@@ -743,11 +782,23 @@ class FirecrawlMCPClient:
                 timeout=self.timeout_seconds,
             )
         except ImportError:
+            oss_result = self._oss_browser_fallback(tool, params)
+            if oss_result is not None:
+                return oss_result
             logger.debug(
                 "firecrawl_mcp.runtime_unavailable",
                 extra={"tool": tool, "mcp_url": self.mcp_url},
             )
-            return {"_meta": {"runtime": "unavailable", "tool": tool, "params": params}}
+            return {
+                "_meta": {
+                    "runtime": "unavailable",
+                    "tool": tool,
+                    "reason": (
+                        "firecrawl_mcp._runtime_call is not installed and tool has no "
+                        "local OssBrowserRouter fallback"
+                    ),
+                }
+            }
         except Exception as exc:  # pragma: no cover — runtime errors
             logger.exception(
                 "firecrawl_mcp.call_failed",

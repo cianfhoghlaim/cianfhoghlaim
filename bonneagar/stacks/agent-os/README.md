@@ -50,8 +50,8 @@ This stack is deployed via Komodo on arm1-oci. Komodo syncs from the Forgejo rep
 | `X402_ENABLED` | No | Enable x402 micropayments | `true` |
 | `X402_PAY_TO_ADDRESS` | No | x402 payment address | — |
 | `X402_NETWORK` | No | x402 network | `base` |
-| `BROWSERBASE_API_KEY` | No | Browserbase API key | — |
-| `BROWSERBASE_PROJECT_ID` | No | Browserbase project ID | — |
+| `BROWSERBASE_API_KEY` | No | *(Deprecated — retired 2026-06-29)* Browserbase API key | — |
+| `BROWSERBASE_PROJECT_ID` | No | *(Deprecated — retired 2026-06-29)* Browserbase project ID | — |
 | `LANGFUSE_PUBLIC_KEY` | No | Langfuse public key | — |
 | `LANGFUSE_SECRET_KEY` | No | Langfuse secret key | — |
 | `LANGFUSE_HOST` | No | Langfuse host | `https://langfuse.cianfhoghlaim.ie` |

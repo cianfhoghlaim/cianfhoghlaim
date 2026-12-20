@@ -1,0 +1,43 @@
+# =============================================================================
+# CRAWL4AI — arm1-oci (Oracle Cloud Free Tier ARM64 Ampere A1) Overlay
+# =============================================================================
+# Attaches `crawl4ai` to `newt_default` so Pangolin (`oci.arm1`) routes
+# `crawl4ai-mcp.cianfhoghlaim.ie` -> `crawl4ai:11235` with zero public ports.
+#
+# Memory/CPU tuned for arm1-oci (4 OCPU ARM64, 24 GB RAM, 0B swap, 200 GB SSD):
+#   - MAX_CONCURRENT_TASKS=2 (prevents Chromium OOM spikes)
+#   - limits.memory=2.5G, reservations.memory=768M, shm_size=1gb
+#   - Reuse existing `lakehouse-garage` & `rclone` (`archive-raw:`) for artifacts
+# =============================================================================
+
+services:
+  crawl4ai:
+    image: ${IMAGE:-unclecode/crawl4ai:${TAG:-0.9.6}}
+    ports: !override
+      - "127.0.0.1:11235:11235"
+    environment:
+      - MAX_CONCURRENT_TASKS=2
+      - MEMORY_THRESHOLD_PERCENT=80
+      - CRAWL4AI_API_TOKEN=${CRAWL4AI_API_TOKEN:-}
+      - CRAWL4AI_JWT_SECRET=${CRAWL4AI_JWT_SECRET:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - TOGETHER_API_KEY=${TOGETHER_API_KEY:-}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY:-}
+      - GEMINI_API_TOKEN=${GEMINI_API_TOKEN:-}
+      - LLM_PROVIDER=${LLM_PROVIDER:-}
+    shm_size: "1gb"
+    deploy:
+      resources:
+        limits:
+          memory: 2560M
+        reservations:
+          memory: 768M
+    networks:
+      - newt_default
+
+networks:
+  newt_default:
+    external: true

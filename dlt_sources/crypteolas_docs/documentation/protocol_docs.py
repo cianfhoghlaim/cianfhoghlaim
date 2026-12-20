@@ -21,65 +21,45 @@ from typing import Any, Iterator
 
 import dlt
 
-try:
-    from firecrawl import FirecrawlApp
-except ImportError:
-    FirecrawlApp = None
+def _get_client():
+    """Get scraper client via `dlt_sources.common.firecrawl_source` (OssBrowserRouter primary)."""
+    from dlt_sources.common.firecrawl_source import get_scraper_client
 
-
-def _get_client() -> "FirecrawlApp":
-    """Get Firecrawl client."""
-    if FirecrawlApp is None:
-        raise ImportError("firecrawl-py is required. Install with: pip install firecrawl-py")
-
-    api_key = os.environ.get("FIRECRAWL_API_KEY")
-    if not api_key:
-        raise ValueError("FIRECRAWL_API_KEY environment variable is required")
-
-    return FirecrawlApp(api_key=api_key)
+    client, _client_type = get_scraper_client()
+    return client
 
 
 def _scrape_url(url: str, include_raw_html: bool = False) -> dict[str, Any]:
-    """Scrape a single URL."""
-    try:
-        client = _get_client()
+    """Scrape a single URL via OssBrowserRouter (Crawl4AI primary; Firecrawl opt-in fallback)."""
+    from dlt_sources.common.firecrawl_source import scrape_page
 
-        formats = ["markdown", "links"]
-        if include_raw_html:
-            formats.append("rawHtml")
+    formats = ["markdown", "links"]
+    if include_raw_html:
+        formats.append("html")
 
-        result = client.scrape_url(
-            url,
-            params={
-                "formats": formats,
-                "onlyMainContent": True,
-                "removeBase64Images": True,
-            },
-        )
-
+    res = scrape_page(url, formats=formats)
+    if res.get("status") != "success":
         return {
             "url": url,
-            "title": result.get("metadata", {}).get("title"),
-            "description": result.get("metadata", {}).get("description"),
-            "language": result.get("metadata", {}).get("language"),
-            "markdown": result.get("markdown"),
-            "links": result.get("links", []),
-            "raw_html": result.get("rawHtml") if include_raw_html else None,
-            "og_title": result.get("metadata", {}).get("ogTitle"),
-            "og_description": result.get("metadata", {}).get("ogDescription"),
-            "og_image": result.get("metadata", {}).get("ogImage"),
-            "status_code": result.get("metadata", {}).get("statusCode"),
-            "status": "success",
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
-        }
-
-    except Exception as e:
-        return {
-            "url": url,
-            "error": str(e),
+            "error": res.get("error", res.get("status", "scrape_failed")),
             "status": "error",
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "fetched_at": res.get("scraped_at", datetime.now(timezone.utc).isoformat()),
         }
+    return {
+        "url": res.get("url", url),
+        "title": res.get("title"),
+        "description": res.get("description"),
+        "language": res.get("language"),
+        "markdown": res.get("markdown"),
+        "links": res.get("links", []),
+        "raw_html": res.get("html") if include_raw_html else None,
+        "og_title": None,
+        "og_description": None,
+        "og_image": None,
+        "status_code": 200,
+        "status": "success",
+        "fetched_at": res.get("scraped_at", datetime.now(timezone.utc).isoformat()),
+    }
 
 
 def _crawl_site(
@@ -89,67 +69,53 @@ def _crawl_site(
     include_paths: list[str] | None = None,
     exclude_paths: list[str] | None = None,
 ) -> Iterator[dict[str, Any]]:
-    """Crawl an entire site."""
-    try:
-        client = _get_client()
+    """Crawl an entire site via OssBrowserRouter (Crawl4AI primary; Firecrawl opt-in fallback)."""
+    from dlt_sources.common.firecrawl_source import crawl_website
 
-        params = {
-            "limit": limit,
-            "maxDepth": max_depth,
-            "scrapeOptions": {
-                "formats": ["markdown", "links"],
-                "onlyMainContent": True,
-                "removeBase64Images": True,
-            },
-        }
-
-        if include_paths:
-            params["includePaths"] = include_paths
-        if exclude_paths:
-            params["excludePaths"] = exclude_paths
-
-        crawl_result = client.crawl_url(url, params=params, poll_interval=5)
-
-        for page in crawl_result.get("data", []):
+    for page in crawl_website(
+        base_url=url,
+        include_paths=include_paths,
+        exclude_paths=exclude_paths,
+        max_pages=limit,
+        max_depth=max_depth,
+        formats=["markdown", "links"],
+    ):
+        if page.get("status") != "success":
             yield {
                 "source_url": url,
-                "url": page.get("metadata", {}).get("sourceURL"),
-                "title": page.get("metadata", {}).get("title"),
-                "description": page.get("metadata", {}).get("description"),
-                "language": page.get("metadata", {}).get("language"),
-                "markdown": page.get("markdown"),
-                "links": page.get("links", []),
-                "og_title": page.get("metadata", {}).get("ogTitle"),
-                "og_description": page.get("metadata", {}).get("ogDescription"),
-                "status_code": page.get("metadata", {}).get("statusCode"),
-                "status": "success",
-                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "error": page.get("error", page.get("status", "crawl_failed")),
+                "status": "error",
+                "fetched_at": page.get("crawled_at", datetime.now(timezone.utc).isoformat()),
             }
-
-    except Exception as e:
+            continue
         yield {
             "source_url": url,
-            "error": str(e),
-            "status": "error",
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "url": page.get("url"),
+            "title": page.get("title"),
+            "description": page.get("description"),
+            "language": page.get("language"),
+            "markdown": page.get("markdown"),
+            "links": page.get("links", []),
+            "og_title": None,
+            "og_description": None,
+            "status_code": 200,
+            "status": "success",
+            "fetched_at": page.get("crawled_at", datetime.now(timezone.utc).isoformat()),
         }
 
 
 def _map_site(url: str, limit: int = 100) -> Iterator[dict[str, Any]]:
-    """Map all URLs on a site without scraping content."""
+    """Map all URLs on a site without scraping content via OssBrowserRouter."""
+    from dlt_sources.common.firecrawl_source import map_urls
+
     try:
-        client = _get_client()
-
-        result = client.map_url(url, params={"limit": limit})
-
-        for page_url in result.get("links", []):
+        for page_url in map_urls(url, max_urls=limit):
             yield {
                 "source_url": url,
                 "url": page_url,
                 "status": "success",
                 "fetched_at": datetime.now(timezone.utc).isoformat(),
             }
-
     except Exception as e:
         yield {
             "source_url": url,

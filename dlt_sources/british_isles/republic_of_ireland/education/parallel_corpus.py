@@ -376,35 +376,10 @@ def curriculum_bilingual_resource(
     Yields:
         Dictionary with aligned curriculum segments
     """
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        yield {
-            "segment_id": "curriculum_firecrawl_missing",
-            "source": "curriculum",
-            "status": "firecrawl_not_installed",
-            "en": "",
-            "ga": "",
-            "created_at": datetime.now(UTC).isoformat(),
-        }
-        return
-
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        yield {
-            "segment_id": "curriculum_no_api_key",
-            "source": "curriculum",
-            "status": "no_api_key",
-            "en": "",
-            "ga": "",
-            "created_at": datetime.now(UTC).isoformat(),
-        }
-        return
+    from dlt_sources.common.firecrawl_source import crawl_website
 
     if stages is None:
         stages = ["primary", "junior_cycle", "senior_cycle"]
-
-    app = FirecrawlApp(api_key=api_key)
 
     # Stage to URL path mapping
     stage_paths = {
@@ -419,56 +394,69 @@ def curriculum_bilingual_resource(
             break
 
         stage_path = stage_paths.get(stage, f"/{stage}/")
+        limit = min(50, max_records - count)
 
         # Crawl English version
-        try:
-            en_result = app.crawl_url(
-                f"https://www.curriculumonline.ie{stage_path}",
-                params={
-                    "limit": min(50, max_records - count),
-                    "maxDepth": 2,
-                    "scrapeOptions": {"formats": ["markdown"]},
-                },
-                poll_interval=5,
+        en_raw = list(
+            crawl_website(
+                base_url=f"https://www.curriculumonline.ie{stage_path}",
+                max_pages=limit,
+                max_depth=2,
+                formats=["markdown"],
             )
-        except Exception as e:
+        )
+        en_err = next((p for p in en_raw if p.get("status") != "success"), None)
+        if en_err and not any(p.get("status") == "success" for p in en_raw):
             yield {
                 "segment_id": f"curriculum_{stage}_en_error",
                 "source": "curriculum",
                 "stage": stage,
                 "language": "en",
-                "status": "crawl_error",
-                "error": str(e),
+                "status": en_err.get("status", "crawl_error"),
+                "error": en_err.get("error", ""),
                 "en": "",
                 "ga": "",
                 "created_at": datetime.now(UTC).isoformat(),
             }
             continue
+        en_result = {
+            "data": [
+                {"markdown": p.get("markdown", ""), "metadata": {"sourceURL": p.get("url", "")}}
+                for p in en_raw
+                if p.get("status") == "success"
+            ]
+        }
 
         # Crawl Irish version
-        try:
-            ga_result = app.crawl_url(
-                f"https://www.curriculumonline.ie/ga-ie{stage_path}",
-                params={
-                    "limit": min(50, max_records - count),
-                    "maxDepth": 2,
-                    "scrapeOptions": {"formats": ["markdown"]},
-                },
-                poll_interval=5,
+        ga_raw = list(
+            crawl_website(
+                base_url=f"https://www.curriculumonline.ie/ga-ie{stage_path}",
+                max_pages=limit,
+                max_depth=2,
+                formats=["markdown"],
             )
-        except Exception as e:
+        )
+        ga_err = next((p for p in ga_raw if p.get("status") != "success"), None)
+        if ga_err and not any(p.get("status") == "success" for p in ga_raw):
             yield {
                 "segment_id": f"curriculum_{stage}_ga_error",
                 "source": "curriculum",
                 "stage": stage,
                 "language": "ga",
-                "status": "crawl_error",
-                "error": str(e),
+                "status": ga_err.get("status", "crawl_error"),
+                "error": ga_err.get("error", ""),
                 "en": "",
                 "ga": "",
                 "created_at": datetime.now(UTC).isoformat(),
             }
             continue
+        ga_result = {
+            "data": [
+                {"markdown": p.get("markdown", ""), "metadata": {"sourceURL": p.get("url", "")}}
+                for p in ga_raw
+                if p.get("status") == "success"
+            ]
+        }
 
         # Build URL to content mapping
         en_pages = {

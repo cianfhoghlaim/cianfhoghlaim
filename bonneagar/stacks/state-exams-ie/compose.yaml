@@ -34,8 +34,14 @@ services:
       - "0.0.0.0"
       - "--port"
       - "8765"
-    env_file:
-      - secrets.env
+    # GOLD_STANDARD: Do NOT use host-parsed `env_file: secrets.env` (it contains
+    # `infisical://...` URIs, not plaintext). Runtime secrets are injected by the
+    # Locket sidecar in `sidecar.yaml` at `/run/secrets/locket/secrets.env`.
+    environment:
+      EXAMINATIONS_IE_USERNAME: ${EXAMINATIONS_IE_USERNAME:-}
+      EXAMINATIONS_IE_PASSWORD: ${EXAMINATIONS_IE_PASSWORD:-}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}  # Optional legacy fallback only
+      STATE_EXAMS_IE_PROFILE_DIR: ${STATE_EXAMS_IE_PROFILE_DIR:-/var/lib/state-exams-ie}
     volumes:
       # The persistent cookie state lives on the bunchloch host
       # filesystem (NOT bind-mounted from a transient container dir).

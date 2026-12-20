@@ -193,90 +193,58 @@ def _crawl_with_firecrawl(
     max_pages: int = 50,
     max_depth: int = 3,
 ) -> Iterator[dict[str, Any]]:
-    """Crawl using Firecrawl API."""
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        logger.warning("firecrawl_not_installed", source=source_name)
+    """Crawl using OssBrowserRouter (Crawl4AI primary; Firecrawl opt-in fallback)."""
+    from dlt_sources.common.firecrawl_source import crawl_website
+
+    logger.info(
+        "crawl_started",
+        source=source_name,
+        base_url=base_url,
+        include_paths=include_paths[:3],
+        max_pages=max_pages,
+    )
+
+    page_count = 0
+    for page in crawl_website(
+        base_url=base_url,
+        include_paths=include_paths,
+        exclude_paths=exclude_paths,
+        max_pages=max_pages,
+        max_depth=max_depth,
+        formats=["markdown", "links"],
+    ):
+        status = page.get("status", "unknown")
+        if status != "success":
+            logger.warning("crawl_unavailable_or_error", source=source_name, status=status)
+            yield {
+                "url": page.get("url", base_url),
+                "status": status,
+                "source": source_name,
+                "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
+                **({"error": page["error"]} if "error" in page else {}),
+            }
+            continue
+        page_count += 1
         yield {
-            "url": base_url,
-            "status": "firecrawl_not_installed",
-            "source": source_name,
-            "crawled_at": datetime.now(UTC).isoformat(),
+            "url": page.get("url", base_url),
+            "markdown": page.get("markdown", "") or "",
+            "links": page.get("links", []) or [],
+            "metadata": {
+                "sourceURL": page.get("url", base_url),
+                "title": page.get("title", "") or "",
+                "description": page.get("description", "") or "",
+                "language": page.get("language"),
+            },
+            "status": "success",
+            "backend": page.get("backend"),
+            "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
         }
-        return
 
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        logger.warning("firecrawl_api_key_missing", source=source_name)
-        yield {
-            "url": base_url,
-            "status": "no_api_key",
-            "source": source_name,
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
-
-    try:
-        logger.info(
-            "crawl_started",
-            source=source_name,
-            base_url=base_url,
-            include_paths=include_paths[:3],
-            max_pages=max_pages,
-        )
-
-        # Use new firecrawl-py v2 API with keyword arguments
-        from firecrawl.v2.types import ScrapeOptions
-
-        scrape_opts = ScrapeOptions(formats=["markdown", "links"])
-
-        result = app.crawl(
-            base_url,
-            limit=max_pages,
-            max_discovery_depth=max_depth,
-            include_paths=include_paths,
-            exclude_paths=exclude_paths,
-            scrape_options=scrape_opts,
-            poll_interval=5,
-        )
-
-        page_count = 0
-        # Handle both CrawlJob object and dict response
-        pages = result.data if hasattr(result, "data") else result.get("data", [])
-
-        for page in pages:
-            page_count += 1
-            # Convert Document to dict if needed
-            if hasattr(page, "model_dump"):
-                yield page.model_dump()
-            elif hasattr(page, "dict"):
-                yield page.dict()
-            else:
-                yield page
-
-        logger.info(
-            "crawl_completed",
-            source=source_name,
-            page_count=page_count,
-        )
-
-    except Exception as e:
-        logger.error(
-            "crawl_failed",
-            source=source_name,
-            error=str(e),
-            error_type=type(e).__name__,
-        )
-        yield {
-            "url": base_url,
-            "error": str(e),
-            "status": "error",
-            "source": source_name,
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
+    logger.info(
+        "crawl_completed",
+        source=source_name,
+        page_count=page_count,
+    )
 
 
 def crawl_subject(

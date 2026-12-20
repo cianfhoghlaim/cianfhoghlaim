@@ -5,7 +5,7 @@ name: changedetection
 
 services:
   changedetection:
-    image: ghcr.io/dgtlmoon/changedetection.io:0.50.14
+    image: ghcr.io/dgtlmoon/changedetection.io:0.60.9
     container_name: changedetection
     hostname: changedetection
     restart: unless-stopped
@@ -19,6 +19,12 @@ services:
       FETCH_WORKERS: "4"
     volumes:
       - changedetection-data:/datastore
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=4)"]
       interval: 30s

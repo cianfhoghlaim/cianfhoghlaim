@@ -1,13 +1,20 @@
-# Pangolin private-resource blueprint (generated from pangolin.yaml label form)
+# Pangolin private-resource blueprint (aligned with pangolin.yaml)
 # See: https://docs.pangolin.net/manage/blueprints
 private-resources:
   crawl4ai:
-    name: "Crawl4ai"
+    name: "Crawl4AI MCP"
     mode: "http"
-    destination-port: 8080
-    full-domain: "crawl4ai.cianfhoghlaim.ie"
+    scheme: "http"
+    ssl: true
+    destination: "crawl4ai"
+    destination-port: 11235
+    full-domain: "crawl4ai-mcp.cianfhoghlaim.ie"
     protocol: "http"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
     roles:
       - "Member"
-    destination: "crawl4ai"
-
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

@@ -300,77 +300,49 @@ def _crawl_gov_ie_circulars(
     Yields one stub row per page in the absence of FIRECRAWL_API_KEY
     (matches the pattern in ncca.py:lines 161-186 + examinations.py).
     """
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        yield {
-            "url": f"https://www.gov.ie/{language}/circulars/",
-            "status": "firecrawl_not_installed",
-            "language": language,
-            "dept": dept,
-            "year": year,
-            "source": "gov_ie_circulars",
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
+    from dlt_sources.common.firecrawl_source import crawl_website
 
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        yield {
-            "url": f"https://www.gov.ie/{language}/circulars/",
-            "status": "no_api_key",
-            "language": language,
-            "dept": dept,
-            "year": year,
-            "source": "gov_ie_circulars",
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
     base_url = (
         f"https://www.gov.ie/{language}/circulars/"
         if language == "en"
         else "https://www.gov.ie/ga/ciorcláin/"
     )
-
     include_paths = [f"/{language}/circulars/"] if language == "en" else ["/ga/ciorcláin/"]
 
-    try:
-        result = app.crawl(
-            url=base_url,
-            limit=max_pages,
-            max_discovery_depth=3,
-            include_paths=include_paths,
-            scrape_options={"formats": ["markdown", "links"]},
-            poll_interval=5,
-        )
-        for page in getattr(result, "data", []):
-            metadata = getattr(page, "metadata", {}) if hasattr(page, "metadata") else page.get("metadata", {})
+    for page in crawl_website(
+        base_url=base_url,
+        include_paths=include_paths,
+        max_pages=max_pages,
+        max_depth=3,
+        formats=["markdown", "links"],
+    ):
+        status = page.get("status", "unknown")
+        if status != "success":
+            if "error" in page:
+                logger.error("gov_ie_circulars_crawl_failed", error=page["error"])
             yield {
-                "url": getattr(metadata, "sourceURL", "") if hasattr(metadata, "sourceURL") else metadata.get("sourceURL", ""),
-                "title": getattr(metadata, "title", "") if hasattr(metadata, "title") else metadata.get("title", ""),
-                "description": getattr(metadata, "description", "") if hasattr(metadata, "description") else metadata.get("description", ""),
-                "markdown": getattr(page, "markdown", "") if hasattr(page, "markdown") else page.get("markdown", ""),
-                "links": getattr(page, "links", []) if hasattr(page, "links") else page.get("links", []),
+                "url": page.get("url", base_url),
                 "language": language,
                 "dept": dept,
                 "year": year,
                 "source": "gov_ie_circulars",
-                "crawled_at": datetime.now(UTC).isoformat(),
-                "status": "success",
+                "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
+                "status": status,
+                **({"error": page["error"]} if "error" in page else {}),
             }
-    except (ConnectionError, TimeoutError, ValueError, RuntimeError) as e:
-        logger.error("gov_ie_circulars_crawl_failed", error=str(e))
+            continue
         yield {
-            "url": base_url,
-            "error": str(e),
+            "url": page.get("url", ""),
+            "title": page.get("title", "") or "",
+            "description": page.get("description", "") or "",
+            "markdown": page.get("markdown", "") or "",
+            "links": page.get("links", []) or [],
             "language": language,
             "dept": dept,
             "year": year,
             "source": "gov_ie_circulars",
-            "crawled_at": datetime.now(UTC).isoformat(),
-            "status": "error",
+            "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
+            "status": "success",
         }
 
 

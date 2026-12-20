@@ -230,6 +230,27 @@ def _get_browser_client() -> Any:
         return None
 
 
+def _get_oss_browser_router() -> Any:
+    """Return an OssBrowserRouter if `cianfhoghlaim.oss_browser` is importable."""
+    try:
+        from cianfhoghlaim.oss_browser import OssBrowserRouter  # type: ignore[import-not-found]
+
+        return OssBrowserRouter()
+    except ImportError:
+        logger.debug("site_crawler.oss_browser_not_installed")
+        return None
+
+
+def _firecrawl_fallback_enabled() -> bool:
+    """True when the user explicitly opts into paid Firecrawl fallback."""
+    return os.environ.get("USE_FIRECRAWL_FALLBACK", "").lower().strip() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 def _get_firecrawl_client() -> Any:
     """Return a FirecrawlApp if `FIRECRAWL_API_KEY` is set and firecrawl is installed."""
     api_key = os.environ.get("FIRECRAWL_API_KEY")
@@ -260,11 +281,10 @@ def _pick_backend() -> BackendChoice:
     Priority (per the `site-crawler` spec + the AGENTS.md "Respect the
     Ingestion Cache" rule):
 
-      1. Local cache    (when `USE_LOCAL_SCRAPES=true`) — the cache flag
-         OVERRIDES paid backends so dev / CI never hits a paid API when
-         the user explicitly asked for offline mode
-      2. BrowserClient  (when `BROWSER_API_URL` is set + importable)
-      3. FirecrawlApp   (when `FIRECRAWL_API_KEY` is set + importable)
+      1. Local cache      (when `USE_LOCAL_SCRAPES=true`) — overrides all remote backends
+      2. BrowserClient    (when `BROWSER_API_URL` is set + sruth-browser importable)
+      3. OssBrowserRouter (`cianfhoghlaim.oss_browser`: Crawl4AI v0.9.x -> Playwright -> httpx, $0)
+      4. FirecrawlApp     (opt-in paid fallback via `USE_FIRECRAWL_FALLBACK=1` or when oss-browser unavailable)
 
     Falls through to `(client=None, backend_name="none")` when no
     backend is available; callers should emit a `CrawledPage` with
@@ -277,9 +297,18 @@ def _pick_backend() -> BackendChoice:
     if browser is not None:
         return BackendChoice(client=browser, backend_name="browser")
 
+    if not _firecrawl_fallback_enabled():
+        oss_router = _get_oss_browser_router()
+        if oss_router is not None:
+            return BackendChoice(client=oss_router, backend_name="oss_browser")
+
     firecrawl = _get_firecrawl_client()
     if firecrawl is not None:
         return BackendChoice(client=firecrawl, backend_name="firecrawl")
+
+    oss_router = _get_oss_browser_router()
+    if oss_router is not None:
+        return BackendChoice(client=oss_router, backend_name="oss_browser")
 
     return BackendChoice(client=None, backend_name="none")
 
@@ -416,6 +445,55 @@ def _local_cache_path_for(url: str) -> Path | None:
     return candidate if candidate.exists() else None
 
 
+def _scrape_via_oss_browser(router: Any, url: str) -> CrawledPage:
+    """Scrape a single URL via `cianfhoghlaim.oss_browser.OssBrowserRouter`."""
+    try:
+        res = router.scrape(url)
+    except Exception as e:
+        logger.warning("site_crawler.oss_browser_scrape_failed", url=url, error=str(e))
+        return CrawledPage(url=url, status="error", backend="oss_browser", error=str(e))
+    return CrawledPage(
+        url=res.url,
+        title=res.title or None,
+        markdown=res.markdown,
+        links=list(res.links),
+        status="success",
+        backend=res.backend,
+        metadata={"status_code": res.status_code, "content_sha256": res.content_sha256},
+    )
+
+
+def _oss_browser_crawl(
+    router: Any,
+    base_url: str,
+    include_paths: list[str] | None,
+    exclude_paths: list[str] | None,
+    max_pages: int,
+    max_depth: int,
+) -> Iterator[CrawledPage]:
+    """Crawl via `OssBrowserRouter` with include/exclude path filtering."""
+    try:
+        pages = router.crawl(base_url, max_depth=max_depth, max_pages=max_pages)
+    except Exception as e:
+        logger.warning("site_crawler.oss_browser_crawl_failed", base_url=base_url, error=str(e))
+        yield CrawledPage(url=base_url, status="error", backend="oss_browser", error=str(e))
+        return
+    for page in pages:
+        if include_paths and not any(_url_matches_pattern(page.url, p) for p in include_paths):
+            continue
+        if exclude_paths and any(_url_matches_pattern(page.url, p) for p in exclude_paths):
+            continue
+        yield CrawledPage(
+            url=page.url,
+            title=page.title or None,
+            markdown=page.markdown,
+            links=list(page.links),
+            status="success",
+            backend=page.backend,
+            metadata={"status_code": page.status_code, "content_sha256": page.content_sha256},
+        )
+
+
 def _scrape_via_local_cache(url: str) -> CrawledPage:
     """Read a cached page from `stedding/ingest_queue/<host>/<path>.json`."""
     cached = _local_cache_path_for(url)
@@ -492,6 +570,8 @@ def scrape_url(
 
     if choice.backend_name == "browser":
         return _scrape_via_browser(choice.client, url, formats)
+    if choice.backend_name == "oss_browser":
+        return _scrape_via_oss_browser(choice.client, url)
     if choice.backend_name == "firecrawl":
         return _scrape_via_firecrawl(choice.client, url, formats, policy=policy)
     if choice.backend_name == "local_cache":
@@ -792,6 +872,15 @@ def crawl_site(
             formats,
             timeout,
         )
+    elif choice.backend_name == "oss_browser":
+        yield from _oss_browser_crawl(
+            choice.client,
+            base_url,
+            include_paths,
+            exclude_paths,
+            max_pages,
+            max_depth,
+        )
     elif choice.backend_name == "firecrawl":
         yield from _firecrawl_crawl(
             choice.client,
@@ -862,6 +951,18 @@ def map_urls(
         except (RuntimeError, ConnectionError, TimeoutError, ValueError) as e:
             logger.warning(
                 "site_crawler.browser_discover_failed", base_url=base_url, error=str(e)
+            )
+            return
+        if search:
+            urls = [u for u in urls if search.lower() in u.lower()]
+        yield from urls
+    elif choice.backend_name == "oss_browser":
+        try:
+            res = choice.client.map_urls(base_url, max_urls=max_urls)
+            urls = list(res.urls)
+        except Exception as e:
+            logger.warning(
+                "site_crawler.oss_browser_map_failed", base_url=base_url, error=str(e)
             )
             return
         if search:

@@ -286,12 +286,24 @@ def _firecrawl_audit_sync(urls: list[str] | tuple[str, ...]) -> list[str]:
     In that case the caller treats the resources as fixture-mode
     and yields `skipped_fixture` rows.
     """
+    if os.environ.get("USE_FIRECRAWL_FALLBACK", "").lower().strip() not in {"1", "true", "yes", "on"}:
+        # Stage-0 discovery defaults to $0 self-hosted URL mapping via OssBrowserRouter.
+        from dlt_sources.common.firecrawl_source import map_urls
+
+        discovered_oss: list[str] = []
+        for base_url in urls:
+            try:
+                discovered_oss.extend(map_urls(base_url, max_urls=100))
+            except Exception as exc:
+                logger.warning("oss_browser_audit_failed", base_url=base_url, error=str(exc))
+        return sorted(set(discovered_oss))
+
     try:
         from firecrawl import FirecrawlApp
     except ImportError:
         logger.warning(
             "firecrawl_not_installed",
-            hint="run `uv add firecrawl` for the Stage-0 audit",
+            hint="run `uv pip install '.[firecrawl]'` for opt-in Firecrawl agent audit",
         )
         return []
     api_key = os.environ.get("FIRECRAWL_API_KEY")

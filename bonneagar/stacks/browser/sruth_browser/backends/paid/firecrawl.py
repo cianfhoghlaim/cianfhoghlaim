@@ -23,13 +23,11 @@ logger = structlog.get_logger()
 
 
 class FirecrawlBackend(ResearchCapableBackend):
-    """Firecrawl API backend for web scraping and deep research.
+    """DEPRECATED opt-in fallback backend for paid Firecrawl API (v2).
 
-    Firecrawl provides:
-    - High-quality markdown conversion
-    - Structured data extraction with schemas
-    - Autonomous research agent (/agent endpoint)
-    - Anti-bot handling
+    Self-hosted Crawl4AI v0.9.x (`Crawl4AIBackend` / `cianfhoghlaim.oss_browser`)
+    is the primary scraping backend. This class is retained strictly as an
+    opt-in paid fallback when `FIRECRAWL_API_KEY` is explicitly configured.
     """
 
     backend_type = BackendType.FIRECRAWL_MCP
@@ -39,7 +37,7 @@ class FirecrawlBackend(ResearchCapableBackend):
         self._client: httpx.AsyncClient | None = None
 
     async def initialize(self) -> None:
-        """Initialize Firecrawl client."""
+        """Initialize Firecrawl v2 client (opt-in paid fallback only)."""
         if not self.config.firecrawl_api_key:
             raise BackendError(
                 "Firecrawl API key not configured",
@@ -48,14 +46,14 @@ class FirecrawlBackend(ResearchCapableBackend):
             )
 
         self._client = httpx.AsyncClient(
-            base_url="https://api.firecrawl.dev/v1",
+            base_url="https://api.firecrawl.dev/v2",
             headers={
                 "Authorization": f"Bearer {self.config.firecrawl_api_key}",
                 "Content-Type": "application/json",
             },
             timeout=httpx.Timeout(self.config.extraction_timeout * 2),
         )
-        logger.info("firecrawl_initialized")
+        logger.warning("firecrawl_fallback_initialized", note="deprecated opt-in fallback; prefer crawl4ai_local")
 
     async def close(self) -> None:
         """Close Firecrawl client."""

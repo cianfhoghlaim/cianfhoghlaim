@@ -164,106 +164,59 @@ def _crawl_source(
             }
         return
 
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        logger.warning("firecrawl_not_installed", source=source_name)
+    from dlt_sources.common.firecrawl_source import crawl_website
+
+    paths_to_log = include_paths[:3] if include_paths else []
+    logger.info(
+        "crawl_started",
+        source=source_name,
+        base_url=base_url,
+        include_paths=paths_to_log,
+        max_pages=max_pages,
+    )
+
+    page_count = 0
+    for page in crawl_website(
+        base_url=base_url,
+        include_paths=include_paths or None,
+        exclude_paths=exclude_paths or None,
+        max_pages=max_pages,
+        max_depth=max_depth,
+        formats=["markdown", "links"],
+    ):
+        status = page.get("status", "unknown")
+        if status != "success":
+            logger.warning("crawl_unavailable_or_error", source=source_name, status=status)
+            yield {
+                "url": page.get("url", base_url),
+                "content_hash": hashlib.sha256(str(page.get("url", base_url)).encode()).hexdigest(),
+                "status": status,
+                "source": source_name,
+                "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
+                **({"error": page["error"]} if "error" in page else {}),
+            }
+            continue
+        page_count += 1
         yield {
-            "url": base_url,
-            "content_hash": hashlib.sha256(base_url.encode()).hexdigest(),
-            "status": "firecrawl_not_installed",
-            "source": source_name,
-            "crawled_at": datetime.now(UTC).isoformat(),
+            "url": page.get("url", base_url),
+            "markdown": page.get("markdown", "") or "",
+            "links": page.get("links", []) or [],
+            "metadata": {
+                "sourceURL": page.get("url", base_url),
+                "title": page.get("title", "") or "",
+                "description": page.get("description", "") or "",
+                "language": page.get("language"),
+            },
+            "status": "success",
+            "backend": page.get("backend"),
+            "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
         }
-        return
 
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        logger.warning("firecrawl_api_key_missing", source=source_name)
-        yield {
-            "url": base_url,
-            "content_hash": hashlib.sha256(base_url.encode()).hexdigest(),
-            "status": "no_api_key",
-            "source": source_name,
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
-
-    # Build scrape options for the new Firecrawl v2 API
-    try:
-        from firecrawl.v2.types import ScrapeOptions
-        scrape_opts = ScrapeOptions(formats=["markdown", "links"], onlyMainContent=True)
-    except ImportError:
-        scrape_opts = None
-
-    try:
-        # Handle None or empty include_paths
-        paths_to_log = include_paths[:3] if include_paths else []
-        logger.info(
-            "crawl_started",
-            source=source_name,
-            base_url=base_url,
-            include_paths=paths_to_log,
-            max_pages=max_pages,
-        )
-
-        # Build crawl kwargs - only include paths if non-empty
-        crawl_kwargs = {
-            "url": base_url,
-            "limit": max_pages,
-            "max_discovery_depth": max_depth,
-            "scrape_options": scrape_opts,
-            "poll_interval": 5,
-        }
-        # Only add include_paths if it's a non-empty list (Firecrawl treats '*' as invalid regex)
-        if include_paths:
-            crawl_kwargs["include_paths"] = include_paths
-        if exclude_paths:
-            crawl_kwargs["exclude_paths"] = exclude_paths
-
-                # Use new Firecrawl v2 API: crawl() with direct parameters
-        # Rate limit protection for live scrapes (Firecrawl free/base tiers have 3 req/min limit)
-        import time
-        logger.info("firecrawl_rate_limit_throttle", delay_seconds=21, source=source_name)
-        time.sleep(21)
-        result = app.crawl(**crawl_kwargs)
-
-        page_count = 0
-        # Result is a CrawlJob object with .data attribute
-        pages = result.data if hasattr(result, 'data') else result.get("data", [])
-        for page in pages:
-            page_count += 1
-            # Convert Document object to dict if needed
-            if hasattr(page, 'model_dump'):
-                yield page.model_dump()
-            elif hasattr(page, 'dict'):
-                yield page.dict()
-            else:
-                yield page
-
-        logger.info(
-            "crawl_completed",
-            source=source_name,
-            page_count=page_count,
-        )
-
-    except (RuntimeError, ConnectionError, TimeoutError, ValueError) as e:
-        logger.error(
-            "crawl_failed",
-            source=source_name,
-            error=str(e),
-            error_type=type(e).__name__,
-        )
-        yield {
-            "url": base_url,
-            "content_hash": hashlib.sha256(base_url.encode()).hexdigest(),
-            "error": str(e),
-            "status": "error",
-            "source": source_name,
-            "crawled_at": datetime.now(UTC).isoformat(),
-        }
+    logger.info(
+        "crawl_completed",
+        source=source_name,
+        page_count=page_count,
+    )
 
 
 # ============================================================================

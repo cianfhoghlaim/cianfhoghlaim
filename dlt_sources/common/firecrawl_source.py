@@ -7,10 +7,12 @@ Provides a consistent interface for crawling and scraping
 educational websites using Firecrawl or self-hosted browser stack.
 
 The adapter pattern allows seamless fallback:
-1. Self-hosted browser stack (via sruth-browser client) - $0 cost
-2. Firecrawl API - paid fallback
+1. Self-hosted browser stack (via sruth-browser client when BROWSER_API_URL is set) - $0 cost
+2. Open-source browser router (`cianfhoghlaim.oss_browser.OssBrowserRouter`: Crawl4AI v0.9.x -> Playwright CDP -> httpx) - $0 cost
+3. Firecrawl API - opt-in paid fallback (only when FIRECRAWL_API_KEY is set AND USE_FIRECRAWL_FALLBACK=1, or oss-browser is unavailable)
 
-Set BROWSER_API_URL to use the self-hosted browser stack.
+Set BROWSER_API_URL to use the legacy sruth-browser server, or leave unset to use
+`OssBrowserRouter` (default).
 """
 
 import asyncio
@@ -44,6 +46,22 @@ def get_browser_client():
         return None
 
 
+def get_oss_browser_router():
+    """Get `OssBrowserRouter` from `cianfhoghlaim.oss_browser` if importable."""
+    try:
+        from cianfhoghlaim.oss_browser import OssBrowserRouter
+
+        return OssBrowserRouter()
+    except ImportError:
+        logger.debug("oss_browser_not_installed")
+        return None
+
+
+def _firecrawl_fallback_enabled() -> bool:
+    """True when the user explicitly opts into paid Firecrawl fallback."""
+    return os.getenv("USE_FIRECRAWL_FALLBACK", "").lower().strip() in {"1", "true", "yes", "on"}
+
+
 def get_firecrawl_client():
     """Get Firecrawl client, handling import gracefully."""
     try:
@@ -61,25 +79,39 @@ def get_scraper_client():
     """Get the best available scraper client.
 
     Priority:
-    1. BrowserClient (self-hosted, $0)
-    2. FirecrawlApp (paid API)
+    1. BrowserClient (sruth-browser, when BROWSER_API_URL is set, $0)
+    2. OssBrowserRouter (Crawl4AI v0.9.x -> Playwright CDP -> httpx, $0)
+    3. FirecrawlApp (paid API, opt-in via USE_FIRECRAWL_FALLBACK=1 or when oss-browser is unavailable)
 
     Returns:
-        Tuple of (client, client_type) where client_type is 'browser' or 'firecrawl'
+        Tuple of (client, client_type) where client_type is 'browser', 'oss_browser', or 'firecrawl'
     """
     global _active_client_type
 
-    # Try browser client first (self-hosted, free)
+    # Try sruth-browser client first if explicitly configured
     browser = get_browser_client()
     if browser:
         _active_client_type = "browser"
         return browser, "browser"
 
-    # Fall back to Firecrawl
+    # Prefer $0 self-hosted OssBrowserRouter by default
+    if not _firecrawl_fallback_enabled():
+        oss_router = get_oss_browser_router()
+        if oss_router is not None:
+            _active_client_type = "oss_browser"
+            return oss_router, "oss_browser"
+
+    # Opt-in paid Firecrawl fallback
     firecrawl = get_firecrawl_client()
     if firecrawl:
         _active_client_type = "firecrawl"
         return firecrawl, "firecrawl"
+
+    # Final fallback: OssBrowserRouter even if USE_FIRECRAWL_FALLBACK=1 without a key
+    oss_router = get_oss_browser_router()
+    if oss_router is not None:
+        _active_client_type = "oss_browser"
+        return oss_router, "oss_browser"
 
     _active_client_type = None
     return None, None
@@ -135,6 +167,20 @@ def scrape_page(url: str, formats: list[str] | None = None) -> dict[str, Any]:
                 "language": result.metadata.get("language") if result.metadata else None,
                 "status": "success",
                 "backend": client_type,
+                "scraped_at": datetime.now(UTC).isoformat(),
+            }
+        elif client_type == "oss_browser":
+            res = client.scrape(url)
+            return {
+                "url": res.url,
+                "title": res.title or None,
+                "description": None,
+                "markdown": res.markdown,
+                "html": None,
+                "links": res.links,
+                "language": None,
+                "status": "success",
+                "backend": res.backend,
                 "scraped_at": datetime.now(UTC).isoformat(),
             }
         else:
@@ -256,6 +302,24 @@ def crawl_website(
                     "backend": client_type,
                     "crawled_at": datetime.now(UTC).isoformat(),
                 }
+        elif client_type == "oss_browser":
+            pages = client.crawl(base_url, max_depth=max_depth, max_pages=max_pages)
+            for page in pages:
+                if include_paths and not any(p in page.url for p in include_paths):
+                    continue
+                if exclude_paths and any(p in page.url for p in exclude_paths):
+                    continue
+                yield {
+                    "url": page.url,
+                    "title": page.title or None,
+                    "description": None,
+                    "markdown": page.markdown,
+                    "links": page.links,
+                    "language": None,
+                    "status": "success",
+                    "backend": page.backend,
+                    "crawled_at": datetime.now(UTC).isoformat(),
+                }
         else:
             # Use Firecrawl (sync). The installed SDK (firecrawl>=4.31) is the
             # v2 client: crawl() takes flat kwargs (limit/max_discovery_depth/
@@ -333,14 +397,31 @@ def map_urls(
 
             urls = asyncio.run(_map())
             yield from urls
-        else:
-            # Use Firecrawl (sync)
-            params = {"limit": max_urls}
+        elif client_type == "oss_browser":
+            res = client.map_urls(base_url, max_urls=max_urls)
+            urls = res.urls
             if search:
-                params["search"] = search
-
-            result = client.map_url(base_url, params=params)
-            yield from result.get("links", [])
+                urls = [u for u in urls if search.lower() in u.lower()]
+            yield from urls
+        else:
+            # Use Firecrawl (sync). Prefer v2 `map(url, limit=..., search=...)`
+            # over legacy v1 `map_url(url, params=...)` which fails on firecrawl>=4.31.
+            if hasattr(client, "map"):
+                kwargs: dict[str, Any] = {"limit": max_urls}
+                if search:
+                    kwargs["search"] = search
+                result = client.map(base_url, **kwargs)
+                links = getattr(result, "links", None)
+                if links is None and isinstance(result, dict):
+                    links = result.get("links", [])
+                for item in links or []:
+                    yield item.url if hasattr(item, "url") else str(item)
+            else:
+                params: dict[str, Any] = {"limit": max_urls}
+                if search:
+                    params["search"] = search
+                result = client.map_url(base_url, params=params)
+                yield from result.get("links", [])
     except (RuntimeError, ConnectionError, TimeoutError, ValueError) as e:
         logger.warning("map_failed", url=base_url, backend=client_type, error=str(e))
         return

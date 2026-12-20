@@ -84,8 +84,7 @@ services:
     environment:
       DISPLAY: ":99"
       CHROME_FLAGS: "--disable-gpu --no-sandbox --disable-dev-shm-usage"
-    volumes:
-      - /dev/shm:/dev/shm
+    # Isolated SHM via shm_size above (avoid host /dev/shm bind-mount)
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:9222/json/version"]
       interval: 30s
@@ -99,7 +98,7 @@ services:
   # TURNSTILE SOLVER - Cloudflare CAPTCHA solving
   # ===========================================================================
   solver-service:
-    image: theyka/turnstile-solver:latest
+    image: theyka/turnstile-solver:latest  # TODO: pin verified image tag
     container_name: browser-solver
     restart: unless-stopped
     environment:
@@ -116,6 +115,7 @@ services:
   # ===========================================================================
   skyvern-db:
     image: postgres:16-alpine
+    profiles: ["full-browser"]
     container_name: browser-skyvern-db
     restart: always
     volumes:
@@ -137,7 +137,8 @@ services:
   # SKYVERN - Hunter Agent (Vision-based navigation)
   # ===========================================================================
   skyvern:
-    image: public.ecr.aws/skyvern/skyvern:latest
+    image: public.ecr.aws/skyvern/skyvern:latest  # TODO: pin verified image tag
+    profiles: ["full-browser"]
     container_name: browser-skyvern
     restart: on-failure
     ports:
@@ -171,7 +172,8 @@ services:
   # SKYVERN UI - Visual task management
   # ===========================================================================
   skyvern-ui:
-    image: public.ecr.aws/skyvern/skyvern-ui:latest
+    image: public.ecr.aws/skyvern/skyvern-ui:latest  # TODO: pin verified image tag
+    profiles: ["full-browser"]
     container_name: browser-skyvern-ui
     restart: on-failure
     ports:
@@ -193,7 +195,8 @@ services:
   # CRAWL4AI - Gatherer Agent (High-throughput extraction)
   # ===========================================================================
   crawl4ai:
-    image: unclecode/crawl4ai:latest
+    image: unclecode/crawl4ai:latest  # TODO: pin to 0.9.6 (canonical standalone stack is bonneagar/stacks/crawl4ai/)
+    profiles: ["full-browser"]
     container_name: browser-crawl4ai
     restart: unless-stopped
     expose:
@@ -203,8 +206,8 @@ services:
       MAX_CONCURRENT_TASKS: ${MAX_CONCURRENT_TASKS:-4}
       CDP_URL: ws://browser-grid:9222
       SOLVER_API_URL: http://solver-service:5000/turnstile
+    shm_size: "1gb"  # Isolated SHM for Chromium (avoid host /dev/shm bind-mount)
     volumes:
-      - /dev/shm:/dev/shm
       - crawl4ai-downloads:/downloads
     depends_on:
       - browser-grid
@@ -258,8 +261,8 @@ services:
     depends_on:
       browser-grid:
         condition: service_healthy
-      crawl4ai:
-        condition: service_healthy
+      # Standalone crawl4ai stack (`bonneagar/stacks/crawl4ai/`) is the default;
+      # run with `--profile full-browser` if using the bundled crawl4ai service.
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
       interval: 10s
@@ -278,6 +281,7 @@ services:
   # STAGEHAND PROXY - Translates OpenAI Responses API → LiteLLM Chat Completions
   # ===========================================================================
   stagehand-proxy:
+    profiles: ["full-browser"]
     build:
       context: .
       dockerfile: Dockerfile.proxy
@@ -305,6 +309,7 @@ services:
   # ===========================================================================
   litellm:
     image: ghcr.io/berriai/litellm-database:v1.109.1
+    profiles: ["full-browser"]
     container_name: browser-litellm
     restart: unless-stopped
     ports:
@@ -321,27 +326,30 @@ services:
     command: [ "--config", "/app/config.yaml", "--port", "4000" ]
     networks:
       - browser-net
-  mcp-server:
-    build:
-      context: .
-      dockerfile: Dockerfile.mcp
-    container_name: browser-mcp
-    restart: unless-stopped
-    environment:
-      MCP_TRANSPORT: stdio
-      <<: [*browser-env, *llm-env]
-      LANCEDB_PATH: /app/storage/data/scraped_vectors.lance
-    volumes:
-      - browser-data:/app/storage/data
-      - browser-screenshots:/app/storage/screenshots
-    networks:
-      - browser-net
+  # NOTE: Disabled — Dockerfile.mcp does not exist in bonneagar/stacks/browser/.
+  # Use the native MCP server in standalone `bonneagar/stacks/crawl4ai/` (:11235/mcp/sse).
+  # mcp-server:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.mcp
+  #   container_name: browser-mcp
+  #   restart: unless-stopped
+  #   environment:
+  #     MCP_TRANSPORT: stdio
+  #     <<: [*browser-env, *llm-env]
+  #     LANCEDB_PATH: /app/storage/data/scraped_vectors.lance
+  #   volumes:
+  #     - browser-data:/app/storage/data
+  #     - browser-screenshots:/app/storage/screenshots
+  #   networks:
+  #     - browser-net
 
   # ===========================================================================
   # GARAGE - S3-compatible screenshot/artifact storage
   # ===========================================================================
   garage:
     image: dxflrs/garage:v2.4.1
+    profiles: ["full-browser"]
     container_name: browser-garage
     restart: unless-stopped
     ports:

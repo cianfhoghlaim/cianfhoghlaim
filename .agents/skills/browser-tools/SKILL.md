@@ -1,29 +1,31 @@
 ---
 name: browser-tools
-description: "Router for all browser automation + web scraping + agent-on-the-web tools in Cianfhoghlaim. Use this to decide which tool fits a task: Crawl4AI (self-hosted REST), Crawl4AI MCP (v0.9.x native), Firecrawl MCP, Firecrawl CLI, Skyvern, Stagehand, or Playwright/CDP. Covers when to use each, the auth + cookie patterns, the 6-backend architecture (3 default + 2 opt-in + 1 MCP-native), the new Crawl4AI v0.9.x features (native MCP server, secure-by-default, JWT auth), the opt-in pattern for Skyvern + Stagehand, and the Cianfhoghlaim safety rules (domain allowlist, no unscraped authentication flows). Triggers: 'browse website', 'scrape URL', 'login flow', 'click button', 'extract data from page', 'browser agent', 'autonomous browsing', 'screenshot', 'PDF capture', 'authenticated scraping', 'Crawl4AI', 'deep crawl', 'MCP-native'."
+description: "Router for all browser automation + web scraping + agent-on-the-web tools in Cianfhoghlaim. Use this to decide which tool fits a task: Crawl4AI (self-hosted REST, primary v0.9.6), OssBrowserRouter / FirecrawlCompatClient (packages/oss-browser/), Crawl4AI MCP (v0.9.6 native), Chrome DevTools MCP, Playwright/CDP, optional/legacy Firecrawl MCP/CLI fallback, or opt-in Skyvern/Stagehand. Covers ARM64 OSS options (Lightpanda, Patchright), Google Drive Plane 3 archiving (gdrive_rclone.py), auth + cookie patterns, and Cianfhoghlaim safety rules."
 ---
 
-# Browser Tools — Router (post v4 + Crawl4AI v0.9.x + native MCP)
+# Browser Tools — Router (Crawl4AI `0.9.6` + `oss-browser` primary)
 
-Cianfhoghlaim has **6 ways** to drive a browser, scrape a page, or
-run an agent-on-the-web. This skill is the router — pick the
-right one for the task.
+Cianfhoghlaim is **self-hosted Crawl4AI-first**: Python pipelines route through `packages/oss-browser/` (`OssBrowserRouter` / `FirecrawlCompatClient`) backed by self-hosted Crawl4AI `0.9.6` (`:11235`). **Firecrawl is retired from default paths and retained only as an optional paid fallback** when explicitly configured.
 
-## The 6 backends (Moderate strategy, 6 = 4 default + 2 opt-in)
+## Backends (Self-Hosted First)
 
 | Backend | Default? | Cost | Port | When to use |
 |:--|:--|:--|--:|:--|
-| **Crawl4AI REST** (self-hosted) | ✅ ON | $0 | 11235 | The default Python SDK path. CSS+LLM extraction, deep crawl, hooks. Best for Python pipelines. |
-| **Crawl4AI MCP** (self-hosted, v0.9.x native) | ✅ ON | $0 | 11235 | **NEW 2026-08-21**: the native MCP server (`/mcp/sse`, `/mcp/ws`). JWT-authed. Best for MCP-native agents. |
-| **Chrome DevTools MCP** (`chrome-devtools-mcp`) | ✅ ON | $0 | n/a | Local Chrome debugging — verification of deployments, CWV profiling, a11y snapshots, screenshot capture. Best for "is the site actually deployed and rendering?". |
-| **Firecrawl MCP** (paid) | ✅ ON | $0.005-0.05/page | MCP | Paid fallback. Best for anti-bot + JS-rendered + agent/research. |
-| **Playwright CDP** (self-hosted) | ✅ ON | $0 | 9222 | Drive a real browser locally. Best for fine-grained interactions. |
-| **Skyvern** (opt-in) | ⚙️ `BROWSER_ENABLE_SKYVERN=1` | $0 | 8000 | Vision-based semantic navigation. Opt-in for vision-heavy flows. |
-| **Stagehand** (opt-in) | ⚙️ `BROWSER_ENABLE_STAGEHAND=1` | $0 | 3100 | AI-powered UI interactions + agent mode. Opt-in for autonomous flows. |
+| **Crawl4AI REST + `oss-browser`** (`OssBrowserRouter` / `FirecrawlCompatClient`) | ✅ PRIMARY | $0 | 11235 | Default Python SDK path (`dlt_sources`, `orchestration`, `agents`). CSS+LLM extraction, deep/adaptive crawl, PDF (`pypdf`), local cache, `httpx`+BS4 fallback. |
+| **Crawl4AI MCP** (self-hosted, `0.9.6` native) | ✅ PRIMARY | $0 | 11235 | Native MCP server (`/mcp/sse`, `/mcp/ws`, `/mcp/schema`). Bearer-authed (`CRAWL4AI_API_TOKEN`). Best for MCP-native agents. |
+| **Chrome DevTools MCP** (`chrome-devtools-mcp`) | ✅ ON | $0 | n/a | Local Chrome debugging — deployment verification, CWV profiling, a11y snapshots, screenshots. |
+| **Playwright CDP** (self-hosted) | ✅ ON | $0 | 9222 | Drive a real Chromium browser locally for fine-grained interactions. |
+| **Lightpanda** (ARM64 option) | ⚙️ Eval / Tier-0 | $0 | CDP | Zig/Rust CDP-compatible headless browser — ultra-low-RAM DOM/text extraction on ARM64 nodes before spinning up Chromium. |
+| **Patchright** (anti-bot option) | ⚙️ Eval / Stealth | $0 | CDP | Drop-in Playwright fork patching Chromium automation fingerprints (`navigator.webdriver`); OSS anti-bot step before any paid fallback. |
+| **Firecrawl MCP / CLI** (paid) | ⚙️ OPTIONAL/LEGACY | $0.005-0.05/page | MCP | Retired from default paths; optional fallback only when `FIRECRAWL_API_KEY` is explicitly enabled. |
+| **Skyvern** (opt-in) | ⚙️ `BROWSER_ENABLE_SKYVERN=1` | $0 | 8000 | Vision-based semantic navigation for complex multi-step forms/portals. |
+| **Stagehand** (opt-in) | ⚙️ `BROWSER_ENABLE_STAGEHAND=1` | $0 | 3100 | AI-powered UI interactions (`act`/`extract`/`observe`) + agent mode. |
 
+> **Archive destination (Plane 3 Google Drive)**: Stream large scraped PDFs/media to cold archive via `dlt_sources/destinations/gdrive_rclone.py` (`RcloneBlobDestination` → `archive-raw:cianfhoghlaim_raw/public/...`).
+>
 > **Browserbase was removed 2026-06-29** (no credits, no replacement plan)
 > **and re-confirmed 2026-08-21** (per `openspec/changes/2026-08-21-complete-browserbase-archive-and-crawl4ai-mcp-v1/`).
-> The 2 opt-in backends are OFF by default to keep the surface area small.
+> The opt-in backends are OFF by default to keep surface area and ARM64 RAM usage small.
 
 ## The 5 corresponding skills
 
@@ -81,14 +83,17 @@ result = client.search(backend=BackendType.SKYVERN_LOCAL, query="...")
 result = client.search(backend=BackendType.STAGEHAND_LOCAL, query="...")
 ```
 
-## The new Crawl4AI 0.7.4 features (Phase E)
+## Crawl4AI `0.9.6` features (`packages/oss-browser/` primary)
 
 | Feature | Use case | API |
 |:--|:--|:--|
+| `OssBrowserRouter` / `FirecrawlCompatClient` | Primary Crawl4AI `0.9.6` REST adapter with local cache + `httpx`/BS4 fallback | `cianfhoghlaim.oss_browser` |
 | `JsonCssExtractionStrategy` | Zero-cost extraction for known-structure pages (NCCA, SEC, DES) | `client.extract_with_css(url, schema)` |
 | `LLMExtractionStrategy` | Type-safe structured extraction with Pydantic | `client.extract_with_llm(url, PydanticClass)` |
-| `use_managed_browser=True` | Persistent login sessions (QubStudent, etc.) | `client.authenticate(profile_name)` |
-| `BFSDeepCrawlStrategy` / `DFSDeepCrawlStrategy` | Full-site crawling | `client.bulk_crawl(seed_url, strategy="BFS")` |
+| `MemoryAdaptiveDispatcher` | Dynamic RAM-aware concurrency throttling (`psutil`) | `memory_threshold=0.8` |
+| `BFSDeepCrawlStrategy` / `DFSDeepCrawlStrategy` + `resume_state` | Full-site crawling with crash recovery & `AsyncUrlSeeder` | `client.bulk_crawl(seed_url, strategy="BFS")` |
+| `AdaptiveCrawler` (`Statistical` / `Embedding`) | Query-driven stopping when sufficient content is gathered | `AdaptiveConfig` |
+| Native PDF extraction (`pypdf`) | Extract PDFs to Markdown/JSON; archive raw PDFs via `gdrive_rclone.py` | `archive-raw:` Plane 3 |
 | Hooks (`on_page_context_created`, etc.) | Login automation + cookie capture | n/a (advanced) |
 
 ## Cianfhoghlaim safety rules
@@ -102,9 +107,7 @@ result = client.search(backend=BackendType.STAGEHAND_LOCAL, query="...")
    opt-in Stagehand (with an explicit allowlist) or the
    Skyvern vision-based navigation. Unbounded browse is a
    credit-burn hazard.
-3. **No raw `:latest` for upstream images** — the
-   `browser` stack uses pinned images (Crawl4AI 0.7.4,
-   Skyvern 1.x.y, Stagehand 1.x.y).
+3. **No raw `:latest` for upstream images** — the browser/crawl stacks use pinned tags (`unclecode/crawl4ai:0.9.6`, `Skyvern 1.x.y`, `Stagehand 1.x.y`).
 4. **Token storage** — Firecrawl + Skyvern + Stagehand tokens
    come from the Infisical `dev-baile` vault. Never commit
    them to `.env` or to the source tree.

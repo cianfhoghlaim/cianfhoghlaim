@@ -268,69 +268,36 @@ def _scrape_subject_page(
                             {"metadata": {"url": base_url, "title": subject}, "links": [], "markdown": ""}
                         ]
 
-    # 2. Live Firecrawl call
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
-        logger.warning("firecrawl_not_installed")
-        return []
+    # 2. Live crawl via OssBrowserRouter (Crawl4AI primary; Firecrawl opt-in fallback)
+    from dlt_sources.common.firecrawl_source import crawl_website
 
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        logger.warning("firecrawl_api_key_missing")
-        return []
-
-    app = FirecrawlApp(api_key=api_key)
-
-    # Throttle to respect the existing 21-second Firecrawl limit
-    logger.info("firecrawl_rate_limit_throttle", delay_seconds=21)
-    time.sleep(21)
-
-    try:
-        from firecrawl.v2.types import ScrapeOptions
-        scrape_opts = ScrapeOptions(
-            formats=["markdown", "links"],
-            onlyMainContent=True,
-            proxy="stealth",
-        )
-    except ImportError:
-        scrape_opts = None
-
-    # Phase 1 endpoint recovery: curriculumonline.ie returns 403 to
-    # plain HTTP (WAF). The Firecrawl stealth proxy is the canonical
-    # recovery strategy (matches the ncca.py fix).
-    logger.info(
-        "curriculumonline_endpoint_recovery",
-        strategy="stealth",
-        base_url=base_url,
-    )
-
-    try:
-        result = app.crawl(
-            base_url,
-            limit=3,
-            max_discovery_depth=1,
-            include_paths=[f"{prefix}/senior-cycle/senior-cycle-subjects/{subject}/*"],
-            scrape_options=scrape_opts,
-            poll_interval=5,
-        )
-    except Exception as exc:
-        logger.warning(
-            "firecrawl_crawl_failed_stealth",
-            error=str(exc),
-            fallback="wayback",
-        )
-        return []
-
-    pages = result.data if hasattr(result, "data") else result.get("data", [])
     out: list[dict[str, Any]] = []
-    for page in pages:
-        if hasattr(page, "model_dump"):
-            out.append(page.model_dump())
-        elif hasattr(page, "dict"):
-            out.append(page.dict())
-        else:
-            out.append(page)
+    for page in crawl_website(
+        base_url=base_url,
+        include_paths=[f"{prefix}/senior-cycle/senior-cycle-subjects/{subject}/"],
+        max_pages=3,
+        max_depth=1,
+        formats=["markdown", "links"],
+    ):
+        if page.get("status") != "success":
+            logger.warning(
+                "curriculumonline_crawl_failed",
+                status=page.get("status"),
+                error=page.get("error"),
+            )
+            continue
+        out.append(
+            {
+                "metadata": {
+                    "url": page.get("url", base_url),
+                    "sourceURL": page.get("url", base_url),
+                    "title": page.get("title", "") or subject,
+                    "description": page.get("description", "") or "",
+                },
+                "links": page.get("links", []) or [],
+                "markdown": page.get("markdown", "") or "",
+            }
+        )
     return out
 
 
