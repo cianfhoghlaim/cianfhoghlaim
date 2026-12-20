@@ -36,10 +36,11 @@ Deployed via Komodo on arm1-oci. Configure the Restic repository to point to the
 | `BACKREST_DATA` | No | Backrest data directory | `/data` |
 | `BACKREST_HOST` | No | Listen address | `0.0.0.0:9898` |
 | `XDG_CONFIG_HOME` | No | Restic config directory | `/config` |
-| `RESTIC_REPOSITORY` | Yes | Restic repository URL (S3) | — |
-| `RESTIC_PASSWORD` | Yes | Restic repository encryption password | — |
+| `RESTIC_REPOSITORY` | Yes | Restic repository URL (Garage S3: `s3:http://lakehouse-garage:3900/backrest`) | — |
+| `RESTIC_REPO_PASSWORD` | Yes | Canonical Restic repository encryption password (injected from `secrets.env` via Locket; aliased to `RESTIC_PASSWORD` in `compose.yaml`) | — |
 | `AWS_ACCESS_KEY_ID` | Yes | Garage S3 access key | — |
 | `AWS_SECRET_ACCESS_KEY` | Yes | Garage S3 secret key | — |
+| `GARAGE_S3_ENDPOINT` | No | Garage S3 endpoint URL | `http://lakehouse-garage:3900` |
 
 ## Access
 

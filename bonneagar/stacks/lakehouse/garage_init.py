@@ -44,9 +44,11 @@ GARAGE_ADMIN_TOKEN = os.getenv("GARAGE_ADMIN_TOKEN", "")
 GARAGE_ACCESS_KEY_NAME = os.getenv("GARAGE_ACCESS_KEY_ID", "lakehouse")
 GARAGE_SECRET_ACCESS_KEY = os.getenv("GARAGE_SECRET_ACCESS_KEY", "")
 
-# 9 buckets created by garage-init (per the lakehouse README + compose.yaml comment)
+# 13 buckets created by garage-init (per the lakehouse README + compose.yaml comment)
 # ADDED 2026-08-25 (tg4-foghlaim-corpus-v1): `tg4-media` for the TG4 +
 # Foghlaim multimodal media corpus (MP4 + VTT + frame PNGs).
+# ADDED 2026-12-20 (three-tier-storage-and-compute-architecture): `backrest`
+# (Restic volume snapshots) and `archive` (s3_garage provider-agnostic cold tier).
 LAKEHOUSE_BUCKETS = [
     "iceberg",                           # Lakekeeper warehouse root
     "lance",                              # Lance Namespace sidecar tables
@@ -59,6 +61,8 @@ LAKEHOUSE_BUCKETS = [
     "tg4-media",                          # TG4 + Foghlaim multimodal corpus
     "cianfhoghlaim",                      # Canonical education curriculum & exam PDF corpus
     "oideachais",                         # Legacy compatibility alias for education corpus
+    "backrest",                           # Backrest / Restic deduplicated volume backups
+    "archive",                            # Provider-agnostic s3_garage archive/cold tier
 ]
 
 MAX_RETRIES = 60

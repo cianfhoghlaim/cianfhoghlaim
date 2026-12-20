@@ -4,11 +4,11 @@ GitOps-managed infrastructure using Komodo for container orchestration.
 
 ## Architecture
 
-This environment implements a decoupled control plane architecture using **Komodo v2.2** and **Pangolin 1.18**:
+This environment implements a decoupled 24/7 control-plane architecture using **Komodo v2.4+** and **Pangolin 1.22+**:
 
-1. **MacBook (Control Plane):** Runs **Komodo Core**, managing the database, states, and the web UI.
-2. **Oracle Cloud Free Tier (Workloads):** Runs **Komodo Periphery**, an execution agent that reports back to Core.
-3. **Pangolin Tunnels:** The Oracle instance runs **Newt** (Pangolin client) to securely tunnel out to the MacBook. Oracle Periphery connects back to the Core's private HTTPS endpoint via Pangolin multi-site HA and Private Resources.
+1. **Oracle Cloud Free Tier (`arm1-oci` — 24/7 Control & Data Plane):** Runs the single authoritative **Komodo Core v2.4+** (`komodo-core`, `komodo-ferretdb` v2, and `komodo-postgres` 17 on `:9120`, attached to `newt_default`) alongside a local **Komodo Periphery v2** agent (`:8120`).
+2. **MacBook M4 Max (`bunchloch` — Apple Silicon Compute & Zone-B Vault Host):** Runs a standalone outbound **Komodo Periphery v2** agent (`komodo-periphery-bunchloch` via `bonneagar/stacks/komodo/compose.bunchloch-periphery.yaml`) that authenticates to `arm1-oci` Core using Ed25519 + post-quantum (`ML-DSA-65`) mutual PKI (`PeripheryToCore` mode, zero inbound laptop ports). The retired duplicate local `komodo-core`/`ferretdb`/`postgres` containers on MacBook are no longer used.
+3. **Pangolin Tunnels:** Both `arm1-oci` and `bunchloch` run **Newt** (Pangolin client) over WireGuard so administrative surfaces (`https://komodo.cianfhoghlaim.ie`) and private resources route securely through Pangolin + Pocket-ID OIDC + TinyAuth.
 
 ## Secrets Management
 
@@ -19,10 +19,10 @@ Locket acts as a sidecar that mounts ephemeral memory (`tmpfs`) to provide runti
 
 ## Requirements
 
-- Komodo Core 2.x
-- Periphery v2 pinned docker tags (`ghcr.io/moghtech/komodo-periphery:2`)
-- Infisical Secret Manager with Universal Auth Client Secret.
-- Pangolin 1.18+ (HTTPS Private Resources)
+- Komodo Core v2.4+ (`arm1-oci`)
+- Periphery v2 pinned docker tags (`ghcr.io/moghtech/komodo-periphery:2`) with Ed25519 PKI keypairs / Onboarding Keys
+- Infisical Secret Manager (`arm1-oci`) with Universal Auth Client Secret + Locket (`ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2`)
+- Pangolin 1.22+ (HTTPS Private Resources)
 
 ## Directory Consolidation
 

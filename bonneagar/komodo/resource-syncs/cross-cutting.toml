@@ -45,10 +45,11 @@ name = "cross-cutting"
 description = "10 cross-host prerequisite procedures (pangolin-first + komodo-core + infisical-first + locket-deploy + deploy-infisical-arm1-oci + 5 deploy procedures) — must run before the per-host syncs. The bundled 5-control-plane stack is managed by the bons IaC's iac:bootstrap-control-plane command (see stacks/control-plane/)."
 
 [resource_sync.config]
-# Repository configuration - Forgejo at git.cianfhoghlaim.ie
-# Same repo + branch as the arm1-oci + bunchloch syncs (GitOps is mono-repo).
-repo = "cianfhoghlaim/bonneagar"
-git_account = "forgejo"
+# Repository configuration — GitHub primary (instant GitOps from main),
+# matching arm1-oci.toml and bunchloch.toml; Forgejo at git.cianfhoghlaim.ie
+# serves as the 10-minute off-site backup mirror.
+repo = "cianfhoghlaim/cianfhoghlaim"
+git_account = "github"
 branch = "main"
 
 # Resource paths under <repo-root>/<branch>/ :
@@ -87,8 +88,8 @@ managed = true
 # A typo in resource_path never wipes live infrastructure.
 delete = false
 
-# Git provider for webhook + clone semantics.
-git_provider = "git.cianfhoghlaim.ie"
+# Git provider for webhook + clone semantics (matches arm1-oci.toml + bunchloch.toml).
+git_provider = "github.com"
 
 # Sync triggers
 on_sync = true

@@ -1,0 +1,99 @@
+# =============================================================================
+# Cianfhoghlaim 5-Plane Storage & Burst GPU Config Example
+# =============================================================================
+# Copy or merge these top-level blocks into `./deployment-choice.yaml` (or keep
+# as `./stedding/archive_storage.yaml` for local overrides) BEFORE running:
+#   1. `mise run archive:bootstrap`
+#   2. `mise run archive:verify`
+#   3. `mise run devops:oci:data-services:up` / `mise run lakehouse:up`
+#
+# Full architecture & zero-egress security rules:
+#   bonneagar/docs/THREE_TIER_STORAGE_AND_COMPUTE_ARCHITECTURE.md
+# =============================================================================
+
+archive_storage:
+  enabled: true
+  # Choose your cold/archive backend (zero lock-in to Google Drive):
+  #   gdrive | onedrive | external_hdd | s3_garage
+  provider: gdrive
+  remote_name: archive-raw          # canonical rclone remote for public/Zone-A artifacts
+  remote_root: cianfhoghlaim_raw
+
+  # Client-side zero-knowledge encryption (`rclone crypt`) — MANDATORY for
+  # personal Photos, Apple backups, ML personal handwriting (`lc_exam_ipad`),
+  # and any off-site backups of `ciandlithe` (`dlithe_vault`), `chosaint_vault`,
+  # or `identity/` before touching any 3rd-party cloud.
+  crypt:
+    enabled: true
+    remote_name: archive-crypt      # wraps `archive-raw:<remote_root>/encrypted`
+    filename_encryption: standard
+    directory_name_encryption: true
+    secret_ref: infisical://dev-baile/archive-storage/rclone_crypt_password
+    salt_ref: infisical://dev-baile/archive-storage/rclone_crypt_salt
+
+  # Provider-specific connection profiles (only the selected `provider` block applies)
+  gdrive:
+    chunk_size: 128M
+    stop_on_upload_limit: true
+    tpslimit: 10
+    tpslimit_burst: 20
+    oauth_client_ref: infisical://dev-baile/google-workspace/oauth_client_id
+
+  onedrive:
+    chunk_size: 100M
+    tpslimit: 8
+
+  local_hdd:
+    mount_path: /Volumes/merged_harddrives
+
+  s3_garage:
+    endpoint: http://lakehouse-garage:3900
+    region: garage
+    bucket: archive                 # provisioned by bonneagar/stacks/lakehouse/garage_init.py
+
+  # Tiered backup & scratch retention policy
+  retention:
+    oci_local_days: 7               # matches bonneagar/scripts/backup-oci-to-mac.sh
+    stage_b_scratch_hours: 24       # auto-prune transient Stage B shards after Stage D promotion
+    archive_daily_days: 14
+    archive_weekly_weeks: 8
+    archive_monthly_months: 12
+    archive_yearly_years: 3
+
+# -----------------------------------------------------------------------------
+# PlanetScale PS-5 Cross-Plane Coordination Ledger ($171 credits / ~34.2 months)
+# -----------------------------------------------------------------------------
+coordination_ledger:
+  enabled: true
+  substrate: planetscale_ps5        # planetscale_ps5 | arm1_oci_postgres
+  # PgBouncer (:6543) for ephemeral Modal, GitHub Actions (`codeolas`), & Cloudflare Hyperdrive
+  pooler_url_ref: infisical://dev-baile/planetscale/pooler_url
+  # Direct (:5432) for DDL (`bonneagar/sql/planetscale_handoff_ledger.sql`) & nightly pg_dump
+  direct_url_ref: infisical://dev-baile/planetscale/direct_url
+  schema: handoff_ledger
+  ducklake_data_inlining: false     # keep PS-5 well inside 10 GB SSD / 512 MB RAM envelope
+
+# -----------------------------------------------------------------------------
+# Modal Serverless GPU Burst Plane ($280 credits — Zone-A Public Workloads ONLY)
+# -----------------------------------------------------------------------------
+modal_burst:
+  enabled: true
+  modal_secret_name: cianfhoghlaim-modal-burst
+  # Cryptographic Defense-in-Depth: `archive-crypt` keys MUST NEVER be synced to Modal!
+  forbid_crypt_secrets: true
+  enforce_zero_egress_guard: true   # raises ZeroEgressViolationError on non-public origins
+  budget_cap_usd: 280.00
+  soft_alert_usd: 240.00
+  shared_volumes:
+    hf_model_cache: hf-model-cache
+    ephemeral_checkpoints: ephemeral-checkpoints
+  default_gpus:
+    embeddings_and_ocr: L4          # Ada SM89 native bfloat16 ($0.74/hr base) — replaces T4 fp16
+    vision_eval_and_fibo: L40S      # 48 GB Ada bfloat16 ($1.99/hr base)
+    gemma4_26b_qlora: H100          # 80 GB Hopper bfloat16 ($4.29/hr base)
+  allocations_usd:
+    track1_biep_ocr_and_embeddings: 47.50
+    track2_public_celtic_htr_50k: 115.80
+    track4_sruth_and_whisper_asr: 48.20
+    tuatha_public_fibo_batches: 39.30
+    reserve_buffer: 29.20

@@ -31,6 +31,9 @@ ZERO_EGRESS_VAULT_MARKERS = (
     "dlithe_vault",
     "chosaint_vault",
     "stedding/identity",
+    "photos_export",
+    "Photos Library.photoslibrary",
+    "lc_exam_ipad",
 )
 
 

@@ -14,11 +14,20 @@ services:
     restart: unless-stopped
     ports:
       - "9898:9898"
+    env_file:
+      - path: /run/secrets/locket/secrets.env
+        required: false
     environment:
       - BACKREST_DATA=/data
       - BACKREST_HOST=0.0.0.0:9898
-      # Restic repo: Garage S3
+      # Restic repo: Garage S3 (`s3:http://lakehouse-garage:3900/backrest`)
       - XDG_CONFIG_HOME=/config
+      - RESTIC_REPO_PASSWORD=${RESTIC_REPO_PASSWORD:-}
+      # Upstream restic CLI also honours RESTIC_PASSWORD; alias to canonical RESTIC_REPO_PASSWORD
+      - RESTIC_PASSWORD=${RESTIC_REPO_PASSWORD:-}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - GARAGE_S3_ENDPOINT=${GARAGE_S3_ENDPOINT:-http://lakehouse-garage:3900}
     volumes:
       - backrest_data:/data
       - backrest_config:/config

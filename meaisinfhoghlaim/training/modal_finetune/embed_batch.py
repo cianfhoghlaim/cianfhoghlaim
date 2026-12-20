@@ -77,7 +77,7 @@ embeddings_volume = modal.Volume.from_name("curriculum-embeddings", create_if_mi
 
 @app.cls(
     image=embedding_image,
-    gpu="T4",  # 16GB VRAM - cost-effective for embeddings
+    gpu="L4",  # 24GB VRAM Ada SM89 - native bfloat16 for google/embeddinggemma-2 (avoids Turing T4 fp16 overflow)
     timeout=3600,
     volumes={"/embeddings": embeddings_volume},
 )
@@ -98,11 +98,13 @@ class EmbeddingService:
         from sentence_transformers import SentenceTransformer
 
         logger.info("loading_model", model=EMBED_MODEL)
+        model_kwargs = {"torch_dtype": torch.bfloat16} if torch.cuda.is_available() else {}
         self.model = SentenceTransformer(
             EMBED_MODEL,
             device="cuda" if torch.cuda.is_available() else "cpu",
+            model_kwargs=model_kwargs,
         )
-        self.model.max_seq_length = 8192  # BGE-M3 supports long context
+        self.model.max_seq_length = 8192  # Supports 8K long context
         logger.info("model_loaded", device=str(self.model.device))
 
     @modal.method()
@@ -111,6 +113,7 @@ class EmbeddingService:
         texts: list[str],
         batch_size: int = 32,
         normalize: bool = True,
+        role: str = "document",
     ) -> list[list[float]]:
         """
         Generate embeddings for a batch of texts.
@@ -119,19 +122,30 @@ class EmbeddingService:
             texts: List of text strings to embed
             batch_size: Processing batch size (GPU memory dependent)
             normalize: Whether to L2-normalize embeddings
+            role: Embedding role ("document" or "query") for task-steered prompt_name
 
         Returns:
-            List of embedding vectors (1024-dim each)
+            List of embedding vectors (768-dim for EmbeddingGemma-2, 1024-dim for BGE-M3)
         """
         if not texts:
             return []
 
-        embeddings = self.model.encode(
-            texts,
-            batch_size=batch_size,
-            show_progress_bar=True,
-            normalize_embeddings=normalize,
-        )
+        encode_kwargs: dict = {
+            "batch_size": batch_size,
+            "show_progress_bar": True,
+            "normalize_embeddings": normalize,
+        }
+        prompt_name = "SearchQuery" if role == "query" else "Document"
+        prompts = getattr(self.model, "prompts", None) or {}
+        if EMBED_MODEL == "google/embeddinggemma-2" or prompt_name in prompts:
+            try:
+                embeddings = self.model.encode(texts, prompt_name=prompt_name, **encode_kwargs)
+                return embeddings.tolist()
+            except (TypeError, ValueError, KeyError):
+                pass
+
+        fallback_texts = [f"query: {t}" for t in texts] if role == "query" else texts
+        embeddings = self.model.encode(fallback_texts, **encode_kwargs)
 
         return embeddings.tolist()
 
@@ -169,7 +183,7 @@ class EmbeddingService:
 
 @app.function(
     image=embedding_image,
-    gpu="T4",
+    gpu="L4",  # Ada SM89 native bfloat16 for google/embeddinggemma-2
     timeout=3600 * 4,  # 4 hours for large batches
     volumes={"/embeddings": embeddings_volume},
     secrets=[
@@ -262,11 +276,25 @@ def process_curriculum_batch(
     total_documents = len(df)
     logger.info("documents_loaded", count=total_documents)
 
-    # Initialize model
-    logger.info("loading_model", model=EMBED_MODEL)
-    model = SentenceTransformer(EMBED_MODEL, device="cuda")
+    # Initialize model (native bfloat16 on L4 Ada SM89)
+    import torch
 
-    # Connect to LanceDB Cloud
+    logger.info("loading_model", model=EMBED_MODEL)
+    model = SentenceTransformer(
+        EMBED_MODEL,
+        device="cuda",
+        model_kwargs={"torch_dtype": torch.bfloat16} if torch.cuda.is_available() else {},
+    )
+    model_prompts = getattr(model, "prompts", None) or {}
+    use_doc_prompt = EMBED_MODEL == "google/embeddinggemma-2" or "Document" in model_prompts
+
+    # NOTE (5-Plane Lakehouse Handoff Target):
+    # Legacy LanceDB Cloud (`db://cianfhoghlaim`) sink below is retained only as an
+    # opt-in fallback when LANCEDB_API_KEY is explicitly set. Under the canonical
+    # 5-plane architecture, Modal burst jobs emit Parquet vector shards to
+    # `arm1-oci` Garage S3 (`s3://cianfhoghlaim/modal-out/<run_id>.parquet` via
+    # presigned URL / `archive-raw`), which Dagster on `arm1-oci` promotes into
+    # DuckLake (`s3://ducklake/`) and LanceDB (`s3://lance/`).
     api_key = os.getenv("LANCEDB_API_KEY")
     if api_key:
         db = lancedb.connect(
@@ -275,7 +303,7 @@ def process_curriculum_batch(
         )
         logger.info("connected_lancedb_cloud")
     else:
-        # Fallback to local
+        # Fallback to local Modal volume staging
         db = lancedb.connect("/embeddings/lancedb")
         logger.info("connected_lancedb_local", reason="no_api_key")
 
@@ -301,13 +329,20 @@ def process_curriculum_batch(
         batch_df = df.iloc[i:i + batch_size]
         texts = batch_df[text_field].tolist()
 
-        # Generate embeddings with MANDATORY batching
-        embeddings = model.encode(
-            texts,
-            batch_size=32,  # GPU batch size
-            show_progress_bar=False,
-            normalize_embeddings=True,
-        )
+        # Generate embeddings with MANDATORY batching (use EmbeddingGemma-2 Document prompt when supported)
+        encode_kwargs: dict = {
+            "batch_size": 32,  # GPU batch size
+            "show_progress_bar": False,
+            "normalize_embeddings": True,
+        }
+        if use_doc_prompt:
+            try:
+                embeddings = model.encode(texts, prompt_name="Document", **encode_kwargs)
+            except (TypeError, ValueError, KeyError):
+                use_doc_prompt = False
+                embeddings = model.encode(texts, **encode_kwargs)
+        else:
+            embeddings = model.encode(texts, **encode_kwargs)
 
         # Create records
         for j, (_idx, row) in enumerate(batch_df.iterrows()):
@@ -399,7 +434,7 @@ def process_curriculum_batch(
 
 @app.function(
     image=embedding_image,
-    gpu="T4",
+    gpu="L4",  # Ada SM89 native bfloat16 for google/embeddinggemma-2
     timeout=600,
 )
 def embed_query(query: str) -> list[float]:
@@ -410,17 +445,31 @@ def embed_query(query: str) -> list[float]:
         query: Search query text
 
     Returns:
-        Query embedding vector (1024-dim)
+        Query embedding vector (768-dim for EmbeddingGemma-2, 1024-dim for BGE-M3)
     """
+    import torch
     from sentence_transformers import SentenceTransformer
 
-    model = SentenceTransformer(EMBED_MODEL, device="cuda")
+    model = SentenceTransformer(
+        EMBED_MODEL,
+        device="cuda",
+        model_kwargs={"torch_dtype": torch.bfloat16} if torch.cuda.is_available() else {},
+    )
+    prompts = getattr(model, "prompts", None) or {}
+    if EMBED_MODEL == "google/embeddinggemma-2" or "SearchQuery" in prompts:
+        try:
+            embedding = model.encode(
+                query,
+                prompt_name="SearchQuery",
+                normalize_embeddings=True,
+            )
+            return embedding.tolist()
+        except (TypeError, ValueError, KeyError):
+            pass
 
-    # Add query prefix for asymmetric search
-    query_with_prefix = f"query: {query}"
-
+    # Fallback query prefix for legacy asymmetric models (e.g. E5/BGE)
     embedding = model.encode(
-        query_with_prefix,
+        f"query: {query}",
         normalize_embeddings=True,
     )
 

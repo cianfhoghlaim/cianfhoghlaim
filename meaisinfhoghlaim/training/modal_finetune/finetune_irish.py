@@ -50,7 +50,7 @@ app = modal.App("irish-llm-finetune")
 # (the stable PyPI release) instead of the git ref. The pinned
 # version matches the canonical Unsloth Studio CLI surface.
 training_image = (
-    modal.Image.debian_slim(python_version="3.11")
+    modal.Image.debian_slim(python_version="3.12")
     .pip_install(
         "unsloth[colab-new]==2026.8.0",
         "torch>=2.1.0",
@@ -241,7 +241,8 @@ def finetune_irish_llm(
         per_device_train_batch_size=batch_size,
         gradient_accumulation_steps=gradient_accumulation_steps,
         learning_rate=learning_rate,
-        fp16=True,
+        bf16=True,
+        fp16=False,  # Gemma 4 overflows in fp16; use native bf16 on Ampere/Ada/Hopper
         logging_steps=10,
         save_steps=100,
         save_total_limit=3,
@@ -275,10 +276,15 @@ def finetune_irish_llm(
     training_time = time.time() - start_time
     training_hours = training_time / 3600
 
-    # Log training artifacts to MLflow
+    # Log training metadata/metrics to MLflow (do NOT upload multi-GB weights
+    # via mlflow.log_artifact into arm1-oci's 200 GB SSD; heavy checkpoints
+    # archive to the 20 TB archive-raw tier via rclone).
     if mlflow_enabled:
-        # Log model artifacts
-        mlflow.log_artifact(f"{output_dir}/final", artifact_path="model")
+        active_run = mlflow.active_run()
+        run_id = active_run.info.run_id if active_run else "unknown"
+        archive_target_hint = f"archive-raw:public/ml/checkpoints/{run_id}/"
+        mlflow.log_param("archive_target_hint", archive_target_hint)
+        mlflow.set_tag("archive_target_hint", archive_target_hint)
 
         # Log final metrics
         mlflow.log_metrics({
@@ -286,16 +292,6 @@ def finetune_irish_llm(
             "training_hours": training_hours,
             "dataset_size": len(dataset),
         })
-
-        # Register model in MLflow Model Registry
-        try:
-            mlflow.register_model(
-                f"runs:/{mlflow.active_run().info.run_id}/model",
-                "irish-gemma-4-26b-a4b-instruct"
-            )
-            print("Model registered in MLflow Model Registry")
-        except Exception as e:
-            print(f"MLflow model registration failed: {e}")
 
     # Push to HuggingFace Hub
     hf_token = os.getenv("HF_TOKEN")
