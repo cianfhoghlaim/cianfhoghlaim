@@ -78,7 +78,7 @@ services:
       - /home/ubuntu/cianfhoghlaim:/opt/workspace:ro
       - /srv/stedding:/srv/stedding:ro
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f dagster-daemon >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "python -c \"import pathlib,sys; sys.exit(0 if any('dagster-daemon' in p.read_bytes().decode('utf-8','ignore') for p in pathlib.Path('/proc').glob('[0-9]*/cmdline')) else 1)\""]
       interval: 30s
       timeout: 5s
       retries: 3

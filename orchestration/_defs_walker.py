@@ -98,6 +98,7 @@ def load_defs_via_walker(defs_root: Path) -> dg.Definitions:
         except Exception as e:
             print(f"  [skip assets] {mod.__name__}: {str(e)[:120]}")
 
+    seen_check_keys: set[dg.AssetCheckKey] = set()
     for mod in modules:
         try:
             result = dg.load_asset_checks_from_modules(modules=[mod])
@@ -105,8 +106,13 @@ def load_defs_via_walker(defs_root: Path) -> dg.Definitions:
                 mod_checks = list(result.values())
             else:
                 mod_checks = list(result)
-            if mod_checks:
-                asset_checks.extend(mod_checks)
+            for chk in mod_checks:
+                if isinstance(chk, dg.AssetChecksDefinition):
+                    if not (set(chk.check_keys) & seen_check_keys):
+                        asset_checks.append(chk)
+                        seen_check_keys.update(chk.check_keys)
+                else:
+                    asset_checks.append(chk)
         except Exception as e:
             print(f"  [skip checks] {mod.__name__}: {str(e)[:120]}")
 

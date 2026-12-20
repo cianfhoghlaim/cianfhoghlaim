@@ -51,11 +51,21 @@ def _dedupe_merge(base: dg.Definitions, extra: dg.Definitions) -> dg.Definitions
     seen_schedules = {sc.name for sc in (base.schedules or [])}
     filtered_schedules = [sc for sc in (extra.schedules or []) if sc.name not in seen_schedules]
 
+    seen_check_keys: set[dg.AssetCheckKey] = set()
+    clean_asset_checks: list[Any] = []
+    for chk in [*(base.asset_checks or []), *(extra.asset_checks or [])]:
+        if isinstance(chk, dg.AssetChecksDefinition):
+            if not (set(chk.check_keys) & seen_check_keys):
+                clean_asset_checks.append(chk)
+                seen_check_keys.update(chk.check_keys)
+        else:
+            clean_asset_checks.append(chk)
+
     merged_resources = {**(extra.resources or {}), **(base.resources or {})}
 
     return dg.Definitions(
         assets=clean_base_assets,
-        asset_checks=[*(base.asset_checks or []), *(extra.asset_checks or [])],
+        asset_checks=clean_asset_checks,
         jobs=[*(base.jobs or []), *filtered_jobs],
         sensors=[*(base.sensors or []), *filtered_sensors],
         schedules=[*(base.schedules or []), *filtered_schedules],
