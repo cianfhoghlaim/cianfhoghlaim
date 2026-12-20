@@ -311,7 +311,7 @@ def resolve_model_for_clearance(
 ) -> str:
     """Resolve a `MODEL_REGISTRY` key honoring RBAC `ClearanceScope`.
 
-    - `public`: resolves Tier 1-3 (`gemini-3.5-flash-aistudio` / `gemini-4-carbon-aistudio` -> Gemma 4)
+    - `public`: resolves Tier 1-3 (`gemini-4-neon-aistudio` / `gemini-4-carbon-aistudio` -> Gemma 4)
     - `internal` / `restricted`: enforces local Tier 3 Unsloth Studio Gemma 4 only
       (`gemma-4-26b-a4b` or `gemma-4-e4b`).
     """
@@ -397,8 +397,13 @@ def resolve_agno_model_for_clearance(
             from agno.models.google import Gemini
 
             is_strong = role in ("strong", "reasoning", "long_context")
+            model_id = (
+                os.getenv("CIANCHOSAINT_GEMINI_PRO_MODEL", "gemini-4-carbon-aistudio")
+                if is_strong
+                else os.getenv("CIANCHOSAINT_GEMINI_FLASH_MODEL", "gemini-4-neon-aistudio")
+            )
             return Gemini(
-                id="gemini-2.5-pro" if is_strong else "gemini-2.5-flash",
+                id=model_id,
                 api_key=gemini_key,
             )
         except ImportError:

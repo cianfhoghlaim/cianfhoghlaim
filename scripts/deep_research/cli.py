@@ -61,10 +61,12 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     lance_res = index_deep_research_from_duckdb(
         duckdb_path=db_path,
         use_embeddings=args.embed,
+        write_mode="overwrite" if getattr(args, "rebuild_lance", False) else "upsert",
     )
     graph_res = sync_deep_research_graph_and_temporal(
         duckdb_path=db_path,
         push_live_graphiti=args.live_graphiti,
+        push_live_cognee=getattr(args, "live_cognee", False),
     )
 
     print(
@@ -338,7 +340,9 @@ def main(argv: list[str] | None = None) -> int:
     p_ing.add_argument("--duckdb", default=None)
     p_ing.add_argument("--max-files", type=int, default=None)
     p_ing.add_argument("--embed", action="store_true", help="Compute EmbeddingGemma-2 dense vectors")
+    p_ing.add_argument("--rebuild-lance", action="store_true", help="Force overwrite rebuild of LanceDB table (e.g. migrating to DeepResearchChunk/v2)")
     p_ing.add_argument("--live-graphiti", action="store_true")
+    p_ing.add_argument("--live-cognee", action="store_true")
     p_ing.set_defaults(func=_cmd_ingest)
 
     p_plan = sub.add_parser("compile-plan", help="Compile Antigravity /plan & OpenSpec drafts")

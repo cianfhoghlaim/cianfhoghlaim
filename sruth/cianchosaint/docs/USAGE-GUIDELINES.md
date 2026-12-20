@@ -346,3 +346,13 @@ cat docs/DEPLOYMENT.md
 - **Email:** cianmacliathain@gmail.com
 - **Repository:** https://github.com/cianfhoghlaim/cianchosaint
 - **Licence questions:** see [LICENSE.md](../LICENSE.md) §3-step foreign-use gate + §warrant-to-enforce clause
+
+---
+
+## 13. Sprint 1–3 Compliance & Guardrail Update (Dec 2026)
+
+- **Expanded licence lint:** `sruth/cianchosaint/scripts/lint_license.py` now scans `dlt_sources/cianchosaint/`, `dlt_sources/road_safety/`, `dlt_sources/hardware_forensics/`, and `agents/cianchosaint/` (255 files).
+- **Allowlist additions:** `dlt_sources/cianchosaint/common/osint_allowlist.yaml` now includes `gov.wales`, `rsa.ie`, `ico.org.uk`, and `eur-lex.europa.eu` (111 entries total).
+- **Audited Zone A endpoint:** `dlt_sources/road_safety/pipeline.py:361` (`generativelanguage.googleapis.com/v1beta/openai/chat/completions`) remains intentionally flagged by `lint_license.py` for audit visibility; it is unreachable under `ClearanceScope.INTERNAL` / `RESTRICTED`.
+- **Guardrail test suites (`35 passed`):** Run `uv run --no-sync pytest sruth/cianchosaint/tests/test_geospatial_licence_and_physics.py sruth/cianchosaint/tests/test_structural_mask_and_risk_scoring.py sruth/cianchosaint/tests/test_ducklake_schemas_and_baml.py sruth/cianchosaint/tests/test_statutory_and_h3_guardrails.py -v`.
+- **Offline Road Physics Simulator:** `notebooks/dashboards/cianchosaint_road_safety_explorer.py` Tab 5 runs interactively offline with zero private vault DB required.

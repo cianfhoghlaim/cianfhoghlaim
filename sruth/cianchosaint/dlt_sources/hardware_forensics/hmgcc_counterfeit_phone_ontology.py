@@ -26,6 +26,14 @@ SOURCE_GDRIVE_DOC_ID = "1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0"
 SOURCE_GDRIVE_URL = (
     f"https://docs.google.com/document/d/{SOURCE_GDRIVE_DOC_ID}/edit?usp=drivesdk"
 )
+# Companion Dec 17 export: Counterfeit Phone X-Ray Datasets (supersedes Dec 13 export).
+XRAY_DATASETS_GDRIVE_DOC_ID = "1nKW4PiuKyeVYmon61Ym5-noZga2qyJYhegIoULxswCE"
+XRAY_DATASETS_GDRIVE_URL = (
+    f"https://docs.google.com/document/d/{XRAY_DATASETS_GDRIVE_DOC_ID}/edit?usp=drivesdk"
+)
+SUPERSEDED_XRAY_DOC_IDS: tuple[str, ...] = (
+    "1pKB6xtnrlLAnuvujBTso1cVhS_3cXzVJyfEsfy--1ro",
+)
 
 
 @dlt.source(name="hmgcc_counterfeit_phone_ontology")
@@ -62,6 +70,14 @@ def hmgcc_counterfeit_phone_ontology_source():
                 "deliverable_to_hmgcc": True,
                 "description": "Physics-guided procedural threat-mutation X-ray training pairs generated from permissive CAD/ECAD geometries for royalty-free Cranfield/HMGCC handover.",
                 "source_gdrive_doc_id": SOURCE_GDRIVE_DOC_ID,
+                "ingested_at": now,
+            },
+            {
+                "asset_class_id": "gvirtualxray_physics_synthesis",
+                "license_tier": "permissive_royalty_free",
+                "deliverable_to_hmgcc": True,
+                "description": "Permissive BSD-3-Clause gVirtualXRay physics synthesis engine and open X-ray dataset catalog reconciled from the Dec 17 X-Ray Datasets report.",
+                "source_gdrive_doc_id": XRAY_DATASETS_GDRIVE_DOC_ID,
                 "ingested_at": now,
             },
         ]
@@ -139,5 +155,8 @@ def hmgcc_counterfeit_phone_ontology_source():
 __all__ = [
     "SOURCE_GDRIVE_DOC_ID",
     "SOURCE_GDRIVE_URL",
+    "SUPERSEDED_XRAY_DOC_IDS",
+    "XRAY_DATASETS_GDRIVE_DOC_ID",
+    "XRAY_DATASETS_GDRIVE_URL",
     "hmgcc_counterfeit_phone_ontology_source",
 ]

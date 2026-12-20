@@ -17,7 +17,7 @@
 #     frontend  (TanStack Start dev server, :3000 host → :3000 container)
 #   Networks:
 #     cianfhoghlaim       — primary dev/control plane
-#     lakehouse_lakehouse — Garage S3, Postgres, Lakekeeper, Lance NS, LiteLLM
+#     lakehouse — Garage S3, Postgres, Lakekeeper, Lance NS, LiteLLM
 #   Secrets:
 #     Locket sidecar reads ./secrets.env (Infisical URI refs) and writes
 #     resolved values to the shared tmpfs volume.
@@ -367,7 +367,7 @@ volumes:
 # NETWORKS
 # =============================================================================
 # cianfhoghlaim: dev/control plane (shared with other engineering stacks)
-# lakehouse_lakehouse: external bridge to Garage S3, Postgres, Lakekeeper,
+# lakehouse: external bridge to Garage S3, Postgres, Lakekeeper,
 #                      Lance Namespace, and LiteLLM (when on lakehouse).
 networks:
   cianfhoghlaim:
@@ -375,4 +375,4 @@ networks:
     name: cianfhoghlaim
   lakehouse:
     external: true
-    name: lakehouse_lakehouse
+    name: lakehouse

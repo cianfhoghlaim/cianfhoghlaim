@@ -167,5 +167,5 @@ networks:
     name: cianfhoghlaim
     external: true
   lakehouse:
-    name: lakehouse_lakehouse
+    name: lakehouse
     external: true

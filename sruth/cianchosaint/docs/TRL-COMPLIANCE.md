@@ -152,4 +152,13 @@ licence posture) require demonstrated maturity, not inflated slideware.
 The `analyst_review_required: true` + `osint_ceiling_enforced: true`
 flags on every TRL assessment reflect this posture.
 
+## §9 — Sprint 1–3 Compliance & Verification Status (Dec 2026)
+
+| Control | Current Enforcement | Verification Evidence |
+|---|---|---|
+| **Licence Posture** | `BUSL-1.1-v2-cianchosaint` preserved in `cianfhoghlaim_subapp_manifest.yaml` & `LICENSE.md`; ADR-004 Option C defines surgical `Apache-2.0` carve-out boundary (no silent relicensing). | `sruth/cianchosaint/cianfhoghlaim_subapp_manifest.yaml` |
+| **OSINT Allowlist Lint** | `scripts/lint_license.py` expanded to scan `dlt_sources/cianchosaint/`, `dlt_sources/road_safety/`, `dlt_sources/hardware_forensics/`, and `agents/cianchosaint/` (255 files). `osint_allowlist.yaml` updated with `gov.wales`, `rsa.ie`, `ico.org.uk`, and `eur-lex.europa.eu` (111 entries). | `1` intentional remaining finding: `road_safety/pipeline.py:361` (Zone A-only `generativelanguage.googleapis.com/v1beta/openai/chat/completions`, blocked in `INTERNAL`/`RESTRICTED`). |
+| **HMGCC Hardware Forensics Provenance** | `dlt_sources/hardware_forensics/hmgcc_counterfeit_phone_ontology.py` links both Dec 17 Drive IDs (`1CxW3pe7...` & `1nKW4PiuK...`), supersedes Dec 13 `1pKB6xtnrl...`, and tracks `gvirtualxray_physics_synthesis` (`deliverable_to_hmgcc=True`) vs `academic_xray_benchmarks_non_deliverable` (`False`). | `test_statutory_and_h3_guardrails.py` |
+| **Zone B Zero-Cloud-Egress & H3-Only Privacy** | `security.py` updated to Gemini 4 env defaults (`gemini-4-carbon-aistudio` / `gemini-4-neon-aistudio`) for Zone A only; `INTERNAL`/`RESTRICTED` strictly local Tier-3 Gemma 4. `risk_scoring.py` enforces `entity_scope="H3_HEXAGON"` and rejects PII/ANPR keys (`PrivacyBoundaryError`). | **4 guardrail pytest suites (`35 passed`)**: `test_geospatial_licence_and_physics.py`, `test_structural_mask_and_risk_scoring.py`, `test_ducklake_schemas_and_baml.py`, `test_statutory_and_h3_guardrails.py`. |
+
 End of TRL-COMPLIANCE.md.

@@ -616,6 +616,26 @@ def _text_llm_entries() -> dict[str, ModelRegistryEntry]:
             ),
             capabilities=("chat",),
         ),
+        "qwen3.6-35b-a3b": ModelRegistryEntry(
+            key="qwen3.6-35b-a3b",
+            family="text_llm",
+            role="reasoner_local",
+            display_name="Qwen3.6 35B-A3B MoE (opt-in local vLLM/SGLang)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="Qwen/Qwen3.6-35B-A3B",
+            backend="vllm_sglang",
+            available=False,
+            litellm_alias="local/vllm/qwen3.6-35b-a3b",
+            env_var="CIANCHOSAINT_REASONER_BASE_URL",
+            profile="both",
+            notes=(
+                "Opt-in zero-cloud-egress Zone B spatial SQL & Graphiti reasoner via local vLLM (>=0.19) "
+                "or SGLang (>=0.5.10) on :8889/v1 (--reasoning-parser qwen3 --tool-call-parser qwen3_coder). "
+                "3B active params (~18-24 GB VRAM); do not co-run with gemma-4-26b-a4b on <=32 GB unified memory."
+            ),
+            capabilities=("chat", "function_calling", "reasoning"),
+        ),
         "gemma-4-e2b": ModelRegistryEntry(
             key="gemma-4-e2b",
             family="text_llm",

@@ -26,10 +26,18 @@ DEFAULT_ROAD_LANCE_DIR = Path(
     )
 )
 ROAD_OBSERVATIONS_TABLE = "cianchosaint_road_observations"
+HASH_FALLBACK_ENV = "CIANCHOSAINT_ALLOW_HASH_FALLBACK"
+DEFAULT_EMBED_MODEL = os.getenv("CIANFHOGHLAIM_EMBED_MODEL", "google/embeddinggemma-2")
+DEFAULT_EMBED_DIM = int(
+    os.getenv(
+        "CIANFHOGHLAIM_EMBED_DIM",
+        "1024" if "bge-m3" in DEFAULT_EMBED_MODEL.lower() else "768",
+    )
+)
 
 
 def _deterministic_text_embedding(text: str, dim: int = 256) -> list[float]:
-    """Fast local deterministic L2-normalized n-gram feature hashing vector when heavy GPU embedder isn't loaded."""
+    """Fast local deterministic L2-normalized n-gram feature hashing vector (CI-only fallback)."""
     vec = [0.0] * dim
     tokens = text.lower().split()
     grams = list(tokens) + [f"{tokens[i]}_{tokens[i + 1]}" for i in range(max(0, len(tokens) - 1))]
@@ -40,6 +48,100 @@ def _deterministic_text_embedding(text: str, dim: int = 256) -> list[float]:
         vec[idx] += sign
     norm = math.sqrt(sum(v * v for v in vec)) or 1.0
     return [round(v / norm, 6) for v in vec]
+
+
+def _hash_fallback_enabled(allow_hash_fallback: bool | None = None) -> bool:
+    if allow_hash_fallback is not None:
+        return bool(allow_hash_fallback)
+    return os.getenv(HASH_FALLBACK_ENV, "").strip().lower() in {"1", "true", "yes"}
+
+
+def _resolve_dense_embeddings(
+    texts: list[str],
+    *,
+    role: str = "document",
+    model_name: str | None = None,
+    dims: int | None = None,
+    allow_hash_fallback: bool | None = None,
+    embedder: Any = None,
+) -> tuple[list[list[float]], dict[str, Any]]:
+    """Resolve dense embeddings via root `cocoindex_flows._shared._lifespan` / `EmbeddingGemma2Embedder`.
+
+    Forbids silent 256-d blake2b fallback in production mode: callers must either provide
+    a live dense embedder (`google/embeddinggemma-2` 768-d default or `BAAI/bge-m3` 1024-d
+    override) or explicitly opt into CI-only hashing with `CIANCHOSAINT_ALLOW_HASH_FALLBACK=1`.
+    """
+    req_model = model_name or os.getenv("CIANFHOGHLAIM_EMBED_MODEL", DEFAULT_EMBED_MODEL)
+    req_dims = int(
+        dims
+        or os.getenv(
+            "CIANFHOGHLAIM_EMBED_DIM",
+            "1024" if "bge-m3" in req_model.lower() else str(DEFAULT_EMBED_DIM),
+        )
+    )
+
+    if not texts:
+        return [], {
+            "embedding_model": req_model,
+            "embedding_dim": req_dims,
+            "embedding_mode": "empty",
+        }
+
+    # 1. Explicit DI embedder (tests or CocoIndex lifespan injection)
+    if embedder is not None:
+        vecs = embedder.embed_batch(texts, role=role)
+        out = [[float(x) for x in v] for v in vecs]
+        actual_dim = len(out[0])
+        return out, {
+            "embedding_model": getattr(embedder, "_loaded_model_id", req_model),
+            "embedding_dim": actual_dim,
+            "embedding_mode": "live_injected",
+        }
+
+    # 2. Try canonical root CocoIndex 1.4 lifespan + EmbeddingGemma2Embedder
+    try:
+        from cocoindex_flows._shared import _lifespan as root_lifespan  # type: ignore[import-not-found]
+        from cocoindex_flows._shared.embedder import (  # type: ignore[import-not-found]
+            EmbedderConfig,
+            EmbeddingGemma2Embedder,
+        )
+
+        effective_model = model_name or getattr(root_lifespan, "EMBED_MODEL", req_model)
+        effective_dim = int(dims or getattr(root_lifespan, "EMBED_DIM", req_dims))
+        if "bge-m3" in effective_model.lower():
+            from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
+
+            st_model = SentenceTransformer(effective_model)
+            vecs = st_model.encode(texts, normalize_embeddings=True)
+            out = [[float(x) for x in v] for v in vecs]
+            return out, {
+                "embedding_model": effective_model,
+                "embedding_dim": len(out[0]),
+                "embedding_mode": "live_sentence_transformers",
+            }
+
+        gemma = EmbeddingGemma2Embedder(EmbedderConfig(model_id=effective_model, dims=effective_dim))
+        vecs = gemma.embed_batch(texts, role=role)
+        out = [[float(x) for x in v] for v in vecs]
+        return out, {
+            "embedding_model": getattr(gemma, "_loaded_model_id", effective_model),
+            "embedding_dim": len(out[0]),
+            "embedding_mode": "live_embeddinggemma2",
+        }
+    except Exception as exc:
+        if not _hash_fallback_enabled(allow_hash_fallback):
+            raise RuntimeError(
+                f"Live dense embedder unavailable for {req_model!r} ({exc}). "
+                f"Silent 256-d blake2b fallback is disabled in production mode; "
+                f"set {HASH_FALLBACK_ENV}=1 only for offline CI unit tests."
+            ) from exc
+
+    # 3. Explicit CI-only deterministic hash fallback
+    return [_deterministic_text_embedding(t, dim=256) for t in texts], {
+        "embedding_model": "blake2b-ngram-hash-ci",
+        "embedding_dim": 256,
+        "embedding_mode": "hash_fallback_ci",
+    }
 
 
 def build_searchable_observation_document(obs: dict[str, Any]) -> str:
@@ -68,6 +170,8 @@ def materialize_road_observations_lance_index(
     *,
     lance_dir: Path = DEFAULT_ROAD_LANCE_DIR,
     table_name: str = ROAD_OBSERVATIONS_TABLE,
+    embedder: Any = None,
+    allow_hash_fallback: bool | None = None,
 ) -> dict[str, Any]:
     """Upsert `observation_rows` into LanceDB (`cianchosaint_road_observations`) with FTS + vector support."""
     import lancedb
@@ -76,9 +180,17 @@ def materialize_road_observations_lance_index(
     lance_dir.mkdir(parents=True, exist_ok=True)
     db = lancedb.connect(str(lance_dir))
 
+    docs = [build_searchable_observation_document(obs) for obs in observation_rows]
+    vectors, embed_meta = _resolve_dense_embeddings(
+        docs,
+        role="document",
+        embedder=embedder,
+        allow_hash_fallback=allow_hash_fallback,
+    )
+    vec_dim = int(embed_meta["embedding_dim"])
+
     records: list[dict[str, Any]] = []
-    for obs in observation_rows:
-        doc = build_searchable_observation_document(obs)
+    for obs, doc, vec in zip(observation_rows, docs, vectors, strict=True):
         records.append(
             {
                 "observation_id": str(obs["observation_id"]),
@@ -98,7 +210,7 @@ def materialize_road_observations_lance_index(
                 ),
                 "lighting_anomalies_json": str(obs.get("lighting_anomalies_json") or "[]"),
                 "search_text": doc,
-                "vector": _deterministic_text_embedding(doc, dim=256),
+                "vector": vec,
             }
         )
 
@@ -119,7 +231,7 @@ def materialize_road_observations_lance_index(
             pa.field("statutory_contravention_suspected", pa.bool_()),
             pa.field("lighting_anomalies_json", pa.string()),
             pa.field("search_text", pa.string()),
-            pa.field("vector", pa.list_(pa.float32(), 256)),
+            pa.field("vector", pa.list_(pa.float32(), vec_dim)),
         ]
     )
 
@@ -138,6 +250,7 @@ def materialize_road_observations_lance_index(
         "table_name": table_name,
         "indexed_rows": len(records),
         "fts_index_ready": fts_created,
+        **embed_meta,
     }
 
 
@@ -148,6 +261,8 @@ def search_road_observations_hybrid(
     table_name: str = ROAD_OBSERVATIONS_TABLE,
     police_force: str | None = None,
     limit: int = 10,
+    embedder: Any = None,
+    allow_hash_fallback: bool | None = None,
 ) -> list[dict[str, Any]]:
     """Hybrid vector + keyword/plate filter search across `cianchosaint_road_observations`."""
     import lancedb
@@ -166,7 +281,13 @@ def search_road_observations_hybrid(
         return []
 
     tbl = db.open_table(table_name)
-    q_vec = _deterministic_text_embedding(query, dim=256)
+    q_vecs, _ = _resolve_dense_embeddings(
+        [query],
+        role="query",
+        embedder=embedder,
+        allow_hash_fallback=allow_hash_fallback,
+    )
+    q_vec = q_vecs[0]
     search_op = tbl.search(q_vec)
     if police_force:
         safe_force = police_force.replace("'", "")
@@ -197,12 +318,19 @@ class RoadSafetyCocoSpec:
     app_name: str = "cianchosaint_road_safety_index"
     table_name: str = ROAD_OBSERVATIONS_TABLE
     lance_uri: str = str(DEFAULT_ROAD_LANCE_DIR)
+    lifespan_module: str = "cocoindex_flows._shared._lifespan"
+    embed_model: str = DEFAULT_EMBED_MODEL
+    embed_dim: int = DEFAULT_EMBED_DIM
 
 
 __all__ = [
+    "DEFAULT_EMBED_DIM",
+    "DEFAULT_EMBED_MODEL",
     "DEFAULT_ROAD_LANCE_DIR",
+    "HASH_FALLBACK_ENV",
     "ROAD_OBSERVATIONS_TABLE",
     "RoadSafetyCocoSpec",
+    "_resolve_dense_embeddings",
     "build_searchable_observation_document",
     "materialize_road_observations_lance_index",
     "search_road_observations_hybrid",

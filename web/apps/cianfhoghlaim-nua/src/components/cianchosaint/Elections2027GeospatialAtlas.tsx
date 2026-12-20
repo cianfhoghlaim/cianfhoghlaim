@@ -52,7 +52,44 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export function Elections2027GeospatialAtlas(): React.ReactElement {
+interface Elections2027GeospatialAtlasProps {
+  /** Optional local/ZTNA raster tile URL template (e.g. Martin/PMTiles). When unset, renders offline dark canvas with zero external requests. */
+  basemapTileUrl?: string;
+}
+
+const DEFAULT_ELECTION_TILE_URL =
+  typeof import.meta !== "undefined" && import.meta.env?.VITE_CIANCHOSAINT_MAP_TILE_URL
+    ? String(import.meta.env.VITE_CIANCHOSAINT_MAP_TILE_URL).trim()
+    : "";
+
+function buildElectionMapStyle(tileUrl: string): maplibregl.StyleSpecification {
+  if (tileUrl) {
+    return {
+      version: 8,
+      sources: {
+        local_basemap: {
+          type: "raster",
+          tiles: [tileUrl],
+          tileSize: 256,
+          attribution: "Local/Offline Basemap · NISRA / ONS / CSO Public OSINT",
+        },
+      },
+      layers: [
+        { id: "offline-dark-bg", type: "background", paint: { "background-color": "#020617" } },
+        { id: "base", type: "raster", source: "local_basemap" },
+      ],
+    };
+  }
+  return {
+    version: 8,
+    sources: {},
+    layers: [{ id: "offline-dark-bg", type: "background", paint: { "background-color": "#020617" } }],
+  };
+}
+
+export function Elections2027GeospatialAtlas({
+  basemapTileUrl = DEFAULT_ELECTION_TILE_URL,
+}: Elections2027GeospatialAtlasProps = {}): React.ReactElement {
   const [contestId, setContestId] = React.useState("ni_2027");
   const [metricLayer, setMetricLayer] = React.useState<"winner" | "deprivation" | "vulnerability">("winner");
   const [swings, setSwings] = React.useState<Record<string, number>>({});
@@ -60,6 +97,7 @@ export function Elections2027GeospatialAtlas(): React.ReactElement {
   const [weightByDeprivation, setWeightByDeprivation] = React.useState(false);
   const [selectedUnit, setSelectedUnit] = React.useState<Record<string, unknown> | null>(null);
   const [simResult, setSimResult] = React.useState<SimulationResult | null>(null);
+  const [showAttribution, setShowAttribution] = React.useState(false);
 
   const mapContainerRef = React.useRef<HTMLDivElement | null>(null);
   const mapRef = React.useRef<maplibregl.Map | null>(null);
@@ -93,18 +131,7 @@ export function Elections2027GeospatialAtlas(): React.ReactElement {
     if (!mapContainerRef.current) return;
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          carto_dark: {
-            type: "raster",
-            tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"],
-            tileSize: 256,
-            attribution: "&copy; OpenStreetMap &copy; CARTO · NISRA / ONS / CSO Public OSINT",
-          },
-        },
-        layers: [{ id: "base", type: "raster", source: "carto_dark" }],
-      },
+      style: buildElectionMapStyle(basemapTileUrl),
       center: [-6.75, 54.62],
       zoom: 7.4,
     });
@@ -244,8 +271,29 @@ export function Elections2027GeospatialAtlas(): React.ReactElement {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-slate-800">
+          <div className="relative overflow-hidden rounded-xl border border-slate-800">
             <div ref={mapContainerRef} className="h-[460px] w-full" />
+            <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-slate-950/90 px-2.5 py-1 text-[10px] font-semibold text-emerald-300">
+              <span className={basemapTileUrl ? "h-1.5 w-1.5 rounded-full bg-cyan-400" : "h-1.5 w-1.5 rounded-full bg-emerald-400"} />
+              {basemapTileUrl ? "Local PMTiles/Martin Active" : "Air-Gap Offline Canvas · Zero External Tiles"}
+            </div>
+            <div className="absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
+              {showAttribution && (
+                <div className="max-w-xs rounded-lg border border-slate-700/80 bg-slate-950/95 p-2.5 text-[10px] text-slate-300 space-y-1 shadow-lg">
+                  <div className="font-bold text-slate-100">Open-Data Licences &amp; Attribution</div>
+                  <div><strong>ROI:</strong> CSO, Tailte Éireann &amp; Pobal (CC BY 4.0)</div>
+                  <div><strong>NI / ENG:</strong> EONI, NISRA, ONS, LGBCE &amp; MHCLG IMD 2025 (OGL v3.0)</div>
+                  <div><strong>Basemap:</strong> Zero external tile egress when offline</div>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowAttribution((v) => !v)}
+                className="rounded-lg border border-slate-700/80 bg-slate-950/90 px-2.5 py-1 text-[10px] font-semibold text-slate-300 hover:border-cyan-500 hover:text-white"
+              >
+                {showAttribution ? "Hide Attribution ×" : "Data Attribution"}
+              </button>
+            </div>
           </div>
 
           {selectedUnit && (

@@ -77,9 +77,10 @@ What this does automatically:
 1. Exports each unique Deep Research Google Doc as clean Markdown (`.md`) with YAML frontmatter into `stedding/deep_research/gdrive_exports/`.
 2. Collapses `(1)`/`(2)`/`(3)` duplicate exports to the newest revision and records state in `stedding/deep_research/gdrive_exports/.gdrive_manifest.json`.
 3. Skips short non-research scratchpads (`--only-deep-research`).
-4. Runs `dlt` (`deep_research_lakehouse_source`) into `stedding/lakehouse/cianfhoghlaim_research.duckdb` (4 normalized tables: `deep_research_documents`, `deep_research_sections`, `deep_research_citations`, `deep_research_work_items`).
-5. Hydrates LanceDB `deep_research_chunks` with BM25 FTS + `google/embeddinggemma-2` (768-d) vectors.
-6. Compiles Antigravity `/plan` drafts and Context Briefs into `stedding/deep_research/compiled_plans/`.
+4. Runs `dlt` (`deep_research_lakehouse_source`) into `stedding/lakehouse/cianfhoghlaim_research.duckdb` (4 normalized tables: `deep_research_documents`, `deep_research_sections`, `deep_research_citations`, `deep_research_work_items`), backfilling `gdrive_doc_id`, `gdrive_title`, `gdrive_modified_time`, and `gdrive_url` from `.gdrive_manifest.json` for `.docx`-fallback exports that lack YAML frontmatter.
+5. Upserts unified `DeepResearchChunk/v2` records into LanceDB `deep_research_chunks` (`chunk_id`, `document_id`, `file_name`, `gdrive_doc_id`, `heading_path`, `section_title`, `primary_quadrant`, `research_intent`, `reconciled_epic_id`, `chunk_index`, `text`, `indexed_at`, plus canonical `embedding` vector column) using non-destructive `merge_insert("chunk_id")` with BM25 FTS + optional `google/embeddinggemma-2` (768-d) vectors. Pass `--rebuild-lance` only when migrating from a legacy v1 schema (`vector` column).
+6. Materializes `deep_research.deep_research_graph_edges` SQL triples and optionally pushes live bi-temporal episodes to Graphiti (`--live-graphiti`, real `add_episode()` via `FALKORDB_URI` with metadata-only zero-egress guard for `stedding/` rows unless `CIANFHOGHLAIM_GRAPH_LOCAL_ONLY=true`) and/or Cognee (`--live-cognee`).
+7. Compiles Antigravity `/plan` drafts, `openspec_draft/{proposal.md,tasks.md,spec_delta.md}` bundles, and Context Briefs into `stedding/deep_research/compiled_plans/`.
 
 ---
 
@@ -97,7 +98,8 @@ What this does automatically:
    ```bash
    uv run cocoindex update -L cocoindex_flows/corpus/deep_research_flow.py:deep_research_flow_app
    ```
-5. **Optional recurring sync**: Use Antigravity `/schedule` (e.g. every 30 minutes) to run `mise run research:sync-and-index` automatically.
+5. **Dagster Layer 1 Component (Pre-wired, `STOPPED` by default)**: `orchestration/defs/1_ingestion/deep_research/` provides 4 chained assets (`gdrive_deep_research_exports` → `deep_research_lakehouse` → `deep_research_chunks` → `deep_research_graph_edges`), `deep_research_manifest_sensor` (watches `.gdrive_manifest.json` mtime/size), and `deep_research_daily_sync_schedule` (`15 6 * * * Europe/Dublin`). Legacy `orchestration/pipelines/raw_files/gemini_deep_research/defs.yaml` remains scoped strictly to read-only `../leabharlann/gemini_deep_research/`.
+6. **Fail-Closed Promotion to Tracked Repo**: Use `scripts/deep_research/promote.py` (`zone="public"`, `dry_run=True` by default) to audit secrets, PII, hardcoded `/Users/.../` paths, and private-vault markers before promoting cleared reports to `docs/research/deep_research/` or `openspec_draft/` (`target_kind="openspec_draft"`) to `openspec/changes/<date>-<slug>/`.
 
 ---
 
@@ -115,12 +117,15 @@ mise run research:ingest --embed
 | Component | Path | Responsibility |
 |:--|:--|:--|
 | Google Drive sync bridge | [`scripts/deep_research/gdrive_sync.py`](../../scripts/deep_research/gdrive_sync.py) | Incremental Drive API / `gdrive` CLI exporter, `.gdoc` stub discovery, `(1)`/`(2)` deduplication, YAML frontmatter, `.gdrive_manifest.json` |
-| Unified CLI | [`scripts/deep_research/cli.py`](../../scripts/deep_research/cli.py) | `sync-gdrive`, `ingest`, `compile-plan`, `search`, `run-api` subcommands |
-| CocoIndex 1.4 App | [`cocoindex_flows/corpus/deep_research_flow.py`](../../cocoindex_flows/corpus/deep_research_flow.py) | `live_walk()`, `__coco_memo_type_id__`, `declare_vector_index` + `declare_fts_index`, `update_deep_research_paths()` partial updates |
-| DLT 4-table source | [`dlt_sources/raw_files/gemini_deep_research.py`](../../dlt_sources/raw_files/gemini_deep_research.py) | Parses Google Drive frontmatter provenance (`gdrive_doc_id`, `gdrive_url`, `gdrive_modified_time`) and excludes `compiled_plans/` & `.gdrive_manifest.json` |
+| Fail-closed promotion gate | [`scripts/deep_research/promote.py`](../../scripts/deep_research/promote.py) | `--zone public\|private` PII/secret/vault audit; routes `target_kind="openspec_draft"` to `openspec/changes/<date>-<slug>/` |
+| Unified CLI | [`scripts/deep_research/cli.py`](../../scripts/deep_research/cli.py) | `auth-doctor`, `sync-gdrive`, `ingest` (`--rebuild-lance`, `--live-graphiti`, `--live-cognee`), `compile-plan`, `search`, `ground-context`, `run-api` |
+| CocoIndex 1.4 App | [`cocoindex_flows/corpus/deep_research_flow.py`](../../cocoindex_flows/corpus/deep_research_flow.py) | Unified `DeepResearchChunk/v2` schema (`embedding`, `gdrive_doc_id`), `live_walk()`, `merge_insert` non-destructive upsert |
+| DLT 4-table source | [`dlt_sources/raw_files/gemini_deep_research.py`](../../dlt_sources/raw_files/gemini_deep_research.py) | Parses YAML frontmatter **and** backfills `.docx`-fallback provenance from `.gdrive_manifest.json` |
+| Graphiti / Cognee sync | [`agents/meaisinfhoghlaim/firecrawl_mcp/memory/deep_research_graph_sync.py`](../../agents/meaisinfhoghlaim/firecrawl_mcp/memory/deep_research_graph_sync.py) | SQL `deep_research_graph_edges` + real async Graphiti `add_episode()` (`FALKORDB_URI`, zero-egress guard) + optional Cognee `cognify()` |
+| Dagster Layer 1 component | [`orchestration/defs/1_ingestion/deep_research/__init__.py`](../../orchestration/defs/1_ingestion/deep_research/__init__.py) | 4 chained assets, `deep_research_manifest_sensor`, `deep_research_daily_sync_schedule` (`STOPPED` by default) |
 | Google ADK 2.16+ workflow | [`agents/adk/workflows/deep_research_workflow.py`](../../agents/adk/workflows/deep_research_workflow.py) | Exposes `tool_sync_gdrive_deep_research` FunctionTool and `sync_gdrive_deep_research` A2A skill |
-| `mise` tasks | [`mise.toml`](../../mise.toml) | `research:sync-gdrive`, `research:sync-and-index` |
-| Unit & integration tests | [`tests/deep_research/test_gdrive_sync.py`](../../tests/deep_research/test_gdrive_sync.py) | Mocked Drive export, stub discovery, dedupe, frontmatter round-trip, incremental skip, ADK registration |
+| `mise` tasks | [`mise.toml`](../../mise.toml) | `research:sync-gdrive`, `research:sync-and-index`, `research:ingest-doc`, `research:auth-doctor` |
+| Unit & integration tests | [`tests/deep_research/`](../../tests/deep_research/) | Sync, manifest backfill, `DeepResearchChunk/v2` upsert, Graphiti/Cognee hooks, `openspec_draft/`, `promote.py` fail-closed gate (18 tests) |
 
 ---
 

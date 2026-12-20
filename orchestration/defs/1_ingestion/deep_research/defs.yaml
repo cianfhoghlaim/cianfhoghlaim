@@ -1,0 +1,41 @@
+# defs/1_ingestion/deep_research/defs.yaml
+#
+# L1 Ingestion Component for active Gemini Deep Research Google Drive exports
+# -> stedding/deep_research/gdrive_exports/ -> DuckDB/DuckLake -> LanceDB v2
+# -> Graph edges & reconciled openspec_draft/ bundles.
+#
+# Note: Legacy `orchestration/pipelines/raw_files/gemini_deep_research/defs.yaml`
+# remains scoped strictly to read-only `../leabharlann/gemini_deep_research/`.
+type: orchestration.components.CelticIngestionComponent
+attributes:
+  source_id: filesystem.deep_research_gdrive
+  domain: deep_research
+  nation: bi_shared
+  automation: on_sensor
+  state_backed: false
+  state_refresh_interval: on_demand
+  dlt_source: dlt_sources.raw_files.gemini_deep_research.deep_research_lakehouse_source
+  destination_tables:
+    - deep_research.deep_research_documents
+    - deep_research.deep_research_sections
+    - deep_research.deep_research_citations
+    - deep_research.deep_research_work_items
+    - deep_research.deep_research_graph_edges
+  tags:
+    - deep_research
+    - gdrive_sync
+    - zero_egress_stedding
+    - cocoindex_v2
+  metadata:
+    layer: "1_ingestion"
+    default_sensor_status: "STOPPED"
+    default_schedule_status: "STOPPED"
+    schedule_cron: "15 6 * * *"
+    schedule_timezone: "Europe/Dublin"
+    assets:
+      - gdrive_deep_research_exports
+      - deep_research_lakehouse
+      - deep_research_chunks
+      - deep_research_graph_edges
+    sensor: deep_research_manifest_sensor
+    schedule: deep_research_daily_sync_schedule

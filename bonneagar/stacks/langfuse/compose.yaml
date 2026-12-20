@@ -234,7 +234,7 @@ networks:
   langfuse:
     driver: bridge
   lakehouse:
-    name: lakehouse_lakehouse
+    name: lakehouse
     external: true
   cianfhoghlaim:
     external: true

@@ -43,6 +43,7 @@ const DOMAIN_PILLARS = [
     primaryLabel: "Open Tri-Jurisdiction OSINT Hub →",
     secondaryLinks: [
       { to: "/cianchosaint-elections", label: "2027–2029 Elections Atlas" },
+      { to: "/cianchosaint-workbench?tab=ulster_map", label: "H3 Road-Risk & HITL (Air-Gap)" },
       { to: "/cianchosaint-workbench", label: "Zone-B Photo Studio" },
     ],
   },

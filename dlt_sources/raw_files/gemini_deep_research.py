@@ -263,15 +263,75 @@ def _is_excluded_research_path(path: Path) -> bool:
     return "compiled_plans" in path.parts
 
 
+def _load_gdrive_manifest_index(base_path: Path) -> dict[str, dict[str, str]]:
+    """Index `.gdrive_manifest.json` entries by resolved path, filename, and sha256.
+
+    Used to backfill `gdrive_doc_id`, `gdrive_title`, `gdrive_modified_time`, and
+    `gdrive_url` for `.docx`-fallback exports that cannot carry YAML frontmatter.
+    """
+    candidates = [
+        base_path / "gdrive_exports" / ".gdrive_manifest.json",
+        base_path / ".gdrive_manifest.json",
+    ]
+    index: dict[str, dict[str, str]] = {}
+    for manifest_path in candidates:
+        if not manifest_path.is_file():
+            continue
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.warning("gdrive_manifest_read_failed", path=str(manifest_path), error=str(exc))
+            continue
+        docs = data.get("docs") if isinstance(data, dict) else None
+        if not isinstance(docs, dict):
+            continue
+        for doc_id, meta in docs.items():
+            if not isinstance(meta, dict):
+                continue
+            entry = {
+                "gdrive_doc_id": str(meta.get("doc_id") or doc_id),
+                "gdrive_title": str(meta.get("title") or ""),
+                "gdrive_modified_time": str(meta.get("modified_time") or ""),
+                "gdrive_url": str(meta.get("web_view_link") or ""),
+            }
+            local_path_raw = str(meta.get("local_path") or "").strip()
+            if local_path_raw:
+                lp = Path(local_path_raw)
+                index[f"path:{lp.resolve()}"] = entry
+                index[f"name:{lp.name}"] = entry
+            sha = str(meta.get("sha256") or "").strip().lower()
+            if sha:
+                index[f"sha:{sha}"] = entry
+    return index
+
+
+def _lookup_manifest_entry(
+    path: Path,
+    file_hash: str,
+    manifest_index: dict[str, dict[str, str]] | None,
+) -> dict[str, str]:
+    """Return matching manifest metadata for a Drive-exported file, or `{}`."""
+    if not manifest_index:
+        return {}
+    return (
+        manifest_index.get(f"path:{path.resolve()}")
+        or manifest_index.get(f"sha:{file_hash.lower()}")
+        or manifest_index.get(f"name:{path.name}")
+        or {}
+    )
+
+
 def _build_document_bundle(
     row: dict[str, Any],
     base_path: Path,
     grammar: PathGrammar,
     *,
     origin_surface: str,
+    manifest_index: dict[str, dict[str, str]] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Extract Markdown, citations, taxonomy, sections, and work items for one export."""
     path = Path(row["file_path"])
+    file_hash = str(row["file_hash"])
     enriched = extract_content(row, base_path, grammar)
     extraction = enriched.get("extraction") or {}
     raw_markdown = str(extraction.get("full_text") or "")
@@ -280,10 +340,17 @@ def _build_document_bundle(
         frontmatter, markdown = _parse_markdown_frontmatter(raw_markdown)
     else:
         markdown = raw_markdown
+    manifest_meta = _lookup_manifest_entry(path, file_hash, manifest_index)
+    gdrive_doc_id = frontmatter.get("gdrive_doc_id") or manifest_meta.get("gdrive_doc_id", "")
+    gdrive_title = frontmatter.get("gdrive_title") or manifest_meta.get("gdrive_title", "")
+    gdrive_url = frontmatter.get("gdrive_url") or manifest_meta.get("gdrive_url", "")
+    gdrive_modified_time = frontmatter.get("gdrive_modified_time") or manifest_meta.get(
+        "gdrive_modified_time", ""
+    )
     cites = extract_citations(path)
     cited_urls = cites.get("cited_urls", [])
     heading = (
-        frontmatter.get("gdrive_title")
+        gdrive_title
         or cites.get("first_page_heading")
         or path.stem
     )
@@ -294,7 +361,6 @@ def _build_document_bundle(
     ).to_dict()
     retired = [r.to_dict() for r in detect_retired_references(markdown)]
 
-    file_hash = str(row["file_hash"])
     doc_id = f"dr_{file_hash[:16]}"
     privacy_tier = "zero_egress_stedding" if "stedding" in path.parts else "public_tracked"
     now = datetime.now(UTC).isoformat()
@@ -342,9 +408,9 @@ def _build_document_bundle(
         "source_format": path.suffix.lower().lstrip("."),
         "file_size_bytes": int(row.get("file_size", 0)),
         "origin_surface": effective_origin,
-        "gdrive_doc_id": frontmatter.get("gdrive_doc_id", ""),
-        "gdrive_url": frontmatter.get("gdrive_url", ""),
-        "gdrive_modified_time": frontmatter.get("gdrive_modified_time", ""),
+        "gdrive_doc_id": gdrive_doc_id,
+        "gdrive_url": gdrive_url,
+        "gdrive_modified_time": gdrive_modified_time,
         "privacy_tier": privacy_tier,
         "title": heading[:240],
         "research_intent": classification["research_intent"],
@@ -382,6 +448,7 @@ def deep_research_lakehouse_source(
     """Canonical 4-table DLT source for `.docx`, `.pdf`, and `.md` Deep Research exports."""
     root = Path(base_path)
     grammar = _gemini_grammar(root)
+    manifest_index = _load_gdrive_manifest_index(root)
 
     bundles: list[tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]] = []
     if root.exists():
@@ -396,7 +463,11 @@ def deep_research_lakehouse_source(
                 continue
             bundles.append(
                 _build_document_bundle(
-                    raw_row, root, grammar, origin_surface=origin_surface
+                    raw_row,
+                    root,
+                    grammar,
+                    origin_surface=origin_surface,
+                    manifest_index=manifest_index,
                 )
             )
 

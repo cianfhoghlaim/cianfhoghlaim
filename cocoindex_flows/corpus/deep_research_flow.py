@@ -19,7 +19,7 @@ import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import structlog
 from numpy.typing import NDArray
@@ -112,42 +112,56 @@ if COCOINDEX_AVAILABLE:
 
     @dataclass
     class DeepResearchChunk:
-        """One embedded section chunk from a Gemini Deep Research export."""
+        """One embedded section chunk shared by CocoIndex 1.4 live_walk & DuckDB batch upsert."""
 
-        __coco_memo_type_id__ = "cianfhoghlaim.corpus.DeepResearchChunk/v1"
+        __coco_memo_type_id__ = "cianfhoghlaim.corpus.DeepResearchChunk/v2"
 
         chunk_id: str
+        document_id: str
         file_name: str
+        gdrive_doc_id: str
+        heading_path: str
+        section_title: str
         primary_quadrant: str
         research_intent: str
+        reconciled_epic_id: str
         chunk_index: int
         text: str
         embedding: Annotated[NDArray, EMBEDDER]
-        gdrive_doc_id: str = ""
+        indexed_at: str
 
     @coco.fn(memo=True)
     async def process_deep_research_chunk(
         chunk_text: str,
+        document_id: str,
         file_name: str,
         primary_quadrant: str,
         research_intent: str,
+        reconciled_epic_id: str,
         chunk_index: int,
         target_table: lancedb.TableTarget[DeepResearchChunk],  # type: ignore[type-var]
         gdrive_doc_id: str = "",
+        heading_path: str = "",
+        section_title: str = "",
     ) -> None:
         embedder = coco.use_context(EMBEDDER)  # type: ignore[arg-type]
         vec = await embedder.embed(chunk_text)  # type: ignore[attr-defined]
-        cid = hashlib.sha256(f"{file_name}:{chunk_index}:{chunk_text[:64]}".encode()).hexdigest()[:24]
+        cid = hashlib.sha256(f"{document_id}:{chunk_index}:{chunk_text[:64]}".encode()).hexdigest()[:24]
         target_table.declare_row(
             row=DeepResearchChunk(
                 chunk_id=cid,
+                document_id=document_id,
                 file_name=file_name,
+                gdrive_doc_id=gdrive_doc_id,
+                heading_path=heading_path,
+                section_title=section_title,
                 primary_quadrant=primary_quadrant,
                 research_intent=research_intent,
+                reconciled_epic_id=reconciled_epic_id,
                 chunk_index=chunk_index,
                 text=chunk_text,
                 embedding=vec,
-                gdrive_doc_id=gdrive_doc_id,
+                indexed_at=datetime.now(UTC).isoformat(),
             )
         )
 
@@ -162,6 +176,8 @@ if COCOINDEX_AVAILABLE:
         text, frontmatter = _read_research_file_with_meta(file_path)
         if not text.strip():
             return
+        file_hash = hashlib.sha256(file_path.read_bytes()).hexdigest()
+        document_id = f"dr_{file_hash[:16]}"
         title = frontmatter.get("gdrive_title") or file_path.stem
         gdrive_doc_id = frontmatter.get("gdrive_doc_id", "")
         cls = classify_research_document(
@@ -173,14 +189,19 @@ if COCOINDEX_AVAILABLE:
         )
         for idx, chunk in enumerate(chunks):
             chunk_text = chunk.text if hasattr(chunk, "text") else str(chunk)
+            first_line = chunk_text.strip().splitlines()[0].lstrip("# ").strip()[:140] if chunk_text.strip() else title
             await process_deep_research_chunk(
                 chunk_text,
+                document_id,
                 file_path.name,
                 cls.primary_quadrant.value,
                 cls.research_intent.value,
+                cls.reconciled_epic_id,
                 idx,
                 target_table,
                 gdrive_doc_id=gdrive_doc_id,
+                heading_path=first_line,
+                section_title=first_line,
             )
 
     @coco.fn
@@ -268,6 +289,22 @@ async def update_deep_research_paths(
     }
 
 
+UNIFIED_CHUNK_BASE_FIELDS: tuple[str, ...] = (
+    "chunk_id",
+    "document_id",
+    "file_name",
+    "gdrive_doc_id",
+    "heading_path",
+    "section_title",
+    "primary_quadrant",
+    "research_intent",
+    "reconciled_epic_id",
+    "chunk_index",
+    "text",
+    "indexed_at",
+)
+
+
 def index_deep_research_from_duckdb(
     *,
     duckdb_path: Path,
@@ -275,8 +312,13 @@ def index_deep_research_from_duckdb(
     dataset_name: str = "deep_research",
     lance_table: str = TABLE_NAME,
     use_embeddings: bool = False,
+    write_mode: Literal["upsert", "overwrite"] = "upsert",
 ) -> dict[str, Any]:
-    """Index `deep_research_sections` from DuckDB into LanceDB with BM25 FTS (+ optional vectors)."""
+    """Index `deep_research_sections` from DuckDB into LanceDB with unified DeepResearchChunk/v2 schema.
+
+    Uses non-destructive `merge_insert` upsert by default so incrementally indexed
+    CocoIndex 1.4 rows are preserved across batch DuckDB runs.
+    """
     import duckdb
     import lancedb as ldb
 
@@ -284,10 +326,20 @@ def index_deep_research_from_duckdb(
     target_dir.mkdir(parents=True, exist_ok=True)
 
     with duckdb.connect(str(duckdb_path), read_only=True) as con:
+        doc_cols = {
+            r[0]
+            for r in con.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = ? AND table_name = 'deep_research_documents'",
+                [dataset_name],
+            ).fetchall()
+        }
+        gdrive_expr = "d.gdrive_doc_id" if "gdrive_doc_id" in doc_cols else "'' AS gdrive_doc_id"
         rows = con.execute(
             f"""
-            SELECT s.section_id, s.document_id, s.file_name, s.heading_path,
-                   s.section_title, s.markdown_body,
+            SELECT s.section_id, s.document_id, s.file_name, {gdrive_expr},
+                   s.heading_path, s.section_title, s.section_index,
+                   s.markdown_body,
                    d.primary_quadrant, d.research_intent, d.reconciled_epic_id
             FROM {dataset_name}.deep_research_sections s
             JOIN {dataset_name}.deep_research_documents d
@@ -302,8 +354,10 @@ def index_deep_research_from_duckdb(
         section_id,
         document_id,
         file_name,
+        gdrive_doc_id,
         heading_path,
         section_title,
+        section_index,
         body,
         quadrant,
         intent,
@@ -316,18 +370,25 @@ def index_deep_research_from_duckdb(
                 "chunk_id": str(section_id),
                 "document_id": str(document_id),
                 "file_name": str(file_name),
+                "gdrive_doc_id": str(gdrive_doc_id or ""),
                 "heading_path": str(heading_path or ""),
                 "section_title": str(section_title or ""),
                 "primary_quadrant": str(quadrant or ""),
                 "research_intent": str(intent or ""),
                 "reconciled_epic_id": str(epic_id or ""),
+                "chunk_index": int(section_index or 0),
                 "text": str(body)[:4000],
                 "indexed_at": now,
             }
         )
 
     if not records:
-        return {"chunks_indexed": 0, "lance_table": lance_table}
+        return {
+            "chunks_indexed": 0,
+            "lance_table": lance_table,
+            "write_mode": write_mode,
+            "vector_column": "embedding",
+        }
 
     if use_embeddings:
         from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
@@ -335,23 +396,55 @@ def index_deep_research_from_duckdb(
         embedder = EmbeddingGemma2Embedder(EmbedderConfig())
         vectors = embedder.embed_batch([r["text"] for r in records], role="document")
         for rec, vec in zip(records, vectors, strict=True):
-            rec["vector"] = vec
+            rec["embedding"] = vec
 
     db = ldb.connect(str(target_dir))
-    tbl = db.create_table(lance_table, data=records, mode="overwrite")
+    table_names = set(db.table_names())
+    if write_mode == "overwrite" or lance_table not in table_names:
+        tbl = db.create_table(lance_table, data=records, mode="overwrite")
+        effective_mode = "overwrite"
+    else:
+        tbl = db.open_table(lance_table)
+        existing_cols = set(tbl.schema.names)
+        required_cols = set(UNIFIED_CHUNK_BASE_FIELDS) | ({"embedding"} if use_embeddings else set())
+        if "vector" in existing_cols or not required_cols.issubset(existing_cols):
+            missing = sorted(required_cols - existing_cols)
+            logger.warning(
+                "deep_research_lancedb_schema_migration_needed",
+                table=lance_table,
+                existing_cols=sorted(existing_cols),
+                missing_cols=missing,
+            )
+            raise RuntimeError(
+                f"LanceDB table '{lance_table}' uses a legacy schema (missing={missing}, "
+                f"has_legacy_vector={'vector' in existing_cols}). Re-run with --rebuild-lance "
+                "(write_mode='overwrite') to migrate to DeepResearchChunk/v2."
+            )
+        (
+            tbl.merge_insert("chunk_id")
+            .when_matched_update_all()
+            .when_not_matched_insert_all()
+            .execute(records)
+        )
+        effective_mode = "upsert"
+
     tbl.create_fts_index("text", replace=True)
     return {
         "chunks_indexed": len(records),
         "lance_dir": str(target_dir),
         "lance_table": lance_table,
+        "write_mode": effective_mode,
         "fts_indexed": True,
         "vector_indexed": use_embeddings,
+        "vector_column": "embedding",
+        "schema_version": "DeepResearchChunk/v2",
     }
 
 
 __all__ = [
     "DEFAULT_DEEP_RESEARCH_ROOT",
     "TABLE_NAME",
+    "UNIFIED_CHUNK_BASE_FIELDS",
     "deep_research_flow_app",
     "index_deep_research_from_duckdb",
     "shared_lifespan",

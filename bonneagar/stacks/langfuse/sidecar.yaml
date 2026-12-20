@@ -73,4 +73,4 @@ networks:
     name: langfuse_langfuse
   lakehouse:
     external: true
-    name: lakehouse_lakehouse
+    name: lakehouse

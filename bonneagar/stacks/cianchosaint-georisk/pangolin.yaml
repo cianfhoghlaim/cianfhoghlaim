@@ -1,0 +1,19 @@
+# Private Zero-Trust Pangolin routing labels (default private; Pocket ID + TinyAuth ForwardAuth)
+services:
+  georisk-api:
+    labels:
+      - "pangolin.private-resources.cianchosaint-georisk-api.name=CIANCHOSAINT GeoRisk API"
+      - "pangolin.private-resources.cianchosaint-georisk-api.mode=http"
+      - "pangolin.private-resources.cianchosaint-georisk-api.full-domain=georisk.cianfhoghlaim.ie"
+      - "pangolin.private-resources.cianchosaint-georisk-api.destination-port=8000"
+      - "pangolin.private-resources.cianchosaint-georisk-api.protocol=http"
+      - "pangolin.private-resources.cianchosaint-georisk-api.roles[0]=Member"
+
+  martin:
+    labels:
+      - "pangolin.private-resources.cianchosaint-georisk-tiles.name=CIANCHOSAINT GeoRisk Vector Tiles"
+      - "pangolin.private-resources.cianchosaint-georisk-tiles.mode=http"
+      - "pangolin.private-resources.cianchosaint-georisk-tiles.full-domain=tiles.cianfhoghlaim.ie"
+      - "pangolin.private-resources.cianchosaint-georisk-tiles.destination-port=3000"
+      - "pangolin.private-resources.cianchosaint-georisk-tiles.protocol=http"
+      - "pangolin.private-resources.cianchosaint-georisk-tiles.roles[0]=Member"

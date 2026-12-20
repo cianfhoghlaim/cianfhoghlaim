@@ -8,7 +8,8 @@ kind: subapp
 metadata:
   name: cianchosaint
   display_name: OSINT defence / policing / intel oversight
-  upstream_repo: github.com/cianmacandeisigh/cianchosaint
+  # Consolidated inside monorepo at sruth/cianchosaint/ (Python uv + TypeScript bun; 0 Java files).
+  upstream_repo: github.com/cianfhoghlaim/cianfhoghlaim
   upstream_branch: main
   parent: cianfhoghlaim
 
@@ -44,8 +45,9 @@ spec:
   baml_surfaces:
     - cianchosaint
 
-  # The openspec change IDs to mirror.
+  # The openspec change IDs to mirror (includes active/completed epic-07 + historical archived foundation changes).
   openspec_changes:
+    - epic-07-sruth-cianchosaint-osint-and-bipp-v2
     - 2026-08-24-cianchosaint-pipeline-architecture-v1
     - 2026-08-24-cianchosaint-bipp-v1-m1
     - 2026-08-24-cianchosaint-bipp-v1-m2

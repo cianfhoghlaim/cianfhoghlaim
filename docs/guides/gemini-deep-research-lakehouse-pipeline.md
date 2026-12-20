@@ -71,8 +71,16 @@ Not every Deep Research report should mutate code. Our taxonomy ([`project_taxon
 | `operational_playbook_and_policy` | Statutory Guardrail & Playbook tables + Graphiti timeline | Policing/agency deployment procedures |
 | `corpus_and_context_synthesis` | **Context Intelligence Brief** only (DuckLake + LanceDB + Cognee + Graphiti; zero code tasks) | Pure political, historical, legal, or defence background dossiers |
 
-### Automatic Repo Ground-Truth Reconciliation
-Because web-grounded Deep Research can cite older GitHub snapshots, the Plan Compiler automatically detects and translates retired terms (`opencode.json` → Antigravity `.gemini/mcp_config.template.json` + `agy`/Paseo, `llama-swap` → Unsloth Studio Gemma 4 `:8888`, `op://` → `infisical://dev-baile/...`, `oideachais-web` → `web/apps/cianfhoghlaim-nua/`) before any agent executes a plan.
+### Automatic Repo Ground-Truth Reconciliation & Safe Promotion
+Because web-grounded Deep Research can cite older GitHub snapshots, the Plan Compiler automatically detects and translates retired terms before any agent executes a plan:
+- `opencode.json` / `opencode` → Google Antigravity (`.gemini/mcp_config.template.json` + `agy` / Paseo `:6767`)
+- `java-primary` / `Spring Boot` → `sruth/cianchosaint/` is Python (`.py`) + TypeScript (`.ts`/`.tsx`) with **0 `.java` files**
+- `gemini-2.5-pro-deep-research` / `gemini-2.5-pro` / `gemini-2.0` → 3-tier Gemini 4 chain (`gemini-4-carbon-aistudio` / `gemini-4-neon-aistudio` / `gemini-4-hydrogen-aistudio`) or Interactions API `deep-research-preview-04-2026`
+- `llama-swap` → Unsloth Studio Gemma 4 (`:8888`)
+- `op://` → `infisical://dev-baile/...`
+- `oideachais-web` → `web/apps/cianfhoghlaim-nua/`
+
+Actionable reports emit both `plan.md` and a full OpenSpec v2.3 draft bundle at `stedding/deep_research/compiled_plans/<slug>/openspec_draft/{proposal.md,tasks.md,spec_delta.md}` (plus backwards-compatible `openspec_spec_delta.md`). Promote cleared drafts safely via `scripts/deep_research/promote.py` (`zone="public"`, `dry_run=True` default, fail-closed PII/secret/vault audit): `target_kind="openspec_draft"` routes directly to `openspec/changes/<YYYY-MM-DD>-<slug>/`.
 
 ---
 

@@ -470,6 +470,51 @@ export function CianchosaintHubPage(): React.ReactElement {
         </div>
       )}
 
+      {/* Zone A Geospatial Road-Risk Readiness Card (Sprints 1–3) */}
+      <section className="rounded-2xl border border-cyan-200 bg-white p-5 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <span className="rounded-full bg-cyan-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-cyan-900">
+              Zone A · Geospatial Road-Risk Readiness · H3_HEXAGON Only
+            </span>
+            <h3 className="text-lg font-bold text-slate-900">
+              Open-Data Licence Quarantine &amp; Local Reasoner Status
+            </h3>
+            <p className="text-xs text-slate-600">
+              Native metre-CRS derivatives (<code>EPSG:2157</code> / <code>29903</code> / <code>27700</code>) → H3 Res 6–10 ·
+              5-factor zero-PII scoring · Air-gapped offline map canvas verified (0 CartoCDN fetches).
+            </p>
+          </div>
+          <a
+            href="/cianchosaint-workbench?tab=ulster_map"
+            className="rounded-lg bg-cyan-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-cyan-800"
+          >
+            Open H3 Road-Risk Map &amp; HITL →
+          </a>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-1">
+            <div className="font-bold text-emerald-900">25 Approved Open Feeds</div>
+            <p className="text-[11px] text-emerald-800">
+              GSI, Tailte Éireann, TII, Met Éireann (CC BY 4.0) · OSNI, PSNI/NISRA, OS, EA, DfT (OGL v3.0) · Copernicus GLO-30.
+            </p>
+          </div>
+          <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 space-y-1">
+            <div className="font-bold text-rose-900">5 Quarantined / Blocked NC Feeds</div>
+            <p className="text-[11px] text-rose-800 font-mono">
+              FABDEM · OSNI 2010 LiDAR · OPW floodinfo.ie · Tailte MapGenie · EPA DTM contours (verify_pending)
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+            <div className="font-bold text-slate-900">Local VLM / Reasoner Registry</div>
+            <p className="text-[11px] text-slate-700">
+              Active Zone B: <code>gemma-4-26b-a4b</code> / <code>e4b</code> (:8888) ·
+              Opt-in local: <code>qwen3.6-35b-a3b</code> (:8889, <code>available=false</code>)
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* HMGCC Co-Creation Counterfeit Phone Hardware Anomaly Deep Research Case Study (Zone A ENG/UK + Cross-Border) */}
       {zone === "zone_a_public" && hmgccQ.data ? (
         <section className="rounded-2xl border border-amber-200 bg-white p-5 shadow-xs space-y-4">

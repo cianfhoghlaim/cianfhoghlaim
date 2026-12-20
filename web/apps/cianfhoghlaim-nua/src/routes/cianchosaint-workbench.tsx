@@ -13,7 +13,79 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
-import { UlsterGeospatialMap, type UlsterGeoBundle } from "../components/cianchosaint/UlsterGeospatialMap";
+import { RoadRiskHitlPanel, type RoadRiskCellSummary } from "../components/cianchosaint/RoadRiskHitlPanel";
+import { UlsterGeospatialMap, type H3RiskCellOverlay, type UlsterGeoBundle } from "../components/cianchosaint/UlsterGeospatialMap";
+
+/** Representative offline H3_HEXAGON risk cells matching `ducklake_schemas.py` (zero PII). */
+const OFFLINE_H3_RISK_CELLS: Array<RoadRiskCellSummary & { lat: number; lon: number; label: string }> = [
+  {
+    cellId: "fb_r9_3020_-485",
+    label: "N59 Recess Corridor, Co. Galway (IE · EPSG:2157)",
+    jurisdiction: "IE",
+    lat: 53.4712,
+    lon: -9.7341,
+    score: 0.502,
+    riskBand: "HIGH",
+    entityScope: "H3_HEXAGON",
+    ingestMode: "batch_duckdb_fallback",
+    signalPhasingMode: "ROI_DIRECT_RED_TO_GREEN",
+    structuralMaskApplied: false,
+    factors: {
+      exposureNorm: 0.55,
+      kinematicOverrunNorm: 0.72,
+      disruptionNorm: 0.35,
+      temporalCohortNorm: 0.65,
+      hospitalIsolationNorm: 0.71,
+    },
+  },
+  {
+    cellId: "fb_r9_3085_-283",
+    label: "A21 Bangor Rd / Conlig, Co. Down (NI · EPSG:29903)",
+    jurisdiction: "NI",
+    lat: 54.614,
+    lon: -5.68,
+    score: 0.665,
+    riskBand: "CRITICAL",
+    entityScope: "H3_HEXAGON",
+    ingestMode: "batch_duckdb_fallback",
+    signalPhasingMode: "UK_NI_RED_AMBER_2S",
+    structuralMaskApplied: false,
+    factors: {
+      exposureNorm: 0.68,
+      kinematicOverrunNorm: 0.84,
+      disruptionNorm: 0.6,
+      temporalCohortNorm: 0.8,
+      hospitalIsolationNorm: 0.49,
+    },
+  },
+  {
+    cellId: "fb_r9_2921_-15",
+    label: "M25 J22 Bridge Slip Road (ENG · EPSG:27700)",
+    jurisdiction: "ENG",
+    lat: 51.72,
+    lon: -0.29,
+    score: 0.629,
+    riskBand: "HIGH",
+    entityScope: "H3_HEXAGON",
+    ingestMode: "batch_duckdb_fallback",
+    signalPhasingMode: "UK_NI_RED_AMBER_2S",
+    structuralMaskApplied: true,
+    factors: {
+      exposureNorm: 0.9,
+      kinematicOverrunNorm: 0.78,
+      disruptionNorm: 0.82,
+      temporalCohortNorm: 0.55,
+      hospitalIsolationNorm: 0.31,
+    },
+  },
+];
+
+function resolveInitialTab(): "triage" | "ulster_map" | "pdfs" {
+  if (typeof window === "undefined") return "triage";
+  const tab = new URLSearchParams(window.location.search).get("tab");
+  if (tab === "ulster_map" || tab === "pdfs" || tab === "triage") return tab;
+  return "triage";
+}
 import { DocumentWorkbenchCanvas, type WorkbenchRegion } from "../components/workbench/DocumentWorkbenchCanvas";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 
@@ -88,7 +160,8 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function CianchosaintWorkbenchPage(): React.ReactElement {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = React.useState<"triage" | "ulster_map" | "pdfs">("triage");
+  const [activeTab, setActiveTab] = React.useState<"triage" | "ulster_map" | "pdfs">(resolveInitialTab);
+  const [selectedH3CellId, setSelectedH3CellId] = React.useState<string>("fb_r9_3085_-283");
 
   // Photo Triage Filters & Selection
   const [cityFilter, setCityFilter] = React.useState("all");
@@ -795,6 +868,17 @@ export function CianchosaintWorkbenchPage(): React.ReactElement {
             <>
               <UlsterGeospatialMap
                 bundle={geoQ.data}
+                h3RiskCells={OFFLINE_H3_RISK_CELLS.map(
+                  (c): H3RiskCellOverlay => ({
+                    cellId: c.cellId,
+                    lat: c.lat,
+                    lon: c.lon,
+                    score: c.score,
+                    riskBand: c.riskBand,
+                    jurisdiction: c.jurisdiction,
+                  }),
+                )}
+                onSelectH3RiskCell={(cellId) => setSelectedH3CellId(cellId)}
                 onSelectPhotoMediaId={(mediaId) => {
                   const foundIdx = items.findIndex((i) => i.media_id === mediaId);
                   if (foundIdx >= 0) {
@@ -804,6 +888,39 @@ export function CianchosaintWorkbenchPage(): React.ReactElement {
                   }
                   setActiveTab("triage");
                 }}
+              />
+
+              {/* Quick H3_HEXAGON Selector Pills */}
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-slate-400">H3 Risk Corridors:</span>
+                {OFFLINE_H3_RISK_CELLS.map((c) => (
+                  <button
+                    key={c.cellId}
+                    type="button"
+                    onClick={() => setSelectedH3CellId(c.cellId)}
+                    className={
+                      "rounded-lg border px-2.5 py-1 font-medium transition " +
+                      (selectedH3CellId === c.cellId
+                        ? "border-cyan-400 bg-cyan-950/70 text-cyan-200"
+                        : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500")
+                    }
+                  >
+                    {c.label} · {c.riskBand}
+                  </button>
+                ))}
+              </div>
+
+              {/* H3_HEXAGON-only HITL Briefing Gate (zero PII; no auto-submit) */}
+              <RoadRiskHitlPanel
+                cell={
+                  OFFLINE_H3_RISK_CELLS.find((c) => c.cellId === selectedH3CellId) ??
+                  OFFLINE_H3_RISK_CELLS[0]!
+                }
+                onApproveBrief={(cellId, note) =>
+                  setBanner(
+                    `HITL supervisor approval recorded for ${cellId} (H3_HEXAGON only; note=${note || "none"}; draft not auto-submitted).`,
+                  )
+                }
               />
 
               {/* 9-County Ulster Cross-Border Comparison Table (Donegal vs Belfast vs Down) */}

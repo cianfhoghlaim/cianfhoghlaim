@@ -10,6 +10,8 @@
 #
 # AST-based license lint for cianchosaint. Walks
 #   - dlt_sources/cianchosaint/**
+#   - dlt_sources/road_safety/**
+#   - dlt_sources/hardware_forensics/**
 #   - agents/cianchosaint/**
 # looking for @dlt.source / @dlt.resource / Google ADK agent declarations
 # that reference a source URL. For each URL found:
@@ -39,6 +41,8 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DLT_DIR = REPO_ROOT / "dlt_sources" / "cianchosaint"
+ROAD_SAFETY_DIR = REPO_ROOT / "dlt_sources" / "road_safety"
+HARDWARE_FORENSICS_DIR = REPO_ROOT / "dlt_sources" / "hardware_forensics"
 AGENTS_DIR = REPO_ROOT / "agents" / "cianchosaint"
 ALLOWLIST_PATH = REPO_ROOT / "dlt_sources" / "cianchosaint" / "common" / "osint_allowlist.yaml"
 
@@ -62,6 +66,10 @@ BRITISH_ISLES_DOMAINS: frozenset[str] = frozenset(
         "senedd.wales",
         # Scottish Government (added 2026-09-06)
         "gov.scot",
+        # Welsh Government (added Sprint 2)
+        "gov.wales",
+        # UK Information Commissioner's Office (added Sprint 2)
+        "ico.org.uk",
         # UK Parliament subdomain (added 2026-09-06)
         "commonsvotes.digiminster.com",
         "bills.parliament.uk",
@@ -148,6 +156,7 @@ BRITISH_ISLES_DOMAINS: frozenset[str] = frozenset(
         "citizensinformation.ie",
         "revenue.ie",
         "cso.ie",
+        "rsa.ie",
         "met.ie",
         "rte.ie",
         "oireachtas.ie",
@@ -195,6 +204,19 @@ def is_british_isles_url(url: str) -> bool:
         if host == domain or host.endswith(f".{domain}"):
             return True
     return False
+
+
+_LOOPBACK_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
+_PROVENANCE_ONLY_PREFIXES: tuple[str, ...] = ("https://docs.google.com/document/d/",)
+
+
+def is_allowed_non_scrape_endpoint(url: str) -> bool:
+    """Return True for loopback local-inference/crawler endpoints or provenance-only doc templates."""
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme in {"http", "https"} and host in _LOOPBACK_HOSTS:
+        return True
+    return any(url == prefix or url.startswith(prefix) for prefix in _PROVENANCE_ONLY_PREFIXES)
 
 
 def extract_urls_from_ast(tree: ast.AST) -> Iterable[tuple[str, int]]:
@@ -253,13 +275,10 @@ def lint_file(py_path: Path, allowlist: set[str]) -> list[str]:
         # upstream OSS references).
         is_bi = is_british_isles_url(url)
         is_allowlisted = url in allowlist
-        if not is_bi and not is_allowlisted:
+        is_non_scrape = is_allowed_non_scrape_endpoint(url)
+        if not is_bi and not is_allowlisted and not is_non_scrape:
             violations.append(
-                f"{py_path}:{lineno}: URL not in OSINT allowlist: {url}"
-            )
-        if not is_bi and not is_allowlisted:
-            violations.append(
-                f"{py_path}:{lineno}: URL is not a British Isles body: {url}"
+                f"{py_path}:{lineno}: URL not in OSINT allowlist and not a British Isles body: {url}"
             )
     return violations
 
@@ -293,7 +312,7 @@ def main() -> int:
 
     all_violations: list[str] = []
     file_count = 0
-    for py_path in walk_python_files([DLT_DIR, AGENTS_DIR]):
+    for py_path in walk_python_files([DLT_DIR, ROAD_SAFETY_DIR, HARDWARE_FORENSICS_DIR, AGENTS_DIR]):
         file_count += 1
         all_violations.extend(lint_file(py_path, allowlist))
 

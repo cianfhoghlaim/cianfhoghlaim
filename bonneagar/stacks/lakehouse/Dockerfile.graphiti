@@ -1,13 +1,19 @@
 FROM python:3.11-slim
 
 WORKDIR /app
-RUN pip install --no-cache-dir "fastapi>=0.111.0" "uvicorn>=0.30.0" "redis>=5.0.0"
+RUN pip install --no-cache-dir \
+    "fastapi>=0.111.0" \
+    "uvicorn>=0.30.0" \
+    "redis>=5.0.0" \
+    "graphiti-core>=0.28.2,<0.30.0" \
+    "mcp>=1.0.2"
 
 RUN cat <<'PY' > /app/main.py
 import os
+import re
 import time
 from typing import Any
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 import redis
 
 app = FastAPI(title="Cianfhoghlaim Lakehouse Graphiti API (FalkorDB Backend)")
@@ -16,6 +22,8 @@ FALKORDB_HOST = os.getenv("FALKORDB_HOST", "falkordb")
 FALKORDB_PORT = int(os.getenv("FALKORDB_PORT", "6379"))
 FALKORDB_PASSWORD = os.getenv("FALKORDB_PASSWORD", "")
 GRAPH_NAME = os.getenv("FALKORDB_DATABASE", "default_db")
+
+_VALID_PARAM_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 def _client() -> redis.Redis:
@@ -26,6 +34,35 @@ def _client() -> redis.Redis:
         decode_responses=True,
         socket_connect_timeout=3,
     )
+
+
+def _format_cypher_param_value(value: Any) -> str:
+    """Serialize a parameter safely for FalkorDB's `CYPHER k=v ...` prelude."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    text = str(value)
+    escaped = (
+        text.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\r", " ")
+        .replace("\n", "\\n")
+    )
+    return f'"{escaped}"'
+
+
+def _parameterized_query(r: redis.Redis, graph: str, cypher: str, params: dict[str, Any]) -> Any:
+    """Execute a parameterized FalkorDB GRAPH.QUERY (mitigates Cypher injection / CVE #1312)."""
+    assignments: list[str] = []
+    for key, val in params.items():
+        if not _VALID_PARAM_KEY.match(key):
+            raise ValueError(f"Invalid Cypher parameter name: {key!r}")
+        assignments.append(f"{key}={_format_cypher_param_value(val)}")
+    prelude = f"CYPHER {' '.join(assignments)} " if assignments else ""
+    return r.execute_command("GRAPH.QUERY", graph, f"{prelude}{cypher}")
 
 
 @app.get("/healthcheck")
@@ -41,22 +78,33 @@ def healthcheck() -> dict[str, Any]:
 
 @app.post("/episodes")
 def add_episode(payload: dict[str, Any]) -> dict[str, Any]:
-    name = str(payload.get("name", "episode")).replace("'", "")
-    body = str(payload.get("episode_body", payload.get("content", ""))).replace("'", "")[:500]
+    name = str(payload.get("name", "episode"))[:256]
+    body = str(payload.get("episode_body", payload.get("content", "")))[:4000]
     ts = int(time.time())
     r = _client()
-    cypher = f"MERGE (e:Episode {{name: '{name}'}}) SET e.body = '{body}', e.updated_at = {ts} RETURN e.name"
-    res = r.execute_command("GRAPH.QUERY", GRAPH_NAME, cypher)
+    cypher = (
+        "MERGE (e:Episode {name: $name}) "
+        "SET e.body = $body, e.updated_at = $ts "
+        "RETURN e.name"
+    )
+    try:
+        res = _parameterized_query(r, GRAPH_NAME, cypher, {"name": name, "body": body, "ts": ts})
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"ok": True, "episode": name, "result": str(res)}
 
 
 @app.get("/search")
 def search(q: str = "") -> dict[str, Any]:
-    safe = q.replace("'", "")
     r = _client()
-    cypher = f"MATCH (n) WHERE toLower(coalesce(n.name, '')) CONTAINS toLower('{safe}') OR toLower(coalesce(n.body, '')) CONTAINS toLower('{safe}') RETURN labels(n), properties(n) LIMIT 25"
+    cypher = (
+        "MATCH (n) "
+        "WHERE toLower(coalesce(n.name, '')) CONTAINS toLower($q) "
+        "OR toLower(coalesce(n.body, '')) CONTAINS toLower($q) "
+        "RETURN labels(n), properties(n) LIMIT 25"
+    )
     try:
-        res = r.execute_command("GRAPH.QUERY", GRAPH_NAME, cypher)
+        res = _parameterized_query(r, GRAPH_NAME, cypher, {"q": q})
         return {"query": q, "results": res[1] if isinstance(res, list) and len(res) > 1 else []}
     except Exception as exc:
         return {"query": q, "results": [], "error": str(exc)}

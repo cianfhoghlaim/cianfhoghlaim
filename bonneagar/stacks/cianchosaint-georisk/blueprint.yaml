@@ -1,0 +1,33 @@
+# Declarative Pangolin private-resource blueprint for Komodo / GitOps reconciliation.
+private-resources:
+  cianchosaint-georisk-api:
+    name: "CIANCHOSAINT GeoRisk API"
+    mode: http
+    scheme: http
+    ssl: true
+    destination: host.docker.internal
+    destination-port: 8095
+    full-domain: "georisk.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}
+
+  cianchosaint-georisk-tiles:
+    name: "CIANCHOSAINT GeoRisk Vector Tiles"
+    mode: http
+    scheme: http
+    ssl: true
+    destination: host.docker.internal
+    destination-port: 3010
+    full-domain: "tiles.cianfhoghlaim.ie"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
+    sites:
+      - ${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}

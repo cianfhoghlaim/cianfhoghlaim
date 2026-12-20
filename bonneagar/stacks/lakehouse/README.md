@@ -51,7 +51,7 @@ The 5 graph DB backends previously lived as separate Docker Compose stacks under
 
 ### Why consolidate?
 
-The 5 separate stacks each declared their own bridge network (NOT the shared `lakehouse_lakehouse` external network), so the graph backends couldn't resolve `lakehouse-postgres` / `lakehouse-redis` / `lakehouse-garage` by Docker DNS — the #1 critical gap per the 2026-07-29 full-tree audit. The unified stack joins all 16 services to `lakehouse_lakehouse` and uses the single shared Locket sidecar.
+The 5 separate stacks each declared their own bridge network (NOT the shared `lakehouse` external network), so the graph backends couldn't resolve `lakehouse-postgres` / `lakehouse-redis` / `lakehouse-garage` by Docker DNS — the #1 critical gap per the 2026-07-29 full-tree audit. The unified stack joins all 16 services to `lakehouse` and uses the single shared Locket sidecar.
 
 ## Key Features
 
@@ -211,7 +211,7 @@ mise run lakehouse:all:down  # alias: data:all:down
 
 ## Deprecated Stacks
 
-The 5 standalone graph DB stacks (`cognee/`, `graphiti/`, `falkordb/`, `memgraph/`, `lancedb/`) carry 1-line deprecation banners pointing at this unified stack. They are kept as readable shadow stacks for one release cycle; deletion is deferred to `2026-XX-XX-delete-deprecated-graph-db-stacks`. **Do NOT deploy any of the deprecated stacks** — they will fail to resolve `lakehouse-postgres` by Docker DNS (the network is `lakehouse_lakehouse` external, not the deprecated stack's local bridge).
+The 5 standalone graph DB stacks (`cognee/`, `graphiti/`, `falkordb/`, `memgraph/`, `lancedb/`) carry 1-line deprecation banners pointing at this unified stack. They are kept as readable shadow stacks for one release cycle; deletion is deferred to `2026-XX-XX-delete-deprecated-graph-db-stacks`. **Do NOT deploy any of the deprecated stacks** — they will fail to resolve `lakehouse-postgres` by Docker DNS (the network is `lakehouse` external, not the deprecated stack's local bridge).
 
 ## Cross-Sruth Lakehouse Wiring
 

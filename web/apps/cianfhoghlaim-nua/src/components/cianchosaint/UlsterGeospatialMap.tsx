@@ -28,9 +28,72 @@ export interface UlsterGeoBundle {
   };
 }
 
+export interface H3RiskCellOverlay {
+  cellId: string;
+  lat: number;
+  lon: number;
+  score: number;
+  riskBand: string;
+  jurisdiction: string;
+}
+
 interface UlsterGeospatialMapProps {
   bundle: UlsterGeoBundle;
   onSelectPhotoMediaId?: (mediaId: string) => void;
+  /** Optional local/ZTNA raster tile URL template (e.g. Martin/PMTiles). When unset, renders offline dark canvas with zero external requests. */
+  basemapTileUrl?: string;
+  /** Optional H3_HEXAGON risk cells rendered as colour-coded overlays (zero PII). */
+  h3RiskCells?: H3RiskCellOverlay[];
+  /** Optional callback fired when a user clicks an H3 risk overlay circle. */
+  onSelectH3RiskCell?: (cellId: string) => void;
+}
+
+function h3RiskToGeoJson(cells: H3RiskCellOverlay[]): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: cells.map((c) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [c.lon, c.lat] },
+      properties: {
+        title: `H3 ${c.cellId}`,
+        cell_id: c.cellId,
+        score: c.score,
+        risk_band: c.riskBand,
+        jurisdiction: c.jurisdiction,
+        entity_scope: "H3_HEXAGON",
+      },
+    })),
+  };
+}
+
+const DEFAULT_BASEMAP_TILE_URL =
+  typeof import.meta !== "undefined" && import.meta.env?.VITE_CIANCHOSAINT_MAP_TILE_URL
+    ? String(import.meta.env.VITE_CIANCHOSAINT_MAP_TILE_URL).trim()
+    : "";
+
+function buildMapStyle(tileUrl: string): maplibregl.StyleSpecification {
+  if (tileUrl) {
+    return {
+      version: 8,
+      sources: {
+        local_basemap: {
+          type: "raster",
+          tiles: [tileUrl],
+          tileSize: 256,
+          attribution: "Local/Offline Basemap",
+        },
+      },
+      layers: [
+        { id: "offline-dark-bg", type: "background", paint: { "background-color": "#020617" } },
+        { id: "local-basemap-layer", type: "raster", source: "local_basemap" },
+      ],
+    };
+  }
+  return {
+    version: 8,
+    sources: {},
+    layers: [{ id: "offline-dark-bg", type: "background", paint: { "background-color": "#020617" } }],
+  };
 }
 
 const CAMERA_PRESETS = [
@@ -44,6 +107,9 @@ const CAMERA_PRESETS = [
 export function UlsterGeospatialMap({
   bundle,
   onSelectPhotoMediaId,
+  basemapTileUrl = DEFAULT_BASEMAP_TILE_URL,
+  h3RiskCells = [],
+  onSelectH3RiskCell,
 }: UlsterGeospatialMapProps): React.ReactElement {
   const mapContainerRef = React.useRef<HTMLDivElement | null>(null);
   const mapRef = React.useRef<maplibregl.Map | null>(null);
@@ -53,27 +119,15 @@ export function UlsterGeospatialMap({
   const [showHotspots, setShowHotspots] = React.useState(true);
   const [showSightings, setShowSightings] = React.useState(true);
   const [showDefects, setShowDefects] = React.useState(true);
+  const [showH3Risk, setShowH3Risk] = React.useState(true);
+  const [showAttribution, setShowAttribution] = React.useState(false);
 
   React.useEffect(() => {
     if (!mapContainerRef.current) return;
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
-      style: {
-        version: 8,
-        sources: {
-          osm_dark: {
-            type: "raster",
-            tiles: [
-              "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-              "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-            ],
-            tileSize: 256,
-            attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-          },
-        },
-        layers: [{ id: "osm-dark-base", type: "raster", source: "osm_dark" }],
-      },
+      style: buildMapStyle(basemapTileUrl),
       center: [-6.85, 54.62],
       zoom: 7.4,
     });
@@ -87,6 +141,7 @@ export function UlsterGeospatialMap({
       map.addSource("historic_hotspots", { type: "geojson", data: bundle.geojson.historic_hotspots });
       map.addSource("corridor_sightings", { type: "geojson", data: bundle.geojson.corridor_sightings });
       map.addSource("civic_defects", { type: "geojson", data: bundle.geojson.civic_defects });
+      map.addSource("h3_risk_cells", { type: "geojson", data: h3RiskToGeoJson(h3RiskCells) });
 
       // 1. 9-County Ulster Choropleth (Fatality rate per 100k)
       map.addLayer({
@@ -190,11 +245,48 @@ export function UlsterGeospatialMap({
         },
       });
 
-      for (const layerId of ["hotspots-circle", "defects-circle", "sightings-circle", "corridors-line", "admin-fill"]) {
+      // 6. Optional H3_HEXAGON Road-Risk Score Overlay (colour-coded by risk band)
+      map.addLayer({
+        id: "h3-risk-circle",
+        type: "circle",
+        source: "h3_risk_cells",
+        paint: {
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["get", "score"],
+            0.0,
+            6,
+            0.5,
+            10,
+            1.0,
+            15,
+          ],
+          "circle-color": [
+            "match",
+            ["get", "risk_band"],
+            "CRITICAL",
+            "#ef4444",
+            "HIGH",
+            "#f97316",
+            "MODERATE",
+            "#eab308",
+            "#10b981",
+          ],
+          "circle-opacity": 0.72,
+          "circle-stroke-color": "#0f172a",
+          "circle-stroke-width": 1.5,
+        },
+      });
+
+      for (const layerId of ["h3-risk-circle", "hotspots-circle", "defects-circle", "sightings-circle", "corridors-line", "admin-fill"]) {
         map.on("click", layerId, (e: maplibregl.MapLayerMouseEvent) => {
           const f = e.features?.[0];
           if (!f?.properties) return;
           setSelectedFeatureInfo({ layer: layerId, ...f.properties });
+          if (layerId === "h3-risk-circle" && f.properties.cell_id && onSelectH3RiskCell) {
+            onSelectH3RiskCell(String(f.properties.cell_id));
+          }
         });
         map.on("mouseenter", layerId, () => {
           map.getCanvas().style.cursor = "pointer";
@@ -222,6 +314,12 @@ export function UlsterGeospatialMap({
     (map.getSource("civic_defects") as maplibregl.GeoJSONSource | undefined)?.setData(bundle.geojson.civic_defects);
   }, [bundle]);
 
+  React.useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    (map.getSource("h3_risk_cells") as maplibregl.GeoJSONSource | undefined)?.setData(h3RiskToGeoJson(h3RiskCells));
+  }, [h3RiskCells]);
+
   // Toggle layer visibility
   React.useEffect(() => {
     const map = mapRef.current;
@@ -235,7 +333,8 @@ export function UlsterGeospatialMap({
     setVis("hotspots-circle", showHotspots);
     setVis("sightings-circle", showSightings);
     setVis("defects-circle", showDefects);
-  }, [showAdmin, showCorridors, showHotspots, showSightings, showDefects]);
+    setVis("h3-risk-circle", showH3Risk);
+  }, [showAdmin, showCorridors, showHotspots, showSightings, showDefects, showH3Risk]);
 
   return (
     <div className="space-y-3">
@@ -274,12 +373,23 @@ export function UlsterGeospatialMap({
             <input type="checkbox" checked={showDefects} onChange={(e) => setShowDefects(e.target.checked)} />
             Civic Defects
           </label>
+          {h3RiskCells.length > 0 && (
+            <label className="flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" checked={showH3Risk} onChange={(e) => setShowH3Risk(e.target.checked)} />
+              H3 Risk ({h3RiskCells.length})
+            </label>
+          )}
         </div>
       </div>
 
       {/* MapLibre WebGL Container */}
       <div className="relative overflow-hidden rounded-xl border border-slate-800">
         <div ref={mapContainerRef} className="h-[520px] w-full" />
+        {/* Air-Gap Basemap Status Badge */}
+        <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-slate-950/90 px-2.5 py-1 text-[10px] font-semibold text-emerald-300">
+          <span className={basemapTileUrl ? "h-1.5 w-1.5 rounded-full bg-cyan-400" : "h-1.5 w-1.5 rounded-full bg-emerald-400"} />
+          {basemapTileUrl ? "Local PMTiles/Martin Active" : "Air-Gap Offline Canvas · Zero External Tiles"}
+        </div>
         {/* Legend */}
         <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-slate-700/80 bg-slate-950/90 px-3 py-2 text-[11px] text-slate-200 space-y-1">
           <div className="font-bold text-slate-100">MapLibre GL JS · DuckDB Spatial</div>
@@ -287,6 +397,28 @@ export function UlsterGeospatialMap({
           <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /> Tagged Civic Defect (Elec Box / Railing)</div>
           <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-cyan-400" /> Archived Photo Sighting (Confirmed Plate)</div>
           <div className="flex items-center gap-2"><span className="h-1 w-4 bg-rose-500" /> Critical Corridor (A21 Conlig / N13–N14)</div>
+          {h3RiskCells.length > 0 && (
+            <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-orange-500 ring-1 ring-slate-900" /> H3_HEXAGON Road-Risk Cell ({h3RiskCells.length})</div>
+          )}
+        </div>
+        {/* Collapsible Mandatory Open-Data Attribution Drawer */}
+        <div className="absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
+          {showAttribution && (
+            <div className="max-w-xs rounded-lg border border-slate-700/80 bg-slate-950/95 p-2.5 text-[10px] text-slate-300 space-y-1 shadow-lg">
+              <div className="font-bold text-slate-100">Open-Data Licences &amp; Attribution</div>
+              <div><strong>ROI:</strong> GSI, Tailte Éireann, TII, CSO/RSA (CC BY 4.0) · Met Éireann (CC BY 4.0; forecasts &amp; warnings displayed unaltered)</div>
+              <div><strong>NI / ENG:</strong> OSNI, PSNI/NISRA, OS, EA, DfT, Met Office (OGL v3.0)</div>
+              <div><strong>DEM Fallback:</strong> Copernicus GLO-30 (© DLR e.V. / Airbus / EU / ESA)</div>
+              <div className="text-rose-300"><strong>Quarantined (blocked):</strong> FABDEM, OSNI 2010 LiDAR, OPW floodinfo.ie, Tailte MapGenie</div>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowAttribution((v) => !v)}
+            className="rounded-lg border border-slate-700/80 bg-slate-950/90 px-2.5 py-1 text-[10px] font-semibold text-slate-300 hover:border-cyan-500 hover:text-white"
+          >
+            {showAttribution ? "Hide Attribution ×" : "Data Attribution"}
+          </button>
         </div>
       </div>
 

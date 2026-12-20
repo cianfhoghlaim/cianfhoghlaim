@@ -66,4 +66,4 @@ networks:
     name: mlflow_mlflow
   lakehouse:
     external: true
-    name: lakehouse_lakehouse
+    name: lakehouse

@@ -1,0 +1,347 @@
+# CIANCHOSAINT Geospatial Open-Data Licence & Quarantine Registry
+# Licence: BUSL-1.1-v2-cianchosaint (per sruth/cianchosaint/LICENSE.md)
+#
+# Enforces fail-closed quarantine of non-commercial (NC), NoDerivs (ND), or
+# unsupported-licence geographic datasets prior to any DLT ingestion.
+# Approved entries carry mandatory attribution text required for downstream
+# reports and UI outputs.
+
+version: 1
+category: cianchosaint_geospatial_licence_registry
+entries:
+  # ---------------------------------------------------------------------------
+  # QUARANTINED (HARD-BLOCKED) DATASETS
+  # ---------------------------------------------------------------------------
+  - dataset_key: fabdem_v1_2
+    name: FABDEM (Forest And Buildings removed Copernicus 30m DEM)
+    jurisdiction: BI_SHARED
+    status: quarantined_nc
+    licence_spdx: CC-BY-NC-SA-4.0
+    attribution_required: ""
+    allowed_domains:
+      - gee-community-catalog.org
+      - data.bris.ac.uk
+    substitute_dataset_key: copernicus_glo30
+    reason: Non-commercial ShareAlike licence; use Copernicus GLO-30 + dual canopy mask.
+
+  - dataset_key: osni_2010_lidar
+    name: "OSNI Open Data: River Basin LIDAR 2010 - DTMs and DSMs"
+    jurisdiction: NI
+    status: quarantined_nc
+    licence_spdx: LPS-UNSUPPORTED-LEGACY
+    attribution_required: ""
+    allowed_domains:
+      - admin.opendatani.gov.uk
+    substitute_dataset_key: osni_river_basin_lidar_2007_2012
+    reason: Unsupported legacy LPS licence on 2010 batch; use OSNI 10m DTM or 2007/2012 LiDAR.
+
+  - dataset_key: opw_floodinfo_ie
+    name: OPW floodinfo.ie Flood Map Web Layers
+    jurisdiction: IE
+    status: quarantined_nc
+    licence_spdx: CC-BY-NC-ND-4.0
+    attribution_required: ""
+    allowed_domains:
+      - floodinfo.ie
+      - www.floodinfo.ie
+    substitute_dataset_key: epa_gsi_rivers
+    reason: Non-commercial NoDerivs licence; use EPA/GSI Rivers + LiDAR TWI + radar accumulations.
+
+  - dataset_key: tailte_mapgenie
+    name: Tailte Éireann MapGenie Basemaps & Historic Imagery (CYAL50441960)
+    jurisdiction: IE
+    status: quarantined_nc
+    licence_spdx: CYAL50441960-NC
+    attribution_required: ""
+    allowed_domains:
+      - mapgenie.ie
+      - www.mapgenie.ie
+    substitute_dataset_key: tailte_open_data
+    reason: Non-commercial / no-reproduction terms; use Tailte Éireann Open Data (CC BY 4.0 / PSI) + OSM.
+
+  - dataset_key: epa_dtm_contours
+    name: EPA DTM Contour Exports
+    jurisdiction: IE
+    status: verify_pending
+    licence_spdx: CUSTOM-VERIFY-PENDING
+    attribution_required: "EPA Ireland (pending written commercial/public-sector reuse verification)"
+    allowed_domains:
+      - gis.epa.ie
+    substitute_dataset_key: gsi_lidar_1m
+    reason: Hold in verify_pending quarantine until publisher confirms unrestricted derivative reuse.
+
+  # ---------------------------------------------------------------------------
+  # APPROVED — REPUBLIC OF IRELAND (IE)
+  # ---------------------------------------------------------------------------
+  - dataset_key: gsi_lidar_1m
+    name: GSI Phase 2 1m LiDAR DTM / Open Topographic Data Viewer
+    jurisdiction: IE
+    status: approved
+    licence_spdx: CC-BY-4.0
+    attribution_required: "Contains Geological Survey Ireland (GSI) Open Data (CC BY 4.0)."
+    allowed_domains:
+      - gsi.ie
+      - dcenr.maps.arcgis.com
+      - www.arcgis.com
+
+  - dataset_key: opw_flimap_cork_12_5cm
+    name: OPW Flimap 12.5cm Cork DTM & 25cm Photogrammetry DSM
+    jurisdiction: IE
+    status: approved
+    licence_spdx: CC-BY-4.0
+    attribution_required: "Contains Office of Public Works (OPW) Flimap Open Data (CC BY 4.0)."
+    allowed_domains:
+      - data.gov.ie
+      - gsi.ie
+
+  - dataset_key: tailte_open_data
+    name: Tailte Éireann Open Data & GeoHive Boundaries / Land Cover
+    jurisdiction: IE
+    status: approved
+    licence_spdx: CC-BY-4.0
+    attribution_required: "Contains Tailte Éireann Open Data / GeoHive (CC BY 4.0 / PSI Licence)."
+    allowed_domains:
+      - tailte.ie
+      - data.geohive.ie
+      - data.gov.ie
+
+  - dataset_key: met_eireann_open_data
+    name: Met Éireann Open Data (XML Forecast, Warnings JSON, HARMONIE-AROME, Radar HDF5)
+    jurisdiction: IE
+    status: approved
+    licence_spdx: CC-BY-4.0
+    attribution_required: "Met Éireann Open Data (CC BY 4.0; current forecasts and warnings must be displayed unaltered)."
+    allowed_domains:
+      - openaccess.pf.api.met.ie
+      - www.met.ie
+      - met.ie
+      - data.gov.ie
+
+  - dataset_key: tii_open_data
+    name: Transport Infrastructure Ireland (TII) Traffic Counts, RWIS & HCL
+    jurisdiction: IE
+    status: approved
+    licence_spdx: CC-BY-4.0
+    attribution_required: "Contains Transport Infrastructure Ireland (TII) Open Data (CC BY 4.0)."
+    allowed_domains:
+      - data.tii.ie
+      - trafficdata.tii.ie
+      - cdn.tii.ie
+
+  - dataset_key: epa_gsi_rivers
+    name: EPA / GSI Rivers & Catchments
+    jurisdiction: IE
+    status: approved
+    licence_spdx: CC-BY-4.0
+    attribution_required: "Contains EPA / Geological Survey Ireland (GSI) Rivers & Catchments (CC BY 4.0)."
+    allowed_domains:
+      - epa.ie
+      - data.gov.ie
+      - gsi.ie
+
+  - dataset_key: cso_rsa_pxstat
+    name: CSO / RSA PxStat API (ROA12, ROA17, ROA20 JSON-stat 2.0)
+    jurisdiction: IE
+    status: approved
+    licence_spdx: CC-BY-4.0
+    attribution_required: "Central Statistics Office (CSO) / Road Safety Authority (RSA) Ireland (CC BY 4.0)."
+    allowed_domains:
+      - ws.cso.ie
+      - data.cso.ie
+      - data.gov.ie
+      - www.rsa.ie
+
+  # ---------------------------------------------------------------------------
+  # APPROVED — NORTHERN IRELAND (NI)
+  # ---------------------------------------------------------------------------
+  - dataset_key: osni_dtm_10m
+    name: OSNI Open Data 10M DTM (Irish Grid EPSG:29903)
+    jurisdiction: NI
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains OSNI information © Crown copyright and database rights (OGL v3.0)."
+    allowed_domains:
+      - admin.opendatani.gov.uk
+      - opendatani.gov.uk
+      - www.data.gov.uk
+
+  - dataset_key: osni_river_basin_lidar_2007_2012
+    name: OSNI Open Data River Basin LiDAR 2007 & 2012 (DTM/DSM)
+    jurisdiction: NI
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains OSNI River Basin LiDAR information © Crown copyright (OGL v3.0)."
+    allowed_domains:
+      - admin.opendatani.gov.uk
+      - opendatani.gov.uk
+      - www.data.gov.uk
+
+  - dataset_key: osni_50k_transport
+    name: OSNI Open Data 50K Transport Lines
+    jurisdiction: NI
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains LPS / OSNI 50K Transport data © Crown copyright (OGL v3.0)."
+    allowed_domains:
+      - www.data.gov.uk
+      - opendatani.gov.uk
+
+  - dataset_key: dfi_rivers_opendatani
+    name: DfI Rivers Statutory Drainage & Flood Maps (OpenDataNI)
+    jurisdiction: NI
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains DfI Rivers OpenDataNI information (OGL v3.0)."
+    allowed_domains:
+      - opendatani.gov.uk
+      - admin.opendatani.gov.uk
+
+  - dataset_key: trafficwatch_ni
+    name: TrafficwatchNI (DfI) Live Roadworks, Closures & Incidents
+    jurisdiction: NI
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains DfI TrafficwatchNI information (OGL v3.0)."
+    allowed_domains:
+      - www.trafficwatchni.com
+      - trafficwatchni.com
+
+  - dataset_key: opendatani_psni_rtc
+    name: OpenDataNI PSNI Injury Collision Microdata & Fatality Registers
+    jurisdiction: NI
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains PSNI / NISRA OpenDataNI information © Crown copyright (OGL v3.0)."
+    allowed_domains:
+      - opendatani.gov.uk
+      - www.data.gov.uk
+      - www.psni.police.uk
+      - www.nisra.gov.uk
+
+  # ---------------------------------------------------------------------------
+  # APPROVED — ENGLAND / UK (ENG)
+  # ---------------------------------------------------------------------------
+  - dataset_key: ea_national_lidar_1m
+    name: Environment Agency National LIDAR Programme (1m DTM)
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "© Environment Agency copyright and/or database right (OGL v3.0)."
+    allowed_domains:
+      - environment.data.gov.uk
+      - www.data.gov.uk
+
+  - dataset_key: os_terrain_50_asc
+    name: OS Terrain 50 ASCII Grid (.asc) Bare-Earth 50m DTM
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains OS data © Crown copyright and database right (OGL v3.0)."
+    allowed_domains:
+      - osdatahub.os.uk
+      - api.os.uk
+
+  - dataset_key: os_open_roads_suite
+    name: OS Open Roads, USRN, UPRN, OpenMap Local & Open Zoomstack
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains OS data © Crown copyright and database right (OGL v3.0)."
+    allowed_domains:
+      - osdatahub.os.uk
+      - www.ordnancesurvey.co.uk
+      - www.geoplace.co.uk
+
+  - dataset_key: os_open_rivers
+    name: OS Open Rivers (144,000+ km watercourses)
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains OS data © Crown copyright and database right (OGL v3.0)."
+    allowed_domains:
+      - osdatahub.os.uk
+
+  - dataset_key: ea_flood_monitoring_api
+    name: Environment Agency Real-Time Flood-Monitoring API
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "This uses Environment Agency flood and river level data from the real-time data API (Beta) (OGL v3.0)."
+    allowed_domains:
+      - environment.data.gov.uk
+
+  - dataset_key: met_office_datahub
+    name: UK Met Office Weather DataHub API
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains public sector information licensed under the Open Government Licence v3.0 (Met Office)."
+    allowed_domains:
+      - data.hub.api.metoffice.gov.uk
+      - api-metoffice.apiconnect.ibmcloud.com
+
+  - dataset_key: nh_webtris
+    name: National Highways WebTRIS REST API v1.0
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains National Highways WebTRIS information (OGL v3.0)."
+    allowed_domains:
+      - webtris.highwaysengland.co.uk
+
+  - dataset_key: nh_datex2_v3_4
+    name: National Highways DATEX II v3.4 APIs & Agreed Diversion Routes
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains National Highways DATEX II information (OGL v3.0)."
+    allowed_domains:
+      - developer.data.nationalhighways.co.uk
+      - api.data.nationalhighways.co.uk
+
+  - dataset_key: dft_aadf_street_manager_stats19
+    name: DfT AADF Count Points, Street Manager API & STATS19 Microdata
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains Department for Transport (DfT) information © Crown copyright (OGL v3.0)."
+    allowed_domains:
+      - roadtraffic.dft.gov.uk
+      - findtransportdata.dft.gov.uk
+      - www.data.gov.uk
+      - www.gov.uk
+      - assets.publishing.service.gov.uk
+
+  - dataset_key: mhclg_imd_2025
+    name: MHCLG English Indices of Deprivation 2025
+    jurisdiction: ENG
+    status: approved
+    licence_spdx: OGL-UK-3.0
+    attribution_required: "Contains MHCLG English Indices of Deprivation 2025 information (OGL v3.0)."
+    allowed_domains:
+      - www.gov.uk
+      - www.data.gov.uk
+
+  # ---------------------------------------------------------------------------
+  # APPROVED — BRITISH ISLES / SHARED
+  # ---------------------------------------------------------------------------
+  - dataset_key: copernicus_glo30
+    name: Copernicus DEM GLO-30 (30m DSM fallback)
+    jurisdiction: BI_SHARED
+    status: approved
+    licence_spdx: COP-DEM-GLO-30-FREE
+    attribution_required: "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
+    allowed_domains:
+      - dataspace.copernicus.eu
+      - copernicus-dem-30m.s3.amazonaws.com
+
+  - dataset_key: openstreetmap
+    name: OpenStreetMap (highway, maxspeed, bridge, tunnel, surface)
+    jurisdiction: BI_SHARED
+    status: approved
+    licence_spdx: ODbL-1.0
+    attribution_required: "© OpenStreetMap contributors (ODbL 1.0)."
+    allowed_domains:
+      - www.openstreetmap.org
+      - overpass-api.de
+      - download.geofabrik.de

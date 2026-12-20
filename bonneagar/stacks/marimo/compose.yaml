@@ -78,4 +78,4 @@ volumes:
 
 networks:
   cianfhoghlaim: {name: cianfhoghlaim, external: true}
-  lakehouse: {name: lakehouse_lakehouse, external: true}
+  lakehouse: {name: lakehouse, external: true}

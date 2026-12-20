@@ -1,0 +1,111 @@
+# =============================================================================
+# cianchosaint-georisk — Thin Overlay Stack (Road-Risk Spatial & Tile Layer)
+# =============================================================================
+# Reuses existing bonneagar stacks on the shared `cianfhoghlaim` / `lakehouse`
+# external networks: lakehouse (PG/Garage/FalkorDB), risingwave (:4566),
+# unsloth-serve (:8888), komodo, pangolin, pocket-id, tinyauth, logfire,
+# langfuse, and mlflow.
+#
+# Base compose file: ZERO Locket / Infisical definitions here (see sidecar.yaml).
+name: cianchosaint-georisk
+
+services:
+  martin:
+    image: ${MARTIN_IMAGE:-ghcr.io/maplibre/martin:v0.16.0}
+    container_name: ${COMPOSE_PROJECT_NAME:-cianchosaint-georisk}-martin
+    restart: unless-stopped
+    ports:
+      - "${MARTIN_BIND_ADDR:-127.0.0.1}:${MARTIN_PORT:-3010}:3000"
+    environment:
+      DATABASE_URL: ${GEORISK_POSTGRES_DSN:-}
+      RUST_LOG: ${MARTIN_LOG_LEVEL:-info}
+    volumes:
+      - ${OFFLINE_PMTILES_DIR:-../../../stedding/georisk/pmtiles}:/data/pmtiles:ro
+    command:
+      - "--keep-alive"
+      - "75"
+      - "/data/pmtiles"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - stack
+      - lakehouse
+
+  georisk-api:
+    image: ${GEORISK_API_IMAGE:-ghcr.io/cianfhoghlaim/cianchosaint-georisk-api:0.1.0}
+    container_name: ${COMPOSE_PROJECT_NAME:-cianchosaint-georisk}-api
+    restart: unless-stopped
+    ports:
+      - "${GEORISK_API_BIND_ADDR:-127.0.0.1}:${GEORISK_API_PORT:-8095}:8000"
+    environment:
+      CIANCHOSAINT_ZONE_B_LOCAL_ONLY: ${CIANCHOSAINT_ZONE_B_LOCAL_ONLY:-1}
+      USE_LOCAL_SCRAPES: ${USE_LOCAL_SCRAPES:-true}
+      CIANFHOGHLAIM_EMBED_MODEL: ${CIANFHOGHLAIM_EMBED_MODEL:-google/embeddinggemma-2}
+      CIANFHOGHLAIM_EMBED_DIM: ${CIANFHOGHLAIM_EMBED_DIM:-768}
+      CIANCHOSAINT_UNSLOTH_URL: ${CIANCHOSAINT_UNSLOTH_URL:-http://unsloth-serve:8888/v1}
+      CIANCHOSAINT_REASONER_BASE_URL: ${CIANCHOSAINT_REASONER_BASE_URL:-http://host.docker.internal:8889/v1}
+      RISINGWAVE_HOST: ${RISINGWAVE_HOST:-risingwave}
+      RISINGWAVE_PORT: ${RISINGWAVE_PORT:-4566}
+      FALKORDB_HOST: ${FALKORDB_HOST:-falkordb}
+      FALKORDB_PORT: ${FALKORDB_PORT:-6379}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://logfire-collector:4317}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - stack
+      - cianfhoghlaim
+      - lakehouse
+
+  postgis:
+    profiles: ["live-tiles"]
+    image: ${POSTGIS_IMAGE:-postgis/postgis:18-3.5}
+    container_name: ${COMPOSE_PROJECT_NAME:-cianchosaint-georisk}-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${GEORISK_PG_DB:-georisk}
+      POSTGRES_USER: ${GEORISK_PG_USER:-georisk}
+      POSTGRES_PASSWORD: ${GEORISK_PG_PASSWORD:-changeme_local_only}
+    volumes:
+      - georisk_postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${GEORISK_PG_USER:-georisk} -d ${GEORISK_PG_DB:-georisk}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - stack
+
+  osrm:
+    profiles: ["routing"]
+    image: ${OSRM_IMAGE:-ghcr.io/project-osrm/osrm-backend:v5.27.1}
+    container_name: ${COMPOSE_PROJECT_NAME:-cianchosaint-georisk}-osrm
+    restart: unless-stopped
+    ports:
+      - "${OSRM_BIND_ADDR:-127.0.0.1}:${OSRM_PORT:-5000}:5000"
+    volumes:
+      - ${OSRM_DATA_DIR:-../../../stedding/georisk/osrm}:/data:ro
+    command: ["osrm-routed", "--algorithm", "mld", "/data/british-isles-latest.osrm"]
+    networks:
+      - stack
+
+volumes:
+  georisk_postgis_data:
+    driver: local
+
+networks:
+  stack:
+    driver: bridge
+  cianfhoghlaim:
+    external: true
+  lakehouse:
+    external: true

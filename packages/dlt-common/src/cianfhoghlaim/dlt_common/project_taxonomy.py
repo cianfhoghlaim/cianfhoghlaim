@@ -264,6 +264,16 @@ RETIRED_CONCEPT_RECONCILIATION_MAP: tuple[tuple[str, str, str], ...] = (
         "Use Google Antigravity (`agy` / `.gemini/mcp_config.template.json` / Paseo `:6767`) instead of retired OpenCode.",
     ),
     (
+        r"\bjava[- ]primary\b|\bprimary language.{0,20}\bjava\b|\bspring boot\b",
+        "java_primary_assumption",
+        "`sruth/cianchosaint/` is Python (`.py`) + TypeScript (`.ts`/`.tsx`) with 0 `.java` files; implement pipelines in `dlt`/`dagster`/`baml` and UI in TanStack Start/Hono.",
+    ),
+    (
+        r"\bgemini-2\.5-pro-deep-research\b|\bgemini-2\.5-pro\b|\bgemini-2\.0\b",
+        "legacy_gemini_2_model",
+        "Use the 3-tier Gemini 4 chain (`gemini-4-carbon-aistudio` / `gemini-4-neon-aistudio` / `gemini-4-hydrogen-aistudio`) or Interactions API `deep-research-preview-04-2026`.",
+    ),
+    (
         r"\bllama-swap\b",
         "llama-swap",
         "Use native macOS Unsloth Studio Gemma 4 (`http://localhost:8888/v1`) via `MODEL_REGISTRY` + LiteLLM `:4000`.",

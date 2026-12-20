@@ -33,7 +33,7 @@ bunchloch (MacBook M4 Max)
 | Network | Type | Used for |
 |---|---|---|
 | `cianfhoghlaim` | external | Primary dev/control plane (shared with 94 other stacks) |
-| `lakehouse_lakehouse` | external | Data plane (Garage S3, Postgres, Lakekeeper, Lance NS, LiteLLM) |
+| `lakehouse` | external | Data plane (Garage S3, Postgres, Lakekeeper, Lance NS, LiteLLM) |
 
 ## Dependencies (sibling stacks)
 

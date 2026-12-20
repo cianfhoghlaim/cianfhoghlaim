@@ -1007,15 +1007,15 @@ volumes:
 networks:
   # CHANGED 2026-08-01 (lakehouse-and-reproducible-deploy-v1):
   # Was `driver: bridge` (a LOCAL bridge that no downstream stack could reach).
-  # Now declared as `external: true, name: lakehouse_lakehouse` so it
+  # Now declared as `external: true, name: lakehouse` so it
   # matches the declaration in langfuse, mlflow, litellm, cognee, dagster,
   # marimo, oideachais, graphiti, agent-os (all 9 downstream stacks that
-  # declare `lakehouse: name: lakehouse_lakehouse, external: true`).
+  # declare `lakehouse: name: lakehouse, external: true`).
   # This unblocks them all to resolve lakehouse-postgres / lakehouse-garage
   # / lakehouse-redis etc. by name (the #1 critical gap per the
   # 2026-07-29 full-tree audit).
   lakehouse:
-    name: lakehouse_lakehouse
+    name: lakehouse
     external: true
   # Pangolin network for production ingress - external in production
   # For local development, this will be created if it doesn't exist

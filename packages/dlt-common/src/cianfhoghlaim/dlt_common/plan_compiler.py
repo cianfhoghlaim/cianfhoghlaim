@@ -145,9 +145,30 @@ def compile_plans_from_duckdb(
                 encoding="utf-8",
             )
 
-            spec_path = doc_out / "openspec_spec_delta.md"
-            spec_path.write_text(
-                _render_openspec_delta(
+            draft_dir = doc_out / "openspec_draft"
+            draft_dir.mkdir(parents=True, exist_ok=True)
+            proposal_path = draft_dir / "proposal.md"
+            proposal_path.write_text(
+                _render_openspec_proposal(
+                    slug=slug,
+                    title=title,
+                    file_name=file_name,
+                    intent=intent,
+                    quadrant=quadrant,
+                    epic_id=epic_id,
+                    teams=teams,
+                    jurs=jurs,
+                    anchors=anchors,
+                    stale_refs=stale_refs,
+                    work_items=work_items,
+                    cite_cnt=cite_cnt,
+                    generated_date=now,
+                ),
+                encoding="utf-8",
+            )
+            tasks_path = draft_dir / "tasks.md"
+            tasks_path.write_text(
+                _render_openspec_tasks(
                     slug=slug,
                     title=title,
                     quadrant=quadrant,
@@ -156,13 +177,30 @@ def compile_plans_from_duckdb(
                 ),
                 encoding="utf-8",
             )
+            spec_delta_text = _render_openspec_delta(
+                slug=slug,
+                title=title,
+                quadrant=quadrant,
+                epic_id=epic_id,
+                work_items=work_items,
+            )
+            draft_spec_path = draft_dir / "spec_delta.md"
+            draft_spec_path.write_text(spec_delta_text, encoding="utf-8")
+
+            # Retain top-level openspec_spec_delta.md for backwards compatibility
+            spec_path = doc_out / "openspec_spec_delta.md"
+            spec_path.write_text(spec_delta_text, encoding="utf-8")
 
             compiled.append(
                 {
                     "slug": slug,
                     "mode": "antigravity_plan_and_openspec_draft",
                     "output_path": str(plan_path),
-                    "spec_delta_path": str(spec_path),
+                    "openspec_draft_dir": str(draft_dir),
+                    "proposal_path": str(proposal_path),
+                    "tasks_path": str(tasks_path),
+                    "spec_delta_path": str(draft_spec_path),
+                    "legacy_spec_delta_path": str(spec_path),
                     "requires_code_change": True,
                     "stale_refs_reconciled": len(stale_refs),
                 }
@@ -247,6 +285,79 @@ def _render_antigravity_plan(
         "mise run core:lint:baml && mise run lint:registry && mise run cocoindex:conformance\n"
         "```\n"
     )
+
+
+def _render_openspec_proposal(
+    *,
+    slug: str,
+    title: str,
+    file_name: str,
+    intent: str,
+    quadrant: str,
+    epic_id: str,
+    teams: list[str],
+    jurs: list[str],
+    anchors: list[str],
+    stale_refs: list[dict[str, Any]],
+    work_items: list[tuple[Any, ...]],
+    cite_cnt: int,
+    generated_date: str,
+) -> str:
+    change_lines = "\n".join(
+        f"- **[{layer}]** {w_title}"
+        for w_title, _req, layer, _rationale in work_items
+    ) or "- Synthesize and integrate research deliverables."
+    stale_section = (
+        "\n".join(
+            f"- `{r['retired_key']}` ({r['match_count']} hits) → {r['canonical_replacement']}"
+            for r in stale_refs
+        )
+        or "- No retired references detected."
+    )
+    return (
+        f"# Change: {title}\n\n"
+        f"- **Draft Slug**: `{slug}` · **Compiled**: {generated_date}\n"
+        f"- **Source Export**: `{file_name}` ({cite_cnt} citations)\n"
+        f"- **Intent**: `{intent}` · **Quadrant**: `{quadrant}` · **Epic**: `{epic_id}`\n\n"
+        "## Why\n\n"
+        f"Synthesized from `{file_name}` covering jurisdictions {', '.join(jurs) or 'unspecified'} "
+        f"(temporal anchors: {', '.join(anchors) or 'none'}).\n\n"
+        "## What Changes\n\n"
+        f"{change_lines}\n\n"
+        "### Ground-Truth Reconciliations\n\n"
+        f"{stale_section}\n\n"
+        "## Impact\n\n"
+        f"- **Teams**: {', '.join(teams) or 'unspecified'}\n"
+        f"- **Boundaries**: Respect `sruth/*` isolation, `stedding/` zero-egress, and active vertical licences.\n"
+    )
+
+
+def _render_openspec_tasks(
+    *,
+    slug: str,
+    title: str,
+    quadrant: str,
+    epic_id: str,
+    work_items: list[tuple[Any, ...]],
+) -> str:
+    lines = [
+        f"# Tasks: {title}",
+        "",
+        f"Target quadrant: `{quadrant}` · Epic: `{epic_id}` · Slug: `{slug}`",
+        "",
+    ]
+    for idx, (w_title, _req, layer, _rationale) in enumerate(work_items, start=1):
+        lines.append(f"- [ ] {idx}.1 **[{layer}]** {w_title}")
+    lines.extend(
+        [
+            "",
+            "## Verification",
+            "- [ ] Run targeted `pytest` and `USE_LOCAL_SCRAPES=true` offline checks",
+            "- [ ] Run `mise run core:lint:baml && mise run lint:registry && openspec validate --strict`",
+            "",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def _render_openspec_delta(

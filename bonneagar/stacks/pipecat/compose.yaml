@@ -28,4 +28,4 @@ services:
     networks: [cianfhoghlaim, lakehouse]
 networks:
   cianfhoghlaim: {driver: bridge}
-  lakehouse: {name: lakehouse_lakehouse, external: true}
+  lakehouse: {name: lakehouse, external: true}

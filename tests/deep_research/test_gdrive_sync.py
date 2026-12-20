@@ -299,4 +299,4 @@ def test_antigravity_grounding_and_counterfeit_phone_ontology() -> None:
     src = hmgcc_counterfeit_phone_ontology_source()
     resources = list(src.resources.values())
     assert len(resources) == 3
-    assert sum(len(list(r)) for r in resources) == 8
+    assert sum(len(list(r)) for r in resources) == 9

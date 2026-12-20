@@ -773,3 +773,32 @@ entries:
   jurisdiction: "uk"
   cohort: "hmgcc_integrations"
   note: "Internal docker service URL for the GCHQ Bailo ML model registry. Reference only."
+
+# === BRITISH ISLES & EU STATUTORY DOMAINS (added Sprint 2) ===
+- url: "https://www.gov.wales/"
+  category: government_department
+  body: "Welsh Government (Llywodraeth Cymru)"
+  jurisdiction: "wales"
+  cohort: "political_accountability"
+  note: "Official Welsh Government portal."
+
+- url: "https://www.rsa.ie/road-safety/statistics"
+  category: road_safety_authority
+  body: "Road Safety Authority (Ireland)"
+  jurisdiction: "ireland"
+  cohort: "road_safety"
+  note: "Official ROI Road Safety Authority statistics portal."
+
+- url: "https://ico.org.uk/media2/migrated/4031177/psni-penalty-notice.pdf"
+  category: data_protection_regulator
+  body: "UK Information Commissioner's Office (ICO) — PSNI Penalty Notice"
+  jurisdiction: "uk"
+  cohort: "road_safety"
+  note: "Published UK DPA 2018 Part 3 enforcement decision governing PSNI data handling."
+
+- url: "https://eur-lex.europa.eu/eli/reg/2023/1543/oj"
+  category: eu_statutory_instrument
+  body: "EUR-Lex — EU e-Evidence Regulation (EU) 2023/1543"
+  jurisdiction: "eu_ireland_cross_border"
+  cohort: "road_safety"
+  note: "EU Regulation 2023/1543 applicable to Ireland (ROI) cross-border electronic evidence production orders."
