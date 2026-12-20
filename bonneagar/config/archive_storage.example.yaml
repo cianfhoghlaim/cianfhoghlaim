@@ -97,3 +97,37 @@ modal_burst:
     track4_sruth_and_whisper_asr: 48.20
     tuatha_public_fibo_batches: 39.30
     reserve_buffer: 29.20
+
+# -----------------------------------------------------------------------------
+# Google Colab (AI Ultra) Interactive GPU & Pedagogical Plane (Zone-A ONLY)
+# -----------------------------------------------------------------------------
+colab_ultra:
+  enabled: true
+  notebooks_dir: notebooks/colab
+  bootstrap_module: notebooks/colab/_colab_bootstrap.py
+  drive_mount:
+    mount_point: /content/drive
+    raw_public_root: /content/drive/MyDrive/cianfhoghlaim_raw/public
+  # Only Zone-A secrets may be added to `google.colab.userdata`
+  allowed_userdata_keys:
+    - PLANETSCALE_POOLER_URL
+    - GEMINI_API_KEY
+    - HF_TOKEN
+  # Cryptographic Defense-in-Depth: `archive-crypt` keys & vault tokens are
+  # blocked both operationally and programmatically (`assert_colab_zone_a_only`).
+  forbid_crypt_secrets: true
+  enforce_zero_egress_guard: true
+  colab_vs_modal_routing:
+    use_colab_for:
+      - exploratory_and_pedagogical_ipynb_labs
+      - interactive_gpu_prototyping_over_20tb_drive_mount
+      - single_shard_unsloth_gemma4_vision_experiments_under_4h
+    use_modal_for:
+      - headless_parallel_map_ocr_and_embeddinggemma2_backfills
+      - unattended_multi_hour_h100_a100_training_via_dagster_pipes
+    use_macbook_metal_only_for:
+      - ciandlithe_dlithe_vault
+      - cianchosaint_chosaint_vault_and_identity
+      - track3_personal_apple_photos
+      - track2_stage2_personal_lc_exam_ipad_lora
+

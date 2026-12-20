@@ -10,7 +10,9 @@
 --   1. Fits easily inside PS-5 limits (1/16 vCPU, 512 MB RAM, 10 GB SSD,
 --      100 GB/mo egress): < 50 MB footprint for 100k+ dataset shards.
 --   2. Zero-egress database-level guardrails:
---      - `chk_zero_egress_modal`: non-public shards CANNOT target `modal`.
+--      - `chk_zero_egress_modal` & `chk_zero_egress_cloud_gpu`: non-public
+--        shards CANNOT target `'modal'` or `'colab'` (restricted strictly to
+--        `sensitivity_tier = 'public'`; non-public work targets `'bunchloch_metal'`).
 --      - `chk_crypt_uri_for_non_public`: non-public shards MUST use
 --        `archive-crypt://` client-side encrypted URIs.
 --      - Private vault filenames/PII NEVER enter this ledger (`shard_id` is an
@@ -39,7 +41,7 @@ CREATE TABLE IF NOT EXISTS handoff_ledger.dataset_shards (
         sensitivity_tier IN ('public', 'personal_crypt', 'vault_local_only')
     ),
     execution_target    TEXT NOT NULL CHECK (
-        execution_target IN ('modal', 'bunchloch_metal')
+        execution_target IN ('modal', 'colab', 'bunchloch_metal')
     ),
     stage_status        TEXT NOT NULL DEFAULT 'RAW_ARCHIVED' CHECK (
         stage_status IN (
@@ -59,8 +61,12 @@ CREATE TABLE IF NOT EXISTS handoff_ledger.dataset_shards (
     priority            SMALLINT NOT NULL DEFAULT 100,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    -- Hard database-level Zero-Egress guardrail: non-public shards CANNOT target Modal
+    -- Hard database-level Zero-Egress guardrails: neither Modal nor Google Colab
+    -- may ever claim non-public shards (`sensitivity_tier = 'public'` ONLY).
     CONSTRAINT chk_zero_egress_modal CHECK (
+        sensitivity_tier = 'public' OR execution_target NOT IN ('modal', 'colab')
+    ),
+    CONSTRAINT chk_zero_egress_cloud_gpu CHECK (
         sensitivity_tier = 'public' OR execution_target = 'bunchloch_metal'
     ),
     -- Non-public shards MUST reside under client-side rclone crypt
@@ -84,7 +90,7 @@ CREATE TABLE IF NOT EXISTS handoff_ledger.processing_leases (
     lease_id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     shard_id            TEXT NOT NULL REFERENCES handoff_ledger.dataset_shards(shard_id) ON DELETE CASCADE,
     worker_plane        TEXT NOT NULL CHECK (
-        worker_plane IN ('arm1-oci', 'modal', 'bunchloch_metal', 'gha')
+        worker_plane IN ('arm1-oci', 'modal', 'colab', 'bunchloch_metal', 'gha')
     ),
     worker_instance_id  TEXT NOT NULL,                    -- Modal function call ID, MacBook host ID, or Dagster run_id
     gpu_class           TEXT,                             -- 'L4' | 'L40S' | 'A100-80GB' | 'H100' | 'M4-Max-Metal-48GB' | 'CPU-ARM'
@@ -146,9 +152,9 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_unpruned
 -- REFERENCE ATOMIC LEASE-CLAIM TRANSACTION (PgBouncer :6543 + pg_strict safe)
 -- =============================================================================
 -- Parameters:
---   $1 :: TEXT    = execution_target ('modal' or 'bunchloch_metal')
+--   $1 :: TEXT    = execution_target ('modal', 'colab', or 'bunchloch_metal')
 --   $2 :: INTEGER = max batch size (e.g. 4)
---   $3 :: TEXT    = worker_plane ('modal' or 'bunchloch_metal')
+--   $3 :: TEXT    = worker_plane ('modal', 'colab', or 'bunchloch_metal')
 --   $4 :: TEXT    = worker_instance_id (e.g. Modal container call_id)
 --   $5 :: TEXT    = gpu_class (e.g. 'L4', 'L40S', 'M4-Max-Metal-48GB')
 --   $6 :: INTEGER = lease_ttl_seconds (e.g. 1800)

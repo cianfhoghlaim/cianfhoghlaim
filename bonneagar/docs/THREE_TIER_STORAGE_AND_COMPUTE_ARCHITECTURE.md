@@ -1,14 +1,14 @@
-# Five-Plane Pooled Storage & Compute Architecture
+# Six-Plane Pooled Storage & Compute Architecture
 
-> **Status:** Canonical architecture blueprint (2026-12-20, Phase 1 + Phase 2 consolidated)  
-> **Scope:** Placement, zero-egress encryption, provider-agnostic 20 TB archive bootstrap, `$280` Modal GPU burst allocation, `$171` PlanetScale `PS-5` cross-plane coordination ledger, Komodo v2.4+ vs. Docker Swarm orchestration verdict, 4-stage cross-plane handoff workflow, offload seams, and immediate reclamation across all 5 planes.  
-> **Companion files:** [`deployment-choice.yaml`](../../deployment-choice.yaml), [`dlt_sources/destinations/gdrive_rclone.py`](../../dlt_sources/destinations/gdrive_rclone.py), [`dlt_sources/raw_files/external_drives.py`](../../dlt_sources/raw_files/external_drives.py), [`bonneagar/scripts/backup-oci-to-mac.sh`](../scripts/backup-oci-to-mac.sh).
+> **Status:** Canonical architecture blueprint (2026-12-20, Phase 1–4 consolidated)  
+> **Scope:** Placement, zero-egress encryption, provider-agnostic 20 TB archive bootstrap, `$280` Modal GPU burst allocation, `$171` PlanetScale `PS-5` cross-plane coordination ledger, Google Colab (AI Ultra) interactive GPU & pedagogical notebook plane (`notebooks/colab/`), Komodo v2.4+ vs. Docker Swarm orchestration verdict, 4-stage cross-plane handoff workflow, offload seams, and immediate reclamation across all 6 planes.  
+> **Companion files:** [`deployment-choice.yaml`](../../deployment-choice.yaml), [`bonneagar/config/archive_storage.example.yaml`](../config/archive_storage.example.yaml), [`bonneagar/sql/planetscale_handoff_ledger.sql`](../sql/planetscale_handoff_ledger.sql), [`notebooks/colab/README.md`](../../notebooks/colab/README.md), [`notebooks/colab/_colab_bootstrap.py`](../../notebooks/colab/_colab_bootstrap.py), [`dlt_sources/destinations/gdrive_rclone.py`](../../dlt_sources/destinations/gdrive_rclone.py), [`dlt_sources/raw_files/external_drives.py`](../../dlt_sources/raw_files/external_drives.py), [`bonneagar/scripts/backup-oci-to-mac.sh`](../scripts/backup-oci-to-mac.sh).
 
 ---
 
 ## 1. Executive Summary & Live Footprint Crisis
 
-The Cianfhoghlaim platform pools **five distinct compute, coordination, and storage planes**. As of the 2026-12-20 read-only audit, local disk saturation on the MacBook M4 Max (`bunchloch`) is **critical (21 GiB free / 98% full)** and threatens Docker stability, swap, and local Metal ML/VLM workloads — while 20 TB of cold archive storage, `$280` of serverless Modal GPU credits, and `$171` (~34.2 months) of PlanetScale `PS-5` Postgres credits are available to absorb heavy public compute, cross-plane coordination, and cold data.
+The Cianfhoghlaim platform pools **six distinct compute, coordination, interactive lab, and storage planes**. As of the 2026-12-20 read-only audit, local disk saturation on the MacBook M4 Max (`bunchloch`) is **critical (21 GiB free / 98% full)** and threatens Docker stability, swap, and local Metal ML/VLM workloads — while 20 TB of cold archive storage, `$280` of serverless Modal GPU credits, Google AI Ultra Colab GPU/TPU compute units (with native `/content/drive` zero-egress 20 TB mounting), and `$171` (~34.2 months) of PlanetScale `PS-5` Postgres credits are available to absorb heavy public compute, interactive prototyping, cross-plane coordination, and cold data.
 
 | Plane | Host / Service | Capacity / Live Footprint (2026-12-20) | Live RAM / Compute | Docker / Billing Posture | Canonical Role |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -17,6 +17,7 @@ The Cianfhoghlaim platform pools **five distinct compute, coordination, and stor
 | **Plane 3 — 20 TB Cold / Archive Storage** | **20 TB Google Drive (AI Ultra)** behind provider-agnostic `rclone` (`gdrive` \| `onedrive` \| `external_hdd` \| `s3_garage`) | **20 TB** cold/bulk capacity | N/A | Included in AI Ultra (`$0` incremental) | Stage A direct raw ingestion (0 B MacBook SSD), cold PDFs, raw media libraries, MLflow multi-GB weights/checkpoints, retired backups, and **`rclone crypt`** zero-knowledge off-site vault backups |
 | **Plane 4 — Serverless Burst GPU Plane** | **Modal Serverless GPU** (`L4`, `L40S`, `A100-80GB`, `H100`) | Ephemeral container NVMe (`/tmp`) + `modal.Volume("hf-model-cache")` & `ephemeral-checkpoints` | Per-second burst GPUs (`24 GB`–`80 GB` VRAM, native `bf16`) | **`$280.00` credits** (**124 planned GPU hrs**, `$0` idle cost; unpinned region) | Stage C1 **Zone-A `public` ONLY** heavy GPU fan-out: 14 GB+ British Isles PDF VLM/OCR + 768-d `EmbeddingGemma-2` backfills, 50k-line public Celtic HTR `gemma-4-26B-A4B` / `E4B` / `PyLaia` training, FIBO batch generation |
 | **Plane 5 — Cross-Plane Coordination & Zone-A Catalog** | **PlanetScale `PS-5` Postgres** (`eu-west-3.pg.psdb.cloud`, DB `bunchloch`, single-node ARM & Intel) | **`10 GB` SSD** (+ 2× backup storage); target **`< 6 GB`** used | **`1/16 vCPU`, `512 MB` RAM**; `:6543` PgBouncer & `:5432` direct (`?sslmode=verify-full`) | **`$171.00` credits @ `$5/mo` = ~34.2 months runway** (`100 GB/mo` egress included; target `< 20 GB/mo`) | 24/7 TLS internet-reachable `handoff_ledger` (`dataset_shards`, `processing_leases`, `artifact_manifests`), `codeolas` GHA store, `ducklake_public` pointer catalog (`data_inlining=False`), low-write edge schemas — **zero `arm1-oci` public ports** |
+| **Plane 6 — Interactive Cloud GPU & Pedagogical Lab** | **Google Colab (AI Ultra)** (`notebooks/colab/`, `L4` / `A100` / TPU + `google.colab.drive` & `userdata`) | Native `/content/drive` mount over 20 TB `archive-raw` (`MyDrive/cianfhoghlaim_raw/public/...`) | Interactive `L4` / `A100` GPU & TPU runtimes (`bf16` native) | Included AI Ultra compute units (`$0` Drive mount egress; preserves `$280` Modal pool) | Stage C3 **Zone-A `public` ONLY** exploratory/explanatory `.ipynb` curriculum (`00`–`05`), interactive Unsloth Gemma 4 Vision HTR prototyping (`<4 hr`), and live `PS-5` ledger inspection (`assert_colab_zone_a_only()` enforced) |
 
 ### Live Operational Issues Detected (Phase 1 Baseline)
 - **MacBook disk critical:** Only **21 GiB free (98% full)**; target **>=150 GB SSD free** and **>=30 GB RAM free** during local ML/VLM runs.
@@ -48,6 +49,10 @@ flowchart TB
         C1["Stage C1: L4 / L40S / A100 / H100 (PUBLIC ONLY, no crypt keys)"]
     end
 
+    subgraph Colab["Plane 6: Google Colab AI Ultra (notebooks/colab/)"]
+        C3["Stage C3: Interactive L4 / A100 / TPU + /content/drive (PUBLIC ONLY, no crypt keys)"]
+    end
+
     subgraph Mac["Plane 1: MacBook M4 Max Metal (48 GB / 1 TB)"]
         C2["Stage C2: Host Metal launchd + Gemma 4 (:8888) + Unsloth/PhotoKit"]
         VAULT["Zone-B: dlithe_vault (5.2G), chosaint_vault (398M), identity (338M), Photos"]
@@ -56,7 +61,9 @@ flowchart TB
     STAGEB -->|"Stage A/B raw & .tar.zst shards"| RAW
     STAGEB -->|"Register READY_FOR_GPU"| LEDGER
     LEDGER <-->|"PgBouncer :6543 SKIP LOCKED"| C1
+    LEDGER <-->|"PgBouncer :6543 public shards"| C3
     RAW <-->|"Pull shards / push >50MB weights"| C1
+    RAW <-->|"Zero-egress /content/drive mount"| C3
     C1 -->|"Presigned Parquet/768d vectors"| HOT
     VAULT -->|"Mandatory ZeroEgress local Metal"| C2
     VAULT <-->|"Client-side rclone crypt ONLY"| CRYPT
@@ -236,13 +243,13 @@ Because the active **`PS-5` single-node plan (`$5/mo` → `$171` = 34.2 months r
 ```sql
 CREATE SCHEMA IF NOT EXISTS handoff_ledger;
 
--- 1. Dataset Shards: tracks each bounded batch (500–2,000 items) across the 5 planes
+-- 1. Dataset Shards: tracks each bounded batch (500–2,000 items) across the 6 planes
 CREATE TABLE handoff_ledger.dataset_shards (
     shard_id            TEXT PRIMARY KEY,                 -- deterministic SHA-256 hex (never raw private path!)
     track_id            TEXT NOT NULL,                    -- 'track1_biep' | 'track2_htr' | 'track4_sruth' | 'tuatha_fibo'
     sruth_vertical      TEXT NOT NULL,                    -- 'oideachais' | 'ciancheiltis' | 'tuatha' | 'opaque_vault'
     sensitivity_tier    TEXT NOT NULL CHECK (sensitivity_tier IN ('public', 'personal_crypt', 'vault_local_only')),
-    execution_target    TEXT NOT NULL CHECK (execution_target IN ('modal', 'bunchloch_metal')),
+    execution_target    TEXT NOT NULL CHECK (execution_target IN ('modal', 'colab', 'bunchloch_metal')),
     stage_status        TEXT NOT NULL DEFAULT 'RAW_ARCHIVED' CHECK (
         stage_status IN ('RAW_ARCHIVED', 'READY_FOR_GPU', 'GPU_LEASED', 'GPU_COMPLETE', 'PROMOTED', 'QUARANTINED')
     ),
@@ -254,8 +261,11 @@ CREATE TABLE handoff_ledger.dataset_shards (
     priority            SMALLINT NOT NULL DEFAULT 100,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    -- Hard database-level Zero-Egress guardrail: non-public shards CANNOT target Modal!
+    -- Hard database-level Zero-Egress guardrails: neither Modal nor Colab can claim non-public shards!
     CONSTRAINT chk_zero_egress_modal CHECK (
+        sensitivity_tier = 'public' OR execution_target NOT IN ('modal', 'colab')
+    ),
+    CONSTRAINT chk_zero_egress_cloud_gpu CHECK (
         sensitivity_tier = 'public' OR execution_target = 'bunchloch_metal'
     ),
     CONSTRAINT chk_crypt_uri_for_non_public CHECK (
@@ -265,12 +275,12 @@ CREATE TABLE handoff_ledger.dataset_shards (
 CREATE INDEX idx_shards_claim ON handoff_ledger.dataset_shards (execution_target, stage_status, priority, created_at)
     WHERE stage_status = 'READY_FOR_GPU';
 
--- 2. Processing Leases: lock-free concurrent claiming via PgBouncer (:6543) for Modal & MacBook workers
+-- 2. Processing Leases: lock-free concurrent claiming via PgBouncer (:6543) for Modal, Colab & MacBook workers
 CREATE TABLE handoff_ledger.processing_leases (
     lease_id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     shard_id            TEXT NOT NULL REFERENCES handoff_ledger.dataset_shards(shard_id) ON DELETE CASCADE,
-    worker_plane        TEXT NOT NULL CHECK (worker_plane IN ('arm1-oci', 'modal', 'bunchloch_metal', 'gha')),
-    worker_instance_id  TEXT NOT NULL,                    -- Modal container/call ID, MacBook hostname, or Dagster run_id
+    worker_plane        TEXT NOT NULL CHECK (worker_plane IN ('arm1-oci', 'modal', 'colab', 'bunchloch_metal', 'gha')),
+    worker_instance_id  TEXT NOT NULL,                    -- Modal container/call ID, Colab session, MacBook host, or Dagster run_id
     gpu_class           TEXT,                             -- 'L4' | 'L40S' | 'A100-80GB' | 'H100' | 'M4-Max-Metal-48GB' | 'CPU-ARM'
     attempt_no          SMALLINT NOT NULL DEFAULT 1,
     leased_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -336,6 +346,21 @@ FOR UPDATE SKIP LOCKED;
      | rclone rcat archive-crypt:backups/planetscale/bunchloch-$(date -u +%F).pgdump
    ```
 3. **15-Minute Cutover to `arm1-oci`:** Before `$171` credits expire (~month 33), add `bunchloch_ps` to `bonneagar/stacks/lakehouse/db_manifest.yaml` + `init-db.sql`, run `pg_restore -d postgresql://lakekeeper@lakehouse-postgres:5432/bunchloch_ps`, expose PgBouncer strictly via Pangolin mTLS / Service Token (`pg-coord.cianfhoghlaim.ie`), and rotate `infisical://dev-baile/planetscale/pooler_url` — **zero application code changes**.
+
+---
+
+## 6B. Plane 6: Google Colab (AI Ultra) + Native 20 TB Drive Mount & `notebooks/colab/` Suite
+
+Google AI Ultra provides both the **20 TB Google Drive storage pool** and **Colab GPU/TPU compute units (`L4`, `A100`)**. Adding `notebooks/colab/` ([`notebooks/colab/README.md`](../../notebooks/colab/README.md), [`notebooks/colab/_colab_bootstrap.py`](../../notebooks/colab/_colab_bootstrap.py)) turns Colab into **Plane 6 (Interactive Cloud GPU & Pedagogical Lab)** without competing with Marimo, Modal, or local Apple Silicon:
+
+1. **Zero-Egress 20 TB Local Mount (`/content/drive`):** Inside Colab, `mount_archive_drive()` mounts `MyDrive/cianfhoghlaim_raw/public/...` directly over Google's internal storage fabric (`$0` egress, `0 B` MacBook SSD cost), saving the `$280` Modal pool strictly for headless multi-container `@app.function.map` fan-out and unattended multi-hour `H100`/`A100` runs.
+2. **Dual-Notebook Separation (`notebooks/*.py` vs. `notebooks/colab/*.ipynb`):**
+   - **Marimo (`notebooks/*.py`, 75+ apps):** Reactive DAG production operator consoles, live dashboards, and local HITL review workbenches.
+   - **Colab Jupyter (`notebooks/colab/00`–`05`):** Literate, narrative-first `.ipynb` labs teaching exact package verbiage (`dlt`, `Dagster`, `BAML`, `DuckLake`/`Ibis`, `CocoIndex`/`LanceDB`, `Cognee`/`Graphiti`, `Unsloth` Gemma 4 Vision HTR, `google-genai`/`Google ADK`) with `"Open in Colab"` badges and offline DuckDB demo fallbacks.
+3. **Three-Layer Cryptographic & Programmatic Zone-A Guard:**
+   - **Bootstrap guard (`notebooks/colab/_colab_bootstrap.py`):** `assert_colab_zone_a_only()` and `get_secret()` unconditionally raise `ZeroEgressViolationError` (`PermissionError`) on `archive-crypt`, `dlithe_vault`, `chosaint_vault`, `identity`, `photos_export`, `Photos Library.photoslibrary`, `lc_exam_ipad`, or crypt secret names.
+   - **Colab `userdata` allowlist (`bonneagar/config/archive_storage.example.yaml`):** Only `PLANETSCALE_POOLER_URL`, `GEMINI_API_KEY`, and `HF_TOKEN` are permitted; `rclone_crypt_password` / `salt` are never uploaded (`forbid_crypt_secrets: true`).
+   - **Postgres DDL guard (`bonneagar/sql/planetscale_handoff_ledger.sql`):** `chk_zero_egress_modal` and `chk_zero_egress_cloud_gpu` enforce `sensitivity_tier = 'public'` for both `execution_target = 'modal'` and `execution_target = 'colab'`.
 
 ---
 
