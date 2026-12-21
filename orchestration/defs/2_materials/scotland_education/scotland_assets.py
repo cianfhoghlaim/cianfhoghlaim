@@ -6,7 +6,7 @@ Per the 2026-07-30-biep-v3-sct-wls-ni-v1 change +
 
 The canonical generic Scotland Dagster assets. Reads from the canonical
 British Isles subject registry and materialises the 150 Scotland
-cohorts (50 SCQF subjects × 3 qualification levels × 1 language).
+cohorts (50 SCQF subjects x 3 qualification levels x 1 language).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
 the prior ``getattr(b, baml_fn_name, None)`` fallback with the canonical
@@ -34,7 +34,6 @@ from typing import Any
 
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
     define_asset_job,
@@ -42,7 +41,6 @@ from dagster import (
 
 from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
-    make_nightly_audit_automation,
 )
 
 try:
@@ -121,13 +119,13 @@ def scotland_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += getattr(lp, "jobs", {}).get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     context.log.info("scotland_documents_ingested: %d rows landed", rows_landed)
     return {
         "rows": rows_landed,
         "dataset_name": scotland_jurisdiction_pipeline.jurisdiction + "_education",
-        "rows_total": 150,  # 50 × 3 levels
+        "rows_total": 150,  # 50 x 3 levels
     }
 
 
@@ -261,12 +259,12 @@ scotland_backfill_jobs = [
 
 
 __all__ = [
-    "scotland_documents_ingested",
-    "scotland_extractions",
-    "scotland_embeddings",
-    "scotland_documents_ingested_check",
-    "scotland_extractions_ragas_check",
-    "scotland_lance_chunks_check",
     "SCOTLAND_SUBJECTS",
     "scotland_backfill_jobs",
+    "scotland_documents_ingested",
+    "scotland_documents_ingested_check",
+    "scotland_embeddings",
+    "scotland_extractions",
+    "scotland_extractions_ragas_check",
+    "scotland_lance_chunks_check",
 ]

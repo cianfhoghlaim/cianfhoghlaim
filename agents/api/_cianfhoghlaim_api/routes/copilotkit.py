@@ -151,11 +151,11 @@ async def agent_endpoint(
 
     try:
         body = await request.json()
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid JSON body",
-        )
+        ) from exc
 
     messages = body.get("messages", [])
     context = body.get("context", {})
@@ -207,11 +207,11 @@ async def agent_llm_endpoint(
 
     try:
         body = await request.json()
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid JSON body",
-        )
+        ) from exc
 
     messages = body.get("messages", [])
     context = body.get("context", {})
@@ -860,11 +860,11 @@ async def update_agent_state(
     """Update agent state (A2UI protocol)."""
     try:
         body = await request.json()
-    except Exception:
+    except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid JSON body",
-        )
+        ) from exc
 
     if conversation_id not in _agent_states:
         # Create new state

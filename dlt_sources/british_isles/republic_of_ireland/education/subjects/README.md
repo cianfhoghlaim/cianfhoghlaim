@@ -1,11 +1,10 @@
-# Subjects
+# ROI Leaving Certificate Subjects (`dlt_sources/british_isles/republic_of_ireland/education/subjects/`)
 
-Subjects module for the Oideachais platform.
-
+BAML-typed DLT ingestion pipelines for the 8 Republic of Ireland Leaving Certificate subject packages (`accounting`, `applied_maths`, `biology`, `chemistry`, `computer_science`, `english`, `gaeilge`, `mathematics`), backed by `_baml_schema_base.py` and `from baml_client import b` (`ExtractSyllabusStructure`, `ExtractExamPaperStructure`, `ExtractMarkingScheme`).
 
 ## Cross-References
 
-This module integrates with other components of the Oideachais platform:
-- See the main [Agent Architecture](../../AGENTS.md) for global orchestration rules.
-- View the [Skills Library](../../.skills/) for agent capability instructions.
-- Relevant modules: [visualization](../visualization/README.md), [clients](../clients/README.md), [ui](../ui/README.md)
+- [`../../../AGENTS.md`](../../../AGENTS.md) — `british_isles/` architecture overview
+- [`../../../../AGENTS.md`](../../../../AGENTS.md) — `dlt_sources/` package guide
+- [`../../../../../.agents/skills/dlt/SKILL.md`](../../../../../.agents/skills/dlt/SKILL.md) — DLT master routing skill
+- [`../../../../../baml_src/AGENTS.md`](../../../../../baml_src/AGENTS.md) — BAML extraction schemas

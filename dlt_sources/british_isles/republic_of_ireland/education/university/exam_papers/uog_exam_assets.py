@@ -42,7 +42,7 @@ try:
 except ImportError:
     from .uog_exam_papers_source import UoGExamScraper, UoGSsoConfig  # type: ignore[assignment]
 
-from .uog_exam_papers_source import (
+from .uog_exam_papers_source import (  # noqa: E402
     V1_SCHOOL_WHITELIST,
 )
 

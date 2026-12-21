@@ -6,8 +6,8 @@ UoG / NUI / Students' Union / British Isles university document
 that flows through the Stage-0 audit + Stage-1 collector +
 Stage-2 BAML extraction.
 
-The same VLM registry (GLM-4.6V Flash + Qwen3-VL-7B + olmOCR-2-7B
-+ Gemma-3) is reused, but the extraction prompt is tuned for the
+The canonical 4-VLM registry (`gemma-4-26b-a4b-vision` + `gemma-4-26B-A4B`
++ `olmocr-2-7b-1025` + `gemma-4-E2B` via `MODEL_REGISTRY`) is reused, tuned for the
 official-doc schema rather than the exam-paper schema.
 
 Reference: openspec/changes/2026-08-23-uog-official-docs-and-nui-superset-v1/
@@ -23,7 +23,10 @@ from typing import Any
 
 import structlog
 
+from cianfhoghlaim.model_registry import model_for
+
 logger = structlog.get_logger(__name__)
+DEFAULT_OFFICIAL_DOC_VLM = model_for("ocr_vision", "default")
 
 
 # Re-use the 4-VLM model registry + PDF→PNG helper from the
@@ -48,7 +51,7 @@ except ImportError:  # pragma: no cover
 class UniversityOfficialDocVLMConfig:
     """VLM config for the official-doc extraction (public side)."""
 
-    model: str = "glm-4.6v-flash"
+    model: str = DEFAULT_OFFICIAL_DOC_VLM
     dpi: int = 150  # official docs are typically scanned at lower DPI
     max_pages: int = 30
     timeout_seconds: float = 60.0
@@ -61,7 +64,7 @@ class UniversityOfficialDocVLMConfig:
         import os
 
         return cls(
-            model=os.environ.get("UOG_OFFICIAL_DOCS_VLM_MODEL", "glm-4.6v-flash"),
+            model=os.environ.get("UOG_OFFICIAL_DOCS_VLM_MODEL", DEFAULT_OFFICIAL_DOC_VLM),
             dpi=int(os.environ.get("UOG_OFFICIAL_DOCS_VLM_DPI", "150")),
             max_pages=int(
                 os.environ.get("UOG_OFFICIAL_DOCS_VLM_MAX_PAGES", "30")

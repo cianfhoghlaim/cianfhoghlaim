@@ -27,7 +27,6 @@ import datetime
 import hashlib
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -53,7 +52,8 @@ except ImportError:  # pragma: no cover
 from .._shared._lifespan import (  # noqa: E402
     EMBEDDER,
     LANCE_DB,
-    shared_lifespan_ctx,
+    register_lifespan_provider,
+    shared_lifespan,  # noqa: F401
 )
 
 # ============================================================================
@@ -121,11 +121,11 @@ class ApiChangeChunk:
 
 if COCOINDEX_AVAILABLE:
 
-    # R2-exempt: App-scoped FalkorDB + BAML keys (unique names avoid collision
-    # with upstream_blog_monitor when both are imported in one process).
+    # R2-exempt: App-scoped FalkorDB ContextKey (avoids collision with upstream_blog_monitor)
     KG_DB_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
         "cianfhoghlaim_upstream_api_kg_db"
     )
+    # R2-exempt: App-scoped BAML client ContextKey for ExtractCocoIndexApiChange
     BAML_CLIENT_UPSTREAM = coco.ContextKey[Any](  # type: ignore[index]
         "cianfhoghlaim_upstream_api_baml_client"
     )
@@ -144,31 +144,27 @@ if COCOINDEX_AVAILABLE:
     UPSTREAM_DOC_FILE_DEP = coco.DataDep("upstream_doc_file", validate=_validate_doc_file)
     _splitter = RecursiveSplitter()
 
-    @coco.lifespan
-    async def upstream_api_lifespan(builder: Any) -> AsyncIterator[None]:
-        """Delegate to the shared lifespan (R1) + add 2 extra keys."""
-        # FalkorDB graph connection.
+    def _provide_upstream_api_context(builder: Any) -> None:
+        """Register App-scoped FalkorDB + BAML ContextKeys into `shared_lifespan`."""
         try:
             from falkordb import FalkorDB  # type: ignore[import-not-found]
 
             falkor = FalkorDB(host=os.getenv("FALKORDB_HOST", "falkordb"))
-            builder.provide(  # type: ignore[arg-type]
+            builder.provide(
                 KG_DB_UPSTREAM,
                 falkor.select_graph(UPSTREAM_PACKAGES_GRAPH),
             )
         except ImportError:
             logger.warning("falkordb_not_available_skipping_kg_db")
 
-        # BAML client.
         try:
             from baml_client.sync_client import b as baml_sync  # type: ignore[import-not-found]
 
-            builder.provide(BAML_CLIENT_UPSTREAM, baml_sync)  # type: ignore[arg-type]
+            builder.provide(BAML_CLIENT_UPSTREAM, baml_sync)
         except ImportError:
             logger.warning("baml_client_not_available_skipping_extraction")
 
-        async with shared_lifespan_ctx(builder):  # type: ignore[arg-type]
-            yield
+    register_lifespan_provider("upstream_api_surface", _provide_upstream_api_context)
 
     @coco.fn(memo=True)
     async def fetch_doc_markdown(url: str, cache_root: pathlib.Path = CACHE_ROOT) -> str:

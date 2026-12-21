@@ -85,6 +85,38 @@ function ExtractCrossJurisdictionEquivalencies(
   "#
 }
 
+function ExtractEquivalencies(
+  topic: string,
+  source_jurisdiction: string,
+  target_jurisdictions: string[]
+) -> TopicMapping {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    Map the curriculum topic `{{ topic }}` from `{{ source_jurisdiction }}` to its closest official curriculum equivalents across each jurisdiction in `{{ target_jurisdictions }}` (Republic of Ireland NCCA, England DfE/AQA/OCR/Edexcel, Scotland CfE/SQA, Wales CfW/WJEC, Northern Ireland CCEA, Isle of Man DESC, Jersey, Guernsey).
+    Use an empty string in `equivalents` when a jurisdiction has no direct counterpart, and explain any scope or depth differences in `notes`.
+
+    {{ ctx.output_format }}
+  "#
+}
+
+function ExtractCellEquivalencies(
+  source_cell: LearningGraphCell,
+  source_jurisdiction: Jurisdiction,
+  target_jurisdictions: Jurisdiction[]
+) -> map<string, CellEquivalent> {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    Given the learning-graph cell `source_cell` in `{{ source_jurisdiction }}`, identify the closest equivalent curriculum cell (`CellEquivalent`) for each target jurisdiction in `{{ target_jurisdictions }}`, keyed by jurisdiction name. Calibrate `confidence` in [0.0, 1.0] based on cognitive skill-type and topic overlap.
+
+    Source cell:
+    {{ source_cell }}
+
+    {{ ctx.output_format }}
+  "#
+}
+
 // ============================================================================
 // BAML test block
 // ============================================================================

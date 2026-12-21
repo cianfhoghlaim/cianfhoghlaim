@@ -42,5 +42,7 @@ function ExtractAssetPrompt(
     Palette role defaults to 'auto' (the generator picks from the palette).
     Confidence is 0..1 reflecting how literal a visual interpretation
     the topic invites.
+
+    {{ ctx.output_format }}
   "#
 }

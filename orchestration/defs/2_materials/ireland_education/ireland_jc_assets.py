@@ -3,10 +3,10 @@
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 M2 covers 140 Ireland JC cohorts:
-- 18 NCCA JC subjects × 2 languages = 36 cohorts (specifications)
-- 16 NCCA JC short courses × 1 language (English) = 16 cohorts
-- 36 NCCA JC CBAs (2 per JC subject) × 1 language = 36 cohorts
-- 18 × 2 + 16 + 36 = 88 cohorts (the per-subject / per-CBA / per-short-course cohort count)
+- 18 NCCA JC subjects x 2 languages = 36 cohorts (specifications)
+- 16 NCCA JC short courses x 1 language (English) = 16 cohorts
+- 36 NCCA JC CBAs (2 per JC subject) x 1 language = 36 cohorts
+- 18 x 2 + 16 + 36 = 88 cohorts (the per-subject / per-CBA / per-short-course cohort count)
 
 The 3 generic assets (ireland_documents_ingested, ireland_extractions,
 ireland_embeddings) cover all 544 Ireland cohorts (LC + JC + short courses
@@ -28,7 +28,6 @@ from typing import Any
 
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
     define_asset_job,
@@ -106,7 +105,7 @@ IRELAND_JC_CBAS: tuple[str, ...] = tuple(
 )
 
 # 88 M2 cohorts (per-spec 140, but 88 of the per-subject / CBA / short-course
-# cohorts; the 18*2=36 per-subject × language cohorts are the
+# cohorts; the 18*2=36 per-subject x language cohorts are the
 # ireland_jc_documents_ingested cohorts; CBAs and short courses are
 # extracted via separate per-resource DLT resources).
 IRELAND_JC_TOTAL_COHORTS = (
@@ -137,10 +136,10 @@ IRELAND_JC_TOTAL_COHORTS = (
 )
 def ireland_jc_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all Ireland JC cohorts (88 rows)."""
+    from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
     from dlt_sources.british_isles.republic_of_ireland.education.junior_cycle import (
         ireland_junior_cycle_source,
     )
-    from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
     from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
 
     subjects = query_by_jurisdiction("ireland", stage="junior_cycle")
@@ -163,7 +162,7 @@ def ireland_jc_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += getattr(lp, "jobs", {}).get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     return {
         "rows": rows_landed,
@@ -303,9 +302,9 @@ def ireland_jc_extractions_ragas_check(context, ireland_jc_extractions: dict[str
 def ireland_jc_lance_chunks_check(context, ireland_jc_embeddings: dict[str, Any]) -> AssetCheckResult:
     """Dagster asset_check: Ireland JC LanceDB chunks >= 88_000.
 
-    The threshold of 88,000 assumes >= 1000 chunks per cohort × 88 cohorts
-    (for specs) + >= 200 chunks per short course × 16 = 3,200 + >= 500
-    chunks per CBA × 36 = 18,000 (combined ~ 100k). Threshold is 88,000
+    The threshold of 88,000 assumes >= 1000 chunks per cohort x 88 cohorts
+    (for specs) + >= 200 chunks per short course x 16 = 3,200 + >= 500
+    chunks per CBA x 36 = 18,000 (combined ~ 100k). Threshold is 88,000
     to account for the 1000/cohort assumption being a soft cap.
     """
     cohorts_to_embed = ireland_jc_embeddings.get("cohorts_to_embed", 0)
@@ -324,9 +323,9 @@ def ireland_jc_lance_chunks_check(context, ireland_jc_embeddings: dict[str, Any]
 # -----------------------------------------------------------------------------
 # M2 per-subject backfill jobs (70 jobs)
 # -----------------------------------------------------------------------------
-# 18 JC subjects × 2 languages = 36 per-subject jobs
-# 16 short courses × 1 job each = 16 jobs
-# 36 CBAs × 1 job each = 36 jobs
+# 18 JC subjects x 2 languages = 36 per-subject jobs
+# 16 short courses x 1 job each = 16 jobs
+# 36 CBAs x 1 job each = 36 jobs
 # Total = 88 jobs (the per-cohort backfill jobs)
 
 def _make_ireland_jc_subject_backfill_job(subject: str, language: str) -> Any:
@@ -384,21 +383,21 @@ ireland_jc_cba_backfill_jobs = [
 
 
 __all__ = [
-    "ireland_jc_documents_ingested",
-    "ireland_jc_extractions",
-    "ireland_jc_embeddings",
-    "ireland_jc_documents_ingested_check",
-    "ireland_jc_extractions_ragas_check",
-    "ireland_jc_lance_chunks_check",
-    "IRELAND_JC_INGESTION_GROUP",
-    "IRELAND_JC_EXTRACTION_GROUP",
+    "IRELAND_JC_CBAS",
     "IRELAND_JC_EMBEDDING_GROUP",
-    "IRELAND_JC_SUBJECTS",
+    "IRELAND_JC_EXTRACTION_GROUP",
+    "IRELAND_JC_INGESTION_GROUP",
     "IRELAND_JC_LANGUAGES",
     "IRELAND_JC_SHORT_COURSES",
-    "IRELAND_JC_CBAS",
+    "IRELAND_JC_SUBJECTS",
     "IRELAND_JC_TOTAL_COHORTS",
-    "ireland_jc_subject_backfill_jobs",
-    "ireland_jc_short_course_backfill_jobs",
     "ireland_jc_cba_backfill_jobs",
+    "ireland_jc_documents_ingested",
+    "ireland_jc_documents_ingested_check",
+    "ireland_jc_embeddings",
+    "ireland_jc_extractions",
+    "ireland_jc_extractions_ragas_check",
+    "ireland_jc_lance_chunks_check",
+    "ireland_jc_short_course_backfill_jobs",
+    "ireland_jc_subject_backfill_jobs",
 ]

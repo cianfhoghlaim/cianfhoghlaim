@@ -1,24 +1,11 @@
-"""celtic_history_research/aran_islands stub DLT resource.
-
-GATED for the downstream theming change. Yields zero rows.
-"""
+"""Celtic history research DLT source for Aran Islands."""
 from __future__ import annotations
 
-from collections.abc import Iterator
-from typing import Any
+from .._factory import make_celtic_history_resource
 
-import dlt
-
-
-@dlt.resource(
-    name="aran_islands_stub",
-    write_disposition="merge",
-    primary_key=("work", "source_url", "source_timestamp"),
+aran_islands_resource, aran_islands_source = make_celtic_history_resource(
+    "aran_islands", __file__
 )
-def aran_islands_stub() -> Iterator[dict[str, Any]]:
-    """Celtic-history stub. Yields zero rows."""
-    return
-    yield  # noqa: unreachable
+aran_islands_stub = aran_islands_resource
 
-
-__all__ = ["aran_islands_stub"]
+__all__ = ["aran_islands_resource", "aran_islands_source", "aran_islands_stub"]

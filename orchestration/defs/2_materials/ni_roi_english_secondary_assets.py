@@ -1,8 +1,6 @@
 """Dagster Assets for Northern Ireland (CCEA KS3/GCSE/A-Level + DENI) & Republic of Ireland (JC/TY/LC + DoE) English-Medium Secondary Lakehouse."""
 from __future__ import annotations
 
-from typing import Any
-
 import dagster as dg
 
 

@@ -518,7 +518,7 @@ def load_crawl_result(
 def _default_embedder() -> Any:
     """Default BGE-M3 embedder (the shared embedder from _lifespan)."""
     try:
-        from cianfhoghlaim.cocoindex._lifespan import embed as lifespan_embed
+        from cocoindex_flows._shared._lifespan import embed as lifespan_embed
 
         return lifespan_embed
     except ImportError:  # pragma: no cover — CI fallback

@@ -18,8 +18,7 @@
 // locked plan). Applied Mathematics and History are out of
 // scope per the user.
 //
-// Routes to the `Default` client (minimax-m3 per commit
-// `667635dfd`).
+// Routes through the canonical 3-tier `Primary` / `ExtractEn` fallback chain in `baml_src/clients.baml`.
 //
 // Re-gen: `cd cianfhoghlaim && mise run baml:generate`
 
@@ -79,12 +78,7 @@ function ExtractLC6Syllabus(
   text: string,
   language: string,
 ) -> LCSyllabus {  client ExtractEn
-  // Real extraction prompt (2026-08-06 token-plan-apis change, Phase 2b).
-  // The previous placeholder rendered a
-  // system-only chat with no user content, which the MiniMax-M3 endpoint
-  // rejects with 400 "chat content is empty". Style follows the working
-  // ExtractUKQualSpec prompt in british_isles/england/education/
-  // curriculum_syllabus.baml.
+  // Real extraction prompt ensuring non-empty user message + structured output.
   prompt #"
     You are extracting the official NCCA Leaving Certificate syllabus for the
     subject {{ subject }} from the document text below (language: {{ language }}).
@@ -146,6 +140,8 @@ function ExtractMathSyllabus(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        language: {{ language }}
+
     {{ ctx.output_format }}
 
     {{ text }}
@@ -154,10 +150,7 @@ function ExtractMathSyllabus(
 }
 
 function ExtractChemSyllabus(text: string, language: string) -> LCSyllabus {  client ExtractEn
-  // Real extraction prompt (2026-08-06 token-plan-apis change, Phase 2b) —
-  // behaves exactly like ExtractLC6Syllabus with subject pinned to chemistry.
-  // The previous placeholder rendered a system-only chat that the MiniMax-M3
-  // endpoint rejects with 400 "chat content is empty".
+  // Behaves like ExtractLC6Syllabus with subject pinned to CHEMISTRY.
   prompt #"
     You are extracting the official NCCA Leaving Certificate CHEMISTRY
     syllabus from the document text below (language: {{ language }}).
@@ -206,6 +199,8 @@ function ExtractGeogSyllabus(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        language: {{ language }}
+
     {{ ctx.output_format }}
 
     {{ text }}
@@ -223,6 +218,8 @@ function ExtractGaelSyllabus(
     You are an expert extractor. From the input below, extract every field
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
+
+        language: {{ language }}
 
     {{ ctx.output_format }}
 
@@ -242,6 +239,8 @@ function ExtractEnglSyllabus(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        language: {{ language }}
+
     {{ ctx.output_format }}
 
     {{ text }}
@@ -259,6 +258,8 @@ function ExtractCompSyllabus(
     You are an expert extractor. From the input below, extract every field
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
+
+        language: {{ language }}
 
     {{ ctx.output_format }}
 

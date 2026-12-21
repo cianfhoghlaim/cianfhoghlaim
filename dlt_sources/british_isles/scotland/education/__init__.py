@@ -8,11 +8,13 @@ Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-from . import _curriculum_for_excellence_helpers  # noqa: F401
-from . import curriculum_for_excellence  # noqa: F401
-from . import gaelic_curriculum  # noqa: F401
-from . import insight_benchmarking  # noqa: F401
-from . import scotland_jurisdiction_pipeline  # noqa: F401
-from . import sqa_qualifications  # noqa: F401
+from . import (
+    _curriculum_for_excellence_helpers,
+    curriculum_for_excellence,
+    gaelic_curriculum,
+    insight_benchmarking,
+    scotland_jurisdiction_pipeline,
+    sqa_qualifications,
+)
 
 __all__ = ['_curriculum_for_excellence_helpers', 'curriculum_for_excellence', 'gaelic_curriculum', 'insight_benchmarking', 'scotland_jurisdiction_pipeline', 'sqa_qualifications']

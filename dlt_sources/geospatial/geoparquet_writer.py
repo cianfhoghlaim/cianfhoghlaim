@@ -5,14 +5,24 @@ Writes and reads GeoParquet files with proper metadata
 and optional partitioning by nation or H3 cells.
 """
 
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-import geopandas as gpd
-import pandas as pd
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
 import pyarrow.parquet as pq
 
 from .hilbert_indexing import add_hilbert_index
+
+try:
+    import geopandas as gpd
+    import pandas as pd
+except ImportError:
+    gpd = None  # type: ignore[assignment]
+    pd = None  # type: ignore[assignment]
+
+if TYPE_CHECKING:
+    import geopandas as gpd
 
 
 def write_geoparquet(

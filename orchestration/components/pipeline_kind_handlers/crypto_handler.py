@@ -1,17 +1,12 @@
-import dagster as dg
 """Crypto handler — chain indexer for crypteolas sources.
 
 Pipeline: crypteolas → chain indexer → defi analytics
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetCheckSpec,
     AssetsDefinition,
-    AssetExecutionContext,
-    MaterializeResult,
-    asset,
 )
 
 if TYPE_CHECKING:

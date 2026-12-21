@@ -66,7 +66,7 @@ INSULAR_LETTER_MAP: dict[str, str] = {
     "ꞅ": "s",
     "Ꞇ": "T",
     "ꞇ": "t",
-    "ſ": "s",
+    "\u017f": "s",
 }
 
 _COMBINING_DOT_RE = re.compile(r"([bcdfgmpstBCDFGMPST])\u0307")
@@ -269,7 +269,7 @@ def normalize_seanchlo_characters(text: str) -> str:
     # Normalize decomposed combining dot above (`c\u0307` -> `ch` / `CH` / `Ch`)
     def _replace_combining(match: re.Match[str]) -> str:
         ch = match.group(1)
-        return f"{ch}h" if ch.islower() else f"{ch}h"
+        return f"{ch}h"
 
     out = _COMBINING_DOT_RE.sub(_replace_combining, out)
 
@@ -337,17 +337,13 @@ def _apply_morphological_rules(word_lower: str) -> str | None:
         candidate = candidate[:-6] + "ódh"
 
     # Pre-reform `-idheacht` / `-aidheacht` / `-aidhe` / `-idhe`
-    elif candidate.endswith("aidheacht") and len(candidate) > 9:
-        candidate = candidate[:-9] + "aíocht"
-    elif candidate.endswith("uidheacht") and len(candidate) > 9:
+    elif (candidate.endswith("aidheacht") and len(candidate) > 9) or (candidate.endswith("uidheacht") and len(candidate) > 9):
         candidate = candidate[:-9] + "aíocht"
     elif candidate.endswith("idheacht") and len(candidate) > 8:
         candidate = candidate[:-8] + "íocht"
     elif candidate.endswith("aidhthe") and len(candidate) > 7:
         candidate = candidate[:-7] + "aithe"
-    elif candidate.endswith("aidhe") and len(candidate) > 5:
-        candidate = candidate[:-5] + "aí"
-    elif candidate.endswith("uidhe") and len(candidate) > 5:
+    elif (candidate.endswith("aidhe") and len(candidate) > 5) or (candidate.endswith("uidhe") and len(candidate) > 5):
         candidate = candidate[:-5] + "aí"
     elif candidate.endswith("idhe") and len(candidate) > 4:
         candidate = candidate[:-4] + "í"

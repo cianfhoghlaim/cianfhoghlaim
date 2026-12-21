@@ -70,8 +70,8 @@ TY_CORE_MODULES: list[dict[str, Any]] = [
 
 def _extract_pdf_markdown(pdf_path: Path) -> tuple[str, int]:
     try:
-        import pymupdf4llm
         import pymupdf
+        import pymupdf4llm
 
         doc = pymupdf.open(str(pdf_path))
         pages = len(doc)

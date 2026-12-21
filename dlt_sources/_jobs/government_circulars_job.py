@@ -13,16 +13,15 @@ local DuckDB lake (or the `warehouse` named destination on the remote
 runtime).
 """
 from __future__ import annotations
-import dlt
-
 
 import json
 import os
 import re
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 
-import dlt_sources
+import dlt
+
 from dlt_sources.hub import run
 
 # Honour the project's `USE_LOCAL_SCRAPES` env-var convention (per the

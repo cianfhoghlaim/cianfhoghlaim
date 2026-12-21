@@ -120,6 +120,8 @@ function ExtractPrimaryArea(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        area: {{ area }}
+
     {{ ctx.output_format }}
 
     {{ text }}

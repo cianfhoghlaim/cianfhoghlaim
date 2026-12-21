@@ -21,9 +21,11 @@ from observability.run_lineage import RunLineageRecorder
 
 def test_platform_tracer_span_reraises_exceptions() -> None:
     tracer = PlatformTracer()
-    with pytest.raises(RuntimeError, match="boom"):
-        with tracer.span("unit_test_span", span_type="workflow"):
-            raise RuntimeError("boom")
+    with (
+        pytest.raises(RuntimeError, match="boom"),
+        tracer.span("unit_test_span", span_type="workflow"),
+    ):
+        raise RuntimeError("boom")
 
 
 def test_ducklake_time_travel_helpers_do_not_raise_name_error() -> None:

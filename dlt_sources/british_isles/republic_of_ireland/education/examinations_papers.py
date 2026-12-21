@@ -22,8 +22,6 @@ profile; read-only mode `saveChanges: false`).
 """
 from __future__ import annotations
 
-import json
-import logging
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
@@ -73,7 +71,7 @@ def examinations_papers(
     Args:
         papers: optional list of paper descriptors
             `{"subject": str, "year": int, "paper_code": str}`. Defaults
-            to the 6 subjects × 2024-2026 = 18 papers.
+            to the 6 subjects x 2024-2026 = 18 papers.
         profile_name: the persistent profile name (default:
             `state-exams-ie`).
         lang: `en` (English) or `ga` (Gaeilge).

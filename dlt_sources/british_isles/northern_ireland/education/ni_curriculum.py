@@ -1,12 +1,10 @@
-import dlt
-
 """
 Education NI source: ni_curriculum_source
 
 Split from uk/northern_ireland/ccea_curriculum.py in Phase 3D.
 """
 
-import dlt_sources
+import dlt
 
 from ._ccea_curriculum_helpers import (
     _crawl_ni_curriculum,

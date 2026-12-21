@@ -127,5 +127,7 @@ function ExtractTRLAssessment(input: string, change_id: string) -> TRLAssessment
     Raw openspec change content (proposal.md + tasks.md + spec deltas):
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

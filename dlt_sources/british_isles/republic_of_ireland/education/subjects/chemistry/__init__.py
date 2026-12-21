@@ -2,6 +2,6 @@
 
 Per-subject NCCA Leaving Certificate Chemistry pipeline.
 """
-from .sources import chem_source, CHEM_CORPUS
+from .sources import CHEM_CORPUS, chem_source
 
-__all__ = ["chem_source", "CHEM_CORPUS"]
+__all__ = ["CHEM_CORPUS", "chem_source"]

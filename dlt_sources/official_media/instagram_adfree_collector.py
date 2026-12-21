@@ -219,7 +219,7 @@ def fetch_public_rss_bridge_posts(
                 )
             if posts:
                 return posts
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.debug("rss_bridge_unavailable_falling_back", username=target.ig_username, error=str(exc))
 
     # Offline / baseline manifest entry so DuckLake timeline schema hydrates deterministically
@@ -274,9 +274,9 @@ __all__ = [
     "DEFAULT_RSS_BRIDGE_URL",
     "DEFAULT_SCREENSHOT_DIR",
     "DEFAULT_UBO_POLICIES_PATH",
+    "MEDIA_FORMAT_CLASSES",
     "InstagramAccountTarget",
     "InstagramTimelinePost",
-    "MEDIA_FORMAT_CLASSES",
     "build_firefox_ubo_launch_config",
     "classify_media_format_heuristic",
     "fetch_public_rss_bridge_posts",

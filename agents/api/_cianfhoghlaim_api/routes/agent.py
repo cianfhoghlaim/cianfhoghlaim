@@ -17,24 +17,18 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import time
 import uuid
 from collections.abc import AsyncGenerator
 from typing import Any
 
-import duckdb
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-logger = logging.getLogger(__name__)
+from agents.tools.curriculum import search_curriculum as _lakehouse_search_curriculum
 
-# Database path for AG-UI agent
-DB_PATH = os.environ.get(
-    "DUCKDB_PATH",
-    os.path.join(os.path.dirname(__file__), "../../storage/data/celtic_education.duckdb"),
-)
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
@@ -589,50 +583,29 @@ async def _search_learning_outcomes_agui(
     subjects: list[str] | None = None,
     level: str | None = None,
     limit: int = 10,
-) -> list[dict]:
-    """Search learning outcomes for AG-UI agent."""
+) -> list[dict[str, Any]]:
+    """Search learning outcomes for AG-UI agent via canonical LanceDB/DuckLake."""
     try:
-        conn = duckdb.connect(DB_PATH, read_only=True)
-
-        sql = """
-            SELECT
-                u.outcome_id as id,
-                u.subject,
-                u.title as outcome_text,
-                u.curriculum_level as level,
-                u.strand,
-                n.nation_name as nation
-            FROM int.int_unified_outcomes u
-            LEFT JOIN marts.dim_nation n ON u.nation = n.nation_code
-            WHERE 1=1
-        """
-        params = []
-
-        if subjects:
-            placeholders = ", ".join(["?" for _ in subjects])
-            sql += f" AND u.subject IN ({placeholders})"
-            params.extend([s.lower() for s in subjects])
-
-        if level:
-            sql += " AND u.curriculum_level ILIKE ?"
-            params.append(f"%{level}%")
-
-        if query:
-            sql += " AND (u.title ILIKE ? OR u.strand ILIKE ?)"
-            pattern = f"%{query}%"
-            params.extend([pattern, pattern])
-
-        sql += f" LIMIT {limit}"
-
-        result = conn.execute(sql, params).fetchall()
-        columns = [desc[0] for desc in conn.description]
-        return [dict(zip(columns, row, strict=False)) for row in result]
-    except Exception as e:
-        logger.error(f"AG-UI search error: {e}")
+        hits = await _lakehouse_search_curriculum(
+            query=query,
+            subjects=subjects,
+            levels=[level] if level else None,
+            limit=limit,
+        )
+        return [
+            {
+                "id": h.learning_outcome_code or f"LO-{idx}",
+                "subject": h.subject,
+                "outcome_text": h.text,
+                "level": level or "secondary",
+                "strand": h.subject,
+                "nation": h.nation,
+            }
+            for idx, h in enumerate(hits, start=1)
+        ]
+    except Exception as exc:
+        logger.error("AG-UI search error: %s", exc)
         return []
-    finally:
-        if "conn" in locals():
-            conn.close()
 
 
 def _format_search_response(

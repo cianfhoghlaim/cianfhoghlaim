@@ -6,8 +6,8 @@ Per the 2026-08-13-web-monorepo-consolidation-and-agent-integration-v1 change
 The 60 subjects are:
 - 14 LC (Ireland Leaving Certificate)
 - 8 JC (Ireland Junior Cycle)
-- 9 GCSE × 3 boards (England)
-- 15 A-Level × 3 boards (England)
+- 9 GCSE x 3 boards (England)
+- 15 A-Level x 3 boards (England)
 
 Each SubjectAgent is a factory-generated subclass that:
 - Inherits from SubjectAgentBase
@@ -194,10 +194,10 @@ TOTAL_SUBJECT_AGENTS: int = 14 + 8 + 9 + 15
 
 
 __all__ = [
-    "LC_SUBJECT_AGENTS",
-    "JC_SUBJECT_AGENTS",
-    "GCSE_SUBJECT_AGENTS",
     "A_LEVEL_SUBJECT_AGENTS",
+    "GCSE_SUBJECT_AGENTS",
+    "JC_SUBJECT_AGENTS",
+    "LC_SUBJECT_AGENTS",
     "TOTAL_SUBJECT_AGENTS",
     "SubjectAgentBase",
 ]

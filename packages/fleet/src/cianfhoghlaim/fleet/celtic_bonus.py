@@ -1,7 +1,7 @@
-"""Canonical Celtic & Insular Vernacular 1.5× ANAM Reward Calculator.
+"""Canonical Celtic & Insular Vernacular 1.5x ANAM Reward Calculator.
 
 Enforces G7 verified-syllabus provenance (`provenance_sha256` MUST be non-empty)
-and awards the **1.5× Native Celtic / Insular Vernacular Multiplier** plus ANAM
+and awards the **1.5x Native Celtic / Insular Vernacular Multiplier** plus ANAM
 spirit companion evolution unlock (`OghamGlyphProjection` / `Ogma`) whenever a
 learner completes a formative item in the jurisdiction's native Celtic or
 insular vernacular (`ga`, `gd`, `cy`, `gv`, `kw`, `br`, `sco`, `uls`, `nrf`).
@@ -213,7 +213,7 @@ def calculate_anam_reward(
 
     multiplier = CELTIC_MULTIPLIER if celtic_match else STANDARD_MULTIPLIER
     raw_award = float(base_anam) * float(correctness) * multiplier
-    awarded_anam = int(math.floor(raw_award + 0.5))
+    awarded_anam = math.floor(raw_award + 0.5)
 
     companion_evolution_unlocked = bool(celtic_match and correctness > 0.0 and awarded_anam > 0)
     formation, deity = _select_companion_formation(
@@ -239,10 +239,10 @@ def calculate_anam_reward(
 
 __all__ = [
     "ALL_CELTIC_AND_INSULAR_VERNACULARS",
-    "AnamReward",
     "CELTIC_MULTIPLIER",
     "JURISDICTION_NATIVE_VERNACULARS",
     "STANDARD_MULTIPLIER",
+    "AnamReward",
     "calculate_anam_reward",
     "is_native_vernacular_for_jurisdiction",
     "normalize_jurisdiction",

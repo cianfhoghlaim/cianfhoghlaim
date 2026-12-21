@@ -1,5 +1,3 @@
-import dlt
-
 """
 Education WLS source: welsh_medium_source
 
@@ -9,12 +7,14 @@ Split from uk/wales/curriculum_for_wales.py in Phase 3D.
 change): set `SENSITIVITY = "pii"` so every Firecrawl scrape call
 flips `redact_pii=True` + `zero_data_retention=True`.
 """
+
 from datetime import UTC, datetime
 
-import dlt_sources
+import dlt
 
 from dlt_sources.common.firecrawl_source import crawl_website
 from dlt_sources.common.site_crawler import get_policy
+
 from ._curriculum_for_wales_helpers import (
     HWB_URLS,
 )

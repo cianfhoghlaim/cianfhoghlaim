@@ -1,0 +1,33 @@
+# General Raw External Drives Registry (Tier-0 Raw Sourcing)
+# Copy this file to `./stedding/external_drives.yaml` (gitignored) or
+# `./external_drives.yaml` and register your removable hard drives.
+#
+# Raw blobs stream directly from /Volumes/<drive> to Google Drive via rclone
+# (zero local disk duplication); lightweight metadata & triage manifests are
+# cataloged in DuckLake / DuckDB under `raw_external_drives.*` so downstream
+# `sruth/*` verticals can query and pull only the files they need later.
+
+remote_name: gdrive
+remote_root: cianfhoghlaim_raw/external_drives
+
+drives:
+  - drive_id: merged_harddrives
+    volume_label: merged_harddrives
+    mount_path: /Volumes/merged_harddrives
+    sensitivity_tier: personal            # public | personal | vault_local_only
+    exclude_from_cloud_paths: []          # optional globs kept local-only
+    notes: "External HDD #1 (~670 GiB used)"
+
+  # - drive_id: external_hdd_2
+  #   volume_label: ExternalHDD2
+  #   mount_path: /Volumes/ExternalHDD2
+  #   sensitivity_tier: personal
+  #   exclude_from_cloud_paths: []
+  #   notes: "External HDD #2"
+  #
+  # - drive_id: external_hdd_3
+  #   volume_label: ExternalHDD3
+  #   mount_path: /Volumes/ExternalHDD3
+  #   sensitivity_tier: personal
+  #   exclude_from_cloud_paths: []
+  #   notes: "External HDD #3"

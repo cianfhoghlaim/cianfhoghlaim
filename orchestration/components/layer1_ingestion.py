@@ -25,6 +25,7 @@ under cianfhoghlaim.orchestration/assets/.
 # biep_subject_component.py.
 import os
 from dataclasses import dataclass, field
+from datetime import UTC
 from typing import Any, Literal
 
 import dagster as dg
@@ -81,7 +82,7 @@ class CelticIngestionComponent(Component, Resolvable):
             local filesystem (per the DefsStateConfigArgs.default).
         dlt_source: Dotted "module.path.function_name" pointing at the
             @dlt.source-decorated callable to run (e.g.
-            "dlt_sources.british_isles.republic_of_ireland.education.law.piab.piab_source").
+            "dlt_sources.british_isles.republic_of_ireland.law.piab.piab_source").
             Resolved via importlib at asset-execution time. Optional —
             state-backed sources that resolve their own source at
             materialisation time may omit it.
@@ -307,7 +308,7 @@ class CelticIngestionComponent(Component, Resolvable):
         """Fetch the DLT source metadata and write it to the cache file as
         JSON. Called by `dg utils refresh-defs-state`."""
         import json
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         # Resolve the live source callable to record its real function
         # name (used to exist via a `source_factory.get(...).name` lookup
@@ -323,7 +324,7 @@ class CelticIngestionComponent(Component, Resolvable):
             "nation": self.nation,
             "name": source_name,
             "refresh_interval": self.state_refresh_interval,
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "fetched_at": datetime.now(UTC).isoformat(),
         }
         state_path.write_text(json.dumps(state, indent=2))
 

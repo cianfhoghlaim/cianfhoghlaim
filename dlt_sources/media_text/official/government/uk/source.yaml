@@ -4,8 +4,8 @@ source:
   work: "United Kingdom government — police, defence, army, Home Office, FCDO, MoJ, Department of Health, and the major UK Acts + Treaties"
   jurisdiction: uk
   firecrawl_plan: plan_a_keyless
-  vlm_primary: olmocr-2-7b
-  vlm_secondary: qwen3-vl-8b
+  vlm_primary: olmocr-2-7b-1025
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors

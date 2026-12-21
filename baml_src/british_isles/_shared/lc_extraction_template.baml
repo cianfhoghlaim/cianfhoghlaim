@@ -420,6 +420,8 @@ function ExtractExamPaperLayout(
     - sections: array of {label, marks, questions: [...]}
     - duration_minutes: typically 180 or 240
 
+        pdf_text: {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -439,6 +441,8 @@ function ExtractMarkingSchemeGuideline(
     - scheme_code
     - grade_descriptors: array of {band, percentage_min/max, descriptor_text_en/ga}
     - mark_allocations: array of {q_id, total_marks, partial_credit_rules, common_mistakes}
+
+        pdf_text: {{ pdf_text }}
 
     {{ ctx.output_format }}
   "#
@@ -464,6 +468,8 @@ function ExtractCrossLinguisticConcept(
     - Translation fidelity (1.0 = exact, 0.0 = culture-specific)
     - Optional cultural notes
 
+        pdf_text_en: {{ pdf_text_en }}
+
     {{ ctx.output_format }}
   "#
 }
@@ -481,6 +487,8 @@ function ExtractSyllabusDiagram(
     - diagram_id, caption_en/ga, page_number
     - regions: array of bounding boxes + roles (TITLE | CAPTION | AXIS_LABEL | KEY_COMPONENT | DATA_POINT | LEGEND_ENTRY | ANNOTATION | BACKGROUND)
     - related_lo_ids: the NCCA LO codes the diagram illustrates
+
+        pdf_text: {{ pdf_text }}
 
     {{ ctx.output_format }}
   "#
@@ -500,6 +508,11 @@ function ExtractCircular(
 
     Capture: circular_id, year, language, title_en/ga, summary, full_text, url, published_at, extraction_confidence, extracted_at.
 
+        url: {{ url }}
+    html: {{ html }}
+    pdf_text: {{ pdf_text }}
+    language: {{ language }}
+
     {{ ctx.output_format }}
   "#
 }
@@ -515,6 +528,9 @@ function LinkCircularToSyllabus(
 
     Return: array of {circular_id, syllabus_subject, syllabus_stage, syllabus_language, link_type, syllabus_pdf, syllabus_page, confidence, rationale}.
 
+        circular: {{ circular }}
+    candidate_syllabi: {{ candidate_syllabi }}
+
     {{ ctx.output_format }}
   "#
 }
@@ -529,6 +545,9 @@ function ClassifyCircular(
     Classify the NCCA circular by department.
 
     Return: {department, contact_email, url}.
+
+        pdf_text: {{ pdf_text }}
+    url: {{ url }}
 
     {{ ctx.output_format }}
   "#
@@ -547,6 +566,8 @@ function ExtractLCTopicExtraction(
     - topics: array of {module_id, name_en, name_ga, type, learning_outcomes, estimated_hours}
     - total_topics
     - cross_subject_topics: topics that span multiple subjects
+
+        pdf_text: {{ pdf_text }}
 
     {{ ctx.output_format }}
   "#

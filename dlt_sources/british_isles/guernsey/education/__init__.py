@@ -8,7 +8,9 @@ Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-from . import channel_islands  # noqa: F401
-from . import guernsey_jurisdiction_pipeline  # noqa: F401
+from . import (
+    channel_islands,
+    guernsey_jurisdiction_pipeline,
+)
 
 __all__ = ['channel_islands', 'guernsey_jurisdiction_pipeline']

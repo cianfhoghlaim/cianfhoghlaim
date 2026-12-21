@@ -5,7 +5,7 @@ Three layers (per the agent-observability skill):
   2. MLflow experiment tracking (model registry + metrics)
   3. structlog structured logging (JSON for prod, console for dev)
 
-All 3 are wired here so every CocoIndex + Dagster + Hermes call lands
+All 3 are wired here so every CocoIndex + Dagster + ADK/Paseo call lands
 in the central observability platform.
 """
 from __future__ import annotations
@@ -17,7 +17,6 @@ from collections.abc import Callable
 from typing import Any
 
 import structlog
-
 
 # -- structlog (always-on, zero deps outside the stdlib + structlog) ----------
 

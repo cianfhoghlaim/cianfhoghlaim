@@ -11,7 +11,6 @@ from typing import Any
 import dlt
 import yaml
 from dagster import (
-    AssetExecutionContext,
     MetadataValue,
     StaticPartitionsDefinition,
     asset,

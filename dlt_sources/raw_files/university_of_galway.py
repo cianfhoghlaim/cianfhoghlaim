@@ -19,8 +19,6 @@ Reference: openspec/changes/author-archive-gemini-and-uos-ingestion/specs/author
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -28,14 +26,12 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from ._scanner import (
     PathGrammar,
-    compute_file_hash,
     extract_content,
-    get_document_metadata,
     scan_directory,
 )
 
@@ -96,7 +92,7 @@ def _baml_extraction_row(
     file_hash = file_info.get("file_hash", "")
     row: dict[str, Any] = {
         "id": hashlib.sha256(
-            f"{file_hash}:{baml_function}".encode("utf-8")
+            f"{file_hash}:{baml_function}".encode()
         ).hexdigest()[:16],
         "file_hash": file_hash,
         "file_path": file_info.get("file_path"),
@@ -138,7 +134,7 @@ def _baml_extraction_row(
         else:
             row["result"] = result
         row["status"] = "success"
-    except Exception as e:  # noqa: BLE001 — BAML can raise LLM/parse errors
+    except Exception as e:
         logger.warning(
             "baml_extraction_failed",
             file_path=row["file_path"],
@@ -267,7 +263,7 @@ def university_of_galway_source(
         primary_key=["file_hash", "baml_function"],
     )
     def extraction_metadata() -> Iterator[dict[str, Any]]:
-        """BAML extraction rows (one per file_hash × function)."""
+        """BAML extraction rows (one per file_hash x function)."""
         if not run_baml_extraction:
             return
         for row in scan_directory(
@@ -319,7 +315,7 @@ def run_uog_ingestion(
 
 __all__ = [
     "DEFAULT_UOG_PATH",
-    "university_of_galway_source",
     "create_uog_pipeline",
     "run_uog_ingestion",
+    "university_of_galway_source",
 ]

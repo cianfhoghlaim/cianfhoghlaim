@@ -1,4 +1,21 @@
-"""British Isles scots vernacular CocoIndex 1.3.1 embedding shim."""
-from .vernacular_factory import vernacular_scots_embedding as app, vernacular_scots_embedding
+"""Legacy re-export shim for `cocoindex_flows.languages.scots`.
 
-__all__ = ["app", "vernacular_scots_embedding"]
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.languages.scots`.
+"""
+# not-a-flow: legacy re-export shim
+
+from __future__ import annotations
+
+import importlib as _importlib
+
+__canonical_module__ = "cocoindex_flows.languages.scots"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
+)
+from cocoindex_flows.languages.scots import *  # noqa: F403
+
+_target_mod = _importlib.import_module("cocoindex_flows.languages.scots")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

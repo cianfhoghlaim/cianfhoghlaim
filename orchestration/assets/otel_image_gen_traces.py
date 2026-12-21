@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -167,11 +166,11 @@ def configure_otel_sdk() -> None:
         return
 
     try:
-        from opentelemetry import trace  # noqa: F401
+        from opentelemetry import trace
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
         from opentelemetry.sdk.resources import Resource
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import BatchSpanProcessor
-        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 
         resource = Resource.create({"service.name": "cianfhoghlaim-asset-gen"})
         provider = TracerProvider(resource=resource)
@@ -184,13 +183,13 @@ def configure_otel_sdk() -> None:
 
 
 __all__ = [
+    "OTEL_COLLECTOR_ENDPOINT",
     "TRACER_NAME",
-    "trace_image_gen_chain",
-    "trace_dlt_load",
+    "configure_otel_sdk",
     "trace_baml_extract",
     "trace_cocoindex_embed",
-    "trace_litellm_image_gen",
+    "trace_dlt_load",
+    "trace_image_gen_chain",
     "trace_lancedb_upsert",
-    "configure_otel_sdk",
-    "OTEL_COLLECTOR_ENDPOINT",
+    "trace_litellm_image_gen",
 ]

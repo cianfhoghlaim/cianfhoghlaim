@@ -96,8 +96,8 @@ except ImportError:  # pragma: no cover - dev-env may be used outside ADK
 # Constants
 # =============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-PYPROJECT_PATH = REPO_ROOT / "cianfhoghlaim" / "pyproject.toml"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+PYPROJECT_PATH = REPO_ROOT / "pyproject.toml"
 CCC_DB_PATH = REPO_ROOT / ".cocoindex_code" / "target_sqlite.db"
 SKILLS_DIR = REPO_ROOT / ".agents" / "skills"
 STEDDING_QUEUE = REPO_ROOT / "stedding" / "ingest_queue"
@@ -596,10 +596,48 @@ async def firecrawl_refactor_discover(
             "error": "local_snapshot_missing: USE_LOCAL_SCRAPES=true but no snapshot found",
         }
 
-    # Live Firecrawl — try the MCP server first
+    # Live OSS-first discovery via Crawl4AI 0.9.6 (`OssBrowserRouter`), with
+    # optional Firecrawl fallback strictly gated behind `USE_FIRECRAWL_FALLBACK=1`.
     try:
-        # The Firecrawl MCP is exposed via opencode.json but is also
-        # callable directly via the Python SDK if installed.
+        from cianfhoghlaim.oss_browser import OssBrowserRouter
+
+        router = OssBrowserRouter()
+        release_url = (
+            f"https://github.com/{package}/releases"
+            if "/" in package
+            else f"https://pypi.org/project/{package}/#history"
+        )
+        scraped = await router.scrape(release_url)
+        md = str(scraped.get("markdown") or "")
+        breaking_changes: list[dict[str, Any]] = []
+        for match in re.finditer(
+            r"^#{1,3}\s*(?:BREAKING|Migration|v?\d+\.\d+\.\d+).*$",
+            md,
+            re.MULTILINE,
+        ):
+            start = match.end()
+            end = min(start + 800, len(md))
+            section = md[start:end].strip()
+            breaking_changes.append(
+                {
+                    "version": version_target or "unknown",
+                    "description": section[:300],
+                    "migration_step": "See source URL for full migration guide",
+                    "source_url": release_url,
+                }
+            )
+        if md:
+            return {
+                "package": package,
+                "breaking_changes": breaking_changes,
+                "source_urls": [release_url],
+                "fetched_at": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+                "source": "crawl4ai_oss_browser",
+            }
+    except Exception as exc:
+        logger.debug("OssBrowserRouter scrape skipped for %s: %s", package, exc)
+
+    if os.environ.get("USE_FIRECRAWL_FALLBACK", "").strip() == "1":
         try:
             from firecrawl import FirecrawlApp  # type: ignore[import-not-found]
 
@@ -609,60 +647,37 @@ async def firecrawl_refactor_discover(
                 limit=5,
             )
             source_urls = [
-                r.get("url", "") for r in search_result.get("data", [])
+                r.get("url", "")
+                for r in search_result.get("data", [])
                 if r.get("url")
             ]
-            breaking_changes: list[dict[str, Any]] = []
-            for url in source_urls[:3]:
-                try:
-                    scraped = app.scrape_url(url, params={"formats": ["markdown"]})
-                    md = scraped.get("markdown", "")
-                    # Look for "BREAKING" / "Migration" headings
-                    for match in re.finditer(
-                        r"^#{1,3}\s*(?:BREAKING|Migration|v?\d+\.\d+\.\d+).*$",
-                        md, re.MULTILINE,
-                    ):
-                        # Capture the section below the heading
-                        start = match.end()
-                        end = min(start + 800, len(md))
-                        section = md[start:end].strip()
-                        breaking_changes.append({
-                            "version": version_target or "unknown",
-                            "description": section[:300],
-                            "migration_step": "See source URL for full migration guide",
-                            "source_url": url,
-                        })
-                except Exception as exc:
-                    logger.debug("Firecrawl scrape failed for %s: %s", url, exc)
-                    continue
-            return {
-                "package": package,
-                "breaking_changes": breaking_changes,
-                "source_urls": source_urls,
-                "fetched_at": datetime.datetime.utcnow().isoformat() + "Z",
-                "source": "firecrawl_live",
-            }
-        except ImportError:
-            # Firecrawl Python SDK not installed — return graceful fallback
             return {
                 "package": package,
                 "breaking_changes": [],
-                "source_urls": [
-                    f"https://github.com/{package}/releases"
-                    if "/" in package
-                    else f"https://pypi.org/project/{package}/#history"
-                ],
-                "fetched_at": datetime.datetime.utcnow().isoformat() + "Z",
-                "error": "firecrawl_sdk_not_installed — install firecrawl-py or use_mcp",
+                "source_urls": source_urls,
+                "fetched_at": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+                "source": "firecrawl_fallback",
             }
-    except Exception as exc:
-        return {
-            "package": package,
-            "breaking_changes": [],
-            "source_urls": [],
-            "fetched_at": datetime.datetime.utcnow().isoformat() + "Z",
-            "error": f"firecrawl_unavailable: {exc}",
-        }
+        except Exception as exc:
+            return {
+                "package": package,
+                "breaking_changes": [],
+                "source_urls": [],
+                "fetched_at": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+                "error": f"firecrawl_fallback_unavailable: {exc}",
+            }
+
+    return {
+        "package": package,
+        "breaking_changes": [],
+        "source_urls": [
+            f"https://github.com/{package}/releases"
+            if "/" in package
+            else f"https://pypi.org/project/{package}/#history"
+        ],
+        "fetched_at": datetime.datetime.now(tz=datetime.UTC).isoformat(),
+        "source": "offline_url_reference",
+    }
 
 
 # =============================================================================

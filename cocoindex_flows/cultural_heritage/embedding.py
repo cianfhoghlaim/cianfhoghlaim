@@ -1,20 +1,21 @@
-"""cultural_heritage.embedding — re-export shim.
+"""Legacy re-export shim for `cocoindex_flows.cultural_heritage.culture_claims`.
 
-The actual CocoIndex v1 App is `culture_heritage_embedding_app` from
-`cocoindex_flows.portfolio.culture_heritage_embedding`. This submodule
-shim lets `orchestration/defs/3_model_lifecycle/cocoindex_v1/culture_heritage_embedding/defs.yaml`
-import it as `from cocoindex_flows.cultural_heritage.embedding import
-culture_heritage_embedding_app`.
-
-The re-export is named `culture_heritage_embedding_app` to match what
-the defs.yaml expects (via _find_app's `name == app_name` fallback).
-
-`culture_heritage_embedding_app_main` is a NESTED function inside
-`_make_app()` and is NOT importable as a module-level symbol. It's
-intentionally NOT re-exported here.
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.cultural_heritage.culture_claims`.
 """
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from cocoindex_flows.portfolio.culture_heritage_embedding import (
-    culture_heritage_embedding_app,
+import importlib as _importlib
+
+__canonical_module__ = "cocoindex_flows.cultural_heritage.culture_claims"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
 )
+from cocoindex_flows.cultural_heritage.culture_claims import *  # noqa: F403
+
+_target_mod = _importlib.import_module("cocoindex_flows.cultural_heritage.culture_claims")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

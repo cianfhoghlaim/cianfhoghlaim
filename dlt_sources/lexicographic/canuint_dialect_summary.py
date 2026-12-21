@@ -5,22 +5,20 @@ Split from celtic/canuint.py in Phase 3D.
 """
 
 from __future__ import annotations
-import dlt
-
 
 import re
 from collections.abc import Iterator
 
+import dlt
 import structlog
 from bs4 import BeautifulSoup
 from dlt.sources import DltResource
 
-logger = structlog.get_logger(__name__)
-
-
 from ._canuint_helpers import (
     _get_canuint_factory,
 )
+
+logger = structlog.get_logger(__name__)
 
 
 def canuint_dialect_summary_source() -> Iterator[DltResource]:
@@ -36,7 +34,7 @@ def canuint_dialect_summary_source() -> Iterator[DltResource]:
 
     @dlt.resource(
         name="dialect_stats",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key="dialect",
     )
     def dialect_stats_resource() -> Iterator[dict]:

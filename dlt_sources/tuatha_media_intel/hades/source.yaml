@@ -57,7 +57,7 @@ outputs:
 
 phases:
   phase_1: manual_capture
-  phase_2: hermes_controlled
+  phase_2: antigravity_controlled
 
 related_specs:
   - openspec/specs/cianfhoghlaim-educational-mmo/spec.md

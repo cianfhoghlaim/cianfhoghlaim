@@ -9,15 +9,13 @@ ncca-leaving-cert-root-pdfs/spec.md` Requirement R1.
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import pathlib
-from typing import Iterator
+from collections.abc import Iterator
+from datetime import UTC
 
-import dlt_sources
-
+import dlt
 
 _ROOT_PDFS = (
     "key-competencies-in-senior-cycle_en.pdf",
@@ -42,7 +40,7 @@ def ncca_root_pdfs(
       - page_count (int): number of pages (estimated from /Type /Page count)
       - ingested_at (str): ISO 8601 timestamp of ingestion
     """
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     base = pathlib.Path(leaving_certificate_dir)
     for pdf_name in _ROOT_PDFS:
@@ -59,7 +57,7 @@ def ncca_root_pdfs(
             "sha256": sha256,
             "byte_size": len(contents),
             "page_count": page_count,
-            "ingested_at": datetime.now(timezone.utc).isoformat(),
+            "ingested_at": datetime.now(UTC).isoformat(),
         }
 
 

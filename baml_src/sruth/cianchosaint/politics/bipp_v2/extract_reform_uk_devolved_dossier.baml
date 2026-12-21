@@ -71,5 +71,7 @@ function ExtractReformUkDevolvedDossier(
     Input content:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

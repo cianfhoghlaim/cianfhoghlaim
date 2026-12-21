@@ -96,7 +96,7 @@ class GraphitiMemoryStore:
                 reference_time=ref_ts,
             )
             return {"ok": True, "status": "pushed", "error": None}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("GraphitiMemoryStore.add_episode_failed: %s", exc)
             return {"ok": False, "status": "error", "error": str(exc)}
 
@@ -134,4 +134,4 @@ class GraphitiMemoryStore:
             return []
 
 
-__all__ = ["GraphitiMemoryStore", "GraphitiHit"]
+__all__ = ["GraphitiHit", "GraphitiMemoryStore"]

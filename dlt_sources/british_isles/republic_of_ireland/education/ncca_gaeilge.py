@@ -18,7 +18,7 @@ The canonical BIEP v1 pattern (per `9e97ca0ca`):
   destination)
 - Honours `USE_LOCAL_SCRAPES=true` to read from
   `stedding/ingest_queue/ncca/gaeilge/`
-- Uses the `default` BAML client (minimax-m3 per `667635dfd`)
+- Uses the canonical 3-tier BAML client (`ExtractEn` / `BIEPV3Extract` -> Gemini 4 Neon -> Vertex -> Unsloth Gemma 4)
 
 Usage:
 
@@ -32,8 +32,6 @@ Usage:
 Reference: openspec/changes/2026-07-16-biep-v1-lc-per-subject-syllabus-ingestion-v1/
 """
 from __future__ import annotations
-import dlt
-
 
 import json
 import os
@@ -42,9 +40,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from dlt_sources.common.destinations import named_destinations
+import dlt
 
-import dlt_sources
+from dlt_sources.common.destinations import named_destinations
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 INGEST_QUEUE = REPO_ROOT / "stedding" / "ingest_queue" / "ncca" / "gaeilge"

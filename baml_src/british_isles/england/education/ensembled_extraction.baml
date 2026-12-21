@@ -1,94 +1,45 @@
-// BAML schema: England Ensemble Consensus Extraction (BIEP v2) —
-// BAML 0.223.0 enabled (per the 2026-08-26-mega-3a-baml-and-adk-v1 change).
+// BAML schema: England 4-Path Ensemble Consensus Extraction (BIEP v3)
 //
-// Uses the canonical 4-path OCR/VLM ensemble pipeline:
-//   - Path 1 (BAML): b.Extract<Board>QualSpec
-//   - Path 2 (Unstract): the per-board Unstract workflow JSON
-//   - Path 3 (qwen3-vl-8b): the qwen3-vl-8b raw response
-//   - Path 4 (gemma-4-26B-A4B): the gemma-4 raw response
-//
-// The 4 paths run concurrently as `spawn` blocks (BEP-034, the green
-// threads pattern). Each path uses `catch_all` to degrade gracefully on
-// per-call failure (no abort, just an `EnsemblePathOutput { path: \"x\"
-//
-// `render_null_as=\"-1\"` is applied to `doc_confidence` so missing
-// confidence scores render as -1 instead of null (per the 0.223.0
-// output format option).
-//
-// Returns the RAGAS-voted canonical output + all 4 path outputs so the
-// marimo audit notebook can show side-by-side provenance.
-//
-// Re-gen: cd cianfhoghlaim && uv run baml-cli generate
-//
-// Reference: openspec/changes/2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1/ + 2026-08-26-mega-3a-baml-and-adk-v1
+// Canonical 4-path OCR/VLM ensemble pipeline:
+//   - Path 1 (BAML):     `BIEPV3Extract` (Google AI Ultra Neon -> Vertex -> Gemma 4)
+//   - Path 2 (Unstract): `UnstractEnsembleClient` (Unstract workflow -> BIEPV3Extract)
+//   - Path 3 (Docling):  `DoclingEnsembleClient` (Docling layout XML -> BIEPV3Vision)
+//   - Path 4 (Gemma 4):  `BIEPV3Vision` (3-tier multimodal -> Gemma 4 26B-A4B Vision)
 
 class EnsemblePathOutput {
-  path string @description("One of: 'baml', 'unstract', 'qwen3_vl', 'gemma4'")
-  raw_response string @description("The raw output from this path")
-  confidence_score float @description("The path's self-reported confidence (0-1); -1 if missing")
-  schema_valid bool @description("Whether the output validates as the board-specific qual spec")
+  path string @description("One of: 'baml', 'unstract', 'docling', 'gemma4'")
+  raw_response string @description("Raw structured output from this extraction path")
+  confidence_score float @description("Self-reported confidence in [0.0, 1.0]; -1.0 if unavailable")
+  schema_valid bool @description("Whether the output validates as the board-specific qualification spec")
   ragas_faithfulness float?
   ragas_answer_relevance float?
   ragas_context_precision float?
 }
 
-// Note: the EnsembleConsensus doc_confidence field uses render_null_as=\"-1\"
-// (per the BAML 0.223.0 output format option in the global schema).
 class EnsembleConsensus {
-  // The 4 path outputs (input to RAGAS vote)
   paths EnsemblePathOutput[]
-
-  // RAGAS vote metadata
-  ragas_voted_path string @description("The path that won the RAGAS vote (or 'noop' if all paths failed)")
-  ragas_score float @description("The winner's RAGAS score (0-1); -1 if no path succeeded")
-
-  // Final consensus output
+  ragas_voted_path string @description("Path that won the RAGAS vote (or 'noop' if all paths failed)")
+  ragas_score float @description("Winner's RAGAS score in [0.0, 1.0]; -1.0 if no path succeeded")
   voted_output string @description("JSON-serialised AQAQualSpec / OCRQualSpec / EdexcelQualSpec")
   voted_canonical_id string @description("(subject, board, qualification_level, version, specification_code) tuple")
-
-  // Provenance trail
   baml_canonical_id string?
   unstract_canonical_id string?
-  qwen3_vl_canonical_id string?
+  docling_canonical_id string?
   gemma4_canonical_id string?
-
-  // Cross-references
   source_pdf string
   ingested_at string
   board string?
   qualification_level string?
   subject string?
-
-  // The 0.223.0 render_null_as option: -1 when doc_confidence is null
-  // (i.e., the path didn't produce a confidence score)
-  doc_confidence float? @description("Confidence score (0-1) for the consensus; -1 if missing")
+  doc_confidence float? @description("Consensus confidence score in [0.0, 1.0]; -1.0 if unavailable")
 }
-
-// ============================================================================
-// The canonical 4-path ensemble (BAML 0.223.0 feature adoption)
-//
-// Pattern (per docs/baml-demos/baml-deep-research-demo):
-// - Each path runs as a `spawn` block (BEP-034 green threads)
-// - Each path uses `catch_all` to degrade gracefully on per-call failure
-// - The orchestrator awaits all 4 results + selects the winner via RAGAS vote
-//
-// NOTE: The spawn/catch_all syntax requires the baml-language 0.13.1
-// nightly compiler (per the 2026-08-26-mega-3a-baml-and-adk-v1 spec).
-// The current 0.223.0 release supports the syntax but uses a slightly
-// different grammar. See `england_aqa.baml` for the working pre-0.223.0
-// fallback (the sequential `ExtractEnglandEnsembleConsensus` function below).
-// ============================================================================
 
 function Run4PathEnsemble(
   pdf_text: string,
 ) -> EnsembleConsensus {
-  // The 4 path wrappers (each one is a thin BAML function)
-  // Each path uses the canonical client + has its own retry policy
-  // The RAGAS vote is performed by the Python caller via the
-  // BAMLFunctionTool integration (see agents/integrations/baml_function_tool.py)
   let path1 = ExtractEnglandBAMLPath(pdf_text);
   let path2 = ExtractEnglandUnstractPath(pdf_text);
-  let path3 = ExtractEnglandQwen3VLPath(pdf_text);
+  let path3 = ExtractEnglandDoclingPath(pdf_text);
   let path4 = ExtractEnglandGemma4Path(pdf_text);
 
   EnsembleConsensus {
@@ -99,7 +50,7 @@ function Run4PathEnsemble(
     voted_canonical_id: "",
     baml_canonical_id: null,
     unstract_canonical_id: null,
-    qwen3_vl_canonical_id: null,
+    docling_canonical_id: null,
     gemma4_canonical_id: null,
     source_pdf: "",
     ingested_at: "",
@@ -110,26 +61,19 @@ function Run4PathEnsemble(
   }
 }
 
-// ============================================================================
-// The 4 path wrappers (each one is a thin BAML function that wraps an
-// existing BAML or HTTP call)
-// ============================================================================
-
 function ExtractEnglandBAMLPath(
   pdf_text: string
 ) -> EnsemblePathOutput {
-  client ExtractEn
+  client BIEPV3Extract
   prompt #"
     {{ _.role("user") }}
-    You are the BAML path of the 4-path OCR ensemble for an England qualification spec.
+    You are Path 1 (BAML structured LLM path) of the 4-path OCR ensemble for an England qualification specification (AQA / OCR / Pearson Edexcel).
 
-    Extract the qualification spec (AQA / OCR / Edexcel) from the PDF text below.
-
-    Return an EnsemblePathOutput with:
+    Extract the qualification specification from the PDF text below and return an `EnsemblePathOutput` with:
     - path: "baml"
-    - raw_response: the JSON-serialised qualification spec
-    - confidence_score: 0.0-1.0 (your self-rated confidence; -1 if you can't determine)
-    - schema_valid: true if the output validates as AQAQualSpec / OCRQualSpec / EdexcelQualSpec
+    - raw_response: JSON-serialised qualification specification
+    - confidence_score: 0.0-1.0 (-1.0 if indeterminate)
+    - schema_valid: true when all required specification fields are present
 
     {{ ctx.output_format }}
 
@@ -141,93 +85,91 @@ function ExtractEnglandBAMLPath(
 function ExtractEnglandUnstractPath(
   pdf_text: string
 ) -> EnsemblePathOutput {
-  client ExtractEn
+  client UnstractEnsembleClient
   prompt #"
     {{ _.role("user") }}
-    You are the Unstract path of the 4-path OCR ensemble.
+    You are Path 2 (Unstract document workflow path) of the 4-path OCR ensemble for an England qualification specification.
 
-    Simulate the Unstract workflow output for an England qualification spec.
-
-    Return an EnsemblePathOutput with:
+    Extract structured specification sections, assessment components, and topic weights from the PDF text below:
     - path: "unstract"
-    - raw_response: the JSON-serialised Unstract workflow output
+    - raw_response: JSON-serialised Unstract workflow output
     - confidence_score: 0.0-1.0
-    - schema_valid: true
+    - schema_valid: true when workflow extraction succeeds
 
     {{ ctx.output_format }}
+
+    PDF TEXT:
+    {{ pdf_text }}
   "#
 }
 
-function ExtractEnglandQwen3VLPath(
+function ExtractEnglandDoclingPath(
   pdf_text: string
 ) -> EnsemblePathOutput {
-  client LocalVisionQwen3vl
+  client DoclingEnsembleClient
   prompt #"
     {{ _.role("user") }}
-    You are the qwen3-vl-8b vision-LM path of the 4-path OCR ensemble.
+    You are Path 3 (IBM Docling layout & table specialist path) of the 4-path OCR ensemble for an England qualification specification.
 
-    Return an EnsemblePathOutput with:
-    - path: "qwen3_vl"
-    - raw_response: the JSON-serialised vision-LM response
+    Parse layout blocks, tables, assessment grids, and specification headings from the PDF text below:
+    - path: "docling"
+    - raw_response: JSON-serialised layout-grounded qualification specification
     - confidence_score: 0.0-1.0
-    - schema_valid: true
+    - schema_valid: true when table and section hierarchy are intact
 
     {{ ctx.output_format }}
+
+    PDF TEXT:
+    {{ pdf_text }}
   "#
 }
 
 function ExtractEnglandGemma4Path(
   pdf_text: string
 ) -> EnsemblePathOutput {
-  client LocalVisionGemma4
+  client BIEPV3Vision
   prompt #"
     {{ _.role("user") }}
-    You are the gemma-4-26B-A4B vision-LM path of the 4-path OCR ensemble.
+    You are Path 4 (Gemma 4 26B-A4B Vision-LM specialist path) of the 4-path OCR ensemble for an England qualification specification.
 
-    Return an EnsemblePathOutput with:
+    Extract the qualification metadata, strands, learning outcomes, and assessment weightings from the PDF text below:
     - path: "gemma4"
-    - raw_response: the JSON-serialised vision-LM response
+    - raw_response: JSON-serialised vision-LM specification output
     - confidence_score: 0.0-1.0
-    - schema_valid: true
+    - schema_valid: true when required fields validate cleanly
 
     {{ ctx.output_format }}
+
+    PDF TEXT:
+    {{ pdf_text }}
   "#
 }
-
-// ============================================================================
-// Legacy ensemble (kept for backwards compatibility — uses the 5 input
-// arguments as before)
-// ============================================================================
 
 function ExtractEnglandEnsembleConsensus(
   pdf_text: string,
   baml_output: string?,
   unstract_json: string?,
-  qwen3_vl_response: string?,
+  docling_response: string?,
   gemma4_response: string?,
   subject: string?
 ) -> EnsembleConsensus {
-  client ExtractEn
+  client BIEPV3Extract
   prompt #"
     {{ _.role("user") }}
-    You are the consensus selector for the England 4-path OCR/VLM ensemble.
+    You are the consensus arbiter for the England 4-path OCR/VLM ensemble.
 
-    Given the 4 path outputs, perform the RAGAS vote + return the canonical EnsembleConsensus.
-
-    The 4 path outputs:
+    Evaluate the 4 candidate extraction outputs against the source PDF text and select the highest-fidelity canonical `EnsembleConsensus`:
     - BAML output: {{ baml_output }}
     - Unstract JSON: {{ unstract_json }}
-    - qwen3-vl-8b response: {{ qwen3_vl_response }}
-    - gemma-4 response: {{ gemma4_response }}
+    - Docling response: {{ docling_response }}
+    - Gemma 4 Vision response: {{ gemma4_response }}
+    - Subject hint: {{ subject }}
 
-    Subject: {{ subject }}
-
-    Return the EnsembleConsensus with:
-    - ragas_voted_path: the winning path
-    - ragas_score: 0.0-1.0
-    - voted_output: the canonical JSON output
-    - voted_canonical_id: the canonical (subject, board, level, version, code) tuple
+    Populate `ragas_voted_path`, `ragas_score` (0.0-1.0), `voted_output` (canonical JSON), and `voted_canonical_id`.
 
     {{ ctx.output_format }}
+
+    SOURCE PDF TEXT:
+    {{ pdf_text }}
   "#
 }

@@ -1,10 +1,11 @@
 """Scottish Gaelic (Gàidhlig / Foghlam tro Mheadhan na Gàidhlig) DLT 1.30 DuckLake source."""
 from __future__ import annotations
 
+from collections.abc import Iterator
 from datetime import UTC, datetime
-from typing import Iterator
 
 import dlt
+
 from cianfhoghlaim.dlt_common import STANDARD_BI_SCHEMA_CONTRACT, read_manifest_rows
 from dlt_sources.british_isles._cross.registry_loader import load_scotland_subjects
 from dlt_sources.common.firecrawl_source import crawl_website

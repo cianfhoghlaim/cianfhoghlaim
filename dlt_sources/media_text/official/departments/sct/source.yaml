@@ -4,15 +4,15 @@ source:
   work: "Scotland government departments (the non-police / non-defence departmental surface — NHS Scotland + Education Scotland)"
   jurisdiction: sct_departments
   firecrawl_plan: plan_a_keyless
-  vlm_primary: olmocr-2-7b
-  vlm_secondary: qwen3-vl-8b
+  vlm_primary: olmocr-2-7b-1025
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media.official.sct_departments
   licence_summary: OGL-3.0
   shippable_default: false
-  legal_notes: "Scotland non-police / non-defence departments. Police Scotland + Scottish Courts + Crown Office live at `dlt_sources/media/official/government/uk/` (since they fall under UK-level legislation). The Scottish Government + Education Scotland + NHS Scotland are devolved departments."
+  legal_notes: "Scotland non-police / non-defence departments. Police Scotland + Scottish Courts + Crown Office live at `dlt_sources/media_text/official/government/uk/` (since they fall under UK-level legislation). The Scottish Government + Education Scotland + NHS Scotland are devolved departments."
   acquisition_path:
     - firecrawl_scrape_html
     - firecrawl_parse_pdfs
@@ -28,4 +28,4 @@ source:
     - body: scottish_government
       title: Scottish Government
       url: "https://www.gov.scot/"
-      rights_holder": "Scottish Government"
+      rights_holder: "Scottish Government"

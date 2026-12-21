@@ -1,59 +1,53 @@
-"""baml_src/_shared/dltq_naming.py
-The canonical schema-naming helper (per the 2026-10-30-platform-reset-saga-v1
-saga, Umbrella 2 — BAML repair + schema-naming convergence).
+"""Canonical schema-naming helper for DuckLake, LanceDB, and Cognee (`baml_src/_shared/dltq_naming.py`).
 
-Per the Stage 8 fresh-slate handoff Gap 1 (see
-openspec/plans/2026-10-26-stage-8-fresh-slate-spec-handoff-v1.md),
-3 conflicting naming conventions co-exist today:
-  - cognee_dataset field: `cianfhoghlaim_<agent>` (per agents/agent_registry.py:AGENT_REGISTRY, 13 entries)
-  - LanceDB table names: `media.image_gen_chunks_<lang>` (per cocoindex_flows/media/{gaeilge,cymraeg,...}/asset_index.py, 6 entries)
-  - DuckLake namespace: `cianfhoghlaim` (per dlt_sources/destinations/_common.py:DUCKLAKE_NAMESPACE)
+Consolidates the canonical `<quadrant>_<table>` naming contract and the
+historical legacy alias mapper (`legacy_to_dlq_table_name`) into a single
+source of truth (with `dltq_naming_legacy.py` retained as a thin re-export shim).
 
-This helper introduces a single canonical pattern (`<quadrant>_<table>`)
-with a 6-month deprecation grace period for the legacy aliases (see
-baml_src/_shared/dltq_naming_legacy.py).
-
-Canonical pattern: <quadrant>_<table>
-  DuckLake:    cianfhoghlaim.<quadrant>_<table>
-  LanceDB:     cianfhoghlaim.media_<lang>_<table>
-  Cognee:      <quadrant>_<agent>
-
-Usage (Python-side):
-  from cianfhoghlaim.baml_src._shared.dltq_naming import (
-      to_dlq_table_name,
-      to_dlq_cognee_dataset,
-      to_dlq_lance_table,
-  )
-  name = to_dlq_table_name("media", "image_gen_chunks", language="gaeilge")
-  # => "cianfhoghlaim.media_gaeilge_image_gen_chunks"
+Canonical pattern:
+  - DuckLake: `cianfhoghlaim.<quadrant>_<table>`
+  - LanceDB:  `cianfhoghlaim.<quadrant>_<lang>_<table>`
+  - Cognee:   `cianfhoghlaim.agents_<agent>`
 """
 from __future__ import annotations
 
 import re
 
-# Quadrants that are first-class in the platform. Each quadrant may have
-# its own naming convention for child tables.
+DUCKLAKE_NAMESPACE: str = "cianfhoghlaim"
+
 QUADRANTS: tuple[str, ...] = (
-    "media",          # CocoIndex flows (the per-language image-gen + asset indexes)
-    "agents",         # ADK agent cognee_datasets (replaces `cianfhoghlaim_<agent>`)
-    "lc",             # Leaving Certificate (mathematics, chemistry, geography, gaeilge, english, cs)
-    "ie",             # Ireland (gov.ie circulars + NCCA policies)
+    "media",          # CocoIndex flows (per-language image-gen + asset indexes)
+    "agents",         # ADK / fleet agent cognee_datasets
+    "lc",             # Leaving Certificate
+    "ie",             # Republic of Ireland (gov.ie circulars + NCCA policies)
     "bi",             # British Isles (en/wl/sct/ni/iom/jey/ggy)
-    "meaisin",        # meaisinfhoghlaim services (bilingual concept registry, alignment, evaluation)
-    "tuatha",         # the MMO (asset pool, palette registry, anam, retro captures)
-    "croilar",        # croilar portal (croilar+ciandlithe converged surface)
-    "ciandlithe",     # BIEP v3 jurisdiction surface
-    "ciancheiltis",   # Celtic-language sister
-    "cianchosaint",   # cross-jurisdiction sister
-    "bonneagar",      # infrastructure stacks (compose + sidecar + secrets)
+    "meaisin",        # meaisinfhoghlaim services (alignment, OCR, evaluation)
+    "tuatha",         # Tuatha formative assessment MMO
+    "croilar",        # converged portal surface
+    "ciandlithe",     # British Isles Law Intelligence Graph (BLIG v1)
+    "ciancheiltis",   # Celtic & insular vernaculars
+    "cianchosaint",   # OSINT, cyber defence & BIPP v2 accountability
+    "bonneagar",      # infrastructure stacks
     "orchestration",  # Dagster assets + sensors
 )
 
-
-# Allowed character set for table names. Lowercase ASCII + underscore + dot.
-# Segments are validated individually; a non-conforming name raises at
-# helper-call time (LBYL — explicit check before letting the LLM throw).
 _SEGMENT_RE = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
+
+# Historical legacy dataset/table aliases mapped to canonical names.
+_LEGACY_FORMS: dict[str, str] = {
+    "oideachais_root": "agents_root",
+    "oideachais_curriculum": "agents_curriculum",
+    "oideachais_translation": "agents_translation",
+    "oideachais_corpus": "agents_corpus",
+    "oideachais_research": "agents_research",
+    "oideachais_education_research": "agents_education_research",
+    "oideachais_bunchloch_research": "agents_bunchloch_research",
+    "oideachais_geospatial": "agents_geospatial",
+    "oideachais_statistics": "agents_statistics",
+    "oideachais_curriculum_comparison": "agents_curriculum_comparison",
+    "oideachais_agui_curriculum": "agents_agui_curriculum",
+    "oideachais_mcp_curriculum": "agents_mcp_curriculum",
+}
 
 
 def _validate_segment(value: str, name: str) -> None:
@@ -71,67 +65,62 @@ def to_dlq_table_name(
     table: str,
     language: str | None = None,
 ) -> str:
-    """Return the canonical table name for a (quadrant, table[, language]) tuple.
-
-    The 3 surfaces this helper routes:
-      - DuckLake:    cianfhoghlaim.<quadrant>_<table>[_<language>]
-      - LanceDB:     cianfhoghlaim.<quadrant>_<language>_<table>  (only when language is set)
-      - Cognee:      <quadrant>_<table>                          (datasets are namespace-local)
-
-    Args:
-        quadrant: One of the QUADRANTS tokens (e.g. "media", "agents", "lc").
-        table:    The table identifier within the quadrant (e.g. "image_gen_chunks", "root").
-        language: Optional ISO 639-1 code (e.g. "ga", "en", "cy", "gd", "br", "kw", "gv")
-                  - required for the per-language media quadrant.
-
-    Returns:
-        The canonical fully-qualified table name. For the DuckLake default
-        the function returns the same form (DuckLake namespaces table names
-        by `.`, so the legacy form is also accepted).
-
-    Raises:
-        ValueError: if any input segment fails validation.
-    """
+    """Return the canonical fully-qualified table name for `(quadrant, table[, language])`."""
     _validate_segment(quadrant, "quadrant")
     _validate_segment(table, "table")
     if language is not None:
         _validate_segment(language, "language")
-    if language is not None:
-        return f"cianfhoghlaim.{quadrant}_{language}_{table}"
-    return f"cianfhoghlaim.{quadrant}_{table}"
+        return f"{DUCKLAKE_NAMESPACE}.{quadrant}_{language}_{table}"
+    return f"{DUCKLAKE_NAMESPACE}.{quadrant}_{table}"
 
 
-# Convenience wrappers for the 3 most common call sites (per the saga plan).
 def to_dlq_cognee_dataset(agent: str) -> str:
-    """Return the canonical cognee_dataset name for an agent.
-
-    Replaces the legacy `cianfhoghlaim_<agent>` form. During the 6-month
-    deprecation grace period, both forms are accepted by the Cognee
-    bridge (see dltq_naming_legacy.py).
-    """
+    """Return the canonical `cognee_dataset` name for an agent."""
     return to_dlq_table_name("agents", agent)
 
 
 def to_dlq_lance_table(language: str, table: str) -> str:
-    """Return the canonical LanceDB table name for a per-language media table.
-
-    Replaces the legacy `media.image_gen_chunks_<lang>` form. The
-    canonical form uses underscores throughout (no dots) so the same
-    helper works for both DuckLake and LanceDB.
-    """
+    """Return the canonical LanceDB table name for a per-language media table."""
     return to_dlq_table_name("media", table, language=language)
 
 
-# Backwards-compat: the 3 surface constants that pre-existed this helper.
-# These are kept here so other code can import from one place; the
-# `legacy_to_dlq_table_name` shim in dltq_naming_legacy.py maps the
-# historical names to the canonical form.
-DUCKLAKE_NAMESPACE: str = "cianfhoghlaim"
+def legacy_to_dlq_table_name(legacy: str) -> str:
+    """Map a legacy Cognee/LanceDB/DuckLake table name to its canonical form."""
+    if not isinstance(legacy, str) or not legacy:
+        raise ValueError(
+            f"dltq_naming_legacy: legacy name must be non-empty string, got {legacy!r}"
+        )
+
+    if legacy in _LEGACY_FORMS.values() or legacy.startswith(f"{DUCKLAKE_NAMESPACE}."):
+        return legacy
+
+    if legacy.startswith("oideachais_"):
+        agent = legacy[len("oideachais_"):]
+        return to_dlq_cognee_dataset(agent)
+
+    if legacy.startswith("cianfhoghlaim_"):
+        agent = legacy[len("cianfhoghlaim_"):]
+        return to_dlq_cognee_dataset(agent)
+
+    if legacy.startswith("media.image_gen_chunks_"):
+        language = legacy[len("media.image_gen_chunks_"):]
+        return to_dlq_lance_table(language, "image_gen_chunks")
+
+    if legacy in _LEGACY_FORMS:
+        return _LEGACY_FORMS[legacy]
+
+    raise ValueError(
+        f"dltq_naming_legacy: {legacy!r} is not a recognised legacy form. "
+        f"Known prefixes: 'oideachais_', 'cianfhoghlaim_' (Cognee), "
+        f"'media.image_gen_chunks_' (LanceDB)."
+    )
 
 
 __all__ = [
     "DUCKLAKE_NAMESPACE",
     "QUADRANTS",
+    "_LEGACY_FORMS",
+    "legacy_to_dlq_table_name",
     "to_dlq_cognee_dataset",
     "to_dlq_lance_table",
     "to_dlq_table_name",

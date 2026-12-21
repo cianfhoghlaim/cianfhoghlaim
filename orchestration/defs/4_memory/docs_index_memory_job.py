@@ -19,7 +19,7 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
-from dagster import AssetExecutionContext, asset
+from dagster import asset
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ def docs_index_memory_job(context) -> dict[str, Any]:
     4. Push them to Cognee (cross-doc graph)
     5. Write the sync timestamp to `firecrawl_meta.docs_index_sync`
     """
-    from agents.meaisinfhoghlaim.firecrawl_mcp.memory import (
+    from agents.meaisinfhoghlaim.memory import (
         CogneeMemoryStore,
         GraphitiMemoryStore,
         LanceDBMemoryStore,

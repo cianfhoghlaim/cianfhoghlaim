@@ -20,13 +20,11 @@ Usage:
 """
 
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from .base import (

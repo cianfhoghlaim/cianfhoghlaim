@@ -1,4 +1,3 @@
-import dlt
 """
 Education IE source: exam_pdf_download_source
 
@@ -6,6 +5,8 @@ Split from ireland/pdf_downloader.py in Phase 3D.
 """
 
 from pathlib import Path
+
+import dlt
 
 from ._pdf_downloader_helpers import (
     EXAM_DOWNLOAD_DIR,

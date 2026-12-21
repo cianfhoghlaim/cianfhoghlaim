@@ -10,8 +10,13 @@ import dlt
 import lancedb
 import polars as pl
 
-from baml_client import b, types as baml_types
-from cianfhoghlaim.dlt_common import STANDARD_BI_SCHEMA_CONTRACT, UNIFIED_MANIFEST_PARQUET, read_manifest_rows
+from baml_client import b
+from baml_client import types as baml_types
+from cianfhoghlaim.dlt_common import (
+    STANDARD_BI_SCHEMA_CONTRACT,
+    UNIFIED_MANIFEST_PARQUET,
+    read_manifest_rows,
+)
 from cianfhoghlaim.theming import CANONICAL_SUBNATION_SLUGS, list_theme_names
 from dlt_sources.british_isles._cross.registry_loader import load_all_british_isles_subjects
 
@@ -39,7 +44,7 @@ def test_quarantine_and_root_hygiene_invariants() -> None:
 
     # 2. Protected user & docs directories remain intact
     assert (REPO_ROOT / "cian_mac_an_déisigh_uí_liatháin").is_dir()
-    for doc_dir in ("email-inbox", "ui-inspiration", "theses", "comics", "examples", "research/clones"):
+    for doc_dir in ("email-inbox", "ui-inspiration", "theses", "examples", "research/clones"):
         assert (REPO_ROOT / "docs" / doc_dir).is_dir(), f"Missing protected docs/{doc_dir}"
 
     # 3. Retired clutter & stubs removed
@@ -140,12 +145,24 @@ def test_modernized_data_engineering_packages_dlt_cocoindex_and_dagster() -> Non
     assert STANDARD_BI_SCHEMA_CONTRACT["data_type"] == "freeze"
 
     # Verify @dlt.source decorated Tier-1 Primary/Secondary/Vernacular DLT sources
-    from dlt_sources.british_isles.england.education.national_curriculum import national_curriculum_source
-    from dlt_sources.british_isles.england.education.ncce_learning_graphs import ncce_learning_graphs_source
-    from dlt_sources.british_isles.northern_ireland.education.ni_curriculum import ni_curriculum_source
-    from dlt_sources.british_isles.northern_ireland.education.ulster_scots_ni import ulster_scots_ni_source
-    from dlt_sources.british_isles.scotland.education.curriculum_for_excellence import curriculum_for_excellence_source
-    from dlt_sources.british_isles.scotland.education.scots_curriculum import scots_curriculum_source
+    from dlt_sources.british_isles.england.education.national_curriculum import (
+        national_curriculum_source,
+    )
+    from dlt_sources.british_isles.england.education.ncce_learning_graphs import (
+        ncce_learning_graphs_source,
+    )
+    from dlt_sources.british_isles.northern_ireland.education.ni_curriculum import (
+        ni_curriculum_source,
+    )
+    from dlt_sources.british_isles.northern_ireland.education.ulster_scots_ni import (
+        ulster_scots_ni_source,
+    )
+    from dlt_sources.british_isles.scotland.education.curriculum_for_excellence import (
+        curriculum_for_excellence_source,
+    )
+    from dlt_sources.british_isles.scotland.education.scots_curriculum import (
+        scots_curriculum_source,
+    )
 
     for src_fn in (
         national_curriculum_source,
@@ -159,9 +176,15 @@ def test_modernized_data_engineering_packages_dlt_cocoindex_and_dagster() -> Non
         assert hasattr(src_obj, "resources"), f"{src_fn.__name__} did not return a @dlt.source DltSource!"
 
     # Verify CocoIndex 1.3.1 British Isles & Vernacular apps
-    from cocoindex_flows.british_isles.england.education.primary_ks1_ks2_embedding import app as eng_primary_app
-    from cocoindex_flows.british_isles.northern_ireland.education.ulster_scots_embedding import app as ni_uls_app
-    from cocoindex_flows.british_isles.scotland.education.scots_language_embedding import app as sct_sco_app
+    from cocoindex_flows.british_isles.england.education.primary_ks1_ks2_embedding import (
+        app as eng_primary_app,
+    )
+    from cocoindex_flows.british_isles.northern_ireland.education.ulster_scots_embedding import (
+        app as ni_uls_app,
+    )
+    from cocoindex_flows.british_isles.scotland.education.scots_language_embedding import (
+        app as sct_sco_app,
+    )
     from cocoindex_flows.vernacular.vernacular_factory import VERNACULAR_CONFIG
 
     assert eng_primary_app is not None

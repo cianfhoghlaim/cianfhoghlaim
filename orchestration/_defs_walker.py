@@ -1,28 +1,6 @@
-"""Custom defs/ folder walker for Dagster <1.13.
-
-Per the 2026-08-14 v8 update, Dagster >=1.13 is canonical and
-`dg.load_defs()` (orchestration/definitions.py:71) is the PRIMARY
-load path. This walker is the FALLBACK for environments where
-Dagster <1.13 is installed.
-
-The walker recursively loads:
-
-  - Hand-written @asset / @asset_check / @job / @sensor /
-    @schedule decorators (anywhere in the orchestration/defs/
-    sub-tree)
-  - Definitions(...) instances at __init__.py module level
-  - dagster.DefsFolderComponent (1.10-compatible)
-
-WORKAROUND for Python 3.13 tokenizer bug: identifiers starting
-with a digit (e.g. 2_materials, 3_model_lifecycle) cause a
-SyntaxError when used in `from x.2_materials import ...` statements.
-We work around by using `importlib.util.spec_from_file_location`
-to load modules without going through the standard import
-statement parser.
-"""
+"""Custom defs/ folder walker fallback & asset inventory helper."""
 from __future__ import annotations
 
-import importlib
 import importlib.util
 import sys
 from pathlib import Path
@@ -35,24 +13,19 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _discover_modules(defs_root: Path) -> list[ModuleType]:
-    """Recursively find all Python modules under defs_root.
-
-    Uses importlib.util.spec_from_file_location to load each file
-    directly (bypassing the standard import statement parser, which
-    is broken for Python 3.13.13 + digit-leading identifiers like
-    2_materials).
-    """
+    """Recursively find all Python modules under `defs_root` via `spec_from_file_location`."""
     modules: list[ModuleType] = []
     pkg_root = "orchestration.defs"
     for py_file in sorted(defs_root.rglob("*.py")):
-        if py_file.name == "__init__.py":
-            rel = py_file.parent.relative_to(defs_root)
-        else:
-            rel = py_file.relative_to(defs_root).with_suffix("")
+        rel = (
+            py_file.parent.relative_to(defs_root)
+            if py_file.name == "__init__.py"
+            else py_file.relative_to(defs_root).with_suffix("")
+        )
         parts = list(rel.parts)
         if parts and parts[-1] == "__init__":
             parts = parts[:-1]
-        mod_name = ".".join([pkg_root] + parts) if parts else pkg_root
+        mod_name = ".".join([pkg_root, *parts]) if parts else pkg_root
         if not mod_name:
             continue
         try:
@@ -71,12 +44,7 @@ def _discover_modules(defs_root: Path) -> list[ModuleType]:
 
 
 def load_defs_via_walker(defs_root: Path) -> dg.Definitions:
-    """Walk defs_root, load all assets/checks/jobs/sensors/schedules.
-
-    FALLBACK path: used when `dg.load_defs()` is unavailable
-    (Dagster <1.13). The PRIMARY path in definitions.py is
-    `dg.load_defs()` which uses the 5 Cianfhoghlaim Components.
-    """
+    """Walk `defs_root`, load all assets/checks/jobs/sensors/schedules."""
     modules = _discover_modules(defs_root)
     if not modules:
         return dg.Definitions()
@@ -90,10 +58,7 @@ def load_defs_via_walker(defs_root: Path) -> dg.Definitions:
     for mod in modules:
         try:
             result = dg.load_assets_from_modules(modules=[mod])
-            if isinstance(result, dict):
-                mod_assets = list(result.values())
-            else:
-                mod_assets = list(result)
+            mod_assets = list(result.values()) if isinstance(result, dict) else list(result)
             assets.extend(mod_assets)
         except Exception as e:
             print(f"  [skip assets] {mod.__name__}: {str(e)[:120]}")
@@ -102,10 +67,7 @@ def load_defs_via_walker(defs_root: Path) -> dg.Definitions:
     for mod in modules:
         try:
             result = dg.load_asset_checks_from_modules(modules=[mod])
-            if isinstance(result, dict):
-                mod_checks = list(result.values())
-            else:
-                mod_checks = list(result)
+            mod_checks = list(result.values()) if isinstance(result, dict) else list(result)
             for chk in mod_checks:
                 if isinstance(chk, dg.AssetChecksDefinition):
                     if not (set(chk.check_keys) & seen_check_keys):
@@ -121,8 +83,8 @@ def load_defs_via_walker(defs_root: Path) -> dg.Definitions:
             d = getattr(mod, "defs", None)
             if isinstance(d, dg.Definitions):
                 jobs.extend(d.get_job_defs())
-                sensors.extend(d.sensors)
-                schedules.extend(d.schedules)
+                sensors.extend(d.sensors or [])
+                schedules.extend(d.schedules or [])
         except Exception:
             pass
 
@@ -135,4 +97,28 @@ def load_defs_via_walker(defs_root: Path) -> dg.Definitions:
     )
 
 
-__all__ = ["load_defs_via_walker", "REPO_ROOT"]
+def list_all_assets(defs_root: Path | None = None) -> list[str]:
+    """Return sorted `AssetKey.to_user_string()` list across `orchestration.definitions.defs`."""
+    try:
+        from orchestration.definitions import defs
+
+        keys: set[str] = set()
+        for a in defs.assets or []:
+            if isinstance(a, dg.AssetsDefinition):
+                keys.update(k.to_user_string() for k in a.keys)
+            elif isinstance(a, dg.AssetSpec):
+                keys.add(a.key.to_user_string())
+        return sorted(keys)
+    except Exception:
+        root = defs_root or (Path(__file__).resolve().parent / "defs")
+        loaded = load_defs_via_walker(root)
+        keys = set()
+        for a in loaded.assets or []:
+            if isinstance(a, dg.AssetsDefinition):
+                keys.update(k.to_user_string() for k in a.keys)
+            elif isinstance(a, dg.AssetSpec):
+                keys.add(a.key.to_user_string())
+        return sorted(keys)
+
+
+__all__ = ["REPO_ROOT", "list_all_assets", "load_defs_via_walker"]

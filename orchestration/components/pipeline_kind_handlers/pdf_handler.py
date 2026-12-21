@@ -1,17 +1,12 @@
-import dagster as dg
 """PDF handler — OCR + BAML extraction for PDFs.
 
 Pipeline: pdf → OCR → BAML → embeddings
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetCheckSpec,
     AssetsDefinition,
-    AssetExecutionContext,
-    MaterializeResult,
-    asset,
 )
 
 if TYPE_CHECKING:

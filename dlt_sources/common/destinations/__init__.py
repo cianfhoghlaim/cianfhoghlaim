@@ -27,9 +27,9 @@ from __future__ import annotations
 
 # Re-export everything from the canonical top-level locations so that
 # every legacy import path resolves transparently.
-from dlt_sources.destinations import (  # noqa: F401
-    DESTINATIONS,
+from dlt_sources.destinations import (
     DESTINATION_CHOICES,
+    DESTINATIONS,
     DUCKLAKE_NAMESPACE,
     LEGACY_DUCKLAKE_NAMESPACE_ALIASES,
     OPTIONAL_ENV_VARS,
@@ -41,16 +41,16 @@ from dlt_sources.destinations import (  # noqa: F401
     resolve_ducklake_destination_switch,
     validate_credentials,
 )
-from dlt_sources.destinations import _common as _common  # noqa: F401
+from dlt_sources.destinations import _common as _common
 from dlt_sources.destinations import _common as _common_shim  # noqa: F401
-from dlt_sources.destinations import ducklake as ducklake  # noqa: F401
 from dlt_sources.destinations import ducklake as _ducklake_shim  # noqa: F401
-from dlt_sources.destinations import filesystem as filesystem  # noqa: F401
+from dlt_sources.destinations import ducklake as ducklake
 from dlt_sources.destinations import filesystem as _filesystem_shim  # noqa: F401
-from dlt_sources.destinations import iceberg as iceberg  # noqa: F401
+from dlt_sources.destinations import filesystem as filesystem
 from dlt_sources.destinations import iceberg as _iceberg_shim  # noqa: F401
-from dlt_sources.destinations import motherduck as motherduck  # noqa: F401
+from dlt_sources.destinations import iceberg as iceberg
 from dlt_sources.destinations import motherduck as _motherduck_shim  # noqa: F401
+from dlt_sources.destinations import motherduck as motherduck
 
 __all__ = [
     "DESTINATIONS",

@@ -8,8 +8,10 @@ Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-from . import base  # noqa: F401
-from . import junior_cycle  # noqa: F401
-from . import senior_cycle  # noqa: F401
+from . import (
+    base,
+    junior_cycle,
+    senior_cycle,
+)
 
 __all__ = ['base', 'junior_cycle', 'senior_cycle']

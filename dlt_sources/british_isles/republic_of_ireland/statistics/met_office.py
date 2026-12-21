@@ -5,19 +5,16 @@ Split from geospatial/met_office.py in Phase 3D.
 """
 
 from __future__ import annotations
-import dlt
 
-
+import contextlib
 from collections.abc import Iterator
 from datetime import datetime, timedelta
 
-import dlt_sources
+import dlt
 from dlt.sources import TDataItem
 
-try:
+with contextlib.suppress(ImportError):
     from dlt_sources.common.http_client import met_office_climate_client, met_office_datahub_client  # noqa: F401
-except ImportError:
-    pass  # shared.http is unavailable; functions must lazy-import at call-time
 
 
 from ._met_office_helpers import (

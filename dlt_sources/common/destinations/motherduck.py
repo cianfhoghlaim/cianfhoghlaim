@@ -15,4 +15,4 @@ Legacy imports continue to work:
 """
 from __future__ import annotations
 
-from dlt_sources.destinations.motherduck import *  # noqa: F401, F403
+from dlt_sources.destinations.motherduck import *  # noqa: F403

@@ -1,18 +1,21 @@
-"""welsh_embedding — CocoIndex v1 App for Welsh (Cymraeg) vernacular.
+"""Legacy re-export shim for `cocoindex_flows.languages.welsh`.
 
-Re-exports the canonical ``vernacular_welsh_embedding`` app from
-``cocoindex_flows.vernacular.vernacular_factory`` for backwards
-compatibility (per the Phase 14 §2 spec — individual files per
-vernacular).
-
-Per the 2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1
-change (Phase 14 of the cianfhoghlaim-nua v6 era plan).
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.languages.welsh`.
 """
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from .vernacular_factory import VERNACULAR_CONFIG  # noqa: F401
+import importlib as _importlib
 
-# Build / re-export the WELSH app from the factory.
-from .vernacular_factory import vernacular_welsh_embedding as welsh_embedding_app  # noqa: F401
+__canonical_module__ = "cocoindex_flows.languages.welsh"
 
-__all__ = ["welsh_embedding_app"]
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
+)
+from cocoindex_flows.languages.welsh import *  # noqa: F403
+
+_target_mod = _importlib.import_module("cocoindex_flows.languages.welsh")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

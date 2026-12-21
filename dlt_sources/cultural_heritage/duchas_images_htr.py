@@ -1,7 +1,7 @@
 """Culture IE source: `duchas_images_htr_source`.
 
 HTR (Handwritten Text Recognition) variant of the Dúchas.ie Bailiúchán na Scol
-(`cbes`) loader optimized for fine-tuning Gemma 4 + Qwen3-VL / PyLaia models.
+(`cbes`) loader optimized for fine-tuning Gemma 4 (`gemma-4-26B-A4B` / `gemma-4-E4B`) and PyLaia HTR models.
 
 Fixes the 3 helper call-signature contracts with `_duchas_corpus_helpers.py`:
 - `_get_iiif_image_url(volume_number, page_number, collection, size)`
@@ -11,6 +11,7 @@ Fixes the 3 helper call-signature contracts with `_duchas_corpus_helpers.py`:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import time
@@ -23,10 +24,8 @@ import dlt
 import structlog
 from dlt.sources import DltResource
 
-try:
+with contextlib.suppress(ImportError):
     from dlt.sources.incremental import Incremental
-except ImportError:
-    pass
 
 from observability.run_lineage import RunLineageRecorder, resolve_stedding_root
 
@@ -83,7 +82,7 @@ def duchas_images_htr_source(
     include_corrections: bool = True,
     use_local_scrapes: bool | None = None,
     image_output_dir: str | Path | None = None,
-    last_updated: Incremental[str] = dlt.sources.incremental(
+    last_updated: Incremental[str] = dlt.sources.incremental(  # noqa: B008
         cursor_path="updated_at",
         initial_value="2020-01-01",
     ),

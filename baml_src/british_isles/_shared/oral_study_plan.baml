@@ -1,43 +1,29 @@
-// BAML template: Oral Study Plan Generator (Phase 1 stub; Phase 6 wired)
+// BAML template: Oral Study Plan Generator (Phase 6 Pipecat + Dialect-Routed TTS)
 //
-// Per the 2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1 change
-// (Phase 1 of the cianfhoghlaim-nua v6 era plan).
+// Generates a structured multi-week `OralStudyPlan` with per-week bilingual
+// spoken `OralStudySegment` prompts routed to the canonical dialect-aware TTS
+// providers (`agents/api/_oideachais_api/services/tts_router.py`):
 //
-// This file ships a Phase 1 stub callable that returns an empty
-// `audio_segments[]` with the dialect echoed from the input. Phase 6
-// replaces the stub with a real Pipecat + Chatterbox dispatch wired to
-// the canonical `agents/api/_cianfhoghlaim_api/services/chatterbox.py`
-// TTS service (and `orpheus-tts-3b-ft` for the LC Gaeilge subject
-//
-// The dialect routing table:
-//
-//   dialect == STANDARD   -> TTS provider: "chatterbox" (English)
-//   dialect == CONNACHT  -> TTS provider: "facebook-mms-tts-gle" (Irish)
-//   dialect == MUNSTER   -> TTS provider: "facebook-mms-tts-gle" (Irish)
-//   dialect == ULSTER    -> TTS provider: "facebook-mms-tts-gle" (Irish)
+//   dialect == "standard" -> CHATTERBOX (English / Hiberno-English standard)
+//   dialect == "connacht" -> FACEBOOK_MMS_TTS_GLE / ORPHEUS_TTS_3B_FT (Connacht Gaeilge)
+//   dialect == "munster"  -> FACEBOOK_MMS_TTS_GLE / ORPHEUS_TTS_3B_FT (Munster Gaeilge)
+//   dialect == "ulster"   -> FACEBOOK_MMS_TTS_GLE / ORPHEUS_TTS_3B_FT (Ulster Gaeilge)
 //
 // Re-gen: cd cianfhoghlaim && uv run baml-cli generate --from baml_src
-//
-// Reference:
-//   openspec/changes/2026-09-01-cianfhoghlaim-nua-end-to-end-showcase-v1/
-//   baml_src/british_isles/_shared/study_plan.baml (the text-plan input)
-//   agents/api/_cianfhoghlaim_api/services/chatterbox.py (the TTS service)
-//   baml_src/celtic/sources.baml (the canonical IrishDialect enum;
-//     duplicated here as a string alias to keep the template self-contained)
 
 // ============================================================================
 // Canonical enums
 // ============================================================================
 
 enum OralStudyPlanTTSProvider {
-  CHATTERBOX @description("Chatterbox TTS (English; the canonical Irish-standard fallback)")
-  ORPHEUS_TTS_3B_FT @description("Orpheus TTS 3B fine-tune (Gaeilge voice)")
-  FACEBOOK_MMS_TTS_GLE @description("Facebook MMS-TTS-GLE (Connacht / Munster / Ulster Irish)")
+  CHATTERBOX @description("Chatterbox TTS (English & standard bilingual spoken prompts)")
+  ORPHEUS_TTS_3B_FT @description("Orpheus TTS 3B fine-tune (expressive Gaeilge oral examiner voice)")
+  FACEBOOK_MMS_TTS_GLE @description("Facebook MMS-TTS-GLE (Connacht / Munster / Ulster Gaeilge synthesis)")
 }
 
 enum OralStudyPlanPhase {
-  PHASE_1_STUB @description("Phase 1: returns empty audio_segments (this file ships now)")
-  PHASE_6_WIRED @description("Phase 6: real Pipecat + Chatterbox dispatch (delivered in Phase 6)")
+  PHASE_1_STUB @description("Legacy Phase 1 schema marker retained for enum backwards compatibility")
+  PHASE_6_WIRED @description("Phase 6: live dialect-routed Pipecat + TTS oral study segments")
 }
 
 // ============================================================================
@@ -45,27 +31,26 @@ enum OralStudyPlanPhase {
 // ============================================================================
 
 class OralStudySegment {
-  week_number int @description("Mirrors the StudyPlanWeek.week_number this segment covers")
-  text_en string @description("Spoken English text")
-  text_ga string? @description("Spoken Irish text (null for EN-only subjects)")
-  estimated_duration_sec float @description("Estimated segment duration in seconds")
-  tts_provider OralStudyPlanTTSProvider @description("Which TTS provider to call")
-  voice_id string @description("Provider-specific voice id (empty in Phase 1 stub)")
+  week_number int @description("1-indexed study week matching StudyPlanWeek.week_number")
+  text_en string @description("Spoken English oral revision prompt and key terminology")
+  text_ga string? @description("Spoken Gaeilge oral prompt preserving síneadh fadas (áéíóúÁÉÍÓÚ) for Irish/bilingual tracks; null if English-only")
+  estimated_duration_sec float @description("Estimated spoken segment duration in seconds (typically 45.0-180.0)")
+  tts_provider OralStudyPlanTTSProvider @description("Dialect-routed TTS provider for this segment")
+  voice_id string @description("Canonical voice profile ID, e.g. 'chatterbox-ie-standard', 'mms-gle-connacht', 'mms-gle-munster', 'mms-gle-ulster', 'orpheus-ga-examiner'")
 }
 
 class OralStudyPlan {
   study_plan_id string @description("Foreign key to the parent StudyPlan row in the Convex study_plans table")
-  dialect string @description("Irish dialect echoed from the input (connacht / munster / ulster / standard)")
-  duration_min float @description("Total estimated oral duration in minutes (0.0 in Phase 1 stub)")
-  voice_id string @description("Provider-specific voice id (empty in Phase 1 stub)")
-  audio_segments OralStudySegment[] @description("Per-week spoken segments; empty in Phase 1 stub")
-  phase OralStudyPlanPhase @description("The implementation phase marker")
-  trace_id string? @description("Langfuse trace id (populated by the @trace decorator)")
+  dialect string @description("Selected dialect ('standard', 'connacht', 'munster', or 'ulster')")
+  duration_min float @description("Total estimated oral practice duration across all segments in minutes")
+  voice_id string @description("Default voice profile ID selected for the requested dialect")
+  audio_segments OralStudySegment[] @description("Ordered per-week spoken oral practice segments")
+  phase OralStudyPlanPhase @description("Active implementation phase (PHASE_6_WIRED)")
+  trace_id string? @description("Optional Langfuse trace identifier populated by @trace")
 }
 
 // ============================================================================
-// Phase 1 stub: returns an empty audio_segments[] with the dialect echoed.
-// Phase 6 will replace the prompt body with the real Pipecat + Chatterbox dispatch.
+// Oral Study Plan Generator
 // ============================================================================
 
 function GenerateOralStudyPlan(
@@ -77,19 +62,20 @@ function GenerateOralStudyPlan(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    Phase 1 STUB — return an OralStudyPlan with `audio_segments=[]`,
-    `duration_min=0.0`, `voice_id=""`, `phase=PHASE_1_STUB`, and
-    `dialect` echoed from the input `{{ dialect }}`. The parent
-    StudyPlan has id is `{{ text_plan_id }}` for the `{{ subject }}`
-    subject over `{{ total_weeks }}` weeks. Phase 6 (forthcoming) will
-    fill the real Pipecat + Chatterbox dispatch here.
+    You are an expert Republic of Ireland Leaving Certificate oral examiner and bilingual study coach.
+    Generate a structured `OralStudyPlan` (`phase = PHASE_6_WIRED`) linked to `study_plan_id = "{{ text_plan_id }}"` for subject `{{ subject }}` across `{{ total_weeks }}` weeks using dialect `{{ dialect }}`.
+
+    Dialect & TTS routing rules:
+    - When `dialect` is `"standard"` (and `subject` is English-medium): route segments to `CHATTERBOX` with `voice_id = "chatterbox-ie-standard"`.
+    - When `dialect` is `"connacht"`, `"munster"`, or `"ulster"` (or `subject` is `"gaeilge"` / bilingual): populate `text_ga` with authentic dialect-appropriate Gaeilge (preserving every síneadh fada: á, é, í, ó, ú, Á, É, Í, Ó, Ú), and route `tts_provider` to `FACEBOOK_MMS_TTS_GLE` (or `ORPHEUS_TTS_3B_FT` for oral exam roleplay) with `voice_id = "mms-gle-{{ dialect }}"`.
+    - Produce realistic per-week `OralStudySegment` items covering core NCCA syllabus topics, oral viva questions, and key terminology drills, and set `duration_min` to the sum of `estimated_duration_sec / 60.0`.
 
     {{ ctx.output_format }}
   "#
 }
 
 // ============================================================================
-// BAML test blocks (per the canonical @assert requirement)
+// BAML test blocks
 // ============================================================================
 
 test oral_study_plan_gaeilge_connacht_16w {

@@ -27,21 +27,11 @@ Dagster 1.13+ features used:
 """
 from __future__ import annotations
 
-from orchestration.components.layer1_ingestion import (
-    CelticIngestionComponent,
-)
-from orchestration.components.layer2_materials import (
-    CelticMaterialsComponent,
-)
-from orchestration.components.layer3_model_lifecycle import (
-    CelticModelLifecycleComponent,
-    ConformanceError,
-)
-from orchestration.components.layer4_asset_generation import (
-    CelticAssetGenerationComponent,
-)
-from orchestration.components.layer5_agent_ops import (
-    CelticAgentOpsComponent,
+# Same class of bug again — these three were referenced by `type:` in
+# defs/3_model_lifecycle/cognify/** and defs/2_materials/lc_extraction/
+# lc_subjects/ but the classes existed nowhere in the repo at all.
+from orchestration.components.biep_ocr_ensemble_component import (
+    BIEPOCREnsembleComponent,
 )
 
 # BIEP v3 jurisdiction-scoped Components — referenced by `type:` in
@@ -51,6 +41,15 @@ from orchestration.components.layer5_agent_ops import (
 # couldn't find them by attribute lookup on this module.
 from orchestration.components.biep_subject_component import (
     BIEPSubjectComponent,
+)
+
+# Backward-compat aliases (the 3 legacy `celtic_*` Components were
+# replaced in the 5-layer rewrite; existing consumers can import
+# the new names without breaking).
+# Wave 2 — vertical pipelines (2026-08-24-wave-2-orchestration-vertical-pipelines-v1)
+from orchestration.components.dlt_load_collection import (
+    CelticDltLoadCollectionComponent,
+    CelticDltLoadSpecModel,
 )
 from orchestration.components.england_board_subject_component import (
     EnglandBoardSubjectComponent,
@@ -69,30 +68,27 @@ from orchestration.components.junior_cycle_subject_component import (
     JuniorCycleShortCourseComponent,
     JuniorCycleSubjectComponent,
 )
-from orchestration.components.layer3_model_lifecycle import (
-    CelticFederatedOcrComponent,
-)
-
-# Same class of bug again — these three were referenced by `type:` in
-# defs/3_model_lifecycle/cognify/** and defs/2_materials/lc_extraction/
-# lc_subjects/ but the classes existed nowhere in the repo at all.
-from orchestration.components.biep_ocr_ensemble_component import (
-    BIEPOCREnsembleComponent,
-)
 from orchestration.components.kcg_cognify_component import (
     CognifyIngestSensorsComponent,
     KCGCognifyComponent,
     KCGSubjectPilotFactoryComponent,
 )
-
-# Backward-compat aliases (the 3 legacy `celtic_*` Components were
-# replaced in the 5-layer rewrite; existing consumers can import
-# the new names without breaking).
-
-# Wave 2 — vertical pipelines (2026-08-24-wave-2-orchestration-vertical-pipelines-v1)
-from orchestration.components.dlt_load_collection import (
-    CelticDltLoadCollectionComponent,
-    CelticDltLoadSpecModel,
+from orchestration.components.layer1_ingestion import (
+    CelticIngestionComponent,
+)
+from orchestration.components.layer2_materials import (
+    CelticMaterialsComponent,
+)
+from orchestration.components.layer3_model_lifecycle import (
+    CelticFederatedOcrComponent,
+    CelticModelLifecycleComponent,
+    ConformanceError,
+)
+from orchestration.components.layer4_asset_generation import (
+    CelticAssetGenerationComponent,
+)
+from orchestration.components.layer5_agent_ops import (
+    CelticAgentOpsComponent,
 )
 from orchestration.components.pipeline_factory import (
     PipelineFactoryComponent,
@@ -112,8 +108,11 @@ from orchestration.components.pipeline_kind_handlers import (
 )
 
 __all__ = [
+    # Wave 2
+    "PIPELINE_KIND_HANDLERS",
     "BIEPOCREnsembleComponent",
     "BIEPSubjectComponent",
+    "BasePipelineHandler",
     "CelticAgentOpsComponent",
     "CelticAssetGenerationComponent",
     "CelticDltLoadCollectionComponent",
@@ -123,20 +122,17 @@ __all__ = [
     "CelticMaterialsComponent",
     "CelticModelLifecycleComponent",
     "CognifyIngestSensorsComponent",
+    "ComicsHandler",
     "ConformanceError",
+    "CryptoHandler",
     "EnglandBoardSubjectComponent",
     "EnglandCrossBoardComparatorComponent",
+    "ExamPapersHandler",
     "JuniorCycleCBAComponent",
     "JuniorCycleShortCourseComponent",
     "JuniorCycleSubjectComponent",
     "KCGCognifyComponent",
     "KCGSubjectPilotFactoryComponent",
-    # Wave 2
-    "PIPELINE_KIND_HANDLERS",
-    "BasePipelineHandler",
-    "ComicsHandler",
-    "CryptoHandler",
-    "ExamPapersHandler",
     "MediaHandler",
     "OfficialDocsHandler",
     "PdfHandler",

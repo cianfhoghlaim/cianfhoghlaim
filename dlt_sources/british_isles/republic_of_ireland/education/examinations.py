@@ -1,5 +1,3 @@
-import dlt
-
 """
 Education IE source: examinations_source
 
@@ -34,7 +32,7 @@ Reference: openspec/changes/2026-07-06-british-isles-education-pipeline-v1/
            tasks.md — Sub-batch 3.2
 """
 
-import dlt_sources
+import dlt
 
 from ._examinations_helpers import (
     _crawl_examinations,

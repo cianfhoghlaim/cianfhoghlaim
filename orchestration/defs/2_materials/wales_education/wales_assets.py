@@ -4,7 +4,7 @@ Per the 2026-07-30-biep-v3-sct-wls-ni-v1 change +
 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The canonical generic Wales Dagster assets. 160 Wales cohorts
-(80 WJEC subjects × 2 qualification levels × 1 Welsh language).
+(80 WJEC subjects x 2 qualification levels x 1 Welsh language).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
 the previous ``getattr(b, baml_fn_name, None)`` fallback with the
@@ -21,7 +21,6 @@ from typing import Any
 
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
     define_asset_job,
@@ -109,7 +108,7 @@ def wales_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += getattr(lp, "jobs", {}).get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     return {
         "rows": rows_landed,
@@ -220,7 +219,12 @@ wales_backfill_jobs = [_make_wales_backfill_job(s) for s in WALES_SUBJECTS]
 
 
 __all__ = [
-    "wales_documents_ingested", "wales_extractions", "wales_embeddings",
-    "wales_documents_ingested_check", "wales_extractions_ragas_check", "wales_lance_chunks_check",
-    "WALES_SUBJECTS", "wales_backfill_jobs",
+    "WALES_SUBJECTS",
+    "wales_backfill_jobs",
+    "wales_documents_ingested",
+    "wales_documents_ingested_check",
+    "wales_embeddings",
+    "wales_extractions",
+    "wales_extractions_ragas_check",
+    "wales_lance_chunks_check",
 ]

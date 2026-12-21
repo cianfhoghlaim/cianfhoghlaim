@@ -16,11 +16,11 @@ def test_sec_numeric_code_and_subject_keyword_classification() -> None:
     assert subj == "chemistry"
     assert kind == "past_paper"
 
-    qual2, subj2, kind2 = _classify_pdf("ie", ("pdf_corpus", "ncca_biology_spec_2025.pdf"), "ncca_biology_spec_2025.pdf")
+    _qual2, subj2, kind2 = _classify_pdf("ie", ("pdf_corpus", "ncca_biology_spec_2025.pdf"), "ncca_biology_spec_2025.pdf")
     assert subj2 == "biology"
     assert kind2 == "syllabus"
 
-    qual3, subj3, kind3 = _classify_pdf("ie", ("pdf_corpus", "LC003_ms_2024.pdf"), "LC003_ms_2024.pdf")
+    _qual3, subj3, kind3 = _classify_pdf("ie", ("pdf_corpus", "LC003_ms_2024.pdf"), "LC003_ms_2024.pdf")
     assert subj3 == "mathematics"
     assert kind3 == "marking_scheme"
 

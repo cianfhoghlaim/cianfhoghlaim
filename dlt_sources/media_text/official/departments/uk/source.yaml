@@ -4,15 +4,15 @@ source:
   work: "United Kingdom government departments (the non-police/non-defence departmental surface — NHS + DWP + transport + education + environment + work-and-pensions)"
   jurisdiction: uk_departments
   firecrawl_plan: plan_a_keyless
-  vlm_primary: olmocr-2-7b
-  vlm_secondary: qwen3-vl-8b
+  vlm_primary: olmocr-2-7b-1025
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media.official.uk_departments
   licence_summary: OGL-3.0
   shippable_default: false
-  legal_notes: "UK non-police / non-defence / non-Home-Office / non-FCDO / non-MoJ / non-DoH departments. OGL v3.0. The police / defence / army / MoD / Home Office / FCDO / MoJ / DoH surface lives at `dlt_sources/media/official/government/uk/` per the 2026-08-23 refactor."
+  legal_notes: "UK non-police / non-defence / non-Home-Office / non-FCDO / non-MoJ / non-DoH departments. OGL v3.0. The police / defence / army / MoD / Home Office / FCDO / MoJ / DoH surface lives at `dlt_sources/media_text/official/government/uk/`."
   acquisition_path:
     - firecrawl_scrape_html
     - firecrawl_parse_pdfs

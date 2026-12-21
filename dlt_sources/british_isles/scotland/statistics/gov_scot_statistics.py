@@ -1,5 +1,3 @@
-import dlt
-
 """
 DLT source for Scottish Government education statistics.
 
@@ -16,11 +14,12 @@ Includes:
 change): set `SENSITIVITY = "pii"` so every Firecrawl scrape call
 flips `redact_pii=True` + `zero_data_retention=True`.
 """
+
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
 
 from dlt_sources.common.firecrawl_source import crawl_website, scrape_page
 from dlt_sources.common.site_crawler import get_policy

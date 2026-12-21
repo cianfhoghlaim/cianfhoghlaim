@@ -126,7 +126,7 @@ class CelticMaterialsComponent(Component, Resolvable):
 
     def build_defs(self, context: ComponentLoadContext) -> dg.Definitions:
         """Emit 1 partitioned @asset + 1 partition-aware @asset_check."""
-        from orchestration.partitions_v2 import (
+        from orchestration.partitions import (
             ireland_curriculum_partitions,
         )
 
@@ -212,7 +212,7 @@ class CelticMaterialsComponent(Component, Resolvable):
                         resolved_fns.append(fn_name)
                     else:
                         missing_fns.append(fn_name)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 context.log.warning(f"baml_client import degraded: {exc}")
 
             extraction_summary = extract_documents_to_ducklake(
@@ -310,7 +310,7 @@ class CelticMaterialsComponent(Component, Resolvable):
                             int(row[1]),
                             int(row[2]),
                         )
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 return dg.AssetCheckResult(
                     passed=False,
                     metadata={

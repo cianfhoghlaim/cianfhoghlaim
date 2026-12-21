@@ -508,8 +508,8 @@ enum ActiveLanguage {
   CY @description("Cymraeg / Welsh")
   GD @description("Gàidhlig / Scottish Gaelic")
   GV @description("Gaelg / Manx")
-  KW @description("Kernewek / Cornish (TODO)")
-  BR @description("Brezhoneg / Breton (TODO)")
+  KW @description("Kernewek / Cornish")
+  BR @description("Brezhoneg / Breton")
 }
 
 // Rescued from player_assessment.baml

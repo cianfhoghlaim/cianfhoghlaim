@@ -12,15 +12,12 @@ politics,culture,technology,other}/` into per-corpus DuckLake tables:
 
 Total: 224 PDFs across 6 corpora (verified 2026-07-04).
 
-Each PDF is routed through the v4 OCR/VLM registry's qwen3-vl-8b
-workhorse (the LC5 `select_ocr_backend()` heuristic also routes
-text-heavy PDFs to qwen3-vl-8b).
+Each PDF is routed through the canonical `MODEL_REGISTRY` primary OCR/VLM model.
 """
 
 from __future__ import annotations
-import dlt
 
-
+import contextlib
 import hashlib
 import os
 import re
@@ -28,7 +25,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -70,8 +67,7 @@ def _scan_corpus(corpus_dir: Path) -> Iterator[Path]:
     """Yield all PDFs in a corpus subdirectory (non-recursive)."""
     if not corpus_dir.exists():
         return
-    for p in sorted(corpus_dir.glob("*.pdf")):
-        yield p
+    yield from sorted(corpus_dir.glob("*.pdf"))
 
 
 def _classify_pdf(pdf_path: Path) -> tuple[str, str, str]:
@@ -137,16 +133,14 @@ def _default_model_key() -> str:
 def _row(pdf_path: Path, corpus: str) -> dict[str, Any]:
     """Build the DuckLake row for one PDF ingestion."""
     file_hash = ""
-    try:
+    with contextlib.suppress(OSError):
         file_hash = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
-    except OSError:
-        pass
 
-    cls_corpus, category, jurisdiction = _classify_pdf(pdf_path)
+    _cls_corpus, category, jurisdiction = _classify_pdf(pdf_path)
 
     return {
         "id": hashlib.sha256(
-            f"{file_hash}:{pdf_path.name}:{corpus}".encode("utf-8")
+            f"{file_hash}:{pdf_path.name}:{corpus}".encode()
         ).hexdigest()[:16],
         "file_hash": file_hash,
         "file_name": pdf_path.name,
@@ -166,7 +160,7 @@ def _row(pdf_path: Path, corpus: str) -> dict[str, Any]:
 
 @dlt.resource(
     name="gemini_documents",
-    write_disposition="replace",
+    write_disposition="merge",
     primary_key="id",
     columns={
         "id": {"data_type": "text"},
@@ -210,6 +204,14 @@ def gemini_documents(
             count += 1
         per_corpus[corpus] = count
     logger.info(f"gemini_ingested: {n} documents across {len(GEMINI_CORPORA)} corpora: {per_corpus}")
+
+
+@dlt.source(name="gemini_corpus")
+def gemini_corpus_source(
+    root_path: str = str(DEFAULT_GEMINI_ROOT),
+):
+    """Canonical `@dlt.source` wrapper for the 6-corpus Gemini Deep Research PDFs."""
+    return gemini_documents(root_path=root_path)
 
 
 def main() -> int:

@@ -32,8 +32,6 @@ Usage:
 """
 
 from __future__ import annotations
-import dlt
-
 
 import json
 import os
@@ -42,7 +40,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 
 CACHE_DIR = Path("stedding/site_scrape_samples/pearson")
 URLS_CACHE_PATH = Path("stedding/site_scrape_samples/pearson/urls.json")

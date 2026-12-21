@@ -98,5 +98,7 @@ function ExtractNCSCConfigStatus(input: string) -> NCSCConfigStatus {
     script):
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

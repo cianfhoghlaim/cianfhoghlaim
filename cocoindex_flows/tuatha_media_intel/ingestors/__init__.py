@@ -1,11 +1,26 @@
-"""tuatha_media_intel.ingestors — the 4 CocoIndex v1 ingestor Apps.
+"""Legacy re-export package for `cocoindex_flows.media.tuatha`."""
+# not-a-flow: legacy re-export package
 
-Apps:
-  - hades_boons_app    →  cianfhoghlaim.tuatha.hades.boons
-  - comic_particles_app →  cianfhoghlaim.tuatha.comic.particles
-  - gba_magic_app      →  cianfhoghlaim.tuatha.gba.magic
-  - anam_particles_app →  cianfhoghlaim.tuatha.anam_particles (the cross-source join)
+from __future__ import annotations
 
-All four share `_shared/shared_lifespan` + `LANCE_DB` + `EMBEDDER`
-per the BIEP v3 conformance (R1-R4).
-"""
+from cocoindex_flows.media.tuatha import (
+    anam_particles,
+    anam_particles_app,
+    comic_particles,
+    comic_particles_app,
+    gba_magic,
+    gba_magic_app,
+    hades_boons,
+    hades_boons_app,
+)
+
+__all__ = [
+    "anam_particles",
+    "anam_particles_app",
+    "comic_particles",
+    "comic_particles_app",
+    "gba_magic",
+    "gba_magic_app",
+    "hades_boons",
+    "hades_boons_app",
+]

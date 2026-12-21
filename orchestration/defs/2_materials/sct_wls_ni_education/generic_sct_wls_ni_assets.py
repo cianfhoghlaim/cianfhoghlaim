@@ -24,14 +24,10 @@ Reference: openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-engla
 """
 from __future__ import annotations
 
+import importlib
 import logging
 
 logger = logging.getLogger(__name__)
-
-# The 3 per-jurisdiction assets live in the per-jurisdiction proper
-# files. To avoid the Python 2_materials import issue, we re-import
-# them via the per-jurisdiction module names.
-import importlib
 
 # Re-export the 3 per-jurisdiction Dagster assets via the per-jurisdiction proper files
 _scotland_module = importlib.import_module(
@@ -53,37 +49,51 @@ _ni_module = importlib.import_module(
 )
 
 
-# Backward-compat stubs — the legacy sct_wls_ni_* names raise
-# NotImplementedError to point users at the per-jurisdiction proper
-# assets + the new mise tasks (biep:v3:m5, m6, m7).
-
-def sct_wls_ni_documents_ingested():
-    raise NotImplementedError(
-        "sct_wls_ni_documents_ingested is a re-export shim. "
-        "Use the per-jurisdiction assets (scotland_documents_ingested, "
-        "wales_documents_ingested, northern_ireland_documents_ingested) "
-        "or the mise tasks (biep:v3:m5, m6, m7) instead."
-    )
+# Backward-compat delegation helpers — kept as plain functions (not @asset-decorated)
+# so dg.load_from_defs_folder does not collide with the per-jurisdiction asset keys.
 
 
-def sct_wls_ni_extractions():
-    raise NotImplementedError(
-        "sct_wls_ni_extractions is a re-export shim. "
-        "Use the per-jurisdiction assets instead."
-    )
+def sct_wls_ni_documents_ingested() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_assets",
+        "jurisdictions": ("scotland", "wales", "northern_ireland"),
+        "assets": (
+            getattr(_scotland_module, "scotland_documents_ingested", None),
+            getattr(_wales_module, "wales_documents_ingested", None),
+            getattr(_ni_module, "northern_ireland_documents_ingested", None),
+        ),
+    }
 
 
-def sct_wls_ni_embeddings():
-    raise NotImplementedError(
-        "sct_wls_ni_embeddings is a re-export shim. "
-        "Use the per-jurisdiction assets instead."
-    )
+def sct_wls_ni_extractions() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_assets",
+        "jurisdictions": ("scotland", "wales", "northern_ireland"),
+        "assets": (
+            getattr(_scotland_module, "scotland_extractions", None),
+            getattr(_wales_module, "wales_extractions", None),
+            getattr(_ni_module, "northern_ireland_extractions", None),
+        ),
+    }
 
 
-def sct_wls_ni_extractions_ragas_check():
-    raise NotImplementedError(
-        "sct_wls_ni_extractions_ragas_check is a re-export shim."
-    )
+def sct_wls_ni_embeddings() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_assets",
+        "jurisdictions": ("scotland", "wales", "northern_ireland"),
+        "assets": (
+            getattr(_scotland_module, "scotland_embeddings", None),
+            getattr(_wales_module, "wales_embeddings", None),
+            getattr(_ni_module, "northern_ireland_embeddings", None),
+        ),
+    }
+
+
+def sct_wls_ni_extractions_ragas_check() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_checks",
+        "jurisdictions": ("scotland", "wales", "northern_ireland"),
+    }
 
 
 # Aliases REMOVED 2026-08-13. These re-exported the per-jurisdiction assets
@@ -95,7 +105,7 @@ def sct_wls_ni_extractions_ragas_check():
 
 __all__ = [
     "sct_wls_ni_documents_ingested",
-    "sct_wls_ni_extractions",
     "sct_wls_ni_embeddings",
+    "sct_wls_ni_extractions",
     "sct_wls_ni_extractions_ragas_check",
 ]

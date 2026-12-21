@@ -13,6 +13,7 @@ the BAML call fails for any reason — never raises.
 """
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import structlog
@@ -26,7 +27,7 @@ logger = structlog.get_logger(__name__)
 # ``None`` from every call. Once the client is generated, this
 # module-level import binds ``_baml_client`` to the real client.
 try:
-    from baml_client import b as _baml_client  # type: ignore[import-not-found]
+    from baml_client.sync_client import b as _baml_client  # type: ignore[import-not-found]
 
     _BAML_AVAILABLE = True
 except ImportError:
@@ -56,6 +57,14 @@ def classify_with_baml(
             "baml_client_missing",
             hint="run `mise turbo baml:generate` to regenerate the client",
         )
+        return None
+
+    # In offline USE_LOCAL_SCRAPES mode (unless unit tests injected a mock client),
+    # skip live LLM HTTP calls and degrade gracefully to heuristic-only mode.
+    if (
+        os.getenv("USE_LOCAL_SCRAPES", "").lower() in {"1", "true", "yes"}
+        and type(_baml_client).__name__ == "BamlSyncClient"
+    ):
         return None
 
     try:

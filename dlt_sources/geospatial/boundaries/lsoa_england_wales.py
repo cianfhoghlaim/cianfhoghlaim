@@ -5,11 +5,20 @@ Source: ONS Open Geography Portal
 Total areas: 33,755
 """
 
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-import geopandas as gpd
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
 import httpx
+
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None  # type: ignore[assignment]
+
+if TYPE_CHECKING:
+    import geopandas as gpd
 
 ONS_ARCGIS = "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services"
 LSOA_SERVICE = "Lower_layer_Super_Output_Areas_2021_EW_BGC_V3"

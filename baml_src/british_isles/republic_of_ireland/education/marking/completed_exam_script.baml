@@ -8,9 +8,14 @@
 // Routed strictly through `OfflineLocalVision` (Tier-3 air-gapped Unsloth Gemma 4
 // on `:8888/v1`) so private `stedding/` student scripts never egress to cloud APIs.
 
+enum CompletedExamLanguage {
+  Ga @alias("ga")
+  En @alias("en")
+}
+
 class CompletedLCQuestionResponse {
   question_id string @description("Canonical question identifier, e.g. 'Q1(a)' or 'Ceist 1(a)'")
-  language_code "ga" | "en" @description("Language of the student's handwritten response ('ga' or 'en')")
+  language_code CompletedExamLanguage @description("Language of the student's handwritten response ('ga' or 'en')")
   printed_question_stem string @description("Born-digital printed question stem from Layer A")
   student_handwritten_transcript string @description("Verbatim transcription of student handwriting preserving Irish síneadh fadas (áéíóúÁÉÍÓÚ)")
   latex_steps string[] @description("Ordered mathematical derivation steps in LaTeX (empty list if non-mathematical)")

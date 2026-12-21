@@ -62,13 +62,12 @@ from __future__ import annotations
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 import dlt
 from dlt.destinations.impl.ducklake.configuration import DuckLakeCredentials
 
 from ._common import DUCKLAKE_NAMESPACE
-
 
 # ─── Canonical Cianfhoghlaim DuckLake configuration ────────────────────────
 
@@ -258,11 +257,11 @@ get_namespace = get_ducklake_namespace
 
 
 def get_ducklake_destination(
-    catalog: Optional[str] = None,
-    storage: Optional[str] = None,
+    catalog: str | None = None,
+    storage: str | None = None,
     ducklake_name: str = DUCKLAKE_NAME,
     *,
-    metadata_schema: Optional[str] = None,
+    metadata_schema: str | None = None,
     automatic_migration: bool = DEFAULT_AUTOMATIC_MIGRATION,
     data_inlining: bool = True,
     data_inlining_row_limit: int = 100,
@@ -381,8 +380,8 @@ def get_ducklake_destination(
 def get_ducklake_destination_for_quadrant(
     quadrant: str,
     *,
-    catalog: Optional[str] = None,
-    storage: Optional[str] = None,
+    catalog: str | None = None,
+    storage: str | None = None,
     automatic_migration: bool = DEFAULT_AUTOMATIC_MIGRATION,
     multischema: bool = True,
 ) -> Any:
@@ -481,8 +480,8 @@ def get_ducklake_destination_for_quadrant_media(**kwargs: Any) -> Any:
 
 def ducklake_cianfhoghlaim_at_timestamp(
     timestamp: str | datetime,
-    catalog: Optional[str] = None,
-    storage: Optional[str] = None,
+    catalog: str | None = None,
+    storage: str | None = None,
 ) -> str:
     """Return a SQL `ATTACH` statement with `AT (TIMESTAMP => ...)` for
     syllabus-version pinning.
@@ -513,10 +512,7 @@ def ducklake_cianfhoghlaim_at_timestamp(
     storage = storage or _resolve_default_garage_s3_storage()
     resolved_metadata_schema = "public"
 
-    if isinstance(timestamp, datetime):
-        timestamp_str = timestamp.isoformat()
-    else:
-        timestamp_str = timestamp
+    timestamp_str = timestamp.isoformat() if isinstance(timestamp, datetime) else timestamp
 
     return (
         f"ATTACH 'ducklake:{catalog}' AS {DUCKLAKE_NAME} "
@@ -527,9 +523,9 @@ def ducklake_cianfhoghlaim_at_timestamp(
 
 def ducklake_cianfhoghlaim_at_version(
     version: int,
-    catalog: Optional[str] = None,
-    storage: Optional[str] = None,
-    metadata_schema: Optional[str] = None,
+    catalog: str | None = None,
+    storage: str | None = None,
+    metadata_schema: str | None = None,
 ) -> str:
     """Return a SQL `ATTACH` statement with `AT (VERSION => ...)` for
     DuckLake snapshot-pinned queries.
@@ -566,8 +562,8 @@ def ducklake_cianfhoghlaim_at_version(
 
 def ducklake_cianfhoghlaim_table_changes(
     table: str,
-    since: Optional[datetime] = None,
-    catalog: Optional[str] = None,
+    since: datetime | None = None,
+    catalog: str | None = None,
 ) -> str:
     """Return a SQL query for the DuckLake data change feed.
 
@@ -1126,7 +1122,7 @@ deployments.
 
 def get_iceberg_rest_endpoint(
     *,
-    lakekeeper_endpoint: Optional[str] = None,
+    lakekeeper_endpoint: str | None = None,
     warehouse: str = "lakehouse",
 ) -> str:
     """Return the Iceberg REST catalog endpoint URL for the given warehouse.
@@ -1158,7 +1154,7 @@ def get_iceberg_rest_endpoint(
 def attach_as_iceberg_rest_sql(
     alias: str,
     *,
-    lakekeeper_endpoint: Optional[str] = None,
+    lakekeeper_endpoint: str | None = None,
     warehouse: str = "lakehouse",
     namespace: str = DUCKLAKE_NAMESPACE,
 ) -> str:
@@ -1267,20 +1263,22 @@ def create_s3_secret_sql(
         os.getenv("GARAGE_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_ACCESS_KEY") or ""
     )
 
-    esc = lambda s: str(s).replace("'", "''")
+    def _esc(val: Any) -> str:
+        return str(val).replace("'", "''")
+
     fields = [
         "TYPE S3",
-        f"ENDPOINT '{esc(clean_endpoint)}'",
-        f"REGION '{esc(resolved_region)}'",
-        f"URL_STYLE '{esc(url_style)}'",
+        f"ENDPOINT '{_esc(clean_endpoint)}'",
+        f"REGION '{_esc(resolved_region)}'",
+        f"URL_STYLE '{_esc(url_style)}'",
         f"USE_SSL {'true' if resolved_ssl else 'false'}",
     ]
     if resolved_key:
-        fields.append(f"KEY_ID '{esc(resolved_key)}'")
+        fields.append(f"KEY_ID '{_esc(resolved_key)}'")
     if resolved_secret:
-        fields.append(f"SECRET '{esc(resolved_secret)}'")
+        fields.append(f"SECRET '{_esc(resolved_secret)}'")
     if scope:
-        fields.append(f"SCOPE '{esc(scope)}'")
+        fields.append(f"SCOPE '{_esc(scope)}'")
 
     inner = ",\n    ".join(fields)
     return f"CREATE OR REPLACE SECRET {sec_name} (\n    {inner}\n)"
@@ -1379,16 +1377,18 @@ def attach_ducklake_secret_aware(
     if safe_alias in existing:
         return con
 
-    esc = lambda s: str(s).replace("'", "''")
+    def _esc(val: Any) -> str:
+        return str(val).replace("'", "''")
+
     attach_target = (
         resolved_catalog
         if resolved_catalog.startswith("ducklake:")
         else f"ducklake:{resolved_catalog}"
     )
 
-    opts: list[str] = [f"DATA_PATH '{esc(resolved_data)}'"]
+    opts: list[str] = [f"DATA_PATH '{_esc(resolved_data)}'"]
     if is_pg_catalog or metadata_schema:
-        opts.append(f"METADATA_SCHEMA '{esc(metadata_schema or 'public')}'")
+        opts.append(f"METADATA_SCHEMA '{_esc(metadata_schema or 'public')}'")
     if data_inlining_row_limit is not None:
         opts.append(f"DATA_INLINING_ROW_LIMIT {int(data_inlining_row_limit)}")
     if override_data_path:
@@ -1397,7 +1397,7 @@ def attach_ducklake_secret_aware(
         opts.append("READ_ONLY")
 
     opts_sql = ", ".join(opts)
-    con.execute(f"ATTACH '{esc(attach_target)}' AS {safe_alias} ({opts_sql});")
+    con.execute(f"ATTACH '{_esc(attach_target)}' AS {safe_alias} ({opts_sql});")
     return con
 
 
@@ -1514,70 +1514,70 @@ def ducklake_maintenance(
 
 
 __all__ = [
-    # 3-way switch
-    "DestinationChoice",
-    "DESTINATION_CHOICES",
-    "resolve_ducklake_destination_switch",
-    # Constants
-    "DEFAULT_POSTGRES_CATALOG",
-    "DEFAULT_GARAGE_S3_STORAGE",
-    "DUCKLAKE_NAME",
-    "QUADRANT_METADATA_SCHEMAS",
-    "DEFAULT_AUTOMATIC_MIGRATION",
-    "SMALL_TABLES",
-    "SORTED_BY_TABLES",
     "BUCKET_PARTITIONED_TABLES",
-    "DEFAULT_JURISDICTION_SORT_COLUMNS",
-    "JURISDICTION_SORTED_BY_TABLES",
-    # Canonical namespace accessor (Wave 4 §4.1)
-    "DUCKLAKE_NAMESPACE",
-    "get_ducklake_namespace",
-    "get_namespace",
+    "DEFAULT_AUTOMATIC_MIGRATION",
     # Default snapshot retention policies (Wave 4 §4.6)
     "DEFAULT_BIEP_SNAPSHOT_RETENTION_DAYS",
-    "DEFAULT_PERSONAL_ARCHIVE_SNAPSHOT_RETENTION_DAYS",
-    "DEFAULT_MEDIA_INTEL_SNAPSHOT_RETENTION_DAYS",
-    "SNAPSHOT_RETENTION_BY_QUADRANT",
-    # Per-namespace encryption (Wave 4 §4.5)
-    "ENCRYPTED_NAMESPACES",
-    "DEFAULT_UOG_ENCRYPTION_KEY_ID",
+    "DEFAULT_GARAGE_S3_STORAGE",
+    "DEFAULT_JURISDICTION_SORT_COLUMNS",
     # Iceberg REST catalog (Lakekeeper) — Wave 4 §4.7
     "DEFAULT_LAKEKEEPER_ENDPOINT",
-    "get_iceberg_rest_endpoint",
-    # Factory
-    "get_ducklake_destination",
-    "get_ducklake_destination_for_quadrant",
+    "DEFAULT_MEDIA_INTEL_SNAPSHOT_RETENTION_DAYS",
+    "DEFAULT_PERSONAL_ARCHIVE_SNAPSHOT_RETENTION_DAYS",
+    # Constants
+    "DEFAULT_POSTGRES_CATALOG",
+    "DEFAULT_UOG_ENCRYPTION_KEY_ID",
+    "DESTINATION_CHOICES",
+    "DUCKLAKE_NAME",
+    # Canonical namespace accessor (Wave 4 §4.1)
+    "DUCKLAKE_NAMESPACE",
+    # Per-namespace encryption (Wave 4 §4.5)
+    "ENCRYPTED_NAMESPACES",
+    "JURISDICTION_SORTED_BY_TABLES",
+    # Wave 4 §4.1 — namespace consolidation
+    "LEGACY_DUCKLAKE_NAMESPACES",
+    "QUADRANT_METADATA_SCHEMAS",
+    "SMALL_TABLES",
+    "SNAPSHOT_RETENTION_BY_QUADRANT",
+    "SORTED_BY_TABLES",
+    # 3-way switch
+    "DestinationChoice",
+    "apply_bucket_partitioning_to_table",
+    "apply_data_inlining_to_table",
+    "apply_jurisdiction_sort_to_table",
+    "apply_jurisdiction_sort_to_table_if_needed",
+    # Optimisation helpers
+    "apply_sort_to_table",
+    # Iceberg REST attach SQL (Wave 4 §4.7)
+    "attach_as_iceberg_rest_sql",
+    "attach_ducklake_secret_aware",
+    "configure_s3_secret",
+    # DuckDB 1.5.5 + DuckLake (d8a1881e) secret-aware & live CDC/maintenance helpers
+    "create_s3_secret_sql",
     # Time-travel
     "ducklake_cianfhoghlaim_at_timestamp",
     "ducklake_cianfhoghlaim_at_version",
     # Change feed
     "ducklake_cianfhoghlaim_table_changes",
-    # DuckDB 1.5.5 + DuckLake (d8a1881e) secret-aware & live CDC/maintenance helpers
-    "create_s3_secret_sql",
-    "configure_s3_secret",
-    "attach_ducklake_secret_aware",
-    "ducklake_snapshots",
-    "ducklake_table_changes",
-    "ducklake_maintenance",
-    # Optimisation helpers
-    "apply_sort_to_table",
-    "apply_jurisdiction_sort_to_table",
-    "apply_jurisdiction_sort_to_table_if_needed",
-    "apply_bucket_partitioning_to_table",
-    "apply_data_inlining_to_table",
-    # Encryption SQL (Wave 4 §4.5)
-    "set_namespace_encryption_sql",
-    "namespace_encryption_info_sql",
-    # Iceberg REST attach SQL (Wave 4 §4.7)
-    "attach_as_iceberg_rest_sql",
+    "ducklake_cleanup_old_files_sql",
     # Nightly maintenance SQL (§7.3)
     "ducklake_expire_snapshots_sql",
-    "ducklake_cleanup_old_files_sql",
+    "ducklake_maintenance",
     "ducklake_merge_adjacent_files_sql",
     "ducklake_rewrite_data_files_sql",
+    "ducklake_snapshots",
+    "ducklake_table_changes",
+    "expire_snapshots_all_quadrants",
     # Wave 4 §4.6 — multi-quadrant snapshot expiry
     "expire_snapshots_for_quadrant",
-    "expire_snapshots_all_quadrants",
-    # Wave 4 §4.1 — namespace consolidation
-    "LEGACY_DUCKLAKE_NAMESPACES",
+    # Factory
+    "get_ducklake_destination",
+    "get_ducklake_destination_for_quadrant",
+    "get_ducklake_namespace",
+    "get_iceberg_rest_endpoint",
+    "get_namespace",
+    "namespace_encryption_info_sql",
+    "resolve_ducklake_destination_switch",
+    # Encryption SQL (Wave 4 §4.5)
+    "set_namespace_encryption_sql",
 ]

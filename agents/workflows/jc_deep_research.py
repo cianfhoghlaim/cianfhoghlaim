@@ -91,8 +91,23 @@ RESEARCH_RETRY = RetryConfig(max_attempts=3, initial_delay=2.0, backoff_factor=2
 
 @node(parallel_worker=True, rerun_on_resume=True, retry_config=RESEARCH_RETRY)
 async def research_topic(ctx, node_input):
-    finding = _coerce(await ctx.run_node(research_agent, node_input=f"QUESTION: {node_input['question']}"), ResearchFinding)
-    yield Event(output={"question": node_input["question"], "summary": finding.summary, "key_facts": finding.key_facts})
+    question = node_input["question"]
+    lakehouse_ctx = ""
+    try:
+        from agents.tools.curriculum import search_curriculum
+
+        hits = await search_curriculum(query=question, limit=3)
+        if hits:
+            lakehouse_ctx = "\nLAKEHOUSE CONTEXT:\n" + "\n".join(
+                f"- [{h.nation}/{h.subject}] {h.text[:200]}" for h in hits
+            )
+    except Exception:
+        lakehouse_ctx = ""
+    finding = _coerce(
+        await ctx.run_node(research_agent, node_input=f"QUESTION: {question}{lakehouse_ctx}"),
+        ResearchFinding,
+    )
+    yield Event(output={"question": question, "summary": finding.summary, "key_facts": finding.key_facts})
 
 
 @node(rerun_on_resume=True)
@@ -122,6 +137,10 @@ async def run(query="How should I prepare for the JC CBA 2 in English across the
             final = out
     if final:
         print(f"\n📋 {final['briefing']['headline']}")
+    return final
+
+
+run_jc_deep_research = run
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -146,7 +146,7 @@ def stage_education_paper_for_ipad(
         "ipad_webdav_url": rel_url,
         "sha256": sha256,
         "writeback_dir": str(STEDDING_ROOT / "artifacts" / "education" / "annotated"),
-        "staged_at": datetime.now(timezone.utc).isoformat(),
+        "staged_at": datetime.now(UTC).isoformat(),
     }
 
 
@@ -203,7 +203,7 @@ def ingest_annotated_artefact(
         "domain": domain,
         "privacy_tier": privacy_tier,
         "llm_route": llm_route,
-        "ingested_at": datetime.now(timezone.utc).isoformat(),
+        "ingested_at": datetime.now(UTC).isoformat(),
     }
 
 

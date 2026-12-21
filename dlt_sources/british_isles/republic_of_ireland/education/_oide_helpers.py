@@ -8,8 +8,8 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-from dlt.common import firecrawl_source
-from dlt_sources.common.incremental import compute_content_hash
+from ....common import firecrawl_source
+from ....common.incremental import compute_content_hash
 
 crawl_website, scrape_page = firecrawl_source.crawl_website, firecrawl_source.scrape_page
 
@@ -75,9 +75,8 @@ def _crawl_oide_section(
                 urls_to_crawl.append((sec, OIDE_URLS[sec]))
 
     # Always include Irish-medium if requested or section is irish
-    if language == "ga" or section == "irish":
-        if ("irish", OIDE_URLS["irish"]) not in urls_to_crawl:
-            urls_to_crawl.append(("irish", OIDE_URLS["irish"]))
+    if (language == "ga" or section == "irish") and ("irish", OIDE_URLS["irish"]) not in urls_to_crawl:
+        urls_to_crawl.append(("irish", OIDE_URLS["irish"]))
 
     include_paths = [
         "/primary/*",

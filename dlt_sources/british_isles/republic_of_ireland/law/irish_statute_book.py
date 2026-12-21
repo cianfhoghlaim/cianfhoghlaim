@@ -7,15 +7,13 @@ XML API. ~30,000 acts / SIs; uses `dlt.sources.incremental` on
 parquet per year.
 """
 from __future__ import annotations
-import dlt
-
 
 import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -86,7 +84,7 @@ def irish_statute_book_source(
         primary_key=["act_id"],
     )
     def acts(
-        cursor: dlt.sources.incremental[int] = dlt.sources.incremental(
+        cursor: dlt.sources.incremental[int] = dlt.sources.incremental(  # noqa: B008
             "year", initial_value=start_year
         ),
     ):

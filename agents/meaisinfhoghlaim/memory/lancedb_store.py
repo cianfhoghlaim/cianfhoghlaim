@@ -1,12 +1,7 @@
-"""LanceDB memory store — the vector-search backend over docs_index.
+"""LanceDB memory store over canonical `open_lance_store()` (`agents.meaisinfhoghlaim.memory.lancedb_store`).
 
-Per the `2026-08-14-firecrawl-corpus-and-portals` change, this
-store queries the `lancedb://md:cianfhoghlaim/firecrawl_corpus/docs_index`
-table (the canonical companion table populated by the
-`firecrawl_corpus_loader.py`).
-
-The store uses the shared BGE-M3 1024-d embeddings (the canonical
-shared embedder from `cocoindex_flows/infrastructure/_lifespan.py`).
+Queries `cianfhoghlaim_extracted_chunks` / `docs_index` using the canonical 768-d
+`EmbeddingGemma2Embedder` from `cocoindex_flows._shared.embedder`.
 """
 from __future__ import annotations
 
@@ -26,61 +21,48 @@ class LanceDBHit:
     package: str
     url: str
     chunk_text: str
-    score: float  # cosine similarity, 0..1
+    score: float
 
 
 class LanceDBMemoryStore:
-    """The LanceDB vector search backend.
+    """LanceDB vector search backend backed by `cianfhoghlaim.dlt_common.open_lance_store()`."""
 
-    The companion table is at
-    `lancedb://md:cianfhoghlaim/firecrawl_corpus/docs_index`. The
-    embeddings are 1024-d BGE-M3 vectors (the canonical shared
-    embedder).
-    """
-
-    def __init__(self, *, table_name: str = "firecrawl_corpus_docs_index") -> None:
+    def __init__(self, *, table_name: str = "cianfhoghlaim_extracted_chunks") -> None:
         self.table_name = table_name
 
     def _get_table(self) -> Any:
-        """Open the LanceDB table (lazy import)."""
         try:
-            import lancedb
+            from cianfhoghlaim.dlt_common import open_lance_store
 
-            db = lancedb.connect("md:cianfhoghlaim")
-            return db.open_table(self.table_name)
-        except ImportError:  # pragma: no cover
-            logger.warning("LanceDBMemoryStore.runtime_unavailable")
+            db = open_lance_store()
+            listing = db.list_tables()
+            existing = set(getattr(listing, "tables", listing))
+            for cand in (self.table_name, "cianfhoghlaim_extracted_chunks"):
+                if cand in existing:
+                    return db.open_table(cand)
+            return None
+        except Exception as exc:
+            logger.debug("LanceDBMemoryStore._get_table unavailable: %s", exc)
             return None
 
     def search(self, query: str, *, k: int = 5) -> list[LanceDBHit]:
-        """Search the corpus for the top-k chunks by vector similarity.
+        """Search LanceDB for the top-k chunks using 768-d `EmbeddingGemma2Embedder`."""
+        from .router import _embed_query
 
-        Args:
-            query: The natural-language query.
-            k: The number of hits to return (default 5).
-
-        Returns:
-            A list of `LanceDBHit` ordered by score descending.
-        """
-        from agents.meaisinfhoghlaim.memory.router import (
-            _embed_query,
-        )
-
-        embedding = _embed_query(query)
         tbl = self._get_table()
         if tbl is None:
             return []
-
         try:
-            results = tbl.search(embedding).limit(k).to_list()
+            embedding = _embed_query(query)
+            results = tbl.search(embedding, vector_column_name="vector").limit(k).to_list()
             return [
                 LanceDBHit(
-                    chunk_id=r["chunk_id"],
-                    doc_id=r["doc_id"],
-                    package=r["package"],
-                    url=r["url"],
-                    chunk_text=r["chunk_text"],
-                    score=float(r.get("_distance", 0.0)),
+                    chunk_id=str(r.get("chunk_id", "")),
+                    doc_id=str(r.get("doc_id") or r.get("document_id") or ""),
+                    package=str(r.get("package") or r.get("jurisdiction") or r.get("iso_slug") or ""),
+                    url=str(r.get("url") or r.get("s3_uri") or ""),
+                    chunk_text=str(r.get("chunk_text") or r.get("text") or ""),
+                    score=round(1.0 / (1.0 + max(float(r.get("_distance", 0.0)), 0.0)), 4),
                 )
                 for r in results
             ]
@@ -89,4 +71,4 @@ class LanceDBMemoryStore:
             return []
 
 
-__all__ = ["LanceDBMemoryStore", "LanceDBHit"]
+__all__ = ["LanceDBHit", "LanceDBMemoryStore"]

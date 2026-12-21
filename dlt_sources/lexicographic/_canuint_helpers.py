@@ -11,7 +11,6 @@ from __future__ import annotations
 # top-level `settings` module) — use the already-fixed _http_factories.py.
 from dlt_sources.common._http_factories import canuint_client
 
-
 CANUINT_BASE = "https://www.canuint.ie"
 
 def _get_canuint_factory():

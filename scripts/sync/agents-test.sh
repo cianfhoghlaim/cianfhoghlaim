@@ -9,7 +9,7 @@ REPORT="stedding/sync-reports/agents-test-$(date +%Y-%m-%d).md"
   echo ""
   echo "## Per-Subdir Agent Count"
   echo ""
-  for subdir in agents agents/adk agents/agno agents/api agents/tools agents/tuatha agents/meaisinfhoghlaim; do
+  for subdir in agents agents/adk agents/agno agents/antigravity_sdk agents/api agents/contracts agents/core agents/integrations agents/meaisinfhoghlaim agents/services agents/tools agents/tuatha agents/workflows; do
     if [ -d "$subdir" ]; then
       agent_classes=$(grep -rln "^class.*Agent" "$subdir" 2>/dev/null | wc -l | tr -d ' ')
       printf "| %-30s | %s Agent classes |\n" "$subdir" "$agent_classes"

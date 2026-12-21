@@ -72,5 +72,7 @@ function ExtractNiPoliticalAccountabilityDossier(
     Input content:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

@@ -9,7 +9,8 @@ and surfaces spec differences.
 # note in biep_subject_component.py (Resolvable + postponed annotations
 # crashes on `.__name__` of a string).
 import logging
-from dagster import Component, ComponentLoadContext, Definitions
+
+from dagster import ComponentLoadContext, Definitions
 
 from .biep_subject_component import BIEPSubjectComponent
 

@@ -23,10 +23,10 @@ Reference: openspec/changes/2026-07-27-biep-v3-canonical-registry-v1/
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from typing import Any, Literal
 
 Jurisdiction = Literal[
@@ -132,13 +132,12 @@ def _ibis_conn():
 
     conn = duckdb.connect(uri, read_only=True)
     if attach_catalog is not None and uri.startswith("ducklake:"):
+        import contextlib
+
         # ATTACH the DuckLake catalog (the URI already has the
         # attach clause; we just need to USE it).
-        try:
+        with contextlib.suppress(duckdb.Error):
             conn.execute(f"USE {attach_catalog};")
-        except duckdb.Error:
-            # Some URIs (like md:cianfhoghlaim) don't need USE.
-            pass
 
     # Stash the stripped schema on the connection object so callers
     # can access it via conn.schema if needed (also used by insert).
@@ -272,6 +271,7 @@ def insert_subject(row: SubjectRegistryRow, conn: Any | None = None) -> None:
     a new connection per call.
     """
     import duckdb  # type: ignore[import-not-found]
+
     from dlt_sources.british_isles._cross.connection import _setup_s3_secret
     uri = os.getenv("BIEP_REGISTRY_URI", "md:cianfhoghlaim")
     schema = os.getenv("BIEP_REGISTRY_SCHEMA", DEFAULT_REGISTRY_SCHEMA)
@@ -293,10 +293,8 @@ def insert_subject(row: SubjectRegistryRow, conn: Any | None = None) -> None:
         if uri.startswith("ducklake:"):
             _setup_s3_secret(conn)
         if attach_catalog:
-            try:
+            with contextlib.suppress(duckdb.Error):
                 conn.execute(f"USE {attach_catalog};")
-            except duckdb.Error:
-                pass
 
     try:
         # Check if the row already exists for this composite key.
@@ -362,15 +360,15 @@ def _row_to_dataclass(row: Any) -> SubjectRegistryRow:
 
 
 __all__ = [
-    "Jurisdiction",
-    "EducationalStage",
     "AwardingBody",
-    "QualificationLevel",
+    "EducationalStage",
+    "Jurisdiction",
     "Language",
+    "QualificationLevel",
     "SubjectRegistryRow",
-    "query_by_jurisdiction",
+    "insert_subject",
     "query_by_concept",
+    "query_by_jurisdiction",
     "query_by_stage",
     "query_cross_jurisdiction_bridges",
-    "insert_subject",
 ]

@@ -31,18 +31,17 @@ Usage:
 """
 
 from __future__ import annotations
+
 import hashlib
-import dlt
-
-
 import os
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
+
 from dlt_sources.common.content_deduplication import (
     ContentDeduplicator,
 )
@@ -247,7 +246,7 @@ def build_subject_urls(
     language: str | None = None,
 ) -> list[dict[str, str]]:
     """
-    Build all 4 URLs for a subject (2 sites × 2 languages).
+    Build all 4 URLs for a subject (2 sites x 2 languages).
     Optionally filter by language.
 
     Args:
@@ -655,9 +654,8 @@ def curriculum_source(
             max_pages_per_subject=max_pages_per_subject,
         ):
             # Filter out provenance records (they go to source_provenance)
-            if not page_data.get("is_duplicate"):
-                if not str(page_data.get("url", "")).lower().endswith(".pdf"):
-                    yield page_data
+            if not page_data.get("is_duplicate") and not str(page_data.get("url", "")).lower().endswith(".pdf"):
+                yield page_data
 
     @dlt.resource(
         name="source_provenance",

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from dlt_sources.cv.split_credentials import (
+from dlt_sources.portfolio.cv.split_credentials import (
     TIER3_LOCAL_GEMMA4_ENDPOINT,
     ZONE_B_FORBIDDEN_FIELDS,
     PrivacyZone,

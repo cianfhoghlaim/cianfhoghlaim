@@ -6,7 +6,6 @@ Keeps legacy `orchestration/pipelines/raw_files/gemini_deep_research/defs.yaml` 
 """
 
 import hashlib
-import json
 import os
 from pathlib import Path
 from typing import Any
@@ -14,11 +13,11 @@ from typing import Any
 import dagster as dg
 from dagster import AssetExecutionContext, SensorEvaluationContext
 
-from agents.meaisinfhoghlaim.firecrawl_mcp.memory.deep_research_graph_sync import (
+from agents.meaisinfhoghlaim.memory.deep_research_graph_sync import (
     sync_deep_research_graph_and_temporal,
 )
 from cianfhoghlaim.dlt_common.plan_compiler import compile_plans_from_duckdb
-from cocoindex_flows.corpus.deep_research_flow import index_deep_research_from_duckdb
+from cocoindex_flows.corpus.deep_research import index_deep_research_from_duckdb
 from dlt_sources.raw_files.gemini_deep_research import (
     DEFAULT_DEEP_RESEARCH_DUCKDB,
     DEFAULT_STEDDING_DEEP_RESEARCH_PATH,

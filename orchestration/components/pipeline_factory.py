@@ -42,9 +42,18 @@ Usage (in a defs.yaml):
 # type str) crash deep inside dagster.components.resolved.base with
 # `AttributeError: 'str' object has no attribute '__name__'`.
 import importlib
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from dagster import Component, ComponentLoadContext, Definitions, Resolvable
+
+import orchestration.components.pipeline_kind_handlers.comics_handler
+import orchestration.components.pipeline_kind_handlers.crypto_handler
+import orchestration.components.pipeline_kind_handlers.exam_papers_handler
+import orchestration.components.pipeline_kind_handlers.media_handler
+import orchestration.components.pipeline_kind_handlers.official_docs_handler
+import orchestration.components.pipeline_kind_handlers.pdf_handler
+import orchestration.components.pipeline_kind_handlers.personal_archive_handler
+import orchestration.components.pipeline_kind_handlers.syllabus_handler  # noqa: F401
 
 # Eagerly import the pipeline_kind_handlers package so that the inner
 # handler modules + their `asset` / `dg.AssetExecutionContext` symbols
@@ -65,14 +74,6 @@ from orchestration.components.pipeline_kind_handlers import (  # noqa: F401
     PipelineContext,
     SyllabusHandler,
 )
-import orchestration.components.pipeline_kind_handlers.comics_handler  # noqa: F401
-import orchestration.components.pipeline_kind_handlers.crypto_handler  # noqa: F401
-import orchestration.components.pipeline_kind_handlers.exam_papers_handler  # noqa: F401
-import orchestration.components.pipeline_kind_handlers.media_handler  # noqa: F401
-import orchestration.components.pipeline_kind_handlers.official_docs_handler  # noqa: F401
-import orchestration.components.pipeline_kind_handlers.pdf_handler  # noqa: F401
-import orchestration.components.pipeline_kind_handlers.personal_archive_handler  # noqa: F401
-import orchestration.components.pipeline_kind_handlers.syllabus_handler  # noqa: F401
 
 
 class PipelineFactoryComponent(Component, Resolvable):
@@ -87,14 +88,14 @@ class PipelineFactoryComponent(Component, Resolvable):
         dlt_source: str,
         pipeline_kind: str,
         embedding_model: str = "BAAI/bge-large-en-v1.5",
-        destinations: Optional[List[str]] = None,
-        processing: Optional[List[str]] = None,
-        schedules: Optional[List[Dict[str, Any]]] = None,
-        sensors: Optional[List[str]] = None,
+        destinations: list[str] | None = None,
+        processing: list[str] | None = None,
+        schedules: list[dict[str, Any]] | None = None,
+        sensors: list[str] | None = None,
         hnsw_index: bool = True,
         conformance_required: bool = True,
-        tags: Optional[List[str]] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        tags: list[str] | None = None,
+        metadata: dict[str, Any] | None = None,
     ):
         self.dlt_source = dlt_source
         self.pipeline_kind = pipeline_kind
@@ -181,7 +182,7 @@ class PipelineFactoryComponent(Component, Resolvable):
         # Fallback: use the module's last component of the import path
         return self.dlt_source.rsplit(".", 1)[-1]
 
-    def _introspect_dataset(self, source_name: str) -> Tuple[Dict[str, Dict[str, Any]], Optional[int]]:
+    def _introspect_dataset(self, source_name: str) -> tuple[dict[str, dict[str, Any]], int | None]:
         """Best-effort (c) pipeline.dataset() schema introspection."""
         columns: dict[str, dict[str, Any]] = {}
         row_count_estimate: int | None = None
@@ -208,10 +209,10 @@ class PipelineFactoryComponent(Component, Resolvable):
                             "data_type": str(table.columns[col_name].data_type),
                             "nullable": True,
                         }
-                try:
+                import contextlib
+
+                with contextlib.suppress(Exception):
                     row_count_estimate = pipeline_obj.last_trace.last_load_info.loads_ids[0]
-                except Exception:
-                    pass
         except Exception:
             # Schema introspection is best-effort; continue with empty columns
             pass
@@ -220,7 +221,7 @@ class PipelineFactoryComponent(Component, Resolvable):
     def _build_base_assets(
         self,
         source_name: str,
-        columns: Dict[str, Dict[str, Any]],
+        columns: dict[str, dict[str, Any]],
     ) -> list:
         """Generate the 5-stage base assets: dlt, BAML, cocoindex, marimo, AG-UI."""
         import dagster as dg
@@ -302,7 +303,7 @@ class PipelineFactoryComponent(Component, Resolvable):
     def _build_asset_checks(
         self,
         source_name: str,
-        columns: Dict[str, Dict[str, Any]],
+        columns: dict[str, dict[str, Any]],
     ) -> list:
         """Generate asset checks: row counts, NULL constraints, freshness."""
         # NOTE: We return an empty list for now. AssetCheckSpec with `asset=<str>`

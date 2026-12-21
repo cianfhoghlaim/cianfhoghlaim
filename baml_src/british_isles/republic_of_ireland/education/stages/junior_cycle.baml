@@ -194,6 +194,8 @@ function ExtractShortCourse(
 
     Junior Cycle has a different assessment structure (CBA + final exam) than Leaving Cert. Always capture both the CBA objectives and the final exam objectives.
 
+        course_name: {{ course_name }}
+
     {{ ctx.output_format }}
 
     {{ text }}

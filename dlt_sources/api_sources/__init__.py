@@ -1,25 +1,70 @@
-"""`dlt_sources.api_sources` — re-export shim.
+"""Cross-corpus REST & web API DLT sources (`dlt_sources.api_sources`).
 
-The original
-**2026-08-24-wave-1-dlt-sources-domain-restructure-v1** openspec change
-proposed splitting this package into 4 themed sub-packages
-(`api_documentation/`, `api_github/`, `api_local/`, `crypteolas_defi/`).
-That change did NOT land — only `crypteolas_defi/` was carved out. The
-other three sub-packages never existed on disk.
-
-Per the Phase 3 closure (the `cianchosaint-fail-subtree-fixes-2026-08-25`
-sub-batch of `2026-08-24-dlt-sources-to-multi-repo-scaffold-v1`):
-- The `api_documentation/`, `api_github/`, and `api_local/` re-exports
-  are REMOVED (the sub-packages don't exist).
-- The `crypteolas_defi/` re-export is KEPT (it's a real sibling
-  package; the cross-cut makes sense).
-- Individual API source files (`github.py`, `linkedin.py`, etc.) live
-  in this directory and can still be imported lazily via
-  `dlt_sources.api_sources.<module>` (each has its own independent
-  set of broken `from pipelines.*` and `from _shared.config.*`
-  imports that are out of scope for this Phase 3 cleanup — see the
-  post-fix report §B "Open follow-ups").
-
-New code SHOULD import from the per-source modules directly.
+Includes TG4 Player, Foghlaim, YouTube, Spotify (merged), SoundCloud (merged),
+GitHub, LinkedIn, ResearchGate, Google AI Ecosystem Docs, Music ISRC,
+Upstream Blog Monitor, Leabharlann Education Notes, and Crypteolas (`crypteolas/`).
 """
-from dlt_sources.crypteolas_defi import *  # noqa: F401,F403
+from __future__ import annotations
+
+from . import crypteolas
+from .crypteolas import (
+    beaconchain_source,
+    binance_source,
+    bybit_source,
+    coingecko_source,
+    defillama_source,
+    okx_source,
+    protocol_docs_source,
+    the_graph_source,
+)
+from .foghlaim_lessons import foghlaim_lessons_source
+from .github import DEFAULT_GITHUB_USERNAME, github_repos_source, run_github_pipeline
+from .leabharlann_education_notes import (
+    leabharlann_education_notes,
+    leabharlann_education_notes_source,
+)
+from .linkedin import linkedin_profile_resource, linkedin_profiles_source, run_linkedin_pipeline
+from .researchgate import (
+    researchgate_profile_resource,
+    researchgate_profiles_source,
+    run_researchgate_pipeline,
+)
+from .soundcloud import run_download_pipeline, run_soundcloud_pipeline, soundcloud_source
+from .spotify import CROILAR_ARTIST_ID, run_spotify_pipeline, spotify_source
+from .tg4_player_shows import tg4_player_shows_source
+from .upstream_blog import upstream_blog_posts, upstream_blog_source
+from .youtube_videos import youtube_videos_source
+
+__all__ = [
+    "CROILAR_ARTIST_ID",
+    "DEFAULT_GITHUB_USERNAME",
+    "beaconchain_source",
+    "binance_source",
+    "bybit_source",
+    "coingecko_source",
+    "crypteolas",
+    "defillama_source",
+    "foghlaim_lessons_source",
+    "github_repos_source",
+    "leabharlann_education_notes",
+    "leabharlann_education_notes_source",
+    "linkedin_profile_resource",
+    "linkedin_profiles_source",
+    "okx_source",
+    "protocol_docs_source",
+    "researchgate_profile_resource",
+    "researchgate_profiles_source",
+    "run_download_pipeline",
+    "run_github_pipeline",
+    "run_linkedin_pipeline",
+    "run_researchgate_pipeline",
+    "run_soundcloud_pipeline",
+    "run_spotify_pipeline",
+    "soundcloud_source",
+    "spotify_source",
+    "tg4_player_shows_source",
+    "the_graph_source",
+    "upstream_blog_posts",
+    "upstream_blog_source",
+    "youtube_videos_source",
+]

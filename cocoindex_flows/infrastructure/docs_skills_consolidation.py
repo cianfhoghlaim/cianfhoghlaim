@@ -32,7 +32,6 @@ import datetime
 import hashlib
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -48,7 +47,8 @@ from .._shared._lifespan import (
     LANCEDB_URI as _SHARED_LANCEDB_URI,
 )
 from .._shared._lifespan import (
-    shared_lifespan_ctx,
+    register_lifespan_provider,
+    shared_lifespan,  # noqa: F401
 )
 from .._shared.live import COMMON_EXCLUDES, live_walk
 
@@ -436,15 +436,8 @@ def _make_app():
     if not COCOINDEX_AVAILABLE:
         return None
 
-    @coco.lifespan
-    async def docs_skills_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        # Delegate to the shared lifespan (REFACTORING.md item 12).
-        # The shared lifespan provides LANCE_DB + EMBEDDER +
-        # RESOLVED_FILE_REGISTRY; this App only adds the App-specific
-        # KG_DB (the `docs_skills_graph` FalkorDB graph).
-        async with shared_lifespan_ctx(builder):  # type: ignore[arg-type]
+    def _provide_docs_skills_kg(builder: Any) -> None:
+        if FALKORDB_AVAILABLE and KG_DB is not None and falkordb is not None:
             builder.provide(
                 KG_DB,
                 falkordb.ConnectionFactory(  # type: ignore[call-arg]
@@ -452,7 +445,8 @@ def _make_app():
                     graph=FALKORDB_GRAPH,
                 ),
             )
-            yield
+
+    register_lifespan_provider("docs_skills_consolidation", _provide_docs_skills_kg)
 
     @coco.fn
     async def docs_skills_app_main(  # type: ignore[no-redef]

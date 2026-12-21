@@ -8,7 +8,7 @@ new ``render_assets_node`` after the ``synthesize`` node. The node:
 
 1. Takes the briefing (DeepResearchBriefing) as input
 2. Generates N visual assets via the 5 ``image_gen`` MODEL_REGISTRY entries
-   (flux2-dev + z-image-turbo + qwen-image + sdxl + fibo)
+   (flux2-dev + z-image-turbo + diffusiongemma-26b-a4b + sdxl + fibo)
 3. Routes through the LiteLLM gateway (per ``agents/adk/tools/image_generation.py``)
 4. Returns the asset URLs + LanceDB record IDs as the final pipeline output
 5. Gracefully degrades to placeholder PNGs when the LiteLLM gateway is unreachable
@@ -29,23 +29,20 @@ NOT used by:
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from typing import Any
 
-from google.adk import Event
 from google.adk.workflow import node
 
 from agents.adk.tools.image_generation import (
     generate_2d_asset,
-    generate_texture,
 )
 
 logger = logging.getLogger(__name__)
 
 
 # The 5 image_gen roles from MODEL_REGISTRY
-DEFAULT_ROLES = ["qwen", "flux", "z_image", "fibo", "sdxl"]
+DEFAULT_ROLES = ["unsloth_diffusion", "flux", "z_image", "fibo", "sdxl"]
 
 
 def derive_asset_prompts(briefing: dict[str, Any], pipeline: str) -> list[str]:
@@ -147,4 +144,4 @@ async def render_assets(ctx, node_input: Any) -> Any:
     }
 
 
-__all__ = ["render_assets", "derive_asset_prompts"]
+__all__ = ["derive_asset_prompts", "render_assets"]

@@ -47,9 +47,10 @@ from cianfhoghlaim.dlt_common.destinations import get_duckdb_destination
 from . import _common as _common_mod
 from . import ducklake as _ducklake_mod
 from . import filesystem as _filesystem_mod
+from . import gdrive_rclone as _gdrive_rclone_mod
 from . import iceberg as _iceberg_mod
+from . import lancedb as _lancedb_mod
 from . import motherduck as _motherduck_mod
-
 
 # The canonical Cianfhoghlaim pattern (per the british-isles-education-pipeline
 # BIEP v1 spec). DLT sources declare their destination by name; this
@@ -103,6 +104,12 @@ DESTINATIONS: dict[str, Any] = {
     # Iceberg REST catalog (via Lakekeeper :8181)
     "iceberg_rest": _iceberg_mod.get_iceberg_destination,
     "iceberg_lakekeeper": _iceberg_mod.get_iceberg_destination,
+    # LanceDB / Lance vector store (local stedding/lancedb or LanceDB Cloud)
+    "lancedb": _lancedb_mod.get_lancedb_destination,
+    "lance": _lancedb_mod.get_lancedb_destination,
+    # Tier-0 Raw Blob Archive (zero-local-copy streaming via rclone -> Google Drive 20 TB)
+    "gdrive_rclone": _gdrive_rclone_mod.get_gdrive_rclone_destination,
+    "raw_blob_gdrive": _gdrive_rclone_mod.get_gdrive_rclone_destination,
 }
 
 
@@ -147,30 +154,38 @@ def named_destinations(name: str) -> Any:
 
 __all__ = [
     "DESTINATIONS",
-    "named_destinations",
-    "DestinationChoice",
     "DESTINATION_CHOICES",
-    "resolve_ducklake_destination_switch",
+    # Re-export from _common for convenience
+    "DUCKLAKE_NAMESPACE",
+    "LEGACY_DUCKLAKE_NAMESPACE_ALIASES",
+    "OPTIONAL_ENV_VARS",
+    "QUADRANT_METADATA_SCHEMAS",
+    "QUADRANT_TO_DUCKLAKE_KEY",
+    "REQUIRED_ENV_VARS",
+    "DestinationChoice",
+    "RcloneBlobConfig",
+    "RcloneBlobDestination",
     # Direct destination factory exports
     "get_duckdb_destination",
     "get_ducklake_destination",
-    "get_motherduck_destination",
     "get_filesystem_destination",
+    "get_gdrive_rclone_destination",
     "get_iceberg_destination",
-    # Re-export from _common for convenience
-    "DUCKLAKE_NAMESPACE",
-    "QUADRANT_METADATA_SCHEMAS",
-    "QUADRANT_TO_DUCKLAKE_KEY",
-    "LEGACY_DUCKLAKE_NAMESPACE_ALIASES",
-    "REQUIRED_ENV_VARS",
-    "OPTIONAL_ENV_VARS",
+    "get_lancedb_destination",
+    "get_motherduck_destination",
+    "named_destinations",
+    "resolve_ducklake_destination_switch",
     "validate_credentials",
 ]
 
 get_ducklake_destination = _ducklake_mod.get_ducklake_destination
 get_motherduck_destination = _motherduck_mod.get_motherduck_destination
 get_filesystem_destination = _filesystem_mod.get_filesystem_destination
+get_gdrive_rclone_destination = _gdrive_rclone_mod.get_gdrive_rclone_destination
 get_iceberg_destination = _iceberg_mod.get_iceberg_destination
+get_lancedb_destination = _lancedb_mod.get_lancedb_destination
+RcloneBlobConfig = _gdrive_rclone_mod.RcloneBlobConfig
+RcloneBlobDestination = _gdrive_rclone_mod.RcloneBlobDestination
 DestinationChoice = _ducklake_mod.DestinationChoice
 DESTINATION_CHOICES = _ducklake_mod.DESTINATION_CHOICES
 resolve_ducklake_destination_switch = _ducklake_mod.resolve_ducklake_destination_switch

@@ -5,12 +5,11 @@ Split from celtic/gaois.py in Phase 3D.
 """
 
 from __future__ import annotations
-import dlt
-
 
 import re
 from collections.abc import Iterator
 
+import dlt
 import structlog
 from bs4 import BeautifulSoup
 from dlt.sources import DltResource
@@ -131,7 +130,7 @@ def ainm_source(
 
     @dlt.resource(
         name="professions",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key="profession_id",
     )
     def professions_resource() -> Iterator[dict]:

@@ -62,9 +62,8 @@ import json
 import os
 import pathlib
 import re
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Annotated, Any, ClassVar
 
 import structlog
@@ -88,11 +87,19 @@ except ImportError as e:
     SentenceTransformerEmbedder = None  # type: ignore[assignment]
 
 
-from .._shared._lifespan import (  # noqa: E402,F401
+from .._shared._lifespan import (  # noqa: E402
     EMBED_DIM as _SHARED_EMBED_DIM,
+)
+from .._shared._lifespan import (  # noqa: E402
     EMBED_MODEL as _SHARED_EMBED_MODEL,
+)
+from .._shared._lifespan import (  # noqa: E402
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,  # noqa: F401
+)
+from .._shared._lifespan import (  # noqa: E402
     LANCEDB_URI as _SHARED_LANCEDB_URI,
-    shared_lifespan,
 )
 
 # =============================================================================
@@ -109,7 +116,7 @@ EMBED_MODEL = (
     or os.getenv("STORAGE_EMBED_MODEL")
     or _SHARED_EMBED_MODEL
 )
-EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
+EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", str(_SHARED_EMBED_DIM)))
 REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("STORAGE_REFRESH_SECS", "600")))
 LANCEDB_TABLE = "storage_backends"
 TOP_K = 20
@@ -117,12 +124,9 @@ TOP_K = 20
 DEFAULT_REPO_ROOT = pathlib.Path(
     os.getenv(
         "STORAGE_REPO_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[5]),
+        str(pathlib.Path(__file__).resolve().parents[2]),
     )
 )
-
-LANCE_DB: Any = "lance_db_storage"
-EMBEDDER: Any = "embedder_storage"
 
 EXCLUDE_PATH_SUBSTRINGS = (
     "/.venv/",
@@ -145,7 +149,7 @@ EXCLUDE_PATH_SUBSTRINGS = (
 # =============================================================================
 
 
-class StorageKind(str, Enum):
+class StorageKind(StrEnum):
     LANCEDB = "lancedb"
     DUCKDB = "duckdb"
     DUCKLAKE = "ducklake"
@@ -431,25 +435,26 @@ def _walk_repo_for_storage(repo_root: pathlib.Path) -> list[StorageBackend]:
 # =============================================================================
 
 
-def _make_app():  # noqa: ANN202
+def _make_app():
     if not COCOINDEX_AVAILABLE:
         return None
 
-    @coco.lifespan
-    async def storage_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        from cocoindex.connectors.lancedb import (  # type: ignore[import-not-found]
-            LanceAsyncConnection,
+    @coco.fn(memo=True)
+    async def process_storage_row(b: StorageBackend, table: Any) -> None:
+        vec = await coco.use_context(EMBEDDER).embed(b.summary, prompt_name="Document")
+        table.declare_row(
+            row=StorageBackend(
+                id=b.id,
+                kind=b.kind,
+                name=b.name,
+                location=b.location,
+                file_path=b.file_path,
+                line_number=b.line_number,
+                config_ref=b.config_ref,
+                summary=b.summary,
+                embedding=vec,
+            )
         )
-
-        lance_conn = await LanceAsyncConnection.connect(LANCEDB_URI)
-        builder.provide(LANCE_DB, lance_conn)
-        builder.provide(
-            EMBEDDER,
-            SentenceTransformerEmbedder(EMBED_MODEL),
-        )
-        yield
 
     @coco.fn
     async def storage_app_main(  # type: ignore[no-redef]
@@ -462,11 +467,12 @@ def _make_app():  # noqa: ANN202
                 StorageBackend, primary_key=["id"]
             ),
         )
-        target_table.declare_vector_index(column="embedding")  # R4
+        target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="summary")
         backends = await asyncio.to_thread(_walk_repo_for_storage, repo_root)
         for i in range(0, len(backends), 100):
             batch = backends[i : i + 100]
-            await target_table.upsert(batch)
+            await coco.map(process_storage_row, batch, target_table)
 
     return coco.App(
         coco.AppConfig(name="StorageIndex"),
@@ -515,15 +521,15 @@ async def search_storage(
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "LANCEDB_URI",
-    "EMBED_MODEL",
-    "EMBED_DIM",
-    "REFRESH_INTERVAL",
-    "LANCEDB_TABLE",
-    "TOP_K",
     "DEFAULT_REPO_ROOT",
-    "StorageKind",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
+    "REFRESH_INTERVAL",
+    "TOP_K",
     "StorageBackend",
+    "StorageKind",
     "_scan_source_file",
     "_scan_wrangler_manifest",
     "_walk_repo_for_storage",

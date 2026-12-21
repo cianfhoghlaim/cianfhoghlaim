@@ -1,16 +1,21 @@
-"""jersey_french_embedding — CocoIndex v1 App for Jersey French (Jèrriais) vernacular.
+"""Legacy re-export shim for `cocoindex_flows.languages.jersey_french`.
 
-Re-exports the canonical ``vernacular_jersey_french_embedding`` app
-from ``cocoindex_flows.vernacular.vernacular_factory``.
-
-Per the 2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1
-change (Phase 14 of the cianfhoghlaim-nua v6 era plan).
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.languages.jersey_french`.
 """
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from .vernacular_factory import VERNACULAR_CONFIG  # noqa: F401
-from .vernacular_factory import (  # noqa: F401
-    vernacular_jersey_french_embedding as jersey_french_embedding_app,
-)
+import importlib as _importlib
 
-__all__ = ["jersey_french_embedding_app"]
+__canonical_module__ = "cocoindex_flows.languages.jersey_french"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
+)
+from cocoindex_flows.languages.jersey_french import *  # noqa: F403
+
+_target_mod = _importlib.import_module("cocoindex_flows.languages.jersey_french")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

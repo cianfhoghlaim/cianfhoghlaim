@@ -5,7 +5,7 @@ Per the 2026-07-20-biep-v2-junior-cycle-extraction-v1 change.
 The 72+ JC Dagster assets live under
 `orchestration/defs/2_materials/junior_cycle/`:
 
-- `subjects/` — 18 subjects × 4 layers = 72 assets (per-subject)
+- `subjects/` — 18 subjects x 4 layers = 72 assets (per-subject)
   - `jc_<subject>_ingested` (Layer 1 — DLT source)
   - `jc_<subject>_curriculum_extracted` (Layer 2 — BAML ExtractJCCurriculum)
   - `jc_<subject>_embedding_flow` (Layer 3 — CocoIndex v1)

@@ -9,8 +9,6 @@ The destination DuckLake namespace is:
 Reference: openspec/changes/2026-07-20-biep-v2-junior-cycle-extraction-v1/
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -18,7 +16,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-import dlt_sources
+import dlt
 import structlog
 
 from dlt_sources.british_isles.republic_of_ireland.education._pdf_text import (

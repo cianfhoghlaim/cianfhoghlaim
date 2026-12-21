@@ -135,7 +135,6 @@ def test_asset_key_matches_documented_constant() -> None:
     ``REGISTRY_DRIFT_ALERT_ASSET_KEY`` constant.
     """
     from dagster import AssetKey
-
     from orchestration.defs.sync_assets import (
         REGISTRY_DRIFT_ALERT_ASSET_KEY,
         registry_drift_alert,

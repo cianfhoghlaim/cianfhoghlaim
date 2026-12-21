@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: ApplePhotosMetadata
-  module: cocoindex_flows.media.apple_photos_metadata
+  module: cocoindex_flows.media.apple_photos.metadata
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

@@ -27,10 +27,10 @@ Reference: openspec/changes/2026-08-23-uog-exam-papers-sso-v1/
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from enum import Enum
-from pathlib import Path
 import sys
+from collections.abc import Iterator
+from enum import StrEnum
+from pathlib import Path
 from typing import Any, Literal
 
 import dlt
@@ -64,7 +64,7 @@ except ImportError:
         "languages-literatures",
     )
 
-    class UoGExamMaterialType(str, Enum):  # type: ignore[no-redef]
+    class UoGExamMaterialType(StrEnum):  # type: ignore[no-redef]
         PAPER = "paper"
         MARKING_SCHEME = "marking_scheme"
         MODEL_SOLUTION = "model_solution"
@@ -72,7 +72,7 @@ except ImportError:
 
     class UoGSsoConfig:  # type: ignore[no-redef]
         @classmethod
-        def from_resolver(cls) -> "UoGSsoConfig":
+        def from_resolver(cls) -> UoGSsoConfig:
             return cls()
 
         def has_real_credentials(self) -> bool:

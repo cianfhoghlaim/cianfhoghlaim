@@ -14,8 +14,6 @@ BIEP v2 asset conventions + the agent-observability skill.
 """
 
 import os
-from collections.abc import Iterator
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +21,6 @@ import structlog
 from dagster import (
     AssetCheckResult,
     AssetCheckSeverity,
-    AssetExecutionContext,
     Config,
     MetadataValue,
     asset,
@@ -31,7 +28,7 @@ from dagster import (
 )
 from pydantic import Field
 
-from ..tuatha_media_intel_observability import langfuse_observe, mlflow_log_metric
+from ..tuatha_media_intel_observability import mlflow_log_metric
 
 log = structlog.get_logger("tuatha_media_intel")
 

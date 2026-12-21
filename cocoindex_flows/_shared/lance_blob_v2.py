@@ -83,8 +83,8 @@ DEFAULT_MULTIMODAL_BLOB_COLUMNS: tuple[LanceBlobV2ColumnConfig, ...] = (
 )
 
 __all__ = [
-    "BlobModality",
     "DEFAULT_MULTIMODAL_BLOB_COLUMNS",
+    "BlobModality",
     "LanceBlobV2ColumnConfig",
     "build_multimodal_blob_v2_table_options",
 ]

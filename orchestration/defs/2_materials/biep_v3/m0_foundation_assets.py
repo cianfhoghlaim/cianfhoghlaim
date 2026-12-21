@@ -32,14 +32,12 @@ from typing import Any
 
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
 )
 
 from orchestration.automation.biep_scheduling import (
     make_weekly_smoke_test_automation,
-    make_eager_automation,
 )
 
 logger = logging.getLogger(__name__)
@@ -107,7 +105,7 @@ def lakehouse_smoke_test(context) -> dict[str, Any]:
             }
             if ok:
                 results["ok_count"] += 1
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             results["services"][service_name] = {
                 "url": url,
                 "status_code": None,
@@ -169,7 +167,7 @@ def baml_codegen_gate(context) -> dict[str, Any]:
         }
     except subprocess.TimeoutExpired:
         return {"exit_code": -1, "ok": False, "error": "timeout after 120s"}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"exit_code": -1, "ok": False, "error": str(exc)}
 
 
@@ -214,7 +212,7 @@ def registry_seed_count(context) -> dict[str, Any]:
             conn = ibis.duckdb.connect(LAKEHOUSE_DUCKDB)
             table = conn.table("cianfhoghlaim.education._registry.subjects")
             count = int(table.count().execute())
-        except Exception:  # noqa: BLE001
+        except Exception:
             raw_conn = duckdb.connect(LAKEHOUSE_DUCKDB)
             count = int(
                 raw_conn.execute(
@@ -222,7 +220,7 @@ def registry_seed_count(context) -> dict[str, Any]:
                 ).fetchone()[0]
             )
         return {"count": count, "ok": count >= 210}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"count": 0, "ok": False, "error": str(exc)}
 
 
@@ -270,7 +268,7 @@ def lance_namespace_ready(context) -> dict[str, Any]:
             "status_code": response.status_code,
             "ok": ok,
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"namespace": "cianfhoghlaim", "ok": False, "error": str(exc)}
 
 
@@ -288,13 +286,13 @@ def lance_namespace_check(context, lance_namespace_ready: dict[str, Any]) -> Ass
 
 
 __all__ = [
+    "LAKEHOUSE_SERVICES",
+    "baml_codegen_check",
+    "baml_codegen_gate",
     "lakehouse_smoke_test",
     "lakehouse_smoke_test_check",
-    "baml_codegen_gate",
-    "baml_codegen_check",
-    "registry_seed_count",
-    "registry_seed_check",
-    "lance_namespace_ready",
     "lance_namespace_check",
-    "LAKEHOUSE_SERVICES",
+    "lance_namespace_ready",
+    "registry_seed_check",
+    "registry_seed_count",
 ]

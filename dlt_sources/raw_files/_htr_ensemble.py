@@ -40,18 +40,15 @@ Reference: openspec/changes/2026-08-23-uog-personal-archive-tertiary-modules-v1/
 
 from __future__ import annotations
 
-import hashlib
-import os
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 import structlog
 
 logger = structlog.get_logger(__name__)
 
 
-class HTRBackend(str, Enum):
+class HTRBackend(StrEnum):
     """The 6 HTR backends the personal-archive pipeline can route to."""
 
     NOUGAT = "NOUGAT"
@@ -90,7 +87,7 @@ def _resolve_htr_vlm_model(role: str = "primary") -> str:
         from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
         return MODEL_REGISTRY.resolve("ocr_vision", role)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "gemma-4-26b-a4b-vision"
 
 
@@ -130,7 +127,7 @@ def route_htr(
                     vlm_model=vlm_model,
                 )
                 return HTRBackend.MULTI_VLM_CONSENSUS, 0.5
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.debug(
                 "htr_annotation_probe_skipped",
                 path=str(file_path),
@@ -232,7 +229,7 @@ def _extract_multi_vlm_consensus(
             path=str(file_path),
             error=str(exc),
         )
-    except Exception as exc:  # noqa: BLE001 — fallback chain
+    except Exception as exc:
         logger.warning(
             "htr_ensemble_failed_falling_back_to_nougat",
             path=str(file_path),
@@ -245,7 +242,7 @@ def _extract_multi_vlm_consensus(
 
         text = nougat_extract(str(file_path))
         return text, confidence
-    except (ImportError, Exception) as exc:  # noqa: BLE001
+    except (ImportError, Exception) as exc:
         logger.warning(
             "htr_nougat_fallback_failed",
             path=str(file_path),
@@ -293,14 +290,14 @@ def auto_extract(file_path: Path) -> tuple[str, float, HTRBackend]:
         (extracted_text, htr_confidence, backend_used)
     """
     chars_per_page = _pymupdf_chars_per_page(file_path)
-    backend, confidence = route_htr(file_path, chars_per_page)
+    backend, _confidence = route_htr(file_path, chars_per_page)
     text, htr_conf = htr_extract_pages(file_path, backend)
     return text, htr_conf, backend
 
 
 __all__ = [
     "HTRBackend",
-    "route_htr",
-    "htr_extract_pages",
     "auto_extract",
+    "htr_extract_pages",
+    "route_htr",
 ]

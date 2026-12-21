@@ -82,7 +82,7 @@ class TestDatadogIntegration:
     def test_datadog_tracer_init(self):
         """Test Datadog tracer initialization."""
         try:
-            from ddtrace import patch_all, tracer
+            from ddtrace import tracer
 
             # Check if tracer is enabled
             if not tracer.enabled:
@@ -159,7 +159,7 @@ class TestLiteLLMIntegration:
     def test_litellm_providers(self):
         """Test LiteLLM provider configuration."""
         try:
-            import litellm
+            import litellm  # noqa: F401
 
             # Check available providers
             providers = []

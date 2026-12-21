@@ -10,7 +10,7 @@ REPORT="stedding/sync-reports/agents-lint-$(date +%Y-%m-%d).md"
   echo "## Per-Subdir Stats"
   echo ""
   total_files=0
-  for subdir in agents agents/adk agents/agno agents/api agents/tools agents/tuatha agents/meaisinfhoghlaim; do
+  for subdir in agents agents/adk agents/agno agents/antigravity_sdk agents/api agents/contracts agents/core agents/integrations agents/meaisinfhoghlaim agents/services agents/tools agents/tuatha agents/workflows; do
     if [ -d "$subdir" ]; then
       files=$(find "$subdir" -name "*.py" -type f 2>/dev/null | wc -l | tr -d ' ')
       agents_md=$(find "$subdir" -name "AGENTS.md" 2>/dev/null | wc -l | tr -d ' ')

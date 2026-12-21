@@ -151,7 +151,7 @@ async def cross_archive_graph(
         rows = client.query(cypher)
     except Exception as e:
         logger.warning("cross_archive_graph_query_failed", error=str(e))
-        raise HTTPException(status_code=500, detail=f"FalkorDB query failed: {e}")
+        raise HTTPException(status_code=500, detail=f"FalkorDB query failed: {e}") from e
 
     nodes: dict[str, GraphNode] = {}
     edges: list[GraphEdge] = []

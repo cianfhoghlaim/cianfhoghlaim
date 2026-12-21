@@ -244,6 +244,8 @@ function ExtractJuniorCycleExamPaper(
     - `sections`: array of {label, marks, questions: [{question_number, marks, instruction, sub_questions: [{label, marks}]}]}
     - `duration_minutes`: integer (typically 120-180)
 
+        pdf_text: {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -267,6 +269,8 @@ function ExtractJuniorCycleCBADescriptor(
     - `deliverables`: list of required submission components
     - `rubric`: the 4-grade rubric descriptors (Excellent, Very Good, Good, Fair)
 
+        cba_pdf_text: {{ cba_pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -287,6 +291,8 @@ function ExtractJuniorCycleShortCourse(
     - `duration_hours`: 100 (typical)
     - `learning_outcomes`: array of JuniorCycleLearningOutcome
     - `assessment_objectives`: list of strings
+
+        pdf_text: {{ pdf_text }}
 
     {{ ctx.output_format }}
   "#

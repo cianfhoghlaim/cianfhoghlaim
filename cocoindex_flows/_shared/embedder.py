@@ -120,6 +120,7 @@ class EmbeddingGemma2Embedder:
         """Attempt OpenAI-compatible `/v1/embeddings` via LiteLLM (`:4000`) when torch is absent."""
         try:
             import httpx
+
             from observability.env_config import LITELLM_HOST_URL
 
             api_key = os.getenv("LITELLM_API_KEY") or os.getenv("GEMINI_API_KEY") or ""
@@ -171,8 +172,8 @@ class EmbeddingGemma2Embedder:
 __all__ = [
     "DEFAULT_EMBED_DIM",
     "DEFAULT_EMBED_MODEL",
+    "MATRYOSHKA_DIMS",
     "EmbedRole",
     "EmbedderConfig",
     "EmbeddingGemma2Embedder",
-    "MATRYOSHKA_DIMS",
 ]

@@ -1,17 +1,21 @@
-"""England DfE EYFS & Primary KS1-KS2 National Curriculum — CocoIndex 1.3.1 + LanceDB 0.42.1 Hybrid Vector/BM25 App."""
+"""Legacy re-export shim for `cocoindex_flows.curriculum.england.primary_ks1_ks2`.
+
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.curriculum.england.primary_ks1_ks2`.
+"""
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from cocoindex_flows.british_isles._education_factory import BIEducationFlowSpec, build_bi_education_app
+import importlib as _importlib
 
-SPEC = BIEducationFlowSpec(
-    app_name="eng_primary_ks1_ks2_embedding",
-    subnation_dir="england",
-    subnation_slug="eng",
-    phase="primary",
-    language="en",
-    description="England DfE EYFS & Primary KS1-KS2 National Curriculum",
+__canonical_module__ = "cocoindex_flows.curriculum.england.primary_ks1_ks2"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
 )
-app = build_bi_education_app(SPEC)
-eng_primary_ks1_ks2_embedding = app
+from cocoindex_flows.curriculum.england.primary_ks1_ks2 import *  # noqa: F403
 
-__all__ = ["SPEC", "app", "eng_primary_ks1_ks2_embedding"]
+_target_mod = _importlib.import_module("cocoindex_flows.curriculum.england.primary_ks1_ks2")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

@@ -144,6 +144,8 @@ function ExtractAistearFrameworkFromText(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        language: {{ language }}
+
     {{ ctx.output_format }}
 
     {{ text }}
@@ -237,6 +239,8 @@ function ExtractAistearFramework(
     You are an expert extractor. From the input below, extract every field
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
+
+        language: {{ language }}
 
     {{ ctx.output_format }}
 

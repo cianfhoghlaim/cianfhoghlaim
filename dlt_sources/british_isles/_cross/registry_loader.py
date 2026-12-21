@@ -15,8 +15,6 @@ Covers all 8 British Isles subnations with ZERO placeholder `example.gov` URLs:
 from __future__ import annotations
 
 import logging
-import os
-from pathlib import Path
 
 from .registry_api import SubjectRegistryRow, _ibis_conn, insert_subject
 

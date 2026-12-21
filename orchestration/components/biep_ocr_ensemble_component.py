@@ -142,7 +142,7 @@ class BIEPOCREnsembleComponent(Component, Resolvable):
                         board=doc.get("board"),
                         qualification_level=doc.get("qualification_level"),
                     )
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     failures.append(f"{doc['pdf_path']}: {type(exc).__name__}: {exc}")
                     continue
                 rows_landed += getattr(result, "rows_landed", 0)

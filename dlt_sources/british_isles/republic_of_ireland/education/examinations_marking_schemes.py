@@ -63,7 +63,7 @@ def examinations_marking_schemes(
     Args:
         schemes: optional list of scheme descriptors
             `{"subject": str, "year": int, "scheme_code": str}`. Defaults
-            to the 6 subjects × 2024-2026 = 18 schemes.
+            to the 6 subjects x 2024-2026 = 18 schemes.
         profile_name: the persistent profile name (default:
             `state-exams-ie`).
         lang: `en` (English) or `ga` (Gaeilge).

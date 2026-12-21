@@ -6,8 +6,6 @@ Split from celtic/gaois.py in Phase 3D.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-
 from dlt.sources import DltResource
 
 from .ainm import ainm_source

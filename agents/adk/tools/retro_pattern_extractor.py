@@ -14,13 +14,12 @@ This is the second tool in the retro_pattern_agent's toolchain:
 """
 from __future__ import annotations
 
-import asyncio
 import base64
 import json
 import logging
 import os
-import urllib.request
 import urllib.error
+import urllib.request
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -119,8 +118,8 @@ def _stub_pattern(
     screenshot_path: str, game_id: str, platform: str, rom_sha256: str, scene_id: str
 ) -> dict[str, Any]:
     """The stub pattern when the BAML client isn't generated yet."""
-    from datetime import datetime, UTC
     import hashlib
+    from datetime import UTC, datetime
 
     # Deterministic stub based on the screenshot content (so the
     # pattern_id is reproducible for the same screenshot)
@@ -161,6 +160,6 @@ def _stub_pattern(
 
 
 __all__ = [
-    "sam3_segment",
     "extract_retro_pattern",
+    "sam3_segment",
 ]

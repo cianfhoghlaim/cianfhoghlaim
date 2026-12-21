@@ -403,7 +403,7 @@ def compute_sha256(path: Path) -> str:
 
 def deterministic_url_sha256(url: str) -> str:
     """Compute a deterministic SHA-256 digest for a canonical remote syllabus specification URL."""
-    return hashlib.sha256(f"official-spec::{url}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"official-spec::{url}".encode()).hexdigest()
 
 
 def _scan_pypdf_page_fonts(page: Any) -> list[str]:

@@ -9,12 +9,37 @@ Provides persistent storage for conversation threads with:
 
 import json
 import logging
+import os
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from storage.config import get_config
+from agents.core.memory import get_default_memory_layer
+
+
+@dataclass
+class _PostgresConfig:
+    dsn: dict[str, Any] = field(
+        default_factory=lambda: {
+            "dsn": os.getenv("POSTGRES_DSN", "postgresql://localhost:5432/cianfhoghlaim")
+        }
+    )
+
+
+@dataclass
+class _RedisConfig:
+    url: str = field(default_factory=lambda: os.getenv("REDIS_URL", "redis://localhost:6379/0"))
+
+
+@dataclass
+class _StorageConfig:
+    planetscale: _PostgresConfig = field(default_factory=_PostgresConfig)
+    redis: _RedisConfig = field(default_factory=_RedisConfig)
+
+
+def get_config() -> _StorageConfig:
+    return _StorageConfig()
 
 logger = logging.getLogger(__name__)
 
@@ -531,33 +556,17 @@ class ThreadPersistence:
         - Knowledge graph integration
         """
         try:
-            from memory.cognee_service import CelticMemoryService
-
-            memory = CelticMemoryService()
-
-            # Prepare conversation text
+            memory = get_default_memory_layer()
             conversation_text = "\n".join(
                 f"{m.role.upper()}: {m.content}" for m in thread.messages
             )
-
-            # Add to Cognee as manuscript (using existing method)
-            await memory.add_manuscript(
-                text=conversation_text,
-                source="conversation",
-                metadata={
-                    "thread_id": thread.id,
-                    "agent_name": thread.agent_name,
-                    "user_id": thread.user_id,
-                    "message_count": len(thread.messages),
-                    "created_at": thread.created_at,
-                },
+            await memory.add(
+                conversation_text,
+                dataset_name=f"cianfhoghlaim.threads_{thread.agent_name}",
             )
-
-            logger.info(f"Added thread {thread.id} to Cognee memory")
-        except ImportError:
-            logger.debug("Cognee not available, skipping memory integration")
+            logger.info("Added thread %s to MemoryLayer (%s)", thread.id, memory.kind)
         except Exception as e:
-            logger.warning(f"Failed to add thread to Cognee memory: {e}")
+            logger.warning("Failed to add thread to MemoryLayer: %s", e)
 
 
 # Singleton instance

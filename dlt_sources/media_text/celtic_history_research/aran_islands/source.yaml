@@ -1,8 +1,8 @@
 source:
   id: celtic_history_aran_islands
   medium: celtic_history
-  work: "Aran Islands (the Irish-speaking Gaeltacht islands off the west coast of Ireland; the Celtic-history research surface for the downstream theming change)"
-  firecrawl_plan: n/a
+  work: "Aran Islands (the Irish-speaking Gaeltacht islands off the west coast of Ireland; Celtic-history research surface)"
+  firecrawl_plan: crawl4ai_selfhosted
   vlm_primary: n/a
   vlm_secondary: n/a
   baml_functions: []
@@ -10,9 +10,11 @@ source:
   ducklake_schema: cianfhoghlaim.media.celtic_history
   licence_summary: CC-BY-SA-4.0
   shippable_default: false
-  legal_notes: "Celtic-history STUB. GATED for the downstream theming change. The Tailte Éireann Gaeltacht boundary data + the CSO Census 2022 Profile 8 data + the Gaeloideachas school lists (per `agents/tuatha/gaeilge.md`) are the canonical sources for the future theming change."
-  acquisition_path: []
-  codeolas_ref: "wikipedia.en.aran-islands"  # tracked in packages/codeolas/catalog/ (codeolas sync)
+  legal_notes: "Active Celtic-history research pipeline backed by `dlt_sources/media_text/celtic_history_research/_factory.py` (`USE_LOCAL_SCRAPES=true` offline snapshots + self-hosted Crawl4AI `0.9.6`), paired with Tailte Éireann Gaeltacht boundary data, CSO Census 2022 Profile 8 data, and Gaeloideachas school lists (`shippable: false`)."
+  acquisition_path:
+    - stedding_ingest_queue_cache
+    - crawl4ai_site_crawler
+  codeolas_ref: "wikipedia.en.aran-islands"
   input_sources:
-    - "https://en.wikipedia.org/wiki/Aran_Islands"  # GATED
-status: stub
+    - "https://en.wikipedia.org/wiki/Aran_Islands"
+status: active

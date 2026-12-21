@@ -24,7 +24,11 @@ from typing import Any
 try:
     from google.antigravity import (  # type: ignore[import-not-found]
         Agent as _UpstreamAgent,
+    )
+    from google.antigravity import (
         CapabilitiesConfig as _UpstreamCapabilitiesConfig,
+    )
+    from google.antigravity import (
         LocalAgentConfig as _UpstreamLocalAgentConfig,
     )
 
@@ -350,7 +354,7 @@ class AntigravityBridge:
             )
             payload["dispatched"] = True
             payload["session"] = session
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             payload["mode"] = "paseo_unavailable_fallback"
             payload["error"] = str(exc)
         return payload

@@ -6,6 +6,7 @@ Reference: dlt_sources/british_isles/ireland/education/university/
 
 from __future__ import annotations
 
+from cianfhoghlaim.model_registry import model_for
 from dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers.uog_exam_vlm import (
     UOG_VLM_MODEL_REGISTRY,
     UoGExamVLMConfig,
@@ -17,16 +18,22 @@ from dlt_sources.british_isles.republic_of_ireland.education.university.exam_pap
 
 def test_vlm_registry_lists_exactly_four_models():
     assert len(UOG_VLM_MODEL_REGISTRY) == 4
+    expected_ids = {
+        model_for("ocr_vision", "primary"),
+        model_for("ocr_vision", "default"),
+        model_for("ocr_vision", "specialist"),
+        model_for("ocr_vision", "lightweight"),
+    }
     model_ids = {m for m, *_ in UOG_VLM_MODEL_REGISTRY}
-    assert {"glm-4.6v-flash", "qwen3-vl-7b", "olmocr-2-7b", "gemma-3-9b-it"}.issubset(model_ids)
+    assert model_ids == expected_ids
 
 
 def test_vlm_config_reads_from_env(monkeypatch):
-    monkeypatch.setenv("UOG_VLM_MODEL", "qwen3-vl-7b")
+    monkeypatch.setenv("UOG_VLM_MODEL", "gemma-4-e4b")
     monkeypatch.setenv("UOG_VLM_DPI", "300")
     monkeypatch.setenv("UOG_VLM_MAX_PAGES", "12")
     cfg = UoGExamVLMConfig.from_env()
-    assert cfg.model == "qwen3-vl-7b"
+    assert cfg.model == "gemma-4-e4b"
     assert cfg.dpi == 300
     assert cfg.max_pages == 12
 
@@ -88,4 +95,4 @@ def test_run_thesis_eval_emits_one_row_per_model_per_paper(monkeypatch, tmp_path
     rows = run_thesis_eval([pdf1, pdf2], module_codes, years)
     assert len(rows) == 8  # 2 papers x 4 models
     models_seen = {r.model for r in rows}
-    assert models_seen == {"glm-4.6v-flash", "qwen3-vl-7b", "olmocr-2-7b", "gemma-3-9b-it"}
+    assert models_seen == {m for m, *_ in UOG_VLM_MODEL_REGISTRY}

@@ -15,8 +15,8 @@ This file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects` filtered by
 `jurisdiction='jersey'`) and materialises the 120 Jersey cohorts:
 
-  - 30 subjects × 4 qualification levels (GCSE + A-Level + IB + French
-    Bac) × 1 language (en) = 120 cohorts
+  - 30 subjects x 4 qualification levels (GCSE + A-Level + IB + French
+    Bac) x 1 language (en) = 120 cohorts
 
 ## Cianfhoghlaim patterns used
 - ibis (per `.agents/skills/ibis/SKILL.md`) — every query uses
@@ -88,13 +88,13 @@ jersey_jurisdiction_pipeline = JerseyJurisdictionPipeline("jersey")
 
 
 __all__ = [
+    "JERSEY_BOARD",
+    "JERSEY_CACHE_ROOT",
+    "JERSEY_LANGUAGE",
+    "JERSEY_LEVELS",
     "JerseyJurisdictionPipeline",
     "je_education_pipeline",
     "jersey_jurisdiction_pipeline",
-    "JERSEY_CACHE_ROOT",
-    "JERSEY_LEVELS",
-    "JERSEY_BOARD",
-    "JERSEY_LANGUAGE",
 ]
 
 je_education_pipeline = jersey_jurisdiction_pipeline

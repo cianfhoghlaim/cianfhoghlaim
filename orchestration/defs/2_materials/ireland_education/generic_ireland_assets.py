@@ -17,7 +17,7 @@ backfill jobs (`ireland_lc_<subject>_backfill_job`).
 ## M1 milestone coverage (12 cohorts, EN + GA)
 
 The 6 LC subjects (mathematics, chemistry, geography, english, gaeilge,
-computer_science) × 2 languages = 12 cohorts. The 12 cohorts are
+computer_science) x 2 languages = 12 cohorts. The 12 cohorts are
 materialised by the 3 generic assets and the 12 per-subject backfill
 jobs.
 
@@ -35,30 +35,25 @@ openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-england-v1/
 """
 
 import logging
-from datetime import UTC, datetime
 from typing import Any
-
-from orchestration.verification import (
-    count_lance_rows,
-    count_rows,
-    unverifiable,
-)
 
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
-    AssetCheckExecutionContext,
     define_asset_job,
 )
 
 # Per the BIEP v3 scheduling policy (yearly for education content).
 # See orchestration/automation/biep_scheduling.py for the canonical cron definitions.
 from orchestration.automation.biep_scheduling import (
-    make_ireland_lc_yearly_automation,
     make_ireland_jc_yearly_automation,
-    make_nightly_audit_automation,
+    make_ireland_lc_yearly_automation,
+)
+from orchestration.verification import (
+    count_lance_rows,
+    count_rows,
+    unverifiable,
 )
 
 try:
@@ -91,7 +86,7 @@ IRELAND_EMBEDDING_GROUP = "3_model_lifecycle_education_ireland_embeddings"
 
 
 # -----------------------------------------------------------------------------
-# The 6 LC subjects × 2 languages = 12 Ireland LC cohorts (M1 scope)
+# The 6 LC subjects x 2 languages = 12 Ireland LC cohorts (M1 scope)
 # -----------------------------------------------------------------------------
 
 IRELAND_LC_SUBJECTS = (
@@ -146,7 +141,7 @@ def ireland_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += lp.jobs.get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     context.log.info(
         "ireland_documents_ingested: %d rows landed", rows_landed
@@ -225,7 +220,7 @@ def ireland_extractions(context) -> dict[str, Any]:
             )
             counts[row.subject_slug] = counts.get(row.subject_slug, 0) + 1
             ragas_scores[row.subject_slug] = getattr(result, "ragas_score", 0.0)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             context.log.error(
                 "ireland_extractions: failed for %s/%s: %s",
                 row.subject_slug, row.language, exc,
@@ -262,7 +257,7 @@ def ireland_extractions(context) -> dict[str, Any]:
 def ireland_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all Ireland cohorts.
 
-    Drives the 12 per-cohort CocoIndex v1 Apps (6 LC subjects × 2 languages).
+    Drives the 12 per-cohort CocoIndex v1 Apps (6 LC subjects x 2 languages).
     Each App reads the voted_canonical DuckLake row, chunks via
     RecursiveSplitter(2000/500), embeds via BAAI/bge-m3 (1024-d), and
     writes to the canonical LanceDB table.
@@ -341,7 +336,7 @@ def ireland_lc_extractions_ragas_check(context) -> AssetCheckResult:
 def ireland_lc_lance_chunks_check(context) -> AssetCheckResult:
     """Dagster asset_check: Ireland LC LanceDB chunks >= 12_000.
 
-    The threshold of 12,000 assumes >= 1000 chunks per cohort × 12 cohorts.
+    The threshold of 12,000 assumes >= 1000 chunks per cohort x 12 cohorts.
     """
     # REWRITTEN 2026-08-14. The previous body carried the comment "In a real
     # implementation, we would query LanceDB for the actual count via
@@ -367,7 +362,7 @@ def ireland_lc_lance_chunks_check(context) -> AssetCheckResult:
 # -----------------------------------------------------------------------------
 # M1 per-subject backfill jobs (12 jobs)
 # -----------------------------------------------------------------------------
-# The 6 LC subjects × 2 languages = 12 per-subject backfill jobs. Each
+# The 6 LC subjects x 2 languages = 12 per-subject backfill jobs. Each
 # job selects the 3 generic Ireland assets + the 3 per-subject assets
 # (the per-subject assets are added in a follow-up clean-up).
 
@@ -391,17 +386,17 @@ ireland_lc_backfill_jobs = [
 
 
 __all__ = [
+    "IRELAND_EMBEDDING_GROUP",
+    "IRELAND_EXTRACTION_GROUP",
+    "IRELAND_INGESTION_GROUP",
+    "IRELAND_LANGUAGES",
+    "IRELAND_LC_COHORTS",
+    "IRELAND_LC_SUBJECTS",
     "ireland_documents_ingested",
-    "ireland_extractions",
     "ireland_embeddings",
+    "ireland_extractions",
+    "ireland_lc_backfill_jobs",
     "ireland_lc_documents_ingested_check",
     "ireland_lc_extractions_ragas_check",
     "ireland_lc_lance_chunks_check",
-    "IRELAND_INGESTION_GROUP",
-    "IRELAND_EXTRACTION_GROUP",
-    "IRELAND_EMBEDDING_GROUP",
-    "IRELAND_LC_SUBJECTS",
-    "IRELAND_LANGUAGES",
-    "IRELAND_LC_COHORTS",
-    "ireland_lc_backfill_jobs",
 ]

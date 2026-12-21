@@ -10,11 +10,9 @@
 //   allowlist entry + source-catalogue `## Gaps` section + cohort
 //   registry tuple → typed `SourcePolicy` record)
 //
-// Routes through the 4-tier client chain
-// (Primary → Fallback → Emergency → LastResort) declared in
-// baml_src/clients.baml per the cianchosaint-bootstrap-v2 spec.
-// The function uses the canonical `Primary` named client (the
-// unsloth_studio / kimi_k2.7 default tier).
+// Routes through the canonical 3-tier `Primary` fallback chain
+// (Google AI Ultra Gemini 4 -> Vertex AI -> Unsloth Studio Gemma 4 on `:8888`)
+// declared in `baml_src/clients.baml`.
 //
 // Licence: BUSL-1.1 (per LICENSE.md)
 //
@@ -94,5 +92,7 @@ function ExtractSourcePolicy(input: string) -> SourcePolicy {
     Raw input:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

@@ -5,22 +5,19 @@ Split from geospatial/geohive.py in Phase 3D.
 """
 
 from __future__ import annotations
-import dlt
 
-
+import contextlib
 from collections.abc import Iterator
 
-import dlt_sources
+import dlt
 from dlt.sources import TDataItem
 
-try:
-    from shared.http import (  # noqa: F401
+with contextlib.suppress(ImportError):
+    from dlt_sources.common.http_client import (  # noqa: F401
         arcgis_geohive_client,
         cso_pxstat_client,
         data_gov_ie_client,
     )
-except ImportError:
-    pass  # shared.http is unavailable; functions must lazy-import at call-time
 
 
 from ._geohive_helpers import (

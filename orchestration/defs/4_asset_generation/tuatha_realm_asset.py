@@ -18,10 +18,8 @@ Reference: openspec/specs/tuatha-closed-loop-mmo/spec.md
 from __future__ import annotations
 
 import hashlib
-import json
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from typing import Any
-
 
 # The 8 NCCA subjects with their Tuatha Dé deity + treasure
 SUBJECT_DEITIES: dict[str, dict[str, str]] = {
@@ -159,8 +157,8 @@ def tuatha_realm_asset(subject: str = "mathematics", language: str = "en") -> di
 
 
 __all__ = [
-    "tuatha_realm_asset",
-    "build_mathematics_realm_json",
     "SUBJECT_DEITIES",
     "SUBJECT_LEARNING_OUTCOMES",
+    "build_mathematics_realm_json",
+    "tuatha_realm_asset",
 ]

@@ -1,6 +1,6 @@
 """Comprehensive Wave 2 Cross-Domain End-to-End Spine Integration Tests.
 
-Verifies the canonical wiring across Domains 1–8:
+Verifies the canonical wiring across Domains 1-8:
 - Domain 1: Unified `observability.env_config`, DuckLake `lake` catalog, LanceDB `data/lancedb`
 - Domain 2: Canonical 8-subnation `BI_EDUCATION_PIPELINES` (`<iso>_education_pipeline`) + DuckLake tables
 - Domain 3: `extracted_documents` Gaelic fada preservation + Tier-3 `stedding/` vault BAML registry
@@ -15,8 +15,6 @@ import ast
 import asyncio
 import importlib
 from pathlib import Path
-
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -111,6 +109,7 @@ def test_domain4_lancedb_search_and_cocoindex_coimport() -> None:
 
 def test_domain5_dagster_canonical_schema_and_pilot_check() -> None:
     import dagster as dg
+
     from orchestration.components.layer1_ingestion import CelticIngestionComponent
 
     assert (
@@ -136,6 +135,7 @@ def test_domain5_dagster_canonical_schema_and_pilot_check() -> None:
 
 def test_domain6_memory_layer_curriculum_search_and_fastapi_agui() -> None:
     from fastapi.testclient import TestClient
+
     from agents.api.main import app
     from agents.memory_layer import (
         MEMORY_LAYERS,

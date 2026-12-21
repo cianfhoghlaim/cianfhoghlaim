@@ -8,6 +8,8 @@ For POC: Uses base multilingual model.
 For Production: Finetune with Irish speech data (see taighde/teanga/chatterbox-finetuning).
 """
 
+from __future__ import annotations
+
 import asyncio
 import io
 import os
@@ -16,8 +18,14 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-import torch
-import torchaudio
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+try:
+    import torch
+    import torchaudio
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    torchaudio = None  # type: ignore[assignment]
 
 
 class IrishDialect(StrEnum):
@@ -30,18 +38,10 @@ class IrishDialect(StrEnum):
 
 
 def _default_tts_model_name() -> str:
-    """Resolve the canonical Chatterbox TTS model from MODEL_REGISTRY.
-
-    Per the centralized-model-registry openspec change, the TTS
-    model is resolved via ``MODEL_REGISTRY.resolve("voice", "tts")``
-    which maps to ``chatterbox`` (the canonical short key). Falls
-    back to the historical ``ResembleAI/chatterbox`` HF ID when the
-    registry import fails (e.g. minimal container builds).
-    """
+    """Resolve the canonical Chatterbox TTS model from MODEL_REGISTRY."""
     try:
-        from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("voice", "tts")
-    except Exception:  # noqa: BLE001 — registry unavailable in dev
+    except Exception:
         return "ResembleAI/chatterbox"
 
 
@@ -236,13 +236,11 @@ def get_cached_pronunciation(word: str, dialect: str) -> bytes:
 
     Uses LRU cache to avoid re-synthesizing frequently requested words.
     """
-    import asyncio
+    from agents.tools._sync import run_async
 
     service = get_tts_service()
     dialect_enum = IrishDialect(dialect)
-    return asyncio.get_event_loop().run_until_complete(
-        service.pronounce(word, dialect=dialect_enum)
-    )
+    return run_async(service.pronounce(word, dialect=dialect_enum))
 
 
 # Mock implementation for POC without GPU

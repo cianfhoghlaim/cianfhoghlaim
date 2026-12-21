@@ -63,7 +63,7 @@ def compile_plans_from_duckdb(
                 title,
                 intent,
                 quadrant,
-                sec_quads_j,
+                _sec_quads_j,
                 teams_j,
                 jurs_j,
                 tags_j,
@@ -369,7 +369,7 @@ def _render_openspec_delta(
     work_items: list[tuple[Any, ...]],
 ) -> str:
     req_blocks: list[str] = []
-    for idx, (w_title, _req, layer, rationale) in enumerate(work_items[:4], start=1):
+    for idx, (w_title, _req, layer, _rationale) in enumerate(work_items[:4], start=1):
         req_blocks.append(
             f"### Requirement: {w_title}\n"
             f"The `{quadrant}` pipeline SHALL implement `{layer}` support for {w_title} "

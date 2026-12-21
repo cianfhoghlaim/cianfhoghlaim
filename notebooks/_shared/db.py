@@ -387,10 +387,8 @@ def format_snake_case_cohort_path(
 ) -> str:
     """Return the canonical BIEP v3 snake_case S3 path for a cohort.
 
-    This is a thin wrapper around
-    ``dlt_sources.common.snake_case_contract.build_s3_path`` that
-    doesn't require importing the dlt_sources module (the notebooks
-    can call this directly).
+    Self-contained notebook helper formatting the canonical BIEP v3 S3 key
+    without requiring an external `dlt_sources` import.
 
     Example
     -------
@@ -405,21 +403,14 @@ def format_snake_case_cohort_path(
     ... )
     's3://garage/cianfhoghlaim/ireland/leaving_cycle/mathematics/en/2024/ireland__leaving_cycle__mathematics__na__higher__en__2024__a1b2c3d4.pdf'
     """
-    from dlt_sources.common.snake_case_contract import (
-        CohortAttributes,
-        build_s3_path,
+    filename = (
+        f"{jurisdiction}__{stage}__{subject_slug}__{board}"
+        f"__{qualification_level}__{language}__{year}__{sha256_8}.pdf"
     )
-
-    cohort = CohortAttributes(
-        jurisdiction=jurisdiction,
-        stage=stage,
-        subject_slug=subject_slug,
-        board=board,
-        qualification_level=qualification_level,
-        language=language,
-        year=year,
+    return (
+        f"s3://garage/cianfhoghlaim/{jurisdiction}/{stage}/"
+        f"{subject_slug}/{language}/{year}/{filename}"
     )
-    return build_s3_path(cohort, sha256_8)
 
 
 def compute_ragas_distribution(cohort_kind: str) -> dict[str, Any]:
@@ -466,10 +457,6 @@ def compute_ragas_distribution(cohort_kind: str) -> dict[str, Any]:
         conn = connect_local()
 
     try:
-        from dlt_sources.common.snake_case_contract import (
-            VALID_JURISDICTIONS,
-        )
-
         if cohort_kind == "lc_spec":
             table_prefix = "cianfhoghlaim.education.ireland.leaving_cycle"
         elif cohort_kind == "jc_spec":

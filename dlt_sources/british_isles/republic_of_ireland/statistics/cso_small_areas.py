@@ -5,18 +5,15 @@ Split from geospatial/cso_small_areas.py in Phase 3D.
 """
 
 from __future__ import annotations
-import dlt
 
-
+import contextlib
 from collections.abc import Iterator
 
-import dlt_sources
+import dlt
 from dlt.sources import TDataItem
 
-try:
+with contextlib.suppress(ImportError):
     from dlt_sources.common.http_client import cso_pxstat_client, data_gov_ie_client  # noqa: F401
-except ImportError:
-    pass  # shared.http is unavailable; functions must lazy-import at call-time
 
 
 from ._cso_small_areas_helpers import (

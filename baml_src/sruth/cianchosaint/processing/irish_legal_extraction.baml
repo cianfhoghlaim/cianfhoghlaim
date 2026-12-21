@@ -89,6 +89,8 @@ function ExtractCourtJudgment(input: string) -> IrishCourtJudgment {
       automated downstream action is taken without human sign-off).
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -122,6 +124,8 @@ function ExtractStatuteReference(input: string) -> IrishStatuteReference {
     Cite source URLs ONLY from those domains.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -151,5 +155,7 @@ function ExtractFOIARequest(input: string) -> FOIARequest {
     input does not explicitly contain the data.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

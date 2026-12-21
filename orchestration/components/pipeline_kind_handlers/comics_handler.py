@@ -1,17 +1,12 @@
-import dagster as dg
 """Comics handler — VLM via cognee for comics.
 
 Pipeline: comics → VLM (cognee) → asset generation
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetCheckSpec,
     AssetsDefinition,
-    AssetExecutionContext,
-    MaterializeResult,
-    asset,
 )
 
 if TYPE_CHECKING:

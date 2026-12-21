@@ -47,8 +47,6 @@ BAML extraction (per `baml/education/university/university_extraction.baml`):
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -57,7 +55,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
@@ -292,7 +290,7 @@ def tertiary_universities() -> Iterator[dict[str, Any]]:
 )
 def tertiary_university_faculties() -> Iterator[dict[str, Any]]:
     """One row per (institution_id, faculty_slug) — the cross-product
-    of the 8 universities × their faculties.
+    of the 8 universities x their faculties.
 
     Useful for faculty-level coverage analytics (e.g. "how many
     universities have a Faculty of Education?"). The full UoG

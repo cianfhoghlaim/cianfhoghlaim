@@ -1,33 +1,33 @@
-"""cocoindex_flows/media/cymraeg/asset_index.py — the Welsh (cymraeg) asset index flow.
+"""Legacy re-export shim for `cocoindex_flows.media.celtic_assets` (cymraeg).
 
-Per the 2026-10-07-bilingual-celtic-asset-pipeline-v1 saga change (Plan 7).
-
-Indexes CelticAssetRecord rows (produced by GenerateWelshAsset) into
-the Welsh LanceDB table media.image_gen_chunks_cymraeg.
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.media.celtic_assets`.
 """
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
 from typing import Any
 
-try:
-    from baml_src._shared.dltq_naming import to_dlq_lance_table
-except ImportError:  # baml_src not on sys.path in some test contexts
-    def to_dlq_lance_table(lang, table):
-        return "cianfhoghlaim.media_" + lang + "_" + table
+__canonical_module__ = "cocoindex_flows.media.celtic_assets"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
+)
+from cocoindex_flows.media.celtic_assets import (
+    app,
+    celtic_asset_table_name,
+    celtic_assets_app,
+    ingest_celtic_asset,
+)
+
+CY_TABLE = celtic_asset_table_name("cymraeg")
 
 
-CY_TABLE = to_dlq_lance_table("cymraeg", "image_gen_chunks")
+def ingest_cymraeg_asset(asset: dict[str, Any]) -> dict[str, Any]:
+    """Embed and write a `cymraeg` CelticAssetRecord into LanceDB."""
+    return ingest_celtic_asset("cymraeg", asset)
 
 
-def ingest_cymraeg_asset(asset: dict[str, Any]) -> None:
-    """Ingest a single CelticAssetRecord into the cymraeg LanceDB table."""
-    import hashlib
-
-    asset_id = asset.get("asset_id", hashlib.sha256(
-        f"{asset.get('language', 'cy')}|{asset.get('prompt', '')}".encode()
-    ).hexdigest()[:16])
-
-    print(f"[cymraeg/asset_index] ingest asset_id={asset_id}, subject={asset.get('subject', '?')}, language={asset.get('language', 'cy')}")
-
-
-__all__ = ["CY_TABLE", "ingest_cymraeg_asset"]
+__all__ = ["CY_TABLE", "app", "celtic_assets_app", "ingest_cymraeg_asset"]

@@ -5,7 +5,6 @@ Per the 2026-08-05-official-media-biep-v3-coverage-v1 change
 """
 from __future__ import annotations
 
-import asyncio
 import logging
 from datetime import UTC, datetime
 from typing import Any

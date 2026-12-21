@@ -290,6 +290,9 @@ function GenerateSubjectFormativeItem(
     - An evidence_link to the source NCCA PDF page
     - Bilingual fields if language = EN_AND_GA
 
+        syllabus_extract: {{ syllabus_extract }}
+    language: {{ language }}
+
     {{ ctx.output_format }}
   "#
 }
@@ -316,6 +319,8 @@ function ScoreSubjectFormativeResponse(
     - per_criterion_scores (one per marking-scheme point)
     - feedback_text (2-3 sentences)
     - next_steps (1-2 sentence recommendation)
+
+        subject: {{ subject }}
 
     {{ ctx.output_format }}
   "#

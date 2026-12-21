@@ -12,18 +12,12 @@ Reference: openspec/changes/2026-09-01-firecrawl-england-source-discovery-v1/
 """
 from __future__ import annotations
 
-import json
-import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import dlt
-
-from dlt_sources.common.destinations import named_destinations
-
-import dlt_sources
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 INGEST_QUEUE = REPO_ROOT / "stedding" / "ingest_queue" / "england"
@@ -78,4 +72,4 @@ def england_gov_source() -> Any:
     return england_gov_sources
 
 
-__all__ = ["england_gov_sources", "england_gov_source"]
+__all__ = ["england_gov_source", "england_gov_sources"]

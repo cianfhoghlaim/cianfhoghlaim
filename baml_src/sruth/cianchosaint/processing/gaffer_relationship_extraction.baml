@@ -54,5 +54,7 @@ function ExtractGafferRelationship(input: string) -> GafferRelationship {
     `companies_house_crown_filter`, etc.).
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

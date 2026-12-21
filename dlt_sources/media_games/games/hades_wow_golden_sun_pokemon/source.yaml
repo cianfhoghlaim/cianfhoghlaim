@@ -3,8 +3,8 @@ source:
   medium: game
   work: "Hades 1 + Hades 2 + World of Warcraft + Golden Sun (GBA via libretro) + Pokémon (GB/GBA via libretro)"
   firecrawl_plan: n/a          # local-capture only; no Firecrawl
-  vlm_primary: qwen3-vl-8b
-  vlm_secondary: gemma-4-12b
+  vlm_primary: gemma-4-26B-A4B
+  vlm_secondary: gemma-4-12B
   baml_functions:
     - ExtractGameplayDescriptor
   lance_table: media_descriptors

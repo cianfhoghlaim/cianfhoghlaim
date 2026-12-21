@@ -21,14 +21,13 @@ Reference:
 """
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import logging
 import os
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -206,10 +205,10 @@ async def run_macro(macro_script_path: str) -> dict[str, Any]:
 
 
 __all__ = [
+    "RETRO_LIBRARY",
+    "ScreenshotResult",
     "capture_screenshot",
     "list_roms",
     "restore_save_state",
     "run_macro",
-    "ScreenshotResult",
-    "RETRO_LIBRARY",
 ]

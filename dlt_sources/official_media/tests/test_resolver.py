@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+
 from dlt_sources.official_media.source_resolver import (
     ResolvedSource,
     SourceResolver,

@@ -10,6 +10,7 @@ Bailiúchán na Scol (`cbes`) offline fixtures and records lineage via
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import re
 import time
@@ -22,10 +23,8 @@ import dlt
 import structlog
 from dlt.sources import DltResource
 
-try:
+with contextlib.suppress(ImportError):
     from dlt.sources.incremental import Incremental
-except ImportError:
-    pass
 
 from observability.run_lineage import RunLineageRecorder
 
@@ -69,7 +68,7 @@ def duchas_images_source(
     image_size: str = "1024,",
     include_corrections: bool = True,
     use_local_scrapes: bool | None = None,
-    last_updated: Incremental[str] = dlt.sources.incremental(
+    last_updated: Incremental[str] = dlt.sources.incremental(  # noqa: B008
         cursor_path="updated_at",
         initial_value="2020-01-01",
     ),

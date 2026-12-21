@@ -48,7 +48,6 @@ from __future__ import annotations
 import warnings
 from typing import Any
 
-
 # Emit the DeprecationWarning at import time (module-level __getattr__
 # would delay it to first attribute access — module-level is louder and
 # matches the per-PR mirror's expectation that the shim is dead).

@@ -30,15 +30,13 @@ See:
     cianfhoghlaim/baml/qpack_mathematics.baml (the BAML contract)
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 
 # Canonical paths
 CIANFHOGHLAIM_ROOT = Path(__file__).resolve().parents[3]
@@ -118,12 +116,12 @@ def _list_pdfs(language: str | None, level: str | None = None) -> list[Path]:
     return out
 
 
-@dlt.resource(name="math_syllabus", primary_key=["sha256"])
+@dlt.resource(name="math_syllabus", write_disposition="merge", primary_key=["sha256"])
 def _math_syllabus_resource(
     language: str | None, level: str | None, use_baml: bool
 ) -> Iterator[dict[str, Any]]:
     """Yield one row per syllabus PDF with BAML-extracted topics + LOs."""
-    from cianfhoghlaim.baml_client import b  # type: ignore
+    from baml_client import b  # type: ignore
 
     syllabus_pdfs = [p for p in _list_pdfs(language, level) if "syllabus" in p.name.lower() or "SCSEC" in p.name.upper()]
 
@@ -146,12 +144,12 @@ def _math_syllabus_resource(
         }
 
 
-@dlt.resource(name="math_syllabus_structure", primary_key=["sha256"])
+@dlt.resource(name="math_syllabus_structure", write_disposition="merge", primary_key=["sha256"])
 def _math_syllabus_structure_resource(
     language: str | None, level: str | None, use_baml: bool
 ) -> Iterator[dict[str, Any]]:
     """Yield one row per syllabus PDF with BAML-extracted level sections."""
-    from cianfhoghlaim.baml_client import b  # type: ignore
+    from baml_client import b  # type: ignore
 
     syllabus_pdfs = [p for p in _list_pdfs(language, level) if "syllabus" in p.name.lower() or "SCSEC" in p.name.upper()]
 
@@ -170,12 +168,12 @@ def _math_syllabus_structure_resource(
         }
 
 
-@dlt.resource(name="math_past_papers", primary_key=["sha256"])
+@dlt.resource(name="math_past_papers", write_disposition="merge", primary_key=["sha256"])
 def _math_past_papers_resource(
     language: str | None, level: str | None, use_baml: bool
 ) -> Iterator[dict[str, Any]]:
     """Yield one row per past-paper PDF."""
-    from cianfhoghlaim.baml_client import b  # type: ignore
+    from baml_client import b  # type: ignore
 
     paper_pdfs = [
         p for p in _list_pdfs(language, level)
@@ -197,12 +195,12 @@ def _math_past_papers_resource(
         }
 
 
-@dlt.resource(name="math_marking_schemes", primary_key=["sha256"])
+@dlt.resource(name="math_marking_schemes", write_disposition="merge", primary_key=["sha256"])
 def _math_marking_schemes_resource(
     language: str | None, level: str | None, use_baml: bool
 ) -> Iterator[dict[str, Any]]:
     """Yield one row per marking-scheme PDF (NCCA publishes alongside papers)."""
-    from cianfhoghlaim.baml_client import b  # type: ignore
+    from baml_client import b  # type: ignore
 
     # Marking schemes are typically co-located with past papers
     for pdf in _list_pdfs(language, level):
@@ -220,7 +218,7 @@ def _math_marking_schemes_resource(
         }
 
 
-@dlt.resource(name="math_alp_items", primary_key=["item_id"])
+@dlt.resource(name="math_alp_items", write_disposition="merge", primary_key=["item_id"])
 def _math_alp_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
     """Yield one row per HL (ALP) question item across all past papers."""
     for row in _math_past_papers_resource(language="en", level="hl", use_baml=use_baml):
@@ -237,7 +235,7 @@ def _math_alp_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
             }
 
 
-@dlt.resource(name="math_glp_items", primary_key=["item_id"])
+@dlt.resource(name="math_glp_items", write_disposition="merge", primary_key=["item_id"])
 def _math_glp_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
     """Yield one row per OL (GLP) question item across all past papers."""
     for row in _math_past_papers_resource(language="en", level="ol", use_baml=use_baml):
@@ -271,4 +269,4 @@ def _pdf_to_text(pdf: Path) -> str:
             raise RuntimeError(
                 "Neither PyMuPDF nor pdfplumber is installed. "
                 "Install one with `uv add pymupdf` or `uv add pdfplumber`."
-            )
+            ) from None

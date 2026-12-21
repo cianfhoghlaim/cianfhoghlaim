@@ -1,6 +1,6 @@
 """DLT sources for England GCSE curricula (per the 2026-08-10-england-biep-pipeline-v1 change).
 
-3 boards × 43 GCSE subjects = 129 CocoIndex Apps + 3 DLT sources.
+3 boards x 43 GCSE subjects = 129 CocoIndex Apps + 3 DLT sources.
 
 The sources consume from `stedding/site_scrape_samples/england/gcse/<board>/`
 and yield rows `{pdf_path, subject, board, qualification, level, language}`.
@@ -9,6 +9,7 @@ Reference: openspec/changes/2026-08-10-england-biep-pipeline-v1/
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 from collections.abc import Iterator
@@ -16,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 import dlt
-
 
 # The 3 England GCSE boards (per BIEP v3 spec)
 ENGLAND_GCSE_BOARDS: tuple[str, ...] = ("aqa", "ocr", "edexcel")
@@ -92,13 +92,11 @@ def _scan_gcse_board(board: str, root: Path) -> Iterator[dict[str, Any]]:
 def _row(record: dict[str, Any]) -> dict[str, Any]:
     file_path = record["file_path"]
     file_hash = ""
-    try:
+    with contextlib.suppress(OSError):
         file_hash = hashlib.sha256(file_path.read_bytes()).hexdigest()
-    except OSError:
-        pass
     return {
         "id": hashlib.sha256(
-            f"{file_hash}:{file_path.name}:{record['subject']}".encode("utf-8")
+            f"{file_hash}:{file_path.name}:{record['subject']}".encode()
         ).hexdigest()[:16],
         "file_hash": file_hash,
         "file_name": file_path.name,
@@ -181,6 +179,6 @@ __all__ = [
     "ENGLAND_GCSE_BOARDS",
     "ENGLAND_GCSE_SUBJECTS",
     "gcse_aqa_subjects",
-    "gcse_ocr_subjects",
     "gcse_edexcel_subjects",
+    "gcse_ocr_subjects",
 ]

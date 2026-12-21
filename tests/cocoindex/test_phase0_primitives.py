@@ -24,8 +24,15 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = pytest.mark.asyncio
-
+from cocoindex_flows._shared.repo_type_detector import (
+    RepoType,
+    detect_repo_type,
+    detect_repo_type_with_override,
+)
+from cocoindex_flows._shared.reranker import (
+    RerankConfig,
+    query_reranker,
+)
 from cocoindex_flows.infrastructure.arch_doc_cache import (
     ArchDoc,
     ArchSection,
@@ -42,15 +49,8 @@ from cocoindex_flows.knowledge_graph.multihop_search import (
     multihop_search,
     register_multihop_source,
 )
-from cocoindex_flows._shared.repo_type_detector import (
-    RepoType,
-    detect_repo_type,
-    detect_repo_type_with_override,
-)
-from cocoindex_flows._shared.reranker import (
-    RerankConfig,
-    query_reranker,
-)
+
+pytestmark = pytest.mark.asyncio
 
 # ---------------------------------------------------------------------------
 # multihop_search

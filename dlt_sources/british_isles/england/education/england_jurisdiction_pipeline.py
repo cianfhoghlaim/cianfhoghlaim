@@ -12,10 +12,10 @@ This single file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects` filtered by
 `jurisdiction='england'`) and materialises the 276 England cohorts:
 
-  - 43 GCSE subjects × 3 boards (AQA + OCR + Edexcel) = 129 cohorts
-  - 49 A-Level subjects × 3 boards = 147 cohorts
+  - 43 GCSE subjects x 3 boards (AQA + OCR + Edexcel) = 129 cohorts
+  - 49 A-Level subjects x 3 boards = 147 cohorts
   - 88 + 88 distinct subjects per board = 264 distinct per-board cohorts
-  - 43 GCSE + 49 A-Level × 3 = **276 unique qualifications**
+  - 43 GCSE + 49 A-Level x 3 = **276 unique qualifications**
 
 ## Cianfhoghlaim patterns used
 - ibis (per `.agents/skills/ibis/SKILL.md`) — every query uses
@@ -81,11 +81,11 @@ england_jurisdiction_pipeline = EnglandJurisdictionPipeline("england")
 
 
 __all__ = [
+    "ENGLAND_BOARDS",
+    "ENGLAND_CACHE_ROOT",
+    "ENGLAND_LEVELS",
     "EnglandJurisdictionPipeline",
     "eng_education_pipeline",
     "england_jurisdiction_pipeline",
-    "ENGLAND_CACHE_ROOT",
-    "ENGLAND_BOARDS",
-    "ENGLAND_LEVELS",
 ]
 eng_education_pipeline = england_jurisdiction_pipeline

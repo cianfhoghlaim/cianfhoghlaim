@@ -1,12 +1,12 @@
-"""dlt_sources/media/official/government/uk scrape DLT resource.
+"""dlt_sources/media_text/official/government/uk scrape DLT resource.
 
 United Kingdom government + police + defence + army + Acts +
 Treaties. Class E (official) sub-bucket — the UK jurisdiction.
 
 Per the 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
-change, the Class E Wikipedia entries were MOVED to
-`dlt_sources/media/celtic_history_research/` (the 9 stub
-sources for the downstream theming change). This DLT source
+change, the Class E Wikipedia entries live at
+`dlt_sources/media_text/celtic_history_research/` (the 9 factory-backed
+Celtic-history research pipelines). This DLT source
 holds the OFFICIAL UK government / police / defence / army /
 Acts / treaties surface — the "cianchosaint" knowledge-keeping
 spine for the UK jurisdiction.

@@ -8,13 +8,13 @@ Provides ingestion for:
 """
 
 from .file_watcher import (
+    code_files_source,
     local_files_source,
     workspace_source,
-    code_files_source,
 )
 
 __all__ = [
+    "code_files_source",
     "local_files_source",
     "workspace_source",
-    "code_files_source",
 ]

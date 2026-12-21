@@ -87,7 +87,7 @@ async def ocr_gemma4_26b(file_path: str, languages: list[str] | None = None) -> 
                     "backend": backend_name,
                     "regions": [{"page": 0, "bbox": [0, 0, 0, 0], "confidence": 1.0, "text": text}],
                 }
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 last_exc = exc
 
     assert last_exc is not None

@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import duckdb
 import pymupdf as fitz
 
 from meaisinfhoghlaim.datasets.celtic_exam_htr_dataset import UnifiedCelticHTRDatasetBuilder
@@ -202,7 +201,7 @@ def test_apple_pencil_pdf_write_in_place_webdav_sync_and_htr_dataset(tmp_path: P
     assert Path(exported["pylaia_syms_path"]).is_file()
 
     # Verify leakage-free split: no group_key appears in both train and val/test
-    train_lines = [json.loads(l) for l in Path(exported["unsloth_paths"]["train"]).read_text().splitlines() if l.strip()]
+    train_lines = [json.loads(line) for line in Path(exported["unsloth_paths"]["train"]).read_text().splitlines() if line.strip()]
     assert len(train_lines) > 0
 
     # Verify CER/WER/Fada-Recall metric helper

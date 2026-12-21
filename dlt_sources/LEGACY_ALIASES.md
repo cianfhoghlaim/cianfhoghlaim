@@ -6,10 +6,9 @@ new mappings here.
 
 ## Wave 1 — 2026-08-24-dlt-sources-domain-restructure-v1 (THIS FILE)
 
-Per the
-[`2026-08-24-wave-1-dlt-sources-domain-restructure-v1`](../../changes/2026-08-24-wave-1-dlt-sources-domain-restructure-v1/proposal.md)
-openspec change. **All old paths remain importable via deprecation
-shims for at least one release cycle.**
+Per the `2026-08-24-wave-1-dlt-sources-domain-restructure-v1`
+openspec change and [`2026-08-24-master-refactor-plan.md`](../openspec/plans/2026-08-24-master-refactor-plan.md). **Non-retired legacy paths remain importable via deprecation
+shims; the 5 retired top-level shim directories (`filesystem`, `language`, `media`, `apple_photos`, `crypteolas`) are enforced absent by `scripts/lint_dlt_paths.py`.**
 
 ### Domain-first law/ split — 59 directories
 
@@ -91,7 +90,7 @@ addressed by Wave 1.
 ## Wave 1 — themed packages (2026-08-24) — APPENDED 2026-08-24 (KEEP-ENGLISH + themed packages + layer-grouped destinations)
 
 Per the master plan
-[`2026-08-24-master-refactor-plan`](../../../openspec/plans/2026-08-24-master-refactor-plan.md)
+[`2026-08-24-master-refactor-plan`](../openspec/plans/2026-08-24-master-refactor-plan.md)
 §3.2 (target layout) + §7.1 (naming map), the Wave 1 rename waves
 actually executed by this file are:
 

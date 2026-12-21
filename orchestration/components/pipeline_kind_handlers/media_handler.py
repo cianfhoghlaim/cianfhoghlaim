@@ -1,17 +1,12 @@
-import dagster as dg
 """Media handler — codec probe + thumbnail + embeddings.
 
 Pipeline: media → codec probe → thumbnail → embeddings
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetCheckSpec,
     AssetsDefinition,
-    AssetExecutionContext,
-    MaterializeResult,
-    asset,
 )
 
 if TYPE_CHECKING:

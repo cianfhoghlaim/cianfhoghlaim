@@ -15,16 +15,12 @@ the corresponding `ncca_root_pdfs` asset.
 """
 
 
-import io
 from typing import Any
 
 from dagster import (
-    AssetExecutionContext,
     DailyPartitionsDefinition,
     asset,
 )
-
-import dlt_sources
 
 # Lazy imports of the BAML client + CocoIndex v1 App
 try:
@@ -35,8 +31,8 @@ except ImportError:
     b = None
 
 try:
-    from cocoindex_flows.corpus import root_pdfs_embedding
-    from cocoindex_flows.biep_parity import cross_subject_competency_embedding
+    from cocoindex_flows.corpus import root_pdfs as root_pdfs_embedding
+    from cocoindex_flows.curriculum import cross_subject as cross_subject_competency_embedding
     COCOINDEX_AVAILABLE = True
 except Exception:
     COCOINDEX_AVAILABLE = False
@@ -184,7 +180,7 @@ def root_pdfs_embedded(context) -> None:
 @asset(
     group_name="root_pdfs",
     partitions_def=daily_partitions,
-    description="Dagster asset that wraps the CocoIndex v1 cross_subject_competency_embedding app — embeds the 5 NCCA Key Competencies × 8 subjects × 4 levels × 2 languages = 320 cross-subject mastery vectors",
+    description="Dagster asset that wraps the CocoIndex v1 cross_subject_competency_embedding app — embeds the 5 NCCA Key Competencies x 8 subjects x 4 levels x 2 languages = 320 cross-subject mastery vectors",
 )
 def cross_subject_competencies_embedded(context) -> None:
     """Run the CocoIndex v1 cross_subject_competency_embedding app once per day."""

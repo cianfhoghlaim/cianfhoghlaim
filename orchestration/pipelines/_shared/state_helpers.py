@@ -53,12 +53,10 @@ The functions in this module are:
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 from dagster.components import (
-    Component,
     ComponentLoadContext,
     DefsStateConfig,
     DefsStateConfigArgs,
@@ -66,11 +64,7 @@ from dagster.components import (
     ResolvedDefsStateConfig,
     StateBackedComponent,
 )
-from dagster_shared.serdes.objects.models.defs_state_info import (
-    DefsStateManagementType,
-)
 from dagster_dlt import DltLoadCollectionComponent
-
 
 # ---------------------------------------------------------------------------
 # Canonical state-strategy constants
@@ -296,8 +290,6 @@ class KCGStateBackedDltComponent(StateBackedComponent, Resolvable):
         modules, `state_path` is `None` (state is auto-refreshed on
         code-server load).
         """
-        import dagster as dg
-        from dagster_dlt import DltLoadCollectionComponent
 
         # Build the underlying DltLoadCollectionComponent from the
         # cached state file (no actual dlt.pipeline() construction here
@@ -319,8 +311,8 @@ class KCGStateBackedDltComponent(StateBackedComponent, Resolvable):
 
 __all__ = [
     "LOCAL_FILESYSTEM_DEFAULTS",
-    "default_state_config_for",
-    "default_state_block_for",
-    "local_defs_state_root",
     "KCGStateBackedDltComponent",
+    "default_state_block_for",
+    "default_state_config_for",
+    "local_defs_state_root",
 ]

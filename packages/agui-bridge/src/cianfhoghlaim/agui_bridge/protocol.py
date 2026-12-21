@@ -16,13 +16,13 @@ import json
 import uuid
 from collections.abc import AsyncGenerator
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
 
 class AGUIEventType(StrEnum):
-    """All 17 AG-UI protocol event types."""
+    """All 17+ AG-UI protocol event types."""
 
     # Lifecycle events
     RUN_STARTED = "RUN_STARTED"
@@ -41,6 +41,7 @@ class AGUIEventType(StrEnum):
     TOOL_CALL_ARGS = "TOOL_CALL_ARGS"
     TOOL_CALL_END = "TOOL_CALL_END"
     TOOL_RESULT = "TOOL_RESULT"
+    TOOL_CALL_RESULT = "TOOL_CALL_RESULT"
 
     # State events
     STATE_SNAPSHOT = "STATE_SNAPSHOT"
@@ -60,7 +61,7 @@ class AGUIEvent:
     """Base AG-UI event structure."""
 
     type: AGUIEventType
-    timestamp: str = field(default_factory=lambda: datetime.utcnow().isoformat())
+    timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     run_id: str | None = None
     thread_id: str | None = None
 
@@ -69,7 +70,7 @@ class AGUIEvent:
         data = self.to_dict()
         return f"data: {json.dumps(data)}\n\n"
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
         d = asdict(self)
         d["type"] = self.type.value
@@ -526,6 +527,7 @@ EVENT_TYPE_MAP: dict[str, type[AGUIEvent]] = {
     AGUIEventType.TOOL_CALL_ARGS.value: ToolCallArgsEvent,
     AGUIEventType.TOOL_CALL_END.value: ToolCallEndEvent,
     AGUIEventType.TOOL_RESULT.value: ToolResultEvent,
+    AGUIEventType.TOOL_CALL_RESULT.value: ToolResultEvent,
     AGUIEventType.STATE_SNAPSHOT.value: StateSnapshotEvent,
     AGUIEventType.STATE_DELTA.value: StateDeltaEvent,
     AGUIEventType.MESSAGES_SNAPSHOT.value: MessagesSnapshotEvent,

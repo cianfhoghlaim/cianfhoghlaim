@@ -53,9 +53,8 @@ import json
 import os
 import pathlib
 import re
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Annotated, Any, ClassVar
 
 import structlog
@@ -79,11 +78,19 @@ except ImportError as e:
     SentenceTransformerEmbedder = None  # type: ignore[assignment]
 
 
-from .._shared._lifespan import (  # noqa: E402,F401
+from .._shared._lifespan import (  # noqa: E402
     EMBED_DIM as _SHARED_EMBED_DIM,
+)
+from .._shared._lifespan import (  # noqa: E402
     EMBED_MODEL as _SHARED_EMBED_MODEL,
+)
+from .._shared._lifespan import (  # noqa: E402
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,  # noqa: F401
+)
+from .._shared._lifespan import (  # noqa: E402
     LANCEDB_URI as _SHARED_LANCEDB_URI,
-    shared_lifespan,
 )
 
 # =============================================================================
@@ -100,7 +107,7 @@ EMBED_MODEL = (
     or os.getenv("CONFIG_EMBED_MODEL")
     or _SHARED_EMBED_MODEL
 )
-EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
+EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", str(_SHARED_EMBED_DIM)))
 REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("CONFIG_REFRESH_SECS", "900")))
 LANCEDB_TABLE = "config_files"
 TOP_K = 15
@@ -108,12 +115,9 @@ TOP_K = 15
 DEFAULT_REPO_ROOT = pathlib.Path(
     os.getenv(
         "CONFIG_REPO_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[5]),
+        str(pathlib.Path(__file__).resolve().parents[2]),
     )
 )
-
-LANCE_DB: Any = "lance_db_config"
-EMBEDDER: Any = "embedder_config"
 
 EXCLUDE_PATH_SUBSTRINGS = (
     "/.venv/",
@@ -136,7 +140,7 @@ EXCLUDE_PATH_SUBSTRINGS = (
 # =============================================================================
 
 
-class ConfigKind(str, Enum):
+class ConfigKind(StrEnum):
     DOCKER_COMPOSE = "docker-compose"
     MISE = "mise"
     PACKAGE = "package"
@@ -239,17 +243,11 @@ def _summarize(file_path: pathlib.Path, kind: ConfigKind) -> tuple[str, int, str
             d1 = len(data.get("d1_databases", []))
             kv = len(data.get("kv_namespaces", []))
             r2 = len(data.get("r2_buckets", []))
-            summary = (
-                f"{file_path.name}: D1×{d1} KV×{kv} R2×{r2}"
-            )
+            summary = f"{file_path.name}: D1x{d1} KVx{kv} R2x{r2}"
         elif kind == ConfigKind.PYPROJECT:
             data = _safe_toml(text)
             deps_raw = data.get("project", {}).get("dependencies", [])
-            # `dependencies` can be a list[str] (uv) or a dict
-            # (legacy poetry). Coerce to a list for the count.
-            n_deps = (
-                len(deps_raw) if isinstance(deps_raw, list) else len(deps_raw)
-            )
+            n_deps = len(deps_raw)
             summary = (
                 f"{file_path.name}: {n_deps} deps, "
                 f"{len(data.get('tool', {}))} tool configs"
@@ -310,7 +308,7 @@ def _summarize(file_path: pathlib.Path, kind: ConfigKind) -> tuple[str, int, str
             summary = f"{file_path.name}: {len(recipes)} recipes"
         else:
             summary = f"{file_path.name}: {len(text)} bytes"
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return (f"{kind.value} {file_path.name} (parse failed: {e})", 0, "failed")
 
     return (summary, pkg_count, "parsed")
@@ -345,9 +343,7 @@ def _tiny_toml(text: str) -> dict[str, Any]:
             k, v = line.split("=", 1)
             k = k.strip()
             v = v.strip()
-            if v.startswith('"') and v.endswith('"'):
-                v = v[1:-1]
-            elif v.startswith("'") and v.endswith("'"):
+            if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
                 v = v[1:-1]
             elif v.startswith("["):
                 v = _parse_inline_array(v)
@@ -379,7 +375,7 @@ def _safe_yaml(text: str) -> Any:
     try:
         import yaml  # type: ignore[import-not-found]
         return yaml.safe_load(text)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 
@@ -467,25 +463,24 @@ def _walk_repo_for_config(repo_root: pathlib.Path) -> list[ConfigFile]:
 # =============================================================================
 
 
-def _make_app():  # noqa: ANN202
+def _make_app():
     if not COCOINDEX_AVAILABLE:
         return None
 
-    @coco.lifespan
-    async def config_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        from cocoindex.connectors.lancedb import (  # type: ignore[import-not-found]
-            LanceAsyncConnection,
+    @coco.fn(memo=True)
+    async def process_config_row(cfg: ConfigFile, table: Any) -> None:
+        vec = await coco.use_context(EMBEDDER).embed(cfg.summary, prompt_name="Document")
+        table.declare_row(
+            row=ConfigFile(
+                id=cfg.id,
+                file_path=cfg.file_path,
+                kind=cfg.kind,
+                parse_status=cfg.parse_status,
+                summary=cfg.summary,
+                package_count=cfg.package_count,
+                embedding=vec,
+            )
         )
-
-        lance_conn = await LanceAsyncConnection.connect(LANCEDB_URI)
-        builder.provide(LANCE_DB, lance_conn)
-        builder.provide(
-            EMBEDDER,
-            SentenceTransformerEmbedder(EMBED_MODEL),
-        )
-        yield
 
     @coco.fn
     async def config_app_main(  # type: ignore[no-redef]
@@ -498,11 +493,12 @@ def _make_app():  # noqa: ANN202
                 ConfigFile, primary_key=["id"]
             ),
         )
-        target_table.declare_vector_index(column="embedding")  # R4
+        target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="summary")
         configs = await asyncio.to_thread(_walk_repo_for_config, repo_root)
         for i in range(0, len(configs), 100):
             batch = configs[i : i + 100]
-            await target_table.upsert(batch)
+            await coco.map(process_config_row, batch, target_table)
 
     return coco.App(
         coco.AppConfig(name="ConfigIndex"),
@@ -552,15 +548,15 @@ async def search_config(
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "LANCEDB_URI",
-    "EMBED_MODEL",
-    "EMBED_DIM",
-    "REFRESH_INTERVAL",
-    "LANCEDB_TABLE",
-    "TOP_K",
     "DEFAULT_REPO_ROOT",
-    "ConfigKind",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
+    "REFRESH_INTERVAL",
+    "TOP_K",
     "ConfigFile",
+    "ConfigKind",
     "_classify",
     "_summarize",
     "_walk_repo_for_config",

@@ -57,6 +57,8 @@ function ExtractIDFPressRelease(input: string) -> IDFPressRelease {
     Cite source URLs ONLY from military.ie.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -86,5 +88,7 @@ function ExtractIDFWhitePaper(input: string) -> IDFWhitePaper {
     gov.ie/dept/defence or military.ie.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

@@ -16,23 +16,23 @@ attributes:
   subjects:
     - name: mathematics
       app_name: MathematicsEmbedding
-      module: cocoindex_flows.subjects.lc_subject_embedding
+      module: cocoindex_flows.curriculum.ireland.lc_subjects
     - name: chemistry
       app_name: ChemistryEmbedding
-      module: cocoindex_flows.subjects.lc_subject_embedding
+      module: cocoindex_flows.curriculum.ireland.lc_subjects
     - name: geography
       app_name: GeographyEmbedding
-      module: cocoindex_flows.subjects.lc_subject_embedding
+      module: cocoindex_flows.curriculum.ireland.lc_subjects
     - name: gaeilge
       app_name: GaeilgeEmbedding
-      module: cocoindex_flows.celtic.gaeilge_embedding
+      module: cocoindex_flows.languages.gaeilge
       language: ga  # Gaeilge is Irish-only per BIEP v1 spec
     - name: english
       app_name: EnglishEmbedding
-      module: cocoindex_flows.subjects.lc_subject_embedding
+      module: cocoindex_flows.curriculum.ireland.lc_subjects
     - name: computer_science
       app_name: ComputerScienceEmbedding
-      module: cocoindex_flows.subjects.lc_subject_embedding
+      module: cocoindex_flows.curriculum.ireland.lc_subjects
   schedules:
     daily_lc_subject_reindex:
       cron: "0 3 * * *"

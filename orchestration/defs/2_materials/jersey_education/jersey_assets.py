@@ -3,7 +3,7 @@
 Per the 2026-07-31-biep-v3-crown-dependencies-v1 change +
 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
-120 Jersey cohorts (30 subjects × 4 levels: GCSE + A-Level + IB + French Bac).
+120 Jersey cohorts (30 subjects x 4 levels: GCSE + A-Level + IB + French Bac).
 
 YEARLY automation (1st September 00:00 UTC) per the BIEP v3 scheduling.
 """
@@ -11,7 +11,10 @@ import logging
 from typing import Any
 
 from dagster import (
-    AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
+    AssetCheckResult,
+    asset,
+    asset_check,
+    define_asset_job,
 )
 
 from orchestration.automation.biep_scheduling import make_yearly_education_automation
@@ -57,7 +60,7 @@ def jersey_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += getattr(lp, "jobs", {}).get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     return {"rows": rows_landed, "dataset_name": "jersey_education", "rows_total": 120}
 
@@ -121,7 +124,12 @@ jersey_backfill_jobs = [_make_jersey_backfill_job(s) for s in JERSEY_SUBJECTS]
 
 
 __all__ = [
-    "jersey_documents_ingested", "jersey_extractions", "jersey_embeddings",
-    "jersey_documents_ingested_check", "jersey_extractions_ragas_check", "jersey_lance_chunks_check",
-    "JERSEY_SUBJECTS", "jersey_backfill_jobs",
+    "JERSEY_SUBJECTS",
+    "jersey_backfill_jobs",
+    "jersey_documents_ingested",
+    "jersey_documents_ingested_check",
+    "jersey_embeddings",
+    "jersey_extractions",
+    "jersey_extractions_ragas_check",
+    "jersey_lance_chunks_check",
 ]

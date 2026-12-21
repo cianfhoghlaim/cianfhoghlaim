@@ -34,8 +34,6 @@ BAML extraction (per `baml/education/university/university_extraction.baml`):
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -44,7 +42,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -221,7 +219,7 @@ def tertiary_tus() -> Iterator[dict[str, Any]]:
 )
 def tertiary_tu_campuses() -> Iterator[dict[str, Any]]:
     """One row per (tu_id, campus_slug) — the cross-product of the 5 TUs
-    × their campuses.
+    x their campuses.
     """
     for tu in TU_INSTITUTIONS:
         for campus_slug in tu["campus_slugs"]:

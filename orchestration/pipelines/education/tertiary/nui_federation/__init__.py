@@ -1,69 +1,16 @@
-"""orchestration.pipelines.education.tertiary.nui_federation — the per-pipeline Component home (Wave 2).
-
-This module is the canonical home for the per-pipeline Component
-that was migrated from `orchestration.defs.nui_federation` as part of the
-Wave 2 master refactor. It re-exports the original module's
-public symbols for backward compatibility; sister repos and
-downstream consumers should import from this path going forward.
-
-The corresponding `defs.yaml` file at this directory declares the
-canonical `dagster_dlt.DltLoadCollectionComponent` + the Cianfhoghlaim
-`translation:` defaults per the `dagster-pipeline-components` spec.
-"""
+"""Canonical NUI Federation vertical pipeline bridge re-exporting L1 tertiary assets."""
 from __future__ import annotations
 
-import importlib.util
-import os
-import pathlib
-import sys
-import warnings
+import importlib
 
-_legacy_mod_path = 'orchestration.defs.nui_federation'
-_legacy_backup_relpath = 'orchestration/_legacy_impls/_nui_federation_legacy_impl.py'
+_l1 = importlib.import_module("orchestration.defs.1_ingestion.tertiary.nui_federation_assets")
 
-# Load the original module from the legacy backup file via
-# a manual `SourceFileLoader` (because the backup has a
-# `.legacy.bak` extension that `spec_from_file_location`
-# rejects). This avoids the circular-import problem with the
-# live deprecation shim at
-# `orchestration.defs.nui_federation` (the shim points back to this module,
-# so importing from the shim would deadlock).
-_legacy_backup_path = None
-_candidate = pathlib.Path(__file__).resolve().parent
-while _candidate != _candidate.parent:
-    _candidate_candidate = _candidate / _legacy_backup_relpath
-    if _candidate_candidate.exists():
-        _legacy_backup_path = _candidate_candidate
-        break
-    _candidate = _candidate.parent
-if _legacy_backup_path is None:
-    raise ImportError(f"Could not locate legacy backup {_legacy_backup_relpath}")
-_loader = importlib.machinery.SourceFileLoader(
-    'orchestration.defs.nui_federation',
-    str(_legacy_backup_path),
-)
-_spec = importlib.util.spec_from_loader(
-    'orchestration.defs.nui_federation',
-    _loader,
-)
-if _spec is None:
-    raise ImportError(f"Could not build module spec for {_legacy_mod_path}")
-_legacy_mod = importlib.util.module_from_spec(_spec)
-sys.modules[_legacy_mod_path] = _legacy_mod
-_loader.exec_module(_legacy_mod)
+nui_archive_ingest = _l1.nui_archive_ingest
+nui_constituents_scrape = _l1.nui_constituents_scrape
+nui_federation_audit = _l1.nui_federation_audit
 
-# Re-export every public symbol from the loaded legacy module.
-_REEXPORT_SYMBOLS = ['nui_archive_ingest', 'nui_constituents_scrape', 'nui_federation_audit']
-for _sym in _REEXPORT_SYMBOLS:
-    globals()[_sym] = getattr(_legacy_mod, _sym)
-    del _sym
-
-# Emit the deprecation warning on import (one-time, not per-access).
-_DEPRECATION_MSG = (
-    f"`{_legacy_mod_path}` is deprecated as of Wave 2 of the master refactor; "
-    f"import from `orchestration.pipelines.education.tertiary.nui_federation` instead. The legacy module will be "
-    "removed in a future release."
-)
-warnings.warn(_DEPRECATION_MSG, DeprecationWarning, stacklevel=2)
-
-__all__ = ['nui_archive_ingest', 'nui_constituents_scrape', 'nui_federation_audit']
+__all__ = [
+    "nui_archive_ingest",
+    "nui_constituents_scrape",
+    "nui_federation_audit",
+]

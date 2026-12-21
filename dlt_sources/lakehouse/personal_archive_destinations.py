@@ -306,14 +306,14 @@ def register_personal_archive_tables(
     try:
         con.execute(f"CREATE SCHEMA IF NOT EXISTS {quoted_schema}")
         con.execute(f"USE {quoted_schema}")
-    except Exception as exc:  # noqa: BLE001 — DuckDB + DuckLake errors
+    except Exception as exc:
         logger.warning(
             "personal_archive_schema_create_failed",
             schema=schema_name,
             error=str(exc),
         )
 
-    for ddl_template, table_name in zip(_ALL_TABLE_DDLS, _TABLE_NAMES):
+    for ddl_template, table_name in zip(_ALL_TABLE_DDLS, _TABLE_NAMES, strict=False):
         # Strip the {schema}. prefix so the USE takes effect.
         ddl = ddl_template.format(schema="").strip()
         # The {schema}. substitution leaves a leading dot (".") when
@@ -329,7 +329,7 @@ def register_personal_archive_tables(
                 "personal_archive_table_ready",
                 table=f"{schema_name}.{table_name}",
             )
-        except Exception as exc:  # noqa: BLE001 — DuckDB + DuckLake errors
+        except Exception as exc:
             logger.warning(
                 "personal_archive_table_create_failed",
                 table=f"{schema_name}.{table_name}",
@@ -350,9 +350,9 @@ def get_personal_archive_dialect_namespace(schema_name: str = DEFAULT_SCHEMA) ->
 
 __all__ = [
     "DEFAULT_SCHEMA",
-    "register_personal_archive_tables",
-    "get_personal_archive_table_names",
     "get_personal_archive_dialect_namespace",
+    "get_personal_archive_table_names",
+    "register_personal_archive_tables",
 ]
 
 

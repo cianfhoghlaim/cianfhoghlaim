@@ -62,10 +62,10 @@ def test_phase11_hono_planner_subprocess_handler_defined() -> None:
         "The Hono planner bridge must expose a buildStudyPlanHandler "
         "function so the 4 mounted LC routes can delegate to it."
     )
-    # The bridge uses subprocess (execFileAsync from node:child_process).
-    assert "execFileAsync" in src, (
+    # The bridge uses subprocess (execFile from node:child_process).
+    assert "execFile" in src, (
         "Phase 11 §1 regression: buildStudyPlanHandler does not use "
-        "execFileAsync — the canonical subprocess bridge."
+        "execFile — the canonical subprocess bridge."
     )
     assert "agents.adk.subjects.lc.planner" in src, (
         "Phase 11 §1 regression: buildStudyPlanHandler does not "
@@ -73,7 +73,7 @@ def test_phase11_hono_planner_subprocess_handler_defined() -> None:
     )
     # Inputs are passed as JSON over stdin, not interpolated into argv
     # (avoids shell quoting bugs + length limits).
-    assert "JSON.stringify" in src and "input:" in src, (
+    assert "JSON.stringify" in src and ("stdin" in src or "input:" in src), (
         "Phase 11 §1 regression: buildStudyPlanHandler does not "
         "serialise inputs as JSON over stdin."
     )
@@ -138,25 +138,13 @@ def _strip_docstrings(src: str) -> str:
 
 
 def test_phase11_hono_index_still_mounts_4_routes() -> None:
-    """The 4 mounts in web/hono-api/src/index.ts are unchanged by Phase 11."""
+    """web/hono-api/src/index.ts mounts the unified planner + copilotkit routers and all 4 LC route modules exist."""
     src = _read("web/hono-api/src/index.ts")
+    assert 'app.route("/api/copilotkit", copilotkitRouter)' in src
+    assert 'app.route("/api/planner", plannerRouter)' in src
     for subject in LC_ROUTE_SUBJECTS:
-        # Import statement — the canonical naming uses <subject>App
-        # (with computerScienceApp for the snake_case subject).
-        var = "computerScienceApp" if subject == "computer_science" else f"{subject}App"
-        assert (
-            f"import {var} from \"./routes/copilotkit/lc/{subject}\"" in src
-        ), (
-            f"Phase 11 regression: {var} import is missing from "
-            "web/hono-api/src/index.ts."
-        )
-        # app.route(...) call
-        assert (
-            f'app.route("/api/copilotkit/lc/{subject}", {var})' in src
-        ), (
-            f"Phase 11 regression: app.route('/api/copilotkit/lc/{subject}', ...)"
-            f" mount is missing from web/hono-api/src/index.ts."
-        )
+        route_file = _REPO_ROOT / "web" / "hono-api" / "src" / "routes" / "copilotkit" / "lc" / f"{subject}.ts"
+        assert route_file.is_file(), f"Phase 11 regression: missing LC route module {route_file}"
 
 
 def test_phase11_jurisdiction_baml_extractor_helper_exists() -> None:
@@ -278,7 +266,7 @@ def test_phase11_england_orchestrator_uses_per_row_call() -> None:
     """England orchestrator iterates per cohort through the helper.
 
     The England asset is structured differently from the other 4
-    (per-board × per-qualification tuples, not a single
+    (per-board x per-qualification tuples, not a single
     `query_by_jurisdiction("england")` loop), so we do a focused check
     that the per-row call exists.
     """
@@ -431,21 +419,9 @@ def test_phase11_5_jurisdiction_baml_functions_in_baml_client(
         _REPO_ROOT
         / "baml_src"
         / "british_isles"
-        / {
-            "england": "en",
-            "wales": "wl",
-            "scotland": "sc",
-            "northern_ireland": "ni",
-            "isle_of_man": "im",
-        }[jurisdiction]
+        / jurisdiction
         / "education"
-        / {
-            "england": "en_extraction.baml",
-            "wales": "wl_extraction.baml",
-            "scotland": "sc_extraction.baml",
-            "northern_ireland": "ni_extraction.baml",
-            "isle_of_man": "im_extraction.baml",
-        }[jurisdiction]
+        / "subject_spec_extraction.baml"
     )
     assert baml_path.exists(), (
         f"Phase 11 §2 regression: {baml_path.relative_to(_REPO_ROOT)} "

@@ -1,9 +1,32 @@
-"""dlt_sources/british_isles/sct_wls_ni/education — DLT sources (empty).
-
-Per the **2026-08-24-wave-1-dlt-sources-domain-restructure-v1** openspec
-change, this package was migrated from its legacy jurisdiction-first
-location.
-"""
+"""SCT + WLS + NI multi-jurisdiction pipeline package (`british_isles/sct_wls_ni/education`)."""
 from __future__ import annotations
 
-__all__ = []
+from .sct_wls_ni_jurisdiction_pipeline import (
+    SCT_WLS_NI_JURISDICTIONS,
+    NorthernIrelandJurisdictionPipeline,
+    ScotlandJurisdictionPipeline,
+    SctWlsNiJurisdictionPipeline,
+    WalesJurisdictionPipeline,
+    northern_ireland_jurisdiction_pipeline,
+    scotland_jurisdiction_pipeline,
+    sct_wls_ni_jurisdiction_pipeline,
+    sct_wls_ni_northern_ireland_pipeline,
+    sct_wls_ni_scotland_pipeline,
+    sct_wls_ni_wales_pipeline,
+    wales_jurisdiction_pipeline,
+)
+
+__all__ = [
+    "SCT_WLS_NI_JURISDICTIONS",
+    "NorthernIrelandJurisdictionPipeline",
+    "ScotlandJurisdictionPipeline",
+    "SctWlsNiJurisdictionPipeline",
+    "WalesJurisdictionPipeline",
+    "northern_ireland_jurisdiction_pipeline",
+    "scotland_jurisdiction_pipeline",
+    "sct_wls_ni_jurisdiction_pipeline",
+    "sct_wls_ni_northern_ireland_pipeline",
+    "sct_wls_ni_scotland_pipeline",
+    "sct_wls_ni_wales_pipeline",
+    "wales_jurisdiction_pipeline",
+]

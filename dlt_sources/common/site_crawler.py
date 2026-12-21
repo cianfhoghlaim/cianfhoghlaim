@@ -626,7 +626,7 @@ def _glob_to_regex(pattern: str) -> str:
         else:
             out.append(_re.escape(c))
         i += 1
-    return ".*".join([""] + out + [""])
+    return ".*".join(["", *out, ""])
 
 
 def _url_matches_pattern(url: str, pattern: str) -> bool:
@@ -649,12 +649,10 @@ def _filter_urls(
     """
     out: list[str] = []
     for url in urls:
-        if include_paths:
-            if not any(_url_matches_pattern(url, p) for p in include_paths):
-                continue
-        if exclude_paths:
-            if any(_url_matches_pattern(url, p) for p in exclude_paths):
-                continue
+        if include_paths and not any(_url_matches_pattern(url, p) for p in include_paths):
+            continue
+        if exclude_paths and any(_url_matches_pattern(url, p) for p in exclude_paths):
+            continue
         out.append(url)
     return out
 
@@ -1017,14 +1015,14 @@ def map_urls(
 
 
 __all__ = [
-    "BackendChoice",
-    "CrawledPage",
-    "DEFAULT_MAX_PAGES",
     "DEFAULT_MAX_DEPTH",
+    "DEFAULT_MAX_PAGES",
     "DEFAULT_MAX_URLS",
     "DEFAULT_TIMEOUT_S",
     "LOCAL_CACHE_ROOT",
     "VALID_FORMATS",
+    "BackendChoice",
+    "CrawledPage",
     "crawl_site",
     "map_urls",
     "scrape_url",

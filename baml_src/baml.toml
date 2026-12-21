@@ -1,30 +1,23 @@
-# baml.toml — BAML project config for the cianfhoghlaim package
-# Post-v7 flattened layout: ./baml_src/ is the canonical BAML root
-# (was previously at ./baml/ pre-v7-2026-07-17; the ./baml/ directory is gone).
+# baml.toml — BAML project config for the cianfhoghlaim monorepo
+# Canonical BAML root: ./baml_src/
 #
-# Discovery: BAML CLI looks for `baml.toml` inside the project root
-# passed to `--from`. So `baml-cli generate --from baml_src` reads
-# `./baml_src/baml.toml`.
+# Discovery: `baml-cli generate --from baml_src` reads `./baml_src/baml.toml`.
 #
-# Source layout (post-v7):
-#   ./clients.baml                       # canonical 3-tier LLM clients (Gemini 4 Carbon/Neon/Hydrogen -> Vertex -> Unsloth Gemma 4)
-#   ./clients_llama_swap.baml            # llama-swap + media-intel clients (vision + extraction + reasoning)
-#   ./clients_ocr_ensemble.baml          # 2 OCR ensemble clients (Docling + Unstract)
-#   ./clients_image_gen.baml             # 5 image_gen MODEL_REGISTRY clients (flux2-dev, z-image-turbo, qwen-image, sdxl, fibo)
-#   ./clients_biep_v3.py                 # Python-side spec for BIEPV3Extract* + BIEPV3Vision
-#   ./_shared/                           # shared reusable templates & prompt fragments
-#   ./british_isles/                     # 8 BI subnations (republic_of_ireland, england, scotland, wales, ni, jersey, guernsey, iom, uk_ncce, _cross, _shared)
-#   ./celtic/                            # Celtic / Irish language & Gaois corpora
-#   ./media/                             # media scholarship, power descriptors & Tuatha media-intel
-#   ./processing/                        # generic file/document/OCR/video processing
-#   ./sruth/                             # bounded sruth/* vertical schemas (cianchosaint, ciandlithe, gemini_hackathon)
+# Source layout:
+#   ./clients.baml                       # Canonical 3-tier composite fallback chains (Gemini 4 Carbon/Neon/Hydrogen -> Vertex -> Unsloth Gemma 4)
+#   ./clients/local_unsloth.baml         # Local Unsloth Studio / Metal GPU (:8888) leaf clients
+#   ./clients/ocr_ensemble.baml          # Docling (:5001) + Unstract (:8000) OCR REST leaf clients
+#   ./clients/image_gen.baml             # 5 MODEL_REGISTRY image_gen role clients (:8890)
+#   ./_shared/                           # Shared Python helpers (dltq_naming.py, clients.py) & 18 domain prompt templates
+#   ./british_isles/                     # 8 BI subnations (republic_of_ireland, england, scotland, wales, northern_ireland, jersey, guernsey, isle_of_man, uk_ncce, _cross, _shared)
+#   ./celtic/                            # Celtic / Irish language & Gaois corpora (Dúchas, Logainm, Téarma)
+#   ./media/                             # Organized into descriptors/, power_anam/, diagrams_patterns/, broadcast/
+#   ./processing/                        # Organized into _shared/, ocr_documents/, research_corpus/, careers_profiles/, communications_web/, creative_assets/, culture_linguistics/, interactive_learning/
+#   ./sruth/                             # Bounded sruth/* vertical schemas (cianchosaint, ciandlithe, gemini_hackathon, _shared_sruth_types.baml)
 #
 # Generated clients:
-#   ./../baml_client/                     # Python (Pydantic v2) — at the repo root
-#   ./../baml_client_ts/                  # TypeScript (Zod) — at the repo root
-#
-# output_dir is RELATIVE to this baml.toml — so `../baml_client` writes
-# to `<repo_root>/baml_client/` (the canonical Python client location).
+#   ./../baml_client/                    # Python (Pydantic v2) — at the repo root
+#   ./../baml_client_ts/                 # TypeScript (Zod-compatible) — at the repo root
 
 [project]
 name = "cianfhoghlaim-baml"
@@ -33,14 +26,12 @@ description = "Unified BAML extraction schemas for Cianfhoghlaim monorepo + srut
 
 [generators]
 
-# Python client (Pydantic v2 models — consumed by Dagster + DLT + the agent API)
 [generators.lang_py]
 output_type = "python/pydantic"
 output_dir = "../baml_client"
 version = "0.226.3"
 default_client_mode = "async"
 
-# TypeScript client (Zod-compatible — consumed by TanStack AI + oRPC + web apps)
 [generators.lang_ts]
 output_type = "typescript"
 output_dir = "../baml_client_ts"

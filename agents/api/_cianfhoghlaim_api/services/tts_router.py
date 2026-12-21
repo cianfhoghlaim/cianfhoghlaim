@@ -107,7 +107,7 @@ async def _fallback_mock_audio(request: TTSRequest) -> bytes:
 
         mock = MockTTSService()
         return await mock.synthesize(text=f"[{request.dialect}] {request.text}")
-    except Exception as inner:  # noqa: BLE001 — torch unavailable
+    except Exception as inner:
         from agents.adk.voice_agent import _silent_wav_bytes
 
         logger.debug("tts_router: MockTTSService unavailable: %s", inner)
@@ -157,7 +157,7 @@ async def _synthesize_with_abair(request: TTSRequest) -> TTSResponse:
         headers={"Accept": "audio/wav", "User-Agent": "cianfhoghlaim-tts/1.0"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=8.0) as resp:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=8.0) as resp:
             audio_bytes = resp.read()
         if not audio_bytes:
             raise RuntimeError("Empty audio response from ABAIR.ie")
@@ -231,7 +231,7 @@ async def _synthesize_with_mms(
             voice_id=request.voice_id or f"{provider.split('-')[-1]}-{request.dialect}",
             duration_sec=duration,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning(
             "tts_router._synthesize_with_mms(%s) inference failed (%s); falling back to mock",
             repo_id,
@@ -286,7 +286,7 @@ async def synthesize_oral_study_segment(
     if provider == "chatterbox":
         try:
             return await _synthesize_with_chatterbox(request)
-        except Exception as exc:  # noqa: BLE001 — provider unavailable
+        except Exception as exc:
             logger.warning(
                 "tts_router.synthesize_oral_study_segment: "
                 "chatterbox unavailable (%s), falling back to mock",
@@ -296,7 +296,7 @@ async def synthesize_oral_study_segment(
     if provider in ("facebook-mms-tts-gle", "facebook-mms-tts-cym", "facebook-mms-tts-gla"):
         try:
             return await _synthesize_with_mms(request, provider=provider)
-        except Exception as exc:  # noqa: BLE001 — provider unavailable
+        except Exception as exc:
             logger.warning(
                 "tts_router.synthesize_oral_study_segment: "
                 "%s unavailable (%s), falling back to mock",
@@ -334,6 +334,6 @@ __all__ = [
     "TTSProvider",
     "TTSRequest",
     "TTSResponse",
-    "synthesize_oral_study_segment",
     "synthesize_oral_study_plan_segments",
+    "synthesize_oral_study_segment",
 ]

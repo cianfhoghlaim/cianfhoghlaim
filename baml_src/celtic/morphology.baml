@@ -252,6 +252,8 @@ function ExtractCelticMorphology(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        language: {{ language }}
+
     {{ ctx.output_format }}
 
     {{ text }}

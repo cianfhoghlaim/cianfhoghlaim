@@ -33,10 +33,9 @@ import re
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
-
 import dlt
 import structlog
+from pydantic import BaseModel, Field
 
 from dlt_sources.lakehouse.destinations import get_destination
 
@@ -174,11 +173,11 @@ def personal_archive_source(
         include_transcripts=True,
     )
 
-    setattr(source, "institution_id", university_config.institution_id)
-    setattr(source, "university_name", university_config.university_name)
-    setattr(source, "registry_url", university_config.registry_url)
-    setattr(source, "ducklake_destination", effective_destination)
-    setattr(source, "student_id", effective_student_id)
+    source.institution_id = university_config.institution_id
+    source.university_name = university_config.university_name
+    source.registry_url = university_config.registry_url
+    source.ducklake_destination = effective_destination
+    source.student_id = effective_student_id
 
     return source
 

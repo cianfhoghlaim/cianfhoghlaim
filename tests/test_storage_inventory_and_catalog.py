@@ -5,12 +5,18 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-from observability.storage_inventory_service import get_storage_and_lakehouse_map, scan_subnation_disk
+from observability.storage_inventory_service import (
+    get_storage_and_lakehouse_map,
+    scan_subnation_disk,
+)
 from observability.syllabus_provenance_service import (
     get_british_isles_subject_catalog,
     get_syllabus_provenance,
 )
-from scripts.sync_british_isles_corpus_to_lakehouse import scan_corpus_records, write_manifest_duckdb
+from scripts.sync_british_isles_corpus_to_lakehouse import (
+    scan_corpus_records,
+    write_manifest_duckdb,
+)
 
 
 def _load_factory_module():

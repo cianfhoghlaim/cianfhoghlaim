@@ -1,7 +1,7 @@
 # LEGACY_ALIASES — orchestration/
 
 Per the
-[`2026-07-17-pipeline-directory-consolidation-v1`](../../changes/2026-07-17-pipeline-directory-consolidation-v1/proposal.md)
+[`2026-07-17-pipeline-directory-consolidation-v1`](../openspec/changes/archive/2026-07-12-2026-07-17-pipeline-directory-consolidation-v1/proposal.md)
 openspec change. **All old paths remain importable via deprecation
 shims for at least one release cycle.**
 

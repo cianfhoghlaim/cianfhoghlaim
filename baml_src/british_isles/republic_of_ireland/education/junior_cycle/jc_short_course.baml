@@ -16,7 +16,7 @@ function ExtractIrelandJCShortCourse(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    Extract the NCCA Junior Cycle 100-hour Short Course specification, strands, and learning outcomes.
+    Extract the Republic of Ireland NCCA Junior Cycle 100-hour Short Course specification (`IEJCShortCourseSpec`), including canonical `course_code`, bilingual EN/GA titles (preserving síneadh fadas áéíóú), target hours, strands, coded learning outcomes, and Classroom-Based Assessment summary.
 
     Text:
     {{ text }}

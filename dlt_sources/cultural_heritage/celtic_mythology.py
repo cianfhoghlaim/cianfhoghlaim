@@ -14,12 +14,11 @@ Sources:
 - CELT (Corpus of Electronic Texts)
 """
 
-import os
-from datetime import datetime, timezone
-from typing import Any, Iterator
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from typing import Any
 
 import dlt
-
 
 # Known mythology URLs and categories
 MYTHOLOGY_SOURCES = {
@@ -132,7 +131,7 @@ def _crawl_wikipedia_mythology(
                 "tradition": tradition,
                 "category": category,
                 "source": "wikipedia",
-                "crawled_at": result.get("scraped_at", datetime.now(timezone.utc).isoformat()),
+                "crawled_at": result.get("scraped_at", datetime.now(UTC).isoformat()),
                 "status": "success",
             }
         else:
@@ -142,7 +141,7 @@ def _crawl_wikipedia_mythology(
                 "error": result.get("error", result.get("status", "scrape_failed")),
                 "tradition": tradition,
                 "source": "wikipedia",
-                "crawled_at": result.get("scraped_at", datetime.now(timezone.utc).isoformat()),
+                "crawled_at": result.get("scraped_at", datetime.now(UTC).isoformat()),
                 "status": "error",
             }
 
@@ -172,7 +171,7 @@ def _crawl_celt_corpus(max_pages: int = 50) -> Iterator[dict[str, Any]]:
             "tradition": "irish",
             "source": "celt",
             "content_type": "primary_text",
-            "crawled_at": page.get("crawled_at", datetime.now(timezone.utc).isoformat()),
+            "crawled_at": page.get("crawled_at", datetime.now(UTC).isoformat()),
             "status": "success",
         }
 
@@ -293,7 +292,7 @@ def _generate_mythology_entities() -> Iterator[dict[str, Any]]:
 
     for entity in entities:
         entity["source"] = "structured"
-        entity["generated_at"] = datetime.now(timezone.utc).isoformat()
+        entity["generated_at"] = datetime.now(UTC).isoformat()
         yield entity
 
 

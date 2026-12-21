@@ -17,9 +17,9 @@ Computes and publishes one Merkle batch per day over every
 — see `tuatha/contracts/CredAnchor.sol`.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from dagster import AssetExecutionContext, AssetSelection, RunRequest, asset, define_asset_job, schedule
+from dagster import AssetSelection, RunRequest, asset, define_asset_job, schedule
 
 
 @asset(
@@ -44,8 +44,8 @@ def daily_credential_anchor(context) -> dict[str, object]:
     from tuatha.badges.anchor import publish_anchor
     from tuatha.badges.ledger import fetch_badges_since
 
-    since = datetime.now(tz=timezone.utc) - timedelta(hours=24)
-    batch_date = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+    since = datetime.now(tz=UTC) - timedelta(hours=24)
+    batch_date = datetime.now(tz=UTC).strftime("%Y-%m-%d")
 
     async def _run() -> dict[str, object]:
         badges = await fetch_badges_since(since.isoformat())
@@ -91,6 +91,6 @@ def daily_credential_anchor_at_2am(context) -> RunRequest:
 
 __all__ = [
     "daily_credential_anchor",
-    "daily_credential_anchor_job",
     "daily_credential_anchor_at_2am",
+    "daily_credential_anchor_job",
 ]

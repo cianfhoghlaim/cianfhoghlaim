@@ -49,7 +49,8 @@ OFFLINE_VISION_CLIENTS: tuple[str, ...] = (
     "ArtworkAnalyzer",
     "LocalVision",
     "LocalVisionGemma4",
-    "LocalVisionQwen3vl",
+    "OfflineLocalVision",
+    "UnslothGemma4Vision",
     "LlamaSwapGemma4Vision",
 )
 
@@ -81,9 +82,7 @@ def is_offline_mode(source_path: str | os.PathLike[str] | None = None) -> bool:
     env_flag = os.environ.get("CIANFHOGHLAIM_OFFLINE_ONLY", "").strip().lower()
     if env_flag in _TRUTHY_ENV_VALUES:
         return True
-    if source_path is not None and _path_is_in_stedding(source_path):
-        return True
-    return False
+    return bool(source_path is not None and _path_is_in_stedding(source_path))
 
 
 def build_baml_client_registry(

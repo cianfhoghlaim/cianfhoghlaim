@@ -5,8 +5,6 @@ Primary OCR tools:
   - `ocr_gemma4_e4b`: Unsloth Studio Gemma 4 E4B fast local VLM (`UNSLOTH_BASE_URL` -> LiteLLM fallback)
   - `ocr_docling`:    IBM Docling DocTags XML layout extraction
   - `ocr_unstract`:   Schema-driven Unstract workflow extraction
-
-Legacy `ocr_qwen3_vl_8b` is deprecated and aliased to `ocr_gemma4_e4b`.
 """
 
 from __future__ import annotations
@@ -19,7 +17,6 @@ from cianfhoghlaim.model_registry import MODEL_REGISTRY
 from .ocr_docling import ocr_docling
 from .ocr_gemma4_26b import ocr_gemma4_26b
 from .ocr_gemma4_e4b import ocr_gemma4_e4b
-from .ocr_qwen3_vl_8b import ocr_qwen3_vl_8b
 from .ocr_unstract import ocr_unstract
 
 PRIMARY_OCR_TOOLS: tuple[str, ...] = (
@@ -29,9 +26,7 @@ PRIMARY_OCR_TOOLS: tuple[str, ...] = (
     "ocr_unstract",
 )
 
-DEPRECATED_TOOL_ALIASES: dict[str, str] = {
-    "ocr_qwen3_vl_8b": "ocr_gemma4_e4b",
-}
+DEPRECATED_TOOL_ALIASES: dict[str, str] = {}
 
 TOOL_REGISTRY: dict[str, dict[str, Any]] = {
     # Primary OCR backends (Unsloth Studio Gemma 4 + Docling + Unstract)
@@ -154,6 +149,5 @@ __all__ = [
     "ocr_docling",
     "ocr_gemma4_26b",
     "ocr_gemma4_e4b",
-    "ocr_qwen3_vl_8b",
     "ocr_unstract",
 ]

@@ -1,8 +1,8 @@
 source:
   id: celtic_history_tuatha_de_danann
   medium: celtic_history
-  work: "Tuatha Dé Danann (the supernatural race of pre-Christian Irish mythology; the Celtic-history research surface for the downstream theming change)"
-  firecrawl_plan: n/a          # GATED; stub for the downstream theming change
+  work: "Tuatha Dé Danann (the Mythological Cycle of Ireland; Celtic-history research surface)"
+  firecrawl_plan: crawl4ai_selfhosted
   vlm_primary: n/a
   vlm_secondary: n/a
   baml_functions: []
@@ -10,9 +10,11 @@ source:
   ducklake_schema: cianfhoghlaim.media.celtic_history
   licence_summary: CC-BY-SA-4.0
   shippable_default: false
-  legal_notes: "Celtic-history STUB for the downstream theming change. This source is gated: the scrape yields zero rows. The user's own clippings at `cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/tuatha_de_danann-wikipedia.md` is the canonical source for the future theming change. The Wikipedia attribution is preserved per CC-BY-SA-4.0 (Wikipedia editors)."
-  acquisition_path: []         # GATED
-  codeolas_ref: "wikipedia.en.tuatha-de-danann"  # tracked in packages/codeolas/catalog/ (codeolas sync)
+  legal_notes: "Active Celtic-history research pipeline backed by `dlt_sources/media_text/celtic_history_research/_factory.py` (`USE_LOCAL_SCRAPES=true` offline snapshots + self-hosted Crawl4AI `0.9.6`) with CC-BY-SA-4.0 attribution (`shippable: false`)."
+  acquisition_path:
+    - stedding_ingest_queue_cache
+    - crawl4ai_site_crawler
+  codeolas_ref: "wikipedia.en.tuatha-de-danann"
   input_sources:
-    - "https://en.wikipedia.org/wiki/Tuatha_D%C3%A9_Danann"  # GATED
-status: stub                  # GATED; will be activated in the downstream theming change
+    - "https://en.wikipedia.org/wiki/Tuatha_D%C3%A9_Danann"
+status: active

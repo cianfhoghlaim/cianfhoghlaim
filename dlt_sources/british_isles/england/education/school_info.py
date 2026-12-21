@@ -1,5 +1,3 @@
-import dlt
-
 """
 DLT source for GIAS (Get Information About Schools).
 
@@ -20,7 +18,8 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
+
 from dlt_sources.common.http_client import get_info_schools_client
 
 

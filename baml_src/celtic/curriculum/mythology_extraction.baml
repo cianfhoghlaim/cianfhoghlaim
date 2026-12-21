@@ -130,6 +130,8 @@ function ExtractMythologicalCharacter(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        tradition: {{ tradition }}
+
     {{ ctx.output_format }}
 
     {{ text }}
@@ -166,6 +168,8 @@ function ExtractMythologicalLocation(
     You are an expert extractor. From the input below, extract every field
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
+
+        tradition: {{ tradition }}
 
     {{ ctx.output_format }}
 

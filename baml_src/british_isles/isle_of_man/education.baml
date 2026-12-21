@@ -23,6 +23,9 @@ function ExtractIsleOfManEducationDocument(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        island: {{ island }}
+    language: {{ language }}
+
     {{ ctx.output_format }}
 
     {{ text }}

@@ -97,5 +97,7 @@ function ExtractCyberChefRecipe(input: string) -> CyberChefRecipe {
     - Do NOT include any operation that could exfiltrate data
       (e.g. HTTP requests, file reads). CyberChef is a local-only
       data transformation tool.
+
+    {{ ctx.output_format }}
   "#
 }

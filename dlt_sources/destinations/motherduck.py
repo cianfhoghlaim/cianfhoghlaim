@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-from typing import Any
 
 from cianfhoghlaim.dlt_common.destinations import get_motherduck_destination
 

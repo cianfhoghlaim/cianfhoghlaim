@@ -12,12 +12,11 @@ See :mod:`cianfhoghlaim.dlt_sources.common.endpoint_recovery`.
 """
 
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 
-import dlt_sources
+import dlt
+
 from dlt_sources.common.firecrawl_source import crawl_website
 
 IOM_URLS = {

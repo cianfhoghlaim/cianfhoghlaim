@@ -10,22 +10,13 @@ Honours ``USE_LOCAL_SCRAPES=true`` by reading from
 ``stedding/site_scrape_samples/biep/crown/jersey/education/<lang>/``.
 """
 from __future__ import annotations
-import dlt
-
 
 import json
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
-
-from dlt_sources.common.endpoint_recovery import (
-    EndpointRecoveryStrategy,
-    fetch,
-)
 
 logger = structlog.get_logger(__name__)
 

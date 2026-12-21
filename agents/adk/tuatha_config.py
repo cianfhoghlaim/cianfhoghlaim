@@ -16,14 +16,15 @@ from dataclasses import dataclass
 
 # Resolve from MODEL_REGISTRY (the SSOT)
 try:
-    from meaisinfhoghlaim.models import MODEL_REGISTRY
+    from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
     _DEFAULT_TEXT_LLM = MODEL_REGISTRY.resolve("text_llm", "default")
-    _DEFAULT_IRISH = MODEL_REGISTRY.resolve("text_llm", "irish")
+    _DEFAULT_IRISH = MODEL_REGISTRY.resolve("text_llm", "fallback")
     _DEFAULT_EMBEDDER = MODEL_REGISTRY.resolve("embedder", "default")
 except Exception:
     _DEFAULT_TEXT_LLM = "gemini-4-neon-aistudio"
-    _DEFAULT_IRISH = "gemini-4-neon-aistudio"
-    _DEFAULT_EMBEDDER = "BAAI/bge-m3"
+    _DEFAULT_IRISH = "gemma-4-26b-a4b"
+    _DEFAULT_EMBEDDER = "google/embeddinggemma-2"
 
 
 @dataclass

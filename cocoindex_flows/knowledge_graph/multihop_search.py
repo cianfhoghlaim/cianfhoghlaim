@@ -184,7 +184,7 @@ def _synthesize_findings(
 
     Per-source breakdown + the top citation per source. The MCP tool
     `multihop_search` may optionally pass the synthesis to
-    `qwen3.6-27b-mtp` for a richer answer; that LLM step is layered on
+    `gemini-4-carbon-aistudio` for a richer answer; that LLM step is layered on
     top of this primitive's output and lives in the MCP tool, not here.
     """
     if not candidates:
@@ -344,7 +344,7 @@ async def multihop_search(
         )
 
         all_new: list[MultihopCandidate] = []
-        for source, result in zip(chosen_sources, per_source_lists):
+        for source, result in zip(chosen_sources, per_source_lists, strict=False):
             if isinstance(result, BaseException):
                 logger.warning(
                     "multihop_search.source_failed",

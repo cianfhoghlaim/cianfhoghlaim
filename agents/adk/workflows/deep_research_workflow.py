@@ -15,7 +15,7 @@ with ADK Web Studio (`bonneagar/stacks/adk-web/` on `:8020`) and Agno A2A peers.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 

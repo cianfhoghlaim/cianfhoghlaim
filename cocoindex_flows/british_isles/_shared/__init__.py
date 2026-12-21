@@ -5,4 +5,4 @@ the Wave 1 dlt_sources restructure) was deleted. This shim re-exports
 from `cocoindex_flows._shared/` so the legacy `from ...british_isles._shared.X`
 imports continue to work.
 """
-from cocoindex_flows._shared import *  # noqa: F401,F403
+from cocoindex_flows._shared import *  # noqa: F403

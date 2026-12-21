@@ -24,6 +24,8 @@ from cianfhoghlaim.model_registry import (
 from meaisinfhoghlaim.media_studio.fibo.resources import ValidationResource
 from meaisinfhoghlaim.media_studio.local_image_server import (
     app as local_image_app,
+)
+from meaisinfhoghlaim.media_studio.local_image_server import (
     render_local_image,
     render_scientific_diagram,
 )
@@ -36,7 +38,6 @@ from meaisinfhoghlaim.ocr.ensemble.ensembled_extractor import (
     _resolve_gemma4_vision_model,
     extract_pdf_text_fallback,
 )
-
 
 # ─── 1. Offline Mode & BAML ClientRegistry ─────────────────────────────────
 

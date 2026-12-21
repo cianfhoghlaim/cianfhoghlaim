@@ -286,14 +286,14 @@ def lint_all_defs_yaml(
 
 
 __all__ = [
-    "CANONICAL_LAYERS",
     "CANONICAL_DOMAINS",
-    "CANONICAL_NATIONS",
-    "CANONICAL_KINDS",
     "CANONICAL_GROUP_NAME_REGEX",
+    "CANONICAL_KINDS",
+    "CANONICAL_LAYERS",
+    "CANONICAL_NATIONS",
     "LintResult",
     "canonical_group_name",
-    "lint_group_name",
-    "lint_defs_yaml",
     "lint_all_defs_yaml",
+    "lint_defs_yaml",
+    "lint_group_name",
 ]

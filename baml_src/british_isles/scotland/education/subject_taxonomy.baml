@@ -125,9 +125,11 @@ function ExtractScotlandSyllabus(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    Extract the Scotland (SQA) qualification specification for {{ subject }} at {{ level }}.
+    Extract the Scotland (SQA) National Qualification specification (`ScotlandSyllabusSpec`) for `{{ subject }}` at `{{ level }}` (SCQF Levels 3-7), capturing full title, version, total marks, component papers, external vs coursework percentage split, topic strands, and assessment objectives.
+
     PDF text:
     {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 }

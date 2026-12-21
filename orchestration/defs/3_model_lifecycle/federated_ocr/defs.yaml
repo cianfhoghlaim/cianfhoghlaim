@@ -9,7 +9,7 @@
 type: orchestration.components.CelticFederatedOcrComponent
 attributes:
   source_module: meaisinfhoghlaim.federated
-  model_name: gemma-3-4b
+  model_name: gemma-4-e4b
   num_rounds: 10
   data_dir: /tmp/irish_htr_dataset_dummy
   server_address: localhost:8080

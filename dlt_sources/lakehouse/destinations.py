@@ -276,8 +276,10 @@ def _attach_to_dlt(
     """Route a destination URI + kind to the canonical ``dlt_sources.destinations`` target."""
     from dlt_sources.destinations import (
         get_duckdb_destination,
-        get_ducklake_destination,
         get_motherduck_destination,
+    )
+    from dlt_sources.destinations import (
+        get_ducklake_destination as _get_ducklake_dest,
     )
 
     if kind in ("motherduck", "md") or uri == "motherduck" or uri.startswith("md:"):
@@ -296,7 +298,7 @@ def _attach_to_dlt(
     ):
         catalog_uri = _to_postgres_catalog_uri(uri, password or "")
         try:
-            return get_ducklake_destination(catalog=catalog_uri)
+            return _get_ducklake_dest(catalog=catalog_uri)
         except LakehouseConnectionError:
             raise
         except Exception as exc:

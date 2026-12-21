@@ -21,9 +21,9 @@ from numpy.typing import NDArray
 
 from .._shared._lifespan import (
     COCOINDEX_AVAILABLE,
-    EMBEDDER,
     EMBED_DIM,
     EMBED_MODEL,
+    EMBEDDER,
     LANCE_DB,
     LANCEDB_URI,
     shared_lifespan,  # noqa: F401
@@ -289,13 +289,13 @@ async def search_agents(
 
 
 __all__ = [
-    "AgentRecord",
     "DEFAULT_MCP_CONFIG_JSON",
     "EMBED_DIM",
     "EMBED_MODEL",
     "LANCEDB_TABLE",
     "LANCEDB_URI",
     "REPO_ROOT",
+    "AgentRecord",
     "agent_registry_app",
     "search_agents",
 ]

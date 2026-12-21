@@ -30,7 +30,6 @@ from typing import Any
 
 import dlt
 
-
 # ============================================================================
 # The 60-subject per-stage coverage matrix
 # ============================================================================
@@ -227,7 +226,7 @@ def ireland_jc_extraction_summaries(
 def england_gcse_extraction_summaries(
     pdf_root: str = str(ENGLAND_GCSE_PDF_ROOT),
 ) -> Iterator[dict[str, Any]]:
-    """Yield the England GCSE per-subject × per-board extraction summaries."""
+    """Yield the England GCSE per-subject x per-board extraction summaries."""
     for subject in GCSE_SUBJECTS:
         for board in BOARDS:
             yield from biep_subject_extraction_runs(
@@ -244,7 +243,7 @@ def england_gcse_extraction_summaries(
 def england_a_level_extraction_summaries(
     pdf_root: str = str(ENGLAND_A_LEVEL_PDF_ROOT),
 ) -> Iterator[dict[str, Any]]:
-    """Yield the England A-Level per-subject × per-board extraction summaries."""
+    """Yield the England A-Level per-subject x per-board extraction summaries."""
     for subject in A_LEVEL_SUBJECTS:
         for board in BOARDS:
             yield from biep_subject_extraction_runs(

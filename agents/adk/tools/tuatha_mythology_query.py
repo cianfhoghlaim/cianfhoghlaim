@@ -61,12 +61,11 @@ class LocationLore(BaseModel):
 _db: lancedb.DBConnection | None = None
 
 
-def _get_db() -> lancedb.DBConnection:
-    """Get LanceDB connection."""
-    global _db
-    if _db is None:
-        _db = lancedb.connect("/Users/cliste/dev/cianfhoghlaim/sruth/tuath/storage/lance")
-    return _db
+def _get_db():
+    """Get canonical LanceDB connection via `cianfhoghlaim.dlt_common.open_lance_store`."""
+    from cianfhoghlaim.dlt_common import open_lance_store
+
+    return open_lance_store()
 
 
 async def search_mythology(
@@ -89,49 +88,91 @@ async def search_mythology(
     """
     try:
         db = _get_db()
-
-        if "celtic_mythology" not in db.table_names():
+        listing = db.list_tables()
+        existing = set(getattr(listing, "tables", listing))
+        target_table = next(
+            (
+                cand
+                for cand in (
+                    "cianfhoghlaim.heritage.celtic_mythology_chunks",
+                    "celtic_mythology_chunks",
+                    "celtic_mythology",
+                )
+                if cand in existing
+            ),
+            None,
+        )
+        if target_table is None:
             return MythologySearchResults(query=query, results=[], total=0)
 
-        table = db.open_table("celtic_mythology")
+        table = db.open_table(target_table)
+        cols = set(table.schema.names)
+        vec_col = "embedding" if "embedding" in cols else ("vector" if "vector" in cols else None)
 
-        # Build filter
-        filters = []
-        if tradition:
+        filters: list[str] = []
+        if tradition and "tradition" in cols:
             filters.append(f"tradition = '{tradition}'")
-        if cycle:
+        if cycle and "cycle" in cols:
             filters.append(f"cycle = '{cycle}'")
-
         filter_str = " AND ".join(filters) if filters else None
 
-        # Vector search
-        results = (
-            table.search(query)
-            .where(filter_str)
-            .limit(limit)
-            .to_pandas()
-        )
+        rows: list[dict] = []
+        if vec_col is not None:
+            from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
+
+            q_vec = EmbeddingGemma2Embedder(EmbedderConfig()).embed(query, role="query")
+            search_op = table.search(q_vec, vector_column_name=vec_col)
+            if filter_str:
+                search_op = search_op.where(filter_str)
+            rows = search_op.limit(limit).to_list()
+        else:
+            q_terms = [w.lower() for w in query.split() if len(w) > 2]
+            for r in table.to_arrow().to_pylist():
+                txt = str(
+                    r.get("chunk_text")
+                    or r.get("embedded_text")
+                    or r.get("standardized_text")
+                    or r.get("text")
+                    or r.get("content")
+                    or ""
+                )
+                if not q_terms or any(t in txt.lower() for t in q_terms):
+                    rows.append(r)
+                if len(rows) >= limit:
+                    break
 
         mythology_results = []
-        for _, row in results.iterrows():
+        for row in rows:
+            content = str(
+                row.get("chunk_text")
+                or row.get("embedded_text")
+                or row.get("standardized_text")
+                or row.get("text")
+                or row.get("content")
+                or ""
+            )
+            if tradition and "tradition" not in cols and tradition.lower() not in content.lower():
+                continue
+            if cycle and "cycle" not in cols and cycle.lower() not in content.lower():
+                continue
             mythology_results.append(
                 MythologyResult(
-                    id=row.get("id", ""),
-                    title=row.get("title", ""),
-                    content=row.get("content", ""),
-                    tradition=row.get("tradition", ""),
-                    cycle=row.get("cycle", ""),
-                    characters=row.get("characters", []),
-                    locations=row.get("locations", []),
-                    themes=row.get("themes", []),
-                    score=float(row.get("_distance", 0)),
+                    id=str(row.get("id") or row.get("chunk_id") or ""),
+                    title=str(row.get("title") or row.get("story_title") or ""),
+                    content=content,
+                    tradition=str(row.get("tradition") or tradition or "celtic"),
+                    cycle=str(row.get("cycle") or cycle or "mythological"),
+                    characters=list(row.get("characters") or []),
+                    locations=list(row.get("locations") or []),
+                    themes=list(row.get("themes") or []),
+                    score=float(row.get("_distance", 0.0)),
                 )
             )
 
         return MythologySearchResults(
             query=query,
-            results=mythology_results,
-            total=len(mythology_results),
+            results=mythology_results[:limit],
+            total=len(mythology_results[:limit]),
         )
 
     except Exception:

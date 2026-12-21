@@ -1,32 +1,11 @@
-"""Phase 2b cross-check extraction for the LC chemistry pilot.
+"""3-Tier BAML cross-check extraction for the Leaving Certificate pilot.
 
-This is the Phase 2b cross-check helper for the
-``2026-08-06-token-plan-apis-lc-doc-pipeline-and-edge-tls-remediation-v1``
-openspec change. It runs each lc6 syllabus extraction twice:
+Runs each LC6 syllabus extraction twice using the canonical 3-Tier routing chain:
+- PRIMARY: Tier-1 Google AI Ultra (`Primary` / Gemini 4 Neon)
+- SECONDARY: Tier-3 Unsloth Studio Local Gemma 4 (`LocalGemma` on `http://localhost:8888/v1`)
 
-- PRIMARY: MiniMax-M3 via the BAML client ``ExtractEn`` (the default
-  client of ``ExtractLC6Syllabus`` / ``ExtractChemSyllabus``).
-- SECONDARY: qwen3.7-plus via the BAML client ``ExtractQwenCrossCheck``
-  (openai-generic, ``DASHSCOPE_BASE_URL`` + ``DASHSCOPE_API_KEY``),
-  selected purely Python-side with
-  ``baml_options={"client": "ExtractQwenCrossCheck"}`` — no .baml edits.
-
-Cross-model disagreements (field-level diffs on the key LCSyllabus
-scalars) are logged to local Langfuse per the
-``specs/british-isles-education-pipeline-v3`` spec delta scenario
-"Cross-model disagreement is observable": a trace ``lc6_cross_check``,
-a span carrying the disagreements, and a ``cross_check_agreement``
-score (1.0 agree / 0.0 disagree / 0.5 secondary_failed).
-
-The PRIMARY value is canonical — it is what gets loaded downstream.
-The Qwen secondary call is expected to FAIL with an auth / missing-env
-error until a real ``DASHSCOPE_API_KEY`` lands in the Infisical vault;
-that is expected, not a bug. This module never fabricates or substitutes
-API keys and never reads ``*.secrets.toml``.
-
-All Langfuse calls are wrapped so they NEVER raise: the local Langfuse
-at http://localhost:3000 may be down, in which case the helper degrades
-to structlog-only logging.
+Cross-model disagreements on key `LCSyllabus` scalar fields are logged to
+local Langfuse (`http://localhost:3000`) with graceful structlog fallback.
 """
 
 from __future__ import annotations
@@ -46,7 +25,7 @@ logger = structlog.get_logger(__name__)
 
 MAX_TEXT_CHARS = 200_000
 
-SECONDARY_CLIENT = "ExtractQwenCrossCheck"
+SECONDARY_CLIENT = "LocalGemma"
 
 # Key LCSyllabus scalar fields the cross-check diffs on.
 _DIFF_FIELDS: tuple[str, ...] = (
@@ -56,11 +35,9 @@ _DIFF_FIELDS: tuple[str, ...] = (
     "source_pages",
 )
 
-# Non-secret, publicly documented endpoint defaults (openspec change
-# 2026-08-06-token-plan-apis..., tasks.md §1.6). NEVER API keys.
+# Non-secret canonical 3-Tier endpoint defaults (NEVER API keys).
 _ENDPOINT_DEFAULTS: dict[str, str] = {
-    "MINIMAX_BASE_URL": "https://api.minimax.io/v1",
-    "DASHSCOPE_BASE_URL": "https://coding.dashscope.aliyuncs.com/v1",
+    "UNSLOTH_BASE_URL": "http://localhost:8888/v1",
     "LANGFUSE_HOST": "http://localhost:3000",
 }
 
@@ -76,8 +53,8 @@ class CrossCheckResult:
     language: str
     baml_function: str
     status: str  # "agree" | "disagree" | "secondary_failed" | "primary_failed"
-    primary: "LCSyllabus | None" = None
-    secondary: "LCSyllabus | None" = None
+    primary: LCSyllabus | None = None
+    secondary: LCSyllabus | None = None
     disagreements: list[str] = field(default_factory=list)
     secondary_error: str | None = None
     primary_error: str | None = None
@@ -120,7 +97,7 @@ def _call_baml(
     text: str,
     language: str,
     client_override: str | None = None,
-) -> "LCSyllabus":
+) -> LCSyllabus:
     """Dispatch one BAML extraction call, optionally to a named client."""
     b = _load_baml()
     if b is None:
@@ -135,12 +112,12 @@ def _call_baml(
     raise ValueError(f"unsupported baml_function: {baml_function}")
 
 
-def _scalars(syllabus: "LCSyllabus") -> dict[str, Any]:
+def _scalars(syllabus: LCSyllabus) -> dict[str, Any]:
     return {name: getattr(syllabus, name, None) for name in _DIFF_FIELDS}
 
 
 def _diff_syllabus(
-    primary: "LCSyllabus", secondary: "LCSyllabus"
+    primary: LCSyllabus, secondary: LCSyllabus
 ) -> list[str]:
     """Human-readable field-level diff descriptions between two results."""
     disagreements: list[str] = []
@@ -227,7 +204,7 @@ def _log_to_langfuse(result: CrossCheckResult) -> None:
                     or "models agree"
                 ),
             )
-    except Exception as exc:  # noqa: BLE001 — Langfuse must never break extraction
+    except Exception as exc:
         logger.warning("langfuse_degraded", reason=str(exc))
 
 
@@ -238,12 +215,7 @@ def extract_with_cross_check(
     source_pdf: str,
     baml_function: str = "ExtractLC6Syllabus",
 ) -> CrossCheckResult:
-    """Run MiniMax-primary / Qwen-secondary extraction and diff them.
-
-    The PRIMARY result is canonical. The secondary runs with
-    ``baml_options={"client": "ExtractQwenCrossCheck"}`` and is expected
-    to fail auth until DASHSCOPE_API_KEY is hydrated from Infisical.
-    """
+    """Run Tier-1 Primary / Tier-3 LocalGemma extraction and diff them."""
     result = CrossCheckResult(
         source_pdf=source_pdf,
         language=language,
@@ -253,7 +225,7 @@ def extract_with_cross_check(
 
     try:
         result.primary = _call_baml(baml_function, subject, text, language)
-    except Exception as exc:  # noqa: BLE001 — BAML error types are not stable API
+    except Exception as exc:
         result.primary_error = str(exc)
         logger.error(
             "cross_check_primary_failed",
@@ -271,7 +243,7 @@ def extract_with_cross_check(
             language,
             client_override=SECONDARY_CLIENT,
         )
-    except Exception as exc:  # noqa: BLE001 — BAML error types are not stable API
+    except Exception as exc:
         result.secondary_error = str(exc)
         result.status = "secondary_failed"
         logger.warning(
@@ -335,10 +307,8 @@ def main() -> int:
     _ensure_endpoint_defaults()
     logger.info(
         "env_presence",
-        MINIMAX_API_KEY=bool(os.environ.get("MINIMAX_API_KEY")),
-        DASHSCOPE_API_KEY=bool(os.environ.get("DASHSCOPE_API_KEY")),
-        MINIMAX_BASE_URL=os.environ.get("MINIMAX_BASE_URL"),
-        DASHSCOPE_BASE_URL=os.environ.get("DASHSCOPE_BASE_URL"),
+        GEMINI_API_KEY=bool(os.environ.get("GEMINI_API_KEY")),
+        UNSLOTH_BASE_URL=os.environ.get("UNSLOTH_BASE_URL"),
         LANGFUSE_HOST=os.environ.get("LANGFUSE_HOST"),
     )
 
@@ -357,7 +327,7 @@ def main() -> int:
             continue
         try:
             text, page_count = _extract_pdf_text(pdf_path)
-        except Exception as exc:  # noqa: BLE001 — report unreadable PDFs honestly
+        except Exception as exc:
             logger.error("pdf_read_failed", pdf=str(pdf_path), error=str(exc))
             texts[pdf_path] = ""
             continue

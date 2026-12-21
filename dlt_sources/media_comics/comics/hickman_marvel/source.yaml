@@ -3,8 +3,8 @@ source:
   medium: comic
   work: "Jonathan Hickman Marvel run (FF 570-611, FF 1-23, Future Foundation, Avengers 2012, New Avengers 2013, Infinity, Secret Wars 2015, House of X, Powers of X, X-Men 2019, Krakoa crossovers)"
   firecrawl_plan: plan_a_keyless
-  vlm_primary: qwen3-vl-8b
-  vlm_secondary: gemma-4-12b
+  vlm_primary: gemma-4-26B-A4B
+  vlm_secondary: gemma-4-12B
   baml_functions:
     - ExtractComicDescriptor
   lance_table: media_descriptors

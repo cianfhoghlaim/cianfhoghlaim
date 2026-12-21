@@ -22,7 +22,7 @@ the PDF's prose (NOT from file mtime) per the user decision
 
 from typing import Any
 
-from dagster import AssetExecutionContext, asset
+from dagster import asset
 
 try:
     from baml_client import b
@@ -33,7 +33,9 @@ except ImportError:
 
 try:
     from dlt_sources.raw_files.gemini_corpus_source import (
-        gemini_documents, GEMINI_CORPORA, CORPUS_BAML_FUNCTIONS,
+        CORPUS_BAML_FUNCTIONS,
+        GEMINI_CORPORA,
+        gemini_documents,
     )
     DLT_AVAILABLE = True
 except ImportError:

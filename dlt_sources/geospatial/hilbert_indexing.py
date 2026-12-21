@@ -8,8 +8,22 @@ Reference: Ibis + DuckDB + GeoParquet patterns
 """
 
 
-import geopandas as gpd
-import h3
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None  # type: ignore[assignment]
+
+try:
+    import h3
+except ImportError:
+    h3 = None  # type: ignore[assignment]
+
+if TYPE_CHECKING:
+    import geopandas as gpd
 
 
 def add_hilbert_index(

@@ -78,4 +78,4 @@ class CogneeMemoryStore:
             return []
 
 
-__all__ = ["CogneeMemoryStore", "CogneeHit"]
+__all__ = ["CogneeHit", "CogneeMemoryStore"]

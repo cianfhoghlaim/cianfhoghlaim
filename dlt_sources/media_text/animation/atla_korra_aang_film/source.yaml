@@ -4,7 +4,7 @@ source:
   work: "Avatar: The Last Airbender + The Legend of Korra + Aang-film continuity"
   firecrawl_plan: plan_a_keyless
   vlm_primary: molmo2-8b
-  vlm_secondary: qwen3-vl-8b
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractAnimationDescriptor
   lance_table: media_descriptors

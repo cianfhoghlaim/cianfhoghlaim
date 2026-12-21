@@ -14,16 +14,10 @@ Reference: openspec/changes/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/
 from typing import Any
 
 from dagster import (
-    AssetCheckResult,
-    AssetExecutionContext,
-    AssetSpec,
-    asset,
-    asset_check,
     AssetCheckExecutionContext,
-    define_asset_job,
-    sensor,
-    MaterializeResult,
+    AssetCheckResult,
     AssetKey,
+    AssetSpec,
 )
 
 try:
@@ -39,8 +33,8 @@ except ImportError:
 
 try:
     from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import (
-        evaluate_ensemble,
         RAGASScore,
+        evaluate_ensemble,
     )
     RAGAS_AVAILABLE = True
 except ImportError:
@@ -96,7 +90,7 @@ def biep_ocr_ensemble(context) -> dict[str, Any]:
         }
 
     # Real implementation walks the 154 BIEP v2 Dagster assets and runs
-    # the ensemble for each jurisdiction × (subject) × (board) triple.
+    # the ensemble for each jurisdiction x (subject) x (board) triple.
     extractor = EnsembledExtractor()  # type: ignore[abstract]
     context.log.info(
         "biep_ocr_ensemble_initialized",
@@ -152,7 +146,7 @@ def biep_ocr_ensemble_ragas_check(context: AssetCheckExecutionContext) -> AssetC
 # 1. Education content (syllabus, exam papers, marking schemes) is
 #    published annually, not every 6 hours.
 # 2. The 6-hour cadence produced 4 unnecessary ensemble runs per day
-#    per cohort (12 cohorts × 4 paths = 48 unnecessary runs/day).
+#    per cohort (12 cohorts x 4 paths = 48 unnecessary runs/day).
 # 3. The ChangeDetection.io sensors + yearly cron are sufficient to
 #    catch ad-hoc updates without waste.
 #

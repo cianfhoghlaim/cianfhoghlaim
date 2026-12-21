@@ -12,7 +12,7 @@ Phase 14 spec).
 import logging
 from typing import Any
 
-from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
+from dagster import AssetCheckResult, asset, asset_check
 
 from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
@@ -45,13 +45,13 @@ def manx_vernacular_documents_ingested(context) -> dict[str, Any]:
     pages_resource, specs_resource = manx_vernacular_source(max_pages=50)
     rows = 0
     try:
-        for page in pages_resource:
+        for _page in pages_resource:
             rows += 1
             if rows >= 50:
                 break
-        for spec in specs_resource:
+        for _spec in specs_resource:
             rows += 1
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         context.log.warning("manx_vernacular_documents_ingested soft-fail: %s", e)
     return {"rows": rows, "dataset_name": "manx_vernacular_education"}
 
@@ -78,7 +78,7 @@ def manx_vernacular_extractions(context) -> dict[str, Any]:
                 source_url="https://www.gov.im/education-training-and-careers/gaelg-medium-education",
             )
             rows_extracted = 1 if spec is not None else 0
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             context.log.warning("ExtractManxSubjectSpec soft-fail: %s", e)
     return {"rows_extracted": rows_extracted, "baml_function": "ExtractManxSubjectSpec"}
 
@@ -92,7 +92,7 @@ def manx_vernacular_extractions(context) -> dict[str, Any]:
     automation_condition=make_yearly_education_automation(),
 )
 def manx_vernacular_embeddings(context) -> dict[str, Any]:
-    from cocoindex_flows.vernacular.vernacular_factory import (
+    from cocoindex_flows.languages.vernacular_factory import (
         vernacular_manx_embedding,
     )
     context.log.info("manx_vernacular_embeddings: %s", vernacular_manx_embedding)
@@ -112,12 +112,12 @@ def manx_vernacular_extractions_check(context, manx_vernacular_extractions: dict
 
 
 __all__ = [
-    "MANX_INGESTION_GROUP",
-    "MANX_EXTRACTION_GROUP",
     "MANX_EMBEDDING_GROUP",
+    "MANX_EXTRACTION_GROUP",
+    "MANX_INGESTION_GROUP",
     "manx_vernacular_documents_ingested",
-    "manx_vernacular_extractions",
-    "manx_vernacular_embeddings",
     "manx_vernacular_documents_ingested_check",
+    "manx_vernacular_embeddings",
+    "manx_vernacular_extractions",
     "manx_vernacular_extractions_check",
 ]

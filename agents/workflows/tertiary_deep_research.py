@@ -95,7 +95,22 @@ RESEARCH_RETRY = RetryConfig(max_attempts=3, initial_delay=2.0, backoff_factor=2
 @node(parallel_worker=True, rerun_on_resume=True, retry_config=RESEARCH_RETRY)
 async def research_topic(ctx, node_input):
     depth = node_input.get("_depth", 0)
-    finding = _coerce(await ctx.run_node(research_agent, node_input=f"QUESTION: {node_input['question']}"), ResearchFinding)
+    question = node_input["question"]
+    lakehouse_ctx = ""
+    try:
+        from agents.tools.curriculum import search_curriculum
+
+        hits = await search_curriculum(query=question, limit=3)
+        if hits:
+            lakehouse_ctx = "\nLAKEHOUSE CONTEXT:\n" + "\n".join(
+                f"- [{h.nation}/{h.subject}] {h.text[:200]}" for h in hits
+            )
+    except Exception:
+        lakehouse_ctx = ""
+    finding = _coerce(
+        await ctx.run_node(research_agent, node_input=f"QUESTION: {question}{lakehouse_ctx}"),
+        ResearchFinding,
+    )
     # Pillar 3 recursive depth (bounded by MAX_DEPTH per L4b)
     children = []
     if depth < MAX_DEPTH and finding.needs_deeper:
@@ -137,6 +152,10 @@ async def run(query="What courses at UoG cover machine learning and which would 
             final = out
     if final:
         print(f"\n📋 {final['briefing']['headline']}")
+    return final
+
+
+run_tertiary_deep_research = run
 
 
 if __name__ == "__main__":

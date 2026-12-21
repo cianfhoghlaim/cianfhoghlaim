@@ -6,13 +6,11 @@ Honors USE_LOCAL_SCRAPES=true to read from /stedding/ingest_queue/tertiary/
 cache. Live scraping uses Skyvern/Stagehand for the JS-heavy CAO dropdowns.
 """
 from __future__ import annotations
-import dlt
-
 
 import os
 from pathlib import Path
 
-import dlt_sources
+import dlt
 
 from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
 

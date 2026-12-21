@@ -18,15 +18,13 @@ Reference: openspec/changes/leabharlann-cocoindex-v1/specs/leabharlann-ingestion
 """
 
 from __future__ import annotations
-import dlt
-
 
 import os
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from ._epub_extractor import extract_epub_chapters
@@ -274,8 +272,8 @@ def create_leabharlann_books_pipeline(
 
 
 __all__ = [
-    "DEFAULT_LEABHARLANN_ROOT",
     "BOOK_SUBJECTS",
-    "leabharlann_books_source",
+    "DEFAULT_LEABHARLANN_ROOT",
     "create_leabharlann_books_pipeline",
+    "leabharlann_books_source",
 ]

@@ -30,9 +30,9 @@ table with the paddleocr + dots-ocr services via the
 canonical `vehicle_observations` schema.
 """
 from __future__ import annotations
-import pathlib
 
 import os
+import pathlib
 import time
 import uuid
 from collections.abc import Iterator
@@ -271,10 +271,7 @@ def _vehicles_observer(include_gps: bool) -> Iterator[dict[str, Any]]:
         # Stable observation_id: photo_id + plate_text (when present)
         # so re-runs are idempotent.
         plate_text = plate_meta.get("plate_text", "")
-        if plate_text:
-            obs_id_seed = f"{photo_id}::{plate_text}"
-        else:
-            obs_id_seed = photo_id
+        obs_id_seed = f"{photo_id}::{plate_text}" if plate_text else photo_id
         observation_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, obs_id_seed))
 
         yield {

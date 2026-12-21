@@ -36,8 +36,6 @@ Usage:
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -46,8 +44,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
-from dlt_sources.common.paths import get_author_dir, resolve_path
+import dlt
+
+from ..common.paths import get_author_dir, resolve_path
+from ..destinations import get_duckdb_destination
 
 CHUNK_SIZE = 1 << 16  # 64 KiB
 
@@ -103,6 +103,7 @@ def _record_for(path: Path, author_root: Path) -> dict[str, Any]:
     }
 
 
+@dlt.source(name="fs_author")
 def fs_author_source(
     author_root: str | Path | None = None,
     excludes: tuple[str, ...] | None = None,
@@ -121,7 +122,7 @@ def fs_author_source(
 
     Returns:
         A list of DLT resources (one per subdir). Each resource has
-        `table_name=f"fs_author_{subdir}"`, `write_disposition="replace"`,
+        `table_name=f"fs_author_{subdir}"`, `write_disposition="merge"`,
         and `primary_key="path"`.
     """
     if author_root is None:
@@ -147,7 +148,7 @@ def fs_author_source(
         def _make_resource(d: str = subdir) -> Any:
             @dlt.resource(
                 name=f"fs_author_{d}",
-                write_disposition="replace",
+                write_disposition="merge",
                 primary_key="path",
             )
             def _iter() -> Iterator[dict[str, Any]]:
@@ -179,8 +180,7 @@ def run_fs_author_pipeline(
     lives at `./data/local/fs_author.duckdb` by default.
     """
     if destination is None:
-        from dlt_utils import get_dlt_destination
-        destination = get_dlt_destination(local_only=True)
+        destination = get_duckdb_destination()
 
     pipeline = dlt.pipeline(
         pipeline_name="fs_author_croilar",

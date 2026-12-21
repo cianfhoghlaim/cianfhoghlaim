@@ -5,7 +5,6 @@ Supports 29+ programming languages via Tree-sitter.
 
 from pathlib import Path
 
-
 # Language to file extension mapping
 LANGUAGE_EXTENSIONS: dict[str, list[str]] = {
     "python": [".py", ".pyi", ".pyx"],
@@ -83,10 +82,10 @@ def get_extensions_for_language(language: str) -> list[str]:
 
 
 __all__ = [
-    "LANGUAGE_EXTENSIONS",
     "EXTENSION_TO_LANGUAGE",
+    "LANGUAGE_EXTENSIONS",
     "detect_language",
-    "get_supported_languages",
     "get_extensions_for_language",
+    "get_supported_languages",
 ]
 

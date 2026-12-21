@@ -6,13 +6,11 @@ Per-practitioner lookups behind authenticated API are reserved for
 the future `domain-source-registry/v2` change.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 
 from dlt_sources.common.site_crawler import crawl_site
 

@@ -1,7 +1,7 @@
 """Daily diagram pre-render Dagster asset.
 
 Per openspec/changes/rewrite-cianfhoghlaim-leaving-cert-v2/tasks.md T6.8.
-Renders the 4 diagram modes × 8 subjects × EN/GA = 64 SVGs once per day
+Renders the 4 diagram modes x 8 subjects x EN/GA = 64 SVGs once per day
 and writes them to `s3://cianfhoghlaim-diagram-cache/{mode}/{subject}/{lang}.svg`.
 
 This pre-render keeps the page-load fast path (the `?cache=true`
@@ -9,10 +9,9 @@ query parameter reads from the Convex `diagram_cache` table).
 """
 
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from dagster import (
-    AssetExecutionContext,
     DailyPartitionsDefinition,
     asset,
 )
@@ -25,7 +24,7 @@ except ImportError:
     b = None
 
 
-# 4 modes × 8 subjects × 2 languages = 64 SVGs to pre-render
+# 4 modes x 8 subjects x 2 languages = 64 SVGs to pre-render
 DIAGRAM_MODES = ("concept-map", "topic-heatmap", "pclm-flow", "question-sankey")
 SUBJECTS = (
     "mathematics", "applied_mathematics", "chemistry", "geography",
@@ -37,7 +36,7 @@ LANGUAGES = ("en", "ga")
 @asset(
     group_name="diagrams",
     partitions_def=DailyPartitionsDefinition(start_date="2026-07-02"),
-    description="Daily pre-render of the 4 diagram modes × 8 subjects × EN/GA = 64 SVGs",
+    description="Daily pre-render of the 4 diagram modes x 8 subjects x EN/GA = 64 SVGs",
 )
 def daily_diagram_pre_render(context) -> dict[str, int]:
     """Render all 64 diagram SVGs and write to s3://cianfhoghlaim-diagram-cache/.
@@ -55,7 +54,7 @@ def daily_diagram_pre_render(context) -> dict[str, int]:
                 try:
                     # Call the appropriate BAML function
                     if mode == "concept-map":
-                        payload = b.RenderConceptMap(
+                        _payload = b.RenderConceptMap(
                             subject=subject,
                             language=language,
                             syllabus_topics_json="[]",
@@ -64,14 +63,14 @@ def daily_diagram_pre_render(context) -> dict[str, int]:
                             five_key_competencies_json="[]",
                         )
                     elif mode == "topic-heatmap":
-                        payload = b.RenderTopicHeatmap(
+                        _payload = b.RenderTopicHeatmap(
                             subject=subject,
                             language=language,
                             past_papers_json="[]",
                             year_range=[2017, 2025],
                         )
                     elif mode == "pclm-flow":
-                        payload = b.RenderPCLMFlow(
+                        _payload = b.RenderPCLMFlow(
                             subject=subject,
                             language=language,
                             marking_scheme_json="[]",
@@ -79,7 +78,7 @@ def daily_diagram_pre_render(context) -> dict[str, int]:
                             year=2024,
                         )
                     elif mode == "question-sankey":
-                        payload = b.RenderQuestionSankey(
+                        _payload = b.RenderQuestionSankey(
                             subject=subject,
                             language=language,
                             past_papers_json="[]",
@@ -96,4 +95,4 @@ def daily_diagram_pre_render(context) -> dict[str, int]:
                     context.log.error(f"Failed to render {mode}/{subject}/{language}: {e}")
 
     context.log.info(f"daily_diagram_pre_render complete: {rendered}/64")
-    return {"rendered": rendered, "skipped": 64 - rendered, "rendered_at": datetime.now(timezone.utc).isoformat()}
+    return {"rendered": rendered, "skipped": 64 - rendered, "rendered_at": datetime.now(UTC).isoformat()}

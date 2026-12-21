@@ -4,15 +4,13 @@ Reads NCCA Leaving Certificate English + Junior Cycle English PDFs.
 2 NCCA levels (OL + HL) + JC.
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 
 REPO_ROOT = Path(__file__).resolve().parents[6]
 LC_ENGL_CORPUS = REPO_ROOT / "downloads" / "british_isles" / "republic_of_ireland" / "leaving_certificate" / "english"
@@ -48,7 +46,7 @@ def _list_pdfs(language: str | None) -> list[Path]:
     return out
 
 
-@dlt.resource(name="engl_syllabus", primary_key=["sha256"])
+@dlt.resource(name="engl_syllabus", write_disposition="merge", primary_key=["sha256"])
 def _engl_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
     from baml_client import b
     syllabus_pdfs = [
@@ -65,7 +63,7 @@ def _engl_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, A
         yield {**meta, "syllabus": syllabus.model_dump()}
 
 
-@dlt.resource(name="engl_past_papers", primary_key=["sha256"])
+@dlt.resource(name="engl_past_papers", write_disposition="merge", primary_key=["sha256"])
 def _engl_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
     from baml_client import b
     paper_pdfs = [
@@ -82,7 +80,7 @@ def _engl_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any
         yield {**meta, "paper": paper.model_dump()}
 
 
-@dlt.resource(name="engl_marking_schemes", primary_key=["sha256"])
+@dlt.resource(name="engl_marking_schemes", write_disposition="merge", primary_key=["sha256"])
 def _engl_marking_schemes(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
     from baml_client import b
     scheme_pdfs = [
@@ -110,4 +108,4 @@ def _pdf_to_text(pdf: Path) -> str:
             with pdfplumber.open(str(pdf)) as pdf_doc:
                 return "\n".join(page.extract_text() or "" for page in pdf_doc.pages)
         except ImportError:
-            raise RuntimeError("Install PyMuPDF or pdfplumber")
+            raise RuntimeError("Install PyMuPDF or pdfplumber") from None

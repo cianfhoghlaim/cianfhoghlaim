@@ -1,0 +1,37 @@
+# defs/1_ingestion/external_drives/defs.yaml
+#
+# L1 Ingestion Component for general raw removable external hard drives
+# streamed directly to Google Drive (20 TB Google AI Ultra) via rclone
+# with zero local disk duplication and cataloged in DuckLake / DuckDB
+# under `raw_external_drives.*` for future per-sruth triage.
+type: orchestration.components.CelticIngestionComponent
+attributes:
+  source_id: filesystem.external_drives
+  domain: raw_external_drives
+  nation: ie
+  automation: on_sensor
+  state_backed: false
+  state_refresh_interval: on_demand
+  dlt_source: dlt_sources.raw_files.external_drives.external_drives_source
+  destination_tables:
+    - cianfhoghlaim.raw_external_drives.external_drive_volumes
+    - cianfhoghlaim.raw_external_drives.external_drive_manifest
+    - cianfhoghlaim.raw_external_drives.external_drive_sync_runs
+  fallback_resources:
+    - stedding/external_drives.yaml
+  tags:
+    - raw_external_drives
+    - zero_local_copy
+    - gdrive_rclone
+    - general_source
+  metadata:
+    layer: "1_ingestion"
+    blob_destination: "gdrive_rclone"
+    remote_root: "cianfhoghlaim_raw/external_drives"
+    auto_sync_env: AUTO_SYNC_EXTERNAL_DRIVES
+    auto_sync_default: "false"
+    l1_assets:
+      - raw_external_drive_inventory
+      - raw_external_drive_gdrive_sync
+    l1_checks:
+      - raw_external_drive_gdrive_verify_check

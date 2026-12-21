@@ -31,6 +31,11 @@ _LAZY_WORKFLOWS: dict[str, tuple[str, str]] = {
     "jc_deep_research": (".jc_deep_research", "jc_deep_research"),
     "sc_deep_research": (".sc_deep_research", "sc_deep_research"),
     "tertiary_deep_research": (".tertiary_deep_research", "tertiary_deep_research"),
+    "run_aistear_deep_research": (".aistear_deep_research", "run_aistear_deep_research"),
+    "run_primary_deep_research": (".primary_deep_research", "run_primary_deep_research"),
+    "run_jc_deep_research": (".jc_deep_research", "run_jc_deep_research"),
+    "run_sc_deep_research": (".sc_deep_research", "run_sc_deep_research"),
+    "run_tertiary_deep_research": (".tertiary_deep_research", "run_tertiary_deep_research"),
 }
 
 

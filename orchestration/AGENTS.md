@@ -14,7 +14,7 @@ Load this AGENTS.md when:
 
 For platform-wide context, load [`../AGENTS.md`](../AGENTS.md).
 For the canonical `pipelines/` tree authoring conventions, load
-[`../openspec/changes/2026-08-24-master-refactor-v1/specs/dagster-pipeline-components/spec.md`](../openspec/changes/2026-08-24-master-refactor-v1/specs/dagster-pipeline-components/spec.md).
+[`../openspec/plans/2026-08-24-master-refactor-plan.md`](../openspec/plans/2026-08-24-master-refactor-plan.md).
 
 ## Quick start
 
@@ -37,11 +37,13 @@ The `orchestration/` package houses **two parallel tree shapes**:
 
 ```
 orchestration/defs/
-├── 1_ingestion/                                ─── the per-pipeline Component layer (L1)
-├── 2_materials/                                ─── the BAML extraction layer (L2)
-├── 3_model_lifecycle/                          ─── the CocoIndex v1 flow layer (L3)
-├── 4_asset_generation/                         ─── the marimo + TanStack layer (L4)
-└── 5_agent_ops/                                ─── the agent-ops layer (L5; nightly maintenance + observability)
+├── 0_foundation/                               ─── partitions (`partitions.py`) + 18 registry/change-feed sensors (`sensors/`)
+├── 1_ingestion/                                ─── the per-pipeline Component + tertiary/media_intel L1 layer
+├── 2_materials/                                ─── the Docling/BAML extraction + tertiary/media_intel L2 layer
+├── 3_model_lifecycle/                          ─── the CocoIndex 1.4 flow + `sync_health` + tertiary/media_intel L3 layer
+├── 4_asset_generation/                         ─── the marimo + thesis figures + TanStack L4 layer
+├── 4_budget/ & 4_memory/                       ─── nightly budget & polyglot memory sync
+└── 5_agent_ops/                                ─── the 12-agent fleet + ADK eval + media_intel L5 layer
 ```
 
 141 `defs.yaml` files under `orchestration/defs/` (308 total YAML files across `orchestration/`, including 163 per-pipeline `defs.yaml` files under `orchestration/pipelines/`) + Python `@asset` / `@sensor` / `@schedule` / `@asset_check` decorators (auto-detected by `mise run sync:dagster`).
@@ -107,7 +109,7 @@ The 5 high-churn sources (NCCA + SEC + CCEA + SQA + WJEC) default to `LOCAL_FILE
 
 | Path | Why it matters |
 |:--|:--|
-| `orchestration/definitions.py` | The consolidated code-location entry-point (loads both `defs/` + `pipelines/` + `_shared/` helpers + 8 deprecation shims at `defs/uog_*.py` + `defs/{nui_federation,british_isles_tertiary,media_intel}.py`) |
+| `orchestration/definitions.py` | The consolidated code-location entry-point (loads both `defs/` via `dg.load_from_defs_folder` + `pipelines/` + `0_foundation/sensors` + `3_model_lifecycle/sync_health`) |
 | `orchestration/defs/` | The horizontal 5-layer `defs/` tree (141 `defs.yaml` files) |
 | `orchestration/pipelines/` | The vertical per-pipeline Component tree (163 `defs.yaml` files; 308 YAML files total across `orchestration/`) |
 | `orchestration/pipelines/_shared/dagster_dlt_integration.py` | The canonical `translation:` callable (the Cianfhoghlaim `kcg_default_translation` per master plan §7.2) |
@@ -120,8 +122,8 @@ The 5 high-churn sources (NCCA + SEC + CCEA + SQA + WJEC) default to `LOCAL_FILE
 ## Adjacent specs
 
 - [`dagster-5-layer-component-architecture`](../openspec/specs/dagster-5-layer-component-architecture/spec.md) — the 5-layer model the `defs/` tree implements
-- [`dagster-pipeline-components`](../openspec/changes/2026-08-24-master-refactor-v1/specs/dagster-pipeline-components/spec.md) — the canonical per-pipeline Component model the `pipelines/` tree implements (Wave 2)
-- [`orchestration-vertical-pipelines`](../openspec/changes/2026-08-24-wave-2-orchestration-vertical-pipelines-v1/specs/orchestration-vertical-pipelines/spec.md) — the Wave 2 vertical pipeline tree + the `PipelineFactoryComponent` migration (the precursor to the canonical `DltLoadCollectionComponent`)
+- [`master-refactor-plan`](../openspec/plans/2026-08-24-master-refactor-plan.md) — the canonical per-pipeline Component model the `pipelines/` tree implements (Wave 2)
+- [`orchestration-vertical-pipelines`](../openspec/specs/orchestration-vertical-pipelines/spec.md) — the Wave 2 vertical pipeline tree + the `PipelineFactoryComponent` migration (the precursor to the canonical `DltLoadCollectionComponent`)
 - [`knowledge-sync-loop`](../openspec/specs/knowledge-sync-loop/spec.md) — Layer 6 (sync:dagster) + cron + stale-skill alert + the `wave-status-panel` tab
 - [`centralize-cross-cutting-docs`](../openspec/specs/centralize-cross-cutting-docs/spec.md) — the `lint:drift-docs` gate that audits this file
 
@@ -132,7 +134,7 @@ The 5 high-churn sources (NCCA + SEC + CCEA + SQA + WJEC) default to `LOCAL_FILE
 - **Never** add a new asset without registering it in `orchestration/defs/<layer>/` (no top-level `orchestration/assets.py` file).
 - **Never** add a new per-pipeline Component under `orchestration/pipelines/` without the canonical `dagster_dlt.DltLoadCollectionComponent` + `translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation` shape.
 - **Never** add a `@dlt.source` decorated function to a dlt source whose module path is NOT in the canonical 18-domain tree (`law`, `medicine`, `education`, `lexicographic`, `cultural_heritage`, `local_archive`, `media_text`, `media_comics`, `media_games`, `media_personal`, `crypteolas_chain`, `crypteolas_docs`, `crypteolas_defi`, `raw_files`, `cv`, `artwork`, `labels`, `media_intel`).
-- **Never** delete the legacy `orchestration/defs/uog_*.py` + `nui_federation.py` + `british_isles_tertiary.py` + `media_intel.py` deprecation shims — they remain in place per the constraint "Keep backward compat — leave `orchestration/defs/` as deprecation shim".
+- **Never** place root `.py` clutter files directly under `orchestration/defs/` — keep `orchestration/defs/` strictly organised into numbered layer directories (`0_foundation`..`5_agent_ops`) and preserve legacy `orchestration.defs.*` import paths via `orchestration/__init__.py`.
 
 ## Skill pointers
 
@@ -140,7 +142,7 @@ The 5 high-churn sources (NCCA + SEC + CCEA + SQA + WJEC) default to `LOCAL_FILE
 |:--|:--|
 | [`dagster`](../.agents/skills/dagster/SKILL.md) | Dagster 1.13+ Declarative Automation + Cianfhoghlaim Components |
 | [`dagster-asset-sync`](../.agents/skills/dagster-asset-sync/SKILL.md) | Layer 6 of the knowledge-sync-loop (the `sync:dagster` task + the per-group breakdown) |
-| [`dagster-dlt`](../.agents/skills/dagster-dlt/SKILL.md) | The canonical `dagster_dlt.DltLoadCollectionComponent` reference |
+| [`dlt`](../.agents/skills/dlt/SKILL.md) | The canonical `dagster_dlt.DltLoadCollectionComponent` & DLT source reference |
 | [`ccc`](../.agents/skills/ccc/SKILL.md) | Semantic code search across the orchestration tree |
 | [`centralized-registry`](../.agents/skills/centralized-registry/SKILL.md) | The single source of truth for models + schemas |
 | [`cocoindex`](../.agents/skills/cocoindex/SKILL.md) | The CocoIndex v1 flow conventions + Live mode |
@@ -150,9 +152,9 @@ The 5 high-churn sources (NCCA + SEC + CCEA + SQA + WJEC) default to `LOCAL_FILE
 
 > **The single router for the 5 per-area data platform docs** is at [`../dlt_sources/DATA_PLATFORM_ROUTER.md`](../dlt_sources/DATA_PLATFORM_ROUTER.md). Documents the 6 critical conventions (relative imports / `USE_LOCAL_SCRAPES` / zero absolute namespaces / R1-R4 conformance / MODEL_REGISTRY-only / factory pattern) that apply ACROSS all 5 sub-packages.
 
-## The 8 hand-rolled files (the deprecation shim contract)
+## The 8 migrated tertiary & media_intel modules (zero-clutter lazy alias contract)
 
-Per Wave 2 task 2.6, the 8 hand-rolled files at `orchestration/defs/{uog_*.py, nui_federation.py, british_isles_tertiary.py, media_intel.py}` were converted to deprecation shims that re-export from `orchestration/pipelines/<mirror>/<source>/`. The legacy module's original content is preserved at `orchestration/defs/<file>.legacy.bak`. Sister repos and downstream consumers SHOULD import from the canonical `orchestration.pipelines.<path>` location; the shims will be removed in a future release.
+`orchestration/_legacy_impls/` and the root `orchestration/defs/*.py` clutter files (`uog_*.py`, `nui_federation.py`, `british_isles_tertiary.py`, `media_intel.py`, `sync_assets.py`, `defs/sensors/`, and `partitions_v2.py`) have been migrated cleanly into the numbered 5-layer `orchestration/defs/{0_foundation,1_ingestion,2_materials,3_model_lifecycle,4_asset_generation,5_agent_ops}/` tree and re-exported from `orchestration/pipelines/`. Legacy module paths (`orchestration.defs.uog_*`, `orchestration.defs.sync_assets`, `orchestration.defs.sensors*`, `orchestration.partitions_v2`) continue to resolve transparently via the lazy `MetaPathFinder` in `orchestration/__init__.py`.
 
 ## DuckLake v1.0 hardening (Wave 4 — `2026-08-24-wave-4-ducklake-v1-hardening-v1`)
 

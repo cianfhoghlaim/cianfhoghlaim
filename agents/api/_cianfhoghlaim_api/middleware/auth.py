@@ -179,7 +179,7 @@ async def get_current_user(request: Request) -> User | None:
     return user
 
 
-async def require_auth(user: User | None = Depends(get_current_user)) -> User:
+async def require_auth(user: User | None = Depends(get_current_user)) -> User:  # noqa: B008
     """
     FastAPI dependency that requires authentication.
 
@@ -199,7 +199,7 @@ async def require_auth(user: User | None = Depends(get_current_user)) -> User:
     return user
 
 
-async def require_verified_email(user: User = Depends(require_auth)) -> User:
+async def require_verified_email(user: User = Depends(require_auth)) -> User:  # noqa: B008
     """
     FastAPI dependency that requires verified email.
 
@@ -210,13 +210,11 @@ async def require_verified_email(user: User = Depends(require_auth)) -> User:
         async def verified_only(user: User = Depends(require_verified_email)):
             return {"verified_email": user.email}
     """
-    if not user.email_verified:
-        # Only check if database validation is enabled
-        if AUTH_VALIDATION_ENABLED:
-            raise HTTPException(
-                status_code=403,
-                detail="Email verification required",
-            )
+    if not user.email_verified and AUTH_VALIDATION_ENABLED:
+        raise HTTPException(
+            status_code=403,
+            detail="Email verification required",
+        )
     return user
 
 

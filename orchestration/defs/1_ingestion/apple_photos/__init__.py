@@ -42,7 +42,7 @@ the gate is off, the asset records `GPS_GATE=off` in the
 Materialization metadata AND skips the GeoParquet emission.
 """
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import dagster as dg
 from dagster import AssetCheckExecutionContext
@@ -59,21 +59,21 @@ from dlt_sources.media_personal import (
 # imported even when CocoIndex is not installed locally (the v1
 # Apps degrade gracefully when CocoIndex is unavailable).
 try:
-    from cocoindex_flows.media.apple_photos_metadata import (
+    from cocoindex_flows.media.apple_photos.metadata import (
         search_apple_photos as _search_metadata,
     )
 except ImportError:
     _search_metadata = None  # type: ignore[assignment]
 
 try:
-    from cocoindex_flows.media.apple_photos_chunks import (
+    from cocoindex_flows.media.apple_photos.chunks import (
         ApplePhotoChunkRecord as _ApplePhotoChunkRecord,
     )
 except ImportError:
     _ApplePhotoChunkRecord = None  # type: ignore[assignment]
 
 try:
-    from cocoindex_flows.media.apple_photos_geospatial import (
+    from cocoindex_flows.media.apple_photos.geospatial import (
         PRIVACY_GATE as _GEOSPATIAL_PRIVACY_GATE,
     )
 except ImportError:
@@ -106,7 +106,7 @@ def apple_photos_library_export(
 ) -> dg.MaterializeResult:
     """Run `apple_photos_source` (DLT) → 12-column metadata table."""
     os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
-    source_obj = apple_photos_source()
+    _source_obj = apple_photos_source()
     context.log.info(
         "apple_photos_library_export: invoking DLT source apple_photos_source"
     )
@@ -115,7 +115,7 @@ def apple_photos_library_export(
             "source": "dlt_sources.media_personal.library_export",
             "resource": "apple_photos",
             "privacy_gate": "on" if PRIVACY_GATE else "off",
-            "run_at": datetime.now(timezone.utc).isoformat(),
+            "run_at": datetime.now(UTC).isoformat(),
         },
     )
 
@@ -136,7 +136,7 @@ def apple_photos_documents_route(
 ) -> dg.MaterializeResult:
     """Run `apple_photos_documents_source` (DLT) → paperless-ngx routing."""
     os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
-    source_obj = apple_photos_documents_source()
+    _source_obj = apple_photos_documents_source()
     context.log.info(
         "apple_photos_documents_route: invoking DLT source "
         "apple_photos_documents_source"
@@ -147,7 +147,7 @@ def apple_photos_documents_route(
             "resource": "apple_photos_documents_routed",
             "privacy_gate": "on" if PRIVACY_GATE else "off",
             "paperless_url": os.getenv("PAPERLESS_URL", "http://paperless-ngx:8000"),
-            "run_at": datetime.now(timezone.utc).isoformat(),
+            "run_at": datetime.now(UTC).isoformat(),
         },
     )
 
@@ -168,7 +168,7 @@ def apple_photos_vehicles_route(
 ) -> dg.MaterializeResult:
     """Run `apple_photos_vehicles_source` (DLT) → plate + VLM extraction."""
     os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
-    source_obj = apple_photos_vehicles_source()
+    _source_obj = apple_photos_vehicles_source()
     context.log.info(
         "apple_photos_vehicles_route: invoking DLT source "
         "apple_photos_vehicles_source"
@@ -180,7 +180,7 @@ def apple_photos_vehicles_route(
             "privacy_gate": "on" if PRIVACY_GATE else "off",
             "paddleocr_url": os.getenv("PADDLEOCR_URL", "http://paddleocr:8000"),
             "dots_ocr_url": os.getenv("DOTS_OCR_URL", "http://dots-ocr:8001"),
-            "run_at": datetime.now(timezone.utc).isoformat(),
+            "run_at": datetime.now(UTC).isoformat(),
         },
     )
 
@@ -215,7 +215,7 @@ def apple_photos_metadata_index(
             "lancedb_table": "apple_photos_metadata",
             "embedder": "BAAI/bge-m3",
             "privacy_gate": "on" if PRIVACY_GATE else "off",
-            "run_at": datetime.now(timezone.utc).isoformat(),
+            "run_at": datetime.now(UTC).isoformat(),
         },
     )
 
@@ -245,7 +245,7 @@ def apple_photos_chunks_index(
             "lancedb_table": "apple_photos_chunks",
             "embedder": "BAAI/bge-m3",
             "privacy_gate": "on" if PRIVACY_GATE else "off",
-            "run_at": datetime.now(timezone.utc).isoformat(),
+            "run_at": datetime.now(UTC).isoformat(),
         },
     )
 
@@ -295,7 +295,7 @@ def apple_photos_geospatial_index(
         "cocoindex_app": "apple_photos_geospatial",
         "GPS_GATE": "on" if gps_gate else "off",
         "geoparquet_emitted": "true" if gps_gate else "false",
-        "run_at": datetime.now(timezone.utc).isoformat(),
+        "run_at": datetime.now(UTC).isoformat(),
     }
     if gps_gate:
         # When the gate is on, the v1 App emits to:

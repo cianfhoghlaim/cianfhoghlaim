@@ -61,7 +61,7 @@ def test_pure_text_layer_pdf_is_not_scanned(monkeypatch) -> None:
     assert report.recommended_backend == ""
     assert report.page_count == 5
     assert report.blank_page_count == 0
-    assert report.total_text_chars == 5 * 100 * 12  # "Lorem ipsum " × 100
+    assert report.total_text_chars == 5 * 100 * 12  # "Lorem ipsum " x 100
 
 
 def test_pure_scanned_pdf_is_scanned_with_qwen3vl(monkeypatch) -> None:

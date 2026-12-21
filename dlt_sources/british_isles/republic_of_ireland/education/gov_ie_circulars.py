@@ -36,8 +36,6 @@ Usage:
     pipeline.run(gov_ie_circulars_source())
 """
 from __future__ import annotations
-import dlt
-
 
 import json
 import os
@@ -46,7 +44,8 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
-import dlt_sources
+import dlt
+
 from observability.logging import get_logger
 
 logger = get_logger(__name__)

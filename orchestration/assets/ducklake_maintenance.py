@@ -268,10 +268,10 @@ def ducklake_iceberg_rest_attach_verify_asset(
             probe_status = resp.status
             probe_body = resp.read(256).decode("utf-8", errors="replace")
             probe_ok = probe_status == 200
-    except urllib.error.HTTPError as e:  # noqa: PERF203
+    except urllib.error.HTTPError as e:
         probe_status = e.code
         error = str(e.reason)
-    except (urllib.error.URLError, TimeoutError, OSError) as e:  # noqa: PERF203
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
         error = str(e)
 
     context.log.info(
@@ -412,9 +412,10 @@ def sync_lancedb_to_iceberg(table_name: str, lance_db_uri: str) -> dict[str, Any
     Returns:
         Dict with `rows_written`, `manifest_sha256`, `source`, `target`.
     """
-    import duckdb
     import hashlib
     import json
+
+    import duckdb
 
     con = duckdb.connect()
     con.execute("INSTALL postgres; LOAD postgres; LOAD lance; LOAD iceberg;")
@@ -450,14 +451,14 @@ def register_all_asset_tables() -> list[dict[str, Any]]:
 
 
 __all__ = [
-    "LAKEHOUSE_WAVE4_MAINTENANCE_GROUP",
-    "ducklake_expire_snapshots_multi_quadrant_asset",
-    "ducklake_encryption_audit_asset",
-    "ducklake_iceberg_rest_attach_verify_asset",
-    "DAGSTER_AVAILABLE",
     "ASSET_TABLES_FOR_DUCKLAKE",
+    "DAGSTER_AVAILABLE",
+    "LAKEHOUSE_WAVE4_MAINTENANCE_GROUP",
     "create_ducklake_assets_database",
+    "ducklake_encryption_audit_asset",
+    "ducklake_expire_snapshots_multi_quadrant_asset",
+    "ducklake_iceberg_rest_attach_verify_asset",
+    "register_all_asset_tables",
     "register_asset_table",
     "sync_lancedb_to_iceberg",
-    "register_all_asset_tables",
 ]

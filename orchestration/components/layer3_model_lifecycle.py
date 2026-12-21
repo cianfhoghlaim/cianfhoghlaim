@@ -23,6 +23,7 @@ filesystem scan) automatically. The R1-R4 conformance contract
 # `AttributeError: 'str' object has no attribute '__name__'`.
 import importlib
 from dataclasses import dataclass, field
+from datetime import UTC
 from typing import Any, Literal
 
 import dagster as dg
@@ -665,7 +666,7 @@ class CelticFederatedOcrComponent(Component, Resolvable):
         type: cianfhoghlaim.orchestration.components.CelticFederatedOcrComponent
         attributes:
           source_module: cianfhoghlaim.meaisinfhoghlaim.federated
-          model_name: gemma-3-4b
+          model_name: gemma-4-e4b
           num_rounds: 10
           automation_cron: "*/30 * * * *"
 
@@ -673,7 +674,7 @@ class CelticFederatedOcrComponent(Component, Resolvable):
         source_module: The Python module that exports
             `run_federated_training`. Default:
             `"cianfhoghlaim.meaisinfhoghlaim.federated"`.
-        model_name: The federated model name. Default: `"gemma-3-4b"`.
+        model_name: The federated model name. Default: `"gemma-4-e4b"`.
         num_rounds: The number of federated rounds. Default: 10.
         data_dir: Local data directory (passed through). Default:
             `"/tmp/irish_htr_dataset_dummy"`.
@@ -684,7 +685,7 @@ class CelticFederatedOcrComponent(Component, Resolvable):
     """
 
     source_module: str = "cianfhoghlaim.meaisinfhoghlaim.federated"
-    model_name: str = "gemma-3-4b"
+    model_name: str = "gemma-4-e4b"
     num_rounds: int = 10
     data_dir: str = "/tmp/irish_htr_dataset_dummy"
     server_address: str = "localhost:8080"
@@ -702,7 +703,7 @@ class CelticFederatedOcrComponent(Component, Resolvable):
         exception in the metadata instead of crashing the run.
         """
         import json as _json
-        from datetime import datetime as _dt, timezone as _tz
+        from datetime import datetime as _dt
 
         asset_name = "irish_ocr_federated_smoke"
         group_name = "3_model_lifecycle_federated_ocr_irish_ocr_federated"
@@ -732,7 +733,7 @@ class CelticFederatedOcrComponent(Component, Resolvable):
         def _federated_smoke(
             context: dg.AssetExecutionContext,
         ) -> dg.MaterializeResult:
-            started_at = _dt.now(tz=_tz.utc)
+            started_at = _dt.now(tz=UTC)
             try:
                 import importlib
 
@@ -753,12 +754,12 @@ class CelticFederatedOcrComponent(Component, Resolvable):
                 )
                 status = "ok"
                 error: str | None = None
-            except Exception as exc:  # noqa: BLE001 — never crash Dagster run
+            except Exception as exc:
                 result = {"error": str(exc)}
                 status = "error"
                 error = str(exc)
 
-            finished_at = _dt.now(tz=_tz.utc)
+            finished_at = _dt.now(tz=UTC)
             duration_seconds = (finished_at - started_at).total_seconds()
             context.log.info(
                 f"irish_ocr_federated_smoke: status={status} "

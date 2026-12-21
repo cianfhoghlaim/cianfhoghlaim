@@ -13,7 +13,7 @@ The 7 converters are:
 - docling (IBM Docling DocTags XML)
 - marker (Marker PDF converter)
 - unstructured (Unstructured.io)
-- deepseekocr (DeepSeek OCR)
+- gemma4_ocr (Unsloth Studio Gemma 4 Vision OCR)
 - pymupdf4llm (PyMuPDF4LLM)
 - curriculum_document (custom for cianfhoghlaim)
 - pdf_factory (custom PDF generator)
@@ -28,7 +28,6 @@ from typing import Any
 
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
     define_asset_job,
@@ -47,7 +46,7 @@ CONVERTERS = (
     "docling",
     "marker",
     "unstructured",
-    "deepseekocr",
+    "gemma4_ocr",
     "pymupdf4llm",
     "curriculum_document",
     "pdf_factory",
@@ -80,7 +79,7 @@ def _make_converter_assets(converter_name: str) -> Any:
                 "version": getattr(converter, "version", "unknown"),
                 "supports": getattr(converter, "supports", []),
             }
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             return {"converter_name": converter_name, "available": False, "error": str(exc)}
 
     @asset(
@@ -108,7 +107,7 @@ def _make_converter_assets(converter_name: str) -> Any:
         try:
             from meaisinfhoghlaim.document_factory import CONVERTERS
             return {"converter_name": converter_name, "in_registry": converter_name in CONVERTERS}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             return {"converter_name": converter_name, "in_registry": False, "error": str(exc)}
 
     @asset_check(asset=converter_ingested)

@@ -13,7 +13,7 @@ This file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects` filtered by
 `jurisdiction='northern_ireland'`) and materialises the 70 NI cohorts:
 
-  - 35 CCEA subjects × 2 qualification levels (GCSE + A-Level) × 1
+  - 35 CCEA subjects x 2 qualification levels (GCSE + A-Level) x 1
     language (en) = 70 cohorts
 
 The Irish-medium (Gaeltacht) overlay is flagged via the language field
@@ -90,13 +90,13 @@ northern_ireland_jurisdiction_pipeline = NorthernIrelandJurisdictionPipeline("no
 
 
 __all__ = [
+    "NORTHERN_IRELAND_BOARD",
+    "NORTHERN_IRELAND_CACHE_ROOT",
+    "NORTHERN_IRELAND_LANGUAGE",
+    "NORTHERN_IRELAND_LEVELS",
     "NorthernIrelandJurisdictionPipeline",
     "ni_education_pipeline",
     "northern_ireland_jurisdiction_pipeline",
-    "NORTHERN_IRELAND_CACHE_ROOT",
-    "NORTHERN_IRELAND_LEVELS",
-    "NORTHERN_IRELAND_BOARD",
-    "NORTHERN_IRELAND_LANGUAGE",
 ]
 
 ni_education_pipeline = northern_ireland_jurisdiction_pipeline

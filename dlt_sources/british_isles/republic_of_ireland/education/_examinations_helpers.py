@@ -1,5 +1,3 @@
-import logging
-logger = logging.getLogger(__name__)
 """
 Shared helpers split from ireland/examinations.py
 
@@ -7,10 +5,13 @@ Phase 3D of openspec change.
 """
 
 import contextlib
+import logging
 import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 ALL_JC_SUBJECTS = [
     "mathematics", "english", "gaeilge", "science", "geography", "history",

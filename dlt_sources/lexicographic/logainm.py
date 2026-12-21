@@ -5,21 +5,19 @@ Split from celtic/gaois.py in Phase 3D.
 """
 
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 
+import dlt
 import structlog
 from dlt.sources import DltResource
-
-logger = structlog.get_logger(__name__)
-
 
 from ._gaois_helpers import (
     LOGAINM_COUNTIES,
     _get_logainm_factory,
 )
+
+logger = structlog.get_logger(__name__)
 
 
 # CONFIRMED LIVE (2026-08-08): every path under https://www.logainm.ie/api/
@@ -131,7 +129,7 @@ def logainm_source(
 
     @dlt.resource(
         name="categories",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key="category_id",
     )
     def categories_resource() -> Iterator[dict]:

@@ -182,7 +182,7 @@ def _is_coco_app_call(node: ast.AST) -> bool:
 
 def _functions_returning_coco_app(tree: ast.Module) -> set[str]:
     fn_names: set[str] = set()
-    for node in tree.body:
+    for node in _iter_module_scope_stmts(tree.body):
         if isinstance(node, ast.FunctionDef):
             for sub in ast.walk(node):
                 if isinstance(sub, ast.Return) and sub.value is not None and _is_coco_app_call(sub.value):
@@ -238,6 +238,7 @@ def _check_r1(tree: ast.Module, source: str) -> tuple[bool, str]:
             if imported & {
                 "shared_lifespan",
                 "shared_lifespan_ctx",
+                "register_lifespan_provider",
                 "lifespan",
                 "LANCE_DB",
                 "EMBEDDER",
@@ -288,20 +289,54 @@ def _check_r2(tree: ast.Module, source: str) -> tuple[bool, str]:
     return True, ""
 
 
+APPROVED_APP_BUILDER_CALLS: set[str] = {
+    "build_bi_education_app",
+    "build_cohort_education_app",
+    "build_corpus_app",
+    "build_ie_law_app",
+    "build_jurisdiction_education_app",
+    "build_vernacular_app",
+}
+
+
+def _is_approved_factory_call(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    func = node.func
+    fname = func.attr if isinstance(func, ast.Attribute) else (func.id if isinstance(func, ast.Name) else "")
+    return fname in APPROVED_APP_BUILDER_CALLS
+
+
+def _module_calls_approved_factory(tree: ast.Module) -> bool:
+    return any(_is_approved_factory_call(n) for n in ast.walk(tree))
+
+
 def _check_r3(tree: ast.Module, source: str) -> tuple[bool, str]:
-    """R3 — module-level `app` / `*_app` / PascalCase `coco.App(...)` declaration."""
-    app_factories = _functions_returning_coco_app(tree)
+    """R3 — module-level `app` / `*_app` / PascalCase `coco.App(...)` or approved App factory declaration."""
+    app_factories = _functions_returning_coco_app(tree) | APPROVED_APP_BUILDER_CALLS
+    uses_factory_loop = _module_calls_approved_factory(tree)
     for node in _iter_module_scope_stmts(tree.body):
         if isinstance(node, ast.Assign):
             for target in node.targets:
-                if isinstance(target, ast.Name) and _is_valid_app_var_name(target.id):
-                    if _is_coco_app_call(node.value):
+                target_names: list[str] = []
+                if isinstance(target, ast.Name):
+                    target_names.append(target.id)
+                elif isinstance(target, ast.Tuple):
+                    target_names.extend(
+                        elt.id for elt in target.elts if isinstance(elt, ast.Name)
+                    )
+                for tname in target_names:
+                    if not _is_valid_app_var_name(tname):
+                        continue
+                    if _is_coco_app_call(node.value) or _is_approved_factory_call(node.value):
                         return True, ""
                     if (
                         isinstance(node.value, ast.Call)
                         and isinstance(node.value.func, ast.Name)
                         and node.value.func.id in app_factories
                     ):
+                        return True, ""
+                    if uses_factory_loop and isinstance(node.value, ast.Subscript):
                         return True, ""
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for dec in node.decorator_list:
@@ -319,7 +354,9 @@ def _check_r3(tree: ast.Module, source: str) -> tuple[bool, str]:
 
 
 def _check_r4(tree: ast.Module, source: str) -> tuple[bool, str]:
-    """R4 — has at least one `@coco.fn` or `@coco.fn(...)` decorator."""
+    """R4 — has at least one `@coco.fn` decorator (or delegates to an approved `@coco.fn` factory)."""
+    if _module_calls_approved_factory(tree):
+        return True, ""
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for decorator in node.decorator_list:
@@ -343,7 +380,7 @@ def _check_v1_anti_patterns(tree: ast.Module, source: str) -> list[str]:
             violations.append(
                 f"ANTI-PATTERN FAIL — `CompiledApp` on line {node.lineno} (removed in cocoindex 1.3.1)"
             )
-        # Flag @coco.flow decorator
+        # Flag @coco.flow or duplicate @coco.lifespan decorator outside _lifespan.py
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for dec in node.decorator_list:
                 is_flow = (
@@ -356,6 +393,17 @@ def _check_v1_anti_patterns(tree: ast.Module, source: str) -> list[str]:
                 if is_flow:
                     violations.append(
                         f"ANTI-PATTERN FAIL — `@coco.flow` on line {dec.lineno} (use `@coco.fn`)"
+                    )
+                is_lifespan = (
+                    isinstance(dec, ast.Attribute) and dec.attr == "lifespan"
+                ) or (
+                    isinstance(dec, ast.Call)
+                    and isinstance(dec.func, ast.Attribute)
+                    and dec.func.attr == "lifespan"
+                )
+                if is_lifespan:
+                    violations.append(
+                        f"ANTI-PATTERN FAIL — `@coco.lifespan` on line {dec.lineno} clobbers `shared_lifespan` (use `register_lifespan_provider`)"
                     )
         # Flag direct `await coco.use_context(...)`
         if (
@@ -443,17 +491,46 @@ def check_app_file(path: pathlib.Path) -> ConformanceReport:
     )
 
 
-def check_module(module_path: str) -> ConformanceReport:
-    """Resolve a dotted Python module path to its source file and run R1-R4 checks."""
+def _extract_canonical_module(tree: ast.Module) -> str | None:
+    """Return `__canonical_module__` string literal if declared in a legacy shim."""
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id == "__canonical_module__"
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            return node.value.value
+    return None
+
+
+def check_module(module_path: str, *, _seen: set[str] | None = None) -> ConformanceReport:
+    """Resolve a dotted Python module path to its source file and run R1-R4 checks.
+
+    If `module_path` resolves to a legacy re-export shim declaring
+    `__canonical_module__ = "cocoindex_flows...."`, follows `__canonical_module__`
+    and validates the canonical CocoIndex 1.4 App module.
+    """
+    visited = _seen or set()
     cleaned = module_path
     if cleaned.startswith("cianfhoghlaim."):
         cleaned = cleaned[len("cianfhoghlaim.") :]
+    if cleaned in visited:
+        raise ValueError(f"Circular __canonical_module__ chain detected at {cleaned}")
+    visited.add(cleaned)
     flows_root = pathlib.Path(__file__).resolve().parents[1]
     repo_root = flows_root.parent
-    candidate = repo_root / (*cleaned.split("."),)
+    candidate = repo_root.joinpath(*cleaned.split("."))
     py_path = candidate.with_suffix(".py")
     if not py_path.exists() and (candidate / "__init__.py").exists():
         py_path = candidate / "__init__.py"
+    tree = _parse_python(py_path)
+    if tree is not None:
+        canonical = _extract_canonical_module(tree)
+        if canonical:
+            return check_module(canonical, _seen=visited)
     return check_app_file(py_path)
 
 

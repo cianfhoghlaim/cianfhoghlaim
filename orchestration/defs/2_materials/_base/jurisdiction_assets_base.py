@@ -23,9 +23,8 @@ Reference:
 """
 
 import logging
-import os
 from dataclasses import dataclass
-from typing import Any, Type
+from typing import Any
 
 import dagster as dg
 
@@ -254,9 +253,9 @@ def all_jurisdiction_assets() -> list[dg.AssetsDefinition]:
 
 
 __all__ = [
-    "JurisdictionAssetsBase",
     "IrelandAssets",
     "IrelandAssetsConfig",
+    "JurisdictionAssetsBase",
     "all_jurisdiction_assets",
     "make_jurisdiction_assets",
 ]

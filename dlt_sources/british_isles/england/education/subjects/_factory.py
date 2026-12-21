@@ -2,7 +2,7 @@
 
 Per the 2026-07-21-biep-v2-england-aqa-ocr-baml-pipeline-v1 change.
 
-3 awarding bodies (AQA, OCR, Edexcel) × 9 priority subjects
+3 awarding bodies (AQA, OCR, Edexcel) x 9 priority subjects
 (mathematics, english_language, english_literature, chemistry,
 biology, physics, computer_science, history, geography) = 27 sources.
 
@@ -17,8 +17,6 @@ The destination DuckLake namespace is:
     cianfhoghlaim.education.british_isles.england.<board>.<subject>.<qualification_level>
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -26,7 +24,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-import dlt_sources
+import dlt
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -45,13 +43,19 @@ PRIORITY_SUBJECTS: tuple[str, ...] = (
 )
 QUALIFICATION_LEVELS: tuple[str, ...] = ("gcse", "a_level")
 
-ENGLAND_CACHE_ROOT = Path(
-    os.getenv("STEDDING_INGEST_QUEUE", "/stedding/ingest_queue")
-) / "england"
+ENGLAND_CACHE_ROOT = (
+    Path(
+        os.getenv(
+            "STEDDING_INGEST_QUEUE",
+            str(Path(__file__).resolve().parents[5] / "stedding" / "ingest_queue"),
+        )
+    )
+    / "england"
+)
 
 
 def list_england_source_ids() -> list[str]:
-    """Return the canonical 27 England source IDs (board × subject)."""
+    """Return the canonical 27 England source IDs (board x subject)."""
     return [
         f"british_isles.england.education.{board}_{subject}"
         for board in EXAM_BOARDS
@@ -71,11 +75,24 @@ def _pdf_text_stub(path: Path) -> str:
     return f"[PDF_TEXT_STUB] file={path.name} size={path.stat().st_size}"
 
 
+def _extract_england_pdf_text(path: Path) -> str:
+    """Extract PDF text via canonical PyMuPDF extractor, falling back cleanly."""
+    try:
+        from dlt_sources.british_isles.republic_of_ireland.education._pdf_text import (
+            extract_pdf_text,
+        )
+
+        return extract_pdf_text(path)
+    except Exception:
+        return _pdf_text_stub(path)
+
+
 def build_england_subject_source(
     exam_board: str,
     subject: str,
     qualification_level: str,
     cache_dir: Path | None = None,
+    use_baml: bool = False,
 ):
     """Build a DLT source for one (board, subject, qualification_level) triple.
 
@@ -140,7 +157,30 @@ def build_england_subject_source(
             content_hash = _file_hash(pdf_path)
             m = re.search(r"(20\d{2}|19\d{2})", pdf_path.name)
             spec_year = int(m.group(1)) if m else None
-            yield {
+            pdf_text = _extract_england_pdf_text(pdf_path)
+            baml_payload = None
+            if use_baml and pdf_text and not pdf_text.startswith("[PDF_TEXT_STUB]"):
+                try:
+                    from baml_client.sync_client import b
+
+                    extracted = b.ExtractEnglandSubjectSpec(
+                        document_text=pdf_text[:24000],
+                        subject_slug=subject,
+                        exam_board=exam_board,
+                        qualification_level=qualification_level,
+                    )
+                    baml_payload = (
+                        extracted.model_dump()
+                        if hasattr(extracted, "model_dump")
+                        else str(extracted)
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "england_baml_extract_failed",
+                        file=pdf_path.name,
+                        error=str(exc),
+                    )
+            row = {
                 "source_id": source_id,
                 "exam_board": exam_board,
                 "subject": subject,
@@ -150,7 +190,7 @@ def build_england_subject_source(
                 "file_path": str(pdf_path),
                 "file_size_bytes": pdf_path.stat().st_size,
                 "content_hash": content_hash,
-                "pdf_text": _pdf_text_stub(pdf_path),
+                "pdf_text": pdf_text,
                 "specification_year": spec_year,
                 "ingested_at": datetime.now(UTC).isoformat(),
                 "country_code": "england",
@@ -161,6 +201,9 @@ def build_england_subject_source(
                     f"{exam_board}.{subject}.{qualification_level}"
                 ),
             }
+            if baml_payload is not None:
+                row["baml_extraction"] = baml_payload
+            yield row
 
     @dlt.resource(
         name=f"eng_{exam_board}_{subject}_{qualification_level}_metadata",
@@ -186,8 +229,8 @@ def build_england_subject_source(
     return eng_qualifications, eng_metadata
 
 
-# Generate the 27 board × subject factories at import time.
-# The 54 = 27 boards × 2 qualification levels is the full surface.
+# Generate the 27 board x subject factories at import time.
+# The 54 = 27 boards x 2 qualification levels is the full surface.
 __all__: list[str] = []
 for _board in EXAM_BOARDS:
     for _subject in PRIORITY_SUBJECTS:

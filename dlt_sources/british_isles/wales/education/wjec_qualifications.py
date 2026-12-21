@@ -1,12 +1,10 @@
-import dlt
-
 """
 Education WLS source: wjec_qualifications_source
 
 Split from uk/wales/curriculum_for_wales.py in Phase 3D.
 """
 
-import dlt_sources
+import dlt
 
 from ._curriculum_for_wales_helpers import (
     _crawl_wjec_qualifications,

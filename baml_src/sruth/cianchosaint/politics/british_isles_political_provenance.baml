@@ -81,7 +81,7 @@ class NeutralAttributedClaim {
 function ExtractNeutralAttributedClaims(input: string) -> NeutralAttributedClaim[] {
   client Primary
   prompt #"
-    { _.role("user") }
+    {{ _.role("user") }}
     Extract strictly neutral, non-evaluative factual claims from the provided public-sector
     British Isles political research text.
 
@@ -93,7 +93,9 @@ function ExtractNeutralAttributedClaims(input: string) -> NeutralAttributedClaim
     - Set `contested_claim` to true whenever claims reflect disputed interpretations or allegations.
     - Always set `analyst_review_required` to true.
 
+    {{ ctx.output_format }}
+
     Input text:
-    { input }
+    {{ input }}
   "#
 }

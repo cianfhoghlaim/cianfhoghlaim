@@ -134,20 +134,21 @@ def test_agent_ui_bridge() -> None:
 
 
 def test_a2ui_surface_generator() -> None:
-    """Verify the A2UI surface generator works."""
-    sys.path.insert(0, str(REPO_ROOT / "web" / "apps" / "cianfhoghlaim" / "components" / "_shared"))
-    # The A2UISurfaceGenerator is a .tsx file, not Python.
-    # We can verify it exists.
-    a2ui_path = REPO_ROOT / "web" / "apps" / "cianfhoghlaim" / "components" / "_shared" / "A2UISurfaceGenerator.tsx"
-    assert a2ui_path.exists()
-    # Verify the 8 A2UI surface wrappers exist
+    """Verify the consolidated A2UI package & Cianfhoghlaim-Nua surfaces exist."""
+    a2ui_pkg = REPO_ROOT / "web" / "packages" / "a2ui"
+    assert (a2ui_pkg / "src" / "index.ts").is_file()
+    assert (a2ui_pkg / "src" / "components" / "OralStudyPlayer.tsx").is_file()
+    assert (a2ui_pkg / "src" / "rescued" / "src" / "ComponentRegistry.tsx").is_file()
     for name in [
-        "ChartSurface", "GraphSurface", "PlaybackSurface",
-        "LineageSurface", "SearchSurface", "SubjectGridSurface",
-        "DashboardSurface", "TranslatorSurface",
+        "Chart", "CurriculumCard", "CurriculumCompare",
+        "DataTable", "LearningOutcome", "ProgressIndicator",
+        "SearchResults", "StatusCard", "TranslationResult",
     ]:
-        surface_path = REPO_ROOT / "web" / "apps" / "cianfhoghlaim" / "components" / "a2ui" / f"{name}.tsx"
-        assert surface_path.exists(), f"{surface_path} does not exist"
+        surface_path = a2ui_pkg / "src" / "rescued" / "src" / "components" / f"{name}.tsx"
+        assert surface_path.is_file(), f"{surface_path} does not exist"
+    assert (
+        REPO_ROOT / "web" / "apps" / "cianfhoghlaim-nua" / "src" / "components" / "CianfhoghlaimOS.tsx"
+    ).is_file()
 
 
 def test_lint_gates_pass() -> None:

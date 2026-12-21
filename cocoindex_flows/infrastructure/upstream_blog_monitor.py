@@ -31,7 +31,6 @@ import hashlib
 import json
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -63,10 +62,10 @@ except ImportError:  # pragma: no cover
 
 # The shared CocoIndex v1 lifespan (REFACTORING.md item 12).
 from .._shared._lifespan import (  # noqa: E402
-    EMBED_DIM,
     EMBEDDER,
     LANCE_DB,
-    shared_lifespan_ctx,
+    register_lifespan_provider,
+    shared_lifespan,  # noqa: F401
 )
 
 # ============================================================================
@@ -140,21 +139,18 @@ if COCOINDEX_AVAILABLE:
         "cianfhoghlaim_upstream_kg_db"
     )
 
-    @coco.lifespan
-    async def upstream_blog_lifespan(builder: Any) -> AsyncIterator[None]:
-        """Delegate to the shared lifespan (R1) + add KG_DB_UPSTREAM."""
-        # Lazy-import so the cocoindex-falkordb connector is optional.
+    def _provide_upstream_blog_context(builder: Any) -> None:
+        """Register App-scoped `KG_DB_UPSTREAM` FalkorDB key into `shared_lifespan`."""
         try:
             from falkordb import FalkorDB  # type: ignore[import-not-found]
 
             falkor = FalkorDB(host=os.getenv("FALKORDB_HOST", "falkordb"))
             kg_db = falkor.select_graph(UPSTREAM_PACKAGES_GRAPH)
-            builder.provide(KG_DB_UPSTREAM, kg_db)  # type: ignore[arg-type]
+            builder.provide(KG_DB_UPSTREAM, kg_db)
         except ImportError:
             logger.warning("falkordb_not_available_skipping_kg_db")
 
-        async with shared_lifespan_ctx(builder):  # type: ignore[arg-type]
-            yield
+    register_lifespan_provider("upstream_blog_monitor", _provide_upstream_blog_context)
 
     @coco.fn(memo=True)
     def compute_payload_hashes(payload_json: str) -> dict[str, str]:
@@ -183,7 +179,7 @@ if COCOINDEX_AVAILABLE:
             "summary": payload.get("summary", ""),
             "first_seen_at": payload.get("metadata", {}).get(
                 "first_seen_at",
-                datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                datetime.datetime.now(datetime.UTC).isoformat(),
             ),
         }
 
@@ -217,6 +213,7 @@ if COCOINDEX_AVAILABLE:
             # parsed JSON so the App still runs even if BAML isn't
             # generated yet (useful for CI conformance checks).
             from dataclasses import dataclass as _dc
+            from dataclasses import field as _field
 
             @_dc
             class _StubMeta:
@@ -224,12 +221,12 @@ if COCOINDEX_AVAILABLE:
                 url: str = parsed["url"]
                 author: str | None = None
                 published_at: str = parsed["first_seen_at"]
-                package: str = "MOTHERDUCK"  # placeholder
+                package: str = "MOTHERDUCK"
                 blog_post_type: str = "ANNOUNCEMENT"
                 summary: str = parsed["summary"]
-                affected_capabilities: list[str] = []
-                code_examples: list[str] = []
-                api_changes: list[str] = []
+                affected_capabilities: list[str] = _field(default_factory=list)
+                code_examples: list[str] = _field(default_factory=list)
+                api_changes: list[str] = _field(default_factory=list)
 
             meta = _StubMeta()
 

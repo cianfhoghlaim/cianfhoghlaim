@@ -116,7 +116,7 @@ def biep_pilot_l2_fada_and_fidelity_check(
     description="L3 Pilot: Embed lake.cianfhoghlaim.extracted_documents into data/lancedb/cianfhoghlaim_extracted_chunks with BM25 FTS.",
 )
 def biep_pilot_l3_index_lancedb(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
-    from cocoindex_flows.corpus.ducklake_extracted_indexer import (
+    from cocoindex_flows.corpus.ducklake_extracted import (
         index_extracted_documents_to_lancedb,
     )
 

@@ -358,7 +358,7 @@ async def _(mo, query_input, baml_class_filter, account_filter, urgency_filter):
     ``cianfhoghlaim.cocoindex_flows.leabharlann_embedding:search_inbox``.
     """
     try:
-        from cianfhoghlaim.cocoindex_flows.leabharlann_embedding import (  # type: ignore[import-not-found]
+        from cocoindex_flows.corpus.leabharlann_archives import (  # type: ignore[import-not-found]
             search_inbox as _search_inbox,
         )
 

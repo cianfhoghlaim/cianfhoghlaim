@@ -40,7 +40,7 @@ import datetime
 import os
 import pathlib
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Annotated, Any
 
 import numpy as np
@@ -159,7 +159,7 @@ _CODEBASE_EXCLUDES: tuple[str, ...] = (
 # =============================================================================
 
 
-class CodeNodeType(str, Enum):
+class CodeNodeType(StrEnum):
     """7 canonical node types for the codebase knowledge graph.
 
     Ported from `codeolas/cocoindex_flows/file_graph.py:NodeType`."""
@@ -173,7 +173,7 @@ class CodeNodeType(str, Enum):
     VARIABLE = "Variable"
 
 
-class CodeEdgeType(str, Enum):
+class CodeEdgeType(StrEnum):
     """7 canonical edge types for the codebase knowledge graph.
 
     Ported from `codeolas/cocoindex_flows/file_graph.py:EdgeType`."""

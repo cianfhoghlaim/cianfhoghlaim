@@ -3,7 +3,7 @@
 Sourced from `Northern Ireland Education Pipeline and Open-Sourc....docx`.
 Extends BIEP v3 Northern Ireland (`cianfhoghlaim.education.ni`) beyond GCSE/A-Level
 to cover all 4 statutory stages plus cross-sector operational tables:
-  1. `ni_curriculum_stages`        — Stages A–D (Early Years/Foundation, KS1/KS2, KS3, KS4 GCSE & Post-16 GCE AS/A2)
+  1. `ni_curriculum_stages`        — Stages A-D (Early Years/Foundation, KS1/KS2, KS3, KS4 GCSE & Post-16 GCE AS/A2)
   2. `ni_grants_and_etini`         — DE-NI circulars, ETI inspection frameworks, RAISE / Extended Schools / NICVA grants
   3. `fact_directed_time_ledger`   — NITC (INTO/UTU/NEU) 1,265-hour Directed Time & 10% PPA teacher-workload ledger
   4. `ni_ea_connect_sen_schemas`   — Single-entry SEN evidence schema metadata (EA Connect alignment)

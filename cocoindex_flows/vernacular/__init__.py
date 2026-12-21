@@ -1,10 +1,16 @@
-"""Canonical British Isles Vernacular CocoIndex 1.3.1 Embedding Flows."""
+"""Legacy re-export package for `cocoindex_flows.languages.vernacular_factory`."""
+# not-a-flow: legacy re-export package
+
 from __future__ import annotations
 
-from .vernacular_factory import (
+from cocoindex_flows.languages.vernacular_factory import (
+    ALL_VERNACULAR_CONFIG,
+    BRETON_CONFIG,
+    VERNACULAR_APPS,
     VERNACULAR_CONFIG,
     VernacularConfig,
     shared_lifespan,
+    vernacular_breton_embedding,
     vernacular_cornish_embedding,
     vernacular_guernsey_french_embedding,
     vernacular_jersey_french_embedding,
@@ -17,9 +23,13 @@ from .vernacular_factory import (
 )
 
 __all__ = [
+    "ALL_VERNACULAR_CONFIG",
+    "BRETON_CONFIG",
+    "VERNACULAR_APPS",
     "VERNACULAR_CONFIG",
     "VernacularConfig",
     "shared_lifespan",
+    "vernacular_breton_embedding",
     "vernacular_cornish_embedding",
     "vernacular_guernsey_french_embedding",
     "vernacular_jersey_french_embedding",

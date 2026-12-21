@@ -240,12 +240,11 @@ class LanceNamespaceResource(ConfigurableResource):
 
     def create_namespace(self, namespace: str) -> None:
         """Create a Lance namespace (idempotent)."""
+        import contextlib
+
         ns = self.get_namespace()
-        try:
+        with contextlib.suppress(Exception):
             ns.create_namespace(namespace)
-        except Exception:
-            # Already exists — idempotent semantics.
-            pass
 
     def list_namespaces(self) -> list[str]:
         """List all Lance namespaces under the canonical namespace."""
@@ -682,7 +681,9 @@ class AgenticCrawlerResource(ConfigurableResource):
         bb_proj = self.browserbase_project_id or os.getenv("BROWSERBASE_PROJECT_ID", "")
         if not fc_key or not bb_key or not bb_proj:
             raise ValueError("Crawler API keys not fully configured")
-        from dlt_sources.british_isles.republic_of_ireland.education.agentic_discovery import AgenticCrawler
+        from dlt_sources.british_isles.republic_of_ireland.education.agentic_discovery import (
+            AgenticCrawler,
+        )
         return AgenticCrawler(
             firecrawl_api_key=fc_key,
             browserbase_api_key=bb_key,
@@ -770,7 +771,7 @@ class BAMLGenerationResource(ConfigurableResource):
 
     def get_pipeline(self):
         try:
-            from agents.baml_integration import EnhancedBAMLExtractionPipeline
+            from agents.services.baml_pipeline import EnhancedBAMLExtractionPipeline
 
             return EnhancedBAMLExtractionPipeline()
         except ImportError:
@@ -788,7 +789,7 @@ class ImageGenerationResource(ConfigurableResource):
 
     def get_generator(self):
         try:
-            from agents.image_generation import ImageGenerator
+            from agents.services.image_generation import ImageGenerator
 
             return ImageGenerator(provider=self.provider, model=self.model)
         except ImportError:
@@ -812,7 +813,7 @@ class TranslationResource(ConfigurableResource):
 
     def get_translator(self):
         try:
-            from agents.translation import CelticTranslator
+            from agents.services.translation import CelticTranslator
 
             return CelticTranslator(
                 primary_model=self.primary_model,
@@ -835,7 +836,7 @@ class TerminologyResource(ConfigurableResource):
 
     def get_lookup(self):
         try:
-            from agents.tools import terminology
+            from agents.tools import translation as terminology
 
             return terminology
         except ImportError:
@@ -879,9 +880,9 @@ class LiteLLMResource(ConfigurableResource):
     """OpenAI-compatible client wrapping the canonical LiteLLM gateway.
 
     The gateway lives at bonneagar/stacks/litellm and exposes
-    a unified API for: local GGUF (llama-swap), local MLX (mlx-omni), local
-    image gen (InvokeAI), plus all cloud providers (Gemini, GLM, OpenAI,
-    Anthropic, OpenCode Go).
+    a unified API for the canonical 3-tier model routing chain:
+    Google AI Ultra Gemini 4 (Carbon / Neon / Hydrogen) -> Vertex AI Gemini ->
+    local Unsloth Studio Gemma 4 (26B-A4B MoE & E4B Vision on :8888), plus local image gen (InvokeAI).
 
     All Dagster assets and BAML extractions should call through this
     resource rather than hitting any provider directly. That way:
@@ -902,7 +903,7 @@ class LiteLLMResource(ConfigurableResource):
     default_model: str = "extract"  # alias from the gateway config
     timeout_s: float = 600.0
 
-    def get_client(self) -> "OpenAI":
+    def get_client(self) -> OpenAI:
         """Return an OpenAI client targeting the LiteLLM gateway."""
         try:
             from openai import OpenAI

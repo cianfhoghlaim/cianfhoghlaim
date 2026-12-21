@@ -9,17 +9,16 @@ https://github.com/cianfhoghlaim/cianfhoghlaim/issues/19
 6 crown-dependencies (IOM/JEY/GGY) medicine + law DLT sources.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from dlt_sources.common.site_crawler import crawl_site
+
 
 @dlt.source(name="im_legislation_crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def _crawl_source(*args, **kwargs):

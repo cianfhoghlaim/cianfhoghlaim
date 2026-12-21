@@ -1,97 +1,53 @@
-"""cianfhoghlaim.cocoindex — CocoIndex v1 App canonical home (post-v4 + post-Phase-1 2026-06-30).
+"""cianfhoghlaim.cocoindex_flows — Canonical CocoIndex 1.4 App package.
 
-This package hosts the CocoIndex v1 Apps (per `cianfhoghlaim-cocoindex-v1` skill).
-The dynamic `V1_APPS` tuple is built via AST discovery of all
-`coco.App(...)` and `*_app = coco.App(...)` instances across the
-package — see `_discover_v1_apps()` below.
+Consolidates all CocoIndex 1.4 flows across 10 clean domain sub-trees:
+  - `_shared/`           — shared `@coco.lifespan` (`EMBEDDER`, `LANCE_DB`), `EmbeddingGemma2Embedder` (768-d default), DuckLake reader, RRF query API, CLI
+  - `_factory/`          — unified `FlowSpec` / `build_corpus_app` factory
+  - `curriculum/`        — British Isles primary, secondary, tertiary, 4-stage BAML, OCR syllabus, government circulars, and Irish law flows
+  - `languages/`         — Irish (`gaeilge`, `caighdean`, `canuint`, `gaois`, `tg4_foghlaim`), cross-Celtic, and 10 insular vernacular flows
+  - `cultural_heritage/` — heritage sites, cultural claims, Duchas folklore, Hidden Heritages, Celtic mythology
+  - `corpus/`            — `ducklake_extracted`, `deep_research`, `leabharlann_corpora`, `leabharlann_archives`, `local_documents`, `root_pdfs`, `unified_code`
+  - `media/`             — descriptors, cross-medium compare, power descriptors, comic scholarship, Wheel of Time, retro design, image generation, Celtic assets, Tuatha ingestors, Apple Photos
+  - `portfolio/`         — CV credentials, CV segments, artwork, academic history
+  - `knowledge_graph/`   — YouTube KG, multihop search, terminology linking, file graph
+  - `infrastructure/`    — codebase, API, config, filesystem, storage, AGENTS.md, agent registry, arch docs, Codeolas docs, upstream monitors, R1-R4 conformance
 
-Per `cianfhoghlaim-cocoindex-v1` skill REFACTORING.md item 12:
-- `cocoindex_flows/_shared/_lifespan.py` is the canonical home for the
-  shared `@coco.lifespan` + 3 ContextKeys (LANCE_DB, EMBEDDER,
-  RESOLVED_FILE_REGISTRY).
-- Every v1 App imports from `.._shared._lifespan` instead of re-declaring.
-
-CLI entry-point: `uv run cianfhoghlaim-cocoindex --help`
+Thin legacy re-export shims (`# not-a-flow: legacy re-export shim`) remain at moved
+legacy paths so downstream imports continue working without disruption.
 """
+
 from __future__ import annotations
 
 import ast
-import os
 from pathlib import Path
 
 __all__ = [
-    # Shared lifespan
-    "LANCE_DB",
+    "CANONICAL_DOMAINS",
     "EMBEDDER",
+    "LANCE_DB",
     "RESOLVED_FILE_REGISTRY",
-    "lifespan",
     "RESOLVED_REGISTRY",
     "V1_APPS",
+    "lifespan",
+    "shared_lifespan",
 ]
 
-
-def _discover_v1_apps() -> tuple[str, ...]:
-    """Walk every `.py` under `cocoindex/` and collect names assigned
-    to `coco.App(...)` calls (module-scope only).
-
-    Recognised shapes (the BIEP v3 fan-out produces both):
-      - `app = coco.App(coco.AppConfig(...))`
-      - `<name>_app = coco.App(coco.AppConfig(...))`
-      - `<name>_embedding = coco.App(coco.AppConfig(...))`
-      - `<jurisdiction>_<stage>_<topic>_apps = {"key": coco.App(...), ...}`
-        (factory dicts are walked for the key names)
-
-    Returns:
-        Sorted unique tuple of all discovered App names.
-    """
-    cocoindex_root = Path(__file__).parent
-    discovered: set[str] = set()
-
-    SKIP_FILES = {
-        "__init__.py",
-        # The R1-R4 linter + CLI + shared infra are not Apps
-        "_lifespan.py",
-        "caighdean_standardize.py",
-        "languages.py",
-        "reranker.py",
-        "repo_embedding.py",
-        "repo_type_detector.py",
-        "cocoindex_v1_conformance.py",
-    }
-
-    for path in cocoindex_root.rglob("*.py"):
-        if path.name in SKIP_FILES:
-            continue
-        if "__pycache__" in str(path):
-            continue
-        try:
-            tree = ast.parse(path.read_text())
-        except SyntaxError:
-            continue
-
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Assign):
-                # Detect `x = coco.App(...)` and `x = {"k": coco.App(...)}`
-                if isinstance(node.value, ast.Call):
-                    func_name = _called_func_name(node.value)
-                    if func_name in ("coco.App", "coco.cocoindex.App"):
-                        for target in node.targets:
-                            if isinstance(target, ast.Name):
-                                discovered.add(target.id)
-                # Detect dict literals containing coco.App(...) values
-                if isinstance(node.value, ast.Dict):
-                    for v in node.value.values:
-                        if isinstance(v, ast.Call):
-                            if _called_func_name(v) in ("coco.App", "coco.cocoindex.App"):
-                                for target in node.targets:
-                                    if isinstance(target, ast.Name):
-                                        discovered.add(target.id)
-
-    return tuple(sorted(discovered))
+CANONICAL_DOMAINS: tuple[str, ...] = (
+    "_shared",
+    "_factory",
+    "curriculum",
+    "languages",
+    "cultural_heritage",
+    "corpus",
+    "media",
+    "portfolio",
+    "knowledge_graph",
+    "infrastructure",
+)
 
 
 def _called_func_name(call: ast.Call) -> str | None:
-    """Resolve a Call node's function name (e.g. `coco.App` → 'coco.App')."""
+    """Resolve an `ast.Call` node's dotted function name."""
     func = call.func
     parts: list[str] = []
     while isinstance(func, ast.Attribute):
@@ -103,16 +59,88 @@ def _called_func_name(call: ast.Call) -> str | None:
     return None
 
 
+def _discover_v1_apps() -> tuple[str, ...]:
+    """Discover all active CocoIndex 1.4 App names across `cocoindex_flows/`.
+
+    Combines AST discovery of active non-shim App modules (`coco.App(coco.AppConfig(name=...))`
+    and module-level App handles) with the canonical App -> LanceDB registry in
+    `cocoindex_flows._shared.cocoindex_query_api.CANONICAL_APP_TABLE_MAP` (which includes
+    factory-generated jurisdiction, Leaving Certificate subject, university, and vernacular Apps).
+    """
+    from ._shared.cocoindex_query_api import CANONICAL_APP_TABLE_MAP
+
+    cocoindex_root = Path(__file__).parent
+    discovered: set[str] = set(CANONICAL_APP_TABLE_MAP.keys())
+
+    skip_files = {
+        "__init__.py",
+        "_lifespan.py",
+        "caighdean_standardize.py",
+        "cli.py",
+        "cocoindex_query_api.py",
+        "cocoindex_v1_conformance.py",
+        "ducklake_source.py",
+        "embedder.py",
+        "lance_blob_v2.py",
+        "languages.py",
+        "live.py",
+        "repo_embedding.py",
+        "repo_type_detector.py",
+        "reranker.py",
+    }
+
+    for path in cocoindex_root.rglob("*.py"):
+        if path.name in skip_files or "__pycache__" in path.parts or "_shared" in path.parts:
+            continue
+        try:
+            source = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if "# not-a-flow:" in source:
+            continue
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            continue
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and _called_func_name(node) in {
+                "coco.AppConfig",
+                "AppConfig",
+            }:
+                for kw in node.keywords:
+                    if kw.arg == "name" and isinstance(kw.value, ast.Constant) and isinstance(
+                        kw.value.value, str
+                    ):
+                        discovered.add(kw.value.value)
+            elif (
+                isinstance(node, ast.Assign)
+                and isinstance(node.value, ast.Call)
+                and _called_func_name(node.value) in ("coco.App", "coco.cocoindex.App")
+            ):
+                for target in node.targets:
+                    if isinstance(target, ast.Name) and not target.id.startswith("_"):
+                        if target.id != "app":
+                            discovered.add(target.id)
+                        else:
+                            discovered.add(path.stem)
+
+    return tuple(sorted(discovered))
+
+
 def __getattr__(name: str) -> object:
-    """Lazy attribute access — defer cocoindex imports until needed."""
-    if name in {"LANCE_DB", "EMBEDDER", "RESOLVED_FILE_REGISTRY", "lifespan", "RESOLVED_REGISTRY"}:
+    """Lazy attribute access — defer heavy CocoIndex runtime imports until needed."""
+    if name in {
+        "EMBEDDER",
+        "LANCE_DB",
+        "RESOLVED_FILE_REGISTRY",
+        "RESOLVED_REGISTRY",
+        "lifespan",
+        "shared_lifespan",
+    }:
         from ._shared import _lifespan
 
         return getattr(_lifespan, name)
     if name == "V1_APPS":
-        # Dynamic discovery via AST — the canonical single source of truth
-        # for "how many v1 Apps are there?" was previously a 14-name
-        # hard-coded tuple (now stale). The AST walker catches all
-        # `coco.App(...)` instances + factory dicts.
         return _discover_v1_apps()
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

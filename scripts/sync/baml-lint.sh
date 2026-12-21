@@ -9,10 +9,10 @@ REPORT="stedding/sync-reports/baml-lint-$(date +%Y-%m-%d).md"
   echo ""
   echo "## Client Reference Lint"
   echo ""
-  # All client references should be defined in clients.baml / clients_llama_swap.baml / clients_ocr_ensemble.baml
+  # All client references should be defined in clients.baml / baml_src/clients/*.baml
   total_clients=0
   total_undefined=0
-  for f in $(find baml_src -name '*.baml' -not -name 'clients*.baml' 2>/dev/null); do
+  for f in $(find baml_src -name '*.baml' -not -name 'clients*.baml' -not -path 'baml_src/clients/*' 2>/dev/null); do
     clients=$(grep -h '^client ' "$f" 2>/dev/null | head -3)
     for c in $clients; do
       total_clients=$((total_clients + 1))

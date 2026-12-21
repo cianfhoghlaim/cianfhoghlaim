@@ -3,7 +3,7 @@
 # Per the 2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1 change.
 #
 # This asset is the orchestrator that runs the 4-path ensemble
-# (BAML + Unstract + qwen3-vl-8b + gemma-4-26B-A4B + RAGAS vote)
+# (BAML + Unstract + gemma-4-e4b + gemma-4-26b-a4b + RAGAS vote)
 # for any incoming PDF in the BIEP v2 jurisdiction pipelines.
 #
 # The asset is invoked by the 72 JC + 81 England Dagster assets.

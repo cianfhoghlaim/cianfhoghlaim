@@ -15,8 +15,6 @@ module's `crawl_source` will be removed in a follow-up change.
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import warnings
@@ -24,7 +22,7 @@ from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any, TypeVar
 
-import dlt_sources
+import dlt
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -214,7 +212,7 @@ def create_incremental_resource(
         primary_key=primary_key,
     )
     def incremental_resource(
-        last_crawl: dlt.sources.incremental[datetime] = dlt.sources.incremental(
+        last_crawl: dlt.sources.incremental[datetime] = dlt.sources.incremental(  # noqa: B008
             cursor_path=cursor_path,
             initial_value=initial_value,
         ),

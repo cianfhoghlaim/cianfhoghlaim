@@ -184,11 +184,40 @@ def celtic_grammar_agent_wire() -> CelticGrammarAgentWiring:
     return CelticGrammarAgentWiring()
 
 
+def _build_celtic_grammar_agent() -> Any:
+    tools = [
+        extract_grammar_patterns,
+        classify_grammar_pattern_type,
+        extract_irish_copula,
+        extract_mutation_triggers,
+    ]
+    try:
+        from agents.adk.litellm_agent import make_litellm_agent
+
+        return make_litellm_agent(
+            name="celtic_grammar_agent",
+            description="BAML-backed Celtic grammar pattern, Irish copula, and initial mutation specialist.",
+            model_alias=None,
+            temperature=0.2,
+            instruction=(
+                "You are the Cianfhoghlaim Celtic Grammar Agent covering Irish, Scottish Gaelic, "
+                "Welsh, Manx, Cornish, and Breton. Use the 4 BAML grammar extraction tools."
+            ),
+            tools=tools,
+        )
+    except Exception:
+        return {"name": "celtic_grammar_agent", "tools": tools, "wire": celtic_grammar_agent_wire()}
+
+
+celtic_grammar_agent = _build_celtic_grammar_agent()
+
+
 __all__ = [
     "CelticGrammarAgentWiring",
+    "celtic_grammar_agent",
     "celtic_grammar_agent_wire",
-    "extract_grammar_patterns",
     "classify_grammar_pattern_type",
+    "extract_grammar_patterns",
     "extract_irish_copula",
     "extract_mutation_triggers",
 ]

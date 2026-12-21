@@ -7,8 +7,8 @@ LanceDB table. Chunked at 2048 tokens with 256-token overlap; embedded
 with shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default). Companion Dagster asset: `agents_md_index`.
 
 This is one of the 4 v1 Apps added in the
-`2026-06-30-agent-platform-cluster-hermes-cocoindex` change. Brings
-the v1 App count from 13 → 17.
+`2026-06-30-agent-platform-cluster-cocoindex` change. Brings
+the v1 App count from 13 to 17.
 
 Source: `localfs.walk_dir(include_patterns=["**/AGENTS.md"], depth=3)`
 — only the per-area AGENTS.md files, not the 100+ nested `agents.md`

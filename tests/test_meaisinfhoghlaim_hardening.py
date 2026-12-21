@@ -1,10 +1,10 @@
 """Unit tests for Track 5: `meaisinfhoghlaim/` Hardening & Observability."""
 from __future__ import annotations
 
-from contextlib import contextmanager
 import inspect
 import io
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -26,8 +26,7 @@ from meaisinfhoghlaim.certificate.types import (
     CertificationCriteria,
 )
 from meaisinfhoghlaim.datasets.irish_processing import IrishOCRProcessor
-from meaisinfhoghlaim.document_factory import CONVERTER_REGISTRY, CONVERTERS
-from meaisinfhoghlaim.document_factory import ducklake_extractor
+from meaisinfhoghlaim.document_factory import CONVERTER_REGISTRY, CONVERTERS, ducklake_extractor
 from meaisinfhoghlaim.evaluation.compare import _run_vision_eval
 from meaisinfhoghlaim.evaluation.ragas_metrics import (
     RAGAS_AVAILABLE,

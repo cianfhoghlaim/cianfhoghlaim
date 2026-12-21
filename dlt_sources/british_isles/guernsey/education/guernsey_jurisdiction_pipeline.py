@@ -15,8 +15,8 @@ This file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects` filtered by
 `jurisdiction='guernsey'`) and materialises the 120 Guernsey cohorts:
 
-  - 30 subjects × 4 qualification levels (GCSE + A-Level + IB + Local)
-    × 1 language (en) = 120 cohorts
+  - 30 subjects x 4 qualification levels (GCSE + A-Level + IB + Local)
+    x 1 language (en) = 120 cohorts
 
 ## Cianfhoghlaim patterns used
 - ibis (per `.agents/skills/ibis/SKILL.md`) — every query uses
@@ -87,13 +87,13 @@ guernsey_jurisdiction_pipeline = GuernseyJurisdictionPipeline("guernsey")
 
 
 __all__ = [
+    "GUERNSEY_BOARD",
+    "GUERNSEY_CACHE_ROOT",
+    "GUERNSEY_LANGUAGE",
+    "GUERNSEY_LEVELS",
     "GuernseyJurisdictionPipeline",
     "gg_education_pipeline",
     "guernsey_jurisdiction_pipeline",
-    "GUERNSEY_CACHE_ROOT",
-    "GUERNSEY_LEVELS",
-    "GUERNSEY_BOARD",
-    "GUERNSEY_LANGUAGE",
 ]
 
 gg_education_pipeline = guernsey_jurisdiction_pipeline

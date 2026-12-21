@@ -2,6 +2,6 @@
 
 Per-subject NCCA Leaving Certificate English + Junior Cycle English pipeline.
 """
-from .sources import engl_source, ENGL_CORPUS
+from .sources import ENGL_CORPUS, engl_source
 
-__all__ = ["engl_source", "ENGL_CORPUS"]
+__all__ = ["ENGL_CORPUS", "engl_source"]

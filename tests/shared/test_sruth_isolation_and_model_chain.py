@@ -81,7 +81,8 @@ def test_no_cross_sruth_python_imports() -> None:
 
 
 def test_canonical_gemini_to_unsloth_gemma4_chain() -> None:
-    assert MODEL_REGISTRY.resolve("text_llm", "default") == "gemini-3.5-flash-aistudio"
+    assert MODEL_REGISTRY.resolve("text_llm", "default") == "gemini-4-neon-aistudio"
+    assert MODEL_REGISTRY.resolve("text_llm", "strong") == "gemini-4-carbon-aistudio"
     assert MODEL_REGISTRY.resolve("text_llm", "vertex_fallback") == "gemini-3.5-flash"
     assert MODEL_REGISTRY.resolve("text_llm", "fallback") == "gemma-4-26b-a4b"
     assert MODEL_REGISTRY.resolve("text_llm", "fallback_light") == "gemma-4-e4b"
@@ -90,6 +91,7 @@ def test_canonical_gemini_to_unsloth_gemma4_chain() -> None:
     assert "qwen" not in strong_id.lower() and "minimax" not in strong_id.lower()
 
     assert FALLBACK_CHAIN_TEXT_LLM == (
+        "gemini-4-neon-aistudio",
         "gemini-3.5-flash-aistudio",
         "gemini-3.5-flash",
         "gemma-4-26b-a4b",
@@ -98,7 +100,8 @@ def test_canonical_gemini_to_unsloth_gemma4_chain() -> None:
 
     clients_baml = (REPO_ROOT / "baml_src" / "clients.baml").read_text(encoding="utf-8")
     assert "provider fallback" in clients_baml
-    assert "AIStudioGemini35Flash" in clients_baml
+    assert "GoogleAIUltraCarbon" in clients_baml
+    assert "GoogleAIUltraNeonEnv" in clients_baml
     assert "VertexGemini35Flash" in clients_baml
     assert "UnslothGemma4" in clients_baml
 

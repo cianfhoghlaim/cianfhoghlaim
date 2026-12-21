@@ -2,7 +2,7 @@
 
 > **Shared `cianfhoghlaim.*` substrate consumed across the root Education platform and isolated `sruth/*` verticals.**
 
-Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`[tool.uv.workspace] members = ["packages/*"]`), these seven namespace packages (`version = "0.4.0"`, `requires-python = ">=3.13,<3.15"`) enforce the monorepo isolation rule: **`sruth/<flow_A>/` never imports from `sruth/<flow_B>/`**—shared primitives live here instead.
+Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`[tool.uv.workspace] members = ["packages/*"]`), these ten namespace packages (`version = "0.4.0"`, `requires-python = ">=3.13,<3.15"`) enforce the monorepo isolation rule: **`sruth/<flow_A>/` never imports from `sruth/<flow_B>/`**—shared primitives live here instead.
 
 ---
 
@@ -17,6 +17,9 @@ Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`
 | `cianfhoghlaim-theming` | `cianfhoghlaim.theming` | British Isles 8-subnation & awarding-body palette registry (`JURISDICTIONS`, `BOARDS`, `SAFEGUARDING_BODIES`, `CANONICAL_SUBNATION_SLUGS`, `list_theme_names`, `load_theme` over `themes/*.json`) and CIE-Lab perceptual color math (`hex_to_rgb`, `rgb_to_lab`, `delta_e`, `is_valid_hex`, `DELTA_E_JND`, `DELTA_E_PERCEPTIBLE`). | [`theming/pyproject.toml`](theming/pyproject.toml) |
 | `cianfhoghlaim-codeolas` | `cianfhoghlaim.codeolas` | Códeolas source tracker: `load_catalog`, `Source`/`Snapshot`/`Change`, 5 fetchers (`github_repo`, `docs_site`, `wikipedia_page` + clipping freshness, `local_path`, `media_dir`), dlt → DuckDB `codeolas.{sources,snapshots,changes}`, CLI `codeolas validate\|list\|sync\|report\|diff`. | [`codeolas/pyproject.toml`](codeolas/pyproject.toml) |
 | `cianfhoghlaim-fleet` | `cianfhoghlaim.fleet` | `MODEL_REGISTRY`-backed `TuathaConfig`, 5 Google ADK `2.16+` educational agents (`ocr_router_agent`, `htr_fine_tuner_agent`, `schema_extractor_agent`, `eval_orchestrator_agent`, `alignment_worker_agent`), and OCR/VLM/HTR tools (`ocr_gemma4_26b`, `ocr_gemma4_e4b`, `ocr_docling`, `ocr_unstract`, `bilingual_align`, `eval_orchestrator`, `htr_finetune_unsloth_local`). | [`fleet/pyproject.toml`](fleet/pyproject.toml) |
+| `cianfhoghlaim-oss-browser` | `cianfhoghlaim.oss_browser` | 100% self-hosted open-source browser & scraping router (`OssBrowserRouter`, `FirecrawlCompatClient`: Crawl4AI `v0.9.x` REST/MCP → Playwright CDP → ChangeDetection.io → cache-first `httpx`). | [`oss-browser/pyproject.toml`](oss-browser/pyproject.toml) |
+| `cianfhoghlaim-civic-resolver` | `cianfhoghlaim.civic_resolver` | Cache-first sync + async civic & official-media-fediverse resolver (Mastodon WebFinger, Bluesky ATProto XRPC, Wikipedia `en`/`ga`/`cy`/`gd`, UK Companies House + Irish CRO). | [`civic-resolver/pyproject.toml`](civic-resolver/pyproject.toml) |
+| `cianfhoghlaim-web3-credentials` | `cianfhoghlaim.web3_credentials` | Shared Tier-1 soulbound credential hashing, ABI constants, off-chain Merkle verification, and Foundry test runner for Cianfhoghlaim. | [`web3-credentials/pyproject.toml`](web3-credentials/pyproject.toml) |
 
 ---
 
@@ -25,12 +28,15 @@ Managed via `uv` workspaces in the root [`pyproject.toml`](../pyproject.toml) (`
 ```text
 packages/
 ├── agui-bridge/src/cianfhoghlaim/agui_bridge/      # AG-UI 1.0 protocol, translator, sessions, SSE streaming
+├── civic-resolver/src/cianfhoghlaim/civic_resolver/# Civic, Fediverse, Wikipedia & corporate registry resolver
 ├── codeolas/src/cianfhoghlaim/codeolas/            # Códeolas source catalog (catalog/*.yaml) + change tracker
 ├── dlt-common/src/cianfhoghlaim/dlt_common/        # dlt destinations, DuckLake/LanceDB attach, cache-first HTTP
 ├── fleet/src/cianfhoghlaim/fleet/                  # TuathaConfig, ADK educational agents, Gemma 4 / Docling tools
 ├── model-registry/src/cianfhoghlaim/model_registry/# Bridge re-export of meaisinfhoghlaim.models.model_registry
 ├── observability/src/cianfhoghlaim/observability/  # Root observability bridge + CIANFHOGHLAIM_* env_config
-└── theming/src/cianfhoghlaim/theming/              # Jurisdictional palettes (themes/*.json) + CIE-Lab color math
+├── oss-browser/src/cianfhoghlaim/oss_browser/      # Self-hosted Crawl4AI v0.9.x / Playwright CDP browser router
+├── theming/src/cianfhoghlaim/theming/              # Jurisdictional palettes (themes/*.json) + CIE-Lab color math
+└── web3-credentials/src/cianfhoghlaim/web3_credentials/ # Soulbound credential hashing & off-chain Merkle verification
 ```
 
 ---

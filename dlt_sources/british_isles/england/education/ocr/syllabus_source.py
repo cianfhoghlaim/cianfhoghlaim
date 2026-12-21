@@ -1,10 +1,11 @@
 """England OCR GCSE & GCE A-Level Syllabus DLT 1.30 DuckLake source."""
 from __future__ import annotations
 
+from collections.abc import Iterator
 from datetime import UTC, datetime
-from typing import Iterator
 
 import dlt
+
 from cianfhoghlaim.dlt_common import STANDARD_BI_SCHEMA_CONTRACT
 from dlt_sources.british_isles._cross.registry_loader import load_england_subjects
 

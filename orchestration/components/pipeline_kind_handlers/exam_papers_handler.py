@@ -1,4 +1,3 @@
-import dagster as dg
 """Exam papers handler — UoG exam papers + Leaving Cert + GCSE.
 
 Pipeline: exam_papers → VLM extraction → BAML structured fields → embeddings
@@ -7,15 +6,11 @@ Generates 2 assets per exam-papers source:
 1. exam_papers_extracted — VLM extraction of the PDF exam paper
 2. exam_papers_structured — BAML-extracted structured fields
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetCheckSpec,
     AssetsDefinition,
-    AssetExecutionContext,
-    MaterializeResult,
-    asset,
 )
 
 if TYPE_CHECKING:

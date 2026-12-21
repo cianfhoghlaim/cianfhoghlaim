@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from .jurisdiction_assets_base import IrelandAssets
 
+
 # DISABLED 2026-08-13 — was a module-level asset constant. See the identical
 # note in the sibling `<jurisdiction>_assets.py` files: `dg.load_defs()`
 # auto-discovers module-scope AssetsDefinitions, and this duplicated the key

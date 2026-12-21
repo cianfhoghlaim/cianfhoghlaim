@@ -36,21 +36,18 @@ the DoJ sub-tree). The existing `doj` source is kept for backwards
 compat; new consumers should use `gov_ie_law_source()` instead.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
+import dlt
 import structlog
-
-import dlt_sources
-
-logger = structlog.get_logger(__name__)
 
 from dlt_sources.british_isles.republic_of_ireland.education.curriculum import (  # type: ignore[import-not-found]
     _crawl_source,
 )
+
+logger = structlog.get_logger(__name__)
 
 GOV_IE_BASE = "https://www.gov.ie/en"
 

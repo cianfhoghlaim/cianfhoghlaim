@@ -74,6 +74,8 @@ function ExtractMODPressRelease(input: string) -> MODPressRelease {
     or its historical aliases (mod.uk).
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -101,6 +103,8 @@ function ExtractRAFDoctrine(input: string) -> RAFDoctrinePublication {
     stakeholder.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -127,6 +131,8 @@ function ExtractRoyalNavyDoctrine(input: string) -> RoyalNavyDoctrinePublication
     cross-domain JSP/JDP publications where RN is a joint stakeholder.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -154,6 +160,8 @@ function ExtractBritishArmyDoctrine(input: string) -> BritishArmyDoctrinePublica
     stakeholder.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -181,6 +189,8 @@ function ExtractJSPDoctrine(input: string) -> JSPDoctrinePublication {
     is not explicitly stated in the input, leave `jsp_number` empty.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -208,5 +218,7 @@ function ExtractJDPDoctrine(input: string) -> JDPDoctrinePublication {
     is not explicitly stated in the input, leave `jdp_number` empty.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

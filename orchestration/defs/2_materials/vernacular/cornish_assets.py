@@ -9,7 +9,7 @@ change (Phase 14 of the cianfhoghlaim-nua v6 era plan). Calls
 import logging
 from typing import Any
 
-from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
+from dagster import AssetCheckResult, asset, asset_check
 
 from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
@@ -36,19 +36,19 @@ CORNISH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_cornish_embeddings"
     automation_condition=make_yearly_education_automation(),
 )
 def cornish_vernacular_documents_ingested(context) -> dict[str, Any]:
-    from dlt_sources.breton_cornish.british_isles.cornish_vernacular import (
+    from dlt_sources.british_isles.england.education.cornish_vernacular import (
         cornish_vernacular_source,
     )
     pages_resource, specs_resource = cornish_vernacular_source(max_pages=50)
     rows = 0
     try:
-        for page in pages_resource:
+        for _page in pages_resource:
             rows += 1
             if rows >= 50:
                 break
-        for spec in specs_resource:
+        for _spec in specs_resource:
             rows += 1
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         context.log.warning("cornish_vernacular_documents_ingested soft-fail: %s", e)
     return {"rows": rows, "dataset_name": "cornish_vernacular_education"}
 
@@ -75,7 +75,7 @@ def cornish_vernacular_extractions(context) -> dict[str, Any]:
                 source_url="https://www.cornwall.gov.uk/education-and-learning/school-resources/kernewek/",
             )
             rows_extracted = 1 if spec is not None else 0
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             context.log.warning("ExtractCornishSubjectSpec soft-fail: %s", e)
     return {"rows_extracted": rows_extracted, "baml_function": "ExtractCornishSubjectSpec"}
 
@@ -89,7 +89,7 @@ def cornish_vernacular_extractions(context) -> dict[str, Any]:
     automation_condition=make_yearly_education_automation(),
 )
 def cornish_vernacular_embeddings(context) -> dict[str, Any]:
-    from cocoindex_flows.vernacular.vernacular_factory import (
+    from cocoindex_flows.languages.vernacular_factory import (
         vernacular_cornish_embedding,
     )
     context.log.info("cornish_vernacular_embeddings: %s", vernacular_cornish_embedding)
@@ -109,12 +109,12 @@ def cornish_vernacular_extractions_check(context, cornish_vernacular_extractions
 
 
 __all__ = [
-    "CORNISH_INGESTION_GROUP",
-    "CORNISH_EXTRACTION_GROUP",
     "CORNISH_EMBEDDING_GROUP",
+    "CORNISH_EXTRACTION_GROUP",
+    "CORNISH_INGESTION_GROUP",
     "cornish_vernacular_documents_ingested",
-    "cornish_vernacular_extractions",
-    "cornish_vernacular_embeddings",
     "cornish_vernacular_documents_ingested_check",
+    "cornish_vernacular_embeddings",
+    "cornish_vernacular_extractions",
     "cornish_vernacular_extractions_check",
 ]

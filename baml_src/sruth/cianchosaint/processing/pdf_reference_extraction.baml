@@ -118,5 +118,7 @@ function ExtractPDFReference(input: string) -> PDFReference {
     Raw input (the PDF text + metadata + MSIP label + banner):
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

@@ -117,7 +117,7 @@ def _extract_works_cited_entries(text: str) -> list[CitedUrl]:
         if url in seen:
             continue
         seen.add(url)
-        title = entry[: url_match.start()].strip(" ,:-—–")
+        title = entry[: url_match.start()].strip(" ,:-—–")  # noqa: RUF001
         out.append(
             CitedUrl(
                 url=url,

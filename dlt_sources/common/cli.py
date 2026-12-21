@@ -1,9 +1,9 @@
-"""cianfhoghlaim-dlt — CLI for the DLT ingestion sources + destination factory.
+"""cianfhoghlaim-dlt — Canonical CLI for curated DLT ingestion sources & pipelines.
 
 Usage:
-    uv run cianfhoghlaim-dlt --help
-    uv run cianfhoghlaim-dlt run-pipeline --target dev --source logainm_placenames
-    uv run cianfhoghlaim-dlt list-sources
+    uv run python -m dlt_sources.cli list-sources
+    uv run python -m dlt_sources.cli run-pipeline --source logainm_placenames --dry-run
+    USE_LOCAL_SCRAPES=true uv run python -m dlt_sources.cli run-pipeline --source ie_education_pipeline --limit 5
 """
 from __future__ import annotations
 
@@ -13,33 +13,80 @@ import sys
 from collections.abc import Callable
 from typing import Any
 
-# Canonical DLT sources exposed by `dlt_sources` (source_name -> module:callable).
+# Canonical curated DLT sources & jurisdiction pipelines (`source_name -> module:attr`).
 DLT_SOURCE_REGISTRY: dict[str, str] = {
+    # Flagship British Isles BIEP v3 Jurisdiction Pipelines (8 subnations)
+    "ie_education_pipeline": "dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline:ie_education_pipeline",
+    "eng_education_pipeline": "dlt_sources.british_isles.england.education.england_jurisdiction_pipeline:eng_education_pipeline",
+    "sct_education_pipeline": "dlt_sources.british_isles.scotland.education.scotland_jurisdiction_pipeline:sct_education_pipeline",
+    "wls_education_pipeline": "dlt_sources.british_isles.wales.education.wales_jurisdiction_pipeline:wls_education_pipeline",
+    "ni_education_pipeline": "dlt_sources.british_isles.northern_ireland.education.northern_ireland_jurisdiction_pipeline:ni_education_pipeline",
+    "im_education_pipeline": "dlt_sources.british_isles.isle_of_man.education.isle_of_man_jurisdiction_pipeline:im_education_pipeline",
+    "je_education_pipeline": "dlt_sources.british_isles.jersey.education.jersey_jurisdiction_pipeline:je_education_pipeline",
+    "gg_education_pipeline": "dlt_sources.british_isles.guernsey.education.guernsey_jurisdiction_pipeline:gg_education_pipeline",
+    # Flagship ROI LC6, gov.ie Circulars, Ensemble & Tertiary (UoG / NUI / BI)
+    "gov_ie_circulars": "dlt_sources.british_isles.republic_of_ireland.education.gov_ie_circulars:gov_ie_circulars_source",
+    "lcga_exam_papers": "dlt_sources.british_isles.republic_of_ireland.education.lcga_exam_papers:lcga_exam_papers_source",
+    "leaving_cert_lc6": "dlt_sources.raw_files.leaving_cert_source:leaving_cert_source",
+    "biep_4_path_ensemble": "dlt_sources.british_isles._cross.biep_4_path_ensemble_runner:biep_ensemble_manifest_source",
+    "uog_deep": "dlt_sources.british_isles.republic_of_ireland.education.university_of_galway_deep:university_of_galway_deep_source",
+    "uog_exam_papers": "dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers.uog_exam_papers_source:uog_exam_papers_source",
+    "uog_official_docs": "dlt_sources.british_isles.republic_of_ireland.education.university.official_docs.uog_official_docs_source:uog_official_docs_source",
+    "nui_federation": "dlt_sources.british_isles.republic_of_ireland.education.university.official_docs.nui_federation_source:nui_federation_source",
+    "british_isles_tertiary_qub": "dlt_sources.british_isles.university.british_isles_tertiary_factory:bitertiary_qub_source",
+    # Lexicographic, Vernaculars, Cultural Heritage & Language Models
     "logainm_placenames": "dlt_sources.lexicographic.logainm:logainm_source",
     "tearma_terminology": "dlt_sources.lexicographic.tearma:tearma_source",
     "ainm_biographies": "dlt_sources.lexicographic.ainm:ainm_source",
     "gaois_combined": "dlt_sources.lexicographic.gaois_combined:gaois_combined_source",
     "duchas_folklore": "dlt_sources.lexicographic.duchas:duchas_source",
-    "duchas_images": "dlt_sources.cultural_heritage.duchas_corpus:duchas_images_source",
     "canuint_pronunciation": "dlt_sources.lexicographic.canuint:canuint_source",
     "canuint_audio_download": "dlt_sources.lexicographic.canuint_audio:canuint_audio_source",
-    "universal_dependencies": "dlt_sources.lexicographic.universal_dependencies:ud_source",
+    "bilingual_alignment": "dlt_sources.lexicographic.bilingual_alignment:bilingual_alignment_source",
+    "welsh_vernacular": "dlt_sources.british_isles.wales.education.welsh_vernacular:welsh_vernacular_source",
+    "scottish_gaelic_vernacular": "dlt_sources.british_isles.scotland.education.scottish_gaelic_vernacular:scottish_gaelic_vernacular_source",
+    "manx_vernacular": "dlt_sources.british_isles.isle_of_man.education.manx_vernacular:manx_vernacular_source",
+    "jersey_french_vernacular": "dlt_sources.british_isles.jersey.education.jersey_french_vernacular:jersey_french_vernacular_source",
+    "guernsey_french_vernacular": "dlt_sources.british_isles.guernsey.education.guernsey_french_vernacular:guernsey_french_vernacular_source",
+    "ulster_scots_vernacular": "dlt_sources.british_isles.northern_ireland.education.ulster_scots_vernacular:ulster_scots_vernacular_source",
+    "breton_vernacular": "dlt_sources.lexicographic.vernaculars.breton_vernacular:breton_vernacular_source",
+    "cornish_vernacular": "dlt_sources.british_isles.england.education.cornish_vernacular:cornish_vernacular_source",
+    "clarin_uk": "dlt_sources.lexicographic.vernaculars.clarin_uk:clarin_uk_source",
+    "duchas_images": "dlt_sources.cultural_heritage.duchas_corpus:duchas_images_source",
+    "celtic_mythology": "dlt_sources.cultural_heritage.celtic_mythology:celtic_mythology_source",
+    "cultural_heritage_ie": "dlt_sources.cultural_heritage.heritage:ie_culture_heritage_source",
+    "hidden_heritages": "dlt_sources.cultural_heritage.hidden_heritages:hidden_heritages_source",
+    "universal_dependencies": "dlt_sources.language_models.universal_dependencies:ud_source",
+    # Raw Files, External Drives & Leabharlann Personal Archive
+    "raw_external_drives": "dlt_sources.raw_files.external_drives:external_drives_source",
     "author_archive_uog": "dlt_sources.raw_files.uog_personal_archive:uog_personal_archive_source",
     "author_archive_gemini": "dlt_sources.raw_files.gemini_corpus_source:gemini_corpus_source",
     "author_archive_takeout": "dlt_sources.raw_files.google_takeout:google_takeout_source",
     "leabharlann_books": "dlt_sources.raw_files.leabharlann_books:leabharlann_books_source",
-    "leabharlann_zotero": "dlt_sources.raw_files.zotero_library:zotero_source",
-    "leabharlann_takeout": "dlt_sources.raw_files.google_takeout:google_takeout_source",
+    "leabharlann_zotero": "dlt_sources.raw_files.zotero:zotero_source",
+    "leabharlann_takeout": "dlt_sources.raw_files.takeout_v1:takeout_v1_source",
     "leabharlann_email_inbox": "dlt_sources.raw_files.email_inbox:email_inbox_source",
+    "leabharlann_education_notes": "dlt_sources.api_sources.leabharlann_education_notes:leabharlann_education_notes",
+    # Official Media, API Sources, Portfolio, Crypteolas, Media-Intel & Geospatial
     "upstream_blog_post": "dlt_sources.api_sources.upstream_blog:upstream_blog_source",
-    "instagram_export": "dlt_sources.api_sources.instagram_export:instagram_export_source",
-    "linkedin_profiles": "dlt_sources.api_sources.linkedin_profiles:linkedin_profiles_source",
-    "github_repos": "dlt_sources.api_sources.github_repos:github_repos_source",
-    "spotify_api": "dlt_sources.api_sources.spotify_api:spotify_source",
-    "soundcloud_scraper": "dlt_sources.api_sources.soundcloud_scraper:soundcloud_source",
-    "youtube_videos": "dlt_sources.api_sources.youtube_videos:youtube_source",
-    "tg4_player_shows": "dlt_sources.api_sources.tg4_player_shows:tg4_player_source",
+    "instagram_export": "dlt_sources.official_media.instagram_export:instagram_export_source",
+    "linkedin_profiles": "dlt_sources.api_sources.linkedin:linkedin_profiles_source",
+    "researchgate_profiles": "dlt_sources.api_sources.researchgate:researchgate_profiles_source",
+    "github_repos": "dlt_sources.api_sources.github:github_repos_source",
+    "spotify_api": "dlt_sources.api_sources.spotify:spotify_source",
+    "soundcloud_scraper": "dlt_sources.api_sources.soundcloud:soundcloud_source",
+    "youtube_videos": "dlt_sources.api_sources.youtube_videos:youtube_videos_source",
+    "tg4_player_shows": "dlt_sources.api_sources.tg4_player_shows:tg4_player_shows_source",
     "foghlaim_lessons": "dlt_sources.api_sources.foghlaim_lessons:foghlaim_lessons_source",
+    "portfolio_cv": "dlt_sources.portfolio.cv.cv:cv_pdf_source",
+    "portfolio_split_credentials": "dlt_sources.portfolio.cv.split_credentials:croilar_split_credentials_source",
+    "portfolio_artwork": "dlt_sources.portfolio.artwork.artwork:artwork_source",
+    "portfolio_labels": "dlt_sources.portfolio.labels.labels_scraper:label_source",
+    "crypteolas_defillama": "dlt_sources.api_sources.crypteolas.defi.defillama:defillama_source",
+    "crypteolas_subgraphs": "dlt_sources.api_sources.crypteolas.defi.subgraphs:the_graph_source",
+    "media_intel": "dlt_sources.media_intel.cross_media_source:media_intel_source",
+    "tuatha_curriculum_media_bridge": "dlt_sources.media_intel.curriculum_media_bridge:tuatha_curriculum_media_bridge_source",
+    "nisra_soa_boundaries": "dlt_sources.geospatial.boundaries.soa_northern_ireland:nisra_soa_boundaries_source",
 }
 
 DLT_SOURCES: tuple[str, ...] = tuple(DLT_SOURCE_REGISTRY.keys())
@@ -52,7 +99,7 @@ _TARGET_DESTINATION_MAP: dict[str, str] = {
 
 
 def resolve_source_callable(source_name: str) -> Callable[..., Any]:
-    """Dynamically import and return the registered `@dlt.source` callable."""
+    """Dynamically import and return the registered `@dlt.source` callable (or `.build_source` for `JurisdictionPipelineBase`)."""
     spec = DLT_SOURCE_REGISTRY.get(source_name)
     if not spec:
         raise ValueError(
@@ -60,13 +107,21 @@ def resolve_source_callable(source_name: str) -> Callable[..., Any]:
         )
     module_path, attr_name = spec.split(":", 1)
     mod = importlib.import_module(module_path)
-    fn = getattr(mod, attr_name, None)
-    if fn is None or not callable(fn):
+    target = getattr(mod, attr_name, None)
+    if target is None:
         raise ImportError(
             f"Registered source {source_name!r} resolved module {module_path!r} "
-            f"without callable {attr_name!r}"
+            f"without attribute {attr_name!r}"
         )
-    return fn
+    if callable(target):
+        return target
+    build_source = getattr(target, "build_source", None)
+    if callable(build_source):
+        return build_source
+    raise ImportError(
+        f"Registered source {source_name!r} resolved {module_path}:{attr_name} "
+        f"which is neither callable nor exposes `.build_source()`"
+    )
 
 
 def run_registered_pipeline(
@@ -74,6 +129,7 @@ def run_registered_pipeline(
     target: str = "dev",
     *,
     dry_run: bool = False,
+    limit: int | None = None,
 ) -> int:
     """Dynamically import and run a registered DLT source against `target`."""
     import dlt
@@ -82,25 +138,34 @@ def run_registered_pipeline(
     dest_choice = _TARGET_DESTINATION_MAP.get(target, "local")
 
     if dry_run:
+        qualname = getattr(source_fn, "__qualname__", getattr(source_fn, "__name__", str(source_fn)))
+        modname = getattr(source_fn, "__module__", "")
         print(
             f"[cianfhoghlaim-dlt] dry-run ok: source={source_name} "
-            f"callable={source_fn.__module__}.{source_fn.__name__} target={target} ({dest_choice})"
+            f"callable={modname}.{qualname} target={target} ({dest_choice})"
         )
         return 0
 
     try:
-        from dlt_sources.lakehouse.destinations import get_destination
+        from ..lakehouse.destinations import get_destination
 
         destination = get_destination(dest_choice)
     except Exception:
         destination = "duckdb"
+
+    source_obj = source_fn()
+    # Some factory functions (e.g. bitertiary_qub_source) return a @dlt.source callable
+    if callable(source_obj) and not hasattr(source_obj, "resources"):
+        source_obj = source_obj()
+    if limit is not None and hasattr(source_obj, "add_limit"):
+        source_obj = source_obj.add_limit(limit)
 
     pipeline = dlt.pipeline(
         pipeline_name=f"cianfhoghlaim_{source_name}",
         destination=destination,
         dataset_name=source_name,
     )
-    load_info = pipeline.run(source_fn())
+    load_info = pipeline.run(source_obj)
     print(f"[cianfhoghlaim-dlt] completed {source_name}: {load_info}")
     return 0
 
@@ -109,32 +174,40 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="cianfhoghlaim-dlt",
         description=(
-            "DLT CLI. Manages the 30+ dlt sources (Ireland + UK + Celtic + leabharlann + "
-            "official-media + croilar streams) and the 3-target destination factory "
-            "(DEV = local DuckDB; STAGING = MotherDuck BYOB; PROD = Garage S3 + Lakekeeper)."
+            "Cianfhoghlaim DLT CLI — manages the 67 curated DLT sources across "
+            "British Isles BIEP v3, Celtic lexicographic/vernacular/cultural heritage, "
+            "raw files/external drives, official media, portfolio, and media-intel."
         ),
     )
     sub = parser.add_subparsers(dest="cmd")
 
-    p_run = sub.add_parser("run-pipeline", help="Run a DLT pipeline against a target")
+    p_run = sub.add_parser("run-pipeline", help="Run a curated DLT pipeline against a target")
     p_run.add_argument("--target", choices=("dev", "staging", "prod"), default="dev")
+    p_run.add_argument("positional_source", nargs="?", help="Optional positional source name")
     p_run.add_argument("--source", help="Source name to run (default: all)")
+    p_run.add_argument("--limit", type=int, default=None, help="Optional row limit via .add_limit(N)")
     p_run.add_argument(
         "--dry-run",
         action="store_true",
-        help="Validate source import without executing the pipeline",
+        help="Validate source import & callable resolution without executing the load",
     )
 
-    sub.add_parser("list-sources", help="List all DLT sources")
+    sub.add_parser("list-sources", help="List all registered DLT sources")
 
     args = parser.parse_args(argv)
 
     if args.cmd == "run-pipeline":
-        sources_to_run = [args.source] if args.source else list(DLT_SOURCES)
+        chosen = args.source or args.positional_source
+        sources_to_run = [chosen] if chosen else list(DLT_SOURCES)
         exit_code = 0
         for src_name in sources_to_run:
             try:
-                run_registered_pipeline(src_name, target=args.target, dry_run=args.dry_run)
+                run_registered_pipeline(
+                    src_name,
+                    target=args.target,
+                    dry_run=args.dry_run,
+                    limit=args.limit,
+                )
             except Exception as exc:
                 print(
                     f"[cianfhoghlaim-dlt] ERROR running {src_name}: {exc}",

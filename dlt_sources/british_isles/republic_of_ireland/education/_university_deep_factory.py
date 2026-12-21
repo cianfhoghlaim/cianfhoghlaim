@@ -26,21 +26,17 @@ paid fallback, CreditBudget guard).
 Reference: openspec/changes/university-of-galway-deep-extraction/
 """
 from __future__ import annotations
-import dlt
-
 
 import asyncio
 import hashlib
-import os
 import re
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass, field
-from pathlib import Path
+from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
-import dlt_sources
+import dlt
 import structlog
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
@@ -120,7 +116,7 @@ class UniversityDeepExtractionConfig(BaseModel):
         try:
             re.compile(v)
         except re.error as exc:
-            raise ValueError(f"programme_code_regex {v!r} does not compile: {exc}")
+            raise ValueError(f"programme_code_regex {v!r} does not compile: {exc}") from exc
         return v
 
     def to_legacy_dict(self) -> dict[str, Any]:
@@ -225,7 +221,7 @@ async def _scrape_one(
     without crashing the whole asset run.
     """
     try:
-        from bonneagar.stacks.browser.sruth_browser import BackendRouter, ScrapeStrategist
+        from bonneagar.stacks.browser.sruth_browser import ScrapeStrategist
     except ImportError as exc:
         logger.warning(
             "browser_module_not_available",
@@ -242,7 +238,7 @@ async def _scrape_one(
             hint=None,
             prefer_free=prefer_free,
         )
-    except Exception as exc:  # noqa: BLE001 — best-effort
+    except Exception as exc:
         logger.warning(
             "university_bulk_scrape_failed",
             url=url,
@@ -522,8 +518,8 @@ def university_deep_extraction_source_from_dict(config_dict: dict[str, Any]) -> 
 
 
 __all__ = [
-    "UniversityDeepExtractionConfig",
     "PageRow",
+    "UniversityDeepExtractionConfig",
     "create_university_deep_extraction_source",
     "university_deep_extraction_source_from_dict",
 ]

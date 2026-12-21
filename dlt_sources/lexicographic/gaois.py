@@ -23,19 +23,30 @@ Usage:
     pipeline.run(logainm_source(county="galway"))
 """
 from __future__ import annotations
-import dlt
 
-
+import json
+import os
 import re
 from collections.abc import Iterator
 
-import dlt_sources
+import dlt
 from bs4 import BeautifulSoup
 from dlt.sources import DltResource
+
 from cianfhoghlaim.observability.logging import get_logger
-from dlt_sources.common.http_client import ainm_client, logainm_client, tearma_client
+
+from ..common.http_client import ainm_client, logainm_client, tearma_client
+from ..common.paths import get_repo_root
 
 logger = get_logger(__name__)
+
+
+def _use_local_scrapes() -> bool:
+    return os.environ.get("USE_LOCAL_SCRAPES", "").lower().strip() in {"1", "true", "yes", "on"}
+
+
+def _gaois_cache_dir():
+    return get_repo_root() / "stedding" / "ingest_queue" / "gaois"
 
 
 def _get_logainm_factory():
@@ -155,7 +166,29 @@ def logainm_source(
         primary_key="logainm_id",
     )
     def placenames_resource() -> Iterator[dict]:
-        """Fetch placenames from Logainm API."""
+        """Fetch placenames from Logainm API or offline cache."""
+        if _use_local_scrapes():
+            cfile = _gaois_cache_dir() / "logainm_placenames.json"
+            if cfile.exists():
+                yield from json.loads(cfile.read_text(encoding="utf-8"))[:max_results]
+                return
+            yield {
+                "logainm_id": 100005,
+                "name_ga": "Gaillimh",
+                "name_en": "Galway",
+                "category_id": "CON",
+                "category_name": "Contae",
+                "county_id": 100005,
+                "county_name_ga": "Gaillimh",
+                "county_name_en": "Galway",
+                "province": "Connachta",
+                "logainm_url": "https://www.logainm.ie/ga/100005",
+                "latitude": 53.2707,
+                "longitude": -9.0568,
+                "osm_id": None,
+            }
+            return
+
         # Build query parameters
         params = {"per_page": min(100, max_results)}
 
@@ -232,11 +265,14 @@ def logainm_source(
 
     @dlt.resource(
         name="categories",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key="category_id",
     )
     def categories_resource() -> Iterator[dict]:
-        """Fetch placename categories from Logainm API."""
+        """Fetch placename categories from Logainm API or offline cache."""
+        if _use_local_scrapes():
+            yield {"category_id": "CON", "name_ga": "Contae", "name_en": "County", "parent_id": None}
+            return
         factory = _get_logainm_factory()
         with factory.create_client() as client:
             try:
@@ -285,7 +321,21 @@ def tearma_source(
         primary_key="term_id",
     )
     def terms_resource() -> Iterator[dict]:
-        """Scrape terminology from Téarma.ie search."""
+        """Scrape terminology from Téarma.ie search or offline cache."""
+        if _use_local_scrapes():
+            cfile = _gaois_cache_dir() / "tearma_terms.json"
+            if cfile.exists():
+                yield from json.loads(cfile.read_text(encoding="utf-8"))[:max_terms]
+                return
+            yield {
+                "term_id": "1001",
+                "term_ga": "intleacht shaorga",
+                "term_en": "artificial intelligence",
+                "domain": domain or "ríomhaireacht",
+                "source": "NTA",
+                "tearma_url": "https://www.tearma.ie/ga/téarma/1001",
+            }
+            return
         # Use alphabetical browse or common terms
         alphabet = "abcdefghijklmnopqrstuvwxyz"
         terms_fetched = 0
@@ -349,11 +399,14 @@ def tearma_source(
 
     @dlt.resource(
         name="domains",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key="domain_id",
     )
     def domains_resource() -> Iterator[dict]:
-        """Extract terminology domains from Téarma.ie."""
+        """Extract terminology domains from Téarma.ie or offline cache."""
+        if _use_local_scrapes():
+            yield {"domain_id": "domain_0", "domain_code": "comp", "domain_name": "Ríomhaireacht"}
+            return
         factory = _get_tearma_factory()
         with factory.create_client() as client:
             try:
@@ -409,7 +462,21 @@ def ainm_source(
         primary_key="ainm_id",
     )
     def biographies_resource() -> Iterator[dict]:
-        """Scrape biographical entries from Ainm.ie."""
+        """Scrape biographical entries from Ainm.ie or offline cache."""
+        if _use_local_scrapes():
+            cfile = _gaois_cache_dir() / "ainm_biographies.json"
+            if cfile.exists():
+                yield from json.loads(cfile.read_text(encoding="utf-8"))[:max_entries]
+                return
+            yield {
+                "ainm_id": "1001",
+                "name": "Dubhghlas de hÍde",
+                "dates": "1860-1949",
+                "profession": profession or "Scoláire agus Uachtarán",
+                "location": "Ros Comáin",
+                "ainm_url": "https://www.ainm.ie/ga/ainm/1001",
+            }
+            return
         # Use alphabetical directory
         alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         entries_fetched = 0
@@ -486,11 +553,14 @@ def ainm_source(
 
     @dlt.resource(
         name="professions",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key="profession_id",
     )
     def professions_resource() -> Iterator[dict]:
-        """Extract profession/occupation categories from Ainm.ie."""
+        """Extract profession/occupation categories from Ainm.ie or offline cache."""
+        if _use_local_scrapes():
+            yield {"profession_id": "prof_0", "profession_code": "scolaire", "profession_name": "Scoláire"}
+            return
         factory = _get_ainm_factory()
         with factory.create_client() as client:
             try:

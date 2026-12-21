@@ -35,21 +35,18 @@ Reference: openspec/changes/2026-06-29-leabharlann-email-inbox-pipeline/
 """
 
 from __future__ import annotations
-import dlt
-
 
 import mailbox
 import os
 import re
 from collections.abc import Iterator
 from datetime import UTC, datetime
-from email import policy
 from email.message import EmailMessage
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from ._takeout_paths import (
@@ -239,10 +236,7 @@ def _detect_legal_flag(
     if any(kw in blob for kw in _LEGAL_KEYWORDS):
         return True
     from_blob = (from_header or "")[:500].lower()
-    for pattern in _LEGAL_SENDER_DOMAINS:
-        if re.search(pattern, from_blob):
-            return True
-    return False
+    return any(re.search(pattern, from_blob) for pattern in _LEGAL_SENDER_DOMAINS)
 
 
 def _get_message_body(msg: Any) -> str:
@@ -378,10 +372,10 @@ def _iter_message_meta(
             }
             idx += 1
     finally:
-        try:
+        import contextlib
+
+        with contextlib.suppress(mailbox.Error, OSError):
             mbox.close()
-        except (mailbox.Error, OSError):  # pragma: no cover — best-effort
-            pass
 
 
 def _classify_attachments(msg: Any) -> list[dict[str, Any]]:
@@ -431,10 +425,7 @@ def _classify_attachments(msg: Any) -> list[dict[str, Any]]:
                 content_type = part.get_content_type() or "application/octet-stream"
                 try:
                     raw = part.get_payload(decode=True) or b""
-                    if isinstance(raw, str):
-                        size = len(raw.encode("utf-8"))
-                    else:
-                        size = len(raw)
+                    size = len(raw.encode("utf-8")) if isinstance(raw, str) else len(raw)
                 except (OSError, ValueError, TypeError):
                     size = 0
                 rows.append(
@@ -555,7 +546,7 @@ def _build_threads(
                 "subject": original_subject,
                 "subject_normalised": first["subject_normalised"],
                 "subject_root": _normalise_subject(original_subject),
-                "account": first.get("_msg_index") and rows[0].get("year", "unknown") or "unknown",  # placeholder
+                "account": (first.get("_msg_index") and rows[0].get("year", "unknown")) or "unknown",  # placeholder
                 "year": first.get("year", "unknown"),
                 "message_count": len(msgs),
                 "messages": [m["message_id"] for m in msgs if m["message_id"]],
@@ -806,14 +797,14 @@ def create_email_inbox_pipeline(
 
 __all__ = [
     "DEFAULT_MBOX_ROOT",
-    "email_inbox_source",
+    "build_thread_rows",
+    "build_threads",
     "create_email_inbox_pipeline",
+    "detect_legal_flag",
+    "email_inbox_source",
+    "iter_message_meta",
     # Helpers (exported for unit tests + the CocoIndex App)
     "normalise_subject",
-    "detect_legal_flag",
-    "iter_message_meta",
-    "build_threads",
-    "build_thread_rows",
     "year_from_mbox_filename",
 ]
 

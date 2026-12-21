@@ -1,6 +1,6 @@
 """Per-subject DLT sources for the Ireland Junior Cycle (BIEP v2).
 
-36 per-subject DLT sources (18 NCCA JC subjects × 2 languages EN + GA)
+36 per-subject DLT sources (18 NCCA JC subjects x 2 languages EN + GA)
 that read cached PDFs from `/stedding/ingest_queue/junior_cycle/<subject>/<lang>/`
 and yield records tagged with the canonical jurisdiction + language metadata.
 

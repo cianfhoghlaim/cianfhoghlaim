@@ -19,7 +19,7 @@ import pytest
 # AttributeError. We import defensively: skip the YouTube-KG-specific
 # tests if cocoindex is broken in the dev environment.
 try:
-    from cocoindex_flows.knowledge_graph import youtube_kg_embedding as _yt  # noqa: F401
+    from cocoindex_flows.knowledge_graph import youtube_kg_embedding as _yt
 
     _COCOINDEX_OK = True
 except (ImportError, AttributeError) as _e:
@@ -103,7 +103,7 @@ def test_load_curated_watchlist_rejects_non_list(tmp_path) -> None:
     """A non-list YAML raises ValueError (not a silent fallthrough)."""
     bad = tmp_path / "bad.yaml"
     bad.write_text("not_a_list: 1\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="Expected.*list"):
+    with pytest.raises(ValueError, match=r"Expected.*list"):
         load_curated_watchlist(path=bad)
 
 

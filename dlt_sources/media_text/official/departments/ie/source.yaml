@@ -4,15 +4,15 @@ source:
   work: "Éire government departments (the non-police / non-defence departmental surface — Health + Education + HSE)"
   jurisdiction: ie_departments
   firecrawl_plan: plan_a_keyless
-  vlm_primary: olmocr-2-7b
-  vlm_secondary: qwen3-vl-8b
+  vlm_primary: olmocr-2-7b-1025
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media.official.ie_departments
   licence_summary: PSI
   shippable_default: false
-  legal_notes: "IE non-police / non-defence departments. The police + defence + DoD + DoJ + DFA + Oireachtas + President surface lives at `dlt_sources/media/official/government/ie/` per the 2026-08-23 refactor."
+  legal_notes: "IE non-police / non-defence departments. The police + defence + DoD + DoJ + DFA + Oireachtas + President surface lives at `dlt_sources/media_text/official/government/ie/`."
   acquisition_path:
     - firecrawl_scrape_html
     - firecrawl_parse_pdfs

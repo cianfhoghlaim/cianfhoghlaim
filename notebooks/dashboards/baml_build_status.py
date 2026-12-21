@@ -197,9 +197,9 @@ def _actions() -> None:
         ## What to do next
 
         - **BAML errors > 4**: the 4 pre-existing errors are in
-          `baml_src/media/extract_syllabus_diagram.baml:33`,
-          `baml_src/media/extract_design_pattern.baml:24`,
-          `baml_src/media/gameplay_descriptor.baml:193`,
+          `baml_src/media/diagrams_patterns/extract_syllabus_diagram.baml:33`,
+          `baml_src/media/diagrams_patterns/extract_design_pattern.baml:24`,
+          `baml_src/media/descriptors/gameplay_descriptor.baml:193`,
           `baml_src/british_isles/_cross/asset_generation.baml:27`.
           They're an unfixable `baml-cli 0.226.1` parser quirk
           (the parser bails on function declarations in isolation

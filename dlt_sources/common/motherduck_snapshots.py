@@ -153,10 +153,10 @@ def compute_size_env() -> ComputeSize:
 
 
 __all__ = [
-    "snapshot_database",
-    "create_share",
+    "MOTHERDUCK_API_URL",
+    "ComputeSize",
     "attach_share",
     "compute_size_env",
-    "ComputeSize",
-    "MOTHERDUCK_API_URL",
+    "create_share",
+    "snapshot_database",
 ]

@@ -17,15 +17,12 @@ Reference: openspec/changes/archive/2026-07-07-finalize-v4-landing/
            absorbed/2026-07-06-ireland-legal-pipeline/proposal.md
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
+import dlt
 import structlog
-
-import dlt_sources
 
 logger = structlog.get_logger(__name__)
 

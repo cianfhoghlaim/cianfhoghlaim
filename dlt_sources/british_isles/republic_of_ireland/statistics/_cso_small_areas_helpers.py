@@ -6,13 +6,12 @@ Phase 3D of openspec change.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Iterator
 from typing import Any
 
-try:
+with contextlib.suppress(ImportError):
     from dlt_sources.common.http_client import cso_pxstat_client, data_gov_ie_client
-except ImportError:
-    pass  # shared.http is unavailable; functions must lazy-import at call-time
 
 
 CENSUS_TABLES = {

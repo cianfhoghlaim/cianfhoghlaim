@@ -1,9 +1,6 @@
 # LEGACY_ALIASES — baml_src/
 
-Per the
-[`2026-07-17-pipeline-directory-consolidation-v1`](../../changes/2026-07-17-pipeline-directory-consolidation-v1/proposal.md)
-openspec change. **All old paths remain importable via deprecation
-shims for at least one release cycle.**
+Per the `2026-07-17-pipeline-directory-consolidation-v1` OpenSpec change. **All old paths remain importable via deprecation shims for at least one release cycle.**
 
 ## European nations — ISO 3-letter → full snake_case
 

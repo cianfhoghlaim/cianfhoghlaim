@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-from typing import Any
 
 # NOTE: `mlflow` is imported inside `get_latest_scores()`, not here.
 # Anything under `orchestration/defs/` is imported by `dg.load_defs()` at

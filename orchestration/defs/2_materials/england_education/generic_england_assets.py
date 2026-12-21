@@ -14,7 +14,7 @@ backed by the canonical registry + the canonical component.
 ## M4 — England GCSE (129 cohorts, AQA + OCR + Edexcel)
 
 The 3 generic assets (england_documents_ingested, england_extractions,
-england_embeddings) cover all 276 England cohorts (A-Level + GCSE × 3
+england_embeddings) cover all 276 England cohorts (A-Level + GCSE x 3
 boards). This module adds 3 A-Level-specific asset checks + 147 per-subject
 backfill jobs.
 
@@ -32,18 +32,10 @@ Reference: openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-engla
 import logging
 from typing import Any
 
-from orchestration.verification import (
-    count_lance_rows,
-    count_rows,
-    unverifiable,
-)
-
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
-    AssetCheckExecutionContext,
     define_asset_job,
 )
 
@@ -52,7 +44,11 @@ from dagster import (
 from orchestration.automation.biep_scheduling import (
     make_england_a_level_yearly_automation,
     make_england_gcse_yearly_automation,
-    make_nightly_audit_automation,
+)
+from orchestration.verification import (
+    count_lance_rows,
+    count_rows,
+    unverifiable,
 )
 
 try:
@@ -122,7 +118,7 @@ def england_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += getattr(lp, "jobs", {}).get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     context.log.info(
         "england_documents_ingested: %d rows landed", rows_landed
@@ -135,8 +131,8 @@ def england_documents_ingested(context) -> dict[str, Any]:
     return {
         "rows": rows_landed,
         "dataset_name": england_jurisdiction_pipeline.jurisdiction + "_education",
-        "expected_a_level": 147,  # 49 subjects × 3 boards — reference only
-        "expected_gcse": 129,     # 43 subjects × 3 boards — reference only
+        "expected_a_level": 147,  # 49 subjects x 3 boards — reference only
+        "expected_gcse": 129,     # 43 subjects x 3 boards — reference only
     }
 
 
@@ -201,7 +197,7 @@ def england_extractions(context) -> dict[str, Any]:
         # resolvable BAML function); `ragas_scores` stays empty by design.
         try:
             counts[row.subject_slug] = counts.get(row.subject_slug, 0) + 1
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             context.log.error(
                 "england_extractions: failed for %s/%s/%s: %s",
                 row.subject_slug, row.board, row.qualification_level, exc,
@@ -247,7 +243,7 @@ def england_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for all England cohorts.
 
     Drives the 6 per-board CocoIndex v1 Apps
-    (AQA + OCR + Edexcel × A-Level + GCSE = 6 apps; each handles 49 or
+    (AQA + OCR + Edexcel x A-Level + GCSE = 6 apps; each handles 49 or
     43 subjects per level).
     """
     from dlt_sources.british_isles._cross.registry_api import query_by_jurisdiction
@@ -434,7 +430,7 @@ def england_gcse_lance_chunks_check(context) -> AssetCheckResult:
 # -----------------------------------------------------------------------------
 # M3 per-subject backfill jobs (147 jobs)
 # -----------------------------------------------------------------------------
-# 49 A-Level subjects × 3 boards (AQA + OCR + Edexcel) = 147 per-subject jobs.
+# 49 A-Level subjects x 3 boards (AQA + OCR + Edexcel) = 147 per-subject jobs.
 # Each job selects the 3 generic England assets + the 3 A-Level-specific
 # asset checks. The job is invoked by the operator on demand.
 
@@ -518,7 +514,7 @@ england_a_level_backfill_jobs = [
 # -----------------------------------------------------------------------------
 # M4 per-subject backfill jobs (129 jobs)
 # -----------------------------------------------------------------------------
-# 43 GCSE subjects × 3 boards (AQA + OCR + Edexcel) = 129 per-subject jobs.
+# 43 GCSE subjects x 3 boards (AQA + OCR + Edexcel) = 129 per-subject jobs.
 
 # The 43 GCSE subjects (per baml_src/.../england/education/subject_taxonomy.baml:GCSEAQASubject)
 # Use the canonical 43 subjects that overlap across all 3 boards.
@@ -590,22 +586,22 @@ england_gcse_backfill_jobs = [
 
 
 __all__ = [
-    "england_documents_ingested",
-    "england_extractions",
-    "england_embeddings",
+    "A_LEVEL_SUBJECTS",
+    "ENGLAND_BOARDS",
+    "ENGLAND_EMBEDDING_GROUP",
+    "ENGLAND_EXTRACTION_GROUP",
+    "ENGLAND_INGESTION_GROUP",
+    "ENGLAND_LEVELS",
+    "GCSE_SUBJECTS",
+    "england_a_level_backfill_jobs",
     "england_a_level_documents_ingested_check",
     "england_a_level_extractions_ragas_check",
     "england_a_level_lance_chunks_check",
+    "england_documents_ingested",
+    "england_embeddings",
+    "england_extractions",
+    "england_gcse_backfill_jobs",
     "england_gcse_documents_ingested_check",
     "england_gcse_extractions_ragas_check",
     "england_gcse_lance_chunks_check",
-    "ENGLAND_INGESTION_GROUP",
-    "ENGLAND_EXTRACTION_GROUP",
-    "ENGLAND_EMBEDDING_GROUP",
-    "ENGLAND_BOARDS",
-    "ENGLAND_LEVELS",
-    "A_LEVEL_SUBJECTS",
-    "GCSE_SUBJECTS",
-    "england_a_level_backfill_jobs",
-    "england_gcse_backfill_jobs",
 ]

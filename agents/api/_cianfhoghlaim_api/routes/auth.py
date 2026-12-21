@@ -9,7 +9,14 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
-from siwe import SiweMessage, ValidationError
+
+try:
+    from siwe import SiweMessage, ValidationError  # type: ignore[import-not-found]
+except ImportError:
+    SiweMessage = None  # type: ignore[assignment,misc]
+
+    class ValidationError(Exception):  # type: ignore[no-redef]
+        """Fallback SIWE validation error when `siwe` extra is not installed."""
 
 router = APIRouter()
 
@@ -140,12 +147,12 @@ async def verify_siwe(request: SIWERequest):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Invalid SIWE message: {e!s}",
-        )
+        ) from e
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Authentication failed: {e!s}",
-        )
+        ) from e
 
 
 @router.get("/session/{session_id}", response_model=SessionInfo)

@@ -26,7 +26,7 @@ The 2 DLT sources are at:
   dlt_sources/api_sources/foghlaim_lessons.py
 
 The BAML functions are at:
-  baml_src/media/tg4_classification.baml
+  baml_src/media/broadcast/tg4_classification.baml
 
 The v1 App is at:
   cocoindex_flows/media/tg4_foghlaim_embedding.py
@@ -34,14 +34,12 @@ The v1 App is at:
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 from pathlib import Path
 from typing import Any
 
-from dagster import AssetExecutionContext, asset
-
+from dagster import asset
 
 # Optional DLT source imports — degrade gracefully when the package is
 # absent (mirrors the LC5 asset pattern).
@@ -135,14 +133,14 @@ def tg4_player_catalog(context) -> dict[str, Any]:
             }
         )
         return {"rows": rows, "source": "dlt", "load_id": load_info.load_id}
-    except Exception as e:  # noqa: BLE001 — degrade gracefully
+    except Exception as e:
         context.log.warning("tg4_player_dlt_failed", error=str(e))
         return {"rows": 0, "source": "failed", "error": str(e)}
 
 
 @asset(
     group_name="1_ingestion_tg4_foghlaim",
-    description="DLT ingestion: Foghlaim.tg4.ie lesson catalog (3 levels × 11+ subjects) via Firecrawl + Brightcove + yt-dlp",
+    description="DLT ingestion: Foghlaim.tg4.ie lesson catalog (3 levels x 11+ subjects) via Firecrawl + Brightcove + yt-dlp",
 )
 def foghlaim_lessons_catalog(context) -> dict[str, Any]:
     """Materialise the Foghlaim lessons catalog into the DuckLake
@@ -177,7 +175,7 @@ def foghlaim_lessons_catalog(context) -> dict[str, Any]:
             }
         )
         return {"rows": rows, "source": "dlt", "load_id": load_info.load_id}
-    except Exception as e:  # noqa: BLE001 — degrade gracefully
+    except Exception as e:
         context.log.warning("foghlaim_dlt_failed", error=str(e))
         return {"rows": 0, "source": "failed", "error": str(e)}
 
@@ -284,11 +282,11 @@ def tg4_v1_embedding(context) -> dict[str, Any]:
     counts.
     """
     try:
-        from cocoindex_flows.media.tg4_foghlaim_embedding import (  # type: ignore[import-not-found]
-            LANCEDB_TABLE_SEGMENTS,
+        from cocoindex_flows.languages.tg4_foghlaim import (  # type: ignore[import-not-found]
             LANCEDB_TABLE_FRAME_CAPTIONS,
-            LANCEDB_TABLE_TRIPLES,
             LANCEDB_TABLE_QUALITY_AUDITS,
+            LANCEDB_TABLE_SEGMENTS,
+            LANCEDB_TABLE_TRIPLES,
         )
 
         context.log.info(

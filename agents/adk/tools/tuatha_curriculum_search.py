@@ -1,18 +1,18 @@
+"""Curriculum search tools for Tuatha MMO ADK agents (`agents.adk.tools.tuatha_curriculum_search`).
+
+Delegates directly to the canonical Lakehouse-wired `agents.tools.curriculum`
+(`open_lance_store()` + 768-d `EmbeddingGemma2Embedder` + `lakehouse_connection()`).
 """
-Curriculum search tools for Tuath.
+from __future__ import annotations
 
-Search Celtic language curriculum content from Ireland, Scotland, and Wales.
-Uses LanceDB for vector search with BGE-M3 embeddings.
+from pydantic import BaseModel, Field
 
-NOTE: Tuath consumes curriculum data from oideachais (the authoritative source)
-rather than maintaining duplicate ingestion pipelines.
-"""
-
-import os
-from pathlib import Path
-
-import lancedb
-from pydantic import BaseModel
+from agents.tools.curriculum import (
+    get_learning_outcomes as _canonical_get_outcomes,
+)
+from agents.tools.curriculum import (
+    search_curriculum as _canonical_search_curriculum,
+)
 
 
 class CurriculumResult(BaseModel):
@@ -25,7 +25,7 @@ class CurriculumResult(BaseModel):
     language: str
     level: str
     subject: str
-    learning_outcomes: list[str]
+    learning_outcomes: list[str] = Field(default_factory=list)
     score: float
 
 
@@ -45,30 +45,8 @@ class LearningOutcome(BaseModel):
     subject: str
     level: str
     nation: str
-    prerequisites: list[str]
-    related_topics: list[str]
-
-
-# Path to oideachais data (shared storage) - same as curriculum_assets.py
-OIDEACHAIS_DATA_PATH = Path(
-    os.environ.get("OIDEACHAIS_DATA_PATH", "../cianfhoghlaim/storage/data")
-)
-OIDEACHAIS_LANCEDB_PATH = OIDEACHAIS_DATA_PATH / "lancedb"
-
-# LanceDB connection
-_db: lancedb.DBConnection | None = None
-
-
-def _get_db() -> lancedb.DBConnection:
-    """Get LanceDB connection to oideachais curriculum data."""
-    global _db
-    if _db is None:
-        lancedb_path = str(OIDEACHAIS_LANCEDB_PATH)
-        if not Path(lancedb_path).exists():
-            # Fall back to local storage if oideachais not available
-            lancedb_path = "/Users/cliste/dev/cianfhoghlaim/sruth/tuath/storage/lance"
-        _db = lancedb.connect(lancedb_path)
-    return _db
+    prerequisites: list[str] = Field(default_factory=list)
+    related_topics: list[str] = Field(default_factory=list)
 
 
 async def search_curriculum(
@@ -79,76 +57,30 @@ async def search_curriculum(
     subject: str | None = None,
     limit: int = 10,
 ) -> CurriculumSearchResults:
-    """
-    Search Celtic curriculum content.
-
-    Args:
-        query: Search query text
-        nation: Filter by nation (ireland, scotland, wales)
-        language: Filter by language code (ga, gd, cy, en)
-        level: Filter by education level (primary, secondary, higher)
-        subject: Filter by subject area
-        limit: Maximum results to return
-
-    Returns:
-        CurriculumSearchResults with matching content
-    """
-    try:
-        db = _get_db()
-
-        # Check if table exists
-        if "celtic_curriculum" not in db.table_names():
-            return CurriculumSearchResults(query=query, results=[], total=0)
-
-        table = db.open_table("celtic_curriculum")
-
-        # Build filter conditions
-        filters = []
-        if nation:
-            filters.append(f"nation = '{nation}'")
-        if language:
-            filters.append(f"language = '{language}'")
-        if level:
-            filters.append(f"level = '{level}'")
-        if subject:
-            filters.append(f"subject = '{subject}'")
-
-        filter_str = " AND ".join(filters) if filters else None
-
-        # Vector search
-        results = (
-            table.search(query)
-            .where(filter_str)
-            .limit(limit)
-            .to_pandas()
+    """Search Celtic & British Isles curriculum content via canonical Lakehouse tools."""
+    hits = await _canonical_search_curriculum(
+        query=query,
+        nation=nation,
+        subject=subject,
+        language=language,
+        levels=[level] if level else None,
+        limit=limit,
+    )
+    results = [
+        CurriculumResult(
+            id=h.learning_outcome_code or f"curr-{idx}",
+            title=f"{h.subject} ({h.nation})",
+            content=h.text,
+            nation=h.nation,
+            language=h.language,
+            level=level or "secondary",
+            subject=h.subject,
+            learning_outcomes=[h.learning_outcome_code] if h.learning_outcome_code else [],
+            score=h.score,
         )
-
-        # Convert to results
-        curriculum_results = []
-        for _, row in results.iterrows():
-            curriculum_results.append(
-                CurriculumResult(
-                    id=row.get("id", ""),
-                    title=row.get("title", ""),
-                    content=row.get("content", ""),
-                    nation=row.get("nation", ""),
-                    language=row.get("language", ""),
-                    level=row.get("level", ""),
-                    subject=row.get("subject", ""),
-                    learning_outcomes=row.get("learning_outcomes", []),
-                    score=float(row.get("_distance", 0)),
-                )
-            )
-
-        return CurriculumSearchResults(
-            query=query,
-            results=curriculum_results,
-            total=len(curriculum_results),
-        )
-
-    except Exception:
-        # Return empty results on error
-        return CurriculumSearchResults(query=query, results=[], total=0)
+        for idx, h in enumerate(hits, start=1)
+    ]
+    return CurriculumSearchResults(query=query, results=results, total=len(results))
 
 
 async def get_learning_outcomes(
@@ -156,63 +88,24 @@ async def get_learning_outcomes(
     nation: str | None = None,
     level: str | None = None,
 ) -> list[LearningOutcome]:
-    """
-    Get curriculum learning outcomes for a topic.
-
-    Args:
-        topic: Topic to find outcomes for
-        nation: Filter by nation
-        level: Filter by education level
-
-    Returns:
-        List of relevant learning outcomes
-    """
-    try:
-        db = _get_db()
-
-        if "learning_outcomes" not in db.table_names():
-            return []
-
-        table = db.open_table("learning_outcomes")
-
-        # Build filter
-        filters = []
-        if nation:
-            filters.append(f"nation = '{nation}'")
-        if level:
-            filters.append(f"level = '{level}'")
-
-        filter_str = " AND ".join(filters) if filters else None
-
-        # Search for outcomes
-        results = (
-            table.search(topic)
-            .where(filter_str)
-            .limit(10)
-            .to_pandas()
+    """Retrieve curriculum learning outcomes for a topic from LanceDB/DuckLake."""
+    rows = await _canonical_get_outcomes(
+        nation=nation or "ireland",
+        subject=topic,
+        stage=level,
+    )
+    return [
+        LearningOutcome(
+            id=str(r.get("code") or f"lo-{idx}"),
+            description=str(r.get("text") or ""),
+            subject=str(r.get("strand") or topic),
+            level=str(r.get("stage") or level or "secondary"),
+            nation=nation or "ireland",
         )
-
-        outcomes = []
-        for _, row in results.iterrows():
-            outcomes.append(
-                LearningOutcome(
-                    id=row.get("id", ""),
-                    description=row.get("description", ""),
-                    subject=row.get("subject", ""),
-                    level=row.get("level", ""),
-                    nation=row.get("nation", ""),
-                    prerequisites=row.get("prerequisites", []),
-                    related_topics=row.get("related_topics", []),
-                )
-            )
-
-        return outcomes
-
-    except Exception:
-        return []
+        for idx, r in enumerate(rows, start=1)
+    ]
 
 
-# Subject mapping for Celtic curriculum
 CELTIC_SUBJECTS = {
     "ga": {
         "teanga": "Irish Language",
@@ -237,12 +130,26 @@ CELTIC_SUBJECTS = {
     },
 }
 
-
-# Level mapping
 EDUCATION_LEVELS = {
     "ireland": {
-        "primary": ["junior_infants", "senior_infants", "1st_class", "2nd_class", "3rd_class", "4th_class", "5th_class", "6th_class"],
-        "secondary": ["1st_year", "2nd_year", "3rd_year", "transition_year", "5th_year", "6th_year"],
+        "primary": [
+            "junior_infants",
+            "senior_infants",
+            "1st_class",
+            "2nd_class",
+            "3rd_class",
+            "4th_class",
+            "5th_class",
+            "6th_class",
+        ],
+        "secondary": [
+            "1st_year",
+            "2nd_year",
+            "3rd_year",
+            "transition_year",
+            "5th_year",
+            "6th_year",
+        ],
         "higher": ["undergraduate", "postgraduate"],
     },
     "scotland": {
@@ -256,3 +163,13 @@ EDUCATION_LEVELS = {
         "higher": ["undergraduate", "postgraduate"],
     },
 }
+
+__all__ = [
+    "CELTIC_SUBJECTS",
+    "EDUCATION_LEVELS",
+    "CurriculumResult",
+    "CurriculumSearchResults",
+    "LearningOutcome",
+    "get_learning_outcomes",
+    "search_curriculum",
+]

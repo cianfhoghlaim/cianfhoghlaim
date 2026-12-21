@@ -1,5 +1,3 @@
-import dlt
-
 """
 DLT source for loading existing scraped JSON as seed data.
 
@@ -12,6 +10,8 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+import dlt
 
 from dlt_sources.constants.education_sources import EDUCATION_SITES
 

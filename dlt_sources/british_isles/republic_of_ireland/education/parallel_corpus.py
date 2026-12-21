@@ -13,8 +13,6 @@ Based on research from:
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -25,8 +23,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 from dlt.sources import DltResource
+
 from dlt_sources.common.http_client import logainm_client, tearma_client
 
 # Gaois API endpoints

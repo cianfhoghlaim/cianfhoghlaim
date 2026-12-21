@@ -1,16 +1,21 @@
-"""manx_embedding — CocoIndex v1 App for Manx (Gaelg) vernacular.
+"""Legacy re-export shim for `cocoindex_flows.languages.manx`.
 
-Re-exports the canonical ``vernacular_manx_embedding`` app from
-``cocoindex_flows.vernacular.vernacular_factory``.
-
-Per the 2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1
-change (Phase 14 of the cianfhoghlaim-nua v6 era plan).
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.languages.manx`.
 """
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from .vernacular_factory import VERNACULAR_CONFIG  # noqa: F401
-from .vernacular_factory import (  # noqa: F401
-    vernacular_manx_embedding as manx_embedding_app,
-)
+import importlib as _importlib
 
-__all__ = ["manx_embedding_app"]
+__canonical_module__ = "cocoindex_flows.languages.manx"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
+)
+from cocoindex_flows.languages.manx import *  # noqa: F403
+
+_target_mod = _importlib.import_module("cocoindex_flows.languages.manx")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

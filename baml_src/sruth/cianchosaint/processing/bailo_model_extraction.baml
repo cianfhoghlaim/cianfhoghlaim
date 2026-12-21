@@ -1,69 +1,42 @@
-// CIANCHOSAINT new-build: BAML extraction schemas for the Bailo ML
-// model registry.
+// CIANCHOSAINT: BAML extraction schema for the GCHQ Bailo ML model registry.
 //
-// Per the openspec/changes/cianchosaint-bailo-integration-v1/
-// specs/cianchosaint-bailo/spec.md, Requirement: The BailoModel
-// schema + ExtractBailoModel function.
-//
-// Bailo (https://github.com/gchq/Bailo) is GCHQ's ML model registry.
-// Originally published under the Apache License 2.0 by GCHQ.
-// Wholesale source: hmgcc/Bailo/ (vendored from gchq/Bailo @ main).
-// Licence: Apache 2.0 (per hmgcc/Bailo/LICENSE.txt).
-//
-// Provides one extraction function:
-// - ExtractBailoModel (Bailo REST API model-version response → BailoModel)
-//
-// All functions route through the 4-tier client chain
-// (Primary → Fallback → Emergency → LastResort) declared in
-// baml_src/clients.baml per the cianchosaint-bootstrap-v2 spec.
-// Provider precedence is enforced by the ModelProviderRouter at
-// invoke time (baml_src/_shared/provider_router.py).
-//
-// Licence: BUSL-1.1 (per LICENSE.md)
+// Routes through the canonical 3-tier `Primary` client chain in `baml_src/clients.baml`.
 
 class BailoModel {
-  model_id string
-  provider string
-  model_name string
-  version string
-  tier string
-  approver string
-  audit_trail_id string
-  access_control_read string[]
-  access_control_write string[]
-  provenance_repo string
-  provenance_image string
-  licence string
-  approval_state string
-  osint_ceiling_enforced bool
-  licence_posture string
-  analyst_review_required bool
+  model_id string @description("Canonical `<provider>/<model_name>` identifier")
+  provider string @description("Serving provider slug, e.g. 'google_ai_ultra', 'vertex_ai', 'unsloth_studio'")
+  model_name string @description("Model identifier, e.g. 'gemini-4-neon-aistudio', 'gemma-4-26b-a4b'")
+  version string @description("Semantic or date version tag")
+  tier string @description("Routing tier: '1_primary', '2', '3', or '4_last_resort'")
+  approver string @description("Approving governance role or reviewer ID")
+  audit_trail_id string @description("Audit trail identifier prefixed with 'bailo-audit-'")
+  access_control_read string[] @description("Authorized reader groups (must include 'cianchosaint-l4')")
+  access_control_write string[] @description("Authorized writer groups (must include 'cianchosaint-l4')")
+  provenance_repo string @description("Source repository URI")
+  provenance_image string @description("Container or artifact digest")
+  licence string @description("Model & artifact licence identifier")
+  approval_state string @description("Governance state: 'approved', 'pending', or 'rejected'")
+  osint_ceiling_enforced bool @description("Always true per OSINT governance ceiling")
+  licence_posture string @description("Applicable licence posture string")
+  analyst_review_required bool @description("True whenever approval_state != 'approved' or manual review is required")
 }
 
 function ExtractBailoModel(input: string) -> BailoModel {
   client Primary
   prompt #"
     {{ _.role("user") }}
-    Extract the structured Bailo ML model registry record from the
-    following Bailo REST API response (or the offline stub record).
+    Extract the structured Bailo ML model registry record (`BailoModel`) from the following Bailo REST API response or governance manifest.
 
-    `model_id` MUST follow the canonical `<provider>/<model_name>`
-    format (e.g. `unsloth_studio/minimax-m3`, `litellm/minimax-m3`,
-    `minimax_token_plan/minimax-m3`, `gemini_api/gemini-2.5-pro`).
+    Rules:
+    - `model_id` MUST follow `<provider>/<model_name>` (e.g. `google_ai_ultra/gemini-4-neon-aistudio`, `vertex_ai/gemini-3.5-flash`, `unsloth_studio/gemma-4-26b-a4b`).
+    - `tier` MUST be one of: `1_primary`, `2`, `3`, `4_last_resort`.
+    - `audit_trail_id` MUST be prefixed with `bailo-audit-` (e.g. `bailo-audit-unsloth_studio-gemma-4-26b-a4b-v1.0`).
+    - `access_control_read` and `access_control_write` MUST include `cianchosaint-l4`.
+    - Flag any non-`approved` `approval_state` with `analyst_review_required = true`, and enforce `osint_ceiling_enforced = true`.
 
-    `tier` MUST be one of: `1_primary`, `2`, `3`, `4_last_resort`.
+    {{ ctx.output_format }}
 
-    `audit_trail_id` MUST be a non-empty string prefixed with
-    `bailo-audit-` (e.g. `bailo-audit-unsloth_studio-minimax-m3-v1.0`).
-
-    `access_control_read` and `access_control_write` MUST contain at
-    least the `cianchosaint-l4` group (the cianchosaint licence-body
-    auditor role).
-
-    `approval_state` MUST be `approved` for production calls. Other
-    states (e.g. `pending`, `rejected`) MUST be flagged via
-    `analyst_review_required = true`.
-
+    BAILO INPUT:
     {{ input }}
   "#
 }

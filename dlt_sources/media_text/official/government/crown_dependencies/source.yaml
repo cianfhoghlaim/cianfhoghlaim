@@ -4,8 +4,8 @@ source:
   work: "Crown Dependencies — Isle of Man Government + States of Jersey + States of Guernsey (the 3 British Crown Dependencies)"
   jurisdiction: crown_dependencies
   firecrawl_plan: plan_a_keyless
-  vlm_primary: olmocr-2-7b
-  vlm_secondary: qwen3-vl-8b
+  vlm_primary: olmocr-2-7b-1025
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors

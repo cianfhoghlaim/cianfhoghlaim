@@ -10,11 +10,9 @@ down the parseability contract.
 """
 from __future__ import annotations
 
+import ast
 import os
 from pathlib import Path
-
-import ast
-
 
 _CIANFHOGHLAIM_ROOT = Path(os.environ.get("CIANFHOGHLAIM_ROOT", os.path.expanduser("~/dev/cianfhoghlaim")))
 _NOTEBOOK = _CIANFHOGHLAIM_ROOT / "notebooks/15_personal_archive.py"

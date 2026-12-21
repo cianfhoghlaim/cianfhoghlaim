@@ -1,18 +1,7 @@
-"""
-Semantic Search API Routes.
+"""Semantic Search API Routes (`agents.api._cianfhoghlaim_api.routes.search`).
 
-Unified search across all domains:
-- Curriculum content (Ireland, UK, all nations)
-- Folklore and cultural content (Dúchas)
-- Terminology (Téarma)
-- Pronunciation (Canuint)
-
-Endpoints:
-    POST /search/curriculum - Search curriculum content
-    POST /search/folklore - Search folklore content
-    POST /search/terminology - Search terminology
-    POST /search/unified - Search across all domains
-    GET /search/similar/{id} - Find similar content
+Unified hybrid search across LanceDB (`open_lance_store()` + 768-d `EmbeddingGemma2Embedder`)
+and DuckLake (`lakehouse_connection`) across curriculum, folklore, terminology, and pronunciation.
 """
 from __future__ import annotations
 
@@ -22,12 +11,13 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from agents.tools.corpus import search_corpus_async
+from agents.tools.curriculum import search_curriculum as tool_search_curriculum
+from agents.tools.translation import search_terminology_async
+from cianfhoghlaim.dlt_common import open_lance_store
+
 router = APIRouter(prefix="/search", tags=["search"])
 
-
-# ============================================================================
-# Models
-# ============================================================================
 
 class SearchDomain(StrEnum):
     """Available search domains."""
@@ -108,53 +98,13 @@ class SimilarRequest(BaseModel):
     limit: int = Field(default=10, ge=1, le=50)
 
 
-# ============================================================================
-# Search Implementation
-# ============================================================================
-
 class SemanticSearcher:
-    """
-    Semantic search across LanceDB tables.
-    """
+    """768-d `EmbeddingGemma2Embedder` + `open_lance_store()` + Lakehouse tool searcher."""
 
-    def __init__(self, lancedb_path: str = "./storage/data/lancedb"):
-        self.lancedb_path = lancedb_path
-        self._db = None
-        self._model = None
+    def __init__(self, lancedb_uri: str | None = None) -> None:
+        self.lancedb_uri = lancedb_uri
 
-    def _get_db(self):
-        """Lazy-load LanceDB connection."""
-        if self._db is None:
-            import lancedb
-            self._db = lancedb.connect(self.lancedb_path)
-        return self._db
-
-    def _get_model(self):
-        """Lazy-load embedding model."""
-        if self._model is None:
-            from sentence_transformers import SentenceTransformer
-            self._model = SentenceTransformer(
-                "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-            )
-        return self._model
-
-    def _get_tables_for_domain(self, domain: SearchDomain) -> list[str]:
-        """Get LanceDB tables for a domain."""
-        table_mapping = {
-            SearchDomain.CURRICULUM: ["oideachas.curriculum", "oileain.curriculum"],
-            SearchDomain.FOLKLORE: ["teanga.folklore"],
-            SearchDomain.TERMINOLOGY: ["teanga.terminology"],
-            SearchDomain.PRONUNCIATION: ["teanga.pronunciation"],
-            SearchDomain.ALL: [
-                "oideachas.curriculum",
-                "oileain.curriculum",
-                "teanga.folklore",
-                "teanga.terminology",
-            ],
-        }
-        return table_mapping.get(domain, [])
-
-    def search(
+    async def search_async(
         self,
         query: str,
         domain: SearchDomain = SearchDomain.ALL,
@@ -163,69 +113,76 @@ class SemanticSearcher:
         limit: int = 20,
         offset: int = 0,
     ) -> tuple[list[dict[str, Any]], int]:
-        """
-        Execute semantic search.
+        all_results: list[dict[str, Any]] = []
+        fetch_cap = limit + offset
 
-        Returns (results, total_count).
-        """
-        db = self._get_db()
-        model = self._get_model()
+        if domain in {SearchDomain.CURRICULUM, SearchDomain.ALL}:
+            curr_hits = await tool_search_curriculum(
+                query=query,
+                nation=nation,
+                language=language,
+                limit=fetch_cap,
+            )
+            for idx, h in enumerate(curr_hits):
+                all_results.append(
+                    {
+                        "id": h.learning_outcome_code or f"curr-{idx}",
+                        "title": h.subject,
+                        "content": h.text[:500],
+                        "domain": "curriculum",
+                        "language": h.language,
+                        "nation": h.nation,
+                        "source": "lakehouse_curriculum",
+                        "score": float(h.score),
+                        "metadata": {"subject": h.subject},
+                    }
+                )
 
-        # Generate query embedding
-        query_embedding = model.encode(query).tolist()
-
-        tables = self._get_tables_for_domain(domain)
-        all_results = []
-
-        for table_name in tables:
-            if table_name not in db.table_names():
-                continue
-
-            table = db.open_table(table_name)
-
-            # Build filter string
-            filters = []
-            if language and language != "all":
-                filters.append(f"language = '{language}'")
-            if nation and nation != "all":
-                filters.append(f"nation = '{nation}'")
-
-            filter_str = " AND ".join(filters) if filters else None
-
-            # Execute search
-            try:
-                search_query = table.search(query_embedding).limit(limit + offset)
-                if filter_str:
-                    search_query = search_query.where(filter_str)
-
-                results = search_query.to_list()
-
-                for r in results:
-                    all_results.append({
-                        "id": r.get("id", f"{table_name}_{hash(r.get('text', ''))}"),
+        if domain in {SearchDomain.FOLKLORE, SearchDomain.PRONUNCIATION, SearchDomain.ALL}:
+            corpus_type = "folklore" if domain == SearchDomain.FOLKLORE else None
+            corp_hits = await search_corpus_async(
+                query=query,
+                language=language,
+                corpus_type=corpus_type,
+                limit=fetch_cap,
+            )
+            for idx, r in enumerate(corp_hits):
+                all_results.append(
+                    {
+                        "id": str(r.get("id") or f"corpus-{idx}"),
                         "title": r.get("title"),
-                        "content": r.get("text", "")[:500],
-                        "domain": table_name.split(".")[0],
+                        "content": str(r.get("content") or "")[:500],
+                        "domain": "folklore" if domain == SearchDomain.FOLKLORE else str(r.get("corpus") or "folklore"),
                         "language": r.get("language"),
-                        "nation": r.get("nation"),
-                        "source": r.get("source"),
-                        "score": float(r.get("_distance", 0)),
-                        "metadata": {
-                            k: v for k, v in r.items()
-                            if k not in ["id", "title", "text", "vector", "_distance"]
-                        },
-                    })
-            except Exception:
-                continue
+                        "nation": nation or "ireland",
+                        "source": str(r.get("source") or "duchas"),
+                        "score": float(r.get("score") or 0.75),
+                        "metadata": {k: v for k, v in r.items() if k not in {"id", "title", "content", "score"}},
+                    }
+                )
 
-        # Sort by score (lower distance = better)
-        all_results.sort(key=lambda x: x["score"])
+        if domain in {SearchDomain.TERMINOLOGY, SearchDomain.ALL}:
+            term_hits = await search_terminology_async(term=query, limit=fetch_cap)
+            for idx, t in enumerate(term_hits):
+                en = str(t.get("en") or "")
+                ga = str(t.get("ga") or "")
+                all_results.append(
+                    {
+                        "id": f"term-{idx}-{ga or en}",
+                        "title": f"{en} <-> {ga}".strip(" <->"),
+                        "content": f"GA: {ga} | EN: {en} ({t.get('domain', 'general')})",
+                        "domain": "terminology",
+                        "language": language or "ga",
+                        "nation": "ireland",
+                        "source": str(t.get("source") or "tearma"),
+                        "score": 0.9,
+                        "metadata": dict(t),
+                    }
+                )
 
-        # Apply offset and limit
+        all_results.sort(key=lambda x: x["score"], reverse=True)
         total = len(all_results)
-        results = all_results[offset:offset + limit]
-
-        return results, total
+        return all_results[offset : offset + limit], total
 
     def find_similar(
         self,
@@ -233,93 +190,55 @@ class SemanticSearcher:
         domain: SearchDomain = SearchDomain.ALL,
         limit: int = 10,
     ) -> list[dict[str, Any]]:
-        """
-        Find content similar to a given document.
-        """
-        db = self._get_db()
-        tables = self._get_tables_for_domain(domain)
-
-        # Find the source document
-        source_doc = None
-
-        for table_name in tables:
-            if table_name not in db.table_names():
-                continue
-
-            table = db.open_table(table_name)
-            try:
-                results = table.search().where(f"id = '{source_id}'").limit(1).to_list()
-                if results:
-                    source_doc = results[0]
-                    break
-            except Exception:
-                continue
-
-        if not source_doc:
+        _ = domain
+        try:
+            db = open_lance_store(self.lancedb_uri)
+            listing = db.list_tables()
+            existing = set(getattr(listing, "tables", listing))
+            if "cianfhoghlaim_extracted_chunks" not in existing:
+                return []
+            tbl = db.open_table("cianfhoghlaim_extracted_chunks")
+            rows = tbl.to_arrow().to_pylist()
+            source_doc = next(
+                (r for r in rows if str(r.get("chunk_id") or r.get("id") or "") == source_id),
+                None,
+            )
+            if not source_doc or "vector" not in source_doc:
+                return []
+            hits = tbl.search(source_doc["vector"], vector_column_name="vector").limit(limit + 1).to_list()
+            out: list[dict[str, Any]] = []
+            for r in hits:
+                rid = str(r.get("chunk_id") or r.get("id") or "")
+                if rid == source_id:
+                    continue
+                dist = float(r.get("_distance", 0.0))
+                out.append(
+                    {
+                        "id": rid,
+                        "title": r.get("filename") or r.get("title"),
+                        "content": str(r.get("text") or r.get("content") or "")[:500],
+                        "domain": "curriculum",
+                        "score": round(1.0 / (1.0 + max(dist, 0.0)), 4),
+                    }
+                )
+            return out[:limit]
+        except Exception:
             return []
 
-        # Use the source document's embedding for similarity search
-        source_vector = source_doc.get("vector")
-        if not source_vector:
-            return []
 
-        all_results = []
-
-        for table_name in tables:
-            if table_name not in db.table_names():
-                continue
-
-            table = db.open_table(table_name)
-
-            try:
-                results = table.search(source_vector).limit(limit + 1).to_list()
-
-                for r in results:
-                    # Skip the source document itself
-                    if r.get("id") == source_id:
-                        continue
-
-                    all_results.append({
-                        "id": r.get("id", f"{table_name}_{hash(r.get('text', ''))}"),
-                        "title": r.get("title"),
-                        "content": r.get("text", "")[:500],
-                        "domain": table_name.split(".")[0],
-                        "score": float(r.get("_distance", 0)),
-                    })
-            except Exception:
-                continue
-
-        all_results.sort(key=lambda x: x["score"])
-        return all_results[:limit]
-
-
-# Global searcher instance
 _searcher: SemanticSearcher | None = None
 
 
 def get_searcher() -> SemanticSearcher:
-    """Get or create searcher instance."""
     global _searcher
     if _searcher is None:
         _searcher = SemanticSearcher()
     return _searcher
 
 
-# ============================================================================
-# API Endpoints
-# ============================================================================
-
 @router.post("/curriculum", response_model=SearchResponse)
 async def search_curriculum(request: SearchRequest) -> SearchResponse:
-    """
-    Search curriculum content across all nations.
-
-    Searches Irish and UK curriculum specifications, learning outcomes,
-    and educational content.
-    """
-    searcher = get_searcher()
-
-    results, total = searcher.search(
+    results, total = await get_searcher().search_async(
         query=request.query,
         domain=SearchDomain.CURRICULUM,
         language=request.language.value if request.language != LanguageFilter.ALL else None,
@@ -327,7 +246,6 @@ async def search_curriculum(request: SearchRequest) -> SearchResponse:
         limit=request.limit,
         offset=request.offset,
     )
-
     return SearchResponse(
         query=request.query,
         domain="curriculum",
@@ -338,21 +256,13 @@ async def search_curriculum(request: SearchRequest) -> SearchResponse:
 
 @router.post("/folklore", response_model=SearchResponse)
 async def search_folklore(request: SearchRequest) -> SearchResponse:
-    """
-    Search folklore and cultural content.
-
-    Searches Dúchas National Folklore Collection.
-    """
-    searcher = get_searcher()
-
-    results, total = searcher.search(
+    results, total = await get_searcher().search_async(
         query=request.query,
         domain=SearchDomain.FOLKLORE,
         language=request.language.value if request.language != LanguageFilter.ALL else None,
         limit=request.limit,
         offset=request.offset,
     )
-
     return SearchResponse(
         query=request.query,
         domain="folklore",
@@ -363,20 +273,12 @@ async def search_folklore(request: SearchRequest) -> SearchResponse:
 
 @router.post("/terminology", response_model=SearchResponse)
 async def search_terminology(request: SearchRequest) -> SearchResponse:
-    """
-    Search Irish terminology database.
-
-    Searches Téarma.ie for Irish/English term equivalents.
-    """
-    searcher = get_searcher()
-
-    results, total = searcher.search(
+    results, total = await get_searcher().search_async(
         query=request.query,
         domain=SearchDomain.TERMINOLOGY,
         limit=request.limit,
         offset=request.offset,
     )
-
     return SearchResponse(
         query=request.query,
         domain="terminology",
@@ -387,14 +289,7 @@ async def search_terminology(request: SearchRequest) -> SearchResponse:
 
 @router.post("/unified", response_model=SearchResponse)
 async def search_unified(request: SearchRequest) -> SearchResponse:
-    """
-    Search across all domains.
-
-    Unified search across curriculum, folklore, terminology, and more.
-    """
-    searcher = get_searcher()
-
-    results, total = searcher.search(
+    results, total = await get_searcher().search_async(
         query=request.query,
         domain=SearchDomain.ALL,
         language=request.language.value if request.language != LanguageFilter.ALL else None,
@@ -402,23 +297,14 @@ async def search_unified(request: SearchRequest) -> SearchResponse:
         limit=request.limit,
         offset=request.offset,
     )
-
-    # Calculate facets
-    facets = {
-        "domain": {},
-        "language": {},
-        "nation": {},
-    }
+    facets: dict[str, dict[str, int]] = {"domain": {}, "language": {}, "nation": {}}
     for r in results:
-        domain = r.get("domain", "unknown")
-        facets["domain"][domain] = facets["domain"].get(domain, 0) + 1
-
+        d = r.get("domain", "unknown")
+        facets["domain"][d] = facets["domain"].get(d, 0) + 1
         lang = r.get("language") or "unknown"
         facets["language"][lang] = facets["language"].get(lang, 0) + 1
-
-        nation = r.get("nation") or "unknown"
-        facets["nation"][nation] = facets["nation"].get(nation, 0) + 1
-
+        nat = r.get("nation") or "unknown"
+        facets["nation"][nat] = facets["nation"].get(nat, 0) + 1
     return SearchResponse(
         query=request.query,
         domain="all",
@@ -431,21 +317,10 @@ async def search_unified(request: SearchRequest) -> SearchResponse:
 @router.get("/similar/{source_id}")
 async def find_similar(
     source_id: str,
-    domain: SearchDomain = Query(default=SearchDomain.ALL),
+    domain: SearchDomain = SearchDomain.ALL,
     limit: int = Query(default=10, ge=1, le=50),
 ) -> list[SearchResult]:
-    """
-    Find content similar to a given document.
-    """
-    searcher = get_searcher()
-
-    results = searcher.find_similar(
-        source_id=source_id,
-        domain=domain,
-        limit=limit,
-    )
-
+    results = get_searcher().find_similar(source_id=source_id, domain=domain, limit=limit)
     if not results:
         raise HTTPException(status_code=404, detail=f"Source document not found: {source_id}")
-
     return [SearchResult(**r) for r in results]

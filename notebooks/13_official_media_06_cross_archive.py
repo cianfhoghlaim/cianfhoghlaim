@@ -343,7 +343,7 @@ def _baml_extractor(mo, cross_df):
     target_username = None
     decision_obj = None
     try:
-        from cianfhoghlaim.baml_client import b
+        from baml_client import b
 
         if len(cross_df) > 0:
             target_username = cross_df.iloc[0]["ig_username"]

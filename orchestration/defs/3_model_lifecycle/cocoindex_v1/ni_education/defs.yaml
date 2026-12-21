@@ -13,7 +13,7 @@ attributes:
   conformance_required: true
   apps:
     - app_name: NorthernIrelandEducationEmbedding
-      module: cocoindex_flows.biep_parity.ni_education_embedding
+      module: cocoindex_flows.curriculum.northern_ireland_curriculum
       source: british_isles
       lance_table: cianfhoghlaim.lc.ni.education_chunks
   schedule:

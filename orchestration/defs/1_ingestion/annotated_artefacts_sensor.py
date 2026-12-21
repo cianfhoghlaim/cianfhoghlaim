@@ -2,8 +2,8 @@
 Leaving Certificate iPad Apple Pencil Exam Filling -> Handwriting Extraction -> Celtic HTR
 Dataset & Two-Zone Cloudflare/Pangolin 5-Plane Audit.
 """
-from __future__ import annotations
-
+# Deliberately NOT `from __future__ import annotations` — Dagster 1.13 inspects
+# runtime context annotations on `@dg.asset` and `@dg.sensor`.
 import json
 from pathlib import Path
 from typing import Any
@@ -23,7 +23,9 @@ from meaisinfhoghlaim.document_factory.ipad_exam_bridge import (
     description="Stages downloaded SEC LC Mathematics (L003) & Computer Science (L219) EN/GA booklets via 0-byte APFS clones.",
 )
 def education_blank_exam_ipad_library(context: dg.AssetExecutionContext) -> dict[str, Any]:
-    from meaisinfhoghlaim.document_factory.sec_exam_booklet_stager import stage_sec_booklets_for_ipad
+    from meaisinfhoghlaim.document_factory.sec_exam_booklet_stager import (
+        stage_sec_booklets_for_ipad,
+    )
 
     res = stage_sec_booklets_for_ipad(apply=True, fetch_missing_sec=False)
     context.log.info("Staged %d LC Math/CS blank booklets for iPad", res.get("staged_booklets_count", 0))
@@ -57,7 +59,9 @@ def education_annotated_artefacts_catalog(context: dg.AssetExecutionContext) -> 
     description="Extracts Layer-B isolated ink crops & runs air-gapped Tier-3 Gemma 4 (:8888) HTR + SymPy/AST validation.",
 )
 def education_extracted_handwriting_regions(context: dg.AssetExecutionContext) -> dict[str, Any]:
-    from meaisinfhoghlaim.document_factory.ipad_exam_processor import process_annotated_exam_directory
+    from meaisinfhoghlaim.document_factory.ipad_exam_processor import (
+        process_annotated_exam_directory,
+    )
 
     res = process_annotated_exam_directory(
         ANNOTATED_WRITEBACK_DIR,

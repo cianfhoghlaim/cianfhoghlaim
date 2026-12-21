@@ -77,6 +77,8 @@ function ExtractPSNIPressRelease(input: string) -> PSNIPressRelease {
     name a specific district, leave `district` empty.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -103,6 +105,8 @@ function ExtractNIJustice(input: string) -> NIJusticePublication {
     source URLs ONLY from justice-ni.gov.uk.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -130,5 +134,7 @@ function ExtractPolicingBoardReport(input: string) -> PolicingBoardReport {
     nipolicingboard.org.uk.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

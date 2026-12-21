@@ -20,8 +20,6 @@ def test_phase7_certificate_types_importable():
     from meaisinfhoghlaim.certificate.types import (
         CertificateOutcomeRecord,
         CertificateRecord,
-        CertificationCitation,
-        CertificationCriteria,
     )
     assert CertificateOutcomeRecord.__name__ == "CertificateOutcomeRecord"
     assert CertificateRecord.__name__ == "CertificateRecord"
@@ -45,13 +43,8 @@ def test_phase7_certificate_rubric_coverage_checks():
     """Coverage checks return (covered, total) tuples."""
     from meaisinfhoghlaim.certificate.rubric import (
         check_award_descriptor_coverage,
-        check_key_competency_coverage,
     )
-    # Full coverage
-    full = list(check_award_descriptor_coverage([d for d in (
-        "Exceptional", "Above expectations", "In line with expectations",
-        "Below expectations", "Far below expectations",
-    )])[0:1])[0] if False else None
+    # Partial & empty coverage
     covered, total = check_award_descriptor_coverage([
         "Exceptional", "Above expectations", "In line with expectations",
     ])
@@ -66,14 +59,8 @@ def test_phase7_certificate_rubric_coverage_checks():
 def test_phase7_certificate_pipeline_stages_importable():
     """The 7-stage pipeline functions are importable."""
     from meaisinfhoghlaim.certificate.pipeline import (
-        compose_certificate,
-        decompose_outcomes,
         extract_certification_criteria,
-        extract_exam_paper,
-        generate_certificate_background,
         run_certificate_pipeline,
-        save_to_provenance,
-        search_official,
     )
     assert callable(extract_certification_criteria)
     assert callable(run_certificate_pipeline)

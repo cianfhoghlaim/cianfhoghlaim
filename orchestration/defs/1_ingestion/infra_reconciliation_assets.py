@@ -2,8 +2,8 @@
 linking bonneagar 4-plane state (deployment-choice.yaml, Komodo, Docker, Pangolin 1.28.3)
 into the DuckLake Lakehouse (`cianfhoghlaim.infra.*`).
 """
-from __future__ import annotations
-
+# Deliberately NOT `from __future__ import annotations` — Dagster 1.13 inspects
+# runtime context annotations on `@dg.asset`.
 import dagster as dg
 
 from dlt_sources.infrastructure.infra_catalog import (

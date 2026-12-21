@@ -3,7 +3,7 @@
 Per the 2026-07-31-biep-v3-crown-dependencies-v1 change +
 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
-120 IoM cohorts (30 subjects × 4 levels: GCSE + A-Level + IB + Local).
+120 IoM cohorts (30 subjects x 4 levels: GCSE + A-Level + IB + Local).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
 the prior ``getattr(b, baml_fn_name, None)`` fallback with the canonical
@@ -19,7 +19,10 @@ import logging
 from typing import Any
 
 from dagster import (
-    AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
+    AssetCheckResult,
+    asset,
+    asset_check,
+    define_asset_job,
 )
 
 from orchestration.automation.biep_scheduling import make_yearly_education_automation
@@ -78,7 +81,7 @@ def isle_of_man_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += getattr(lp, "jobs", {}).get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     return {"rows": rows_landed, "dataset_name": "isle_of_man_education", "rows_total": 120}
 
@@ -168,7 +171,12 @@ isle_of_man_backfill_jobs = [_make_isle_of_man_backfill_job(s) for s in ISLE_OF_
 
 
 __all__ = [
-    "isle_of_man_documents_ingested", "isle_of_man_extractions", "isle_of_man_embeddings",
-    "isle_of_man_documents_ingested_check", "isle_of_man_extractions_ragas_check", "isle_of_man_lance_chunks_check",
-    "ISLE_OF_MAN_SUBJECTS", "isle_of_man_backfill_jobs",
+    "ISLE_OF_MAN_SUBJECTS",
+    "isle_of_man_backfill_jobs",
+    "isle_of_man_documents_ingested",
+    "isle_of_man_documents_ingested_check",
+    "isle_of_man_embeddings",
+    "isle_of_man_extractions",
+    "isle_of_man_extractions_ragas_check",
+    "isle_of_man_lance_chunks_check",
 ]

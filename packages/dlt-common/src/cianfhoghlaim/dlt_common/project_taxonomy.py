@@ -406,9 +406,11 @@ def classify_research_document(
         team = QUADRANT_TO_TEAM[q]
         if team not in teams:
             teams.append(team)
-    if any(k in haystack for k in ("dlt", "ducklake", "cocoindex", "dagster", "baml")):
-        if ProjectTeam.DATA_ENGINEERING not in teams:
-            teams.append(ProjectTeam.DATA_ENGINEERING)
+    if (
+        any(k in haystack for k in ("dlt", "ducklake", "cocoindex", "dagster", "baml"))
+        and ProjectTeam.DATA_ENGINEERING not in teams
+    ):
+        teams.append(ProjectTeam.DATA_ENGINEERING)
 
     # 4. Intent routing (codebase plan vs challenge vs operational playbook vs context-only)
     has_challenge = any(k in haystack for k in ("hmgcc", "co-creation", "ch-2026-", "trl 6", "trl-6"))
@@ -478,13 +480,13 @@ def classify_research_document(
 
 __all__ = [
     "JURISDICTION_PATTERNS",
-    "JurisdictionCode",
-    "ProjectQuadrant",
-    "ProjectTeam",
     "QUADRANT_LEXICON",
     "QUADRANT_TO_EPIC",
     "QUADRANT_TO_TEAM",
     "RETIRED_CONCEPT_RECONCILIATION_MAP",
+    "JurisdictionCode",
+    "ProjectQuadrant",
+    "ProjectTeam",
     "ResearchClassification",
     "ResearchIntentClass",
     "RetiredReferenceHit",

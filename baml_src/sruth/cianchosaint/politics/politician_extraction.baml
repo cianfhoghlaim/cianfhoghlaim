@@ -462,6 +462,8 @@ function ExtractPoliticianFromPDF(input: string) -> Politician[] {
     PDF text:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -508,6 +510,8 @@ function ExtractPoliticianFromWebPage(
     Page Markdown:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -554,6 +558,8 @@ function ExtractAdjacentContextFromPDF(input: string) -> AdjacentContext {
     PDF text:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -583,5 +589,7 @@ function ExtractAdjacentContextFromWebPage(
     Page Markdown:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

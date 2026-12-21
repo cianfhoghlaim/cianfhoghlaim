@@ -16,7 +16,7 @@ Based on bonneagar/examples/knowledge-graph pattern.
 import logging
 import os
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +36,7 @@ DEFAULT_REPO_PATH = os.getenv(
 )
 
 
-class NodeType(str, Enum):
+class NodeType(StrEnum):
     """Types of nodes in the code graph."""
     FILE = "File"
     FUNCTION = "Function"
@@ -47,7 +47,7 @@ class NodeType(str, Enum):
     VARIABLE = "Variable"
 
 
-class EdgeType(str, Enum):
+class EdgeType(StrEnum):
     """Types of relationships between nodes."""
     CONTAINS = "CONTAINS"
     IMPORTS = "IMPORTS"
@@ -98,10 +98,10 @@ class MemgraphClient:
 
         try:
             from neo4j import GraphDatabase
-        except ImportError:
+        except ImportError as exc:
             raise ImportError(
                 "neo4j driver not installed. Run: pip install neo4j"
-            )
+            ) from exc
 
         self._driver = GraphDatabase.driver(self.uri)
         logger.info(f"Connected to Memgraph: {self.uri}")

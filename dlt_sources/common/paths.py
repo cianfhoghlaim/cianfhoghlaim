@@ -71,4 +71,4 @@ def resolve_path(path: str | os.PathLike[str]) -> Path:
     return get_repo_root() / p
 
 
-__all__ = ["get_repo_root", "get_author_dir", "resolve_path"]
+__all__ = ["get_author_dir", "get_repo_root", "resolve_path"]

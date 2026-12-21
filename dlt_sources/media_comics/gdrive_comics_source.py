@@ -22,7 +22,7 @@ import json
 import os
 import subprocess
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +45,7 @@ SKIP_NAMES = {".DS_Store", ".zzz_check"}
 
 def collect_gdrive_comics(root_dir: Path = DEFAULT_GDRIVE_COMICS_DIR) -> list[dict[str, Any]]:
     """Scan Google Drive comics folder in-place (zero copy) and return description-only rows."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     if not root_dir.is_dir():
         return []
 
@@ -79,7 +79,7 @@ def collect_gdrive_comics(root_dir: Path = DEFAULT_GDRIVE_COMICS_DIR) -> list[di
                 "relative_path": rel.as_posix(),
                 "format": ext.lstrip("."),
                 "size_bytes": stat.st_size,
-                "mtime_iso": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+                "mtime_iso": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
                 "is_likely_duplicate": is_duplicate,
                 "codex_mount_path": f"/comics-gdrive/{rel.as_posix()}",
                 "komga_mount_path": f"/data-gdrive/{rel.as_posix()}",
@@ -92,7 +92,7 @@ def collect_gdrive_comics(root_dir: Path = DEFAULT_GDRIVE_COMICS_DIR) -> list[di
 
 def collect_gdrive_reading_orders(root_dir: Path = DEFAULT_GDRIVE_COMICS_DIR) -> list[dict[str, Any]]:
     """Scan the Reading Orders subfolder in-place."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     ro_dir = root_dir / "Reading Orders"
     if not ro_dir.is_dir():
         return []
@@ -127,11 +127,11 @@ if dlt is not None:
 
     @dlt.source(name="gdrive_comics")
     def gdrive_comics_source(root_dir: Path = DEFAULT_GDRIVE_COMICS_DIR) -> Iterator[Any]:
-        @dlt.resource(name="gdrive_comics_catalog", write_disposition="replace", primary_key="item_id")
+        @dlt.resource(name="gdrive_comics_catalog", write_disposition="merge", primary_key="item_id")
         def gdrive_comics_catalog() -> Iterator[dict[str, Any]]:
             yield from collect_gdrive_comics(root_dir)
 
-        @dlt.resource(name="gdrive_reading_orders", write_disposition="replace", primary_key="order_id")
+        @dlt.resource(name="gdrive_reading_orders", write_disposition="merge", primary_key="order_id")
         def gdrive_reading_orders() -> Iterator[dict[str, Any]]:
             yield from collect_gdrive_reading_orders(root_dir)
 

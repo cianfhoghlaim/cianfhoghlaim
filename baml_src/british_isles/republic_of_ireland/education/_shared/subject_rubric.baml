@@ -16,6 +16,10 @@ function ExtractSubjectRubric(
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
 
+        subject: {{ subject }}
+    level: {{ level }}
+    exam_years: {{ exam_years }}
+
     {{ ctx.output_format }}
 
     {{ text }}
@@ -83,6 +87,10 @@ function LazyExtractExamPaper(
     You are an expert extractor. From the input below, extract every field
     in the return type according to the @description decorators on the
     class definition. Preserve the canonical field names + types.
+
+        subject: {{ subject }}
+    year: {{ year }}
+    level: {{ level }}
 
     {{ ctx.output_format }}
 

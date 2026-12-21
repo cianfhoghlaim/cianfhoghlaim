@@ -9,22 +9,19 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[5]
 _ROOT_OBS_DIR = REPO_ROOT / "observability"
 
-# Extend package __path__ so submodules like `cianfhoghlaim.observability.langfuse_config`,
-# `cianfhoghlaim.observability.logfire_config`, `cianfhoghlaim.observability.logging`, etc.
-# resolve directly to the root `observability/` directory.
 if _ROOT_OBS_DIR.is_dir():
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     if str(_ROOT_OBS_DIR) not in __path__:
         __path__.append(str(_ROOT_OBS_DIR))
 
-from . import env_config  # noqa: E402,F401
+from . import env_config  # noqa: E402
 
 try:
     import observability as _root_obs  # type: ignore[import-not-found]
-    from observability import *  # type: ignore[import-not-found]  # noqa: E402,F401,F403
+    from observability import *  # type: ignore[import-not-found]  # noqa: F403
 
-    __all__ = list(getattr(_root_obs, "__all__", [])) + ["env_config"]
+    __all__ = [*list(getattr(_root_obs, "__all__", [])), "env_config"]
 except ImportError:
 
     def init_observability() -> bool:

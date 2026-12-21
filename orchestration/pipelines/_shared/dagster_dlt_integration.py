@@ -49,7 +49,6 @@ custom registration is required — it's a built-in Dagster component).
 from __future__ import annotations
 
 import hashlib
-import importlib
 import re
 from collections.abc import Callable
 from typing import Any
@@ -58,7 +57,6 @@ import dagster as dg
 import dlt
 from dagster_dlt import DagsterDltResource
 from dagster_dlt.translator import DltResourceTranslatorData
-
 
 # ---------------------------------------------------------------------------
 # Cianfhoghlaim canonical group_name + tag conventions
@@ -254,11 +252,11 @@ def kcg_default_translation(
     # The DagsterDltTranslator attaches the source module to the data
     # via `data.resource._factory_module` (set by @dlt.source decorator
     # introspection); fall back to a generic classification if unavailable.
+    import contextlib
+
     source_module_path = ""
-    try:
+    with contextlib.suppress(AttributeError):
         source_module_path = data.resource._factory_module  # type: ignore[attr-defined]
-    except AttributeError:
-        pass
 
     if not source_module_path:
         # Fallback: walk the resource's qualname.
@@ -469,16 +467,16 @@ def get_kcg_dlt_resource() -> DagsterDltResource:
 # ---------------------------------------------------------------------------
 
 __all__ = [
-    # The canonical Cianfhoghlaim translation callable (used by per-pipeline defs.yaml)
-    "kcg_default_translation",
-    # The custom-translation factory (used when overriding group_name)
-    "build_translation_for_pipeline",
-    # The canonical dlt.Pipeline factory (used by per-pipeline defs.yaml)
-    "build_dlt_pipeline",
-    # The high-churn source modules (consumed by state_helpers)
-    "high_churn_source_modules",
-    # The canonical DagsterDltResource singleton
-    "get_kcg_dlt_resource",
     # The internal classifier (exposed for testing + sister-repo reuse)
     "_classify_pipeline",
+    # The canonical dlt.Pipeline factory (used by per-pipeline defs.yaml)
+    "build_dlt_pipeline",
+    # The custom-translation factory (used when overriding group_name)
+    "build_translation_for_pipeline",
+    # The canonical DagsterDltResource singleton
+    "get_kcg_dlt_resource",
+    # The high-churn source modules (consumed by state_helpers)
+    "high_churn_source_modules",
+    # The canonical Cianfhoghlaim translation callable (used by per-pipeline defs.yaml)
+    "kcg_default_translation",
 ]

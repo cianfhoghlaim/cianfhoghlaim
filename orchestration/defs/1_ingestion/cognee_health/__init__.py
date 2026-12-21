@@ -14,9 +14,7 @@ This asset is triggered by the `cognee_health_check_sensor` (per
 
 from __future__ import annotations
 
-import json
-import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import dagster as dg
 
@@ -30,7 +28,7 @@ from meaisinfhoghlaim.process.cognee_client import COGNEE_CLUSTERS, ping_cluster
 )
 def cognee_health_check(context) -> dg.MaterializeResult:
     """Poll each cognee cluster + emit per-cluster health status."""
-    check_time = datetime.now(timezone.utc).isoformat()
+    check_time = datetime.now(UTC).isoformat()
     metadata: dict[str, str] = {}
     healthy = 0
     down = 0

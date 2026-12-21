@@ -65,7 +65,11 @@ function ExtractWelshSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Welsh-medium (Cymraeg) subject specification from the PDF text. The source is the official WJEC/CBAC document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Welsh + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Welsh-medium (Cymraeg) subject specification from the PDF text. The source is the official WJEC/CBAC document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Welsh + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+
+    {{ ctx.output_format }}"#
 }
 
 function ExtractScottishGaelicSubjectSpec(
@@ -75,7 +79,11 @@ function ExtractScottishGaelicSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Scottish Gaelic (Gàidhlig) CfE subject specification from the PDF text. The source is the official SQA document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Scottish Gaelic + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Scottish Gaelic (Gàidhlig) CfE subject specification from the PDF text. The source is the official SQA document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Scottish Gaelic + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+
+    {{ ctx.output_format }}"#
 }
 
 function ExtractBretonSubjectSpec(
@@ -85,7 +93,12 @@ function ExtractBretonSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Breton (Brezhoneg) subject specification from the PDF text. Return the canonical VernacularSubjectSpec with display_name in Breton + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Breton (Brezhoneg) subject specification from the PDF text. Return the canonical VernacularSubjectSpec with display_name in Breton + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+    source_url: {{ source_url }}
+
+    {{ ctx.output_format }}"#
 }
 
 function ExtractCornishSubjectSpec(
@@ -95,7 +108,12 @@ function ExtractCornishSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Cornish (Kernewek) subject specification from the PDF text. Return the canonical VernacularSubjectSpec with display_name in Cornish + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Cornish (Kernewek) subject specification from the PDF text. Return the canonical VernacularSubjectSpec with display_name in Cornish + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+    source_url: {{ source_url }}
+
+    {{ ctx.output_format }}"#
 }
 
 function ExtractManxSubjectSpec(
@@ -105,7 +123,11 @@ function ExtractManxSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Manx (Gaelg) subject specification from the PDF text. The source is the official Isle of Man Government document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Manx + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Manx (Gaelg) subject specification from the PDF text. The source is the official Isle of Man Government document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Manx + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+
+    {{ ctx.output_format }}"#
 }
 
 function ExtractJerseyFrenchSubjectSpec(
@@ -115,7 +137,11 @@ function ExtractJerseyFrenchSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Jersey French (Jèrriais) subject specification from the PDF text. The source is the official States of Jersey document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Jèrriais + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Jersey French (Jèrriais) subject specification from the PDF text. The source is the official States of Jersey document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Jèrriais + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+
+    {{ ctx.output_format }}"#
 }
 
 function ExtractGuernseyFrenchSubjectSpec(
@@ -125,7 +151,11 @@ function ExtractGuernseyFrenchSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Guernsey French (Guernésiais) subject specification from the PDF text. The source is the official States of Guernsey document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Guernésiais + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Guernsey French (Guernésiais) subject specification from the PDF text. The source is the official States of Guernsey document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Guernésiais + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+
+    {{ ctx.output_format }}"#
 }
 
 function ExtractUlsterScotsSubjectSpec(
@@ -135,7 +165,11 @@ function ExtractUlsterScotsSubjectSpec(
   source_url: string
 ) -> VernacularSubjectSpec {
   client Primary
-  prompt #"Extract the Ulster Scots subject specification from the PDF text. The source is the official DENI (NI) document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Ulster Scots + display_name_en + display_name_ga. {{ ctx.output_format }}"#
+  prompt #"Extract the Ulster Scots subject specification from the PDF text. The source is the official DENI (NI) document at {{ source_url }}. Return the canonical VernacularSubjectSpec with display_name in Ulster Scots + display_name_en + display_name_ga.     pdf_text: {{ pdf_text }}
+    subject_slug: {{ subject_slug }}
+    stage: {{ stage }}
+
+    {{ ctx.output_format }}"#
 }
 
 // ============================================================================

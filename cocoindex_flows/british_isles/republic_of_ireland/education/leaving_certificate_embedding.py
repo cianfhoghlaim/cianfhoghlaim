@@ -1,18 +1,21 @@
-"""ROI NCCA/SEC Leaving Certificate (EN/GA) — CocoIndex 1.3.1 + LanceDB 0.42.1 Hybrid Vector/BM25 App."""
+"""Legacy re-export shim for `cocoindex_flows.curriculum.ireland.leaving_certificate`.
+
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.curriculum.ireland.leaving_certificate`.
+"""
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from cocoindex_flows.british_isles._education_factory import BIEducationFlowSpec, build_bi_education_app
+import importlib as _importlib
 
-SPEC = BIEducationFlowSpec(
-    app_name="ie_leaving_certificate_embedding",
-    subnation_dir="republic_of_ireland",
-    subnation_slug="ie",
-    phase="upper_secondary",
-    language="en",
-    description="ROI NCCA/SEC Leaving Certificate & Transition Year (EN/GA)",
-    subdir_filter="leaving_certificate",
+__canonical_module__ = "cocoindex_flows.curriculum.ireland.leaving_certificate"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
 )
-app = build_bi_education_app(SPEC)
-ie_leaving_certificate_embedding = app
+from cocoindex_flows.curriculum.ireland.leaving_certificate import *  # noqa: F403
 
-__all__ = ["SPEC", "app", "ie_leaving_certificate_embedding"]
+_target_mod = _importlib.import_module("cocoindex_flows.curriculum.ireland.leaving_certificate")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

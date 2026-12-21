@@ -8,6 +8,6 @@ Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-from . import nhs_scotland  # noqa: F401
+from . import nhs_scotland
 
 __all__ = ['nhs_scotland']

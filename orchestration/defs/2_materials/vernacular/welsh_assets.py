@@ -20,15 +20,14 @@ otherwise reject ``AssetExecutionContext`` annotation.
 import logging
 from typing import Any
 
-from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
+from dagster import AssetCheckResult, asset, asset_check
 
 from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
-    make_nightly_audit_automation,
 )
 
 try:
-    from baml_client import b  # noqa: F401 — used inside the asset
+    from baml_client import b
     BAML_AVAILABLE = True
 except ImportError:
     BAML_AVAILABLE = False
@@ -63,13 +62,13 @@ def welsh_vernacular_documents_ingested(context) -> dict[str, Any]:
     # Phase 14: stub — in production this calls .run() and returns load_info.
     rows = 0
     try:
-        for page in pages_resource:
+        for _page in pages_resource:
             rows += 1
             if rows >= 50:
                 break
-        for spec in specs_resource:
+        for _spec in specs_resource:
             rows += 1
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         context.log.warning("welsh_vernacular_documents_ingested soft-fail: %s", e)
     context.log.info("welsh_vernacular_documents_ingested: %d rows landed", rows)
     return {"rows": rows, "dataset_name": "welsh_vernacular_education"}
@@ -101,7 +100,7 @@ def welsh_vernacular_extractions(context) -> dict[str, Any]:
                 source_url="https://www.wjec.co.uk/qualifications/mathematics-gcse",
             )
             rows_extracted = 1 if spec is not None else 0
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             context.log.warning("ExtractWelshSubjectSpec soft-fail: %s", e)
             rows_extracted = 0
     return {"rows_extracted": rows_extracted, "baml_function": "ExtractWelshSubjectSpec"}
@@ -118,7 +117,7 @@ def welsh_vernacular_extractions(context) -> dict[str, Any]:
 )
 def welsh_vernacular_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for Welsh vernacular."""
-    from cocoindex_flows.vernacular.vernacular_factory import (
+    from cocoindex_flows.languages.vernacular_factory import (
         vernacular_welsh_embedding,
     )
     context.log.info("welsh_vernacular_embeddings: %s", vernacular_welsh_embedding)
@@ -146,12 +145,12 @@ def welsh_vernacular_extractions_check(context, welsh_vernacular_extractions: di
 
 
 __all__ = [
-    "WELSH_INGESTION_GROUP",
-    "WELSH_EXTRACTION_GROUP",
     "WELSH_EMBEDDING_GROUP",
+    "WELSH_EXTRACTION_GROUP",
+    "WELSH_INGESTION_GROUP",
     "welsh_vernacular_documents_ingested",
-    "welsh_vernacular_extractions",
-    "welsh_vernacular_embeddings",
     "welsh_vernacular_documents_ingested_check",
+    "welsh_vernacular_embeddings",
+    "welsh_vernacular_extractions",
     "welsh_vernacular_extractions_check",
 ]

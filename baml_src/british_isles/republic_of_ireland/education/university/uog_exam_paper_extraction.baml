@@ -183,6 +183,8 @@ function ExtractUoGExamPaper(
     - Sub-parts (a, b, c, d) carry their own marks; the parent question marks = sum of sub-parts.
     - Preserve all mathematical notation verbatim — \\\\frac{}{}, \\\\sqrt{}, \\\\int_{}^{} etc.
 
+        pdf_text: {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -221,6 +223,8 @@ function ExtractUoGSyllabus(
     UoG module descriptors follow a common template (Learning Outcomes → Assessment →
     Prerequisites → Recommended Reading). The `module_code` is the canonical identifier
     that ties back to the public `ModuleDescriptor` row.
+
+        syllabus_pdf_text: {{ syllabus_pdf_text }}
 
     {{ ctx.output_format }}
   "#
@@ -290,6 +294,8 @@ function ExtractUoGModuleCatalogueRow(
     - module_url: the canonical module page URL
     - academic_year: 2025 for the 2025-26 academic year
     - confidence: 0.0–1.0
+
+        catalogue_page_markdown: {{ catalogue_page_markdown }}
 
     {{ ctx.output_format }}
   "#

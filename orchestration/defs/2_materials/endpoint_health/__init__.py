@@ -5,6 +5,7 @@ To avoid duplicate asset registration, we do NOT re-export the
 discovers them via the alerts.py and sink.py submodules already).
 """
 import importlib as _il
+
 _il.import_module("orchestration.defs.2_materials.endpoint_health.alerts")
 _il.import_module("orchestration.defs.2_materials.endpoint_health.sink")
 __all__: list[str] = []

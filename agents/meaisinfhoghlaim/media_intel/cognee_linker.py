@@ -241,7 +241,7 @@ def link_briefing_to_cognee(
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=1) as resp:
+        with urllib.request.urlopen(req, timeout=1):
             return {"episode_id": episode_id, "created": True, "stub": False}
     except Exception as exc:
         logger.info("link_briefing_to_cognee fallback: %s", exc)

@@ -25,7 +25,6 @@ import dlt
 import structlog
 from dagster import (
     AssetExecutionContext,
-    AssetKey,
     AssetSpec,
     BackfillPolicy,
     ComponentLoadContext,
@@ -217,9 +216,12 @@ def _coerce_to_dlt_source(
             try:
                 built = fn(*args)
                 # Some factories return an inner @dlt.source callable
-                if callable(built) and not isinstance(built, (DltSource, DltResource)):
-                    if _can_call_without_args(built):
-                        built = built()
+                if (
+                    callable(built)
+                    and not isinstance(built, (DltSource, DltResource))
+                    and _can_call_without_args(built)
+                ):
+                    built = built()
                 if isinstance(built, DltSource):
                     return _stamp_source_module(built, mod_name)
                 if isinstance(built, DltResource):
@@ -260,9 +262,12 @@ def _coerce_to_dlt_source(
             for variant in call_variants:
                 try:
                     built = obj(*variant)
-                    if callable(built) and not isinstance(built, (DltSource, DltResource)):
-                        if _can_call_without_args(built):
-                            built = built()
+                    if (
+                        callable(built)
+                        and not isinstance(built, (DltSource, DltResource))
+                        and _can_call_without_args(built)
+                    ):
+                        built = built()
                     if isinstance(built, (DltSource, DltResource)):
                         return _coerce_to_dlt_source(built, spec_path)
                 except Exception:

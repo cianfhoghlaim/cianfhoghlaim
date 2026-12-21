@@ -1,14 +1,12 @@
 """History DLT source — Cianfhoghlaim Oideachais."""
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 
 CIANFHOGHLAIM_ROOT = Path(__file__).resolve().parents[3]
 HIST_CORPUS = CIANFHOGHLAIM_ROOT / "leaving_certificate" / "history"
@@ -39,9 +37,9 @@ def _list_pdfs(language: str | None) -> list[Path]:
     return out
 
 
-@dlt.resource(name="hist_syllabus", primary_key=["sha256"])
+@dlt.resource(name="hist_syllabus", write_disposition="merge", primary_key=["sha256"])
 def _hist_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
+    from baml_client import b
     syllabus_pdfs = [p for p in _list_pdfs(language) if "syllabus" in p.name.lower() or "SCSEC" in p.name.upper() or "guidelines" in p.name.lower()]
     for pdf in syllabus_pdfs:
         meta = _pdf_metadata(pdf)
@@ -53,9 +51,9 @@ def _hist_syllabus(language: str | None, use_baml: bool) -> Iterator[dict[str, A
         yield {**meta, "syllabus": syllabus.model_dump()}
 
 
-@dlt.resource(name="hist_past_papers", primary_key=["sha256"])
+@dlt.resource(name="hist_past_papers", write_disposition="merge", primary_key=["sha256"])
 def _hist_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
+    from baml_client import b
     paper_pdfs = [p for p in _list_pdfs(language) if any(tag in p.name.upper() for tag in ("ALP", "GLP"))]
     for pdf in paper_pdfs:
         meta = _pdf_metadata(pdf)
@@ -67,9 +65,9 @@ def _hist_papers(language: str | None, use_baml: bool) -> Iterator[dict[str, Any
         yield {**meta, "paper": paper.model_dump()}
 
 
-@dlt.resource(name="hist_marking_schemes", primary_key=["sha256"])
+@dlt.resource(name="hist_marking_schemes", write_disposition="merge", primary_key=["sha256"])
 def _hist_marking_schemes(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
+    from baml_client import b
     for pdf in _list_pdfs(language):
         meta = _pdf_metadata(pdf)
         if not use_baml:
@@ -91,4 +89,4 @@ def _pdf_to_text(pdf: Path) -> str:
             with pdfplumber.open(str(pdf)) as pdf_doc:
                 return "\n".join(page.extract_text() or "" for page in pdf_doc.pages)
         except ImportError:
-            raise RuntimeError("Install PyMuPDF or pdfplumber")
+            raise RuntimeError("Install PyMuPDF or pdfplumber") from None

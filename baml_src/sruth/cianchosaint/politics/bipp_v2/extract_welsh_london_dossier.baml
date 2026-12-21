@@ -72,5 +72,7 @@ function ExtractWelshLondonPoliticalAccountabilityDossier(
     Input content:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

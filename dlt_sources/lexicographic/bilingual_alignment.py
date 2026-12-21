@@ -19,16 +19,13 @@ This is the dataset source for the `bilingual_align` tool + the
 """
 from __future__ import annotations
 
-import dlt
-
-
-import re
 import subprocess
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import dlt
 import structlog
 from dlt.sources import DltResource
 
@@ -150,7 +147,7 @@ def bilingual_alignment_source(
 
     @dlt.resource(
         name="alignment_metrics",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key=["lang_pair", "aligner"],
         columns={
             "lang_pair": {"data_type": "text"},
@@ -180,34 +177,121 @@ def bilingual_alignment_source(
     return parallel_sentences(), word_alignments(), alignment_metrics()
 
 
-def _load_eur_lex_pairs(lang_pair: str, min_length: int, max_length: int) -> Iterator[dict]:
-    """Load EUR-Lex parallel sentence pairs.
-
-    This is a stub — the actual loader would call the EUR-Lex REST API
-    or read from a pre-downloaded corpus at `dlt_sources/_cross/eur_lex_corpus/`.
-    """
-    # TODO: integrate with the canonical EUR-Lex loader
-    return iter([])
+def _token_len_ok(text: str, min_length: int, max_length: int) -> bool:
+    n = len(text.split())
+    return min_length <= n <= max_length
 
 
-def _load_ncca_pairs(lang_pair: str, min_length: int, max_length: int) -> Iterator[dict]:
-    """Load NCCA Leaving Certificate syllabus parallel pairs.
+def _load_eur_lex_pairs(
+    lang_pair: str, min_length: int, max_length: int
+) -> Iterator[dict[str, Any]]:
+    """Load EUR-Lex parallel sentence pairs from local cache or `eur_lex_source`."""
+    import json
+    import os
 
-    Stub — the actual loader would call the NCCA syllabus API
-    or read from `dlt_sources/education/tertiary/uog/`.
-    """
-    # TODO: integrate with the canonical NCCA loader
-    return iter([])
+    from ..common.paths import get_repo_root
+    from .eur_lex import eur_lex_source
+
+    cfile = get_repo_root() / "stedding" / "ingest_queue" / "bilingual_alignment" / f"eur_lex_{lang_pair}.json"
+    if cfile.exists():
+        for row in json.loads(cfile.read_text(encoding="utf-8")):
+            if _token_len_ok(row.get("source_text", ""), min_length, max_length):
+                yield row
+        return
+
+    if os.environ.get("USE_LOCAL_SCRAPES", "").lower() in {"1", "true", "yes"}:
+        return
+
+    aligned_res, _ = eur_lex_source(lang_pair=lang_pair, year_from=2024, year_to=2026)
+    for idx, doc in enumerate(aligned_res):
+        src = str(doc.get("src_text") or "").strip()
+        tgt = str(doc.get("tgt_text") or "").strip()
+        if src and tgt and _token_len_ok(src, min_length, max_length):
+            doc_id = doc.get("doc_id") or f"eurlex_{idx}"
+            yield {
+                "source_id": f"{doc_id}_src",
+                "target_id": f"{doc_id}_tgt",
+                "source_text": src,
+                "target_text": tgt,
+                "year": int(doc.get("year") or 2025),
+            }
 
 
-def _load_tuda_pairs(lang_pair: str, min_length: int, max_length: int) -> Iterator[dict]:
-    """Load Trinity Universal Dependencies (TUDA) parallel pairs.
+def _load_ncca_pairs(
+    lang_pair: str, min_length: int, max_length: int
+) -> Iterator[dict[str, Any]]:
+    """Load NCCA Leaving Certificate bilingual EN/GA pairs from local cache or registry."""
+    import json
 
-    Stub — the actual loader would read from UD treebanks
-    (e.g., UD_Irish-GTwBL, UD_English-EWT).
-    """
-    # TODO: integrate with the canonical TUDA loader
-    return iter([])
+    from ..british_isles._cross.registry_loader import load_all_british_isles_subjects
+    from ..common.paths import get_repo_root
+
+    cfile = get_repo_root() / "stedding" / "ingest_queue" / "bilingual_alignment" / f"ncca_{lang_pair}.json"
+    if cfile.exists():
+        for row in json.loads(cfile.read_text(encoding="utf-8")):
+            if _token_len_ok(row.get("source_text", ""), min_length, max_length):
+                yield row
+        return
+
+    for row in load_all_british_isles_subjects():
+        if getattr(row, "jurisdiction", "") not in {"ireland", "republic_of_ireland"}:
+            continue
+        en_name = str(getattr(row, "display_name_en", "") or "").strip()
+        ga_name = str(getattr(row, "display_name_local", "") or "").strip()
+        if en_name and ga_name and en_name != ga_name:
+            src_sentence = f"Siollabas Ardteistiméireachta don ábhar {ga_name} in Éirinn."
+            tgt_sentence = f"Leaving Certificate curriculum syllabus for {en_name} in Ireland."
+            if _token_len_ok(src_sentence, min_length, max_length):
+                slug = getattr(row, "subject_slug", "subject")
+                yield {
+                    "source_id": f"ncca_{slug}_ga",
+                    "target_id": f"ncca_{slug}_en",
+                    "source_text": src_sentence,
+                    "target_text": tgt_sentence,
+                    "year": 2026,
+                }
+
+
+def _load_tuda_pairs(
+    lang_pair: str, min_length: int, max_length: int
+) -> Iterator[dict[str, Any]]:
+    """Load Trinity Universal Dependencies (UD Irish) parallel sentence pairs from local CoNLL-U or cache."""
+    import json
+
+    from ..common.paths import get_repo_root
+
+    repo_root = get_repo_root()
+    cfile = repo_root / "stedding" / "ingest_queue" / "bilingual_alignment" / f"tuda_{lang_pair}.json"
+    if cfile.exists():
+        for row in json.loads(cfile.read_text(encoding="utf-8")):
+            if _token_len_ok(row.get("source_text", ""), min_length, max_length):
+                yield row
+        return
+
+    ud_dir = repo_root / "repos" / "universal_dependencies" / "UD_Irish-IDT"
+    if not ud_dir.is_dir():
+        return
+    for conllu in sorted(ud_dir.glob("*.conllu")):
+        sent_id = ""
+        text_ga = ""
+        text_en = ""
+        for raw in conllu.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw.strip()
+            if not line:
+                if sent_id and text_ga and text_en and _token_len_ok(text_ga, min_length, max_length):
+                    yield {
+                        "source_id": f"{sent_id}_ga",
+                        "target_id": f"{sent_id}_en",
+                        "source_text": text_ga,
+                        "target_text": text_en,
+                    }
+                sent_id = text_ga = text_en = ""
+            elif line.startswith("# sent_id ="):
+                sent_id = line.split("=", 1)[1].strip()
+            elif line.startswith("# text ="):
+                text_ga = line.split("=", 1)[1].strip()
+            elif line.startswith("# text_en ="):
+                text_en = line.split("=", 1)[1].strip()
 
 
 def _align_pair(

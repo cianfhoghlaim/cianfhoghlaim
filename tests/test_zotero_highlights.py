@@ -8,7 +8,7 @@ Covers:
 3. Corpus extraction + `RunLineageRecorder` DuckDB lineage verification.
 4. `dlt_sources/raw_files/zotero.py` shared `_iter_zotero_documents` bugfix (100% of PDFs across
    `all_documents`, `pdf_documents`, `arxiv_papers`, `arxiv_papers_baml`, and `zotero_highlights`).
-5. `baml_src/processing/author_archive.baml` prompt repairs & `SynthesizeZoteroHighlights` contract.
+5. `baml_src/processing/research_corpus/author_archive.baml` prompt repairs & `SynthesizeZoteroHighlights` contract.
 6. `cocoindex_flows/corpus/leabharlann_embedding.py` & `leabharlann_flow.py` PyMuPDF byte extraction,
    `DEFAULT_LEABHARLANN_ROOT` resolution, `[HIGHLIGHT:<semantic_tag>]` chunks, and air-gap enforcement.
 7. Strictly READ-ONLY smoke test on `leabharlann/zotero/MANIFEST.tsv` + 3 real Zotero PDFs verifying
@@ -432,7 +432,7 @@ def test_corpus_extraction_dlt_resources_and_lineage(
 
 
 def test_baml_author_archive_prompts_and_highlight_synthesis_schema() -> None:
-    baml_file = REPO_ROOT / "baml_src" / "processing" / "author_archive.baml"
+    baml_file = REPO_ROOT / "baml_src" / "processing" / "research_corpus" / "author_archive.baml"
     clients_file = REPO_ROOT / "baml_src" / "clients.baml"
     text = baml_file.read_text(encoding="utf-8")
     clients_text = clients_file.read_text(encoding="utf-8")

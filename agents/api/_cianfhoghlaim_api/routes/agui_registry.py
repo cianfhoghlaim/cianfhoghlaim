@@ -81,7 +81,7 @@ async def run_agui_agent(request: AGUIRunRequest) -> StreamingResponse:
             user_query = content if isinstance(content, str) else str(content)
             break
 
-    async def _stream() -> AsyncGenerator[str, None]:
+    async def _stream() -> AsyncGenerator[str]:
         from agents.agent_registry import AGENT_REGISTRY
         from agents.tools.curriculum_search import search_curriculum
 

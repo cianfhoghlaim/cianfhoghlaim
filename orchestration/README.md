@@ -14,18 +14,18 @@ layer — there is no nested `cianfhoghlaim/dagster/` package.
 
 ## Architecture
 
-Assets are organised into 7 numbered stage directories under
-`orchestration/defs/`, plus a top-level `sensors/` directory:
+Assets, sensors, and foundation partitions are organised strictly into
+numbered stage directories under `orchestration/defs/`:
 
 ```
-1_ingestion/      DLT sources → DuckLake raw
-2_materials/       BAML/Docling extraction → typed structures
-3_model_lifecycle/ CocoIndex v1 embedding + Cognee cognify
-4_asset_generation/ marimo dashboards + TanStack pages + oRPC routes
-4_budget/           Firecrawl budget tracking
-4_memory/           docs-index memory job
-5_agent_ops/        the agent fleet (adk/agno/custom/meaisinfhoghlaim)
-sensors/            change-detection + registry sensors (16 files)
+0_foundation/       canonical partitions (`partitions.py`) + 18 change-detection & registry sensors (`sensors/`)
+1_ingestion/        DLT sources → DuckLake raw (including tertiary & media_intel L1)
+2_materials/        BAML/Docling extraction → typed structures (including tertiary & media_intel L2)
+3_model_lifecycle/  CocoIndex 1.4 embedding + Cognee cognify + `sync_health` (`sync_assets.py`)
+4_asset_generation/ marimo dashboards + thesis figures + TanStack pages + oRPC routes
+4_budget/           nightly scraping budget tracking
+4_memory/           docs-index polyglot memory job
+5_agent_ops/        the agent fleet (adk/agno/custom/meaisinfhoghlaim/media_intel)
 ```
 
 `4_budget/` and `4_memory/` sit alongside `4_asset_generation/` as
@@ -72,12 +72,15 @@ that bug.
   `ConformanceViolation` with the exact rule + fix instructions if any
   are missing — catching a broken CocoIndex flow before Dagster ever
   tries to run it, not after.
-- **Two sensor homes, not one** — `orchestration/defs/sensors/` (3
-  files, auto-discovered by `dg.load_defs()`) and `orchestration/sensors/`
-  (16 files: per-registry change-detection sensors, `ocr_completion_sensor.py`,
-  `garage_pdf_arrival_sensor.py`, `upstream_breaking_change_sensor.py`).
-  This split is a known rough edge, not a deliberate design — see
-  Known gaps.
+- **Unified sensor & partition foundation (`0_foundation/`)** — all 18
+  jurisdiction registry, change-feed, OCR completion, and health sensors
+  live together in `orchestration/defs/0_foundation/sensors/`, paired
+  with consolidated 4-cycle & BIEP v3 `scope x year` partitions in
+  `orchestration/defs/0_foundation/partitions.py` (re-exported at
+  `orchestration/partitions.py`, with lazy `MetaPathFinder` aliases in
+  `orchestration/__init__.py` preserving `orchestration.partitions_v2`,
+  `orchestration.defs.sensors*`, `orchestration.defs.sync_assets`, and
+  `orchestration.defs.{uog_*,nui_federation,british_isles_tertiary,media_intel}`).
 
 ## Layout
 
@@ -87,7 +90,7 @@ that bug.
 | `orchestration/components/` | The 11 Component classes |
 | `orchestration/defs/<stage>/` | Per-stage YAML `defs.yaml` + Python assets |
 | `orchestration/resources.py` | Shared Dagster resources (DuckLake, LanceDB, secrets) |
-| `orchestration/sensors/` | 16 standalone sensor files |
+| `orchestration/defs/0_foundation/sensors/` | Consolidated registry, DuckLake change-feed, Garage PDF, and health sensors |
 | `orchestration/cli.py` | The real dev CLI: `dev`, `list-assets`, `materialise-leabharlann` |
 
 ## Run it
@@ -114,11 +117,8 @@ for the fuller per-area breakdown.
 
 ## Known gaps
 
-- Two sensor homes (`defs/sensors/` and `sensors/`) rather than one.
-- `orchestration/defs/1_ingestion/` has empty placeholder YAMLs under
-  paths that don't correspond to any currently-loaded pipeline
-  (nations already absorbed into the v3 generic jurisdiction pattern);
-  not audited for deletion as part of this pass.
+- `orchestration/defs/1_ingestion/` has placeholder YAMLs under
+  paths for nations absorbed into the v3 generic jurisdiction pattern.
 
 ## Cross-references
 

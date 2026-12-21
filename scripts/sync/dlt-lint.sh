@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Layer 5: per-jurisdiction stats (GOLD_STANDARD-style report)
-# Per the 2026-08-15-dlt-sync-loop-v1 change.
+# Layer 5: per-domain stats across all active DLT source packages.
 set -uo pipefail
 mkdir -p stedding/sync-reports
 REPORT="stedding/sync-reports/dlt-lint-$(date +%Y-%m-%d).md"
@@ -9,10 +8,14 @@ REPORT="stedding/sync-reports/dlt-lint-$(date +%Y-%m-%d).md"
   echo ""
   total_files=0
   total_sources=0
-  for subdir in american_nations api_sources apple_photos british_isles common commonwealth european_nations european_union filesystem jobs language official_media portfolio; do
+  for dirpath in dlt_sources/*/; do
+    subdir=$(basename "$dirpath")
+    case "$subdir" in
+      __pycache__|.migrations|_jobs) continue ;;
+    esac
     if [ -d "dlt_sources/$subdir" ]; then
-      files=$(find "dlt_sources/$subdir" -name '"'"'*.py'"'"' -type f 2>/dev/null | wc -l | tr -d '"'"' '"'"')
-      sources=$(grep -rln '"'"'@dlt\.source'"'"' "dlt_sources/$subdir" 2>/dev/null | wc -l | tr -d '"'"' '"'"')
+      files=$(find "dlt_sources/$subdir" -name '*.py' -type f 2>/dev/null | wc -l | tr -d ' ')
+      sources=$(grep -rln '@dlt\.source' "dlt_sources/$subdir" 2>/dev/null | wc -l | tr -d ' ')
       printf "| %-22s | %s .py | %s sources |\n" "$subdir" "$files" "$sources"
       total_files=$((total_files + files))
       total_sources=$((total_sources + sources))

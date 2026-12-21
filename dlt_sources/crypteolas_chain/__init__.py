@@ -1,8 +1,4 @@
-"""crypteolas_chain — DLT sources (Wave 1 restructure).
-
-Per the **2026-08-24-wave-1-dlt-sources-domain-restructure-v1** openspec
-change. The legacy packages have been split into themed sub-packages.
-"""
+"""Thin backwards-compatibility re-export shim -> `dlt_sources.api_sources.crypteolas.chain`."""
 from __future__ import annotations
 
-__all__ = []
+from ..api_sources.crypteolas.chain import *  # noqa: F403

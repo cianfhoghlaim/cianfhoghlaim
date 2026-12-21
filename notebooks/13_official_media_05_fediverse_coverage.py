@@ -76,7 +76,7 @@ def _cognee_metadata():
     """The 4 edge types + their canonical directions, as defined in
     the spec (R3). Source of truth: the ``official_media_cognify``
     module's ``EDGE_TYPES`` constant + the spec requirement body."""
-    from cianfhoghlaim.storage.cognify.cognee_integration.official_media_cognify import (
+    from scripts.graph_storage.cognify.cognee_integration.official_media_cognify import (
         DATASET_NAME,
         EDGE_TYPES,
     )
@@ -312,7 +312,7 @@ def _baml_extractor(mo):
     b = None
     decision_obj = None
     try:
-        from cianfhoghlaim.baml_client import b
+        from baml_client import b
 
         decision_obj = b.ClassifyOfficialMedia(
             ig_username="mi5official",

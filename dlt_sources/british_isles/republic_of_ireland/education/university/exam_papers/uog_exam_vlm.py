@@ -8,8 +8,8 @@ Why this file exists:
   PDFs were exported from Word; UoG papers are uploaded as images
   straight from the lecturer's iPad. We need a Vision Language Model.
 
-  The thesis contribution is a 4-VLM comparison (GLM-4.6V Flash, Qwen3-
-  VL-7B, olmOCR-2-7B, Gemma-3) on the same 20-paper gold set, so the
+  The thesis contribution is a 4-VLM comparison (`gemma-4-26b-a4b-vision`,
+  `gemma-4-26B-A4B`, `olmocr-2-7b-1025`, `gemma-4-E2B` via `MODEL_REGISTRY`) on the same 20-paper gold set, so the
   BAML `ExtractUoGExamPaper` schema can be evaluated end-to-end.
 
 Two entry points:
@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 import structlog
+
 from cianfhoghlaim.model_registry import model_for
 
 logger = structlog.get_logger(__name__)

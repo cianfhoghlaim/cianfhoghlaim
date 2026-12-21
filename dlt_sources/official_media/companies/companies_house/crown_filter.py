@@ -90,6 +90,6 @@ def filter_crown_bodies(companies: list[dict[str, Any]]) -> list[dict[str, Any]]
 
 __all__ = [
     "CANONICAL_CROWN_BODIES",
-    "is_crown_body",
     "filter_crown_bodies",
+    "is_crown_body",
 ]

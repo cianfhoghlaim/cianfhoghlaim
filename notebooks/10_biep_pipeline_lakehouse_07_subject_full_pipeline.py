@@ -52,7 +52,7 @@ def _intro(mo):
 
 @app.cell
 def _controls(mo):
-    from cianfhoghlaim.notebooks.nb_utils import BIEP_SUBJECTS, BIEP_LEVELS, BIEP_LANGUAGES
+    from notebooks import BIEP_LANGUAGES, BIEP_LEVELS, BIEP_SUBJECTS
     subjects = mo.ui.multiselect(
         options=list(BIEP_SUBJECTS),
         value=["chemistry", "biology"],
@@ -81,7 +81,7 @@ def _stage1_vlm_dispatch(subjects):
     _selections = []
     for _subj in subjects.value:
         try:
-            from cianfhoghlaim.meaisinfhoghlaim.models.registry import select_ocr_backend
+            from meaisinfhoghlaim.models.registry import select_ocr_backend
             from pathlib import Path
             _root = Path(__file__).resolve().parents[2] / "leaving_certificate" / _subj / "en"
             if _root.exists():
@@ -133,7 +133,7 @@ def _stage2_baml_syllabus(subjects, language):
     """Stage 2: BAML ExtractCurriculumSyllabus — syllabus extraction."""
     _syllabus_rows = []
     try:
-        from cianfhoghlaim.baml_client import b
+        from baml_client import b
         for _subj in subjects.value:
             try:
                 _row = b.ExtractCurriculumSyllabus(
@@ -179,7 +179,7 @@ def _stage2_render(syllabus_rows, mo):
 @app.cell
 def _stage3_lakehouse_query(subjects, level, language):
     """Stage 3: Live lakehouse row count per subject."""
-    from cianfhoghlaim.notebooks.nb_utils import connect_biep_lakehouse
+    from notebooks._shared.db import connect_biep_lakehouse
     _con, _engine = connect_biep_lakehouse()
     _rows = []
     for _subj in subjects.value:
@@ -221,7 +221,7 @@ def _stage3_render(rows, mo):
 @app.cell
 def _stage4_cocoindex_status(subjects, level, language):
     """Stage 4: CocoIndex v1 App status (LanceDB-backed)."""
-    from cianfhoghlaim.notebooks.nb_utils import connect_biep_lakehouse
+    from notebooks._shared.db import connect_biep_lakehouse
     _con, _engine = connect_biep_lakehouse()
     _status_rows = []
     for _subj in subjects.value:
@@ -360,7 +360,8 @@ def _cli_main(argv=None) -> int:
     if str(_repo_root) not in sys.path:
         sys.path.insert(0, str(_repo_root))
 
-    from cianfhoghlaim.notebooks.nb_utils import connect_biep_lakehouse, BIEP_SUBJECTS
+    from notebooks import BIEP_SUBJECTS
+    from notebooks._shared.db import connect_biep_lakehouse
     if args.subject not in BIEP_SUBJECTS:
         print(
             f"error: subject {args.subject!r} not in BIEP v1 priority list: "

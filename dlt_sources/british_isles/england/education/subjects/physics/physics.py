@@ -9,13 +9,11 @@ Honours ``USE_LOCAL_SCRAPES=true`` by reading from
 Reference: ``openspec/changes/2026-07-12-british-isles-parity-pipeline-v1/``.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -94,9 +92,9 @@ def en_physics_source(language: str | None = None):
 
 
 __all__ = [
+    "DEFAULT_LEVEL",
     "EXAM_BOARD",
     "SUBJECT",
-    "DEFAULT_LEVEL",
     "en_physics",
     "en_physics_source",
 ]

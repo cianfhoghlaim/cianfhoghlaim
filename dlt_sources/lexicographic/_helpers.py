@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import os
 import re
-import time
 from collections.abc import Iterator
-from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
@@ -172,7 +170,7 @@ def parse_conllu_file(filepath: str) -> Iterator[dict[str, Any]]:
     """
     sentence: dict[str, Any] = {"metadata": {}, "tokens": []}
 
-    with open(filepath, "r", encoding="utf-8") as fh:
+    with open(filepath, encoding="utf-8") as fh:
         for line in fh:
             line = line.rstrip("\n")
             if not line:
@@ -187,7 +185,7 @@ def parse_conllu_file(filepath: str) -> Iterator[dict[str, Any]]:
                 continue
             fields = line.split("\t")
             if len(fields) >= 10:
-                token = dict(zip(CONLLU_COLUMNS, fields[:10]))
+                token = dict(zip(CONLLU_COLUMNS, fields[:10], strict=False))
                 sentence["tokens"].append(token)
 
     if sentence["tokens"] or sentence["metadata"]:
@@ -255,17 +253,17 @@ def compute_alignment_score(src: list[str], tgt: list[str]) -> float:
 
 
 __all__ = [
+    "CONLLU_COLUMNS",
+    "ISO_6393_GAELIC",
+    "WIKIPEDIA_API_BASE",
+    "compute_alignment_score",
+    "extract_sentences",
     "get_http_client",
     "get_iiif_dimensions",
+    "is_gaelic_lang",
+    "parse_conllu_file",
     "parse_iiif_url",
     "parse_tei_xml_transcription",
-    "ISO_6393_GAELIC",
-    "is_gaelic_lang",
     "validate_lang_code",
-    "CONLLU_COLUMNS",
-    "parse_conllu_file",
-    "WIKIPEDIA_API_BASE",
     "wikipedia_search",
-    "extract_sentences",
-    "compute_alignment_score",
 ]

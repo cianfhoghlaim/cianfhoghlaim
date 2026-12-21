@@ -11,13 +11,11 @@ flips `redact_pii=True` + `zero_data_retention=True` + uses a 24h
 cache window instead of the default 7d.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from dlt_sources.common.site_crawler import crawl_site, get_policy

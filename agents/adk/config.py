@@ -54,9 +54,9 @@ class AgentConfig:
     temperature: float = 0.7
     max_output_tokens: int = 8192
 
-    # Storage connections
+    # Storage connections (resolved via canonical `cianfhoghlaim.dlt_common`)
     lancedb_uri: str = field(
-        default_factory=lambda: os.getenv("LANCEDB_URI", "./storage/data/lancedb")
+        default_factory=lambda: os.getenv("LANCEDB_URI", "./data/lancedb")
     )
     neo4j_uri: str = field(
         default_factory=lambda: os.getenv("NEO4J_URI", "bolt://localhost:7687")
@@ -67,11 +67,11 @@ class AgentConfig:
     )
     duckdb_path: str = field(
         default_factory=lambda: os.getenv(
-            "DUCKDB_PATH", "./storage/data/celtic_education.duckdb"
+            "DUCKDB_PATH", "./stedding/lakehouse/local_lake.duckdb"
         )
     )
     ducklake_path: str = field(
-        default_factory=lambda: os.getenv("DUCKLAKE_PATH", "./storage/data/ducklake")
+        default_factory=lambda: os.getenv("DUCKLAKE_PATH", "s3://ducklake/cianfhoghlaim")
     )
 
     # Supported languages (Celtic + English)
@@ -90,19 +90,25 @@ class AgentConfig:
         }
     )
 
-    # Embedding model — resolved via MODEL_REGISTRY (lazy default).
+    # Embedding model — resolved via MODEL_REGISTRY (768-d EmbeddingGemma 2 default).
     embedding_model: str = field(default_factory=_default_embedding_model)
-    embedding_dim: int = 1024
+    embedding_dim: int = 768
 
-    # API keys (from environment)
+    # Worker / coordinator aliases for multi-step ADK pipelines
+    worker_model: str = field(default_factory=_default_text_llm_model)
+    coordinator_model: str = field(
+        default_factory=lambda: (
+            __import__("cianfhoghlaim.model_registry", fromlist=["MODEL_REGISTRY"])
+            .MODEL_REGISTRY.resolve("text_llm", "strong")
+        )
+    )
+
+    # API keys (from environment — Google AI Ultra / LiteLLM)
     google_api_key: str | None = field(
-        default_factory=lambda: os.getenv("GOOGLE_API_KEY")
+        default_factory=lambda: os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
     )
-    anthropic_api_key: str | None = field(
-        default_factory=lambda: os.getenv("ANTHROPIC_API_KEY")
-    )
-    openai_api_key: str | None = field(
-        default_factory=lambda: os.getenv("OPENAI_API_KEY")
+    litellm_api_key: str | None = field(
+        default_factory=lambda: os.getenv("LITELLM_API_KEY")
     )
 
     # Agent behavior

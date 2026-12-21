@@ -1,9 +1,10 @@
 """DLT sources for England A-Level curricula (per the 2026-08-10-england-biep-pipeline-v1 change).
 
-3 boards × 49 A-Level subjects = 147 CocoIndex Apps + 3 DLT sources.
+3 boards x 49 A-Level subjects = 147 CocoIndex Apps + 3 DLT sources.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 from collections.abc import Iterator
@@ -11,7 +12,6 @@ from pathlib import Path
 from typing import Any
 
 import dlt
-
 
 # The 3 England A-Level boards
 ENGLAND_A_LEVEL_BOARDS: tuple[str, ...] = ("aqa", "ocr", "edexcel")
@@ -91,13 +91,11 @@ def _scan_a_level_board(board: str, root: Path) -> Iterator[dict[str, Any]]:
 def _row(record: dict[str, Any]) -> dict[str, Any]:
     file_path = record["file_path"]
     file_hash = ""
-    try:
+    with contextlib.suppress(OSError):
         file_hash = hashlib.sha256(file_path.read_bytes()).hexdigest()
-    except OSError:
-        pass
     return {
         "id": hashlib.sha256(
-            f"{file_hash}:{file_path.name}:{record['subject']}".encode("utf-8")
+            f"{file_hash}:{file_path.name}:{record['subject']}".encode()
         ).hexdigest()[:16],
         "file_hash": file_hash,
         "file_name": file_path.name,
@@ -175,6 +173,6 @@ __all__ = [
     "ENGLAND_A_LEVEL_BOARDS",
     "ENGLAND_A_LEVEL_SUBJECTS",
     "a_level_aqa_subjects",
-    "a_level_ocr_subjects",
     "a_level_edexcel_subjects",
+    "a_level_ocr_subjects",
 ]

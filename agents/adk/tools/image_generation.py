@@ -485,6 +485,7 @@ async def generate_syllabus_diagram(
 
     try:
         import base64 as _base64
+
         import httpx
 
         async with httpx.AsyncClient(timeout=15.0) as client:
@@ -956,12 +957,16 @@ COCOINDEX_REGISTER_TOOL = _wrap("cocoindex_register", cocoindex_register)
 
 
 __all__ = [
+    # Constants
+    "ASSETS_OUTPUT_DIR",
+    "COCOINDEX_FLOW",
     # ADK FunctionTool wrappers
     "COCOINDEX_REGISTER_TOOL",
     "GENERATE_2D_ASSET_TOOL",
     "GENERATE_SYLLABUS_DIAGRAM_TOOL",
     "GENERATE_TEXTURE_TOOL",
     "LIST_IMAGE_MODELS_TOOL",
+    "LOCAL_IMAGE_GEN_BASE_URL",
     "STYLE_MATCH_TOOL",
     # Raw async functions
     "cocoindex_register",
@@ -970,8 +975,4 @@ __all__ = [
     "generate_texture",
     "list_image_models",
     "style_match",
-    # Constants
-    "ASSETS_OUTPUT_DIR",
-    "COCOINDEX_FLOW",
-    "LOCAL_IMAGE_GEN_BASE_URL",
 ]

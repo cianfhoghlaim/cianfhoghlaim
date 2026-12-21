@@ -13,7 +13,7 @@ Phase 9 ``getattr(b, baml_fn_name, None)`` fallback with the canonical
 ``b.ExtractEnglandSubjectSpec(...)`` invocation defined in
 ``baml_src/british_isles/en/education/en_extraction.baml``.
 
-Each England cohort (a board × subject × qualification tuple) gets its
+Each England cohort (a board x subject x qualification tuple) gets its
 canonical PDF read via pypdf, fed through ``ExtractEnglandSubjectSpec``,
 and the result materialised to Convex's ``england_subject_specs`` table.
 """
@@ -26,7 +26,6 @@ from typing import Any
 try:
     from dagster import (
         AssetCheckResult,
-        AssetExecutionContext,
         asset,
         asset_check,
     )
@@ -36,15 +35,15 @@ except ImportError:
     asset = lambda *a, **kw: lambda f: f  # noqa: E731
     asset_check = lambda *a, **kw: lambda f: f  # noqa: E731
 
-from dlt_sources.british_isles.england.education.gcse.england_gcse_sources import (
-    gcse_aqa_subjects,
-    gcse_ocr_subjects,
-    gcse_edexcel_subjects,
-)
 from dlt_sources.british_isles.england.education.a_level.england_a_level_sources import (
     a_level_aqa_subjects,
-    a_level_ocr_subjects,
     a_level_edexcel_subjects,
+    a_level_ocr_subjects,
+)
+from dlt_sources.british_isles.england.education.gcse.england_gcse_sources import (
+    gcse_aqa_subjects,
+    gcse_edexcel_subjects,
+    gcse_ocr_subjects,
 )
 
 

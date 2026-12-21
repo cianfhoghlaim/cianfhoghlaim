@@ -36,7 +36,6 @@ from dlt_sources.raw_files import (
 )
 from dlt_sources.raw_files._scanner import should_skip_file
 
-
 # Per the closure report §5 row 8, the canonical UoG personal archive
 # stays in `filesystem/` (= `dlt_sources/raw_files/`); this default
 # is a development-environment fallback so the smoke test passes in
@@ -91,14 +90,14 @@ def should_process_file(path: Path) -> bool:
 
 __all__ = [
     "BUNCHLOCH_PATH",
-    "LOCAL_SUBJECT_PATHS",
-    "EXTRACTION_CONFIG",
-    "FILE_TYPE_EXTENSIONS",
-    "should_process_file",
     # Re-exports from `dlt_sources.raw_files` for callers that
     # import them via this module (per Wave 1's import style).
     "DEFAULT_FILE_TYPE_EXTENSIONS",
+    "EXTRACTION_CONFIG",
+    "FILE_TYPE_EXTENSIONS",
+    "LOCAL_SUBJECT_PATHS",
     "detect_language",
     "get_document_metadata",
     "get_file_type",
+    "should_process_file",
 ]

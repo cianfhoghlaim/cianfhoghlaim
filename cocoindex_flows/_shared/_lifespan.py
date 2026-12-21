@@ -38,8 +38,9 @@ the original canonical lifespan; this module is its generalised form.
 """
 from __future__ import annotations
 
+import inspect
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -102,6 +103,18 @@ except ImportError as e:
 #              so a model swap auto-re-embeds.
 # `RESOLVED_FILE_REGISTRY` — the resolved file registry (used by the
 #              3 v1 Apps that walk the filesystem).
+_LIFESPAN_PROVIDERS: dict[str, Callable[[Any], Any]] = {}
+
+
+def register_lifespan_provider(name: str, provider_fn: Callable[[Any], Any]) -> None:
+    """Register an App-scoped `ContextKey` provider hook executed inside `shared_lifespan`.
+
+    Avoids calling `@coco.lifespan` outside `_lifespan.py` (which would clobber
+    the single process-wide CocoIndex 1.4 default lifespan).
+    """
+    _LIFESPAN_PROVIDERS[name] = provider_fn
+
+
 if COCOINDEX_AVAILABLE:
     LANCE_DB = coco.ContextKey[coco_lancedb.LanceAsyncConnection](  # type: ignore[index]
         "cianfhoghlaim_lance_db"
@@ -226,6 +239,19 @@ if COCOINDEX_AVAILABLE:
         #    `localfs.walk_dir`).
         builder.provide(RESOLVED_FILE_REGISTRY, {})  # type: ignore[arg-type]
 
+        # 4. Registered R2-exempt App-scoped ContextKey providers (FalkorDB graphs, etc.).
+        for hook_name, hook_fn in list(_LIFESPAN_PROVIDERS.items()):
+            try:
+                maybe_awaitable = hook_fn(builder)
+                if inspect.isawaitable(maybe_awaitable):
+                    await maybe_awaitable
+            except Exception as exc:
+                logger.warning(
+                    "shared_lifespan_provider_hook_failed",
+                    hook=hook_name,
+                    error=str(exc),
+                )
+
         yield
 
     # `coco.lifespan` registers the provider but returns the async-generator
@@ -241,6 +267,21 @@ lifespan = shared_lifespan
 RESOLVED_REGISTRY = RESOLVED_FILE_REGISTRY
 
 
+def embed(text: str, *, role: str = "document") -> list[float]:
+    """Embed a single text using the canonical `EmbeddingGemma2Embedder` (`768`-d default)."""
+    if _GEMMA2_AVAILABLE and EmbeddingGemma2Embedder is not None and EmbedderConfig is not None:
+        resolved_role = "query" if role == "query" else "document"
+        return EmbeddingGemma2Embedder(
+            EmbedderConfig(model_id=EMBED_MODEL, dims=EMBED_DIM)
+        ).embed(text, role=resolved_role)  # type: ignore[arg-type]
+    if SentenceTransformerEmbedder is not None:
+        from sentence_transformers import SentenceTransformer
+
+        vec = SentenceTransformer(EMBED_MODEL).encode([text], normalize_embeddings=True)[0]
+        return vec.tolist() if hasattr(vec, "tolist") else list(vec)
+    return [0.0] * EMBED_DIM
+
+
 __all__ = [
     "COCOINDEX_AVAILABLE",
     "EMBEDDER",
@@ -250,7 +291,9 @@ __all__ = [
     "LANCE_DB",
     "RESOLVED_FILE_REGISTRY",
     "RESOLVED_REGISTRY",
+    "embed",
     "lifespan",
+    "register_lifespan_provider",
     "shared_lifespan",
     "shared_lifespan_ctx",
 ]

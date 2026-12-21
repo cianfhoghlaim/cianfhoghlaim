@@ -35,8 +35,6 @@ of which list it was on), with columns:
     ig_export_id   str   # the export directory name
 """
 from __future__ import annotations
-import dlt
-
 
 import json
 import os
@@ -46,7 +44,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -198,7 +196,7 @@ class InstagramExportParser:
         )
 
     def parse(self) -> Iterator[ParsedProfile]:
-        """Yield one ``ParsedProfile`` per (profile × list_kind) entry."""
+        """Yield one ``ParsedProfile`` per (profile x list_kind) entry."""
         seen: set[tuple[str, str]] = set()
         for filename, list_kind in FOLLOWER_LIST_KINDS.items():
             entries = self._read_file(filename)
@@ -260,7 +258,7 @@ def instagram_export_source(export_dir: str | Path | None = None):
         primary_key=["ig_export_id", "ig_username", "list_kind"],
     )
     def profiles() -> Iterator[dict[str, Any]]:
-        """One row per (profile × list_kind) combination."""
+        """One row per (profile x list_kind) combination."""
         for profile in parser.parse():
             yield profile.to_dlt_row()
 

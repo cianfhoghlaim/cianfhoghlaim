@@ -27,7 +27,7 @@ from typing import Any, Callable
 
 # Lazy imports — BAML is optional at type-check time
 try:
-    from baml_client.baml_client import b
+    from baml_client import b
     _HAS_BAML = True
 except ImportError:
     _HAS_BAML = False

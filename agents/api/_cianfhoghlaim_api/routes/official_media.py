@@ -197,7 +197,7 @@ def get_resolved_source(candidate_id: str) -> ResolvedSourceRow:
 
 @router.post("/upload", response_model=UploadResponse)
 async def upload_instagram_export(
-    file: UploadFile = File(...),
+    file: UploadFile = File(...),  # noqa: B008
 ) -> UploadResponse:
     """Accept a multipart Instagram export zip upload.
 

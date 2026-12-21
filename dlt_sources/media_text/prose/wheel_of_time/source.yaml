@@ -3,8 +3,8 @@ source:
   medium: prose
   work: "The Wheel of Time (Robert Jordan, books 1-11; Brandon Sanderson, books 12-14)"
   firecrawl_plan: plan_a_keyless
-  vlm_primary: qwen3.6-27b-mtp
-  vlm_secondary: gemma-4-12b
+  vlm_primary: gemini-4-neon-aistudio
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractProseDescriptor
   lance_table: media_descriptors

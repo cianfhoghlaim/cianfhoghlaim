@@ -1,25 +1,22 @@
-"""wheel_of_time scrape DLT resource.
+"""Wheel of Time prose descriptor DLT resource (`media_text/prose/wheel_of_time/`).
 
-Class B prose source. The Wheel of Time is the 0-pixel control
-group: no images, no animations, no games — just prose. The
-schema proves the medium-agnostic descriptor works on a
-visual-less work.
-
-Reference: openspec/changes/2026-08-23-tuatha-media-intel-gameplay-capture-research-v1/
-            design.md § 1.3 (prose-as-medium special case)
-            spec.md § media-intel-acquisition-plan Requirement 2
+Class B 0-pixel prose source (`shippable = false`): pulls Wikisource / local
+cache passages via `site_crawler` (`USE_LOCAL_SCRAPES=true` supported) and
+extracts typed prose descriptors via `baml_client` (`ExtractProseDescriptor`).
 """
 from __future__ import annotations
 
-import datetime
+import hashlib
 import os
-import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from datetime import UTC, datetime
 from typing import Any
 
 import dlt
 
-_V1_PASSAGES: list[dict[str, str]] = [
+from ....common.site_crawler import scrape_url
+
+_V1_PASSAGES: tuple[dict[str, Any], ...] = (
     {
         "id": "eotw_ch1",
         "title": "The Eye of the World, Chapter 1",
@@ -56,63 +53,95 @@ _V1_PASSAGES: list[dict[str, str]] = [
         "wikisource_url": "https://en.wikisource.org/wiki/A_Memory_of_Light/Chapter_37",
         "paragraph": 1,
     },
-]
+)
+
+
+def _use_local_scrapes() -> bool:
+    return os.environ.get("USE_LOCAL_SCRAPES", "").lower().strip() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 
 @dlt.resource(
     name="wheel_of_time_prose_descriptors",
     write_disposition="merge",
-    primary_key=("work", "source_url", "source_timestamp"),
+    primary_key=["passage_id"],
 )
 def wheel_of_time_passage_descriptors(
-    passages: list[dict[str, str]] = _V1_PASSAGES,
+    passages: Sequence[dict[str, Any]] | None = None,
+    use_baml: bool = False,
 ) -> Iterator[dict[str, Any]]:
-    """Per-passage Wheel of Time descriptor.
+    """Yield one typed prose descriptor row per Wheel of Time passage."""
+    selected = tuple(passages) if passages is not None else _V1_PASSAGES
+    now = datetime.now(UTC).isoformat()
 
-    For each v1 passage, pull the Wikisource text + the
-    Wikipedia summary, then call the `ExtractProseDescriptor`
-    BAML function with `qwen3.6-27b-mtp` (resolved via
-    MODEL_REGISTRY).
-    """
-    firecrawl_key_present = bool(os.environ.get("FIRECRAWL_API_KEY"))
+    for passage in selected:
+        passage_id = str(passage["id"])
+        source_url = str(passage["wikisource_url"])
+        page = scrape_url(source_url)
+        excerpt = (page.markdown or f"Passage: {passage['title']}")[:4000]
 
-    for passage in passages:
-        source_url = passage["wikisource_url"]
-        source_timestamp = datetime.datetime.now(tz=datetime.UTC).isoformat()
+        record: dict[str, Any] | None = None
+        if use_baml and not _use_local_scrapes():
+            try:
+                from baml_client.sync_client import b
 
-        try:
-            from baml_src.media.prose_descriptor import ExtractProseDescriptor  # type: ignore
+                extract_fn = getattr(b, "ExtractProseDescriptor", None)
+                if callable(extract_fn):
+                    descriptor = extract_fn(
+                        text=excerpt,
+                        source_url=source_url,
+                        source_paragraph=int(passage["paragraph"]),
+                        work="The Wheel of Time",
+                        language="en",
+                        evidence=excerpt[:500],
+                    )
+                    record = (
+                        descriptor.model_dump()
+                        if hasattr(descriptor, "model_dump")
+                        else dict(descriptor)
+                    )
+            except Exception:
+                record = None
 
-            descriptor = ExtractProseDescriptor(
-                text=f"Passage: {passage['title']}",
-                source_url=source_url,
-                source_paragraph=passage["paragraph"],
-                work="The Wheel of Time",
-                language="en",
-                evidence=f"Passage: {passage['title']}",
-            )
-            record = descriptor.model_dump()
-        except Exception:
-            # BAML may not be regenerated yet; emit a stub
-            # record so the asset_check can verify the source
-            # is wired even when the extractor is not yet
-            # callable end-to-end.
+        if record is None:
             record = {
                 "work": "The Wheel of Time",
+                "title": str(passage["title"]),
                 "medium": "prose",
                 "language": "en",
                 "source_url": source_url,
-                "source_timestamp": source_timestamp,
+                "paragraph": int(passage["paragraph"]),
+                "excerpt_sha256": hashlib.sha256(excerpt.encode()).hexdigest(),
                 "provenance": {
-                    "rights_holder": "Robert Jordan" + " (deceased) + Brandon Sanderson (books 12-14)",
+                    "rights_holder": "Robert Jordan Estate & Brandon Sanderson",
                     "licence": "fair-use-description",
-                    "derivation_class": "fair_use_quote",
+                    "derivation_class": "non_expressive_descriptor",
                     "shippable": False,
                     "shippable_art_path": None,
                 },
             }
 
-        record["_acquisition_id"] = str(uuid.uuid4())
-        record["_firecrawl_plan"] = "plan_a_keyless"
-        record["_firecrawl_key_present"] = firecrawl_key_present
+        record["passage_id"] = passage_id
+        record["source_timestamp"] = page.scraped_at or now
+        record["backend"] = page.backend
         yield record
+
+
+@dlt.source(name="wheel_of_time_prose")
+def wheel_of_time_prose_source(
+    passages: Sequence[dict[str, Any]] | None = None,
+    use_baml: bool = False,
+):
+    """Canonical `@dlt.source` wrapper for Wheel of Time prose descriptors."""
+    return wheel_of_time_passage_descriptors(passages=passages, use_baml=use_baml)
+
+
+__all__ = [
+    "_V1_PASSAGES",
+    "wheel_of_time_passage_descriptors",
+    "wheel_of_time_prose_source",
+]

@@ -49,12 +49,11 @@ CELTIC_LANGUAGES = {
 _db: lancedb.DBConnection | None = None
 
 
-def _get_db() -> lancedb.DBConnection:
-    """Get LanceDB connection."""
-    global _db
-    if _db is None:
-        _db = lancedb.connect("/Users/cliste/dev/cianfhoghlaim/sruth/tuath/storage/lance")
-    return _db
+def _get_db():
+    """Get canonical LanceDB connection via `cianfhoghlaim.dlt_common.open_lance_store`."""
+    from cianfhoghlaim.dlt_common import open_lance_store
+
+    return open_lance_store()
 
 
 async def translate_text(
@@ -119,15 +118,18 @@ async def translate_text(
     except Exception:
         pass
 
-    # Fallback: return placeholder
+    # Delegate to canonical CelticTranslatorglossary/pipeline
+    from agents.services.translation import CelticTranslator
+
+    res = CelticTranslator().translate_offline_glossary(text, source_language, target_language)
     return TranslationResult(
         source_text=text,
         source_language=source_language,
-        target_text=f"[Translation to {CELTIC_LANGUAGES.get(target_language, target_language)} not available]",
+        target_text=res.translated_text,
         target_language=target_language,
-        confidence=0.0,
+        confidence=res.confidence,
         alternatives=[],
-        notes="No translation found in database",
+        notes=f"Translated via {res.model_used}",
     )
 
 

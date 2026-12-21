@@ -57,7 +57,7 @@ def _():
 
         | Runtime | Module | Purpose |
         | -- | -- | -- |
-        | BAML → CocoIndex | `cocoindex_flows.biep_parity.baml_runtime_integration` | `run_stage_extraction(stage, chunk_text, subject, **kwargs)` |
+        | BAML → CocoIndex | `cocoindex_flows.curriculum.baml_integration` | `run_stage_extraction(stage, chunk_text, subject, **kwargs)` |
         | ADK → CopilotKit | `agents.integrations.agent_registry_runtime` | `register_all_agents_with_copilotkit()` |
         | AG-UI Bridge | `agents.integrations.agent_ui_bridge` | `register_adk_agent(agent, name)` |
         | Marimo Integration | `notebooks._shared.marimo_integration_runtime` | `make_baml_chat_for_stage(stage, subject)` |
@@ -73,7 +73,7 @@ def _():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
     # BAML → CocoIndex runtime
-    from cocoindex_flows.biep_parity.baml_runtime_integration import (
+    from cocoindex_flows.curriculum.baml_integration import (
         run_stage_extraction,
         get_search_closure_for_stage,
         get_extraction_metrics,

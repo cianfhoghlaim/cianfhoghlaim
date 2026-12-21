@@ -109,7 +109,7 @@ def _fetch_page(lang_code: str, page_id: int) -> str:
         data = resp.json()
         pages = data.get("query", {}).get("pages", {})
         if pages:
-            page = list(pages.values())[0]
+            page = next(iter(pages.values()))
             return page.get("extract", "")
     except Exception as e:
         logger.warning("wikipedia.page_fetch_failed", page_id=page_id, error=str(e))
@@ -133,7 +133,7 @@ def _fetch_categories(lang_code: str, page_id: int) -> list[str]:
         data = resp.json()
         pages = data.get("query", {}).get("pages", {})
         if pages:
-            page = list(pages.values())[0]
+            page = next(iter(pages.values()))
             return [c.get("title", "") for c in page.get("categories", [])]
     except Exception:
         return []

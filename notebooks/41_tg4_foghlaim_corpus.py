@@ -40,8 +40,8 @@ def _intro(mo):
 
         - **TG4 player catalog** — `dlt_sources/api_sources/tg4_player_shows.py`
         - **Foghlaim lessons** — `dlt_sources/api_sources/foghlaim_lessons.py`
-        - **BAML classification** — `baml_src/media/tg4_classification.baml`
-        - **v1 embedding App** — `cocoindex_flows/media/tg4_foghlaim_embedding.py`
+        - **BAML classification** — `baml_src/media/broadcast/tg4_classification.baml`
+        - **v1 embedding App** — `cocoindex_flows/languages/tg4_foghlaim.py`
         - **Dagster asset group** — `orchestration/defs/2_materials/tg4_foghlaim/`
 
         ## Architecture
@@ -50,7 +50,7 @@ def _intro(mo):
         - Foghlaim uses Nuxt.js (lessons at `/ceacht/<id>`, Brightcove + YouTube sources)
         - Subtitles are the canonical source of truth (Brightcove WebVTT)
         - Audio audit (WhisperX) runs on a 5% sample + every NCCA-tagged lesson
-        - Frames at 0.1 fps (one frame per 10s) via `qwen3-vl-8b` + `molmo2-8b`
+        - Frames at 0.1 fps (one frame per 10s) via `gemma-4-e4b` + `molmo2-8b`
         """
     )
     return

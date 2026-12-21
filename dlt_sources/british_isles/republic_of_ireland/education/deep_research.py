@@ -1,5 +1,3 @@
-import dlt
-
 """
 Education IE source: deep_research_source
 
@@ -8,7 +6,7 @@ Split from ireland/agentic_discovery.py in Phase 3D.
 
 from datetime import UTC, datetime
 
-import dlt_sources
+import dlt
 
 from ._agentic_discovery_helpers import (
     _get_firecrawl_client,

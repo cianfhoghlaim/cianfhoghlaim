@@ -11,7 +11,6 @@ from typing import Any
 
 import httpx
 
-
 DOCLING_URL = os.environ.get("DOCLING_URL", "http://docling-serve:5001")
 TIMEOUT_SECONDS = int(os.environ.get("OCR_TIMEOUT_SECONDS", "300"))
 

@@ -32,8 +32,8 @@ mise run dagster:dev
 | `tg4_foghlaim_assets.py` | The 6 Dagster assets (2 ingestion + 1 download + 1 subtitle + 1 embedding + 1 audit) |
 | `dlt_sources/api_sources/tg4_player_shows.py` | The TG4 player catalog DLT source |
 | `dlt_sources/api_sources/foghlaim_lessons.py` | The Foghlaim lessons DLT source |
-| `baml_src/media/tg4_classification.baml` | The 4 BAML fns |
-| `cocoindex_flows/media/tg4_foghlaim_embedding.py` | The v1 App |
+| `baml_src/media/broadcast/tg4_classification.baml` | The 4 BAML fns |
+| `cocoindex_flows/languages/tg4_foghlaim.py` | The v1 App |
 | `orchestration/defs/3_model_lifecycle/cocoindex_v1/tg4_foghlaim/defs.yaml` | The L3 Component |
 
 ## The 6 assets
@@ -49,7 +49,7 @@ mise run dagster:dev
 
 ## Adjacent specs
 
-- [`tg4-foghlaim-corpus`](../../../../openspec/specs/tg4-foghlaim-corpus/spec.md)
+- [`tg4-foghlaim-corpus`](../../../../openspec/specs/tg4-foghlaim-corpus/AGENTS.md)
   — the parent capability spec
 - [`dagster-5-layer-component-architecture`](../../../../openspec/specs/dagster-5-layer-component-architecture/spec.md)
   — the 5-layer model this directory implements
@@ -67,9 +67,9 @@ mise run dagster:dev
 
 | Skill | When to load |
 |:--|:--|
-| [`dagster`](../../../.agents/skills/dagster/SKILL.md) | Dagster 1.13+ Declarative Automation |
-| [`dlt`](../../../.agents/skills/dlt/SKILL.md) | DLT source canonical pattern |
-| [`cocoindex`](../../../.agents/skills/cocoindex/SKILL.md) | R1–R4 conformance + LanceDB targets |
-| [`centralized-registry`](../../../.agents/skills/centralized-registry/SKILL.md) | The MODEL_REGISTRY contract |
+| [`dagster`](../../../../.agents/skills/dagster/SKILL.md) | Dagster 1.13+ Declarative Automation |
+| [`dlt`](../../../../.agents/skills/dlt/SKILL.md) | DLT source canonical pattern |
+| [`cocoindex`](../../../../.agents/skills/cocoindex/SKILL.md) | R1–R4 conformance + LanceDB targets |
+| [`centralized-registry`](../../../../.agents/skills/centralized-registry/SKILL.md) | The MODEL_REGISTRY contract |
 
 <!-- generated: 2026-08-25; do not hand-edit -->

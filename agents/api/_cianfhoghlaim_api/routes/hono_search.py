@@ -32,7 +32,8 @@ except ImportError as e:  # pragma: no cover
     HTTPException = None  # type: ignore[assignment]
     Query = None  # type: ignore[assignment]
     BaseModel = object  # type: ignore[assignment, misc]
-    Field = lambda *args, **kwargs: None  # type: ignore[assignment]
+    def Field(*args, **kwargs):
+        return None  # type: ignore[assignment]
     FASTAPI_AVAILABLE = False
 
 
@@ -159,7 +160,6 @@ if router is not None:
             )
         _SR = mod.SearchResult
         _do_search = mod.semantic_search
-        ingest_search_telemetry = mod.ingest_search_telemetry
 
         if not q.strip():
             raise HTTPException(status_code=400, detail="query parameter `q` is required")  # type: ignore[misc]
@@ -177,7 +177,7 @@ if router is not None:
             )
         except Exception as e:
             logger.error("api_search_failed", err=str(e), q=q)
-            raise HTTPException(status_code=500, detail=str(e))  # type: ignore[misc]
+            raise HTTPException(status_code=500, detail=str(e)) from e  # type: ignore[misc]
 
         return SemanticSearchResponse(
             results=[

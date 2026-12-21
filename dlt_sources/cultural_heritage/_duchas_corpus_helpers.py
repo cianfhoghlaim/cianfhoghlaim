@@ -12,6 +12,7 @@ Provides:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import os
@@ -22,10 +23,8 @@ from xml.etree import ElementTree as ET
 
 import structlog
 
-try:
+with contextlib.suppress(ImportError):
     from dlt.sources.incremental import Incremental  # noqa: F401
-except ImportError:
-    pass
 
 from dlt_sources.common._http_factories import HttpClientFactory, doras_client, duchas_client
 
@@ -667,10 +666,9 @@ def _parse_tei_transcription(xml_content: str) -> list[TranscriptionLine]:
             if elem.tail and elem.tail.strip():
                 current_tokens.append(elem.tail.strip())
             return
-        elif tag in (f"{ns}l", "l", f"{ns}ab", "ab", f"{ns}p", "p"):
-            if not current_tokens:
-                current_line_id = elem.get(xml_id_attr) or elem.get("id") or current_line_id
-                current_bbox = resolve_elem_bbox(elem) or current_bbox
+        elif tag in (f"{ns}l", "l", f"{ns}ab", "ab", f"{ns}p", "p") and not current_tokens:
+            current_line_id = elem.get(xml_id_attr) or elem.get("id") or current_line_id
+            current_bbox = resolve_elem_bbox(elem) or current_bbox
 
         if elem.text and elem.text.strip():
             current_tokens.append(elem.text.strip())

@@ -16,7 +16,7 @@ import dlt
 import structlog
 from dlt.sources import DltResource
 
-from ._helpers import get_http_client, wikipedia_search
+from ._helpers import wikipedia_search
 
 logger = structlog.get_logger(__name__)
 
@@ -56,7 +56,7 @@ def gaelic_corpus_search_source(
 
     @dlt.resource(
         name="search_metadata",
-        write_disposition="replace",
+        write_disposition="merge",
         primary_key=["query_id"],
     )
     def search_metadata() -> list[dict[str, Any]]:

@@ -1,8 +1,8 @@
-"""cianfhoghlaim.fleet.docling_grid_segmenter — row × column curriculum grid detection.
+"""cianfhoghlaim.fleet.docling_grid_segmenter — row x column curriculum grid detection.
 
 Promoted into `packages/fleet` with zero cross-`sruth` imports so UK NCCE
 learning graphs, NCCA specification tables, and WJEC/SQA/CCEA assessment grids
-share one pure-Python + optional-Docling row × column grid detector.
+share one pure-Python + optional-Docling row x column grid detector.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class GridCell:
-    """One cell in a detected row × column learning grid."""
+    """One cell in a detected row x column learning grid."""
 
     row_label: str
     column_label: str
@@ -26,7 +26,7 @@ class GridCell:
 
 @dataclass(frozen=True)
 class DetectedGrid:
-    """A row × column grid extracted from a syllabus or learning-graph PDF page."""
+    """A row x column grid extracted from a syllabus or learning-graph PDF page."""
 
     row_labels: tuple[str, ...]
     column_labels: tuple[str, ...]
@@ -89,7 +89,7 @@ def _is_header_line(p: str) -> bool:
 
 
 def detect_grid(paragraphs: Iterable[str]) -> DetectedGrid | None:
-    """Heuristically detect a row × column grid from extracted PDF paragraphs."""
+    """Heuristically detect a row x column grid from extracted PDF paragraphs."""
     para_list = [p.strip() for p in paragraphs if p and p.strip()]
     if len(para_list) < 4:
         return None
@@ -180,7 +180,7 @@ def extract_markdown_with_grid(
     *,
     fallback_to_pypdf: bool = True,
 ) -> str:
-    """Convert PDF bytes to Markdown, preserving row × column grid tables when detected."""
+    """Convert PDF bytes to Markdown, preserving row x column grid tables when detected."""
     paragraphs, docling_available = _docling_extract_paragraphs(content)
     if docling_available and paragraphs:
         grid = detect_grid(paragraphs)

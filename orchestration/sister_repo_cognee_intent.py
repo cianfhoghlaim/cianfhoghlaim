@@ -122,9 +122,9 @@ def cluster_pairs() -> list[tuple[str, str]]:
 
 
 __all__ = [
-    "TwinCluster",
-    "SISTER_TWIN_CLUSTERS",
     "CIANFHOGHLAIM_MASTER_CLUSTERS",
+    "SISTER_TWIN_CLUSTERS",
+    "TwinCluster",
     "cluster_pairs",
 ]
 

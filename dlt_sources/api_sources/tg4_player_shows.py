@@ -36,7 +36,7 @@ Safety-by-default:
 The downstream CocoIndex `Tg4FoghlaimEmbedding` v1 App (see
 `cocoindex_flows/media/tg4_foghlaim_embedding.py`) joins on `pid` to
 attach the subtitle canonical (Brightcove WebVTT) + audio audit
-(WhisperX) + frame captions (`qwen3-vl-8b`) + BAML triples.
+(WhisperX) + frame captions (`gemma-4-26B-A4B`) + BAML triples.
 """
 
 from __future__ import annotations
@@ -47,6 +47,7 @@ import re
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -489,7 +490,7 @@ def tg4_player_shows_source(
     - Honours `TG4_DOWNLOAD_MEDIA=skip|full` (default: `skip`).
     """
     # Override the staging dir if provided (useful for testing).
-    global DEFAULT_STAGING_DIR  # noqa: PLW0603
+    global DEFAULT_STAGING_DIR
     if staging_dir is not None:
         DEFAULT_STAGING_DIR = staging_dir
     DEFAULT_STAGING_DIR.mkdir(parents=True, exist_ok=True)
@@ -503,10 +504,10 @@ def tg4_player_shows_source(
         primary_key="pid",
     )
     def player_shows() -> Iterator[Tg4PlayerShowRow]:
-        from datetime import datetime, timezone
+        from datetime import datetime
 
-        scraped_at = datetime.now(timezone.utc).isoformat()
-        all_genres = TG4_GENRES + [TG4_BOXSET]
+        scraped_at = datetime.now(UTC).isoformat()
+        all_genres = [*TG4_GENRES, TG4_BOXSET]
 
         for genre in all_genres:
             for page in range(1, max_pages_per_genre + 1):

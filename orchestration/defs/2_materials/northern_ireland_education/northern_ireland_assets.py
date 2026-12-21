@@ -3,7 +3,7 @@
 Per the 2026-07-30-biep-v3-sct-wls-ni-v1 change +
 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
-70 NI cohorts (35 CCEA subjects × 2 qualification levels × 1 language).
+70 NI cohorts (35 CCEA subjects x 2 qualification levels x 1 language).
 
 Phase 11 (the 2026-09-XX-orchestration-integration-v1 change) replaces
 the prior ``getattr(b, baml_fn_name, None)`` fallback with the canonical
@@ -19,7 +19,10 @@ import logging
 from typing import Any
 
 from dagster import (
-    AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
+    AssetCheckResult,
+    asset,
+    asset_check,
+    define_asset_job,
 )
 
 from orchestration.automation.biep_scheduling import make_yearly_education_automation
@@ -81,7 +84,7 @@ def northern_ireland_documents_ingested(context) -> dict[str, Any]:
         if load_info.load_packages:
             for lp in load_info.load_packages:
                 rows_landed += getattr(lp, "jobs", {}).get("completed", 0) if hasattr(lp, "jobs") else 0
-    except Exception:  # noqa: BLE001
+    except Exception:
         rows_landed = 0
     return {"rows": rows_landed, "dataset_name": "northern_ireland_education", "rows_total": 70}
 
@@ -171,7 +174,12 @@ northern_ireland_backfill_jobs = [_make_northern_ireland_backfill_job(s) for s i
 
 
 __all__ = [
-    "northern_ireland_documents_ingested", "northern_ireland_extractions", "northern_ireland_embeddings",
-    "northern_ireland_documents_ingested_check", "northern_ireland_extractions_ragas_check", "northern_ireland_lance_chunks_check",
-    "NORTHERN_IRELAND_SUBJECTS", "northern_ireland_backfill_jobs",
+    "NORTHERN_IRELAND_SUBJECTS",
+    "northern_ireland_backfill_jobs",
+    "northern_ireland_documents_ingested",
+    "northern_ireland_documents_ingested_check",
+    "northern_ireland_embeddings",
+    "northern_ireland_extractions",
+    "northern_ireland_extractions_ragas_check",
+    "northern_ireland_lance_chunks_check",
 ]

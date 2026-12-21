@@ -34,8 +34,6 @@ Usage:
     pipeline.run(pdf_download_source(subject="mathematics", language="en", year=2024))
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
@@ -43,9 +41,9 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dlt_sources.british_isles.republic_of_ireland.education.examinations import LC6_SUBJECTS
+import dlt
 
-import dlt_sources
+from dlt_sources.british_isles.republic_of_ireland.education.examinations import LC6_SUBJECTS
 from observability.logging import get_logger
 
 logger = get_logger(__name__)

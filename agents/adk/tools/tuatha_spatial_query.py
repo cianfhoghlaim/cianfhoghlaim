@@ -5,7 +5,6 @@ Query Celtic language regions, Gaeltacht boundaries,
 and geospatial context for the game world.
 """
 
-from typing import Any
 
 from pydantic import BaseModel
 

@@ -51,6 +51,7 @@ import re
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -252,7 +253,7 @@ def _firecrawl_map(search_term: str = "ceacht", limit: int = 2000) -> list[str]:
             )
         )
         return [u for u in urls if "/ceacht/" in u]
-    except Exception as e:  # noqa: BLE001 — degrade gracefully
+    except Exception as e:
         logger.warning("firecrawl_map_failed", error=str(e))
         return []
 
@@ -273,7 +274,7 @@ def _firecrawl_scrape_lesson_json(url: str) -> dict[str, Any]:
         from dlt_sources.common.firecrawl_source import scrape_page
 
         return scrape_page(url, formats=["markdown", "links"])
-    except Exception as e:  # noqa: BLE001 — degrade gracefully
+    except Exception as e:
         logger.warning("firecrawl_scrape_failed", url=url, error=str(e))
         return {}
 
@@ -421,7 +422,7 @@ def foghlaim_lessons_source(
       `stedding/ingest_queue/foghlaim/<lesson_id>.json` cache only.
     - Honours `TG4_DOWNLOAD_MEDIA=skip|full` (default: `skip`).
     """
-    global DEFAULT_STAGING_DIR  # noqa: PLW0603
+    global DEFAULT_STAGING_DIR
     if staging_dir is not None:
         DEFAULT_STAGING_DIR = staging_dir
     DEFAULT_STAGING_DIR.mkdir(parents=True, exist_ok=True)
@@ -435,9 +436,9 @@ def foghlaim_lessons_source(
         primary_key="lesson_id",
     )
     def lessons() -> Iterator[FoghlaimLessonRow]:
-        from datetime import datetime, timezone
+        from datetime import datetime
 
-        scraped_at = datetime.now(timezone.utc).isoformat()
+        scraped_at = datetime.now(UTC).isoformat()
 
         # Step 1 — enumerate `/ceacht/<id>` URLs across all 3 levels.
         all_lesson_urls: list[tuple[dict[str, str], str]] = []

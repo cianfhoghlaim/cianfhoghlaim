@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: IrelandSyllabusOCRFflow
-  module: cocoindex_flows.media.ocr_aware_flow
+  module: cocoindex_flows.curriculum.ocr_syllabus
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

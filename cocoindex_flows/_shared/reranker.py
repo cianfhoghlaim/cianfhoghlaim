@@ -1,23 +1,16 @@
 """
-reranker — v1 CocoIndex primitive (Phase 0 of
-`2026-07-14-multimodal-code-and-media-intel-v1`).
+reranker — CocoIndex 1.4 reranking primitive (`_shared.reranker`).
 
-Ported from the archived `códeolas`
-(`cocoindex_flows/_shared/reranker.py:rerank_results` (was `stedding/dev/cianfhoghlaim copy/sruth/códeolas/search/reranker.py` pre-v7)).
-
-The archived primitive supported Jina / Cohere / Aliyun as rerank
-providers via raw `aiohttp` calls. The v1 primitive wraps the same 3
-providers behind a CocoIndex `ContextKey` + a `@coco.fn(memo=True)`
-helper that the MCP tool `cocoindex-code.rerank_query` can call.
-
-The `RERANKER` ContextKey is the canonical home for the rerank
-provider + API key + model name; an MCP tool that needs to rerank a
-list of search results resolves the `RERANKER` ContextKey at call
-time and dispatches through the chosen provider.
+Supports 3 canonical rerank providers:
+  - `jina` (`jina-reranker-v2-base-multilingual`, default fallback)
+  - `cohere` (`rerank-v3.5`, Cohere v2 endpoint)
+  - `local` (`BAAI/bge-reranker-v2-m3` via `cianfhoghlaim.model_registry` `rerank` family,
+    routing through `${LITELLM_BASE_URL}/v1/rerank` or local `CrossEncoder` fallback)
 """
 
 from __future__ import annotations
 
+import asyncio
 import os
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -26,36 +19,34 @@ import structlog
 
 from .._shared._lifespan import COCOINDEX_AVAILABLE
 
-# CocoIndex is optional — degrade gracefully if not installed.
 try:
     import cocoindex as coco  # type: ignore[import-not-found]
 
     COCOINDEX_AVAILABLE_LOCAL = COCOINDEX_AVAILABLE
-except ImportError:  # pragma: no cover - degrade gracefully
+except ImportError:  # pragma: no cover
     coco = None  # type: ignore[assignment]
     COCOINDEX_AVAILABLE_LOCAL = False
 
 logger = structlog.get_logger(__name__)
 
+# not-a-flow: call-time reranking service primitive (`RERANKER` ContextKey + `query_reranker`).
 
-# not-a-flow: this primitive exposes `@coco.fn(memo=True)` + `ContextKey`
-# but never writes to a LanceDB table — the reranker is a call-time
-# side-effect service that ships results via the MCP transport.
-# See `openspec/changes/2026-07-14-multimodal-code-and-media-intel-v1/proposal.md`
-# "Phase 0 — Port the archived codeolas primitives".
+RerankProvider = Literal["jina", "cohere", "local"]
 
 
-# ---------------------------------------------------------------------------
-# Provider configuration
-# ---------------------------------------------------------------------------
+def _resolve_local_rerank_model() -> str:
+    """Resolve the canonical local reranker model ID from `MODEL_REGISTRY`."""
+    try:
+        from cianfhoghlaim.model_registry import model_for
 
-
-RerankProvider = Literal["jina", "cohere", "aliyun"]
+        return model_for("rerank").id
+    except Exception:
+        return "BAAI/bge-reranker-v2-m3"
 
 
 @dataclass(frozen=True)
 class RerankConfig:
-    """Provider + key + model for the rerank service."""
+    """Provider + API key + model + optional LiteLLM base URL for the rerank service."""
 
     provider: RerankProvider
     api_key: str | None
@@ -64,53 +55,42 @@ class RerankConfig:
 
     @classmethod
     def from_env(cls) -> RerankConfig:
-        """Read the provider + key + model from env vars.
-
-        Falls back to `provider="jina"` if nothing is set; Jina's
-        free-tier key gives reasonable precision on small batches.
-        """
+        """Read provider + key + model from environment variables (defaults to `jina`)."""
+        raw_provider = os.getenv("RERANK_PROVIDER", "jina").lower().strip()
+        if raw_provider == "litellm":
+            raw_provider = "local"
         provider: RerankProvider = (
-            os.getenv("RERANK_PROVIDER", "jina").lower().strip()  # type: ignore[assignment]
+            raw_provider if raw_provider in ("jina", "cohere", "local") else "jina"  # type: ignore[assignment]
         )
-        if provider not in ("jina", "cohere", "aliyun"):
-            provider = "jina"
 
-        api_key = (
-            os.getenv("RERANK_API_KEY")
-            or os.getenv("JINA_API_KEY")
-            or os.getenv("COHERE_API_KEY")
-            or os.getenv("DASHSCOPE_API_KEY")
+        provider_key_env = {
+            "jina": "JINA_API_KEY",
+            "cohere": "COHERE_API_KEY",
+            "local": "LITELLM_API_KEY",
+        }[provider]
+        api_key = os.getenv("RERANK_API_KEY") or os.getenv(provider_key_env)
+        base_url = os.getenv("RERANK_BASE_URL") or (
+            os.getenv("LITELLM_BASE_URL") if provider == "local" else None
         )
 
         default_model = {
             "jina": "jina-reranker-v2-base-multilingual",
             "cohere": "rerank-v3.5",
-            "aliyun": "gte-rerank-v2",
+            "local": _resolve_local_rerank_model(),
         }[provider]
 
         return cls(
             provider=provider,
             api_key=api_key,
             model=os.getenv("RERANK_MODEL", default_model),
+            base_url=base_url,
         )
-
-
-# ---------------------------------------------------------------------------
-# ContextKey (R1 conformance: uses the shared cocoindex import surface)
-# ---------------------------------------------------------------------------
 
 
 if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
     RERANKER = coco.ContextKey[RerankConfig]("cianfhoghlaim_reranker")  # type: ignore[index]
 else:
     RERANKER = None  # type: ignore[assignment]
-
-
-# ---------------------------------------------------------------------------
-# Provider implementations (mirrors the archived codeolas implementations,
-# simplified to the essentials — no chunking, no overlap tokens; the v1
-# callers pass already-chunked result lists).
-# ---------------------------------------------------------------------------
 
 
 async def _jina_rerank(
@@ -123,11 +103,10 @@ async def _jina_rerank(
     """Jina AI reranker. Returns `[{index, relevance_score}, ...]`."""
     try:
         import aiohttp  # type: ignore[import-not-found]
-    except ImportError as e:  # pragma: no cover - aiohttp is optional
+    except ImportError as exc:  # pragma: no cover
         raise RuntimeError(
-            "aiohttp is required for the Jina rerank provider. "
-            "Install with `uv add aiohttp`."
-        ) from e
+            "aiohttp is required for the Jina rerank provider. Install with `uv add aiohttp`."
+        ) from exc
 
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -141,11 +120,10 @@ async def _jina_rerank(
     if top_n is not None:
         payload["top_n"] = top_n
 
-    async with aiohttp.ClientSession() as session, session.post(
-        "https://api.jina.ai/v1/rerank",
-        headers=headers,
-        json=payload,
-    ) as response:
+    async with (
+        aiohttp.ClientSession() as session,
+        session.post("https://api.jina.ai/v1/rerank", headers=headers, json=payload) as response,
+    ):
         response.raise_for_status()
         data = await response.json()
         return [
@@ -164,10 +142,8 @@ async def _cohere_rerank(
     """Cohere reranker (v2 endpoint)."""
     try:
         import aiohttp  # type: ignore[import-not-found]
-    except ImportError as e:  # pragma: no cover
-        raise RuntimeError(
-            "aiohttp is required for the Cohere rerank provider."
-        ) from e
+    except ImportError as exc:  # pragma: no cover
+        raise RuntimeError("aiohttp is required for the Cohere rerank provider.") from exc
 
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -181,11 +157,10 @@ async def _cohere_rerank(
     if top_n is not None:
         payload["top_n"] = top_n
 
-    async with aiohttp.ClientSession() as session, session.post(
-        "https://api.cohere.com/v2/rerank",
-        headers=headers,
-        json=payload,
-    ) as response:
+    async with (
+        aiohttp.ClientSession() as session,
+        session.post("https://api.cohere.com/v2/rerank", headers=headers, json=payload) as response,
+    ):
         response.raise_for_status()
         data = await response.json()
         return [
@@ -194,50 +169,59 @@ async def _cohere_rerank(
         ]
 
 
-async def _aliyun_rerank(
+async def _local_rerank(
     query: str,
     documents: list[str],
     model: str,
     api_key: str | None,
     top_n: int | None,
+    base_url: str | None,
 ) -> list[dict[str, Any]]:
-    """Aliyun DashScope reranker."""
-    try:
+    """Self-hosted LiteLLM `/v1/rerank` or local `CrossEncoder` (`BAAI/bge-reranker-v2-m3`)."""
+    if base_url:
         import aiohttp  # type: ignore[import-not-found]
-    except ImportError as e:  # pragma: no cover
-        raise RuntimeError(
-            "aiohttp is required for the Aliyun rerank provider."
-        ) from e
 
-    headers = {"Content-Type": "application/json"}
-    if api_key:
-        headers["Authorization"] = f"Bearer {api_key}"
+        endpoint = base_url.rstrip("/")
+        if not endpoint.endswith("/rerank"):
+            endpoint = f"{endpoint}/rerank" if endpoint.endswith("/v1") else f"{endpoint}/v1/rerank"
+        headers = {"Content-Type": "application/json"}
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+        payload: dict[str, Any] = {
+            "model": model,
+            "query": query,
+            "documents": documents,
+        }
+        if top_n is not None:
+            payload["top_n"] = top_n
+        async with (
+            aiohttp.ClientSession() as session,
+            session.post(endpoint, headers=headers, json=payload) as response,
+        ):
+            response.raise_for_status()
+            data = await response.json()
+            return [
+                {"index": r["index"], "relevance_score": r["relevance_score"]}
+                for r in data.get("results", [])
+            ]
 
-    payload: dict[str, Any] = {
-        "model": model,
-        "input": {"query": query, "documents": documents},
-        "parameters": {},
-    }
-    if top_n is not None:
-        payload["parameters"]["top_n"] = top_n
+    def _score_sync() -> list[dict[str, Any]]:
+        from sentence_transformers import CrossEncoder
 
-    async with aiohttp.ClientSession() as session, session.post(
-        "https://dashscope.aliyuncs.com/api/v1/services/rerank/"
-        "text-rerank/text-rerank",
-        headers=headers,
-        json=payload,
-    ) as response:
-        response.raise_for_status()
-        data = await response.json()
-        return [
-            {"index": r["index"], "relevance_score": r["relevance_score"]}
-            for r in data.get("output", {}).get("results", [])
-        ]
+        encoder = CrossEncoder(model)
+        pairs = [(query, doc) for doc in documents]
+        raw_scores = encoder.predict(pairs)
+        ranked = sorted(
+            (
+                {"index": idx, "relevance_score": float(score)}
+                for idx, score in enumerate(raw_scores)
+            ),
+            key=lambda item: item["relevance_score"],
+            reverse=True,
+        )
+        return ranked[:top_n] if top_n is not None else ranked
 
-
-# ---------------------------------------------------------------------------
-# The v1 primitive
-# ---------------------------------------------------------------------------
+    return await asyncio.to_thread(_score_sync)
 
 
 async def query_reranker(
@@ -246,22 +230,7 @@ async def query_reranker(
     top_n: int | None = None,
     config: RerankConfig | None = None,
 ) -> list[dict[str, Any]]:
-    """Rerank search results using the configured provider.
-
-    Each `result` dict MUST have at least `{"row_id", "text", "score"}`.
-    The function preserves all keys in each result and adds/updates
-    `"rerank_score"` on each.
-
-    Args:
-        query: the natural-language query.
-        results: list of result dicts.
-        top_n: optional cap on returned results.
-        config: optional explicit config. Defaults to `RerankConfig.from_env()`.
-
-    Returns:
-        Reranked list of result dicts (the same `row_id` keys, just
-        reordered by relevance and augmented with `rerank_score`).
-    """
+    """Rerank search results using the configured provider (`jina`, `cohere`, or `local`)."""
     if not results:
         return results
 
@@ -272,27 +241,30 @@ async def query_reranker(
         scores = await _jina_rerank(query, documents, config.model, config.api_key, top_n)
     elif config.provider == "cohere":
         scores = await _cohere_rerank(query, documents, config.model, config.api_key, top_n)
-    elif config.provider == "aliyun":
-        scores = await _aliyun_rerank(query, documents, config.model, config.api_key, top_n)
+    elif config.provider == "local":
+        scores = await _local_rerank(
+            query,
+            documents,
+            config.model,
+            config.api_key,
+            top_n,
+            config.base_url,
+        )
     else:
         raise ValueError(f"Unknown rerank provider: {config.provider}")
 
     reranked: list[dict[str, Any]] = []
-    for s in scores:
-        idx = s["index"]
+    for item in scores:
+        idx = item["index"]
         if 0 <= idx < len(results):
-            r = dict(results[idx])
-            r["rerank_score"] = s["relevance_score"]
-            reranked.append(r)
+            row = dict(results[idx])
+            row["rerank_score"] = item["relevance_score"]
+            reranked.append(row)
     return reranked
 
 
-# ---------------------------------------------------------------------------
-# v1 App stub (R2 conformance)
-# ---------------------------------------------------------------------------
-
-
 if COCOINDEX_AVAILABLE_LOCAL and coco is not None:
+
     @coco.fn
     def _reranker_app_main() -> None:
         return None

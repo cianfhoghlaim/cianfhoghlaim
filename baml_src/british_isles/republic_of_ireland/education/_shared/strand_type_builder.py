@@ -267,8 +267,8 @@ def build_ncca_strand_type_builder(
 # Module exports
 # ---------------------------------------------------------------------------
 __all__ = [
-    "load_catalog",
     "build_ncca_strand_type_builder",
+    "load_catalog",
 ]
 
 

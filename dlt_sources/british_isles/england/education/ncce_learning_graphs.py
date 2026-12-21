@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from datetime import UTC, datetime
-from typing import Iterator
 
 import dlt
+
 from cianfhoghlaim.dlt_common import REPO_ROOT, STANDARD_BI_SCHEMA_CONTRACT, read_manifest_rows
 
 

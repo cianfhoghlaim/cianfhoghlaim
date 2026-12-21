@@ -1,4 +1,3 @@
-import dagster as dg
 """Syllabus handler — NCCA / SEC / CCEA / SQA / WJEC syllabuses.
 
 Pipeline: chemistry_syllabus → experiments → artifacts
@@ -8,15 +7,11 @@ Generates 3 assets per syllabus:
 2. experiments_assets — generates experiment templates per topic
 3. artifacts_assets — produces teaching artifacts (rubrics, worksheets)
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetCheckSpec,
     AssetsDefinition,
-    AssetExecutionContext,
-    MaterializeResult,
-    asset,
 )
 
 if TYPE_CHECKING:

@@ -12,7 +12,7 @@ unpacker.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -76,11 +76,11 @@ class ContextEnvelope(BaseModel):
 
     # --- Time-bounding ---
     created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(UTC),
         description="When the sender created the envelope (UTC).",
     )
     expires_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc) + timedelta(minutes=15),
+        default_factory=lambda: datetime.now(UTC) + timedelta(minutes=15),
         description="When the envelope expires (UTC). Receiving surfaces MUST reject envelopes where expires_at < now().",
     )
 
@@ -111,7 +111,7 @@ class ContextEnvelope(BaseModel):
 
     def is_expired(self, now: datetime | None = None) -> bool:
         """Return True if the envelope has expired."""
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         return self.expires_at <= now
 
     def to_header(self) -> dict[str, str]:
@@ -144,7 +144,7 @@ class ContextEnvelope(BaseModel):
         return self.model_dump_json()
 
     @classmethod
-    def from_json(cls, json_str: str | bytes) -> "ContextEnvelope":
+    def from_json(cls, json_str: str | bytes) -> ContextEnvelope:
         """Rehydrate an envelope from its JSON wire form.
 
         Inverse of `to_json()`. Raises `pydantic.ValidationError` if the
@@ -171,7 +171,7 @@ def receive_envelope(
             "parent_trace_id": envelope.parent_trace_id,
             "reason": f"wrong_recipient: envelope.addressed_to={envelope.recipient}",
         }
-    if envelope.is_expired(datetime.now(timezone.utc)):
+    if envelope.is_expired(datetime.now(UTC)):
         return {
             "status": "expired",
             "recipient": expected_recipient,
@@ -189,14 +189,14 @@ def receive_envelope(
             "parent_trace_id": envelope.parent_trace_id,
             "sender": envelope.sender,
             "context": dict(envelope.context_payload),
-            "received_at": datetime.now(timezone.utc).isoformat(),
+            "received_at": datetime.now(UTC).isoformat(),
         },
     }
 
 
 __all__ = [
+    "LEGACY_SURFACE_ALIASES",
     "AgentSurface",
     "ContextEnvelope",
-    "LEGACY_SURFACE_ALIASES",
     "receive_envelope",
 ]

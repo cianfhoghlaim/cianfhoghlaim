@@ -5,15 +5,14 @@ Source: `https://www.gov.ie/en/organisation/department-of-health/`
 public service pages. Firecrawl crawl over the gov.ie sub-tree.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 
 from dlt_sources.common.site_crawler import crawl_site
+
 
 @dlt.source(name="ie_doh_crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def _crawl_source(*args, **kwargs):

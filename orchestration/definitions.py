@@ -97,6 +97,7 @@ except Exception as _exc:
 
 try:
     from dagster.components.core.component_tree import ComponentTree
+
     from orchestration import pipelines as _pipelines_pkg
 
     _pipe_defs = ComponentTree(
@@ -123,7 +124,9 @@ except Exception as _exc:
         logger.warning("dagster_dlt_resource_failed", error=str(_dlt_exc))
 
 try:
-    import orchestration.defs.sensors as _sensors_pkg
+    import importlib as _importlib
+
+    _sensors_pkg = _importlib.import_module("orchestration.defs.0_foundation.sensors")
 
     _sensor_objs = [
         getattr(_sensors_pkg, _name)

@@ -1,12 +1,42 @@
-"""cianfhoghlaim.baml_src — BAML schema source (post-v7 flattening).
+"""`baml_src` — Canonical BAML schema source & shared Python helpers for Cianfhoghlaim.
 
-This directory contains 318+ `.baml` files organised under jurisdiction +
-cluster. The `.baml` files are loaded by `baml-cli generate` (see
-`mise run baml:generate`) and the generated Python client is emitted
-into `baml_client/`. They are NOT imported as a Python module at runtime
-— the BAML runtime reads the directory directly via the codegen tool.
+Compiled via `baml-cli generate --from baml_src` (or `mise run baml:generate`) into:
+  - `baml_client/`    (Python Pydantic v2 async/sync clients)
+  - `baml_client_ts/` (TypeScript + Zod schemas)
 
-This `__init__.py` exists only to make the directory importable as a
-namespace package (so that future `from cianfhoghlaim.baml_src import X`
-imports resolve via the v7 flattened package layout).
+Re-exports canonical lakehouse naming helpers (`dltq_naming`) and 3-tier client
+metadata (`CANONICAL_CLIENTS`) for Python consumers.
 """
+from __future__ import annotations
+
+from ._shared import (
+    CANONICAL_CLIENTS,
+    DUCKLAKE_NAMESPACE,
+    QUADRANTS,
+    BIEPV3Extract,
+    BIEPV3ExtractFast,
+    BIEPV3ExtractStrong,
+    BIEPV3LocalFallback,
+    BIEPV3VertexFallback,
+    BIEPV3Vision,
+    legacy_to_dlq_table_name,
+    to_dlq_cognee_dataset,
+    to_dlq_lance_table,
+    to_dlq_table_name,
+)
+
+__all__ = [
+    "CANONICAL_CLIENTS",
+    "DUCKLAKE_NAMESPACE",
+    "QUADRANTS",
+    "BIEPV3Extract",
+    "BIEPV3ExtractFast",
+    "BIEPV3ExtractStrong",
+    "BIEPV3LocalFallback",
+    "BIEPV3VertexFallback",
+    "BIEPV3Vision",
+    "legacy_to_dlq_table_name",
+    "to_dlq_cognee_dataset",
+    "to_dlq_lance_table",
+    "to_dlq_table_name",
+]

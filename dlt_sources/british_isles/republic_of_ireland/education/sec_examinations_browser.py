@@ -1,17 +1,14 @@
-import logging
-logger = logging.getLogger(__name__)
-import dlt
-
 """
 Education IE source: sec_examinations_browser_source
 
 Split from ireland/examinations.py in Phase 3D.
 """
 
+import logging
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 
 from ._examinations_helpers import (
     ALL_JC_SUBJECTS,
@@ -19,6 +16,8 @@ from ._examinations_helpers import (
     ALL_LCA_SUBJECTS,
     _get_exam_materials_browser,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @dlt.source(name="ie_sec_examinations_browser", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})

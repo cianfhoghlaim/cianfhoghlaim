@@ -1,5 +1,3 @@
-import dlt
-
 """
 DLT source for England DfE Explore Education Statistics API.
 
@@ -22,9 +20,10 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
 import httpx
 import structlog
+
 from dlt_sources.common._http_factories import dfe_explore_client
 
 logger = structlog.get_logger(__name__)

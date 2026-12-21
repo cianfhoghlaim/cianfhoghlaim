@@ -31,7 +31,6 @@ from pathlib import Path
 
 import pytest
 
-
 JURISDICTION_PIPELINE_MODULES: tuple[str, ...] = (
     # The 4 large English-speaking BIEP v3 jurisdictions
     "dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline",
@@ -40,8 +39,8 @@ JURISDICTION_PIPELINE_MODULES: tuple[str, ...] = (
     "dlt_sources.british_isles.northern_ireland.education.northern_ireland_jurisdiction_pipeline",
     # The 4 smaller crown dependencies + Isle of Man
     "dlt_sources.british_isles.scotland.education.scotland_jurisdiction_pipeline",
-    "dlt_sources.education.sct_wls_ni.british_isles.sct_wls_ni_jurisdiction_pipeline",
-    "dlt_sources.education.crown_dependencies.british_isles.crown_dependencies_jurisdiction_pipeline",
+    "dlt_sources.british_isles.sct_wls_ni.education.sct_wls_ni_jurisdiction_pipeline",
+    "dlt_sources.british_isles.crown_dependencies.education.crown_dependencies_jurisdiction_pipeline",
     "dlt_sources.british_isles.jersey.education.jersey_jurisdiction_pipeline",
     "dlt_sources.british_isles.guernsey.education.guernsey_jurisdiction_pipeline",
     "dlt_sources.british_isles.isle_of_man.education.isle_of_man_jurisdiction_pipeline",
@@ -64,9 +63,7 @@ def _module_path_exists(module_name: str) -> bool:
         return True
     if candidate.with_suffix(".py").is_file():
         return True
-    if (candidate / "__init__.py").is_file():
-        return True
-    return False
+    return (candidate / "__init__.py").is_file()
 
 
 @pytest.mark.parametrize("module_name", JURISDICTION_PIPELINE_MODULES)
@@ -124,6 +121,14 @@ def test_jurisdiction_pipeline_smoke_add_limit_1(module_name: str) -> None:
         f"`{singleton_name_options[1]}` singleton in the module "
         f"(got attrs: {sorted(vars(mod).keys())})"
     )
+    if callable(singleton) and not hasattr(singleton, "multischema"):
+        default_jur = (
+            getattr(mod, "SCT_WLS_NI_JURISDICTIONS", None)
+            or getattr(mod, "CROWN_DEPENDENCIES", None)
+            or getattr(mod, "CROWN_DEPENDENCIES_JURISDICTIONS", None)
+            or ("scotland",)
+        )[0]
+        singleton = singleton(default_jur)
 
     # Verify §6.1 multischema + §7.1 quadrant wiring is on by default.
     assert hasattr(singleton, "multischema"), (

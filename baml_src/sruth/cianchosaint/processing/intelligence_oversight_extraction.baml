@@ -77,6 +77,8 @@ function ExtractISCReport(input: string) -> ISCReport {
     Do NOT extract classified content. Public-released reports ONLY.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -104,6 +106,8 @@ function ExtractIPCOReport(input: string) -> IPCOReport {
     Cite source URLs ONLY from ipco.org.uk.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -132,6 +136,8 @@ function ExtractIPTDecision(input: string) -> IPTDecision {
     determine the chamber size or outcome, leave those fields empty.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -163,5 +169,7 @@ function ExtractInvestigatoryPowersBillEvidence(input: string) -> InvestigatoryP
     the OSINT allowlist).
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

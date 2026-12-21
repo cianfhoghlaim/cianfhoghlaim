@@ -141,6 +141,8 @@ function ExtractGrammarPatterns(
 
     Celtic mutations are the most distinctive feature. Always capture the input → output transformation explicitly.
 
+        text: {{ text }}
+
     {{ ctx.output_format }}
 
     {{ language }}
@@ -257,6 +259,8 @@ function GeneratePrepositionalPronouns(
 
     Celtic mutations are the most distinctive feature. Always capture the input → output transformation explicitly.
 
+        preposition: {{ preposition }}
+
     {{ ctx.output_format }}
 
     {{ language }}
@@ -340,6 +344,8 @@ function ExtractCelticGrammar(
     {% endif %}
 
     Celtic mutations are the most distinctive feature. Always capture the input → output transformation explicitly.
+
+        text: {{ text }}
 
     {{ ctx.output_format }}
 

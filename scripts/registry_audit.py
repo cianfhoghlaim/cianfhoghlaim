@@ -29,7 +29,6 @@ import re
 import sys
 from pathlib import Path
 
-
 # ─── Canonical MODEL_REGISTRY keys (must match the live registry) ────────────
 
 
@@ -56,6 +55,9 @@ _KNOWN_MODEL_KEYS: set[str] = {
     "local/vision/gemma-4-26B-A4B", "local/vision/gemma-4-12B",
     "local/vision/gemma-4-E4B", "local/vision/gemma-4-E2B",
     "local/ocr/gemma-4-26B-A4B-vision", "comic-scholarship-vlm",
+    "hades-boon-vlm", "media-descriptor-vlm", "sol-particle-companion-vlm",
+    "syllabus-diagram-vlm", "xmen-scene-vlm",
+    "gemma-4", "docling-grid-local",
     "embeddinggemma-300m", "local/unsloth/embeddinggemma-300m",
     "unsloth/EmbeddingGemma-300M", "google/embeddinggemma-300m",
     "google/embeddinggemma-2",
@@ -90,6 +92,7 @@ _KNOWN_MODEL_KEYS: set[str] = {
     # Image gen, Voice & Translation
     "local/image/flux2-dev", "local/image/z-image-turbo",
     "local/image/sdxl", "local/image/fibo",
+    "local/image/svg-diagram-bilingual",
     "whisper-large", "wav2vec2-irish", "chatterbox", "aba-tts",
     "ResembleAI/chatterbox", "orpheus-tts-3b", "sesame-csm-1b",
     "opus-mt", "m2m100", "nllb",
@@ -99,6 +102,7 @@ _KNOWN_MODEL_KEYS: set[str] = {
     "deepseek-ocr-2", "deepseek-ocr-2-legacy", "glm-4.6v-flash", "glm-4.6v-flash-legacy",
     "llama-3.2-vision-11b", "qwen3-vl-30b-a3b", "qwen3-vl-4b", "qwen3-vl-8b",
     "qwen3-vl-8b-instruct", "qwen3-vl-32b-instruct", "qwen3.6-27b-mtp",
+    "qwen3.6-35b-a3b",
     "kimi-k2.6", "glm-5.1", "legacy-opencode-minimax-m2.5", "mimo-v2.5",
     "legacy-opencode-deepseek-v4-flash", "minimax-m2.5", "deepseek-v4-flash",
     "deepseek-v4-pro", "minimax-m3", "claude-sonnet-4-20250514", "gpt-4o-mini",
@@ -216,13 +220,7 @@ def _is_docstring_or_comment(line: str, src_lines: list[str], lineno: int) -> bo
 
 
 def _normalize(match: str) -> str:
-    s = match.strip()
-    if len(s) >= 2 and (
-        (s.startswith('"') and s.endswith('"'))
-        or (s.startswith("'") and s.endswith("'"))
-    ):
-        return s[1:-1]
-    return s
+    return match.strip().strip("\"'")
 
 
 def audit_file(path: Path) -> list[dict[str, object]]:
@@ -323,6 +321,8 @@ def audit_repo(repo_root: Path) -> list[dict[str, object]]:
                     continue
                 m = _COMPOSE_MODEL_LINE.search(line)
                 if not m:
+                    continue
+                if m.group("model") in _KNOWN_MODEL_KEYS:
                     continue
                 findings.append(
                     {

@@ -285,7 +285,7 @@ def _tab_layout(mo, sentiment_df, alt, pd):
     decision_obj = None
     target_username = None
     try:
-        from cianfhoghlaim.baml_client import b
+        from baml_client import b
 
         if len(_sentiment_df) > 0:
             target_username = (

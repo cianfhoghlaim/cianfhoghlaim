@@ -76,14 +76,12 @@ from __future__ import annotations
 
 import hashlib
 import os
-import random
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar
 
 import dlt
-import dlt_sources
 
 # §6.4: the canonical dlt 1.30 helper for retrying schema updates on
 # a parallel-races-induced schema-evolution failure. The composable
@@ -175,7 +173,7 @@ def use_local_scrapes() -> bool:
 
 def row_from_cache(
     cache_path: Path,
-    nation: "JurisdictionPipelineBase",
+    nation: JurisdictionPipelineBase,
     *,
     document_id_key: str = "document_id",
     default_status: str = "in_force",
@@ -193,7 +191,7 @@ def row_from_cache(
     ``country_code``, ``domain``, ``document_type`` and
     ``source_slug``).
     """
-    import json  # noqa: PLC0415
+    import json
 
     try:
         payload = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -573,8 +571,7 @@ class JurisdictionPipelineBase:
         lang_dir = self.cache_path(lang)
         if not lang_dir.exists():
             return
-        for json_path in sorted(lang_dir.glob("*.json")):
-            yield json_path
+        yield from sorted(lang_dir.glob("*.json"))
 
     def subject_to_row(self, row: Any, stage: str | None = None) -> dict[str, Any]:
         """Convert one SubjectRegistryRow to the canonical cohort row dict.
@@ -807,7 +804,7 @@ class JurisdictionPipelineBase:
         environment always has tenacity via ``pyproject.toml``).
         """
         if Retrying is None:  # pragma: no cover - defensive
-            from contextlib import nullcontext  # noqa: PLC0415
+            from contextlib import nullcontext
 
             if _TENACITY_IMPORT_ERROR is not None:
                 # Surface a hint once via __cause__ so a future
@@ -881,7 +878,7 @@ class JurisdictionPipelineBase:
         Returns:
             The pipeline ``LoadInfo`` from the smoke run.
         """
-        from dlt.extract.source import DltSource  # noqa: PLC0415
+        from dlt.extract.source import DltSource
 
         limit = limit if limit is not None else self.DEFAULT_SMOKE_LIMIT
         smoke_dataset = dataset_name or self.domain_schema
@@ -899,19 +896,19 @@ class JurisdictionPipelineBase:
 
 
 __all__ = [
+    "ALL_INLINED_DUCKLAKE_TABLES",
     "EU_NATIONS_CACHE_ROOT",
-    "JurisdictionPipelineBase",
     "VALID_JURISDICTIONS",
     "VALID_STAGES",
-    "row_from_cache",
-    "use_local_scrapes",
-    # Wave 4 §4.2 — DuckLake data_inlining wire-up
-    "should_inline_table",
+    "JurisdictionPipelineBase",
+    "apply_lc_chunks_sort",
     "inline_sql_for",
-    "ALL_INLINED_DUCKLAKE_TABLES",
     # Wave 4 §4.3 — DuckLake sort expressions wire-up
     "lc_chunks_sort_sql",
-    "apply_lc_chunks_sort",
+    "row_from_cache",
+    # Wave 4 §4.2 — DuckLake data_inlining wire-up
+    "should_inline_table",
+    "use_local_scrapes",
 ]
 
 

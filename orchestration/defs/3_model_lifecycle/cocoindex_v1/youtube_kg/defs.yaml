@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: YoutubeKgEmbedding
-  module: cocoindex_flows.knowledge_graph.youtube_kg_embedding
+  module: cocoindex_flows.knowledge_graph.youtube_kg
   embedding_model: BAAI/bge-large-en-v1.5
   hnsw_index: true
   conformance_required: true
@@ -22,13 +22,13 @@ attributes:
   # Refreshing once a day is enough; YouTube curators don't churn
   # videos every minute.
   refresh_interval_secs: 86400
-  # 1 frame per 10 seconds is the canonical Qwen3-VL-8B sweet spot.
+  # 1 frame per 10 seconds is the canonical Gemma 4 Vision sweet spot.
   frame_sample_fps: 0.1
   # Backs the App with the canonical registry models — no App-level
   # HuggingFace IDs.
   backbones:
-    caption: qwen3-vl-8b
+    caption: gemma-4-e4b
     diagram_pointing: molmo2-8b
-    text_leg: qwen3.6-27b-mtp
+    text_leg: gemini-4-neon-aistudio
   # Audio transcription routes through the existing WhisperX aligner.
   audio_leg: meaisinfhoghlaim.process.transcript_aligner.WhisperXAligner

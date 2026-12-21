@@ -1,23 +1,14 @@
 // BAML extraction schema for the BIOD v1 narrative deep-dive.
 //
-// Per openspec/changes/cianchosaint-narrative-deep-dive-v1/specs/cianchosaint-narrative-deep-dive/spec.md,
-// Requirement: The NarrativeContext BAML extraction.
-//
-// Mirrors cianfhoghlaim's agent-valley-archive archive/agent.py::VESPER's narrative arc:
-// "Why this visitor cares about the object they brought, what they have
-// already tried to fix it, and what they are or are not willing to do about it."
-//
-// Routes through the 4-tier client chain (Primary → Fallback → Emergency →
-// LastResort) declared in baml_src/clients.baml per cianchosaint-bootstrap-v2 spec.
-//
-// Licence: BUSL-1.1 (per LICENSE.md)
+// Routes through the canonical 3-tier client chain (`Primary`: Google AI Ultra ->
+// Vertex AI -> Unsloth Studio Gemma 4) declared in `baml_src/clients.baml`.
 
 class NarrativeContext {
-  subject_name string
-  narrative_summary string
-  opening_question string
-  constraints string[]
-  closed_topics string[]
+  subject_name string @description("Public-official or entity name under review")
+  narrative_summary string @description("2-3 sentence objective synthesis grounded in the dossier")
+  opening_question string @description("Primary analytical question framing the inquiry")
+  constraints string[] @description("Durable operational or statutory constraints")
+  closed_topics string[] @description("Out-of-scope or policy-excluded topics not persisted")
 }
 
 function ExtractNarrativeContext(input: string) -> NarrativeContext {
@@ -25,18 +16,20 @@ function ExtractNarrativeContext(input: string) -> NarrativeContext {
   // resolver: langfuse
   // resolver_args: { prompt_name "extract_narrative_context" }
   prompt #"
-    { _.role("user") }
-    You are the canonical BIOD v1 narrative analyst.
-    Given the input dossier text, extract a NarrativeContext record with:
-    - subject_name: the politician / entity under investigation
-    - narrative_summary: a 2-3 sentence synthesis of who they are
-    - opening_question: the question that started the visit
-    - constraints: what the analyst will/won't do (durable only)
-    - closed_topics: topics that should NOT be persisted (per the policy boundary)
+    {{ _.role("user") }}
+    You are the canonical BIOD v1 public-sector narrative analyst.
+    Given the input dossier text, extract a `NarrativeContext` record with:
+    - subject_name: the public official or entity under review
+    - narrative_summary: a 2-3 sentence neutral, fact-grounded synthesis
+    - opening_question: the core research question framing the dossier
+    - constraints: durable statutory/policy boundaries that apply
+    - closed_topics: topics excluded by policy boundaries
 
-    Be conservative — only return data explicitly present in the input.
+    Be strictly conservative — only extract facts explicitly present in the input.
+
+    {{ ctx.output_format }}
 
     Input dossier text:
-    { input }
+    {{ input }}
   "#
 }

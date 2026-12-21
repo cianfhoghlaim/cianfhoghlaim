@@ -1,30 +1,33 @@
-"""cocoindex_flows/media/gaelg/asset_index.py — the Manx (gaelg) asset index flow.
+"""Legacy re-export shim for `cocoindex_flows.media.celtic_assets` (gaelg).
 
-Per the 2026-10-07-bilingual-celtic-asset-pipeline-v1 saga change (Plan 7).
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.media.celtic_assets`.
 """
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
 from typing import Any
 
-try:
-    from baml_src._shared.dltq_naming import to_dlq_lance_table
-except ImportError:  # baml_src not on sys.path in some test contexts
-    def to_dlq_lance_table(lang, table):
-        return "cianfhoghlaim.media_" + lang + "_" + table
+__canonical_module__ = "cocoindex_flows.media.celtic_assets"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
+)
+from cocoindex_flows.media.celtic_assets import (
+    app,
+    celtic_asset_table_name,
+    celtic_assets_app,
+    ingest_celtic_asset,
+)
+
+GV_TABLE = celtic_asset_table_name("gaelg")
 
 
-GV_TABLE = to_dlq_lance_table("gaelg", "image_gen_chunks")
+def ingest_gaelg_asset(asset: dict[str, Any]) -> dict[str, Any]:
+    """Embed and write a `gaelg` CelticAssetRecord into LanceDB."""
+    return ingest_celtic_asset("gaelg", asset)
 
 
-def ingest_gaelg_asset(asset: dict[str, Any]) -> None:
-    """Ingest a single CelticAssetRecord into the gaelg LanceDB table."""
-    import hashlib
-
-    asset_id = asset.get("asset_id", hashlib.sha256(
-        f"{asset.get('language', 'gv')}|{asset.get('prompt', '')}".encode()
-    ).hexdigest()[:16])
-
-    print(f"[gaelg/asset_index] ingest asset_id={asset_id}, subject={asset.get('subject', '?')}, language={asset.get('language', 'gv')}")
-
-
-__all__ = ["GV_TABLE", "ingest_gaelg_asset"]
+__all__ = ["GV_TABLE", "app", "celtic_assets_app", "ingest_gaelg_asset"]

@@ -8,10 +8,10 @@ DLT source files. This single file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects`) and materialises the
 544 Ireland cohorts:
 
-  - 64 LC subjects × 3 qualification levels × 2 languages = 384 cohorts
-  - 18 JC subjects × 3 years × 2 languages = 108 cohorts
-  - 16 JC short courses × 1 level × 1 language = 16 cohorts
-  - 36 JC CBAs × 1 year × 1 language = 36 cohorts
+  - 64 LC subjects x 3 qualification levels x 2 languages = 384 cohorts
+  - 18 JC subjects x 3 years x 2 languages = 108 cohorts
+  - 16 JC short courses x 1 level x 1 language = 16 cohorts
+  - 36 JC CBAs x 1 year x 1 language = 36 cohorts
 
 = **544 total cohorts**.
 
@@ -82,8 +82,8 @@ ireland_jurisdiction_pipeline = ie_education_pipeline
 
 
 __all__ = [
+    "IRELAND_CACHE_ROOT",
     "IrelandJurisdictionPipeline",
     "ie_education_pipeline",
     "ireland_jurisdiction_pipeline",
-    "IRELAND_CACHE_ROOT",
 ]

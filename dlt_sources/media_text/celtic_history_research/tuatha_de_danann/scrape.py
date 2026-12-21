@@ -1,36 +1,15 @@
-"""celtic_history_research/tuatha_de_danann stub DLT resource.
-
-GATED for the downstream theming change. Yields zero rows.
-
-The user's own clippings at
-`cian_mac_an_déisigh_uí_liatháin/identity/lineage/references/clippings/tuatha_de_danann-wikipedia.md`
-is the canonical source for the future theming change.
-
-Reference: openspec/changes/2026-08-23-tuatha-media-intel-gameplay-capture-research-v1/
-            spec.md § celtic-history-research
-"""
+"""Celtic history research DLT source for Tuatha Dé Danann."""
 from __future__ import annotations
 
-from collections.abc import Iterator
-from typing import Any
+from .._factory import make_celtic_history_resource
 
-import dlt
-
-
-@dlt.resource(
-    name="tuatha_de_danann_stub",
-    write_disposition="merge",
-    primary_key=("work", "source_url", "source_timestamp"),
+tuatha_de_danann_resource, tuatha_de_danann_source = make_celtic_history_resource(
+    "tuatha_de_danann", __file__
 )
-def tuatha_de_danann_stub() -> Iterator[dict[str, Any]]:
-    """Celtic-history stub. Yields zero rows.
+tuatha_de_danann_stub = tuatha_de_danann_resource
 
-    GATED for the downstream theming change. The plugin
-    registry handles the no-op (per the
-    `media-intel-acquisition-plan` spec, Requirement 6).
-    """
-    return
-    yield  # noqa: unreachable — but keeps the function a generator
-
-
-__all__ = ["tuatha_de_danann_stub"]
+__all__ = [
+    "tuatha_de_danann_resource",
+    "tuatha_de_danann_source",
+    "tuatha_de_danann_stub",
+]

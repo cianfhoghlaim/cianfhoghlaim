@@ -31,7 +31,7 @@ def extract_bilingual_lo(en_text: str, ga_text: str) -> dict[str, Any]:
         if hasattr(result, "model_dump_json"):
             return {"json": result.model_dump_json()}
         return {"raw": str(result)}
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning(f"extract_bilingual_lo_failed: {e}")
         return {"error": str(e)}
 
@@ -48,7 +48,7 @@ def extract_cross_linguistic_ga(ga_text: str) -> dict[str, Any]:
         if hasattr(result, "model_dump_json"):
             return {"json": result.model_dump_json()}
         return {"raw": str(result)}
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning(f"extract_cross_linguistic_ga_failed: {e}")
         return {"error": str(e)}
 

@@ -8,10 +8,8 @@ for the 5 carried-over tables.
 
 
 from dagster import (
-    AssetExecutionContext,
     asset,
 )
-
 
 # The 5 carried-over tables (from cianfhoghlaim-web/convex/schema.ts)
 CARRIED_OVER_TABLES = (

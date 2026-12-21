@@ -7,15 +7,15 @@ See `sources.py` for the DLT source definition and
 for the design rationale.
 """
 from .sources import (
-    math_source,
     MATH_CORPUS,
     MATH_CORPUS_EN,
     MATH_CORPUS_GA,
+    math_source,
 )
 
 __all__ = [
-    "math_source",
     "MATH_CORPUS",
     "MATH_CORPUS_EN",
     "MATH_CORPUS_GA",
+    "math_source",
 ]

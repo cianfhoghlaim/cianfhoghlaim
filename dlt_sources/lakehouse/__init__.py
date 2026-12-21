@@ -12,9 +12,9 @@ Reference: openspec/changes/2026-08-23-uog-official-docs-and-nui-superset-v1/
 try:
     from .personal_archive_destinations import (  # type: ignore[import-not-found]
         DEFAULT_SCHEMA,
-        register_personal_archive_tables,
-        get_personal_archive_table_names,
         get_personal_archive_dialect_namespace,
+        get_personal_archive_table_names,
+        register_personal_archive_tables,
     )
     _PERSONAL_ARCHIVE_AVAILABLE = True
 except ImportError:
@@ -71,7 +71,7 @@ except ImportError as exc:
         # factory function), not a class attribute. Use the factory.
         try:
             return dlt.destinations.duckdb(":memory:")
-        except AttributeError:
+        except AttributeError as err:
             # Last-resort fallback: any DuckDB destination subclass.
             for cls_name in ("DuckDBDestination", "duckdb", "DuckDB"):
                 cls = getattr(dlt.destinations, cls_name, None)
@@ -82,18 +82,18 @@ except ImportError as exc:
                         continue
             raise RuntimeError(
                 "No usable DuckDB destination factory found in dlt.destinations"
-            )
+            ) from err
 
     _DESTINATIONS_AVAILABLE = False
 
 __all__ = [
-    "DESTINATION_CHOICES",
-    "BonneagarLakehouseDestination",
     "DEFAULT_SCHEMA",
+    "DESTINATION_CHOICES",
+    "_DESTINATIONS_AVAILABLE",
+    "BonneagarLakehouseDestination",
     "LakehouseConnectionError",
     "LocalDuckLakeDestination",
     "MotherDuckLakeDestination",
-    "_DESTINATIONS_AVAILABLE",
     "get_destination",
     "get_personal_archive_dialect_namespace",
     "get_personal_archive_table_names",

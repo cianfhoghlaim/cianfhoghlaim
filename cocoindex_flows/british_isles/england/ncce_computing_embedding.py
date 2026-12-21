@@ -1,133 +1,21 @@
+"""Legacy re-export shim for `cocoindex_flows.curriculum.england.ncce_computing`.
+
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.curriculum.england.ncce_computing`.
 """
-England NCCE Computing CocoIndex v1 Embedding App.
+# not-a-flow: legacy re-export shim
 
-Embeds National Centre for Computing Education (NCCE) lesson plans,
-learning graphs, and PRIMM pedagogy activities into LanceDB using shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d).
-
-Follows the canonical v1 pattern (R1–R4 conformance contract):
-- R1 — Re-export shared lifespan from _lifespan
-- R2 — Canonical LANCE_DB + EMBEDDER
-- R3 — Module-level app instance
-- R4 — @coco.fn + mount_table_target
-
-LanceDB table: cianfhoghlaim.england.ncce.computing.pedagogy_chunks
-"""
 from __future__ import annotations
 
-import os
-import pathlib
-from dataclasses import dataclass
-from typing import Annotated, Any
+import importlib as _importlib
 
-import structlog
-from numpy.typing import NDArray
+__canonical_module__ = "cocoindex_flows.curriculum.england.ncce_computing"
 
-logger = structlog.get_logger(__name__)
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
+)
+from cocoindex_flows.curriculum.england.ncce_computing import *  # noqa: F403
 
-try:
-    import cocoindex as coco
-    from cocoindex.connectors import lancedb, localfs
-    from cocoindex.ops.text import RecursiveSplitter
-    from cocoindex.resources.file import FileLike, PatternFilePathMatcher
-    from cocoindex.resources.id import IdGenerator
-
-    COCOINDEX_AVAILABLE = True
-except ImportError as e:
-    logger.warning("cocoindex_v1_not_available: %s", e)
-    COCOINDEX_AVAILABLE = False
-    coco = None
-    lancedb = None
-
-if COCOINDEX_AVAILABLE:
-    from cocoindex_flows._shared._lifespan import (
-        EMBEDDER,
-        LANCE_DB,
-        shared_lifespan,
-    )
-else:
-    EMBEDDER = None
-    LANCE_DB = None
-    shared_lifespan = None
-
-
-@dataclass
-class NCCEComputingChunk:
-    chunk_id: str
-    year_level: str
-    unit_name: str
-    pedagogy_framework: str  # e.g. "PRIMM", "LearningGraph", "TeacherGuide"
-    text: str
-    embedding: Annotated[NDArray, EMBEDDER]
-    source_path: str
-    extracted_at: str = "2026-11-13T00:00:00Z"
-
-
-_splitter = RecursiveSplitter() if COCOINDEX_AVAILABLE else None
-
-
-if COCOINDEX_AVAILABLE:
-    @coco.fn(memo=True)
-    async def process_ncce_file(file: FileLike, table: lancedb.TableTarget) -> None:
-        text = await file.read_text()
-        chunks = _splitter.split(text, chunk_size=1500, chunk_overlap=300, language="markdown")
-        id_gen = IdGenerator()
-        path_str = str(file.file_path)
-
-        pedagogy = "PRIMM" if "primm" in path_str.lower() else ("LearningGraph" if "learning_graph" in path_str.lower() else "TeacherGuide")
-        year = "ks3"
-        for y in ["ks2", "ks3", "ks4", "y7", "y8", "y9", "y10", "y11"]:
-            if y in path_str.lower():
-                year = y
-                break
-
-        for chunk in chunks:
-            _embedder = coco.use_context(EMBEDDER)
-            vec = await _embedder.embed(chunk.text)
-            table.declare_row(
-                row=NCCEComputingChunk(
-                    chunk_id=await id_gen.next_id(chunk.text),
-                    year_level=year,
-                    unit_name="Computing Schemes of Work",
-                    pedagogy_framework=pedagogy,
-                    text=chunk.text,
-                    embedding=vec,
-                    source_path=path_str,
-                )
-            )
-
-    @coco.fn
-    async def app_main() -> None:
-        table_name = "cianfhoghlaim.england.ncce.computing.pedagogy_chunks"
-        source_dir = pathlib.Path(
-            os.environ.get(
-                "NCCE_COMPUTING_SOURCE_DIR",
-                "downloads/british_isles/england/lesson_plans/computing",
-            )
-        )
-
-        target_table = await lancedb.mount_table_target(
-            LANCE_DB,
-            table_name=table_name,
-            table_schema=await lancedb.TableSchema.from_class(
-                NCCEComputingChunk, primary_key=["chunk_id"]
-            ),
-        )
-        target_table.declare_vector_index(column="embedding")
-        target_table.declare_fts_index(column="text")
-
-        if source_dir.exists():
-            files = localfs.walk_dir(
-                source_dir,
-                recursive=True,
-                path_matcher=PatternFilePathMatcher(
-                    included_patterns=["**/*.md", "**/*.txt", "**/*.pdf", "**/*.docx"]
-                ),
-                live=True,
-            )
-            await coco.mount_each(process_ncce_file, files.items(), target_table)
-
-    app = coco.App(coco.AppConfig(name="england_ncce_computing_embedding"), app_main)
-else:
-    app = None
-
-__all__ = ["app", "shared_lifespan", "NCCEComputingChunk"]
+_target_mod = _importlib.import_module("cocoindex_flows.curriculum.england.ncce_computing")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

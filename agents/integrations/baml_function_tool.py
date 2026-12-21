@@ -22,7 +22,8 @@ from __future__ import annotations
 
 import inspect
 import logging
-from typing import Any, Callable, Type, get_type_hints
+from collections.abc import Callable
+from typing import Any, get_type_hints
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +75,7 @@ def _get_baml_function(name: str) -> Callable[..., Any]:
     return fn
 
 
-def _get_baml_return_type(fn: Callable[..., Any]) -> Type[Any]:
+def _get_baml_return_type(fn: Callable[..., Any]) -> type[Any]:
     """Extract the return type annotation from a BAML function.
 
     BAML functions are generated as Python functions with type
@@ -111,7 +112,7 @@ def BAMLFunctionTool(
     *,
     description: str | None = None,
     tool_context: bool = False,
-) -> "FunctionTool":
+) -> FunctionTool:
     """Wrap any BAML `async def` as a Google ADK FunctionTool.
 
     Args:

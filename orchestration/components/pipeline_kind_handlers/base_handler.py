@@ -9,7 +9,7 @@ has introspected the dlt source via BOTH (a) decorator metadata and
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Protocol
+from typing import Any, Protocol
 
 import dagster as dg
 
@@ -31,12 +31,12 @@ class PipelineContext:
     """
     dlt_source: Any
     source_name: str
-    primary_key: Optional[str] = None
+    primary_key: str | None = None
     write_disposition: str = "append"
-    columns: Dict[str, Dict[str, Any]] = field(default_factory=dict)
-    row_count_estimate: Optional[int] = None
+    columns: dict[str, dict[str, Any]] = field(default_factory=dict)
+    row_count_estimate: int | None = None
     embedding_model: str = "BAAI/bge-large-en-v1.5"
-    destinations: List[str] = field(default_factory=list)
+    destinations: list[str] = field(default_factory=list)
     pipeline_kind: str = ""
 
 
@@ -51,7 +51,7 @@ class BasePipelineHandler(Protocol):
     def __init__(self, ctx: PipelineContext) -> None:
         self.ctx = ctx
 
-    def process_pipeline(self) -> List["dg.AssetsDefinition"]:
+    def process_pipeline(self) -> list["dg.AssetsDefinition"]:
         """Generate the per-kind assets for this pipeline.
 
         Returns a list of Dagster AssetsDefinitions. The factory adds

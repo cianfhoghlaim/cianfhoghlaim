@@ -3,17 +3,17 @@
 Class E official-document source (EDUCATIONAL BODY SUBSET).
 The 14 educational body resources (2 NCCA research PDFs + 12
 NCCA Leaving Certificate syllabus PDFs, en + ga parity) stay
-in this source. The 12 Wikipedia entries (Tuatha Dé Danann,
-Irish mythology, etc.) were MOVED to
-`dlt_sources/media/celtic_history_research/` (the 9 stub
-sources for the downstream theming change) per the
+in this source. The Wikipedia entries (Tuatha Dé Danann,
+Irish mythology, etc.) live at
+`dlt_sources/media_text/celtic_history_research/` (the 9 factory-backed
+Celtic-history research sources) per the
 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
 refactor.
 
 The 8 NEW official-document sub-buckets — government /
 departments / acts_and_treaties per jurisdiction — are
-authored under `dlt_sources/media/official/government/`
-and `dlt_sources/media/official/departments/`.
+authored under `dlt_sources/media_text/official/government/`
+and `dlt_sources/media_text/official/departments/`.
 
 The descriptor is a structured summary — NEVER a verbatim copy
 of the full page. Per the media-intel-corpus spec, every
@@ -170,13 +170,13 @@ def ncca_sec_dfe_sqa_wjec_desc_source(
     marking scheme PDFs).
 
     The Wikipedia / Celtic-history / sub-national government
-    sources moved to:
-      - `dlt_sources/media/official/government/` (police +
+    sources live at:
+      - `dlt_sources/media_text/official/government/` (police +
         defence + army + Acts + treaties per jurisdiction)
-      - `dlt_sources/media/official/departments/` (government
+      - `dlt_sources/media_text/official/departments/` (government
         departments per jurisdiction)
-      - `dlt_sources/media/celtic_history_research/` (the 9
-        stub sources for the downstream theming change)
+      - `dlt_sources/media_text/celtic_history_research/` (the 9
+        factory-backed Celtic-history research pipelines)
     """
     if use_local_scrapes is None:
         use_local_scrapes = os.environ.get("USE_LOCAL_SCRAPES", "true").lower() == "true"

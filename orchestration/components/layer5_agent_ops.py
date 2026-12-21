@@ -172,7 +172,7 @@ class CelticAgentOpsComponent(Component, Resolvable):
         def _agent_routing(
             context: dg.AssetExecutionContext,
         ) -> dg.MaterializeResult:
-            from agents.routing_keywords import ROUTING_KEYWORDS
+            from agents.core.routing import ROUTING_KEYWORDS
 
             bucket = ROUTING_KEYWORDS.get(self.agent_name, [])
             missing = [kw for kw in self.routing_keywords if kw not in bucket]
@@ -320,7 +320,7 @@ class CelticAgentOpsComponent(Component, Resolvable):
         if not self.routing_keywords:
             return
         try:
-            from agents.routing_keywords import ROUTING_KEYWORDS
+            from agents.core.routing import ROUTING_KEYWORDS
 
             existing = list(ROUTING_KEYWORDS.get(self.agent_name, []))
             merged = list(dict.fromkeys(existing + self.routing_keywords))

@@ -21,15 +21,15 @@ dlt_sources LEGACY_ALIASES.md precedent.
 from __future__ import annotations
 
 # Re-export from the canonical top-level layer-grouped destinations package.
-from dlt_sources.destinations import (  # noqa: F401
+from dlt_sources.destinations import (
     DESTINATIONS,
     DUCKLAKE_NAMESPACE,
     QUADRANT_METADATA_SCHEMAS,
     named_destinations,
 )
-from dlt_sources.destinations.ducklake import (  # noqa: F401
-    DEFAULT_POSTGRES_CATALOG,
+from dlt_sources.destinations.ducklake import (
     DEFAULT_GARAGE_S3_STORAGE,
+    DEFAULT_POSTGRES_CATALOG,
     DUCKLAKE_NAME,
     get_ducklake_destination,
 )
@@ -55,14 +55,14 @@ def _verify_ducklake_connectivity(env: str = "local") -> bool:
 
 
 __all__ = [
+    "DEFAULT_GARAGE_S3_STORAGE",
+    "DEFAULT_POSTGRES_CATALOG",
     "DESTINATIONS",
+    "DUCKLAKE_NAME",
     "DUCKLAKE_NAMESPACE",
     "QUADRANT_METADATA_SCHEMAS",
-    "named_destinations",
-    "DEFAULT_POSTGRES_CATALOG",
-    "DEFAULT_GARAGE_S3_STORAGE",
-    "DUCKLAKE_NAME",
-    "get_ducklake_destination",
-    "get_dlt_destination",
     "_verify_ducklake_connectivity",
+    "get_dlt_destination",
+    "get_ducklake_destination",
+    "named_destinations",
 ]

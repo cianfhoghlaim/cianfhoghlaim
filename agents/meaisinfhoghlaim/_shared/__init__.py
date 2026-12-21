@@ -30,11 +30,10 @@ Licence: BUSL-1.1 Cianfhoghlaim edition (per LICENSE.md).
 """
 from __future__ import annotations
 
-from enum import Enum
-from typing import Any, Literal
+from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
-
 
 # ============================================================================
 # Pillar 1 (Workflow) — node I/O schemas
@@ -63,7 +62,7 @@ class BundledRunData(BaseModel):
 # ============================================================================
 
 
-class EducationStage(str, Enum):
+class EducationStage(StrEnum):
     """The 5 BIEP v3 stages (per british-isles-education-pipeline-v3/spec.md)."""
 
     AISTEAR = "aistear"
@@ -73,7 +72,7 @@ class EducationStage(str, Enum):
     TERTIARY = "tertiary"
 
 
-class EducationRole(str, Enum):
+class EducationRole(StrEnum):
     """Per-agent role tags (parallel to the teacher_roles_baml)."""
 
     TEACHER_LESSON_PLANNER = "teacher_lesson_planner"
@@ -219,25 +218,25 @@ def burn(memory_service: Any, app: str, user: str, memory_id: str) -> bool:
 # ============================================================================
 
 __all__ = [
-    # Pillar 1
-    "Conditions",
-    "BundledRunData",
-    # Pillar 2
-    "EducationStage",
-    "EducationRole",
-    "EducationRequest",
-    "SpecialistInput",
-    "SpecialistResponse",
-    # Pillar 3
-    "DecomposerOutput",
-    "ResearchFinding",
-    "DeepResearchBriefing",
+    "STAGE",
     # Memory
     "STAGE_TO_FLOOR",
+    "STUDENT",
+    "VALLEY",
     "VISIT",
     "VISITOR",
-    "STUDENT",
-    "STAGE",
-    "VALLEY",
+    "BundledRunData",
+    # Pillar 1
+    "Conditions",
+    # Pillar 3
+    "DecomposerOutput",
+    "DeepResearchBriefing",
+    "EducationRequest",
+    "EducationRole",
+    # Pillar 2
+    "EducationStage",
+    "ResearchFinding",
+    "SpecialistInput",
+    "SpecialistResponse",
     "burn",
 ]

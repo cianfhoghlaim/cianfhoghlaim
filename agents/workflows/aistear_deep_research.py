@@ -122,10 +122,24 @@ RESEARCH_RETRY = RetryConfig(max_attempts=3, initial_delay=2.0, backoff_factor=2
 @node(parallel_worker=True, rerun_on_resume=True, retry_config=RESEARCH_RETRY)
 async def research_topic(ctx, node_input):
     question = node_input["question"]
-    finding = _coerce(await ctx.run_node(
-        research_agent,
-        node_input=f"QUESTION: {question}",
-    ), ResearchFinding)
+    lakehouse_ctx = ""
+    try:
+        from agents.tools.curriculum import search_curriculum
+
+        hits = await search_curriculum(query=question, limit=3)
+        if hits:
+            lakehouse_ctx = "\nLAKEHOUSE CONTEXT:\n" + "\n".join(
+                f"- [{h.nation}/{h.subject}] {h.text[:200]}" for h in hits
+            )
+    except Exception:
+        lakehouse_ctx = ""
+    finding = _coerce(
+        await ctx.run_node(
+            research_agent,
+            node_input=f"QUESTION: {question}{lakehouse_ctx}",
+        ),
+        ResearchFinding,
+    )
     yield Event(output={"question": question, "summary": finding.summary, "key_facts": finding.key_facts})
 
 
@@ -149,7 +163,7 @@ async def run(query="How do the 4 Aistear themes support early childhood wellbei
     print(f"=== aistear_deep_research · Pillar 3 dynamic ===\n  QUERY: {query}\n")
     runner = Runner(node=aistear_deep_research, app_name="aistear_dr",
                     session_service=InMemorySessionService(), auto_create_session=True)
-    t0 = asyncio.get_event_loop().time()
+    asyncio.get_event_loop().time()
     final = None
     async for event in runner.run_async(
         user_id="u1", session_id="s1",
@@ -164,6 +178,10 @@ async def run(query="How do the 4 Aistear themes support early childhood wellbei
         print(f"\n📋 {b['headline']}")
         for i, s in enumerate(b["sections"], 1):
             print(f"  {i}. {s[:160]}")
+    return final
+
+
+run_aistear_deep_research = run
 
 
 if __name__ == "__main__":

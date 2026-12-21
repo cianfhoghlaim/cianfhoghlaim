@@ -18,7 +18,7 @@ REPORT="stedding/sync-reports/baml-$(date +%Y-%m-%d).md"
   total_tests=0
   total_drift=0
 
-  for cluster in _shared british_isles celtic media processing sruth; do
+  for cluster in _shared british_isles celtic clients media processing sruth; do
     if [ -d "baml_src/$cluster" ]; then
       baml_files=$(find "baml_src/$cluster" -name '*.baml' -type f 2>/dev/null | wc -l | tr -d ' ')
       functions=$(find "baml_src/$cluster" -name '*.baml' -type f -exec grep -h '^function ' {} + 2>/dev/null | wc -l | tr -d ' ')
@@ -46,7 +46,7 @@ REPORT="stedding/sync-reports/baml-$(date +%Y-%m-%d).md"
   # Top-level .baml files (clients.baml etc.)
   echo "## The Top-Level BAML Files (baml_src/)"
   echo ""
-  for top in clients.baml clients_llama_swap.baml clients_ocr_ensemble.baml clients_image_gen.baml generators.baml clients_biep_v3.py baml.toml README.md; do
+  for top in clients.baml clients/local_unsloth.baml clients/ocr_ensemble.baml clients/image_gen.baml generators.baml clients_biep_v3.py baml.toml README.md; do
     if [ -f "baml_src/$top" ]; then
       size=$(wc -l < "baml_src/$top" | tr -d ' ')
       echo "- $top ($size lines)"
@@ -72,12 +72,12 @@ REPORT="stedding/sync-reports/baml-$(date +%Y-%m-%d).md"
   echo "- Total functions: $total_functions"
   echo "- Total classes: $total_classes"
   echo "- Total enums: $total_enums"
-  echo "- Total clients (across clients*.baml): $(grep -h '^client<llm>' baml_src/clients*.baml 2>/dev/null | wc -l | tr -d ' ')"
+  echo "- Total clients (across clients.baml + clients/*.baml): $(grep -h '^client<llm>' baml_src/clients*.baml baml_src/clients/*.baml 2>/dev/null | wc -l | tr -d ' ')"
   echo "- Total test blocks: $total_tests"
   echo "- Total drift: $total_drift"
   echo ""
   if [ "$total_baml_files" -gt 0 ]; then
-    echo "OK: $total_baml_files .baml files registered across 6 clusters"
+    echo "OK: $total_baml_files .baml files registered across 7 clusters"
   else
     echo "FAIL: 0 .baml files detected (suspicious; check the baml_src/ tree)"
   fi

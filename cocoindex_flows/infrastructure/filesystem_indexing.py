@@ -37,7 +37,6 @@ import asyncio
 import datetime
 import os
 import pathlib
-from collections.abc import AsyncIterator
 from collections import Counter
 from dataclasses import dataclass
 from typing import Annotated, Any, ClassVar
@@ -63,11 +62,19 @@ except ImportError as e:
     SentenceTransformerEmbedder = None  # type: ignore[assignment]
 
 
-from .._shared._lifespan import (  # noqa: E402,F401
+from .._shared._lifespan import (  # noqa: E402
     EMBED_DIM as _SHARED_EMBED_DIM,
+)
+from .._shared._lifespan import (  # noqa: E402
     EMBED_MODEL as _SHARED_EMBED_MODEL,
+)
+from .._shared._lifespan import (  # noqa: E402
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,  # noqa: F401
+)
+from .._shared._lifespan import (  # noqa: E402
     LANCEDB_URI as _SHARED_LANCEDB_URI,
-    shared_lifespan,
 )
 
 # =============================================================================
@@ -84,7 +91,7 @@ EMBED_MODEL = (
     or os.getenv("FS_EMBED_MODEL")
     or _SHARED_EMBED_MODEL
 )
-EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
+EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", str(_SHARED_EMBED_DIM)))
 REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("FS_REFRESH_SECS", "600")))
 LANCEDB_TABLE = "filesystem_layout"
 TOP_K = 10
@@ -93,12 +100,9 @@ MAX_DEPTH = 4
 DEFAULT_REPO_ROOT = pathlib.Path(
     os.getenv(
         "FS_REPO_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[5]),
+        str(pathlib.Path(__file__).resolve().parents[2]),
     )
 )
-
-LANCE_DB: Any = "lance_db_fs"
-EMBEDDER: Any = "embedder_fs"
 
 EXCLUDE_PATH_SUBSTRINGS = (
     "/.venv/",
@@ -250,27 +254,29 @@ def _walk_repo_for_layout(repo_root: pathlib.Path) -> list[FsLayoutRow]:
 # =============================================================================
 
 
-def _make_app():  # noqa: ANN202
+def _make_app():
     """Construct the filesystem_indexing v1 App. Returns None when
     cocoindex is missing."""
     if not COCOINDEX_AVAILABLE:
         return None
 
-    @coco.lifespan
-    async def fs_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        from cocoindex.connectors.lancedb import (  # type: ignore[import-not-found]
-            LanceAsyncConnection,
+    @coco.fn(memo=True)
+    async def process_fs_row(row: FsLayoutRow, table: Any) -> None:
+        vec = await coco.use_context(EMBEDDER).embed(row.summary, prompt_name="Document")
+        table.declare_row(
+            row=FsLayoutRow(
+                id=row.id,
+                dir_path=row.dir_path,
+                file_count=row.file_count,
+                total_bytes=row.total_bytes,
+                file_types=row.file_types,
+                top_files=row.top_files,
+                largest_descendant=row.largest_descendant,
+                depth=row.depth,
+                summary=row.summary,
+                embedding=vec,
+            )
         )
-
-        lance_conn = await LanceAsyncConnection.connect(LANCEDB_URI)
-        builder.provide(LANCE_DB, lance_conn)
-        builder.provide(
-            EMBEDDER,
-            SentenceTransformerEmbedder(EMBED_MODEL),
-        )
-        yield
 
     @coco.fn
     async def fs_app_main(  # type: ignore[no-redef]
@@ -283,11 +289,12 @@ def _make_app():  # noqa: ANN202
                 FsLayoutRow, primary_key=["id"]
             ),
         )
-        target_table.declare_vector_index(column="embedding")  # R4
+        target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="summary")
         rows = await asyncio.to_thread(_walk_repo_for_layout, repo_root)
         for i in range(0, len(rows), 100):
             batch = rows[i : i + 100]
-            await target_table.upsert(batch)
+            await coco.map(process_fs_row, batch, target_table)
 
     return coco.App(
         coco.AppConfig(name="FilesystemIndex"),
@@ -337,14 +344,14 @@ async def search_filesystem(
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "LANCEDB_URI",
-    "EMBED_MODEL",
-    "EMBED_DIM",
-    "REFRESH_INTERVAL",
-    "LANCEDB_TABLE",
-    "TOP_K",
-    "MAX_DEPTH",
     "DEFAULT_REPO_ROOT",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
+    "MAX_DEPTH",
+    "REFRESH_INTERVAL",
+    "TOP_K",
     "FsLayoutRow",
     "_walk_directory",
     "_walk_repo_for_layout",

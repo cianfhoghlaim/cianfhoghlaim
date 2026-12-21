@@ -11,7 +11,6 @@ from typing import Any
 
 import httpx
 
-
 UNSTRACT_URL = os.environ.get("UNSTRACT_URL", "http://unstract:8002")
 UNSTRACT_API_KEY = os.environ.get("UNSTRACT_API_KEY", "")
 TIMEOUT_SECONDS = int(os.environ.get("OCR_TIMEOUT_SECONDS", "300"))

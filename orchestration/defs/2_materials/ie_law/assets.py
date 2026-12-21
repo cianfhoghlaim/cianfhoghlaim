@@ -23,7 +23,7 @@ Per openspec/changes/archive/2026-07-07-finalize-v4-landing/
 
 from typing import Any
 
-from dagster import AssetExecutionContext, asset
+from dagster import asset
 
 # The 8 BAML extraction functions are defined in
 # cianfhoghlaim/baml/education/law/*.baml and exposed via the canonical

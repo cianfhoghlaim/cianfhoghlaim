@@ -14,7 +14,7 @@ Reference:
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -91,4 +91,4 @@ def ingest_pattern_simple(
     }
 
 
-__all__ = ["pattern_id", "build_embedding_text", "ingest_pattern_simple"]
+__all__ = ["build_embedding_text", "ingest_pattern_simple", "pattern_id"]

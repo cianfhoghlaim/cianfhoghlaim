@@ -36,7 +36,7 @@ from typing import Any
 # points; the legacy ``DuckLakeClient`` / ``DuckLakeConfig`` classes
 # below are preserved verbatim and emit a DeprecationWarning on
 # construction.
-from dlt_sources.destinations.ducklake import (  # noqa: F401
+from dlt_sources.destinations.ducklake import (
     DEFAULT_GARAGE_S3_STORAGE,
     DEFAULT_LAKEKEEPER_ENDPOINT,
     DEFAULT_POSTGRES_CATALOG,
@@ -50,7 +50,6 @@ from dlt_sources.destinations.ducklake import (  # noqa: F401
     get_iceberg_rest_endpoint,
     set_namespace_encryption_sql,
 )
-
 
 # Backwards-compatible alias. The legacy ``get_dlt_destination()``
 # signature used ``(use_ducklake=None, namespace="cianfhoghlaim")``;
@@ -81,7 +80,7 @@ class DuckLakeConfig:
     namespace: str  # the cianfhoghlaim namespace (e.g. "cianfhoghlaim")
 
     @classmethod
-    def from_env(cls, namespace: str = "cianfhoghlaim") -> "DuckLakeConfig":
+    def from_env(cls, namespace: str = "cianfhoghlaim") -> DuckLakeConfig:
         """Resolve DuckLake config from environment variables.
 
         DEPRECATED. The canonical path is
@@ -182,7 +181,7 @@ class DuckLakeClient:
         self.config = DuckLakeConfig.from_env(namespace=namespace)
 
     @contextmanager
-    def connect(self, alias: str = "lakehouse") -> Generator[Any, None, None]:
+    def connect(self, alias: str = "lakehouse") -> Generator[Any]:
         """Yield a DuckDB connection with the DuckLake catalog attached.
 
         DEPRECATED. The canonical path is ``get_ducklake_destination()``
@@ -229,20 +228,20 @@ class DuckLakeClient:
 
 
 __all__ = [
-    # Canonical re-exports (Wave 4 §4.8 — the new public surface)
-    "DUCKLAKE_NAMESPACE",
-    "DUCKLAKE_NAME",
-    "DEFAULT_POSTGRES_CATALOG",
     "DEFAULT_GARAGE_S3_STORAGE",
     "DEFAULT_LAKEKEEPER_ENDPOINT",
-    "get_ducklake_namespace",
-    "get_ducklake_destination",
-    "ducklake_cianfhoghlaim_table_changes",
-    "set_namespace_encryption_sql",
-    "expire_snapshots_all_quadrants",
-    "get_iceberg_rest_endpoint",
-    "attach_as_iceberg_rest_sql",
+    "DEFAULT_POSTGRES_CATALOG",
+    "DUCKLAKE_NAME",
+    # Canonical re-exports (Wave 4 §4.8 — the new public surface)
+    "DUCKLAKE_NAMESPACE",
+    "DuckLakeClient",
     # Legacy shim classes (deprecated — preserved for back-compat)
     "DuckLakeConfig",
-    "DuckLakeClient",
+    "attach_as_iceberg_rest_sql",
+    "ducklake_cianfhoghlaim_table_changes",
+    "expire_snapshots_all_quadrants",
+    "get_ducklake_destination",
+    "get_ducklake_namespace",
+    "get_iceberg_rest_endpoint",
+    "set_namespace_encryption_sql",
 ]

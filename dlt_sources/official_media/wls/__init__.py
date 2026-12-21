@@ -10,4 +10,4 @@ New code SHOULD import from the new location:
 
     from dlt_sources.official_media.british_crown import *
 """
-from dlt_sources.official_media.british_crown.wls import *  # noqa: F401, F403
+from dlt_sources.official_media.british_crown.wls import *  # noqa: F403

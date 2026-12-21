@@ -1,7 +1,7 @@
 """Factory for per-subject JC DLT sources.
 
 This module generates the 36 per-subject Junior Cycle DLT sources
-(18 NCCA JC subjects × 2 languages EN + GA) at import time, sharing
+(18 NCCA JC subjects x 2 languages EN + GA) at import time, sharing
 the same code path through :func:`build_jc_subject_source`.
 
 The 18 subjects (per `JC_SUBJECTS` in `dlt/british_isles/ireland/education/junior_cycle.py`):
@@ -25,18 +25,14 @@ per the cross-region-pipeline spec (canonical DuckLake namespace shape).
 Reference: openspec/changes/2026-07-20-biep-v2-junior-cycle-extraction-v1/
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import os
 import re
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from dlt_sources.british_isles.republic_of_ireland.education._pdf_text import (

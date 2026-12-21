@@ -6,14 +6,13 @@ Phase 3D of openspec change.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Iterator
 from datetime import datetime
 from typing import Any
 
-try:
+with contextlib.suppress(ImportError):
     from dlt_sources.common.http_client import met_office_climate_client, met_office_datahub_client
-except ImportError:
-    pass  # shared.http is unavailable; functions must lazy-import at call-time
 
 
 def _fetch_climate_monthly(station_name: str) -> Iterator[dict[str, Any]]:

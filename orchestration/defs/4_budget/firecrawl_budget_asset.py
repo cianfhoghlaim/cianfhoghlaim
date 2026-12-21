@@ -19,12 +19,10 @@ terminal.
 # asset) and silently drops everything to the `_defs_walker` fallback.
 # Same constraint as the layer*.py Components.
 import json
-import os
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from dagster import AssetExecutionContext, asset
-
+from dagster import asset
 
 # The canonical per-pipeline monthly allocations (credits).
 # In production, these read from deployment-choice.yaml per the
@@ -68,7 +66,7 @@ DEFAULT_PIPELINE_ALLOCATIONS: dict[str, int] = {
     "corpus:build:hono": 3,
     "corpus:build:tanstack_start": 4,
     "corpus:build:copilotkit": 9,
-    "corpus:build:opencode": 2,
+    "corpus:build:antigravity": 2,
     "corpus:build:infisical": 11,
     "corpus:build:litellm": 7,
     "corpus:build:langfuse": 5,

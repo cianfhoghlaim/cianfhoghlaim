@@ -8,8 +8,10 @@ Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-from . import gmc  # noqa: F401
-from . import nhs_england  # noqa: F401
-from . import nice  # noqa: F401
+from . import (
+    gmc,
+    nhs_england,
+    nice,
+)
 
 __all__ = ['gmc', 'nhs_england', 'nice']

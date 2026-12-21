@@ -2,7 +2,7 @@
 
 Per the 2026-08-10-baml-extraction-completion-v1 change.
 
-This file registers 6 subjects × 3 assets + 3 checks = 36 Dagster objects
+This file registers 6 subjects x 3 assets + 3 checks = 36 Dagster objects
 when loaded by the `definitions.py` orchestrator.
 
 Usage:
@@ -18,7 +18,7 @@ from .lc_subjects import LC_SUBJECTS, lc_subject_pilot_factory
 
 
 def get_lc_subject_assets() -> list:
-    """Return all LC subject pilot assets (6 subjects × 3 = 18 assets)."""
+    """Return all LC subject pilot assets (6 subjects x 3 = 18 assets)."""
     assets = []
     for subject in LC_SUBJECTS:
         ingested, _, cross_checked, _, loaded, _ = lc_subject_pilot_factory(subject)
@@ -27,7 +27,7 @@ def get_lc_subject_assets() -> list:
 
 
 def get_lc_subject_asset_checks() -> list:
-    """Return all LC subject pilot asset checks (6 subjects × 3 = 18 checks)."""
+    """Return all LC subject pilot asset checks (6 subjects x 3 = 18 checks)."""
     checks = []
     for subject in LC_SUBJECTS:
         # `lc_subject_pilot_factory` returns

@@ -84,5 +84,7 @@ function ExtractPartyPressRelease(input: string, party_id: string) -> PartyPress
     Press release text:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

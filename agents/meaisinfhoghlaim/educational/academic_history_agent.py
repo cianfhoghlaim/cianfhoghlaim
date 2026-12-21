@@ -489,10 +489,39 @@ def _build_wire() -> WireSubjectAgent:
 academic_history_agent_wire: WireSubjectAgent = _build_wire()
 
 
+def _build_academic_history_agent() -> Any:
+    description = (
+        "Personal Academic History Agent over University of Galway modules, "
+        "notes, assignments, exam scripts, and LaTeX formula sheets."
+    )
+    tool_fns = [t.fn for t in TOOLS]
+    try:
+        from agents.adk.litellm_agent import make_litellm_agent
+
+        return make_litellm_agent(
+            name="academic_history_agent",
+            description=description,
+            model_alias=None,
+            temperature=0.2,
+            instruction=(
+                "You are the Cianfhoghlaim Academic History Agent. Use the 10 privacy-gated "
+                "manifest and BAML snapshot tools to inspect the student's modules, notes, "
+                "assignments, exam history, and formula sheets."
+            ),
+            tools=tool_fns,
+        )
+    except Exception:
+        return {"name": "academic_history_agent", "tools": TOOLS, "wire": academic_history_agent_wire}
+
+
+academic_history_agent = _build_academic_history_agent()
+
+
 __all__ = [
     "TOOLS",
     "TOOL_NAMES",
     "WireSubjectAgent",
+    "academic_history_agent",
     "academic_history_agent_wire",
     "list_tools",
     "run_tool",

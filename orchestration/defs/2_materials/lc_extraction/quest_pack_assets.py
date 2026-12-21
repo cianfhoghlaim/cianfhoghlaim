@@ -63,12 +63,10 @@ does not depend on either and does not modify their tables.
 """
 
 import re
-import uuid
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
-from dagster import AssetExecutionContext, asset
+from dagster import asset
 
 try:
     from baml_client.sync_client import b  # type: ignore[import-not-found]
@@ -220,7 +218,7 @@ def _extract_pdf_text(pdf_path: Path) -> str:
 
 def _extract_subject_materials(
     context, subject: str
-) -> Optional[dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Run the real BAML extraction chain for one subject's EN corpus,
     then generate its Higher Level quest pack.
 
@@ -283,7 +281,7 @@ def _extract_subject_materials(
             continue
         try:
             paper = b.ExtractExamPaperLayout(pdf_text=text, subject=subject, paper_code=None, year=None)
-        except Exception as exc:  # noqa: BLE001 — BAML error types are not stable API
+        except Exception as exc:
             context.log.warning(
                 "%s_quest_pack: exam paper extraction failed for %s: %s",
                 subject,
@@ -307,7 +305,7 @@ def _extract_subject_materials(
             scheme = b.ExtractMarkingSchemeGuideline(
                 pdf_text=text, subject=subject, year=None, paper=None
             )
-        except Exception as exc:  # noqa: BLE001 — BAML error types are not stable API
+        except Exception as exc:
             context.log.warning(
                 "%s_quest_pack: marking scheme extraction failed for %s: %s",
                 subject,
@@ -328,14 +326,15 @@ def _extract_subject_materials(
     try:
         from baml_client.types import (
             NCCASubjectSlug,
-            QuestPackStage,
             QuestPackLanguage,
+            QuestPackStage,
         )
     except ImportError:
-        from baml_client import b
-        NCCASubjectSlug = getattr(b, "NCCASubjectSlug", None)
-        QuestPackStage = getattr(b, "QuestPackStage", None)
-        QuestPackLanguage = getattr(b, "QuestPackLanguage", None)
+        from baml_client import b as _baml_fallback
+
+        NCCASubjectSlug = getattr(_baml_fallback, "NCCASubjectSlug", None)
+        QuestPackStage = getattr(_baml_fallback, "QuestPackStage", None)
+        QuestPackLanguage = getattr(_baml_fallback, "QuestPackLanguage", None)
 
     # Map subject slug -> NCCASubjectSlug enum value
     _subject_slug_upper = subject.upper()
@@ -531,15 +530,15 @@ applied_mathematics_quest_pack = _make_quest_pack_asset("applied_mathematics")
 
 __all__ = [
     "BAML_AVAILABLE",
+    "GENERATION_LEVEL",
     "PYPDF_AVAILABLE",
     "SUBJECT_BAML_PREFIX",
-    "GENERATION_LEVEL",
-    "mathematics_quest_pack",
-    "chemistry_quest_pack",
-    "geography_quest_pack",
-    "gaeilge_quest_pack",
-    "english_quest_pack",
-    "computer_science_quest_pack",
-    "history_quest_pack",
     "applied_mathematics_quest_pack",
+    "chemistry_quest_pack",
+    "computer_science_quest_pack",
+    "english_quest_pack",
+    "gaeilge_quest_pack",
+    "geography_quest_pack",
+    "history_quest_pack",
+    "mathematics_quest_pack",
 ]

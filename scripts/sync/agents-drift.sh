@@ -12,7 +12,7 @@ REPORT="stedding/sync-reports/agents-drift-$(date +%Y-%m-%d).md"
   total_drift=0
   for f in $(find agents -name "*.py" 2>/dev/null | head -20); do
     if grep -q "class.*Agent" "$f" 2>/dev/null; then
-      if ! grep -q "$(basename "$f" .py)" agents/agent_registry.py 2>/dev/null; then
+      if ! grep -q "$(basename "$f" .py)" agents/agent_registry.py agents/core/registry.py 2>/dev/null; then
         echo "- $f (unregistered agent class detected)"
         total_drift=$((total_drift + 1))
       fi

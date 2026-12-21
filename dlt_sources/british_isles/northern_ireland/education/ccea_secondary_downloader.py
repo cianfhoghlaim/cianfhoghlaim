@@ -255,8 +255,8 @@ def _convert_pdf_to_markdown(pdf_path: Path) -> tuple[str, str, int]:
             logger.debug("LazyPDFFactory converter %s fallback on %s: %s", converter.name, pdf_path.name, exc)
 
     try:
-        import pymupdf4llm
         import pymupdf
+        import pymupdf4llm
 
         doc = pymupdf.open(str(pdf_path))
         pages = len(doc)

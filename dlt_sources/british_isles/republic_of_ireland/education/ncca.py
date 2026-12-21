@@ -1,5 +1,3 @@
-import dlt
-
 """
 DLT source for ncca.ie (National Council for Curriculum and Assessment).
 
@@ -29,7 +27,7 @@ Usage:
     pipeline = dlt.pipeline(pipeline_name="ncca", destination=None)
     pipeline.run(ncca_source())
 
-    # BIEP v1 — Senior Cycle × 6 LC subjects × EN + GA
+    # BIEP v1 — Senior Cycle x 6 LC subjects x EN + GA
     pipeline.run(ncca_source(cycle="senior_cycle", subject="chemistry", language="en"))
 
     # Dagster asset materialisation (the canonical BIEP v1 wiring):
@@ -44,14 +42,14 @@ Usage:
 
 Reference: openspec/changes/2026-07-06-british-isles-education-pipeline-v1/
            tasks.md — Sub-batch 3.1
-"""  # noqa: RUF002
+"""
 
-import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
+
 from observability.logging import get_logger
 
 logger = get_logger(__name__)
@@ -445,10 +443,10 @@ def ncca_source_legacy(
 # without dragging Dagster into the runtime path.
 def ncca_lc6_partitions() -> Any:
     """Return the canonical Dagster MultiPartitionsDefinition for the BIEP v1
-    NCCA crawl: (senior_cycle × 6 LC subjects) × (en + ga) = 12 partitions.
+    NCCA crawl: (senior_cycle x 6 LC subjects) x (en + ga) = 12 partitions.
 
     Lazy import to avoid hard-binding DLT to Dagster at module-load time.
-    """  # noqa: RUF002
+    """
     from dagster import MultiPartitionsDefinition, StaticPartitionsDefinition
 
     # 6 LC subjects under senior_cycle = 6 composite keys

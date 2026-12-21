@@ -85,7 +85,7 @@ def _section_ocr_ensemble() -> dict:
 
         return {
             "ensembled_extractor_present": True,
-            "paths": ["baml", "unstract", "qwen3_vl", "gemma4"],
+            "paths": ["baml", "unstract", "olmocr2", "gemma4"],
         }
     except Exception as exc:  # noqa: BLE001
         return {"error": str(exc)}

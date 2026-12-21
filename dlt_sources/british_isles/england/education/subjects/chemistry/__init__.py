@@ -8,6 +8,6 @@ Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-from . import chemistry  # noqa: F401
+from . import chemistry
 
 __all__ = ['chemistry']

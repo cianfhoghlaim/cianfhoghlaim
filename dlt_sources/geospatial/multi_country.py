@@ -14,11 +14,21 @@ Also includes Celtic language area boundaries:
 - Welsh-speaking areas (Wales)
 """
 
-from dataclasses import dataclass
-from typing import Any
+from __future__ import annotations
 
-import geopandas as gpd
-import pandas as pd
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+try:
+    import geopandas as gpd
+    import pandas as pd
+except ImportError:
+    gpd = None  # type: ignore[assignment]
+    pd = None  # type: ignore[assignment]
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
 
 
 @dataclass

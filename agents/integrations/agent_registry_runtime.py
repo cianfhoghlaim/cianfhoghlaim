@@ -39,21 +39,21 @@ logger = logging.getLogger(__name__)
 
 # Lazy imports — Google ADK + ag-ui-adk are optional at type-check time
 try:
-    from google.adk.agents import LlmAgent  # noqa: F401
+    from google.adk.agents import LlmAgent
     _HAS_ADK = True
 except ImportError:
     _HAS_ADK = False
     LlmAgent = None  # type: ignore
 
 try:
-    from ag_ui_adk import ADKAgent  # noqa: F401
+    from ag_ui_adk import ADKAgent
     _HAS_AGUI = True
 except ImportError:
     _HAS_AGUI = False
     ADKAgent = None  # type: ignore
 
 try:
-    from copilotkit.runtime import CopilotKitRuntime  # noqa: F401
+    from copilotkit.runtime import CopilotKitRuntime
     _HAS_COPILOTKIT = True
 except ImportError:
     _HAS_COPILOTKIT = False
@@ -204,7 +204,7 @@ def build_copilotkit_runtime_config() -> dict[str, Any]:
 
 
 __all__ = [
-    "register_all_agents_with_copilotkit",
-    "collect_all_agui_events",
     "build_copilotkit_runtime_config",
+    "collect_all_agui_events",
+    "register_all_agents_with_copilotkit",
 ]

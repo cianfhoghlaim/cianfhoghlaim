@@ -118,7 +118,7 @@ async def call_pipecat_roundtrip(request: PipecatAudioRequest) -> PipecatAudioRe
             )
             response.raise_for_status()
             payload: dict[str, Any] = response.json()
-    except Exception as exc:  # noqa: BLE001 — Pipecat unreachable
+    except Exception as exc:
         logger.warning("pipecat_client.call_pipecat_roundtrip: %s", exc)
         raise PipecatUnreachable(PIPECAT_URL, original=exc) from exc
 
@@ -137,13 +137,13 @@ def b64_audio_from_bytes(audio_bytes: bytes) -> str:
 
 
 __all__ = [
-    "PIPECAT_URL",
     "PIPECAT_TIMEOUT_SEC",
+    "PIPECAT_URL",
     "PipecatAudioRequest",
     "PipecatAudioResponse",
     "PipecatUnreachable",
-    "call_pipecat_roundtrip",
     "b64_audio_from_bytes",
+    "call_pipecat_roundtrip",
 ]
 
 

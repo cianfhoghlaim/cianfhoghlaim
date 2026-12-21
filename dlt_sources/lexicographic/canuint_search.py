@@ -5,23 +5,21 @@ Split from celtic/canuint.py in Phase 3D.
 """
 
 from __future__ import annotations
-import dlt
-
 
 import re
 from collections.abc import Iterator
 
+import dlt
 import structlog
 from bs4 import BeautifulSoup
 from dlt.sources import DltResource
-
-logger = structlog.get_logger(__name__)
-
 
 from ._canuint_helpers import (
     CANUINT_BASE,
     _get_canuint_factory,
 )
+
+logger = structlog.get_logger(__name__)
 
 
 def canuint_search_source(

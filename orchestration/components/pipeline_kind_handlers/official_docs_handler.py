@@ -1,16 +1,13 @@
-import dagster as dg
 """Official docs handler — university module pages + student union.
 
 Pipeline: official_docs → HTML scraping → schema inference → UI auto-gen
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetsDefinition,
     AssetExecutionContext,
-    MaterializeResult,
-    asset,
+    AssetsDefinition,
 )
 
 if TYPE_CHECKING:

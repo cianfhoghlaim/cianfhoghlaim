@@ -1,4 +1,4 @@
-"""cocoindex_flows._shared._docling_grid_segmenter — row × column grid detection.
+"""cocoindex_flows._shared._docling_grid_segmenter - row x column grid detection.
 
 Phase 1 helper for the 2026-08-31-uk-ncce-learning-graph-showcase-v1
 change. The NCCE learning-graph PDFs are visual grids — a row of skill
@@ -16,7 +16,7 @@ Behaviour contract:
   * The pure-Python ``detect_grid()`` function analyses a list of
     paragraphs (from any Markdown extractor) and emits a Markdown
     string that renders the grid as a Markdown table when at least 2
-    rows × 2 columns are detected.
+    rows x 2 columns are detected.
   * The lazy ``extract_markdown_with_grid()`` function loads Docling
     on first call (so the heavy ML deps don't crash the import graph
     when the helper isn't used), converts the PDF, then runs the grid
@@ -59,7 +59,7 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class GridCell:
-    """One cell in a detected row × column grid."""
+    """One cell in a detected row x column grid."""
 
     row_label: str
     column_label: str
@@ -68,7 +68,7 @@ class GridCell:
 
 @dataclass(frozen=True)
 class DetectedGrid:
-    """A row × column grid extracted from a PDF page.
+    """A row x column grid extracted from a PDF page.
 
     Attributes:
         row_labels: The N row labels, top-to-bottom (e.g. ["Variables",
@@ -146,7 +146,7 @@ _ROW_HEADER_HINTS = (
 
 
 def detect_grid(paragraphs: Iterable[str]) -> DetectedGrid | None:
-    """Heuristically detect a row × column grid from a list of paragraphs.
+    """Heuristically detect a row x column grid from a list of paragraphs.
 
     The heuristic is deliberately simple — it's a smoke test for "does
     this PDF have a tabular layout worth surfacing as a Markdown table".
@@ -236,7 +236,7 @@ def extract_markdown_with_grid(
     *,
     fallback_to_pypdfium2: bool = True,
 ) -> str:
-    """Convert a PDF to Markdown, preserving the row × column grid when found.
+    """Convert a PDF to Markdown, preserving the row x column grid when found.
 
     Behaviour:
         1. Try to load Docling lazily. If available, convert the PDF +

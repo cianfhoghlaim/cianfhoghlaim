@@ -32,7 +32,7 @@ import hashlib
 import os
 import time
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 import structlog
@@ -40,7 +40,7 @@ import structlog
 logger = structlog.get_logger(__name__)
 
 
-class EndpointRecoveryStrategy(str, Enum):
+class EndpointRecoveryStrategy(StrEnum):
     """The recovery strategies the helper tries in order."""
 
     AUTO = "auto"
@@ -48,7 +48,7 @@ class EndpointRecoveryStrategy(str, Enum):
     WAYBACK = "wayback"
 
 
-class BackendUsed(str, Enum):
+class BackendUsed(StrEnum):
     """Which backend actually served the response."""
 
     DIRECT = "direct"
@@ -423,9 +423,9 @@ def declare_asset_check(source_id: str, url: str) -> dict[str, Any]:
 
 
 __all__ = [
+    "PROBE_LIST",
     "BackendUsed",
     "EndpointRecoveryStrategy",
-    "PROBE_LIST",
     "RecoveredPage",
     "declare_asset_check",
     "fetch",

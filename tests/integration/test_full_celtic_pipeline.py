@@ -1,6 +1,6 @@
 """End-to-end Celtic pipeline smoke test.
 
-Created per Action 0.4 of the 5-phase × 10-stage Celtic pipeline overhaul
+Created per Action 0.4 of the 5-phase x 10-stage Celtic pipeline overhaul
 (per openspec/changes/2026-09-25-celtic-pipeline-finalization-v1/tasks.md).
 
 This is the canonical per-phase verify gate (the heavy gate, run at each

@@ -21,7 +21,7 @@ updated for english by openspec/changes/2026-07-10-wire-english-lc5-and-resolve-
                          (each runs cianfhoghlaim.dlt.filesystem.leaving_cert_source
                           filtered by subject)
 
-  Layer 2 (Materials):  6 BAML extraction assets (each subject × 4 functions)
+  Layer 2 (Materials):  6 BAML extraction assets (each subject x 4 functions)
                          - lc5_<subject>_syllabus_extracted (ExtractCurriculumSyllabus)
                          - lc5_<subject>_papers_extracted    (ExtractExamPaperLayout)
                          - lc5_<subject>_marking_extracted   (ExtractMarkingSchemeGuideline)
@@ -45,7 +45,7 @@ The actual BAML functions live in:
 
 from typing import Any
 
-from dagster import AssetExecutionContext, asset
+from dagster import asset
 
 try:
     from baml_client.sync_client import b  # type: ignore[import-not-found]
@@ -119,7 +119,7 @@ def lc5_computer_science_ingested(context) -> dict[str, Any]:
 @asset(group_name="1_ingestion_curriculum_lc5", description="Ingest english LC PDFs (en-only at root; LC002 syllabus + ALP/GLP exam papers)")
 def lc5_english_ingested(context) -> dict[str, Any]:
     """Layer 1 ingestion for english (LC002) — 8 PDFs at root (en-only),
-    routed via qwen3-vl-8b for exam papers and gemma-4-26B-A4B for syllabi."""
+    routed via gemma-4-e4b for exam papers and gemma-4-26b-a4b for syllabi."""
     if not DLT_AVAILABLE:
         return {"rows": 0, "subject": "english"}
     context.log.info("ingesting english LC PDFs")
@@ -131,7 +131,7 @@ def lc5_english_ingested(context) -> dict[str, Any]:
 
 @asset(group_name="1_ingestion_curriculum_lc5", description="Ingest gaeilge LC PDFs (no en/ subdir; Irish-only at root)")
 def lc5_gaeilge_ingested(context) -> dict[str, Any]:
-    """Layer 1 ingestion for gaeilge (LC001) — 11 PDFs at root, GLM-4.6V routing."""
+    """Layer 1 ingestion for gaeilge (LC001) — 11 PDFs at root, Gemma 4 Vision routing."""
     if not DLT_AVAILABLE:
         return {"rows": 0, "subject": "gaeilge"}
     rows = list(lc5_documents(root_path="cianfhoghlaim/leaving_certificate"))  # type: ignore[misc]
@@ -163,12 +163,12 @@ def lc5_mathematics_ingested(context) -> dict[str, Any]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Layer 2: BAML materials extraction (6 subjects × 4 BAML functions = 24 assets)
+# Layer 2: BAML materials extraction (6 subjects x 4 BAML functions = 24 assets)
 # ─────────────────────────────────────────────────────────────────────────────
 
 
 def _make_subject_extraction_asset(subject: str, kind: str):
-    """Factory for the per-subject BAML extraction assets (4 kinds × 6 subjects).
+    """Factory for the per-subject BAML extraction assets (4 kinds x 6 subjects).
 
     Per the 2026-08-08-lakehouse-extensive-hydration-v1 change: exactly
     one of these 24 assets (lc5_chemistry_diagrams_extracted) has been
@@ -370,7 +370,7 @@ def lc5_computer_science_papers_extracted(context) -> dict[str, Any]:
     return {"rows": question_count, "subject": "computer_science", "kind": "papers"}
 
 
-# Generate the remaining 22 BAML extraction assets (6 subjects × 4 kinds,
+# Generate the remaining 22 BAML extraction assets (6 subjects x 4 kinds,
 # minus lc5_chemistry_diagrams_extracted (line 218) and
 # lc5_computer_science_papers_extracted (line 315) defined above as real
 # implementations).

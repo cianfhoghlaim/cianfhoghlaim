@@ -1,79 +1,89 @@
-"""Croilar AgentOS — generic, stream-driven runtime.
+"""Croilar AgentOS — generic, stream-driven runtime (`agents.api.agent_os.main`).
 
-The legacy `aleyum-agent-os` runtime is replaced by a generic factory
-that builds one AgentOS instance per registered Stream. Each stream
-gets its own port (from `Stream.agent_port`) and its own service id
-(`croilar-{stream.id}-agent-os`).
+Builds one AgentOS instance per registered Stream (`music`, `teaching`, `cv`, `research`),
+routed strictly via `MODEL_REGISTRY` (Gemini 4 -> Vertex -> Local Unsloth Gemma 4 `:8888`)
+and OSS-first Crawl4AI (`agents.meaisinfhoghlaim.oss_browser_mcp`).
 
-Usage (per stream):
-
-    # Music stream (port 7774)
-    python -m sruth.croilar.agent_os.main --stream music
-
-    # Teaching stream (port 7775)
-    python -m sruth.croilar.agent_os.main --stream teaching
-
-    # CV stream (port 7776)
-    python -m sruth.croilar.agent_os.main --stream cv
-
-    # Research stream (port 7777)
-    python -m sruth.croilar.agent_os.main --stream research
-
-Production (via uvicorn):
-
-    uvicorn sruth.croilar.agent_os.main:app --host 0.0.0.0 --port 7774
+Usage:
+    uv run python -m agents.api.agent_os.main --stream research
+    uv run uvicorn agents.api.agent_os.main:app --host 0.0.0.0 --port 7774
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
-import sys
-from pathlib import Path
-
-# Add parent paths for imports
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
-
 from dataclasses import dataclass
 from dataclasses import field as _dc_field
+from pathlib import Path
 from typing import Any as _Any
 
-# Legacy `_shared.streams` module was removed during monorepo consolidation;
-# keep the lightweight local fallback dataclass below until a shared stream
-# registry is introduced.
-if False:
-    Stream: _Any = None
-else:
-
-    @dataclass
-    class Stream:  # type: ignore[no-redef]
-        id: str = "music"
-        name: str = "Music"
-        agent_port: int = 7774
-        description: str = "Default fallback stream"
-
-    _FALLBACK_STREAMS: dict[str, Stream] = {
-        "music": Stream(id="music", name="Music", agent_port=7774),
-        "teaching": Stream(id="teaching", name="Teaching", agent_port=7775),
-        "cv": Stream(id="cv", name="CV", agent_port=7776),
-        "research": Stream(id="research", name="Research", agent_port=7777),
-    }
-
-    def get_stream(stream_id: str) -> Stream:  # type: ignore[misc]
-        if stream_id not in _FALLBACK_STREAMS:
-            raise KeyError(stream_id)
-        return _FALLBACK_STREAMS[stream_id]
-
-    def list_streams() -> list[Stream]:  # type: ignore[misc]
-        return list(_FALLBACK_STREAMS.values())
 from agno.agent import Agent
 from agno.db.sqlite import SqliteDb
 from agno.models.openai import OpenAIChat
 from agno.os import AgentOS
 from agno.team import Team
-from agno.tools.duckduckgo import DuckDuckGoTools
-from agno.tools.newspaper4k import Newspaper4kTools
 from pydantic import BaseModel, Field
+
+from agents.meaisinfhoghlaim.oss_browser_mcp import OssBrowserMCPClient
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
+try:
+    from agno.models.google import Gemini
+except ImportError:
+    Gemini = None
+
+
+@dataclass
+class Stream:
+    id: str = "music"
+    name: str = "Music"
+    agent_port: int = 7774
+    description: str = "Default fallback stream"
+    owner_display_name: str = "Cianfhoghlaim"
+
+
+_FALLBACK_STREAMS: dict[str, Stream] = {
+    "music": Stream(id="music", name="Music", agent_port=7774),
+    "teaching": Stream(id="teaching", name="Teaching", agent_port=7775),
+    "cv": Stream(id="cv", name="CV", agent_port=7776),
+    "research": Stream(id="research", name="Research", agent_port=7777),
+}
+
+
+def get_stream(stream_id: str) -> Stream:
+    if stream_id not in _FALLBACK_STREAMS:
+        raise KeyError(stream_id)
+    return _FALLBACK_STREAMS[stream_id]
+
+
+def list_streams() -> list[Stream]:
+    return list(_FALLBACK_STREAMS.values())
+
+
+def scrape_url_oss(url: str) -> str:
+    """Scrape a web page to clean markdown via self-hosted Crawl4AI 0.9.6 (`OssBrowserMCPClient`)."""
+    resp = OssBrowserMCPClient().scrape(url)
+    return resp.markdown[:8000]
+
+
+def _build_web_research_tools() -> list[_Any]:
+    tools: list[_Any] = [scrape_url_oss]
+    try:
+        from agno.tools.duckduckgo import DuckDuckGoTools
+
+        tools.append(DuckDuckGoTools())
+    except Exception:
+        pass
+    try:
+        from agno.tools.newspaper4k import Newspaper4kTools
+
+        tools.append(Newspaper4kTools())
+    except Exception:
+        pass
+    return tools
+
 
 try:
     from agents.api.agent_os.config import init_config  # type: ignore[import-not-found]
@@ -107,12 +117,6 @@ except ImportError:
 
     A2AAuthMiddleware = _NoopMiddleware  # type: ignore[misc,assignment]
     TinyAuthMiddleware = _NoopMiddleware  # type: ignore[misc,assignment]
-from cianfhoghlaim.model_registry import MODEL_REGISTRY
-
-try:
-    from agno.models.google import Gemini
-except ImportError:
-    Gemini = None
 
 # Resolve default stream from CLI / env
 _DEFAULT_STREAM_ID = os.getenv("CROILAR_STREAM_ID", "music")
@@ -216,7 +220,7 @@ web_researcher = Agent(
         "Performs comprehensive web research using search and article extraction. "
         "Synthesizes information from multiple sources with proper citations."
     ),
-    tools=[DuckDuckGoTools(), Newspaper4kTools()],
+    tools=_build_web_research_tools(),
     instructions=[
         "Search for authoritative and recent sources.",
         "Cross-reference multiple sources for accuracy.",
@@ -256,7 +260,7 @@ integrator = Agent(
     name="Cross-Stream Integrator",
     model=_make_agent_os_model(DEFAULT_MODEL, strong=False),
     role=(
-        "Integrates research with data from other streams (oideachais, crypteolas, browser). "
+        "Integrates research with data from other streams (cianfhoghlaim, crypteolas, browser). "
         "Calls remote agents via A2A for domain-specific information."
     ),
     tools=[],
@@ -299,7 +303,7 @@ research_team = Team(
         "Provide actionable follow-up questions.",
         "",
         "Use cross-stream calls for domain expertise:",
-        "  - Irish education → oideachais agents",
+        "  - Irish education → cianfhoghlaim agents",
         "  - DeFi protocols → crypteolas agents",
         "  - Web scraping → browser agents",
     ],
@@ -313,6 +317,7 @@ research_team = Team(
 # Create AgentOS instance — one per stream.
 _SVC_ID = f"croilar-{stream.id}-agent-os"
 _SVC_NAME = f"Croilar {stream.owner_display_name} ({stream.id}) AgentOS"
+_HAS_A2A_SDK = importlib.util.find_spec("a2a") is not None
 
 agent_os = AgentOS(
     id=_SVC_ID,
@@ -324,7 +329,7 @@ agent_os = AgentOS(
     ),
     agents=[web_researcher, analyst, integrator],
     teams=[research_team],
-    a2a_interface=True,
+    a2a_interface=_HAS_A2A_SDK,
     config=os.environ.get("CROILAR_AGENTOS_CONFIG", str(Path(__file__).parent / "config.yaml")),
 )
 
@@ -435,7 +440,7 @@ def main() -> None:
     bind_port = args.port or target.agent_port
 
     agent_os.serve(
-        app="sruth.croilar.agent_os.main:app",
+        app="agents.api.agent_os.main:app",
         host=args.host,
         port=bind_port,
         reload=args.reload,

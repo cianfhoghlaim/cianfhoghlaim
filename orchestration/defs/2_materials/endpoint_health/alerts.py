@@ -7,7 +7,7 @@ import asyncio
 from collections import Counter
 
 import structlog
-from dagster import AssetExecutionContext, asset
+from dagster import asset
 
 logger = structlog.get_logger(__name__)
 

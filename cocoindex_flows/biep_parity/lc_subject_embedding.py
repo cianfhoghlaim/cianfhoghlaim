@@ -1,17 +1,22 @@
-"""Ireland Leaving Certificate Subject Embedding — live CocoIndex 1.3.1 + LanceDB 0.42.1 App (replaces Wave 3 dummy stub)."""
+"""Legacy re-export shim for `cocoindex_flows.curriculum.ireland.lc_subjects`.
+
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.curriculum.ireland.lc_subjects`.
+"""
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from cocoindex_flows.british_isles._education_factory import BIEducationFlowSpec, build_bi_education_app
+import importlib as _importlib
 
-app = build_bi_education_app(
-    BIEducationFlowSpec(
-        app_name="lc_subject_embedding",
-        subnation_dir="republic_of_ireland",
-        subnation_slug="ie",
-        phase="upper_secondary",
-        language="en",
-        description="Ireland Leaving Certificate Subject Embedding",
-    )
+__canonical_module__ = "cocoindex_flows.curriculum.ireland.lc_subjects"
+
+from baml_client import b  # noqa: F401
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
 )
+from cocoindex_flows.curriculum.ireland.lc_subjects import *  # noqa: F403
 
-__all__ = ["app"]
+_target_mod = _importlib.import_module("cocoindex_flows.curriculum.ireland.lc_subjects")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

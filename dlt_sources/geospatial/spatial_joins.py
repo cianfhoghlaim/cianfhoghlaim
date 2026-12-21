@@ -13,9 +13,22 @@ Supports:
 """
 
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import duckdb
-import geopandas as gpd
-import pandas as pd
+
+try:
+    import geopandas as gpd
+    import pandas as pd
+except ImportError:
+    gpd = None  # type: ignore[assignment]
+    pd = None  # type: ignore[assignment]
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
 
 
 def get_duckdb_spatial_connection(db_path: str | None = None) -> duckdb.DuckDBPyConnection:

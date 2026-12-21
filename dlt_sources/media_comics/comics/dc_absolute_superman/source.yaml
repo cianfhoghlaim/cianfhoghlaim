@@ -4,8 +4,8 @@ source:
   work: "Absolute Superman (DC Comics, Jason Aaron & Rafa Sandoval, 2024-)"
   rights_holder: DC Comics
   firecrawl_plan: n/a
-  vlm_primary: qwen3-vl-8b
-  vlm_secondary: gemma-4-12b
+  vlm_primary: gemma-4-26B-A4B
+  vlm_secondary: gemma-4-12B
   baml_functions:
     - ExtractComicParticle
     - MapToAnamParticle

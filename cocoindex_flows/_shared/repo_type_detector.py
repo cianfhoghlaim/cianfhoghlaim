@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 import structlog
@@ -49,7 +49,7 @@ logger = structlog.get_logger(__name__)
 # ---------------------------------------------------------------------------
 
 
-class RepoType(str, Enum):
+class RepoType(StrEnum):
     """Canonical repo-type taxonomy for the `repo_arch_docs` App."""
 
     FRONTEND = "frontend"
@@ -172,14 +172,39 @@ MONOREPO_MARKERS = frozenset(
         "rush.json",
         "packages/",
         "apps/",
+        "web/apps/",
+        "web/packages/",
+        "sruth/",
         "modules/",
         "services/",
         "libs/",
     }
 )
 
+_ROOT_MONOREPO_CONFIGS = frozenset(
+    {
+        "pnpm-workspace.yaml",
+        "lerna.json",
+        "nx.json",
+        "turbo.json",
+        "rush.json",
+    }
+)
+
 # Common ignore directories — same set the archived detector used.
-_IGNORE_DIRS = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"})
+_IGNORE_DIRS = frozenset(
+    {
+        ".git",
+        "node_modules",
+        "__pycache__",
+        ".venv",
+        "venv",
+        "dist",
+        "build",
+        "stedding",
+        "_dormant_international",
+    }
+)
 
 
 # ---------------------------------------------------------------------------
@@ -262,6 +287,14 @@ async def detect_repo_type(repo_path: str | Path) -> RepoTypeResult:
             scores[RepoType.FRONTEND] += 1
         if _matches(rel_str, name, LIBRARY_MARKERS):
             scores[RepoType.LIBRARY] += 1
+
+    has_root_monorepo_cfg = any((path / cfg).is_file() for cfg in _ROOT_MONOREPO_CONFIGS)
+    has_multi_workspaces = sum(
+        1 for d in ("packages", "apps", "web/apps", "web/packages", "sruth", "modules", "services", "libs")
+        if (path / d).is_dir()
+    ) >= 2
+    if has_root_monorepo_cfg or (has_multi_workspaces and (path / "pyproject.toml").is_file() and (path / "package.json").is_file()):
+        scores[RepoType.MONOREPO] += max(scores.values(), default=0) + 10
 
     # Determine winner.
     max_score = max(scores.values())

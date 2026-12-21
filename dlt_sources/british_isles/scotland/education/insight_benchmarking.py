@@ -1,5 +1,3 @@
-import dlt
-
 """
 DLT source for Scotland Insight National Benchmarking data.
 
@@ -11,7 +9,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import dlt_sources
+import dlt
 
 from dlt_sources.common.firecrawl_source import crawl_website, scrape_page
 

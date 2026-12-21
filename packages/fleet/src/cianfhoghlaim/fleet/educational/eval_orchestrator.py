@@ -13,7 +13,6 @@ from google.adk.agents import LlmAgent
 
 from ..config import TuathaConfig
 
-
 config = TuathaConfig.from_env()
 
 

@@ -78,5 +78,7 @@ function ExtractStroomLog(input: string) -> StroomLog {
     the raw log (e.g. "cianchosaint.craw4ai.page_change").
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

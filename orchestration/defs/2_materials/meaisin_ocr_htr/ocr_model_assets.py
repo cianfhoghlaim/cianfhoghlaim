@@ -10,11 +10,10 @@ Each of the 24 models gets:
 - 1 corresponding entrypoint script (scripts/ocr_model_<key>_extract.py)
 - 1 corresponding mise task (meaisin:ocr:test:<key>)
 
-The 24 models are:
-- deepseek-ocr-2, docling-serve, dots-ocr, gemma-3-4b, glm-4.6v-flash,
+The canonical OCR/VLM models are:
+- docling-serve, dots-ocr, gemma-4-26b-a4b, gemma-4-e4b,
   internvl3-8b, llama-3.2-vision-11b, molmo2-4b, molmo2-8b, olmocr-2-7b-1025,
-  paddleocr-vl-1.6, qwen3-vl-30b-a3b, qwen3-vl-4b, qwen3-vl-8b, qwen3.6-27b-mtp,
-  uccix-llama-3.1-8b, uccix-llama2-13b, uccix-mistral-24b, unstract-api
+  paddleocr-vl-1.6, uccix-llama-3.1-8b, uccix-llama2-13b, uccix-mistral-24b, unstract-api
 """
 # NOTE: `from __future__ import annotations` is intentionally NOT present.
 # Dagster's `@asset` validator does runtime identity checks on the type
@@ -26,15 +25,14 @@ from typing import Any
 
 from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     asset,
     asset_check,
     define_asset_job,
 )
 
 from orchestration.automation.biep_scheduling import (
-    make_weekly_smoke_test_automation,
     make_nightly_audit_automation,
+    make_weekly_smoke_test_automation,
 )
 
 logger = logging.getLogger(__name__)
@@ -42,21 +40,16 @@ logger = logging.getLogger(__name__)
 
 # The 24 OCR/VLM models (per the v4 registry)
 OCR_MODELS = (
-    "deepseek-ocr-2",
     "docling-serve",
     "dots-ocr",
-    "gemma-3-4b",
-    "glm-4.6v-flash",
+    "gemma-4-26b-a4b",
+    "gemma-4-e4b",
     "internvl3-8b",
     "llama-3.2-vision-11b",
     "molmo2-4b",
     "molmo2-8b",
     "olmocr-2-7b-1025",
     "paddleocr-vl-1.6",
-    "qwen3-vl-30b-a3b",
-    "qwen3-vl-4b",
-    "qwen3-vl-8b",
-    "qwen3.6-27b-mtp",
     "uccix-llama-3.1-8b",
     "uccix-llama2-13b",
     "uccix-mistral-24b",
@@ -94,7 +87,7 @@ def _make_ocr_model_assets(model_key: str) -> Any:
                 "capabilities": [c.value if hasattr(c, "value") else str(c) for c in model.capabilities],
                 "m4_max_48gb_fit": model.m4_max_48gb_fit,
             }
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             return {"model_key": model_key, "available": False, "error": str(exc)}
 
     @asset(
@@ -123,7 +116,7 @@ def _make_ocr_model_assets(model_key: str) -> Any:
         try:
             from meaisinfhoghlaim.models.registry import VISION_MODELS
             return {"model_key": model_key, "in_registry": model_key in VISION_MODELS}
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             return {"model_key": model_key, "in_registry": False, "error": str(exc)}
 
     @asset_check(asset=ocr_model_ingested)

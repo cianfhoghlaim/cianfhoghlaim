@@ -18,8 +18,8 @@ from dlt_sources.raw_files.gemini_deep_research import (
     _parse_markdown_frontmatter,
 )
 from scripts.deep_research.gdrive_sync import (
-    GDriveDocRecord,
     MANIFEST_FILENAME,
+    GDriveDocRecord,
     collapse_duplicate_docs,
     discover_local_gdoc_stubs,
     format_markdown_with_frontmatter,
@@ -210,6 +210,7 @@ def test_excluded_paths_and_adk_registration() -> None:
 
 def test_extract_doc_id_and_direct_doc_url_sync(tmp_path: Path) -> None:
     import pytest
+
     from scripts.deep_research.gdrive_sync import extract_doc_id_from_url
 
     url = "https://docs.google.com/document/d/1CxW3pe7JTGS08peUU2dsY7PTasYsx60g2hTEUJR8TC0/edit?usp=drivesdk"
@@ -262,6 +263,7 @@ def test_adk_normalize_markdown_and_auth_doctor(tmp_path: Path) -> None:
 
 def test_antigravity_grounding_and_counterfeit_phone_ontology() -> None:
     import asyncio
+
     from agents.antigravity_sdk import (
         DeepResearchContextPacket,
         build_grounded_antigravity_prompt,

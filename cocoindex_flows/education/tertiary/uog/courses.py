@@ -1,25 +1,21 @@
-"""University of Galway (UoG) Courses — CocoIndex v1 App.
+"""Legacy re-export shim for `cocoindex_flows.curriculum.tertiary.uog_courses`.
 
-Parameterized via ``cocoindex_flows._factory.unified_factory.build_corpus_app``.
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.curriculum.tertiary.uog_courses`.
 """
+# not-a-flow: legacy re-export shim
 
 from __future__ import annotations
 
-import os
+import importlib as _importlib
 
-from cocoindex_flows._factory.unified_factory import FlowSpec, build_corpus_app
-from cocoindex_flows._shared._lifespan import COCOINDEX_AVAILABLE, shared_lifespan
+__canonical_module__ = "cocoindex_flows.curriculum.tertiary.uog_courses"
 
-SPEC = FlowSpec(
-    app_name="uog_courses_embedding",
-    table_name="cianfhoghlaim.ireland.uog.courses_chunks",
-    source_dir=os.environ.get("UOG_COURSES_SOURCE_DIR", "downloads/ireland/uog/courses"),
-    jurisdiction="ireland",
-    subject="uog_courses",
-    language="en",
-    doc_kind="course_catalogue",
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
 )
+from cocoindex_flows.curriculum.tertiary.uog_courses import *  # noqa: F403
 
-app = build_corpus_app(SPEC)
-
-__all__ = ["COCOINDEX_AVAILABLE", "SPEC", "app", "shared_lifespan"]
+_target_mod = _importlib.import_module("cocoindex_flows.curriculum.tertiary.uog_courses")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

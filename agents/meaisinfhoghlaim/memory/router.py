@@ -75,12 +75,12 @@ def _detect_intent(query: str) -> str:
 
 
 def _embed_query(query: str) -> list[float]:
-    """Embed a query using the shared EmbeddingGemma-2 / CocoIndex lifespan embedder."""
+    """Embed a query using the canonical 768-d `EmbeddingGemma2Embedder`."""
     try:
-        from cocoindex_flows._shared._lifespan import embed as lifespan_embed
+        from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
 
-        return lifespan_embed(query)
-    except (ImportError, AttributeError):  # pragma: no cover
+        return EmbeddingGemma2Embedder(EmbedderConfig()).embed(query, role="query")
+    except Exception:  # pragma: no cover
         return [0.0] * 768
 
 

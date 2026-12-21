@@ -1,17 +1,12 @@
-import dagster as dg
 """Personal archive handler — notes + assignments + transcripts.
 
 Pipeline: personal_archive → content extraction → embeddings
 """
-
 from typing import TYPE_CHECKING
 
+import dagster as dg
 from dagster import (
-    AssetCheckSpec,
     AssetsDefinition,
-    AssetExecutionContext,
-    MaterializeResult,
-    asset,
 )
 
 if TYPE_CHECKING:

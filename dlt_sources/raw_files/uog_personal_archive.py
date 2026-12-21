@@ -53,7 +53,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +61,7 @@ import dlt
 import structlog
 
 from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+
 from ._scanner import compute_file_hash
 
 logger = structlog.get_logger(__name__)
@@ -89,7 +90,7 @@ _DEFAULT_PERSONAL_ARCHIVE_PATH = Path(
 # ---------------------------------------------------------------------------- #
 
 
-class ArtefactKind(str, Enum):
+class ArtefactKind(StrEnum):
     ASSIGNMENT_SUBMISSION = "ASSIGNMENT_SUBMISSION"
     ASSIGNMENT_BRIEF = "ASSIGNMENT_BRIEF"
     MARKING_SCHEME = "MARKING_SCHEME"
@@ -106,7 +107,7 @@ class ArtefactKind(str, Enum):
     OTHER = "OTHER"
 
 
-class ArtefactProvenance(str, Enum):
+class ArtefactProvenance(StrEnum):
     LECTURE_PROVIDED = "LECTURE_PROVIDED"
     PERSONAL_SUBMISSION = "PERSONAL_SUBMISSION"
     THIRD_PARTY_REFERENCE = "THIRD_PARTY_REFERENCE"
@@ -114,7 +115,7 @@ class ArtefactProvenance(str, Enum):
     UNKNOWN = "UNKNOWN"
 
 
-class HTRBackend(str, Enum):
+class HTRBackend(StrEnum):
     NOUGAT = "NOUGAT"
     OLMOCR_2_7B = "OLMOCR_2_7B"
     COGVLM = "COGVLM"
@@ -292,10 +293,7 @@ def _should_skip(path: Path) -> bool:
     if name.startswith("."):
         return True
     path_str = str(path).lower()
-    for pattern in _SKIP_PATTERNS:
-        if pattern.lower() in path_str:
-            return True
-    return False
+    return any(pattern.lower() in path_str for pattern in _SKIP_PATTERNS)
 
 
 # ---------------------------------------------------------------------------- #
@@ -388,7 +386,7 @@ def _now_iso() -> str:
 
 def _stable_id(prefix: str, content_hash: str) -> str:
     """Stable idempotency id derived from (prefix, content_hash)."""
-    h = hashlib.sha256(f"{prefix}:{content_hash}".encode("utf-8")).hexdigest()
+    h = hashlib.sha256(f"{prefix}:{content_hash}".encode()).hexdigest()
     return f"{prefix}_{h[:16]}"
 
 

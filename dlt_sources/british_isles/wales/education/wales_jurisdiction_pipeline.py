@@ -13,7 +13,7 @@ This file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects` filtered by
 `jurisdiction='wales'`) and materialises the 160 Wales cohorts:
 
-  - 80 WJEC subjects × 2 qualification levels (GCSE + A-Level) × 1
+  - 80 WJEC subjects x 2 qualification levels (GCSE + A-Level) x 1
     language (cy = Cymraeg / Welsh) = 160 cohorts
 
 The Welsh-medium overlay (cy language) is the BIEP v3 v1 spec default per
@@ -90,13 +90,13 @@ wales_jurisdiction_pipeline = WalesJurisdictionPipeline("wales")
 
 
 __all__ = [
-    "WalesJurisdictionPipeline",
-    "wls_education_pipeline",
-    "wales_jurisdiction_pipeline",
-    "WALES_CACHE_ROOT",
-    "WALES_LEVELS",
     "WALES_BOARD",
+    "WALES_CACHE_ROOT",
     "WALES_LANGUAGE",
+    "WALES_LEVELS",
+    "WalesJurisdictionPipeline",
+    "wales_jurisdiction_pipeline",
+    "wls_education_pipeline",
 ]
 
 wls_education_pipeline = wales_jurisdiction_pipeline

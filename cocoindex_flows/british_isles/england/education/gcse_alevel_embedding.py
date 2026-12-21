@@ -1,17 +1,21 @@
-"""England GCSE & GCE A-Level (AQA, OCR, Pearson Edexcel) — CocoIndex 1.3.1 + LanceDB 0.42.1 Hybrid Vector/BM25 App."""
+"""Legacy re-export shim for `cocoindex_flows.curriculum.england.gcse_alevel`.
+
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.curriculum.england.gcse_alevel`.
+"""
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from cocoindex_flows.british_isles._education_factory import BIEducationFlowSpec, build_bi_education_app
+import importlib as _importlib
 
-SPEC = BIEducationFlowSpec(
-    app_name="eng_gcse_alevel_embedding",
-    subnation_dir="england",
-    subnation_slug="eng",
-    phase="upper_secondary",
-    language="en",
-    description="England GCSE & GCE A-Level (AQA, OCR, Pearson Edexcel)",
+__canonical_module__ = "cocoindex_flows.curriculum.england.gcse_alevel"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
 )
-app = build_bi_education_app(SPEC)
-eng_gcse_alevel_embedding = app
+from cocoindex_flows.curriculum.england.gcse_alevel import *  # noqa: F403
 
-__all__ = ["SPEC", "app", "eng_gcse_alevel_embedding"]
+_target_mod = _importlib.import_module("cocoindex_flows.curriculum.england.gcse_alevel")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

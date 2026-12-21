@@ -33,25 +33,7 @@ from ._ai_provider_parsers import (
     parse_openai_export,
     verify_export_archive,
 )
-from .ai_provider_exports import (
-    DEFAULT_AI_EXPORTS_DUCKDB,
-    DEFAULT_AI_EXPORTS_ROOT,
-    SUPPORTED_PROVIDERS,
-    ai_provider_exports_source,
-    create_ai_provider_exports_pipeline,
-)
 from ._epub_extractor import EBOOKLIB_AVAILABLE, extract_epub_chapters
-from .email_inbox import (
-    DEFAULT_MBOX_ROOT,
-    build_thread_rows,
-    build_threads,
-    create_email_inbox_pipeline,
-    detect_legal_flag,
-    email_inbox_source,
-    iter_message_meta,
-    normalise_subject,
-    year_from_mbox_filename,
-)
 from ._scanner import (
     DEFAULT_FILE_TYPE_EXTENSIONS,
     DEFAULT_SKIP_PATTERNS,
@@ -75,6 +57,34 @@ from ._takeout_paths import (
     TakeoutAccounts,
     load_takeout_accounts,
 )
+from .ai_provider_exports import (
+    DEFAULT_AI_EXPORTS_DUCKDB,
+    DEFAULT_AI_EXPORTS_ROOT,
+    SUPPORTED_PROVIDERS,
+    ai_provider_exports_source,
+    create_ai_provider_exports_pipeline,
+)
+from .email_inbox import (
+    DEFAULT_MBOX_ROOT,
+    build_thread_rows,
+    build_threads,
+    create_email_inbox_pipeline,
+    detect_legal_flag,
+    email_inbox_source,
+    iter_message_meta,
+    normalise_subject,
+    year_from_mbox_filename,
+)
+from .external_drives import (
+    ExternalDriveEntry,
+    ExternalDrivesConfig,
+    create_external_drives_pipeline,
+    external_drives_source,
+    load_external_drives_config,
+    resolve_drive_entry,
+    sync_external_drive_to_gdrive,
+    verify_external_drive_on_gdrive,
+)
 from .gemini_deep_research import (
     DEFAULT_GEMINI_PATH,
     GEMINI_DOMAINS,
@@ -97,8 +107,8 @@ from .leabharlann_books import (
 )
 from .previews import find_preview_for, iter_books_with_previews
 from .takeout_v1 import (
-    DEFAULT_TAKEOUT_ROOT,
     _KNOWN_PRODUCTS,
+    DEFAULT_TAKEOUT_ROOT,
     _detect_account_label,
     create_takeout_v1_pipeline,
     takeout_v1_source,
@@ -116,85 +126,94 @@ from .zotero import (
 )
 
 __all__ = [
-    # Scanner
-    "DEFAULT_FILE_TYPE_EXTENSIONS",
-    "DEFAULT_SKIP_PATTERNS",
-    "PathGrammar",
-    "FileHashTracker",
-    "compute_file_hash",
-    "get_file_type",
-    "extract_course_code",
-    "detect_subject",
-    "detect_domain",
-    "requires_handwriting_ocr",
-    "should_skip_file",
-    "detect_language",
-    "get_document_metadata",
-    "extract_content",
-    "scan_directory",
-    # Takeout config (legacy + v1)
-    "DEFAULT_TAKEOUT_DOMAINS",
-    "TakeoutAccountConfig",
-    "TakeoutAccounts",
-    "load_takeout_accounts",
-    # University of Galway (renamed location)
-    "DEFAULT_UOG_PATH",
-    "university_of_galway_source",
-    "create_uog_pipeline",
-    "run_uog_ingestion",
-    # Gemini Deep Research (renamed location)
-    "DEFAULT_GEMINI_PATH",
-    "GEMINI_DOMAINS",
-    "gemini_deep_research_source",
-    "create_gemini_pipeline",
-    "run_gemini_ingestion",
-    # Google Takeout (legacy per-account YAML)
-    "DEFAULT_ACCOUNTS_PATH",
-    "google_takeout_source",
-    "create_takeout_pipeline",
-    "phase2_oauth_drive_export",
-    "phase2_gmail_export",
     # Leabharlann books (new in leabharlann-cocoindex-v1)
     "BOOK_SUBJECTS",
-    "DEFAULT_LEABHARLANN_ROOT",
-    "leabharlann_books_source",
-    "create_leabharlann_books_pipeline",
-    # Zotero (new in leabharlann-cocoindex-v1)
-    "DEFAULT_ZOTERO_ROOT",
-    "zotero_source",
-    "create_zotero_pipeline",
-    # Takeout v1 (new in leabharlann-cocoindex-v1)
-    "DEFAULT_TAKEOUT_ROOT",
-    "_KNOWN_PRODUCTS",
-    "_detect_account_label",
-    "takeout_v1_source",
-    "create_takeout_v1_pipeline",
-    # Email inbox (new in 2026-06-29-leabharlann-email-inbox-pipeline)
-    "DEFAULT_MBOX_ROOT",
-    "email_inbox_source",
-    "create_email_inbox_pipeline",
-    "normalise_subject",
-    "detect_legal_flag",
-    "iter_message_meta",
-    "build_threads",
-    "build_thread_rows",
-    "year_from_mbox_filename",
-    # EPUB + previews helpers
-    "EBOOKLIB_AVAILABLE",
-    "extract_epub_chapters",
-    "find_preview_for",
-    "iter_books_with_previews",
+    # Google Takeout (legacy per-account YAML)
+    "DEFAULT_ACCOUNTS_PATH",
+    "DEFAULT_AI_EXPORTS_DUCKDB",
     # AI Provider Exports (OpenAI & Anthropic)
     "DEFAULT_AI_EXPORTS_ROOT",
-    "DEFAULT_AI_EXPORTS_DUCKDB",
-    "SUPPORTED_PROVIDERS",
+    # Scanner
+    "DEFAULT_FILE_TYPE_EXTENSIONS",
+    # Gemini Deep Research (renamed location)
+    "DEFAULT_GEMINI_PATH",
+    "DEFAULT_LEABHARLANN_ROOT",
+    # Email inbox (new in 2026-06-29-leabharlann-email-inbox-pipeline)
+    "DEFAULT_MBOX_ROOT",
+    "DEFAULT_SKIP_PATTERNS",
+    # Takeout config (legacy + v1)
+    "DEFAULT_TAKEOUT_DOMAINS",
+    # Takeout v1 (new in leabharlann-cocoindex-v1)
+    "DEFAULT_TAKEOUT_ROOT",
+    # University of Galway (renamed location)
+    "DEFAULT_UOG_PATH",
+    # Zotero (new in leabharlann-cocoindex-v1)
+    "DEFAULT_ZOTERO_ROOT",
+    # EPUB + previews helpers
+    "EBOOKLIB_AVAILABLE",
+    "GEMINI_DOMAINS",
     "GEMINI_MAX_UPLOAD_BYTES",
+    "SUPPORTED_PROVIDERS",
+    "_KNOWN_PRODUCTS",
     "ExportVerificationReceipt",
+    # General Raw External Hard Drives (zero-local-copy -> Google Drive rclone)
+    "ExternalDriveEntry",
+    "ExternalDrivesConfig",
+    "FileHashTracker",
+    "PathGrammar",
+    "TakeoutAccountConfig",
+    "TakeoutAccounts",
+    "_detect_account_label",
+    "ai_provider_exports_source",
+    "build_thread_rows",
+    "build_threads",
+    "compute_file_hash",
     "compute_sha256",
-    "verify_export_archive",
-    "parse_openai_export",
+    "create_ai_provider_exports_pipeline",
+    "create_email_inbox_pipeline",
+    "create_external_drives_pipeline",
+    "create_gemini_pipeline",
+    "create_leabharlann_books_pipeline",
+    "create_takeout_pipeline",
+    "create_takeout_v1_pipeline",
+    "create_uog_pipeline",
+    "create_zotero_pipeline",
+    "detect_domain",
+    "detect_language",
+    "detect_legal_flag",
+    "detect_subject",
+    "email_inbox_source",
+    "external_drives_source",
+    "extract_content",
+    "extract_course_code",
+    "extract_epub_chapters",
+    "find_preview_for",
+    "gemini_deep_research_source",
+    "get_document_metadata",
+    "get_file_type",
+    "google_takeout_source",
+    "iter_books_with_previews",
+    "iter_message_meta",
+    "leabharlann_books_source",
+    "load_external_drives_config",
+    "load_takeout_accounts",
+    "normalise_subject",
     "parse_anthropic_export",
     "parse_developer_api_dump",
-    "ai_provider_exports_source",
-    "create_ai_provider_exports_pipeline",
+    "parse_openai_export",
+    "phase2_gmail_export",
+    "phase2_oauth_drive_export",
+    "requires_handwriting_ocr",
+    "resolve_drive_entry",
+    "run_gemini_ingestion",
+    "run_uog_ingestion",
+    "scan_directory",
+    "should_skip_file",
+    "sync_external_drive_to_gdrive",
+    "takeout_v1_source",
+    "university_of_galway_source",
+    "verify_export_archive",
+    "verify_external_drive_on_gdrive",
+    "year_from_mbox_filename",
+    "zotero_source",
 ]

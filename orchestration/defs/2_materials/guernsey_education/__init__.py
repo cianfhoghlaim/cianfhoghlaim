@@ -3,7 +3,7 @@
 Per the 2026-07-31-biep-v3-crown-dependencies-v1 change +
 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
-This package contains the 120 Guernsey cohorts (30 subjects × 4 levels:
+This package contains the 120 Guernsey cohorts (30 subjects x 4 levels:
 GCSE + A-Level + IB + Local). YEARLY automation (1st September 00:00 UTC)
 per the BIEP v3 scheduling.
 

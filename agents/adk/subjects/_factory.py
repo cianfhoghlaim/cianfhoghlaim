@@ -10,8 +10,8 @@ across 3 boards for GCSE + A-Level (but unique subjects = 46).
 The factory generates:
 - agents/adk/subjects/lc/<subject>.py (14 files)
 - agents/adk/subjects/jc/<subject>.py (8 files)
-- agents/adk/subjects/gcse/<subject>_<board>.py (27 files = 9 × 3)
-- agents/adk/subjects/a-level/<subject>_<board>.py (45 files = 15 × 3)
+- agents/adk/subjects/gcse/<subject>_<board>.py (27 files = 9 x 3)
+- agents/adk/subjects/a-level/<subject>_<board>.py (45 files = 15 x 3)
 
 Each generated agent:
 - Inherits from SubjectAgentBase
@@ -26,13 +26,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .base import (
-    LC_SUBJECT_AGENTS,
-    JC_SUBJECT_AGENTS,
-    GCSE_SUBJECT_AGENTS,
     A_LEVEL_SUBJECT_AGENTS,
-    SubjectAgentBase,
+    GCSE_SUBJECT_AGENTS,
+    JC_SUBJECT_AGENTS,
+    LC_SUBJECT_AGENTS,
 )
-
 
 # The 3 England awarding boards
 ENGLAND_BOARDS: tuple[str, ...] = ("aqa", "ocr", "edexcel")
@@ -139,7 +137,7 @@ def build_all_subject_agents() -> list[ConcreteSubjectAgent]:
     """Build the canonical 60 per-subject agent configurations.
 
     Returns:
-        14 LC + 8 JC + 27 GCSE (9 × 3 boards) + 45 A-Level (15 × 3 boards)
+        14 LC + 8 JC + 27 GCSE (9 x 3 boards) + 45 A-Level (15 x 3 boards)
         = 94 per-subject agent configs (note: 46 unique subjects).
 
     This is the canonical list consumed by agent_registry.py:register_agent()
@@ -159,7 +157,7 @@ def build_all_subject_agents() -> list[ConcreteSubjectAgent]:
             build_subject_agent_config(stage="jc", subject_row=row)
         )
 
-    # 9 GCSE subjects × 3 boards = 27 GCSE agents
+    # 9 GCSE subjects x 3 boards = 27 GCSE agents
     for row in GCSE_SUBJECT_AGENTS:
         for board in ENGLAND_BOARDS:
             all_agents.append(
@@ -168,7 +166,7 @@ def build_all_subject_agents() -> list[ConcreteSubjectAgent]:
                 )
             )
 
-    # 15 A-Level subjects × 3 boards = 45 A-Level agents
+    # 15 A-Level subjects x 3 boards = 45 A-Level agents
     for row in A_LEVEL_SUBJECT_AGENTS:
         for board in ENGLAND_BOARDS:
             all_agents.append(
@@ -192,13 +190,13 @@ A_LEVEL_AGENTS: list[ConcreteSubjectAgent] = [a for a in ALL_SUBJECT_AGENTS if a
 
 
 __all__ = [
-    "ConcreteSubjectAgent",
     "ALL_SUBJECT_AGENTS",
-    "LC_AGENTS",
-    "JC_AGENTS",
-    "GCSE_AGENTS",
     "A_LEVEL_AGENTS",
-    "build_subject_agent_config",
-    "build_all_subject_agents",
     "ENGLAND_BOARDS",
+    "GCSE_AGENTS",
+    "JC_AGENTS",
+    "LC_AGENTS",
+    "ConcreteSubjectAgent",
+    "build_all_subject_agents",
+    "build_subject_agent_config",
 ]

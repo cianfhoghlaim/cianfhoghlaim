@@ -20,11 +20,8 @@ Usage:
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
-import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -32,7 +29,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
-import dlt_sources
+import dlt
 import structlog
 
 from dlt_sources.common.curriculum_registry import SubjectRegistry, URLResolver

@@ -280,6 +280,8 @@ function ExtractGCSEExamPaperLayout(
     - sections: array of {label, marks, questions: [...]}
     - tier: FOUNDATION or HIGHER
 
+        pdf_text: {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -300,6 +302,8 @@ function ExtractGCSEMarkingSchemeGuideline(
     - grade_descriptors: array of {band, percentage_min/max, descriptor_text_en}
     - mark_allocations: array of {q_id, total_marks, partial_credit_rules}
 
+        pdf_text: {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -319,6 +323,8 @@ function ExtractGCSESyllabusDiagram(
     - regions: array of bounding boxes + roles
     - related_lo_ids: the awarding-body LO codes the diagram illustrates
 
+        pdf_text: {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -337,6 +343,8 @@ function ExtractGCSECrossSubjectTopics(
     - topics: array of {topic_id, topic_name, subject, topics, cross_subject_topics}
     - total_topics
 
+        pdf_text: {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 
@@ -353,6 +361,8 @@ function ExtractGCSEPerQuestionScheme(
     Extract per-question marking scheme allocations for GCSE `{{ subject }}` at `{{ board }}`.
 
     Capture: array of {q_id, total_marks, partial_credit_rules, common_mistakes, sample_answer}.
+
+        pdf_text: {{ pdf_text }}
 
     {{ ctx.output_format }}
   "#

@@ -77,7 +77,10 @@ FUNC_CLIENT_PATTERN = re.compile(r"\bclient\s+([A-Za-z_][A-Za-z0-9_]*)")
 def load_resilient_clients() -> set[str]:
     """Return all client<llm> names defined with a fallback strategy or retry_policy."""
     resilient: set[str] = set()
-    for client_file in sorted(BAML_ROOT.glob("clients*.baml")):
+    client_files = sorted(
+        [*BAML_ROOT.glob("clients*.baml"), *(BAML_ROOT / "clients").glob("*.baml")]
+    )
+    for client_file in client_files:
         try:
             content = client_file.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):

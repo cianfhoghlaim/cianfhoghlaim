@@ -1,17 +1,21 @@
-"""ROI NCCA Primary Framework (EN/GA) — CocoIndex 1.3.1 + LanceDB 0.42.1 Hybrid Vector/BM25 App."""
+"""Legacy re-export shim for `cocoindex_flows.curriculum.ireland.primary`.
+
+Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.curriculum.ireland.primary`.
+"""
+# not-a-flow: legacy re-export shim
+
 from __future__ import annotations
 
-from cocoindex_flows.british_isles._education_factory import BIEducationFlowSpec, build_bi_education_app
+import importlib as _importlib
 
-SPEC = BIEducationFlowSpec(
-    app_name="ie_primary_education_embedding",
-    subnation_dir="republic_of_ireland",
-    subnation_slug="ie",
-    phase="primary",
-    language="en",
-    description="ROI NCCA Primary Framework (EN/GA)",
+__canonical_module__ = "cocoindex_flows.curriculum.ireland.primary"
+
+from cocoindex_flows._shared._lifespan import (  # noqa: F401
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,
 )
-app = build_bi_education_app(SPEC)
-ie_primary_education_embedding = app
+from cocoindex_flows.curriculum.ireland.primary import *  # noqa: F403
 
-__all__ = ["SPEC", "app", "ie_primary_education_embedding"]
+_target_mod = _importlib.import_module("cocoindex_flows.curriculum.ireland.primary")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

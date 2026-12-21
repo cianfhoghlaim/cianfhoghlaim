@@ -10,14 +10,13 @@ Landing schema: `ciancheiltis.language.eur_lex`
 """
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import dlt
 import structlog
 from dlt.sources import DltResource
 
-from ._helpers import get_http_client, parse_conllu_file
+from ._helpers import get_http_client
 
 logger = structlog.get_logger(__name__)
 

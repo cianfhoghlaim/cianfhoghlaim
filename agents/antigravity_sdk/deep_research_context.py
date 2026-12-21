@@ -8,7 +8,6 @@ full provenance (`gdrive_doc_id`, `gdrive_url`, citations, and compiled plans).
 """
 from __future__ import annotations
 
-import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any

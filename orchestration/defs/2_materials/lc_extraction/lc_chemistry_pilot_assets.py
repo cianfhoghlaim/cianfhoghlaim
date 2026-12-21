@@ -10,11 +10,9 @@ auto-discovered by ``dg.load_defs()`` (which recursively walks the
 
 The pilot has exactly 2 extraction paths:
 
-- PRIMARY: MiniMax-M3 via the BAML client ``ExtractEn`` (the default
+- PRIMARY: Gemini 4 Neon via the BAML client ``Primary`` / ``ExtractEn`` (the default
   client of ``ExtractLC6Syllabus`` / ``ExtractChemSyllabus``).
-- SECONDARY: qwen3.7-plus via the BAML client
-  ``ExtractQwenCrossCheck`` (selected Python-side with
-  ``baml_options={"client": "ExtractQwenCrossCheck"}``).
+- SECONDARY: Unsloth Studio Gemma 4 26B-A4B via ``UnslothGemma4`` cross-check.
 
 This is NOT the full 4-path RAGAS ensemble the general BIEP v3 spec
 (``openspec/specs/british-isles-education-pipeline-v3``) describes —
@@ -36,7 +34,7 @@ this pilot.
 - ``lc_chem_pilot_ingested`` — Layer 1 ingestion: the 16 chemistry
   rows from Phase 2a (``lc5_documents(subjects=("chemistry",))``).
 - ``lc_chem_pilot_cross_checked`` — Layer 2 materials: the 3 Phase 2b
-  cross-check runs (MiniMax primary + Qwen secondary). Degrades
+  cross-check runs (Gemini 4 primary + Unsloth Gemma 4 secondary). Degrades
   gracefully (stub statuses, never raises) when BAML or API keys are
   unavailable.
 - ``lc_chem_pilot_loaded`` — Layer 2 materials: runs the Phase 2c
@@ -62,27 +60,23 @@ import os
 # 2026-08-06-token-plan-apis-..., tasks.md §1.6). NEVER any *_API_KEY —
 # keys are hydrated exclusively by the Infisical/mise secret pipeline.
 # ---------------------------------------------------------------------------
-os.environ.setdefault("MINIMAX_BASE_URL", "https://api.minimax.io/v1")
-os.environ.setdefault(
-    "DASHSCOPE_BASE_URL", "https://coding.dashscope.aliyuncs.com/v1"
-)
+os.environ.setdefault("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
 os.environ.setdefault("LANGFUSE_HOST", "http://localhost:3000")
 
-import subprocess  # noqa: E402
-import sys  # noqa: E402
-from pathlib import Path  # noqa: E402
-from typing import Any  # noqa: E402
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
 
-from dagster import (  # noqa: E402
+from dagster import (
     AssetCheckResult,
-    AssetExecutionContext,
     Failure,
     asset,
     asset_check,
 )
 
 try:
-    from baml_client.sync_client import b  # type: ignore[import-not-found]  # noqa: E402
+    from baml_client.sync_client import b  # type: ignore[import-not-found]
 
     BAML_AVAILABLE = True
 except ImportError:
@@ -199,20 +193,15 @@ def lc_chem_pilot_ingested(context) -> dict[str, Any]:
     description=(
         "LC chemistry pilot cross-check extraction (Phase 2b). "
         "Runs the 3 cross-check runs (ExtractLC6Syllabus on EN + GA "
-        "syllabus PDFs, ExtractChemSyllabus on EN) with exactly 2 "
-        "extraction paths: MiniMax-M3 primary (client ExtractEn) + "
-        "qwen3.7-plus secondary (client ExtractQwenCrossCheck). NOT the "
+        "syllabus PDFs, ExtractChemSyllabus on EN) with 2 "
+        "extraction paths: Gemini 4 primary (client ExtractEn) + "
+        "Unsloth Gemma 4 secondary. NOT the "
         "full 4-path RAGAS ensemble. Degrades gracefully (stub statuses, "
         "never raises) when BAML or API keys are unavailable."
     ),
 )
 def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
-    """Layer 2 — MiniMax-primary / Qwen-secondary cross-check runs.
-
-    The PRIMARY result is canonical. The Qwen secondary is expected to
-    fail auth until a real DASHSCOPE_API_KEY lands in the Infisical
-    vault; that is expected, not a bug, and must not fail the asset.
-    """
+    """Layer 2 — Gemini 4 primary / Unsloth Gemma 4 secondary cross-check runs."""
     run_stubs = [
         {
             "source_pdf": pdf_path.name,
@@ -283,7 +272,7 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
             continue
         try:
             texts[pdf_path] = _extract_pdf_text(pdf_path)
-        except Exception as exc:  # noqa: BLE001 — pypdf raises assorted errors
+        except Exception as exc:
             context.log.warning(
                 "lc_chem_pilot_cross_checked: pypdf failed for %s: %s",
                 pdf_path.name,
@@ -328,7 +317,7 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
         )
         try:
             result.primary = _call_baml(baml_function, "chemistry", text, language)
-        except Exception as exc:  # noqa: BLE001 — BAML error types are not stable API
+        except Exception as exc:
             result.primary_error = str(exc)
             run["primary_error"] = result.primary_error[:200]
             context.log.warning(
@@ -350,9 +339,9 @@ def lc_chem_pilot_cross_checked(context) -> dict[str, Any]:
                 "chemistry",
                 text,
                 language,
-                client_override="ExtractQwenCrossCheck",
+                client_override="UnslothGemma4",
             )
-        except Exception as exc:  # noqa: BLE001 — BAML error types are not stable API
+        except Exception as exc:
             result.secondary_error = str(exc)
             run["secondary_error_class"] = type(exc).__name__
             result.status = "secondary_failed"
@@ -479,8 +468,8 @@ __all__ = [
     "BAML_AVAILABLE",
     "LC_CHEM_PILOT_INGESTION_GROUP",
     "LC_CHEM_PILOT_MATERIALS_GROUP",
-    "lc_chem_pilot_ingested",
     "lc_chem_pilot_cross_checked",
-    "lc_chem_pilot_loaded",
     "lc_chem_pilot_documents_check",
+    "lc_chem_pilot_ingested",
+    "lc_chem_pilot_loaded",
 ]

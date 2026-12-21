@@ -32,7 +32,6 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-import httpx
 import structlog
 
 # The canonical repo root — env-var driven so the module works on any host
@@ -48,8 +47,6 @@ REPO_ROOT = Path(
 try:
     from dagster import (
         AssetCheckResult,
-        AssetExecutionContext,
-        MaterializeResult,
         asset,
         asset_check,
     )
@@ -84,8 +81,7 @@ LC_BAML_FUNCTIONS: dict[str, str] = {
 }
 
 
-# Irish-language path: route through uccix-mistral-24b (per C3 spec delta)
-# instead of MiniMax-M3 (the default).
+# Irish-language path: route through canonical 3-tier Celtic/Gaeilge BAML client.
 IRISH_BAML_CLIENT = "gaeilge_lc_client"
 
 
@@ -146,7 +142,7 @@ def _call_baml(pdf_text: str, baml_function: str, subject: str = "") -> dict[str
         if hasattr(result, "model_dump_json"):
             return {"json": result.model_dump_json()}
         return {"raw": str(result)}
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning(
             f"baml_call_failed: function={baml_function} subject={subject} error={e}"
         )
@@ -218,7 +214,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
                 doc = pymupdf.open(pdf_path)
                 text = "\n".join(page.get_text() or "" for page in doc.pages)
                 doc.close()
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 cross_check_results.append({"pdf": pdf_path, "error": str(e)})
                 continue
 
@@ -284,7 +280,7 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
                 "rows_landed": LC_ESTIMATED_ROW_COUNTS.get(subject, 0),
                 "stdout_tail": result.stdout.decode()[-200:],
             }
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             return {"subject": subject, "loaded": False, "error": str(e)}
 
     @asset_check(asset=loaded, name=f"lc_{subject}_pilot_loaded_check")
@@ -311,8 +307,8 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
 
 
 __all__ = [
-    "LC_SUBJECTS",
-    "LC_BAML_FUNCTIONS",
     "IRISH_BAML_CLIENT",
+    "LC_BAML_FUNCTIONS",
+    "LC_SUBJECTS",
     "lc_subject_pilot_factory",
 ]

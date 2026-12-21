@@ -278,7 +278,7 @@ def _baml_extractor(mo, posts_df):
     target_username = None
 
     try:
-        from cianfhoghlaim.baml_client import b
+        from baml_client import b
 
         if len(posts_df) > 0:
             # Pick the lowest-engagement profile (most likely to be

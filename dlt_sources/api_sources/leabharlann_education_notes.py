@@ -1,87 +1,99 @@
-"""
-Leabharlann education notes — the cross-repo DLT source.
+"""Leabharlann education notes — read-only cross-repo DLT source (`dlt_sources.api_sources.leabharlann_education_notes`).
 
-Bridges the `leabharlann/` separate repo (the personal archive) into
-the Cianfhoghlaim lakehouse. The leabharlann/ repo contains:
-  - leabharlann/ollscoil_na_gaillimhe/  (University of Galway notes)
-  - leabharlann/mata/                  (maths notes)
-  - leabharlann/ccs/                   (computer science notes)
-  - leabharlann/gaeilge/               (Irish language notes)
-  - leabharlann/aigne/                 (poetry)
-
-This source reads the leabharlann/ filesystem (via the
-`LEABHARLANN_PATH` env var) and emits a single DLT resource
-`leabharlann_education_notes` that joins the personal archive to
-the BIEP v3 5-phase pattern.
-
-Reference: per the 2026-08-23-dlt-sources-ccc-audit-and-realignment-v1
-audit (Decision 3) — the cross-repo bridge for leabharlann maths + CS notes.
-
-This is a DLT source stub — the actual file enumeration is implemented
-in a follow-up change that adds the per-corpus leabharlann sources.
+Reads `/Users/cianmacandeisigh/dev/leabharlann` (strictly read-only!) via
+`LEABHARLANN_PATH` (defaulting to sibling `../leabharlann` relative to the
+monorepo root) and emits typed rows with `write_disposition="merge"`,
+`primary_key="file_hash"`, and incremental `modified_at` cursor support.
 """
 from __future__ import annotations
 
+import hashlib
 import os
+from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import dlt
 
+from ..common.paths import get_repo_root
 
-@dlt.source
+EDUCATION_SUBDIRS: tuple[str, ...] = (
+    "mata",
+    "ccs",
+    "gaeilge",
+    "aigne",
+    "ollscoil_na_gaillimhe",
+)
+
+SKIP_SUFFIXES: frozenset[str] = frozenset(
+    {".png", ".jpg", ".jpeg", ".heic", ".gif", ".webp", ".pdf", ".zip", ".tar", ".gz"}
+)
+
+
+def _default_leabharlann_path() -> Path:
+    env_val = os.environ.get("LEABHARLANN_PATH")
+    if env_val:
+        return Path(env_val).expanduser()
+    return get_repo_root().parent / "leabharlann"
+
+
+@dlt.source(name="leabharlann_education_notes")
 def leabharlann_education_notes(
-    leabharlann_path: str = os.environ.get("LEABHARLANN_PATH", "/leabharlann"),
+    leabharlann_path: str | Path | None = None,
 ):
-    """Cross-repo DLT source for the leabharlann/ personal archive."""
-    leabharlann = Path(leabharlann_path)
-    if not leabharlann.exists():
-        # Idempotent: emit empty resource if leabharlann/ is not mounted
-        @dlt.resource(write_disposition="replace", name="leabharlann_education_notes")
-        def empty_resource():
-            return []
-
-        return empty_resource
+    """Read-only cross-repo DLT source for `leabharlann/` education notes."""
+    root = Path(leabharlann_path).expanduser() if leabharlann_path else _default_leabharlann_path()
 
     @dlt.resource(
+        name="leabharlann_education_notes",
         write_disposition="merge",
         primary_key="file_hash",
-        name="leabharlann_education_notes",
     )
-    def leabharlann_notes():
-        """Enumerate every leabharlann/ education file with subject + level."""
-        import hashlib
-
-        notes = []
-        for subdir in ("mata", "ccs", "gaeilge", "aigne", "ollscoil_na_gaillimhe"):
-            sub_path = leabharlann / subdir
-            if not sub_path.exists():
+    def leabharlann_notes(
+        modified_at: dlt.sources.incremental[str] = dlt.sources.incremental(  # noqa: B008
+            "modified_at", initial_value="1970-01-01T00:00:00+00:00"
+        ),
+    ) -> Iterator[dict[str, Any]]:
+        if not root.exists():
+            return
+        last_seen = modified_at.last_value or "1970-01-01T00:00:00+00:00"
+        for subdir in EDUCATION_SUBDIRS:
+            sub_path = root / subdir
+            if not sub_path.is_dir():
                 continue
-            for f in sub_path.rglob("*"):
-                if not f.is_file():
+            for file_path in sorted(sub_path.rglob("*")):
+                if not file_path.is_file():
                     continue
-                # Skip hidden + non-text files
-                if f.name.startswith(".") or f.suffix.lower() in {
-                    ".png",
-                    ".jpg",
-                    ".jpeg",
-                    ".heic",
-                    ".pdf",
-                }:
+                if file_path.name.startswith(".") or file_path.suffix.lower() in SKIP_SUFFIXES:
                     continue
                 try:
-                    content = f.read_text(errors="ignore")
-                except (UnicodeDecodeError, OSError):
+                    stat = file_path.stat()
+                    mtime_iso = datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat()
+                    if mtime_iso < last_seen:
+                        continue
+                    content = file_path.read_text(encoding="utf-8", errors="ignore")
+                except OSError:
                     continue
-                file_hash = hashlib.sha256(content.encode()).hexdigest()[:16]
-                notes.append(
-                    {
-                        "file_hash": file_hash,
-                        "file_path": str(f.relative_to(leabharlann)),
-                        "subject": subdir,
-                        "file_size": f.stat().st_size,
-                        "snippet": content[:500],
-                    }
-                )
-        yield notes
+                file_hash = hashlib.sha256(
+                    f"{file_path.relative_to(root)}:{content}".encode()
+                ).hexdigest()[:24]
+                yield {
+                    "file_hash": file_hash,
+                    "file_path": file_path.relative_to(root).as_posix(),
+                    "subject": subdir,
+                    "file_size": stat.st_size,
+                    "modified_at": mtime_iso,
+                    "snippet": content[:500],
+                }
 
     return leabharlann_notes
+
+
+leabharlann_education_notes_source = leabharlann_education_notes
+
+__all__ = [
+    "EDUCATION_SUBDIRS",
+    "leabharlann_education_notes",
+    "leabharlann_education_notes_source",
+]

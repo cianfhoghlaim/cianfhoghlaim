@@ -1,5 +1,3 @@
-import logging
-logger = logging.getLogger(__name__)
 """
 Shared helpers split from ireland/pdf_downloader.py
 
@@ -7,6 +5,7 @@ Phase 3D of openspec change.
 """
 
 import hashlib
+import logging
 import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -15,6 +14,8 @@ from typing import Any
 from urllib.parse import urlparse
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_DOWNLOAD_DIR = Path("./downloads/curriculum_pdfs")
 

@@ -36,9 +36,8 @@ import datetime
 import os
 import pathlib
 import re
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Annotated, Any, ClassVar
 
 import structlog
@@ -75,11 +74,19 @@ except ImportError as e:
 # =============================================================================
 
 
-from .._shared._lifespan import (  # noqa: E402,F401
+from .._shared._lifespan import (  # noqa: E402
     EMBED_DIM as _SHARED_EMBED_DIM,
+)
+from .._shared._lifespan import (  # noqa: E402
     EMBED_MODEL as _SHARED_EMBED_MODEL,
+)
+from .._shared._lifespan import (  # noqa: E402
+    EMBEDDER,
+    LANCE_DB,
+    shared_lifespan,  # noqa: F401
+)
+from .._shared._lifespan import (  # noqa: E402
     LANCEDB_URI as _SHARED_LANCEDB_URI,
-    shared_lifespan,
 )
 
 LANCEDB_URI = os.getenv("LANCEDB_URI", _SHARED_LANCEDB_URI)
@@ -91,7 +98,7 @@ EMBED_MODEL = (
     or os.getenv("API_EMBED_MODEL")
     or _SHARED_EMBED_MODEL
 )
-EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", "1024"))
+EMBED_DIM = int(os.getenv("CIANFHOGHLAIM_EMBED_DIM", str(_SHARED_EMBED_DIM)))
 REFRESH_INTERVAL = datetime.timedelta(seconds=int(os.getenv("API_REFRESH_SECS", "300")))
 LANCEDB_TABLE = "api_endpoints"
 TOP_K = 20
@@ -99,12 +106,9 @@ TOP_K = 20
 DEFAULT_REPO_ROOT = pathlib.Path(
     os.getenv(
         "API_REPO_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[5]),
+        str(pathlib.Path(__file__).resolve().parents[2]),
     )
 )
-
-LANCE_DB: Any = "lance_db_api"
-EMBEDDER: Any = "embedder_api"
 
 
 # =============================================================================
@@ -112,7 +116,7 @@ EMBEDDER: Any = "embedder_api"
 # =============================================================================
 
 
-class ApiFramework(str, Enum):
+class ApiFramework(StrEnum):
     FASTAPI = "fastapi"
     HONO = "hono"
     TANSTACK_START = "tanstack_start"
@@ -120,7 +124,7 @@ class ApiFramework(str, Enum):
     UNKNOWN = "unknown"
 
 
-class HttpMethod(str, Enum):
+class HttpMethod(StrEnum):
     GET = "GET"
     POST = "POST"
     PUT = "PUT"
@@ -411,26 +415,27 @@ def _walk_repo_for_endpoints(repo_root: pathlib.Path) -> list[ApiEndpoint]:
 # =============================================================================
 
 
-def _make_app():  # noqa: ANN202
+def _make_app():
     """Construct the api_indexing v1 App. Returns None when cocoindex is missing."""
     if not COCOINDEX_AVAILABLE:
         return None
 
-    @coco.lifespan
-    async def api_lifespan(  # type: ignore[no-redef]
-        builder: coco.EnvironmentBuilder,  # type: ignore[valid-type]
-    ) -> AsyncIterator[None]:
-        from cocoindex.connectors.lancedb import (  # type: ignore[import-not-found]
-            LanceAsyncConnection,
+    @coco.fn(memo=True)
+    async def process_endpoint_row(ep: ApiEndpoint, table: Any) -> None:
+        vec = await coco.use_context(EMBEDDER).embed(ep.summary, prompt_name="Document")
+        table.declare_row(
+            row=ApiEndpoint(
+                id=ep.id,
+                framework=ep.framework,
+                method=ep.method,
+                path=ep.path,
+                file_path=ep.file_path,
+                line_number=ep.line_number,
+                handler_name=ep.handler_name,
+                summary=ep.summary,
+                embedding=vec,
+            )
         )
-
-        lance_conn = await LanceAsyncConnection.connect(LANCEDB_URI)
-        builder.provide(LANCE_DB, lance_conn)
-        builder.provide(
-            EMBEDDER,
-            SentenceTransformerEmbedder(EMBED_MODEL),
-        )
-        yield
 
     @coco.fn
     async def api_app_main(  # type: ignore[no-redef]
@@ -443,13 +448,12 @@ def _make_app():  # noqa: ANN202
                 ApiEndpoint, primary_key=["id"]
             ),
         )
-        target_table.declare_vector_index(column="embedding")  # R4
-        # Walk the repo in a thread (CPU-bound regex scan).
+        target_table.declare_vector_index(column="embedding")
+        target_table.declare_fts_index(column="summary")
         endpoints = await asyncio.to_thread(_walk_repo_for_endpoints, repo_root)
-        # Upsert in chunks of 100 to respect the HNSW rule.
         for i in range(0, len(endpoints), 100):
             batch = endpoints[i : i + 100]
-            await target_table.upsert(batch)
+            await coco.map(process_endpoint_row, batch, target_table)
 
     return coco.App(
         coco.AppConfig(name="ApiIndex"),
@@ -505,16 +509,16 @@ async def search_api_endpoints(
 
 __all__ = [
     "COCOINDEX_AVAILABLE",
-    "LANCEDB_URI",
-    "EMBED_MODEL",
-    "EMBED_DIM",
-    "REFRESH_INTERVAL",
-    "LANCEDB_TABLE",
-    "TOP_K",
     "DEFAULT_REPO_ROOT",
+    "EMBED_DIM",
+    "EMBED_MODEL",
+    "LANCEDB_TABLE",
+    "LANCEDB_URI",
+    "REFRESH_INTERVAL",
+    "TOP_K",
+    "ApiEndpoint",
     "ApiFramework",
     "HttpMethod",
-    "ApiEndpoint",
     "_scan_file_for_endpoints",
     "_walk_repo_for_endpoints",
     "search_api_endpoints",

@@ -6,18 +6,17 @@ Phase 3D of openspec change.
 
 from __future__ import annotations
 
+import contextlib
 import json
 from collections.abc import Iterator
 from typing import Any
 
-try:
-    from shared.http import (
+with contextlib.suppress(ImportError):
+    from dlt_sources.common.http_client import (
         arcgis_geohive_client,
         cso_pxstat_client,
         data_gov_ie_client,
     )
-except ImportError:
-    pass  # shared.http is unavailable; functions must lazy-import at call-time
 
 
 ENDPOINTS = {

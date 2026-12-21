@@ -36,6 +36,12 @@ function GenerateIrishAsset(
     (Gaeilge) and culturally adapt it (e.g. use Irish place names
     where appropriate, use Irish design motifs, preserve the Celtic
     art style). Generate the asset with bilingual EN + GA metadata.
+
+        prompt: {{ prompt }}
+    subject: {{ subject }}
+    role: {{ role }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -51,6 +57,12 @@ function GenerateWelshAsset(
     (Cymraeg) and culturally adapt it (use Welsh place names where
     appropriate, use Welsh design motifs). Generate the asset with
     bilingual EN + CY metadata.
+
+        prompt: {{ prompt }}
+    subject: {{ subject }}
+    role: {{ role }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -65,6 +77,12 @@ function GenerateScottishGaelicAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Scottish
     Gaelic (Gàidhlig) and culturally adapt it. Generate the asset with
     bilingual EN + GD metadata.
+
+        prompt: {{ prompt }}
+    subject: {{ subject }}
+    role: {{ role }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -79,6 +97,12 @@ function GenerateManxAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Manx
     (Gaelg) and culturally adapt it. Generate the asset with bilingual
     EN + GV metadata.
+
+        prompt: {{ prompt }}
+    subject: {{ subject }}
+    role: {{ role }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -93,6 +117,12 @@ function GenerateCornishAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Cornish
     (Kernewek) and culturally adapt it. Generate the asset with
     bilingual EN + KW metadata.
+
+        prompt: {{ prompt }}
+    subject: {{ subject }}
+    role: {{ role }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -107,5 +137,11 @@ function GenerateBretonAsset(
     Cianfhoghlaim British Isles MMO. Translate the prompt to Breton
     (Brezhoneg) and culturally adapt it. Generate the asset with
     bilingual EN + BR metadata.
+
+        prompt: {{ prompt }}
+    subject: {{ subject }}
+    role: {{ role }}
+
+    {{ ctx.output_format }}
   "#
 }

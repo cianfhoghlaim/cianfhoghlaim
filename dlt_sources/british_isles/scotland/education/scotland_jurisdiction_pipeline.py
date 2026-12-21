@@ -13,8 +13,8 @@ This file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects` filtered by
 `jurisdiction='scotland'`) and materialises the 150 Scotland cohorts:
 
-  - 50 SCQF subjects × 3 qualification levels (National 5 + Higher +
-    Advanced Higher) × 1 language (en) = 150 cohorts
+  - 50 SCQF subjects x 3 qualification levels (National 5 + Higher +
+    Advanced Higher) x 1 language (en) = 150 cohorts
 
 ## Cianfhoghlaim patterns used
 - ibis (per `.agents/skills/ibis/SKILL.md`) — every query uses
@@ -87,13 +87,13 @@ scotland_jurisdiction_pipeline = ScotlandJurisdictionPipeline("scotland")
 
 
 __all__ = [
-    "ScotlandJurisdictionPipeline",
-    "sct_education_pipeline",
-    "scotland_jurisdiction_pipeline",
-    "SCOTLAND_CACHE_ROOT",
-    "SCOTLAND_LEVELS",
     "SCOTLAND_BOARD",
+    "SCOTLAND_CACHE_ROOT",
     "SCOTLAND_LANGUAGE",
+    "SCOTLAND_LEVELS",
+    "ScotlandJurisdictionPipeline",
+    "scotland_jurisdiction_pipeline",
+    "sct_education_pipeline",
 ]
 
 sct_education_pipeline = scotland_jurisdiction_pipeline

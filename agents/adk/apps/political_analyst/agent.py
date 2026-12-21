@@ -15,6 +15,8 @@ import os
 import re
 from typing import Any
 
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
+
 from .tools import (
     compare_cross_jurisdiction_topic,
     get_source_provenance,
@@ -22,8 +24,14 @@ from .tools import (
     search_political_documents,
 )
 
-DEFAULT_MODEL = os.getenv("CIANCHOSAINT_GEMINI_PRO_MODEL", "gemini-4-carbon-aistudio")
-SPECIALIST_MODEL = os.getenv("CIANCHOSAINT_GEMINI_FLASH_MODEL", "gemini-4-neon-aistudio")
+DEFAULT_MODEL = os.getenv(
+    "CIANCHOSAINT_GEMINI_PRO_MODEL",
+    MODEL_REGISTRY.resolve("text_llm", "strong"),
+)
+SPECIALIST_MODEL = os.getenv(
+    "CIANCHOSAINT_GEMINI_FLASH_MODEL",
+    MODEL_REGISTRY.resolve("text_llm", "default"),
+)
 
 _PARTISAN_RANKING_RE = re.compile(
     r"\b("

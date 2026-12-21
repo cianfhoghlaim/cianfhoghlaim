@@ -16,7 +16,7 @@ Per openspec/changes/2026-07-06-ireland-legal-pipeline/.
 
 from typing import Any
 
-from dagster import AssetExecutionContext, asset
+from dagster import asset
 
 # The 9 BAML extraction functions are defined in
 # cianfhoghlaim/baml_src/processing/ireland_legal_extraction.baml

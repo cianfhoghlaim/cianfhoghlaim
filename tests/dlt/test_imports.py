@@ -24,11 +24,8 @@ import importlib
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
-import pytest
-
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DLT_SOURCES_DIR = REPO_ROOT / "dlt_sources"
@@ -104,7 +101,7 @@ def _run_smoke() -> dict:
             )
             ok_count += 1
             total_duration_ms += duration_ms
-        except BaseException as exc:  # noqa: BLE001 — we want every failure surfaced
+        except BaseException as exc:
             duration_ms = int((time.monotonic() - start) * 1000)
             results.append(
                 {
@@ -122,7 +119,7 @@ def _run_smoke() -> dict:
         "schema_version": 1,
         "change_id": "2026-08-24-dlt-sources-to-multi-repo-scaffold-v1",
         "phase": "0.1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "python_version": sys.version.split()[0],
         "dlt_sources_dir": str(DLT_SOURCES_DIR.relative_to(REPO_ROOT)),
         "total_subtrees": len(subtrees),
@@ -152,7 +149,7 @@ def test_dlt_subtree_imports(tmp_path: Path) -> None:
     SYNC_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     summary = _run_smoke()
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     report_path = SYNC_REPORTS_DIR / f"dlt-smoke-run-{timestamp}.json"
     report_path.write_text(json.dumps(summary, indent=2, sort_keys=False) + "\n")
 

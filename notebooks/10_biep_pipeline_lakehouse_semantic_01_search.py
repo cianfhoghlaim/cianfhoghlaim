@@ -88,12 +88,12 @@ def _imports():
     # `cianfhoghlaim.storage.cognify.rules.semantic_search` import pointed
     # at a non-existent module. Route through the canonical
     # MemoryRouter (Cognee + LanceDB + Graphiti RRF hybrid search)
-    # via the `agents.meaisinfhoghlaim.firecrawl_mcp.memory.router`
+    # via the `agents.meaisinfhoghlaim.memory.router`
     # re-export; expose the same `ss` interface shape so the
     # downstream `ss.bm25_search` / `ss.hybrid_search` / `ss.semantic_search`
     # calls in the rest of the notebook don't need to be rewritten.
     try:
-        from agents.meaisinfhoghlaim.firecrawl_mcp.memory.router import (
+        from agents.meaisinfhoghlaim.memory.router import (
             MemoryRouter,
         )
 

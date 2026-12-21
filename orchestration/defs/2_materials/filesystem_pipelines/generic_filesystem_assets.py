@@ -49,12 +49,14 @@ import logging
 from typing import Any
 
 from dagster import (
-    AssetCheckResult, AssetExecutionContext, asset, asset_check, define_asset_job,
+    AssetCheckResult,
+    asset,
+    asset_check,
+    define_asset_job,
 )
 
 from orchestration.automation.biep_scheduling import (
     make_monthly_circulars_automation,
-    make_nightly_audit_automation,
 )
 
 logger = logging.getLogger(__name__)
@@ -98,17 +100,17 @@ FILESYSTEM_SOURCES: tuple[str, ...] = (
 def filesystem_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all filesystem sources (11 sources)."""
     from dlt_sources.raw_files import (
-        leabharlann_books_source,
+        email_inbox_source,
+        gemini_corpus_source,
         gemini_deep_research_source,
         google_takeout_source,
-        takeout_v1_source,
-        email_inbox_source,
+        leabharlann_books_source,
         leaving_cert_source,
-        university_of_galway_source,
-        zotero_source,
-        gemini_corpus_source,
         pdf_download_source,
         previews,
+        takeout_v1_source,
+        university_of_galway_source,
+        zotero_source,
     )
 
     sources = [
@@ -241,12 +243,12 @@ filesystem_backfill_jobs = [_make_filesystem_backfill_job(s) for s in FILESYSTEM
 
 
 __all__ = [
-    "filesystem_documents_ingested",
-    "filesystem_extractions",
-    "filesystem_embeddings",
-    "filesystem_documents_ingested_check",
-    "filesystem_extractions_ragas_check",
-    "filesystem_lance_chunks_check",
     "FILESYSTEM_SOURCES",
     "filesystem_backfill_jobs",
+    "filesystem_documents_ingested",
+    "filesystem_documents_ingested_check",
+    "filesystem_embeddings",
+    "filesystem_extractions",
+    "filesystem_extractions_ragas_check",
+    "filesystem_lance_chunks_check",
 ]

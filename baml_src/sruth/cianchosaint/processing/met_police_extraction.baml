@@ -50,6 +50,8 @@ function ExtractMETPressRelease(input: string) -> METPressRelease {
     press releases are force-generic).
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -87,6 +89,8 @@ function ExtractStopAndSearchRecord(input: string) -> StopAndSearchRecord {
     4 decimal places (≈11m precision).
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }
 
@@ -113,5 +117,7 @@ function ExtractCrimeStatistics(input: string) -> CrimeStatistics {
     forces with mismatching reporting periods.
 
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

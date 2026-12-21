@@ -8,12 +8,14 @@ Legacy import paths still work via re-export shims at the old locations.
 """
 from __future__ import annotations
 
-from . import document_scans  # noqa: F401
-from . import library_export  # noqa: F401
-from . import vehicles  # noqa: F401
-from .document_scans import apple_photos_documents_source  # noqa: F401
-from .library_export import apple_photos_source  # noqa: F401
-from .vehicles import apple_photos_vehicles_source  # noqa: F401
+from . import (
+    document_scans,
+    library_export,
+    vehicles,
+)
+from .document_scans import apple_photos_documents_source
+from .library_export import apple_photos_source
+from .vehicles import apple_photos_vehicles_source
 
 __all__ = [
     "apple_photos_documents_source",

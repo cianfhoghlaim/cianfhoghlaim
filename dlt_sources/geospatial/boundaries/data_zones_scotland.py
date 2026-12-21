@@ -5,11 +5,20 @@ Source: Scottish Spatial Data Infrastructure
 Total areas: 6,976
 """
 
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-import geopandas as gpd
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
 import httpx
+
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None  # type: ignore[assignment]
+
+if TYPE_CHECKING:
+    import geopandas as gpd
 
 SPATIAL_DATA_SCOT = "https://maps.gov.scot/server/rest/services/ScotGov/StatisticalUnits/MapServer"
 

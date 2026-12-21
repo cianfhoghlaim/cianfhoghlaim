@@ -11,15 +11,13 @@ See:
     cianfhoghlaim/baml/qpack_gaeilge.baml (the BAML contract)
 """
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 
 CIANFHOGHLAIM_ROOT = Path(__file__).resolve().parents[3]
 GAEL_CORPUS = CIANFHOGHLAIM_ROOT / "leaving_certificate" / "gaeilge"
@@ -36,8 +34,8 @@ def _pdf_metadata(path: Path) -> dict[str, Any]:
         "filename": path.name,
         "sha256": h.hexdigest(),
         "size_bytes": size,
-        # Gaeilge is primarily in Irish
-        "language": "ga" if "Siollabais" in path.name or "IV" in path.name else "ga",
+        # Gaeilge is primarily in Irish; English marking guidelines use 'en'
+        "language": "ga" if ("Siollabais" in path.name or "IV" in path.name or "Gaeilge" in path.name) else "ga",  # noqa: RUF034
     }
 
 
@@ -67,9 +65,9 @@ def _list_pdfs(language: str | None) -> list[Path]:
     return out
 
 
-@dlt.resource(name="gael_syllabus", primary_key=["sha256"])
+@dlt.resource(name="gael_syllabus", write_disposition="merge", primary_key=["sha256"])
 def _gael_syllabus_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
+    from baml_client import b
 
     syllabus_pdfs = [
         p for p in _list_pdfs(language)
@@ -92,9 +90,9 @@ def _gael_syllabus_resource(language: str | None, use_baml: bool) -> Iterator[di
         }
 
 
-@dlt.resource(name="gael_syllabus_structure", primary_key=["sha256"])
+@dlt.resource(name="gael_syllabus_structure", write_disposition="merge", primary_key=["sha256"])
 def _gael_syllabus_structure_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
+    from baml_client import b
 
     syllabus_pdfs = [
         p for p in _list_pdfs(language)
@@ -114,9 +112,9 @@ def _gael_syllabus_structure_resource(language: str | None, use_baml: bool) -> I
         }
 
 
-@dlt.resource(name="gael_past_papers", primary_key=["sha256"])
+@dlt.resource(name="gael_past_papers", write_disposition="merge", primary_key=["sha256"])
 def _gael_past_papers_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
+    from baml_client import b
 
     paper_pdfs = [
         p for p in _list_pdfs(language)
@@ -132,9 +130,9 @@ def _gael_past_papers_resource(language: str | None, use_baml: bool) -> Iterator
         yield {**meta, "paper": paper.model_dump(), "items_count": len(paper.items) if hasattr(paper, "items") else 0}
 
 
-@dlt.resource(name="gael_marking_schemes", primary_key=["sha256"])
+@dlt.resource(name="gael_marking_schemes", write_disposition="merge", primary_key=["sha256"])
 def _gael_marking_schemes_resource(language: str | None, use_baml: bool) -> Iterator[dict[str, Any]]:
-    from cianfhoghlaim.baml_client import b
+    from baml_client import b
 
     for pdf in _list_pdfs(language):
         meta = _pdf_metadata(pdf)
@@ -146,7 +144,7 @@ def _gael_marking_schemes_resource(language: str | None, use_baml: bool) -> Iter
         yield {**meta, "marking_scheme": scheme.model_dump(), "items_count": len(scheme.items) if hasattr(scheme, "items") else 0}
 
 
-@dlt.resource(name="gael_quest_items", primary_key=["item_id"])
+@dlt.resource(name="gael_quest_items", write_disposition="merge", primary_key=["item_id"])
 def _gael_quest_items_resource(use_baml: bool) -> Iterator[dict[str, Any]]:
     for row in _gael_past_papers_resource(language=None, use_baml=use_baml):
         paper = row.get("paper")
@@ -172,4 +170,4 @@ def _pdf_to_text(pdf: Path) -> str:
             with pdfplumber.open(str(pdf)) as pdf_doc:
                 return "\n".join(page.extract_text() or "" for page in pdf_doc.pages)
         except ImportError:
-            raise RuntimeError("Install PyMuPDF or pdfplumber")
+            raise RuntimeError("Install PyMuPDF or pdfplumber") from None

@@ -13,7 +13,9 @@ The ``__init__.py`` re-exports the local source modules.
 """
 from __future__ import annotations
 
-from . import breton_vernacular  # Phase 14 — vernacular BR DLT source
-from . import cornish_vernacular  # Phase 14 — vernacular KW DLT source
+from . import (
+    breton_vernacular,  # Phase 14 — vernacular BR DLT source
+    cornish_vernacular,  # Phase 14 — vernacular KW DLT source
+)
 
 __all__ = ['breton_vernacular', 'cornish_vernacular']

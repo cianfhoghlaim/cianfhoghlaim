@@ -227,7 +227,7 @@ def _(
     """
     job_options: list[str] = ["N/A"]
     try:
-        from cianfhoghlaim.orchestration.definitions import defs
+        from orchestration.definitions import defs
         job_options = sorted([j.name for j in defs.jobs])
     except Exception:
         try:

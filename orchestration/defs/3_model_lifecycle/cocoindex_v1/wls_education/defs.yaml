@@ -13,7 +13,7 @@ attributes:
   conformance_required: true
   apps:
     - app_name: WalesEducationEmbedding
-      module: cocoindex_flows.biep_parity.wls_education_embedding
+      module: cocoindex_flows.curriculum.wales_curriculum
       source: british_isles
       lance_table: cianfhoghlaim.lc.wls.education_chunks
   schedule:

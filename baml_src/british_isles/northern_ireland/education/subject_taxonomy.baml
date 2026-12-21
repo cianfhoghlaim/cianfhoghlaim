@@ -124,9 +124,11 @@ function ExtractNorthernIrelandExamPaper(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    Extract the Northern Ireland (CCEA) PDF exam paper for {{ subject }} at {{ level }} level.
+    Extract the Northern Ireland (CCEA) examination paper structure (`NorthernIrelandExamPaper`) for `{{ subject }}` at `{{ level }}` level, including paper code, exam year, duration in minutes, total marks, and all sections/questions with topic and AO mappings.
+
     PDF text:
     {{ pdf_text }}
+
     {{ ctx.output_format }}
   "#
 }

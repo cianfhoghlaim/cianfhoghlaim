@@ -401,8 +401,43 @@ async def get_client(
         yield client
 
 
+@dataclass
+class SyncHttpClientFactory:
+    """Synchronous `httpx.Client` factory supporting `.create_client()` context managers."""
+
+    base_url: str = ""
+    timeout: float = 30.0
+    user_agent: str = "cianfhoghlaim-dlt/1.0"
+
+    def create_client(self) -> httpx.Client:
+        return httpx.Client(
+            base_url=self.base_url,
+            timeout=self.timeout,
+            follow_redirects=True,
+            headers={"User-Agent": self.user_agent},
+        )
+
+
+def logainm_client(base_url: str = "https://www.logainm.ie/api/v1.1/") -> SyncHttpClientFactory:
+    """Return a sync HTTP client factory configured for Logainm.ie API."""
+    return SyncHttpClientFactory(base_url=base_url)
+
+
+def tearma_client(base_url: str = "https://www.tearma.ie") -> SyncHttpClientFactory:
+    """Return a sync HTTP client factory configured for Téarma.ie."""
+    return SyncHttpClientFactory(base_url=base_url)
+
+
+def ainm_client(base_url: str = "https://www.ainm.ie") -> SyncHttpClientFactory:
+    """Return a sync HTTP client factory configured for Ainm.ie."""
+    return SyncHttpClientFactory(base_url=base_url)
+
+
+def duchas_client(base_url: str = "https://www.duchas.ie/api/v0.5/") -> SyncHttpClientFactory:
+    """Return a sync HTTP client factory configured for Dúchas.ie API."""
+    return SyncHttpClientFactory(base_url=base_url)
+
+
 get_info_schools_client = get_client
-logainm_client = get_client
-tearma_client = get_client
 nisra_client = get_client
 stats_wales_odata_client = get_client

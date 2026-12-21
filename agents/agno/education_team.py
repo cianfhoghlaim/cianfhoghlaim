@@ -177,28 +177,28 @@ class EducationResponse(BaseModel):
 def _default_text_llm_model() -> str:
     try:
         return MODEL_REGISTRY.resolve("text_llm", "default")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "gemini-4-neon-aistudio"
 
 
 def _strong_text_llm_model() -> str:
     try:
         return MODEL_REGISTRY.resolve("text_llm", "strong")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "gemini-4-carbon-aistudio"
 
 
 def _long_context_text_llm_model() -> str:
     try:
         return MODEL_REGISTRY.resolve("text_llm", "long_context")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "gemini-4-carbon-aistudio"
 
 
 def _local_gemma4_model() -> str:
     try:
         return MODEL_REGISTRY.resolve("text_llm", "fallback")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "gemma-4-26b-a4b"
 
 
@@ -217,7 +217,7 @@ def _gemini_sdk_model_id(registry_id: str, *, strong: bool = False) -> str:
         return registry_id
     try:
         return MODEL_REGISTRY.resolve("text_llm", "strong" if strong else "default")
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "gemini-4-carbon-aistudio" if strong else "gemini-4-neon-aistudio"
 
 

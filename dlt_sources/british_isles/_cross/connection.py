@@ -12,6 +12,7 @@ uniformly across the registry_loader + registry_api paths.
 """
 from __future__ import annotations
 
+import contextlib
 import os
 from typing import Any
 
@@ -35,7 +36,7 @@ def _setup_s3_secret(conn: Any) -> None:
         return
     # DuckLake's CREATE SECRET requires ENDPOINT WITHOUT `http://` prefix
     endpoint_no_scheme = endpoint.replace("http://", "").replace("https://", "")
-    try:
+    with contextlib.suppress(duckdb.Error):
         conn.execute(
             f"""
             CREATE OR REPLACE SECRET gs3 (
@@ -48,9 +49,6 @@ def _setup_s3_secret(conn: Any) -> None:
             )
             """
         )
-    except duckdb.Error:
-        # httpfs extension not installed — skip
-        pass
 
 
 def _enrich_ducklake_postgres_uri(uri: str) -> str:
@@ -99,11 +97,9 @@ def connect_ducklake(
     if resolved_uri.startswith("ducklake:"):
         _setup_s3_secret(conn)
     if use_catalog:
-        try:
+        with contextlib.suppress(duckdb.Error):
             conn.execute(f"USE {use_catalog};")
-        except duckdb.Error:
-            pass
     return conn
 
 
-__all__ = ["connect_ducklake", "_setup_s3_secret"]
+__all__ = ["_setup_s3_secret", "connect_ducklake"]

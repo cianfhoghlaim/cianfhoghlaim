@@ -31,14 +31,12 @@ import tempfile
 from pathlib import Path
 
 from dagster import (
-    AssetExecutionContext,
-    AssetIn,
-    MetadataValue,
-    asset,
-    Definitions,
-    ScheduleDefinition,
-    define_asset_job,
     AssetSelection,
+    Definitions,
+    MetadataValue,
+    ScheduleDefinition,
+    asset,
+    define_asset_job,
 )
 
 # ---------------------------------------------------------------------------

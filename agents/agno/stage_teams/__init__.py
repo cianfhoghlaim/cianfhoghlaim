@@ -185,6 +185,39 @@ def make_subject_team(stage: str, subject: str) -> Agent:
         return primary_subject_team(subject, model)
     elif stage == "junior_cycle":
         return jc_subject_team(subject, model)
-    elif stage == "senior_cycle":
+    if stage == "senior_cycle":
         return lc_subject_team(subject, model)
     raise NotImplementedError(f"Subject teams not available for stage '{stage}'")
+
+
+__all__ = [
+    "CogneeGraphQuery",
+    "CurriculumScout",
+    "SourceCiter",
+    "TranslationAgent",
+    "aistear_team",
+    "audit_matriculation",
+    "estimate_course_points",
+    "extract_application_timeline",
+    "extract_apprenticeship_listings",
+    "extract_cao_course_list",
+    "extract_cba_descriptor",
+    "extract_curriculum_from_document",
+    "extract_exam_paper_structure",
+    "extract_jc_spec",
+    "extract_learning_outcome_relationships",
+    "extract_marking_scheme",
+    "extract_matriculation_rules",
+    "extract_subject_rubric",
+    "get_model",
+    "jc_subject_team",
+    "junior_cycle_team",
+    "lc_subject_team",
+    "make_subject_team",
+    "make_team",
+    "primary_subject_team",
+    "primary_team",
+    "score_essay_against_rubric",
+    "senior_cycle_team",
+    "tertiary_team",
+]

@@ -16,7 +16,7 @@ REPORT="stedding/sync-reports/agents-$(date +%Y-%m-%d).md"
   printf "| %-30s | %s .py | %s AGENTS.md |\n" "agents (root)" "$root_files" "$root_md"
   total_files=$((total_files + root_files))
   subdir_count=1
-  for subdir in agents/adk agents/agno agents/antigravity_sdk agents/api agents/contracts agents/integrations agents/meaisinfhoghlaim agents/tools agents/workflows; do
+  for subdir in agents/adk agents/agno agents/antigravity_sdk agents/api agents/contracts agents/core agents/integrations agents/meaisinfhoghlaim agents/services agents/tools agents/tuatha agents/workflows; do
     if [ -d "$subdir" ]; then
       files=$(find "$subdir" -name "*.py" -type f 2>/dev/null | wc -l | tr -d ' ')
       agents_md=$(find "$subdir" -name "AGENTS.md" 2>/dev/null | wc -l | tr -d ' ')
@@ -28,11 +28,9 @@ REPORT="stedding/sync-reports/agents-$(date +%Y-%m-%d).md"
   echo ""
   echo "## AGENTS.md Files"
   echo ""
-  for f in agents/AGENTS.md agents/adk/AGENTS.md agents/agno/AGENTS.md agents/api/AGENTS.md agents/meaisinfhoghlaim/AGENTS.md agents/tools/AGENTS.md; do
-    if [ -f "$f" ]; then
-      lines=$(wc -l < "$f" | tr -d ' ')
-      echo "- $f ($lines lines)"
-    fi
+  for f in $(find agents -name "AGENTS.md" -type f 2>/dev/null | sort); do
+    lines=$(wc -l < "$f" | tr -d ' ')
+    echo "- $f ($lines lines)"
   done
   echo ""
   echo "## Summary"

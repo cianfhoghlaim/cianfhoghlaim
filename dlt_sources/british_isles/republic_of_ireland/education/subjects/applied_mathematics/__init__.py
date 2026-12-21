@@ -8,15 +8,15 @@ See `sources.py` for the DLT source definition and
 for the design rationale.
 """
 from .sources import (
-    appm_source,
     APPM_CORPUS,
     APPM_CORPUS_EN,
     APPM_CORPUS_GA,
+    appm_source,
 )
 
 __all__ = [
-    "appm_source",
     "APPM_CORPUS",
     "APPM_CORPUS_EN",
     "APPM_CORPUS_GA",
+    "appm_source",
 ]

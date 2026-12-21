@@ -91,5 +91,7 @@ function ExtractReformUkDossier(input: string, target_entity: string, focus: str
     Input content:
     ---
     {{ input }}
+
+    {{ ctx.output_format }}
   "#
 }

@@ -35,7 +35,6 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-
 HERE = Path(__file__).resolve().parent
 LEGACY_ALIASES = HERE.parent.parent / "LEGACY_ALIASES.md"
 
@@ -218,7 +217,7 @@ def _pairs_from_rows(rows: list[tuple[str, str]]) -> list[Pair]:
         new_py_pref = _ensure_trailing(_unify_prefix_to_pkg(new_pref), ".")
         old_fs_pref = _ensure_trailing(_dlt_swap(_strip_trailing_slash(old_pref)), "/")
         new_fs_pref = _ensure_trailing(_dlt_swap(_strip_trailing_slash(new_pref)), "/")
-        for old_seg, new_seg in zip(old_items, new_items):
+        for old_seg, new_seg in zip(old_items, new_items, strict=False):
             pairs.append(
                 Pair(
                     old_fs=_fs_join(old_fs_pref, old_seg),

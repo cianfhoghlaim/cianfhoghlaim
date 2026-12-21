@@ -14,8 +14,8 @@ This file reads the canonical registry
 (`cianfhoghlaim.education._registry.subjects` filtered by
 `jurisdiction='isle_of_man'`) and materialises the 120 IoM cohorts:
 
-  - 30 subjects × 4 qualification levels (GCSE + A-Level + IB + Local)
-    × 1 language (en) = 120 cohorts
+  - 30 subjects x 4 qualification levels (GCSE + A-Level + IB + Local)
+    x 1 language (en) = 120 cohorts
 
 ## Cianfhoghlaim patterns used
 - ibis (per `.agents/skills/ibis/SKILL.md`) — every query uses
@@ -86,13 +86,13 @@ isle_of_man_jurisdiction_pipeline = IsleOfManJurisdictionPipeline("isle_of_man")
 
 
 __all__ = [
+    "ISLE_OF_MAN_BOARD",
+    "ISLE_OF_MAN_CACHE_ROOT",
+    "ISLE_OF_MAN_LANGUAGE",
+    "ISLE_OF_MAN_LEVELS",
     "IsleOfManJurisdictionPipeline",
     "im_education_pipeline",
     "isle_of_man_jurisdiction_pipeline",
-    "ISLE_OF_MAN_CACHE_ROOT",
-    "ISLE_OF_MAN_LEVELS",
-    "ISLE_OF_MAN_BOARD",
-    "ISLE_OF_MAN_LANGUAGE",
 ]
 
 im_education_pipeline = isle_of_man_jurisdiction_pipeline

@@ -16,16 +16,10 @@ from __future__ import annotations
 
 from dagster import RunRequest, schedule
 
-from orchestration.defs.sync_assets import (
-    sync_health_job,
-    dagster_sync_health_job,
-    baml_sync_health_job,
-)
-
 
 @schedule(
     cron_schedule="0 */4 * * *",
-    job=sync_health_job,
+    job_name="sync_health_refresh",
     execution_timezone="UTC",
     description=(
         "Materialises the sync_health asset every 4 hours. Emits "
@@ -43,7 +37,7 @@ def sync_health_every_4h(context) -> RunRequest:
 
 @schedule(
     cron_schedule="15 */4 * * *",  # offset by 15 min from sync_health
-    job=dagster_sync_health_job,
+    job_name="dagster_sync_health_refresh",
     execution_timezone="UTC",
     description=(
         "Materialises the dagster_sync_health asset every 4 hours "
@@ -59,7 +53,7 @@ def dagster_sync_health_every_4h(context) -> RunRequest:
 
 @schedule(
     cron_schedule="30 */4 * * *",  # offset by 30 min from sync_health
-    job=baml_sync_health_job,
+    job_name="baml_sync_health_refresh",
     execution_timezone="UTC",
     description=(
         "Materialises the baml_sync_health asset every 4 hours "
@@ -83,8 +77,8 @@ sync_schedules = [
 
 
 __all__ = [
-    "sync_schedules",
-    "sync_health_every_4h",
-    "dagster_sync_health_every_4h",
     "baml_sync_health_every_4h",
+    "dagster_sync_health_every_4h",
+    "sync_health_every_4h",
+    "sync_schedules",
 ]

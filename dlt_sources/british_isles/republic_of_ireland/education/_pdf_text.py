@@ -18,7 +18,6 @@ Reference: openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-engla
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import structlog
 
@@ -77,9 +76,9 @@ def extract_pdf_text(path: Path, max_chars: int = 50_000) -> str:
         # Empty extraction — fall through to stub
         logger.warning("pymupdf_extracted_empty", path=str(path))
         return _pdf_text_stub(path)
-    except (ImportError, OSError, ValueError, RuntimeError) as exc:  # noqa: BLE001
+    except (ImportError, OSError, ValueError, RuntimeError) as exc:
         logger.warning("pymupdf_extract_failed", path=str(path), error=str(exc))
         return _pdf_text_stub(path)
 
 
-__all__ = ["extract_pdf_text", "_pdf_text_stub"]
+__all__ = ["_pdf_text_stub", "extract_pdf_text"]

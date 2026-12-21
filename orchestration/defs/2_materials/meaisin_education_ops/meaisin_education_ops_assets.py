@@ -23,8 +23,6 @@ Guernsey / IoM rollouts.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +32,10 @@ def _safe_asset_decorators():
     """Lazy-import the dagster asset decorators."""
     try:
         from dagster import (
-            asset,
             AssetCheckResult,
             AssetCheckSpec,
             MetadataValue,
+            asset,
         )
         return asset, AssetCheckResult, AssetCheckSpec, MetadataValue
     except ImportError:
@@ -47,9 +45,9 @@ def _safe_asset_decorators():
 def _safe_lifecycle_load():
     """Lazy-import the Plan 4 collaborators."""
     try:
+        from meaisinfhoghlaim.datasets.cohort_audit import CohortAuditor
         from meaisinfhoghlaim.datasets.cohort_lifecycle import CohortLifecycle
         from meaisinfhoghlaim.datasets.cohort_registry import CohortRegistry
-        from meaisinfhoghlaim.datasets.cohort_audit import CohortAuditor
         return CohortLifecycle, CohortRegistry, CohortAuditor
     except ImportError:
         return None, None, None
@@ -61,11 +59,11 @@ def _safe_alignment_load():
         from meaisinfhoghlaim.alignment.bilingual_concept_registry import (
             BilingualConceptRegistry,
         )
-        from meaisinfhoghlaim.alignment.qualification_normalizer import (
-            QualificationNormalizer,
-        )
         from meaisinfhoghlaim.alignment.cross_qualification_subject_map import (
             CrossQualificationSubjectMap,
+        )
+        from meaisinfhoghlaim.alignment.qualification_normalizer import (
+            QualificationNormalizer,
         )
         return BilingualConceptRegistry, QualificationNormalizer, CrossQualificationSubjectMap
     except ImportError:
@@ -75,18 +73,18 @@ def _safe_alignment_load():
 def _safe_evaluation_load():
     """Lazy-import the Plan 1 + Plan 2 evaluation collaborators."""
     try:
+        from meaisinfhoghlaim.evaluation.diff_reporter import DiffReporter
         from meaisinfhoghlaim.evaluation.per_subject_runner import (
             CohortKey,
             PerSubjectRunner,
-        )
-        from meaisinfhoghlaim.evaluation.score_aggregator import (
-            ScoreAggregator,
         )
         from meaisinfhoghlaim.evaluation.regression_baseline import (
             RegressionBaselineStore,
             RegressionDiffer,
         )
-        from meaisinfhoghlaim.evaluation.diff_reporter import DiffReporter
+        from meaisinfhoghlaim.evaluation.score_aggregator import (
+            ScoreAggregator,
+        )
         return (
             CohortKey, PerSubjectRunner, ScoreAggregator,
             RegressionBaselineStore, RegressionDiffer, DiffReporter,
@@ -109,7 +107,7 @@ if asset is not None:
     )
     def meaisin_extraction_progress(context) -> dict:
         """Per-cohort extraction completion % (Plan 5 asset 1 of 6)."""
-        CohortLifecycle, CohortRegistry, CohortAuditor = _safe_lifecycle_load()
+        _CohortLifecycle, CohortRegistry, _CohortAuditor = _safe_lifecycle_load()
         if CohortRegistry is None:
             return {"cohort_count": 0, "status": "skipped"}
 
@@ -156,14 +154,14 @@ if asset is not None:
     )
     def meaisin_eval_progress(context) -> dict:
         """Per-subject RAGAS score trend (Plan 5 asset 2 of 6)."""
-        CohortKey, PerSubjectRunner, ScoreAggregator, RegressionBaselineStore, RegressionDiffer, DiffReporter = _safe_evaluation_load()
+        _CohortKey, _PerSubjectRunner, ScoreAggregator, _RegressionBaselineStore, _RegressionDiffer, _DiffReporter = _safe_evaluation_load()
         if ScoreAggregator is None:
             return {"status": "skipped", "reason": "evaluation_module_unavailable"}
 
         # For Plan 5 v1: aggregate from CohortRegistry (no live MLflow access
         # from a venv without dagster + mlflow installed). Returns the
         # canonical cohort registry as a flat summary.
-        CohortLifecycle, CohortRegistry, CohortAuditor = _safe_lifecycle_load()
+        _CohortLifecycle, CohortRegistry, _CohortAuditor = _safe_lifecycle_load()
         if CohortRegistry is None:
             return {"status": "skipped"}
         registry = CohortRegistry()
@@ -190,10 +188,10 @@ if asset is not None:
     )
     def meaisin_regression_summary(context) -> dict:
         """Per-subject regression events (Plan 5 asset 3 of 6)."""
-        CohortLifecycle, CohortRegistry, CohortAuditor = _safe_lifecycle_load()
+        _CohortLifecycle, CohortRegistry, _CohortAuditor = _safe_lifecycle_load()
         if CohortRegistry is None:
             return {"status": "skipped"}
-        CohortKey, PerSubjectRunner, ScoreAggregator, RegressionBaselineStore, RegressionDiffer, DiffReporter = _safe_evaluation_load()
+        _CohortKey, _PerSubjectRunner, _ScoreAggregator, RegressionBaselineStore, RegressionDiffer, _DiffReporter = _safe_evaluation_load()
         if RegressionBaselineStore is None:
             return {"status": "skipped", "reason": "evaluation_module_unavailable"}
 
@@ -236,7 +234,7 @@ if asset is not None:
         For Plan 5 v1: returns the canonical cohort registry + alignment
         inventory (no live ExamPaper + MarkingScheme BAML output yet).
         """
-        CohortLifecycle, CohortRegistry, CohortAuditor = _safe_lifecycle_load()
+        _CohortLifecycle, CohortRegistry, _CohortAuditor = _safe_lifecycle_load()
         if CohortRegistry is None:
             return {"status": "skipped"}
 
@@ -266,7 +264,7 @@ if asset is not None:
     )
     def meaisin_cross_jurisdiction_coverage(context) -> dict:
         """Ireland + England cohort coverage (Plan 5 asset 5 of 6)."""
-        CohortLifecycle, CohortRegistry, CohortAuditor = _safe_lifecycle_load()
+        _CohortLifecycle, _CohortRegistry, CohortAuditor = _safe_lifecycle_load()
         if CohortAuditor is None:
             return {"status": "skipped"}
 
@@ -293,7 +291,7 @@ if asset is not None:
         For each Ireland LC + JC cohort: computes en_coverage_pct +
         ga_coverage_pct + bilingual_pairs_found. Gates at >= 95%.
         """
-        CohortLifecycle, CohortRegistry, CohortAuditor = _safe_lifecycle_load()
+        _CohortLifecycle, CohortRegistry, _CohortAuditor = _safe_lifecycle_load()
         BilingualConceptRegistry, _, _ = _safe_alignment_load()
 
         if CohortRegistry is None:
@@ -362,10 +360,10 @@ else:
 
 
 __all__ = [
-    "meaisin_extraction_progress",
-    "meaisin_eval_progress",
-    "meaisin_regression_summary",
     "meaisin_alignment_summary",
-    "meaisin_cross_jurisdiction_coverage",
     "meaisin_bilingual_coverage",
+    "meaisin_cross_jurisdiction_coverage",
+    "meaisin_eval_progress",
+    "meaisin_extraction_progress",
+    "meaisin_regression_summary",
 ]

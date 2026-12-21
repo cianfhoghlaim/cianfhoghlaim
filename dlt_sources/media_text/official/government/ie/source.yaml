@@ -4,8 +4,8 @@ source:
   work: "Éire government — Garda Síochána, Irish Defence Forces, Department of Defence, Department of Justice, Department of Foreign Affairs, Oireachtas, Office of the President, and the major Acts + Treaties"
   jurisdiction: ie
   firecrawl_plan: plan_a_keyless
-  vlm_primary: olmocr-2-7b
-  vlm_secondary: qwen3-vl-8b
+  vlm_primary: olmocr-2-7b-1025
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors
@@ -64,7 +64,7 @@ source:
     - body: statute_of_westminster_1931
       title: Statute of Westminster 1931
       url: "https://www.irishstatutebook.ie/eli/1931/act/4/enacted/en/html"
-      rights_holder": "Crown copyright"
+      rights_holder: "Crown copyright"
       licence: "OGL-3.0"
     - body: treaty_of_limerick_1691
       title: Treaty of Limerick 1691
@@ -74,7 +74,7 @@ source:
     - body: bunreacht_na_h_eireann_1937
       title: Constitution of Ireland (Bunreacht na hÉireann) 1937
       url: "https://www.irishstatutebook.ie/eli/1937/cautored/en/html"
-      rights_holder": "Government of Ireland"
+      rights_holder: "Government of Ireland"
       licence: "PSI"
     - body: good_friday_agreement_1998_ie
       title: Good Friday Agreement (Belfast Agreement) 1998 — Ireland

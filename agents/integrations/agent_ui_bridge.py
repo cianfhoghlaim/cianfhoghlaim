@@ -24,10 +24,9 @@ patterns + the 6 CopilotKit integration patterns).
 """
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any
 
 from cianfhoghlaim.model_registry import MODEL_REGISTRY
-
 
 # Lazy imports — Google ADK + ag-ui-adk are optional at type-check time
 try:
@@ -69,7 +68,7 @@ def make_planner_agent(
     max_output_tokens: int = 8192,
     instruction: str = "",
     tools: list[Any] | None = None,
-) -> "LlmAgent":
+) -> LlmAgent:
     """Create a planner-enabled LlmAgent using the canonical BuiltInPlanner
     helper (per the docs/copilotkit/examples/showcases/adk-dashboard
     pattern).
@@ -107,9 +106,9 @@ def make_planner_agent(
 
 
 def register_adk_agent(
-    agent: "LlmAgent",
+    agent: LlmAgent,
     name: str | None = None,
-) -> "ADKAgent | None":
+) -> ADKAgent | None:
     """Register an ADK LlmAgent with the CopilotKit runtime via AG-UI.
 
     The bridge wraps the ADK agent as an `ag_ui_adk.ADKAgent` and
@@ -139,7 +138,7 @@ def register_adk_agent(
 
 
 def emit_agui_registration_event(
-    agent: "LlmAgent",
+    agent: LlmAgent,
     name: str | None = None,
 ) -> dict[str, Any]:
     """Emit the AG-UI registration event for an ADK agent.
@@ -159,7 +158,7 @@ def emit_agui_registration_event(
 
 
 __all__ = [
+    "emit_agui_registration_event",
     "make_planner_agent",
     "register_adk_agent",
-    "emit_agui_registration_event",
 ]

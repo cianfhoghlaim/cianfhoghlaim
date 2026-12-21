@@ -24,7 +24,7 @@ import os
 import subprocess
 import urllib.request
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -238,7 +238,7 @@ def collect_infra_stacks(
     include_live_docker: bool = True,
 ) -> list[dict[str, Any]]:
     """Scan bonneagar/stacks/* and classify every stack as deployed, planned, documented, or archived."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     enabled_map = _load_enabled_stacks()
     running = _running_docker_containers() if include_live_docker else set()
     rows: list[dict[str, Any]] = []
@@ -309,7 +309,7 @@ def collect_infra_stacks(
 
 def collect_infra_sources() -> list[dict[str, Any]]:
     """Collect documented upstream sources from packages/codeolas/catalog and dlt_sources/."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     rows: list[dict[str, Any]] = []
 
     if CODEOLAS_CATALOG_DIR.is_dir():
@@ -392,7 +392,7 @@ def _pangolin_get(path: str) -> dict[str, Any] | None:
 
 def collect_pangolin_live_state() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Fetch live sites & private resources from Pangolin 1.28.3 Integrations API."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     org = _load_env_var("PANGOLIN_ORG_ID", "cianfhoghlaim")
     sites_payload = _pangolin_get(f"/org/{org}/sites") or {}
     raw_sites = (sites_payload.get("data") or {}).get("sites") or []
@@ -437,7 +437,7 @@ def collect_reconciliation_drift(
     include_live_pangolin: bool = True,
 ) -> list[dict[str, Any]]:
     """Compute 4-plane drift across deployment-choice.yaml, Komodo TOMLs, Docker, and Pangolin."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     stacks = stacks if stacks is not None else collect_infra_stacks(include_live_docker=include_live_docker)
     if include_live_pangolin and (pangolin_sites is None or pangolin_resources is None):
         live_sites, live_res = collect_pangolin_live_state()
@@ -463,9 +463,14 @@ def collect_reconciliation_drift(
             kinds.append("missing_komodo_toml")
         if include_live_docker and not s.get("running_locally"):
             kinds.append("not_running")
-        if include_live_pangolin and pangolin_resources and domain:
-            if domain not in routed_domains and name.lower() not in routed_nice_ids:
-                kinds.append("missing_pangolin_route")
+        if (
+            include_live_pangolin
+            and pangolin_resources
+            and domain
+            and domain not in routed_domains
+            and name.lower() not in routed_nice_ids
+        ):
+            kinds.append("missing_pangolin_route")
         if include_live_pangolin and pangolin_sites and domain and not macbook_online:
             kinds.append("site_offline")
 
@@ -484,12 +489,12 @@ def collect_reconciliation_drift(
     return drift_rows
 
 
-from .interactive_workflows import collect_interactive_workflows
+from .interactive_workflows import collect_interactive_workflows  # noqa: E402
 
 
 def collect_pangolin_observability_and_ai_gateway() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Collect Pangolin 1.18+ standalone health checks and AI Gateway providers/resources."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     health_yaml = REPO_ROOT / "bonneagar" / "pangolin" / "health-and-alerts.yaml"
     checks: list[dict[str, Any]] = []
     if health_yaml.is_file():
@@ -534,7 +539,7 @@ def collect_pangolin_observability_and_ai_gateway() -> tuple[list[dict[str, Any]
 
 def collect_cloudflare_free_tier_posture() -> list[dict[str, Any]]:
     """Audit Cloudflare Free-Tier declarative IaC & Wrangler bindings (5th reconciliation plane)."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     cf_pulumi = REPO_ROOT / "bonneagar" / "iac" / "pulumi" / "cloudflare" / "index.ts"
     wrangler_path = REPO_ROOT / "web" / "apps" / "cianfhoghlaim-nua" / "wrangler.toml"
 
@@ -567,7 +572,7 @@ def collect_cloudflare_free_tier_posture() -> list[dict[str, Any]]:
 
 def collect_document_workflows() -> list[dict[str, Any]]:
     """Return the canonical cross-domain document workflow registry."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     return [{**wf, "scanned_at": now} for wf in DOCUMENT_WORKFLOWS]
 
 
@@ -588,31 +593,31 @@ if dlt is not None:
             include_live_pangolin=include_live_pangolin,
         )
 
-        @dlt.resource(name="infra_stacks", write_disposition="replace", primary_key="stack_name")
+        @dlt.resource(name="infra_stacks", write_disposition="merge", primary_key="stack_name")
         def infra_stacks() -> Iterator[dict[str, Any]]:
             yield from stacks
 
-        @dlt.resource(name="infra_sources", write_disposition="replace", primary_key="source_id")
+        @dlt.resource(name="infra_sources", write_disposition="merge", primary_key="source_id")
         def infra_sources() -> Iterator[dict[str, Any]]:
             yield from collect_infra_sources()
 
         @dlt.resource(
             name="infra_document_workflows",
-            write_disposition="replace",
+            write_disposition="merge",
             primary_key="workflow_id",
         )
         def infra_document_workflows() -> Iterator[dict[str, Any]]:
             yield from collect_document_workflows()
 
-        @dlt.resource(name="infra_pangolin_sites", write_disposition="replace", primary_key="nice_id")
+        @dlt.resource(name="infra_pangolin_sites", write_disposition="merge", primary_key="nice_id")
         def infra_pangolin_sites() -> Iterator[dict[str, Any]]:
             yield from live_sites
 
-        @dlt.resource(name="infra_pangolin_resources", write_disposition="replace", primary_key="nice_id")
+        @dlt.resource(name="infra_pangolin_resources", write_disposition="merge", primary_key="nice_id")
         def infra_pangolin_resources() -> Iterator[dict[str, Any]]:
             yield from live_res
 
-        @dlt.resource(name="infra_reconciliation_drift", write_disposition="replace", primary_key="stack_name")
+        @dlt.resource(name="infra_reconciliation_drift", write_disposition="merge", primary_key="stack_name")
         def infra_reconciliation_drift() -> Iterator[dict[str, Any]]:
             yield from drift
 
@@ -621,7 +626,7 @@ if dlt is not None:
 
         @dlt.resource(
             name="infra_interactive_workflows",
-            write_disposition="replace",
+            write_disposition="merge",
             primary_key="workflow_id",
         )
         def infra_interactive_workflows() -> Iterator[dict[str, Any]]:
@@ -629,7 +634,7 @@ if dlt is not None:
 
         @dlt.resource(
             name="infra_pangolin_health_checks",
-            write_disposition="replace",
+            write_disposition="merge",
             primary_key="check_name",
         )
         def infra_pangolin_health_checks() -> Iterator[dict[str, Any]]:
@@ -637,7 +642,7 @@ if dlt is not None:
 
         @dlt.resource(
             name="infra_pangolin_ai_gateways",
-            write_disposition="replace",
+            write_disposition="merge",
             primary_key="gateway_id",
         )
         def infra_pangolin_ai_gateways() -> Iterator[dict[str, Any]]:
@@ -645,7 +650,7 @@ if dlt is not None:
 
         @dlt.resource(
             name="infra_cloudflare_edge",
-            write_disposition="replace",
+            write_disposition="merge",
             primary_key="plane_id",
         )
         def infra_cloudflare_edge() -> Iterator[dict[str, Any]]:

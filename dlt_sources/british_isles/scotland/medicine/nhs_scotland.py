@@ -3,15 +3,14 @@ cianfhoghlaim.cianfhoghlaim.dlt.british_isles.scotland.medicine — Scotland med
 Phase 7 of the openspec change.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 
 from dlt_sources.common.site_crawler import crawl_site
+
 
 @dlt.source(name="sct__crawl", schema_contract={"tables": "evolve", "columns": "evolve", "data_type": "freeze"})
 def _crawl_source(*args, **kwargs):

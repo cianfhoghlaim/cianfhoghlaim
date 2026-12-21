@@ -36,11 +36,8 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
-from typing import Any
 
 from dagster import (
-    AssetExecutionContext,
-    MaterializeResult,
     MaterializeResult,
     asset,
 )
@@ -249,10 +246,10 @@ def ducklake_rewrite_data_files_asset(
 #    foundation smoke tests.
 
 __all__ = [
-    "LAKEHOUSE_MAINTENANCE_GROUP",
     "DEFAULT_SNAPSHOT_RETENTION_DAYS",
-    "ducklake_expire_snapshots_asset",
+    "LAKEHOUSE_MAINTENANCE_GROUP",
     "ducklake_cleanup_old_files_asset",
+    "ducklake_expire_snapshots_asset",
     "ducklake_merge_adjacent_files_asset",
     "ducklake_rewrite_data_files_asset",
 ]

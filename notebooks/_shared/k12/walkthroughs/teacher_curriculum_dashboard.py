@@ -1,7 +1,7 @@
 """marimo notebook: teacher_curriculum_dashboard — K-12 teacher's curriculum operator console.
 
 Per openspec/changes/2026-09-23-k12-teacher-student-pipeline-v1/.
-Wraps `agents.meaisinfhoghlaim.educational.teachers.agents` (10 ADK 2 agents, 5 teacher + 5 student).
+Wraps `agents.workflows.teacher_daily_workflow` (ADK 2 Pillar 1 teacher workflow graph).
 
 The 5 teacher sub-agents:
 - lesson_planner (curriculum-aligned lesson generator)
@@ -11,9 +11,9 @@ The 5 teacher sub-agents:
 - parent_liaison (parent communication + consent tracking)
 
 Reference surfaces:
-- agents/meaisinfhoghlaim/educational/teachers/agents.py
-- agents/meaisinfhoghlaim/educational/teachers/_root.py (teacher_root orchestrator)
-- dlt_sources/british_isles/ireland/teacher_workload/
+- agents/workflows/teacher_daily_workflow.py (build_teacher_daily_workflow)
+- agents/adk/curriculum_agent.py
+- dlt_sources/british_isles/republic_of_ireland/education/
 
 Run with:
     uv run marimo edit notebooks/_shared/k12/walkthroughs/teacher_curriculum_dashboard.py
@@ -71,9 +71,10 @@ def _teacher_root_import() -> None:
     import sys
     from pathlib import Path
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-    from agents.meaisinfhoghlaim.educational.teachers._root import teacher_root  # type: ignore
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    from agents.workflows.teacher_daily_workflow import build_teacher_daily_workflow
 
+    teacher_root = build_teacher_daily_workflow()
     return (teacher_root,)
 
 

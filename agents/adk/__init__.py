@@ -1,45 +1,29 @@
-"""
-Celtic Education ADK Agents.
+"""Celtic Education Google ADK Agents (`agents.adk`).
 
-Provides AI agents for the Celtic Education Platform:
-- Root Agent: Main orchestrator for education queries
-- Curriculum Agent: NCCA/SEC curriculum expertise
-- Translation Agent: Celtic language translation
-- Corpus Agent: Celtic corpus search and analysis
-- Research Agent: Deep research with citations (Celtic focus)
-- Education Research Agent: Cross-nation education policy research
-- Geospatial Agent: LSOA/Data Zone spatial analysis
-- Statistics Agent: Education metrics and benchmarking
-- Curriculum Comparison Agent: Cross-nation curriculum mapping
-- Image Generation Agent: consumes the 5 ``image_gen`` MODEL_REGISTRY
-  entries for 2D assets + Babylon.js textures (per
-  2026-08-13-web-monorepo-consolidation-and-agent-integration-v1, Phase L)
+Organized into cohesive domain subpackages:
+  - `agents.adk.orchestrators`: `root_agent`, `cian_root_agent`, `tuatha_root_agent`, `enhanced_orchestrator`
+  - `agents.adk.curriculum`: `curriculum_agent`, `agui_curriculum_agent`, `curriculum_comparison_agent`, `mcp_curriculum_agent`
+  - `agents.adk.domain`: `translation_agent`, `corpus_agent`, `geospatial_agent`, `statistics_agent`
+  - `agents.adk.research`: `research_agent`, `research_assistant_agent`, `education_research_agent`, `bunchloch_research_agent`
+  - `agents.adk.stages`: `lc_subject_agent`, `jc_subject_agent`, `gcse_subject_agent`, `alevel_subject_agent`
+  - `agents.adk.subjects`: 60 per-subject British Isles agents & Phase 1 LC study planner (`subjects.lc.planner`)
+  - `agents.adk.tuatha_mmo`: `celtic_tutor_agent`, `mythology_narrator_agent`, `quest_guide_agent`
+  - `agents.adk.media`: `image_generation_agent`, `comic_scholarship_agent`, `retro_pattern_agent`, `voice_agent`
+  - `agents.adk.operator`: `email_triage_agent`, `infra_orchestrator_agent`, `personal_archive_module_assistant`, `dev_env_demo_agent`
+  - `agents.adk.apps`: ADK Web Studio (`:8020`) app entrypoints (`apps/<slug>/agent.py:root_agent`)
 """
-from .agui_curriculum_agent import (
-    AGUIEventType,
-    ComparisonTableRow,
-    CurriculumSearchResult,
-    CurriculumUIState,
-    agui_curriculum_agent,
-    create_agui_app,
-)
-from .agui_curriculum_agent import (
-    TranslationRequest as AGUITranslationRequest,
-)
-from .alevel_subject_agent import ALEVEL_FUNCTIONS, alevel_subject_agent
+from __future__ import annotations
+
 from .callbacks import (
     citation_replacement_callback,
     classify_celtic_source,
     classify_education_source,
-    # Celtic language callbacks
     collect_celtic_sources_callback,
-    # British Isles education callbacks
     collect_education_sources_callback,
     enhance_celtic_source_title,
     enhance_education_source_title,
     format_education_citations_callback,
 )
-from .celtic_tutor_agent import celtic_tutor_agent
 from .config import (
     CURRICULUM_DOMAINS,
     CURRICULUM_FRAMEWORKS,
@@ -53,26 +37,112 @@ from .config import (
     get_language_name,
     get_translation_models,
 )
-from .corpus_agent import (
-    CorpusSearchRequest,
-    CorpusStats,
-    SearchResult,
-    get_corpus_stats,
-    get_document,
-    lookup_dictionary,
-    search_corpus,
-)
-from .curriculum_comparison_agent import (
+from .curriculum import (
+    AGUIEventType,
+    AGUITranslationRequest,
+    ComparisonTableRow,
+    CurriculumAgent,
     CurriculumMapping,
+    CurriculumSearchResult,
+    CurriculumUIState,
+    MCPCurriculumAgent,
     SubjectComparison,
+    agui_curriculum_agent,
     assessment_comparator,
     bilingual_curriculum_expert,
+    create_agui_app,
+    curriculum_agent,
     curriculum_comparison_agent,
     learning_outcome_mapper,
+    mcp_curriculum_agent,
 )
-from .education_research_agent import (
+from .domain import (
+    BenchmarkReport,
+    CorpusSearchRequest,
+    CorpusStats,
+    SchoolAccessAnalysis,
+    SearchResult,
+    SpatialAnalysis,
+    StatisticsAnalysis,
+    TerminologyLookup,
+    TranslationRequest,
+    TranslationResult,
+    benchmarking_analyst,
+    corpus_agent,
+    data_gap_identifier,
+    deprivation_analyst,
+    geospatial_agent,
+    get_corpus_stats,
+    get_document,
+    get_language_info,
+    get_supported_pairs,
+    lookup_dictionary,
+    regional_comparison_analyst,
+    school_accessibility_analyst,
+    search_corpus,
+    statistics_agent,
+    translate_text,
+    translation_agent,
+    trend_analyst,
+    validate_language_pair,
+)
+from .media import (
+    VoiceAgent,
+    comic_scholarship_agent,
+    image_generation_agent,
+    media_descriptor_agent,
+    retro_pattern_agent,
+    voice_agent,
+    wire_image_generation_agent,
+)
+from .operator import (
+    EmailClassificationResult,
+    EmailThreadSummary,
+    PersonalArchiveModuleSummary,
+    PersonalArchiveSearchResult,
+    ResearchLink,
+    ThreadSummary,
+    classify_email_thread,
+    dev_env_demo_agent,
+    email_triage_agent,
+    find_loose_threads,
+    infra_orchestrator_agent,
+    link_thread_to_research,
+    personal_archive_module_assistant,
+    summarise_thread,
+)
+from .orchestrators import (
+    AgentContext,
+    AgentDomain,
+    AgentResponse,
+    AgentTask,
+    AGUIEventEmitter,
+    ClassifiedIntent,
+    EnhancedIntentClassifier,
+    EnhancedOrchestrator,
+    OrchestratorState,
+    QueryRouter,
+    RootAgent,
+    TaskStatus,
+    ValidationWorkflow,
+    cian_root_agent,
+    create_enhanced_orchestrator,
+    create_root_agent,
+    create_validation_workflow,
+    enhance_root_agent,
+    get_enhanced_orchestrator,
+    root_agent,
+    tuatha_root_agent,
+)
+from .research import (
+    BunchlochResearchReport,
+    EducationResearchFeedback,
     ResearchEscalationChecker,
+    ResearchFeedback,
     ResearchQuery,
+    ResearchReport,
+    SearchQuery,
+    bunchloch_research_agent,
     education_report_composer,
     education_research_agent,
     education_research_evaluator,
@@ -80,169 +150,108 @@ from .education_research_agent import (
     education_research_planner,
     education_researcher,
     follow_up_researcher,
+    research_agent,
+    research_assistant_agent,
 )
-from .education_research_agent import (
-    ResearchFeedback as EducationResearchFeedback,
+from .stages import (
+    ALEVEL_FUNCTIONS,
+    GCSE_FUNCTIONS,
+    JC_SUBJECT_FUNCTIONS,
+    LC_SUBJECT_FUNCTIONS,
+    alevel_subject_agent,
+    gcse_subject_agent,
+    jc_subject_agent,
+    lc_subject_agent,
 )
-from .email_triage_agent import (
-    EmailClassificationResult,
-    EmailThreadSummary,
-    ResearchLink,
-    ThreadSummary,
-    classify_email_thread,
-    email_triage_agent,
-    find_loose_threads,
-    link_thread_to_research,
-    summarise_thread,
+from .tuatha_mmo import (
+    celtic_tutor_agent,
+    mythology_narrator_agent,
+    quest_guide_agent,
 )
-from .enhanced_orchestrator import (
-    AgentTask,
-    AGUIEventEmitter,
-    ClassifiedIntent,
-    EnhancedIntentClassifier,
-    EnhancedOrchestrator,
-    OrchestratorState,
-    TaskStatus,
-    ValidationWorkflow,
-    create_enhanced_orchestrator,
-    create_validation_workflow,
-    enhance_root_agent,
-    get_enhanced_orchestrator,
-)
-from .gcse_subject_agent import GCSE_FUNCTIONS, gcse_subject_agent
-from .geospatial_agent import (
-    SchoolAccessAnalysis,
-    SpatialAnalysis,
-    deprivation_analyst,
-    geospatial_agent,
-    regional_comparison_analyst,
-    school_accessibility_analyst,
-)
-from .image_generation_agent import (
-    image_generation_agent,
-    wire_image_generation_agent,
-)
-from .jc_subject_agent import JC_SUBJECT_FUNCTIONS, jc_subject_agent
-
-# Stage agents (4-stage plane per the 2026-08-26-mega-3a-baml-and-adk-v1
-# change). Each agent is auto-generated from the corresponding BAML
-# stage template + uses `BAMLFunctionTool` to wire the per-stage
-# extraction functions.
-from .lc_subject_agent import LC_SUBJECT_FUNCTIONS, lc_subject_agent
-from .mythology_narrator_agent import mythology_narrator_agent
-from .quest_guide_agent import quest_guide_agent
-from .research_agent import (
-    ResearchFeedback,
-    SearchQuery,
-)
-from .research_assistant_agent import research_assistant_agent
-from .statistics_agent import (
-    BenchmarkReport,
-    StatisticsAnalysis,
-    benchmarking_analyst,
-    data_gap_identifier,
-    statistics_agent,
-    trend_analyst,
-)
-from .translation_agent import (
-    TerminologyLookup,
-    TranslationRequest,
-    TranslationResult,
-    get_language_info,
-    get_supported_pairs,
-    translate_text,
-    validate_language_pair,
-)
-from .tuatha_root_agent import root_agent as tuatha_root_agent
 
 __all__ = [
-    # Stage agents (Mega-3a 4-stage plane)
     "ALEVEL_FUNCTIONS",
-    "GCSE_FUNCTIONS",
-    "JC_SUBJECT_FUNCTIONS",
-    "LC_SUBJECT_FUNCTIONS",
-    "alevel_subject_agent",
-    "gcse_subject_agent",
-    "jc_subject_agent",
-    "lc_subject_agent",
     "CURRICULUM_DOMAINS",
     "CURRICULUM_FRAMEWORKS",
     "EDUCATION_LEVELS",
+    "GCSE_FUNCTIONS",
+    "JC_SUBJECT_FUNCTIONS",
     "LANGUAGE_NAMES",
+    "LC_SUBJECT_FUNCTIONS",
     "TRANSLATION_PAIRS",
     "AGUIEventEmitter",
     "AGUIEventType",
     "AGUITranslationRequest",
-    # Config
     "AgentConfig",
+    "AgentContext",
+    "AgentDomain",
+    "AgentResponse",
     "AgentTask",
     "BenchmarkReport",
+    "BunchlochResearchReport",
     "ClassifiedIntent",
     "ComparisonTableRow",
     "CorpusSearchRequest",
     "CorpusStats",
-    # Curriculum Comparison
+    "CurriculumAgent",
     "CurriculumMapping",
     "CurriculumSearchResult",
     "CurriculumUIState",
     "EducationResearchFeedback",
-    # Email Triage Agent (10th ADK agent, leabharlann-email-inbox-pipeline)
     "EmailClassificationResult",
     "EmailThreadSummary",
     "EnhancedIntentClassifier",
     "EnhancedOrchestrator",
+    "MCPCurriculumAgent",
     "OrchestratorState",
+    "PersonalArchiveModuleSummary",
+    "PersonalArchiveSearchResult",
+    "QueryRouter",
     "ResearchEscalationChecker",
     "ResearchFeedback",
-    # Education Research Agent
+    "ResearchLink",
     "ResearchQuery",
     "ResearchReport",
-    "ResearchLink",
+    "RootAgent",
     "SchoolAccessAnalysis",
-    # Research
     "SearchQuery",
-    # Corpus
     "SearchResult",
-    # Geospatial Agent
     "SpatialAnalysis",
-    # Statistics
     "StatisticsAnalysis",
     "SubjectComparison",
-    # Enhanced Orchestrator
     "TaskStatus",
     "TerminologyLookup",
-    # Thread summary (email_triage)
     "ThreadSummary",
-    # Translation
     "TranslationRequest",
     "TranslationResult",
     "ValidationWorkflow",
-    # AG-UI Curriculum Agent
+    "VoiceAgent",
     "agui_curriculum_agent",
+    "alevel_subject_agent",
     "assessment_comparator",
     "benchmarking_analyst",
     "bilingual_curriculum_expert",
-    # Tuatha MMO agents (round 7 phase 5; thin re-exports live in
-    # `tuatha.agents.adk.*`). Each module is the canonical
-    # implementation; the tuatha files are 10-30 line re-exports.
+    "bunchloch_research_agent",
     "celtic_tutor_agent",
+    "cian_root_agent",
     "citation_replacement_callback",
     "classify_celtic_source",
-    "classify_email_thread",
     "classify_education_source",
-    # Callbacks - Celtic
+    "classify_email_thread",
     "collect_celtic_sources_callback",
-    # Callbacks - British Isles Education
     "collect_education_sources_callback",
-    "compose_report",
-    "conduct_research",
+    "comic_scholarship_agent",
     "config",
+    "corpus_agent",
     "create_agui_app",
     "create_enhanced_orchestrator",
+    "create_root_agent",
     "create_validation_workflow",
+    "curriculum_agent",
     "curriculum_comparison_agent",
     "data_gap_identifier",
     "deprivation_analyst",
+    "dev_env_demo_agent",
     "education_report_composer",
     "education_research_agent",
     "education_research_evaluator",
@@ -253,17 +262,12 @@ __all__ = [
     "enhance_celtic_source_title",
     "enhance_education_source_title",
     "enhance_root_agent",
-    "evaluate_research",
-    "execute_research",
     "find_loose_threads",
     "follow_up_researcher",
     "format_education_citations_callback",
-    "generate_search_queries",
+    "gcse_subject_agent",
     "geospatial_agent",
     "get_corpus_stats",
-    # Image Generation (Phase L)
-    "image_generation_agent",
-    "wire_image_generation_agent",
     "get_curriculum_framework",
     "get_document",
     "get_education_levels",
@@ -272,19 +276,32 @@ __all__ = [
     "get_language_name",
     "get_supported_pairs",
     "get_translation_models",
+    "image_generation_agent",
+    "infra_orchestrator_agent",
+    "jc_subject_agent",
+    "lc_subject_agent",
     "learning_outcome_mapper",
     "link_thread_to_research",
     "lookup_dictionary",
+    "mcp_curriculum_agent",
+    "media_descriptor_agent",
     "mythology_narrator_agent",
+    "personal_archive_module_assistant",
     "quest_guide_agent",
     "regional_comparison_analyst",
+    "research_agent",
     "research_assistant_agent",
+    "retro_pattern_agent",
+    "root_agent",
     "school_accessibility_analyst",
     "search_corpus",
     "statistics_agent",
     "summarise_thread",
     "translate_text",
+    "translation_agent",
     "trend_analyst",
     "tuatha_root_agent",
     "validate_language_pair",
+    "voice_agent",
+    "wire_image_generation_agent",
 ]

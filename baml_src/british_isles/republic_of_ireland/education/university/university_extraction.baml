@@ -9,14 +9,12 @@
 //
 // This is the *website* side of the pipeline. The *personal-archive*
 // side (the user's `leabharlann/ollscoil_na_gaillimhe/` UoG artefacts)
-// is handled by `author_archive.baml::ExtractUoGArtifact`. The two are
-// joined by the new Cognee cross-archive edge
-// `UoGArtifact-MATCHES-CourseDescriptor` (see
-// `cianfhoghlaim/cognify/rules/university_cross_archive.py`).
+// is handled by `processing/research_corpus/author_archive.baml::ExtractUoGArtifact`.
+// The two are joined by the Cognee cross-archive edge
+// `UoGArtifact-MATCHES-CourseDescriptor`.
 //
-// All 4 functions route through the canonical `ExtractEn` LiteLLM
-// client (defined in `clients.baml`; the gateway alias `extract-en`
-// resolves to gemini-2.5-flash → glm-4.6 → gemini-1.5-flash).
+// All functions route through the canonical 3-tier `ExtractEn` / `BIEPV3Extract`
+// fallback chains in `baml_src/clients.baml` (Gemini 4 Neon -> Vertex -> Gemma 4).
 //
 // See `openspec/changes/university-of-galway-deep-extraction/` for the
 // proposal + tasks + spec deltas that introduced this file.
@@ -770,6 +768,23 @@ function ExtractSOLASCourse(
 
     page_markdown: {{ page_markdown }}
 course_code: {{ course_code }}
+  "#
+}
+
+function ExtractCAOChoice(
+  text: string,
+  cao_code: string
+) -> CaliforniaOChoice {
+  client BIEPV3Extract
+  prompt #"
+    {{ _.role("user") }}
+    You are an expert Central Applications Office (CAO) Irish higher-education admissions extractor.
+    Extract the structured `CaliforniaOChoice` record for CAO course code `{{ cao_code }}` (institution ID, programme title, broad CAO field, NFQ level, duration in months, latest points cutoff, and mature-applicant pathway) from the CAO listing text below.
+
+    {{ ctx.output_format }}
+
+    CAO LISTING TEXT:
+    {{ text }}
   "#
 }
 

@@ -28,13 +28,12 @@ constants + `TerminologyLinker` live at
 `dlt_sources.lexicographic._tearma_helpers`.
 """
 from __future__ import annotations
-import dlt
-
 
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
+
 from ._tearma_helpers import _load_tearma_terms
 
 

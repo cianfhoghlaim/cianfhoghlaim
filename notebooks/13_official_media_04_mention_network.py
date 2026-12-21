@@ -262,7 +262,7 @@ def _baml_extractor(edges_df, mo):
     sampled_pair = None
 
     try:
-        from cianfhoghlaim.baml_client import b
+        from baml_client import b
 
         if len(edges_df) > 0:
             row = edges_df.iloc[0]

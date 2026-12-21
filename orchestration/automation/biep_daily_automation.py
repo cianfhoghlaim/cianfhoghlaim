@@ -50,19 +50,19 @@ make_per_jurisdiction_daily_automation = make_ireland_lc_yearly_automation  # al
 
 __all__ = [
     "EIGHT_JURISDICTIONS",
-    "YEARLY_ACADEMIC_CRON",
     "MONTHLY_CIRCULARS_CRON",
-    "WEEKLY_SMOKE_TEST_CRON",
     "NIGHTLY_AUDIT_CRON",
-    "make_yearly_education_automation",
-    "make_monthly_circulars_automation",
-    "make_weekly_smoke_test_automation",
-    "make_nightly_audit_automation",
+    "WEEKLY_SMOKE_TEST_CRON",
+    "YEARLY_ACADEMIC_CRON",
+    "make_biep_v3_daily_automation",  # backward-compat alias (now yearly)
     "make_eager_automation",
-    "make_ireland_lc_yearly_automation",
-    "make_ireland_jc_yearly_automation",
     "make_england_a_level_yearly_automation",
     "make_england_gcse_yearly_automation",
-    "make_biep_v3_daily_automation",  # backward-compat alias (now yearly)
+    "make_ireland_jc_yearly_automation",
+    "make_ireland_lc_yearly_automation",
+    "make_monthly_circulars_automation",
+    "make_nightly_audit_automation",
     "make_per_jurisdiction_daily_automation",  # backward-compat alias (now yearly)
+    "make_weekly_smoke_test_automation",
+    "make_yearly_education_automation",
 ]

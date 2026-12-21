@@ -10,7 +10,7 @@ coding, chinese, japanese, russian, polish, lithuanian, portuguese,
 arabic, hebrew, philosophy, film_studies, financial_literacy,
 media_literacy, personal_professional_development, digital_media,
 athletic_studies) and `JuniorCycleCBAComponent` (36 JC CBAs: 18
-subjects × 2 CBAs each = Year 2 + Year 3) — both subclassed from
+subjects x 2 CBAs each = Year 2 + Year 3) — both subclassed from
 `JuniorCycleSubjectComponent` with subject-type-specific partition
 strategies.
 """
@@ -196,9 +196,9 @@ class JuniorCycleCBAComponent(_JuniorCycleFactoryBase):
 
 
 __all__ = [
-    "JuniorCycleSubjectComponent",
-    "JuniorCycleShortCourseComponent",
-    "JuniorCycleCBAComponent",
-    "JC_SUBJECTS",
     "JC_SHORT_COURSES",
+    "JC_SUBJECTS",
+    "JuniorCycleCBAComponent",
+    "JuniorCycleShortCourseComponent",
+    "JuniorCycleSubjectComponent",
 ]

@@ -11,7 +11,7 @@ cognee_ingest_notebooks + 6 others).
 from __future__ import annotations
 
 try:
-    from dagster import sensor, SensorEvaluationContext, RunRequest, sensor as _sensor
+    from dagster import RunRequest, SensorEvaluationContext, sensor
     DAGSTER_AVAILABLE = True
 except ImportError:
     DAGSTER_AVAILABLE = False
@@ -83,11 +83,11 @@ def notebooks_sensor(context: SensorEvaluationContext) -> None:
 
 
 __all__ = [
+    "agent_definitions_sensor",
     "baml_schemas_sensor",
     "dlt_sources_sensor",
-    "skills_sensor",
-    "agent_definitions_sensor",
-    "openspec_sensor",
-    "stacks_catalog_sensor",
     "notebooks_sensor",
+    "openspec_sensor",
+    "skills_sensor",
+    "stacks_catalog_sensor",
 ]

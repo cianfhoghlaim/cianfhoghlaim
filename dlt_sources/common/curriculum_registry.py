@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import structlog
 
@@ -313,7 +313,7 @@ class URLResolver:
     """
 
     # Cycle path mappings (for URL generation)
-    CYCLE_PATH_MAPPING: dict[str, dict[str, str]] = {
+    CYCLE_PATH_MAPPING: ClassVar[dict[str, dict[str, str]]] = {
         "early_childhood": {"en": "early-childhood", "ga": "an-luath-oige"},
         "primary": {"en": "primary", "ga": "bunscoil"},
         "junior_cycle": {"en": "junior-cycle", "ga": "an-tsraith-shoisearach"},

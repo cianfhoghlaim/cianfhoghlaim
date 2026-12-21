@@ -31,12 +31,13 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from cianfhoghlaim.codeolas.mcp_server import codeolas_whats_new
+from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 MODEL_TIERS = {
-    "sweep": "gemini-4-hydrogen-aistudio",
-    "workhorse": "gemini-4-neon-aistudio",
-    "architect": "gemini-4-carbon-aistudio",
-    "local_airgapped": "gemma-4-26b-a4b",
+    "sweep": MODEL_REGISTRY.resolve("text_llm", "fast"),
+    "workhorse": MODEL_REGISTRY.resolve("text_llm", "default"),
+    "architect": MODEL_REGISTRY.resolve("text_llm", "strong"),
+    "local_airgapped": MODEL_REGISTRY.resolve("text_llm", "fallback"),
 }
 
 MATERIAL_KEYWORDS = ("release", "breaking", "v1.", "v2.", "v3.", "deprecated", "removed")

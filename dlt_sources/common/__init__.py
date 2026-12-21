@@ -1,9 +1,9 @@
 """endpoint_recovery package — exposes the canonical 3-strategy helper."""
 
 from dlt_sources.common.endpoint_recovery import (
+    PROBE_LIST,
     BackendUsed,
     EndpointRecoveryStrategy,
-    PROBE_LIST,
     RecoveredPage,
     declare_asset_check,
     fetch,
@@ -11,9 +11,9 @@ from dlt_sources.common.endpoint_recovery import (
 )
 
 __all__ = [
+    "PROBE_LIST",
     "BackendUsed",
     "EndpointRecoveryStrategy",
-    "PROBE_LIST",
     "RecoveredPage",
     "declare_asset_check",
     "fetch",

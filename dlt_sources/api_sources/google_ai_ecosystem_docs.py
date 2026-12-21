@@ -148,7 +148,7 @@ def _fetch_endpoint_text(
         cache_dir.mkdir(parents=True, exist_ok=True)
         cached.write_text(text, encoding="utf-8")
         return text, "live_http"
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning(
             "google_ai_doc_fetch_failed",
             doc_id=endpoint.doc_id,
@@ -219,7 +219,7 @@ def google_ai_ecosystem_docs_source(
 
 __all__ = [
     "DEFAULT_CACHE_DIR",
-    "GoogleAiDocEndpoint",
     "PRIMARY_GOOGLE_AI_ENDPOINTS",
+    "GoogleAiDocEndpoint",
     "google_ai_ecosystem_docs_source",
 ]

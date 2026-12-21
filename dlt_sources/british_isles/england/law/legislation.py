@@ -3,10 +3,9 @@ cianfhoghlaim.cianfhoghlaim.dlt.british_isles.england.law.legislation — UK leg
 Phase 7 of the openspec change.
 """
 from __future__ import annotations
+
 import dlt
 
-
-import dlt_sources
 from dlt_sources.british_isles._legislation_helper import _crawl_legislation
 
 

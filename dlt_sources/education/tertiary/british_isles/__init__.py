@@ -27,9 +27,9 @@ def british_isles_tertiary_source(
 
 
 __all__ = [
+    "NATION_TO_LEVEL_SYSTEM",
     "BINation",
     "BITertiaryDeepExtractionConfig",
-    "NATION_TO_LEVEL_SYSTEM",
     "bitertiary_qub_source",
     "bitertiary_ulster_source",
     "bitertiary_universities_factory",

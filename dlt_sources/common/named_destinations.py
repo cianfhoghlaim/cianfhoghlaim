@@ -16,28 +16,28 @@ dlt_sources LEGACY_ALIASES.md precedent.
 from __future__ import annotations
 
 # Re-export from the canonical top-level layer-grouped destinations package.
-from dlt_sources.destinations import (  # noqa: F401
+from dlt_sources.destinations import (
     DESTINATIONS,
     named_destinations,
 )
-from dlt_sources.destinations.ducklake import (  # noqa: F401
-    get_ducklake_destination,
+from dlt_sources.destinations.ducklake import (
     ducklake_cianfhoghlaim_at_timestamp,
     ducklake_cianfhoghlaim_at_version,
     ducklake_cianfhoghlaim_table_changes,
+    get_ducklake_destination,
 )
-from dlt_sources.destinations.motherduck import get_motherduck_destination  # noqa: F401
-from dlt_sources.destinations.filesystem import get_filesystem_destination  # noqa: F401
-from dlt_sources.destinations.iceberg import get_iceberg_destination  # noqa: F401
+from dlt_sources.destinations.filesystem import get_filesystem_destination
+from dlt_sources.destinations.iceberg import get_iceberg_destination
+from dlt_sources.destinations.motherduck import get_motherduck_destination
 
 __all__ = [
     "DESTINATIONS",
-    "named_destinations",
-    "get_ducklake_destination",
     "ducklake_cianfhoghlaim_at_timestamp",
     "ducklake_cianfhoghlaim_at_version",
     "ducklake_cianfhoghlaim_table_changes",
-    "get_motherduck_destination",
+    "get_ducklake_destination",
     "get_filesystem_destination",
     "get_iceberg_destination",
+    "get_motherduck_destination",
+    "named_destinations",
 ]

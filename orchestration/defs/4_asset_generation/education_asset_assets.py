@@ -11,7 +11,6 @@ Outputs:
 
 
 from dagster import (
-    AssetExecutionContext,
     DailyPartitionsDefinition,
     asset,
 )
@@ -44,7 +43,7 @@ def daily_2d_asset_generation(context) -> dict[str, int]:
     rendered = 0
     for subject in SUBJECTS:
         try:
-            template = education_fibo.get_fibo_prompt(subject, language="en")
+            _template = education_fibo.get_fibo_prompt(subject, language="en")
             # TODO: call the FIBO HTTP API to render the sprite atlas
             # The prompt is `template["prompt"]` — we use InvokeAI or
             # BFL FIBO directly via the LiteLLM gateway

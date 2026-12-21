@@ -24,10 +24,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any, ClassVar, Protocol
 from urllib.parse import parse_qs, urlparse
 
 import structlog
+
 from dlt_sources.common.incremental import compute_content_hash
 
 logger = structlog.get_logger(__name__)
@@ -113,7 +114,7 @@ class CurriculumOnlineAdapter:
     name = "curriculumonline"
 
     # Cycle path mappings
-    CYCLE_PATHS = {
+    CYCLE_PATHS: ClassVar[dict[str, str]] = {
         "early-childhood": "early_childhood",
         "primary": "primary",
         "junior-cycle": "junior_cycle",
@@ -121,7 +122,7 @@ class CurriculumOnlineAdapter:
     }
 
     # Reverse mapping for URL generation
-    CYCLE_TO_PATH = {v: k for k, v in CYCLE_PATHS.items()}
+    CYCLE_TO_PATH: ClassVar[dict[str, str]] = {v: k for k, v in CYCLE_PATHS.items()}
 
     def get_base_url(self, language: str) -> str:
         """Get base URL for curriculumonline.ie."""
@@ -242,7 +243,7 @@ class NCCAAdapter:
     name = "ncca"
 
     # Cycle path mappings (English)
-    CYCLE_PATHS_EN = {
+    CYCLE_PATHS_EN: ClassVar[dict[str, str]] = {
         "early-childhood": "early_childhood",
         "primary": "primary",
         "junior-cycle": "junior_cycle",
@@ -250,7 +251,7 @@ class NCCAAdapter:
     }
 
     # Cycle path mappings (Irish)
-    CYCLE_PATHS_GA = {
+    CYCLE_PATHS_GA: ClassVar[dict[str, str]] = {
         "an-luath-oige": "early_childhood",
         "bunscoil": "primary",
         "an-tsraith-shoisearach": "junior_cycle",
@@ -258,8 +259,8 @@ class NCCAAdapter:
     }
 
     # Reverse mapping
-    CYCLE_TO_PATH_EN = {v: k for k, v in CYCLE_PATHS_EN.items()}
-    CYCLE_TO_PATH_GA = {
+    CYCLE_TO_PATH_EN: ClassVar[dict[str, str]] = {v: k for k, v in CYCLE_PATHS_EN.items()}
+    CYCLE_TO_PATH_GA: ClassVar[dict[str, str]] = {
         "early_childhood": "an-luath-oige",
         "primary": "bunscoil",
         "junior_cycle": "an-tsraith-shoisearach",
@@ -396,7 +397,7 @@ class ExaminationsAdapter:
     name = "examinations"
 
     # Content type path mappings
-    CONTENT_TYPE_PATHS = {
+    CONTENT_TYPE_PATHS: ClassVar[dict[str, str]] = {
         "examiner_reports": "/archive/examiners_reports/",
         "exam_materials": "/exammaterialarchive/",
         "statistics": "/statistics/",

@@ -3,15 +3,15 @@ source:
   medium: official
   work: "NCCA + SEC / examinations.ie + DfE + SQA + WJEC + DESC educational body documents (curriculum specs + exam papers + marking schemes)"
   firecrawl_plan: plan_a_keyless
-  vlm_primary: olmocr-2-7b
-  vlm_secondary: qwen3-vl-8b
+  vlm_primary: olmocr-2-7b-1025
+  vlm_secondary: gemma-4-26B-A4B
   baml_functions:
     - ExtractOfficialDocumentDescriptor
   lance_table: media_descriptors
   ducklake_schema: cianfhoghlaim.media
   licence_summary: fair-use-description
   shippable_default: false
-  legal_notes: "Class E (educational body subset) — the 2 NCCA research PDFs (the user-named ones at the root of leaving_certificate/) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity). Per-source rights_holder + licence declared in the DLT resource. The descriptor is a structured summary — NEVER a verbatim copy of the full page. The 12 Wikipedia entries (Tuatha Dé Danann, etc.) were MOVED to dlt_sources/media/celtic_history_research/ per the 2026-08-23 refactor."
+  legal_notes: "Class E (educational body subset) — the 2 NCCA research PDFs (the user-named ones at the root of leaving_certificate/) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity). Per-source rights_holder + licence declared in the DLT resource. The descriptor is a structured summary — NEVER a verbatim copy of the full page. The 12 Wikipedia entries (Tuatha Dé Danann, etc.) live at dlt_sources/media_text/celtic_history_research/."
   acquisition_path:
     - firecrawl_parse_pdfs   # syllabus + research PDFs
   input_sources:

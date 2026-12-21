@@ -1,8 +1,8 @@
 source:
   id: celtic_history_isle_of_man
   medium: celtic_history
-  work: "Isle of Man (the Manx-Gaelic-speaking Crown Dependency; the Celtic-history research surface for the downstream theming change)"
-  firecrawl_plan: n/a
+  work: "Isle of Man (the Manx-Gaelic-speaking Crown Dependency; Celtic-history research surface)"
+  firecrawl_plan: crawl4ai_selfhosted
   vlm_primary: n/a
   vlm_secondary: n/a
   baml_functions: []
@@ -10,9 +10,11 @@ source:
   ducklake_schema: cianfhoghlaim.media.celtic_history
   licence_summary: CC-BY-SA-4.0
   shippable_default: false
-  legal_notes: "Celtic-history STUB. GATED for the downstream theming change. The Tynwald + the Isle of Man Government + the Isle of Man Constabulary (per the new `dlt_sources/media/official/government/crown_dependencies/isle_of_man/`) are the official government sources."
-  acquisition_path: []
-  codeolas_ref: "wikipedia.en.isle-of-man"  # tracked in packages/codeolas/catalog/ (codeolas sync)
+  legal_notes: "Active Celtic-history research pipeline backed by `dlt_sources/media_text/celtic_history_research/_factory.py` (`USE_LOCAL_SCRAPES=true` offline snapshots + self-hosted Crawl4AI `0.9.6`). Official Tynwald, Isle of Man Government, and Isle of Man Constabulary feeds live at `dlt_sources/media_text/official/government/crown_dependencies/` (`shippable: false`)."
+  acquisition_path:
+    - stedding_ingest_queue_cache
+    - crawl4ai_site_crawler
+  codeolas_ref: "wikipedia.en.isle-of-man"
   input_sources:
-    - "https://en.wikipedia.org/wiki/Isle_of_Man"  # GATED
-status: stub
+    - "https://en.wikipedia.org/wiki/Isle_of_Man"
+status: active

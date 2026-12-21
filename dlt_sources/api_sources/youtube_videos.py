@@ -23,8 +23,6 @@ channel.
 """
 
 from __future__ import annotations
-import dlt
-
 
 import hashlib
 import json
@@ -35,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import yaml
 
 # The curated watchlist (a small YAML document). Loaded at import time so
@@ -323,7 +321,7 @@ def youtube_videos_source(
     BAML triples.
     """
     # Override the staging dir if provided (useful for testing).
-    global DEFAULT_STAGING_DIR  # noqa: PLW0603
+    global DEFAULT_STAGING_DIR
     if staging_dir is not None:
         DEFAULT_STAGING_DIR = staging_dir
     DEFAULT_STAGING_DIR.mkdir(parents=True, exist_ok=True)
@@ -348,12 +346,11 @@ def youtube_videos_source(
                 video_id = info.get("id", "")
 
                 if DOWNLOAD_BEHAVIOUR != "skip":
+                    import contextlib
+
                     output_template = DEFAULT_STAGING_DIR / video_id
-                    try:
+                    with contextlib.suppress(RuntimeError):
                         info = _yt_dlp_download(url, output_template)
-                    except RuntimeError:
-                        # Keep going with the metadata-only row.
-                        pass
 
                 yield _row_from_info_json(info, label)
 

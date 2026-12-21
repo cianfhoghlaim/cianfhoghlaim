@@ -1,20 +1,10 @@
 // BAML schema: UK NCCE Learning Graph Extractor
 //
-// Per the 2026-09-01-cianfhoghlaim-nua-biep-ncce-showcase-v1 change
-// (Phase 4 of the cianfhoghlaim-nua v6 era plan). Lifted + OSS-ified
-// from ~/dev/gemini_hackathon/baml_extracts/learning_graph.baml
-// (the GCP-first sister repo).
-//
-// Powers the BIEP NCCE learning-graph showcase: 5 NCCE PDFs → row ×
-// column learning graphs + 6 per-subject extractors + the pedagogy
-// overlay + 48 cross-jurisdiction equivalencies.
+// Powers the BIEP NCCE learning-graph showcase: 5 NCCE PDFs -> row x
+// column learning graphs + 6 per-subject extractors + pedagogy overlay
+// + PRIMM lesson plans.
 //
 // Re-gen: cd cianfhoghlaim && uv run baml-cli generate --from baml_src
-//
-// Reference:
-//   openspec/changes/2026-09-01-cianfhoghlaim-nua-biep-ncce-showcase-v1/
-//   cocoindex_flows/uk_ncce/learning_graphs_app.py (the grid-aware PDF converter)
-//   cocoindex_flows/_shared/_docling_grid_segmenter.py (row × column detector)
 
 // ============================================================================
 // Canonical enums
@@ -58,8 +48,8 @@ enum LearningGraphPedagogyPrinciple {
   DUAL_CODING @description("Verbal + visual information pairing")
   RETRIEVAL_PRACTICE @description("Active recall before re-teaching")
   ELABORATIVE_INTERROGATION @description("Why/how questioning for deeper encoding")
-  CONCRETE_REPRESENTATIONAL @description("Concrete → abstract progression")
-  WORKED_EXAMPLE_FADING @description("Fully worked → partially worked → independent")
+  CONCRETE_REPRESENTATIONAL @description("Concrete -> abstract progression")
+  WORKED_EXAMPLE_FADING @description("Fully worked -> partially worked -> independent")
 }
 
 // ============================================================================
@@ -121,8 +111,8 @@ function ExtractComputerScienceLearningGraph(
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting UK NCCE Computing learning graphs from
-    PDF text. The source is the canonical NCCE PDF for year level
-    {{ year_level }}. Extract every cell of the row × column grid,
+    PDF text. The source is the canonical NCCE PDF ({{ source_pdf }}) for year level
+    {{ year_level }}. Extract every cell of the row x column grid,
     every prerequisite arrow, and every pedagogy principle that applies.
 
     PDF text: {{ pdf_text }}
@@ -140,8 +130,8 @@ function ExtractMathematicsLearningGraph(
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting UK NCCE Mathematics learning graphs
-    from PDF text. The source is the canonical NCCE PDF for year level
-    {{ year_level }}. Extract every cell of the row × column grid,
+    from PDF text. The source is the canonical NCCE PDF ({{ source_pdf }}) for year level
+    {{ year_level }}. Extract every cell of the row x column grid,
     every prerequisite arrow, and every pedagogy principle that applies.
 
     PDF text: {{ pdf_text }}
@@ -159,8 +149,8 @@ function ExtractEnglishLearningGraph(
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting UK NCCE English learning graphs
-    from PDF text. The source is the canonical NCCE PDF for year level
-    {{ year_level }}. Extract every cell of the row × column grid,
+    from PDF text. The source is the canonical NCCE PDF ({{ source_pdf }}) for year level
+    {{ year_level }}. Extract every cell of the row x column grid,
     every prerequisite arrow, and every pedagogy principle that applies.
 
     PDF text: {{ pdf_text }}
@@ -177,9 +167,9 @@ function ExtractGaeilgeLearningGraph(
   client Primary
   prompt #"
     {{ _.role("user") }}
-    You are an expert at extracting UK NCCE Gaeilge learning graphs
-    from PDF text. The source is the canonical NCCE PDF for year level
-    {{ year_level }}. Extract every cell of the row × column grid,
+    You are an expert at extracting bilingual Gaeilge learning graphs
+    from PDF text ({{ source_pdf }}) for year level {{ year_level }}.
+    Extract every cell of the row x column grid (preserving Irish síneadh fadas áéíóúÁÉÍÓÚ),
     every prerequisite arrow, and every pedagogy principle that applies.
 
     PDF text: {{ pdf_text }}
@@ -197,8 +187,8 @@ function ExtractGeographyLearningGraph(
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting UK NCCE Geography learning graphs
-    from PDF text. The source is the canonical NCCE PDF for year level
-    {{ year_level }}. Extract every cell of the row × column grid,
+    from PDF text ({{ source_pdf }}) for year level {{ year_level }}.
+    Extract every cell of the row x column grid,
     every prerequisite arrow, and every pedagogy principle that applies.
 
     PDF text: {{ pdf_text }}
@@ -216,8 +206,8 @@ function ExtractChemistryLearningGraph(
   prompt #"
     {{ _.role("user") }}
     You are an expert at extracting UK Science / Chemistry learning graphs
-    and required practical progression grids from PDF text for year level
-    {{ year_level }}. Extract every cell of the row × column grid,
+    and required practical progression grids from PDF text ({{ source_pdf }})
+    for year level {{ year_level }}. Extract every cell of the row x column grid,
     every prerequisite arrow, and every pedagogy principle that applies.
 
     PDF text: {{ pdf_text }}
@@ -227,26 +217,8 @@ function ExtractChemistryLearningGraph(
 }
 
 // ============================================================================
-// Pedagogy overlay (the 12 NCCE principles)
+// Pedagogy overlay (the 12 NCCE principles & cell annotation)
 // ============================================================================
-
-function ExtractNCCEPedagogyPrinciples(
-  pdf_text: string,
-  source_pdf: string
-) -> PedagogyOverlay {
-  client Primary
-  prompt #"
-    {{ _.role("user") }}
-    You are an expert at extracting the 12 NCCE pedagogy principles
-    from the canonical NCCE pedagogy PDF. Return a PedagogyOverlay with
-    each principle's description, justification, and 2-3 worked
-    examples from the PDF.
-
-    PDF text: {{ pdf_text }}
-
-    {{ ctx.output_format }}
-  "#
-}
 
 class PedagogyPrincipleDetail {
   principle LearningGraphPedagogyPrinciple
@@ -259,6 +231,58 @@ class PedagogyOverlay {
   source_pdf string
   principles PedagogyPrincipleDetail[]
   total_principles int
+}
+
+function ExtractNCCEPedagogyPrinciples(
+  pdf_text: string,
+  source_pdf: string
+) -> PedagogyOverlay {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    You are an expert at extracting the 12 NCCE pedagogy principles
+    from the canonical NCCE pedagogy PDF ({{ source_pdf }}). Return a PedagogyOverlay with
+    each principle's description, justification, and 2-3 worked
+    examples from the PDF.
+
+    PDF text: {{ pdf_text }}
+
+    {{ ctx.output_format }}
+  "#
+}
+
+function ExtractPedagogyPrinciples(
+  markdown: string
+) -> PedagogyPrinciple[] {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    Extract the 12 canonical UK NCCE 'Pedagogy in Action' computing & STEM pedagogy principles (`PedagogyPrinciple[]` with stable snake_case `id`, `name`, one-sentence `summary`, actionable classroom `how_to_apply`, and optional `icon_url` / `source_page`) from the markdown document below.
+
+    Markdown:
+    {{ markdown }}
+
+    {{ ctx.output_format }}
+  "#
+}
+
+function ApplyPedagogyPrinciples(
+  graph: LearningGraph,
+  principles: PedagogyPrinciple[]
+) -> AnnotatedLearningGraph {
+  client Primary
+  prompt #"
+    {{ _.role("user") }}
+    Annotate every cell in `graph` with the 1-3 most applicable pedagogy principle IDs from `principles` based on the cell's skill type, lesson progression, and cognitive demand. Return an `AnnotatedLearningGraph` where `cell_annotations` maps each cell identifier (`row_col` or `lo_code`) to its ordered list of principle IDs.
+
+    Learning graph:
+    {{ graph }}
+
+    Available pedagogy principles:
+    {{ principles }}
+
+    {{ ctx.output_format }}
+  "#
 }
 
 // ============================================================================
@@ -301,7 +325,7 @@ function ExtractNCCEComputingLessonPlan(
   prompt #"
     {{ _.role("user") }}
     You are an expert computing educator extracting structured lesson plan data
-    from UK NCCE Computing schemes of work and teacher guides.
+    from UK NCCE Computing schemes of work and teacher guides ({{ source_file }}).
     Extract the title, unit name, learning objectives, PRIMM activities,
     and formative assessment checks for Year {{ year_level }} Lesson {{ lesson_number }}.
 
@@ -312,13 +336,13 @@ function ExtractNCCEComputingLessonPlan(
 }
 
 // ============================================================================
-// BAML test blocks (per the @assert requirement)
+// BAML test blocks
 // ============================================================================
 
 test ncce_cs_y8_python_sanity {
   functions [ExtractComputerScienceLearningGraph]
   args {
-    pdf_text "NCCE Y8 Python: Variables → Functions → Classes. Skill rows: KNOWLEDGE, SKILL, APPLICATION. Cells describe what students learn in each lesson."
+    pdf_text "NCCE Y8 Python: Variables -> Functions -> Classes. Skill rows: KNOWLEDGE, SKILL, APPLICATION. Cells describe what students learn in each lesson."
     year_level Y8
     source_pdf "/data/bi_ep/syllabi_raw/uk_ncce/curriculum/y8_python.pdf"
   }
@@ -327,7 +351,7 @@ test ncce_cs_y8_python_sanity {
 test ncce_maths_y7_scratch_sanity {
   functions [ExtractMathematicsLearningGraph]
   args {
-    pdf_text "NCCE Y7 Scratch: Patterns → Variables → Events. Skill rows: REASONING, SKILL. Cells describe learning outcomes."
+    pdf_text "NCCE Y7 Scratch: Patterns -> Variables -> Events. Skill rows: REASONING, SKILL. Cells describe learning outcomes."
     year_level Y7
     source_pdf "/data/bi_ep/syllabi_raw/uk_ncce/curriculum/y7_scratch.pdf"
   }

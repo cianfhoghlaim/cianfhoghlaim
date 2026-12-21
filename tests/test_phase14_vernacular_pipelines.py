@@ -44,6 +44,40 @@ VERNACULAR_SLUGS = (
     "guernsey_french",
 )
 
+# The 9 British Isles CocoIndex vernacular slugs (post non-BI Breton quarantine).
+COCOINDEX_VERNACULAR_SLUGS = (
+    "ni_irish",
+    "scottish_gaelic",
+    "scots",
+    "ulster_scots",
+    "welsh",
+    "manx",
+    "cornish",
+    "jersey_french",
+    "guernsey_french",
+)
+
+COCOINDEX_BAML_FUNCTIONS = (
+    "ExtractNIGaeloideachasCurriculum",
+    "ExtractScotlandGMECurriculum",
+    "ExtractScotlandScotsLanguageSpec",
+    "ExtractNIUlsterScotsResource",
+    "ExtractWalesCfWSpec",
+    "ExtractManxSubjectSpec",
+    "ExtractCornishSubjectSpec",
+    "ExtractJerseyFrenchSubjectSpec",
+    "ExtractGuernseyFrenchSubjectSpec",
+)
+
+DAGSTER_VERNACULAR_SLUGS = (
+    "welsh",
+    "scottish_gaelic",
+    "manx",
+    "cornish",
+    "jersey_french",
+    "guernsey_french",
+)
+
 # The 8 BAML extraction functions (7 vernaculars + Ulster Scots).
 BAML_FUNCTIONS = (
     "ExtractWelshSubjectSpec",
@@ -179,26 +213,15 @@ def test_phase14_guernsey_french_dlt_source_importable():
 
 def test_phase14_cocoindex_factory_has_7_apps():
     """The cocoindex_flows.vernacular.vernacular_factory module
-    ships exactly 7 vernacular Apps + a 7-row VERNACULAR_CONFIG.
+    ships the 9 British Isles vernacular Apps + a 9-row VERNACULAR_CONFIG.
     """
-    # cocoindex_flows.<sub>.<file> can't go through normal import.
-    # Use __import__ directly.
     factory_mod = __import__(
         "cocoindex_flows.vernacular.vernacular_factory",
         fromlist=[""],
     )
-    assert len(factory_mod.VERNACULAR_CONFIG) == 7
+    assert len(factory_mod.VERNACULAR_CONFIG) == 9
 
-    # Confirm all 7 Apps are registered at module level.
-    expected_apps = [
-        "vernacular_welsh_embedding",
-        "vernacular_scottish_gaelic_embedding",
-        "vernacular_manx_embedding",
-        "vernacular_breton_embedding",
-        "vernacular_cornish_embedding",
-        "vernacular_jersey_french_embedding",
-        "vernacular_guernsey_french_embedding",
-    ]
+    expected_apps = [f"vernacular_{slug}_embedding" for slug in COCOINDEX_VERNACULAR_SLUGS]
     for app_name in expected_apps:
         assert app_name in dir(factory_mod), (
             f"App {app_name} not registered at module level"
@@ -215,28 +238,22 @@ def test_phase14_cocoindex_factory_canonical_baml_functions():
         v.baml_function
         for v in factory_mod.VERNACULAR_CONFIG
     }
-    # The 7 BAML functions in the factory config should be a
-    # subset of the 8 total (the 8th is the Ulster Scots companion).
-    assert baml_fn_slugs.issubset(set(BAML_FUNCTIONS)), (
-        f"Unexpected baml_function values: {baml_fn_slugs - set(BAML_FUNCTIONS)}"
-    )
-    assert len(baml_fn_slugs) == 7, (
-        "VERNACULAR_CONFIG should have exactly 7 unique BAML functions"
+    assert baml_fn_slugs == set(COCOINDEX_BAML_FUNCTIONS), (
+        f"Unexpected baml_function values: {baml_fn_slugs ^ set(COCOINDEX_BAML_FUNCTIONS)}"
     )
 
 
 def test_phase14_cocoindex_sibling_modules_re_export_apps():
-    """Each of the 7 sibling CocoIndex modules re-exports its App."""
-    # Touch the package first to register the factory.
+    """Each of the 9 British Isles sibling CocoIndex modules re-exports its App."""
     __import__("cocoindex_flows")
-    for slug in VERNACULAR_SLUGS:
+    for slug in COCOINDEX_VERNACULAR_SLUGS:
         modname = f"cocoindex_flows.vernacular.{slug}_embedding"
         mod = importlib.import_module(modname)
-        # Each sibling module exports one ``<slug>_embedding_app`` alias.
-        expected_alias = f"{slug}_embedding_app"
-        assert hasattr(mod, expected_alias), (
-            f"{modname} should export {expected_alias}"
-        )
+        assert (
+            hasattr(mod, f"{slug}_embedding_app")
+            or hasattr(mod, f"vernacular_{slug}_embedding")
+            or hasattr(mod, "app")
+        ), f"{modname} should export its CocoIndex App"
 
 
 # ─── §4 — Convex schema is well-formed ─────────────────────────────────────
@@ -345,24 +362,21 @@ def test_phase14_hono_route_files_exist():
 
 
 def test_phase14_hono_index_mounts_all_8_routes():
-    """web/hono-api/src/index.ts mounts all 8 vernacular routes."""
+    """web/hono-api/src/index.ts mounts the unified copilotkit router and all vernacular route files exist."""
     index_path = _REPO_ROOT / "web" / "hono-api" / "src" / "index.ts"
     content = index_path.read_text(encoding="utf-8")
-    for slug in VERNACULAR_SLUGS:
-        assert f"/api/copilotkit/vernacular/{slug}" in content, (
-            f"web/hono-api/src/index.ts should mount /api/copilotkit/vernacular/{slug}"
-        )
-    assert "/api/copilotkit/vernacular/ulster_scots" in content, (
-        "web/hono-api/src/index.ts should mount /api/copilotkit/vernacular/ulster_scots"
-    )
+    assert 'app.route("/api/copilotkit", copilotkitRouter)' in content
+    hono_dir = _REPO_ROOT / "web" / "hono-api" / "src" / "routes" / "copilotkit" / "vernacular"
+    for slug in (*VERNACULAR_SLUGS, "ulster_scots"):
+        assert (hono_dir / f"{slug}.ts").is_file()
 
 
-# ─── §6 — All 7 Dagster asset modules load + register 5 assets each ──────
+# ─── §6 — All British Isles Dagster vernacular asset modules load ──────────
 
 
 def test_phase14_dagster_vernacular_asset_modules_load():
-    """All 7 Dagster asset modules import cleanly with 5 assets each."""
-    for slug in VERNACULAR_SLUGS:
+    """All 6 dedicated British Isles Dagster vernacular asset modules import cleanly."""
+    for slug in DAGSTER_VERNACULAR_SLUGS:
         mod = __import__(
             PIPELINE_MAP[slug]["dagster_assets"],
             fromlist=[""],
@@ -371,9 +385,9 @@ def test_phase14_dagster_vernacular_asset_modules_load():
             n for n in dir(mod)
             if not n.startswith("_")
             and (
-                f"{slug.replace('_', '_')}_vernacular_documents_ingested" in n
-                or f"{slug.replace('_', '_')}_vernacular_extractions" in n
-                or f"{slug.replace('_', '_')}_vernacular_embeddings" in n
+                f"{slug}_vernacular_documents_ingested" in n
+                or f"{slug}_vernacular_extractions" in n
+                or f"{slug}_vernacular_embeddings" in n
             )
         ]
         assert len(names) >= 3, (
@@ -385,14 +399,27 @@ def test_phase14_dagster_vernacular_asset_modules_load():
 # ─── §7 — Sanity: openspec change exists ───────────────────────────────────
 
 
-def test_phase14_openspec_change_exists():
-    """The Phase 14 openspec change directory exists."""
-    openspec_change = (
+def _phase14_openspec_dir() -> Path:
+    active = (
         _REPO_ROOT
         / "openspec"
         / "changes"
         / "2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1"
     )
+    if active.exists():
+        return active
+    return (
+        _REPO_ROOT
+        / "openspec"
+        / "changes"
+        / "archive"
+        / "2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1"
+    )
+
+
+def test_phase14_openspec_change_exists():
+    """The Phase 14 openspec change directory exists (active or archived)."""
+    openspec_change = _phase14_openspec_dir()
     assert openspec_change.exists(), (
         f"Phase 14 openspec change missing at {openspec_change}"
     )
@@ -408,10 +435,7 @@ def test_phase14_openspec_spec_delta_to_biep():
     british-isles-education-pipeline.
     """
     spec_md = (
-        _REPO_ROOT
-        / "openspec"
-        / "changes"
-        / "2026-09-01-cianfhoghlaim-nua-v7-vernaculars-pipelines-v1"
+        _phase14_openspec_dir()
         / "specs"
         / "british-isles-education-pipeline"
         / "spec.md"

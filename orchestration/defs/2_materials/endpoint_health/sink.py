@@ -27,7 +27,7 @@ import asyncio
 from datetime import UTC, datetime
 
 import dlt
-from dagster import AssetExecutionContext, AssetKey
+from dagster import AssetKey
 from dagster_dlt import DagsterDltResource, DagsterDltTranslator, dlt_assets
 from dagster_dlt.translator import DltResourceTranslatorData
 

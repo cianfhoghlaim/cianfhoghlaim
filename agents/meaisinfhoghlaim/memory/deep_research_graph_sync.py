@@ -68,9 +68,10 @@ def _build_episode_body(ep: dict[str, Any], *, local_only_verified: bool) -> str
     ]
     if ep.get("cited_domains"):
         lines.append(f"Cited domains: {', '.join(ep['cited_domains'][:10])}")
-    if ep["privacy_tier"] != "zero_egress_stedding" or local_only_verified:
-        if ep.get("summary_hint"):
-            lines.append(f"Summary: {ep['summary_hint']}")
+    if (
+        ep["privacy_tier"] != "zero_egress_stedding" or local_only_verified
+    ) and ep.get("summary_hint"):
+        lines.append(f"Summary: {ep['summary_hint']}")
     return "\n".join(lines)
 
 
@@ -244,7 +245,7 @@ def sync_deep_research_graph_and_temporal(
                     graphiti_status = "error"
                 else:
                     graphiti_status = "pushed"
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.info("graphiti_live_sync_skipped: %s", exc)
             graphiti_status = "unavailable"
 
@@ -266,7 +267,7 @@ def sync_deep_research_graph_and_temporal(
                 _run_coro_sync(_push_cognee())
                 cognee_added = len(payloads)
             cognee_status = "cognified"
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.info("cognee_live_sync_skipped: %s", exc)
             cognee_status = "unavailable"
 

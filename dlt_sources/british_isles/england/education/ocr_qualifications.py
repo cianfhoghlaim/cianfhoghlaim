@@ -1,12 +1,10 @@
-import dlt
-
 """
 Education EN source: ocr_qualifications_source
 
 Split from uk/england/national_curriculum.py in Phase 3D.
 """
 
-import dlt_sources
+import dlt
 
 from ._national_curriculum_helpers import (
     _crawl_exam_board,

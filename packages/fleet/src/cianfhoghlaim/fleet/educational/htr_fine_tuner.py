@@ -7,13 +7,11 @@ the adapter to HuggingFace Hub for downstream Unsloth Studio loading.
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 from google.adk.agents import LlmAgent
 
 from ..config import TuathaConfig
-
 
 config = TuathaConfig.from_env()
 

@@ -50,8 +50,8 @@ SOURCE_FILES = (
     "meaisinfhoghlaim/certificate/pipeline.py",
     # tuatha (T.1-T.5)
     "agents/adk/voice_agent.py",
-    "agents/api/_oideachais_api/services/pipecat_client.py",
-    "agents/api/_oideachais_api/services/tts_router.py",
+    "agents/api/_cianfhoghlaim_api/services/pipecat_client.py",
+    "agents/api/_cianfhoghlaim_api/services/tts_router.py",
     "agents/adk/subjects/lc/planner.py",
     "agents/adk/subjects/lc/chemistry.py",
     # ciancheiltis (C.1-C.5)
@@ -61,19 +61,19 @@ SOURCE_FILES = (
     "baml_src/celtic/grammar_patterns.baml",
     "baml_src/celtic/gaois/duchas.baml",
     # ciandlithe (L.1-L.5)
-    "baml_src/british_isles/ireland/education/law/courts.baml",
-    "baml_src/british_isles/ireland/education/law/judgements.baml",
-    "baml_src/british_isles/ireland/education/law/shared_legal_enums.baml",
-    "baml_src/british_isles/ireland/education/law/piab.baml",
-    "baml_src/british_isles/ireland/education/law/court_rules.baml",
+    "baml_src/british_isles/republic_of_ireland/law/courts.baml",
+    "baml_src/british_isles/republic_of_ireland/law/judgements.baml",
+    "baml_src/british_isles/republic_of_ireland/law/shared_legal_enums.baml",
+    "baml_src/british_isles/republic_of_ireland/law/piab.baml",
+    "baml_src/british_isles/republic_of_ireland/law/court_rules.baml",
     # cianchosaint (D.1-D.5)
-    "baml_src/british_isles/ireland/education/law/legal_aid.baml",
-    "baml_src/british_isles/ireland/education/_shared/eiraic_treasures.baml",
+    "baml_src/british_isles/republic_of_ireland/law/legal_aid.baml",
+    "baml_src/british_isles/republic_of_ireland/education/_shared/eiraic_treasures.baml",
     "cocoindex_flows/_shared/_docling_grid_segmenter.py",
     # gemini_hackathon (G.1-G.5)
     "baml_src/british_isles/uk_ncce/learning_graph.baml",
     "baml_src/british_isles/uk_ncce/equivalencies.baml",
-    "baml_src/british_isles/ireland/education/certification.baml",
+    "baml_src/british_isles/republic_of_ireland/education/certification.baml",
     "cocoindex_flows/uk_ncce/learning_graphs_app.py",
 )
 
@@ -83,15 +83,20 @@ def _read_lift_patch(sister_key: str, filename: str) -> str:
     return (_REPO_ROOT / "openspec" / "sister-lifts" / filename).read_text()
 
 
+def _phase12_change_dir() -> Path:
+    """Resolve Phase 12 openspec change directory (active or archived)."""
+    active = _REPO_ROOT / "openspec" / "changes" / "2026-09-XX-sister-repo-lift-v1"
+    if active.exists():
+        return active
+    archived = sorted(
+        (_REPO_ROOT / "openspec" / "changes" / "archive").glob("*2026-09-XX-sister-repo-lift-v1")
+    )
+    return archived[0] if archived else active
+
+
 def _read_proposal() -> str:
     """Read the Phase 12 proposal."""
-    return (
-        _REPO_ROOT
-        / "openspec"
-        / "changes"
-        / "2026-09-XX-sister-repo-lift-v1"
-        / "proposal.md"
-    ).read_text()
+    return (_phase12_change_dir() / "proposal.md").read_text()
 
 
 # --- §1: All 6 lift-patch files exist ---------------------------------------
@@ -224,48 +229,28 @@ def test_phase12_customisation_matrix_covers_all_6_sisters() -> None:
 
 def test_phase12_proposal_exists() -> None:
     """The Phase 12 proposal is authored."""
-    path = (
-        _REPO_ROOT
-        / "openspec"
-        / "changes"
-        / "2026-09-XX-sister-repo-lift-v1"
-        / "proposal.md"
-    )
+    path = _phase12_change_dir() / "proposal.md"
     assert path.exists(), (
         "Phase 12 §5 regression: proposal.md is missing at "
-        "openspec/changes/2026-09-XX-sister-repo-lift-v1/proposal.md."
+        "openspec/changes/[archive/*]2026-09-XX-sister-repo-lift-v1/proposal.md."
     )
 
 
 def test_phase12_tasks_exists() -> None:
     """The Phase 12 tasks checklist is authored."""
-    path = (
-        _REPO_ROOT
-        / "openspec"
-        / "changes"
-        / "2026-09-XX-sister-repo-lift-v1"
-        / "tasks.md"
-    )
+    path = _phase12_change_dir() / "tasks.md"
     assert path.exists(), (
         "Phase 12 §5 regression: tasks.md is missing at "
-        "openspec/changes/2026-09-XX-sister-repo-lift-v1/tasks.md."
+        "openspec/changes/[archive/*]2026-09-XX-sister-repo-lift-v1/tasks.md."
     )
 
 
 def test_phase12_spec_delta_exists() -> None:
     """The Phase 12 spec delta is authored."""
-    path = (
-        _REPO_ROOT
-        / "openspec"
-        / "changes"
-        / "2026-09-XX-sister-repo-lift-v1"
-        / "specs"
-        / "sister-repo-customisation"
-        / "spec.md"
-    )
+    path = _phase12_change_dir() / "specs" / "sister-repo-customisation" / "spec.md"
     assert path.exists(), (
         "Phase 12 §5 regression: spec.md is missing at "
-        "openspec/changes/2026-09-XX-sister-repo-lift-v1/"
+        "openspec/changes/[archive/*]2026-09-XX-sister-repo-lift-v1/"
         "specs/sister-repo-customisation/spec.md."
     )
 

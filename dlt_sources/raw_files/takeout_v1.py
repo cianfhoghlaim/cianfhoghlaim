@@ -13,22 +13,18 @@ Reference: openspec/changes/leabharlann-cocoindex-v1/specs/leabharlann-ingestion
 """
 
 from __future__ import annotations
-import dlt
-
 
 import os
-import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from ._scanner import (
     PathGrammar,
     extract_content,
-    scan_directory,
 )
 
 logger = structlog.get_logger(__name__)
@@ -239,6 +235,6 @@ def create_takeout_v1_pipeline(
 __all__ = [
     "DEFAULT_TAKEOUT_ROOT",
     "_KNOWN_PRODUCTS",
-    "takeout_v1_source",
     "create_takeout_v1_pipeline",
+    "takeout_v1_source",
 ]

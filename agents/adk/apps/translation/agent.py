@@ -1,12 +1,12 @@
 """ADK Web entrypoint (`root_agent`) for the Celtic translation agent."""
 from __future__ import annotations
 
-from agents.adk.litellm_agent import make_litellm_agent
-from agents.adk.translation_agent import (
+from agents.adk.domain.translation_agent import (
     get_language_info,
     get_supported_pairs,
     translate_text,
 )
+from agents.adk.litellm_agent import make_litellm_agent
 
 root_agent = make_litellm_agent(
     name="celtic_translation_agent",

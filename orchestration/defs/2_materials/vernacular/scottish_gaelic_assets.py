@@ -10,7 +10,7 @@ source_url)`` and materialises to Convex ``vernacular_documents``.
 import logging
 from typing import Any
 
-from dagster import AssetCheckResult, AssetExecutionContext, asset, asset_check
+from dagster import AssetCheckResult, asset, asset_check
 
 from orchestration.automation.biep_scheduling import (
     make_yearly_education_automation,
@@ -47,13 +47,13 @@ def scottish_gaelic_vernacular_documents_ingested(context) -> dict[str, Any]:
     pages_resource, specs_resource = scottish_gaelic_vernacular_source(max_pages=50)
     rows = 0
     try:
-        for page in pages_resource:
+        for _page in pages_resource:
             rows += 1
             if rows >= 50:
                 break
-        for spec in specs_resource:
+        for _spec in specs_resource:
             rows += 1
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         context.log.warning("scottish_gaelic_vernacular_documents_ingested soft-fail: %s", e)
     return {"rows": rows, "dataset_name": "scottish_gaelic_vernacular_education"}
 
@@ -82,7 +82,7 @@ def scottish_gaelic_vernacular_extractions(context) -> dict[str, Any]:
                 source_url="https://www.sqa.org.uk/sqa/56992.html",
             )
             rows_extracted = 1 if spec is not None else 0
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             context.log.warning("ExtractScottishGaelicSubjectSpec soft-fail: %s", e)
     return {"rows_extracted": rows_extracted, "baml_function": "ExtractScottishGaelicSubjectSpec"}
 
@@ -97,7 +97,7 @@ def scottish_gaelic_vernacular_extractions(context) -> dict[str, Any]:
 )
 def scottish_gaelic_vernacular_embeddings(context) -> dict[str, Any]:
     """Layer 3 — CocoIndex embedding for Scottish Gaelic vernacular."""
-    from cocoindex_flows.vernacular.vernacular_factory import (
+    from cocoindex_flows.languages.vernacular_factory import (
         vernacular_scottish_gaelic_embedding,
     )
     context.log.info("scottish_gaelic_vernacular_embeddings: %s", vernacular_scottish_gaelic_embedding)
@@ -117,12 +117,12 @@ def scottish_gaelic_vernacular_extractions_check(context, scottish_gaelic_vernac
 
 
 __all__ = [
-    "SCOTTISH_GAELIC_INGESTION_GROUP",
-    "SCOTTISH_GAELIC_EXTRACTION_GROUP",
     "SCOTTISH_GAELIC_EMBEDDING_GROUP",
+    "SCOTTISH_GAELIC_EXTRACTION_GROUP",
+    "SCOTTISH_GAELIC_INGESTION_GROUP",
     "scottish_gaelic_vernacular_documents_ingested",
-    "scottish_gaelic_vernacular_extractions",
-    "scottish_gaelic_vernacular_embeddings",
     "scottish_gaelic_vernacular_documents_ingested_check",
+    "scottish_gaelic_vernacular_embeddings",
+    "scottish_gaelic_vernacular_extractions",
     "scottish_gaelic_vernacular_extractions_check",
 ]

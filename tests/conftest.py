@@ -9,7 +9,6 @@ Provides shared fixtures for:
 """
 
 from __future__ import annotations
-import dlt
 
 import asyncio
 import os
@@ -18,6 +17,7 @@ from collections.abc import Generator
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
+import dlt
 import pytest
 
 # Environment setup for tests
@@ -287,7 +287,7 @@ def dagster_test_context():
 def dlt_test_pipeline():
     """Create a DLT test pipeline context."""
     try:
-        import dlt_sources
+        import dlt_sources  # noqa: F401
         return dlt.pipeline(
             pipeline_name="test_pipeline",
             destination="duckdb",

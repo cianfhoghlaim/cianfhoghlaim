@@ -84,9 +84,9 @@ async def synthesize(request: SynthesizeRequest) -> Response:
             },
         )
     except TTSError as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Synthesis failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Synthesis failed: {e}") from e
 
 
 @router.post("/pronounce")
@@ -117,11 +117,11 @@ async def pronounce(request: PronounceRequest) -> Response:
             },
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except TTSError as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Pronunciation failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Pronunciation failed: {e}") from e
 
 
 @router.get("/dialects")

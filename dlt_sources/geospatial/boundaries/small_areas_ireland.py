@@ -5,11 +5,20 @@ Source: CSO Open Data Portal
 Total areas: 18,641
 """
 
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-import geopandas as gpd
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
 import httpx
+
+try:
+    import geopandas as gpd
+except ImportError:
+    gpd = None  # type: ignore[assignment]
+
+if TYPE_CHECKING:
+    import geopandas as gpd
 
 CSO_ARCGIS = "https://opendata.arcgis.com/datasets"
 

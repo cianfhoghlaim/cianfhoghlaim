@@ -12,17 +12,15 @@ Yields 4 resources per account:
 4. `takeout_google_docs` — files with the `application/vnd.google-apps.document`
    MIME type (as exported to .docx/.pdf in the Takeout).
 
-Phase 2 hooks (OAuth + Drive API + Gmail export) are stubbed in the
-`_oauth.py` and `_download.py` modules. They raise `NotImplementedError`
-in this change and are scheduled as a follow-up once the user provides
-the Takeout zips and confirms the OAuth flow.
+Phase 2 exports (`phase2_oauth_drive_export` and `phase2_gmail_export`)
+read local Drive export manifests/files and Gmail Takeout `.mbox`/JSON
+threads (`from:gemini.google.com`) offline-first from Takeout directories
+or `stedding/ingest_queue/google_takeout/`.
 
 Reference: openspec/changes/author-archive-gemini-and-uos-ingestion/specs/google-takeout-ingestion/spec.md
 """
 
 from __future__ import annotations
-import dlt
-
 
 import os
 import re
@@ -30,7 +28,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import dlt_sources
+import dlt
 import structlog
 
 from ._scanner import (
@@ -293,35 +291,177 @@ def create_takeout_pipeline(
 
 
 # ============================================================================
-# Phase 2 stubs (NOT IMPLEMENTED in this change)
+# Phase 2 Drive & Gmail Takeout / Local Ingest-Queue Readers
 # ============================================================================
 
 
-def phase2_oauth_drive_export(*args: Any, **kwargs: Any) -> Iterator[dict[str, Any]]:
-    """
-    Phase 2: OAuth-driven Google Drive export.
-
-    Raises `NotImplementedError` in this change. Deferred to a follow-up
-    once the user provides the Takeout zips and confirms the OAuth flow.
-    See `cianfhoghlaim/dlt_sources/leabharlann/_oauth.py` for the entry point.
-    """
-    raise NotImplementedError(
-        "phase2_oauth_drive_export: deferred until Takeout zips are available. "
-        "See openspec/changes/author-archive-gemini-and-uos-ingestion/specs/google-takeout-ingestion/spec.md"
+def _default_takeout_queue_dir() -> Path:
+    return (
+        Path(
+            os.getenv(
+                "STEDDING_INGEST_QUEUE",
+                str(Path(__file__).resolve().parents[2] / "stedding" / "ingest_queue"),
+            )
+        )
+        / "google_takeout"
     )
 
 
-def phase2_gmail_export(*args: Any, **kwargs: Any) -> Iterator[dict[str, Any]]:
-    """Phase 2: Gmail export of `from:gemini.google.com` threads. Stub."""
-    raise NotImplementedError(
-        "phase2_gmail_export: deferred until Takeout zips are available."
-    )
+@dlt.resource(
+    name="takeout_oauth_drive_exports",
+    write_disposition="merge",
+    primary_key=["account", "file_id"],
+)
+def phase2_oauth_drive_export(
+    export_dir: str | Path | None = None,
+    accounts_path: str | Path | None = None,
+    account_filter: str | None = None,
+) -> Iterator[dict[str, Any]]:
+    """Ingest exported Google Drive files & manifests from Takeout or `stedding/ingest_queue/google_takeout/drive/`."""
+    import hashlib
+    import json
+    from datetime import UTC, datetime
+
+    candidate_dirs: list[tuple[str, Path]] = []
+    if export_dir is not None:
+        candidate_dirs.append((account_filter or "default", Path(export_dir).expanduser()))
+    else:
+        queue_drive = _default_takeout_queue_dir() / "drive"
+        if queue_drive.is_dir():
+            candidate_dirs.append((account_filter or "ingest_queue", queue_drive))
+        cfg_path = Path(accounts_path) if accounts_path else DEFAULT_ACCOUNTS_PATH
+        if cfg_path.is_file():
+            for acc in load_takeout_accounts(cfg_path):
+                if account_filter and acc.label != account_filter:
+                    continue
+                drive_sub = acc.takeout_path / "Drive"
+                if drive_sub.is_dir():
+                    candidate_dirs.append((acc.label, drive_sub))
+
+    for account_label, root_dir in candidate_dirs:
+        if not root_dir.is_dir():
+            continue
+        for file_path in sorted(root_dir.rglob("*")):
+            if not file_path.is_file() or file_path.name.startswith("."):
+                continue
+            rel = str(file_path.relative_to(root_dir))
+            if file_path.suffix == ".json" and file_path.name.endswith("-metadata.json"):
+                continue
+            stat = file_path.stat()
+            sha = hashlib.sha256(file_path.read_bytes()).hexdigest()
+            meta_sidecar = file_path.with_name(f"{file_path.name}-metadata.json")
+            sidecar_data: dict[str, Any] = {}
+            if meta_sidecar.is_file():
+                try:
+                    sidecar_data = json.loads(meta_sidecar.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    sidecar_data = {}
+            yield {
+                "account": account_label,
+                "file_id": str(sidecar_data.get("id") or sha[:24]),
+                "file_name": file_path.name,
+                "relative_path": rel,
+                "mime_type": str(sidecar_data.get("mimeType") or _detect_mime(file_path)),
+                "size_bytes": stat.st_size,
+                "sha256": sha,
+                "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
+                "source": "google_drive_export",
+            }
+
+
+@dlt.resource(
+    name="takeout_gmail_threads",
+    write_disposition="merge",
+    primary_key=["message_id"],
+)
+def phase2_gmail_export(
+    mbox_or_dir: str | Path | None = None,
+    sender_filter: str = "gemini.google.com",
+) -> Iterator[dict[str, Any]]:
+    """Ingest Gmail Takeout `.mbox` / JSON threads matching `sender_filter` (default `gemini.google.com`)."""
+    import contextlib
+    import hashlib
+    import json
+    import mailbox
+
+    target = Path(mbox_or_dir).expanduser() if mbox_or_dir else (_default_takeout_queue_dir() / "gmail")
+    if not target.exists():
+        return
+
+    files = [target] if target.is_file() else sorted(target.rglob("*"))
+    needle = sender_filter.lower().strip()
+
+    for fpath in files:
+        if not fpath.is_file():
+            continue
+        if fpath.suffix in {".json", ".jsonl"}:
+            try:
+                raw = fpath.read_text(encoding="utf-8")
+                items = (
+                    [json.loads(line) for line in raw.splitlines() if line.strip()]
+                    if fpath.suffix == ".jsonl"
+                    else json.loads(raw)
+                )
+                if isinstance(items, dict):
+                    items = [items]
+                for item in items:
+                    sender = str(item.get("sender") or item.get("from") or "")
+                    if needle and needle not in sender.lower():
+                        continue
+                    mid = str(
+                        item.get("message_id")
+                        or hashlib.sha256(f"{fpath.name}:{sender}:{item.get('subject', '')}".encode()).hexdigest()[:24]
+                    )
+                    yield {
+                        "message_id": mid,
+                        "subject": str(item.get("subject", "")),
+                        "sender": sender,
+                        "recipient": str(item.get("to", "")),
+                        "date": str(item.get("date", "")),
+                        "snippet": str(item.get("snippet") or item.get("body", ""))[:1000],
+                        "source_file": str(fpath),
+                    }
+            except (OSError, ValueError):
+                continue
+        elif fpath.suffix == ".mbox":
+            mbox = mailbox.mbox(str(fpath))
+            try:
+                for idx, msg in enumerate(mbox):
+                    sender = str(msg.get("From", ""))
+                    if needle and needle not in sender.lower():
+                        continue
+                    raw_mid = str(msg.get("Message-ID", "")).strip()
+                    mid = raw_mid or hashlib.sha256(f"{fpath.name}:{idx}:{sender}".encode()).hexdigest()[:24]
+                    body_excerpt = ""
+                    if msg.is_multipart():
+                        for part in msg.walk():
+                            if part.get_content_type() == "text/plain":
+                                payload = part.get_payload(decode=True)
+                                if isinstance(payload, bytes):
+                                    body_excerpt = payload.decode("utf-8", errors="replace")[:1000]
+                                    break
+                    else:
+                        payload = msg.get_payload(decode=True)
+                        if isinstance(payload, bytes):
+                            body_excerpt = payload.decode("utf-8", errors="replace")[:1000]
+                    yield {
+                        "message_id": mid,
+                        "subject": str(msg.get("Subject", "")),
+                        "sender": sender,
+                        "recipient": str(msg.get("To", "")),
+                        "date": str(msg.get("Date", "")),
+                        "snippet": body_excerpt,
+                        "source_file": str(fpath),
+                    }
+            finally:
+                with contextlib.suppress(mailbox.Error, OSError):
+                    mbox.close()
 
 
 __all__ = [
     "DEFAULT_ACCOUNTS_PATH",
-    "google_takeout_source",
     "create_takeout_pipeline",
-    "phase2_oauth_drive_export",
+    "google_takeout_source",
     "phase2_gmail_export",
+    "phase2_oauth_drive_export",
 ]

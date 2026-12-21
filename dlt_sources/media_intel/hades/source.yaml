@@ -1,0 +1,65 @@
+# source.yaml — Hades (Supergiant Games) description-only TDM source.
+#
+# Per Republic of Ireland CRRA 2000 & S.I. No. 567/2021 Reg 4:
+# Strictly non-expressive TDM abstraction (`shippable: false`, zero pixel storage).
+
+source:
+  id: hades
+  kind: game_native
+  display_name: "Hades (Steam, Supergiant Games)"
+  upstream_owner: Supergiant Games
+  rights_holder: Supergiant Games
+  licence_summary: CRRA-2000-SI-567-2021-TDM-description-only
+  irish_copyright_basis: SI_567_2021_Reg4_TDM_NonExpressive
+
+shippable: false
+
+legal_notes: |
+  Hades is a copyrighted work owned by Supergiant Games. Under Republic of
+  Ireland CRRA 2000 & S.I. No. 567/2021 Regulation 4 (Text and Data Mining
+  non-expressive functional extraction), this source extracts typed BAML
+  descriptions (deity archetype, tier, slot, mechanical effect grammar,
+  palette token, particle motion); zero game pixels or thumbnails are stored
+  or committed (`shippable: false`).
+
+ingest:
+  raw_bucket: s3://cianfhoghlaim-tuatha-raw/hades
+  reader: tuatha_media_intel.capture.python.tuatha_capture.hades.hades_ingest
+  cadence: event_driven
+  capture_daemon: /Library/LaunchAgents/com.ci.tuatha.capture.plist
+
+extraction:
+  flow: tuatha_hades_boons
+  baml_function: ExtractHadesBoon
+  vision_model: ${VISION_MODEL_HADES}
+  fts_columns: [effect_text]
+  vector_columns: [embedding]
+
+observability:
+  langfuse: true
+  mlflow_experiment: tuatha-media-intel
+  ragas_metrics: [anam_color_anchor]
+  asset_check: ragas_anam_color_anchor
+
+outputs:
+  lance_table: cianfhoghlaim.tuatha.hades.boons
+  columns:
+    - boon_id        # PK
+    - god
+    - tier
+    - slot
+    - effect_text    # FTS
+    - color_hex
+    - particle_motion
+    - {x_min,y_min,x_max,y_max}  # normalized layout coordinates only
+    - {run_id, frame_index, captured_at}
+    - embedding      # 1024-d bge-m3
+
+phases:
+  phase_1: manual_capture
+  phase_2: antigravity_controlled
+
+related_specs:
+  - openspec/specs/cianfhoghlaim-educational-mmo/spec.md
+  - openspec/specs/centralized-model-registry/spec.md
+  - openspec/specs/dual-search-architecture/spec.md

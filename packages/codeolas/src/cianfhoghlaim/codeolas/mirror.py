@@ -10,9 +10,9 @@ mirror file so CocoIndex propagates the deletion to LanceDB.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from pathlib import Path
-import re
 from typing import Any
 
 import yaml

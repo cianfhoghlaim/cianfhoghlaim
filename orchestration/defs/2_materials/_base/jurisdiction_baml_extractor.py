@@ -43,7 +43,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -115,7 +115,7 @@ def read_pdf_text(pdf_path: str | os.PathLike[str]) -> str:
     for page in reader.pages:
         try:
             text = page.extract_text() or ""
-        except Exception:  # noqa: BLE001
+        except Exception:
             text = ""
         if text:
             chunks.append(text)
@@ -179,12 +179,12 @@ def serialise_spec(spec: Any) -> dict[str, Any]:
     if hasattr(spec, "model_dump"):
         try:
             return dict(spec.model_dump(exclude_none=True))
-        except Exception:  # noqa: BLE001
+        except Exception:
             return {}
     if hasattr(spec, "dict"):
         try:
             return dict(spec.dict(exclude_none=True))
-        except Exception:  # noqa: BLE001
+        except Exception:
             return {}
     if isinstance(spec, dict):
         return dict(spec)
@@ -196,8 +196,8 @@ def materialise_subject_spec_to_convex(
     subject_slug: str,
     spec: Any,
     *,
-    pdf_path: Optional[str] = None,
-    source_url: Optional[str] = None,
+    pdf_path: str | None = None,
+    source_url: str | None = None,
 ) -> bool:
     """Materialise an extracted ``<Jur>SubjectSpec`` into Convex.
 
@@ -255,7 +255,7 @@ def materialise_subject_spec_to_convex(
         }
         client.mutation(f"{table_name}:create", payload)
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # Convex reachable-but-erroring (e.g. schema mismatch before
         # deployment) must not fail the Dagster asset — the extraction
         # itself already succeeded and is returned in the asset's own
@@ -272,7 +272,7 @@ def invoke_jurisdiction_extractor(
     pdf_path: str | os.PathLike[str],
     subject_slug: str,
     *,
-    source_url: Optional[str] = None,
+    source_url: str | None = None,
     stage: str = "LEAVING_CERT",
 ) -> dict[str, Any]:
     """Phase 11 orchestrator hot-path: read PDF → BAML extract → Convex.
@@ -322,7 +322,7 @@ def invoke_jurisdiction_extractor(
             stage=stage,
             source_url=source_url or "",
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.exception(
             "invoke_jurisdiction_extractor: b.%s failed for %s/%s: %s",
             JURISDICTION_BAML_FUNCTIONS.get(jur, "?"), jur, subject_slug, exc,
@@ -348,12 +348,12 @@ def invoke_jurisdiction_extractor(
 
 __all__ = [
     "BAML_AVAILABLE",
-    "PYPDF_AVAILABLE",
     "JURISDICTION_BAML_FUNCTIONS",
     "JURISDICTION_CONVEX_TABLES",
+    "PYPDF_AVAILABLE",
+    "get_jurisdiction_baml_fn",
+    "invoke_jurisdiction_extractor",
+    "materialise_subject_spec_to_convex",
     "read_pdf_text",
     "serialise_spec",
-    "get_jurisdiction_baml_fn",
-    "materialise_subject_spec_to_convex",
-    "invoke_jurisdiction_extractor",
 ]

@@ -1,36 +1,11 @@
-// video_kg.baml — Phase 1 of `2026-07-14-multimodal-code-and-media-intel-v1`.
+// video_kg.baml — YouTube Video Knowledge-Graph Extraction Pipeline
 //
-// BAML schema for the YouTube video knowledge-graph extraction pipeline.
-// Powers the `cianfhoghlaim.cocoindex.youtube_kg_embedding` CocoIndex v1
-// App, which ingests curated YouTube videos (via
-// `dlt.api_sources.youtube_videos`) and emits 3 typed knowledge layers:
+// Powers `cocoindex_flows/knowledge_graph/youtube_kg_embedding.py`, emitting:
+//   1. `KnowledgeTriple[]` (`ExtractVideoKnowledgeTriple`)
+//   2. `ConceptChain` (`ExtractConceptChain`)
+//   3. `VisualSequence` (`ExtractFrameSequence`)
 //
-// 1. `video_segments`       — per-30-second audio transcript segments
-//                             (WhisperX-aligned) + frame-level captions
-// 2. `video_frame_captions` — per-frame visual captions (qwen3-vl-8b)
-//                             + diagram pointing (molmo2-8b)
-// 3. `video_triples`        — typed knowledge triples extracted by BAML
-//
-// The 3 BAML functions here each take the per-video context and return
-// a typed list:
-//
-//   ExtractVideoKnowledgeTriple  — Concept | Definition | Example |
-//                                   Formula | VisualSequence triples
-//   ExtractConceptChain           — ordered prerequisite chain across
-//                                   triples, with summary text
-//   ExtractFrameSequence          — VisualSequence timeline across the
-//                                   sampled frames
-//
-// Backbone routing (per the canonical 24-entry
-// `ocianfhoghlaim.meaisinfhoghlaim.ocr.models.registry.VISION_MODELS`):
-//   * qwen3-vl-8b  (llama-swap) — visual caption leg
-//   * molmo2-8b   (transformers) — diagram pointing
-//   * qwen3.6-27b-mtp (llama-swap) — text leg (post-processing)
-//
-// No HuggingFace IDs are hardcoded — they all resolve through the
-// registry. The BAML clients below reference named client aliases from
-// `clients_llama_swap.baml` / `clients.baml`; those aliases map to the
-// LiteLLM routing layer that wraps the registry.
+// All vision/text model routing resolves through `MODEL_REGISTRY` and `baml_src/clients.baml`.
 
 enum KnowledgeTripleKind {
   Concept
@@ -41,40 +16,39 @@ enum KnowledgeTripleKind {
 }
 
 class KnowledgeTriple {
-  subject string @description("The subject of the triple (e.g. 'matrix multiplication', 'Baye's theorem', 'the Python `asyncio.gather` function').")
-  verb string @description("The relationship verb (e.g. 'is defined as', 'has property', 'is a prerequisite for', 'is visualised by').")
-  object string @description("The object of the triple (e.g. 'a linear transformation over a vector space', 'P(A|B) = P(B|A)P(A)/P(B)', 'a coroutine scheduler').")
-  triple_kind KnowledgeTripleKind @description("Which typed category the triple belongs to.")
-  confidence float @description("Confidence score in [0, 1]; the model's self-reported certainty.")
-  source_frame_idx int? @description("If extracted from a frame caption, the frame index (1-based). Null if from transcript.")
-  source_segment_idx int? @description("If extracted from a transcript segment, the segment index (1-based). Null if from frame.")
+  subject string @description("Subject of the triple (e.g. 'matrix multiplication', 'Bayes theorem', 'asyncio.gather').")
+  verb string @description("Relationship predicate (e.g. 'is defined as', 'has property', 'is a prerequisite for', 'is visualised by').")
+  object string @description("Object of the triple (e.g. 'a linear transformation over a vector space', 'P(A|B) = P(B|A)P(A)/P(B)').")
+  triple_kind KnowledgeTripleKind @description("Typed knowledge category of the triple.")
+  confidence float @description("Calibrated extraction confidence in [0.0, 1.0].")
+  source_frame_idx int? @description("1-based frame index if grounded in a visual frame caption; null if transcript-only.")
+  source_segment_idx int? @description("1-based transcript segment index if grounded in audio transcript; null if frame-only.")
 }
 
 class ConceptChain {
-  triples KnowledgeTriple[] @description("The ordered chain of triples; the first triple is the most foundational concept.")
-  chain_summary string @description("A 1-2 sentence summary of the prerequisite chain.")
-  prerequisites string[] @description("Topical prerequisites the viewer is assumed to know (e.g. 'vector spaces', 'conditional probability').")
-  target_audience string @description("Inferred audience (e.g. 'high-school students', 'graduate ML researchers', 'developers building async pipelines').")
+  triples KnowledgeTriple[] @description("Ordered prerequisite chain of triples from foundational to advanced.")
+  chain_summary string @description("1-2 sentence synthesis of the pedagogical progression.")
+  prerequisites string[] @description("Assumed prior knowledge topics (e.g. 'vector spaces', 'conditional probability').")
+  target_audience string @description("Inferred learner audience (e.g. 'Leaving Certificate students', 'undergraduate STEM').")
 }
 
 class VisualScene {
-  frame_idx int @description("The frame index (1-based).")
-  t_start_s float @description("Wall-clock time in seconds since the start of the video.")
-  t_end_s float @description("End of the frame window (typically `t_start_s + 1` for a 1-fps sample).")
-  caption string @description("The caption emitted by qwen3-vl-8b (256-token frame absorption).")
-  has_diagram bool @description("True if the frame contains a diagram / whiteboard drawing / slide with figures.")
-  has_formula bool @description("True if the frame contains a mathematical formula.")
-  has_code bool @description("True if the frame contains source code.")
-  diagram_points string[] @description("If `has_diagram` is true, the bounding-box or pointing targets extracted by molmo2-8b.")
+  frame_idx int @description("1-based sampled frame index.")
+  t_start_s float @description("Start timestamp in seconds from video start.")
+  t_end_s float @description("End timestamp in seconds for the sampled frame window.")
+  caption string @description("Dense visual caption emitted by the Gemma 4 Vision captioner (256-token frame absorption).")
+  has_diagram bool @description("True if the frame contains a diagram, whiteboard sketch, or figure.")
+  has_formula bool @description("True if the frame displays a mathematical or chemical formula.")
+  has_code bool @description("True if the frame displays source code or terminal output.")
+  diagram_points string[] @description("Spatial pointing targets or bounding labels when `has_diagram` is true.")
 }
 
 class VisualSequence {
-  video_id string @description("The YouTube video ID this VisualSequence belongs to.")
-  fps_sampled float @description("The actual frames-per-second the App sampled (typically 1/10 = 0.1).")
-  scenes VisualScene[] @description("Ordered list of scenes; sorted by `t_start_s` ascending.")
-  sequence_summary string @description("A 1-2 sentence summary of the visual progression of the video.")
+  video_id string @description("YouTube or lecture video identifier.")
+  fps_sampled float @description("Sampled frames-per-second rate (e.g. 0.1 for 1 frame per 10s).")
+  scenes VisualScene[] @description("Chronologically ordered visual scenes (`t_start_s` ascending).")
+  sequence_summary string @description("1-2 sentence summary of the visual pedagogical progression across the video.")
 }
-
 
 function ExtractVideoKnowledgeTriple(
   video_id: string,
@@ -84,18 +58,18 @@ function ExtractVideoKnowledgeTriple(
   client ExtractEn
   prompt #"
     {{ _.role("user") }}
-    You are an expert extractor. From the input below, extract every field
-    in the return type according to the @description decorators on the
-    class definition. Preserve the canonical field names + types.
+    You are a multimodal educational knowledge-graph extractor.
+    Fuse the WhisperX-aligned audio `transcript` and per-frame `frame_captions` for video `{{ video_id }}` into atomic, high-precision `KnowledgeTriple` records (`Concept`, `Definition`, `Example`, `Formula`, `VisualSequence`), recording `source_frame_idx` and/or `source_segment_idx` provenance.
+
+    Transcript:
+    {{ transcript }}
+
+    Frame captions:
+    {{ frame_captions }}
 
     {{ ctx.output_format }}
-
-    video_id: {{ video_id }}
-transcript: {{ transcript }}
-frame_captions: {{ frame_captions }}
   "#
 }
-
 
 function ExtractConceptChain(
   triples: KnowledgeTriple[],
@@ -104,17 +78,14 @@ function ExtractConceptChain(
   client ExtractEn
   prompt #"
     {{ _.role("user") }}
-    You are an expert extractor. From the input below, extract every field
-    in the return type according to the @description decorators on the
-    class definition. Preserve the canonical field names + types.
+    Order the extracted `KnowledgeTriple` records for video `{{ video_id }}` into a pedagogical `ConceptChain` progressing from foundational definitions to advanced applications, identifying assumed `prerequisites` and `target_audience`.
+
+    Triples:
+    {{ triples }}
 
     {{ ctx.output_format }}
-
-    triples: {{ triples }}
-video_id: {{ video_id }}
   "#
 }
-
 
 function ExtractFrameSequence(
   video_id: string,
@@ -124,14 +95,11 @@ function ExtractFrameSequence(
   client ExtractEn
   prompt #"
     {{ _.role("user") }}
-    You are an expert extractor. From the input below, extract every field
-    in the return type according to the @description decorators on the
-    class definition. Preserve the canonical field names + types.
+    Synthesize a chronological `VisualSequence` timeline for video `{{ video_id }}` sampled at `{{ fps_sampled }}` FPS across the provided frame descriptors/paths, flagging diagrams, mathematical formulas, source code, and spatial diagram points.
+
+    Frame paths / captions:
+    {{ frame_paths }}
 
     {{ ctx.output_format }}
-
-    video_id: {{ video_id }}
-frame_paths: {{ frame_paths }}
-fps_sampled: {{ fps_sampled }}
   "#
 }

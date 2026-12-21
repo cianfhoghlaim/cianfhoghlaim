@@ -44,8 +44,6 @@ Cross-references:
 """
 
 from __future__ import annotations
-import dlt
-
 
 from .cao import (
     CAO_CACHE_DIR,
@@ -90,40 +88,40 @@ from .universities import (
 )
 
 __all__ = [
-    # 8 universities (universities.py)
-    "UNIVERSITY_CACHE_DIR",
-    "UNIVERSITY_INSTITUTIONS",
-    "create_ireland_tertiary_universities_pipeline",
-    "ireland_tertiary_universities_source",
-    "tertiary_universities",
-    "tertiary_university_faculties",
-    # 5 TUs (tus.py)
-    "TU_CACHE_DIR",
-    "TU_INSTITUTIONS",
-    "create_ireland_tertiary_tus_pipeline",
-    "ireland_tertiary_tus_source",
-    "tertiary_tus",
-    "tertiary_tu_campuses",
+    # CAO (cao.py)
+    "CAO_CACHE_DIR",
+    "CAO_ROUNDS",
     # QQI awards (qqi_awards.py)
     "QQI_AWARD_CATALOG",
     "QQI_CACHE_DIR",
     "QQI_LEVELS",
-    "create_ireland_tertiary_qqi_pipeline",
-    "ireland_tertiary_qqi_source",
-    "tertiary_qqi_awards",
-    "tertiary_qqi_providers",
-    # CAO (cao.py)
-    "CAO_CACHE_DIR",
-    "CAO_ROUNDS",
-    "create_ireland_tertiary_cao_pipeline",
-    "ireland_tertiary_cao_source",
-    "tertiary_cao_application_rounds",
-    "tertiary_cao_courses",
     # SOLAS (solas.py)
     "SOLAS_CACHE_DIR",
     "SOLAS_ETBS",
+    # 5 TUs (tus.py)
+    "TU_CACHE_DIR",
+    "TU_INSTITUTIONS",
+    # 8 universities (universities.py)
+    "UNIVERSITY_CACHE_DIR",
+    "UNIVERSITY_INSTITUTIONS",
+    "create_ireland_tertiary_cao_pipeline",
+    "create_ireland_tertiary_qqi_pipeline",
     "create_ireland_tertiary_solas_pipeline",
+    "create_ireland_tertiary_tus_pipeline",
+    "create_ireland_tertiary_universities_pipeline",
+    "ireland_tertiary_cao_source",
+    "ireland_tertiary_qqi_source",
     "ireland_tertiary_solas_source",
+    "ireland_tertiary_tus_source",
+    "ireland_tertiary_universities_source",
+    "tertiary_cao_application_rounds",
+    "tertiary_cao_courses",
+    "tertiary_qqi_awards",
+    "tertiary_qqi_providers",
     "tertiary_solas_apprenticeships",
     "tertiary_solas_courses",
+    "tertiary_tu_campuses",
+    "tertiary_tus",
+    "tertiary_universities",
+    "tertiary_university_faculties",
 ]

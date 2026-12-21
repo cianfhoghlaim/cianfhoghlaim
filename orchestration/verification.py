@@ -92,7 +92,7 @@ def _connect() -> Any | None:
                     f"(DATA_PATH 's3://{bucket}/{namespace}/', READ_ONLY)"
                 )
                 return con
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("verification_ducklake_connect_failed: %s", exc)
 
     # DuckDB fallback — the same path `get_duckdb_fallback_destination` writes.
@@ -102,7 +102,7 @@ def _connect() -> Any | None:
         return None
     try:
         return duckdb.connect(path, read_only=True)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("verification_duckdb_connect_failed: %s", exc)
         return None
 
@@ -122,22 +122,17 @@ def count_rows(table: str, where: str | None = None) -> int | None:
     if con is None:
         return None
     namespace = os.environ.get("CIANFHOGHLAIM_NAMESPACE", "cianfhoghlaim")
-    if table.count(".") == 1:
-        # Try the namespace-qualified form first; fall back to the bare form
-        # for the plain-DuckDB tier, where there is no catalog alias.
-        candidates = [f"{namespace}.{table}", table]
-    else:
-        candidates = [table]
+    candidates = [f"{namespace}.{table}", table] if table.count(".") == 1 else [table]
     try:
         last_exc: Exception | None = None
         for candidate in candidates:
             try:
-                sql = f"SELECT count(*) FROM {candidate}"  # noqa: S608
+                sql = f"SELECT count(*) FROM {candidate}"
                 if where:
                     sql += f" WHERE {where}"
                 row = con.execute(sql).fetchone()
                 return int(row[0]) if row else 0
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 last_exc = exc
         logger.warning(
             "verification_count_failed table=%s tried=%s err=%s",
@@ -145,10 +140,10 @@ def count_rows(table: str, where: str | None = None) -> int | None:
         )
         return None
     finally:
-        try:
+        import contextlib
+
+        with contextlib.suppress(Exception):
             con.close()
-        except Exception:  # noqa: BLE001, S110
-            pass
 
 
 def count_lance_rows(dataset_name: str) -> int | None:
@@ -180,7 +175,7 @@ def count_lance_rows(dataset_name: str) -> int | None:
         return int(lance.dataset(str(path)).count_rows())
     except ImportError:
         pass
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("verification_lance_failed path=%s err=%s", path, exc)
         return None
 
@@ -189,7 +184,7 @@ def count_lance_rows(dataset_name: str) -> int | None:
 
         db = lancedb.connect(str(path.parent))
         return int(db.open_table(path.name.removesuffix(".lance")).count_rows())
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning(
             "verification_lance_failed path=%s err=%s (neither `lance` nor "
             "`lancedb` could read it; `lance`/pylance is not installed)",

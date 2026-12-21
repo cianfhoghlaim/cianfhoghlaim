@@ -174,10 +174,7 @@ def requires_handwriting_ocr(path: Path, grammar: PathGrammar) -> bool:
     """Heuristic: does this file likely need OCR / HTR?"""
     if path.suffix.lower() in grammar.handwriting_extensions:
         return True
-    for part in path.parts:
-        if part in grammar.handwriting_subdirs:
-            return True
-    return False
+    return any(part in grammar.handwriting_subdirs for part in path.parts)
 
 
 def should_skip_file(path: Path, grammar: PathGrammar) -> bool:
@@ -186,10 +183,7 @@ def should_skip_file(path: Path, grammar: PathGrammar) -> bool:
     if name.startswith("."):
         return True
     path_str = str(path)
-    for pattern in grammar.skip_patterns:
-        if pattern in path_str:
-            return True
-    return False
+    return any(pattern in path_str for pattern in grammar.skip_patterns)
 
 
 def detect_language(text: str) -> str:
@@ -208,10 +202,7 @@ def get_document_metadata(
     path: Path, base_path: Path, grammar: PathGrammar
 ) -> dict[str, Any]:
     """Build the metadata dict for a single file."""
-    if base_path in path.parents:
-        rel_path = path.relative_to(base_path)
-    else:
-        rel_path = path
+    rel_path = path.relative_to(base_path) if base_path in path.parents else path
 
     stat = path.stat()
     return {
@@ -293,7 +284,7 @@ def _extract_text_from_word(path: Path) -> dict[str, Any]:
                 "full_text": res.content_text,
             }
         return {"status": "error", "error": res.error_message or "docx extraction failed"}
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning("word_extraction_failed", path=str(path), error=str(e))
         return {"status": "error", "error": str(e)}
 
@@ -336,9 +327,7 @@ def extract_content(
         extraction_result = _extract_text_from_pdf(path)
     elif file_type == "word":
         extraction_result = _extract_text_from_word(path)
-    elif file_type == "code":
-        extraction_result = _extract_text_from_code(path)
-    elif file_type in {"text", "data"}:
+    elif file_type == "code" or file_type in {"text", "data"}:
         extraction_result = _extract_text_from_code(path)
     else:
         extraction_result = {
@@ -534,17 +523,17 @@ class FileHashTracker:
 __all__ = [
     "DEFAULT_FILE_TYPE_EXTENSIONS",
     "DEFAULT_SKIP_PATTERNS",
-    "PathGrammar",
     "FileHashTracker",
+    "PathGrammar",
     "compute_file_hash",
-    "get_file_type",
-    "extract_course_code",
-    "detect_subject",
     "detect_domain",
-    "requires_handwriting_ocr",
-    "should_skip_file",
     "detect_language",
-    "get_document_metadata",
+    "detect_subject",
     "extract_content",
+    "extract_course_code",
+    "get_document_metadata",
+    "get_file_type",
+    "requires_handwriting_ocr",
     "scan_directory",
+    "should_skip_file",
 ]

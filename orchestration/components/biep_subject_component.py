@@ -25,7 +25,6 @@ openspec/changes/2026-08-03-biep-v3-orchestration-components-partitions-sensors-
 # no attribute '__name__'`. Python 3.13 supports `X | Y` union syntax
 # natively, so this file doesn't need the future import anyway.
 import logging
-from typing import Any
 
 from dagster import Component, ComponentLoadContext, Definitions, Resolvable
 

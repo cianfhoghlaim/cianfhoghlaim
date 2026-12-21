@@ -1,5 +1,3 @@
-import dlt
-
 """
 DLT source for education-ni.gov.uk.
 
@@ -10,7 +8,7 @@ provides school statistics, policies, and publications.
 from collections.abc import Iterator
 from typing import Any
 
-import dlt_sources
+import dlt
 
 from dlt_sources.common.firecrawl_source import crawl_website
 

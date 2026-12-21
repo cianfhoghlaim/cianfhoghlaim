@@ -45,7 +45,6 @@ from orchestration.components.pipeline_kind_handlers.syllabus_handler import (
 
 __all__ = [
     "BasePipelineHandler",
-    "PipelineContext",
     "ComicsHandler",
     "CryptoHandler",
     "ExamPapersHandler",
@@ -53,6 +52,7 @@ __all__ = [
     "OfficialDocsHandler",
     "PdfHandler",
     "PersonalArchiveHandler",
+    "PipelineContext",
     "SyllabusHandler",
 ]
 

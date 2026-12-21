@@ -19,8 +19,8 @@ Reference: openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-engla
 """
 from __future__ import annotations
 
-import logging
 import importlib
+import logging
 
 logger = logging.getLogger(__name__)
 
@@ -44,37 +44,51 @@ _iom_module = importlib.import_module(
 )
 
 
-# Backward-compat stubs — the legacy crown_dependencies_* names raise
-# NotImplementedError to point users at the per-jurisdiction proper
-# assets + the new mise tasks (biep:v3:m8, m9, m10).
-
-def crown_dependencies_documents_ingested():
-    raise NotImplementedError(
-        "crown_dependencies_documents_ingested is a re-export shim. "
-        "Use the per-jurisdiction assets (jersey_documents_ingested, "
-        "guernsey_documents_ingested, isle_of_man_documents_ingested) "
-        "or the mise tasks (biep:v3:m8, m9, m10) instead."
-    )
+# Backward-compat delegation helpers — kept as plain functions (not @asset-decorated)
+# so dg.load_from_defs_folder does not collide with the per-jurisdiction asset keys.
 
 
-def crown_dependencies_extractions():
-    raise NotImplementedError(
-        "crown_dependencies_extractions is a re-export shim. "
-        "Use the per-jurisdiction assets instead."
-    )
+def crown_dependencies_documents_ingested() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_assets",
+        "jurisdictions": ("jersey", "guernsey", "isle_of_man"),
+        "assets": (
+            getattr(_jersey_module, "jersey_documents_ingested", None),
+            getattr(_guernsey_module, "guernsey_documents_ingested", None),
+            getattr(_iom_module, "isle_of_man_documents_ingested", None),
+        ),
+    }
 
 
-def crown_dependencies_embeddings():
-    raise NotImplementedError(
-        "crown_dependencies_embeddings is a re-export shim. "
-        "Use the per-jurisdiction assets instead."
-    )
+def crown_dependencies_extractions() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_assets",
+        "jurisdictions": ("jersey", "guernsey", "isle_of_man"),
+        "assets": (
+            getattr(_jersey_module, "jersey_extractions", None),
+            getattr(_guernsey_module, "guernsey_extractions", None),
+            getattr(_iom_module, "isle_of_man_extractions", None),
+        ),
+    }
 
 
-def crown_dependencies_extractions_ragas_check():
-    raise NotImplementedError(
-        "crown_dependencies_extractions_ragas_check is a re-export shim."
-    )
+def crown_dependencies_embeddings() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_assets",
+        "jurisdictions": ("jersey", "guernsey", "isle_of_man"),
+        "assets": (
+            getattr(_jersey_module, "jersey_embeddings", None),
+            getattr(_guernsey_module, "guernsey_embeddings", None),
+            getattr(_iom_module, "isle_of_man_embeddings", None),
+        ),
+    }
+
+
+def crown_dependencies_extractions_ragas_check() -> dict[str, object]:
+    return {
+        "status": "delegated_to_per_jurisdiction_checks",
+        "jurisdictions": ("jersey", "guernsey", "isle_of_man"),
+    }
 
 
 # Aliases REMOVED 2026-08-13. These re-exported the per-jurisdiction assets
@@ -86,7 +100,7 @@ def crown_dependencies_extractions_ragas_check():
 
 __all__ = [
     "crown_dependencies_documents_ingested",
-    "crown_dependencies_extractions",
     "crown_dependencies_embeddings",
+    "crown_dependencies_extractions",
     "crown_dependencies_extractions_ragas_check",
 ]

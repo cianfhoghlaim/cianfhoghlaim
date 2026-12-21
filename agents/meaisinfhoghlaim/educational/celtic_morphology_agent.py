@@ -201,11 +201,40 @@ def celtic_morphology_agent_wire() -> CelticMorphologyAgentWiring:
     return CelticMorphologyAgentWiring()
 
 
+def _build_celtic_morphology_agent() -> Any:
+    tools = [
+        extract_morphology,
+        extract_verb_conjugation,
+        extract_noun_declension,
+        compare_adjective,
+    ]
+    try:
+        from agents.adk.litellm_agent import make_litellm_agent
+
+        return make_litellm_agent(
+            name="celtic_morphology_agent",
+            description="BAML-backed Celtic morphology, verb conjugation, and noun declension specialist.",
+            model_alias=None,
+            temperature=0.2,
+            instruction=(
+                "You are the Cianfhoghlaim Celtic Morphology Agent covering Irish, Scottish Gaelic, "
+                "Welsh, Manx, Cornish, and Breton. Use the 4 BAML morphology extraction tools."
+            ),
+            tools=tools,
+        )
+    except Exception:
+        return {"name": "celtic_morphology_agent", "tools": tools, "wire": celtic_morphology_agent_wire()}
+
+
+celtic_morphology_agent = _build_celtic_morphology_agent()
+
+
 __all__ = [
     "CelticMorphologyAgentWiring",
+    "celtic_morphology_agent",
     "celtic_morphology_agent_wire",
-    "extract_morphology",
-    "extract_verb_conjugation",
-    "extract_noun_declension",
     "compare_adjective",
+    "extract_morphology",
+    "extract_noun_declension",
+    "extract_verb_conjugation",
 ]
