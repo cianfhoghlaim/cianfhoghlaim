@@ -15,26 +15,25 @@ via local Postgres-backed DuckLake + Garage S3.
 from __future__ import annotations
 
 import json
-import os
 import sys
 import time
 
 import dlt
 
-# Import all 4 pipeline classes
-from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import (
-    IrelandJurisdictionPipeline,
+from dlt_sources.british_isles.crown_dependencies.education.crown_dependencies_jurisdiction_pipeline import (
+    CrownDependenciesJurisdictionPipeline,
 )
 from dlt_sources.british_isles.england.education.england_jurisdiction_pipeline import (
     EnglandJurisdictionPipeline,
 )
+
+# Import all 4 pipeline classes
+from dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline import (
+    IrelandJurisdictionPipeline,
+)
 from dlt_sources.british_isles.sct_wls_ni.education.sct_wls_ni_jurisdiction_pipeline import (
     SctWlsNiJurisdictionPipeline,
 )
-from dlt_sources.british_isles.crown_dependencies.education.crown_dependencies_jurisdiction_pipeline import (
-    CrownDependenciesJurisdictionPipeline,
-)
-
 
 PIPELINES = [
     ("ireland", IrelandJurisdictionPipeline("ireland")),
@@ -65,8 +64,7 @@ def run_one(jurisdiction: str, pipeline) -> dict:
         primary_key=["content_hash"],
     )
     def resource():
-        for row in rows:
-            yield row
+        yield from rows
 
     load_info = pipeline_obj.run(resource())
     duration = time.time() - t0

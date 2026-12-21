@@ -20,12 +20,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 os.environ["CIANFHOGHLAIM_STRICT_EMBEDDER"] = "1"
 
-import duckdb
-import lancedb
-import pyarrow as pa
+import duckdb  # noqa: E402
+import lancedb  # noqa: E402
+import pyarrow as pa  # noqa: E402
 
-from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
-from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder  # noqa: E402
+from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env  # noqa: E402
 
 MODEL = "google/embeddinggemma-2"
 DIM = 768
@@ -37,7 +37,7 @@ def main() -> None:
     if not ports:
         raise SystemExit("Tunnel inactive: run `mise run data:lakehouse:connect start`")
     raw = subprocess.check_output(["ssh", "-o", "ConnectTimeout=8", "arm1-oci", "cat /etc/komodo/lakehouse.env"], text=True)
-    c = dict(l.split("=", 1) for l in raw.splitlines() if "=" in l and not l.startswith("#"))
+    c = dict(line.split("=", 1) for line in raw.splitlines() if "=" in line and not line.startswith("#"))
     s3 = f"http://127.0.0.1:{ports['LAKEHOUSE_GARAGE_S3_PORT']}"
     opts = {
         "aws_access_key_id": c["AWS_ACCESS_KEY_ID"],

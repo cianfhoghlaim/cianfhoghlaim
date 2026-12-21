@@ -11,6 +11,7 @@ R7.8: cocoindex_embedding_coverage.py
 R7.9: cianfhoghlaim_mmo_progress.py
 """
 from __future__ import annotations
+
 from pathlib import Path
 
 # (filename, dir, content_template)
@@ -218,7 +219,7 @@ def __():
 
 @app.cell
 def __():
-    """Show the 8 British Isles nations × 4 domains = 32 dlt sources + 2 special (filesystem, api, language, official_media, portfolio)."""
+    """Show the 8 British Isles nations x 4 domains = 32 dlt sources + 2 special (filesystem, api, language, official_media, portfolio)."""
     from dlt_sources import __init__ as dlt_init
     return dlt_init,
 

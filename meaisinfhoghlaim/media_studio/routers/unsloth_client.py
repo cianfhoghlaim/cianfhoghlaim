@@ -311,7 +311,7 @@ __all__ = [
     "DEFAULT_BASE_URL",
     "IMAGES_ENDPOINT",
     "MAX_RETRIES",
+    "_HTTPX_AVAILABLE",
     "UnslothClient",
     "UnslothClientError",
-    "_HTTPX_AVAILABLE",
 ]

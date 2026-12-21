@@ -132,4 +132,4 @@ class DiagramIndexer:
         return entries
 
 
-__all__ = ["DiagramIndexer", "DiagramIndexEntry"]
+__all__ = ["DiagramIndexEntry", "DiagramIndexer"]

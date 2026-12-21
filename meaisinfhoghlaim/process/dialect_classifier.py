@@ -479,7 +479,7 @@ class LinguisticDialectClassifier:
     """
 
     # Dialect markers based on Irish linguistic research
-    DIALECT_MARKERS = {
+    DIALECT_MARKERS = {  # noqa: RUF012
         IrishDialect.CONNACHT: {
             "patterns": [
                 r"\bmuid\b",           # 'we' form

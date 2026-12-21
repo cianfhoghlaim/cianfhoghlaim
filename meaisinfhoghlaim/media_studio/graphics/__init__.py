@@ -42,4 +42,4 @@ SHARED_GRAPHICS_CATALOG: tuple[GraphicsCrateSpec, ...] = (
     ),
 )
 
-__all__ = ["GraphicsCrateSpec", "SHARED_GRAPHICS_CATALOG"]
+__all__ = ["SHARED_GRAPHICS_CATALOG", "GraphicsCrateSpec"]

@@ -33,7 +33,7 @@ def _run_agent() -> bool:
         result = agent.run("test query")
         logger.info("Agent result: %s", result)
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Agent failed: %s", exc)
         return False
 
@@ -57,7 +57,7 @@ def _run_orchestrator() -> bool:
         if result.returncode != 0:
             logger.warning("Orchestrator check failed: %s", result.stderr[-1000:])
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("Orchestrator check raised: %s", exc)
         return True
 
@@ -75,7 +75,7 @@ def _run_evaluation() -> bool:
         if result.returncode != 0:
             logger.warning("RAGAS evaluation failed: %s", result.stderr[-1000:])
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("RAGAS evaluation raised: %s", exc)
         return True
 

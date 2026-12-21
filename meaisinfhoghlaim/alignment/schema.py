@@ -24,19 +24,18 @@ Generalisable: every schema's keys are jurisdiction/stage/subject/board-agnostic
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, ClassVar, Literal
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-
 
 # ---------------------------------------------------------------------------
 # Capability + Stage enums (the canonical enumeration for the BIEP pipeline)
 # ---------------------------------------------------------------------------
 
 
-class Capability(str, Enum):
+class Capability(StrEnum):
     """The canonical OCR/VLM capability enum (mirrors the ocr-router contract)."""
 
     FORMS = "forms"  # handwritten + printed forms
@@ -48,7 +47,7 @@ class Capability(str, Enum):
     TESSERACT_FALLBACK = "tesseract-fallback"  # legacy Tesseract
 
 
-class Stage(str, Enum):
+class Stage(StrEnum):
     """The canonical qualification-stage enum (jurisdiction-agnostic)."""
 
     PRIMARY = "primary"
@@ -63,7 +62,7 @@ class Stage(str, Enum):
     ADV_HIGHER = "advanced_higher"
 
 
-class LanguagePair(str, Enum):
+class LanguagePair(StrEnum):
     """The canonical bilingual language-pair dimension."""
 
     EN_GA = "en-ga"  # English <-> Irish (Ireland primary)
@@ -97,7 +96,7 @@ class ExamMarkingAlignment(BaseModel):
     partial_credit_rule: str | None = Field(default=None, description="Partial-credit rule id (from MarkingScheme)")
     common_mistake: str | None = Field(default=None, description="Canonical common mistake id")
     related_lo_id: str | None = Field(default=None, description="The related learning outcome (from ExamPaper)")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @field_validator("paper_code")
     @classmethod
@@ -110,7 +109,7 @@ class ExamMarkingAlignment(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def _validate_marks_consistency(self) -> "ExamMarkingAlignment":
+    def _validate_marks_consistency(self) -> ExamMarkingAlignment:
         """Marks awarded must be <= marks available."""
         if self.marks_awarded > self.marks_available:
             raise ValueError(
@@ -141,7 +140,7 @@ class TopicGraphEdge(BaseModel):
     topic_b: str = Field(..., description="The second topic ID (e.g. 'algebra_quadratic_equations')")
     weight: float = Field(..., ge=0.0, le=1.0, description="Edge weight (relevance 0.0-1.0)")
     edge_type: Literal["prerequisite", "related", "extension"] = Field(default="related")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +171,7 @@ class CrossLinguisticConcept(BaseModel):
     translation_fidelity: float = Field(default=1.0, ge=0.0, le=1.0)
     cultural_note: str | None = Field(default=None)
     source_url: str | None = Field(default=None, description="e.g. https://www.tearma.ie/...")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -202,8 +201,8 @@ class BilingualConcept(BaseModel):
     confidence: float = Field(..., ge=0.0, le=1.0, description="Extraction / curation confidence (0-1)")
     source_url: str | None = Field(default=None)
     extraction_method: Literal["baml", "operator_curated", "hybrid"] = Field(default="baml")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -232,7 +231,7 @@ class BilingualTopicEdge(BaseModel):
         description="The bilingual_concept_registry pair_id that anchors this edge (the concept that makes the topic edge bilingual)",
     )
     edge_type: Literal["prerequisite", "related", "extension"] = Field(default="related")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -260,7 +259,7 @@ class DiagramIndexEntry(BaseModel):
     ocr_text: str | None = Field(default=None, description="OCR'd text from within the diagram region")
     confidence: float = Field(..., ge=0.0, le=1.0)
     source_pdf_path: str | None = Field(default=None)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -298,10 +297,10 @@ class BilingualCoverageAudit(BaseModel):
     passed_threshold: bool = Field(default=False)
 
     duration_s: float = Field(default=0.0)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @model_validator(mode="after")
-    def _compute_derived(self) -> "BilingualCoverageAudit":
+    def _compute_derived(self) -> BilingualCoverageAudit:
         """Compute coverage_pct + passed_threshold from raw counts."""
         en_pct = (
             self.en_topic_count / self.en_topic_total
@@ -323,16 +322,16 @@ class BilingualCoverageAudit(BaseModel):
 
 
 __all__ = [
-    "Capability",
-    "Stage",
-    "LanguagePair",
-    "ExamMarkingAlignment",
-    "TopicGraphEdge",
-    "CrossLinguisticConcept",
     "BilingualConcept",
-    "BilingualTopicEdge",
-    "DiagramIndexEntry",
     "BilingualCoverageAudit",
+    "BilingualTopicEdge",
+    "Capability",
+    "CrossLinguisticConcept",
+    "DiagramIndexEntry",
+    "ExamMarkingAlignment",
+    "LanguagePair",
+    "Stage",
+    "TopicGraphEdge",
 ]
 
 
@@ -342,7 +341,7 @@ __all__ = [
 # ============================================================================
 
 
-class QualificationLevel(str, Enum):
+class QualificationLevel(StrEnum):
     """The canonical qualification-level enum (the qualification axis for Plan 3)."""
 
     PRIMARY = "primary"
@@ -358,7 +357,7 @@ class QualificationLevel(str, Enum):
     FOUNDATION = "foundation"
 
 
-class Board(str, Enum):
+class Board(StrEnum):
     """The canonical examination-board enum (England + future)."""
 
     AQA = "aqa"
@@ -394,7 +393,7 @@ class QualificationEquivalence(BaseModel):
     equivalence_strength: float = Field(..., ge=0.0, le=1.0)
     notes: str | None = Field(default=None)
     year_aligned: int = Field(default=2026)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     def __str__(self) -> str:
         a = f"{self.jurisdiction_a}/{self.qualification_a.value}/{self.subject_a}"
@@ -420,7 +419,7 @@ class CrossQualificationTopicAlignment(BaseModel):
     topic_b: str = Field(..., description="topic ID in qualification_b")
     alignment_score: float = Field(..., ge=0.0, le=1.0)
     common_concepts_json: str = Field(default="[]", description="JSON-serialized list of bilingual concept pair_ids")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class RegressionBaseline(BaseModel):
@@ -436,7 +435,7 @@ class RegressionBaseline(BaseModel):
     year: int
     content_hash: str = Field(..., description="SHA256 of the canonical syllabus/exam content")
     canonical_json: str = Field(..., description="JSON-serialized canonical curriculum/exam content")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     superseded_by: str | None = Field(default=None, description="baseline_id of the newer baseline that superseded this one")
 
 
@@ -454,7 +453,7 @@ class RegressionDiff(BaseModel):
     removed_topics: list = Field(default_factory=list)
     modified_concepts_json: str = Field(default="{}", description="JSON of {topic_id: {old, new}} modifications")
     duration_ms: int = Field(default=0)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class CrossJurisdictionDiff(BaseModel):
@@ -474,7 +473,7 @@ class CrossJurisdictionDiff(BaseModel):
     topic_count_b: int = Field(..., ge=0)
     aligned_topic_count: int = Field(default=0, ge=0)
     alignment_pct: float = Field(default=0.0, ge=0.0, le=1.0)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class BoardDiff(BaseModel):
@@ -491,7 +490,7 @@ class BoardDiff(BaseModel):
     content_changed: bool
     added_modules: list = Field(default_factory=list)
     removed_modules: list = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class CrossQualificationGap(BaseModel):
@@ -512,31 +511,31 @@ class CrossQualificationGap(BaseModel):
         default="medium",
         description="The gap severity (operator-curated or auto-inferred)",
     )
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 __all__ = [
+    "BilingualConcept",
+    "BilingualCoverageAudit",
+    "BilingualTopicEdge",
+    "Board",
+    "BoardDiff",
     # Plan 2 schemas (re-exported)
     "Capability",
-    "Stage",
-    "LanguagePair",
-    "ExamMarkingAlignment",
-    "TopicGraphEdge",
+    "CrossJurisdictionDiff",
     "CrossLinguisticConcept",
-    "BilingualConcept",
-    "BilingualTopicEdge",
+    "CrossQualificationGap",
+    "CrossQualificationTopicAlignment",
     "DiagramIndexEntry",
-    "BilingualCoverageAudit",
+    "ExamMarkingAlignment",
+    "LanguagePair",
+    "QualificationEquivalence",
     # Plan 3 schemas
     "QualificationLevel",
-    "Board",
-    "QualificationEquivalence",
-    "CrossQualificationTopicAlignment",
     "RegressionBaseline",
     "RegressionDiff",
-    "CrossJurisdictionDiff",
-    "BoardDiff",
-    "CrossQualificationGap",
+    "Stage",
+    "TopicGraphEdge",
 ]
 
 
@@ -546,7 +545,7 @@ __all__ = [
 # ============================================================================
 
 
-class CohortLifecycleState(str, Enum):
+class CohortLifecycleState(StrEnum):
     """The canonical per-cohort lifecycle state (Plan 4)."""
 
     NOT_STARTED = "not_started"
@@ -587,15 +586,15 @@ class CohortRow(BaseModel):
 
     # The canonical lifecycle state
     lifecycle_state: CohortLifecycleState = Field(default=CohortLifecycleState.NOT_STARTED)
-    lifecycle_updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    lifecycle_updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     # v3 milestone-counts reference (per the BIEP v3 spec)
     # Ireland: 64 LC + 18 JC subjects = 82 (x 2 languages = 164)
     # England: 43 GCSE + 49 A-Level = 92 (x 3 boards = 276)
     expected_extractions: int = Field(default=0, ge=0)
 
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     def __str__(self) -> str:
         board = f"/{self.board}" if self.board and self.board != "none" else ""
@@ -624,7 +623,7 @@ class DatasetConfig(BaseModel):
     ocr_backend: str = Field(default="olmmocr", description="The OCR backend for the PDF pre-processing")
     ragas_threshold: float = Field(default=0.95, description="BIEP v3 faithfulness gate")
     bilingual_coverage_threshold: float = Field(default=0.95, description="BIEP v3 bilingual coverage gate")
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 __all__ += [

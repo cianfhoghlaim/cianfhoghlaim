@@ -37,9 +37,7 @@ def is_checkable_path(token: str) -> bool:
     if token.isupper():
         return False
     # Must have a file extension
-    if "." not in token.split("/")[-1]:
-        return False
-    return True
+    return "." in token.split("/")[-1]
 
 
 def main() -> int:

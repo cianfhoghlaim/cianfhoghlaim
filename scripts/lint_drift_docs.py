@@ -21,7 +21,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -154,7 +154,7 @@ def extract_claims(text: str, source_path: Path) -> list[dict]:
 def audit(agents_files: list[Path], truth: dict[str, int]) -> dict:
     """Run the audit; return a structured report."""
     report: dict = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "ground_truth": truth,
         "in_scope_files": [str(p.relative_to(REPO_ROOT)) for p in agents_files if p.is_file()],
         "claims": [],
@@ -190,7 +190,7 @@ def audit(agents_files: list[Path], truth: dict[str, int]) -> dict:
 def write_reports(report: dict, fix: bool = False) -> tuple[Path, Path]:
     """Write the JSON + Markdown reports to stedding/sync-reports/."""
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     json_path = REPORT_DIR / f"docs-drift-{today}.json"
     md_path = REPORT_DIR / f"docs-drift-{today}.md"
 
@@ -257,7 +257,7 @@ def main() -> int:
     truth = ground_truth()
     report = audit(AGENTS_FILES, truth)
 
-    json_path, md_path = write_reports(report, fix=args.fix)
+    _json_path, md_path = write_reports(report, fix=args.fix)
 
     if args.json:
         print(json.dumps(report, indent=2))

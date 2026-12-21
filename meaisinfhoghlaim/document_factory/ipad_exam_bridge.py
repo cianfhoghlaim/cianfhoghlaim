@@ -13,7 +13,7 @@ import os
 import re
 import shutil
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -181,7 +181,7 @@ def parse_exam_metadata_from_path(
         if m:
             parsed_year = int(m.group(1))
     if parsed_year is None:
-        parsed_year = datetime.now(timezone.utc).year
+        parsed_year = datetime.now(UTC).year
 
     tokens = _tokenize_name("/".join([*dir_parts, stem]))
     stem_tokens = _tokenize_name(stem)
@@ -219,9 +219,7 @@ def parse_exam_metadata_from_path(
         or any(tok in _IRISH_LANG_TOKENS for tok in tokens)
         or any(ch in stem for ch in "áéíóúÁÉÍÓÚ")
     )
-    if subject == "gaeilge" and not explicit_en:
-        language = "ga"
-    elif explicit_ga and not ("en" in stem_tokens and "ga" not in stem_tokens):
+    if (subject == "gaeilge" and not explicit_en) or (explicit_ga and not ("en" in stem_tokens and "ga" not in stem_tokens)):
         language = "ga"
     else:
         language = "en"
@@ -363,7 +361,7 @@ def publish_exam_pdf_to_ipad(
         sha256=digest,
         serving_url=f"{base_url}/education/{jurisdiction}/{exam}/{subject}/{year}/{dest.name}",
         parent_artefact_id="",
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
         language=eff_lang,
         level=eff_level,
     )
@@ -415,7 +413,7 @@ def scan_annotated_education_artefacts(
                 sha256=digest,
                 serving_url=f"{base_url}/artifacts/education/annotated/{rel.as_posix()}",
                 parent_artefact_id=parent_id,
-                created_at=datetime.now(timezone.utc).isoformat(),
+                created_at=datetime.now(UTC).isoformat(),
                 language=meta["language"],
                 level=meta["level"],
             )

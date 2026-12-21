@@ -35,7 +35,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import os
 import sys
 import types
@@ -136,7 +135,6 @@ def main() -> int:
         # Subject display name (from the factory)
         display_name = sample_agent.display_name
         ncca_code = sample_agent.ncca_code
-        spec_code = sample_agent.spec_code
         language = ", ".join(
             language_display.get(lang, lang) for lang in sample_agent.languages
         )

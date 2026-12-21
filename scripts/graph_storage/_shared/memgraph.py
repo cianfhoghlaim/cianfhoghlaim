@@ -60,11 +60,11 @@ class MemgraphClient(GraphClient):
             self._driver.verify_connectivity()
             self._connected = True
             logger.info(f"Connected to Memgraph at {self.uri}")
-        except ImportError:
+        except ImportError as err:
             raise ImportError(
                 "neo4j package required for Memgraph client. "
                 "Install with: pip install neo4j"
-            )
+            ) from err
         except Exception as e:
             logger.error(f"Failed to connect to Memgraph: {e}")
             raise

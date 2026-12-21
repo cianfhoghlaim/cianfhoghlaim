@@ -76,8 +76,10 @@ import structlog  # noqa: E402
 
 from dlt_sources.raw_files.leaving_cert_source import (  # noqa: E402
     DEFAULT_LC_ROOT,
-    LC_ALL_SUBJECTS as ALL_LC_SUBJECTS,
     lc5_documents,
+)
+from dlt_sources.raw_files.leaving_cert_source import (  # noqa: E402
+    LC_ALL_SUBJECTS as ALL_LC_SUBJECTS,
 )
 
 logger = structlog.get_logger(__name__)

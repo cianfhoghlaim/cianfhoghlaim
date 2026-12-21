@@ -52,7 +52,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import socket
 import subprocess
 import sys
@@ -60,7 +59,6 @@ import time
 from typing import Any
 from urllib import error as urllib_error
 from urllib import request as urllib_request
-
 
 # 9 required lakehouse endpoints (5 data plane + 4 graph DB)
 REQUIRED_ENDPOINTS: list[tuple[str, str, str, str]] = [
@@ -181,7 +179,7 @@ def _tcp_probe(hostport: str, timeout: float) -> tuple[bool, str]:
         with socket.create_connection((host, int(port_s)), timeout=timeout):
             pass
         return True, "TCP connect OK"
-    except (OSError, socket.timeout) as e:
+    except (TimeoutError, OSError) as e:
         return False, f"TCP unreachable — {e}"
 
 

@@ -22,30 +22,30 @@ Canonical entry points (re-exported):
 from __future__ import annotations
 
 from .irish_ocr_federated import (
+    IRISH_DIALECTS,
+    MOBILE_PROFILES,
     ClientUpdate,
     FedAvgStrategy,
     FederatedConfig,
     FederatedStrategy,
     FedProxStrategy,
-    IRISH_DIALECTS,
     IrishOCRFederatedClient,
     IrishOCRFederatedServer,
-    MOBILE_PROFILES,
     ServerState,
     create_dialect_specialized_clients,
     run_federated_training,
 )
 
 __all__ = [
+    "IRISH_DIALECTS",
+    "MOBILE_PROFILES",
     "ClientUpdate",
     "FedAvgStrategy",
     "FedProxStrategy",
     "FederatedConfig",
     "FederatedStrategy",
-    "IRISH_DIALECTS",
     "IrishOCRFederatedClient",
     "IrishOCRFederatedServer",
-    "MOBILE_PROFILES",
     "ServerState",
     "create_dialect_specialized_clients",
     "run_federated_training",

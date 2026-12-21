@@ -19,7 +19,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -155,7 +155,7 @@ def infer_mise_tasks(spec_name: str) -> tuple[str, str, str, str]:
 def render_template(spec_name: str, purpose: str) -> str:
     """Render the template with the spec_name + purpose filled in."""
     task_1, desc_1, task_2, desc_2 = infer_mise_tasks(spec_name)
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     template = TEMPLATE.read_text()
     return (
         template.replace("{{ spec_name }}", spec_name)

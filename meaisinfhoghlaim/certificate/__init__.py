@@ -32,26 +32,26 @@ from meaisinfhoghlaim.certificate.types import (
 )
 
 __all__ = [
-    # types
-    "CertificateOutcomeRecord",
-    "CertificateRecord",
-    "CertificationCitation",
-    "CertificationCriteria",
     # rubric
     "NCCA_AWARD_DESCRIPTORS",
     "NCCA_KEY_COMPETENCIES",
-    "compute_ssim",
-    "check_award_descriptor_coverage",
-    "check_key_competency_coverage",
+    # types
+    "CertificateOutcomeRecord",
+    "CertificateRecord",
+    "CertificateSaveResult",
+    "CertificationCitation",
+    "CertificationCriteria",
     # pipeline
     "ExamPaperReference",
-    "CertificateSaveResult",
-    "extract_certification_criteria",
-    "decompose_outcomes",
-    "extract_exam_paper",
-    "search_official",
-    "generate_certificate_background",
+    "check_award_descriptor_coverage",
+    "check_key_competency_coverage",
     "compose_certificate",
-    "save_to_provenance",
+    "compute_ssim",
+    "decompose_outcomes",
+    "extract_certification_criteria",
+    "extract_exam_paper",
+    "generate_certificate_background",
     "run_certificate_pipeline",
+    "save_to_provenance",
+    "search_official",
 ]

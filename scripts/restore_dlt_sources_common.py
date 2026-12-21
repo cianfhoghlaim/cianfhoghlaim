@@ -69,7 +69,7 @@ def main() -> int:
             src = path.read_text()
         except (UnicodeDecodeError, OSError):
             continue
-        new, count = PATTERN.subn(rf"dlt_sources.common.\1", src)
+        new, count = PATTERN.subn(r"dlt_sources.common.\1", src)
         if count > 0:
             if not args.dry_run:
                 path.write_text(new)

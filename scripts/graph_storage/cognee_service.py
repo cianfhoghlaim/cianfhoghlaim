@@ -131,8 +131,8 @@ class CelticMemoryService:
             import cognee
 
             self._cognee = cognee
-        except ImportError:
-            raise ImportError("cognee package required: pip install cognee")
+        except ImportError as err:
+            raise ImportError("cognee package required: pip install cognee") from err
 
         # Apply configuration
         await self.config.apply()

@@ -39,6 +39,8 @@ models:
 
   "gemma-4-12B":
     proxy: "http://localhost:8083"
+    aliases:
+      - "gemma-4-12b"
     cmd: >
       /bin/sh -c "exec /app/llama-server
       -m /models/gguf/gemma-4-12B/gemma-4-12b-it-q4_k_m.gguf

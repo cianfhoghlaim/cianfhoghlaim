@@ -35,7 +35,8 @@ except ImportError:  # pragma: no cover
     _CIANFHOGHLAIM_FALKORDB_HOST = "falkordb"
     _CIANFHOGHLAIM_FALKORDB_PORT = 6379
     _CIANFHOGHLAIM_FALKORDB_PASSWORD = None
-    _resolve_cognee_backend = lambda: "falkordb"  # type: ignore[assignment]
+    def _resolve_cognee_backend() -> str:
+        return "falkordb"
 
 # Handle pydantic v1 vs v2 settings
 _PYDANTIC_V2 = False
@@ -476,7 +477,7 @@ else:
 _settings_cache: dict[str, FlowSettings] = {}
 
 
-def get_flow_settings(
+def get_flow_settings[T: "FlowSettings"](
     settings_class: type[T] = FlowSettings,
     cache_key: str | None = None,
 ) -> T:

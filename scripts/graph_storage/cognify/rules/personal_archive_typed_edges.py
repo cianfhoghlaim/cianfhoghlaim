@@ -577,8 +577,8 @@ PERSONAL_ARCHIVE_EDGES: tuple[Any, ...] = (
 
 
 __all__ = [
-    "EdgeTuple",
     "PERSONAL_ARCHIVE_EDGES",
+    "EdgeTuple",
     "emit_artefact_contains_question",
     "emit_artefact_describes_module",
     "emit_artefact_provided_by_lecturer",

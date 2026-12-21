@@ -229,7 +229,7 @@ def _resolve_vlm_endpoint_and_model() -> tuple[str, str, str]:
     )
     return (
         f"{unsloth_base.rstrip('/')}/chat/completions",
-        os.environ.get("UNSLOTH_API_KEY") or "sk-local-unsloth",
+        os.environ.get("UNSLOTH_API_KEY") or "local-unsloth",
         str(unsloth_model),
     )
 

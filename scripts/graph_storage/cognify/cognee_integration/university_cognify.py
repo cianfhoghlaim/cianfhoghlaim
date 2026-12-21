@@ -66,7 +66,7 @@ STAGE_META = {
     "stage_name": "University / Tertiary",
     "stage_name_ga": "Ollscoil / Tríú Leibhéal",
     "age_range": "18+",
-    "node_count_estimate": 4500,  # ~1500 CAO courses × 3 NUI/IoT layers
+    "node_count_estimate": 4500,  # ~1500 CAO courses × 3 NUI/IoT layers  # noqa: RUF003
     "institutions_count": 16,  # 8 universities + 5 TUs + 3 colleges
     "nfq_levels": [6, 7, 8, 9, 10],
 }

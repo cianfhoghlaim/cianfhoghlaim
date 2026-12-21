@@ -179,7 +179,7 @@ def _infisical_login(base_url: str, client_id: str, client_secret: str) -> str:
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310
+    with urllib.request.urlopen(req, timeout=5) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     token = str(data.get("accessToken") or "")
     if not token:
@@ -212,7 +212,7 @@ def _ensure_infisical_folder(
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=5):  # noqa: S310
+        with urllib.request.urlopen(req, timeout=5):
             return
     except urllib.error.HTTPError as exc:
         if exc.code in {400, 409}:
@@ -250,7 +250,7 @@ def _upsert_infisical_secret(
         method="POST",
     )
     try:
-        with urllib.request.urlopen(create_req, timeout=5):  # noqa: S310
+        with urllib.request.urlopen(create_req, timeout=5):
             return "created"
     except urllib.error.HTTPError as exc:
         if exc.code not in {400, 409}:
@@ -262,7 +262,7 @@ def _upsert_infisical_secret(
         headers=headers,
         method="PATCH",
     )
-    with urllib.request.urlopen(patch_req, timeout=5):  # noqa: S310
+    with urllib.request.urlopen(patch_req, timeout=5):
         return "updated"
 
 
@@ -372,7 +372,7 @@ def pull_oauth_json_from_infisical(
             headers={"Authorization": f"Bearer {token}"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=5) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             raw_val = str((data.get("secret") or {}).get("secretValue") or "")
             if raw_val:
@@ -590,7 +590,7 @@ def check_status(
                     headers={"Authorization": f"Bearer {tok}"},
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310
+                    with urllib.request.urlopen(req, timeout=5) as resp:
                         data = json.loads(resp.read().decode("utf-8"))
                     infisical_info["keys"][env_slug] = {
                         str(s.get("secretKey")): len(str(s.get("secretValue") or ""))

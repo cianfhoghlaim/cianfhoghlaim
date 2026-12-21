@@ -1,5 +1,6 @@
 """Insert a new section between 'Purpose of Cian...' and 'Licensing' at line 1592-1593."""
 from __future__ import annotations
+
 from pathlib import Path
 
 MARKER = "p. 6).\n\n\n---\n\n## Licensing"
@@ -33,7 +34,7 @@ mature have full end-to-end coverage):
 
 - **The 6-asset dagster pattern** (per subject) produces:
   1. `*_syllabus_raw` — DLT ingest of the NCCA syllabus PDFs into
-     DuckLake (per level × language partition: HL/OL/FL × en/ga)
+     DuckLake (per level x language partition: HL/OL/FL x en/ga)
   2. `*_syllabus_structured` — BAML `ExtractLeavingCertSyllabus` per
      PDF row, with `confidence ≥ 0.7` threshold (the
      `low_confidence_review` asset_check flags the rest for human
@@ -111,7 +112,7 @@ The asset and game halves interlock via the `*_quest_pack` dagster
 assets and the BAML `Generate{Subject}QuestPack` functions:
 
 1. **Asset production** — the 6-asset pattern produces
-   `*_quest_pack` artifacts in DuckLake (one per subject × level).
+   `*_quest_pack` artifacts in DuckLake (one per subject x level).
    Each quest-pack contains 10-20 graded items per the NCCA
    learning outcomes.
 

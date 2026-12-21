@@ -1,7 +1,5 @@
-import os
-import json
 from pathlib import Path
-import subprocess
+
 
 def get_docker_compose_info(repo_path):
     # just find the compose file
@@ -12,7 +10,7 @@ def get_docker_compose_info(repo_path):
         compose_path = repo_path / "compose.yaml"
     if not compose_path.exists():
         return None
-    with open(compose_path, 'r') as f:
+    with open(compose_path) as f:
         return f.read()
 
 def convert_repo(category, repo_name, source_path, target_base):
@@ -24,15 +22,15 @@ def convert_repo(category, repo_name, source_path, target_base):
 
     target_dir = target_base / category / repo_name
     target_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # We will write a basic compose.yaml that mirrors the original but stripped of secrets logic,
     # a sidecar.yaml, secrets.env, pangolin.yaml, blueprint.yaml
-    # Since we can't reliably hit an LLM in this simple script without an API key setup, 
+    # Since we can't reliably hit an LLM in this simple script without an API key setup,
     # we will generate boilerplate that the user/subagents can refine.
-    
+
     with open(target_dir / "compose.yaml", "w") as f:
         f.write(compose_content)
-        
+
     sidecar_template = f"""services:
   locket:
     image: ghcr.io/bpbradley/locket:connect
@@ -95,7 +93,7 @@ SERVICE_API_KEY={{{{ op://dev-baile/{repo_name}/api_key }}}}
 """
     with open(target_dir / "secrets.env", "w") as f:
         f.write(secrets_template)
-        
+
     pangolin_template = f"""services:
   main-service:
     labels:
@@ -126,7 +124,7 @@ SERVICE_API_KEY={{{{ op://dev-baile/{repo_name}/api_key }}}}
 def main():
     base_dir = Path("/Users/cliste/dev/cianfhoghlaim/stacks")
     target_base = Path("/Users/cliste/dev/cianfhoghlaim/sruth/bonneagar/stacks")
-    
+
     for category_path in base_dir.iterdir():
         if not category_path.is_dir() or category_path.name.startswith('.'):
             continue

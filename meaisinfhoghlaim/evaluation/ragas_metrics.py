@@ -21,10 +21,11 @@ from __future__ import annotations
 import logging
 import os
 import warnings
+from collections.abc import Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from observability.run_lineage import RunLineageRecorder
 
@@ -73,7 +74,7 @@ class RagasFourMetricScore:
         return self.faithfulness >= threshold
 
     @classmethod
-    def zero(cls) -> "RagasFourMetricScore":
+    def zero(cls) -> RagasFourMetricScore:
         """The canonical zero score (used for failure cases)."""
         return cls(
             faithfulness=0.0,
@@ -98,7 +99,8 @@ class RagasFourMetricScore:
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", DeprecationWarning)
     try:
-        from ragas import EvaluationDataset, SingleTurnSample, evaluate as _r_evaluate  # type: ignore[import-not-found]
+        from ragas import EvaluationDataset, SingleTurnSample  # type: ignore[import-not-found]
+        from ragas import evaluate as _r_evaluate
         from ragas.metrics import (  # type: ignore[import-not-found]
             Faithfulness,
             LLMContextPrecisionWithoutReference,
@@ -111,7 +113,11 @@ with warnings.catch_warnings():
             from ragas import evaluate as _r_evaluate  # type: ignore[import-not-found]
             from ragas.metrics.collections import (  # type: ignore[import-not-found]
                 AnswerRelevancy as ResponseRelevancy,
+            )
+            from ragas.metrics.collections import (
                 ContextPrecisionWithoutReference as LLMContextPrecisionWithoutReference,
+            )
+            from ragas.metrics.collections import (
                 Faithfulness,
             )
 
@@ -123,7 +129,11 @@ with warnings.catch_warnings():
                 from ragas import evaluate as _r_evaluate  # type: ignore[import-not-found]
                 from ragas.metrics import (  # type: ignore[import-not-found]
                     answer_relevancy as ResponseRelevancy,
+                )
+                from ragas.metrics import (
                     context_precision as LLMContextPrecisionWithoutReference,
+                )
+                from ragas.metrics import (
                     faithfulness as Faithfulness,
                 )
 
@@ -179,9 +189,10 @@ def compute_ragas_metrics(
         and SingleTurnSample is not None
     ):
         try:
-            from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import _resolve_judge_model
             from openai import OpenAI
             from ragas.llms import llm_factory  # type: ignore[import-not-found]
+
+            from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import _resolve_judge_model
 
             model_id, base_url, api_key = _resolve_judge_model()
             client = OpenAI(api_key=api_key, base_url=base_url)
@@ -216,7 +227,7 @@ def compute_ragas_metrics(
                     context_precision=round(max(0.0, min(1.0, cp_val)), 4),
                     context_recall=synth.context_recall,
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.info("Live RAGAS judge unavailable; falling back to synthetic scorer (%s)", exc)
 
     if score is None:
@@ -299,7 +310,7 @@ def _avg(vals: list[float]) -> float:
 
 
 __all__ = [
+    "RAGAS_AVAILABLE",
     "RagasFourMetricScore",
     "compute_ragas_metrics",
-    "RAGAS_AVAILABLE",
 ]

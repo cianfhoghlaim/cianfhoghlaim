@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from .router import (
     DEFAULT_IMAGE_GEN_ROLE,
+    STUB_MODEL_KEY,
     ImageGenBackend,
     ImageGenRouter,
-    STUB_MODEL_KEY,
     StubImageGenBackend,
     UnslothImageGenBackend,
 )
@@ -36,28 +36,28 @@ from .vlm_router import (
 )
 
 __all__ = [
-    # Image-gen router
-    "DEFAULT_IMAGE_GEN_ROLE",
-    "ImageGenBackend",
-    "ImageGenRouter",
-    "STUB_MODEL_KEY",
-    "StubImageGenBackend",
-    "UnslothImageGenBackend",
-    # VLM router
-    "DEFAULT_VLM_ROLE",
-    "DIAGRAM_POINTING_ROLE",
-    "PAGE_IMAGE_ROLE",
-    "SPECIALIST_VLM_ROLE",
-    "STUB_VLM_MODEL_KEY",
-    "StubVlmBackend",
-    "UnslothVlmBackend",
-    "VlmBackend",
-    "VlmRouter",
     # Unsloth client
     "CHAT_ENDPOINT",
     "DEFAULT_BASE_URL",
+    # Image-gen router
+    "DEFAULT_IMAGE_GEN_ROLE",
+    # VLM router
+    "DEFAULT_VLM_ROLE",
+    "DIAGRAM_POINTING_ROLE",
     "IMAGES_ENDPOINT",
     "MAX_RETRIES",
+    "PAGE_IMAGE_ROLE",
+    "SPECIALIST_VLM_ROLE",
+    "STUB_MODEL_KEY",
+    "STUB_VLM_MODEL_KEY",
+    "ImageGenBackend",
+    "ImageGenRouter",
+    "StubImageGenBackend",
+    "StubVlmBackend",
     "UnslothClient",
     "UnslothClientError",
+    "UnslothImageGenBackend",
+    "UnslothVlmBackend",
+    "VlmBackend",
+    "VlmRouter",
 ]

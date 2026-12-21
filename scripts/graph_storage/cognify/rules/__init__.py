@@ -27,19 +27,19 @@ logger = structlog.get_logger(__name__)
 # We import them here with a try/except wrapper so the package can
 # still be imported if the file is missing (CI doesn't crash).
 
-try:  # noqa: F401, F403 — wildcard re-export of the 10 emitters
+try:
     from .personal_archive_typed_edges import (  # type: ignore[import-not-found]
         PERSONAL_ARCHIVE_EDGES,
-        emit_artefact_contains_question,
-        emit_artefact_describes_module,
-        emit_artefact_provided_by_lecturer,
-        emit_code_cell_demonstrates_topic,
-        emit_module_covers_topic,
-        emit_question_answered_by_response,
-        emit_reading_item_cited_in_lecture_artefact,
-        emit_response_graded_as_transcript_grade,
-        emit_topic_found_in_lecture_artefact,
-        emit_topic_related_to_topic,
+        emit_artefact_contains_question,  # noqa: F401
+        emit_artefact_describes_module,  # noqa: F401
+        emit_artefact_provided_by_lecturer,  # noqa: F401
+        emit_code_cell_demonstrates_topic,  # noqa: F401
+        emit_module_covers_topic,  # noqa: F401
+        emit_question_answered_by_response,  # noqa: F401
+        emit_reading_item_cited_in_lecture_artefact,  # noqa: F401
+        emit_response_graded_as_transcript_grade,  # noqa: F401
+        emit_topic_found_in_lecture_artefact,  # noqa: F401
+        emit_topic_related_to_topic,  # noqa: F401
     )
 
     _PERSONAL_ARCHIVE_AVAILABLE = True

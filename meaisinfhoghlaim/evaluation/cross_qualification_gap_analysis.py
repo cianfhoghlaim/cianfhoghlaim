@@ -15,7 +15,6 @@ Output: list of CrossQualificationGap rows (one per gap topic).
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from meaisinfhoghlaim.alignment.cross_qualification_subject_map import CrossQualificationSubjectMap
 from meaisinfhoghlaim.alignment.cross_qualification_topic_alignment import (
@@ -62,8 +61,6 @@ class CrossQualificationGapAnalyzerRuntime:
             list of CrossQualificationGap rows (1 per gap topic)
         """
         import uuid as _uuid
-        from datetime import datetime as _dt
-        from datetime import timezone as _tz
 
         # 1. Find all equivalences for this source cohort
         equivalences = self.subject_map.all()
@@ -138,4 +135,4 @@ class CrossQualificationGapAnalyzerRuntime:
         return gaps
 
 
-__all__ = ["CrossQualificationGapAnalyzerRuntime", "CrossQualificationGap", "QualificationLevel"]
+__all__ = ["CrossQualificationGap", "CrossQualificationGapAnalyzerRuntime", "QualificationLevel"]

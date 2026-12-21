@@ -11,7 +11,6 @@ so we instantiate one with a minimal mock instance.
 
 from __future__ import annotations
 
-import json
 import sys
 import time
 from pathlib import Path

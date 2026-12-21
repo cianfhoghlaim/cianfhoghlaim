@@ -8,9 +8,7 @@ at the source module + the v1 App name.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
-
 
 # The 17 CocoIndex v1 Apps (from the oideachais-cocoindex-v1 skill).
 # Each tuple: (app_name, source_module, slug).
@@ -44,7 +42,7 @@ OUT_ROOT = Path(
 TEMPLATE = """# defs/3_model_lifecycle/cocoindex_v1/{slug}/defs.yaml
 #
 # L3 CelticModelLifecycleComponent for the {app_name} v1 App.
-# Per the oideachais-cocoindex-v1 skill, the R1–R4 conformance contract
+# Per the oideachais-cocoindex-v1 skill, the R1-R4 conformance contract
 # is enforced at build_defs time by the Component. is_virtual=True so
 # the LanceDB table mirrors its L1 upstream automatically.
 type: cianfhoghlaim.dagster.components.CelticModelLifecycleComponent

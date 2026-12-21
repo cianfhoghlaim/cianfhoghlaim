@@ -19,9 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
 
 from meaisinfhoghlaim.alignment.schema import (
     BilingualTopicEdge,
@@ -121,7 +119,7 @@ class BilingualTopicGraphEdgeEmitter:
 
 __all__ = [
     "BILINGUAL_TOPIC_EDGES_ROOT",
-    "BilingualTopicGraphEdgeEmitter",
     "BilingualTopicEdge",
+    "BilingualTopicGraphEdgeEmitter",
     "LanguagePair",
 ]

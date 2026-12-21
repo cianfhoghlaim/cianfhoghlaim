@@ -21,10 +21,8 @@ Exit codes:
 """
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LITELLM_CONFIG = REPO_ROOT / "bonneagar" / "stacks" / "litellm" / "config" / "config.yaml"

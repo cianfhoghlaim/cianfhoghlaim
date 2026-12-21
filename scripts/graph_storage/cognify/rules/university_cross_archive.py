@@ -138,7 +138,7 @@ def _build_uog_matches_course_descriptor_query(
         # Match condition 2: fuzzy title match
         if artefact_title:
             best: tuple[float, dict[str, Any] | None] = (0.0, None)
-            for title_key, desc_list in descriptors_by_title.items():
+            for _title_key, desc_list in descriptors_by_title.items():
                 for d in desc_list:
                     sim = _title_similarity(artefact_title, d.get("course_title", ""))
                     if sim > best[0]:
@@ -249,16 +249,16 @@ def populate_uog_matches_course_descriptor(
             "edges_created": int(stats.get("relationships_created", 0)),
             "stub": False,
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("uog_matches_course_descriptor_failed", error=str(exc))
         return {"queries_executed": 0, "edges_created": 0, "stub": True}
 
 
 __all__ = [
+    "_build_uog_matches_course_descriptor_query",
+    "_course_code_exact_match",
     "_normalise_title",
     "_title_similarity",
-    "_course_code_exact_match",
-    "_build_uog_matches_course_descriptor_query",
     "build_uog_matches_course_descriptor_query",
     "populate_uog_matches_course_descriptor",
 ]

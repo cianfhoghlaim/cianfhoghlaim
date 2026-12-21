@@ -826,7 +826,7 @@ async def run_per_subject_eval(
     )
 
     # Build the dataset (uses this file's existing helper)
-    dataset = await create_curriculum_eval_dataset(
+    _dataset = await create_curriculum_eval_dataset(
         jurisdiction=jurisdiction,
         stage=stage,
         subject=subject,

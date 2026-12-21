@@ -51,7 +51,7 @@ def _predict_route(item: dict[str, Any]) -> tuple[str, str]:
     haystack_parts = [
         str(item.get("original_filename") or ""),
         " ".join(str(k) for k in (item.get("keywords") or [])),
-        " ".join(str(l) for l in (item.get("labels") or [])),
+        " ".join(str(lbl) for lbl in (item.get("labels") or [])),
         " ".join(str(a) for a in (item.get("albums") or [])),
     ]
     hay = " ".join(haystack_parts).lower()
@@ -219,7 +219,7 @@ def main() -> None:
         print(f"✓ HITL queue (hitl_review.photo_routing_decisions): seeded={hitl_upserted}, total={total_hitl}")
     else:
         total_hitl = 0
-        print("ℹ No local document/vehicle candidates matched metadata keywords for HITL seeding.")
+        print("ℹ No local document/vehicle candidates matched metadata keywords for HITL seeding.")  # noqa: RUF001
 
     # Write sanitized aggregate manifest (zero personal filenames, zero GPS, zero paths)
     manifest = {

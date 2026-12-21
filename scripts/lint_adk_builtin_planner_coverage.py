@@ -98,7 +98,7 @@ def main() -> int:
             for v in violations:
                 print(f"  {rel}: {v}", file=sys.stderr)
         return 1
-    print(f"OK: all ADK agents use the canonical BuiltInPlanner with include_thoughts=True.")
+    print("OK: all ADK agents use the canonical BuiltInPlanner with include_thoughts=True.")
     return 0
 
 

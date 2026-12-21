@@ -294,7 +294,7 @@ def upload_records_to_garage_s3(
         try:
             s3.upload_file(str(local_path), bucket, key, ExtraArgs={"ContentType": "application/pdf"})
             uploaded += 1
-        except Exception:  # noqa: BLE001
+        except Exception:
             errors += 1
     return {"uploaded": uploaded, "skipped": skipped, "errors": errors, "bucket": bucket}
 

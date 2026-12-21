@@ -20,7 +20,7 @@ import argparse
 import shlex
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPORT_DIR = Path("stedding/sync-reports")
@@ -78,8 +78,8 @@ def main() -> int:
             print(f"  - {name}: bash {LAYER_SCRIPTS[name]}")
         return 0
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    date_slug = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    timestamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    date_slug = datetime.now(UTC).strftime("%Y-%m-%d")
     report_path = REPORT_DIR / f"all-{date_slug}.md"
 
     lines: list[str] = [

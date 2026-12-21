@@ -20,7 +20,7 @@ diffusiongemma + flux_schnell or fibo).
      + marking scheme from the canonical data/ireland/ corpus.
   4. SearchOfficial — RAG over the 5 NCCA PDFs (the policy corpus).
   5. GenerateCertificateBackground — flux_schnell or fibo
-     (subject × stage → visual prompt; OSS instead of Imagen3).
+     (subject x stage → visual prompt; OSS instead of Imagen3).
   6. ComposeCertificate — PIL: background + text overlay + seal
      + competency strip + provenance footer.
   7. SaveToProvenance — write the result to Convex + the mastery-vector
@@ -43,7 +43,6 @@ Per the 2026-09-01-cianfhoghlaim-nua-certificate-pipeline-v1 change
 
 from __future__ import annotations
 
-import io
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime

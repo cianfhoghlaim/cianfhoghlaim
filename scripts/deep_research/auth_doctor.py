@@ -101,7 +101,7 @@ def _probe_gdocs_cli() -> dict[str, Any]:
 def _probe_infisical_health(base_url: str = DEFAULT_INFISICAL_URL) -> dict[str, Any]:
     url = f"{base_url.rstrip('/')}/api/status"
     try:
-        with urllib.request.urlopen(url, timeout=2.5) as resp:  # noqa: S310
+        with urllib.request.urlopen(url, timeout=2.5) as resp:
             body = resp.read().decode("utf-8", errors="replace")
             return {"reachable": resp.status == 200, "url": base_url, "status_code": resp.status, "body": body[:120]}
     except (urllib.error.URLError, TimeoutError, OSError) as exc:

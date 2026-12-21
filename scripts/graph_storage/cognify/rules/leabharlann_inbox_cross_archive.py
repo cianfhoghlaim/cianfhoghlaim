@@ -308,8 +308,8 @@ def populate_inbox_cross_archive_edges(
 
 __all__ = [
     "_build_legal_thread_query",
-    "_build_research_link_query",
     "_build_person_resolution_query",
+    "_build_research_link_query",
     "_extract_display_name",
     "build_all_inbox_cross_archive_queries",
     "populate_inbox_cross_archive_edges",

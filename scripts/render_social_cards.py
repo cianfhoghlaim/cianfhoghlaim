@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # Direct import (bypass gradio __init__)
 import importlib.util
+
 _baml_path = Path(__file__).parent / ".." / "spaces" / "_common" / "social_card.py"
 _baml_path = _baml_path.resolve()
 spec = importlib.util.spec_from_file_location("_social_card", _baml_path)

@@ -52,7 +52,7 @@ def main() -> int:
         spec = b.ExtractUKQualSpec(
             markdown[:30_000], types.ExamBoard.OCR, "mathematics", "GCSE"
         )
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         print("primary extraction failed:", str(e)[:400])
         return 1
 

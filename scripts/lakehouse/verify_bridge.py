@@ -22,10 +22,7 @@ from typing import Any
 
 
 def _print_status(check: str, ok: bool | None, detail: str = "") -> None:
-    if ok is None:
-        mark = "[SKIP]"
-    else:
-        mark = "[OK]" if ok else "[FAIL]"
+    mark = "[SKIP]" if ok is None else "[OK]" if ok else "[FAIL]"
     print(f"  {mark:6s} {check}{(': ' + detail) if detail else ''}")
 
 

@@ -1,6 +1,7 @@
 import os
 import sys
-import dlt_sources
+
+import dlt
 
 sys.path.insert(0, os.path.dirname(__file__))
 

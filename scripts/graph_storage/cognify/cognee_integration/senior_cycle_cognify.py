@@ -57,7 +57,7 @@ STAGE_META = {
     "stage_name": "Senior Cycle",
     "stage_name_ga": "An Timpeallán Sinsearach",
     "age_range": "15-18",
-    "node_count_estimate": 1800,  # ~600 LOs × 3 year groups
+    "node_count_estimate": 1800,  # ~600 LOs × 3 year groups  # noqa: RUF003
     "lc_subjects_count": 42,  # 28 LC established + 14 LCA + LCVP strands
     "year_groups": ["5th Year", "6th Year (LC1)", "6th Year (LC2)"],
     "lc_levels": ["Higher", "Ordinary", "Foundation"],

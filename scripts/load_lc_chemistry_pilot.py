@@ -58,7 +58,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -169,7 +169,7 @@ def ensure_lakehouse_database(uri: str) -> tuple[Any, bool]:
         conn = ibis.duckdb.connect(uri, read_only=False)
         logger.info("lakehouse_db_already_existed", uri=uri)
         return conn, False
-    except Exception as exc:  # noqa: BLE001 — duckdb error classes vary by version
+    except Exception as exc:
         if "no database/share named" not in str(exc).lower():
             logger.error("lakehouse_connect_failed", uri=uri, error=str(exc)[:300])
             raise
@@ -267,7 +267,7 @@ def run_cross_checks() -> list[dict[str, Any]]:
             has_text=bool(text.strip()),
         )
 
-    loaded_at = datetime.now(timezone.utc).isoformat()
+    loaded_at = datetime.now(UTC).isoformat()
     rows: list[dict[str, Any]] = []
     for pdf_path, language, baml_function in CROSS_CHECK_RUNS:
         text = texts[pdf_path]

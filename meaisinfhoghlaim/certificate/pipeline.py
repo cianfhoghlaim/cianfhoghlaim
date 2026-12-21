@@ -29,18 +29,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from cianfhoghlaim.model_registry import MODEL_REGISTRY
-from observability.run_lineage import RunLineageRecorder
-
-from meaisinfhoghlaim.certificate.rubric import (
-    check_award_descriptor_coverage,
-    check_key_competency_coverage,
-)
 from meaisinfhoghlaim.certificate.types import (
     CertificateOutcomeRecord,
     CertificateRecord,
     CertificationCitation,
     CertificationCriteria,
 )
+from observability.run_lineage import RunLineageRecorder
 
 logger = logging.getLogger(__name__)
 
@@ -403,7 +398,7 @@ async def save_to_provenance(
     certificate_id = f"cert-{certificate.learner_id}-{certificate.subject_slug}"
     png_b64 = base64.b64encode(certificate.png_bytes).decode("ascii")
     pdf_b64 = base64.b64encode(certificate.pdf_bytes).decode("ascii")
-    saved_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    saved_at = datetime.datetime.now(datetime.UTC).isoformat()
 
     if convex_client is not None:
         payload = {
@@ -520,7 +515,7 @@ async def run_certificate_pipeline(
     with suppress(Exception):
         try:
             gen_model = MODEL_REGISTRY.resolve("image_gen", "fibo")
-        except Exception:  # noqa: BLE001
+        except Exception:
             gen_model = "local/image/fibo"
         corpus_digest = hashlib.sha256(
             "\n".join(f"{fn}:{txt}" for fn, txt in ncca_policy_pdfs).encode("utf-8")
@@ -543,15 +538,15 @@ async def run_certificate_pipeline(
 
 
 __all__ = [
-    "extract_certification_criteria",
-    "decompose_outcomes",
-    "extract_exam_paper",
-    "search_official",
-    "generate_certificate_background",
-    "compose_certificate",
-    "wrap_png_as_pdf",
-    "save_to_provenance",
-    "run_certificate_pipeline",
-    "ExamPaperReference",
     "CertificateSaveResult",
+    "ExamPaperReference",
+    "compose_certificate",
+    "decompose_outcomes",
+    "extract_certification_criteria",
+    "extract_exam_paper",
+    "generate_certificate_background",
+    "run_certificate_pipeline",
+    "save_to_provenance",
+    "search_official",
+    "wrap_png_as_pdf",
 ]

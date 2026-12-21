@@ -21,7 +21,6 @@ import hashlib
 import json
 import os
 import subprocess
-import time
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
@@ -182,7 +181,7 @@ def _build_chunks_from_local(max_sections: int) -> list[dict[str, Any]]:
     res_db = LAKEHOUSE_DIR / "cianfhoghlaim_research.duckdb"
     if res_db.is_file():
         con = duckdb.connect(str(res_db), read_only=True)
-        for sid, doc_id, title, body in con.execute(
+        for sid, _doc_id, title, body in con.execute(
             f"SELECT section_id, document_id, section_title, markdown_body FROM deep_research.deep_research_sections LIMIT {int(max_sections)}"
         ).fetchall():
             txt = f"Research Section ({title}): {str(body or '')[:600]}".strip()

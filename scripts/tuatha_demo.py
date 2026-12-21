@@ -35,7 +35,7 @@ def _safe_import(mod_name: str, attr_name: str):
     try:
         mod = importlib.import_module(mod_name)
         return getattr(mod, attr_name)
-    except (ImportError, AttributeError) as exc:
+    except (ImportError, AttributeError):
         return None
 
 
@@ -114,7 +114,7 @@ async def run_closed_loop(subject: str, language: str) -> dict:
     print("\n  STEP 4: Celtic asset gen (per-language)")
     try:
         from scripts.celtic_assets import SUPPORTED_LANGS
-        lang_info = next((l for l in SUPPORTED_LANGS if l["code"] == language), None)
+        lang_info = next((lang for lang in SUPPORTED_LANGS if lang["code"] == language), None)
         if lang_info:
             print(f"    language: {lang_info['label']} ({language})")
             print(f"    BAML function: {lang_info['function']}")

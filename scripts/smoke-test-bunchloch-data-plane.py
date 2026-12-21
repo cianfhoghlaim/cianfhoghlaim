@@ -148,9 +148,7 @@ def main():
         ("lakehouse-locket-dev (no-op)", "lakehouse-locket-dev", None, "healthy"),
     ]
     for name, container, url, expected_status in services:
-        if not docker_check(name, container):
-            failures += 1
-        elif url and not http_check(f"  {name} HTTP", url, expected_status or 200):
+        if not docker_check(name, container) or (url and not http_check(f"  {name} HTTP", url, expected_status or 200)):
             failures += 1
     print()
 

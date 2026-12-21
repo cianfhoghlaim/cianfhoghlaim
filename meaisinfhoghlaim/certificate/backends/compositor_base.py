@@ -31,7 +31,7 @@ def _make_stub_result(
 ) -> CompositorResult:
     """Build a stub result when a compositor is unavailable.
 
-    Returns a 1×1 PNG (the same minimal PNG used elsewhere in the repo)
+    Returns a 1x1 PNG (the same minimal PNG used elsewhere in the repo)
     so the rest of the pipeline can run end-to-end.
     """
     png = bytes.fromhex(

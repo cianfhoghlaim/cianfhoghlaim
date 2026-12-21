@@ -38,7 +38,6 @@ Cost: $0 (runs on the operator's M4 Max laptop)
 import argparse
 import os
 import sys
-from pathlib import Path
 
 # Per the 2026-08-21 change: pin the stable PyPI release
 # (matches the canonical Unsloth Studio CLI surface).
@@ -140,8 +139,8 @@ def main() -> int:
     # --dry-run mode (which doesn't need the actual training stack) can
     # pass without the heavy ML deps.
     try:
-        from unsloth import FastLanguageModel  # noqa: F401
-        from trl import SFTTrainer, SFTConfig  # noqa: F401
+        from trl import SFTConfig, SFTTrainer
+        from unsloth import FastLanguageModel
         HAS_UNSLOTH = True
     except ImportError:
         HAS_UNSLOTH = False
@@ -159,7 +158,7 @@ def main() -> int:
     print(f"Dataset: {args.dataset}")
     print(f"Epochs: {args.epochs}")
     print(f"LoRA r={args.lora_r}, alpha={args.lora_alpha}")
-    print(f"Batch size: {args.batch_size} × {args.gradient_accumulation_steps} = {args.batch_size * args.gradient_accumulation_steps}")
+    print(f"Batch size: {args.batch_size} x {args.gradient_accumulation_steps} = {args.batch_size * args.gradient_accumulation_steps}")
     print(f"Max steps: {args.max_steps}")
     print(f"Output: {args.output_dir}")
     print(f"Hub: {args.hub_model_id}")
@@ -179,9 +178,9 @@ def main() -> int:
 
     # The actual training loop (canonical Unsloth v2026.8.0 pattern for Gemma 4).
     # Mirrors the Modal H100 version with LoRA r=8 / alpha=16 to fit on M4 Max 48 GB.
-    from unsloth import FastLanguageModel
-    from trl import SFTTrainer, SFTConfig
     from datasets import load_dataset
+    from trl import SFTConfig, SFTTrainer
+    from unsloth import FastLanguageModel
 
     # 1. Load the model + tokenizer
     model, tokenizer = FastLanguageModel.from_pretrained(

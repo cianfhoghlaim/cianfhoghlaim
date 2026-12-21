@@ -176,13 +176,13 @@ class PerSubjectRunner:
             }
         ]
 
-    async def _compute_metrics(self, cohort: CohortKey, dataset: list) -> "RagasFourMetricScore":
+    async def _compute_metrics(self, cohort: CohortKey, dataset: list) -> RagasFourMetricScore:
         return await asyncio.to_thread(compute_ragas_metrics, dataset)
 
     def _log_to_mlflow(
         self,
         cohort: CohortKey,
-        ragas: "RagasFourMetricScore",
+        ragas: RagasFourMetricScore,
         passed: bool,
         dataset: list,
         metadata: dict[str, Any],

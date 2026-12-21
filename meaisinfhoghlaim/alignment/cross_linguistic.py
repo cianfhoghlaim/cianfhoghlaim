@@ -272,7 +272,7 @@ def align_bilingual_pair(
                 )
             extracted_concepts = list(raw) if hasattr(raw, "__iter__") else [raw]
             extraction_method = "baml"
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning(
                 "align_bilingual_pair: BAML call failed for %s (%s); returning structural alignment",
                 pair_code,
@@ -289,7 +289,7 @@ def align_bilingual_pair(
             "source_text": s_line,
             "target_text": t_line,
         }
-        for idx, (s_line, t_line) in enumerate(zip(src_lines, tgt_lines))
+        for idx, (s_line, t_line) in enumerate(zip(src_lines, tgt_lines, strict=False))
     ]
 
     return {
@@ -313,11 +313,11 @@ def align_bilingual_pair(
 __all__ = [
     "SUPPORTED_SOURCE_LANGUAGES",
     "SUPPORTED_TARGET_LANGUAGES",
-    "normalize_lang_code",
-    "format_language_pair",
-    "align_bilingual_pair",
-    "ExtractCrossLinguisticHandler",
     "CrossLinguisticConcept",
+    "ExtractCrossLinguisticHandler",
     "LanguagePair",
     "Stage",
+    "align_bilingual_pair",
+    "format_language_pair",
+    "normalize_lang_code",
 ]

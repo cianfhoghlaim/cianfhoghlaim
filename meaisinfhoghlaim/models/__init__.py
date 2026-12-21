@@ -26,6 +26,17 @@ not just OCR/VLM. See ``meaisinfhoghlaim.models.model_registry``.
 
 from __future__ import annotations
 
+# The unified MODEL_REGISTRY (added 2026-08-15 by the
+# `centralized-model-registry` openspec change). This is the
+# single source of truth for ALL model choices across the platform
+# — not just OCR/VLM. See `meaisinfhoghlaim.models.model_registry`.
+from meaisinfhoghlaim.models.model_registry import (
+    MODEL_REGISTRY,
+    ModelFamily,
+    ModelRegistryEntry,
+    filter_models,
+    model_for,
+)
 from meaisinfhoghlaim.models.registry import (
     CLASSICAL_OCR,
     MODEL_BACKEND,
@@ -47,16 +58,14 @@ from meaisinfhoghlaim.models.registry import (
     select_ocr_backend,
 )
 
-# The unified MODEL_REGISTRY (added 2026-08-15 by the
-# `centralized-model-registry` openspec change). This is the
-# single source of truth for ALL model choices across the platform
-# — not just OCR/VLM. See `meaisinfhoghlaim.models.model_registry`.
-from meaisinfhoghlaim.models.model_registry import (
-    MODEL_REGISTRY,
-    ModelFamily,
-    ModelRegistryEntry,
-    filter_models,
-    model_for,
+# Shared LlamaSwap routing table (added 2026-07-17)
+from meaisinfhoghlaim.models.routing import (
+    ROUTING_TABLE,
+    RoutingConfig,
+    get_baml_client,
+    get_model_name,
+    list_supported_routes,
+    route_language,
 )
 
 # Legacy back-compat aliases (the pre-v4 OCR/VLM registries).
@@ -72,35 +81,31 @@ __all__ = [
     "MODEL_BACKEND",
     "MODEL_CAPABILITY",
     "MODEL_REGISTRY",
-    "ModelFamily",
-    "ModelRegistryEntry",
     "OCR_MODELS",
+    "ROUTING_TABLE",
     "TEXT_MODELS",
     "VISION_MODELS",
     "VLM_MODELS",
     "ClassicalOCRStack",
     "ModelBackend",
     "ModelCapability",
+    "ModelFamily",
     "ModelRegistry",
+    "ModelRegistryEntry",
     "ModelRole",
     "OCRAwareSelection",
     "OCRModel",
+    "RoutingConfig",
     "all_classical_stacks",
     "all_models",
     "filter_models",
+    "get_baml_client",
     "get_default_for_m4_max",
+    "get_model_name",
     "get_optimal_for_m4",
     "get_optimal_for_m4_id",
+    "list_supported_routes",
     "model_for",
+    "route_language",
     "select_ocr_backend",
 ]
-
-# Shared LlamaSwap routing table (added 2026-07-17)
-from meaisinfhoghlaim.models.routing import (
-    ROUTING_TABLE,
-    RoutingConfig,
-    route_language,
-    get_baml_client,
-    get_model_name,
-    list_supported_routes,
-)

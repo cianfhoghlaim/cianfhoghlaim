@@ -37,7 +37,7 @@ class DiffusionGemmaCompositor:
             import httpx
 
             base_url = os.environ.get("UNSLOTH_BASE_URL", "http://127.0.0.1:8888/v1")
-            api_key = os.environ.get("UNSLOTH_API_KEY", "sk-unsloth-placeholder")
+            api_key = os.environ.get("UNSLOTH_API_KEY", "local-unsloth")
             actual_seed = seed or int(time.time() * 1000) % (1 << 31)
             prompt = build_prompt_from_concept(concept)
             resp = httpx.post(

@@ -43,11 +43,12 @@ Public API:
 """
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, AsyncIterator, Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 from uuid import UUID, uuid4
 
 logger = logging.getLogger(__name__)
@@ -203,10 +204,8 @@ class GraphitiBackend:
         if self._client is not None:
             close = getattr(self._client, "close", None)
             if callable(close):
-                try:
+                with contextlib.suppress(Exception):
                     await close()
-                except Exception:  # noqa: BLE001
-                    pass
         self._client = None
 
 
@@ -249,7 +248,7 @@ class FalkorDBBackend:
                     "source": episode.source,
                 },
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("FalkorDBBackend.add_episode failed: %s", exc)
         return str(episode.episode_id)
 
@@ -263,7 +262,7 @@ class FalkorDBBackend:
                 "RETURN e LIMIT $k",
                 {"q": query, "k": k},
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("FalkorDBBackend.search failed: %s", exc)
             return []
         return [
@@ -281,7 +280,7 @@ class FalkorDBBackend:
             raw = await client.execute(
                 "MATCH (n {uuid:$nid}) RETURN n", {"nid": node_id}
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("FalkorDBBackend.get_node failed: %s", exc)
             return None
         if not raw:
@@ -297,10 +296,8 @@ class FalkorDBBackend:
         if self._client is not None:
             close = getattr(self._client, "close", None)
             if callable(close):
-                try:
+                with contextlib.suppress(Exception):
                     await close()
-                except Exception:  # noqa: BLE001
-                    pass
         self._client = None
 
 
@@ -412,7 +409,7 @@ async def _falkordb_reachable() -> bool:
 
 
 def asyncio_now() -> float:
-    """Cross-version `loop.time()` — Python 3.10–3.13 compatible."""
+    """Cross-version `loop.time()` — Python 3.10–3.13 compatible."""  # noqa: RUF002
     import asyncio
 
     return asyncio.get_event_loop().time()

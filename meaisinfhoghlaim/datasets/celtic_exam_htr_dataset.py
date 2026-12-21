@@ -20,10 +20,8 @@ Exports all 3 training formats in one pass:
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import random
-import shutil
 import time
 import unicodedata
 from collections import Counter
@@ -238,7 +236,9 @@ class UnifiedCelticHTRDatasetBuilder:
 
     def ingest_duchas_irish(self, *, max_pages: int = 24, use_local_scrapes: bool = True) -> int:
         """Ingest Irish (`ga`) handwritten manuscript pages from Dúchas CBES."""
-        from dlt_sources.cultural_heritage._duchas_corpus_helpers import render_synthetic_manuscript_png
+        from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
+            render_synthetic_manuscript_png,
+        )
         from dlt_sources.cultural_heritage.duchas_images_htr import duchas_images_htr_source
 
         before = len(self.samples)
@@ -282,7 +282,9 @@ class UnifiedCelticHTRDatasetBuilder:
         use_local_scrapes: bool = True,
     ) -> int:
         """Ingest Scottish Gaelic (`gd` SA/SSS) & Irish (`ga` CBE) manuscript lines from Hidden Heritages."""
-        from dlt_sources.cultural_heritage._duchas_corpus_helpers import render_synthetic_manuscript_png
+        from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
+            render_synthetic_manuscript_png,
+        )
         from dlt_sources.cultural_heritage.hidden_heritages import hidden_heritages_source
 
         before = len(self.samples)
@@ -333,8 +335,8 @@ class UnifiedCelticHTRDatasetBuilder:
         if n <= 2:
             train_g, val_g, test_g = groups, [], []
         else:
-            n_train = max(1, int(round(n * 0.8)))
-            n_val = max(1, int(round(n * 0.1))) if n >= 3 else 0
+            n_train = max(1, round(n * 0.8))
+            n_val = max(1, round(n * 0.1)) if n >= 3 else 0
             if n_train + n_val >= n:
                 n_train = max(1, n - 2)
                 n_val = 1
@@ -444,7 +446,7 @@ class UnifiedCelticHTRDatasetBuilder:
                 dst_img = pylaia_dir / "images" / f"{s.sample_id}.png"
                 if src_img.is_file() and not dst_img.exists():
                     with Image.open(src_img).convert("RGB") as im:
-                        new_w = max(32, int(round(im.width * (64.0 / max(1, im.height)))))
+                        new_w = max(32, round(im.width * (64.0 / max(1, im.height))))
                         im.resize((min(new_w, 2048), 64), Image.Resampling.BILINEAR).save(dst_img, format="PNG")
                 clean_line = " ".join(s.transcription.splitlines()).strip()
                 charset.update(clean_line)

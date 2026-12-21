@@ -16,7 +16,7 @@ Usage:
     python scripts/sister_lifts.py verify            # verify all provenance headers
 
 This script is the canonical entry point for every wholesale-copy in
-the 5-phase × 10-stage Celtic pipeline overhaul. It's deliberately
+the 5-phase x 10-stage Celtic pipeline overhaul. It's deliberately
 small (≤150 LOC) so it's easy to audit.
 """
 

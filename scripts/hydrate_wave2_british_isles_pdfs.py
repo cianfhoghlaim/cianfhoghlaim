@@ -35,6 +35,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+import contextlib  # noqa: E402
+
 from observability.run_lineage import RunLineageRecorder  # noqa: E402
 from observability.storage_inventory_service import downloads_root  # noqa: E402
 
@@ -291,7 +293,7 @@ def hydrate_wave2(
                         pdf_urls = _extract_pdf_links(resp.text, str(resp.url), t.allowed_domains)[:2]
                     else:
                         results.append({"subnation": t.subnation, "url": t.url, "status": f"http_{resp.status_code}"})
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     results.append({"subnation": t.subnation, "url": t.url, "status": f"error:{type(exc).__name__}"})
 
             for purl in pdf_urls:
@@ -319,7 +321,7 @@ def hydrate_wave2(
                         )
                     else:
                         results.append({"subnation": t.subnation, "url": purl, "status": f"non_pdf_or_{r.status_code}"})
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     results.append({"subnation": t.subnation, "url": purl, "status": f"error:{type(exc).__name__}"})
                 time.sleep(0.35)
     finally:
@@ -327,7 +329,7 @@ def hydrate_wave2(
             http.close()
 
     downloaded = [r for r in results if r.get("status") in ("downloaded", "already_exists")]
-    try:
+    with contextlib.suppress(Exception):
         RunLineageRecorder().record_file_processing_run(
             pipeline_stage="wave2_british_isles_pdf_hydration",
             source_path=str(base),
@@ -336,8 +338,6 @@ def hydrate_wave2(
             status="completed",
             metadata={"subnation": subnation, "counts_by_subnation": counts_by_sub},
         )
-    except Exception:  # noqa: BLE001
-        pass
 
     return {
         "dry_run": False,

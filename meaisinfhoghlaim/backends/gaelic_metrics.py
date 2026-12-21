@@ -52,7 +52,7 @@ def _normalize_irish_text(text: str) -> str:
         """: '"',
         """: '"',
         "—": "-",
-        "–": "-",
+        "-": "-",
     }
 
     for old, new in substitutions.items():
@@ -169,13 +169,13 @@ class GaelicMetrics:
     """
 
     # Characters with lenition marks (punctum delens)
-    LENITED_CHARS = set("ḃċḋḟġṁṗṡṫḂĊḊḞĠṀṖṠṪ")
+    LENITED_CHARS = frozenset("ḃċḋḟġṁṗṡṫḂĊḊḞĠṀṖṠṪ")
 
     # Vowels with síneadh fada
-    FADA_CHARS = set("áéíóúÁÉÍÓÚ")
+    FADA_CHARS = frozenset("áéíóúÁÉÍÓÚ")
 
     # Tironian et variants
-    TIRONIAN_VARIANTS = {"⁊", "7", "&"}
+    TIRONIAN_VARIANTS = frozenset({"⁊", "7", "&"})
 
     def __init__(
         self,
@@ -260,10 +260,7 @@ class GaelicMetrics:
         pred_count = sum(1 for c in prediction if c in self.TIRONIAN_VARIANTS)
 
         # Simple accuracy: ratio of counts
-        if pred_count == 0:
-            accuracy = 0.0
-        else:
-            accuracy = min(pred_count, ref_count) / ref_count
+        accuracy = 0.0 if pred_count == 0 else min(pred_count, ref_count) / ref_count
 
         return {
             "accuracy": accuracy,
@@ -375,7 +372,7 @@ class GaelicMetrics:
             raise ValueError("Predictions and references must have same length")
 
         results = [
-            self.evaluate(pred, ref) for pred, ref in zip(predictions, references)
+            self.evaluate(pred, ref) for pred, ref in zip(predictions, references, strict=False)
         ]
 
         n = len(results)

@@ -5,6 +5,7 @@ Per R7.1: 11 per-subject notebooks showing the full DLT→BAML→CocoIndex→Cog
 → marimo workflow.
 """
 from __future__ import annotations
+
 from pathlib import Path
 
 # 11 subjects to cover

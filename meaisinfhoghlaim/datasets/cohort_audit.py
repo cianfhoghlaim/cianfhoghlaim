@@ -13,12 +13,10 @@ Guernsey / IoM rollouts.
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from meaisinfhoghlaim.alignment.schema import (
     Board,
     CohortLifecycleState,
-    CohortRow,
     LanguagePair,
     QualificationLevel,
 )
@@ -148,4 +146,4 @@ class CohortAuditor:
         return CohortAuditReport(self.registry, jurisdiction)
 
 
-__all__ = ["CohortAuditor", "CohortAuditReport", "CohortRegistry"]
+__all__ = ["CohortAuditReport", "CohortAuditor", "CohortRegistry"]

@@ -1,3 +1,4 @@
+# ruff: noqa: RUF001, RUF003
 """
 Irish Grapheme-to-Phoneme (G2P) conversion for alignment.
 

@@ -27,11 +27,9 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import shutil
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCS_ROOT = REPO_ROOT / "docs"
@@ -336,7 +334,6 @@ def _h1_title(body: str) -> str | None:
 
 def _first_paragraph(body: str) -> str:
     """Return the first non-heading, non-empty paragraph in the body."""
-    in_para = False
     lines: list[str] = []
     for line in body.splitlines():
         s = line.strip()
@@ -353,7 +350,7 @@ def _first_paragraph(body: str) -> str:
 
 
 def _classify(text: str, filename: str) -> tuple[str, str, float]:
-    """Return (target_dir, domain, confiance). 0.0-1.0 confiance.
+    r"""Return (target_dir, domain, confiance). 0.0-1.0 confiance.
 
     Confiance = 1.0 if a routing rule matches the H1 line directly,
     0.85 if it matches the first paragraph, 0.7 if only the filename,
@@ -366,7 +363,6 @@ def _classify(text: str, filename: str) -> tuple[str, str, float]:
     # Full H1 line (with leading `# `) so `^#\s*` patterns match
     h1_line_m = re.search(r"^#\s*.+", body, re.MULTILINE)
     h1_line = h1_line_m.group(0) if h1_line_m else ""
-    h1_text = h1_line_m.group(0).lstrip("# ").strip() if h1_line_m else ""
     para = _first_paragraph(body) or ""
     # Also include the *raw* frontmatter (for `^name:` patterns targeting SKILL docs)
     fm_str = "\n".join(f"{k}: {v}" for k, v in fm.items()) if fm else ""

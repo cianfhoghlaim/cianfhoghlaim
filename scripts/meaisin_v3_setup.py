@@ -40,7 +40,7 @@ def _step_python_check() -> bool:
             return False
         logger.info("Python version OK: %s", version)
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Python check failed: %s", exc)
         return False
 
@@ -62,14 +62,14 @@ def _step_cuda_check() -> bool:
     except FileNotFoundError:
         logger.warning("nvidia-smi not found — meaisinfhoghlaim will run on CPU only")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("CUDA check failed: %s — meaisinfhoghlaim will run on CPU only", exc)
         return True
 
 
 def _step_registry_audit() -> bool:
-    """Run the meaisinfhoghlaim registry audit (24 models × 4 backends)."""
-    logger.info("Running meaisinfhoghlaim 24-model × 4-backend registry audit...")
+    """Run the meaisinfhoghlaim registry audit (24 models × 4 backends)."""  # noqa: RUF002
+    logger.info("Running meaisinfhoghlaim 24-model × 4-backend registry audit...")  # noqa: RUF001
     try:
         result = subprocess.run(
             ["mise", "run", "cic:meaisin:registry-audit"],
@@ -80,9 +80,9 @@ def _step_registry_audit() -> bool:
         if result.returncode != 0:
             logger.error("Registry audit failed: %s", result.stderr[-1000:])
             return False
-        logger.info("Registry audit succeeded (24 models × 4 backends).")
+        logger.info("Registry audit succeeded (24 models × 4 backends).")  # noqa: RUF001
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Registry audit raised: %s", exc)
         return False
 
@@ -105,7 +105,7 @@ def _step_hf_watchdog() -> bool:
             return True
         logger.info("HF watchdog succeeded.")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.warning("HF watchdog raised: %s — continuing anyway", exc)
         return True
 
@@ -125,7 +125,7 @@ def _step_ocr_test() -> bool:
             return False
         logger.info("OCR evaluation harness succeeded.")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("OCR evaluation harness raised: %s", exc)
         return False
 
@@ -150,7 +150,7 @@ def _step_validate_openspec() -> bool:
             if result.returncode != 0:
                 logger.error("openspec validate %s failed: %s", change, result.stderr[-500:])
                 return False
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.error("openspec validate %s raised: %s", change, exc)
             return False
     logger.info("All 4 meaisinfhoghlaim openspec changes validated.")
@@ -172,7 +172,7 @@ def _step_lint_skills() -> bool:
             return False
         logger.info("lint:skills passed (53/53).")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("lint:skills raised: %s", exc)
         return False
 
@@ -186,7 +186,7 @@ def main() -> int:
     steps = [
         ("1. Python version check", _step_python_check),
         ("2. CUDA availability check", _step_cuda_check),
-        ("3. Registry audit (24 models × 4 backends)", _step_registry_audit),
+        ("3. Registry audit (24 models × 4 backends)", _step_registry_audit),  # noqa: RUF001
         ("4. HF watchdog check", _step_hf_watchdog),
         ("5. OCR evaluation harness", _step_ocr_test),
         ("6. Validate 4 meaisinfhoghlaim openspec changes", _step_validate_openspec),

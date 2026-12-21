@@ -373,10 +373,8 @@ def _calculate_educational_term_coverage(pairs: Sequence[ParallelPair]) -> float
     found = 0
     for en_term, ga_term in educational_terms:
         for pair in pairs:
-            if en_term in pair.source_text.lower():
-                # Check if Irish equivalent is present
-                if ga_term in pair.target_text.lower():
-                    found += 1
-                    break
+            if en_term in pair.source_text.lower() and ga_term in pair.target_text.lower():
+                found += 1
+                break
 
     return found / len(educational_terms)

@@ -419,7 +419,6 @@ __all__ = [
     "_build_arxiv_match_query",
     "_build_module_title_match_query",
     "_build_takeout_citation_query",
-    "_build_uog_matches_course_descriptor_query",
     "_extract_urls_from_text",
     "_normalise_title",
     "build_all_cross_archive_queries",

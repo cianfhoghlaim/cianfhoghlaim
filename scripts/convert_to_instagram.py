@@ -23,11 +23,10 @@ import argparse
 import re
 import sys
 from pathlib import Path
-from textwrap import wrap
 
 try:
-    from PIL import Image, ImageDraw, ImageFont
     from pdf2image import convert_from_path
+    from PIL import Image, ImageDraw, ImageFont
 except ImportError as e:
     print(f"Missing dependency: {e}")
     print("Install with: pip install pdf2image Pillow")
@@ -58,11 +57,9 @@ def get_font(size, bold=False):
     ]
     for path in font_paths:
         try:
-            if bold and "Bold" in path:
+            if (bold and "Bold" in path) or (not bold and "Bold" not in path):
                 return ImageFont.truetype(path, size)
-            elif not bold and "Bold" not in path:
-                return ImageFont.truetype(path, size)
-        except:
+        except Exception:
             continue
     return ImageFont.load_default()
 
@@ -81,7 +78,7 @@ def wrap_text_lines(text, font, max_width):
     current_line = []
 
     for word in words:
-        test_line = ' '.join(current_line + [word])
+        test_line = ' '.join([*current_line, word])
         bbox = font.getbbox(test_line)
         width = bbox[2] - bbox[0]
 
@@ -178,7 +175,7 @@ def convert_pdf_to_instagram(pdf_path, output_dir, dpi=150):
 
 def parse_markdown_content(md_path):
     """Parse markdown file into structured content blocks"""
-    with open(md_path, 'r', encoding='utf-8') as f:
+    with open(md_path, encoding='utf-8') as f:
         content = f.read()
 
     blocks = []
@@ -362,7 +359,6 @@ def convert_markdown_to_instagram(md_path, output_dir):
 
     pages = []
     current_blocks = []
-    current_page_num = 1
 
     for block in blocks:
         current_blocks.append(block)
@@ -371,11 +367,10 @@ def convert_markdown_to_instagram(md_path, output_dir):
         # Estimate height
         estimated_height = sum(estimate_block_height(b) for b in current_blocks) + 100
 
-        if estimated_height > INSTA_HEIGHT - 150:
+        if estimated_height > INSTA_HEIGHT - 150 and current_blocks:
             # Save current page and start new one
-            if current_blocks:
-                pages.append(current_blocks.copy())
-                current_blocks = [block]
+            pages.append(current_blocks.copy())
+            current_blocks = [block]
 
     # Add last page
     if current_blocks:

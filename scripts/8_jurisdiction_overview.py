@@ -2,7 +2,7 @@
 """8-jurisdiction overview verification.
 
 Reads the BIEP v3 cohort data from local DuckLake + prints a summary
-table (per-jurisdiction × per-stage × per-subject count).
+table (per-jurisdiction x per-stage x per-subject count).
 
 Replaces the MotherDuck-backed `notebooks/23_8_jurisdiction_overview.py`
 for the local dev deploy.
@@ -96,7 +96,6 @@ def main() -> int:
     print("=" * 70)
     print("Lance datasets (from local file-based Lance)")
     print("=" * 70)
-    import sys
     lance_path = "/Users/cianmacandeisigh/dev/cianfhoghlaim/storage/data/lancedb"
     for d in sorted(os.listdir(lance_path)):
         if d.startswith("cianfhoghlaim_education_") and os.path.isdir(f"{lance_path}/{d}"):

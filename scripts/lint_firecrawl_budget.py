@@ -13,9 +13,6 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
-from typing import Any
-
 
 BUDGET_QUERY = """
 SELECT day, credits_used, scrapes_count, pipelines, top_urls, over_budget
@@ -43,7 +40,7 @@ def main() -> int:
         print("ERROR: no budget rows found. Run `mise run dagster:dev` first to materialise firecrawl_budget_asset.", file=sys.stderr)
         return 1
 
-    day, credits_used, scrapes_count, pipelines_json, top_urls_json, over_budget = rows[0]
+    day, credits_used, scrapes_count, pipelines_json, _top_urls_json, over_budget = rows[0]
 
     print(f"Firecrawl budget for {day}:")
     print(f"  Total scrapes: {scrapes_count}")

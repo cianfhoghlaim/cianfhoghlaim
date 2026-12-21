@@ -15,7 +15,6 @@ with equivalence_strength=0.95).
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from meaisinfhoghlaim.alignment.cross_qualification_subject_map import (
     CrossQualificationSubjectMap,
@@ -102,4 +101,4 @@ class QualificationNormalizer:
         return out
 
 
-__all__ = ["QualificationNormalizer", "QualificationEquivalence", "QualificationLevel", "Board"]
+__all__ = ["Board", "QualificationEquivalence", "QualificationLevel", "QualificationNormalizer"]

@@ -107,12 +107,11 @@ class CrossQualificationSearcher:
                 a = CrossQualificationTopicAlignment(**r)
                 if qualifications is not None and a.qualification_a not in qualifications:
                     continue
-                if jurisdictions is not None:
-                    if (
-                        a.jurisdiction_a not in jurisdictions
-                        and a.jurisdiction_b not in jurisdictions
-                    ):
-                        continue
+                if jurisdictions is not None and (
+                    a.jurisdiction_a not in jurisdictions
+                    and a.jurisdiction_b not in jurisdictions
+                ):
+                    continue
                 out.append(a)
             except Exception as exc:
                 logger.warning("Failed to parse search result: %s", exc)

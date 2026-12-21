@@ -230,7 +230,9 @@ def embed_query(
             f"{EMBEDDER_BGE_LARGE_EN!r}"
         )
     try:
-        from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
+        from sentence_transformers import (
+            SentenceTransformer as _SentenceTransformer,  # noqa: F401  # type: ignore[import-not-found]
+        )
 
         # Lazy model load — first call downloads, subsequent calls re-use.
         _encoder = _get_or_load_model(model)
@@ -344,7 +346,7 @@ def semantic_search(
     for corpus in corpora:
         try:
             table = _open_corpus_table(corpus, model=model, version=version)
-        except Exception as e:  # noqa: BLE001 — degrade gracefully
+        except Exception as e:
             logger.warning(
                 "semantic_search_open_table_failed",
                 corpus=corpus,
@@ -362,7 +364,7 @@ def semantic_search(
                 .limit(top_k)
                 .to_list()
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(
                 "semantic_search_query_failed",
                 corpus=corpus,
@@ -429,7 +431,7 @@ def bm25_search(
     for corpus in corpora:
         try:
             table = _open_corpus_table(corpus, model=EMBEDDER_BGE_M3)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning("bm25_search_open_table_failed", corpus=corpus, err=str(e))
             continue
         if table is None:
@@ -440,7 +442,7 @@ def bm25_search(
                 .limit(top_k)
                 .to_list()
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning("bm25_search_query_failed", corpus=corpus, err=str(e))
             continue
         for hit in hits:
@@ -565,7 +567,7 @@ def multimodal_search(
             table = _open_corpus_table(
                 corpus, model=model, multimodal=True
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(
                 "multimodal_search_open_table_failed", corpus=corpus, err=str(e)
             )
@@ -583,7 +585,7 @@ def multimodal_search(
                 .where("multimodal = true", prefilter=False)
                 .to_list()
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(
                 "multimodal_search_query_failed", corpus=corpus, err=str(e)
             )
@@ -639,7 +641,7 @@ def time_travel_search(
             table = _open_corpus_table(
                 corpus, model=model, version=version
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(
                 "time_travel_search_open_failed",
                 corpus=corpus,
@@ -654,7 +656,7 @@ def time_travel_search(
             hits = (
                 table.search(query_vec).metric("cosine").limit(top_k).to_list()
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(
                 "time_travel_search_query_failed",
                 corpus=corpus,
@@ -718,7 +720,7 @@ def geospatial_fts_search(
     for corpus in corpora:
         try:
             table = _open_corpus_table(corpus, model=EMBEDDER_BGE_M3)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(
                 "geospatial_fts_search_open_failed", corpus=corpus, err=str(e)
             )
@@ -735,7 +737,7 @@ def geospatial_fts_search(
                 .limit(top_k)
                 .to_list()
             )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(
                 "geospatial_fts_search_query_failed",
                 corpus=corpus,
@@ -958,7 +960,7 @@ def _open_corpus_table(
         return tbl
     except ImportError:
         return None
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning(
             "_open_corpus_table_failed", corpus=corpus, err=str(e)
         )
@@ -995,9 +997,7 @@ def _passes_post_filters(r: SearchResult, f: SearchFilter) -> bool:
         return False
     if f.languages and r.language not in f.languages:
         return False
-    if f.years and r.year is not None and r.year not in f.years:
-        return False
-    return True
+    return not (f.years and r.year is not None and r.year not in f.years)
 
 
 def _augment_with_window(
@@ -1024,36 +1024,36 @@ def _augment_with_window(
             # the window_size arg to the user; if a corpus
             # implements it, it shows up here.
             augmented.append(r)
-        except Exception:  # noqa: BLE001
+        except Exception:
             augmented.append(r)
     return augmented
 
 
 __all__ = [
+    "ALL_CORPORA",
+    "DEFAULT_TOP_K",
+    "EMBEDDER_BGE_LARGE_EN",
     # Constants
     "EMBEDDER_BGE_M3",
-    "EMBEDDER_BGE_LARGE_EN",
     "EMBED_DIM",
-    "DEFAULT_TOP_K",
-    "ALL_CORPORA",
+    "SearchFilter",
     # Dataclasses
     "SearchResult",
-    "SearchFilter",
     "SearchTelemetry",
-    # Embedder registry
-    "register_embedding_provider",
-    "embed_query",
-    # Search functions
-    "semantic_search",
-    "bm25_search",
-    "hybrid_search",
-    "multimodal_search",
-    "time_travel_search",
-    "geospatial_fts_search",
-    # Telemetry
-    "ingest_search_telemetry",
     # Lake + Iceberg / lance_scan / lance-ray
     "attach_iceberg_companion",
+    "bm25_search",
+    "embed_query",
+    "geospatial_fts_search",
+    "hybrid_search",
+    # Telemetry
+    "ingest_search_telemetry",
     "lance_scan_sql",
+    "multimodal_search",
     "ray_reindex",
+    # Embedder registry
+    "register_embedding_provider",
+    # Search functions
+    "semantic_search",
+    "time_travel_search",
 ]

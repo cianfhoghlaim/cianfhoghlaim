@@ -567,7 +567,7 @@ def seed_all(con: duckdb.DuckDBPyConnection, *, prefix: str, is_ducklake: bool, 
         {
             "source_id": "cheiltis.htr.duchas_cbes",
             "collection_slug": "duchas_cbes",
-            "title": "Dúchas Bailiúchán na Scol (Schools' Collection 1937–1939, Gaois API v0.6)",
+            "title": "Dúchas Bailiúchán na Scol (Schools' Collection 1937–1939, Gaois API v0.6)",  # noqa: RUF001
             "languages_json": json.dumps(["ga", "en"]),
             "upstream_api_url": "https://docs.gaois.ie/en/data/duchas/v0.6/api",
             "licence": "CC-BY-NC-4.0",

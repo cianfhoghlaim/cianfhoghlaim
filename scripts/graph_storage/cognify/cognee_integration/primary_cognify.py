@@ -53,7 +53,7 @@ STAGE_META = {
     "stage_name": "Primary",
     "stage_name_ga": "Bunscoil",
     "age_range": "5-12",
-    "node_count_estimate": 2400,  # ~300 LOs × 8 class stages
+    "node_count_estimate": 2400,  # ~300 LOs × 8 class stages  # noqa: RUF003
     "curricular_area_count": 6,
     "class_stages": [
         "Junior Infants",

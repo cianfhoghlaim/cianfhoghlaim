@@ -15,9 +15,10 @@ from __future__ import annotations
 import io
 import re
 from collections import deque
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from PIL import Image, ImageChops, ImageDraw
 
@@ -216,10 +217,7 @@ def parse_question_ids(text: str) -> list[str]:
         for match in pattern.finditer(text):
             q_num = match.group(1)
             part = re.sub(r"\s+", "", match.group(2) or "")
-            if kind == "ceist":
-                qid = f"Ceist {q_num}{part}"
-            else:
-                qid = f"Q{q_num}{part}"
+            qid = f"Ceist {q_num}{part}" if kind == "ceist" else f"Q{q_num}{part}"
             found_with_pos.append((match.start(), qid))
 
     found_with_pos.sort(key=lambda item: item[0])
@@ -252,7 +250,7 @@ def _extract_page_annot_types(page: Any) -> list[str]:
                 type_name = annot_type.lstrip("/")
             if type_name and type_name in _MARKUP_ANNOT_NAMES:
                 detected.append(type_name)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return detected
     return detected
 
@@ -266,7 +264,7 @@ def _extract_freehand_drawings(page: Any) -> list[dict[str, Any]]:
         drawings = get_drawings()
         if not isinstance(drawings, list):
             return []
-    except Exception:  # noqa: BLE001
+    except Exception:
         return []
 
     freehand: list[dict[str, Any]] = []
@@ -313,7 +311,7 @@ def _extract_freehand_drawings(page: Any) -> list[dict[str, Any]]:
         curve_segments >= 2
         or diagonal_segments >= 4
         or (stroke_paths >= 3 and (curve_segments + diagonal_segments) >= 3)
-        or len(drawings) >= 30 and len(freehand) >= 3
+        or (len(drawings) >= 30 and len(freehand) >= 3)
     ):
         return freehand
     return []
@@ -327,7 +325,7 @@ def _has_full_page_raster_overlay_over_text(page: Any, text_len: int | None = No
             return False
         try:
             txt = get_text()
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
         text_len = len(txt.strip()) if isinstance(txt, str) else 0
 
@@ -351,9 +349,9 @@ def _has_full_page_raster_overlay_over_text(page: Any, text_len: int | None = No
     except TypeError:
         try:
             images = get_images()
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
-    except Exception:  # noqa: BLE001
+    except Exception:
         return False
 
     if not isinstance(images, list) or not images:
@@ -367,7 +365,7 @@ def _has_full_page_raster_overlay_over_text(page: Any, text_len: int | None = No
             continue
         try:
             rects = get_image_rects(xref)
-        except Exception:  # noqa: BLE001
+        except Exception:
             continue
         if not isinstance(rects, list):
             continue
@@ -389,9 +387,7 @@ def page_has_handwritten_or_markup_annotations(
         return True
     if _extract_freehand_drawings(page):
         return True
-    if _has_full_page_raster_overlay_over_text(page, text_len=text_len):
-        return True
-    return False
+    return bool(_has_full_page_raster_overlay_over_text(page, text_len=text_len))
 
 
 def doc_has_handwritten_or_markup_annotations(doc: Any) -> bool:
@@ -400,7 +396,7 @@ def doc_has_handwritten_or_markup_annotations(doc: Any) -> bool:
         for page in doc:
             if page_has_handwritten_or_markup_annotations(page):
                 return True
-    except Exception:  # noqa: BLE001
+    except Exception:
         return False
     return False
 
@@ -412,7 +408,7 @@ def has_handwritten_or_markup_annotations(pdf_path: Path | str) -> bool:
         return False
     try:
         doc = fitz.open(str(path))
-    except Exception:  # noqa: BLE001
+    except Exception:
         return False
     try:
         return doc_has_handwritten_or_markup_annotations(doc)
@@ -564,10 +560,10 @@ def _render_flattened_drawings_ink_layer(
     for d in freehand_drawings:
         raw_color = d.get("color") or (0.05, 0.2, 0.7)
         if isinstance(raw_color, (tuple, list)) and len(raw_color) >= 3:
-            rgb = tuple(max(0, min(255, int(round(float(c) * 255)))) for c in raw_color[:3])
+            rgb = tuple(max(0, min(255, round(float(c) * 255))) for c in raw_color[:3])
         else:
             rgb = (20, 60, 180)
-        stroke_w = max(2, int(round(float(d.get("width") or 1.5) * scale)))
+        stroke_w = max(2, round(float(d.get("width") or 1.5) * scale))
 
         for item in d.get("items", []):
             if not isinstance(item, (tuple, list)) or not item:
@@ -690,7 +686,7 @@ def separate_annotated_pdf_layers(
                                 kind="annot",
                             )
                         )
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
 
             ink_layers.append(
@@ -745,7 +741,7 @@ def extract_page_question_anchors(page: Any) -> list[QuestionAnchorSpan]:
     page_h = max(float(getattr(page_rect, "height", 842.0) or 842.0), 1.0)
     try:
         blocks = page.get_text("blocks") or []
-    except Exception:  # noqa: BLE001
+    except Exception:
         return []
 
     anchors: list[QuestionAnchorSpan] = []

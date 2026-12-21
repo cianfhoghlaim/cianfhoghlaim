@@ -91,7 +91,7 @@ def _extract_one(subject: str, language: str, pdf_path: Path) -> tuple[dict[str,
 
     try:
         primary = b.ExtractCurriculumSyllabus(text, subject, language)
-    except Exception as e:  # noqa: BLE001 — BAML error types are not stable API
+    except Exception as e:
         logger.error("silver_extract_primary_failed", subject=subject, error=str(e)[:300])
         return {}, "primary_failed"
 
@@ -109,7 +109,7 @@ def _extract_one(subject: str, language: str, pdf_path: Path) -> tuple[dict[str,
         row["secondary_total_learning_outcomes"] = secondary.total_learning_outcomes
         status = "cross_checked"
         logger.info("silver_extract_secondary_ok", subject=subject)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.warning("silver_extract_secondary_failed", subject=subject, error=str(e)[:200])
 
     row["status"] = status

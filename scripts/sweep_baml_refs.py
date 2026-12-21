@@ -5,6 +5,7 @@ Usage: python scripts/sweep_baml_refs.py
 """
 
 from __future__ import annotations
+
 import re
 from pathlib import Path
 
@@ -134,7 +135,7 @@ def main() -> None:
 
     print(f"\nTotal: {total_replacements} replacements in {files_changed} files")
     if total_unmatched:
-        print(f"Unmatched refs (need manual handling):")
+        print("Unmatched refs (need manual handling):")
         for u in total_unmatched:
             print(f"  - {u}")
 

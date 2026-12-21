@@ -3,7 +3,7 @@
 # 7-step verification protocol for Native macOS Unsloth Studio (Gemma 4 Metal GPU) + LiteLLM
 set -euo pipefail
 
-API_KEY="${UNSLOTH_API_KEY:-sk-unsloth-local}"
+API_KEY="${UNSLOTH_API_KEY:-local-unsloth}"
 LITELLM_KEY="${LITELLM_MASTER_KEY:?must be set}"
 if [ -z "${UNSLOTH_URL:-}" ]; then
   if curl -fs -m 1 http://localhost:8888/api/auth/status >/dev/null 2>&1; then

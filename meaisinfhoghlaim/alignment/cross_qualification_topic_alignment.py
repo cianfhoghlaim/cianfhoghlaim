@@ -16,7 +16,6 @@ Generalisable: same aligner works for Scotland / Wales / NI rollouts.
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from meaisinfhoghlaim.alignment.bilingual_concept_registry import BilingualConceptRegistry
 from meaisinfhoghlaim.alignment.schema import (
@@ -54,8 +53,6 @@ class CrossQualificationTopicAligner:
         Returns None if no common concepts found.
         """
         import uuid as _uuid
-        from datetime import datetime as _dt
-        from datetime import timezone as _tz
 
         # 1. Find common concepts between topic_a + topic_b
         # by looking up the bilingual_registry for concepts in either topic.
@@ -71,9 +68,7 @@ class CrossQualificationTopicAligner:
                 if cb.topic_id != topic_b:
                     continue
                 # Same en_term or same ga_term => aligned
-                if ca.en_term and ca.en_term == cb.en_term:
-                    common_pairs.append(ca.pair_id)
-                elif ca.ga_term and ca.ga_term == cb.ga_term:
+                if (ca.en_term and ca.en_term == cb.en_term) or (ca.ga_term and ca.ga_term == cb.ga_term):
                     common_pairs.append(ca.pair_id)
 
         if not common_pairs:

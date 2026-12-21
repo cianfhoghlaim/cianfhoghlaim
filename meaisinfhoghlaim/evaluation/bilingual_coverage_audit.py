@@ -23,7 +23,6 @@ Consumed by:
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from meaisinfhoghlaim.alignment.bilingual_concept_registry import BilingualConceptRegistry
 from meaisinfhoghlaim.alignment.schema import (
@@ -69,8 +68,6 @@ class BilingualCoverageAuditor:
             BilingualCoverageAudit with computed en_pct + ga_pct + passed_threshold
         """
         import uuid as _uuid
-        from datetime import datetime as _dt
-        from datetime import timezone as _tz
 
         # 1. Look up the bilingual pairs for this (subject, stage)
         concepts = self.registry.get(subject_id, stage.value, language_pair=language_pair)
@@ -120,4 +117,4 @@ class BilingualCoverageAuditor:
         return audit
 
 
-__all__ = ["BilingualCoverageAuditor", "BilingualCoverageAudit"]
+__all__ = ["BilingualCoverageAudit", "BilingualCoverageAuditor"]

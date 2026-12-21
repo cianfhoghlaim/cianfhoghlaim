@@ -37,9 +37,7 @@ def needs_dlt_import(src: str) -> bool:
     """True if the file uses @dlt.X decorators but lacks `import dlt`."""
     if not DLT_DECORATOR.search(src):
         return False
-    if IMPORT_DLT_RE.search(src):
-        return False
-    return True
+    return not IMPORT_DLT_RE.search(src)
 
 
 def add_import(src: str) -> str:

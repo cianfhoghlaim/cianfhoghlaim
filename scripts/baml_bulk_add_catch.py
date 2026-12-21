@@ -170,7 +170,7 @@ def process_file(baml_file: Path, dry_run: bool) -> tuple[int, int]:
     # Insert catch blocks (process in reverse to preserve offsets)
     new_content = content
     added = 0
-    for name, return_type, body_end in reversed(funcs_to_patch):
+    for _name, return_type, body_end in reversed(funcs_to_patch):
         catch_block = generate_catch_block(return_type, new_content)
         if catch_block:
             # Insert just before the closing brace

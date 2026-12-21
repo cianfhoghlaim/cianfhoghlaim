@@ -37,7 +37,7 @@ class LLMTrainingConfig(Config):
     """
     model_name: str = "qomhra-celtic-7b"
     base_model: str = "mistralai/Mistral-7B-v0.1"
-    target_languages: list[str] = ["ga", "gd", "cy"]
+    target_languages: list[str] = ["ga", "gd", "cy"]  # noqa: RUF012
     use_lora: bool = True
     lora_rank: int = 64
     batch_size: int = 4

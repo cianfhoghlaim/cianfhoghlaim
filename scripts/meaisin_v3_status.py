@@ -5,7 +5,7 @@ OCR/HTR quadrant. A single `mise run meaisin:v3:status` shows the
 current state of the entire meaisinfhoghlaim system.
 
 Status reported:
-1. The 24-model v4 registry status (4 backends × 6 capabilities)
+1. The 24-model v4 registry status (4 backends x 6 capabilities)
 2. The 7 document converter status
 3. The RAGAS BIEP ensemble status
 4. The 4-path OCR ensemble status
@@ -25,7 +25,7 @@ logger = logging.getLogger("meaisin_v3_status")
 
 
 def _section_ocr_vlm_registry() -> dict:
-    """Get the 24-model v4 registry status (4 backends × 6 capabilities)."""
+    """Get the 24-model v4 registry status (4 backends x 6 capabilities)."""
     try:
         from meaisinfhoghlaim.models.registry import VISION_MODELS
 
@@ -46,7 +46,7 @@ def _section_ocr_vlm_registry() -> dict:
                 "MATH",
             ],
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -59,7 +59,7 @@ def _section_document_converters() -> dict:
             "total_converters": len(CONVERTERS),
             "converters": list(CONVERTERS.keys()) if hasattr(CONVERTERS, "keys") else [],
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -74,20 +74,19 @@ def _section_ragas_biep_ensemble() -> dict:
             if hasattr(RAGAS_BIEP_ENSEMBLE, "__len__")
             else "N/A",
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
 def _section_ocr_ensemble() -> dict:
     """Get the 4-path OCR ensemble status."""
     try:
-        from meaisinfhoghlaim.ocr.ensemble.ensembled_extractor import EnsembledExtractor
 
         return {
             "ensembled_extractor_present": True,
             "paths": ["baml", "unstract", "olmocr2", "gemma4"],
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -100,7 +99,7 @@ def _section_agents() -> dict:
             "total_agents": len(AGENTS) if hasattr(AGENTS, "__len__") else 12,
             "agent_names": list(AGENTS.keys()) if hasattr(AGENTS, "keys") else [],
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -118,7 +117,7 @@ def _section_mise_tasks() -> dict:
             "total_meaisin_tasks": len(tasks),
             "sample_tasks": tasks[:20],
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -171,7 +170,7 @@ def main() -> int:
                         logger.info(f"  {k}: {v}")
             else:
                 logger.info(f"  {result}")
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.error(f"  ERROR: {exc}")
             all_ok = False
 

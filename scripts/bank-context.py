@@ -26,9 +26,7 @@ Requires:
 """
 
 import argparse
-import glob
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -187,10 +185,10 @@ def main():
     # Import Letta client
     try:
         from agents.letta_client import (
-            get_letta_client,
-            get_or_create_architect_agent,
             clear_archival_memory,
+            get_letta_client,
             get_memory_stats,
+            get_or_create_architect_agent,
         )
     except ImportError as e:
         logger.error(f"Failed to import letta_client: {e}")
@@ -238,14 +236,14 @@ def main():
                 print(f"  [FAIL] {rel_path}")
 
     # Summary
-    print(f"\nContext banking complete:")
+    print("\nContext banking complete:")
     print(f"  Successful: {success_count}")
     print(f"  Failed: {failed_count}")
 
     # Show memory stats
     stats = get_memory_stats(agent=agent, client=client)
     if stats.get("available"):
-        print(f"\nAgent memory stats:")
+        print("\nAgent memory stats:")
         print(f"  Agent: {stats['agent_name']} ({stats['agent_id'][:8]}...)")
         print(f"  Archival passages: {stats['archival_count']}")
         print(f"  Total characters: {stats['total_characters']:,}")

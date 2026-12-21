@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import sys
 from pathlib import Path
 
@@ -37,7 +36,6 @@ from agents.meaisinfhoghlaim.media_intel.cognee_linker import (
     link_briefing_to_cognee,
     link_entities_to_assets,
 )
-
 
 CANONICAL_DEMO = {
     "briefing": {
@@ -108,7 +106,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.demo:
-        result = asyncio.run(run_demo())
+        asyncio.run(run_demo())
         return 0
 
     if not args.briefing:
@@ -121,7 +119,7 @@ def main() -> int:
         "headline": args.briefing,
         "sections": args.sections or [args.briefing],
     }
-    result = asyncio.run(
+    asyncio.run(
         run_one(briefing, args.subject, args.language, args.asset_table)
     )
     return 0

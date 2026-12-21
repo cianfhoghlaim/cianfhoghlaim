@@ -289,8 +289,10 @@ CANONICAL_TABLE_NAMES: dict[str, str] = {
 }
 
 __all__ = [
-    "AnamParticleTableRow",
     "CANONICAL_TABLE_NAMES",
+    "PRIMARY_KEYS",
+    "TABLE_SCHEMAS",
+    "AnamParticleTableRow",
     "EducationPolicyRow",
     "EnglishPoetRow",
     "GaeilgePoemRow",
@@ -301,10 +303,8 @@ __all__ = [
     "MediaPowerDescriptorTableRow",
     "OfficialPdfPageRow",
     "OfficialSyllabusDocumentRow",
-    "PRIMARY_KEYS",
     "SchoolSafeguardingPolicyRow",
     "StemChemistryExperimentRow",
     "StemComputerScienceInfographicRow",
     "StemMathematicsVisualRow",
-    "TABLE_SCHEMAS",
 ]

@@ -22,19 +22,15 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import sys
 from pathlib import Path
 
 # Make the dlt_sources.common package importable
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from dlt_sources.common.snake_case_contract import (  # noqa: E402
-    SNAKE_CASE_BUCKET_PATH_REGEX,
-    build_meta_json,
+from dlt_sources.common.snake_case_contract import (
     parse_pdf_filename,
     validate_pdf_filename,
-    validate_s3_path,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -116,7 +112,6 @@ def main() -> int:
             CohortAttributes,
             build_pdf_filename,
             build_s3_path,
-            derive_sha256_8,
         )
 
         sample_cohort = CohortAttributes(
@@ -146,7 +141,7 @@ def main() -> int:
             f"undated filename invalid: {undated_filename}"
         )
         logger.info(f"Undated filename OK: {undated_filename}")
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error(f"Snake_case contract smoke test failed: {exc}")
         return 1
 
@@ -162,7 +157,7 @@ def main() -> int:
     else:
         logger.info(f"Local path {local_path} does not exist; skipping file validation.")
         logger.info(
-            f"  (To validate real files, first run the BIEP v3 ingestion to populate s3://garage/cianfhoghlaim/)"
+            "  (To validate real files, first run the BIEP v3 ingestion to populate s3://garage/cianfhoghlaim/)"
         )
 
     logger.info("All validations pass.")

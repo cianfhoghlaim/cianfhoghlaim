@@ -1,3 +1,4 @@
+# ruff: noqa: RUF001
 """Local Scientific Diagram, Infographic & GGUF Image Server (:8890).
 
 Works BOTH as:
@@ -20,7 +21,6 @@ import base64
 import hashlib
 import html
 import io
-import json
 import logging
 import math
 import os
@@ -66,7 +66,7 @@ def _record_local_image_lineage(
         src_sha = (
             source_syllabus_sha256
             if source_syllabus_sha256
-            else hashlib.sha256(f"{subject_slug}:{asset_kind}".encode("utf-8")).hexdigest()
+            else hashlib.sha256(f"{subject_slug}:{asset_kind}".encode()).hexdigest()
         )
         prompt_sha = hashlib.sha256((prompt_text or "").encode("utf-8")).hexdigest()
         RunLineageRecorder(
@@ -1418,7 +1418,7 @@ def _render_procedural_celtic_emblem(
     bg_hex, primary_hex, accent_hex, gold_hex = _palette_from_prompt(prompt, style)
     canvas = DualVectorRasterCanvas(width=width, height=height, bg=bg_hex)
 
-    digest = hashlib.sha256(f"{prompt}:{style}:{seed}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"{prompt}:{style}:{seed}".encode()).digest()
     cx, cy = canvas.width / 2, canvas.height / 2
     min_dim = min(canvas.width, canvas.height)
 
@@ -1683,7 +1683,8 @@ def _parse_size(size_str: str | None) -> tuple[int, int]:
         return (1024, 1024)
 
 
-from pydantic import BaseModel as _PydanticBaseModel, Field as _PydanticField
+from pydantic import BaseModel as _PydanticBaseModel  # noqa: E402
+from pydantic import Field as _PydanticField  # noqa: E402
 
 
 class ImageGenerationRequest(_PydanticBaseModel):

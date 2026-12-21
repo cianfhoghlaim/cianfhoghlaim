@@ -67,7 +67,7 @@ def main() -> int:
             for v in violations:
                 print(f"  {rel}: {v}", file=sys.stderr)
         return 1
-    print(f"OK: all notebooks use the canonical PEP 723 template.")
+    print("OK: all notebooks use the canonical PEP 723 template.")
     return 0
 
 

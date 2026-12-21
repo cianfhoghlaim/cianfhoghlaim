@@ -29,11 +29,10 @@ from __future__ import annotations
 
 import argparse
 import ast
-import json
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPORTS_DIR = Path("stedding/sync-reports")
@@ -232,7 +231,7 @@ def main() -> int:
         files = find_files_with_pattern(old)
         print(f"    Files to inspect: {len(files)}")
         if not files:
-            print(f"    SKIP: no files found (report is stale or self-references)")
+            print("    SKIP: no files found (report is stale or self-references)")
             continue
 
         fixed_count = 0
@@ -268,12 +267,12 @@ def main() -> int:
         print()
 
     # Write the fix-applied report
-    today = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(tz=UTC).strftime("%Y-%m-%d")
     fix_report = FIX_REPORT_DIR / f"paths-fix-{today}.md"
     if not args.dry_run:
         with open(fix_report, "w") as f:
             f.write(
-                f"# Pre-v7 Path Drift Fix-Applied Report — {datetime.now(tz=timezone.utc).isoformat()}\n\n"
+                f"# Pre-v7 Path Drift Fix-Applied Report — {datetime.now(tz=UTC).isoformat()}\n\n"
             )
             f.write(f"Auto-fix mode: **{'DRY RUN' if args.dry_run else 'APPLIED'}**\n\n")
             f.write("## Per-Pattern Results\n\n")
@@ -297,12 +296,12 @@ def main() -> int:
     total_fixed = sum(r["files_fixed"] for r in fix_results)
     total_skipped = sum(r["files_skipped"] for r in fix_results)
     print()
-    print(f"=== Summary ===")
+    print("=== Summary ===")
     print(f"  Total files {'would be ' if args.dry_run else ''}fixed: {total_fixed}")
     print(f"  Total files skipped: {total_skipped}")
     print(f"  Mode: {'DRY RUN' if args.dry_run else 'APPLIED'}")
 
-    return 0 if not args.dry_run else 0
+    return 0
 
 
 if __name__ == "__main__":

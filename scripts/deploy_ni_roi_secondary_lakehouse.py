@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(REPO_ROOT / ".env", override=False)
 
@@ -58,6 +58,7 @@ def _pg_dsn() -> str:
 def _extract_pdf_text(pdf_path: Path, is_ccea: bool = False) -> tuple[str, str, int]:
     """Extract Markdown from PDF via LazyPDFFactory (docling-serve -> pymupdf4llm -> pypdf)."""
     import asyncio
+
     from meaisinfhoghlaim.document_factory.base import DocumentSource
     from meaisinfhoghlaim.document_factory.pdf_factory import LazyPDFFactory
 
@@ -182,7 +183,7 @@ def _build_english_deep_dive(ni_docs: list[dict[str, Any]]) -> tuple[list[dict[s
             piece = clean[offset : offset + 1650].strip()
             if len(piece) < 60:
                 continue
-            cid = hashlib.sha256(f"{doc_id}:{idx}:{piece[:80]}".encode("utf-8")).hexdigest()[:20]
+            cid = hashlib.sha256(f"{doc_id}:{idx}:{piece[:80]}".encode()).hexdigest()[:20]
             chunks.append(
                 {
                     "chunk_id": cid,

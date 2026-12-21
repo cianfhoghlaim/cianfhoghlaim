@@ -5,6 +5,7 @@ Subjects: biology, business, french, technology, ukrainian.
 The 6-asset pattern: raw, structured, quest_pack, embedding, cognify, dashboard.
 """
 from __future__ import annotations
+
 from pathlib import Path
 
 # Subject name mapping: (subject_key, baml_qpack_function, baml_extract_function, partition_levels)

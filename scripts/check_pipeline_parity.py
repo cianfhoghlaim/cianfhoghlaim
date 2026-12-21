@@ -143,10 +143,10 @@ def main() -> int:
 
     strict = os.environ.get("PIPELINE_PARITY_STRICT", "0") == "1"
     if strict and (missing_any or cross_missing):
-        print(f"\nSTRICT mode: missing layers detected. Exit non-zero.")
+        print("\nSTRICT mode: missing layers detected. Exit non-zero.")
         return 1
     if strict and subdir_missing:
-        print(f"\nSTRICT mode: missing cocoindex subdirs. Exit non-zero.")
+        print("\nSTRICT mode: missing cocoindex subdirs. Exit non-zero.")
         return 1
     print("\nADVISORY mode: no exit on missing layers.")
     return 0

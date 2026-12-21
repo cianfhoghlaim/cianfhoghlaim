@@ -1,3 +1,4 @@
+# ruff: noqa: RUF001
 """
 Quality validation for Canuint.ie alignment dataset.
 

@@ -69,11 +69,11 @@ class FalkorDBClient(GraphClient):
             self._graph = self._client.select_graph(self.graph_name)
             self._connected = True
             logger.info(f"Connected to FalkorDB at {self.host}:{self.port}/{self.graph_name}")
-        except ImportError:
+        except ImportError as err:
             raise ImportError(
                 "falkordb package required for FalkorDB client. "
                 "Install with: pip install falkordb"
-            )
+            ) from err
         except Exception as e:
             logger.error(f"Failed to connect to FalkorDB: {e}")
             raise
@@ -104,11 +104,7 @@ class FalkorDBClient(GraphClient):
 
         try:
             # FalkorDB uses different parameter syntax
-            if params:
-                # Convert params to FalkorDB format
-                result = self._graph.query(cypher, params)
-            else:
-                result = self._graph.query(cypher)
+            result = self._graph.query(cypher, params) if params else self._graph.query(cypher)
 
             # Process result set
             if result.result_set:

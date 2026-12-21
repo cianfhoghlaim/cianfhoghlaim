@@ -24,10 +24,8 @@ import argparse
 import json
 import os
 import sys
-from urllib.parse import urljoin
-
 import urllib.request
-
+from urllib.parse import urljoin
 
 PANGOLIN_URL = os.environ.get("PANGOLIN_URL", "https://pangolin.cianfhoghlaim.ie")
 PANGOLIN_ORG_ID = os.environ.get("PANGOLIN_ORG_ID", "cianfhoghlaim")

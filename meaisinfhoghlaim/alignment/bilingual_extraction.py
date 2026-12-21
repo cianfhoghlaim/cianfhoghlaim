@@ -5,9 +5,7 @@ Per the 2026-08-15-meaisinfoghlaim-ireland-england-roadmap (Plan 2).
 
 from __future__ import annotations
 
-import asyncio
 import logging
-from typing import Any
 
 from meaisinfhoghlaim.alignment.bilingual_concept_registry import (
     BilingualConceptRegistry,
@@ -91,8 +89,8 @@ class BilingualExtractionOrchestrator:
 
 
 __all__ = [
-    "BilingualExtractionOrchestrator",
     "BilingualConcept",
+    "BilingualExtractionOrchestrator",
     "LanguagePair",
     "Stage",
 ]

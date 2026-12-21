@@ -25,16 +25,17 @@ When the BAML client isn't generated + the litellm gateway is unreachable
 behaviour that returns a deterministic asset record.
 """
 from __future__ import annotations
+
 import logging
 
 logger = logging.getLogger(__name__)
 
-import argparse
-import asyncio
-import sys
-import time
-import uuid
-from pathlib import Path
+import argparse  # noqa: E402
+import asyncio  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+import uuid  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -65,8 +66,8 @@ def _stub_generate_one(lang_code: str, prompt: str, subject: str = "mathematics"
     return {
         "asset_id": uuid.uuid4().hex[:16],
         "language": lang_code,
-        "language_label": next((l["label"] for l in SUPPORTED_LANGS if l["code"] == lang_code), lang_code),
-        "language_native_script": next((l["native"] for l in SUPPORTED_LANGS if l["code"] == lang_code), lang_code),
+        "language_label": next((lang["label"] for lang in SUPPORTED_LANGS if lang["code"] == lang_code), lang_code),
+        "language_native_script": next((lang["native"] for lang in SUPPORTED_LANGS if lang["code"] == lang_code), lang_code),
         "subject": subject,
         "title": f"{subject.title()} ({lang_code})",
         "title_en": f"{subject.title()} ({lang_code})",
@@ -132,7 +133,7 @@ def _print_results_table(results: list[dict]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--lang", choices=[l["code"] for l in SUPPORTED_LANGS],
+    parser.add_argument("--lang", choices=[lang["code"] for lang in SUPPORTED_LANGS],
                         help="Generate 1 asset in this language")
     parser.add_argument("--all", action="store_true",
                         help="Generate 1 asset in all 6 languages in parallel")

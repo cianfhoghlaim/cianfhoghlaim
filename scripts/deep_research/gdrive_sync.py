@@ -389,10 +389,9 @@ class GDriveCliExporter:
             if proc.returncode == 0:
                 return proc
             combined = f"{proc.stderr}\n{proc.stdout}"
-            if "RATE_LIMIT_EXCEEDED" in combined or "rateLimitExceeded" in combined:
-                if attempt < retries:
-                    time.sleep(2.0 * (attempt + 1))
-                    continue
+            if ("RATE_LIMIT_EXCEEDED" in combined or "rateLimitExceeded" in combined) and attempt < retries:
+                time.sleep(2.0 * (attempt + 1))
+                continue
             return proc
         assert last_proc is not None
         return last_proc
@@ -848,12 +847,12 @@ __all__ = [
     "DEFAULT_FOLDER_ID",
     "DEFAULT_FOLDER_NAME",
     "DEFAULT_OUTPUT_DIR",
+    "MANIFEST_FILENAME",
     "DriveExporter",
     "ExportFormat",
     "GDriveCliExporter",
     "GDriveDocRecord",
     "GoogleDriveApiExporter",
-    "MANIFEST_FILENAME",
     "SyncResult",
     "collapse_duplicate_docs",
     "detect_local_gdrive_my_drive",

@@ -27,7 +27,7 @@ import asyncio
 import base64
 import re
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from meaisinfhoghlaim.media_studio.routers.vlm_router import (
@@ -40,7 +40,7 @@ from meaisinfhoghlaim.media_studio.routers.vlm_router import (
 # ============================================================================
 
 
-class IrishDialect(str, Enum):
+class IrishDialect(StrEnum):
     """Irish regional dialects."""
 
     CONNACHT = "connacht"  # Galway, Mayo
@@ -50,7 +50,7 @@ class IrishDialect(str, Enum):
     UNKNOWN = "unknown"
 
 
-class SpellingStandard(str, Enum):
+class SpellingStandard(StrEnum):
     """Irish spelling standards."""
 
     PRE_REFORM = "pre_reform"  # Pre-1948
@@ -285,7 +285,7 @@ class IrishOCRProcessor:
                 messages=messages,
                 role=role,
             )
-        except Exception:  # noqa: BLE001 — degrade cleanly to StubVlmBackend when server is offline
+        except Exception:
             stub_router = VlmRouter(backend=StubVlmBackend())
             resp = stub_router.analyze(messages=messages, role=role)
 

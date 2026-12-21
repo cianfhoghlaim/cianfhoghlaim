@@ -125,10 +125,10 @@ class UnslothTrainer:
         """Load model with Unsloth optimizations."""
         try:
             from unsloth import FastVisionModel
-        except ImportError:
+        except ImportError as exc:
             raise ImportError(
                 "Unsloth package required. Install with: pip install unsloth"
-            )
+            ) from exc
 
         resolved_model_name = LEGACY_VISION_MODEL_ALIASES.get(
             self.config.model_name, self.config.model_name

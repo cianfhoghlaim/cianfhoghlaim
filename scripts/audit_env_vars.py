@@ -211,7 +211,6 @@ def main() -> int:
 
 def _write_example(by_subsystem: dict[str, set[str]], existing: set[str]) -> None:
     path = REPO_ROOT / ".env.example"
-    existing_text = path.read_text() if path.exists() else ""
     additions: list[str] = []
     additions.append("")
     additions.append("# " + "=" * 76)

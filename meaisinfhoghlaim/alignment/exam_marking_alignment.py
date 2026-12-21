@@ -23,11 +23,9 @@ q_id naming.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from collections import defaultdict
-from datetime import datetime, timezone
-from typing import Any, Iterable
+from typing import Any
 
 from meaisinfhoghlaim.alignment.schema import (
     ExamMarkingAlignment,

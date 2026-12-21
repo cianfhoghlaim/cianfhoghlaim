@@ -49,11 +49,9 @@ class BoardDiffer:
         Returns:
             BoardDiff with added/removed modules + content_changed flag
         """
-        import uuid as _uuid
-        from datetime import datetime as _dt
-        from datetime import timezone as _tz
         import hashlib
         import json
+        import uuid as _uuid
 
         def _syllabus_hash(syllabus: dict) -> str:
             """Stable hash of the syllabus canonical form."""
@@ -92,4 +90,4 @@ class BoardDiffer:
         )
 
 
-__all__ = ["BoardDiffer", "BoardDiff", "Board"]
+__all__ = ["Board", "BoardDiff", "BoardDiffer"]

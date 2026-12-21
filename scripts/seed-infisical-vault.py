@@ -14,10 +14,9 @@ or (recommended, sets env vars first):
 import json
 import os
 import secrets
-import subprocess
 import sys
-import urllib.request
 import urllib.error
+import urllib.request
 
 # Read from environment
 TOKEN = os.environ.get("INFISICAL_TOKEN", "")

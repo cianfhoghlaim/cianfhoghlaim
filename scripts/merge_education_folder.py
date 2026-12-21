@@ -1,6 +1,6 @@
+import filecmp
 import os
 import shutil
-import filecmp
 
 
 def merge_directories(src_dir, dest_dir):

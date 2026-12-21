@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 # The 12-agent fleet (per the agent-fleet-orchestration skill).
 # Each tuple: (framework, agent_name, tools, routing_keywords).
 # (pipecat / voice_agent is deferred to a follow-on change.)

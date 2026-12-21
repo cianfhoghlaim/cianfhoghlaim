@@ -11,6 +11,8 @@ Reference: openspec/specs/british-isles-education-pipeline-v3/spec.md
 """
 from __future__ import annotations
 
+from typing import Any
+
 try:
     import anywidget
     import traitlets

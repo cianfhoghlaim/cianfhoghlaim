@@ -99,7 +99,7 @@ def main() -> int:
     if failures:
         print()
         print("Failed model_ids:")
-        for key, field, model_id, status, err in failures:
+        for key, field, model_id, status, _err in failures:
             print(f"  - {key}.{field}: {model_id} (HTTP {status})")
 
     if args.strict and n_fail > 0:

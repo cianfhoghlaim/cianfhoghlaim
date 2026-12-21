@@ -27,12 +27,11 @@ import asyncio
 import json
 import logging
 import sys
-from typing import Any
 
 from meaisinfhoghlaim.evaluation.golden_baselines import (
     GoldenBaseline,
-    GoldenQuestion,
     GoldenBaselineStore,
+    GoldenQuestion,
 )
 from meaisinfhoghlaim.evaluation.per_subject_runner import (
     CohortKey,
@@ -117,7 +116,7 @@ def cmd_seed_golden(args: argparse.Namespace) -> int:
     )
     store = GoldenBaselineStore()
     if args.input:
-        with open(args.input, "r", encoding="utf-8") as f:
+        with open(args.input, encoding="utf-8") as f:
             items = [json.loads(line) for line in f if line.strip()]
         questions = [
             GoldenQuestion(

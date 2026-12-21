@@ -22,13 +22,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 os.environ["CIANFHOGHLAIM_STRICT_EMBEDDER"] = "1"
 
-import duckdb
-import lancedb
-import numpy as np
-import psycopg2
+import duckdb  # noqa: E402
+import lancedb  # noqa: E402
+import numpy as np  # noqa: E402
+import psycopg2  # noqa: E402
 
-from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
-from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env
+from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder  # noqa: E402
+from dlt_sources.common.tunnel_env import load_lakehouse_tunnel_env  # noqa: E402
 
 MODEL = "google/embeddinggemma-2"
 OUT = REPO_ROOT.parent / "stedding" / "public_oci_export" / "track1_showcase.json"
@@ -95,7 +95,7 @@ def main() -> None:
     if not ports:
         raise SystemExit("Tunnel inactive: run `mise run data:lakehouse:connect start`")
     raw = subprocess.check_output(["ssh", "-o", "ConnectTimeout=8", "arm1-oci", "cat /etc/komodo/lakehouse.env"], text=True)
-    c = dict(l.split("=", 1) for l in raw.splitlines() if "=" in l and not l.startswith("#"))
+    c = dict(line.split("=", 1) for line in raw.splitlines() if "=" in line and not line.startswith("#"))
     opts = {
         "aws_access_key_id": c["AWS_ACCESS_KEY_ID"], "aws_secret_access_key": c["AWS_SECRET_ACCESS_KEY"],
         "aws_endpoint": f"http://127.0.0.1:{ports['LAKEHOUSE_GARAGE_S3_PORT']}", "aws_region": "garage", "allow_http": "true",
@@ -108,7 +108,7 @@ def main() -> None:
     if set(runtimes) != {MODEL}:
         raise SystemExit(f"ABORT: vectors are not all {MODEL}: {runtimes}. Run scripts/track1_reembed.py first.")
 
-    df["subject_slug"] = [display_subject("", t, sl) for t, sl in zip(df["text"], df["subject_slug"])]
+    df["subject_slug"] = [display_subject("", t, sl) for t, sl in zip(df["text"], df["subject_slug"], strict=False)]
     pub = df[df["is_public_edge"]].copy()
     priv = df[~df["is_public_edge"]]
 
@@ -132,8 +132,10 @@ def main() -> None:
     pg = psycopg2.connect(host="127.0.0.1", port=int(ports["LAKEHOUSE_POSTGRES_PORT"]), dbname="cognee_cianfhoghlaim",
                           user=c.get("POSTGRES_USER", "lakekeeper"), password=c["POSTGRES_PASSWORD"])
     with pg, pg.cursor() as cur:
-        cur.execute("select count(*) from public.cianfhoghlaim_kg_nodes"); kg_nodes = cur.fetchone()[0]
-        cur.execute("select count(*) from public.cianfhoghlaim_kg_edges"); kg_edges = cur.fetchone()[0]
+        cur.execute("select count(*) from public.cianfhoghlaim_kg_nodes")
+        kg_nodes = cur.fetchone()[0]
+        cur.execute("select count(*) from public.cianfhoghlaim_kg_edges")
+        kg_edges = cur.fetchone()[0]
     pg.close()
 
     # Coverage matrix
@@ -152,7 +154,7 @@ def main() -> None:
     # Sample cards: one per (subnation, subject), real public docs only
     samples = []
     real_pub = pub[~pub["is_fixture"]]
-    title_by_doc = dict(zip(pub_docs["doc_id"], pub_docs["title"]))
+    title_by_doc = dict(zip(pub_docs["doc_id"], pub_docs["title"], strict=False))
     seen = set()
     for _, r in real_pub.sort_values(["subnation", "subject_slug", "chunk_index"]).iterrows():
         key = (r["subnation"], r["subject_slug"])
@@ -190,7 +192,7 @@ def main() -> None:
     P = Xc @ vt[:2].T
     P = P / (np.abs(P).max() or 1.0)
     points = [{"x": round(float(p[0]), 3), "y": round(float(p[1]), 3), "s": r.subnation, "k": r.subject_slug,
-               "f": bool(r.is_fixture)} for p, r in zip(P, pub.itertuples())]
+               "f": bool(r.is_fixture)} for p, r in zip(P, pub.itertuples(), strict=False)]
 
     bundle = {
         "schema_version": "track1.v1",
@@ -198,12 +200,12 @@ def main() -> None:
         "pilot": {"limit_per_group": 10, "note": "Pilot sample: up to 10 documents per group, not the full corpus."},
         "model": {"name": MODEL, "dim": 768, "runtime_verified": runtimes, "offline_only": True},
         "counts": {
-            "documents": int(len(docs)), "chunks": int(len(df)),
-            "public_documents": int(len(pub_docs)), "public_chunks": int(len(pub)),
+            "documents": len(docs), "chunks": len(df),
+            "public_documents": len(pub_docs), "public_chunks": len(pub),
             "fixture_documents": int(docs["corpus_origin"].eq("dlt_local_fixture").sum()),
             "private_academic_documents": int((~docs["is_public_edge"]).sum()),
-            "private_academic_chunks": int(len(priv)),
-            "marking_schemes": int(len(ms)),
+            "private_academic_chunks": len(priv),
+            "marking_schemes": len(ms),
             "marking_schemes_extraction_mode": sorted(set(ms["extraction_mode"].tolist())),
             "kg_nodes": int(kg_nodes), "kg_edges": int(kg_edges),
             "corpus_indexed_pdfs": 5194,
@@ -218,7 +220,7 @@ def main() -> None:
         "samples": samples,
         "searches": searches,
         "map": {"method": "PCA-2D over public-origin 768-d vectors", "points": points,
-                "private_aggregate_points": int(len(priv))},
+                "private_aggregate_points": len(priv)},
         "marking_schemes_public": [
             {"subnation": r.subnation, "subject": r.subject_slug, "total_marks": int(r.total_marks),
              "extraction_mode": r.extraction_mode}

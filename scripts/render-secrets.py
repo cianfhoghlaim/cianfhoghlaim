@@ -15,7 +15,13 @@ Environment variables (or use --flags):
     INFISICAL_ENVIRONMENT  — environment slug (default: dev-baile)
 """
 
-import urllib.request, urllib.error, json, os, sys, argparse
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
 
 def login(url, client_id, client_secret):
     data = json.dumps({"clientId": client_id, "clientSecret": client_secret}).encode()
@@ -37,19 +43,19 @@ def list_secrets(url, token, project_id, env, folder):
         secrets = resp.get("secrets", [])
         return {s["secretKey"]: s.get("secretValue", "") for s in secrets}
     except urllib.error.HTTPError as e:
-        body = e.read().decode()
+        e.read()
         print(f"  Error fetching secrets for {folder}: HTTP {e.code}", file=sys.stderr)
         return {}
 
 def render_template(template_path, secrets):
     """Replace {{ KEY }} placeholders with secret values."""
-    with open(template_path, "r") as f:
+    with open(template_path) as f:
         content = f.read()
-    
+
     for key, value in secrets.items():
         content = content.replace("{{ " + key + " }}", value)
         content = content.replace("{{ " + key.upper() + " }}", value)
-    
+
     return content
 
 def main():
@@ -66,16 +72,16 @@ def main():
 
     token = login(args.url, args.client_id, args.client_secret)
     secrets = list_secrets(args.url, token, args.project_id, args.environment, args.folder)
-    
+
     if not secrets:
         print(f"# WARNING: No secrets found at {args.folder}", file=sys.stderr)
-    
+
     output_lines = [f"# Rendered from Infisical {args.folder} ({args.environment})"]
     for key, value in sorted(secrets.items()):
         output_lines.append(f"{key}={value}")
-    
+
     output_text = "\n".join(output_lines)
-    
+
     if args.output:
         with open(args.output, "w") as f:
             f.write(output_text)

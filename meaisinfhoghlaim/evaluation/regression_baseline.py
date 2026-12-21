@@ -22,9 +22,7 @@ import hashlib
 import json
 import logging
 import os
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 from meaisinfhoghlaim.alignment.schema import (
     Board,
@@ -104,7 +102,7 @@ class RegressionBaselineStore:
                 superseded.append(
                     old.model_copy(update={"superseded_by": baseline.baseline_id})
                 )
-        history = superseded + [baseline]
+        history = [*superseded, baseline]
         path = self.path_for(baseline.cohort_key)
         with path.open("w", encoding="utf-8") as f:
             json.dump(
@@ -135,8 +133,6 @@ class RegressionDiffer:
     ) -> RegressionDiff | None:
         """Diff 2 baselines by ID; returns the RegressionDiff."""
         import uuid as _uuid
-        from datetime import datetime as _dt
-        from datetime import timezone as _tz
 
         history = {b.baseline_id: b for b in self.store.get_history(cohort_key)}
         old = history.get(baseline_old_id)
@@ -182,10 +178,10 @@ class RegressionDiffer:
 
 __all__ = [
     "REGRESSION_BASELINES_ROOT",
-    "RegressionBaselineStore",
-    "RegressionDiffer",
-    "RegressionBaseline",
-    "RegressionDiff",
-    "QualificationLevel",
     "Board",
+    "QualificationLevel",
+    "RegressionBaseline",
+    "RegressionBaselineStore",
+    "RegressionDiff",
+    "RegressionDiffer",
 ]

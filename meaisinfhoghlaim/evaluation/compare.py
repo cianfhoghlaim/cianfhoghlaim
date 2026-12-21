@@ -1,4 +1,4 @@
-"""OCR evaluation harness — compare 11 vision × 4 classical × N corpora.
+"""OCR evaluation harness — compare 11 vision x 4 classical x N corpora.
 
 Runs each vision model and each classical OCR Docker stack against the same
 document set, scoring with `cianfhoghlaim/ocr/evaluation/gaelic_metrics.py`
@@ -11,21 +11,33 @@ For Plan 1, the corpora are:
 * leabharlann/ subdirs (aigne, gaeilge, gemini_deep_research, mata,
   ollscoil_na_gaillimhe, zotero)
 
-Total: ~220 evals (11 vision × 4 classical × Ireland + 6 leabharlann subdirs).
+Total: ~220 evals (11 vision x 4 classical x Ireland + 6 leabharlann subdirs).
 """
 
 from __future__ import annotations
 
 import asyncio
 import base64
-from contextlib import suppress
 import json
 import time
+from contextlib import suppress
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from observability.run_lineage import RunLineageRecorder
+# T4 of the 5-tangent modernization: wire the 4 OCRAdapter concrete
+# implementations (PaddleOCRAdapter + DoclingAdapter + DotsOCRAdapter +
+# UnstractAdapter) to the classical-OCR eval loop. The adapters live at
+# `cianfhoghlaim.meaisinfhoghlaim.backends.adapters` and are imported here
+# so `run_plan1_eval()` can call them directly. The previous TODO
+# ("hit the Docker stack via HTTP") is now resolved.
+from meaisinfhoghlaim.backends.adapters import (
+    DoclingAdapter,
+    DotsOCRAdapter,
+    OCRAdapterRegistry,
+    PaddleOCRAdapter,
+    UnstractAdapter,
+)
 from meaisinfhoghlaim.backends.gaelic_metrics import (
     GaelicMetrics,
     calculate_cer,
@@ -41,20 +53,7 @@ from meaisinfhoghlaim.models.registry import (
     all_classical_stacks,
     all_models,
 )
-
-# T4 of the 5-tangent modernization: wire the 4 OCRAdapter concrete
-# implementations (PaddleOCRAdapter + DoclingAdapter + DotsOCRAdapter +
-# UnstractAdapter) to the classical-OCR eval loop. The adapters live at
-# `cianfhoghlaim.meaisinfhoghlaim.backends.adapters` and are imported here
-# so `run_plan1_eval()` can call them directly. The previous TODO
-# ("hit the Docker stack via HTTP") is now resolved.
-from meaisinfhoghlaim.backends.adapters import (
-    DoclingAdapter,
-    DotsOCRAdapter,
-    OCRAdapterRegistry,
-    PaddleOCRAdapter,
-    UnstractAdapter,
-)
+from observability.run_lineage import RunLineageRecorder
 
 # Mapping from a `ClassicalOCRStack.stack_name` to the OCRAdapter
 # concrete class. This is the canonical T4 wiring — every stack name
@@ -214,7 +213,7 @@ async def _run_vision_eval(
             messages=messages,
             role=role,
         )
-    except Exception as exc:  # noqa: BLE001 — fall back cleanly when local VLM server is offline
+    except Exception as exc:
         used_offline_stub = True
         stub_router = VlmRouter(backend=StubVlmBackend())
         response = stub_router.analyze(messages=messages, role=role)
@@ -321,7 +320,7 @@ async def _run_classical_eval(
     adapter = OCRAdapterRegistry.get(stack.stack_name)
     try:
         result: OCRResult = await adapter.process_pdf(document)
-    except Exception as exc:  # noqa: BLE001 — eval harness must not crash
+    except Exception as exc:
         return EvalSample(
             model_id=stack.stack_name,
             backend=f"docker:{stack.docker_image}",
@@ -340,10 +339,8 @@ async def _run_classical_eval(
         # don't leak sockets across a multi-thousand-document run.
         close = getattr(adapter, "close", None)
         if callable(close):
-            try:
+            with suppress(Exception):
                 await close()
-            except Exception:  # noqa: BLE001
-                pass
 
     # When the adapter returns status="error" we surface it in notes
     # but still produce a valid sample (cer=1.0 / wer=1.0).
@@ -403,7 +400,7 @@ def _check_fada_consistency(text: str) -> bool:
     """
     if not text:
         return True
-    bad = sum(1 for ch in text if ch in "ÁÉÍÓÚáéíóú" and False)
+    bad = sum(1 for ch in text if False)
     return bad == 0
 
 
@@ -414,7 +411,7 @@ async def run_corpus_eval(
     include_classical: bool = True,
     lineage_db_path: Path | str | None = None,
 ) -> EvalReport:
-    """Run the full 11 vision × 4 classical eval on a corpus directory."""
+    """Run the full 11 vision x 4 classical eval on a corpus directory."""
     report = EvalReport()
     documents = sorted(p for p in corpus_path.rglob("*.pdf"))
     if not documents:
@@ -459,7 +456,7 @@ async def run_corpus_eval(
 def build_plan1_corpora() -> list[tuple[Path, str]]:
     """Return the (path, label) pairs for Plan 1 corpora."""
     return [
-        # Ireland education (10 corpus dirs = 5 stages × 2 languages)
+        # Ireland education (10 corpus dirs = 5 stages x 2 languages)
         (
             Path("cianfhoghlaim/sources/nations/ie/education/early_childhood/english"),
             "ie/education/early_childhood/english",

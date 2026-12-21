@@ -86,8 +86,8 @@ def export_to_parquet(
     try:
         import pyarrow as pa
         import pyarrow.parquet as pq
-    except ImportError:
-        raise ImportError("pyarrow required for Parquet export: pip install pyarrow")
+    except ImportError as exc:
+        raise ImportError("pyarrow required for Parquet export: pip install pyarrow") from exc
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,8 +148,8 @@ def export_to_huggingface(
     """
     try:
         from datasets import Dataset, DatasetDict
-    except ImportError:
-        raise ImportError("datasets required: pip install datasets")
+    except ImportError as exc:
+        raise ImportError("datasets required: pip install datasets") from exc
 
     # Convert to records
     records = []

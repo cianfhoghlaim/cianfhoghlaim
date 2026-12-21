@@ -1,3 +1,4 @@
+# ruff: noqa: RUF001
 """Air-gapped iPad Handwritten Bilingual Leaving Certificate & Academic Script Processor.
 
 Processes Apple Pencil / GoodNotes / Notability / PDF Markup exam scripts:
@@ -26,10 +27,10 @@ import math
 import re
 import time
 import unicodedata
-import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import urlparse
 
 import duckdb
@@ -281,7 +282,7 @@ def _safe_eval_expr(py_expr: str, env_vars: dict[str, float]) -> float:
         ):
             raise ValueError(f"Disallowed AST node in algebraic expression: {type(node).__name__}")
     ns = {**_SAFE_MATH_ENV, **env_vars}
-    return float(eval(compile(tree, "<latex_step>", "eval"), {"__builtins__": {}}, ns))  # noqa: S307
+    return float(eval(compile(tree, "<latex_step>", "eval"), {"__builtins__": {}}, ns))
 
 
 def _validate_steps_with_sympy(steps: list[str]) -> dict[str, Any] | None:
@@ -319,10 +320,7 @@ def _validate_steps_with_sympy(steps: list[str]) -> dict[str, Any] | None:
     for idx in range(len(parsed_steps)):
         raw, is_eq, obj = parsed_steps[idx]
         if idx == 0:
-            if is_eq and not obj.free_symbols:
-                ok = bool(sp.simplify(obj) == 0)
-            else:
-                ok = True
+            ok = bool(sp.simplify(obj) == 0) if is_eq and not obj.free_symbols else True
             step_results.append({"step": raw, "valid": ok, "reason": "initial_step"})
             all_valid = all_valid and ok
             continue
@@ -465,7 +463,7 @@ def validate_mathematics_latex_steps(latex_steps: list[str]) -> dict[str, Any]:
 
             all_valid = all_valid and ok
             step_results.append({"step": raw, "valid": ok, "reason": reason, "previous": prev_raw})
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {
             "engine": "algebraic_fallback",
             "all_valid": False,
@@ -757,7 +755,7 @@ def _call_local_gemma4_for_page(
             parsed = json.loads(_strip_code_fences(raw_content))
             if isinstance(parsed, dict) and "responses" in parsed:
                 return parsed, token_usage
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.info("Local Gemma 4 endpoint %s offline/fallback (%s)", safe_base, str(exc)[:140])
 
     # Offline air-gapped fallback when Unsloth Studio :8888 is not currently running
@@ -948,7 +946,7 @@ def process_annotated_exam_directory(
         page_anchors_by_num: dict[int, list[Any]] = {}
         if src_path.suffix.lower() == ".pdf":
             try:
-                import pymupdf as fitz  # noqa: PLC0415
+                import pymupdf as fitz
 
                 _doc_anc = fitz.open(str(src_path))
                 try:
@@ -956,7 +954,7 @@ def process_annotated_exam_directory(
                         page_anchors_by_num[p_i + 1] = extract_page_question_anchors(pg)
                 finally:
                     _doc_anc.close()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
         stroke_sidecar = src_path.with_suffix(".strokes.json")
@@ -1041,7 +1039,7 @@ def process_annotated_exam_directory(
                 script_responses_emitted += 1
 
                 resp_hash = hashlib.sha256(
-                    f"{script_id}:{printed_page.page_number}:{qid}:{r_idx}".encode("utf-8")
+                    f"{script_id}:{printed_page.page_number}:{qid}:{r_idx}".encode()
                 ).hexdigest()[:16]
 
                 response_rows.append(
@@ -1088,7 +1086,7 @@ def process_annotated_exam_directory(
                 )
                 for crop in page_crops:
                     reg_hash = hashlib.sha256(
-                        f"{script_id}:{crop['page_number']}:{crop['region_index']}:{crop['bbox_norm']}".encode("utf-8")
+                        f"{script_id}:{crop['page_number']}:{crop['region_index']}:{crop['bbox_norm']}".encode()
                     ).hexdigest()[:16]
                     draft_tx = (
                         first_resp_for_page["student_handwritten_transcript"]

@@ -32,12 +32,12 @@ def _resolve_ocr_vision_model(role: str = "primary") -> str:
         from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
         return MODEL_REGISTRY.resolve("ocr_vision", role)
-    except Exception:  # noqa: BLE001
+    except Exception:
         try:
             from meaisinfhoghlaim.models import MODEL_REGISTRY as _LOCAL_REGISTRY
 
             return _LOCAL_REGISTRY.resolve("ocr_vision", role)
-        except Exception:  # noqa: BLE001
+        except Exception:
             return "docling-serve"
 
 
@@ -75,7 +75,7 @@ def is_scanned_pdf(path: Path) -> ScannedPDFReport:
 
     try:
         doc = pymupdf.open(str(path))
-    except (OSError, ValueError, RuntimeError) as exc:  # noqa: BLE001
+    except (OSError, ValueError, RuntimeError) as exc:
         logger.warning("scanned_detector_open_failed", path=str(path), error=str(exc))
         return ScannedPDFReport(False, 0.0, 0.0, "", 0, 0, 0)
 

@@ -78,7 +78,7 @@ def main() -> int:
                     f"    {path.path:12s} confidence={path.confidence_score:.2f} "
                     f"preview={preview!r}{err_str}"
                 )
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             print(f"  ERROR: {e}", file=sys.stderr)
 
     print(

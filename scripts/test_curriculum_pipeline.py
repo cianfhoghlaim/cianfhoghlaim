@@ -31,6 +31,8 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+import dlt
+
 # Add parent to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -42,8 +44,9 @@ def test_subject_source(
     dry_run: bool = False,
 ) -> dict:
     """Test a single subject source."""
-    import dlt_sources
-    from dlt_sources.british_isles.republic_of_ireland.education.subjects.base import create_subject_source
+    from dlt_sources.british_isles.republic_of_ireland.education.subjects.base import (
+        create_subject_source,
+    )
 
     print(f"\n{'=' * 60}")
     print(f"Testing: {subject} ({cycle}, {language})")
@@ -134,7 +137,6 @@ def test_examinations_source(
     dry_run: bool = False,
 ) -> dict:
     """Test SEC examinations source."""
-    import dlt_sources
     from dlt_sources.british_isles.republic_of_ireland.education.sec_examinations_browser import (
         sec_examinations_browser_source,
     )

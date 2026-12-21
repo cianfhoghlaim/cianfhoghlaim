@@ -22,15 +22,13 @@ Usage:
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass, field
-from typing import Iterable
+from collections.abc import Iterable
+from dataclasses import dataclass
 
 from meaisinfhoghlaim.evaluation.per_subject_runner import (
     CohortKey,
     PerSubjectEvalResult,
 )
-from meaisinfhoghlaim.evaluation.ragas_metrics import RagasFourMetricScore
-
 
 # BIEP v3 gate threshold (locked 2026-08-15)
 THRESHOLD = 0.95
@@ -179,7 +177,7 @@ class ScoreAggregator:
 
 __all__ = [
     "THRESHOLD",
-    "JurisdictionalRagasReport",
     "CrossJurisdictionReport",
+    "JurisdictionalRagasReport",
     "ScoreAggregator",
 ]

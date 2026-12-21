@@ -49,7 +49,7 @@ def main() -> int:
                 logger.info(f"Lance namespace {NAMESPACE_NAME!r} already exists (409).")
                 return 0
             logger.warning(f"Endpoint {endpoint} returned {response.status_code}: {response.text[:200]}")
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning(f"Endpoint {endpoint} failed: {exc}")
 
     logger.error(f"Failed to create Lance namespace {NAMESPACE_NAME!r}")

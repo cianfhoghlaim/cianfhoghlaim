@@ -499,8 +499,8 @@ class WhisperXAligner:
                 device=device,
             )
 
-        except ImportError:
-            raise ImportError("whisperx not installed. Install with: pip install whisperx")
+        except ImportError as exc:
+            raise ImportError("whisperx not installed. Install with: pip install whisperx") from exc
 
     def align(
         self,

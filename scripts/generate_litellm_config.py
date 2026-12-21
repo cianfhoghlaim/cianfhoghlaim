@@ -20,7 +20,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 import warnings
 from io import StringIO
@@ -33,7 +32,7 @@ if str(_REPO_ROOT) not in sys.path:
 warnings.filterwarnings("ignore")
 
 from meaisinfhoghlaim.models import MODEL_REGISTRY  # noqa: E402
-from meaisinfhoghlaim.models.registry import ModelBackend, VISION_MODELS  # noqa: E402
+from meaisinfhoghlaim.models.registry import VISION_MODELS, ModelBackend  # noqa: E402
 
 DEFAULT_CONFIG_PATH = _REPO_ROOT / "bonneagar" / "stacks" / "litellm" / "config" / "config.yaml"
 UNSLOTH_API_BASE = "${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}"

@@ -215,13 +215,8 @@ def migrate_line(line: str) -> tuple[str, str | None]:
     # Defensive: ensure `rest` doesn't look like a function-body continuation
     # (e.g. `(args...) { ... }` chains). If `rest` begins with a non-attribute
     # token, skip.
-    if rest and not re.match(r"\s*(?:[@,]|$)", rest):
-        # The remainder might still be a valid attribute chain or comma; if it
-        # doesn't start with whitespace-or-@/comma, treat as suspicious.
-        # Allow lines like `field: Type @description(...)` (rest starts with
-        # whitespace) and `field: Type,` (rest starts with comma).
-        if not rest.startswith(" "):
-            return line, "non-attribute-rest"
+    if rest and not re.match(r"\s*(?:[@,]|$)", rest) and not rest.startswith(" "):
+        return line, "non-attribute-rest"
 
     new_line = f"{indent}{name} {type_}{rest}"
     return new_line, None
@@ -270,10 +265,7 @@ def process_file(path: Path, apply: bool) -> FileResult:
             continue
 
         # Preserve original line ending (LF or CRLF).
-        if raw_line.endswith("\r\n"):
-            new_line_with_eol = new_line + "\r\n"
-        else:
-            new_line_with_eol = new_line + "\n"
+        new_line_with_eol = new_line + "\r\n" if raw_line.endswith("\r\n") else new_line + "\n"
 
         result.changes.append((idx, line, new_line))
         lines[idx - 1] = new_line_with_eol

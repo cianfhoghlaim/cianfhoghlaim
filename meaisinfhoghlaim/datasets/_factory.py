@@ -21,14 +21,11 @@ Guernsey / IoM rollouts.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from typing import Any, Iterable
 
 from meaisinfhoghlaim.alignment.schema import (
     Board,
     CohortRow,
     DatasetConfig,
-    LanguagePair,
     QualificationLevel,
 )
 from meaisinfhoghlaim.datasets.cohort_registry import CohortRegistry
@@ -106,10 +103,7 @@ def build_extraction_dataset(
         DatasetConfig with all the canonical wiring for the cohort
     """
     # 1. Normalize the stage enum
-    if isinstance(stage, str):
-        stage_enum = QualificationLevel(stage)
-    else:
-        stage_enum = stage
+    stage_enum = QualificationLevel(stage) if isinstance(stage, str) else stage
 
     # 2. Normalize the board enum
     if isinstance(board, str):
@@ -165,7 +159,7 @@ def build_extraction_dataset(
     # 8. Bilingual-aware: if language is 'ga' or the registry has a language_pair,
     # add the bilingual extraction pipeline
     if cohort_row.language_pair:
-        baml_functions = list(baml_functions) + ["ExtractCrossLinguisticConcept"]
+        baml_functions = [*list(baml_functions), "ExtractCrossLinguisticConcept"]
 
     return DatasetConfig(
         cohort=cohort_row,
@@ -180,4 +174,4 @@ def build_extraction_dataset(
     )
 
 
-__all__ = ["build_extraction_dataset", "CohortRow", "DatasetConfig"]
+__all__ = ["CohortRow", "DatasetConfig", "build_extraction_dataset"]

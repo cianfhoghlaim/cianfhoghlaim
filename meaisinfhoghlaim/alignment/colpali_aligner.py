@@ -176,11 +176,11 @@ class ColPaliAligner:
 
             self._processor = ColPaliProcessor.from_pretrained(self.model_name)
 
-        except ImportError:
+        except ImportError as exc:
             raise ImportError(
                 "colpali_engine package required. "
                 "Install with: pip install colpali-engine"
-            )
+            ) from exc
 
     def generate_heatmap(
         self,

@@ -45,7 +45,7 @@ class UnstructuredConverter(PDFConverter):
         """Check if unstructured is installed."""
         if self._available is None:
             try:
-                from unstructured.partition.pdf import partition_pdf
+                from unstructured.partition.pdf import partition_pdf  # noqa: F401
 
                 self._available = True
             except ImportError:

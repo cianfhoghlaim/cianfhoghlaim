@@ -11,6 +11,7 @@ Langfuse v4 when configured.
 """
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import re
@@ -33,7 +34,11 @@ except ImportError:
         from ragas import evaluate  # type: ignore[import-not-found]
         from ragas.metrics import (  # type: ignore[import-not-found]
             answer_relevance as ResponseRelevancy,
+        )
+        from ragas.metrics import (
             context_precision as LLMContextPrecisionWithoutReference,
+        )
+        from ragas.metrics import (
             faithfulness as Faithfulness,
         )
 
@@ -58,7 +63,7 @@ except ImportError:
     mlflow = None  # type: ignore[assignment]
 
 try:
-    from cianfhoghlaim.model_registry import MODEL_REGISTRY
+    from meaisinfhoghlaim.models.model_registry import MODEL_REGISTRY
 except ImportError:
     MODEL_REGISTRY = None  # type: ignore[assignment]
 
@@ -110,7 +115,7 @@ def _resolve_judge_model() -> tuple[str, str, str]:
     return (
         os.getenv("UNSLOTH_MODEL", "unsloth/gemma-4-26B-A4B-it-GGUF"),
         os.getenv("UNSLOTH_BASE_URL", "http://localhost:8888/v1"),
-        os.getenv("UNSLOTH_API_KEY", "unsloth"),
+        os.getenv("UNSLOTH_API_KEY", "local-unsloth"),
     )
 
 
@@ -302,10 +307,8 @@ def register_biep_v3_metrics(mlflow_client: object | None = None) -> None:
         return
     if mlflow_client is None:
         mlflow_client = mlflow  # type: ignore[assignment]
-    try:
+    with contextlib.suppress(Exception):
         mlflow_client.set_experiment(MLFLOW_EXPERIMENT_NAME)
-    except Exception:
-        pass
 
 
 # Backward-compatible alias

@@ -10,7 +10,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +53,7 @@ class CompletenessScorer:
     """
 
     # Default weights for curriculum documents
-    DEFAULT_WEIGHTS = {
+    DEFAULT_WEIGHTS: ClassVar[dict[str, float]] = {
         # Core curriculum metadata (40%)
         "title": 0.05,
         "subject": 0.10,
@@ -73,7 +73,7 @@ class CompletenessScorer:
     }
 
     # Weights optimized for SEC exam papers
-    SEC_WEIGHTS = {
+    SEC_WEIGHTS: ClassVar[dict[str, float]] = {
         "title": 0.05,
         "subject": 0.10,
         "level": 0.10,
@@ -88,7 +88,7 @@ class CompletenessScorer:
     }
 
     # Weights for NCCA curriculum specifications
-    NCCA_WEIGHTS = {
+    NCCA_WEIGHTS: ClassVar[dict[str, float]] = {
         "title": 0.05,
         "subject": 0.10,
         "level": 0.10,
@@ -153,12 +153,12 @@ class CompletenessScorer:
         recommendations: list[str] = []
 
         # Score each field
-        for field, weight in self.weights.items():
-            field_score = self._score_field(field, doc)
-            scores[field] = field_score * weight
+        for field_name, weight in self.weights.items():
+            field_score = self._score_field(field_name, doc)
+            scores[field_name] = field_score * weight
 
             if field_score == 0:
-                missing.append(field)
+                missing.append(field_name)
             elif field_score < 0.5:
                 recommendations.append(
                     f"Improve {field}: current score {field_score:.1%}"

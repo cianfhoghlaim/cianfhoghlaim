@@ -30,7 +30,6 @@ import re
 import subprocess
 import time
 import unicodedata
-from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any

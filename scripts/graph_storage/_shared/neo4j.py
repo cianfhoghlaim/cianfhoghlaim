@@ -62,11 +62,11 @@ class Neo4jClient(GraphClient):
             self._driver.verify_connectivity()
             self._connected = True
             logger.info(f"Connected to Neo4j at {self.uri}")
-        except ImportError:
+        except ImportError as err:
             raise ImportError(
                 "neo4j package required for Neo4j client. "
                 "Install with: pip install neo4j"
-            )
+            ) from err
         except Exception as e:
             logger.error(f"Failed to connect to Neo4j: {e}")
             raise
@@ -289,7 +289,7 @@ class Neo4jClient(GraphClient):
     ) -> None:
         """Create a full-text search index (for LightRAG compatibility)."""
         self._ensure_connected()
-        ", ".join(f"'{l}'" for l in labels)
+        ", ".join(f"'{label}'" for label in labels)
         props_str = ", ".join(f"'{p}'" for p in properties)
         self.query(
             f"CREATE FULLTEXT INDEX {index_name} IF NOT EXISTS "

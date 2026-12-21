@@ -59,7 +59,7 @@ def main() -> int:
     # (DuckLake prepends its own scheme). Strip it from the env var.
     endpoint_no_scheme = S3_ENDPOINT.replace("http://", "").replace("https://", "")
 
-    print(f"BIEP v3 local DuckLake setup")
+    print("BIEP v3 local DuckLake setup")
     print(f"  Postgres: {PG_HOST}:{PG_PORT} db={PG_DB} user={PG_USER}")
     print(f"  S3 bucket: {S3_BUCKET} @ {S3_ENDPOINT} (DuckLake endpoint: {endpoint_no_scheme})")
     print()
@@ -109,7 +109,7 @@ def main() -> int:
         con.execute(
             f"ATTACH '{ducklake_uri}' AS lakehouse (DATA_PATH 's3://{S3_BUCKET}/', OVERRIDE_DATA_PATH true)"
         )
-    print(f"OK: DuckLake ATTACH'd as 'lakehouse'")
+    print("OK: DuckLake ATTACH'd as 'lakehouse'")
 
     # Update the stored DATA_PATH in the DuckLake metadata so future
     # connections without OVERRIDE_DATA_PATH still write to the correct bucket.

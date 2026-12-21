@@ -26,7 +26,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -66,8 +66,8 @@ class GoldenBaseline:
 
     cohort: CohortKey
     questions: list[GoldenQuestion]
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     version: str = "1.0"
     notes: str = ""
 
@@ -102,7 +102,7 @@ class GoldenBaseline:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "GoldenBaseline":
+    def from_dict(cls, d: dict[str, Any]) -> GoldenBaseline:
         cohort = CohortKey(*d["cohort"])
         return cls(
             cohort=cohort,
@@ -122,8 +122,8 @@ class GoldenBaseline:
                 )
                 for q in d.get("questions", [])
             ],
-            created_at=datetime.fromisoformat(d.get("created_at", datetime.now(timezone.utc).isoformat())),
-            updated_at=datetime.fromisoformat(d.get("updated_at", datetime.now(timezone.utc).isoformat())),
+            created_at=datetime.fromisoformat(d.get("created_at", datetime.now(UTC).isoformat())),
+            updated_at=datetime.fromisoformat(d.get("updated_at", datetime.now(UTC).isoformat())),
             version=d.get("version", "1.0"),
             notes=d.get("notes", ""),
         )
@@ -168,7 +168,7 @@ class GoldenBaselineStore:
 
     def save(self, baseline: GoldenBaseline) -> Path:
         path = self.path_for(baseline.cohort)
-        baseline.updated_at = datetime.now(timezone.utc)
+        baseline.updated_at = datetime.now(UTC)
         with path.open("w", encoding="utf-8") as f:
             json.dump(baseline.to_dict(), f, indent=2, ensure_ascii=False)
         self._cache[baseline.cohort.to_tuple()] = baseline
@@ -195,7 +195,7 @@ class GoldenBaselineStore:
 
 __all__ = [
     "GOLDEN_BASELINES_ROOT",
-    "GoldenQuestion",
     "GoldenBaseline",
     "GoldenBaselineStore",
+    "GoldenQuestion",
 ]

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import logging
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -77,7 +76,7 @@ def check_milestone(milestone: str) -> bool:
         logger.info("M0 asset checks passed.")
         return True
 
-    # M1–M4: 3 asset checks per milestone
+    # M1–M4: 3 asset checks per milestone  # noqa: RUF003
     thresholds = MILESTONE_THRESHOLDS[milestone]
     asset_prefix = {
         "m1": "ireland_lc",

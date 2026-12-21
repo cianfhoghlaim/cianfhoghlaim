@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 import numpy as np
+
 try:
     from sentence_transformers import SentenceTransformer
 except ImportError:

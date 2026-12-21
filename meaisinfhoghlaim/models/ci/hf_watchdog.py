@@ -27,7 +27,7 @@ import time
 import urllib.error
 import urllib.request
 import warnings
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Ensure the registry is importable
@@ -103,7 +103,7 @@ def audit_registry() -> dict[str, object]:
             time.sleep(0.1)
 
     return {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "registry_size": len(VISION_MODELS),
         "n_ids_checked": len(results),
         "n_ok": n_ok,

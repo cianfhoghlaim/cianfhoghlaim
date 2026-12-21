@@ -18,6 +18,7 @@ Usage:
 """
 from __future__ import annotations
 
+import contextlib
 import sys
 
 
@@ -36,10 +37,8 @@ def main() -> int:
         return 1
 
     # MotherDuck has both a database AND a schema named `cianfhoghlaim`
-    try:
+    with contextlib.suppress(Exception):
         con.execute("CREATE SCHEMA IF NOT EXISTS cianfhoghlaim.cianfhoghlaim")
-    except Exception:
-        pass
 
     con.execute(
         """

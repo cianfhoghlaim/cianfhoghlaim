@@ -138,7 +138,7 @@ def apfs_clone_or_copy(source: Path, dest: Path) -> str:
         res = subprocess.run(["cp", "-c", str(source), str(dest)], capture_output=True, check=False)
         if res.returncode == 0:
             return "apfs_clone"
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     shutil.copy2(source, dest)
     return "copy2"
@@ -148,7 +148,7 @@ def inspect_sec_pdf_header(pdf_path: Path) -> dict[str, Any] | None:
     """Parse Page 1-2 text of a downloaded SEC PDF and classify LC Mathematics & Computer Science booklets."""
     try:
         doc = fitz.open(str(pdf_path))
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
     try:
@@ -323,7 +323,7 @@ def fetch_missing_sec_booklets(
                     if resp.status_code == 200 and resp.content.startswith(b"%PDF"):
                         dest.write_bytes(resp.content)
                         downloaded.append(dest)
-                except Exception:  # noqa: BLE001
+                except Exception:
                     pass
                 time.sleep(rate_limit_secs)
     return downloaded

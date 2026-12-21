@@ -452,8 +452,8 @@ class CogneeConfig:
         """
         try:
             import cognee
-        except ImportError:
-            raise ImportError("cognee package required: pip install cognee")
+        except ImportError as err:
+            raise ImportError("cognee package required: pip install cognee") from err
 
         # Graph configuration
         await cognee.config.set_graph_database_provider(self.graph.provider.value)
@@ -549,7 +549,6 @@ def configure_cognee(config: CogneeConfig) -> None:
     try:
         import cognee
         from cognee.infrastructure.databases.graph import get_graph_config
-        from cognee.infrastructure.databases.relational import get_relational_config
         from cognee.infrastructure.databases.vector import get_vectordb_config
 
         # Configure graph database

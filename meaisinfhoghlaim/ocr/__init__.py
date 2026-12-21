@@ -20,6 +20,6 @@ from __future__ import annotations
 
 # Re-export the ensemble package so
 # ``from meaisinfhoghlaim.ocr.ensemble import EnsembledExtractor`` works.
-from . import ensemble  # noqa: F401
+from . import ensemble
 
 __all__ = ["ensemble"]

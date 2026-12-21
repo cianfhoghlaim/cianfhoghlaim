@@ -21,7 +21,6 @@ from ._memgraph_client import MemgraphClient
 from ._memgraph_protocol import (
     LearningOutcome,
     MemgraphConfig,
-    get_config,
 )
 
 logger = logging.getLogger(__name__)

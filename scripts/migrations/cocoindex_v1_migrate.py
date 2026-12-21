@@ -1,4 +1,4 @@
-"""CocoIndex v1 conformance checker (the R1–R4 contract).
+"""CocoIndex v1 conformance checker (the R1-R4 contract).
 
 Tangent 2 of the `2026-07-08-five-tangent-modernization` change.
 

@@ -47,7 +47,7 @@ class DeepSeekOCRConverter(PDFConverter):
             "UNSLOTH_BASE_URL",
             os.getenv("LITELLM_BASE_URL", "http://localhost:8888/v1"),
         )
-        self.api_key = api_key or os.getenv("UNSLOTH_API_KEY", os.getenv("LITELLM_API_KEY", "unsloth"))
+        self.api_key = api_key or os.getenv("UNSLOTH_API_KEY", os.getenv("LITELLM_API_KEY", "local-unsloth"))
 
     @property
     def name(self) -> str:
@@ -58,7 +58,7 @@ class DeepSeekOCRConverter(PDFConverter):
         """Check if required libraries are installed."""
         if self._available is None:
             try:
-                import pymupdf as fitz  # PyMuPDF for page rendering
+                import pymupdf  # noqa: F401  # PyMuPDF for page rendering
 
                 self._available = True
             except ImportError:

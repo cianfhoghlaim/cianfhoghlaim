@@ -69,21 +69,21 @@ class FalkorDBConfig:
     db: int = 0
 
 
-def get_config() -> "MemgraphConfigBundle":
+@dataclass
+class MemgraphConfigBundle:
+    memgraph: MemgraphConfig = field(default_factory=MemgraphConfig)
+    falkordb: FalkorDBConfig = field(default_factory=FalkorDBConfig)
+    falkordb_uri: str = "falkor://localhost:6379"
+    lancedb_path: str = "/tmp/lancedb"
+
+
+def get_config() -> MemgraphConfigBundle:
     """Return a bundle of (memgraph, falkordb, lancedb) configs.
 
     Mirrors the legacy `get_config()` shape so consumers that read
     `cfg.memgraph.uri` (etc.) keep working. The default values
     match the dev-Docker Compose port set.
     """
-
-    @dataclass
-    class MemgraphConfigBundle:  # local class; avoids polluting top namespace
-        memgraph: MemgraphConfig = field(default_factory=MemgraphConfig)
-        falkordb: FalkorDBConfig = field(default_factory=FalkorDBConfig)
-        falkordb_uri: str = "falkor://localhost:6379"
-        lancedb_path: str = "/tmp/lancedb"
-
     return MemgraphConfigBundle()
 
 
@@ -156,7 +156,7 @@ class MemgraphClient(Protocol):
     memory-backend facade in `memf.py` also depends on it.
     """
 
-    config: "MemgraphConfig"
+    config: MemgraphConfig
 
     def query(
         self, cypher: str, parameters: dict[str, Any] | None = None

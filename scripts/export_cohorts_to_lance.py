@@ -16,7 +16,6 @@ to `storage/data/lancedb/`.
 """
 from __future__ import annotations
 
-import json
 import os
 import sys
 import time
@@ -121,7 +120,7 @@ def export_jurisdiction_to_lance(
         }
 
     # Convert to PyArrow
-    table = pa.Table.from_pylist([dict(zip(cols, row)) for row in rows])
+    table = pa.Table.from_pylist([dict(zip(cols, row, strict=False)) for row in rows])
 
     # Write to Lance (file-based, no server needed)
     lance.write_dataset(

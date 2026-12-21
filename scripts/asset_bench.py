@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import sys
 import time
 from pathlib import Path
@@ -31,14 +30,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agents.adk.tools.image_generation import (
     generate_2d_asset,
-    generate_texture,
     list_image_models,
 )
 
-
 # The active image_gen roles from MODEL_REGISTRY (served via :8890 / in-process local_image_server)
 ROLES = ["svg_diagram", "flux", "z_image", "unsloth_diffusion", "fibo", "sdxl"]
-ROLE_CLI_CHOICES = ROLES + ["default", "fast", "bilingual", "diagrams", "legacy"]
+ROLE_CLI_CHOICES = [*ROLES, "default", "fast", "bilingual", "diagrams", "legacy"]
 
 
 def _print_models_table() -> None:
@@ -56,7 +53,7 @@ def _print_models_table() -> None:
         print(f"  {role_s:<18s} {key_s:<40s} {alias_s:<34s} {avail:<5s}")
 
 
-async def _bench_single_prompt(prompt: str, role: str = None) -> dict:
+async def _bench_single_prompt(prompt: str, role: str | None = None) -> dict:
     """Generate one asset and return the timing + result."""
     role = role or "default"
     t0 = time.monotonic()
@@ -70,7 +67,7 @@ async def _bench_single_prompt(prompt: str, role: str = None) -> dict:
     }
 
 
-async def bench_one_prompt(prompt: str, role: str = None) -> dict:
+async def bench_one_prompt(prompt: str, role: str | None = None) -> dict:
     """Benchmark a single prompt across all 5 image_gen roles."""
     print(f"\n  PROMPT: {prompt!r}")
     if role:
@@ -116,7 +113,7 @@ async def bench_pipeline(pipeline: str, query: str) -> dict:
     # Import the pipeline dynamically
     mod_name = f"agents.workflows.{pipeline}"
     try:
-        mod = __import__(mod_name, fromlist=["run", "aistear_deep_research"])
+        __import__(mod_name, fromlist=["run", "aistear_deep_research"])
     except ImportError as exc:
         print(f"  ✗ Could not import {mod_name}: {exc}")
         return {"error": str(exc)}
@@ -132,7 +129,7 @@ async def bench_pipeline(pipeline: str, query: str) -> dict:
     }
 
     # Derive prompts and call render_assets
-    from agents.workflows._render_assets_node import render_assets, derive_asset_prompts
+    from agents.workflows._render_assets_node import derive_asset_prompts
     prompts = derive_asset_prompts(synthetic_briefing, pipeline)
     print(f"  Derived {len(prompts)} prompts from the synthetic briefing")
 
@@ -142,11 +139,10 @@ async def bench_pipeline(pipeline: str, query: str) -> dict:
     duration = int((time.monotonic() - t0) * 1000)
 
     ok = [r for r in results if r.get("asset_id")]
-    stub = [r for r in results if r.get("stub")]
 
     print(f"\n  RENDERED {len(ok)}/{len(prompts)} assets in {duration}ms")
     print("  " + "-" * 70)
-    for i, (prompt, result) in enumerate(zip(prompts, results)):
+    for i, (prompt, result) in enumerate(zip(prompts, results, strict=False)):
         role = ROLES[i % len(ROLES)]
         asset_id = str(result.get("asset_id", "ERR"))[:38]
         is_stub = result.get("stub", False)

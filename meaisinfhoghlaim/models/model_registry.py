@@ -35,8 +35,9 @@ Reference: openspec/changes/2026-08-15-centralized-model-schema-registry-and-dep
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
-from typing import Any, Iterable, Literal
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any, ClassVar, Literal
 
 # Re-export the existing 22-entry VISION_MODELS so they remain
 # importable from this module too (the canonical home for the unified
@@ -45,8 +46,6 @@ from meaisinfhoghlaim.models.registry import (
     CLASSICAL_OCR,
     TEXT_MODELS,
     VISION_MODELS,
-    ModelBackend,
-    OCRModel,
 )
 
 # ─── Model families + roles ────────────────────────────────────────────────
@@ -1731,14 +1730,24 @@ class _ModelRegistry:
     def __iter__(self):
         return iter(self._entries.values())
 
+    def _resolve_key(self, key: str) -> str:
+        """Resolve an exact key or fall back to case-insensitive lookup (e.g. gemma-4-12B ↔ gemma-4-12b)."""
+        if key in self._entries:
+            return key
+        key_lower = key.lower()
+        for existing in self._entries:
+            if existing.lower() == key_lower:
+                return existing
+        return key
+
     def __contains__(self, key: str) -> bool:
-        return key in self._entries
+        return self._resolve_key(key) in self._entries
 
     def __getitem__(self, key: str) -> ModelRegistryEntry:
-        return self._entries[key]
+        return self._entries[self._resolve_key(key)]
 
     def get(self, key: str, default: Any = None) -> ModelRegistryEntry | None:
-        return self._entries.get(key, default)
+        return self._entries.get(self._resolve_key(key), default)
 
     def entries(self) -> list[ModelRegistryEntry]:
         """Return all entries as a list."""
@@ -1791,7 +1800,7 @@ class _ModelRegistry:
             results.append(entry)
         return sorted(results, key=lambda e: (e.family, e.role, e.key))
 
-    _CANONICAL_ROLE_ALIASES: dict[tuple[str, str], str] = {
+    _CANONICAL_ROLE_ALIASES: ClassVar[dict[tuple[str, str], str]] = {
         ("text_llm", "default"): "gemini-4-neon-aistudio",
         ("text_llm", "strong"): "gemini-4-carbon-aistudio",
         ("text_llm", "reasoning"): "gemini-4-carbon-aistudio",
@@ -1806,7 +1815,7 @@ class _ModelRegistry:
         ("ocr_vision", "qwen3_vl_default"): "gemma-4-26B-A4B",
     }
 
-    _LEGACY_ROLE_REDIRECTS: dict[tuple[str, str], str] = {
+    _LEGACY_ROLE_REDIRECTS: ClassVar[dict[tuple[str, str], str]] = {
         ("text_llm", "kimi"): "gemini-3.5-flash-aistudio",
         ("text_llm", "glm"): "gemini-3.5-flash-aistudio",
         ("text_llm", "legacy_m2"): "gemini-3.5-flash-aistudio",
@@ -1945,17 +1954,17 @@ def filter_models(
 # Re-export the legacy VISION_MODELS so existing imports continue
 # to work. New code should use MODEL_REGISTRY.filter(family="ocr_vision").
 __all__ = [
+    "CLASSICAL_OCR",
     "FALLBACK_CHAIN_TEXT_LLM",
     "FALLBACK_CHAIN_VISION_LLM",
     "GOOGLE_AI_ULTRA_MODELS",
     "MODEL_REGISTRY",
-    "ModelRegistryEntry",
+    "TEXT_MODELS",
+    "VISION_MODELS",
     "ModelFamily",
     "ModelProfile",
+    "ModelRegistryEntry",
     "ModelRole",
     "filter_models",
     "model_for",
-    "VISION_MODELS",
-    "TEXT_MODELS",
-    "CLASSICAL_OCR",
 ]

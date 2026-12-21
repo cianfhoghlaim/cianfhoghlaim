@@ -3,7 +3,7 @@
 
 Enforces the 4 operator decisions for Track 1:
 1. Multi-stack local OCR/VLM capability routing via `ocr-router` (`http://127.0.0.1:8091/ocr`)
-   dispatching across `docling-serve` (:5001), `stirling-pdf` (:8085), `paddleocr` (:8000),
+   dispatching across `docling-serve` (:5001), `stirling-pdf` (:8085), `paddleocr` (:8891; container `:8000`),
    `olmocr` (:8003), `dots-ocr` (:8001), `mlx-omni` (:10240), and local Gemma 4 (:8888 / :8080).
 2. Strictly local extraction (`CIANFHOGHLAIM_OFFLINE_MODE=1`, zero external cloud LLM calls).
 3. Canonical `google/embeddinggemma-2` (`768-d`, `float32` / `bfloat16` MPS guard) verified
@@ -35,8 +35,8 @@ from typing import Any
 import duckdb
 import httpx
 import lancedb
-import pyarrow as pa
 import psycopg2
+import pyarrow as pa
 
 from cianfhoghlaim.dlt_common.leabharlann_policy import classify_leabharlann_path
 from cocoindex_flows._shared.embedder import EmbedderConfig, EmbeddingGemma2Embedder
@@ -74,7 +74,7 @@ CROWN_DEP_CURRICULUM_FIXTURES: dict[str, list[dict[str, str]]] = {
             "text": (
                 "# Isle of Man Department of Education, Sport and Culture (DESC)\n\n"
                 "## Essentials for Learning (E4L) & 6R Dispositions\n"
-                "The Isle of Man curriculum combines English National Curriculum Key Stages 1–4 "
+                "The Isle of Man curriculum combines English National Curriculum Key Stages 1–4 "  # noqa: RUF001
                 "and Cambridge/WJEC IGCSE & GCSE pathways with distinctive Manx cultural and "
                 "linguistic study (*Gaelg* / Manx Gaelic via *Bunscoill Ghaelgagh* and secondary options). "
                 "Core learning dispositions: Readiness, Relationships, Resourcefulness, Resilience, "
@@ -99,14 +99,14 @@ CROWN_DEP_CURRICULUM_FIXTURES: dict[str, list[dict[str, str]]] = {
     "je": [
         {
             "doc_id": "je-jersey-curriculum-framework-v1",
-            "title": "States of Jersey (CYPES) — Jersey Curriculum Key Stages 1–5 & Jèrriais",
+            "title": "States of Jersey (CYPES) — Jersey Curriculum Key Stages 1–5 & Jèrriais",  # noqa: RUF001
             "qualification": "jersey_curriculum",
             "subject": "cross_curricular",
             "doc_kind": "syllabus",
             "language": "en",
             "text": (
                 "# Jersey Curriculum (Children, Young People, Education and Skills — CYPES)\n\n"
-                "Adapts the English National Curriculum for Key Stages 1–4 alongside GCSE/A-Level/IB "
+                "Adapts the English National Curriculum for Key Stages 1–4 alongside GCSE/A-Level/IB "  # noqa: RUF001
                 "pathways at Hautlieu, Jersey College, Victoria College, and Highlands College, "
                 "incorporating Channel Islands history, marine geography, and *L'Office du Jèrriais* "
                 "Norman-French vernacular modules."
@@ -709,7 +709,7 @@ def main() -> None:
                 (sub_node, subj_node, "OFFERS_SUBJECT"),
                 (subj_node, doc_node, "HAS_DOCUMENT"),
             ):
-                eid = hashlib.sha1(f"{src}->{rel}->{dst}".encode("utf-8")).hexdigest()[:20]
+                eid = hashlib.sha1(f"{src}->{rel}->{dst}".encode()).hexdigest()[:20]
                 cur.execute(
                     """
                     INSERT INTO public.cianfhoghlaim_kg_edges (edge_id, source_id, target_id, relation)
@@ -749,7 +749,7 @@ def main() -> None:
                     "cognee_kg_edges": kg_edges,
                 }
             )
-        print(f"✓ MLflow (:15000) logged run to experiment 'track1-british-isles-education-768d'")
+        print("✓ MLflow (:15000) logged run to experiment 'track1-british-isles-education-768d'")
     except Exception as exc:
         print(f"⚠ MLflow log warning: {exc}")
 

@@ -29,8 +29,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from cianfhoghlaim.dlt_common.project_taxonomy import detect_retired_references
-from cianfhoghlaim.dlt_common.system1_decision_triage import (
+from cianfhoghlaim.dlt_common.project_taxonomy import detect_retired_references  # noqa: E402
+from cianfhoghlaim.dlt_common.system1_decision_triage import (  # noqa: E402
     System1DecisionTriage,
     build_motherduck_prompt_jev_sql,
 )

@@ -117,7 +117,7 @@ class PageResult:
     def to_dict(self) -> dict[str, Any]:
         return {
             "page_number": self.page_number,
-            "lines": [l.to_dict() for l in self.lines],
+            "lines": [line.to_dict() for line in self.lines],
             "text": self.text,
             "image_path": self.image_path,
             "bounding_boxes": self.bounding_boxes,
@@ -398,7 +398,7 @@ class IrishDocumentScanner:
                     ))
 
         # Combine line texts
-        page_text = "\n".join(l.text for l in line_results)
+        page_text = "\n".join(line.text for line in line_results)
 
         # Detect special content
         has_math = self._detect_math_content(page_text)
@@ -406,7 +406,7 @@ class IrishDocumentScanner:
         has_diagrams = self._detect_diagram_content(page_image)
 
         # Calculate page confidence
-        confidences = [l.confidence for l in line_results if l.confidence > 0]
+        confidences = [line.confidence for line in line_results if line.confidence > 0]
         page_confidence = sum(confidences) / len(confidences) if confidences else 0.5
 
         return PageResult(
@@ -465,7 +465,7 @@ class IrishDocumentScanner:
             content = str(response.choices[0].message.content or "").strip()
             if content:
                 return content
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.debug("LiteLLM OCR unavailable, falling back to VlmRouter: %s", exc)
 
         try:
@@ -477,7 +477,7 @@ class IrishDocumentScanner:
             router = VlmRouter()
             try:
                 resp = router.analyze(messages=messages, role="default", max_tokens=200)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 resp = VlmRouter(backend=StubVlmBackend()).analyze(
                     messages=messages,
                     role="default",
@@ -485,7 +485,7 @@ class IrishDocumentScanner:
                 )
             choices = resp.get("choices") or [{}]
             return str(choices[0].get("message", {}).get("content", "") or "").strip()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(f"OCR failed: {e}")
             return ""
 
@@ -506,7 +506,7 @@ class IrishDocumentScanner:
 
     def _detect_math_content(self, text: str) -> bool:
         """Detect if text contains mathematical content."""
-        math_indicators = ["=", "+", "-", "×", "÷", "∫", "∑", "√", "π", "∞"]
+        math_indicators = ["=", "+", "-", "x", "÷", "∫", "∑", "√", "π", "∞"]
         return any(ind in text for ind in math_indicators)
 
     def _detect_table_content(self, image: Any) -> bool:

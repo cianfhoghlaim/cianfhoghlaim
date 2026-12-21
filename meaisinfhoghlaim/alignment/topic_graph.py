@@ -26,8 +26,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from datetime import datetime, timezone
-from typing import Any, Iterable
+from typing import Any
 
 from meaisinfhoghlaim.alignment.schema import (
     BilingualTopicEdge,
@@ -67,7 +66,6 @@ class TopicGraphBuilder:
 
         # Extract the topics from the syllabus doc
         topics = syllabus_doc.get("module_topics", [])
-        topic_ids = [t.get("topic_id") for t in topics if t.get("topic_id")]
 
         # Build edges: connect each topic to its prerequisites (per the
         # syllabus's prerequisites array), with weight = 1.0 for hard
@@ -111,7 +109,7 @@ class TopicGraphBuilder:
             mod = topic.get("module_id")
             if mod:
                 topics_by_module[mod].append(topic.get("topic_id"))
-        for mod_id, mod_topics in topics_by_module.items():
+        for _mod_id, mod_topics in topics_by_module.items():
             for i in range(len(mod_topics) - 1):
                 idx += 1
                 try:
@@ -217,8 +215,8 @@ class BilingualTopicGraphBuilder:
 
 
 __all__ = [
-    "TopicGraphBuilder",
-    "BilingualTopicGraphBuilder",
-    "TopicGraphEdge",
     "BilingualTopicEdge",
+    "BilingualTopicGraphBuilder",
+    "TopicGraphBuilder",
+    "TopicGraphEdge",
 ]

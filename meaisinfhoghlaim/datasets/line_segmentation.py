@@ -207,7 +207,7 @@ class LineSegmenter:
         segmented_lines = []
         pil_image = Image.fromarray(img_array) if not isinstance(image, Image.Image) else image
 
-        for i, (bbox, text) in enumerate(zip(line_bboxes, texts)):
+        for i, (bbox, text) in enumerate(zip(line_bboxes, texts, strict=False)):
             # Expand bbox with padding
             padded_bbox = bbox.expand(self.config.vertical_padding)
 
@@ -407,7 +407,7 @@ class LineSegmenter:
             return []
 
         # Find connected components
-        num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(
+        num_labels, _labels, stats, centroids = cv2.connectedComponentsWithStats(
             binary, connectivity=8
         )
 

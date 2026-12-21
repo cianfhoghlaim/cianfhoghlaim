@@ -33,22 +33,13 @@ import argparse
 import asyncio
 import json
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tuatha.asset_generation.fibo import (
-    EDUCATION_FIBO_PROMPTS,
     get_fibo_prompt,
     list_subjects,
-)
-from tuatha.asset_generation.fibo.assets import (
-    
-    
-    fibo_configs_from_syllabus_diagrams,
-    fibo_json_configs,
-    generated_images,
 )
 from tuatha.asset_generation.fibo.resources import (
     FiboResource,
@@ -94,7 +85,7 @@ async def _render_one(subject: str, language: str = "en") -> dict:
     print(f"  Config written: {config_path}")
 
     # Step 2: Render via FiboResource
-    fr = FiboResource(model_name="local/image/qwen-image", api_base="http://192.168.148.5:8889/v1", api_key="sk-unsloth-dev-noop-key")
+    fr = FiboResource(model_name="local/image/qwen-image", api_base="http://192.168.148.5:8889/v1", api_key="local-unsloth")
     out_path = out_dir / f"{config_id}.png"
     render_result = fr.render(
         prompt=f"FIBO educational diagram: {prompt}",
@@ -125,7 +116,7 @@ async def _render_one(subject: str, language: str = "en") -> dict:
 
 
 async def _render_all() -> list[dict]:
-    """Render all 8 subjects × 2 languages = 16 assets."""
+    """Render all 8 subjects × 2 languages = 16 assets."""  # noqa: RUF002
     results = []
     for subject in list_subjects():
         for language in ("en", "ga"):
@@ -140,7 +131,7 @@ def main() -> int:
     parser.add_argument("--language", default="en", choices=["en", "ga"])
     parser.add_argument("--list-subjects", action="store_true", help="List the 8 canonical subjects + deities + exit")
     parser.add_argument("--show-prompt", action="store_true", help="With --subject: show the full BAML prompt + exit")
-    parser.add_argument("--render-all", action="store_true", help="Render all 8 subjects × 2 languages = 16 assets")
+    parser.add_argument("--render-all", action="store_true", help="Render all 8 subjects × 2 languages = 16 assets")  # noqa: RUF001
     args = parser.parse_args()
 
     print("=" * 70)

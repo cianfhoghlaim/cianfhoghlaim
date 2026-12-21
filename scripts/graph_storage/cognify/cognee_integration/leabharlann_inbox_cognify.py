@@ -105,8 +105,8 @@ def _row_to_text(row: dict[str, Any]) -> str:
 
 __all__ = [
     "DATASET_INBOX",
-    "NODE_TYPES",
     "EDGE_TYPES",
+    "NODE_TYPES",
     "_row_to_text",
     "cognify_inbox_rows",
 ]

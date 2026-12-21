@@ -1,12 +1,13 @@
+import contextlib
+import hashlib
 import os
 import shutil
-import hashlib
 from pathlib import Path
 
 # Paths
 BASE_DIR = Path.cwd() / 'education' / 'research'
 
-# We want to flatten the deeply nested subdirectories like 'old', 'taighde', 'bonneagar', 'meaisínfhoghlaim' 
+# We want to flatten the deeply nested subdirectories like 'old', 'taighde', 'bonneagar', 'meaisínfhoghlaim'
 # into standard top-level directories in 'education/research/'
 
 CATEGORIES = [
@@ -23,29 +24,29 @@ CATEGORY_MAP = {
     "bonneagar": "infrastructure",
     "infrastructure": "infrastructure",
     "devops": "infrastructure",
-    
+
     "meaisínfhoghlaim": "machine_learning",
     "ml": "machine_learning",
     "ai": "machine_learning",
-    
+
     "data": "data_engineering",
     "duckdb": "data_engineering",
     "dagster": "data_engineering",
     "dlt": "data_engineering",
-    
+
     "teanga": "teanga",
     "linguistics": "teanga",
     "nlp": "teanga",
     "celtic": "teanga",
-    
+
     "scoil": "education",
     "education": "education",
     "edtech": "education",
-    
+
     "web": "web",
     "frontend": "web",
     "ui": "web",
-    
+
     "crypteolas": "crypto",
     "tuath": "crypto",
     "crypto": "crypto",
@@ -97,33 +98,33 @@ def main():
 
     # Phase 2: Walk through specific deep directories to flatten them
     directories_to_flatten = ["old", "taighde", "bonneagar", "meaisínfhoghlaim", "skills", "project-context"]
-    
+
     for dir_name in directories_to_flatten:
         target_dir = BASE_DIR / dir_name
         if not target_dir.exists():
             continue
-            
+
         print(f"\nProcessing {dir_name}...")
         for root, _, files in os.walk(target_dir):
             for file in files:
                 if file == ".DS_Store":
                     continue
-                    
+
                 file_path = Path(root) / file
                 file_hash = compute_md5(file_path)
-                
+
                 if file_hash in seen_hashes:
                     print(f"Skipping duplicate: {file_path.relative_to(BASE_DIR)} (matches {seen_hashes[file_hash].relative_to(BASE_DIR)})")
                     skipped_count += 1
                     os.remove(file_path) # remove the duplicate
                     continue
-                    
+
                 seen_hashes[file_hash] = file_path
-                
+
                 target_cat = determine_category(file_path)
                 target_cat_dir = BASE_DIR / target_cat
                 target_path = target_cat_dir / file
-                
+
                 # handle filename collisions (same name but diff content)
                 counter = 1
                 while target_path.exists():
@@ -131,20 +132,18 @@ def main():
                     ext = target_path.suffix
                     target_path = target_cat_dir / f"{name}_{counter}{ext}"
                     counter += 1
-                    
+
                 print(f"Moving {file_path.relative_to(BASE_DIR)} -> {target_path.relative_to(BASE_DIR)}")
                 shutil.move(str(file_path), str(target_path))
                 moved_count += 1
 
         # Remove empty directories in the target dir
-        for root, dirs, files in os.walk(target_dir, topdown=False):
+        for root, dirs, _files in os.walk(target_dir, topdown=False):
             for dir in dirs:
                 dir_path = Path(root) / dir
-                try:
+                with contextlib.suppress(OSError):
                     os.rmdir(dir_path)
-                except OSError:
-                    pass # not empty
-        
+
         # Try removing the main target dir itself
         try:
             os.rmdir(target_dir)

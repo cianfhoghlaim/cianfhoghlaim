@@ -13,7 +13,6 @@ NI (CCEA) later.
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from meaisinfhoghlaim.alignment.cross_qualification_topic_alignment import (
     CrossQualificationTopicAligner,
@@ -61,8 +60,6 @@ class CrossJurisdictionDiffer:
             CrossJurisdictionDiff with alignment_pct + equivalence_id
         """
         import uuid as _uuid
-        from datetime import datetime as _dt
-        from datetime import timezone as _tz
 
         # 1. Find the equivalence
         equivalences = self.normalizer.normalize(qualification_a, jurisdiction_a, subject_a)
@@ -114,4 +111,4 @@ class CrossJurisdictionDiffer:
         )
 
 
-__all__ = ["CrossJurisdictionDiffer", "CrossJurisdictionDiff", "QualificationLevel"]
+__all__ = ["CrossJurisdictionDiff", "CrossJurisdictionDiffer", "QualificationLevel"]

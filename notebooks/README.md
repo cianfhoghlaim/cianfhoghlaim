@@ -332,6 +332,10 @@ If you move a notebook outside `14_dev_env_tools_*`, update that reference too.
 - [`../.agents/skills/motherduck/SKILL.md`](../.agents/skills/motherduck/SKILL.md) — MotherDuck Dives + Flights
 - [`../.agents/skills/marimo/SKILL.md`](../.agents/skills/marimo/SKILL.md) — marimo reactive notebooks
 - [`../dlt_sources/AGENTS.md`](../dlt_sources/AGENTS.md) — the DLT ingestion layer (consumed by `notebooks/cli.py list`)
-- [`../cocoindex/AGENTS.md`](../cocoindex/AGENTS.md) — the CocoIndex embedding layer (consumed by `10_biep_pipeline_lakehouse_*`)
+- [`../cocoindex_flows/AGENTS.md`](../cocoindex_flows/AGENTS.md) — the CocoIndex embedding layer (consumed by `10_biep_pipeline_lakehouse_*`)
 - [`../motherduck/README.md`](../motherduck/README.md) — the MotherDuck Dives + Flights (consumed by `10_biep_pipeline_lakehouse_03_dlt_pipeline_overview.py`)
 - [`../orchestration/README.md`](../orchestration/README.md) — the Dagster orchestration layer (consumed by `10_biep_pipeline_lakehouse_09_pipeline_e2e_test.py`)
+- [`./colab/README.md`](./colab/README.md) — the 9-notebook Google Colab suite (`00`–`08`, including [`08_jurisdiction_vlm_vs_ocr_comparison.ipynb`](./colab/08_jurisdiction_vlm_vs_ocr_comparison.ipynb))
+- [`../docs/local-models/UNSLOTH_GEMMA4_MACBOOK_M4_MAX_GUIDE.md`](../docs/local-models/UNSLOTH_GEMMA4_MACBOOK_M4_MAX_GUIDE.md) — local Unsloth Studio Gemma 4 (`:8888`) guide for MacBook M4 Max
+- [`../docs/local-models/PDF_CORPUS_AND_VLM_WORKBENCH.md`](../docs/local-models/PDF_CORPUS_AND_VLM_WORKBENCH.md) — PDF corpus inventory and VLM-vs-OCR workbench guide
+- [`../scripts/pdf_corpus_stocktake.py`](../scripts/pdf_corpus_stocktake.py) — CLI stocktake script for the PDF corpus

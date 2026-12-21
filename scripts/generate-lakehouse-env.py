@@ -5,7 +5,6 @@ import os
 import urllib.parse
 import urllib.request
 
-
 TOKEN = os.environ.get("INFISICAL_TOKEN", "")
 PROJECT_ID = os.environ.get("INFISICAL_PROJECT_ID", "")
 CLIENT_ID = os.environ.get("INFISICAL_LOCKET_CLIENT_ID", "")

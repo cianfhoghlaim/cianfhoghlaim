@@ -88,21 +88,21 @@ class ContentQualityAssessor:
     """
 
     # Irish common words for detection
-    IRISH_WORDS = {
+    IRISH_WORDS = frozenset({
         "an", "na", "le", "ar", "ag", "i", "do", "de", "go", "sa", "is", "a",
         "ní", "sé", "sí", "iad", "mé", "tú", "sinn", "sibh", "atá", "bhí",
         "agus", "ach", "nó", "mar", "nuair", "má", "cé", "cad", "conas",
         "fhoghlaim", "oideachas", "scoil", "rang", "múinteoir", "dalta",
-    }
+    })
 
     # Garbled text patterns (common OCR errors)
-    GARBLED_PATTERNS = [
+    GARBLED_PATTERNS = (
         r"[^\x00-\x7F]{5,}",  # Long non-ASCII sequences
         r"(?:[bcdfghjklmnpqrstvwxz]){5,}",  # Too many consonants
         r"(?:[0-9]){10,}",  # Long number sequences
         r"(?:\?){3,}",  # Multiple question marks
         r"(?:\.){5,}",  # Too many dots
-    ]
+    )
 
     def __init__(
         self,

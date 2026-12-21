@@ -55,7 +55,7 @@ def main() -> int:
             rel = path.relative_to(REPO_ROOT)
             print(f"  {rel}", file=sys.stderr)
         return 1
-    print(f"OK: all tier dashboards use the canonical build_biep_v3_dashboard helper.")
+    print("OK: all tier dashboards use the canonical build_biep_v3_dashboard helper.")
     return 0
 
 

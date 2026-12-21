@@ -49,14 +49,14 @@ def _section_registry_count() -> dict:
     """Get the per-jurisdiction registry row count."""
     try:
         from dlt_sources.british_isles._cross.registry_loader import (
-            load_ireland_subjects,
             load_england_subjects,
+            load_guernsey_subjects,
+            load_ireland_subjects,
+            load_isle_of_man_subjects,
+            load_jersey_subjects,
+            load_northern_ireland_subjects,
             load_scotland_subjects,
             load_wales_subjects,
-            load_northern_ireland_subjects,
-            load_jersey_subjects,
-            load_guernsey_subjects,
-            load_isle_of_man_subjects,
         )
         return {
             "ireland": len(load_ireland_subjects()),
@@ -68,7 +68,7 @@ def _section_registry_count() -> dict:
             "guernsey": len(load_guernsey_subjects()),
             "isle_of_man": len(load_isle_of_man_subjects()),
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -80,7 +80,7 @@ def _section_dagster_assets() -> dict:
             "total_assets": len(list_all_assets()),
             "status": "ok",
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -154,7 +154,7 @@ def _section_mise_tasks() -> dict:
             "total_biepv3_tasks": len(tasks),
             "sample_tasks": tasks[:10],
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"error": str(exc)}
 
 
@@ -199,7 +199,7 @@ def main() -> int:
             result = section()
             for k, v in result.items():
                 logger.info(f"  {k}: {v}")
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.error(f"  ERROR: {exc}")
             all_ok = False
 

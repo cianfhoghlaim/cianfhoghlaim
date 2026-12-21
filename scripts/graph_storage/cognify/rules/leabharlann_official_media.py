@@ -37,7 +37,6 @@ Reference: openspec/changes/2026-07-14-oideachais-cognify-knowledge-graph-v1/
 """
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import structlog
@@ -114,6 +113,8 @@ async def cognify_leabharlann_official_media_rows(
     try:
         from cianfhoghlaim.storage.cognify.cognee_integration.official_media_cognify import (
             DATASET_NAME as OFFICIAL_MEDIA_DATASET,
+        )
+        from cianfhoghlaim.storage.cognify.cognee_integration.official_media_cognify import (
             cognify_official_media_rows,
         )
     except ImportError:

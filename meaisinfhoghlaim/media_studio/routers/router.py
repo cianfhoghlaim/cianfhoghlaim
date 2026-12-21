@@ -254,9 +254,9 @@ class ImageGenRouter:
 
 __all__ = [
     "DEFAULT_IMAGE_GEN_ROLE",
+    "STUB_MODEL_KEY",
     "ImageGenBackend",
     "ImageGenRouter",
-    "STUB_MODEL_KEY",
     "StubImageGenBackend",
     "UnslothImageGenBackend",
 ]

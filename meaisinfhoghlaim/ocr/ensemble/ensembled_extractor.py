@@ -66,6 +66,7 @@ except ImportError:  # pragma: no cover
 PathName = Literal["baml", "unstract", "gemma4_vision", "qwen3_vl", "gemma4"]
 
 DEFAULT_MAX_PAGES: int = 50
+_BACKGROUND_TASKS: set[asyncio.Task[Any]] = set()
 
 _UNSLOTH_SHORT_KEY_TO_GGUF: dict[str, str] = {
     "gemma-4-26b-a4b": "unsloth/gemma-4-26B-A4B-it-GGUF",
@@ -82,9 +83,7 @@ _UNSLOTH_SHORT_KEY_TO_GGUF: dict[str, str] = {
 def _is_unsloth_endpoint(endpoint: str) -> bool:
     """Return True if ``endpoint`` targets Unsloth Studio (:8888) rather than LiteLLM/llama-swap."""
     ep = endpoint.lower()
-    if "litellm" in ep or ":4000" in ep or "llama-swap" in ep or ":8080" in ep:
-        return False
-    return True
+    return not ("litellm" in ep or ":4000" in ep or "llama-swap" in ep or ":8080" in ep)
 
 
 def _map_model_for_endpoint(model_key: str, endpoint: str) -> str:
@@ -678,10 +677,12 @@ class EnsembledExtractor:
         # to a thread-pool dispatch so the main call still returns.
         try:
             loop = asyncio.get_running_loop()
-            loop.create_task(
+            task = loop.create_task(
                 _post_ocr_webhook(webhook_url, envelope),
                 name=f"ocr-webhook-{document_id}",
             )
+            _BACKGROUND_TASKS.add(task)
+            task.add_done_callback(_BACKGROUND_TASKS.discard)
         except RuntimeError:
             # No running loop — fall back to background thread.
             import threading
@@ -760,9 +761,9 @@ def _ragas_vote(paths: list[EnsemblePathOutput]) -> tuple[PathName, float, str |
     and returns `(voted_path, ragas_score, voted_output)` by selecting
     the path with the highest `composite` RAGAS score.
     """
-    from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import (  # noqa: E402
-        evaluate_ensemble,
+    from meaisinfhoghlaim.evaluation.ragas_biep_ensemble import (
         RAGASScore,
+        evaluate_ensemble,
     )
 
     if not paths:

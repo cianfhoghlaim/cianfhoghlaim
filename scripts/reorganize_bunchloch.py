@@ -1,10 +1,10 @@
+import logging
 import os
 import re
-import shutil
-import logging
-from pathlib import Path
-from PIL import Image
 import unicodedata
+from pathlib import Path
+
+from PIL import Image
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -16,31 +16,31 @@ def parse_modules(file_path):
     """Parses the markdown file to extract module codes and names."""
     modules = {}
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open(file_path, encoding='utf-8') as f:
             content = f.read()
-            
+
         # Matches: ### [CODE] - [NAME]
         pattern = re.compile(r'###\s+([A-Z0-9]+)\s+-\s+(.+)')
-        
+
         for match in pattern.finditer(content):
             code = match.group(1).strip()
             name = match.group(2).strip()
             modules[code] = name
-            
+
     except FileNotFoundError:
         logging.error(f"Modules file not found at {file_path}")
         return {}
-    
+
     return modules
 
 def to_snake_case(text):
     """Converts a string to snake_case, ensuring ASCII only."""
     if not text:
         return ""
-    
+
     # Normalize unicode characters
     text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode('ascii')
-    
+
     # Remove non-alphanumeric characters (except spaces/hyphens)
     text = re.sub(r'[^\w\s-]', '', text)
     # Replace spaces and hyphens with underscores
@@ -56,10 +56,10 @@ def convert_tif_to_png(file_path):
             return False
 
         png_path = path_obj.with_suffix('.png')
-        
+
         with Image.open(path_obj) as img:
             img.save(png_path, 'PNG', optimize=True)
-            
+
         logging.info(f"Converted TIF to PNG: {png_path}")
         os.remove(file_path)
         return True
@@ -71,7 +71,7 @@ def rename_item(path, new_name):
     """Renames a file or directory."""
     directory = os.path.dirname(path)
     new_path = os.path.join(directory, new_name)
-    
+
     if path != new_path:
         try:
             os.rename(path, new_path)
@@ -89,18 +89,17 @@ def process_directory_contents(directory):
         for filename in files:
             if filename.startswith('.'):
                 continue
-                
+
             old_path = os.path.join(root, filename)
-            
+
             # 1. Convert TIF if needed (before renaming to keep logic simple, or after?)
             # Let's do conversion first if it's a tif
-            if filename.lower().endswith(('.tif', '.tiff')):
-                if convert_tif_to_png(old_path):
-                    # If converted, the old file is gone, and we have a new .png file
-                    # We should process the new .png file for renaming in the next pass or manually now.
-                    # Simplified: just update filename to match the new png
-                    filename = Path(filename).with_suffix('.png').name
-                    old_path = os.path.join(root, filename)
+            if filename.lower().endswith(('.tif', '.tiff')) and convert_tif_to_png(old_path):
+                # If converted, the old file is gone, and we have a new .png file
+                # We should process the new .png file for renaming in the next pass or manually now.
+                # Simplified: just update filename to match the new png
+                filename = Path(filename).with_suffix('.png').name
+                old_path = os.path.join(root, filename)
 
             # 2. Rename to snake_case
             name, ext = os.path.splitext(filename)
@@ -115,7 +114,7 @@ def process_directory_contents(directory):
 
 def reorganize_structure(modules):
     """Reorganizes the directory structure based on modules."""
-    
+
     # Manual mapping for directories
     mapping = {
         'Applied Statistics 1': 'ST311',
@@ -135,12 +134,12 @@ def reorganize_structure(modules):
         category_path = os.path.join(BASE_DIR, category)
         if not os.path.isdir(category_path) or category.startswith('.'):
             continue
-            
+
         logging.info(f"Processing category: {category}")
-        
+
         # We need to list dir contents first
         items = [i for i in os.listdir(category_path) if not i.startswith('.')]
-        
+
         for item in items:
             item_path = os.path.join(category_path, item)
             if not os.path.isdir(item_path):
@@ -149,22 +148,22 @@ def reorganize_structure(modules):
                     convert_tif_to_png(item_path)
                     item = Path(item).with_suffix('.png').name
                     item_path = os.path.join(category_path, item)
-                
+
                 name, ext = os.path.splitext(item)
                 new_filename = to_snake_case(name) + ext.lower()
                 rename_item(item_path, new_filename)
                 continue
-                
+
             # It is a directory (potential module)
             module_code = None
             module_name = None
-            
+
             # 1. Check explicit mapping
             if item in mapping:
                 module_code = mapping[item]
                 if module_code in modules:
                     module_name = modules[module_code]
-            
+
             # 2. Check regex match for "CODE - Name" pattern or existing snake_case with code
             if not module_code:
                 # Try "CT511 - Databases" format
@@ -177,7 +176,7 @@ def reorganize_structure(modules):
                     else:
                         module_code = code_candidate
                         module_name = match.group(2)
-                
+
                 # Try "ct511_databases" format (already processed?)
                 # If it starts with a known module code
                 else:
@@ -191,9 +190,9 @@ def reorganize_structure(modules):
                 new_dir_name = to_snake_case(f"{module_code}_{module_name}")
             else:
                 new_dir_name = to_snake_case(item)
-            
+
             new_dir_path = os.path.join(category_path, new_dir_name)
-            
+
             # Move/Rename the module directory
             final_path = item_path
             if item_path != new_dir_path:
@@ -203,11 +202,11 @@ def reorganize_structure(modules):
                     final_path = new_dir_path
                 except Exception as e:
                     logging.error(f"Error renaming {item_path} to {new_dir_path}: {e}")
-                    # If rename failed (e.g. target exists), maybe merge? 
+                    # If rename failed (e.g. target exists), maybe merge?
                     # For now, just continue with original path if rename failed, or skip?
                     # If we can't rename, we should probably still process contents of the original path
                     pass
-            
+
             # Recursively rename contents of the module directory
             process_directory_contents(final_path)
 

@@ -33,7 +33,7 @@ def _run_converter() -> bool:
         result = converter.convert("s3://garage/cianfhoghlaim/sample.pdf")
         logger.info("Converter result: %s", result)
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Converter failed: %s", exc)
         return False
 
@@ -52,7 +52,7 @@ def _run_ocr_evaluation() -> bool:
             logger.error("OCR evaluation failed: %s", result.stderr[-1000:])
             return False
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("OCR evaluation raised: %s", exc)
         return False
 
@@ -71,7 +71,7 @@ def _run_model_registry_audit() -> bool:
             logger.error("Registry audit failed: %s", result.stderr[-1000:])
             return False
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Registry audit raised: %s", exc)
         return False
 

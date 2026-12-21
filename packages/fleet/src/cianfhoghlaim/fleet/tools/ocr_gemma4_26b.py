@@ -30,7 +30,7 @@ async def ocr_gemma4_26b(file_path: str, languages: list[str] | None = None) -> 
         b64_pdf = base64.b64encode(fh.read()).decode("ascii")
 
     unsloth_url = os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1")
-    unsloth_key = os.environ.get("UNSLOTH_API_KEY", "unsloth")
+    unsloth_key = os.environ.get("UNSLOTH_API_KEY", "local-unsloth")
     litellm_url = os.environ.get("LITELLM_BASE_URL", os.environ.get("LITELLM_URL", "http://localhost:4000/v1"))
     litellm_key = os.environ.get("LITELLM_API_KEY", os.environ.get("LITELLM_MASTER_KEY", "sk-litellm"))
     timeout_seconds = int(os.environ.get("OCR_TIMEOUT_SECONDS", "300"))

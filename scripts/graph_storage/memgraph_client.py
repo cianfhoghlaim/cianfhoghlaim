@@ -37,7 +37,6 @@ from ._memgraph_queries import (
     load_curriculum_to_graph,
 )
 
-
 __all__ = [
     "CurriculumDataLoader",
     "CurriculumGraph",

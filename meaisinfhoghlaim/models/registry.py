@@ -73,7 +73,7 @@ Usage:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, Literal
 
@@ -87,7 +87,7 @@ from typing import Any, Literal
 # ─── Enums ───────────────────────────────────────────────────────────────────
 
 
-class ModelBackend(str, Enum):
+class ModelBackend(StrEnum):
     """Supported model backends.
 
     Note: the v4 registry has DROPPED `OPENAI` and `ANTHROPIC` from
@@ -114,7 +114,7 @@ class ModelBackend(str, Enum):
     UNSLOTH = "unsloth"        # NEW in v6 (Unsloth v5 integration) — Unsloth Studio :8889 OpenAI/Anthropic endpoint
 
 
-class ModelCapability(str, Enum):
+class ModelCapability(StrEnum):
     """Model capabilities.
 
     `DIAGRAM` is NEW in v4 (added 2026-06-29) for the 6-stage PDF
@@ -282,7 +282,7 @@ VISION_MODELS: dict[str, OCRModel] = {
     "gemma-4-12B": OCRModel(
         key="gemma-4-12B",
         name="Gemma 4 12B Unified",
-        unsloth_id="unsloth/gemma-4-12b-it-GGUF",
+        unsloth_id="unsloth/gemma-4-12B-it-GGUF",
         mlx_id="mlx-community/gemma-4-12B-it-8bit",
         upstream_id="google/gemma-4-12B-it",
         backend=ModelBackend.UNSLOTH,
@@ -1033,12 +1033,16 @@ class ModelRegistry:
         return list(self.models.values())
 
     def get_model(self, name: str) -> OCRModel:
-        """Get model by key (e.g. 'qwen3-vl-8b')."""
-        if name not in self.models:
-            raise ValueError(
-                f"Model '{name}' not found. Available: {sorted(self.models.keys())}"
-            )
-        return self.models[name]
+        """Get model by key (case-insensitive fallback for e.g. 'gemma-4-12b' / 'gemma-4-12B')."""
+        if name in self.models:
+            return self.models[name]
+        name_lower = name.lower()
+        for key, model in self.models.items():
+            if key.lower() == name_lower:
+                return model
+        raise ValueError(
+            f"Model '{name}' not found. Available: {sorted(self.models.keys())}"
+        )
 
     def register_model(self, name: str, model: OCRModel) -> None:
         """Register a new model."""
@@ -1128,7 +1132,7 @@ def select_ocr_backend(
 
     Heuristic (Gemma 4 + Specialist OCR):
     - Small text-first PDFs (<5 MB) → `gemma-4-E2B` (MLX, fast)
-    - Dense syllabi (5–20 MB) → `gemma-4-26B-A4B` (Unsloth Studio / llama-swap, MoE)
+    - Dense syllabi (5-20 MB) → `gemma-4-26B-A4B` (Unsloth Studio / llama-swap, MoE)
     - SEC exam papers (image-heavy) → `gemma-4-26B-A4B` (Unsloth Studio / llama-swap)
     - Old scanned Gaelic texts (pre-1922) → `gemma-4-E4B` (Unsloth Studio / llama-swap)
     - Marking-scheme image-heavy → `molmo2-8b` (transformers)

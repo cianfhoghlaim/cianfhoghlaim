@@ -23,7 +23,6 @@ import re
 import sys
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ACTIONS_TS = (
     REPO_ROOT

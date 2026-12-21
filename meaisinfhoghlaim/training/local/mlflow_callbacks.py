@@ -119,8 +119,8 @@ class GaelicOCRMLflowCallback(TrainerCallback):
                 import mlflow
 
                 self._mlflow = mlflow
-            except ImportError:
-                raise ImportError("MLflow required for this callback")
+            except ImportError as exc:
+                raise ImportError("MLflow required for this callback") from exc
         return self._mlflow
 
     def _get_metrics_calculator(self) -> Any:

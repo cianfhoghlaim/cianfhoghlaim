@@ -150,7 +150,7 @@ def main() -> int:
                     "Config differs from generate_litellm_config.py output "
                     "(run `uv run python scripts/generate_litellm_config.py --write`)"
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             errors.append(f"Could not verify deterministic generation: {exc}")
 
     n_models = len(re.findall(r"^  - model_name:", text, re.MULTILINE))

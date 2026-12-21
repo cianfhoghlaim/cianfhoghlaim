@@ -49,7 +49,7 @@ class MarkerConverter(PDFConverter):
         """Check if marker is installed."""
         if self._available is None:
             try:
-                from marker.converters.pdf import PdfConverter
+                from marker.converters.pdf import PdfConverter  # noqa: F401
 
                 self._available = True
             except ImportError:

@@ -137,11 +137,7 @@ class CurriculumLightRAG:
         self.config.working_dir.mkdir(parents=True, exist_ok=True)
 
         try:
-            from lightrag import LightRAG, QueryParam
-            from lightrag.llm import (
-                gpt_4o_mini_complete,
-                openai_embedding,
-            )
+            from lightrag import LightRAG
 
             # Configure LightRAG with LiteLLM for model flexibility
             self._rag = LightRAG(

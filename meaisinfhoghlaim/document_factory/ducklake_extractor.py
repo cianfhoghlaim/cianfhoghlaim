@@ -16,10 +16,10 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from contextlib import suppress
 import inspect
 import json
 import logging
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -54,6 +54,7 @@ def _invoke_baml_function(
     fn_name = baml_function.removeprefix("b.").strip()
     try:
         import baml_py
+
         from baml_client.sync_client import b as b_sync
 
         fn = getattr(b_sync, fn_name, None)
@@ -94,7 +95,7 @@ def _invoke_baml_function(
                 "output_tokens": getattr(last_log.usage, "output_tokens", None),
             }
         return ("ok", payload, usage_meta)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.info("BAML call %s degraded to markdown-only (%s)", fn_name, str(exc)[:140])
         return (f"degraded:{type(exc).__name__}", "{}", {})
 

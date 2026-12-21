@@ -22,9 +22,8 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterable
 
 from meaisinfhoghlaim.alignment.schema import (
     Board,
@@ -104,7 +103,7 @@ class CohortRegistry:
     def upsert(self, cohort: CohortRow) -> None:
         """Insert or update a cohort row."""
         self._cache[cohort.cohort_id] = cohort
-        cohort.updated_at = datetime.now(timezone.utc)
+        cohort.updated_at = datetime.now(UTC)
         self._save_to_disk(cohort.jurisdiction)
 
     def get_or_create(
@@ -121,10 +120,7 @@ class CohortRegistry:
         if existing is not None:
             return existing
         # Normalize enums
-        if isinstance(stage, str):
-            stage_enum = QualificationLevel(stage)
-        else:
-            stage_enum = stage
+        stage_enum = QualificationLevel(stage) if isinstance(stage, str) else stage
         if isinstance(board, str):
             try:
                 board_enum = Board(board)
@@ -165,10 +161,10 @@ class CohortRegistry:
 
 __all__ = [
     "COHORT_REGISTRY_ROOT",
+    "Board",
+    "CohortLifecycleState",
     "CohortRegistry",
     "CohortRow",
-    "CohortLifecycleState",
-    "QualificationLevel",
-    "Board",
     "LanguagePair",
+    "QualificationLevel",
 ]

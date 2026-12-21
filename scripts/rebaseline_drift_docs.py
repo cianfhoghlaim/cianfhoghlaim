@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -149,7 +148,7 @@ def main() -> int:
     if not violations:
         report["status"] = "clean"
         if not args.json:
-            print(f"lint:drift-docs:rebaseline: 0 changes needed (already clean)")
+            print("lint:drift-docs:rebaseline: 0 changes needed (already clean)")
         # Still write the report
         REPORT_DIR.mkdir(parents=True, exist_ok=True)
         report_path = REPORT_DIR / f"drift-docs-rebaseline-{today}.json"

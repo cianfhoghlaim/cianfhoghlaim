@@ -49,6 +49,7 @@ def compute_ssim(*, image_b64: str, reference_b64: str | None = None) -> float:
 
     try:
         import io
+
         from PIL import Image
 
         im1 = Image.open(io.BytesIO(img)).convert("L").resize((64, 64))
@@ -82,6 +83,7 @@ def _perceptual_hash(data: bytes, size: int = 8) -> bytes:
     """Compute a 64-bit difference hash (dHash) over a 9x8 grayscale thumbnail."""
     try:
         import io
+
         from PIL import Image
 
         im = Image.open(io.BytesIO(data)).convert("L").resize((9, 8))
@@ -137,10 +139,10 @@ def check_key_competency_coverage(
 
 
 __all__ = [
-    "decode_b64_image",
-    "compute_ssim",
-    "check_award_descriptor_coverage",
-    "check_key_competency_coverage",
     "NCCA_AWARD_DESCRIPTORS",
     "NCCA_KEY_COMPETENCIES",
+    "check_award_descriptor_coverage",
+    "check_key_competency_coverage",
+    "compute_ssim",
+    "decode_b64_image",
 ]

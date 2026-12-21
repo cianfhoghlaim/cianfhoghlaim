@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def _default_image_model_key() -> str:
     try:
         return str(MODEL_REGISTRY.resolve("image_gen", "fibo"))
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "local/image/fibo"
 
 
@@ -35,7 +35,7 @@ class GeminiFlashImageCompositor:
         try:
             _ = ImageGenRouter.resolve_model
             return True
-        except Exception:  # noqa: BLE001
+        except Exception:
             return False
 
     def render(self, *, concept: Any, seed: int | None = None) -> CompositorResult:
@@ -77,7 +77,7 @@ class GeminiFlashImageCompositor:
                 duration_ms=duration_ms,
             )
             return stub
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning("ImageGenRouter certificate render degraded to stub: %s", exc)
             duration_ms = int((time.monotonic() - started) * 1000)
             return _make_stub_result(

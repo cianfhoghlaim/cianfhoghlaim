@@ -32,8 +32,8 @@ def _run_4_path_ensemble() -> bool:
     """Run the 4-path OCR ensemble for the qwen3-vl-4b model."""
     logger.info("Running 4-path OCR ensemble for qwen3-vl-4b...")
     try:
-        from meaisinfhoghlaim.ocr.ensemble.ensembled_extractor import EnsembledExtractor
         from meaisinfhoghlaim.models.registry import VISION_MODELS
+        from meaisinfhoghlaim.ocr.ensemble.ensembled_extractor import EnsembledExtractor
 
         model = VISION_MODELS.get("qwen3-vl-4b")
         if model is None or not model.available:
@@ -57,7 +57,7 @@ def _run_4_path_ensemble() -> bool:
             ["baml", "unstract", "qwen3_vl", "gemma4"],
         )
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Ensemble failed: %s", exc)
         return False
 
@@ -76,7 +76,7 @@ def _run_ocr_evaluation() -> bool:
             logger.error("OCR evaluation failed: %s", result.stderr[-1000:])
             return False
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("OCR evaluation raised: %s", exc)
         return False
 
@@ -95,7 +95,7 @@ def _run_model_registry_audit() -> bool:
             logger.error("Registry audit failed: %s", result.stderr[-1000:])
             return False
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Registry audit raised: %s", exc)
         return False
 

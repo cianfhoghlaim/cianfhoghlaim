@@ -2,7 +2,6 @@
 """Verify the DuckLake population by reading Parquet files directly."""
 
 import os
-import sys
 
 import duckdb
 

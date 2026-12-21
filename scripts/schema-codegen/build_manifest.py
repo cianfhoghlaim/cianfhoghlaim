@@ -7,7 +7,7 @@ This manifest tracks the per-subject generated artifacts emitted by
 the 5-step codegen pipeline (baml-to-ts → convex-from-zod → copilotkit-actions →
 ag-ui-types → per-subject-routes).
 
-Total: 46 subjects × 4 stages (LC + JC + GCSE + A-Level) = 235+ generated files.
+Total: 46 subjects x 4 stages (LC + JC + GCSE + A-Level) = 235+ generated files.
 
 This is the canonical record consumed by:
 - Phase 8 (per-subject agents)

@@ -61,9 +61,9 @@ import os
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import httpx
 
@@ -72,7 +72,7 @@ import httpx
 # ============================================================================
 
 
-class OCRBackend(str, Enum):
+class OCRBackend(StrEnum):
     """Supported OCR backends."""
 
     PADDLEOCR = "paddleocr"
@@ -737,7 +737,7 @@ class UnstractAdapter(OCRAdapter):
 class OCRAdapterRegistry:
     """Registry for OCR adapters."""
 
-    _adapters: dict[str, type[OCRAdapter]] = {
+    _adapters: ClassVar[dict[str, type[OCRAdapter]]] = {
         "paddleocr": PaddleOCRAdapter,
         "docling": DoclingAdapter,
         "dots_ocr": DotsOCRAdapter,

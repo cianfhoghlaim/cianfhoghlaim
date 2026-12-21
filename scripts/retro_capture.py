@@ -34,7 +34,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from agents.adk.tools.retro_capture import (
     RETRO_LIBRARY,
     capture_screenshot,
-    list_roms,
 )
 from agents.adk.tools.retro_pattern_extractor import (
     extract_retro_pattern,

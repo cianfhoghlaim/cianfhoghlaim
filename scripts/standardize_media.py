@@ -1,7 +1,5 @@
 import os
 import subprocess
-import sys
-import json
 
 # Configuration
 TARGET_DIR = "leabharlann"
@@ -18,7 +16,7 @@ AUDIO_CONTAINER = ".mp3"
 
 def get_media_files(directory):
     media_files = []
-    for root, dirs, files in os.walk(directory):
+    for root, _dirs, files in os.walk(directory):
         for file in files:
             ext = os.path.splitext(file)[1].lower()
             if ext in VIDEO_EXTENSIONS or ext in AUDIO_EXTENSIONS:
@@ -69,14 +67,14 @@ def convert_media(file_path):
         original_size = os.path.getsize(file_path)
         new_size = os.path.getsize(target_file)
 
-        print(f"  Success!")
+        print("  Success!")
         print(f"  Original: {original_size / 1024 / 1024:.2f} MB")
         print(f"  New:      {new_size / 1024 / 1024:.2f} MB")
 
         if new_size < original_size:
             print(f"  Saved:    {(original_size - new_size) / 1024 / 1024:.2f} MB")
         else:
-            print(f"  Note: New file is larger. This can happen with already compressed files.")
+            print("  Note: New file is larger. This can happen with already compressed files.")
 
     except subprocess.CalledProcessError as e:
         print(f"  Error converting {file_path}: {e.stderr.decode()}")

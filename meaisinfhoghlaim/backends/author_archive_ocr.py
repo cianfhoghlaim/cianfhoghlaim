@@ -32,12 +32,11 @@ Reference: openspec/changes/author-archive-gemini-and-uos-ingestion/specs/author
 
 from __future__ import annotations
 
-import asyncio
 import re
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -69,10 +68,7 @@ PYLAIA_AVAILABLE = True  # The stub is always available; the real Pylaia
 # `meaisinfhoghlaim/backends/adapters.py` per the T4 modernization. This is
 # the back-compat surface for the `trocr_or_paddleocr` dispatch path.
 try:
-    from meaisinfhoghlaim.backends.adapters import (
-        OCRAdapterRegistry,
-        get_adapter,
-    )
+    from meaisinfhoghlaim.backends.adapters import get_adapter
 
     ADAPTERS_AVAILABLE = True
 except ImportError:
@@ -114,7 +110,7 @@ def _resolve_vlm_model() -> str:
         return _HARDCODED_VLM_FALLBACK
 
 
-class OCRBackend(str, Enum):
+class OCRBackend(StrEnum):
     """The author-archive OCR dispatchers."""
 
     PYLAIA = "pylaia"  # Irish HTR
@@ -230,7 +226,7 @@ class AuthorArchiveOCRRunner:
         if not ADAPTERS_AVAILABLE:
             return self._unavailable(path, page_index, OCRBackend.TROCR)
         try:
-            adapter = get_adapter("paddleocr")  # type: ignore[name-defined]
+            _adapter = get_adapter("paddleocr")  # type: ignore[name-defined]
             # PaddleOCR is async in the canonical implementation; this stub
             # returns empty text and the asset continues.
             return AuthorArchiveOCRResult(
@@ -431,11 +427,11 @@ def run_author_archive_ocr_for_file(
 
 
 __all__ = [
-    "OCRBackend",
+    "ADAPTERS_AVAILABLE",
+    "PYLAIA_AVAILABLE",
     "AuthorArchiveOCRConfig",
     "AuthorArchiveOCRResult",
     "AuthorArchiveOCRRunner",
+    "OCRBackend",
     "run_author_archive_ocr_for_file",
-    "PYLAIA_AVAILABLE",
-    "ADAPTERS_AVAILABLE",
 ]

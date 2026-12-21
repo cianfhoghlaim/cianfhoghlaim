@@ -21,6 +21,8 @@ Reference: openspec/changes/2026-08-13-biep-v3-systematic-download-ireland-engla
 """
 from __future__ import annotations
 
+from typing import Any
+
 from notebooks._shared.db import (
     compute_ragas_distribution,
     connect_lance,
@@ -278,7 +280,7 @@ def _render_jurisdiction_overview(jurisdiction: str, milestones: list[dict]) -> 
     }
     label = jurisdiction_labels.get(jurisdiction, jurisdiction)
     md = f"# {label} — BIEP v3 Pipelines\n\n"
-    md += f"Per the `2026-08-13-biep-v3-systematic-download-ireland-england-v1` change.\n\n"
+    md += "Per the `2026-08-13-biep-v3-systematic-download-ireland-england-v1` change.\n\n"
     md += "## Milestones\n\n"
     for m in milestones:
         md += f"- **{m['id']}**: {m['title']} ({m['cohorts']} cohorts, {m['cron']})\n"

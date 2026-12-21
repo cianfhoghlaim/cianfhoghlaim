@@ -17,7 +17,7 @@ board) combination. Scotland / Wales / NI rollouts follow the same flow.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from meaisinfhoghlaim.alignment.schema import (
@@ -94,7 +94,7 @@ class CohortLifecycle:
         new_cohort = cohort.model_copy(
             update={
                 "lifecycle_state": new_state,
-                "lifecycle_updated_at": datetime.now(timezone.utc),
+                "lifecycle_updated_at": datetime.now(UTC),
             }
         )
         self.registry.upsert(new_cohort)
@@ -147,9 +147,9 @@ class CohortLifecycle:
 
 
 __all__ = [
-    "CohortLifecycle",
     "ALLOWED_TRANSITIONS",
+    "CohortLifecycle",
     "CohortLifecycleState",
-    "CohortRow",
     "CohortRegistry",
+    "CohortRow",
 ]

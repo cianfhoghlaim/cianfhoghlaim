@@ -10,7 +10,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from .base import DocumentFormat, DocumentSource
 
@@ -47,7 +47,7 @@ class FormatDetector:
     """
 
     # Pattern definitions for each source type
-    PATTERNS: dict[DocumentSource, list[str]] = {
+    PATTERNS: ClassVar[dict[DocumentSource, list[str]]] = {
         DocumentSource.NCCA: [
             r"curriculumonline\.ie",
             r"ncca\.ie",
@@ -120,7 +120,7 @@ class FormatDetector:
     }
 
     # URL-based detection
-    URL_PATTERNS: dict[str, DocumentSource] = {
+    URL_PATTERNS: ClassVar[dict[str, DocumentSource]] = {
         r"curriculumonline\.ie": DocumentSource.NCCA,
         r"ncca\.ie": DocumentSource.NCCA,
         r"examinations\.ie": DocumentSource.SEC,
@@ -133,7 +133,7 @@ class FormatDetector:
     }
 
     # Filename-based detection
-    FILENAME_PATTERNS: dict[str, DocumentSource] = {
+    FILENAME_PATTERNS: ClassVar[dict[str, DocumentSource]] = {
         r"specification": DocumentSource.NCCA,
         r"ccea": DocumentSource.CCEA,
         r"gcse": DocumentSource.CCEA,
@@ -148,7 +148,7 @@ class FormatDetector:
     }
 
     # Subject extraction patterns
-    SUBJECT_PATTERNS: list[tuple[str, str]] = [
+    SUBJECT_PATTERNS: ClassVar[list[tuple[str, str]]] = [
         # Irish patterns
         (r"(?:Mathematics|Mata(?:maitic)?)", "Mathematics"),
         (r"English\s+Literature", "English Literature"),
@@ -175,7 +175,7 @@ class FormatDetector:
     ]
 
     # Level extraction patterns
-    LEVEL_PATTERNS: dict[str, str] = {
+    LEVEL_PATTERNS: ClassVar[dict[str, str]] = {
         r"Junior\s+(?:Cycle|Certificate|Cert)": "junior",
         r"Transition\s+Year|\bTY\b": "transition_year",
         r"Key\s+Stage\s+3|\bKS3\b": "ks3",
@@ -188,7 +188,7 @@ class FormatDetector:
     }
 
     # Year patterns for SEC
-    YEAR_PATTERNS: list[str] = [
+    YEAR_PATTERNS: ClassVar[list[str]] = [
         r"(?:20\d{2})\s*(?:Examination|Exam|Paper)",
         r"(?:Examination|Exam|Paper)\s*(?:20\d{2})",
         r"(?:June|Summer|Autumn|Winter)\s*(?:20\d{2})",

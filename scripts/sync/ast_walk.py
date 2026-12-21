@@ -37,11 +37,6 @@ DECORATOR_NAMES = {
 def walk() -> dict:
     """Walk DEFS_ROOT and count decorators + collect metadata."""
     total_decorators: Counter = Counter()
-    total_assets: int = 0
-    total_sensors: int = 0
-    total_schedules: int = 0
-    total_jobs: int = 0
-    total_asset_checks: int = 0
     broken_files: list[str] = []
     group_names: Counter = Counter()
     per_layer: dict[str, Counter] = {}

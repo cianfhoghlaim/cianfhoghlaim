@@ -27,12 +27,8 @@ from contextlib import contextmanager, suppress
 from datetime import datetime
 
 from ._memgraph_protocol import (
-    CurriculumNode,
     LearningOutcome,
     MemgraphConfig,
-    Strand,
-    StrandUnit,
-    Subject,
     get_config,
 )
 
@@ -55,10 +51,10 @@ class MemgraphClient:
         if self._driver is None:
             try:
                 from neo4j import GraphDatabase
-            except ImportError:
+            except ImportError as err:
                 raise ImportError(
                     "neo4j driver is not installed. Run: pip install neo4j"
-                )
+                ) from err
 
             if self.config.username and self.config.password:
                 self._driver = GraphDatabase.driver(

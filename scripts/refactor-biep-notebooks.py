@@ -16,8 +16,6 @@ else (mo.*, df.*, sql_area etc.) is preserved.
 """
 import os
 import re
-import sys
-
 
 NOTEBOOKS_DIR = "/Users/cianmacandeisigh/dev/cianfhoghlaim/cianfhoghlaim/notebooks/04_biep_motherduck"
 

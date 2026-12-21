@@ -20,7 +20,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-
 RETIRED_NAMES = {"opencode.json", "CLAUDE.md"}
 
 _EXTERNAL_UPLOAD_RE = re.compile(

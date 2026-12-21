@@ -56,7 +56,7 @@ STAGE_META = {
     "stage_name": "Junior Cycle",
     "stage_name_ga": "An Timpeallán Sóisearach",
     "age_range": "12-15",
-    "node_count_estimate": 1200,  # ~400 LOs × 3 year groups
+    "node_count_estimate": 1200,  # ~400 LOs × 3 year groups  # noqa: RUF003
     "subject_count": 21,
     "year_groups": ["1st Year", "2nd Year", "3rd Year (JCPA)"],
 }

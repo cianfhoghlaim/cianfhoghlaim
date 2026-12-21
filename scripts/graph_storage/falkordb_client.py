@@ -60,12 +60,12 @@ class FalkorDBClient:
             except ImportError:
                 try:
                     import redis
-                    from redis.commands.graph import Graph
-                except ImportError:
+                    from redis.commands.graph import Graph as _Graph  # noqa: F401
+                except ImportError as err:
                     raise ImportError(
                         "Neither falkordb nor redis[graph] is installed. "
                         "Run: pip install falkordb or pip install redis[graph]"
-                    )
+                    ) from err
 
             # Parse Redis URL
             url = self.config.url
@@ -213,7 +213,7 @@ class FalkorDBClient:
 
         # FalkorDB allows multiple graphs per Redis instance
         try:
-            from falkordb import FalkorDB
+            from falkordb import FalkorDB as _FalkorDB  # noqa: F401
 
             session_graph = self._redis.select_graph(graph_name)
         except (ImportError, AttributeError):
@@ -249,7 +249,7 @@ class FalkorDBClient:
         graph_name = f"session_{session_id}"
 
         try:
-            from falkordb import FalkorDB
+            from falkordb import FalkorDB as _FalkorDB  # noqa: F401
 
             session_graph = self._redis.select_graph(graph_name)
         except (ImportError, AttributeError):

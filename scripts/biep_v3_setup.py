@@ -44,7 +44,7 @@ def _step_docker_check() -> bool:
     except FileNotFoundError:
         logger.error("Docker is not installed. Install Docker Desktop and try again.")
         return False
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Docker check failed: %s", exc)
         return False
 
@@ -66,7 +66,7 @@ def _step_lakehouse_up() -> bool:
             return False
         logger.info("Lakehouse stack up.")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Lakehouse stack up raised: %s", exc)
         return False
 
@@ -84,7 +84,7 @@ def _step_lakehouse_smoke() -> bool:
             return False
         logger.info("Lakehouse smoke test passed.")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Lakehouse smoke test raised: %s", exc)
         return False
 
@@ -102,7 +102,7 @@ def _step_baml_codegen() -> bool:
             return False
         logger.info("BAML codegen succeeded.")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("BAML codegen raised: %s", exc)
         return False
 
@@ -120,7 +120,7 @@ def _step_seed_registry() -> bool:
             return False
         logger.info("Registry seed succeeded.")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Registry seed raised: %s", exc)
         return False
 
@@ -138,7 +138,7 @@ def _step_create_lance_namespace() -> bool:
             return False
         logger.info("Lance namespace created.")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("Lance namespace creation raised: %s", exc)
         return False
 
@@ -177,7 +177,7 @@ def _step_lint_skills() -> bool:
             return False
         logger.info("lint:skills passed (53/53).")
         return True
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("lint:skills raised: %s", exc)
         return False
 

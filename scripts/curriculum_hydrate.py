@@ -752,14 +752,14 @@ def _build_chemistry_experiment_rows(sha_by_path: dict[str, str]) -> list[dict[s
             "procedure_steps": [
                 "Weigh primary standard by difference, dissolve, transfer with washings to 250 cm3 volumetric flask, make to mark, and invert 10 times.",
                 "Perform rough titre followed by accurate dropwise titrations until two titres agree within 0.10 cm3.",
-                "Evaluate percentage uncertainty = (2 × 0.05 / titre) × 100% and propagate to unknown molarity.",
+                "Evaluate percentage uncertainty = (2 × 0.05 / titre) × 100% and propagate to unknown molarity.",  # noqa: RUF001
             ],
             "linked_lo_codes": ["AQA-7405-3.1.2.5", "AQA-CPAC-1-to-5"],
             "diagram_archetype": "BuretteConicalTitrationSchematic",
             "rel_pdf": "https://www.aqa.org.uk/subjects/chemistry/a-level/chemistry-7404",
             "fallback_page": 1,
             "search_phrase": "titration",
-            "fallback_quote": "AQA Required Practical 1: Make up a volumetric solution and carry out a simple acid–base titration (concordant titres within 0.10 cm3).",
+            "fallback_quote": "AQA Required Practical 1: Make up a volumetric solution and carry out a simple acid–base titration (concordant titres within 0.10 cm3).",  # noqa: RUF001
         },
         {
             "experiment_id": "sc-sqa-higher-chem-enthalpy-and-redox-titration",
@@ -1011,7 +1011,7 @@ def _build_mathematics_visual_rows(sha_by_path: dict[str, str]) -> list[dict[str
             "bilingual_prompt_en": "Solve cos(2θ) = -1/2 for 0 ≤ θ < 2π in exact radian form using unit-circle quadrant symmetry.",
             "formula_booklet_ref": "SEC Formulae and Tables p.13-16 — Trigonometry: Unit Circle, Special Angles & Compound Formulae",
             "worked_step_rubric": [
-                {"step": 1, "criterion": "Identify reference angle α = π/3 where cos(α) = 1/2", "marks": 5},
+                {"step": 1, "criterion": "Identify reference angle α = π/3 where cos(α) = 1/2", "marks": 5},  # noqa: RUF001
                 {"step": 2, "criterion": "Locate Quadrants II and III: 2θ = 2π/3, 4π/3, 8π/3, 10π/3", "marks": 10},
                 {"step": 3, "criterion": "Divide by 2 to obtain θ ∈ {π/3, 2π/3, 4π/3, 5π/3}", "marks": 10},
             ],
@@ -1031,8 +1031,8 @@ def _build_mathematics_visual_rows(sha_by_path: dict[str, str]) -> list[dict[str
             "awarding_body": "NCCA / SEC",
             "qualification_level": "Leaving_Certificate_Higher_Ordinary",
             "strand_or_topic": "Strand 1: Statistics and Probability — Standard Normal Z-Distribution & Hypothesis Testing",
-            "title_en": "Standard Normal Bell Curve Z = (X - μ)/σ, Empirical Rule & 95% Confidence Tail",
-            "title_celtic": "An Dáileadh Normalach Caighdeánach Z = (X - μ)/σ agus Tástáil Hipitéise",
+            "title_en": "Standard Normal Bell Curve Z = (X - μ)/σ, Empirical Rule & 95% Confidence Tail",  # noqa: RUF001
+            "title_celtic": "An Dáileadh Normalach Caighdeánach Z = (X - μ)/σ agus Tástáil Hipitéise",  # noqa: RUF001
             "celtic_language": "ga",
             "bilingual_prompt_celtic": "Má leanann X ~ N(500, 40^2), ríomh an scór-Z do X = 560 agus faigh P(X > 560) ó na táblaí.",
             "bilingual_prompt_en": "Given X ~ N(500, 40^2), standardise X = 560 to a Z-score and determine P(X > 560).",
@@ -1082,7 +1082,7 @@ def _build_mathematics_visual_rows(sha_by_path: dict[str, str]) -> list[dict[str
             "awarding_body": "SQA",
             "qualification_level": "Higher",
             "strand_or_topic": "Higher Calculus — Area Enclosed Between Two Intersecting Curves",
-            "title_en": "SQA Higher Calculus: Definite Integral of (Upper Curve − Lower Curve)",
+            "title_en": "SQA Higher Calculus: Definite Integral of (Upper Curve − Lower Curve)",  # noqa: RUF001
             "title_celtic": "Matamataig Àrd-ìre SQA: Farsaingeachd Eadar Dà Chuar",
             "celtic_language": "gd",
             "bilingual_prompt_celtic": "Lorg na puingean trasnaidh agus an fharsaingeachd dùinte eadar y = 6 - x^2 agus y = x.",

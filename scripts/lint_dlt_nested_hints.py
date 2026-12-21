@@ -29,7 +29,6 @@ import re
 import sys
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DLT_SOURCES_DIR = REPO_ROOT / "dlt_sources"
 

@@ -402,7 +402,7 @@ class IrishHTRDatasetGenerator:
             return augmented
 
         try:
-            from PIL import Image, ImageEnhance, ImageFilter
+            from PIL import ImageEnhance, ImageFilter
         except ImportError:
             return augmented
 
@@ -660,7 +660,7 @@ class IrishHTRDatasetGenerator:
             # Stratified split by county
             splits = {"train": [], "val": [], "test": []}
 
-            for county, count in self._county_counts.items():
+            for county in self._county_counts:
                 county_samples = [s for s in self.samples if s.county == county]
                 if shuffle:
                     random.shuffle(county_samples)
@@ -825,13 +825,8 @@ class IrishHTRDatasetGenerator:
 
         # Determine URI
         if db_uri is None:
-            # Check for cloud config
-            cloud_uri = os.getenv("LANCEDB_URI")
-            if cloud_uri:
-                db_uri = cloud_uri
-            else:
-                # Use local lakehouse path
-                db_uri = str(self.output_dir / "lancedb")
+            # Check for cloud config, else fall back to local lakehouse path
+            db_uri = os.getenv("LANCEDB_URI") or str(self.output_dir / "lancedb")
 
         db = lancedb.connect(db_uri)
 

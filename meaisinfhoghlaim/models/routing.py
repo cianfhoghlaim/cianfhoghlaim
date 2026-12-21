@@ -69,7 +69,7 @@ IRISH_TEXT_MODEL = model_for("text_llm", "irish", language="ga")
 DIAGRAM_OCR_MODEL = model_for("ocr_vision", "specialist")
 DEFAULT_OCR_MODEL = model_for("ocr_vision", "default")
 
-ROUTING_TABLE: dict[tuple[str, str], "RoutingConfig"] = {
+ROUTING_TABLE: dict[tuple[str, str], RoutingConfig] = {
     # Gaois APIs (Téarma + Logainm + Ainm)
     ("gaois", "ga"): RoutingConfig(client="LlamaSwap", model=IRISH_TEXT_MODEL, tier="tier2_medium"),
     ("gaois", "en"): RoutingConfig(client="LlamaSwap", model=DEFAULT_TEXT_MODEL, tier="tier2_medium"),
@@ -149,8 +149,8 @@ def list_supported_routes() -> list[dict[str, Any]]:
 __all__ = [
     "ROUTING_TABLE",
     "RoutingConfig",
-    "route_language",
     "get_baml_client",
     "get_model_name",
     "list_supported_routes",
+    "route_language",
 ]

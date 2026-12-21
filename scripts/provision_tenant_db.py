@@ -17,11 +17,9 @@ Options:
 import argparse
 import shutil
 from pathlib import Path
-from typing import Optional
 
 import duckdb
 import yaml
-
 
 # Project root directory
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -65,10 +63,7 @@ def provision_duckdb(tenant_id: str, config: dict, force: bool = False) -> Path:
     )
 
     # Resolve relative paths from project root
-    if db_path_str.startswith("./"):
-        db_path = PROJECT_ROOT / db_path_str[2:]
-    else:
-        db_path = Path(db_path_str)
+    db_path = PROJECT_ROOT / db_path_str[2:] if db_path_str.startswith("./") else Path(db_path_str)
 
     # Create parent directory
     db_path.parent.mkdir(parents=True, exist_ok=True)
