@@ -21,8 +21,6 @@ All filesystem & DuckDB operations are strictly **read-only** (`read_only=True`,
 from __future__ import annotations
 
 import base64
-from collections.abc import Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import hashlib
 import html
@@ -30,11 +28,13 @@ import importlib.metadata
 import io
 import math
 import os
-from pathlib import Path
 import re
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
 import duckdb
@@ -171,7 +171,7 @@ _EXAMINATIONS_MISC_RE = re.compile(
 )
 _YEAR_RE = re.compile(r"(?:^|[^0-9])(199\d|20[0-2]\d)(?:[^0-9]|$)")
 _URLENC_YEAR_RE = re.compile(r"_28(20[0-2]\d)_29")
-_LATEX_MARKER_RE = re.compile(r"(\$\$?[^$]+\$\$?|\\[a-zA-Z]{2,}|[⇌∆∑∫√±≤≥×÷])")
+_LATEX_MARKER_RE = re.compile(r"(\$\$?[^$]+\$\$?|\\[a-zA-Z]{2,}|[⇌∆∑∫√±≤≥\u00d7÷])")
 
 INVENTORY_ARROW_SCHEMA = pa.schema(
     [
@@ -569,7 +569,7 @@ def scan_jurisdiction_pdfs(
 
     # Identify files needing lightweight MuPDF open (opaque examinations.ie names or page counts)
     peek_jobs: dict[int, tuple[Path, bool, bool]] = {}
-    for idx, (fp, rel_str, rel_parts, _sz) in enumerate(discovered):
+    for idx, (fp, rel_str, _rel_parts, _sz) in enumerate(discovered):
         fn = fp.name
         is_opaque_exam = enrich_opaque_headers and (
             "examinations.ie" in rel_str
@@ -779,7 +779,7 @@ def render_pdf_pages_gallery_html(
                     <img src="data:image/png;base64,{b64_png}" alt="Page {pno + 1} of {html.escape(p.name)}" style="width:100%;height:auto;display:block;" />
                   </div>
                   <div style="margin-top:8px;font-size:11px;color:#334155;font-family:ui-monospace,SFMono-Regular,monospace;line-height:1.45;">
-                    <div>px: <b>{pix.width}×{pix.height}</b> (@{dpi} dpi, {png_len / 1024.0:.1f} KB PNG)</div>
+                    <div>px: <b>{pix.width}\u00d7{pix.height}</b> (@{dpi} dpi, {png_len / 1024.0:.1f} KB PNG)</div>
                     <div>chars: <b>{char_cnt:,}</b> | images: <b>{img_cnt}</b> | fadas: <b>{fada_cnt}</b></div>
                   </div>
                 </div>
@@ -832,10 +832,8 @@ def _collect_live_package_versions() -> dict[str, str]:
     # Query exact DuckLake extension build hash from DuckDB 1.5.5
     try:
         con = duckdb.connect(":memory:")
-        try:
+        with contextlib.suppress(Exception):
             con.execute("LOAD ducklake;")
-        except Exception:
-            pass
         row = con.execute(
             "SELECT extension_version, loaded, installed FROM duckdb_extensions() WHERE extension_name = 'ducklake'"
         ).fetchone()
@@ -1118,7 +1116,7 @@ def build_coverage_heatmap_svg(
                 fg = "#ffffff" if norm > 0.58 else "#0f172a"
             parts.append(
                 f'<rect x="{cx + 1}" y="{ry + 1}" width="{cell_w - 2}" height="{cell_h - 2}" rx="3" fill="{fill}" stroke="#e2e8f0" stroke-width="0.6">'
-                f"<title>{html.escape(row)} × {html.escape(col)}: {val:,}</title></rect>"
+                f"<title>{html.escape(row)} \u00d7 {html.escape(col)}: {val:,}</title></rect>"
             )
             parts.append(
                 f'<text x="{cx + cell_w // 2}" y="{ry + 17}" text-anchor="middle" font-size="10.5" font-weight="600" fill="{fg}">{val if val > 0 else "·"}</text>'
@@ -1253,14 +1251,417 @@ def inspect_manifest_duckdb(roi_dir: str | os.PathLike[str]) -> dict[str, Any]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Generalized Subject Bundle, Archetype & Missing-Slot Helpers (ie/ni/eng/…)
+# ---------------------------------------------------------------------------
+
+CANONICAL_BUNDLE_SLOTS: tuple[str, ...] = (
+    "syllabus_spec",
+    "exam_paper",
+    "marking_scheme",
+    "chief_examiner",
+    "teacher_guidelines",
+    "sample_deferred",
+    "practical_brief",
+    "experiment_guide",
+    "circular",
+    "other",
+)
+
+_DOC_TYPE_TO_BUNDLE_SLOT: dict[str, str] = {
+    "syllabus": "syllabus_spec",
+    "specification": "syllabus_spec",
+    "syllabus_spec": "syllabus_spec",
+    "curriculum": "syllabus_spec",
+    "exam_paper": "exam_paper",
+    "past_paper": "exam_paper",
+    "marking_scheme": "marking_scheme",
+    "marking_guideline": "marking_scheme",
+    "chief_examiner": "chief_examiner",
+    "examiners_report": "chief_examiner",
+    "teacher_guidelines": "teacher_guidelines",
+    "teacher_resource": "teacher_guidelines",
+    "assessment_guidelines": "teacher_guidelines",
+    "sample_paper": "sample_deferred",
+    "sample_deferred": "sample_deferred",
+    "practical_brief": "practical_brief",
+    "coursework": "practical_brief",
+    "cba": "practical_brief",
+    "experiment_guide": "experiment_guide",
+    "lab_manual": "experiment_guide",
+    "circular": "circular",
+    "gov_policy": "circular",
+    "other": "other",
+}
+
+SUBJECT_ARCHETYPE_RULES: dict[str, tuple[str, ...]] = {
+    "chemistry": ("written_exam", "experiment_lab"),
+    "physics": ("written_exam", "experiment_lab"),
+    "biology": ("written_exam", "experiment_lab"),
+    "physics_and_chemistry": ("written_exam", "experiment_lab"),
+    "agricultural_science": ("written_exam", "experiment_lab", "geospatial_maps"),
+    "science": ("written_exam", "experiment_lab"),
+    "computer_science": ("written_exam", "computational", "practical_project"),
+    "digital_technology": ("written_exam", "computational", "practical_project"),
+    "applied_mathematics": ("written_exam", "computational"),
+    "mathematics": ("written_exam", "computational"),
+    "geography": ("written_exam", "geospatial_maps"),
+    "history": ("written_exam", "geospatial_maps"),
+    "gaeilge": ("written_exam", "oral_aural"),
+    "irish": ("written_exam", "oral_aural"),
+    "french": ("written_exam", "oral_aural"),
+    "german": ("written_exam", "oral_aural"),
+    "spanish": ("written_exam", "oral_aural"),
+    "italian": ("written_exam", "oral_aural"),
+    "ukrainian": ("written_exam", "oral_aural"),
+    "music": ("written_exam", "oral_aural", "portfolio_artwork"),
+    "art": ("written_exam", "portfolio_artwork", "practical_project"),
+    "design_and_communication_graphics": ("written_exam", "portfolio_artwork", "practical_project"),
+    "graphics": ("written_exam", "portfolio_artwork", "practical_project"),
+    "engineering": ("written_exam", "practical_project"),
+    "construction_studies": ("written_exam", "practical_project"),
+    "technology": ("written_exam", "practical_project", "computational"),
+    "home_economics": ("written_exam", "practical_project"),
+    "physical_education": ("written_exam", "practical_project"),
+}
+
+_ARCHETYPE_EXPECTED_SLOTS: dict[str, tuple[str, ...]] = {
+    "experiment_lab": ("experiment_guide",),
+    "practical_project": ("practical_brief",),
+    "portfolio_artwork": ("practical_brief",),
+}
+
+
+def normalize_bundle_slot(doc_type: str, filename: str = "") -> str:
+    """Map raw manifest/classifier `doc_type` (+ filename hints) to a canonical bundle slot."""
+    dt = (doc_type or "").strip().lower()
+    low = (filename or "").lower()
+    if any(k in low for k in ("experiment", "lab_manual", "mandatory_experiment", "practical_investigation")):
+        return "experiment_guide"
+    if any(k in low for k in ("practical_brief", "coursework_brief", "project_brief", "cba_", "design_brief", "portfolio_brief")):
+        return "practical_brief"
+    if any(k in low for k in ("teacher_guideline", "teacher-guideline", "teachers_guide", "guidelines_for_teachers", "assessment_guideline")):
+        return "teacher_guidelines"
+    return _DOC_TYPE_TO_BUNDLE_SLOT.get(dt, "other")
+
+
+def classify_subject_archetype(
+    subject_slug: str,
+    *,
+    doc_types: Sequence[str] | None = None,
+    filename_hints: Sequence[str] | None = None,
+) -> list[str]:
+    """Classify a subject into pedagogical/extraction archetypes for VLM & asset-gen routing."""
+    slug = (subject_slug or "general").strip().lower().replace("-", "_").replace(" ", "_")
+    archetypes = list(SUBJECT_ARCHETYPE_RULES.get(slug, ("written_exam",)))
+
+    # Opportunistic refinement from observed document hints
+    hints_text = " ".join(str(x).lower() for x in (filename_hints or ()))
+    if any(k in hints_text for k in ("oral", "aural", "listening", "béaltriail", "cluastuiscint")) and "oral_aural" not in archetypes:
+        archetypes.append("oral_aural")
+    if any(k in hints_text for k in ("experiment", "titration", "lab_")) and "experiment_lab" not in archetypes:
+        archetypes.append("experiment_lab")
+    if any(k in hints_text for k in ("ordnance", "os_map", "gis", "topographic")) and "geospatial_maps" not in archetypes:
+        archetypes.append("geospatial_maps")
+    if any(k in hints_text for k in ("portfolio", "sketchbook", "craft")) and "portfolio_artwork" not in archetypes:
+        archetypes.append("portfolio_artwork")
+    if any(k in hints_text for k in ("python", "algorithm", "programming", "pseudocode")) and "computational" not in archetypes:
+        archetypes.append("computational")
+
+    # Preserve canonical ordering while deduplicating
+    ordered: list[str] = []
+    for a in archetypes:
+        if a not in ordered:
+            ordered.append(a)
+    if doc_types and "other" in doc_types and not ordered:
+        ordered.append("written_exam")
+    return ordered
+
+
+def _rows_from_inventory(inventory_arrow_or_rows: pa.Table | Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    if isinstance(inventory_arrow_or_rows, pa.Table):
+        return [dict(r) for r in inventory_arrow_or_rows.to_pylist()]
+    return [dict(r) for r in inventory_arrow_or_rows]
+
+
+def build_subject_bundle_matrix(
+    inventory_arrow_or_rows: pa.Table | Sequence[Mapping[str, Any]],
+    jurisdiction: str = "ie",
+    *,
+    stage_filter: str | None = None,
+) -> dict[str, Any]:
+    """Group PDF records into Subject Bundles and per-subject completeness matrices.
+
+    Each fine-grained bundle is keyed by `(jurisdiction, stage, subject, level, language, year)`.
+    Each subject rollup aggregates across years/levels/languages for high-level stocktake views.
+    """
+    rows = _rows_from_inventory(inventory_arrow_or_rows)
+    bundles: dict[tuple[str, str, str, str, str, int | None], dict[str, Any]] = {}
+    subject_rollups: dict[tuple[str, str], dict[str, Any]] = {}
+
+    for row in rows:
+        stage = str(row.get("stage") or "other")
+        if stage_filter and stage.lower() != stage_filter.lower():
+            continue
+        subject = str(row.get("subject") or "general").lower()
+        level = str(row.get("level") or "unspecified")
+        language = str(row.get("language") or "unknown")
+        raw_year = row.get("year")
+        year = int(raw_year) if raw_year is not None and str(raw_year).isdigit() else None
+        filename = str(row.get("filename") or "")
+        doc_type = str(row.get("doc_type") or "other")
+        slot = normalize_bundle_slot(doc_type, filename=filename)
+        proc_state = str(row.get("processing_state") or "raw_only")
+
+        bkey = (jurisdiction.lower(), stage, subject, level, language, year)
+        if bkey not in bundles:
+            bundles[bkey] = {
+                "jurisdiction": jurisdiction.lower(),
+                "stage": stage,
+                "subject": subject,
+                "level": level,
+                "language": language,
+                "year": year,
+                "slots": {},
+                "processing_states": {},
+                "file_count": 0,
+                "paths": [],
+            }
+        b = bundles[bkey]
+        b["slots"][slot] = int(b["slots"].get(slot, 0)) + 1
+        b["processing_states"][proc_state] = int(b["processing_states"].get(proc_state, 0)) + 1
+        b["file_count"] += 1
+        ap = str(row.get("abs_path") or row.get("rel_path") or filename)
+        if len(b["paths"]) < 5 and ap:
+            b["paths"].append(ap)
+
+        skey = (stage, subject)
+        if skey not in subject_rollups:
+            subject_rollups[skey] = {
+                "jurisdiction": jurisdiction.lower(),
+                "stage": stage,
+                "subject": subject,
+                "slot_counts": {s: 0 for s in CANONICAL_BUNDLE_SLOTS},
+                "processing_states": {},
+                "years": set(),
+                "levels": set(),
+                "languages": set(),
+                "doc_types_seen": set(),
+                "filename_hints": [],
+                "total_files": 0,
+            }
+        sr = subject_rollups[skey]
+        sr["slot_counts"][slot] = int(sr["slot_counts"].get(slot, 0)) + 1
+        sr["processing_states"][proc_state] = int(sr["processing_states"].get(proc_state, 0)) + 1
+        sr["total_files"] += 1
+        if year is not None:
+            sr["years"].add(year)
+        if level and level != "unspecified":
+            sr["levels"].add(level)
+        if language and language != "unknown":
+            sr["languages"].add(language)
+        sr["doc_types_seen"].add(doc_type)
+        if len(sr["filename_hints"]) < 40:
+            sr["filename_hints"].append(filename)
+
+    matrix_list: list[dict[str, Any]] = []
+    for (_stg, _subj), sr in sorted(subject_rollups.items(), key=lambda kv: (-kv[1]["total_files"], kv[0][0], kv[0][1])):
+        archetypes = classify_subject_archetype(
+            sr["subject"],
+            doc_types=sorted(sr["doc_types_seen"]),
+            filename_hints=sr["filename_hints"],
+        )
+        core_present = sum(1 for k in ("syllabus_spec", "exam_paper", "marking_scheme") if sr["slot_counts"].get(k, 0) > 0)
+        matrix_list.append(
+            {
+                "jurisdiction": sr["jurisdiction"],
+                "stage": sr["stage"],
+                "subject": sr["subject"],
+                "archetypes": archetypes,
+                "slot_counts": dict(sr["slot_counts"]),
+                "processing_states": dict(sr["processing_states"]),
+                "years": sorted(sr["years"]),
+                "levels": sorted(sr["levels"]),
+                "languages": sorted(sr["languages"]),
+                "total_files": sr["total_files"],
+                "core_completeness_pct": round((core_present / 3.0) * 100.0, 1),
+            }
+        )
+
+    bundle_list = sorted(
+        bundles.values(),
+        key=lambda x: (x["stage"], x["subject"], -(x["year"] or 0), x["level"], x["language"]),
+    )
+
+    return {
+        "jurisdiction": jurisdiction.lower(),
+        "total_bundles": len(bundle_list),
+        "total_subject_groups": len(matrix_list),
+        "slot_columns": list(CANONICAL_BUNDLE_SLOTS),
+        "bundles": bundle_list,
+        "subjects": matrix_list,
+    }
+
+
+def find_missing_bundle_slots(
+    bundle_matrix_or_bundles: Mapping[str, Any] | Sequence[Mapping[str, Any]],
+    *,
+    require_syllabus: bool = True,
+    require_marking_scheme: bool = True,
+) -> list[dict[str, Any]]:
+    """Identify exact missing bundle slots across subject groups and year-level bundles."""
+    if isinstance(bundle_matrix_or_bundles, Mapping):
+        subjects = list(bundle_matrix_or_bundles.get("subjects", []))
+        bundles = list(bundle_matrix_or_bundles.get("bundles", []))
+    else:
+        subjects = []
+        bundles = list(bundle_matrix_or_bundles)
+
+    # Index which (stage, subject) pairs have any syllabus/spec or archetype extras
+    subj_slot_presence: dict[tuple[str, str], set[str]] = {}
+    subj_meta: dict[tuple[str, str], dict[str, Any]] = {}
+    for s in subjects:
+        key = (str(s.get("stage", "other")), str(s.get("subject", "general")))
+        subj_slot_presence[key] = {k for k, v in (s.get("slot_counts") or {}).items() if int(v or 0) > 0}
+        subj_meta[key] = dict(s)
+
+    if not subj_slot_presence:
+        for b in bundles:
+            key = (str(b.get("stage", "other")), str(b.get("subject", "general")))
+            present = subj_slot_presence.setdefault(key, set())
+            for k, v in (b.get("slots") or {}).items():
+                if int(v or 0) > 0:
+                    present.add(k)
+
+    gaps: list[dict[str, Any]] = []
+
+    # 1. Subject-level gaps (missing syllabus or archetype-specific support docs)
+    for (stage, subject), present in sorted(subj_slot_presence.items()):
+        if subject in ("general", "other"):
+            continue
+        meta = subj_meta.get((stage, subject), {})
+        archetypes = meta.get("archetypes") or classify_subject_archetype(subject)
+        if require_syllabus and "syllabus_spec" not in present:
+            gaps.append(
+                {
+                    "scope": "subject",
+                    "stage": stage,
+                    "subject": subject,
+                    "level": "all",
+                    "language": "all",
+                    "year": None,
+                    "missing_slot": "syllabus_spec",
+                    "reason": "No syllabus or specification PDF found for this stage/subject.",
+                    "archetypes": archetypes,
+                }
+            )
+        if "exam_paper" in present and require_marking_scheme and "marking_scheme" not in present:
+            gaps.append(
+                {
+                    "scope": "subject",
+                    "stage": stage,
+                    "subject": subject,
+                    "level": "all",
+                    "language": "all",
+                    "year": None,
+                    "missing_slot": "marking_scheme",
+                    "reason": "Exam papers exist for this subject, but no marking scheme was matched.",
+                    "archetypes": archetypes,
+                }
+            )
+        for arch in archetypes:
+            for extra_slot in _ARCHETYPE_EXPECTED_SLOTS.get(arch, ()):
+                if extra_slot not in present and stage in ("LC", "JC", "SC", "a_level", "gcse"):
+                    gaps.append(
+                        {
+                            "scope": "subject_archetype",
+                            "stage": stage,
+                            "subject": subject,
+                            "level": "all",
+                            "language": "all",
+                            "year": None,
+                            "missing_slot": extra_slot,
+                            "reason": f"Archetype '{arch}' benefits from '{extra_slot}' PDF, none matched.",
+                            "archetypes": archetypes,
+                        }
+                    )
+
+    # 2. Year/level/language exam-paper without matching marking scheme
+    if require_marking_scheme:
+        for b in bundles:
+            slots = b.get("slots") or {}
+            if int(slots.get("exam_paper", 0)) > 0 and int(slots.get("marking_scheme", 0)) == 0:
+                stage = str(b.get("stage", "other"))
+                subject = str(b.get("subject", "general"))
+                if subject in ("general", "other"):
+                    continue
+                gaps.append(
+                    {
+                        "scope": "bundle_year",
+                        "stage": stage,
+                        "subject": subject,
+                        "level": str(b.get("level", "unspecified")),
+                        "language": str(b.get("language", "unknown")),
+                        "year": b.get("year"),
+                        "missing_slot": "marking_scheme",
+                        "reason": f"Has {int(slots.get('exam_paper', 0))} exam_paper(s) with 0 matching marking_scheme PDFs.",
+                        "archetypes": classify_subject_archetype(subject),
+                    }
+                )
+
+    return gaps
+
+
+def render_bundle_completeness_svg(
+    bundle_matrix_or_subjects: Mapping[str, Any] | Sequence[Mapping[str, Any]],
+    *,
+    title: str = "Subject Bundle Completeness Matrix",
+    max_subjects: int = 30,
+) -> str:
+    """Render a self-contained inline `<svg>` showing bundle slot coverage per `(stage, subject)`."""
+    if isinstance(bundle_matrix_or_subjects, Mapping):
+        subjects = list(bundle_matrix_or_subjects.get("subjects", []))
+    else:
+        subjects = list(bundle_matrix_or_subjects)
+
+    subjects = subjects[: max(1, int(max_subjects))]
+    display_slots = (
+        "syllabus_spec",
+        "exam_paper",
+        "marking_scheme",
+        "chief_examiner",
+        "teacher_guidelines",
+        "sample_deferred",
+        "practical_brief",
+        "experiment_guide",
+    )
+    matrix: dict[tuple[str, str], int] = {}
+    row_labels: list[str] = []
+    for s in subjects:
+        label = f"{s.get('stage', '?')}:{s.get('subject', '?')}"
+        row_labels.append(label)
+        counts = s.get("slot_counts") or {}
+        for slot in display_slots:
+            matrix[(label, slot)] = int(counts.get(slot, 0) or 0)
+
+    return build_coverage_heatmap_svg(matrix, row_labels, display_slots, title=title)
+
+
 __all__ = [
+    "CANONICAL_BUNDLE_SLOTS",
     "INVENTORY_ARROW_SCHEMA",
     "SEC_LC_SUBJECT_CODES",
+    "SUBJECT_ARCHETYPE_RULES",
     "SUBNATION_SUBDIR_MAP",
     "build_coverage_heatmap_svg",
+    "build_subject_bundle_matrix",
+    "classify_subject_archetype",
     "count_celtic_diacritics",
+    "find_missing_bundle_slots",
     "inspect_manifest_duckdb",
+    "normalize_bundle_slot",
     "pick_representative_pdfs",
+    "render_bundle_completeness_svg",
     "render_pdf_pages_gallery_html",
     "scan_jurisdiction_pdfs",
     "trace_pdf_extraction",
