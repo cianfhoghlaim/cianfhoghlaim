@@ -16,7 +16,7 @@ app = coco.App(coco.AppConfig(name="england_aqa_education_embedding"), _app_main
   at module scope
 - **R4** — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
-Embedder: `BAAI/bge-m3` (multilingual 1024-dim) per the BIEP v1 spec.
+Embedder: `google/embeddinggemma-2` (768-dim via shared `EMBEDDER`; `BAAI/bge-m3` legacy fallback).
 LanceDB table: `cianfhoghlaim.england.aqa.<subject>.<level>` (one per
 AQA subject × qualification level = 18 tables).
 

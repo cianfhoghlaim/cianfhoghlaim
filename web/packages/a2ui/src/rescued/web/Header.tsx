@@ -15,8 +15,10 @@
 
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { CiButton } from "@cianfhoghlaim/ui";
-import { CiStreakFlame } from "@cianfhoghlaim/ui/streak-flame";
+// Legacy @cianfhoghlaim/ui package removed; Button replaces CiButton and CiStreakFlame is not exported from @cianfhoghlaim/ui-kit.
+import { Button as CiButton } from "@cianfhoghlaim/ui-kit";
+const CiStreakFlame = ({ days = 0 }: { days?: number; className?: string }) =>
+  React.createElement("span", { className: "text-xs text-amber-400", "aria-label": `${days} day streak` }, `🔥 ${days}`);
 import { TranslationToggle } from "./TranslationToggle";
 
 export interface HeaderProps {

@@ -38,7 +38,7 @@ def _default_embedding_model() -> str:
         from meaisinfhoghlaim.models import MODEL_REGISTRY
         return MODEL_REGISTRY.resolve("embedder", "default")
     except Exception:
-        return "BAAI/bge-m3"
+        return "google/embeddinggemma-2"
 
 
 @dataclass

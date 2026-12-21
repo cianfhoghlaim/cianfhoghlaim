@@ -394,7 +394,26 @@ def _scrape_via_firecrawl(
     params: dict[str, Any] = {"formats": formats}
     params.update(policy.to_firecrawl_params())
     try:
-        result = firecrawl.scrape_url(url, params=params)
+        # Prefer Firecrawl v2 `scrape(url, **kwargs)` over legacy v1
+        # `scrape_url(url, params=...)` which fails on firecrawl>=4.31.
+        if hasattr(firecrawl, "scrape"):
+            v2_kwargs: dict[str, Any] = {"formats": formats}
+            if "onlyMainContent" in params:
+                v2_kwargs["only_main_content"] = params["onlyMainContent"]
+            raw = firecrawl.scrape(url, **v2_kwargs)
+            if isinstance(raw, dict):
+                result = raw
+            elif hasattr(raw, "model_dump"):
+                result = raw.model_dump()
+            else:
+                result = {
+                    "markdown": getattr(raw, "markdown", None),
+                    "html": getattr(raw, "html", None),
+                    "links": getattr(raw, "links", []) or [],
+                    "metadata": getattr(raw, "metadata", None) or {},
+                }
+        else:
+            result = firecrawl.scrape_url(url, params=params)
         metadata = result.get("metadata") or {}
         # Merge the policy flags into the metadata for downstream
         # logging (the firecrawl_meta.scrapes row records them).

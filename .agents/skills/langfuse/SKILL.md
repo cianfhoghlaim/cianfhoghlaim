@@ -18,7 +18,7 @@ See the linked spec changes for full details.
 
 # Langfuse - OpenTelemetry-Native LLM Observability Platform
 
-**Version:** Python SDK v4.12.0 / JS SDK v5.9.0 / Platform v3.125+ | **Last Updated:** 2026-06-29
+**Version:** Python SDK `4.15.6` (`uv.lock`) / Server `4.7.0` (`bonneagar/stacks/langfuse/compose.yaml`) / JS SDK v5.9.0 | **Last Updated:** 2026-12-20
 
 ## Overview
 

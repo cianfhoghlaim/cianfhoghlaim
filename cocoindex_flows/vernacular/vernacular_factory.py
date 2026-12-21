@@ -18,7 +18,7 @@ jurisdiction) per the Phase 14 spec. Following the
 ``ireland_lc_factory.py`` pattern, this module constructs 7
 CocoIndex Apps at module import time.
 
-The shared ``EMBEDDER`` (``BAAI/bge-m3``, 1024-d) and ``LANCE_DB``
+The shared ``EMBEDDER`` (``google/embeddinggemma-2``, 768-d default) and ``LANCE_DB``
 context keys live at
 ``cocoindex_flows._shared._lifespan``. Reuses them per the
 2026-08-15-centralized-schema-registry-and-deployment-control-panel-v1

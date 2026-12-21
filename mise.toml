@@ -534,7 +534,7 @@ description = "MCP doctor — Smoke-test active MCP servers + Gemini/ADK Tier-3 
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-for srv in infisical motherduck firecrawl chrome cognee cocoindex-code; do
+for srv in infisical motherduck crawl4ai chrome cognee cocoindex-code; do
   bash scripts/mcp_smoke.sh "$srv" || true
 done
 mise run research:auth-doctor

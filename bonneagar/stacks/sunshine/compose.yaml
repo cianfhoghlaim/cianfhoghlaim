@@ -24,7 +24,7 @@ services:
 
     volumes:
       - sunshine-config:/config
-      - /dev/shm:/dev/shm  # Shared memory for encoding
+    shm_size: "1gb"  # Isolated SHM for encoding (avoid host /dev/shm bind-mount)
 
     environment:
       - PUID=${PUID:-1000}

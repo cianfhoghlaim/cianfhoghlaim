@@ -18,7 +18,7 @@ PIABEmbedding = coco.App(coco.AppConfig(name="PIABEmbedding"), _PIABEmbedding_ma
         at module scope
 - R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
-Embedder: `BAAI/bge-m3` (multilingual 1024-dim) per the BIEP v1 spec.
+Embedder: `google/embeddinggemma-2` (768-dim via shared `EMBEDDER`; `BAAI/bge-m3` legacy fallback).
 LanceDB table: `cianfhoghlaim.law.ie.piab_chunks`.
 
 Source: `cianfhoghlaim.law.ie.piab_pages` + `cianfhoghlaim.law.ie.piab_forms`

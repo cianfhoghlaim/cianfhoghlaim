@@ -38,9 +38,12 @@ from dataclasses import dataclass
 from dataclasses import field as _dc_field
 from typing import Any as _Any
 
-try:
-    from _shared.streams import Stream, get_stream, list_streams  # type: ignore[import-not-found]
-except ImportError:
+# Legacy `_shared.streams` module was removed during monorepo consolidation;
+# keep the lightweight local fallback dataclass below until a shared stream
+# registry is introduced.
+if False:
+    Stream: _Any = None
+else:
 
     @dataclass
     class Stream:  # type: ignore[no-redef]

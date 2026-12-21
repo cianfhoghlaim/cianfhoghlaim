@@ -16,7 +16,7 @@ CourtRulesEmbedding = coco.App(coco.AppConfig(name="CourtRulesEmbedding"), _Cour
         at module scope
 - R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
-Embedder: `BAAI/bge-m3` (multilingual 1024-dim).
+Embedder: `google/embeddinggemma-2` (768-dim via shared `EMBEDDER`; `BAAI/bge-m3` legacy fallback).
 LanceDB table: `cianfhoghlaim.law.ie.court_rules_chunks`.
 
 Source: `cianfhoghlaim.law.ie.court_rules` DuckLake table.

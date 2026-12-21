@@ -98,12 +98,13 @@ MODEL_COSTS = {
     "gemini-4-neon-aistudio": {"input": 0.00015, "output": 0.0006},
     "gemini-4-hydrogen-aistudio": {"input": 0.000075, "output": 0.0003},
     "gemini-3.5-flash-aistudio": {"input": 0.00015, "output": 0.0006},
-    "gemini-2.0-flash": {"input": 0.0001, "output": 0.0004},
-    "gemini-2.5-flash": {"input": 0.00015, "output": 0.0006},
-    "gemini-2.5-pro": {"input": 0.00125, "output": 0.005},
+    "gemini-2.0-flash": {"input": 0.0001, "output": 0.0004},  # Deprecated legacy key
+    "gemini-2.5-flash": {"input": 0.00015, "output": 0.0006},  # Deprecated legacy key
+    "gemini-2.5-pro": {"input": 0.00125, "output": 0.005},  # Deprecated legacy key
     "claude-sonnet": {"input": 0.003, "output": 0.015},
     "claude-haiku": {"input": 0.00025, "output": 0.00125},
-    "gpt-4o": {"input": 0.005, "output": 0.015},
+    "gpt-4o": {"input": 0.005, "output": 0.015},  # Deprecated legacy key
+    "gemma-4-26b-a4b": {"input": 0.0, "output": 0.0},  # Local model (Unsloth Studio :8888)
     "gemma-4-e4b-vision": {"input": 0.0, "output": 0.0},  # Local model
     "olmocr2": {"input": 0.0, "output": 0.0},  # Local model
 }

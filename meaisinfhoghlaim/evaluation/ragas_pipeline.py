@@ -44,7 +44,7 @@ def _resolve_default_eval_model() -> str:
     2. ``MODEL_REGISTRY.resolve("text_llm", "fast")`` — the unified
        registry (added 2026-08-15 by the ``centralized-model-registry``
        openspec change)
-    3. The legacy hardcoded fallback ``"gemini/gemini-1.5-flash"`` for
+    3. The fallback ``"gemini/gemini-4-neon-aistudio"`` for
        back-compat with deployments that have no MODEL_REGISTRY available.
 
     This helper is the canonical home for the RAGAS eval LLM default.
@@ -57,7 +57,7 @@ def _resolve_default_eval_model() -> str:
 
         return MODEL_REGISTRY.resolve("text_llm", "fast")
     except Exception:  # pragma: no cover - registry not wired
-        return "gemini/gemini-1.5-flash"
+        return "gemini/gemini-4-neon-aistudio"
 
 logger = logging.getLogger(__name__)
 

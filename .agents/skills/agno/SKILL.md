@@ -1,6 +1,6 @@
 ---
 name: agno
-description: Expert assistance for building AI agent systems with Agno (formerly PhiData) v2.0+. Use when users need multi-agent orchestration via the A2A Protocol, AgentOS production hosting, Z.ai GLM-4.6 via OpenAILike, agentic chunking, native Browserbase MCP integration, or Dagster+DLT+Agno Cianfhoghlaim integration.
+description: Expert assistance for building AI agent systems with Agno (formerly PhiData) v2.0+. Use when users need multi-agent orchestration via the A2A Protocol, AgentOS production hosting, LiteLLM / Gemini 4 / local Gemma 4 model routing, agentic chunking, self-hosted Crawl4AI MCP integration, or Dagster+DLT+Agno Cianfhoghlaim integration.
 ---
 
 # Agno - AI Agent Framework
@@ -29,8 +29,7 @@ building AI agents with a unique architecture:
   via unified DB structure (Postgres / SQLite).
 - **Knowledge Bases** — RAG with `async` insert / fetch;
   **agentic chunking** pattern.
-- **Multi-Model Support** — OpenAI, Anthropic, Google, local
-  models, **Z.ai GLM-4.6 via `OpenAILike`**.
+- **Multi-Model Support** — Google Gemini 4 (via LiteLLM / AI Studio), Vertex AI, local Unsloth Gemma 4 (`:8888`) via `OpenAILike`.
 - **Knowledge Graphs** — native support for graph-based
   knowledge representation.
 
@@ -45,9 +44,9 @@ Activate when users need:
   modes"
 - "Host agents in production with AgentOS + OpenAPI"
 - "Wire the AG-UI SSE protocol to a CopilotKit UI"
-- "Use Z.ai GLM-4.6 (or any OpenAI-compatible model)"
+- "Route models via LiteLLM / Gemini 4 / local Gemma 4 (`OpenAILike`)"
 - "Add agentic chunking to a knowledge base"
-- "Integrate with Browserbase for browser automation"
+- "Integrate with self-hosted Crawl4AI MCP for browser automation"
 - "Build the Cianfhoghlaim 5-stage Dagster+DLT+Agno pipeline"
 
 ## Cianfhoghlaim context (PRESERVED + extended)
@@ -76,11 +75,11 @@ For the Cianfhoghlaim platform, the standard agent team is:
 from agno.team import Team
 from agno.models.openai.like import OpenAILike
 
-# Cianfhoghlaim uses Z.ai GLM-4.6 for cost + speed, with OpenAI as fallback
+# Cianfhoghlaim routes via LiteLLM (Gemini 4 -> Vertex AI -> local Gemma 4 :8888)
 model = OpenAILike(
-    id="glm-4.6",
-    base_url="https://api.z.ai/v1",
-    api_key=os.environ["Z_AI_API_KEY"],
+    id="gemini-4-neon-aistudio",
+    base_url=os.environ.get("LITELLM_BASE_URL", "http://localhost:4000/v1"),
+    api_key=os.environ["LITELLM_API_KEY"],
 )
 
 team = Team(
@@ -167,48 +166,41 @@ agent = Agent(tools=[get_weather])
 The function's signature + docstring are auto-extracted into
 the tool schema (name, description, parameters, types).
 
-## Browserbase MCP Integration
+## Crawl4AI MCP Integration (self-hosted, replaces retired Browserbase)
 
 ```python
 from agno.tools.mcp import MCPTools
 
-browserbase = MCPTools(
-    command="npx",
-    args=["@browserbasehq/mcp-server-browserbase"],
-    env={
-        "BROWSERBASE_API_KEY": os.environ["BROWSERBASE_API_KEY"],
-    },
+crawl4ai = MCPTools(
+    transport="sse",
+    url=f"{os.environ.get('CRAWL4AI_URL', 'http://127.0.0.1:11235')}/mcp/sse",
 )
 
 agent = Agent(
     name="scraper",
-    model=OpenAIChat(id="gpt-4o"),
-    tools=[browserbase, stagehand],
-    instructions=["Scrape the SEC EDGAR filings and extract the 10-K summary."],
+    model=model,
+    tools=[crawl4ai],
+    instructions=["Scrape the target pages and extract clean markdown."],
 )
 ```
 
-The MCP server runs as a subprocess; Agno handles the JSON-RPC
-transport.
-
-## Z.ai GLM-4.6 via `OpenAILike`
+## Local Gemma 4 / LiteLLM via `OpenAILike`
 
 ```python
 from agno.models.openai.like import OpenAILike
 
-z_ai = OpenAILike(
-    id="glm-4.6",
-    base_url="https://api.z.ai/v1",
-    api_key=os.environ["Z_AI_API_KEY"],
+local_gemma = OpenAILike(
+    id="unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL",
+    base_url=os.environ.get("UNSLOTH_BASE_URL", "http://localhost:8888/v1"),
+    api_key=os.environ.get("UNSLOTH_API_KEY", "local"),
 )
 
-agent = Agent(name="cianfhoghlaim_translator", model=z_ai)
+agent = Agent(name="cianfhoghlaim_translator", model=local_gemma)
 ```
 
-Z.ai's GLM-4.6 is a fast, cheap Chinese model that performs
-well on translation + structured extraction. Cianfhoghlaim uses it as
-the cost-effective default, with OpenAI / Anthropic as
-fallback for high-stakes calls.
+Local **Unsloth Studio Gemma 4** (`26B-A4B` MoE / `E4B`) provides
+zero-egress local inference on Apple Silicon (`:8888`). Use **Gemini 4**
+(Tier 1 AI Studio) / **Vertex AI** (Tier 2) as cloud defaults per `GEMINI.md`.
 
 ## Multi-Agent Teams
 
@@ -474,7 +466,6 @@ result = agent.run("https://github.com/agno-agi/agno")
   <https://raw.githubusercontent.com/agno-agi/agno-docs/main/reference-api/openapi.json>
 - **GitHub:** <https://github.com/agno-agi/agno>
 - **Examples:** <https://github.com/agno-agi/agno/tree/main/cookbook>
-- **Z.ai GLM-4.6:** <https://docs.z.ai/guides/llm/glm-4.6>
 - **A2A Protocol:** <https://a2a.dev/>
 - **AG-UI Protocol:** <https://ag-ui.com/>
 - **Cianfhoghlaim Dagster asset:** `orchestration/defs/curriculum_assets.py`
@@ -489,7 +480,7 @@ result = agent.run("https://github.com/agno-agi/agno")
 |:--|:--|:--|:--|
 | Multi-agent teams (route / coordinate / collaborate) | ✅ first-class | ✅ | ⚠️ via DBOS |
 | AgentOS production hosting | ✅ | ✅ Agent Engine | ⚠️ self-host |
-| Z.ai GLM-4.6 (cost-effective) | ✅ `OpenAILike` | ⚠️ | ✅ `OpenAICompatibleModel` |
+| Local Gemma 4 / LiteLLM (`OpenAILike`) | ✅ `OpenAILike` | ⚠️ | ✅ `OpenAICompatibleModel` |
 | A2A Protocol | ✅ built-in | ✅ built-in | ⚠️ via adapter |
 | AG-UI SSE | ✅ `AGUIInterface` | ⚠️ via adapter | ✅ first-class |
 | Tools (any Python function) | ✅ | ✅ | ✅ |
@@ -500,8 +491,8 @@ result = agent.run("https://github.com/agno-agi/agno")
 | MCP server | ✅ via adapter | ✅ built-in | ✅ via adapter |
 | Modal H100 burst | ✅ | ✅ | ✅ |
 
-**Rule of thumb**: use **Agno** for multi-agent teams with
-Z.ai GLM-4.6 (cost-effective, the Cianfhoghlaim default); use
+**Rule of thumb**: use **Agno** for multi-agent teams via
+LiteLLM (Gemini 4 → Vertex AI → local Gemma 4 `:8888`); use
 **Google ADK** for Gemini-heavy workflows (Live API, A2A,
 Agent Engine); use **Pydantic AI** for type-safe I/O with
 Pydantic models (the Cianfhoghlaim standard).

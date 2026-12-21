@@ -76,7 +76,7 @@ class PyMuPDF4LLMConverter(PDFConverter):
             md_text = pymupdf4llm.to_markdown(str(file_path))
 
             # Get page count
-            import fitz
+            import pymupdf as fitz
 
             doc = fitz.open(str(file_path))
             page_count = len(doc)

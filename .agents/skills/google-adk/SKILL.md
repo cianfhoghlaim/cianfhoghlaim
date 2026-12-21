@@ -5,7 +5,7 @@ description: "Expert assistance for building AI agents with Google's Agent Devel
 
 # Google ADK - Agent Development Kit
 
-**Version:** >=2.1.0 | **Last Updated:** 2026-06
+**Version:** `2.16.0` (`uv.lock`, requires `>=2.16`) | **Last Updated:** 2026-12-20
 
 ## Overview
 

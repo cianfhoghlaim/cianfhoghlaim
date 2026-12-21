@@ -221,15 +221,36 @@ async def _fetch_firecrawl(
         from firecrawl import FirecrawlApp  # type: ignore[import-not-found]
 
         app = FirecrawlApp(api_key=api_key)
-        result = app.scrape_url(
-            url,
-            params={
-                "formats": ["markdown", "links"],
-                "waitFor": int(wait_for * 1000),
-                "proxy": proxy,
-                "onlyMainContent": True,
-            },
-        )
+        # Prefer Firecrawl v2 `scrape(url, ...)` over legacy v1 `scrape_url(...)`
+        # which fails on firecrawl>=4.31.
+        if hasattr(app, "scrape"):
+            raw = app.scrape(
+                url,
+                formats=["markdown", "links"],
+                wait_for=int(wait_for * 1000),
+                proxy=proxy,
+                only_main_content=True,
+            )
+            if isinstance(raw, dict):
+                result = raw
+            elif hasattr(raw, "model_dump"):
+                result = raw.model_dump()
+            else:
+                result = {
+                    "markdown": getattr(raw, "markdown", "") or "",
+                    "html": getattr(raw, "html", "") or "",
+                    "metadata": getattr(raw, "metadata", None) or {},
+                }
+        else:
+            result = app.scrape_url(
+                url,
+                params={
+                    "formats": ["markdown", "links"],
+                    "waitFor": int(wait_for * 1000),
+                    "proxy": proxy,
+                    "onlyMainContent": True,
+                },
+            )
         if isinstance(result, dict):
             content = (result.get("markdown") or "") + (result.get("html") or "")
             metadata = result.get("metadata") or {}
@@ -237,7 +258,9 @@ async def _fetch_firecrawl(
         # Firecrawl SDK unavailable — defer to the MCP via the structured
         # FirecrawlMCPClient pattern documented in the firecrawl skill.
         try:
-            from firecrawl_mcp import FirecrawlMCPClient  # type: ignore[import-not-found]
+            from agents.meaisinfhoghlaim.firecrawl_mcp import (  # type: ignore[import-not-found]
+                FirecrawlMCPClient,
+            )
 
             async with FirecrawlMCPClient() as client:
                 result = await client.scrape(

@@ -12,12 +12,24 @@ import os
 
 from agents.adk.tools.infra_and_document_tools import INFRA_AND_DOCUMENT_TOOLS
 
+def _default_infra_model() -> str:
+    explicit = os.environ.get("ADK_DEFAULT_MODEL")
+    if explicit:
+        return explicit
+    try:
+        from meaisinfhoghlaim.models import MODEL_REGISTRY
+
+        return MODEL_REGISTRY.resolve("text_llm", "fast")
+    except Exception:
+        return "gemini-4-neon-aistudio"
+
+
 try:
     from google.adk.agents import LlmAgent
 
     infra_orchestrator_agent = LlmAgent(
         name="infra_orchestrator_agent",
-        model=os.environ.get("ADK_DEFAULT_MODEL", "gemini-2.5-flash"),
+        model=_default_infra_model(),
         description=(
             "Queries the centralised bonneagar infrastructure & source catalog (deployed/planned/"
             "documented stacks) and orchestrates cross-domain iPad/Apple Pencil document and "

@@ -325,7 +325,7 @@ class IrishDocumentScanner:
     def _load_pdf(self, pdf_path: Path) -> list[Any]:
         """Load PDF and convert to images."""
         try:
-            import fitz  # PyMuPDF
+            import pymupdf as fitz  # PyMuPDF
             from PIL import Image
 
             doc = fitz.open(pdf_path)

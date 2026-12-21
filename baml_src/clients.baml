@@ -108,6 +108,8 @@ client<llm> GoogleAIUltraNeonEnv {
   retry_policy Tier1
 }
 
+// @deprecated legacy name — actually routes to Gemini 4 Neon (`gemini-4-neon`).
+// Retained so generated BAML client callers remain backward-compatible.
 client<llm> AIStudioGemini35Flash {
   provider "openai-generic"
   options {
@@ -130,6 +132,8 @@ client<llm> GoogleAIUltraNeon {
   }
 }
 
+// @deprecated legacy name — actually routes to Gemini 4 Hydrogen (`gemini-4-hydrogen`).
+// Retained so generated BAML client callers remain backward-compatible.
 client<llm> AIStudioGemini35FlashLite {
   provider "openai-generic"
   options {
@@ -514,6 +518,8 @@ client<llm> FastExtraction {
   }
 }
 
+// @deprecated legacy alias — routes to `AIStudioGemini35Flash` (`gemini-4-neon`) -> Vertex -> Gemma 4.
+// Retained so existing callers do not break.
 client<llm> Gemini2FlashAlias {
   provider fallback
   options {
@@ -536,6 +542,8 @@ client<llm> LiteLLM {
   }
 }
 
+// @deprecated legacy alias (`oideachais` -> `cianfhoghlaim`) — routes to `AIStudioGemini35Flash` (`gemini-4-neon`).
+// Retained so existing callers do not break.
 client<llm> OideachaisDefault {
   provider fallback
   options {

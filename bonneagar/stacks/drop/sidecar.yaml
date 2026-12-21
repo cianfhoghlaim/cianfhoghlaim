@@ -4,63 +4,61 @@
 services:
   locket:
     image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}
-    container_name: drop-locket
+    container_name: ${COMPOSE_PROJECT_NAME:-drop}-locket
     restart: unless-stopped
-    user: 65532:65532
+    user: "65532:65532"
     security_opt:
-    - no-new-privileges:true
+      - no-new-privileges:true
     cap_drop:
-    - ALL
+      - ALL
+    read_only: true
+    secrets:
+      - infisical_secret
     environment:
       LOCKET_FALLBACK_FILE: /run/secrets/locket/env-fallback.env
-      OP_CONNECT_HOST: ${OP_CONNECT_HOST}
       INFISICAL_URL: ${INFISICAL_URL:-http://host.docker.internal:8081}
       INFISICAL_CLIENT_ID: ${INFISICAL_CLIENT_ID:-}
-      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-d900f50a-acbf-446b-b4f6-e439710253e4}
+      INFISICAL_DEFAULT_PROJECT_ID: ${INFISICAL_PROJECT_ID:-00000000-0000-0000-0000-000000000000}
       INFISICAL_DEFAULT_ENVIRONMENT: ${INFISICAL_ENV:-dev}
       INFISICAL_DEFAULT_PATH: /drop
       LOCKET_MODE: ${LOCKET_MODE:-watch}
       LOCKET_ALLOW_OFFLINE: ${LOCKET_ALLOW_OFFLINE:-true}
     command:
-    - --provider=op-connect
-    - --connect.host=${OP_CONNECT_HOST}
-    - --connect.token-file=/run/secrets/op_token
-    - --map=/templates:/run/secrets/locket
-    - --mode=${LOCKET_MODE:-watch}
-    secrets:
-    - op_token
+      - "--mode=${LOCKET_MODE:-watch}"
     volumes:
-    - ./secrets.env:/templates/secrets.env:ro
-    - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
-    - drop-secrets:/run/secrets/locket
+      - ./secrets.env:/templates/secrets.env:ro
+      - ${INFISICAL_FALLBACK_FILE:-/dev/null}:/run/secrets/locket/env-fallback.env:ro
+      - drop-secrets:/run/secrets/locket
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
-      test:
-      - CMD-SHELL
-      - test -s /run/secrets/locket/secrets.env
+      test: ["CMD-SHELL", "test -s /run/secrets/locket/secrets.env"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
     networks:
-    - pangolin
-    extra_hosts:
-    - host.docker.internal:host-gateway
+      - pangolin
+
   drop:
     depends_on:
       locket:
         condition: service_healthy
     volumes:
-    - drop-secrets:/run/secrets/locket:ro
+      - drop-secrets:/run/secrets/locket:ro
+
 secrets:
-  op_token:
-    file: ${OP_CONNECT_TOKEN_FILE:-../../op_token}
+  infisical_secret:
+    file: ${INFISICAL_SECRET_FILE:-${LOCKET_SECRET_FILE:-~/.locket/infisical_secret}}
+
 volumes:
   drop-secrets:
     driver: local
     driver_opts:
       type: tmpfs
       device: tmpfs
-      o: uid=65532,gid=65532,mode=700
+      o: rw,noexec,nosuid,size=1m,uid=65532,gid=65532,mode=755
+
 networks:
   pangolin:
     external: true

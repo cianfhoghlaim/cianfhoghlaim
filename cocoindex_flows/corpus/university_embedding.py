@@ -16,7 +16,7 @@ Both Apps follow the canonical v1 pattern documented in
 `cianfhoghlaim-cocoindex-v1-migration` spec:
 
   - `@coco.lifespan` + `@coco.fn` + `lancedb.mount_table_target`
-  - `SentenceTransformerEmbedder("BAAI/bge-m3")`
+  - Shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default)
   - 100-batch minimum + `HNSW-DROP-THRESHOLD=50` rule
   - The shared `_lifespan.py` (REFACTORING.md item 12)
 

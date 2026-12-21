@@ -14,7 +14,7 @@ from collections.abc import AsyncGenerator
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from api.ag_ui_protocol import (
+from agents.api._cianfhoghlaim_api.ag_ui_protocol import (
     AGUIEventEmitter,
     AGUIEventType,
     RawEvent,

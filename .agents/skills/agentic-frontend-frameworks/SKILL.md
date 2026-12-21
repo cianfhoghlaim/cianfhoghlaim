@@ -370,8 +370,8 @@ management):
 | `graphiti` | 8000 | `graphiti_core.mcp` | `graphiti_search`, `graphiti_get_node`, `graphiti_get_edges` |
 | `langfuse` | — | `@langfuse/mcp` | `langfuse_get_trace`, `langfuse_get_traces`, `langfuse_get_prompt` |
 | `motherduck` | — | `mcp-server-motherduck` | `motherduck_execute_query`, `motherduck_list_tables` |
-| `firecrawl` | — | `firecrawl-mcp` | `firecrawl_scrape`, `firecrawl_search`, `firecrawl_crawl`, `firecrawl_map` |
-| `browserbase` | — | `@browserbasehq/mcp` | `browserbase_navigate`, `browserbase_act`, `browserbase_extract`, `browserbase_observe` |
+| `crawl4ai` | 11235 | `unclecode/crawl4ai:0.9.6` (`/mcp/sse`) | `md`, `html`, `screenshot`, `pdf`, `execute_js`, `crawl`, `ask` |
+| `firecrawl` (optional/legacy) | — | `firecrawl-mcp` | `firecrawl_scrape`, `firecrawl_search`, `firecrawl_crawl`, `firecrawl_map` |
 | `chrome` | — | `chrome-devtools-mcp` | `chrome_navigate_page`, `chrome_take_screenshot`, `chrome_take_snapshot` |
 | `infisical` | 8081 | `@infisical/mcp` | `infisical_get_secret`, `infisical_list_secrets`, `infisical_create_secret` |
 
@@ -419,7 +419,7 @@ rounds 1-9 consolidated 36 source files from the legacy
 | Canonical file | Covers |
 |:--|:--|
 | `agent-frameworks.md` | Agno (AgentOS, A2A, Teams), Google ADK (Sequential, Loop, Parallel, Coordinator), CopilotKit (useCopilotAction, useCoAgent, AG-UI), Convex (Agent component, MCP server), Pydantic AI (AG-UI, Gateway, Logfire), durable execution (Restate/DBOS), A2UI, Irish Education Platform blueprint |
-| `browser-automation.md` | Browserbase (CDP, stealth, proxies), Stagehand V3 (act, extract, observe, agent), Firecrawl (agent API, MCP tools), Smolagents + Firecrawl deep research, CDP screenshot capture, multi-agent scraping pipelines |
+| `browser-automation.md` | Crawl4AI `0.9.6` (`oss-browser`, CDP, MCP), Stagehand V3 (opt-in), Playwright/Patchright, optional/legacy Firecrawl fallback, CDP screenshot capture, multi-agent scraping pipelines |
 | `baml-extraction.md` | BAML fundamentals, Irish education schemas (Primary/Junior/Senior Cycle), DuckDB/Dragonfly integration, dynamic TypeBuilder, self-healing pipelines (Cognee → BAML generation) |
 | `mcp-servers.md` | MCP protocol specification, Python/TypeScript SDKs, Claude Code integration, x402 payments, Better Auth, MCP-UI/Gradio/Evidence, security best practices |
 
@@ -433,9 +433,9 @@ AgentFramework ──┬── Agno (AgentOS, A2A, Teams)
                  ├── Pydantic AI (AG-UI, Gateway, Logfire)
                  └── DurableExecution (Restate, DBOS)
 
-BrowserAutomation ──┬── Browserbase (CDP, stealth, proxies)
-                    ├── Stagehand V3 (act, extract, observe, agent)
-                    └── Firecrawl (agent API, MCP tools)
+BrowserAutomation ──┬── Crawl4AI 0.9.6 (oss-browser, MCP, CDP)
+                    ├── Stagehand V3 (opt-in)
+                    └── Playwright / Patchright (local CDP)
 
 BAMLSchema ──┬── IrishEducation (Primary, Junior Cycle, Senior Cycle)
              ├── DynamicTypeBuilder (runtime schema generation)
@@ -449,8 +449,8 @@ MCPServer ──┬── Protocol (JSON-RPC 2.0, transports, auth)
 **8 related agent skills** (the routing layer for any
 "which skill should I load?" question): `agno` (Agno
 agent dev), `google-adk` (ADK agent dev), `copilotkit` (UI
-integration), `browser` (Browserbase interactive browsing),
-`firecrawl` (scraping + crawling), `mcp-builder` (MCP
+integration), `browser-tools` (Crawl4AI `0.9.6` / CDP routing),
+`crawl4ai` (self-hosted scraping + crawling), `mcp-builder` (MCP
 server creation), `dagster` (orchestration),
 `dignified-python` (Python engineering standards).
 

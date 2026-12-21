@@ -53,7 +53,7 @@ def validate_capture_for_embedding(record: dict[str, Any]) -> bool:
 
 
 def build_scholarship_embedding_text(record: dict[str, Any]) -> str:
-    """Build deterministic multi-facet text payload for BAAI/bge-m3 (1024-d) embedding."""
+    """Build deterministic multi-facet text payload for shared EMBEDDER (`google/embeddinggemma-2`, 768-d) embedding."""
     payload = {
         "series_title": record.get("series_title"),
         "story_arc": record.get("story_arc"),

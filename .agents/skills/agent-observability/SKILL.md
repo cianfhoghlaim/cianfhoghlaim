@@ -430,8 +430,8 @@ and secret management:
 | `graphiti` | 8000 | `graphiti_core.mcp` | `graphiti_search`, `graphiti_get_node`, `graphiti_get_edges` |
 | `langfuse` | — | `@langfuse/mcp` | `langfuse_get_trace`, `langfuse_get_traces`, `langfuse_get_prompt` |
 | `motherduck` | — | `mcp-server-motherduck` | `motherduck_execute_query`, `motherduck_list_tables`, `motherduck_list_databases` |
-| `firecrawl` | — | `firecrawl-mcp` | `firecrawl_scrape`, `firecrawl_search`, `firecrawl_crawl`, `firecrawl_map` |
-| `browserbase` | — | `@browserbasehq/mcp` | `browserbase_navigate`, `browserbase_act`, `browserbase_extract`, `browserbase_observe` |
+| `crawl4ai` | 11235 | `unclecode/crawl4ai:0.9.6` (`/mcp/sse`) | `md`, `html`, `screenshot`, `pdf`, `execute_js`, `crawl`, `ask` |
+| `firecrawl` (optional/legacy) | — | `firecrawl-mcp` | `firecrawl_scrape`, `firecrawl_search`, `firecrawl_crawl`, `firecrawl_map` |
 | `chrome` | — | `chrome-devtools-mcp` | `chrome_navigate_page`, `chrome_take_screenshot`, `chrome_take_snapshot`, `chrome_evaluate_script` |
 | `infisical` | 8081 | `@infisical/mcp` | `infisical_get_secret`, `infisical_list_secrets`, `infisical_create_secret` |
 
@@ -454,7 +454,7 @@ run `bun run secrets:init` to hydrate, restart `agy` / Paseo daemon.
 See `references/mcp/MCP_SERVERS.md` for the full 228-line
 reference: the server inventory table, the per-server
 `.gemini/mcp_config.template.json` config (cognee, CCC, Graphiti, Langfuse,
-MotherDuck, Firecrawl, Browserbase, Chrome, Infisical), the
+MotherDuck, Crawl4AI, Chrome, Infisical), the
 per-server tool listing, the MCP activation flow, and the
 5-step "add a new server" procedure.
 

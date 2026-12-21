@@ -16,7 +16,7 @@ CocoIndex v1 BIEP Apps:
 Total: 11 + 16 + 27 + 45 = 99 CocoIndex Apps
 
 The factory instantiates 1-2 CocoIndex Apps per subject (English + Gaeilge variants)
-and embeds via the canonical BAAI/bge-m3 1024-d embedder.
+and embeds via the canonical `google/embeddinggemma-2` 768-d embedder (`BAAI/bge-m3` 1024-d fallback).
 
 **BAML → CocoIndex wiring (FF.6)**: Each CocoIndex App calls the
 canonical BAML extraction function via `BAMLFunctionTool` (per the
@@ -27,7 +27,7 @@ Each App:
 - Reads from the canonical BIEP v3 DuckLake namespace
   `cianfhoghlaim.education.<stage>.<board>.<subject>.voted_canonical`
 - Calls `b.Extract<Stage><Subject>(...)` for extraction
-- Embeds via the canonical BAAI/bge-m3 1024-d embedder
+- Embeds via the canonical `google/embeddinggemma-2` 768-d embedder (`BAAI/bge-m3` 1024-d fallback)
 - Writes to the canonical BIEP v3 LanceDB table
   `cianfhoghlaim.<stage>.<board>.<subject>_<lang>_chunks`
 

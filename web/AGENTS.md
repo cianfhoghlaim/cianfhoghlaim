@@ -1,30 +1,39 @@
 # `web/` — Agentic Frontend Apps
 
-> **The agent-driven web surface of the Cianfhoghlaim stack —
-> TanStack Start 1.0+ + CopilotKit v2 + AG-UI 17-event protocol +
-> A2UI + BetterAuth ^1.7 + Hono 4.8 + Convex + Cloudflare Workers.**
-> Per the **2026-08-24-wave-6-frontend-tanstack-modernisation-v1**
-> openspec change (Wave 6), the wave finished its 12-task
-> modernisation: all 5 apps moved to TanStack Start 1.0+ (post-Vinxi
-> unified model), adopted the full TanStack family (Router + Query +
-> AI + DB + Form + Store), upgraded CopilotKit from v1.67 → v2 with
-> `publicLicenseKey`, wired the AG-UI 17-event protocol through the
-> Hono API gateway and per-app `useAgUiStream` consumers, landed A2UI
-> declarative surfaces in the oideachais dashboard for the BIEP v3
-> dashboards, upgraded BetterAuth to `^1.7` with the OIDC + 2FA +
-> passkey + SIWE + multiSession plugins, consolidated the umbrella
-> Convex at `apps/oideachais-dashboard/convex/`, shipped per-app
-> `wrangler.toml` for Cloudflare Workers deployment, and added a
-> `mise run lint:web-stack` gate that validates the canonical web
-> stack shape.
-
-> **Wave 5 complete (filesystem layer).** The 4 high-risk merges
-> (croilar-portal → croilar-web, cianfhoghlaim-web → cianfhoghlaim,
-> cianfhoghlaim-leaving-cert → oideachais, cianfhoghlaim-mmo → tuatha)
-> have been completed at the **filesystem level** — moved into
-> `_merged/<src>/app/` subtrees of each canonical app. **Integration
-> work** (route-tree regeneration, import rewriting, Convex schema
-> unification, Hono router consolidation) remains in follow-up PRs.
+> **Consolidated 1-app web surface of the Cianfhoghlaim stack:**
+> `web/apps/cianfhoghlaim-nua/` (currently running in **Vite SPA mode**
+> with React 19 + TanStack Router/Query; `@tanstack/react-start` 1.0+
+> Vite/SSR wiring is **pending**) + `web/hono-api/` (Hono 4.13 + oRPC
+> + BetterAuth `^1.7.30` + AG-UI 1.0) + 7 shared workspace packages
+> (`a2ui`, `api-client`, `auth`, `contracts`, `db`, `ui-kit`, `x402`).
+>
+> **Current status vs prior Wave 5/6 docs (verified 2026-12-20):**
+> - **App consolidation complete:** Only `web/apps/cianfhoghlaim-nua/`
+>   remains under `web/apps/` (the 5 legacy apps and `_archive/` tree
+>   referenced by earlier docs have already been removed).
+> - **SPA vs TanStack Start:** `web/apps/cianfhoghlaim-nua/vite.config.ts`
+>   currently registers only `[react(), tailwindcss()]` and `src/main.tsx`
+>   renders `<RouterProvider />` directly. `@tanstack/react-start` and
+>   `@tanstack/router-plugin` are installed in `package.json` but not yet
+>   wired.
+> - **Dual route trees (TODO):** Both top-level `routes/` (16 files) and
+>   `src/routes/` (11 files) exist while `src/router.tsx` manually mounts
+>   lazy routes from both; the orphaned `src/routeTree.gen.ts` has been removed.
+> - **CopilotKit v1/v2 status:** `cianfhoghlaim-nua` and `api-client`
+>   pin `@copilotkit/*` at `^1.69.3` (v1 imports in `src/copilot/*`),
+>   while excluded files under `web/packages/a2ui/src/rescued/web/chat/`
+>   contain `/v2` imports. Alignment to a single major version is pending.
+> - **Auth:** BetterAuth `^1.7.30` (`better-auth` + `@better-auth/passkey`)
+>   in `web/hono-api/src/auth.ts` and `web/packages/auth/`.
+> - **Canonical Convex:** `web/packages/db/convex/schema.ts` is the
+>   canonical 14-table schema. `web/apps/cianfhoghlaim-nua/convex/` and
+>   `src/convex/auth.ts` extend it locally and should be merged back into
+>   `web/packages/db/convex/`.
+> - **Generated schema contract:** `web/packages/contracts/src/generated/bi-ep.gen.ts`
+>   is the single source of truth; `web/apps/cianfhoghlaim-nua/src/lib/bi-ep.gen.ts`
+>   is a 1-line re-export shim.
+> - **Undocumented package:** `web/packages/x402/` exists as a workspace
+>   package (`@cianfhoghlaim/x402`) with no current runtime imports in `web/`.
 
 ## Routing
 

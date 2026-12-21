@@ -9,7 +9,9 @@
 
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { CiTextbookPanel, CiSemanticPill } from "@cianfhoghlaim/ui";
+// Legacy @cianfhoghlaim/ui package removed; CiTextbookPanel & CiSemanticPill are not yet exported from @cianfhoghlaim/ui-kit.
+const CiTextbookPanel = (props: React.HTMLAttributes<HTMLDivElement>) => React.createElement("div", props);
+const CiSemanticPill = (props: React.HTMLAttributes<HTMLSpanElement>) => React.createElement("span", props);
 import {
   getMasteryForCell,
   KEY_COMPETENCY_SLUGS,

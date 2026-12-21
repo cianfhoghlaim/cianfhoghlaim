@@ -16,7 +16,7 @@ CourtsEmbedding = coco.App(coco.AppConfig(name="CourtsEmbedding"), _CourtsEmbedd
         at module scope
 - R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
-Embedder: `BAAI/bge-m3` (multilingual 1024-dim).
+Embedder: `google/embeddinggemma-2` (768-dim via shared `EMBEDDER`; `BAAI/bge-m3` legacy fallback).
 LanceDB table: `cianfhoghlaim.law.ie.courts_chunks`.
 
 Source: `cianfhoghlaim.law.ie.courts_forms` + `cianfhoghlaim.law.ie.court_fees`

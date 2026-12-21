@@ -18,8 +18,8 @@ See the linked spec changes for full details.
 
 # Graphiti - Temporal Knowledge Graph Memory
 
-**Version:** graphiti-core 0.29.2 (PyPI, 2026-06-25) | **Last Updated:** 2026-06-29
-**Verified upstream:** `https://github.com/getzep/graphiti/releases` v0.29.2 (`ff7e29c`)
+**Version:** `graphiti-core 0.32.1` (`uv.lock`) | **Last Updated:** 2026-12-20
+**Verified upstream:** `https://github.com/getzep/graphiti/releases` (CVE #1312 fixed in `>=0.28.2`; repo pinned at `0.32.1`)
 **Docs:** https://help.getzep.com/graphiti (root URL — no double `/graphiti/graphiti/` prefix)
 **llms.txt:** https://help.getzep.com/llms.txt (best for agents)
 

@@ -16,7 +16,7 @@ R1–R4 v1 conformance contract per `_lifespan.py`:
 - R3 — `app = coco.App(coco.AppConfig(name=...))` at module scope
 - R4 — `@coco.fn` decorator + `lancedb.mount_table_target(LANCE_DB, ...)`
 
-Embedder: `BAAI/bge-m3` (multilingual 1024-dim, supports Irish + English).
+Embedder: `google/embeddinggemma-2` (768-dim via shared `EMBEDDER`; `BAAI/bge-m3` legacy fallback).
 LanceDB table: `cianfhoghlaim.government.circulars.<dept>_<year>_<language>`.
 
 Reference: openspec/changes/2026-07-06-british-isles-education-pipeline-v1/

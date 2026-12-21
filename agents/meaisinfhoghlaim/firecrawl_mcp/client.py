@@ -6,7 +6,7 @@ public method:
 
 - has a Pydantic response model
 - is wrapped in `@observe(name=...)` from
-  `langfuse.decorators` (per the `agent-observability` skill)
+  `langfuse` (v4 SDK, per the `agent-observability` skill)
 - emits a `firecrawl_meta.scrapes` row via the centralized logger
   (the table is created by the Phase 4a change but the logger
   already accepts the writes)
@@ -226,7 +226,7 @@ def _make_observe():  # pragma: no cover — trivial
     callable as a no-op so the wrapper imports cleanly.
     """
     try:
-        from langfuse.decorators import observe as _observe  # type: ignore[import-not-found]
+        from langfuse import observe as _observe  # type: ignore[import-not-found]
 
         return _observe
     except ImportError:  # pragma: no cover — CI fallback

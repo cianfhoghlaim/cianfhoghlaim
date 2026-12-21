@@ -86,7 +86,8 @@ export const SourceKindSchema = z.enum([
 ]);
 
 export const DestinationSchema = z.enum([
-  "ducklake_cianfhoghlaim", "ducklake_oideachais",
+  "ducklake_cianfhoghlaim",
+  "ducklake_oideachais", // legacy alias for ducklake_cianfhoghlaim — retained for API compatibility
   "ducklake_educational", "ducklake_crypteolas",
   "ducklake_tertiary", "ducklake_uog", "ducklake_cie",
   "motherduck", "motherduck_ducklake",

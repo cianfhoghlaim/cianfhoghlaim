@@ -81,7 +81,8 @@ dependencies = [
     # `gemini_hackathon_backend/agents/memory.py:build_memory_service()`.
     # The Letta dependency was removed in the 2026-08-30 Phase 0 change.
     # Web scraping + PDF
-    "firecrawl-py>=1.0",
+    # Note: Firecrawl is an opt-in legacy fallback; prefer `cianfhoghlaim-oss-browser`
+    # (`Crawl4AI` -> Playwright CDP -> httpx) in the monorepo. Moved to `[dependency-groups].firecrawl`.
     "pypdf>=4.0",
     # PDF rendering (for OCR + image extraction)
     "pypdfium2>=4.0",
@@ -165,6 +166,10 @@ docs = [
 lint = [
     "ruff>=0.6",
 ]
+# Opt-in legacy Firecrawl SDK fallback (prefer `cianfhoghlaim-oss-browser`).
+firecrawl = [
+    "firecrawl>=4.28.2",
+]
 # Optional local cianfhoghlaim-parity stack. NOT installed by default (the
 # GCP-first refactor replaced these with Firestore / Vertex AI Vector
 # Search / BigQuery / Document AI as the deployed-path default — see
@@ -186,7 +191,7 @@ cianfhoghlaim-parity = [
     "lance-namespace>=0.4",
     "pylance>=0.10",
     "falkordb>=1.0",
-    "graphiti-core>=0.20",
+    "graphiti-core>=0.29",
     "cognee>=0.2",
     "langfuse>=3.0",
     "mlflow>=2.20",

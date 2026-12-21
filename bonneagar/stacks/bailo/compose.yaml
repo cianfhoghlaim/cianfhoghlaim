@@ -70,7 +70,10 @@ services:
         limits:
           memory: 2G
 
+  # RETIRED — behind opt-in `legacy-minio` profile.
+  # Canonical S3-compatible store is `lakehouse-garage:3900` (dxflrs/garage:v2.4.1).
   bailo-minio:
+    profiles: ["legacy-minio"]
     image: ${BAILO_MINIO_IMAGE:-minio/minio:${BAILO_MINIO_TAG:-RELEASE.2024-09-13T20-26-02Z}}
     command: server /data --console-address ":9001"
     environment:

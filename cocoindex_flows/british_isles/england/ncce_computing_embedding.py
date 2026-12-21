@@ -2,7 +2,7 @@
 England NCCE Computing CocoIndex v1 Embedding App.
 
 Embeds National Centre for Computing Education (NCCE) lesson plans,
-learning graphs, and PRIMM pedagogy activities into LanceDB using BAAI/bge-m3.
+learning graphs, and PRIMM pedagogy activities into LanceDB using shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d).
 
 Follows the canonical v1 pattern (R1–R4 conformance contract):
 - R1 — Re-export shared lifespan from _lifespan

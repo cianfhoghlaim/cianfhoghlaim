@@ -8,7 +8,7 @@
  * reference (R29).
  *
  * In production this endpoint queries the canonical DuckLake database
- * `md:oideachais` (the BIEP v1 lakehouse). In dev mode it returns a
+ * `md:cianfhoghlaim` (formerly `md:oideachais` in BIEP v1). In dev mode it returns a
  * minimal stub so the leaving-cert web app can render without a live DB.
  *
  * Per openspec/changes/2026-07-19-leaving-cert-pdf-lineage-and-schema-codegen-v1

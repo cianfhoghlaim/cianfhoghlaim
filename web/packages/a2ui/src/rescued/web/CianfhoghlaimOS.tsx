@@ -195,4 +195,4 @@ export function WindowFrame({ window }: { window: Window }) {
 }
 
 // Helper cn re-exported for convenience
-import { cn } from "@cianfhoghlaim/ui";
+import { cn } from "@cianfhoghlaim/ui-kit";

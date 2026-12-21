@@ -20,7 +20,7 @@ Irish so the BGE-M3 embeddings are consistent across all chunks.
 The original (pre-standardisation) text is preserved as `raw_text`
 for the operator-facing marimo notebook to show the diff.
 
-Embedder: `BAAI/bge-m3` (multilingual 1024-dim, supports Irish).
+Embedder: `google/embeddinggemma-2` (768-dim via shared `EMBEDDER`; `BAAI/bge-m3` legacy Celtic fallback).
 LanceDB table: `cianfhoghlaim.lc.gaeilge.<level>_ga`.
 
 Reference: openspec/changes/2026-07-06-british-isles-education-pipeline-v1/

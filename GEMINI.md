@@ -22,10 +22,10 @@
 
 All BAML functions (`baml_src/clients.baml` `Primary`) and Python agents (`cianfhoghlaim.model_registry.MODEL_REGISTRY`) use a strict 3-tier Google-to-Local chain:
 1. **Tier 1 (Primary — Google AI Ultra / Gemini API)**:
-   - `strong` / `reasoning` / `long_context`: **Gemini 4 Carbon** (`gemini-4-carbon-aistudio`, `GEMINI_STRONG_MODEL`)
-   - `default` / `multimodal`: **Gemini 4 Neon / Flash** (`gemini-3.5-flash-aistudio` / `gemini-4-neon-aistudio`, `GEMINI_API_KEY`)
-   - `fast`: **Gemini 4 Flash-Lite** (`gemini-3.5-flash-lite`)
-2. **Tier 2 (Enterprise Cloud Fallback)**: **Vertex AI Gemini** (`GOOGLE_CLOUD_PROJECT` + ADC, `gemini-3.5-flash`)
+   - `strong` / `reasoning` / `long_context`: **Gemini 4 Carbon** (model ID: `gemini-4-carbon-aistudio`, `GEMINI_STRONG_MODEL`)
+   - `default` / `multimodal`: **Gemini 4 Neon / Flash** (model ID: `gemini-4-neon-aistudio`; compat alias `gemini-3.5-flash-aistudio`, `GEMINI_API_KEY`)
+   - `fast`: **Gemini 4 Hydrogen / Flash-Lite** (model ID: `gemini-4-hydrogen-aistudio`; compat alias `gemini-3.5-flash-lite`)
+2. **Tier 2 (Enterprise Cloud Fallback)**: **Vertex AI Gemini** (`GOOGLE_CLOUD_PROJECT` + ADC, model ID: `gemini-3.5-flash` compat alias)
 3. **Tier 3 (Zero-Egress Local Fallback & Air-Gapped Primary)**: **Unsloth Studio Local Gemma 4** (`UNSLOTH_BASE_URL=http://localhost:8888/v1` native macOS Metal GPU / `http://host.docker.internal:8888/v1` from containers: `unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL`, `unsloth/gemma-4-E4B-it-GGUF:UD-Q4_K_XL`, and `local/ocr/gemma-4-26B-A4B-vision` via LiteLLM)
 
 Never reintroduce `opencode.json`, `.opencode/`, `openchamber`, `openclaw`, `hermes`, OpenCode Go endpoints, Qwen DashScope providers, or hardcoded `minimax*` / `deepseek*` / `kimi*` / `glm*` defaults.

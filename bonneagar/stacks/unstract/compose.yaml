@@ -46,8 +46,9 @@ services:
       - redis
       - rabbitmq
       - reverse-proxy
-      - minio
-      - minio-bootstrap
+      # MinIO is gated under `--profile legacy-minio` (canonical S3 is lakehouse-garage:3900)
+      # - minio
+      # - minio-bootstrap
       - platform-service
       - x2text-service
     volumes:
@@ -597,7 +598,10 @@ services:
     labels:
       - traefik.enable=false
 
+  # RETIRED — behind opt-in `legacy-minio` profile.
+  # Canonical S3-compatible store is `lakehouse-garage:3900` (dxflrs/garage:v2.4.1).
   minio:
+    profiles: ["legacy-minio"]
     image: "minio/minio:RELEASE.2024-10-13T13-34-11Z"
     container_name: unstract-minio
     hostname: minio
@@ -616,6 +620,7 @@ services:
       - traefik.http.services.minio.loadbalancer.server.port=9001
 
   minio-bootstrap:
+    profiles: ["legacy-minio"]
     image: minio/mc
     depends_on:
       - minio

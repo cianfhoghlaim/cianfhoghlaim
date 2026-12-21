@@ -17,7 +17,7 @@ The v1 port uses the canonical v1 primitives from
 - `@coco.lifespan` providing shared `EMBEDDER` + `LANCE_DB` context keys
 - `lancedb.mount_table_target(...)` for output
 - `target_table.declare_vector_index(column="embedding")` for vector index
-- `SentenceTransformerEmbedder("BAAI/bge-m3")` for the embedding
+- Shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default) for the embedding
 - 100-row upsert batches (HNSW-DROP-THRESHOLD respected)
 - `asyncio.to_thread` for CPU/IO-bound work (DuckDB read, file walk)
 - 2 v1 Apps: `UnifiedEmbedding` (markdown docs from any DuckDB source)

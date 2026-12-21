@@ -13,9 +13,9 @@
 | [`bombadil-ui-testing`](.agents/skills/bombadil-ui-testing/SKILL.md) | Property-based UI testing with Antithesis Bombadil (LTL invariants, autonomous Chromium exploration, binary trace replay) |
 | [`codeolas`](.agents/skills/codeolas/SKILL.md) | Source tracker catalog (`packages/codeolas/catalog/*.yaml`) + clipping freshness + `codeolas mcp` |
 | [`ccc`](.agents/skills/ccc/SKILL.md) | **Semantic code search** — run `bun run ccc:search` before `grep` / `find` |
-| [`indexing-and-cognition`](.agents/skills/INDEXING_AND_COGNITION.md) | Dual-search setup + MCP reference for `ccc` (code) + `cognee` (docs knowledge graph) + `firecrawl` (live web) |
+| [`indexing-and-cognition`](.agents/skills/INDEXING_AND_COGNITION.md) | Dual-search setup + MCP reference for `ccc` (code) + `cognee` (docs knowledge graph) + `crawl4ai` (live web; Firecrawl optional/legacy) |
 | [`motherduck`](.agents/skills/motherduck/SKILL.md) | DuckLake / DuckDB / MotherDuck storage router (`local`, `motherduck`, `bonneagar` Garage S3 + Postgres catalog) |
-| [`dagster`](.agents/skills/dagster/SKILL.md) & [`dlt`](.agents/skills/dlt/SKILL.md) | Dagster 1.13+ Components (`dg`) + `dlt` 1.33+ DuckLake pipelines |
+| [`dagster`](.agents/skills/dagster/SKILL.md) & [`dlt`](.agents/skills/dlt/SKILL.md) | Dagster 1.13+ Components (`dg`) + `dlt` 1.30+ DuckLake pipelines |
 | [`tanstack-start`](.agents/skills/tanstack-start/SKILL.md) & [`copilotkit`](.agents/skills/copilotkit/SKILL.md) | Vite-native TanStack Start 1.0, Hono + oRPC, and CopilotKit + AG-UI 1.0 surfaces |
 | [`pangolin-cli`](.agents/skills/pangolin-cli/SKILL.md) & [`pangolin-ai-gateway`](.agents/skills/pangolin-ai-gateway/SKILL.md) | Pangolin EE 1.28.3 Private HTTPS tunneling, machine-client WireGuard, and `ai.cianfhoghlaim.ie` gateway |
 | [`unsloth`](.agents/skills/unsloth/SKILL.md) | Local Unsloth Studio (`:8888`) Gemma 4 (`26B-A4B` MoE & `E4B` multimodal) inference & QLoRA fine-tuning |
@@ -28,8 +28,8 @@
 |:--|:--|:--|
 | "What is in our code that does X?" | `bun run ccc:search "X"` | Local, free, semantic (`cocoindex-code`) |
 | "What does our docs corpus say about X?" | `cognee` MCP (`recall` / `code_search`) | Local knowledge graph |
-| "What does upstream say about X right now?" | `firecrawl_search` / `firecrawl_developer_search` / `search_web` | Fresh external primary sources |
-| "Show me / parse a specific URL or PDF" | `firecrawl_scrape` / `firecrawl_parse` | Structured markdown extraction |
+| "What does upstream say about X right now?" | `search_web` / `crawl4ai` MCP (`/mcp/sse`) | Fresh external primary sources (Firecrawl optional/legacy via `USE_FIRECRAWL_FALLBACK=1`) |
+| "Show me / parse a specific URL or PDF" | `crawl4ai` (`packages/oss-browser/` / `/mcp/sse`) | Self-hosted Crawl4AI `0.9.6` markdown/PDF extraction (Firecrawl optional/legacy) |
 
 ## 2. Priority `mise` & `openspec` Commands
 
@@ -97,5 +97,5 @@ openspec validate <id> --strict   # MUST pass for active epics / changes
 2. **Never run `iac:bootstrap` from inside a container** or a process sharing a namespace with `paseo`, `komodo`, `pangolin`, or `infisical`.
 3. **4-Gate `arm1-oci` Pangolin Blueprint Contract**: On `arm1-oci`, `newt` runs on `newt_default` with **no Docker socket mount**, so `pangolin.yaml` container labels are inert. Every `arm1-oci` stack MUST: (a) attach to `newt_default` via `compose.oci.yaml` (never isolated bridge-only + `127.0.0.1`-only), (b) verify `running`/`healthy` with `0` restarts, (c) reconcile via local `bash bonneagar/pangolin/apply-blueprint.sh` using flat `${PANGOLIN_OCI_SITE_NICE_ID:-...}` / `${PANGOLIN_SITE_NICE_ID:-...}` placeholders (nested `${A:-${B}}` is forbidden and rejected by `preflight-blueprint.py` & `stack-doctor.sh`), and (d) pass a live HTTPS probe (no `404`/`502`).
 4. **Strict Secret Hydration**: Never hand-craft `.env` files. Add `infisical://dev-baile/...` entries to `.infisical.env`, sync via `bun run secrets:init`, and let `mise` hooks / `locket` sidecars inject at runtime.
-5. **Ingestion Cache First**: Set `USE_LOCAL_SCRAPES=true` when testing `dlt` scrapers so runs read from `stedding/ingest_queue/` before spending live Firecrawl credits.
+5. **Ingestion Cache First**: Set `USE_LOCAL_SCRAPES=true` when testing `dlt` scrapers so runs read from `stedding/ingest_queue/` before hitting live Crawl4AI `0.9.6` (or optional/legacy Firecrawl if `USE_FIRECRAWL_FALLBACK=1`).
 6. **Relative/Local Data Imports**: Inside `dlt_sources/` and `orchestration/`, import `from dlt_sources...` / `from orchestration...` directly (never legacy `cianfhoghlaim.data_platform...`).

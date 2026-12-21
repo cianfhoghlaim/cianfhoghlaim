@@ -5,7 +5,7 @@ description: Expert assistance for DuckDB analytical database. Use when users ne
 
 # DuckDB - In-Process Analytical Database
 
-**Version:** 1.x | **Last Updated:** 2025-01
+**Version:** `1.5.5` (`uv.lock`, MotherDuck minimum CLI `1.5.5`) | **Last Updated:** 2026-12-20
 
 ## Overview
 

@@ -4,7 +4,7 @@ AGENTS.md CocoIndex v1 App — the canonical AGENTS.md discovery surface.
 Indexes the root `AGENTS.md` + the 5 per-area AGENTS.md files (oideachais,
 meaisinfhoghlaim, tuatha, croilar, bonneagar) into a new `agents_md`
 LanceDB table. Chunked at 2048 tokens with 256-token overlap; embedded
-with BAAI/bge-m3 1024-dim. Companion Dagster asset: `agents_md_index`.
+with shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default). Companion Dagster asset: `agents_md_index`.
 
 This is one of the 4 v1 Apps added in the
 `2026-06-30-agent-platform-cluster-hermes-cocoindex` change. Brings

@@ -683,7 +683,7 @@ if COCOINDEX_AVAILABLE:
 # openspec change. Reads MBOX files from `/srv/mailcow-exports/`,
 # recurses into each MBOX via the `mailbox` stdlib, yields one
 # chunk per message (`from + subject + first 2000 chars of body`).
-# Embeds with BAAI/bge-large-en-v1.5 (1024-d) via the shared
+# Embeds with shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default) via the shared
 # `EMBEDDER` ContextKey. Mounts the `cianfhoghlaim_inbox_messages`
 # LanceDB table with columns `(id, account, year, date_iso, subject,
 # sender, recipients, body_excerpt, embedding, baml_class,

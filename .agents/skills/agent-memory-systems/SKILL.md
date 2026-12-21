@@ -13,7 +13,7 @@ the router — pick the right one for the task.
 | If you need to… | Use this backend | Skill |
 |:--|:--|:--|
 | Build a knowledge graph from documents (chunks → entities → relationships) | **Cognee** | `cognee` |
-| Track how knowledge changes over time (bi-temporal, episodic) | **Graphiti** | `graphiti` or `graphiti-core` |
+| Track how knowledge changes over time (bi-temporal, episodic) | **Graphiti** | `graphiti` |
 | Store + search embeddings (vector RAG, hybrid search) | **LanceDB** | `lancedb` |
 | Vector + graph hybrid (Redis-compatible graph queries) | **FalkorDB** | `falkordb` |
 | Production-grade graph (Cypher, MAGE algorithms, Lab UI) | **Memgraph** | `memgraph` |

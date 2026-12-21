@@ -141,7 +141,7 @@ base_url = "https://api.example.com/v1/"
 
 **Secrets** (API keys, tokens, passwords): **never** read or write `secrets.toml` directly.  **Never** run commands that output secret values (e.g. `gh auth token`, `env | grep KEY`).
 
-Use `secrets_view_redacted`, `secrets_list`, and `secrets_update_fragment` MCP tools (or equivalent `dlthub ai secrets` CLI commands) — see `setup-secrets` skill for details.
+Use `secrets_view_redacted`, `secrets_list`, and `secrets_update_fragment` MCP tools (or equivalent `dlthub ai secrets` CLI commands) — see `secrets-management` skill for details.
 
 Use `secrets_list` to pick the target file, then `secrets_update_fragment` with the TOML fragment:
 ```toml
@@ -151,7 +151,7 @@ access_token = "ak-*******-cae"
 - `<name>` = `name=` arg on `@dlt.source` if set; otherwise the function name
 - Use meaningful placeholders that hint at format (not generic `<configure me>`)
 
-For more complex credential setup (research where to get keys, multiple providers), use `setup-secrets` skill.
+For more complex credential setup (research where to get keys, multiple providers), use `secrets-management` skill.
 
 **Rate limits**: dlt handles HTTP 429 and `Retry-After` automatically — no custom retry code needed. For strict rate-limited APIs, tune retry settings in `adjust-endpoint`.
 

@@ -9,7 +9,7 @@ other CocoIndex flow in this repo:
 - `@coco.fn` + `@coco.fn(memo=True)` for processing
 - `localfs.walk_dir(repo_root, live=True, refresh_interval=60s)` for the source
 - `RecursiveSplitter` with `detect_code_language` for chunking
-- `SentenceTransformerEmbedder("BAAI/bge-m3")` for embedding (shared with
+- Shared `EMBEDDER` (`google/embeddinggemma-2`, 768-d default) for embedding (shared with
   `docs_skills_consolidation.py` for consistency)
 - `lancedb.mount_table_target("codebase_chunks", ...)` for the output
 

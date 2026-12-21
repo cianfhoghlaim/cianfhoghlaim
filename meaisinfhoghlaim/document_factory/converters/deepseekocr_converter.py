@@ -58,7 +58,7 @@ class DeepSeekOCRConverter(PDFConverter):
         """Check if required libraries are installed."""
         if self._available is None:
             try:
-                import fitz  # PyMuPDF for page rendering
+                import pymupdf as fitz  # PyMuPDF for page rendering
 
                 self._available = True
             except ImportError:
@@ -80,7 +80,7 @@ class DeepSeekOCRConverter(PDFConverter):
         try:
             import base64
 
-            import fitz
+            import pymupdf as fitz
 
             # Open PDF and render pages
             doc = fitz.open(str(file_path))

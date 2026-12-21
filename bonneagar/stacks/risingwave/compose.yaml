@@ -53,10 +53,12 @@ services:
       - lakehouse
 
   # ---------------------------------------------------------------------------
-  # MinIO (S3-compatible backing store for RisingWave's state)
+  # MinIO (RETIRED — behind opt-in `legacy-minio` profile)
+  # Canonical S3-compatible store is `lakehouse-garage:3900` (dxflrs/garage:v2.4.1).
   # ---------------------------------------------------------------------------
   minio:
-    image: minio/minio:latest
+    profiles: ["legacy-minio"]
+    image: minio/minio:latest  # TODO: remove or migrate to lakehouse-garage:3900
     container_name: risingwave-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"

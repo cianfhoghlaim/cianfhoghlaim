@@ -95,7 +95,7 @@ def _parse_filter_string(s: str) -> dict[str, list[Any]]:
 def _load_semantic_search_module() -> Any:
     """Resolve the optional semantic_search backend, returning None if unavailable."""
     try:
-        from cianfhoghlaim.storage.cognify.rules import (  # type: ignore[import-not-found]
+        from scripts.graph_storage.cognify.rules import (  # type: ignore[import-not-found]
             semantic_search as mod,
         )
 

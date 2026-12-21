@@ -1,12 +1,12 @@
 ---
 name: litellm
-description: Expert assistance for unified LLM access with LiteLLM v1.97 (per-model routing groups, cosign-verified Docker, MCP Gateway GA, OAuth 2.0 v2, DCR, Rust-based /v1/messages, tool-result guardrails, OpenTelemetry v2 metrics, vector stores, workflows, providers incl. OpenAI / Anthropic / Azure AI / Bedrock / DeepSeek / xAI / Gemini / ModelScope / LibertAI / Parasail / Pinstripes / TinyFish / FastCRW).
+description: Expert assistance for unified LLM access with LiteLLM v1.112+ (Docker v1.109.1; per-model routing groups, cosign-verified Docker, MCP Gateway GA, OAuth 2.0 v2, DCR, Rust-based /v1/messages, tool-result guardrails, OpenTelemetry v2 metrics, vector stores, workflows).
 ---
 
 # LiteLLM - Unified LLM Interface
 
-**Version:** 1.97.0 | **Last Updated:** 2026-08-21
-**Live evidence**: PyPI `litellm==1.97.0` (2026-08-21); `ghcr.io/berriai/litellm-database:v1.97.0` pinned in `bonneagar/stacks/litellm/compose.yaml` per `openspec/changes/2026-08-21-litellm-1.91-to-1.97-and-mcp-oauth-2.0-v1/`.
+**Version:** Python `1.112.2` (`uv.lock`) / Docker `v1.109.1` (`bonneagar/stacks/litellm/compose.yaml`) | **Last Updated:** 2026-12-20
+**Live evidence**: `uv.lock` resolves `litellm==1.112.2`; `ghcr.io/berriai/litellm-database:v1.109.1` pinned in `bonneagar/stacks/litellm/compose.yaml`. (Previous v1.91 → v1.97 upgrade recorded in `openspec/changes/2026-08-21-litellm-1.91-to-1.97-and-mcp-oauth-2.0-v1/`.)
 
 ## What's new in v1.97 (the upgrade)
 

@@ -5,11 +5,12 @@ description: Expert assistance for Fossorial Pangolin network infrastructure. Us
 
 # Pangolin - Network Infrastructure Platform
 
-**Version:** 1.19.4 | **Last Updated:** 2026-06-29
+**Version:** EE `1.28.3` (`bonneagar/stacks/pangolin/compose.yaml`) | **Last Updated:** 2026-12-20
 **Upstream docs:** https://docs.pangolin.net (Mintlify-hosted)
 **Repo:** https://github.com/fosrl/pangolin  (note: `fosrl`, not `fossoriale`)
-**Newt connector:** https://github.com/fosrl/newt (v1.13.0+ required for browser SSH/RDP/VNC)
-**Badger plugin:** v1.4.1+ (Traefik plugin required for 1.19 browser SSH)
+**Gerbil:** `fosrl/gerbil:1.6.1` | **Traefik:** `traefik:v3.7.16`
+**Newt / Pangolin Site connector:** https://github.com/fosrl/newt (`1.22.2` on `arm1-oci`)
+**Badger plugin:** v1.4.1+ (Traefik plugin required for browser SSH)
 
 ## Overview
 
@@ -100,7 +101,7 @@ services:
       - pangolin
 
   traefik:
-    image: traefik:v3.0
+    image: traefik:v3.7.16
     command:
       - "--api.insecure=true"
       - "--providers.docker=true"

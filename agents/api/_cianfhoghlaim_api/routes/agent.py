@@ -431,7 +431,7 @@ async def agent_health() -> dict[str, Any]:
 
 
 try:
-    from api.middleware.agui import (  # type: ignore[import-not-found]
+    from agents.api._cianfhoghlaim_api.middleware.agui import (  # type: ignore[import-not-found]
         AgentEvent,
         AGUIMessage,
         AGUIRequest,

@@ -739,7 +739,7 @@ The new `LiteLLMTranscriber` wraps any LiteLLM-backed STT provider (e.g. `whispe
 
 ### Code splitter: 8 new languages
 
-`RecursiveSplitter` gained tree-sitter support for Svelte, Vue, Julia, Elm, Astro, Bash, CMake, and HCL. The 29-language matrix (in `celtic-asset-generation/SKILL.md` and the codebase graph v1 App) now includes these.
+`RecursiveSplitter` gained tree-sitter support for Svelte, Vue, Julia, Elm, Astro, Bash, CMake, and HCL. The 29-language matrix (in `tuatha-asset-generation/SKILL.md` and the codebase graph v1 App) now includes these.
 
 ### Bug fixes (correctness + security)
 

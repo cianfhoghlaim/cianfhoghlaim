@@ -6,7 +6,7 @@ Companion to
 
 Reads 7 DuckLake tables populated by the L2 BAML + L2 validation
 assets and writes the embedded rows into a single LanceDB table
-`cianfhoghlaim_academic_history` (BAAI/bge-m3, 1024-d).
+`cianfhoghlaim_academic_history` (shared `EMBEDDER`, `google/embeddinggemma-2` 768-d default).
 
 The App follows the canonical v1 pattern documented in
 `.agents/skills/cianfhoghlaim-cocoindex-v1/SKILL.md`:
