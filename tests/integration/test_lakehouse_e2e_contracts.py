@@ -219,19 +219,24 @@ def test_agents_registry_observability_memory_and_agui_api_contract() -> None:
     from agents.adk.orchestrators.root_agent import cian_root_agent
     from agents.adk.research.bunchloch_research_agent import bunchloch_research_agent
     from agents.adk.stages.stage_agents import jc_subject_agent, lc_subject_agent
+    from agents.api._cianfhoghlaim_api import ducklake_reader
     from agents.api.app import app, create_app
     from agents.core.memory import get_default_memory_layer, reset_default_memory_layer
     from agents.core.observability import verify_5_layer_contract
     from agents.core.registry import AGENT_REGISTRY, verify_agents
     from agents.core.routing import ROUTING_KEYWORDS
+    from agents.meaisinfhoghlaim.media_intel import extract_comic_descriptor_tool
     from agents.meaisinfhoghlaim.oss_browser_mcp import OssBrowserMCPClient
+    from agents.meaisinfhoghlaim.registry import AGENTS
     from agents.services.image_generation import ImageGenerator
     from agents.services.translation import CelticTranslator
-    from agents.tools.curriculum import search_curriculum
+    from agents.tools.curriculum import get_curriculum_subjects, search_curriculum
     from agents.workflows.tertiary_deep_research import run_tertiary_deep_research
     from cocoindex_flows._shared.reranker import RerankConfig
 
     assert len(AGENT_REGISTRY) == 25
+    assert len(AGENTS) >= 25
+    assert callable(extract_comic_descriptor_tool)
     assert verify_agents() is None or verify_agents()
     assert len(ROUTING_KEYWORDS) >= 12
     assert cian_root_agent is not None
@@ -257,6 +262,11 @@ def test_agents_registry_observability_memory_and_agui_api_contract() -> None:
 
     results = asyncio.run(search_curriculum("Bitheolaíocht GCE CCEA", language="ga", limit=2))
     assert len(results) >= 1
+
+    lc_subjects = asyncio.run(get_curriculum_subjects(level="leaving_cert", nation="ireland"))
+    assert len(lc_subjects) >= 1
+    assert all(s.get("source") == "ducklake:lake.education.subjects" for s in lc_subjects)
+    assert ducklake_reader.source_active() is True
 
     client = TestClient(app)
     health_resp = client.get("/health")

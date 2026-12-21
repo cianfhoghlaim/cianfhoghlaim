@@ -10,18 +10,19 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from agents.core.dispatchers import dispatch_agent_query
-from agents.core.registry import AGENT_REGISTRY, AgentWiring
+from agents.core.dispatchers import ResearchQuery, dispatch_deep_research
+from agents.core.registry import AGENT_REGISTRY
+from agents.core.wiring import AgentFleetWiring
 
 
 class MeaisinAgentHandle:
-    """Runnable handle wrapping an `AgentWiring` entry with `.run(query)`."""
+    """Runnable handle wrapping an `AgentFleetWiring` entry with `.run(query)`."""
 
-    def __init__(self, wiring: AgentWiring) -> None:
+    def __init__(self, wiring: AgentFleetWiring) -> None:
         self._wiring = wiring
 
     @property
-    def wiring(self) -> AgentWiring:
+    def wiring(self) -> AgentFleetWiring:
         return self._wiring
 
     def __getattr__(self, item: str) -> Any:
@@ -29,7 +30,7 @@ class MeaisinAgentHandle:
 
     def run(self, query: str, **kwargs: Any) -> dict[str, Any]:
         """Synchronously dispatch `query` to this fleet specialist."""
-        coro = dispatch_agent_query(self._wiring.agent_name, query, context=kwargs or None)
+        coro = self.arun(query, **kwargs)
         try:
             asyncio.get_running_loop()
         except RuntimeError:
@@ -40,7 +41,13 @@ class MeaisinAgentHandle:
 
     async def arun(self, query: str, **kwargs: Any) -> dict[str, Any]:
         """Asynchronously dispatch `query` to this fleet specialist."""
-        return await dispatch_agent_query(self._wiring.agent_name, query, context=kwargs or None)
+        req = ResearchQuery(
+            domain=self._wiring.domain,
+            question=query,
+            max_results=int(kwargs.pop("max_results", 10)),
+            metadata={"agent_name": self._wiring.agent_name, **kwargs},
+        )
+        return await dispatch_deep_research(req)
 
 
 AGENTS: dict[str, MeaisinAgentHandle] = {
