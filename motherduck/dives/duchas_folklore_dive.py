@@ -114,6 +114,6 @@ DUCHAS_KPI_QUERIES = {
 
 
 __all__ = [
-    "build_duchas_folklore_dive",
     "DUCHAS_KPI_QUERIES",
+    "build_duchas_folklore_dive",
 ]

@@ -67,6 +67,6 @@ LOCAL_DOCUMENTS_KPI_QUERIES = {
 
 
 __all__ = [
-    "build_local_documents_dive",
     "LOCAL_DOCUMENTS_KPI_QUERIES",
+    "build_local_documents_dive",
 ]

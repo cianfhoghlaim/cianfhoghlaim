@@ -4,7 +4,7 @@ Jersey Curriculum Dive — BIEP v3 MotherDuck Dive.
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 Jersey Curriculum Dive. Reads the 120 per-cohort DuckLake
-tables (30 subjects × 4 qualification levels × 1 language) and surfaces
+tables (30 subjects x 4 qualification levels x 1 language) and surfaces
 the syllabus topic + learning-outcome frequency per subject per level
 with RAGAS score histogram. Jersey-specific flags (French Bac, etc.)
 are exposed.
@@ -82,7 +82,7 @@ JERSEY_CURRICULUM_TOPICS_DIVE = DiveSpec(
     description=(
         "BIEP v3 — Jersey (States of Jersey Education Department) "
         "curriculum topic + learning-outcome frequency per subject per "
-        "level (30 subjects × 4 levels = 120 cohorts). Read from the "
+        "level (30 subjects x 4 levels = 120 cohorts). Read from the "
         "canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.jersey.<level>.<subject>.voted_canonical`."
     ),

@@ -21,7 +21,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 # The 4 government departments that issue education circulars.
 GOV_DEPTS: tuple[str, ...] = ("DES", "NCCA", "SEC", "DOE_NI")
 
@@ -114,6 +113,89 @@ GOV_CIRCULARS_ARCHIVE_DIVE = DiveSpec(
         {"column": "year", "type": "range", "min": 2010, "max": 2026},
     ],
 )
+
+
+GOV_CIRCULARS_JEV_TRIAGE_SQL = """
+-- Materialize once so interactive Dive filters never re-bill MotherDuck AI Units.
+-- Note: prompt_jev() hardcodes jev-latest; pin jev-1.16.0 in Colab via querio_jev for reproducible backfills.
+CREATE OR REPLACE TABLE md:cianfhoghlaim.government.circulars_jev_enriched AS
+WITH structured_base AS (
+    SELECT
+        c.circular_id,
+        regexp_extract(coalesce(c.title_en, '') || ' ' || coalesce(c.circular_id, ''), '(00\\d{2}/202\\d)') AS parsed_circular_code,
+        c.dept,
+        c.subject_area,
+        c.year,
+        c.language,
+        c.title_en,
+        c.title_ga,
+        c.summary,
+        c.url,
+        c.published_at,
+        c.extraction_confidence
+    FROM cianfhoghlaim.government.circulars c
+    WHERE c.summary IS NOT NULL
+      AND length(trim(c.summary)) >= 20
+),
+judged AS (
+    SELECT
+        *,
+        prompt_jev(
+            concat_ws(chr(10), 'Dept: ' || coalesce(dept, ''), 'Title: ' || coalesce(title_en, ''), 'Summary: ' || summary),
+            questions := {
+                is_statutory_mandate: {
+                    type: 'noul',
+                    instructions: 'Does this circular impose a mandatory statutory obligation, compliance deadline, or formal regulatory requirement on schools or boards?'
+                },
+                policy_domain: {
+                    type: 'choice',
+                    instructions: 'Which primary Irish education policy domain does this circular address?',
+                    criteria: {
+                        curriculum_assessment: 'Syllabus specifications, Leaving Certificate or Junior Cycle exams, marking schemes, or NCCA updates',
+                        staffing_payroll: 'Teacher appointments, allocations, contracts, pay scales, or industrial relations',
+                        safeguarding_welfare: 'Child protection, vetting, bullying prevention, student welfare, or SEN supports',
+                        infrastructure_finance: 'Capital grants, ICT funding, buildings, capitation, or school transport',
+                        administration_other: 'General calendar, governance, or administrative notices outside the other tracks'
+                    }
+                },
+                compliance_urgency: {
+                    type: 'score',
+                    instructions: 'Rate the urgency of action required from school management.',
+                    criteria: [
+                        'Informational only: background notice with no required school action or deadline',
+                        'Routine operational update: implement within the current academic term or annual cycle',
+                        'Immediate statutory deadline: time-critical compliance action required within weeks'
+                    ]
+                }
+            }
+        ) AS jev_out
+    FROM structured_base
+)
+SELECT
+    circular_id,
+    parsed_circular_code,
+    dept,
+    subject_area,
+    year,
+    language,
+    title_en,
+    title_ga,
+    summary,
+    url,
+    published_at,
+    extraction_confidence,
+    jev_out.is_statutory_mandate AS p_statutory_mandate,
+    CASE
+        WHEN jev_out.is_statutory_mandate BETWEEN 0.30 AND 0.70 THEN true
+        WHEN jev_out.policy_domain.confidence < 0.70 THEN true
+        ELSE false
+    END AS needs_system2_review,
+    jev_out.policy_domain.choice AS jev_policy_domain,
+    jev_out.policy_domain.confidence AS policy_domain_confidence,
+    jev_out.compliance_urgency.score AS compliance_urgency_0_to_2,
+    jev_out.compliance_urgency.confidence AS compliance_urgency_confidence
+FROM judged;
+""".strip()
 
 
 def save_dive_definition() -> dict[str, Any]:

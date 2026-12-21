@@ -4,7 +4,7 @@ Northern Ireland Exam Paper Dive — BIEP v3 MotherDuck Dive.
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 Northern Ireland Exam Paper Dive. Reads the 70 per-cohort
-DuckLake tables (35 CCEA subjects × 2 qualification levels × 1 language)
+DuckLake tables (35 CCEA subjects x 2 qualification levels x 1 language)
 and surfaces the exam paper + section + question structure with RAGAS
 score histogram. Gaeltacht (Irish-medium) subjects are flagged.
 """
@@ -82,7 +82,7 @@ NI_CURRICULUM_TOPICS_DIVE = DiveSpec(
     name="northern_ireland_exam_paper_dive",
     description=(
         "BIEP v3 — Northern Ireland (CCEA) exam paper structure per "
-        "subject per level (35 subjects × 2 levels = 70 cohorts). "
+        "subject per level (35 subjects x 2 levels = 70 cohorts). "
         "Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.northern_ireland.<level>.<subject>.voted_canonical`."
     ),

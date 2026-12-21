@@ -85,7 +85,7 @@ async def _render_one(subject: str, language: str = "en") -> dict:
     print(f"  Config written: {config_path}")
 
     # Step 2: Render via FiboResource
-    fr = FiboResource(model_name="local/image/qwen-image", api_base="http://192.168.148.5:8889/v1", api_key="local-unsloth")
+    fr = FiboResource(model_name="local/image/diffusiongemma-26b-a4b", api_base="http://192.168.148.5:8889/v1", api_key="local-unsloth")
     out_path = out_dir / f"{config_id}.png"
     render_result = fr.render(
         prompt=f"FIBO educational diagram: {prompt}",

@@ -91,9 +91,9 @@ def _coerce_dive_spec(obj: Any, fallback_name: str = "") -> DiveSpec | None:
         return obj
     if hasattr(obj, "name") and hasattr(obj, "sql"):
         return DiveSpec(
-            name=str(getattr(obj, "name")),
+            name=str(obj.name),
             description=str(getattr(obj, "description", "")),
-            sql=str(getattr(obj, "sql")),
+            sql=str(obj.sql),
             charts=list(getattr(obj, "charts", []) or []),
             filters=list(getattr(obj, "filters", []) or []),
         )
@@ -187,8 +187,8 @@ def _discover_all_dives() -> tuple[DiveSpec, ...]:
             if new_keys:
                 for k in new_keys:
                     spec = _SAVED_DIVES_BUFFER[k]
-                    if hasattr(mod, "DIVE_DESCRIPTION") and getattr(mod, "DIVE_DESCRIPTION"):
-                        spec.description = str(getattr(mod, "DIVE_DESCRIPTION"))
+                    if hasattr(mod, "DIVE_DESCRIPTION") and mod.DIVE_DESCRIPTION:
+                        spec.description = str(mod.DIVE_DESCRIPTION)
                     by_name[spec.name] = spec
                 found_in_module = True
             elif isinstance(res, str) and res.strip():
@@ -356,11 +356,11 @@ class DiveRegistry:
 __all__ = [
     "ALL_DIVES",
     "BIEP_DIVES",
-    "DiveRegistry",
-    "DiveSpec",
     "GOV_CIRCULARS_ARCHIVE_DIVE",
     "LC_EXAM_DIFFICULTY_DIVE",
     "LC_MARKING_COMPLEXITY_DIVE",
     "LC_SYLLABUS_TOPICS_DIVE",
+    "DiveRegistry",
+    "DiveSpec",
     "save_dive",
 ]

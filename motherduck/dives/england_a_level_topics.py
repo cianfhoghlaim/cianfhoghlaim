@@ -4,7 +4,7 @@ England A-Level Curriculum Topics Dive — BIEP v3 MotherDuck Dive (M3).
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 England A-Level Curriculum Topics Dive. Reads the 147
-per-cohort DuckLake tables (49 subjects × 3 boards) and surfaces the
+per-cohort DuckLake tables (49 subjects x 3 boards) and surfaces the
 specification + learning-outcome frequency per board per subject
 with RAGAS score histogram.
 
@@ -103,7 +103,7 @@ class DiveSpec:
 
 
 def _build_england_a_level_unions() -> str:
-    """Build the UNION ALL clauses for the 147 A-Level cohorts (49 subjects × 3 boards)."""
+    """Build the UNION ALL clauses for the 147 A-Level cohorts (49 subjects x 3 boards)."""
     unions = []
     for board in ENGLAND_BOARDS:
         for subject in A_LEVEL_SUBJECTS:
@@ -139,7 +139,7 @@ ENGLAND_A_LEVEL_TOPICS_DIVE = DiveSpec(
     name="england_a_level_topics",
     description=(
         "BIEP v3 — England A-Level topic + learning-outcome frequency per "
-        "board per subject (49 subjects × 3 boards = 147 cohorts). "
+        "board per subject (49 subjects x 3 boards = 147 cohorts). "
         "Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.england.a_level.<board>.<subject>.voted_canonical`."
     ),

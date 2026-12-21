@@ -136,6 +136,6 @@ GAOIS_KPI_QUERIES = {
 
 
 __all__ = [
-    "build_gaois_terminology_dive",
     "GAOIS_KPI_QUERIES",
+    "build_gaois_terminology_dive",
 ]

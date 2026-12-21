@@ -14,7 +14,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 CONVERTERS = (
     "docling",
     "marker",
@@ -44,7 +43,7 @@ class DiveSpec:
         }
 
 
-DIVE_SQL = """
+DIVE_SQL = f"""
 WITH converter_quality AS (
     {' UNION ALL BY NAME '.join(
         f"SELECT '{c}' AS converter, "
@@ -93,6 +92,48 @@ MEASIN_CONVERTER_QUALITY_DIVE = DiveSpec(
         {"column": "converter", "type": "multi_select", "options": list(CONVERTERS)},
     ],
 )
+
+
+CONVERTER_MOJIBAKE_JEV_SQL = """
+-- Materialize atomic mojibake / dropped Irish-Gaelic fada Noul checks per content hash.
+CREATE OR REPLACE TABLE md:cianfhoghlaim.education.meaisin.converter_mojibake_jev_audit AS
+WITH converter_chunks AS (
+    SELECT
+        sha256(trim(markdown_text)) AS content_sha256,
+        converter,
+        markdown_text,
+        text_accuracy,
+        table_detection_rate,
+        ocr_confidence
+    FROM cianfhoghlaim.education.meaisin.converter_markdown_chunks
+    WHERE markdown_text IS NOT NULL
+      AND length(trim(markdown_text)) >= 25
+),
+judged AS (
+    SELECT
+        *,
+        prompt_jev(
+            markdown_text,
+            questions := {
+                has_ocr_mojibake_or_dropped_fada: {
+                    type: 'noul',
+                    instructions: 'Does this converted Markdown text show OCR mojibake, garbled non-ASCII characters, replacement glyphs, or corrupted/dropped Irish or Scottish Gaelic diacritics (fadas/graves)?'
+                }
+            }
+        ) AS jev_out
+    FROM converter_chunks
+)
+SELECT
+    converter,
+    content_sha256,
+    text_accuracy,
+    table_detection_rate,
+    ocr_confidence,
+    jev_out.has_ocr_mojibake_or_dropped_fada AS p_mojibake_or_dropped_fada,
+    (jev_out.has_ocr_mojibake_or_dropped_fada >= 0.70) AS flagged_mojibake,
+    (jev_out.has_ocr_mojibake_or_dropped_fada BETWEEN 0.30 AND 0.70) AS needs_human_fada_review
+FROM judged;
+""".strip()
 
 
 def save_dive_definition() -> dict[str, Any]:

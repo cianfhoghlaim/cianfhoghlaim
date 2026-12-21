@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from motherduck.dives import save_dive
 
-
 DIVE_NAME = "en_curriculum_dive"
 DIVE_DESCRIPTION = (
     "Per-subject curriculum coverage matrix for the England BIEP "

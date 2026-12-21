@@ -9,7 +9,6 @@ from datetime import UTC, datetime
 
 from motherduck.flights import run_flight
 
-
 FLIGHT_NAME = "british_isles_daily_sync_flight"
 FLIGHT_CRON = "0 5 * * *"
 FLIGHT_TIMEZONE = "UTC"

@@ -8,7 +8,7 @@ BIEP v1 `lc_syllabus_topics` Dive (which uses the pre-v7 `leaving_cert`
 namespace) with the post-v3 BIEP namespace `cianfhoghlaim.education.
 ireland.leaving_cycle.<subject>`.
 
-The 12 M1 cohorts (6 subjects × 2 languages) are surfaced here as
+The 12 M1 cohorts (6 subjects x 2 languages) are surfaced here as
 the per-subject topic frequency breakdown.
 
 Dive name: ``ireland_lc_syllabus_topics``
@@ -62,7 +62,7 @@ class DiveSpec:
 
 
 # The canonical SQL query for the BIEP v3 Ireland LC Syllabus Topics Dive.
-# Reads the 12 per-cohort DuckLake tables (6 subjects × 2 languages) and
+# Reads the 12 per-cohort DuckLake tables (6 subjects x 2 languages) and
 # unions them into a single topic frequency breakdown.
 DIVE_SQL = """
 WITH ireland_lc_cohorts AS (

@@ -31,7 +31,7 @@ logger = logging.getLogger("motherduck.flights")
 
 # Re-export the canonical v1 daily flight entrypoint so that
 # `from motherduck import lc_pdf_sync_flight_main` works.
-from .lc_pdf_sync_flight import main as lc_pdf_sync_flight_main
+from .lc_pdf_sync_flight import main as lc_pdf_sync_flight_main  # noqa: E402
 
 # MotherDuck Flight API base URL (configurable via env var).
 MOTHERDUCK_API_BASE = os.environ.get(
@@ -115,7 +115,7 @@ def run_flight(
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=10) as resp:
             body = resp.read().decode("utf-8")
             return {"ok": True, "status_code": resp.status, "body": body, "payload": payload}
     except urllib.error.HTTPError as e:  # pragma: no cover — network

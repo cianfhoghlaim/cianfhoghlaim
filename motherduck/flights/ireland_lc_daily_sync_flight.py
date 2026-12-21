@@ -5,7 +5,7 @@ Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 Daily Python job that:
 1. Runs `mise run biep:v3:m1` to re-extract the 12 Ireland LC cohorts
-   (6 subjects × 2 languages).
+   (6 subjects x 2 languages).
 2. Runs the 6 per-subject CocoIndex v1 Apps to re-embed the
    `cianfhoghlaim.ireland.leaving_cycle.<subject>.<level>_<lang>_chunks`
    LanceDB tables.
@@ -49,7 +49,7 @@ def run_m1_pipeline() -> dict[str, Any]:
 
 
 def replicate_ireland_lc_to_lance() -> dict[str, Any]:
-    """Replicate the 12 cohort tables (6 subjects × 2 languages) to LanceDB.
+    """Replicate the 12 cohort tables (6 subjects x 2 languages) to LanceDB.
 
     Reads from the cianfhoghlaim.education.ireland.leaving_cycle.<subject>
     DuckLake tables and writes to the per-cohort LanceDB tables.

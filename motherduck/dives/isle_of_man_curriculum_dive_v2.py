@@ -4,7 +4,7 @@ Isle of Man Curriculum Dive — BIEP v3 MotherDuck Dive.
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 Isle of Man Curriculum Dive. Reads the 120 per-cohort
-DuckLake tables (30 subjects × 4 qualification levels × 1 language)
+DuckLake tables (30 subjects x 4 qualification levels x 1 language)
 and surfaces the syllabus topic + learning-outcome frequency. The
 unique Manx Gaelic GCSE is flagged.
 """
@@ -79,7 +79,7 @@ IOM_CURRICULUM_TOPICS_DIVE = DiveSpec(
     description=(
         "BIEP v3 — Isle of Man (Department of Education, Sport and "
         "Culture) curriculum topic + learning-outcome frequency per "
-        "subject per level (30 subjects × 4 levels = 120 cohorts). The "
+        "subject per level (30 subjects x 4 levels = 120 cohorts). The "
         "Manx Gaelic GCSE is flagged via has_manx_language."
     ),
     sql=DIVE_SQL,

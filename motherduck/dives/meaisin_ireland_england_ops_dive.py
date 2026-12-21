@@ -15,7 +15,6 @@ Or directly: python -m motherduck.dives.meaisin_ireland_england_ops_dive
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -80,4 +79,4 @@ def get_dive_definition() -> dict:
     return render_dive_definition()
 
 
-__all__ = ["render_dive_definition", "get_dive_definition"]
+__all__ = ["get_dive_definition", "render_dive_definition"]

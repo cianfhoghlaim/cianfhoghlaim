@@ -14,7 +14,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 CONVERTERS = (
     "docling",
     "marker",
@@ -44,7 +43,7 @@ class DiveSpec:
         }
 
 
-DIVE_SQL = """
+DIVE_SQL = f"""
 WITH converter_coverage AS (
     {' UNION ALL BY NAME '.join(
         f"SELECT '{c}' AS converter, "

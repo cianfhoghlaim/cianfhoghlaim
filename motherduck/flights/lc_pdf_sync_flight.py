@@ -21,7 +21,6 @@ import logging
 import os
 import subprocess
 import sys
-from pathlib import Path
 from typing import Any
 
 import duckdb
@@ -44,7 +43,7 @@ EXTRA_APPS: tuple[str, ...] = ("government_circulars",)
 
 
 def _now_iso() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+    return datetime.datetime.now(datetime.UTC).isoformat()
 
 
 def run_cocoindex_update(apps: tuple[str, ...]) -> dict[str, Any]:
@@ -162,10 +161,10 @@ def write_status_row(
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             [
-                int(datetime.datetime.now(datetime.timezone.utc).timestamp()),
+                int(datetime.datetime.now(datetime.UTC).timestamp()),
                 flight_name,
-                datetime.datetime.now(datetime.timezone.utc),
-                datetime.datetime.now(datetime.timezone.utc),
+                datetime.datetime.now(datetime.UTC),
+                datetime.datetime.now(datetime.UTC),
                 "ok" if overall_ok else "failed",
                 cocoindex_ok,
                 json.dumps(cocoindex_status),

@@ -2,7 +2,7 @@
 Exam Paper Difficulty Dive — BIEP v1 MotherDuck Dive (definition + dashboard).
 
 A live MotherDuck dashboard for per-subject per-year per-paper
-difficulty score (computed from BAML mark weight × part complexity).
+difficulty score (computed from BAML mark weight x part complexity).
 
 Drill-down: click a paper → view the questions + the matching
 marking scheme descriptors.
@@ -118,7 +118,7 @@ LC_EXAM_DIFFICULTY_DIVE = DiveSpec(
     name="lc_exam_difficulty",
     description=(
         "BIEP v1 — Per-subject per-year per-paper difficulty score "
-        "(computed from BAML mark weight × part complexity). "
+        "(computed from BAML mark weight x part complexity). "
         "Drill-down: click a paper → view the questions + the matching "
         "marking scheme descriptors."
     ),
@@ -149,6 +149,107 @@ LC_EXAM_DIFFICULTY_DIVE = DiveSpec(
         {"column": "difficulty_band", "type": "multi_select", "options": ["high", "medium", "low"]},
     ],
 )
+
+
+LC_EXAM_BLOOM_TRIAGE_SQL = """
+-- 5-level explicit-rubric Bloom cognitive demand scoring (never bare numbers, which split probability evenly).
+-- Materialize once before joining with deterministic SQL counts for downstream TabPFN-v2 / TabPFN-3.5
+-- (note: TabPFN-3.5 is non-commercial research only; use TabPFNv2 or TabICL v2 for commercial workloads).
+CREATE OR REPLACE TABLE md:cianfhoghlaim.leaving_cert.exam_bloom_jev_enriched AS
+WITH base_papers AS (
+    SELECT
+        subject, year, paper_code, level, language,
+        total_marks, total_questions, has_formula_sheet, has_data_booklet, duration_minutes,
+        concat_ws(' | ', subject, level, paper_code, 'marks=' || cast(total_marks AS VARCHAR), 'questions=' || cast(total_questions AS VARCHAR)) AS paper_summary
+    FROM cianfhoghlaim.leaving_cert.mathematics_papers
+    UNION ALL BY NAME
+    SELECT subject, year, paper_code, level, language, total_marks, total_questions, has_formula_sheet, has_data_booklet, duration_minutes,
+           concat_ws(' | ', subject, level, paper_code, 'marks=' || cast(total_marks AS VARCHAR), 'questions=' || cast(total_questions AS VARCHAR))
+    FROM cianfhoghlaim.leaving_cert.chemistry_papers
+    UNION ALL BY NAME
+    SELECT subject, year, paper_code, level, language, total_marks, total_questions, has_formula_sheet, has_data_booklet, duration_minutes,
+           concat_ws(' | ', subject, level, paper_code, 'marks=' || cast(total_marks AS VARCHAR), 'questions=' || cast(total_questions AS VARCHAR))
+    FROM cianfhoghlaim.leaving_cert.geography_papers
+    UNION ALL BY NAME
+    SELECT subject, year, paper_code, level, language, total_marks, total_questions, has_formula_sheet, has_data_booklet, duration_minutes,
+           concat_ws(' | ', subject, level, paper_code, 'marks=' || cast(total_marks AS VARCHAR), 'questions=' || cast(total_questions AS VARCHAR))
+    FROM cianfhoghlaim.leaving_cert.english_papers
+    UNION ALL BY NAME
+    SELECT subject, year, paper_code, level, language, total_marks, total_questions, has_formula_sheet, has_data_booklet, duration_minutes,
+           concat_ws(' | ', subject, level, paper_code, 'marks=' || cast(total_marks AS VARCHAR), 'questions=' || cast(total_questions AS VARCHAR))
+    FROM cianfhoghlaim.leaving_cert.gaeilge_papers
+    UNION ALL BY NAME
+    SELECT subject, year, paper_code, level, language, total_marks, total_questions, has_formula_sheet, has_data_booklet, duration_minutes,
+           concat_ws(' | ', subject, level, paper_code, 'marks=' || cast(total_marks AS VARCHAR), 'questions=' || cast(total_questions AS VARCHAR))
+    FROM cianfhoghlaim.leaving_cert.computer_science_papers
+),
+judged AS (
+    SELECT
+        *,
+        prompt_jev(
+            paper_summary,
+            questions := {
+                bloom_cognitive_demand: {
+                    type: 'score',
+                    instructions: 'Rate the dominant Bloom cognitive demand required across this Leaving Certificate examination paper.',
+                    criteria: [
+                        'Remember: direct recall of definitions, dates, terms, or memorized formulae',
+                        'Understand: explaining concepts, paraphrasing, or straightforward classification in familiar contexts',
+                        'Apply: executing multi-step standard calculations, algorithms, or structured procedures',
+                        'Analyze: decomposing unfamiliar problems, interpreting evidence, or comparing competing factors',
+                        'Evaluate and Create: open-ended synthesis, formal proof construction, or sustained critical judgment'
+                    ]
+                }
+            }
+        ) AS jev_out
+    FROM base_papers
+)
+SELECT
+    subject,
+    year,
+    paper_code,
+    level,
+    language,
+    total_marks,
+    total_questions,
+    CASE WHEN total_questions = 0 THEN 0 ELSE ROUND(total_marks * 1.0 / total_questions, 2) END AS avg_marks_per_question,
+    has_formula_sheet,
+    has_data_booklet,
+    duration_minutes,
+    jev_out.bloom_cognitive_demand.score AS bloom_score_0_to_4,
+    jev_out.bloom_cognitive_demand.confidence AS bloom_confidence,
+    (jev_out.bloom_cognitive_demand.confidence < 0.70) AS needs_system2_review
+FROM judged;
+""".strip()
+
+
+def build_exam_difficulty_feature_matrix_sql(
+    enriched_table: str = "md:cianfhoghlaim.leaving_cert.exam_bloom_jev_enriched",
+    *,
+    min_year: int = 2010,
+) -> str:
+    """Return SQL joining deterministic paper counts with Jev Bloom scores for TabPFN + Split Conformal Prediction."""
+    return f"""
+SELECT
+    subject,
+    year,
+    paper_code,
+    level,
+    language,
+    total_marks,
+    total_questions,
+    avg_marks_per_question,
+    CASE WHEN duration_minutes > 0 THEN ROUND(total_marks * 1.0 / duration_minutes, 4) ELSE 0.0 END AS marks_per_minute,
+    CAST(coalesce(has_formula_sheet, false) AS INTEGER) AS has_formula_sheet_flag,
+    CAST(coalesce(has_data_booklet, false) AS INTEGER) AS has_data_booklet_flag,
+    duration_minutes,
+    bloom_score_0_to_4,
+    bloom_confidence
+FROM {enriched_table}
+WHERE year >= {int(min_year)}
+  AND bloom_confidence IS NOT NULL
+ORDER BY subject, year, paper_code;
+""".strip()
 
 
 def save_dive_definition() -> dict[str, Any]:

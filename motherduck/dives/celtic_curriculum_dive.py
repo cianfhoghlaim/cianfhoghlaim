@@ -62,7 +62,104 @@ CELTIC_CURRICULUM_KPI_QUERIES = {
 }
 
 
+LANGUAGE_TO_ISO: dict[str, str] = {
+    "irish": "ga",
+    "scottish_gaelic": "gd",
+    "welsh": "cy",
+    "breton": "br",
+    "manx": "gv",
+    "cornish": "kw",
+}
+
+CELTIC_CURRICULUM_TRIAGE_SQL = """
+CREATE OR REPLACE TABLE md_cianfhoghlaim.celtic.curriculum_outcomes_enriched AS
+WITH raw_outcomes AS (
+    SELECT
+        sha256(
+            concat_ws(
+                '|',
+                coalesce(language, ''),
+                coalesce(nation_code, ''),
+                coalesce(education_level, ''),
+                coalesce(framework_name, ''),
+                trim(content_text)
+            )
+        ) AS outcome_id,
+        CASE language
+            WHEN 'irish' THEN 'ga'
+            WHEN 'scottish_gaelic' THEN 'gd'
+            WHEN 'welsh' THEN 'cy'
+            WHEN 'breton' THEN 'br'
+            WHEN 'manx' THEN 'gv'
+            WHEN 'cornish' THEN 'kw'
+            ELSE lower(language)
+        END AS iso_lang,
+        nation_code AS jurisdiction,
+        education_level AS stage_code,
+        content_text AS outcome_text
+    FROM md:cianfhoghlaim.dives.celtic_curriculum
+    WHERE content_text IS NOT NULL
+      AND length(trim(content_text)) >= 25
+),
+judged AS (
+    SELECT
+        *,
+        -- Asymmetric prompting: Celtic text in state, English instructions/criteria for RLCD stability
+        prompt_jev(
+            concat_ws(chr(10), 'Language ISO: ' || iso_lang, 'Curriculum Text: ' || outcome_text),
+            questions := {
+                is_substantive_outcome: {
+                    type: 'noul',
+                    instructions: 'Does this text state a concrete student learning outcome, linguistic competency, or syllabus objective (rather than boilerplate headings, page numbers, or bibliography)?'
+                },
+                competency_strand: {
+                    type: 'choice',
+                    instructions: 'Which core language-curriculum strand does this learning outcome target?',
+                    criteria: {
+                        oral_aural: 'Listening comprehension, spoken fluency, pronunciation, dialect recognition, or conversation',
+                        reading_literature: 'Reading comprehension, poetry, folklore, prose analysis, or textual interpretation',
+                        writing_register: 'Written composition, orthography, initial consonant mutations, grammar, or formal register',
+                        sociolinguistic_culture: 'Cultural heritage, community language use, bilingual identity, or civic context'
+                    }
+                },
+                cognitive_scaffolding: {
+                    type: 'score',
+                    instructions: 'Rate the linguistic autonomy demanded of the learner.',
+                    criteria: [
+                        'Formulaic recognition: memorizing isolated vocabulary or fixed greetings with full teacher support',
+                        'Guided production: applying structured grammar and mutation patterns in familiar classroom contexts',
+                        'Independent fluency: spontaneous critical expression, dialect nuance, or extended literary/civic analysis'
+                    ]
+                }
+            }
+        ) AS jev_out
+    FROM raw_outcomes
+)
+SELECT
+    outcome_id,
+    iso_lang,
+    jurisdiction,
+    stage_code,
+    jev_out.is_substantive_outcome AS p_substantive,
+    CASE
+        -- Companion Noul guard: discard Choice when Companion Noul rejects the row as non-outcome boilerplate
+        WHEN jev_out.is_substantive_outcome < 0.50 THEN 'non_outcome_boilerplate'
+        ELSE jev_out.competency_strand.choice
+    END AS validated_strand,
+    jev_out.competency_strand.confidence AS strand_confidence,
+    jev_out.cognitive_scaffolding.score AS autonomy_score_0_to_2,
+    jev_out.cognitive_scaffolding.confidence AS autonomy_confidence,
+    (
+        jev_out.is_substantive_outcome BETWEEN 0.30 AND 0.70
+        OR (jev_out.is_substantive_outcome >= 0.50 AND jev_out.competency_strand.confidence < 0.70)
+    ) AS needs_system2_review
+FROM judged;
+"""
+
+
 __all__ = [
-    "build_celtic_curriculum_dive",
     "CELTIC_CURRICULUM_KPI_QUERIES",
+    "CELTIC_CURRICULUM_TRIAGE_SQL",
+    "LANGUAGE_TO_ISO",
+    "build_celtic_curriculum_dive",
 ]

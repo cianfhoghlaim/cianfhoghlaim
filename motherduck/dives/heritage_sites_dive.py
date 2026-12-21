@@ -98,6 +98,6 @@ HERITAGE_KPI_QUERIES = {
 
 
 __all__ = [
-    "build_heritage_sites_dive",
     "HERITAGE_KPI_QUERIES",
+    "build_heritage_sites_dive",
 ]

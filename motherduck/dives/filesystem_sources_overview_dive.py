@@ -16,7 +16,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 FILESYSTEM_SOURCES: tuple[str, ...] = (
     "leabharlann_books",
     "gemini_deep_research",

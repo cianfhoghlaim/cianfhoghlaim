@@ -160,7 +160,7 @@ IRELAND_JC_CURRICULUM_TOPICS_DIVE = DiveSpec(
     name="ireland_jc_curriculum_topics",
     description=(
         "BIEP v3 — Ireland Junior Cycle topic + learning-outcome frequency per "
-        "cohort (36 specs × 2 langs + 16 short courses + 36 CBAs = 88 cohorts). "
+        "cohort (36 specs x 2 langs + 16 short courses + 36 CBAs = 88 cohorts). "
         "Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.ireland.junior_cycle.<cohort>.voted_canonical`."
     ),

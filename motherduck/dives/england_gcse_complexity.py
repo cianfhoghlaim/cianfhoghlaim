@@ -116,7 +116,7 @@ ENGLAND_GCSE_COMPLEXITY_DIVE = DiveSpec(
     name="england_gcse_complexity",
     description=(
         "BIEP v3 — England GCSE mark-allocation + assessment-objective "
-        "distribution per board per subject (43 subjects × 3 boards = 129 "
+        "distribution per board per subject (43 subjects x 3 boards = 129 "
         "cohorts). Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.england.gcse.<board>.<subject>.voted_canonical`."
     ),

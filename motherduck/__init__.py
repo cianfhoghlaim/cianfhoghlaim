@@ -27,12 +27,12 @@ from __future__ import annotations
 
 from .dives import (
     BIEP_DIVES,
-    DiveRegistry,
-    DiveSpec,
     GOV_CIRCULARS_ARCHIVE_DIVE,
     LC_EXAM_DIFFICULTY_DIVE,
     LC_MARKING_COMPLEXITY_DIVE,
     LC_SYLLABUS_TOPICS_DIVE,
+    DiveRegistry,
+    DiveSpec,
 )
 from .flights import lc_pdf_sync_flight_main, run_flight
 
@@ -50,14 +50,14 @@ def save_all() -> int:
 __all__ = [
     # Dives (BIEP dashboard definitions)
     "BIEP_DIVES",
-    "DiveRegistry",
-    "DiveSpec",
-    "LC_SYLLABUS_TOPICS_DIVE",
+    "GOV_CIRCULARS_ARCHIVE_DIVE",
     "LC_EXAM_DIFFICULTY_DIVE",
     "LC_MARKING_COMPLEXITY_DIVE",
-    "GOV_CIRCULARS_ARCHIVE_DIVE",
-    "save_all",
+    "LC_SYLLABUS_TOPICS_DIVE",
+    "DiveRegistry",
+    "DiveSpec",
     # Flights (scheduled Python jobs on MotherDuck compute)
     "lc_pdf_sync_flight_main",
     "run_flight",
+    "save_all",
 ]

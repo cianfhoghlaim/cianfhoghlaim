@@ -124,7 +124,7 @@ ENGLAND_A_LEVEL_COMPLEXITY_DIVE = DiveSpec(
     name="england_a_level_complexity",
     description=(
         "BIEP v3 — England A-Level mark-allocation + assessment-objective "
-        "distribution per board per subject (49 subjects × 3 boards = 147 "
+        "distribution per board per subject (49 subjects x 3 boards = 147 "
         "cohorts). Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.england.a_level.<board>.<subject>.voted_canonical`."
     ),

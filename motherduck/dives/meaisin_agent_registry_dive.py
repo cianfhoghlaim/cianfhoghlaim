@@ -14,7 +14,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 AGENTS = (
     "root", "curriculum", "translation", "corpus", "geospatial",
     "statistics", "research", "curriculum_comparison", "bunchloch_research",
@@ -40,7 +39,7 @@ class DiveSpec:
         }
 
 
-DIVE_SQL = """
+DIVE_SQL = f"""
 WITH agent_registry AS (
     {' UNION ALL BY NAME '.join(
         f"SELECT '{a}' AS agent_name, "

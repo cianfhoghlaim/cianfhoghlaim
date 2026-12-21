@@ -84,6 +84,6 @@ CANUINT_KPI_QUERIES = {
 
 
 __all__ = [
-    "build_canuint_dialect_dive",
     "CANUINT_KPI_QUERIES",
+    "build_canuint_dialect_dive",
 ]

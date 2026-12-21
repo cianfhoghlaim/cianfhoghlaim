@@ -4,7 +4,7 @@ England GCSE Curriculum Topics Dive — BIEP v3 MotherDuck Dive (M4).
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 England GCSE Curriculum Topics Dive. Reads the 129
-per-cohort DuckLake tables (43 subjects × 3 boards) and surfaces the
+per-cohort DuckLake tables (43 subjects x 3 boards) and surfaces the
 specification + learning-outcome frequency per board per subject
 with RAGAS score histogram.
 
@@ -118,7 +118,7 @@ ENGLAND_GCSE_TOPICS_DIVE = DiveSpec(
     name="england_gcse_topics",
     description=(
         "BIEP v3 — England GCSE topic + learning-outcome frequency per "
-        "board per subject (43 subjects × 3 boards = 129 cohorts). "
+        "board per subject (43 subjects x 3 boards = 129 cohorts). "
         "Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.england.gcse.<board>.<subject>.voted_canonical`."
     ),

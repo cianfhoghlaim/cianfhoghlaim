@@ -64,6 +64,6 @@ UD_CELTIC_KPI_QUERIES = {
 
 
 __all__ = [
-    "build_ud_celtic_dive",
     "UD_CELTIC_KPI_QUERIES",
+    "build_ud_celtic_dive",
 ]

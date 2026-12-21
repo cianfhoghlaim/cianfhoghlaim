@@ -14,7 +14,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 OCR_MODELS = (
     "deepseek-ocr-2", "docling-serve", "dots-ocr", "gemma-3-4b",
     "glm-4.6v-flash", "internvl3-8b", "llama-3.2-vision-11b", "molmo2-4b",

@@ -15,7 +15,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 OCR_MODELS = (
     "deepseek-ocr-2", "docling-serve", "dots-ocr", "gemma-3-4b",
     "glm-4.6v-flash", "internvl3-8b", "llama-3.2-vision-11b", "molmo2-4b",
@@ -62,7 +61,7 @@ MEASIN_OCR_REGISTRY_DIVE = DiveSpec(
     name="meaisin_ocr_registry_dive",
     description=(
         "BIEP v3 — meaisinfhoghlaim OCR/VLM registry overview. "
-        "Surfaces the 24-model × 4-backend coverage by inference ID, "
+        "Surfaces the 24-model x 4-backend coverage by inference ID, "
         "model capability, and M4 Max 48 GB fit."
     ),
     sql=DIVE_SQL,

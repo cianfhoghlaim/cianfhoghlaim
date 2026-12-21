@@ -31,7 +31,7 @@ def _run_per_jurisdiction_entrypoint() -> bool:
                     f"{entrypoint} failed (exit {result.returncode}): {result.stderr[-1000:]}"
                 )
                 return False
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.error(f"{entrypoint} raised: {exc}")
             return False
     return True

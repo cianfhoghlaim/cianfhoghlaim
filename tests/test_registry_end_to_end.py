@@ -69,7 +69,7 @@ def test_registry_resolve_matches_schema_introspection() -> None:
     MODEL_REGISTRY, _ = _import_registry()
     schema_mod = _import_schema_helpers()
 
-    # The 7 canonical families that MODEL_REGISTRY populates.
+    # The 9 canonical families that MODEL_REGISTRY populates.
     expected_families: set[str] = {
         "ocr_vision",
         "text_llm",
@@ -78,6 +78,8 @@ def test_registry_resolve_matches_schema_introspection() -> None:
         "image_gen",
         "voice",
         "translation",
+        "decision_system1",
+        "tabular_fm",
     }
 
     # 1a) Every family in the registry is one of the 7 expected families.
@@ -319,8 +321,12 @@ _ARTIFACTS: list[tuple[str, Path]] = [
         / "jurisdiction_assets_base.py",
     ),
     (
-        "european_nations _factory.py",
-        _REPO_ROOT / "cocoindex_flows" / "european_nations" / "_factory.py",
+        "curriculum _factory.py",
+        _REPO_ROOT / "cocoindex_flows" / "curriculum" / "_factory.py",
+    ),
+    (
+        "dormant european_nations _factory.py",
+        _REPO_ROOT / "_dormant_international" / "cocoindex_flows" / "european_nations" / "_factory.py",
     ),
 ]
 

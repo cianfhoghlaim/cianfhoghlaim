@@ -23,7 +23,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-
 # The 6 BIEP v1 priority LC subjects + 18 JC subjects used by the
 # `biep_subject` column in `cianfhoghlaim.tg4.foghlaim_lessons`.
 BIEP_LC_SUBJECTS: tuple[str, ...] = (
@@ -159,7 +158,7 @@ TG4_FOGHLAIM_TOPICS_DIVE = DiveSpec(
         },
         {
             "type": "heatmap",
-            "title": "BIEP subject × stage coverage (Foghlaim corpus)",
+            "title": "BIEP subject x stage coverage (Foghlaim corpus)",
             "x": "biep_stage",
             "y": "biep_subject",
             "value": "row_count",
@@ -167,7 +166,7 @@ TG4_FOGHLAIM_TOPICS_DIVE = DiveSpec(
         },
         {
             "type": "line",
-            "title": "Avg duration per corpus × subject",
+            "title": "Avg duration per corpus x subject",
             "x": "biep_subject",
             "y": "avg_duration_s",
             "facet": "corpus",
@@ -252,7 +251,7 @@ def compute_kpis() -> dict[str, Any]:
             }
         finally:
             conn.close()
-    except Exception:  # noqa: BLE001 — degrade gracefully
+    except Exception:
         return {
             "total_shows": 0,
             "total_lessons": 0,

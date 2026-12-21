@@ -4,7 +4,7 @@ Guernsey Curriculum Dive — BIEP v3 MotherDuck Dive.
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 Guernsey Curriculum Dive. Reads the 120 per-cohort DuckLake
-tables (30 subjects × 4 qualification levels × 1 language) and surfaces
+tables (30 subjects x 4 qualification levels x 1 language) and surfaces
 the syllabus topic + learning-outcome frequency per subject per level.
 """
 from __future__ import annotations
@@ -79,7 +79,7 @@ GUERNSEY_CURRICULUM_TOPICS_DIVE = DiveSpec(
     description=(
         "BIEP v3 — Guernsey (States of Guernsey Education Services) "
         "curriculum topic + learning-outcome frequency per subject per "
-        "level (30 subjects × 4 levels = 120 cohorts)."
+        "level (30 subjects x 4 levels = 120 cohorts)."
     ),
     sql=DIVE_SQL,
     charts=[

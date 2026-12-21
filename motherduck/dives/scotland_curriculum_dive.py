@@ -4,7 +4,7 @@ Scotland Curriculum Topics Dive — BIEP v3 MotherDuck Dive.
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 Scotland Curriculum Topics Dive. Reads the 150 per-cohort
-DuckLake tables (50 SCQF subjects × 3 qualification levels × 1 language)
+DuckLake tables (50 SCQF subjects x 3 qualification levels x 1 language)
 and surfaces the topic + learning-outcome frequency per subject per
 level with RAGAS score histogram.
 
@@ -90,7 +90,7 @@ SCOTLAND_CURRICULUM_TOPICS_DIVE = DiveSpec(
     name="scotland_curriculum_topics",
     description=(
         "BIEP v3 — Scotland (SQA) curriculum topic + learning-outcome "
-        "frequency per subject per level (50 subjects × 3 levels = 150 "
+        "frequency per subject per level (50 subjects x 3 levels = 150 "
         "cohorts). Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.scotland.<level>.<subject>.voted_canonical`."
     ),

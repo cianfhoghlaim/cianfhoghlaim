@@ -4,7 +4,7 @@ Wales Curriculum Topics Dive — BIEP v3 MotherDuck Dive.
 Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 The BIEP v3 Wales Curriculum Topics Dive. Reads the 160 per-cohort
-DuckLake tables (80 WJEC subjects × 2 qualification levels × 1 Welsh
+DuckLake tables (80 WJEC subjects x 2 qualification levels x 1 Welsh
 language) and surfaces the topic + learning-outcome frequency per
 subject per level with RAGAS score histogram. Welsh-medium subjects
 are flagged via the `is_welsh_medium` field.
@@ -94,7 +94,7 @@ WALES_CURRICULUM_TOPICS_DIVE = DiveSpec(
     name="wales_curriculum_topics",
     description=(
         "BIEP v3 — Wales (WJEC) curriculum topic + learning-outcome "
-        "frequency per subject per level (80 subjects × 2 levels = 160 "
+        "frequency per subject per level (80 subjects x 2 levels = 160 "
         "cohorts). Read from the canonical BIEP v3 namespace "
         "`cianfhoghlaim.education.wales.<level>.<subject>.voted_canonical`."
     ),

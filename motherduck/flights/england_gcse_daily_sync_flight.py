@@ -5,7 +5,7 @@ Per the 2026-08-13-biep-v3-systematic-download-ireland-england-v1 change.
 
 Yearly Python job that:
 1. Runs `mise run biep:v3:m4` to re-extract the 129 England GCSE
-   cohorts (43 subjects × 3 boards).
+   cohorts (43 subjects x 3 boards).
 2. Runs the 129 per-cohort CocoIndex v1 Apps to re-embed the
    `cianfhoghlaim.england.gcse.<board>.<subject>_gcse_chunks`
    LanceDB tables.
