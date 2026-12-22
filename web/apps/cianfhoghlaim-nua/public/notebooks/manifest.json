@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-21T15:32:08.568004+00:00",
+  "exported_at": "2026-12-22T06:42:20.894395+00:00",
   "count": 16,
   "real_export_count": 16,
   "placeholder_count": 0,
@@ -8,7 +8,7 @@
       "name": "19_ireland_pipeline_dashboard",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/19_ireland_pipeline_dashboard.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/19_ireland_pipeline_dashboard",
-      "exported_at": "2026-12-21T15:31:46.836124+00:00",
+      "exported_at": "2026-12-22T06:42:07.964411+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23012.33203125
@@ -17,7 +17,7 @@
       "name": "20_england_pipeline_dashboard",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/20_england_pipeline_dashboard.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/20_england_pipeline_dashboard",
-      "exported_at": "2026-12-21T15:31:48.334187+00:00",
+      "exported_at": "2026-12-22T06:42:08.844727+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23008.2802734375
@@ -26,7 +26,7 @@
       "name": "21_sct_wls_ni_pipeline_dashboard",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/21_sct_wls_ni_pipeline_dashboard.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/21_sct_wls_ni_pipeline_dashboard",
-      "exported_at": "2026-12-21T15:31:49.770918+00:00",
+      "exported_at": "2026-12-22T06:42:09.791744+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23006.0009765625
@@ -35,7 +35,7 @@
       "name": "22_crown_dependencies_dashboard",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/22_crown_dependencies_dashboard.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/22_crown_dependencies_dashboard",
-      "exported_at": "2026-12-21T15:31:51.156011+00:00",
+      "exported_at": "2026-12-22T06:42:10.623505+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23005.4033203125
@@ -44,7 +44,7 @@
       "name": "23_8_jurisdiction_overview",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/23_8_jurisdiction_overview.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/23_8_jurisdiction_overview",
-      "exported_at": "2026-12-21T15:31:52.712611+00:00",
+      "exported_at": "2026-12-22T06:42:11.537062+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23009.01953125
@@ -53,7 +53,7 @@
       "name": "24_deployment_control_panel",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/24_deployment_control_panel.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/24_deployment_control_panel",
-      "exported_at": "2026-12-21T15:31:54.067548+00:00",
+      "exported_at": "2026-12-22T06:42:12.379506+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23022.5830078125
@@ -62,7 +62,7 @@
       "name": "26_aistear_dashboard",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/26_aistear_dashboard.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/26_aistear_dashboard",
-      "exported_at": "2026-12-21T15:31:55.526658+00:00",
+      "exported_at": "2026-12-22T06:42:13.204094+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23007.13671875
@@ -71,7 +71,7 @@
       "name": "27_primary_dashboard",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/27_primary_dashboard.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/27_primary_dashboard",
-      "exported_at": "2026-12-21T15:31:56.957280+00:00",
+      "exported_at": "2026-12-22T06:42:14.024888+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23006.5556640625
@@ -80,7 +80,7 @@
       "name": "40_leaving_cert_subject_panel",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/40_leaving_cert_subject_panel.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/40_leaving_cert_subject_panel",
-      "exported_at": "2026-12-21T15:31:58.493929+00:00",
+      "exported_at": "2026-12-22T06:42:14.828621+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23013.3525390625
@@ -89,7 +89,7 @@
       "name": "meaisin_ops_console",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/meaisin_ops_console.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/meaisin_ops_console",
-      "exported_at": "2026-12-21T15:31:59.962205+00:00",
+      "exported_at": "2026-12-22T06:42:15.659897+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23007.0419921875
@@ -98,7 +98,7 @@
       "name": "celtic_languages",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/celtic_languages.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/celtic_languages",
-      "exported_at": "2026-12-21T15:32:01.411560+00:00",
+      "exported_at": "2026-12-22T06:42:16.831399+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23006.3193359375
@@ -107,7 +107,7 @@
       "name": "corpus_overview",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/corpus_overview.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/corpus_overview",
-      "exported_at": "2026-12-21T15:32:02.809269+00:00",
+      "exported_at": "2026-12-22T06:42:17.646341+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23006.271484375
@@ -116,7 +116,7 @@
       "name": "speedrun_mmo",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/speedrun_mmo.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/speedrun_mmo",
-      "exported_at": "2026-12-21T15:32:04.171092+00:00",
+      "exported_at": "2026-12-22T06:42:18.467972+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23006.322265625
@@ -125,7 +125,7 @@
       "name": "academic_history",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/academic_history.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/academic_history",
-      "exported_at": "2026-12-21T15:32:05.612384+00:00",
+      "exported_at": "2026-12-22T06:42:19.278777+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23006.2470703125
@@ -134,7 +134,7 @@
       "name": "irish_law",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/irish_law.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/irish_law",
-      "exported_at": "2026-12-21T15:32:07.154629+00:00",
+      "exported_at": "2026-12-22T06:42:20.088669+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23006.287109375
@@ -143,7 +143,7 @@
       "name": "sync_health",
       "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/sync_health.py",
       "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/sync_health",
-      "exported_at": "2026-12-21T15:32:08.567660+00:00",
+      "exported_at": "2026-12-22T06:42:20.894060+00:00",
       "marimo_version": "0.13+",
       "real_export": true,
       "bundle_size_kb": 23007.2080078125
