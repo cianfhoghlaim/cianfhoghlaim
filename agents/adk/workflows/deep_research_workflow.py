@@ -85,7 +85,7 @@ def tool_sync_gdrive_deep_research(
 
 def tool_normalize_research_file(file_path: str) -> dict[str, Any]:
     """ADK FunctionTool: convert a `.docx`, `.pdf`, or `.md` Deep Research export to Markdown + citations."""
-    from dlt_sources.raw_files._citation_extractor import extract_citations
+    from dlt_sources.local._citation_extractor import extract_citations
     from meaisinfhoghlaim.document_factory.converters.docx_converter import DocxConverter
     from scripts.deep_research.gdrive_sync import parse_frontmatter
 

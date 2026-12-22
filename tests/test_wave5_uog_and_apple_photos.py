@@ -19,7 +19,7 @@ from cianfhoghlaim.oss_browser import OssBrowserRouter  # noqa: E402
 from dlt_sources.british_isles.republic_of_ireland.education.university import (  # noqa: E402
     uog_oss_catalogue_discovery as uog_mod,
 )
-from dlt_sources.media_personal.apple_photos_airgapped_pipeline import (  # noqa: E402
+from dlt_sources.local.apple_photos_airgapped_pipeline import (  # noqa: E402
     ApplePhotoItem,
     CloudEgressViolationError,
     assert_airgapped_endpoint,

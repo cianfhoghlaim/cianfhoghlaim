@@ -24,7 +24,15 @@ from pydantic import BaseModel, Field
 
 DEFAULT_CRAWL4AI_URL = os.getenv("CRAWL4AI_URL", "http://127.0.0.1:11235")
 DEFAULT_PLAYWRIGHT_CDP_URL = os.getenv("PLAYWRIGHT_CDP_URL", "http://127.0.0.1:9222")
+LOCAL_SYSTEM1_URL = os.getenv("LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone")
 USER_AGENT = "cianfhoghlaim-oss-browser/0.4 (+https://github.com/cianfhoghlaim/cianfhoghlaim)"
+
+
+def _is_zone_b_cache_dir(cache_dir: Path | None) -> bool:
+    if cache_dir is None:
+        return False
+    parts = {p.lower() for p in cache_dir.expanduser().resolve().parts}
+    return any(m in parts for m in ("stedding", "dlithe_vault", "chosaint_vault", "identity"))
 
 
 class ScrapeResult(BaseModel):
@@ -35,6 +43,7 @@ class ScrapeResult(BaseModel):
     links: list[str] = Field(default_factory=list)
     status_code: int = 200
     content_sha256: str = ""
+    system1_decision: dict[str, Any] | None = None
 
 
 class MapResult(BaseModel):
@@ -149,6 +158,26 @@ class OssBrowserRouter:
         except Exception:
             return None
 
+    def _apply_system1_gate(
+        self,
+        res: ScrapeResult,
+        system1_gate: Any,
+    ) -> ScrapeResult:
+        """Optionally invoke ``system1_gate`` keyed by ``res.content_sha256``."""
+        if system1_gate is None:
+            return res
+        zone_b = _is_zone_b_cache_dir(self.cache_dir)
+        decision = system1_gate(
+            content_sha256=res.content_sha256,
+            url=res.url,
+            markdown=res.markdown,
+            zone_b_only=zone_b,
+            local_system1_url=LOCAL_SYSTEM1_URL if zone_b else None,
+        )
+        if isinstance(decision, dict):
+            res.system1_decision = decision
+        return res
+
     def scrape(
         self,
         url: str,
@@ -156,16 +185,20 @@ class OssBrowserRouter:
         css_selector: str | None = None,
         prefer_crawl4ai: bool = True,
         use_cache: bool = True,
+        system1_gate: Any = None,
     ) -> ScrapeResult:
         self._check_domain(url)
         cfile = self._cache_file(url)
         if use_cache and cfile and cfile.is_file():
             md = cfile.read_text(encoding="utf-8")
-            return ScrapeResult(
-                url=url,
-                markdown=md,
-                backend="local_cache",
-                content_sha256=hashlib.sha256(md.encode("utf-8")).hexdigest(),
+            return self._apply_system1_gate(
+                ScrapeResult(
+                    url=url,
+                    markdown=md,
+                    backend="local_cache",
+                    content_sha256=hashlib.sha256(md.encode("utf-8")).hexdigest(),
+                ),
+                system1_gate,
             )
         if prefer_crawl4ai and self._client is None:
             c4 = self._try_crawl4ai(url, css_selector=css_selector)
@@ -173,7 +206,7 @@ class OssBrowserRouter:
                 if cfile:
                     cfile.parent.mkdir(parents=True, exist_ok=True)
                     cfile.write_text(c4.markdown, encoding="utf-8")
-                return c4
+                return self._apply_system1_gate(c4, system1_gate)
 
         client = self._http()
         own = self._client is None
@@ -188,14 +221,17 @@ class OssBrowserRouter:
             if cfile:
                 cfile.parent.mkdir(parents=True, exist_ok=True)
                 cfile.write_text(md, encoding="utf-8")
-            return ScrapeResult(
-                url=str(resp.url),
-                markdown=md,
-                title=title,
-                backend="httpx",
-                links=links[:200],
-                status_code=resp.status_code,
-                content_sha256=hashlib.sha256(md.encode("utf-8")).hexdigest(),
+            return self._apply_system1_gate(
+                ScrapeResult(
+                    url=str(resp.url),
+                    markdown=md,
+                    title=title,
+                    backend="httpx",
+                    links=links[:200],
+                    status_code=resp.status_code,
+                    content_sha256=hashlib.sha256(md.encode("utf-8")).hexdigest(),
+                ),
+                system1_gate,
             )
         finally:
             if own:
@@ -240,7 +276,12 @@ class OssBrowserRouter:
         return MapResult(seed_url=seed_url, urls=found)
 
     def crawl(
-        self, seed_url: str, *, max_depth: int = 1, max_pages: int = 20
+        self,
+        seed_url: str,
+        *,
+        max_depth: int = 1,
+        max_pages: int = 20,
+        system1_gate: Any = None,
     ) -> list[ScrapeResult]:
         """BFS crawl bounded by depth, page cap, and host allowlist."""
         self._check_domain(seed_url)
@@ -254,7 +295,7 @@ class OssBrowserRouter:
                 continue
             visited.add(url)
             try:
-                res = self.scrape(url)
+                res = self.scrape(url, system1_gate=system1_gate)
             except Exception:
                 continue
             results.append(res)

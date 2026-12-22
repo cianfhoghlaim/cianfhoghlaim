@@ -13,7 +13,7 @@ this single consolidated namespace.
 
 Legacy imports continue to work, but new code SHOULD import from:
 
-    from dlt_sources.destinations import named_destinations
+    from dlt_sources.common.destinations import named_destinations
 
 This shim is preserved for at least one release cycle per the
 dlt_sources LEGACY_ALIASES.md precedent.
@@ -21,13 +21,13 @@ dlt_sources LEGACY_ALIASES.md precedent.
 from __future__ import annotations
 
 # Re-export from the canonical top-level layer-grouped destinations package.
-from dlt_sources.destinations import (
+from dlt_sources.common.destinations import (
     DESTINATIONS,
     DUCKLAKE_NAMESPACE,
     QUADRANT_METADATA_SCHEMAS,
     named_destinations,
 )
-from dlt_sources.destinations.ducklake import (
+from dlt_sources.common.destinations.ducklake import (
     DEFAULT_GARAGE_S3_STORAGE,
     DEFAULT_POSTGRES_CATALOG,
     DUCKLAKE_NAME,

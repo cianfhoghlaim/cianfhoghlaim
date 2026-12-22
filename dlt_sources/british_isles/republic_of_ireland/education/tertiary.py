@@ -12,7 +12,7 @@ from pathlib import Path
 
 import dlt
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.common.destinations.destinations import DestinationChoice, get_destination
 
 TERTIARY_CACHE_DIR = Path(os.getenv("STEDDING_INGEST_QUEUE", "/stedding/ingest_queue")) / "tertiary"
 

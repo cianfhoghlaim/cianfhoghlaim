@@ -102,7 +102,7 @@ def celtic_exam_htr_dataset_manifest(context: dg.AssetExecutionContext) -> dict[
     description="5-plane audit of Cloudflare Free-Tier edge posture, Pangolin Private Resources & AI Gateway, and zero-leak edge manifests.",
 )
 def cloudflare_pangolin_five_plane_audit(context: dg.AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.infrastructure.infra_catalog import (
+    from dlt_sources.bonneagar.infra_catalog import (
         collect_cloudflare_free_tier_posture,
         collect_pangolin_observability_and_ai_gateway,
     )

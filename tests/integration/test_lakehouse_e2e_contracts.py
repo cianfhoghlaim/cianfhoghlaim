@@ -151,16 +151,16 @@ def test_baml_dlt_ducklake_cocoindex_dagster_chain(monkeypatch) -> None:
 
     # 2. DLT 8-subnation pipelines, refactored domains, destinations, & DuckLake attachment
     from cianfhoghlaim.dlt_common import lakehouse_connection, open_lance_store
-    from dlt_sources.api_sources.crypteolas.defi.subgraphs import the_graph_source
+    from dlt_sources.crypteolas.defi.subgraphs import the_graph_source
     from dlt_sources.british_isles.education_pipelines import BI_EDUCATION_PIPELINES
-    from dlt_sources.destinations import named_destinations
-    from dlt_sources.destinations.ducklake import DUCKLAKE_NAME, get_ducklake_namespace
-    from dlt_sources.language_models.universal_dependencies import ud_source
-    from dlt_sources.portfolio.cv.split_credentials import croilar_split_credentials_source
+    from dlt_sources.common.destinations import named_destinations
+    from dlt_sources.common.destinations.ducklake import DUCKLAKE_NAME, get_ducklake_namespace
+    from dlt_sources.ciancheiltis.universal_dependencies import ud_source
+    from dlt_sources.tuatha.curriculum_media_bridge import tuatha_curriculum_media_bridge_source
 
     assert callable(the_graph_source)
     assert callable(ud_source)
-    assert callable(croilar_split_credentials_source)
+    assert callable(tuatha_curriculum_media_bridge_source)
     assert named_destinations("ducklake_cianfhoghlaim") is not None
     assert named_destinations("lancedb") is not None
     assert DUCKLAKE_NAME == "lake"

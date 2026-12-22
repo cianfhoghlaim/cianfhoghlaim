@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dlt_sources.infrastructure.infra_catalog import (
+from dlt_sources.bonneagar.infra_catalog import (
     collect_cloudflare_free_tier_posture,
     collect_document_workflows,
     collect_pangolin_observability_and_ai_gateway,

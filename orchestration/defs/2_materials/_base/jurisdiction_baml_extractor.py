@@ -274,14 +274,19 @@ def invoke_jurisdiction_extractor(
     *,
     source_url: str | None = None,
     stage: str = "LEAVING_CERT",
+    prefilter_fn: Any = None,
+    jev_prompt_hash: str = "",
 ) -> dict[str, Any]:
-    """Phase 11 orchestrator hot-path: read PDF → BAML extract → Convex.
+    """Phase 11 orchestrator hot-path: read PDF → (optional System-1 prefilter) → BAML extract → Convex.
 
     Returns a dict with:
       - "extracted": True/False
       - "spec": the serialised <Jur>SubjectSpec (or {})
       - "convex_written": True/False
       - "reason": human-readable reason when extracted=False
+      - "jev_prompt_hash": prompt hash from upstream System-1 gate (if any)
+      - "chunks_total": total non-empty text chunks before pre-filtering
+      - "chunks_survived": text chunks surviving the System-1 gate
     """
     jur = jurisdiction.lower()
     fn = get_jurisdiction_baml_fn(jur)
@@ -291,6 +296,9 @@ def invoke_jurisdiction_extractor(
             "spec": {},
             "convex_written": False,
             "reason": "baml_function_not_registered",
+            "jev_prompt_hash": jev_prompt_hash,
+            "chunks_total": 0,
+            "chunks_survived": 0,
         }
     try:
         pdf_text = read_pdf_text(pdf_path)
@@ -300,6 +308,9 @@ def invoke_jurisdiction_extractor(
             "spec": {},
             "convex_written": False,
             "reason": str(exc),
+            "jev_prompt_hash": jev_prompt_hash,
+            "chunks_total": 0,
+            "chunks_survived": 0,
         }
     except RuntimeError as exc:
         return {
@@ -307,6 +318,9 @@ def invoke_jurisdiction_extractor(
             "spec": {},
             "convex_written": False,
             "reason": str(exc),
+            "jev_prompt_hash": jev_prompt_hash,
+            "chunks_total": 0,
+            "chunks_survived": 0,
         }
     if not pdf_text.strip():
         return {
@@ -314,7 +328,28 @@ def invoke_jurisdiction_extractor(
             "spec": {},
             "convex_written": False,
             "reason": "pdf_text_empty (scanned or encrypted PDF)",
+            "jev_prompt_hash": jev_prompt_hash,
+            "chunks_total": 0,
+            "chunks_survived": 0,
         }
+    chunks = [c for c in pdf_text.split("\n\n") if c.strip()]
+    chunks_total = len(chunks)
+    if prefilter_fn is not None:
+        kept_chunks = [c for c in chunks if bool(prefilter_fn(c))]
+        chunks_survived = len(kept_chunks)
+        if not kept_chunks:
+            return {
+                "extracted": False,
+                "spec": {},
+                "convex_written": False,
+                "reason": "filtered_by_system1_gate",
+                "jev_prompt_hash": jev_prompt_hash,
+                "chunks_total": chunks_total,
+                "chunks_survived": 0,
+            }
+        pdf_text = "\n\n".join(kept_chunks)
+    else:
+        chunks_survived = chunks_total
     try:
         spec = fn(
             pdf_text=pdf_text,
@@ -332,6 +367,9 @@ def invoke_jurisdiction_extractor(
             "spec": {},
             "convex_written": False,
             "reason": f"baml_call_failed:{type(exc).__name__}",
+            "jev_prompt_hash": jev_prompt_hash,
+            "chunks_total": chunks_total,
+            "chunks_survived": chunks_survived,
         }
     serialised = serialise_spec(spec)
     convex_ok = materialise_subject_spec_to_convex(
@@ -343,6 +381,9 @@ def invoke_jurisdiction_extractor(
         "spec": serialised,
         "convex_written": convex_ok,
         "reason": None,
+        "jev_prompt_hash": jev_prompt_hash,
+        "chunks_total": chunks_total,
+        "chunks_survived": chunks_survived,
     }
 
 

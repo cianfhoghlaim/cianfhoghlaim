@@ -193,12 +193,142 @@ async def classify_email_thread(thread_id: str) -> EmailClassificationResult:
     )
 
 
-async def summarise_thread(thread_id: str, max_chars: int = 500) -> str:
+EMAIL_SYSTEM1_LOCAL_URL = os.environ.get(
+    "LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone"
+)
+EMAIL_SYSTEM2_LOCAL_URL = os.environ.get(
+    "UNSLOTH_BASE_URL", "http://127.0.0.1:8888/v1"
+)
+EMAIL_CLASSES: tuple[str, ...] = (
+    "legal_case",
+    "medical_access",
+    "academic_admin",
+    "personal_correspondence",
+    "institutional_correspondence",
+    "spam_or_marketing",
+    "newsletter",
+    "automated_notification",
+    "other",
+)
+_NON_ACTIONABLE_CLASSES = frozenset(
+    {"spam_or_marketing", "newsletter", "automated_notification"}
+)
+
+
+def system1_prefilter_email_thread(
+    subject: str,
+    body_excerpt: str,
+    *,
+    local_system1_url: str = EMAIL_SYSTEM1_LOCAL_URL,
+    local_escalation_url: str = EMAIL_SYSTEM2_LOCAL_URL,
+    noul_no_max: float = 0.30,
+    noul_yes_min: float = 0.70,
+    timeout: float = 5.0,
+) -> dict[str, Any]:
+    """Zone-B air-gapped tri-band System-1 pre-filter for personal/legal/medical mail.
+
+    Calls ONLY the local ``:8892/v1/systemone`` endpoint with ``trust_env=False``
+    (zero cloud egress). Uncertain or sensitive threads escalate ONLY to local
+    Unsloth Studio Gemma 4 (``:8888/v1``).
+    """
+    state = f"Subject: {subject}\nBody: {(body_excerpt or '')[:2000]}"
+    questions = {
+        "is_actionable_human_correspondence": {
+            "type": "noul",
+            "instructions": (
+                "Is this email actionable human correspondence (rather than a "
+                "newsletter, marketing blast, or automated notification)?"
+            ),
+        },
+        "email_class": {
+            "type": "choice",
+            "instructions": "Classify this email thread.",
+            "criteria": {label: label.replace("_", " ") for label in EMAIL_CLASSES},
+        },
+        "urgency": {
+            "type": "score",
+            "instructions": "Rate reply urgency.",
+            "criteria": [
+                "No reply or low urgency",
+                "Routine follow-up within a week",
+                "Time-sensitive legal, medical, or academic deadline",
+            ],
+        },
+    }
+    try:
+        import httpx
+
+        with httpx.Client(timeout=timeout, trust_env=False) as client:
+            resp = client.post(
+                local_system1_url,
+                json={
+                    "model": "pplx-decider-flash",
+                    "state": state,
+                    "questions": questions,
+                },
+            )
+            resp.raise_for_status()
+            answers = resp.json().get("answers", {})
+        p_actionable = float(
+            (answers.get("is_actionable_human_correspondence") or {}).get("noul", 0.5)
+        )
+        email_class = str((answers.get("email_class") or {}).get("choice", "other"))
+        urgency = float((answers.get("urgency") or {}).get("score", 0.0))
+        is_sensitive = email_class in ("legal_case", "medical_access")
+        in_uncertain_band = noul_no_max < p_actionable < noul_yes_min
+        skipped = (
+            not is_sensitive
+            and p_actionable <= noul_no_max
+            and email_class in _NON_ACTIONABLE_CLASSES
+        )
+        return {
+            "is_actionable_human_correspondence": p_actionable >= noul_yes_min,
+            "p_actionable": p_actionable,
+            "email_class": email_class,
+            "urgency": urgency,
+            "jev_backend": "local_systemone_zone_b",
+            "local_system1_url": local_system1_url,
+            "local_escalation_url": local_escalation_url,
+            "escalate_to_local_gemma4": is_sensitive or in_uncertain_band,
+            "skipped_by_system1": skipped,
+        }
+    except Exception as exc:
+        logger.debug("Zone-B local System-1 email prefilter unavailable: %s", exc)
+        return {
+            "is_actionable_human_correspondence": True,
+            "p_actionable": 0.5,
+            "email_class": "other",
+            "urgency": 0.0,
+            "jev_backend": "offline_zone_b_fallback",
+            "local_system1_url": local_system1_url,
+            "local_escalation_url": local_escalation_url,
+            "escalate_to_local_gemma4": True,
+            "skipped_by_system1": False,
+        }
+
+
+async def summarise_thread(
+    thread_id: str,
+    max_chars: int = 500,
+    *,
+    use_system1_prefilter: bool = False,
+) -> str:
     """Summarise an email thread via BAML `ExtractEmailThread`."""
     conn = _open_duckdb()
     rows = _load_thread_rows(conn, thread_id)
     if not rows:
         return f"(no messages for thread {thread_id})"
+    if use_system1_prefilter:
+        gate = system1_prefilter_email_thread(
+            subject=str(rows[0].get("subject") or ""),
+            body_excerpt=str(rows[0].get("body_excerpt") or ""),
+        )
+        if gate["skipped_by_system1"]:
+            return (
+                f"(skipped non-actionable thread {thread_id}: "
+                f"class={gate['email_class']}, p={gate['p_actionable']:.2f}, "
+                f"backend={gate['jev_backend']})"
+            )
     if not HAS_BAML or baml is None:
         return f"Thread {thread_id}: {len(rows)} message(s); BAML ExtractEmailThread offline."
     messages = [
@@ -381,6 +511,9 @@ except ImportError:
     pass
 
 __all__ = [
+    "EMAIL_CLASSES",
+    "EMAIL_SYSTEM1_LOCAL_URL",
+    "EMAIL_SYSTEM2_LOCAL_URL",
     "HAS_BAML",
     "EmailClassificationResult",
     "EmailThreadSummary",
@@ -395,4 +528,5 @@ __all__ = [
     "link_thread_to_research_tool",
     "summarise_thread",
     "summarise_thread_tool",
+    "system1_prefilter_email_thread",
 ]

@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from dlt_sources.infrastructure.infra_catalog import (
+from dlt_sources.bonneagar.infra_catalog import (
     collect_document_workflows,
     collect_infra_sources,
     collect_infra_stacks,
@@ -224,7 +224,7 @@ def query_deployment_drift(
 
 def query_two_zone_edge_and_pangolin_posture() -> dict[str, Any]:
     """Return unified Cloudflare Free-Tier Edge + Pangolin Private Resources & AI Gateway posture."""
-    from dlt_sources.infrastructure.infra_catalog import (
+    from dlt_sources.bonneagar.infra_catalog import (
         collect_cloudflare_free_tier_posture,
         collect_pangolin_observability_and_ai_gateway,
     )

@@ -534,7 +534,7 @@ def ingest_duchas_command(
     if use_local_scrapes:
         os.environ["USE_LOCAL_SCRAPES"] = "true"
     from cocoindex_flows._shared.caighdean_standardize import CaighdeanTransform
-    from dlt_sources.cultural_heritage.duchas_images_htr import duchas_images_htr_source
+    from dlt_sources.ciancheiltis.duchas_images_htr import duchas_images_htr_source
 
     src = duchas_images_htr_source(
         collection=collection,
@@ -567,7 +567,7 @@ def ingest_hidden_heritages_command(
     """Ingest Decoding Hidden Heritages (`hiddenheritages.ai`) Irish NFC + Scottish SSS + ATU."""
     if use_local_scrapes:
         os.environ["USE_LOCAL_SCRAPES"] = "true"
-    from dlt_sources.cultural_heritage.hidden_heritages import hidden_heritages_source
+    from dlt_sources.ciancheiltis.hidden_heritages import hidden_heritages_source
     from dlt_sources.cultural_heritage.hidden_heritages_extended import (
         hidden_heritages_extended_source,
     )

@@ -153,6 +153,8 @@ class OcrConsensusExtractor:
         *,
         jurisdiction: str = "IE",
         subject: str | None = None,
+        system1_precheck: Callable[[Path], str] | None = None,
+        stage0_route: str | None = None,
     ) -> EnsembleResult:
         path = Path(pdf_path)
         if not path.exists():
@@ -160,7 +162,27 @@ class OcrConsensusExtractor:
 
         content_hash = hashlib.sha256(path.read_bytes()).hexdigest()
         ingested_at = datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-        outputs = asyncio.run(self._extract_async(path))
+        resolved_route = stage0_route
+        if resolved_route is None and system1_precheck is not None:
+            try:
+                resolved_route = system1_precheck(path)
+            except Exception as exc:
+                logger.debug("system1_precheck skipped for %s: %s", path, exc)
+
+        if resolved_route == "pymupdf_fast_path" and "pypdf_textlayer" in self.runners:
+            active_runners = {
+                k: v
+                for k, v in self.runners.items()
+                if k in ("pypdf_textlayer", "pypdfium2")
+            }
+            orig_runners = self.runners
+            self.runners = active_runners
+            try:
+                outputs = asyncio.run(self._extract_async(path))
+            finally:
+                self.runners = orig_runners
+        else:
+            outputs = asyncio.run(self._extract_async(path))
         voted_path, score, voted_text = consensus_vote(outputs)
         return EnsembleResult(
             paths=outputs,

@@ -10,7 +10,7 @@ import duckdb
 import pytest
 from PIL import Image
 
-from dlt_sources.destinations.ducklake import (
+from dlt_sources.common.destinations.ducklake import (
     ducklake_cianfhoghlaim_at_timestamp,
     ducklake_cianfhoghlaim_at_version,
 )

@@ -70,12 +70,47 @@ class GraphitiMemoryStore:
         source_description: str = "cianfhoghlaim_deep_research",
         reference_time: datetime | None = None,
         episode_type: str = "text",
+        admission_gate_fn: Any = None,
+        noul_no_max: float = 0.30,
+        noul_yes_min: float = 0.70,
     ) -> dict[str, Any]:
         """Persist one bi-temporal episode into Graphiti (FalkorDB backend).
 
+        Optional ``admission_gate_fn`` evaluates tri-band ``noul``
+        (``contains_durable_fact_or_entity_relation``) before expensive graph
+        extraction. Episodes mentioning ``stedding/`` or private vaults route
+        strictly to Zone-B local ``:8892``.
+
         Returns a structured status dict:
-        ``{"ok": bool, "status": "pushed" | "unavailable" | "error", "error": str | None}``.
+        ``{"ok": bool, "status": "pushed" | "skipped_by_system1" | "unavailable" | "error", "error": str | None}``.
         """
+        if admission_gate_fn is not None:
+            local_s1 = os.environ.get("LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone")
+            is_private = any(
+                m in f"{source_description} {name}".lower()
+                for m in ("stedding", "private", "vault", "dlithe_vault", "chosaint_vault", "identity")
+            )
+            gate_raw = admission_gate_fn(
+                episode_body,
+                question_id="contains_durable_fact_or_entity_relation",
+                zone_b=is_private,
+                local_system1_url=local_s1 if is_private else None,
+                trust_env=False if is_private else None,
+            )
+            p_admit = float(gate_raw.get("noul", 1.0)) if isinstance(gate_raw, dict) else float(gate_raw)
+            if p_admit <= noul_no_max:
+                return {
+                    "ok": True,
+                    "status": "skipped_by_system1",
+                    "error": None,
+                    "admission_prob": round(p_admit, 4),
+                    "zone_b_enforced": is_private,
+                    "escalated_to_system2": False,
+                }
+            _escalate = noul_no_max < p_admit < noul_yes_min
+        else:
+            _escalate = False
+
         client = self._get_client()
         if client is None:
             return {

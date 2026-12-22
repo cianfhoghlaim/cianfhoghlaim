@@ -34,8 +34,14 @@ from cianfhoghlaim proper).
 - `ciancheiltis.language.ud_treebanks` (NEW)
 - `ciancheiltis.language.lcga_papers` (NEW)
 """
-from dlt_sources.lexicographic import *  # noqa: F401,F403
-from dlt_sources.cultural_heritage import *  # noqa: F401,F403
+try:
+    from ..lexicographic import *  # noqa: F401,F403
+except ImportError:
+    pass
+try:
+    from ..cultural_heritage import *  # noqa: F401,F403
+except ImportError:
+    pass
 
 # New in Ciancheiltis per the 2026-XX-XX-ciancheiltis-enrichment plan
 from dlt_sources.language._helpers import (  # noqa: F401

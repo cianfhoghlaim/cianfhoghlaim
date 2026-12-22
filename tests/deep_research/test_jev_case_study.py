@@ -10,6 +10,8 @@ from cianfhoghlaim.codeolas.fetchers.blog import (
 )
 from cianfhoghlaim.codeolas.mcp_server import list_tool_names
 from cianfhoghlaim.dlt_common.system1_decision_triage import (
+    DEFAULT_LANG_TEMPERATURES,
+    QuestionThresholdPolicy,
     System1DecisionTriage,
     build_motherduck_prompt_jev_sql,
 )
@@ -77,7 +79,7 @@ def test_motherduck_jev_prompt_synthesis_verification_and_triage(tmp_path: Path)
 
     prompt = synthesize_ai_ultra_deep_research_prompt(signals)
     assert "prompt_jev" in prompt
-    assert "gemini-decision-1" in prompt
+    assert "gemini-decision-2" in prompt
 
     ver = verify_research_findings(prompt, known_source_urls={"https://motherduck.com/blog/prompt-jev"})
     assert ver["passed"] is True
@@ -111,3 +113,81 @@ def test_codeolas_mcp_exposes_new_context_tools() -> None:
     names = list_tool_names()
     assert "codeolas_recent_articles" in names
     assert "codeolas_context_brief" in names
+
+
+def test_tri_band_noul_routing_and_companion_noul_guard() -> None:
+    triage = System1DecisionTriage()
+    noul_policy = QuestionThresholdPolicy(kind="noul", noul_no_max=0.30, noul_yes_min=0.70)
+
+    # p=0.04 is a 96%-confident NO -> auto-NO, NOT escalated to System-2.
+    val_no, conf_no, probs_no, esc_no = triage.evaluate_certainty_and_gate(
+        {"noul": 0.04}, noul_policy, iso_lang="en"
+    )
+    assert val_no is False
+    assert esc_no is False
+    assert conf_no > 0.90
+    assert probs_no["false"] > 0.95
+
+    # p=0.50 is maximally uncertain -> escalated to System-2.
+    _val_mid, conf_mid, _probs_mid, esc_mid = triage.evaluate_certainty_and_gate(
+        {"noul": 0.50}, noul_policy, iso_lang="en"
+    )
+    assert esc_mid is True
+    assert conf_mid == 0.0
+
+    # p=0.92 is auto-YES -> NOT escalated.
+    val_yes, _conf_yes, _probs_yes, esc_yes = triage.evaluate_certainty_and_gate(
+        {"noul": 0.92}, noul_policy, iso_lang="en"
+    )
+    assert val_yes is True
+    assert esc_yes is False
+
+    # Companion Noul OOD guard discards Choice when boilerplate is confidently rejected.
+    choice_policy = QuestionThresholdPolicy(kind="choice", companion_noul_min=0.50)
+    choice_raw = {"probabilities": {"oral_aural": 0.85, "reading_literature": 0.10, "writing_register": 0.05}}
+    val_bp, _conf_bp, _probs_bp, esc_bp = triage.evaluate_certainty_and_gate(
+        choice_raw, choice_policy, iso_lang="en", companion_noul_prob=0.10
+    )
+    assert val_bp == "non_outcome_boilerplate"
+    assert esc_bp is False
+
+    # Uncertain Companion Noul still flags boilerplate AND escalates to System-2.
+    val_unc, _conf_unc, _probs_unc, esc_unc = triage.evaluate_certainty_and_gate(
+        choice_raw, choice_policy, iso_lang="en", companion_noul_prob=0.45
+    )
+    assert val_unc == "non_outcome_boilerplate"
+    assert esc_unc is True
+
+
+def test_symlink_zone_b_isolation_and_celtic_temperature_scaling(tmp_path: Path) -> None:
+    vault_dir = tmp_path / "stedding" / "cheiltis_context"
+    vault_dir.mkdir(parents=True)
+    vault_file = vault_dir / "duchas_note.md"
+    vault_file.write_text("Nóta príobháideach.", encoding="utf-8")
+
+    symlink_dir = tmp_path / "context"
+    symlink_dir.symlink_to(vault_dir)
+
+    triage = System1DecisionTriage()
+    assert triage.is_zone_b_private(symlink_dir / "duchas_note.md") is True
+    assert triage.resolve_backend(source_path=symlink_dir / "duchas_note.md") in {
+        "local_systemone_zone_b",
+        "local_gemma4",
+        "offline_heuristic",
+    }
+
+    # Per-language T_lang tempering: gv/kw temps > 1.0 soften overconfident logits vs en.
+    assert DEFAULT_LANG_TEMPERATURES["gv"] > DEFAULT_LANG_TEMPERATURES["en"]
+    assert DEFAULT_LANG_TEMPERATURES["kw"] > DEFAULT_LANG_TEMPERATURES["en"]
+    noul_policy = QuestionThresholdPolicy(kind="noul")
+    _v_en, _c_en, probs_en, _e_en = triage.evaluate_certainty_and_gate(
+        {"noul": 0.90}, noul_policy, iso_lang="en"
+    )
+    _v_gv, _c_gv, probs_gv, _e_gv = triage.evaluate_certainty_and_gate(
+        {"noul": 0.90}, noul_policy, iso_lang="gv"
+    )
+    _v_kw, _c_kw, probs_kw, _e_kw = triage.evaluate_certainty_and_gate(
+        {"noul": 0.90}, noul_policy, iso_lang="kw"
+    )
+    assert probs_kw["true"] < probs_en["true"]
+    assert probs_gv["true"] < probs_en["true"]

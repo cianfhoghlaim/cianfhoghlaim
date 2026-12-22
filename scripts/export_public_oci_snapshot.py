@@ -147,7 +147,7 @@ def _export_public_policing_policy_digests() -> dict[str, Any]:
 
 def _export_public_deep_research_context() -> dict[str, Any]:
     """Export strictly Zone-A ClearanceZone.PUBLIC Gemini Deep Research thematic briefs."""
-    from dlt_sources.raw_files.gemini_deep_research import build_two_zone_deep_research_catalog
+    from dlt_sources.local.gemini_deep_research import build_two_zone_deep_research_catalog
 
     cat = build_two_zone_deep_research_catalog(extract_public_excerpts=True)
     return {

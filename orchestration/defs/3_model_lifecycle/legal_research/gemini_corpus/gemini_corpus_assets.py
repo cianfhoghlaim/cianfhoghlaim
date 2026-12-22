@@ -32,7 +32,7 @@ except ImportError:
     b = None
 
 try:
-    from dlt_sources.raw_files.gemini_corpus_source import (
+    from dlt_sources.local.gemini_corpus_source import (
         CORPUS_BAML_FUNCTIONS,
         GEMINI_CORPORA,
         gemini_documents,

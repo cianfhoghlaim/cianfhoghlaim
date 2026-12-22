@@ -27,7 +27,7 @@ from agents.adk.tools.media_library import (
     PowerSystemKind,
     Provenance,
 )
-from dlt_sources.media_comics.schemas import assert_comic_row_description_only
+from dlt_sources.tuatha.comic.schemas import assert_comic_row_description_only
 
 DEFAULT_CAPTURES_DIR = Path("/Users/cianmacandeisigh/dev/stedding/comic_captures")
 DEFAULT_COMICS_DIR = Path("/Users/cianmacandeisigh/dev/stedding/comics")

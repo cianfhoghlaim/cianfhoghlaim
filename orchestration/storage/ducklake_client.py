@@ -1,4 +1,4 @@
-"""DEPRECATION SHIM — re-exports from ``dlt_sources.destinations.ducklake``.
+"""DEPRECATION SHIM — re-exports from ``dlt_sources.common.destinations.ducklake``.
 
 Per Wave 4 §4.8 of the 2026-08-24 master refactor plan. This file
 was previously the canonical DuckLake client implementation (per the
@@ -14,8 +14,8 @@ reference + backwards compatibility. **Any new caller should import
 from the canonical location**:
 
     # ✅ Canonical (post Wave 4):
-    from dlt_sources.destinations.ducklake import get_ducklake_destination
-    from dlt_sources.destinations.ducklake import get_ducklake_namespace
+    from dlt_sources.common.destinations.ducklake import get_ducklake_destination
+    from dlt_sources.common.destinations.ducklake import get_ducklake_namespace
 
     # ⚠️ Legacy (still works; prints DeprecationWarning):
     from orchestration.storage.ducklake_client import DuckLakeClient  # noqa: F401
@@ -36,7 +36,7 @@ from typing import Any
 # points; the legacy ``DuckLakeClient`` / ``DuckLakeConfig`` classes
 # below are preserved verbatim and emit a DeprecationWarning on
 # construction.
-from dlt_sources.destinations.ducklake import (
+from dlt_sources.common.destinations.ducklake import (
     DEFAULT_GARAGE_S3_STORAGE,
     DEFAULT_LAKEKEEPER_ENDPOINT,
     DEFAULT_POSTGRES_CATALOG,
@@ -63,7 +63,7 @@ from dlt_sources.destinations.ducklake import (
 class DuckLakeConfig:
     """Resolved DuckLake connection configuration.
 
-    DEPRECATED. Use ``dlt_sources.destinations.ducklake.DuckLakeCredentials``
+    DEPRECATED. Use ``dlt_sources.common.destinations.ducklake.DuckLakeCredentials``
     via ``get_ducklake_destination()`` instead.
     """
 
@@ -90,7 +90,7 @@ class DuckLakeConfig:
         """
         warnings.warn(
             "DuckLakeConfig.from_env() is deprecated; use "
-            "dlt_sources.destinations.ducklake.get_ducklake_destination() "
+            "dlt_sources.common.destinations.ducklake.get_ducklake_destination() "
             "instead. This shim will be removed in a future release.",
             DeprecationWarning,
             stacklevel=2,
@@ -161,7 +161,7 @@ class DuckLakeClient:
     """DEPRECATION SHIM for the legacy DuckLake client (Wave 4 §4.8).
 
     The canonical implementation is now
-    ``dlt_sources.destinations.ducklake.get_ducklake_destination()``
+    ``dlt_sources.common.destinations.ducklake.get_ducklake_destination()``
     (the dlt-first-party ``DuckLakeCredentials`` + the Wave 4 v1.0
     best practices). New code MUST use the canonical path; this
     shim is preserved for backwards compatibility only and emits a
@@ -171,7 +171,7 @@ class DuckLakeClient:
     def __init__(self, storage_path: str | os.PathLike[str] | None = None, namespace: str = "cianfhoghlaim"):
         warnings.warn(
             "DuckLakeClient is deprecated; use "
-            "dlt_sources.destinations.ducklake.get_ducklake_destination() "
+            "dlt_sources.common.destinations.ducklake.get_ducklake_destination() "
             "instead. This shim will be removed in a future release.",
             DeprecationWarning,
             stacklevel=2,

@@ -27,7 +27,7 @@ Usage (in a defs.yaml):
 
     type: orchestration.components.PipelineFactoryComponent
     attributes:
-      dlt_source: dlt_sources.education.tertiary.uog.exam_papers
+      dlt_source: dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers
       pipeline_kind: exam_papers
       embedding_model: BAAI/bge-large-en-v1.5
       destinations: [ducklake_cianfhoghlaim]

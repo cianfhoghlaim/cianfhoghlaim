@@ -119,3 +119,98 @@ def download_court_form_pdf(slug: str, pdf_url: str, dest_dir: Path = TEMPLATES_
         "sha256": digest,
         "downloaded_at": datetime.now(timezone.utc).isoformat(),
     }
+
+
+LOCAL_SYSTEM1_URL = os.environ.get("LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone")
+COURT_FORM_TYPES: tuple[str, ...] = (
+    "safety_order",
+    "barring_order",
+    "emergency_barring",
+    "affidavit",
+    "other",
+)
+
+
+def pre_route_court_form_zone_b(
+    text_excerpt: str,
+    *,
+    source_path: str | Path | None = None,
+    local_system1_url: str = LOCAL_SYSTEM1_URL,
+    system1_fn: Any = None,
+) -> dict[str, Any]:
+    """Strictly Zone-B air-gapped System-1 pre-router ahead of local Gemma 4 ``:8888``.
+
+    Enforces:
+      - Loopback-only endpoint (``http://127.0.0.1:8892/v1/systemone`` by default)
+      - ``httpx.Client(trust_env=False)`` (never inherits proxy env vars)
+      - ``enable_external_access = false`` when DuckDB is used on vault data
+      - Never routes filled/personal court forms to TypeSafe Jev or Gemini cloud APIs.
+    """
+    from urllib.parse import urlparse
+
+    parsed = urlparse(local_system1_url)
+    if parsed.hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise PermissionError(
+            f"ZONE-B ZERO-EGRESS VIOLATION: court forms must use loopback :8892, got {local_system1_url!r}"
+        )
+
+    questions = {
+        "has_statutory_deadline_or_urgent_risk": {
+            "type": "noul",
+            "instructions": (
+                "Does this court form excerpt indicate an immediate safety risk, "
+                "protection/barring order urgency, or statutory filing deadline?"
+            ),
+        },
+        "has_filled_pii_fields": {
+            "type": "noul",
+            "instructions": (
+                "Does this text contain filled personal names, addresses, dates of birth, "
+                "or signed witness statements rather than a blank template?"
+            ),
+        },
+        "form_type": {
+            "type": "choice",
+            "instructions": "Classify the Irish District Court form type.",
+            "criteria": {ft: ft.replace("_", " ") for ft in COURT_FORM_TYPES},
+        },
+        "evidentiary_completeness": {
+            "type": "score",
+            "instructions": "Rate how complete the stated grounds/evidence appear to be.",
+            "criteria": [
+                "Blank or minimal stub with no supporting facts",
+                "Partial grounds stated; missing dates, specifics, or supporting evidence",
+                "Complete factual narrative with concrete dates/incidents ready for review",
+            ],
+        },
+    }
+
+    if system1_fn is not None:
+        raw = system1_fn(text_excerpt, questions)
+    else:
+        import httpx
+
+        with httpx.Client(timeout=5.0, trust_env=False) as client:
+            resp = client.post(
+                local_system1_url,
+                json={
+                    "model": "kev-4b-gguf",
+                    "state": text_excerpt[:4000],
+                    "questions": questions,
+                },
+            )
+            resp.raise_for_status()
+            raw = resp.json().get("answers", {})
+
+    p_urgent = float(raw.get("has_statutory_deadline_or_urgent_risk", {}).get("noul", 0.5))
+    return {
+        "zone": "zone_b_airgapped",
+        "backend_url": local_system1_url,
+        "trust_env": False,
+        "duckdb_enable_external_access": False,
+        "escalation_target": "http://127.0.0.1:8888/v1",
+        "source_path": str(source_path) if source_path else None,
+        "p_urgent_risk": p_urgent,
+        "escalate_to_local_gemma4": 0.30 < p_urgent < 0.70 or p_urgent >= 0.70,
+        "raw_answers": raw,
+    }

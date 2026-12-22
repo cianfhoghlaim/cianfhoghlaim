@@ -55,7 +55,7 @@ except ImportError:
     b = None
 
 try:
-    from dlt_sources.raw_files.leaving_cert_source import lc5_documents
+    from dlt_sources.local.leaving_cert_source import lc5_documents
     DLT_AVAILABLE = True
 except ImportError:
     DLT_AVAILABLE = False

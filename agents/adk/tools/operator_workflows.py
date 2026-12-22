@@ -14,25 +14,25 @@ import os
 from pathlib import Path
 from typing import Any
 
-from dlt_sources.infrastructure.interactive_workflows import (
+from dlt_sources.bonneagar.interactive_workflows import (
     check_workflow_readiness,
     list_interactive_workflows,
     run_safe_workflow_action,
 )
-from dlt_sources.raw_files._ai_memory_handoff import (
+from dlt_sources.local._ai_memory_handoff import (
     generate_gdpr_erasure_packet,
     prepare_gemini_handoff,
 )
-from dlt_sources.raw_files._ai_provider_api import (
+from dlt_sources.local._ai_provider_api import (
     ErasureGateError,
     assert_erasure_gate,
 )
-from dlt_sources.raw_files._ai_provider_parsers import (
+from dlt_sources.local._ai_provider_parsers import (
     RECEIPT_FILENAME,
     ExportVerificationReceipt,
     ProviderName,
 )
-from dlt_sources.raw_files.ai_provider_exports import (
+from dlt_sources.local.ai_provider_exports import (
     DEFAULT_AI_EXPORTS_DUCKDB,
     DEFAULT_AI_EXPORTS_ROOT,
     ai_provider_exports_source,

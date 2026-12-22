@@ -35,7 +35,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     from dlt_sources.api_sources.google_ai_ecosystem_docs import (
         google_ai_ecosystem_docs_source,
     )
-    from dlt_sources.raw_files.gemini_deep_research import (
+    from dlt_sources.local.gemini_deep_research import (
         DEFAULT_DEEP_RESEARCH_DUCKDB,
         DEFAULT_STEDDING_DEEP_RESEARCH_PATH,
         run_deep_research_ingestion,
@@ -88,7 +88,7 @@ def _cmd_compile_plan(args: argparse.Namespace) -> int:
         DEFAULT_COMPILED_PLANS_DIR,
         compile_plans_from_duckdb,
     )
-    from dlt_sources.raw_files.gemini_deep_research import DEFAULT_DEEP_RESEARCH_DUCKDB
+    from dlt_sources.local.gemini_deep_research import DEFAULT_DEEP_RESEARCH_DUCKDB
 
     results = compile_plans_from_duckdb(
         duckdb_path=Path(args.duckdb or DEFAULT_DEEP_RESEARCH_DUCKDB),
@@ -142,7 +142,7 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
     from dlt_sources.british_isles.northern_ireland.education.ni_full_lifecycle_sources import (
         ni_full_lifecycle_education_source,
     )
-    from dlt_sources.tuatha_media_intel.curriculum_media_bridge import (
+    from dlt_sources.tuatha.curriculum_media_bridge import (
         tuatha_curriculum_media_bridge_source,
     )
     from sruth.cianchosaint.dlt_sources.cianchosaint.bipp_v2.reform_uk_accountability import (

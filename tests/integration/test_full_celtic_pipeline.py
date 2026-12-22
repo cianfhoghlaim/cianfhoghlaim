@@ -51,14 +51,14 @@ class TestCelticLanguageUnified:
             + "\n".join(lines)
         )
 
-    def test_celtic_language_enum_has_8_entries(self):
-        """The canonical CelticLanguage enum has 8 entries: GA, GD, CY, GV, KW, EN, SCO, ULS."""
+    def test_celtic_language_enum_has_9_entries(self):
+        """The canonical CelticLanguage enum has 9 entries: GA, GD, CY, GV, KW, BR, EN, SCO, ULS."""
         result = subprocess.run(
-            ["grep", "-A10", "^enum CelticLanguage ", "baml_src/celtic/sources.baml"],
+            ["grep", "-A12", "^enum CelticLanguage ", "baml_src/celtic/sources.baml"],
             cwd=str(REPO_ROOT),
             capture_output=True, text=True,
         )
-        for entry in ["GA", "GD", "CY", "GV", "KW", "EN", "SCO", "ULS"]:
+        for entry in ["GA", "GD", "CY", "GV", "KW", "BR", "EN", "SCO", "ULS"]:
             assert entry in result.stdout, f"Missing {entry} in CelticLanguage enum"
 
 

@@ -12,7 +12,7 @@ attributes:
   automation: on_sensor
   state_backed: false
   state_refresh_interval: on_demand
-  dlt_source: dlt_sources.raw_files.external_drives.external_drives_source
+  dlt_source: dlt_sources.local.external_drives.external_drives_source
   destination_tables:
     - cianfhoghlaim.raw_external_drives.external_drive_volumes
     - cianfhoghlaim.raw_external_drives.external_drive_manifest

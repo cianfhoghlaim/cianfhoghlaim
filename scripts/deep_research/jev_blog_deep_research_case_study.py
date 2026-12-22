@@ -68,10 +68,12 @@ def extract_jev_blog_signals(articles: list[dict[str, Any]]) -> dict[str, Any]:
             for a in selected[:8]
         ],
         "canonical_primitives": {
-            "sql_function": "prompt_jev(text_col, prompt, type := 'noul' | 'choice' | 'score')",
-            "vendor": "TypeSafe AI (integrated natively in MotherDuck)",
-            "paradigm": "System-1 closed-set decision & calibrated probability scoring vs System-2 generative LLMs",
-            "benchmark_profile": "~100k rows classified in 40-80s at ~1% of frontier generative LLM cost",
+            "sql_function": "prompt_jev(text_col, questions := { ... })  # multi-question single-pass billing",
+            "colab_extension": "querio_jev (signed DuckDB 1.5.5 community extension; SET jev_model = 'jev-1.16.0'; persistent Drive TSV cache)",
+            "vendor": "TypeSafe AI (jev-1.16.0 LTSafe, 24-mo guaranteed lifespan thru Dec 2028) & Google DeepMind (gemini-decision-2 v1beta)",
+            "paradigm": "System-1 closed-set decision & calibrated probability scoring (tri-band noul <=0.30 / >=0.70, Companion Noul guard, choice/score)",
+            "zone_b_local": "LOCAL_SYSTEM1_URL=http://127.0.0.1:8892/v1/systemone (Ollama pplx-decider-flash / MLX kev.serve -> local_gemma4 :8888)",
+            "benchmark_profile": "~100k rows classified in 40-80s at ~1% of frontier generative LLM cost ($0.021/1M promo thru Dec 31 2026 -> $0.042/1M std)",
         },
     }
 
@@ -90,11 +92,12 @@ def synthesize_ai_ultra_deep_research_prompt(signals: dict[str, Any]) -> str:
 
 ## Core Research Mandate
 Conduct an exhaustive, primary-source engineering investigation into **System-1 closed-set decision models inside SQL & multimodal lakehouses**, comparing:
-1. **MotherDuck `prompt_jev()` (TypeSafe AI Jev)**: Exact SQL syntax (`noul`, `choice`, `score`), calibration semantics, batch throughput (100k-row benchmarks), pricing model, and DuckLake table pushdown patterns.
-2. **Google DeepMind `gemini-decision-1` (`GeminiDecisionsClassifier` / `google-genai` 3.x)**: Closed-set multi-choice logprob calibration, batch API cost/latency vs `prompt_jev()`, and integration inside Google ADK 2.16+ (`SequentialAgent` / `ParallelAgent`) and Antigravity SDK workflows.
-3. **Sovereign Local Edge Tier (Unsloth Studio Gemma 4 `E4B` & `26B-A4B` on Apple Silicon / `arm1-oci`)**: Achieving calibrated System-1 classification with zero cloud egress for private `stedding/` vaults (constrained JSON/enum decoding + logit-bias probability calibration).
+1. **TypeSafe AI `jev-1.16.0` (LTSafe) via MotherDuck `prompt_jev()` & DuckDB `querio_jev`**: Exact multi-question `questions := {{...}}` single-pass SQL syntax (`noul`, `choice`, `score`, `box`), **Companion Noul** OOD guard, `querio_jev` persistent Google Drive TSV cache (`SET jev_model = 'jev-1.16.0'`), batch throughput (100k-row benchmarks), pricing model (`$0.021/1M` promo thru Dec 31 2026 UTC -> `$0.042/1M`), and DuckLake 1.0 materialization (`DATA_INLINING_ROW_LIMIT`, `ducklake_flush_inlined_data`).
+2. **Google DeepMind `gemini-decision-2` (`POST /v1beta/decisions`, `GeminiDecisionsClassifier` / `google-genai` 3.2+)**: Native PDF/image/audio/video/text (262,144 ctx, up to 1,000 q/call, `$0.10/1M` input, zero output fees), `[0, 1]` `noul` bounds, spread-aware `score` confidence, and integration inside Google ADK 2.16+ and Antigravity SDK workflows.
+3. **Sovereign Local Edge Tier (Zone-B `stedding/` Air-Gapped Vaults)**: Local `/v1/systemone` endpoint at `LOCAL_SYSTEM1_URL=http://127.0.0.1:8892/v1/systemone` (Apache-2.0 Ollama `pplx-decider-flash` 4B / MLX `kev.serve` / `laya-mlx` 322M multilingual) escalating solely to local Unsloth Studio Gemma 4 (`:8888/v1`), with symlink-resolved `is_zone_b_private()` zero-egress enforcement.
 4. **System-1 → System-2 Escalation Architecture for `cianfhoghlaim`**:
-   - How to pre-filter 100k+ rows across DuckLake + LanceDB (`codeolas.articles`, BIEP curriculum chunks, `gov.ie`/PSNI/Garda bulletins, and HMGCC Counterfeit Phone hardware anomaly metadata) with System-1 confidence thresholds (`< 0.72`), escalating only ambiguous rows to System-2 BAML + Gemini 4 Carbon/Neon.
+   - Pre-filter 100k+ rows across DuckLake + LanceDB (`codeolas.articles`, BIEP curriculum chunks, `gov.ie`/PSNI/Garda bulletins, and 5,003+ ROI PDF pages) using **primitive-specific tri-band routing** (`noul`: `p <= 0.30` auto-NO, `p >= 0.70` auto-YES, `0.30 < p < 0.70` escalate; `choice`: spread confidence + `min_action_prob` + **Companion Noul**), plus per-language Celtic temperature scaling (`ga`, `gd`, `cy`, `br`, `gv`, `kw`).
+   - Escalate only ambiguous rows to System-2 BAML + Gemini 4 Carbon/Neon (Zone-A) or `local_gemma4 :8888` (Zone-B).
    - Produce a concrete DuckDB/MotherDuck SQL + Python `dlt` + CocoIndex 1.4 blueprint and identify any anti-patterns or licensing constraints.
 
 ## Required Deliverables
@@ -102,6 +105,13 @@ Conduct an exhaustive, primary-source engineering investigation into **System-1 
 - Reproducible benchmark & cost comparison table (per 100k rows).
 - Concrete escalation threshold tuning guidance (`noul` / `choice` / `score`).
 """
+
+
+_STALE_SYSTEM1_MODELS: tuple[str, ...] = (
+    "von-395m",
+    "alibaba-decision-model-preview",
+    "gemini-decision-1",
+)
 
 
 def verify_research_findings(
@@ -113,6 +123,7 @@ def verify_research_findings(
     urls = sorted(set(_URL_RE.findall(markdown_text)))
     retired = detect_retired_references(markdown_text)
     low = markdown_text.lower()
+    stale_model_warnings = [m for m in _STALE_SYSTEM1_MODELS if m in low]
 
     required_concepts = {
         "prompt_jev": "prompt_jev" in low or "jev" in low,
@@ -130,6 +141,8 @@ def verify_research_findings(
         "concept_coverage": required_concepts,
         "retired_reference_count": len(retired),
         "retired_references": [r.to_dict() for r in retired],
+        "stale_model_warning_count": len(stale_model_warnings),
+        "stale_model_warnings": stale_model_warnings,
         "citation_count": len(urls),
         "citations_matching_codeolas_mirror": len(known_overlap),
         "sample_citations": urls[:10],

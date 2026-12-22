@@ -38,4 +38,76 @@ async def review_gael_gramadach(
     }
 
 
-__all__ = ["review_gael_gramadach"]
+CELTIC_VERNACULAR_CODES: tuple[str, ...] = (
+    "ga", "gd", "cy", "gv", "kw", "br", "sco", "nrf", "en", "other",
+)
+
+
+def triage_vernacular_and_grammar_system1(
+    text: str,
+    *,
+    system1_fn: Any = None,
+) -> dict[str, Any]:
+    """System-1 pre-screen ahead of generative grammar feedback.
+
+    Evaluates:
+      - ``detected_vernacular_code`` (choice over 8 Celtic codes + ``en`` + ``other``)
+      - ``grammar_evidence_rung`` (5-rung Evidence Ladder score: 0..4)
+      - ``has_mutation_or_fada_error`` (atomic noul)
+
+    NOTE: English-only checkpoints (``kev``, ``laya-en``) collapse on Celtic mutations;
+    use ``pplx-decider-flash-v1.3`` (local) or ``gemini-decision-2`` (Zone-A) with
+    asymmetric English criteria + per-language ``T_lang`` scaling.
+    """
+    questions = {
+        "detected_vernacular_code": {
+            "type": "choice",
+            "instructions": "Identify the primary language or Celtic vernacular used in this student text.",
+            "criteria": {code: code for code in CELTIC_VERNACULAR_CODES},
+        },
+        "grammar_evidence_rung": {
+            "type": "score",
+            "instructions": "Rate the grammatical mastery demonstrated on the 5-rung Evidence Ladder.",
+            "criteria": [
+                "Rung 0: isolated words or copied template with no connected syntax",
+                "Rung 1: simple formulaic clauses with frequent basic errors",
+                "Rung 2: controlled present/past tense with occasional mutation or fada slips",
+                "Rung 3: accurate lenition/eclipsis, genitive, and dialect-consistent phrasing",
+                "Rung 4: fluent nuanced register across complex clauses and idiomatic usage",
+            ],
+        },
+        "has_mutation_or_fada_error": {
+            "type": "noul",
+            "instructions": (
+                "Does this text contain an initial consonant mutation error "
+                "(séimhiú/urú) or missing/incorrect Irish or Gaelic diacritic (fada/grave)?"
+            ),
+        },
+    }
+
+    if system1_fn is None:
+        return {
+            "detected_vernacular_code": "ga",
+            "grammar_evidence_rung": None,
+            "p_has_mutation_or_fada_error": None,
+            "escalate_to_generative_tutor": True,
+            "questions": questions,
+        }
+
+    answers = system1_fn(text, questions)
+    p_err = answers.get("has_mutation_or_fada_error", {}).get("noul")
+    p_val = float(p_err) if p_err is not None else 0.5
+    return {
+        "detected_vernacular_code": answers.get("detected_vernacular_code", {}).get("choice", "ga"),
+        "grammar_evidence_rung": answers.get("grammar_evidence_rung", {}).get("score"),
+        "p_has_mutation_or_fada_error": p_val,
+        "escalate_to_generative_tutor": p_val >= 0.30,
+        "questions": questions,
+    }
+
+
+__all__ = [
+    "CELTIC_VERNACULAR_CODES",
+    "review_gael_gramadach",
+    "triage_vernacular_and_grammar_system1",
+]

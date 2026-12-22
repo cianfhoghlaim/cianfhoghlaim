@@ -40,6 +40,11 @@
 - {id: github.unslothai.unsloth, kind: github_repo, domain: software_stack, title: Unsloth, locator: unslothai/unsloth, tags: [training]}
 - {id: github.firecrawl.firecrawl, kind: github_repo, domain: software_stack, title: Firecrawl, locator: firecrawl/firecrawl, tags: [scraping]}
 - {id: github.unclecode.crawl4ai, kind: github_repo, domain: software_stack, title: Crawl4AI, locator: unclecode/crawl4ai, tags: [scraping]}
+- {id: docs.typesafe.changelog, kind: docs_site, domain: software_stack, title: TypeSafe AI Jev model changelog, locator: "https://docs.typesafe.ai/changelog", tags: [agents, jev, system1]}
+- {id: github.jaredpalmer.kev, kind: github_repo, domain: software_stack, title: Kev (System-1 decision models), locator: jaredpalmer/kev, tags: [agents, system1, mlx]}
+- {id: github.querio-app.duckdb-jev, kind: github_repo, domain: software_stack, title: querio_jev (DuckDB extension), locator: Querio-App/duckdb-jev, tags: [sql, duckdb, jev, system1]}
+- {id: github.judoaseeta.duckdb-jev, kind: github_repo, domain: software_stack, title: jev (DuckDB extension), locator: judoaseeta/duckdb-jev, tags: [sql, duckdb, jev, system1]}
+- {id: github.priorlabs.tabpfn, kind: github_repo, domain: software_stack, title: TabPFN, locator: PriorLabs/tabpfn, tags: [ml, tabular, foundation-model]}
 
 # --- Web --------------------------------------------------------------------
 - {id: github.copilotkit.copilotkit, kind: github_repo, domain: software_stack, title: CopilotKit, locator: CopilotKit/CopilotKit, tags: [web, agents]}

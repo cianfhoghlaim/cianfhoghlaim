@@ -7,12 +7,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from dlt_sources.destinations import named_destinations
-from dlt_sources.destinations.gdrive_rclone import (
+from dlt_sources.common.destinations.gdrive_rclone import (
     RcloneBlobConfig,
     RcloneBlobDestination,
     _parse_rclone_json_logs,
 )
-from dlt_sources.raw_files.external_drives import (
+from dlt_sources.local.external_drives import (
     ExternalDriveEntry,
     compute_manifest_file_id,
     infer_sruth_candidates,
@@ -180,7 +180,7 @@ def test_sync_volume_mocked_subprocess(tmp_path: Path) -> None:
 
     with (
         patch.object(RcloneBlobDestination, "is_available", return_value=True),
-        patch("dlt_sources.destinations.gdrive_rclone.subprocess.run", return_value=fake_proc) as run_mock,
+        patch("dlt_sources.common.destinations.gdrive_rclone.subprocess.run", return_value=fake_proc) as run_mock,
     ):
         receipt = dest.sync_volume(tmp_path, "merged_harddrives", dry_run=True, use_caffeinate=False)
 

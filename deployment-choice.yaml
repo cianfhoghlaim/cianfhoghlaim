@@ -54,6 +54,17 @@ enabled_models:
   opus-mt: true
   m2m100: true
   nllb: true
+  jev-1.16.0: true                 # Zone-A TypeSafe AI LTSafe System-1
+  gemini-decision-2: true          # Zone-A Google multimodal System-1 (v1beta)
+  pplx-decider-flash-v1.3: true    # Zone-B local /v1/systemone 4B (Ollama)
+  kev-4b-gguf: true                # Tier-A tiny native /v1/systemone GGUF (:8892)
+  kev-27b-artemis-gguf: false      # Tier-B M4 Max Metal GGUF (:8893, opt-in)
+  gemma-4-e4b-logprob-decider: true # Tier-C zero-extra-download logprob fallback (:8888)
+  laya-multilingual-322m: true     # Zone-B fine-tuned edge encoder (MLX)
+  clef-flash-9b: false             # Colab CUDA GPU 9B opt-in
+  tabpfn-v2: true                  # Commercial-free tabular foundation model
+  tabpfn-3.5: false                # Research-only tabular foundation model
+  von-395m: false                  # Deprecated / unmaintained (English-only)
 enabled_pipelines:
   ie_education_pipeline: true
   eng_education_pipeline: true
@@ -91,6 +102,7 @@ enabled_pipelines:
   storage_indexing: true
   unified_embedding: true
   government_circulars_job: true
+  raw_external_drives_pipeline: true
 enabled_datasets:
   ireland_leaving_cycle: true
   ireland_junior_cycle: true
@@ -102,6 +114,7 @@ enabled_datasets:
   isle_of_man_education: true
   jersey_education: true
   guernsey_education: true
+  raw_external_drives: true
   media_intel_corpus: false       # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
                                     # The 5-class source registry (comics / prose /
                                     # animation / games / official). Default false
@@ -124,7 +137,14 @@ enabled_stacks:
   docuseal: true                  # One-button fillable PDF forms & Apple Pencil signing (forms.cianfhoghlaim.ie)
   webdav_ipad: true               # Copyparty WebDAV two-way Apple Pencil sync (files.cianfhoghlaim.ie)
   stirling_pdf: true              # AcroForm, OCR, flatten & split/merge toolkit (stirling.cianfhoghlaim.ie)
-  paperless_ngx: false            # Toggle true to auto-deploy Paperless-ngx (:8000, ~2 GB RAM)
+  paperless_ngx: true             # Paperless-ngx document archive (:8000, ~2 GB RAM)
+  changedetection: true           # Web page change detection & monitoring
+  audiobookshelf: true            # Self-hosted audiobook & podcast server
+  navidrome: true                 # Self-hosted Subsonic-compatible music server
+  backrest: true                  # Web UI & orchestrator for restic backups
+  glance: true                    # Self-hosted dashboard & feed aggregator
+  beszel: true                    # Lightweight server resource monitoring hub/agent
+  dozzle: true                    # Real-time Docker container log viewer
   newt: true                      # MacBook WireGuard tunnel to Pangolin (arm1-oci)
   komodo: true                    # Local Komodo v2 Core + Periphery
   comfyui: false                  # 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1

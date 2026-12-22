@@ -39,7 +39,7 @@ def test_docx_converter_preserves_tables_headings_links_and_strips_spans() -> No
 
 
 def test_citation_extractor_handles_docx_and_pdf_works_cited() -> None:
-    from dlt_sources.raw_files._citation_extractor import extract_citations
+    from dlt_sources.local._citation_extractor import extract_citations
 
     if STEDDING_DR_DIR.exists():
         ig_pdf = STEDDING_DR_DIR / "Self-Hosted Instagram VLM Architecture.pdf"
@@ -173,7 +173,7 @@ def test_deep_research_ingestion_and_plan_compiler_e2e(tmp_path: Path) -> None:
         pytest.skip("stedding/deep_research not present")
 
     from cianfhoghlaim.dlt_common.plan_compiler import compile_plans_from_duckdb
-    from dlt_sources.raw_files.gemini_deep_research import run_deep_research_ingestion
+    from dlt_sources.local.gemini_deep_research import run_deep_research_ingestion
 
     db_path = tmp_path / "dr.duckdb"
     res = run_deep_research_ingestion(base_path=STEDDING_DR_DIR, duckdb_path=db_path)

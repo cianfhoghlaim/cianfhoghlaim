@@ -127,13 +127,13 @@ def _classify_pipeline(source_module_path: str) -> dict[str, str]:
         dlt_sources.british_isles.republic_of_ireland.education.ncca_gaeilge
         → {domain: education, nation: ie, subject: gaeilge, kind: syllabus}
 
-        dlt_sources.education.tertiary.uog.exam_papers
+        dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers
         → {domain: education, nation: ie, subject: uog, kind: exam_papers}
 
         dlt_sources.british_isles.england.education.education
         → {domain: education, nation: gb_eng, kind: pipeline}
 
-        dlt_sources.media_intel
+        dlt_sources.tuatha
         → {domain: media_intel, nation: cross, kind: media}
     """
     # Strip the leading `dlt_sources.` prefix + the legacy aliases.
@@ -244,8 +244,8 @@ def kcg_default_translation(
         type: dagster_dlt.DltLoadCollectionComponent
         attributes:
           loads:
-            - pipeline: orchestration.pipelines._shared.dagster_dlt_integration.build_dlt_pipeline|dlt_sources.education.tertiary.uog.exam_papers
-              source: dlt_sources.education.tertiary.uog.exam_papers.exam_papers_source
+            - pipeline: orchestration.pipelines._shared.dagster_dlt_integration.build_dlt_pipeline|dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers
+              source: dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers.exam_papers_source
               translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation
     """
     # Try to derive the classification from the dlt source module path.

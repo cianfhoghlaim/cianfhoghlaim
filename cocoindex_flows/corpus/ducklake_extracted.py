@@ -86,6 +86,7 @@ if COCOINDEX_AVAILABLE:
     async def process_extracted_doc(
         row: dict[str, Any],
         target: Any,
+        filter_fn: Any = None,
     ) -> int:
         doc_id = str(row.get("document_id") or "")
         md_text = str(row.get("markdown_text") or "")
@@ -94,7 +95,10 @@ if COCOINDEX_AVAILABLE:
         chunks = _chunk_text(md_text)[:30]
         embedder = coco.use_context(EMBEDDER)
         now_iso = datetime.now(UTC).isoformat()
+        indexed = 0
         for idx, chunk in enumerate(chunks):
+            if filter_fn is not None and not bool(filter_fn(chunk)):
+                continue
             cid = hashlib.sha256(f"{doc_id}:{idx}:{chunk[:64]}".encode()).hexdigest()[:24]
             vec = await embedder.embed(chunk, prompt_name="Document")
             target.declare_row(
@@ -112,7 +116,8 @@ if COCOINDEX_AVAILABLE:
                     embedding=vec,
                 )
             )
-        return len(chunks)
+            indexed += 1
+        return indexed
 
     @coco.fn
     async def ducklake_extracted_app_main() -> None:
@@ -147,8 +152,14 @@ def index_extracted_documents_to_lancedb(
     lance_table: str = LANCEDB_TABLE,
     iso_slug: str | None = None,
     max_chunks_per_doc: int = 30,
+    filter_fn: Any = None,
 ) -> dict[str, Any]:
-    """Index `lake.<domain_schema>.<source_table>` into LanceDB with dense vectors + BM25 FTS."""
+    """Index `lake.<domain_schema>.<source_table>` into LanceDB with dense vectors + BM25 FTS.
+
+    Optional ``filter_fn(chunk_text) -> bool`` supports upstream System-1 gates such as
+    ``is_substantive_content`` / ``not has_ocr_mojibake_or_dropped_fada`` without changing
+    default behavior when omitted.
+    """
     where_clause = "WHERE iso_slug = ?" if iso_slug else ""
     params = [iso_slug] if iso_slug else []
     with lakehouse_connection(attach_lance=False, attach_lake=True, read_only=True) as con:
@@ -163,9 +174,13 @@ def index_extracted_documents_to_lancedb(
         ).fetchall()
 
     chunk_records: list[dict[str, Any]] = []
+    chunks_skipped = 0
     for doc_id, jurisdiction, slug, subject, filename, s3_uri, md_text in rows:
         chunks = _chunk_text(md_text or "")[:max_chunks_per_doc]
         for idx, chunk in enumerate(chunks):
+            if filter_fn is not None and not bool(filter_fn(chunk)):
+                chunks_skipped += 1
+                continue
             cid = hashlib.sha256(f"{doc_id}:{idx}:{chunk[:64]}".encode()).hexdigest()[:24]
             chunk_records.append(
                 {
@@ -183,7 +198,12 @@ def index_extracted_documents_to_lancedb(
             )
 
     if not chunk_records:
-        return {"docs_read": len(rows), "chunks_indexed": 0, "lance_table": lance_table}
+        return {
+            "docs_read": len(rows),
+            "chunks_indexed": 0,
+            "chunks_skipped_by_system1": chunks_skipped,
+            "lance_table": lance_table,
+        }
 
     embedder = _get_embedder()
     vectors = embedder.embed_batch([r["text"] for r in chunk_records], role="document")
@@ -197,6 +217,7 @@ def index_extracted_documents_to_lancedb(
     return {
         "docs_read": len(rows),
         "chunks_indexed": len(chunk_records),
+        "chunks_skipped_by_system1": chunks_skipped,
         "vector_dims": len(vectors[0]),
         "embedder_loaded": getattr(embedder, "_loaded_model_id", embedder.model_id),
         "lance_table": lance_table,

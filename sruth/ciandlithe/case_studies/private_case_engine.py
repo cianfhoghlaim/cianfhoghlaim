@@ -34,7 +34,7 @@ from cianfhoghlaim.dlt_common.modality_substrate import (
     compute_sha256,
     detect_modality,
 )
-from dlt_sources.raw_files.email_correspondence import (
+from dlt_sources.local.email_correspondence import (
     CASE_REF_REGEX,
     STATUTORY_AND_PROCEDURAL_PATTERNS,
     parse_eml_file,

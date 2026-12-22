@@ -97,6 +97,89 @@ UPSTREAM_PACKAGES_GRAPH = "upstream_packages_graph"
 EMBED_MIN_BATCH_SIZE = 100
 HNSW_DROP_THRESHOLD = 50
 
+# Zone-B local System-1 endpoint (avoids :8891 paddleocr collision).
+LOCAL_SYSTEM1_URL = os.getenv(
+    "LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone"
+)
+_ZONE_B_MARKERS = ("stedding", "dlithe_vault", "chosaint_vault", "identity")
+
+
+def _is_zone_b_path(source_path: str | pathlib.Path | None) -> bool:
+    if not source_path:
+        return False
+    resolved_parts = {
+        p.lower() for p in pathlib.Path(source_path).expanduser().resolve(strict=False).parts
+    }
+    return any(m in resolved_parts for m in _ZONE_B_MARKERS)
+
+
+def evaluate_upstream_blog_system1_gate(
+    parsed: dict[str, Any],
+    *,
+    source_path: str | pathlib.Path | None = None,
+    system1_gate_fn: Any = None,
+    noul_no_max: float = 0.30,
+    noul_yes_min: float = 0.70,
+) -> dict[str, Any]:
+    """Optional System-1 pre-gate before BAML ``ExtractBlogPostMetadata``.
+
+    Evaluates ``is_substantive_release_or_api_change`` (tri-band ``noul``) and
+    ``change_kind`` (``breaking_change | feature_release | benchmark | minor_edit``).
+    Strictly routes to Zone-B local ``:8892`` when ``source_path`` resolves
+    inside ``stedding/``.
+    """
+    zone_b = _is_zone_b_path(source_path)
+    endpoint = LOCAL_SYSTEM1_URL if zone_b else "zone_a_default"
+
+    if system1_gate_fn is None:
+        return {
+            "admit_to_baml": True,
+            "is_substantive_release_or_api_change": None,
+            "change_kind": "unscreened",
+            "zone_b_enforced": zone_b,
+            "endpoint": endpoint,
+            "escalated_to_system2": False,
+        }
+
+    text = f"{parsed.get('title', '')}\n{parsed.get('summary', '') or str(parsed.get('markdown', ''))[:2000]}"
+    raw = system1_gate_fn(
+        text,
+        source_path=source_path,
+        zone_b=zone_b,
+        local_system1_url=LOCAL_SYSTEM1_URL if zone_b else None,
+        questions={
+            "is_substantive_release_or_api_change": {
+                "type": "noul",
+                "instructions": (
+                    "Does this blog payload announce a substantive release, API change, "
+                    "deprecation, or benchmark (rather than CSS/nav/typo churn)?"
+                ),
+            },
+            "change_kind": {
+                "type": "choice",
+                "instructions": "Classify the upstream blog change kind.",
+                "criteria": {
+                    "breaking_change": "Breaking API change, removal, or deprecation",
+                    "feature_release": "New release, feature, or SDK capability",
+                    "benchmark": "Performance, accuracy, or cost benchmark report",
+                    "minor_edit": "Formatting, navigation, typo, or boilerplate update",
+                },
+            },
+        },
+    )
+    p_sub = float(raw.get("is_substantive_release_or_api_change", 1.0))
+    change_kind = str(raw.get("change_kind", "feature_release"))
+    admit = p_sub > noul_no_max
+    escalated = noul_no_max < p_sub < noul_yes_min
+    return {
+        "admit_to_baml": admit,
+        "is_substantive_release_or_api_change": round(p_sub, 4),
+        "change_kind": change_kind,
+        "zone_b_enforced": zone_b,
+        "endpoint": endpoint,
+        "escalated_to_system2": escalated,
+    }
+
 
 # ============================================================================
 # Data model
@@ -188,14 +271,30 @@ if COCOINDEX_AVAILABLE:
         file: Any,  # FileLike
         table: Any,
         kg_db: Any,
+        system1_gate_fn: Any = None,
     ) -> None:
-        """Read one JSONL payload, run BAML extraction, declare graph + row."""
+        """Read one JSONL payload, run optional System-1 gate + BAML extraction, declare graph + row."""
         try:
             raw = await file.read_text()
             parsed = parse_firecrawl_payload(raw)
         except (json.JSONDecodeError, ValueError):
             logger.warning("upstream_blog_skip_invalid_jsonl", path=str(file.file_path))
             return
+
+        if system1_gate_fn is not None:
+            gate = evaluate_upstream_blog_system1_gate(
+                parsed,
+                source_path=file.file_path,
+                system1_gate_fn=system1_gate_fn,
+            )
+            if not gate["admit_to_baml"]:
+                logger.info(
+                    "upstream_blog_skipped_by_system1",
+                    path=str(file.file_path),
+                    change_kind=gate["change_kind"],
+                    zone_b_enforced=gate["zone_b_enforced"],
+                )
+                return
 
         # The BAML client is invoked via a subprocess wrapper in the
         # production deployment (the upstream_blog_monitor_ingest

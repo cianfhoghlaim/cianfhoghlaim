@@ -1,6 +1,6 @@
 # orchestration/pipelines/raw_files/ai_provider_exports/defs.yaml
 #
-# Mirrors `dlt_sources.raw_files.ai_provider_exports` (local-first OpenAI &
+# Mirrors `dlt_sources.local.ai_provider_exports` (local-first OpenAI &
 # Anthropic export ingestion into `stedding/lakehouse/ai_provider_exports.duckdb`).
 #
 # Pipeline kind: pipeline
@@ -8,6 +8,6 @@
 type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
-    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.raw_files.ai_provider_exports
-      source: dlt_sources.raw_files.ai_provider_exports
+    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.local.ai_provider_exports
+      source: dlt_sources.local.ai_provider_exports
       translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

@@ -89,7 +89,17 @@ def load_state(MODEL_REGISTRY, read_deployment_choice):
 
 @app.cell
 def tab_models_cell(all_model_entries, filter_models, mo, pd, state, write_deployment_choice):
-    families = ("ocr_vision", "text_llm", "embedder", "rerank", "image_gen", "voice", "translation")
+    families = (
+        "ocr_vision",
+        "text_llm",
+        "embedder",
+        "rerank",
+        "image_gen",
+        "voice",
+        "translation",
+        "decision_system1",
+        "tabular_fm",
+    )
     family_checkboxes = {}
     for fam in families:
         fam_entries = filter_models(fam)
@@ -313,7 +323,7 @@ def tab_codeolas_cell(mo, pd):
 @app.cell
 def tab_workflows_cell(mo, pd):
     import json
-    from dlt_sources.infrastructure.interactive_workflows import collect_interactive_workflows
+    from dlt_sources.bonneagar.interactive_workflows import collect_interactive_workflows
 
     wf_rows = collect_interactive_workflows(check_services=False)
     wf_df = pd.DataFrame(

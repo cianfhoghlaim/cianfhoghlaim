@@ -1647,21 +1647,189 @@ def render_bundle_completeness_svg(
     return build_coverage_heatmap_svg(matrix, row_labels, display_slots, title=title)
 
 
+PDF_PAGE_OCR_ROUTER_SQL = """
+-- MotherDuck SQL page router: PyMuPDF fast-path vs. Heavy VLM OCR (Zone-A public PDFs only)
+CREATE OR REPLACE TABLE md_cianfhoghlaim.observability.pdf_page_ocr_routes AS
+WITH deterministic_triage AS (
+    SELECT
+        doc_id,
+        page_num,
+        jurisdiction,
+        pymupdf_text,
+        page_thumb_560x784_png, -- Pre-resized strictly within [280, 1568] px!
+        char_count,
+        garbled_glyph_ratio,
+        image_area_ratio,
+        CASE
+            WHEN char_count < 60 AND image_area_ratio > 0.50 THEN 'force_vlm_scan'
+            WHEN garbled_glyph_ratio > 0.03 THEN 'force_vlm_bad_font_encoding'
+            ELSE 'needs_system1_visual_check'
+        END AS stage0_route
+    FROM md_cianfhoghlaim.raw.roi_pdf_pages_5003
+),
+system1_evaluated AS (
+    SELECT
+        *,
+        CASE
+            WHEN stage0_route = 'needs_system1_visual_check' THEN
+                prompt_jev(
+                    [{name: 'pg', image: page_thumb_560x784_png, format: 'png'}],
+                    questions := {
+                        has_math_or_diagrams: {
+                            type: 'noul',
+                            instructions: 'Does `pg` contain mathematical equations, chemical structures, musical notation, or labeled diagrams whose structure would be lost in plain text?'
+                        },
+                        has_complex_table_or_clo_gaelach: {
+                            type: 'noul',
+                            instructions: 'Does `pg` contain multi-column marking-scheme grids, handwritten annotations, or traditional Gaelic script (Clo Gaelach)?'
+                        },
+                        layout_complexity: {
+                            type: 'choice',
+                            instructions: 'Classify the visual layout of `pg`.',
+                            criteria: {
+                                clean_prose: 'Single-column clean digital text or simple lists',
+                                multi_column_or_boxed: 'Two-column layout, callout boxes, or side-by-side bilingual text',
+                                dense_exam_rubric: 'Grid marking scheme, equations, or densely formatted exam paper'
+                            }
+                        }
+                    }
+                )
+            ELSE NULL
+        END AS jev_visual
+    FROM deterministic_triage
+)
+SELECT
+    doc_id,
+    page_num,
+    jurisdiction,
+    stage0_route,
+    jev_visual.layout_complexity.choice AS layout_class,
+    jev_visual.layout_complexity.confidence AS layout_confidence,
+    jev_visual.has_math_or_diagrams AS p_math_diagram,
+    jev_visual.has_complex_table_or_clo_gaelach AS p_table_gaelach,
+    CASE
+        WHEN stage0_route LIKE 'force_vlm%' THEN 'vlm_heavy_ocr'
+        WHEN jev_visual.has_math_or_diagrams >= 0.45 THEN 'vlm_heavy_ocr'
+        WHEN jev_visual.has_complex_table_or_clo_gaelach >= 0.45 THEN 'vlm_heavy_ocr'
+        WHEN jev_visual.layout_complexity.choice = 'dense_exam_rubric' THEN 'vlm_heavy_ocr'
+        WHEN jev_visual.layout_complexity.confidence < 0.65 THEN 'vlm_heavy_ocr'
+        ELSE 'pymupdf_fast_path'
+    END AS final_extraction_engine
+FROM system1_evaluated;
+""".strip()
+
+
+def compute_page_stage0_telemetry(page: pymupdf.Page) -> dict[str, Any]:
+    """Compute zero-token Stage-0 PyMuPDF routing telemetry for a single PDF page.
+
+    Measures ``char_count``, ``garbled_glyph_ratio`` (replacement / control / PUA codepoints
+    indicative of broken legacy Irish fada font encodings), and bbox ``image_area_ratio``
+    (union-bounded image area fraction over the page rectangle).
+    """
+    text = page.get_text("text") or ""
+    stripped = text.strip()
+    char_count = len(stripped)
+
+    if char_count > 0:
+        non_ws = [ch for ch in stripped if not ch.isspace()]
+        denom = max(1, len(non_ws))
+        garbled = sum(
+            1
+            for ch in non_ws
+            if (
+                ch == "\ufffd"
+                or (0xE000 <= ord(ch) <= 0xF8FF)  # Private Use Area legacy glyphs
+                or (ord(ch) < 32 and ch not in "\t\n\r")
+            )
+        )
+        garbled_glyph_ratio = round(garbled / denom, 4)
+    else:
+        garbled_glyph_ratio = 0.0
+
+    page_rect = page.rect
+    page_area = max(1.0, float(page_rect.width) * float(page_rect.height))
+    image_area = 0.0
+    try:
+        img_infos = page.get_image_info(xrefs=False)
+    except Exception:
+        img_infos = []
+    for info in img_infos:
+        bbox = info.get("bbox")
+        if not bbox or len(bbox) != 4:
+            continue
+        clipped = pymupdf.Rect(bbox) & page_rect
+        if not clipped.is_empty:
+            image_area += max(0.0, float(clipped.width) * float(clipped.height))
+    image_area_ratio = round(min(1.0, image_area / page_area), 4)
+
+    if char_count < 60 and image_area_ratio > 0.50:
+        stage0_route = "force_vlm_scan"
+    elif garbled_glyph_ratio > 0.03:
+        stage0_route = "force_vlm_bad_font_encoding"
+    else:
+        stage0_route = "needs_system1_visual_check"
+
+    return {
+        "char_count": char_count,
+        "garbled_glyph_ratio": garbled_glyph_ratio,
+        "image_area_ratio": image_area_ratio,
+        "stage0_route": stage0_route,
+    }
+
+
+def render_jev_thumbnail_png(
+    page: pymupdf.Page,
+    width: int = 560,
+    height: int = 784,
+) -> bytes:
+    """Render ``page`` as a PNG strictly clamped within TypeSafe Jev's ``[280, 1568]`` px bounds.
+
+    Default ``560x784`` consumes ``2 * ceil(560/28) * ceil(784/28) = 1,120`` input tokens.
+    """
+    target_w = max(280, min(1568, int(width)))
+    target_h = max(280, min(1568, int(height)))
+
+    rect = page.rect
+    src_w = max(1.0, float(rect.width))
+    src_h = max(1.0, float(rect.height))
+    sx = target_w / src_w
+    sy = target_h / src_h
+    mat = pymupdf.Matrix(sx, sy)
+    pix = page.get_pixmap(matrix=mat, alpha=False)
+
+    # Guarantee exact pixel clamp even if rounding shifts by 1px.
+    if not (280 <= pix.width <= 1568 and 280 <= pix.height <= 1568):
+        clamped_w = max(280, min(1568, pix.width))
+        clamped_h = max(280, min(1568, pix.height))
+        from PIL import Image
+
+        img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+        img = img.resize((clamped_w, clamped_h), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        return buf.getvalue()
+
+    return pix.tobytes("png")
+
+
 __all__ = [
     "CANONICAL_BUNDLE_SLOTS",
     "INVENTORY_ARROW_SCHEMA",
+    "PDF_PAGE_OCR_ROUTER_SQL",
     "SEC_LC_SUBJECT_CODES",
     "SUBJECT_ARCHETYPE_RULES",
     "SUBNATION_SUBDIR_MAP",
     "build_coverage_heatmap_svg",
     "build_subject_bundle_matrix",
     "classify_subject_archetype",
+    "compute_page_stage0_telemetry",
     "count_celtic_diacritics",
     "find_missing_bundle_slots",
     "inspect_manifest_duckdb",
     "normalize_bundle_slot",
     "pick_representative_pdfs",
     "render_bundle_completeness_svg",
+    "render_jev_thumbnail_png",
     "render_pdf_pages_gallery_html",
     "scan_jurisdiction_pdfs",
     "trace_pdf_extraction",

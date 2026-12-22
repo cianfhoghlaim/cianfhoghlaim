@@ -37,7 +37,7 @@ import dlt
 import structlog
 from pydantic import BaseModel, Field
 
-from dlt_sources.lakehouse.destinations import get_destination
+from dlt_sources.common.destinations.destinations import get_destination
 
 logger = structlog.get_logger(__name__)
 
@@ -139,7 +139,7 @@ def personal_archive_source(
     get_destination(effective_destination)
 
     try:
-        from dlt_sources.raw_files.uog_personal_archive import (
+        from dlt_sources.local.uog_personal_archive import (
             uog_personal_archive_source as _underlying,
         )
     except ImportError as exc:  # pragma: no cover — defensive

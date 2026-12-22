@@ -252,6 +252,22 @@ model_list:
       upstream_id: "google/gemma-4-26B-A4B-it"
       tier: local
 
+  # Tier-C zero-extra-download System-1 logprob fallback via Unsloth Studio (:8888).
+  # IMPORTANT: Zone-B `/v1/systemone` calls MUST bypass LiteLLM and connect directly
+  # to `http://127.0.0.1:8892/v1/systemone` with `httpx.Client(trust_env=False)`.
+  - model_name: local/system1/gemma-4-e4b-logprobs
+    litellm_params:
+      model: openai/unsloth/gemma-4-E4B-it-GGUF
+      api_base: ${UNSLOTH_BASE_URL:-http://host.docker.internal:8888/v1}
+      api_key: os.environ/UNSLOTH_API_KEY
+      timeout: 120
+    model_info:
+      description: "Tier-C zero-extra-download System-1 logprob/GBNF fallback (Gemma 4 E4B + mmproj)"
+      capabilities: ["system1_logprobs", "noul", "choice", "score", "vision", "gaelic"]
+      unsloth_id: "unsloth/gemma-4-E4B-it-GGUF"
+      upstream_id: "google/gemma-4-E4B-it"
+      tier: local
+
   - model_name: embeddinggemma-300m
     litellm_params:
       model: openai/unsloth/EmbeddingGemma-300M

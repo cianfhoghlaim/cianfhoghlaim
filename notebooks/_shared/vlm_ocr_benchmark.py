@@ -35,7 +35,7 @@ from .pdf_observability import (
     count_celtic_diacritics,
 )
 
-EngineTrack = Literal["classical_docker", "vlm_local", "vlm_cloud"]
+EngineTrack = Literal["classical_docker", "vlm_local", "vlm_cloud", "system1_router"]
 BenchmarkStatus = Literal[
     "completed",
     "vlm_pending",
@@ -526,6 +526,133 @@ ENGINE_REGISTRY: dict[str, ExtractionEngineSpec] = {
             "diagram_map_apparatus_recall": 0.95,
             "latency_efficiency": 0.72,
             "ram_vram_efficiency": 1.00,
+        },
+    ),
+    # System-1 Decision Routers (pre-filter & OCR-vs-VLM routing; zero output-token cost)
+    "jev-1.16.0": ExtractionEngineSpec(
+        engine_id="jev-1.16.0",
+        display_name="TypeSafe Jev 1.16.0 (LTSafe, Zone-A)",
+        track="system1_router",
+        provider_model_id="jev-1.16.0",
+        registry_key="MODEL_REGISTRY.jev-1.16.0",
+        default_endpoint="https://api.typesafe.ai/v1/systemone",
+        health_path=None,
+        ram_vram_gb=0.0,
+        disk_gb=0.0,
+        license_or_tier="TypeSafe API (Zone-A public ONLY; US servers today)",
+        strengths=(
+            "Best-in-class recall (96.7% Raindrop) and calibration for System-1 gating",
+            "24-month LTSafe guarantee through Dec 2028; $0 output tokens",
+            "Accepts clamped [280, 1568] px PNG/JPEG thumbnails for visual OCR routing",
+        ),
+        limitations=(
+            "Zone-A public data ONLY — never send stedding/ payloads",
+            "noul omits .confidence; requires tri-band gating (<=0.30 / >=0.70)",
+            "No published Celtic ECE benchmark — fit per-language T_lang",
+        ),
+        is_local_zero_egress=False,
+        env_key="TYPESAFE_API_KEY",
+        spec_capability_prior={
+            "table_fidelity": 0.72,
+            "equation_chemistry_notation": 0.65,
+            "irish_fada_preservation": 0.74,
+            "marking_scheme_structure": 0.80,
+            "diagram_map_apparatus_recall": 0.78,
+            "latency_efficiency": 0.95,
+            "ram_vram_efficiency": 1.00,
+        },
+    ),
+    "gemini-decision-2": ExtractionEngineSpec(
+        engine_id="gemini-decision-2",
+        display_name="Google Gemini Decision 2 (v1beta, Zone-A)",
+        track="system1_router",
+        provider_model_id="gemini-decision-2",
+        registry_key="MODEL_REGISTRY.gemini-decision-2",
+        default_endpoint="https://generativelanguage.googleapis.com",
+        health_path=None,
+        ram_vram_gb=0.0,
+        disk_gb=0.0,
+        license_or_tier="Google AI paid tier (Zone-A public ONLY; v1beta)",
+        strengths=(
+            "Native PDF, image, audio, video, and text up to 262,144 tokens",
+            "120-176 ms single-input latency; up to 1,000 questions/call ($0.10/1M in)",
+            "Strongest cloud Celtic foundation coverage (ga, cy, gd, br)",
+        ),
+        limitations=(
+            "Zone-A public data ONLY — use paid tier so prompts are not logged",
+            "Spread-aware score confidence requires v1 threshold recalibration",
+        ),
+        is_local_zero_egress=False,
+        env_key="GEMINI_API_KEY",
+        spec_capability_prior={
+            "table_fidelity": 0.80,
+            "equation_chemistry_notation": 0.76,
+            "irish_fada_preservation": 0.86,
+            "marking_scheme_structure": 0.82,
+            "diagram_map_apparatus_recall": 0.88,
+            "latency_efficiency": 0.96,
+            "ram_vram_efficiency": 1.00,
+        },
+    ),
+    "pplx-decider-flash-v1.3": ExtractionEngineSpec(
+        engine_id="pplx-decider-flash-v1.3",
+        display_name="Perplexity Decider Flash v1.3 4B (Local /v1/systemone :8892)",
+        track="system1_router",
+        provider_model_id="perplexity-ai/pplx-decider-flash-v1.3",
+        registry_key="MODEL_REGISTRY.pplx-decider-flash-v1.3",
+        default_endpoint=os.environ.get("LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892").removesuffix("/v1/systemone"),
+        health_path="/health",
+        ram_vram_gb=8.5,
+        disk_gb=8.5,
+        license_or_tier="Apache-2.0 / Ollama v1 or Colab CUDA (distinct from :8891 PaddleOCR)",
+        strengths=(
+            "Air-gapped Zone-B capable local /v1/systemone multimodal triage",
+            "Highest measured open multilingual score (86.50% across 8 languages)",
+            "Fits comfortably on M4 Max 48 GB unified RAM",
+        ),
+        limitations=(
+            "Still requires per-language Celtic T_lang calibration",
+            "Bound to :8892 by default to avoid :8891 PaddleOCR port collision",
+        ),
+        is_local_zero_egress=True,
+        spec_capability_prior={
+            "table_fidelity": 0.70,
+            "equation_chemistry_notation": 0.62,
+            "irish_fada_preservation": 0.78,
+            "marking_scheme_structure": 0.74,
+            "diagram_map_apparatus_recall": 0.70,
+            "latency_efficiency": 0.90,
+            "ram_vram_efficiency": 0.82,
+        },
+    ),
+    "clef-flash-9b": ExtractionEngineSpec(
+        engine_id="clef-flash-9b",
+        display_name="Cloudflare Clef-flash 9B (Colab CUDA)",
+        track="system1_router",
+        provider_model_id="Cloudflare/clef-flash",
+        registry_key="MODEL_REGISTRY.clef-flash-9b",
+        default_endpoint=None,
+        health_path=None,
+        ram_vram_gb=18.0,
+        disk_gb=18.0,
+        license_or_tier="Apache-2.0 / Colab CUDA GPU (or Workers AI)",
+        strengths=(
+            "38.8 ms vendor GPU median; Apache-2.0 open weights",
+            "Supports text, JSON, images (up to 4), and video via /v1/systemone",
+        ),
+        limitations=(
+            "Qwen3.5/3.8 DeltaNet lacks PyTorch MPS kernels on macOS — run on Colab CUDA",
+            "English-heavy decision head; verify Celtic ECE before routing",
+        ),
+        is_local_zero_egress=True,
+        spec_capability_prior={
+            "table_fidelity": 0.68,
+            "equation_chemistry_notation": 0.60,
+            "irish_fada_preservation": 0.66,
+            "marking_scheme_structure": 0.72,
+            "diagram_map_apparatus_recall": 0.70,
+            "latency_efficiency": 0.94,
+            "ram_vram_efficiency": 0.50,
         },
     ),
 }
@@ -1388,6 +1515,23 @@ def render_radar_svg(
     return "\n".join(parts)
 
 
+# Re-export offline System-1 calibration helpers when `cianfhoghlaim.dlt_common` is importable.
+try:
+    from cianfhoghlaim.dlt_common.system1_calibration import (
+        apply_temperature,
+        compute_brier_and_equal_mass_ece,
+        compute_cross_lingual_flip_rate,
+        evaluate_celtic_and_cascade_suite,
+        fit_optimal_language_temperature,
+    )
+except Exception:  # pragma: no cover - optional fallback for minimal Colab environments
+    apply_temperature = None  # type: ignore[assignment]
+    compute_brier_and_equal_mass_ece = None  # type: ignore[assignment]
+    compute_cross_lingual_flip_rate = None  # type: ignore[assignment]
+    evaluate_celtic_and_cascade_suite = None  # type: ignore[assignment]
+    fit_optimal_language_temperature = None  # type: ignore[assignment]
+
+
 __all__ = [
     "ENGINE_REGISTRY",
     "JURISDICTION_CONFIGS",
@@ -1398,7 +1542,12 @@ __all__ = [
     "ExtractionBenchmarkResult",
     "ExtractionEngineSpec",
     "SubjectArchetypeProfile",
+    "apply_temperature",
     "build_downstream_asset_blueprint",
+    "compute_brier_and_equal_mass_ece",
+    "compute_cross_lingual_flip_rate",
+    "evaluate_celtic_and_cascade_suite",
+    "fit_optimal_language_temperature",
     "get_engine_profile_matrix",
     "probe_all_engines",
     "probe_engine_health",

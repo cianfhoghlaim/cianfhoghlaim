@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from dlt_sources.media_comics.schemas import (
+from dlt_sources.tuatha.comic.schemas import (
     COMIC_CANONICAL_TABLE_NAMES,
     COMIC_PRIMARY_KEYS,
     COMIC_TABLE_SCHEMAS,

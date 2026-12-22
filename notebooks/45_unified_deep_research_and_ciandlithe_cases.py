@@ -15,7 +15,7 @@ app = marimo.App(
 def _():
     import marimo as mo
 
-    from dlt_sources.raw_files.gemini_deep_research import build_two_zone_deep_research_catalog
+    from dlt_sources.local.gemini_deep_research import build_two_zone_deep_research_catalog
     from sruth.ciandlithe.case_studies import get_private_case_detail, list_private_case_studies
 
     return build_two_zone_deep_research_catalog, get_private_case_detail, list_private_case_studies, mo

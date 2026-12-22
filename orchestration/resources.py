@@ -503,7 +503,7 @@ class DuckLakeResource(ConfigurableResource):
     Per the 2026-08-08-lakehouse-extensive-hydration-v1 change +
     Wave 4 §4.9 of the 2026-08-24 master refactor plan: the canonical
     DuckLake implementation is now
-    `dlt_sources.destinations.ducklake` — the only module using dlt's
+    `dlt_sources.common.destinations.ducklake` — the only module using dlt's
     first-party `DuckLakeCredentials` config object (vs. hand-rolled
     `ATTACH` SQL strings) + the Wave 4 v1.0 best practices
     (`data_inlining`, `sort expressions`, change feed, encryption,
@@ -536,8 +536,8 @@ class DuckLakeResource(ConfigurableResource):
         Returns:
             The dlt-destination for the resource's namespace.
         """
-        from dlt_sources.destinations.ducklake import get_ducklake_destination
-        from dlt_sources.destinations.motherduck import (
+        from dlt_sources.common.destinations.ducklake import get_ducklake_destination
+        from dlt_sources.common.destinations.motherduck import (
             get_motherduck_destination,
         )
 
@@ -555,9 +555,9 @@ class DuckLakeResource(ConfigurableResource):
         Convenience accessor for code that wants the
         ``ducklake_cianfhoghlaim`` literal without re-implementing the
         consolidation logic. Delegates to
-        ``dlt_sources.destinations.ducklake.get_ducklake_namespace()``.
+        ``dlt_sources.common.destinations.ducklake.get_ducklake_namespace()``.
         """
-        from dlt_sources.destinations.ducklake import get_ducklake_namespace
+        from dlt_sources.common.destinations.ducklake import get_ducklake_namespace
 
         return get_ducklake_namespace()
 

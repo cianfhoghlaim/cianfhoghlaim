@@ -6,6 +6,8 @@ Certificate subject specialists, and 3 educational agents.
 """
 from __future__ import annotations
 
+from typing import Any
+
 ROUTING_KEYWORDS: dict[str, list[str]] = {
     "root_agent": [],
     "curriculum_agent": [
@@ -82,8 +84,82 @@ ROUTING_KEYWORDS: dict[str, list[str]] = {
 }
 
 
-def route_query_to_agent(query: str, default: str = "root_agent") -> str:
-    """Classify a user query into a canonical `AGENT_REGISTRY` key via keyword priority."""
+ZONE_B_ONLY_AGENTS: frozenset[str] = frozenset({"academic_history_agent"})
+LOCAL_SYSTEM1_ROUTING_URL: str = "http://127.0.0.1:8892/v1/systemone"
+
+_COURSE_CODE_OVERRIDES: dict[str, str] = {
+    "st311": "academic_history_agent",
+    "st312": "academic_history_agent",
+    "ma335": "academic_history_agent",
+    "ma347": "academic_history_agent",
+    "ma410": "academic_history_agent",
+    "ms421": "academic_history_agent",
+    "st412": "academic_history_agent",
+    "st419": "academic_history_agent",
+    "cs402": "academic_history_agent",
+    "lc-gael": "gael_agent",
+    "lc-math": "math_agent",
+    "lc-appm": "appm_agent",
+    "lc-chem": "chem_agent",
+    "lc-comp": "comp_agent",
+    "lc-engl": "engl_agent",
+    "lc-geog": "geog_agent",
+    "lc-hist": "hist_agent",
+}
+
+
+def stage0_course_code_override(query: str) -> str | None:
+    """Deterministic Stage-0 exact course/subject code override (zero LLM cost)."""
+    lowered = query.lower()
+    for code, agent_name in _COURSE_CODE_OVERRIDES.items():
+        if code in lowered:
+            return agent_name
+    return None
+
+
+def _is_academic_history_zone_b_query(query: str) -> bool:
+    """Detect personal academic-history queries that must stay on local Zone-B ``:8892``."""
+    lowered = query.lower()
+    return any(kw in lowered for kw in ROUTING_KEYWORDS.get("academic_history_agent", ()))
+
+
+def route_query_to_agent(
+    query: str,
+    default: str = "root_agent",
+    *,
+    system1_router: Any = None,
+) -> str:
+    """Classify a user query into a canonical `AGENT_REGISTRY` key.
+
+    1. Deterministic Stage-0 course/subject code override.
+    2. Optional ``system1_router`` (Zone-B ``:8892`` enforced for
+       ``academic_history_agent`` personal queries; never routed to cloud).
+    3. Exact legacy ``ROUTING_KEYWORDS`` fallback when disabled/offline.
+    """
+    override = stage0_course_code_override(query)
+    if override is not None:
+        return override
+
+    if system1_router is not None:
+        zone_b = _is_academic_history_zone_b_query(query)
+        try:
+            if zone_b:
+                routed = system1_router(
+                    query,
+                    candidates=list(ROUTING_KEYWORDS.keys()),
+                    local_system1_url=LOCAL_SYSTEM1_ROUTING_URL,
+                    zone_b_only=True,
+                )
+            else:
+                routed = system1_router(
+                    query,
+                    candidates=list(ROUTING_KEYWORDS.keys()),
+                )
+            if isinstance(routed, str) and routed in ROUTING_KEYWORDS:
+                return routed
+        except Exception:
+            pass
+
     lowered = query.lower()
     best_agent = default
     best_score = 0
@@ -97,4 +173,10 @@ def route_query_to_agent(query: str, default: str = "root_agent") -> str:
     return best_agent
 
 
-__all__ = ["ROUTING_KEYWORDS", "route_query_to_agent"]
+__all__ = [
+    "LOCAL_SYSTEM1_ROUTING_URL",
+    "ROUTING_KEYWORDS",
+    "ZONE_B_ONLY_AGENTS",
+    "route_query_to_agent",
+    "stage0_course_code_override",
+]

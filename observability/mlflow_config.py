@@ -393,6 +393,18 @@ EXPERIMENTS = {
         "metrics": ["cer", "table_f1", "layout_accuracy"],
         "model_registry": "granite-docling-irish",
     },
+    "system1_calibration": {
+        "name": "cianfhoghlaim-system1-calibration",
+        "description": "System-1 decision model calibration across 6 Celtic languages & OCR routing",
+        "metrics": [
+            "ece_equal_mass",
+            "brier_score",
+            "T_lang_opt",
+            "tau_for_96pct_acc",
+            "auto_keep_coverage",
+            "cross_lingual_flip_rate",
+        ],
+    },
 }
 
 

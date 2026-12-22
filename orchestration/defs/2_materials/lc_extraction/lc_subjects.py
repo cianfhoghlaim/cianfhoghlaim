@@ -119,6 +119,29 @@ def _resolve_pdf_paths(subject: str) -> list[str]:
     return [str(p) for p in pdfs]
 
 
+def _stage0_filter_pdf_text(
+    text: str,
+    *,
+    prefilter_fn: Any = None,
+    jev_backend: str = "stage0_pymupdf",
+    jev_prompt_hash: str = "",
+) -> dict[str, Any]:
+    """Optionally pre-filter extracted PDF text chunks before BAML System-2 calls."""
+    chunks = [c for c in text.split("\n\n") if c.strip()]
+    total = len(chunks)
+    if prefilter_fn is not None:
+        kept = [c for c in chunks if bool(prefilter_fn(c))]
+    else:
+        kept = chunks
+    return {
+        "filtered_text": "\n\n".join(kept),
+        "chunks_total": total,
+        "chunks_survived": len(kept),
+        "jev_backend": jev_backend,
+        "jev_prompt_hash": jev_prompt_hash,
+    }
+
+
 def _call_baml(pdf_text: str, baml_function: str, subject: str = "") -> dict[str, Any]:
     """Call the BAML extraction function via the canonical sync client.
 
@@ -218,11 +241,18 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
                 cross_check_results.append({"pdf": pdf_path, "error": str(e)})
                 continue
 
+            # Optional System-1 / Stage-0 pre-filter hook (no-op by default)
+            gated = _stage0_filter_pdf_text(text)
+
             # Call BAML
             cross_check_results.append(
                 {
                     "pdf": pdf_path,
-                    "baml": _call_baml(text[:30000], baml_function, subject),
+                    "chunks_total": gated["chunks_total"],
+                    "chunks_survived": gated["chunks_survived"],
+                    "jev_backend": gated["jev_backend"],
+                    "jev_prompt_hash": gated["jev_prompt_hash"],
+                    "baml": _call_baml(gated["filtered_text"][:30000], baml_function, subject),
                 }
             )
 
@@ -239,7 +269,16 @@ def lc_subject_pilot_factory(subject: str) -> tuple[Any, ...]:
         return AssetCheckResult(
             passed=True,
             severity="WARN",
-            metadata={"subject": subject},
+            metadata={
+                "subject": subject,
+                "system1_prefilter_supported": True,
+                "expected_fields": [
+                    "chunks_total",
+                    "chunks_survived",
+                    "jev_backend",
+                    "jev_prompt_hash",
+                ],
+            },
         )
 
     @asset(

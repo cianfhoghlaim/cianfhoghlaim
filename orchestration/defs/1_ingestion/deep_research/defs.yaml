@@ -14,7 +14,7 @@ attributes:
   automation: on_sensor
   state_backed: false
   state_refresh_interval: on_demand
-  dlt_source: dlt_sources.raw_files.gemini_deep_research.deep_research_lakehouse_source
+  dlt_source: dlt_sources.local.gemini_deep_research.deep_research_lakehouse_source
   destination_tables:
     - deep_research.deep_research_documents
     - deep_research.deep_research_sections

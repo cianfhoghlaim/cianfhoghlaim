@@ -13,7 +13,7 @@ from cocoindex_flows.corpus.deep_research_flow import (
     _read_research_file_with_meta,
     _strip_yaml_frontmatter,
 )
-from dlt_sources.raw_files.gemini_deep_research import (
+from dlt_sources.local.gemini_deep_research import (
     _is_excluded_research_path,
     _parse_markdown_frontmatter,
 )

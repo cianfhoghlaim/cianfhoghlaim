@@ -12,6 +12,8 @@ favour of:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -25,14 +27,25 @@ import duckdb
 import pyarrow as pa
 
 _SAFE_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_ZONE_B_FORBIDDEN_MARKERS: tuple[str, ...] = (
+    "stedding",
+    "dlithe_vault",
+    "chosaint_vault",
+    "identity",
+)
 
 __all__ = [
+    "assert_zone_a_safe_path",
     "attach_ducklake_catalog",
     "compact_ducklake",
+    "compute_jev_prompt_hash",
+    "configure_colab_ducklake_jev",
+    "configure_local_jev_extension",
     "configure_s3_secret",
     "connect_modern_duckdb",
     "describe_memory_tier",
     "list_snapshots",
+    "prefilter_for_baml_extraction",
     "query_arrow",
 ]
 
@@ -265,6 +278,196 @@ def compact_ducklake(
             if fn in available
         ),
     }
+
+
+def assert_zone_a_safe_path(path_str: str | Path) -> Path:
+    """Resolve symlinks (e.g. ``./stedding -> ../stedding``) and block Zone-B paths from cloud System-1 APIs."""
+    resolved = Path(path_str).expanduser().resolve()
+    parts_lower = {p.lower() for p in resolved.parts}
+    if any(marker in parts_lower for marker in _ZONE_B_FORBIDDEN_MARKERS):
+        raise PermissionError(
+            f"ZERO-EGRESS VIOLATION: Zone-B path '{resolved}' cannot be queried with cloud System-1 APIs."
+        )
+    return resolved
+
+
+def compute_jev_prompt_hash(model_id: str, question_spec: Mapping[str, Any]) -> str:
+    """Hash pinned model version + normalized question spec so prompt edits invalidate cached probabilities."""
+    payload = json.dumps(
+        {"model": model_id, "spec": dict(question_spec)},
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def configure_colab_ducklake_jev(
+    con: duckdb.DuckDBPyConnection,
+    ducklake_dsn: str,
+    typesafe_api_key: str,
+    drive_cache_dir: str | Path = "/content/drive/MyDrive/cianfhoghlaim_raw/public/_jev_cache",
+    jev_model: str = "jev-1.16.0",
+    inlining_limit: int = 100,
+    alias: str = "oideachais",
+) -> None:
+    """Attach DuckLake 1.0 + signed ``querio_jev`` extension backed by a persistent Drive TSV cache.
+
+    Overrides ``querio_jev``'s default ``jev-1.13.0`` pin with ``jev-1.16.0`` (LTSafe).
+    NOTE: ``querio_jev`` and ``jev`` (judoaseeta) are **mutually exclusive** in the same
+    DuckDB process due to overlapping ``jev_prob`` / ``jev_score`` / ``jev_*`` symbols.
+    """
+    safe_alias = _validate_ident(alias, "catalog alias")
+    cache_dir = assert_zone_a_safe_path(drive_cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    tsv_path = _sql_quote(str(cache_dir / "querio_jev_answers.tsv"))
+    safe_key = _sql_quote(typesafe_api_key.strip())
+    safe_model = _sql_quote(jev_model)
+
+    con.execute("INSTALL ducklake; LOAD ducklake;")
+    con.execute("INSTALL querio_jev FROM community; LOAD querio_jev;")
+    attach_ducklake_catalog(
+        con,
+        ducklake_dsn,
+        alias=safe_alias,
+        data_inlining_row_limit=inlining_limit,
+    )
+    con.execute(f"CREATE OR REPLACE SECRET colab_jev (TYPE jev, API_KEY {safe_key});")
+    con.execute(f"SET jev_model = {safe_model};")
+    con.execute(f"SET jev_cache_path = {tsv_path};")
+    con.execute("SET jev_concurrency = 32;")
+    con.execute("SET jev_on_error = 'null';")
+
+    con.execute(f"""
+        CREATE SCHEMA IF NOT EXISTS {safe_alias}.system1_cache;
+        CREATE TABLE IF NOT EXISTS {safe_alias}.system1_cache.chunk_judgments (
+            content_sha256 VARCHAR NOT NULL,
+            jev_prompt_hash VARCHAR NOT NULL,
+            jev_model_version VARCHAR NOT NULL,
+            jev_backend VARCHAR NOT NULL,
+            noul_prob DOUBLE,
+            choice_label VARCHAR,
+            jev_confidence DOUBLE,
+            raw_decision_json VARCHAR,
+            judged_at TIMESTAMPTZ DEFAULT now()
+        );
+    """)
+
+
+def configure_local_jev_extension(
+    con: duckdb.DuckDBPyConnection,
+    *,
+    api_url: str = "http://127.0.0.1:8891/v1/systemone",
+    jev_model: str = "pplx-decider-flash",
+    batch_size: int = 20,
+    max_rows_per_statement: int = 5000,
+    zone_b_airgapped: bool = True,
+) -> None:
+    """Configure the community ``jev`` extension (judoaseeta) on a **separate** DuckDB connection.
+
+    Use this session for struct-predicate filtering (``jev(row, prompt, threshold)``) or custom
+    local ``/v1/systemone`` endpoints. Never load ``jev`` in the same DuckDB process as
+    ``querio_jev`` (symbol collision on ``jev_prob`` / ``jev_score`` / ``jev_*`` settings).
+    When ``zone_b_airgapped=True``, sets ``enable_external_access = false`` in DuckDB.
+    """
+    if int(batch_size) < 1 or int(batch_size) > 25:
+        raise ValueError(
+            f"batch_size must be in [1, 25] to avoid packing accuracy loss, got {batch_size!r}"
+        )
+    con.execute("INSTALL jev FROM community; LOAD jev;")
+    con.execute(f"SET jev_api_url = {_sql_quote(api_url)};")
+    con.execute(f"SET jev_model = {_sql_quote(jev_model)};")
+    con.execute(f"SET jev_batch_size = {int(batch_size)};")
+    con.execute(f"SET jev_max_rows_per_statement = {int(max_rows_per_statement)};")
+    if zone_b_airgapped:
+        con.execute("SET enable_external_access = false;")
+
+
+def prefilter_for_baml_extraction(
+    con: duckdb.DuckDBPyConnection,
+    source_relation_sql: str,
+    condition_prompt: str,
+    *,
+    jev_model: str = "jev-1.16.0",
+    min_noul_prob: float = 0.65,
+    flush_threshold: int = 250,
+    max_rows: int | None = None,
+    alias: str = "oideachais",
+) -> pa.Table:
+    """Evaluate uncached chunks once via Jev Noul, materialize into DuckLake, and return survivors as Arrow.
+
+    Uses a ``LEFT ANTI JOIN`` against ``<alias>.system1_cache.chunk_judgments`` keyed by
+    ``(sha256(trim(chunk_text)), jev_prompt_hash)``. When ``max_rows`` is set, wraps the input
+    in ``WITH bounded_sample AS MATERIALIZED (... LIMIT N)`` so DuckDB's 2,048-row vector chunks
+    cannot prefetch and bill rows past the limit.
+    """
+    safe_alias = _validate_ident(alias, "catalog alias")
+    prompt_hash = compute_jev_prompt_hash(
+        jev_model, {"type": "noul", "instructions": condition_prompt}
+    )
+    escaped_prompt = _sql_quote(condition_prompt)
+    limit_sql = f" LIMIT {int(max_rows)}" if max_rows is not None else ""
+    if max_rows is not None and int(max_rows) < 1:
+        raise ValueError(f"max_rows must be >= 1 when specified, got {max_rows!r}")
+
+    bounded_cte = f"WITH bounded_sample AS MATERIALIZED ({source_relation_sql}{limit_sql})"
+
+    delta_row = con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE _uncached_delta AS
+        {bounded_cte}
+        SELECT DISTINCT
+            sha256(trim(src.chunk_text)) AS content_sha256,
+            src.chunk_text
+        FROM bounded_sample AS src
+        LEFT ANTI JOIN {safe_alias}.system1_cache.chunk_judgments AS j
+          ON j.content_sha256 = sha256(trim(src.chunk_text))
+         AND j.jev_prompt_hash = {_sql_quote(prompt_hash)}
+        WHERE src.chunk_text IS NOT NULL
+          AND length(trim(src.chunk_text)) >= 40;
+        SELECT count(*) FROM _uncached_delta;
+    """).fetchone()
+    delta_count = int(delta_row[0]) if delta_row else 0
+
+    if delta_count > 0:
+        con.execute(f"""
+            INSERT INTO {safe_alias}.system1_cache.chunk_judgments
+                (content_sha256, jev_prompt_hash, jev_model_version, jev_backend, noul_prob, jev_confidence)
+            SELECT
+                content_sha256,
+                {_sql_quote(prompt_hash)} AS jev_prompt_hash,
+                {_sql_quote(jev_model)} AS jev_model_version,
+                'querio_jev' AS jev_backend,
+                p AS noul_prob,
+                1.0 - 2.0 * least(p, 1.0 - p) AS jev_confidence
+            FROM (
+                SELECT content_sha256, jev_prob(chunk_text, {escaped_prompt}) AS p
+                FROM _uncached_delta
+            )
+            WHERE p IS NOT NULL;
+        """)
+        if delta_count >= int(flush_threshold):
+            available = _available_ducklake_functions(con)
+            if "ducklake_flush_inlined_data" in available:
+                con.execute(
+                    f"CALL ducklake_flush_inlined_data({_sql_quote(safe_alias)}, "
+                    "schema_name => 'system1_cache', table_name => 'chunk_judgments');"
+                )
+
+    return query_arrow(
+        con,
+        f"""
+        {bounded_cte}
+        SELECT
+            src.*,
+            j.noul_prob,
+            j.jev_confidence,
+            j.jev_prompt_hash
+        FROM bounded_sample AS src
+        JOIN {safe_alias}.system1_cache.chunk_judgments AS j
+          ON j.content_sha256 = sha256(trim(src.chunk_text))
+         AND j.jev_prompt_hash = {_sql_quote(prompt_hash)}
+        WHERE j.noul_prob >= {float(min_noul_prob)};
+        """,
+    )
 
 
 def describe_memory_tier() -> dict[str, Any]:

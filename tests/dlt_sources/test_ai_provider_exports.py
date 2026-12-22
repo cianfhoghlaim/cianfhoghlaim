@@ -17,13 +17,13 @@ from dlt_sources.raw_files import (
     parse_openai_export,
     verify_export_archive,
 )
-from dlt_sources.raw_files._ai_memory_handoff import (
+from dlt_sources.local._ai_memory_handoff import (
     CloudEgressViolationError,
     assert_airgapped_endpoint,
     generate_gdpr_erasure_packet,
     prepare_gemini_handoff,
 )
-from dlt_sources.raw_files._ai_provider_api import (
+from dlt_sources.local._ai_provider_api import (
     ErasureGateError,
     assert_erasure_gate,
     delete_anthropic_api_resources,
@@ -31,7 +31,7 @@ from dlt_sources.raw_files._ai_provider_api import (
     export_anthropic_api_resources,
     export_openai_api_resources,
 )
-from dlt_sources.raw_files._ai_provider_browser import (
+from dlt_sources.local._ai_provider_browser import (
     DisallowedDomainError,
     assert_allowed_url,
     assist_consumer_deletion,

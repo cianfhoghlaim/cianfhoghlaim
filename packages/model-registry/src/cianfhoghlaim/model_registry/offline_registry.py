@@ -55,21 +55,43 @@ OFFLINE_VISION_CLIENTS: tuple[str, ...] = (
 )
 
 
-def _path_is_in_stedding(source_path: str | os.PathLike[str]) -> bool:
-    """Return True if ``source_path`` points inside any ``stedding/`` directory."""
+ZONE_B_MARKERS: tuple[str, ...] = (
+    "stedding",
+    "dlithe_vault",
+    "chosaint_vault",
+    "identity",
+)
+
+
+def is_zone_b_private(source_path: str | os.PathLike[str] | None) -> bool:
+    """Return True if ``source_path`` resolves inside any Zone-B vault surface.
+
+    Checks both the normalized raw path segments and the symlink-resolved path
+    parts against :data:`ZONE_B_MARKERS` (``stedding``, ``dlithe_vault``,
+    ``chosaint_vault``, ``identity``).
+    """
+    if source_path is None:
+        return False
     raw = os.fspath(source_path).strip()
     if not raw:
         return False
     # Normalize slashes for cross-platform path strings as well as Path parts
     normalized = raw.replace("\\", "/")
-    parts = [p for p in Path(normalized).parts if p not in ("", ".")]
-    if "stedding" in parts:
+    parts_lower = {p.lower() for p in Path(normalized).parts if p not in ("", ".")}
+    if any(marker in parts_lower for marker in ZONE_B_MARKERS):
         return True
     try:
-        resolved_parts = Path(raw).expanduser().resolve(strict=False).parts
-        return "stedding" in resolved_parts
+        resolved_parts = {
+            p.lower() for p in Path(raw).expanduser().resolve(strict=False).parts
+        }
+        return any(marker in resolved_parts for marker in ZONE_B_MARKERS)
     except OSError:
         return False
+
+
+def _path_is_in_stedding(source_path: str | os.PathLike[str]) -> bool:
+    """Backwards-compatible alias for :func:`is_zone_b_private`."""
+    return is_zone_b_private(source_path)
 
 
 def is_offline_mode(source_path: str | os.PathLike[str] | None = None) -> bool:
@@ -184,6 +206,8 @@ def build_baml_client_registry(
 __all__ = [
     "OFFLINE_TEXT_CLIENTS",
     "OFFLINE_VISION_CLIENTS",
+    "ZONE_B_MARKERS",
     "build_baml_client_registry",
     "is_offline_mode",
+    "is_zone_b_private",
 ]

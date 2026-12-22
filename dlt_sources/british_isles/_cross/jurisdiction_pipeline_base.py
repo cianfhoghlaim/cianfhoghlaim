@@ -937,7 +937,7 @@ def should_inline_table(table_fqn: str, row_estimate: int = 100) -> bool:
     Returns:
         True if the table should be inlined; False otherwise.
     """
-    from dlt_sources.destinations.ducklake import SMALL_TABLES
+    from dlt_sources.common.destinations.ducklake import SMALL_TABLES
 
     if table_fqn in SMALL_TABLES:
         return True
@@ -987,7 +987,7 @@ def inline_sql_for(
     Returns:
         The ``ALTER TABLE …`` SQL string or ``None``.
     """
-    from dlt_sources.destinations.ducklake import (
+    from dlt_sources.common.destinations.ducklake import (
         apply_data_inlining_to_table,
     )
 
@@ -1042,7 +1042,7 @@ def lc_chunks_sort_sql(
     Returns:
         The ``ALTER TABLE … SET SORTED BY (…)`` SQL string.
     """
-    from dlt_sources.destinations.ducklake import apply_sort_to_table
+    from dlt_sources.common.destinations.ducklake import apply_sort_to_table
 
     return apply_sort_to_table(table_fqn, sort_columns=sort_columns)
 
@@ -1068,7 +1068,7 @@ def apply_lc_chunks_sort(
     Returns:
         The SQL string or ``None``.
     """
-    from dlt_sources.destinations.ducklake import SORTED_BY_TABLES
+    from dlt_sources.common.destinations.ducklake import SORTED_BY_TABLES
 
     _ = ducklake_name  # reserved for future multi-DuckLake routing
     if table_fqn not in SORTED_BY_TABLES:

@@ -21,7 +21,7 @@ from cocoindex_flows.media.comic_scholarship_embedding import (
     build_scholarship_embedding_text,
     validate_capture_for_embedding,
 )
-from dlt_sources.media_comics.schemas import (
+from dlt_sources.tuatha.comic.schemas import (
     COMIC_CANONICAL_TABLE_NAMES,
     COMIC_PRIMARY_KEYS,
     COMIC_TABLE_SCHEMAS,

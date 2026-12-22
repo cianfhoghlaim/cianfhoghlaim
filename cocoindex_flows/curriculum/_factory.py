@@ -42,6 +42,7 @@ class BIEducationFlowSpec:
     description: str
     subdir_filter: str | None = None
     table_name_override: str | None = None
+    prefilter_fn: Any = None
 
 
 @dataclass
@@ -96,6 +97,8 @@ def build_bi_education_app(spec: BIEducationFlowSpec) -> coco.App:
         embedder = coco.use_context(EMBEDDER)
         for chunk in chunks:
             if not chunk.text.strip():
+                continue
+            if spec.prefilter_fn is not None and not bool(spec.prefilter_fn(chunk.text)):
                 continue
             vec = await embedder.embed(chunk.text, prompt_name="Document")
             cid = str(
@@ -210,7 +213,11 @@ _CHUNK_CLASS_NAMES = {
 }
 
 
-def _build_parity_app(jurisdiction: BIJurisdictionConfig) -> tuple[coco.App, type[Any]]:
+def _build_parity_app(
+    jurisdiction: BIJurisdictionConfig,
+    *,
+    prefilter_fn: Any = None,
+) -> tuple[coco.App, type[Any]]:
     class_name = _CHUNK_CLASS_NAMES[jurisdiction.slug]
     memo_type_id = f"cianfhoghlaim.biep.{jurisdiction.slug}.Chunk/v1"
 
@@ -248,6 +255,8 @@ def _build_parity_app(jurisdiction: BIJurisdictionConfig) -> tuple[coco.App, typ
         now_iso = datetime.now(UTC).isoformat()
         for chunk in chunks:
             if not chunk.text.strip():
+                continue
+            if prefilter_fn is not None and not bool(prefilter_fn(chunk.text)):
                 continue
             vec = await embedder.embed(chunk.text, prompt_name="Document")
             table.declare_row(

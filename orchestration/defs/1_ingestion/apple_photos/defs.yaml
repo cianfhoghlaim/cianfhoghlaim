@@ -34,7 +34,7 @@ attributes:
   automation_cron: "0 3 * * *"
   state_backed: false
   state_refresh_interval: monthly
-  dlt_source: dlt_sources.media_personal.library_export.apple_photos_source
+  dlt_source: dlt_sources.local.library_export.apple_photos_source
   destination_tables:
     - cianfhoghlaim.apple_photos.apple_photos
     - cianfhoghlaim.apple_photos.apple_photos_documents_routed

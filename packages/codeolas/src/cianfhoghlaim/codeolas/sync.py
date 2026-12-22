@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,11 @@ from . import mirror, repos, store
 from .diff import compare
 from .fetchers import FetchError, fetch, make_client, now
 from .models import Change, ChangeKind, Snapshot, Source
+
+# Zone-B local System-1 endpoint (avoids :8891 paddleocr collision).
+LOCAL_SYSTEM1_URL = os.getenv(
+    "LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone"
+)
 
 
 @dataclass
@@ -21,6 +27,47 @@ class SyncResult:
     errors: dict[str, str] = field(default_factory=dict)
     mirror_changed: list[Path] = field(default_factory=list)
     cloned_repos: list[str] = field(default_factory=list)
+    system1_decisions: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+def classify_codeolas_change_system1(
+    source: Source,
+    change: Change,
+    *,
+    system1_triage_fn: Any,
+    noul_no_max: float = 0.30,
+    noul_yes_min: float = 0.70,
+) -> dict[str, Any]:
+    """Optional tri-band System-1 classification for a detected Códeolas change.
+
+    Splits routing strictly by ``source.private``:
+      - ``source.private == True`` -> Zone-B local ``:8892`` only (zero egress).
+      - ``source.private == False`` -> Zone-A default (e.g. ``jev-1.16.0``).
+    """
+    zone_b = bool(source.private)
+    payload_text = f"{source.title}\n{change.headline}"
+    raw = system1_triage_fn(
+        payload_text,
+        source=source,
+        zone_b=zone_b,
+        local_system1_url=LOCAL_SYSTEM1_URL if zone_b else None,
+        trust_env=False if zone_b else None,
+    )
+    p_sub = float(raw.get("is_substantive_change", 1.0)) if isinstance(raw, dict) else 1.0
+    if p_sub <= noul_no_max:
+        band = "auto_no"
+    elif p_sub >= noul_yes_min:
+        band = "auto_yes"
+    else:
+        band = "escalate"
+    return {
+        "source_id": source.id,
+        "zone_b_enforced": zone_b,
+        "endpoint": LOCAL_SYSTEM1_URL if zone_b else "zone_a_default",
+        "is_substantive_change": round(p_sub, 4),
+        "tri_band": band,
+        "primary_track": raw.get("primary_track", "general_ai") if isinstance(raw, dict) else "general_ai",
+    }
 
 
 def _one(source: Source, client: Any) -> tuple[Source, Snapshot | None, str | None]:
@@ -30,7 +77,13 @@ def _one(source: Source, client: Any) -> tuple[Source, Snapshot | None, str | No
         return source, None, str(exc)
 
 
-def run_sync(sources: list[Source], *, dry_run: bool = False, workers: int = 8) -> SyncResult:
+def run_sync(
+    sources: list[Source],
+    *,
+    dry_run: bool = False,
+    workers: int = 8,
+    system1_triage_fn: Any = None,
+) -> SyncResult:
     previous = store.latest_snapshots()
     result = SyncResult()
     statuses: dict[str, dict[str, Any]] = {}
@@ -67,6 +120,10 @@ def run_sync(sources: list[Source], *, dry_run: bool = False, workers: int = 8) 
             "current_version": snap.version_label,
         }
         if change is not None:
+            if system1_triage_fn is not None:
+                result.system1_decisions[source.id] = classify_codeolas_change_system1(
+                    source, change, system1_triage_fn=system1_triage_fn
+                )
             result.changes.append(change)
             result.snapshots.append((source, snap))
 

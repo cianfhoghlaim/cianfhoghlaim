@@ -319,6 +319,151 @@ def score_trace(
         logger.warning(f"Failed to score trace: {e}")
 
 
+def batch_score_traces_with_system1(
+    traces: list[dict[str, Any]],
+    *,
+    low_efficiency_threshold: float = 1.0,
+    source_path: str | None = None,
+    iso_lang: str = "en",
+    dry_run: bool = False,
+    emit_to_langfuse: bool = True,
+) -> list[dict[str, Any]]:
+    """Two-tier System-1 OTel trace grading cascade (MotherDuck/Jev pattern).
+
+    - Tier 1 (100% of traces): ``turn_efficiency`` (``score``) and
+      ``is_grounded_in_retrieved_chunks`` (``noul``).
+    - Tier 2 (low-efficiency turns only): ``main_waste_reason`` (``choice``:
+      ``hallucinated_column`` | ``redundant_retrieval`` | ``ignored_error`` | ``none``).
+    - Disagreement signal: flags turns where ``turn_efficiency`` is low yet
+      ``main_waste_reason == 'none'`` (often reveals agent-harness bugs).
+    """
+    from cianfhoghlaim.dlt_common.system1_decision_triage import (
+        QuestionThresholdPolicy,
+        System1DecisionTriage,
+    )
+
+    triage = System1DecisionTriage()
+    eff_policy = QuestionThresholdPolicy(kind="score", min_confidence=0.65)
+    grd_policy = QuestionThresholdPolicy(kind="noul", noul_no_max=0.30, noul_yes_min=0.70)
+    waste_policy = QuestionThresholdPolicy(kind="choice", min_confidence=0.60, min_action_prob=0.50)
+
+    eff_schema = {
+        "type": "score",
+        "instructions": "Rate agent turn efficiency from 0 (wasted loop) to 2 (optimal tool use).",
+        "criteria": [
+            "Repeated failing calls or severe wasted tool usage",
+            "Partial progress with redundant or suboptimal steps",
+            "Direct, grounded, efficient tool execution",
+        ],
+    }
+    grd_schema = {
+        "type": "noul",
+        "instructions": "Are all factual claims in the agent response grounded in retrieved chunks?",
+    }
+    waste_schema = {
+        "type": "choice",
+        "instructions": "Identify the primary reason for wasted work on this low-efficiency turn.",
+        "criteria": {
+            "hallucinated_column": "Referenced a nonexistent SQL column, table, or API field",
+            "redundant_retrieval": "Repeated the same search or retrieval without refining query",
+            "ignored_error": "Continued after tool error without diagnosing or adapting",
+            "none": "No clear waste cause identified",
+        },
+    }
+
+    results: list[dict[str, Any]] = []
+    client = get_langfuse_client() if (emit_to_langfuse and not dry_run) else None
+
+    for item in traces:
+        trace_id = str(item.get("trace_id") or item.get("id") or "")
+        text = str(item.get("state") or item.get("summary") or item.get("output") or "")
+        use_local_stub = dry_run or triage.resolve_backend(source_path=source_path) == "offline_heuristic"
+
+        if use_local_stub:
+            lowered = text.lower()
+            has_error = any(k in lowered for k in ("error", "traceback", "exception", "retry"))
+            has_dup = "duplicate" in lowered or "redundant" in lowered
+            has_halluc = "hallucinat" in lowered or "column not found" in lowered
+            turn_eff = 0.5 if (has_error or has_dup or has_halluc) else 1.8
+            is_grounded = not has_halluc
+            p_grounded = 0.25 if has_halluc else 0.85
+            backend = "offline_heuristic"
+            model_ver = "offline_heuristic_v2"
+            waste_reason: str | None = None
+            if turn_eff <= low_efficiency_threshold:
+                if has_halluc:
+                    waste_reason = "hallucinated_column"
+                elif has_dup:
+                    waste_reason = "redundant_retrieval"
+                elif has_error:
+                    waste_reason = "ignored_error"
+                else:
+                    waste_reason = "none"
+        else:
+            eff_rec = triage.triage_single(
+                text,
+                "turn_efficiency",
+                eff_schema,
+                eff_policy,
+                source_path=source_path,
+                iso_lang=iso_lang,
+            )
+            grd_rec = triage.triage_single(
+                text,
+                "is_grounded_in_retrieved_chunks",
+                grd_schema,
+                grd_policy,
+                source_path=source_path,
+                iso_lang=iso_lang,
+            )
+            turn_eff = float(eff_rec.answer)
+            is_grounded = bool(grd_rec.answer)
+            p_grounded = float(grd_rec.probabilities.get("true", 0.5))
+            backend = eff_rec.jev_backend
+            model_ver = eff_rec.jev_model_version
+            waste_reason = None
+            if turn_eff <= low_efficiency_threshold:
+                w_rec = triage.triage_single(
+                    text,
+                    "main_waste_reason",
+                    waste_schema,
+                    waste_policy,
+                    source_path=source_path,
+                    iso_lang=iso_lang,
+                )
+                waste_reason = str(w_rec.answer)
+
+        disagreement_flag = bool(
+            turn_eff <= low_efficiency_threshold and waste_reason == "none"
+        )
+        record = {
+            "trace_id": trace_id,
+            "turn_efficiency": round(turn_eff, 4),
+            "is_grounded_in_retrieved_chunks": is_grounded,
+            "grounded_prob": round(p_grounded, 4),
+            "main_waste_reason": waste_reason,
+            "disagreement_flag": disagreement_flag,
+            "jev_backend": backend,
+            "jev_model_version": model_ver,
+        }
+        results.append(record)
+
+        if client is not None and trace_id:
+            comment = (
+                f"backend={backend} model={model_ver}"
+                + (" DISAGREEMENT: low_eff_with_none_reason" if disagreement_flag else "")
+            )
+            score_trace(item.get("trace_obj") or {"id": trace_id}, "turn_efficiency", turn_eff, comment=comment)
+            score_trace(
+                item.get("trace_obj") or {"id": trace_id},
+                "is_grounded_in_retrieved_chunks",
+                p_grounded,
+                comment=comment,
+            )
+
+    return results
+
+
 def observe(
     name: str | None = None,
     user_id_param: str | None = None,

@@ -15,8 +15,8 @@ from agents.adk.tools.operator_workflows import (
     run_ai_migration_action,
     run_operator_workflow,
 )
-from dlt_sources.infrastructure.infra_catalog import collect_interactive_workflows
-from dlt_sources.infrastructure.interactive_workflows import (
+from dlt_sources.bonneagar.infra_catalog import collect_interactive_workflows
+from dlt_sources.bonneagar.interactive_workflows import (
     INTERACTIVE_WORKFLOWS,
     check_workflow_readiness,
 )

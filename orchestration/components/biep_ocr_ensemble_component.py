@@ -57,6 +57,48 @@ def _import_dotted(path: str) -> Any:
     )
 
 
+def _is_zone_b_private_pdf(pdf_path: str) -> bool:
+    """Resolve symlinks and enforce Zone-B vault boundary for PDF routing."""
+    try:
+        from cianfhoghlaim.model_registry.offline_registry import is_zone_b_private
+
+        return bool(is_zone_b_private(pdf_path))
+    except ImportError:
+        import pathlib
+
+        parts = {p.lower() for p in pathlib.Path(pdf_path).expanduser().resolve().parts}
+        return any(m in parts for m in ("stedding", "dlithe_vault", "chosaint_vault", "identity"))
+
+
+def _route_pdf_pages_stage0_stage1(pdf_path: str) -> dict[str, Any]:
+    """Classify PDF pages between PyMuPDF fast-path and VLM OCR (Stage-0 + Zone guard)."""
+    zone_b = _is_zone_b_private_pdf(pdf_path)
+    jev_backend = "local_systemone_zone_b" if zone_b else "stage0_pymupdf"
+    jev_model_version = "pplx-decider-flash" if zone_b else "pymupdf-telemetry-v1"
+    pages_pymupdf = 0
+    pages_vlm = 0
+    try:
+        import pymupdf  # type: ignore[import-not-found]
+        from notebooks._shared.pdf_observability import compute_page_stage0_telemetry
+
+        with pymupdf.open(pdf_path) as pdf_doc:
+            for page in pdf_doc:
+                telemetry = compute_page_stage0_telemetry(page)
+                if str(telemetry.get("stage0_route", "")).startswith("force_vlm"):
+                    pages_vlm += 1
+                else:
+                    pages_pymupdf += 1
+    except Exception:
+        # Graceful fallback when pymupdf or pdf_observability is absent.
+        pages_vlm = 1
+    return {
+        "pages_routed_pymupdf": pages_pymupdf,
+        "pages_routed_vlm": pages_vlm,
+        "jev_backend": jev_backend,
+        "jev_model_version": jev_model_version,
+    }
+
+
 @dataclass
 class BIEPOCREnsembleComponent(Component, Resolvable):
     """One asset that runs the 4-path OCR/VLM ensemble + one real check.
@@ -129,9 +171,18 @@ class BIEPOCREnsembleComponent(Component, Resolvable):
                 )
 
             rows_landed = 0
+            pages_routed_pymupdf = 0
+            pages_routed_vlm = 0
+            jev_backends: set[str] = set()
+            jev_model_versions: set[str] = set()
             scores: list[float] = []
             failures: list[str] = []
             for doc in queue:
+                route_meta = _route_pdf_pages_stage0_stage1(doc["pdf_path"])
+                pages_routed_pymupdf += route_meta["pages_routed_pymupdf"]
+                pages_routed_vlm += route_meta["pages_routed_vlm"]
+                jev_backends.add(route_meta["jev_backend"])
+                jev_model_versions.add(route_meta["jev_model_version"])
                 try:
                     result = extractor.extract(
                         pdf_path=doc["pdf_path"],
@@ -163,6 +214,10 @@ class BIEPOCREnsembleComponent(Component, Resolvable):
                     "rows_landed": rows_landed,
                     "documents_processed": len(scores),
                     "documents_failed": len(failures),
+                    "pages_routed_pymupdf": pages_routed_pymupdf,
+                    "pages_routed_vlm": pages_routed_vlm,
+                    "jev_backend": ",".join(sorted(jev_backends)),
+                    "jev_model_version": ",".join(sorted(jev_model_versions)),
                     "ragas_score_mean": mean_score,
                     "ragas_threshold": threshold,
                     "extractor": extractor_path,

@@ -15,7 +15,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from cianfhoghlaim.model_registry import MODEL_REGISTRY
-from dlt_sources.raw_files._htr_ensemble import HTRBackend, route_htr
+from dlt_sources.local._htr_ensemble import HTRBackend, route_htr
 from meaisinfhoghlaim.backends import scanned_detector
 from meaisinfhoghlaim.backends.scanned_detector import detect_pdf_kind, is_scanned_pdf
 from meaisinfhoghlaim.document_factory.annotated_pdf_layer_separator import (

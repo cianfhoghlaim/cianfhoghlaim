@@ -25,7 +25,7 @@ def test_local_destination_default_path(monkeypatch):
     """GIVEN no `OOG_LOCAL_DUCKDB_PATH` is set (CI default)
     WHEN LocalDuckLakeDestination is constructed
     THEN the path is `/tmp/cianfhoghlaim.duckdb`."""
-    from dlt_sources.lakehouse.destinations import LocalDuckLakeDestination
+    from dlt_sources.common.destinations import LocalDuckLakeDestination
 
     monkeypatch.delenv("OOG_LOCAL_DUCKDB_PATH", raising=False)
     dest = LocalDuckLakeDestination()
@@ -36,7 +36,7 @@ def test_local_destination_override(monkeypatch):
     """GIVEN `OOG_LOCAL_DUCKDB_PATH=/tmp/alt.duckdb`
     WHEN LocalDuckLakeDestination is constructed
     THEN the path reflects the override."""
-    from dlt_sources.lakehouse.destinations import LocalDuckLakeDestination
+    from dlt_sources.common.destinations import LocalDuckLakeDestination
 
     monkeypatch.setenv("OOG_LOCAL_DUCKDB_PATH", "/tmp/alt.duckdb")
     dest = LocalDuckLakeDestination()
@@ -47,7 +47,7 @@ def test_motherduck_destination_raises_on_placeholder(monkeypatch):
     """GIVEN a placeholder `MOTHERDUCK_TOKEN`
     WHEN MotherDuckLakeDestination.dlt_target() is invoked
     THEN LakehouseConnectionError is raised."""
-    from dlt_sources.lakehouse.destinations import (
+    from dlt_sources.common.destinations import (
         LakehouseConnectionError,
         MotherDuckLakeDestination,
     )
@@ -60,7 +60,7 @@ def test_motherduck_destination_raises_on_placeholder(monkeypatch):
 
 
 def test_motherduck_destination_raises_on_missing(monkeypatch):
-    from dlt_sources.lakehouse.destinations import (
+    from dlt_sources.common.destinations import (
         LakehouseConnectionError,
         MotherDuckLakeDestination,
     )
@@ -72,7 +72,7 @@ def test_motherduck_destination_raises_on_missing(monkeypatch):
 
 
 def test_bonneagar_destination_raises_on_placeholder(monkeypatch):
-    from dlt_sources.lakehouse.destinations import (
+    from dlt_sources.common.destinations import (
         BonneagarLakehouseDestination,
         LakehouseConnectionError,
     )
@@ -85,7 +85,7 @@ def test_bonneagar_destination_raises_on_placeholder(monkeypatch):
 
 
 def test_get_destination_rejects_unknown():
-    from dlt_sources.lakehouse.destinations import get_destination
+    from dlt_sources.common.destinations import get_destination
 
     with pytest.raises(ValueError):
         get_destination("not-a-destination")
@@ -95,7 +95,7 @@ def test_get_destination_local_returns_dlt_target(monkeypatch):
     """GIVEN destination='local'
     WHEN get_destination('local') is called
     THEN a dlt Destination is returned (we just check it doesn't raise)."""
-    from dlt_sources.lakehouse.destinations import (
+    from dlt_sources.common.destinations import (
         DESTINATION_CHOICES,
         get_destination,
     )
@@ -108,7 +108,7 @@ def test_get_destination_local_returns_dlt_target(monkeypatch):
 
 
 def test_local_destination_dlt_target_returns_duckdb(monkeypatch, tmp_path):
-    from dlt_sources.lakehouse.destinations import LocalDuckLakeDestination
+    from dlt_sources.common.destinations import LocalDuckLakeDestination
 
     monkeypatch.setenv("OOG_LOCAL_DUCKDB_PATH", str(tmp_path / "test.duckdb"))
     dest = LocalDuckLakeDestination()
@@ -123,7 +123,7 @@ def test_canonical_namespace_and_dltq_naming():
         to_dlq_lance_table,
     )
     from dlt_sources.destinations._common import DUCKLAKE_NAMESPACE as COMMON_NS
-    from dlt_sources.destinations.ducklake import (
+    from dlt_sources.common.destinations.ducklake import (
         DEFAULT_GARAGE_S3_STORAGE,
         DEFAULT_POSTGRES_CATALOG,
     )
@@ -152,7 +152,7 @@ def test_tertiary_sources_accept_three_way_destination_switch(monkeypatch, tmp_p
     from dlt_sources.british_isles.republic_of_ireland.education.university.personal_archive.uog_personal_archive_source import (
         uog_personal_archive_case_study,
     )
-    from dlt_sources.lakehouse.destinations import LakehouseConnectionError
+    from dlt_sources.common.destinations import LakehouseConnectionError
 
     monkeypatch.setenv("OOG_LOCAL_DUCKDB_PATH", str(tmp_path / "tertiary.duckdb"))
     monkeypatch.setenv("MOTHERDUCK_TOKEN", "fixture-only")

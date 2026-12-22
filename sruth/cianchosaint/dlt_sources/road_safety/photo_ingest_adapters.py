@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from dlt_sources.media_personal.library_export import _is_screenshot, _read_exif
+from dlt_sources.local.library_export import _is_screenshot, _read_exif
 
 from .solar_and_jurisdiction import GeofenceSpec, matches_geofence
 

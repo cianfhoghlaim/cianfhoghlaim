@@ -164,19 +164,43 @@ def live_validators_output(
 
 @app.cell
 def unified_workbench_analytics(HitlReviewStore, mo):
+    SYSTEM1_AUDIT_COLUMNS = (
+        "jev_backend",
+        "jev_model_version",
+        "jev_confidence",
+        "jev_prompt_hash",
+        "escalation_reason",
+    )
+
+    def _sort_by_uncertainty(rows: list[dict]) -> list[dict]:
+        """Sort rows ascending by |jev_confidence - 0.50| so uncertain 0.30..0.70 items surface first."""
+        def _key(r: dict) -> tuple[int, float]:
+            val = r.get("jev_confidence")
+            if val is None:
+                return (1, 1.0)
+            try:
+                return (0, abs(float(val) - 0.50))
+            except (TypeError, ValueError):
+                return (1, 1.0)
+        return sorted(rows, key=_key)
+
     _store = HitlReviewStore()
-    _regions = _store.list_region_annotations(limit=50)
+    _regions = _sort_by_uncertainty(_store.list_region_annotations(limit=50))
     _comparisons = _store.list_model_comparisons(limit=50)
-    _photos = _store.list_photo_routing_decisions(limit=50)
+    _photos = _sort_by_uncertainty(_store.list_photo_routing_decisions(limit=50))
     _dr = _store.list_deep_research_verifications(limit=50)
+    _has_audit = any(
+        any(col in r for col in SYSTEM1_AUDIT_COLUMNS) for r in (*_regions, *_photos)
+    )
     mo.vstack(
         [
             mo.md(
                 "## Unified 5-Domain Document Workbench Telemetry\n"
-                f"- **Region BBox / Transcription Annotations**: `{len(_regions)}`\n"
+                f"- **Region BBox / Transcription Annotations**: `{len(_regions)}` (sorted by uncertainty `|p - 0.50|`)\n"
                 f"- **Side-by-Side Model Comparisons**: `{len(_comparisons)}`\n"
-                f"- **Apple Photos Routing Gate Decisions**: `{len(_photos)}`\n"
-                f"- **Deep Research Citation Verifications**: `{len(_dr)}`"
+                f"- **Apple Photos Routing Gate Decisions**: `{len(_photos)}` (sorted by uncertainty `|p - 0.50|`)\n"
+                f"- **Deep Research Citation Verifications**: `{len(_dr)}`\n"
+                f"- **System-1 Audit Columns Detected**: `{_has_audit}` (`{', '.join(SYSTEM1_AUDIT_COLUMNS)}`)"
             ),
             mo.ui.tabs(
                 {

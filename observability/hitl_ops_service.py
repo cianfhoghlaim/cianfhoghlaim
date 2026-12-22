@@ -136,7 +136,12 @@ _HITL_DDL: tuple[str, ...] = (
         wer_delta DOUBLE,
         reviewer_note VARCHAR,
         status VARCHAR NOT NULL,
-        reviewed_at TIMESTAMP
+        reviewed_at TIMESTAMP,
+        jev_backend VARCHAR,
+        jev_model_version VARCHAR,
+        jev_confidence DOUBLE,
+        jev_prompt_hash VARCHAR,
+        escalation_reason VARCHAR
     )
     """,
     """
@@ -169,7 +174,12 @@ _HITL_DDL: tuple[str, ...] = (
         plate_text_gold VARCHAR,
         crop_bbox_json VARCHAR,
         approved_for_downstream BOOLEAN NOT NULL DEFAULT FALSE,
-        reviewed_at TIMESTAMP
+        reviewed_at TIMESTAMP,
+        jev_backend VARCHAR,
+        jev_model_version VARCHAR,
+        jev_confidence DOUBLE,
+        jev_prompt_hash VARCHAR,
+        escalation_reason VARCHAR
     )
     """,
     """
@@ -186,6 +196,20 @@ _HITL_DDL: tuple[str, ...] = (
         reviewed_at TIMESTAMP
     )
     """,
+)
+
+
+_HITL_SYSTEM1_MIGRATIONS: tuple[str, ...] = (
+    "ALTER TABLE hitl_review.region_annotations ADD COLUMN IF NOT EXISTS jev_backend VARCHAR",
+    "ALTER TABLE hitl_review.region_annotations ADD COLUMN IF NOT EXISTS jev_model_version VARCHAR",
+    "ALTER TABLE hitl_review.region_annotations ADD COLUMN IF NOT EXISTS jev_confidence DOUBLE",
+    "ALTER TABLE hitl_review.region_annotations ADD COLUMN IF NOT EXISTS jev_prompt_hash VARCHAR",
+    "ALTER TABLE hitl_review.region_annotations ADD COLUMN IF NOT EXISTS escalation_reason VARCHAR",
+    "ALTER TABLE hitl_review.photo_routing_decisions ADD COLUMN IF NOT EXISTS jev_backend VARCHAR",
+    "ALTER TABLE hitl_review.photo_routing_decisions ADD COLUMN IF NOT EXISTS jev_model_version VARCHAR",
+    "ALTER TABLE hitl_review.photo_routing_decisions ADD COLUMN IF NOT EXISTS jev_confidence DOUBLE",
+    "ALTER TABLE hitl_review.photo_routing_decisions ADD COLUMN IF NOT EXISTS jev_prompt_hash VARCHAR",
+    "ALTER TABLE hitl_review.photo_routing_decisions ADD COLUMN IF NOT EXISTS escalation_reason VARCHAR",
 )
 
 
@@ -206,6 +230,8 @@ class HitlReviewStore:
         conn = duckdb.connect(str(p))
         for stmt in _HITL_DDL:
             conn.execute(stmt)
+        for mig in _HITL_SYSTEM1_MIGRATIONS:
+            conn.execute(mig)
         return conn
 
     def summary_counts(self) -> dict[str, int]:

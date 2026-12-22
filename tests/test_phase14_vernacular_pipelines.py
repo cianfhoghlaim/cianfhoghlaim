@@ -108,14 +108,14 @@ PIPELINE_MAP: dict[str, dict[str, str]] = {
         "dagster_assets": "orchestration.defs.2_materials.vernacular.scottish_gaelic_assets",
     },
     "breton": {
-        "dlt": "dlt_sources.breton_cornish.british_isles.breton_vernacular",
+        "dlt": "dlt_sources.ciancheiltis.breton_vernacular",
         "cocoindex_app": "vernacular_breton_embedding",
         "convex_file": "web/packages/db/convex/vernacular/breton.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/breton.ts",
         "dagster_assets": "orchestration.defs.2_materials.vernacular.breton_assets",
     },
     "cornish": {
-        "dlt": "dlt_sources.breton_cornish.british_isles.cornish_vernacular",
+        "dlt": "dlt_sources.ciancheiltis.cornish_vernacular",
         "cocoindex_app": "vernacular_cornish_embedding",
         "convex_file": "web/packages/db/convex/vernacular/cornish.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/cornish.ts",
@@ -174,14 +174,14 @@ def test_phase14_scottish_gaelic_dlt_source_importable():
 
 
 def test_phase14_breton_dlt_source_importable():
-    from dlt_sources.breton_cornish.british_isles.breton_vernacular import (
+    from dlt_sources.ciancheiltis.breton_vernacular import (
         breton_vernacular_source,
     )
     assert breton_vernacular_source.name == "breton_vernacular"
 
 
 def test_phase14_cornish_dlt_source_importable():
-    from dlt_sources.breton_cornish.british_isles.cornish_vernacular import (
+    from dlt_sources.ciancheiltis.cornish_vernacular import (
         cornish_vernacular_source,
     )
     assert cornish_vernacular_source.name == "cornish_vernacular"

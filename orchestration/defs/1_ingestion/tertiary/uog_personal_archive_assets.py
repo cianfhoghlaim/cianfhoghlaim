@@ -21,7 +21,7 @@ _DEFAULT_DESTINATION = "local"
 )
 def uog_personal_archive_stage0_audit(context: AssetExecutionContext) -> MaterializeResult:
     try:
-        from dlt_sources.raw_files.uog_personal_archive import _classify_file
+        from dlt_sources.local.uog_personal_archive import _classify_file
     except ImportError as exc:
         return MaterializeResult(
             metadata={"status": "skipped_dlt_source_missing", "error": str(exc)}
@@ -59,7 +59,7 @@ def uog_personal_archive_stage0_audit(context: AssetExecutionContext) -> Materia
 )
 def uog_personal_archive_stage1_collect(context: AssetExecutionContext) -> MaterializeResult:
     try:
-        from dlt_sources.raw_files.uog_personal_archive import uog_personal_archive_source
+        from dlt_sources.local.uog_personal_archive import uog_personal_archive_source
     except ImportError as exc:
         return MaterializeResult(
             metadata={"status": "skipped_dlt_source_missing", "error": str(exc)}
@@ -87,7 +87,7 @@ def uog_personal_archive_stage1_collect(context: AssetExecutionContext) -> Mater
 )
 def uog_personal_archive_duckdb_sink(context: AssetExecutionContext) -> MaterializeResult:
     try:
-        from dlt_sources.lakehouse.destinations import get_destination
+        from dlt_sources.common.destinations import get_destination
     except ImportError as exc:
         return MaterializeResult(
             metadata={"status": "skipped_destination_module_missing", "error": str(exc)}

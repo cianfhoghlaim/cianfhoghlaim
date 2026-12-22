@@ -186,7 +186,7 @@ def local_defs_state_root() -> Path:
 #
 #     type: orchestration.pipelines._shared.state_helpers.KCGStateBackedDltComponent
 #     attributes:
-#       source_module: dlt_sources.education.tertiary.uog.exam_papers
+#       source_module: dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers
 #       defs_state:
 #         management_type: LOCAL_FILESYSTEM
 # ---------------------------------------------------------------------------

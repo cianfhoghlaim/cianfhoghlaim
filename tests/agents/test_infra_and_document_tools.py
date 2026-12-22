@@ -15,7 +15,7 @@ from agents.adk.tools.infra_and_document_tools import (
     launch_fillable_form,
     query_infra_catalog,
 )
-from dlt_sources.infrastructure.infra_catalog import (
+from dlt_sources.bonneagar.infra_catalog import (
     collect_document_workflows,
     collect_infra_stacks,
     collect_reconciliation_drift,

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from dlt_sources.media_personal.library_export import _is_screenshot, _read_exif
+from dlt_sources.local.library_export import _is_screenshot, _read_exif
 from PIL import Image
 from sruth.cianchosaint.dlt_sources.road_safety.catalog import (
     build_first_pass_photo_catalog,

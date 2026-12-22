@@ -72,7 +72,7 @@ def uog_official_docs_stage1_collect(context: AssetExecutionContext) -> Material
     deps=[AssetKey(["uog_official_docs", "embed_lance"])],
 )
 def uog_official_docs_duckdb_sink(context: AssetExecutionContext) -> MaterializeResult:
-    from dlt_sources.lakehouse.destinations import get_destination
+    from dlt_sources.common.destinations import get_destination
 
     target = get_destination(_DEFAULT_DESTINATION)
     return MaterializeResult(

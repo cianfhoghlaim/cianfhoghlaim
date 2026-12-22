@@ -10,7 +10,7 @@ from dagster import AssetExecutionContext, asset
     description="Class A — Comics. Ingests Jonathan Hickman Marvel panel descriptors (description-only).",
 )
 def marvel_hickman_comics_l1(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.media_comics.comics.hickman_marvel.scrape import (
+    from dlt_sources.tuatha.comic.hickman_marvel.scrape import (
         marvel_hickman_panel_descriptors,
     )
 
@@ -111,7 +111,7 @@ def ie_government_l1(context: AssetExecutionContext) -> dict[str, Any]:
     description="Class E — Official Crown Dependencies government sub-bucket.",
 )
 def crown_dependencies_government_l1(context: AssetExecutionContext) -> dict[str, Any]:
-    from dlt_sources.media_text.official.government.crown_dependencies.scrape import (
+    from dlt_sources.british_isles.crown_dependencies.scrape import (
         crown_dependencies_government_source,
     )
 

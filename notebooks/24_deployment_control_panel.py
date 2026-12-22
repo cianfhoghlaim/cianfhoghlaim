@@ -243,5 +243,63 @@ def _cli_main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def classify_sync_report_entry(
+    report_text: str,
+    *,
+    json_payload: dict | None = None,
+    system1_fn=None,
+    local_system1_url: str = "http://127.0.0.1:8892/v1/systemone",
+) -> dict:
+    """Deterministic JSON-first sync-report classifier with optional Zone-B ``:8892`` fallback.
+
+    Because ``stedding/sync-reports/`` resides inside ``stedding/``, any System-1 call on
+    free-text sync logs MUST target loopback ``:8892`` (never cloud Jev / Gemini).
+    """
+    if isinstance(json_payload, dict) and "status" in json_payload:
+        return {
+            "source": "deterministic_json",
+            "is_regression_or_blocker": json_payload.get("status") not in ("ok", "pass", "healthy"),
+            "affected_layer": json_payload.get("layer", "unknown"),
+            "backend_url": None,
+        }
+
+    if system1_fn is None:
+        return {
+            "source": "heuristic_offline",
+            "is_regression_or_blocker": any(tok in report_text.lower() for tok in ("fail", "error", "drift")),
+            "affected_layer": "unknown",
+            "backend_url": local_system1_url,
+        }
+
+    questions = {
+        "is_regression_or_blocker": {
+            "type": "noul",
+            "instructions": "Does this sync report excerpt indicate a failing check, drift regression, or blocker?",
+        },
+        "affected_layer": {
+            "type": "choice",
+            "instructions": "Which sync layer is primarily referenced?",
+            "criteria": {
+                "paths": "Pre-v7 path drift checks",
+                "skills": "Agent skill validation",
+                "dagster": "Dagster asset registry",
+                "baml": "BAML schema sync",
+                "stacks": "Docker Compose stacks",
+                "other": "Other or multiple layers",
+            },
+        },
+    }
+    answers = system1_fn(report_text[:4000], questions)
+    p_reg = float(answers.get("is_regression_or_blocker", {}).get("noul", 0.5))
+    return {
+        "source": "zone_b_local_system1",
+        "is_regression_or_blocker": p_reg >= 0.70,
+        "escalate_uncertainty": 0.30 < p_reg < 0.70,
+        "affected_layer": answers.get("affected_layer", {}).get("choice", "other"),
+        "backend_url": local_system1_url,
+        "trust_env": False,
+    }
+
+
 if __name__ == "__main__":
     cli_main_if_argv(_cli_main, app)

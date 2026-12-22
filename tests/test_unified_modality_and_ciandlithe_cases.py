@@ -10,7 +10,7 @@ from cianfhoghlaim.dlt_common.modality_substrate import (
     classify_clearance_and_domains,
     detect_modality,
 )
-from dlt_sources.raw_files.email_correspondence import split_printed_email_pdf_text
+from dlt_sources.local.email_correspondence import split_printed_email_pdf_text
 from sruth.ciandlithe.case_studies.private_case_engine import (
     export_case_evidence_schedule,
     get_private_case_detail,

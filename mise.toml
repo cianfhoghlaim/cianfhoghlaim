@@ -1813,7 +1813,7 @@ run = ".venv/bin/python3 -c 'import asyncio; from cocoindex_flows.infrastructure
 [tasks."data:media-intel:comics-hickman"]
 description = "Class A — Ingest the Jonathan Hickman Marvel run (FF 570-611 → Krakoa crossovers) via the marvel_hickman_panel_descriptors DLT resource. Plan A keyless Firecrawl (Wikipedia + Marvel wiki transcripts). Routes through ExtractComicDescriptor BAML (qwen3-vl-8b default via MODEL_REGISTRY)."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_comics.comics.hickman_marvel.scrape import marvel_hickman_panel_descriptors; rows = list(marvel_hickman_panel_descriptors()); print(f\"marvel_hickman_panel_descriptors: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.tuatha.comic.hickman_marvel.scrape import marvel_hickman_panel_descriptors; rows = list(marvel_hickman_panel_descriptors()); print(f\"marvel_hickman_panel_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:prose-wot"]
 description = "Class B — Ingest The Wheel of Time passages (the 0-pixel control group) via the wheel_of_time_passage_descriptors DLT resource. Plan A keyless Firecrawl (Wikisource + Wikipedia). Routes through ExtractProseDescriptor BAML (qwen3.6-27b-mtp default via MODEL_REGISTRY). vfx_vocabulary.particle_class defaults to 'ink' for prose-as-medium."
@@ -1848,7 +1848,7 @@ run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.
 [tasks."data:media-intel:crown-deps-government"]
 description = "Class E (Crown Dependencies government sub-bucket) — Ingest Isle of Man Government + IoM Constabulary + Tynwald + IoM Courts + States of Jersey + States of Jersey Police + States of Guernsey + Guernsey Police via the crown_dependencies_government_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The 3 British Crown Dependencies (IoM + Jersey + Guernsey) are self-governing Crown Dependencies of the UK Crown."
 depends = ["sync"]
-run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.crown_dependencies.scrape import crown_dependencies_government_source; src = crown_dependencies_government_source(); rows = [r for s in src for r in s]; print(f\"crown_dependencies_government: {len(rows)} rows\")'"
+run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.british_isles.crown_dependencies.scrape import crown_dependencies_government_source; src = crown_dependencies_government_source(); rows = [r for s in src for r in s]; print(f\"crown_dependencies_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:uk-departments"]
 description = "Class E (UK departments sub-bucket) — Ingest NHS England + DWP + Transport + Education + DEFRA via the uk_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The non-police / non-defence departmental surface; the police + defence + MoD + Home Office + FCDO + MoJ + DoH surface lives at data:media-intel:uk-government."
@@ -2438,6 +2438,10 @@ run = 'uv run python3 scripts/deep_research/cli.py run-api "${@:-}"'
 description = "RESEARCH case-study:jev — End-to-end MotherDuck Jev (prompt_jev) blog extraction -> AI Ultra Deep Research -> verified System-1 triage"
 run = 'uv run python3 scripts/deep_research/jev_blog_deep_research_case_study.py "${@:-}"'
 
+[tasks."research:case-study:jev:verify"]
+description = "RESEARCH case-study:jev:verify — Verify an exported Deep Research report against Jev/gemini-decision-2 guardrails and stale-model checks"
+run = 'uv run python3 scripts/deep_research/jev_blog_deep_research_case_study.py --verify-file "${@:-}"'
+
 [tasks."devops:arm1:bootstrap"]
 description = "DEVOPS arm1:bootstrap — Converge Oracle Cloud Free Tier (arm1-oci) repos, Forgejo (:3030), Paseo (:6767), and toolchains"
 run = 'bash bonneagar/scripts/bootstrap-arm1-oci-dev-host.sh "$@"'
@@ -2495,7 +2499,7 @@ docker compose -f compose.yaml -f compose.dev.yaml down 2>/dev/null || true
 
 [tasks."ops:workflows"]
 description = "OPS workflows — Print live readiness table of all 12 interactive operator & personal-data workflows across the repository"
-run = 'uv run python3 -m dlt_sources.infrastructure.interactive_workflows --table "${@:-}"'
+run = 'uv run python3 -m dlt_sources.bonneagar.interactive_workflows --table "${@:-}"'
 
 # =============================================================================
 # GENERAL RAW EXTERNAL HARD DRIVES (ZERO-LOCAL-COPY -> GOOGLE DRIVE 20 TB)
@@ -2517,15 +2521,15 @@ run = 'cd bonneagar/iac/pulumi/gcp && bun install && pulumi stack select prod --
 
 [tasks."raw:drive:scan"]
 description = "RAW DRIVE scan — Zero-copy catalog of a mounted external hard drive into raw_external_drives.* (DuckLake/DuckDB)"
-run = 'uv run python3 -m dlt_sources.raw_files.external_drives scan "${@:-}"'
+run = 'uv run python3 -m dlt_sources.local.external_drives scan "${@:-}"'
 
 [tasks."raw:drive:sync"]
 description = "RAW DRIVE sync — Stream a mounted external hard drive directly to Google Drive (20 TB) via rclone (0 bytes local disk)"
-run = 'uv run python3 -m dlt_sources.raw_files.external_drives sync "${@:-}"'
+run = 'uv run python3 -m dlt_sources.local.external_drives sync "${@:-}"'
 
 [tasks."raw:drive:verify"]
 description = "RAW DRIVE verify — Checksum parity verification (rclone check --one-way) between mounted drive and Google Drive"
-run = 'uv run python3 -m dlt_sources.raw_files.external_drives verify "${@:-}"'
+run = 'uv run python3 -m dlt_sources.local.external_drives verify "${@:-}"'
 
 # =============================================================================
 # TWO-NODE CONSOLIDATION (ARM1-OCI 24/7 DATA PLANE <-> MACBOOK APPLE SILICON)

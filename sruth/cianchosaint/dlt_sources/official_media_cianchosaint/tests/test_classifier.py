@@ -149,7 +149,7 @@ def test_allowlist_filter_invokes_baml_fallback() -> None:
     """End-to-end: AllowlistFilter with the BAML classifier wired in
     accepts a candidate that looks official (heuristic match) when
     BAML returns is_official_media=True with high confidence."""
-    from dlt_sources.official_media.allowlist import AllowlistFilter
+    from dlt_sources.allowlist import AllowlistFilter
 
     def fake_baml(ig_username: str, ig_bio: str, ig_external_url: str) -> dict:
         return {

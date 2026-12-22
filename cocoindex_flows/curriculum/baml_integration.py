@@ -99,14 +99,38 @@ def discover_baml_flows(module: Any) -> list[dict[str, Any]]:
     return flows
 
 
-_METRICS: dict[str, dict[str, float]] = {}
+_METRICS: dict[str, dict[str, Any]] = {}
 
 
-def _record_metric(stage: str, latency_ms: float) -> None:
+def _ensure_stage_metrics(stage: str) -> dict[str, Any]:
     if stage not in _METRICS:
-        _METRICS[stage] = {"call_count": 0.0, "total_latency_ms": 0.0}
-    _METRICS[stage]["call_count"] += 1.0
-    _METRICS[stage]["total_latency_ms"] += latency_ms
+        _METRICS[stage] = {
+            "call_count": 0.0,
+            "total_latency_ms": 0.0,
+            "skipped_by_system1_count": 0,
+            "escalated_count": 0,
+            "jev_backend": "",
+        }
+    return _METRICS[stage]
+
+
+def _record_metric(
+    stage: str,
+    latency_ms: float,
+    *,
+    skipped_by_system1: bool = False,
+    escalated: bool = False,
+    jev_backend: str = "",
+) -> None:
+    entry = _ensure_stage_metrics(stage)
+    entry["call_count"] += 1.0
+    entry["total_latency_ms"] += latency_ms
+    if skipped_by_system1:
+        entry["skipped_by_system1_count"] += 1
+    if escalated:
+        entry["escalated_count"] += 1
+    if jev_backend:
+        entry["jev_backend"] = jev_backend
 
 
 def get_search_closure_for_stage(
@@ -136,17 +160,77 @@ async def run_stage_extraction(
     stage: str,
     chunk_text: str,
     subject: str,
+    *,
+    system1_gate: bool = False,
+    source_path: str | None = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
-    """Dispatch a chunk to the canonical 4-stage extraction function and record metrics."""
+    """Dispatch a chunk to the canonical 4-stage extraction function and record metrics.
+
+    When ``system1_gate=True``, runs ``System1DecisionTriage`` before calling the
+    System-2 BAML extractor and records ``skipped_by_system1_count``,
+    ``escalated_count``, and ``jev_backend`` in ``_METRICS``.
+    """
     start = time.time()
     stage_key = stage.lower()
+    jev_backend = ""
+    escalated = False
+
+    if system1_gate:
+        try:
+            from cianfhoghlaim.dlt_common.system1_decision_triage import (
+                System1DecisionTriage,
+            )
+
+            triage = System1DecisionTriage()
+            decisions = triage.triage_rows(
+                [{"id": f"{stage_key}:{subject}", "text": chunk_text}],
+                id_field="id",
+                text_field="text",
+                prompt=f"Does this {stage_key} {subject} chunk contain substantive curriculum content?",
+                mode="noul",
+                source_path=source_path,
+            )
+            if decisions:
+                d = decisions[0]
+                jev_backend = str(getattr(d, "jev_backend", getattr(d, "backend", "")))
+                escalated = bool(
+                    getattr(d, "escalated_to_system2", getattr(d, "escalate_to_system2", False))
+                )
+                decision_val = getattr(d, "decision", True)
+                if decision_val is False and not escalated:
+                    _record_metric(
+                        stage_key,
+                        (time.time() - start) * 1000.0,
+                        skipped_by_system1=True,
+                        escalated=False,
+                        jev_backend=jev_backend,
+                    )
+                    return {
+                        "skipped_by_system1": True,
+                        "stage": stage_key,
+                        "subject": subject,
+                        "jev_backend": jev_backend,
+                    }
+        except Exception as exc:
+            logger.debug("system1_gate fallback for %s/%s: %s", stage_key, subject, exc)
+
     try:
         result = await extract_chunk(stage, chunk_text, subject, **kwargs)
     except Exception as exc:
-        _record_metric(stage_key, (time.time() - start) * 1000.0)
+        _record_metric(
+            stage_key,
+            (time.time() - start) * 1000.0,
+            escalated=escalated,
+            jev_backend=jev_backend,
+        )
         return {"error": str(exc), "stage": stage_key, "subject": subject}
-    _record_metric(stage_key, (time.time() - start) * 1000.0)
+    _record_metric(
+        stage_key,
+        (time.time() - start) * 1000.0,
+        escalated=escalated,
+        jev_backend=jev_backend,
+    )
     return result
 
 
@@ -154,13 +238,25 @@ def get_extraction_metrics(stage: str | None = None) -> dict[str, Any]:
     """Return runtime call counts and latencies for 4-stage extraction."""
     if stage is not None:
         stage_key = stage.lower()
-        m = _METRICS.get(stage_key, {"call_count": 0.0, "total_latency_ms": 0.0})
+        m = _METRICS.get(
+            stage_key,
+            {
+                "call_count": 0.0,
+                "total_latency_ms": 0.0,
+                "skipped_by_system1_count": 0,
+                "escalated_count": 0,
+                "jev_backend": "",
+            },
+        )
         avg = m["total_latency_ms"] / m["call_count"] if m["call_count"] > 0 else 0.0
         return {
             "stage": stage_key,
             "call_count": int(m["call_count"]),
             "total_latency_ms": float(m["total_latency_ms"]),
             "avg_latency_ms": float(avg),
+            "skipped_by_system1_count": int(m.get("skipped_by_system1_count", 0)),
+            "escalated_count": int(m.get("escalated_count", 0)),
+            "jev_backend": str(m.get("jev_backend", "")),
         }
     return {s: get_extraction_metrics(s) for s in ("lc", "jc", "alevel", "gcse")}
 

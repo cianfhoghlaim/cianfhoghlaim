@@ -45,6 +45,7 @@ Configure **only** Zone-A credentials in Colab's **Secrets** tab (toggle *Notebo
 | :--- | :--- | :--- |
 | `PLANETSCALE_POOLER_URL` | Optional *(falls back to in-memory DuckDB demo mirror)* | Scoped TLS PgBouncer URL (`:6543`, `?sslmode=verify-full`) using a least-privilege Postgres role restricted to `sensitivity_tier = 'public'` rows in `handoff_ledger`. |
 | `GEMINI_API_KEY` | Optional *(for live `google-genai` / `ADK` cells in `05`)* | Google AI Studio / AI Ultra API key for Tier-1 Gemini 4 Carbon / Neon / Hydrogen calls on public data. |
+| `TYPESAFE_API_KEY` | Optional *(Zone-A public `querio_jev` cells in `02`, `07`, `08`)* | TypeSafe AI key for pinned `jev-1.16.0` (LTSafe) System-1 pre-filtering. US servers only today (EU/APAC mid-Jan 2027); **never** send Zone-B (`stedding/`) payloads. |
 | `HF_TOKEN` | Optional *(for gated Gemma 4 / EmbeddingGemma-2 weights in `03` & `04`)* | Read-only Hugging Face Hub token for `google/embeddinggemma-2` and `unsloth/gemma-4-*`. |
 
 > [!CAUTION]
@@ -54,6 +55,7 @@ Configure **only** Zone-A credentials in Colab's **Secrets** tab (toggle *Notebo
 ```text
 MyDrive/cianfhoghlaim_raw/
 ├── public/                              # Zone-A — readable by Colab & Modal (`archive-raw`)
+│   ├── _jev_cache/                      # Persistent `querio_jev` disk TSV cache (`querio_jev_answers.tsv`) across Colab restarts
 │   ├── education/british_isles/         # Track 1 8-subnation raw PDFs & local scrapes
 │   ├── datasets/celtic_htr_v1/          # Track 2 public Dúchas (ga) & Hidden Heritages (gd) shards + Croissant JSON-LD
 │   ├── shards/{track1_biep,track2_htr,track4_sruth,tuatha_fibo}/

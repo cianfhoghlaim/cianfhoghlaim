@@ -45,11 +45,70 @@ def _read_rung1_rows(db, subject, language):
     return [dict(zip(cols, r)) for r in rows]
 
 
-async def run_for_subject(db, subject, language="en"):
+def filter_categories_with_system1(
+    row: dict[str, Any],
+    categories: list[str],
+    system1_prefilter_fn: Any = None,
+    *,
+    min_companion_noul: float = 0.50,
+    uncertain_low: float = 0.30,
+    uncertain_high: float = 0.70,
+) -> tuple[list[str], int]:
+    """Optionally narrow ``categories`` via a System-1 ``primary_category`` + Companion Noul verdict.
+
+    When ``system1_prefilter_fn`` is ``None``, returns ``(categories, 0)`` unchanged.
+    The callable receives ``(row, categories)`` and may return a dict with:
+      - ``is_extractable_curriculum_content`` (float Noul probability, optional)
+      - ``primary_category`` (str or list[str], optional)
+      - ``confidence`` (float, optional)
+    Uncertain Companion Noul probabilities (``0.30..0.70``) fail open to preserve recall.
+    """
+    if system1_prefilter_fn is None:
+        return list(categories), 0
+
+    verdict = system1_prefilter_fn(row, list(categories))
+    if not isinstance(verdict, dict):
+        return list(categories), 0
+
+    p_extract = verdict.get("is_extractable_curriculum_content")
+    if p_extract is not None:
+        p_val = float(p_extract)
+        # Companion Noul rejects boilerplate / non-curriculum rows outright.
+        if p_val <= uncertain_low:
+            return [], len(categories)
+        # Tri-band uncertainty (0.30..0.70) fails open to keep recall high.
+        if p_val < uncertain_high:
+            return list(categories), 0
+
+    primary = verdict.get("primary_category")
+    if isinstance(primary, str) and primary in categories:
+        selected = [primary]
+        return selected, len(categories) - len(selected)
+    if isinstance(primary, (list, tuple, set)):
+        selected = [c for c in categories if c in primary]
+        if selected:
+            return selected, len(categories) - len(selected)
+
+    return list(categories), 0
+
+
+async def run_for_subject(
+    db,
+    subject,
+    language="en",
+    *,
+    system1_prefilter_fn: Any = None,
+):
     rows = _read_rung1_rows(db, subject, language)
-    n_extracted = 0; n_failed = 0
+    n_extracted = 0
+    n_failed = 0
+    skipped_by_system1 = 0
     for r in rows:
-        for cat in CATEGORIES:
+        selected_cats, n_skipped = filter_categories_with_system1(
+            r, CATEGORIES, system1_prefilter_fn=system1_prefilter_fn
+        )
+        skipped_by_system1 += n_skipped
+        for cat in selected_cats:
             ingest_id = hashlib.sha256((r["sha256_hash"] + ":" + cat).encode()).hexdigest()[:16]
             output = await extract_for_row(subject, cat, language, r)
             if output is None:
@@ -71,6 +130,7 @@ async def run_for_subject(db, subject, language="en"):
                  output_json, confidence],
             )
             n_extracted += 1
+    run_for_subject.last_skipped_by_system1 = skipped_by_system1
     return n_extracted, n_failed
 
 

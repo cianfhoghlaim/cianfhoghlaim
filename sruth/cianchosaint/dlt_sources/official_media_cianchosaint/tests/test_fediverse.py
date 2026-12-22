@@ -26,7 +26,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from dlt_sources.official_media.fediverse import (
+from sruth.cianchosaint.dlt_sources.official_media_cianchosaint.fediverse import (
     resolve_bluesky,
     resolve_mastodon,
 )

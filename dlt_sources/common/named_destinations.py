@@ -8,7 +8,7 @@ change (§1.2), this file is a re-export shim. The canonical home is
 
 Legacy imports continue to work, but new code SHOULD import from:
 
-    from dlt_sources.destinations import named_destinations
+    from dlt_sources.common.destinations import named_destinations
 
 This shim is preserved for at least one release cycle per the
 dlt_sources LEGACY_ALIASES.md precedent.
@@ -16,19 +16,19 @@ dlt_sources LEGACY_ALIASES.md precedent.
 from __future__ import annotations
 
 # Re-export from the canonical top-level layer-grouped destinations package.
-from dlt_sources.destinations import (
+from dlt_sources.common.destinations import (
     DESTINATIONS,
     named_destinations,
 )
-from dlt_sources.destinations.ducklake import (
+from dlt_sources.common.destinations.ducklake import (
     ducklake_cianfhoghlaim_at_timestamp,
     ducklake_cianfhoghlaim_at_version,
     ducklake_cianfhoghlaim_table_changes,
     get_ducklake_destination,
 )
-from dlt_sources.destinations.filesystem import get_filesystem_destination
-from dlt_sources.destinations.iceberg import get_iceberg_destination
-from dlt_sources.destinations.motherduck import get_motherduck_destination
+from dlt_sources.common.destinations.filesystem import get_filesystem_destination
+from dlt_sources.common.destinations.iceberg import get_iceberg_destination
+from dlt_sources.common.destinations.motherduck import get_motherduck_destination
 
 __all__ = [
     "DESTINATIONS",

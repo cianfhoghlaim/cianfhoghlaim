@@ -1,4 +1,3 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 """Leabharlann Email Inbox Triage — Cianfhoghlaim Oideachais.
 
 5-section marimo notebook for the email-inbox pipeline (the primary
@@ -19,6 +18,8 @@ reads, altair for charts (adopted from
 Reference: openspec/changes/2026-06-29-leabharlann-email-inbox-pipeline/
 """
 from __future__ import annotations
+
+from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 
 import marimo
 
@@ -44,6 +45,12 @@ def _(mo):
         table. Backed by the new `leabharlann_email_inbox` DLT source +
         the `email.baml` BAML functions + the
         `leabharlann_inbox_embedding` CocoIndex v1 App.
+
+        > **Zone-B Zero-Egress Rule**: Legal-case and medical-access inbox threads
+        > MUST be triaged exclusively via local GGUF `/v1/systemone`
+        > (`http://127.0.0.1:8892/v1/systemone`, `trust_env=False`) → local Gemma 4
+        > (`http://127.0.0.1:8888/v1`). Never send legal/medical threads to
+        > MotherDuck `prompt_jev()` or cloud System-1/System-2 APIs.
         """
     )
     return
@@ -55,8 +62,19 @@ def _():
     from pathlib import Path
 
     import duckdb
+    import ibis
+
+    ZONE_B_LOCAL_SYSTEM1_URL = os.environ.get(
+        "LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone"
+    )
+    ZONE_B_TRIAGE_TRUST_ENV = False  # Enforce loopback-only httpx(trust_env=False) for legal/medical threads
+    _PRIVATE_INBOX_TABLES = ("inbox_legal_threads", "inbox_medical_threads")
 
     use_md = os.environ.get("MOTHERDUCK_ENABLED", "false").lower() == "true"
+    allow_cloud_private_inbox = os.environ.get("ALLOW_CLOUD_LEGAL_MEDICAL_INBOX", "").lower() == "true"
+    if use_md and not allow_cloud_private_inbox:
+        # Guard against routing legal/medical inbox triage to MotherDuck / cloud prompt_jev().
+        use_md = False
     inbox_index_df = None
     inbox_threads_df = None
     inbox_legal_df = None

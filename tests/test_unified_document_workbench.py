@@ -7,7 +7,7 @@ from pathlib import Path
 import pymupdf as fitz
 import pytest
 
-from dlt_sources.raw_files._citation_extractor import _extract_pymupdf_links
+from dlt_sources.local._citation_extractor import _extract_pymupdf_links
 from meaisinfhoghlaim.document_factory.pdf_annotation_extractor import SUPPORTED_PDF_ANNOT_TYPES
 from meaisinfhoghlaim.document_factory.region_envelope import NormalizedBBox
 from observability.document_render_service import (

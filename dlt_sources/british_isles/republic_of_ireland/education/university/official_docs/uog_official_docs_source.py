@@ -29,7 +29,7 @@ from typing import Any, Literal
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import (
+from dlt_sources.common.destinations.destinations import (
     DESTINATION_CHOICES,
     get_destination,
 )

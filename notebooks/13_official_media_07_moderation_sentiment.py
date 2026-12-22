@@ -1,4 +1,3 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 """07 — Content moderation + sentiment over time
 (official-media-marimo spec, R5).
 
@@ -27,7 +26,72 @@ content-moderation + sentiment sub-requirement.
 """
 from __future__ import annotations
 
+from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
+
 import marimo
+
+MODERATION_SENTIMENT_JEV_SQL = """
+-- Materialize once so interactive marimo tab switching never re-bills MotherDuck AI Units.
+-- Zone-A public official media accounts ONLY.
+CREATE OR REPLACE TABLE md:cianfhoghlaim.official_media.sentiment_jev_enriched AS
+WITH posts AS (
+    SELECT
+        post_id,
+        ig_username,
+        category,
+        posted_at,
+        post_text,
+        engagement_likes
+    FROM cianfhoghlaim.official_media.raw_posts
+    WHERE post_text IS NOT NULL
+      AND length(trim(post_text)) >= 15
+),
+judged AS (
+    SELECT
+        *,
+        prompt_jev(
+            concat_ws(chr(10), 'Account: ' || coalesce(ig_username, ''), 'Category: ' || coalesce(category, ''), 'Post: ' || post_text),
+            questions := {
+                is_official_statement: {
+                    type: 'noul',
+                    instructions: 'Is this an official institutional announcement, policy update, or public-service statement?'
+                },
+                sentiment_band: {
+                    type: 'score',
+                    instructions: 'Rate the tone of this public post.',
+                    criteria: [
+                        'Negative or critical: warning, condemnation, incident alert, or dispute',
+                        'Neutral or factual: routine schedule, notice, or informational update',
+                        'Positive or celebratory: achievement, welcome, award, or community milestone'
+                    ]
+                },
+                moderation_flag: {
+                    type: 'choice',
+                    instructions: 'Select the moderation flag category, if any.',
+                    criteria: {
+                        none: 'Safe routine institutional post requiring no review',
+                        sensitive_incident: 'References crime, collision, emergency response, or bereavement',
+                        political_campaigning: 'Partisan political advocacy or electoral messaging',
+                        potential_pii: 'Contains personal names, plates, or contact details needing redaction'
+                    }
+                }
+            }
+        ) AS jev_out
+    FROM posts
+)
+SELECT
+    post_id,
+    ig_username,
+    category,
+    posted_at,
+    engagement_likes,
+    jev_out.is_official_statement AS p_official_statement,
+    jev_out.sentiment_band.score AS sentiment_score_0_to_2,
+    jev_out.sentiment_band.confidence AS sentiment_confidence,
+    jev_out.moderation_flag.choice AS moderation_flag,
+    jev_out.moderation_flag.confidence AS moderation_confidence
+FROM judged;
+""".strip()
 
 __generated_with = "0.14.10"
 app = marimo.App(width="medium")
@@ -61,6 +125,7 @@ def _imports():
 
     import altair as alt
     import duckdb
+    import ibis
     import pandas as pd
 
     return UTC, alt, datetime, duckdb, os, pd, timedelta
@@ -69,7 +134,7 @@ def _imports():
 @app.cell
 def _allowlist_categories():
     """Read the curated allowlist once (shared across cells)."""
-    from dlt_sources.official_media.allowlist import allowlist_filter
+    from dlt_sources.allowlist import allowlist_filter
 
     return (allowlist_filter.categories(),)
 

@@ -31,7 +31,7 @@ from typing import Any
 import dlt
 import duckdb
 
-from dlt_sources.media_personal.library_export import _is_screenshot
+from dlt_sources.local.library_export import _is_screenshot
 
 from .kinematics import cluster_media_into_bursts
 from .photo_ingest_adapters import (

@@ -28,6 +28,15 @@ export const HONO_API_BASE_URL: string = getApiBaseUrl();
 export const AGUI_SSE_URL = `${HONO_API_BASE_URL}/api/agui/sse`;
 export const AGUI_RUN_URL = `${HONO_API_BASE_URL}/api/agui/run`;
 
+export interface System1EventMetadata {
+  jev_confidence?: number;
+  jev_backend?: string;
+  jev_model_version?: string;
+  escalated_to_system2?: boolean;
+  zone?: "zone_a" | "zone_b";
+  [key: string]: unknown;
+}
+
 export interface AGUIEvent {
   type:
     | "RUN_STARTED"
@@ -44,6 +53,7 @@ export interface AGUIEvent {
     | "MESSAGES_SNAPSHOT"
     | "RUN_FINISHED"
     | "RUN_ERROR";
+  metadata?: System1EventMetadata;
   [key: string]: unknown;
 }
 

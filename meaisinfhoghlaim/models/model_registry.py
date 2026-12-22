@@ -59,6 +59,8 @@ ModelFamily = Literal[
     "image_gen",
     "voice",
     "translation",
+    "decision_system1",
+    "tabular_fm",
 ]
 
 
@@ -1664,13 +1666,324 @@ def _translation_entries() -> dict[str, ModelRegistryEntry]:
     }
 
 
+def _decision_system1_entries() -> dict[str, ModelRegistryEntry]:
+    """System-1 non-generative decision classifiers (Zone-A cloud & Zone-B local)."""
+    return {
+        "jev-1.16.0": ModelRegistryEntry(
+            key="jev-1.16.0",
+            family="decision_system1",
+            role="primary",
+            display_name="TypeSafe AI Jev 1.16.0 (LTSafe)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="typesafe/jev-1.16.0",
+            backend="TYPESAFE_API",
+            available=True,
+            litellm_alias=None,
+            env_var="TYPESAFE_API_KEY",
+            profile="both",
+            capabilities=("noul", "choice", "score", "box", "vision_png_jpeg"),
+            notes=(
+                "Zone-A public ONLY (US servers; EU/APAC Jan 2027). LTSafe 24-month "
+                "lifespan thru Dec 16 2028. $0.021/1M input promo thru Dec 31 2026 UTC, "
+                "then $0.042/1M (free output). Pin in querio_jev via SET jev_model."
+            ),
+        ),
+        "gemini-decision-2": ModelRegistryEntry(
+            key="gemini-decision-2",
+            family="decision_system1",
+            role="multimodal",
+            display_name="Google Gemini Decision 2 (v1beta)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="gemini-decision-2",
+            backend="GEMINI_DECISIONS_V2",
+            available=True,
+            litellm_alias=None,
+            env_var="GEMINI_DECISIONS_MODEL",
+            profile="both",
+            capabilities=("noul", "choice", "score", "native_pdf", "image", "audio", "video"),
+            notes=(
+                "Zone-A public ONLY (use paid tier; free tier logs prompts). "
+                "$0.10/1M input, 0 output, 262,144 ctx, up to 1,000 q/call. "
+                "AA Decision Index 79.0 (+13 pts over v1)."
+            ),
+        ),
+        "pplx-decider-flash-v1.3": ModelRegistryEntry(
+            key="pplx-decider-flash-v1.3",
+            family="decision_system1",
+            role="zone_b_default",
+            display_name="Perplexity pplx-decider-flash-v1.3 (4B, Apache-2.0)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="perplexity-ai/pplx-decider-flash-v1.3",
+            backend="LOCAL_SYSTEMONE",
+            available=True,
+            litellm_alias=None,
+            env_var="LOCAL_SYSTEM1_URL",
+            profile="both",
+            capabilities=("noul", "choice", "score", "locate", "image"),
+            notes=(
+                "Zone-B default local /v1/systemone server via Ollama v1 (M4 Max) or "
+                "Colab CUDA (~8.5 GiB BF16). 86.5% 8-lang vendor benchmark. "
+                "RUNTIME NOTE: pplx-decider-v1.3 uses non-causal (bidirectional) "
+                "full-attention layers; do NOT run its community GGUF on stock causal "
+                "llama-server (requires pplx-decider-v4-macaq branch, Python pplx_decider, "
+                "or Ollama native wrapper)."
+            ),
+        ),
+        "pplx-decider-v1.3-27b": ModelRegistryEntry(
+            key="pplx-decider-v1.3-27b",
+            family="decision_system1",
+            role="colab_heavy",
+            display_name="Perplexity pplx-decider-v1.3 (27B, Apache-2.0)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="perplexity-ai/pplx-decider-v1.3",
+            backend="CUDA_SYSTEMONE",
+            available=True,
+            litellm_alias=None,
+            env_var="LOCAL_SYSTEM1_URL",
+            profile="both",
+            capabilities=("noul", "choice", "score", "locate", "image"),
+            notes="Colab CUDA GPU (~49 GiB BF16). 88.16% 8-lang vendor benchmark; 0.27% flip rate.",
+        ),
+        "clef-flash-9b": ModelRegistryEntry(
+            key="clef-flash-9b",
+            family="decision_system1",
+            role="cloudflare_flash",
+            display_name="Cloudflare Clef-flash (9B, Apache-2.0)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="Cloudflare/clef-flash",
+            backend="CUDA_SYSTEMONE",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            profile="both",
+            capabilities=("noul", "choice", "score", "image", "video"),
+            notes="Colab CUDA GPU (~18 GB BF16; Qwen3.5 DeltaNet lacks PyTorch MPS).",
+        ),
+        "clef-27b": ModelRegistryEntry(
+            key="clef-27b",
+            family="decision_system1",
+            role="cloudflare_heavy",
+            display_name="Cloudflare Clef (27B, Apache-2.0)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="Cloudflare/clef",
+            backend="CUDA_SYSTEMONE",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            profile="both",
+            capabilities=("noul", "choice", "score", "image", "video"),
+            notes="Colab CUDA GPU (~55 GB BF16). 83.1% Raindrop.",
+        ),
+        "kev-4b-mlx": ModelRegistryEntry(
+            key="kev-4b-mlx",
+            family="decision_system1",
+            role="apple_silicon_mlx",
+            display_name="Kev-4B MLX (Apache-2.0, text-only EN)",
+            unsloth_id=None,
+            mlx_id="jaredpalmer/kev-4b",
+            upstream_id="jaredpalmer/kev",
+            backend="MLX",
+            available=True,
+            litellm_alias=None,
+            env_var="LOCAL_SYSTEM1_URL",
+            languages=["en"],
+            profile="both",
+            capabilities=("noul", "choice", "score"),
+            notes=(
+                "Native Zone-B M4 Max (~10 GB MLX). Text/JSON ONLY (no images). "
+                "Non-English out-of-scope until fine-tuned on Celtic data."
+            ),
+        ),
+        "kev-4b-gguf": ModelRegistryEntry(
+            key="kev-4b-gguf",
+            family="decision_system1",
+            role="arm1_cpu_gguf",
+            display_name="Kev-4B GGUF (Q4_K_M, stock llama-server /v1/systemone)",
+            unsloth_id="ggml-org/Kev-4B-GGUF",
+            mlx_id=None,
+            upstream_id="ggml-org/Kev-4B-GGUF",
+            backend="LLAMA_CPP_SYSTEMONE",
+            available=True,
+            litellm_alias=None,
+            env_var="LOCAL_SYSTEM1_URL",
+            languages=["en"],
+            profile="both",
+            capabilities=("noul", "choice", "score"),
+            notes=(
+                "Tier-A tiny native /v1/systemone GGUF (~2.5 GB Q4_K_M) for arm1-oci CPU "
+                "and localhost:8892. Text/JSON ONLY, English out-of-box."
+            ),
+        ),
+        "kev-27b-artemis-gguf": ModelRegistryEntry(
+            key="kev-27b-artemis-gguf",
+            family="decision_system1",
+            role="artemis_gguf",
+            display_name="Kev-27B Artemis GGUF (IQ4_XS, stock llama-server /v1/systemone)",
+            unsloth_id="turintech/Kev-27B-Artemis-GGUF:IQ4_XS",
+            mlx_id=None,
+            upstream_id="turintech/Kev-27B-Artemis-GGUF",
+            backend="LLAMA_CPP_SYSTEMONE",
+            available=True,
+            litellm_alias=None,
+            env_var="LOCAL_SYSTEM1_URL",
+            languages=["en"],
+            profile="both",
+            capabilities=("noul", "choice", "score"),
+            notes=(
+                "Tier-B M4 Max Metal GGUF (~13.9 GB IQ4_XS) on localhost:8893. "
+                "Stock llama-server /v1/systemone. Text/JSON ONLY, English out-of-box."
+            ),
+        ),
+        "gemma-4-e4b-logprob-decider": ModelRegistryEntry(
+            key="gemma-4-e4b-logprob-decider",
+            family="decision_system1",
+            role="logprob_fallback",
+            display_name="Gemma 4 E4B Logprob Decider (Zero-Extra-Download Fallback)",
+            unsloth_id="unsloth/gemma-4-E4B-it-GGUF:UD-Q4_K_XL",
+            mlx_id=None,
+            upstream_id="google/gemma-4-E4B-it",
+            backend="UNSLOTH_LOGPROBS",
+            available=True,
+            litellm_alias="local/system1/gemma-4-e4b-logprobs",
+            env_var="UNSLOTH_BASE_URL",
+            profile="both",
+            capabilities=("noul", "choice", "score", "vision_mmproj"),
+            notes=(
+                "Tier-C zero-extra-download fallback on Unsloth Studio (:8888/v1) using "
+                "already-cached Gemma 4 E4B + mmproj-F16 with GBNF/JSON grammar and "
+                "n_probs/top_logprobs softmax scoring. Strongest local Celtic 262k vocab."
+            ),
+        ),
+        "laya-multilingual-322m": ModelRegistryEntry(
+            key="laya-multilingual-322m",
+            family="decision_system1",
+            role="edge_finetuned",
+            display_name="Convai Laya Multilingual (322M mmBERT MLX, Apache-2.0)",
+            unsloth_id=None,
+            mlx_id="convai/laya-multilingual",
+            upstream_id="convai/laya-multilingual",
+            backend="MLX",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            profile="both",
+            capabilities=("noul", "choice", "score"),
+            notes=(
+                "Zone-B inline dlt / M4 Max (687.6 MiB RAM, 7.4-13.4 ms). "
+                "MUST fine-tune and refit T_lang (zero-shot base ECE is 0.466)."
+            ),
+        ),
+        "gliner2.5-multi-decide": ModelRegistryEntry(
+            key="gliner2.5-multi-decide",
+            family="decision_system1",
+            role="cpu_guardrail",
+            display_name="Fastino GLiNER2.5-multi-Decide (Apache-2.0)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="fastino/GLiNER2.5-multi-Decide",
+            backend="TRANSFORMERS",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            profile="both",
+            capabilities=("choice", "ner", "constraints"),
+            notes="Zone-B CPU / dlt guardrail for joint classification + span extraction.",
+        ),
+        # Deprecated / offline tombstones (available=False)
+        "von-395m": ModelRegistryEntry(
+            key="von-395m",
+            family="decision_system1",
+            role="legacy_deprecated",
+            display_name="Von 395M (UNMAINTAINED / English-only)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="wfzyx/von",
+            backend="TRANSFORMERS",
+            available=False,
+            languages=["en"],
+            notes="Tombstoned: unmaintained upstream and strictly English-only.",
+        ),
+        "alibaba-decision-model-preview": ModelRegistryEntry(
+            key="alibaba-decision-model-preview",
+            family="decision_system1",
+            role="legacy_offline",
+            display_name="Alibaba decision-model-preview (OFFLINE Dec 14 2026)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="alibaba/decision-model-preview",
+            backend="REMOTE_API",
+            available=False,
+            notes="Tombstoned: taken offline by Alibaba Model Studio on Dec 14 2026.",
+        ),
+        "gemini-decision-1": ModelRegistryEntry(
+            key="gemini-decision-1",
+            family="decision_system1",
+            role="legacy_v1",
+            display_name="Google Gemini Decision 1 (Superseded by v2)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="gemini-decision-1",
+            backend="GEMINI_DECISIONS_V1",
+            available=False,
+            notes="Tombstoned: superseded by gemini-decision-2 (+13 pts AA Decision Index).",
+        ),
+    }
+
+
+def _tabular_fm_entries() -> dict[str, ModelRegistryEntry]:
+    """Tabular foundation models paired with System-1 semantic probability columns."""
+    return {
+        "tabpfn-v2": ModelRegistryEntry(
+            key="tabpfn-v2",
+            family="tabular_fm",
+            role="default",
+            display_name="Prior Labs TabPFN v2 (Commercial-Free)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="Prior-Labs/TabPFN-v2",
+            backend="PYTORCH",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            profile="both",
+            capabilities=("tabular_icl", "classification", "regression"),
+            notes="Commercial-free weights (<=10k rows, <=500 cols). Pair with Split Conformal Prediction.",
+        ),
+        "tabpfn-3.5": ModelRegistryEntry(
+            key="tabpfn-3.5",
+            family="tabular_fm",
+            role="research",
+            display_name="Prior Labs TabPFN-3.5 (Non-Commercial Research Only)",
+            unsloth_id=None,
+            mlx_id=None,
+            upstream_id="Prior-Labs/TabPFN-3.5",
+            backend="PYTORCH",
+            available=True,
+            litellm_alias=None,
+            env_var=None,
+            profile="both",
+            capabilities=("tabular_icl", "classification", "regression"),
+            notes=(
+                "NON-COMMERCIAL RESEARCH ONLY (MSc in AI scope). Up to 1M rows, 6k-20k cols. "
+                "Use tabpfn-v2 or TabICL v2 for commercial deployments."
+            ),
+        ),
+    }
+
+
 # ─── The unified registry ──────────────────────────────────────────────────
 
 
 class _ModelRegistry:
     """The unified model registry.
 
-    Holds all 5 model families (~70 entries) keyed by ``ModelRegistryEntry.key``.
+    Holds all 9 model families keyed by ``ModelRegistryEntry.key``.
     Provides the canonical `resolve(family, role)` + `filter(family)` API.
     """
 
@@ -1685,6 +1998,8 @@ class _ModelRegistry:
             _image_gen_entries(),
             _voice_entries(),
             _translation_entries(),
+            _decision_system1_entries(),
+            _tabular_fm_entries(),
         ):
             self._entries.update(fam)
         self._warn_on_duplicate_roles()

@@ -18,31 +18,31 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from dlt_sources.raw_files._ai_memory_handoff import (
+from dlt_sources.local._ai_memory_handoff import (
     DEFAULT_LOCAL_GEMMA4_MODEL,
     DEFAULT_LOCAL_GEMMA4_URL,
     generate_gdpr_erasure_packet,
     prepare_gemini_handoff,
 )
-from dlt_sources.raw_files._ai_provider_api import (
+from dlt_sources.local._ai_provider_api import (
     assert_erasure_gate,
     delete_anthropic_api_resources,
     delete_openai_api_resources,
     export_anthropic_api_resources,
     export_openai_api_resources,
 )
-from dlt_sources.raw_files._ai_provider_browser import (
+from dlt_sources.local._ai_provider_browser import (
     DEFAULT_CDP_URL,
     assist_consumer_deletion,
     assist_gemini_import,
     trigger_consumer_export,
 )
-from dlt_sources.raw_files._ai_provider_parsers import (
+from dlt_sources.local._ai_provider_parsers import (
     RECEIPT_FILENAME,
     ExportVerificationReceipt,
     ProviderName,
 )
-from dlt_sources.raw_files.ai_provider_exports import (
+from dlt_sources.local.ai_provider_exports import (
     DEFAULT_AI_EXPORTS_DUCKDB,
     DEFAULT_AI_EXPORTS_ROOT,
     ai_provider_exports_source,

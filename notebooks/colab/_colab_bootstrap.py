@@ -38,6 +38,13 @@ COLAB_FORBIDDEN_ZONE_B_MARKERS: tuple[str, ...] = (
     ".gnupg",
 )
 
+ZONE_B_PATH_MARKERS: tuple[str, ...] = (
+    "stedding",
+    "dlithe_vault",
+    "chosaint_vault",
+    "identity",
+)
+
 COLAB_FORBIDDEN_SECRET_MARKERS: tuple[str, ...] = (
     "crypt_password",
     "crypt_salt",
@@ -87,19 +94,36 @@ def assert_colab_zone_a_only(path_or_uri: str | os.PathLike[str]) -> str:
 
     Enforced unconditionally so both live Google Colab sessions and local CI/smoke tests
     verify that notebook cells never reference encrypted vaults, personal Photos, or
-    personal ``lc_exam_ipad`` handwriting slices.
+    personal ``lc_exam_ipad`` handwriting slices. Resolves local filesystem symlinks
+    via ``Path.expanduser().resolve()`` before matching markers.
     """
     raw = str(path_or_uri)
     lowered = raw.lower()
     norm_segments = {seg for seg in lowered.replace("\\", "/").split("/") if seg}
 
+    resolved_lower = ""
+    resolved_segments: set[str] = set()
+    if "://" not in raw and not lowered.startswith("archive-crypt:"):
+        try:
+            resolved = Path(raw).expanduser().resolve(strict=False)
+            resolved_lower = str(resolved).lower()
+            resolved_segments = {part.lower() for part in resolved.parts if part}
+        except OSError:
+            pass
+
+    all_segments = norm_segments | resolved_segments
+
     for marker in COLAB_FORBIDDEN_ZONE_B_MARKERS:
         m_low = marker.lower()
         # Match exact path segment or URI scheme/prefix (`archive-crypt:...`)
         if m_low == "identity":
-            hit = "identity" in norm_segments or "stedding/identity" in lowered
+            hit = (
+                "identity" in all_segments
+                or "stedding/identity" in lowered
+                or "stedding/identity" in resolved_lower
+            )
         else:
-            hit = m_low in lowered
+            hit = m_low in lowered or (bool(resolved_lower) and m_low in resolved_lower)
         if hit:
             raise ZeroEgressViolationError(
                 f"Zone-B / encrypted surface {marker!r} detected in {raw!r}. "
@@ -108,12 +132,34 @@ def assert_colab_zone_a_only(path_or_uri: str | os.PathLike[str]) -> str:
                 "exclusively on MacBook M4 Max Metal (`127.0.0.1:8888`)."
             )
 
-    if lowered.endswith((".pem", ".key")):
+    if lowered.endswith((".pem", ".key")) or resolved_lower.endswith((".pem", ".key")):
         raise ZeroEgressViolationError(
             f"Private key material ({raw!r}) is forbidden in cloud notebooks."
         )
 
     return raw
+
+
+def assert_zone_a_safe_path(path_str: str | os.PathLike[str]) -> Path:
+    """Resolve symlinks and strictly block all Zone-B vault paths in Colab/Cloud.
+
+    Raises ``ZeroEgressViolationError`` (a ``PermissionError`` subclass) when the
+    raw or symlink-resolved path contains any segment in :data:`ZONE_B_PATH_MARKERS`
+    (``stedding``, ``dlithe_vault``, ``chosaint_vault``, ``identity``).
+    """
+    raw = os.fspath(path_str).strip()
+    raw_parts = {p.lower() for p in Path(raw.replace("\\", "/")).parts if p not in ("", ".")}
+    resolved = Path(raw).expanduser().resolve(strict=False)
+    resolved_parts = {p.lower() for p in resolved.parts if p}
+    all_parts = raw_parts | resolved_parts
+
+    for marker in ZONE_B_PATH_MARKERS:
+        if marker in all_parts:
+            raise ZeroEgressViolationError(
+                f"Zone-B path '{resolved}' (matched {marker!r}) cannot be accessed "
+                "from Google Colab or cloud System-1 APIs."
+            )
+    return resolved
 
 
 def _resolve_local_stedding_root() -> Path:
@@ -466,9 +512,11 @@ __all__ = [
     "ALLOWED_COLAB_USERDATA_KEYS",
     "COLAB_FORBIDDEN_SECRET_MARKERS",
     "COLAB_FORBIDDEN_ZONE_B_MARKERS",
+    "ZONE_B_PATH_MARKERS",
     "RuntimeKind",
     "ZeroEgressViolationError",
     "assert_colab_zone_a_only",
+    "assert_zone_a_safe_path",
     "connect_coordination_ledger",
     "detect_runtime",
     "get_secret",

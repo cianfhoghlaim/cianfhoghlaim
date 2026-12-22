@@ -52,7 +52,7 @@ def test_domain1_env_and_storage_spine() -> None:
 def test_domain2_dlt_education_pipelines_and_ducklake() -> None:
     from cianfhoghlaim.dlt_common import lakehouse_connection
     from dlt_sources.british_isles.education_pipelines import BI_EDUCATION_PIPELINES
-    from dlt_sources.destinations.ducklake import DUCKLAKE_NAME
+    from dlt_sources.common.destinations.ducklake import DUCKLAKE_NAME
 
     assert DUCKLAKE_NAME == "lake"
     expected_isos = {"ie", "eng", "ni", "sct", "wls", "im", "je", "gg"}

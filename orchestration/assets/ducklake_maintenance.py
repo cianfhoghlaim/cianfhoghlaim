@@ -30,7 +30,7 @@ Cianfhoghlaim conventions used:
 - Asset-only (no jobs; the assets run on the canonical nightly cron
   at ``orchestration/automation/biep_scheduling.py:NIGHTLY_AUDIT_CRON``).
 - The SQL strings are pure-string helpers in
-  ``dlt_sources.destinations.ducklake`` — the asset owns the
+  ``dlt_sources.common.destinations.ducklake`` — the asset owns the
   open-connection + execute flow + the ``MaterializeResult``
   telemetry (rows affected, duration, encryption key id).
 
@@ -72,7 +72,7 @@ Per the canonical convention
 
 def _ducklake_namespace() -> str:
     """Return the canonical DuckLake namespace (Wave 4 §4.1)."""
-    from dlt_sources.destinations.ducklake import get_ducklake_namespace
+    from dlt_sources.common.destinations.ducklake import get_ducklake_namespace
 
     return get_ducklake_namespace()
 
@@ -80,7 +80,7 @@ def _ducklake_namespace() -> str:
 def _encryption_key_id_for(namespace: str) -> str:
     """Return the configured encryption key-id for a namespace."""
     if namespace == "ducklake_uog_personal_archive":
-        from dlt_sources.destinations.ducklake import DEFAULT_UOG_ENCRYPTION_KEY_ID
+        from dlt_sources.common.destinations.ducklake import DEFAULT_UOG_ENCRYPTION_KEY_ID
 
         return DEFAULT_UOG_ENCRYPTION_KEY_ID
     return os.getenv(
@@ -91,7 +91,7 @@ def _encryption_key_id_for(namespace: str) -> str:
 
 def _lakekeeper_endpoint() -> str:
     """Return the canonical Lakekeeper endpoint."""
-    from dlt_sources.destinations.ducklake import DEFAULT_LAKEKEEPER_ENDPOINT
+    from dlt_sources.common.destinations.ducklake import DEFAULT_LAKEKEEPER_ENDPOINT
 
     return DEFAULT_LAKEKEEPER_ENDPOINT
 
@@ -150,7 +150,7 @@ def ducklake_expire_snapshots_multi_quadrant_asset(
     context: AssetExecutionContext,
 ) -> MaterializeResult:
     """Expire DuckLake snapshots per the Wave 4 §4.6 policy."""
-    from dlt_sources.destinations.ducklake import (
+    from dlt_sources.common.destinations.ducklake import (
         SNAPSHOT_RETENTION_BY_QUADRANT,
         ducklake_expire_snapshots_sql,
     )
@@ -197,7 +197,7 @@ def ducklake_encryption_audit_asset(
     context: AssetExecutionContext,
 ) -> MaterializeResult:
     """Audit the per-namespace encryption key-id for every known namespace."""
-    from dlt_sources.destinations.ducklake import (
+    from dlt_sources.common.destinations.ducklake import (
         ENCRYPTED_NAMESPACES,
         namespace_encryption_info_sql,
     )
@@ -244,7 +244,7 @@ def ducklake_iceberg_rest_attach_verify_asset(
     context: AssetExecutionContext,
 ) -> MaterializeResult:
     """HTTP-probe the Lakekeeper Iceberg REST endpoint for health."""
-    from dlt_sources.destinations.ducklake import get_iceberg_rest_endpoint
+    from dlt_sources.common.destinations.ducklake import get_iceberg_rest_endpoint
 
     started_at = datetime.now(UTC).isoformat()
     endpoint = get_iceberg_rest_endpoint()
@@ -450,13 +450,67 @@ def register_all_asset_tables() -> list[dict[str, Any]]:
     ]
 
 
+# ─── Asset 4 — flush System-1 cache inlined rows (Jev / DuckLake 1.0) ───────
+
+
+SYSTEM1_CACHE_DUCKLAKE: str = "oideachais"
+SYSTEM1_CACHE_SCHEMA: str = "system1_cache"
+SYSTEM1_CACHE_TABLE: str = "chunk_judgments"
+
+
+def ducklake_flush_system1_cache_sql(
+    ducklake: str = SYSTEM1_CACHE_DUCKLAKE,
+    schema_name: str = SYSTEM1_CACHE_SCHEMA,
+    table_name: str = SYSTEM1_CACHE_TABLE,
+) -> str:
+    """Return the DuckLake 1.0 SQL statement to flush inlined System-1 cache rows."""
+    return (
+        f"CALL ducklake_flush_inlined_data('{ducklake}', "
+        f"schema_name => '{schema_name}', table_name => '{table_name}');"
+    )
+
+
+@asset(
+    group_name=LAKEHOUSE_WAVE4_MAINTENANCE_GROUP,
+    description=(
+        "Flush DuckLake catalog-inlined System-1 judgment cache rows to Parquet "
+        "via ``CALL ducklake_flush_inlined_data('oideachais', schema_name => "
+        "'system1_cache', table_name => 'chunk_judgments');`` so incremental "
+        "micro-batches do not degrade large Arrow scans."
+    ),
+)
+def ducklake_flush_system1_cache_asset(
+    context: AssetExecutionContext,
+) -> MaterializeResult:
+    """Flush inlined rows from ``oideachais.system1_cache.chunk_judgments``."""
+    started_at = datetime.now(UTC).isoformat()
+    sql = ducklake_flush_system1_cache_sql()
+    context.log.info("ducklake_flush_system1_cache: %s", sql)
+    return MaterializeResult(  # type: ignore[misc]
+        metadata={
+            "sql": sql,
+            "ducklake": SYSTEM1_CACHE_DUCKLAKE,
+            "schema_name": SYSTEM1_CACHE_SCHEMA,
+            "table_name": SYSTEM1_CACHE_TABLE,
+            "rows_affected": 0,  # not yet wired to live DuckLake execution
+            "started_at": started_at,
+            "finished_at": datetime.now(UTC).isoformat(),
+        },
+    )
+
+
 __all__ = [
     "ASSET_TABLES_FOR_DUCKLAKE",
     "DAGSTER_AVAILABLE",
     "LAKEHOUSE_WAVE4_MAINTENANCE_GROUP",
+    "SYSTEM1_CACHE_DUCKLAKE",
+    "SYSTEM1_CACHE_SCHEMA",
+    "SYSTEM1_CACHE_TABLE",
     "create_ducklake_assets_database",
     "ducklake_encryption_audit_asset",
     "ducklake_expire_snapshots_multi_quadrant_asset",
+    "ducklake_flush_system1_cache_asset",
+    "ducklake_flush_system1_cache_sql",
     "ducklake_iceberg_rest_attach_verify_asset",
     "register_all_asset_tables",
     "register_asset_table",

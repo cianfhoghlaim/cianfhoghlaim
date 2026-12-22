@@ -105,8 +105,8 @@ class RagasEvaluator:
 
     def __init__(
         self,
-        model: str = "gemini/gemini-1.5-flash",
-        embeddings_model: str = "text-embedding-3-small",
+        model: str = "gemini-4-neon-aistudio",
+        embeddings_model: str = "google/embeddinggemma-2",
     ):
         """
         Initialize Ragas evaluator.

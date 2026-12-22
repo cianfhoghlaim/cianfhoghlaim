@@ -10,12 +10,12 @@
 # `orchestration.pipelines._shared.dagster_dlt_integration` +
 # `orchestration.pipelines._shared.state_helpers`.
 #
-# Mirrors the `dlt_sources.media_intel` source.
+# Mirrors the `dlt_sources.tuatha` source.
 # Pipeline kind: media
 # Group name: 1_ingestion_media_intel_cross_media
 type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
-    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.media_intel
-      source: dlt_sources.media_intel
+    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.tuatha
+      source: dlt_sources.tuatha
       translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

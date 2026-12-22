@@ -33,7 +33,7 @@ def _fetch_lineage_rows(db_file: Path) -> list[tuple[str, str, int, str]]:
 
 def test_lexicographic_duchas_import() -> None:
     """`dlt_sources.lexicographic.duchas` imports cleanly via `_http_factories`."""
-    from dlt_sources.lexicographic.duchas import _get_duchas_factory, duchas_source
+    from dlt_sources.ciancheiltis.duchas import _get_duchas_factory, duchas_source
 
     factory = _get_duchas_factory()
     assert factory.base_url == "https://www.duchas.ie"
@@ -44,7 +44,7 @@ def test_lexicographic_duchas_import() -> None:
 
 def test_transcription_line_and_tei_xml_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
     """`TranscriptionLine` & `PageTranscription` sync bbox/x/y/width/height and TEI metadata."""
-    from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
+    from dlt_sources.ciancheiltis._duchas_corpus_helpers import (
         PageTranscription,
         TranscriptionLine,
         _fetch_page_transcription,
@@ -106,7 +106,7 @@ def test_cultural_heritage_duchas_cbes_local_and_api_headers(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """`cultural_heritage.duchas` supports `USE_LOCAL_SCRAPES`, Gaois API v0.6 key header, & lineage."""
-    from dlt_sources.cultural_heritage.duchas import _get_duchas_factory, duchas_source
+    from dlt_sources.ciancheiltis.duchas import _get_duchas_factory, duchas_source
 
     monkeypatch.setenv("GAOIS_API_KEY", "test-gaois-secret-key")
     factory = _get_duchas_factory()
@@ -138,11 +138,11 @@ def test_duchas_images_and_htr_sources_no_placeholders(
     """`duchas_corpus`, `duchas_images`, and `duchas_images_htr` are `@dlt.source`s without placeholders."""
     from dlt.extract.source import DltSource
 
-    from dlt_sources.cultural_heritage.duchas_corpus import (
+    from dlt_sources.ciancheiltis.duchas_corpus import (
         duchas_images_source as corpus_images_source,
     )
-    from dlt_sources.cultural_heritage.duchas_images import duchas_images_source
-    from dlt_sources.cultural_heritage.duchas_images_htr import (
+    from dlt_sources.ciancheiltis.duchas_corpus import duchas_images_source
+    from dlt_sources.ciancheiltis.duchas_images_htr import (
         _fetch_page_data,
         duchas_images_htr_source,
     )
@@ -292,9 +292,9 @@ def test_irish_htr_dataset_generator_process_duchas_source(
 
 def test_hidden_heritages_and_extended_cross_gaelic_alignment(lineage_db: Path) -> None:
     """`hidden_heritages_source` & `hidden_heritages_extended_source` emit `ga`+`gd` ATU rows & alignments."""
-    from dlt_sources.cultural_heritage import hidden_heritages_extended
-    from dlt_sources.cultural_heritage.hidden_heritages import hidden_heritages_source
-    from dlt_sources.cultural_heritage.hidden_heritages_extended import (
+    from dlt_sources.ciancheiltis import hidden_heritages_extended
+    from dlt_sources.ciancheiltis.hidden_heritages import hidden_heritages_source
+    from dlt_sources.ciancheiltis.hidden_heritages_extended import (
         hidden_heritages_extended_source,
     )
 
@@ -344,7 +344,7 @@ def test_hidden_heritages_cocoindex_dagster_defs_and_codeolas_catalog(
     """Verify CocoIndex App, Dagster `defs.yaml`, and Códeolas `tuatha_history.yaml` entries."""
     from cianfhoghlaim.codeolas.catalog import load_catalog, validate_paths
     from cocoindex_flows.cultural_heritage import hidden_heritages_embedding
-    from dlt_sources.cultural_heritage.hidden_heritages import hidden_heritages_source
+    from dlt_sources.ciancheiltis.hidden_heritages import hidden_heritages_source
 
     # 1. CocoIndex flow payload + DuckDB reader
     tales = list(hidden_heritages_source().resources["tales"])
@@ -379,7 +379,7 @@ def test_hidden_heritages_cocoindex_dagster_defs_and_codeolas_catalog(
     assert defs_data["type"] == "orchestration.components.CelticDltLoadCollectionComponent"
     assert (
         defs_data["attributes"]["loads"][0]["source"]
-        == "dlt_sources.cultural_heritage.hidden_heritages"
+        == "dlt_sources.ciancheiltis.hidden_heritages"
     )
 
     # 3. Códeolas catalog validation

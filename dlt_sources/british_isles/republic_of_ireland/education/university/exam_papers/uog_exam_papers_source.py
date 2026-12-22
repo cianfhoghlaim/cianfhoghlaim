@@ -36,7 +36,7 @@ from typing import Any, Literal
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import get_destination
+from dlt_sources.common.destinations.destinations import get_destination
 
 _SRUTH_BROWSER_ROOT = Path(__file__).resolve().parents[6] / "bonneagar" / "stacks" / "browser"
 if _SRUTH_BROWSER_ROOT.is_dir() and str(_SRUTH_BROWSER_ROOT) not in sys.path:

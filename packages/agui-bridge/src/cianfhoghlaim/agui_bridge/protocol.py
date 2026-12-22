@@ -95,6 +95,7 @@ class RunFinishedEvent(AGUIEvent):
     output: str | None = None
     duration_ms: int | None = None
     token_usage: dict[str, int] | None = None
+    metadata: dict[str, Any] | None = None
 
 
 @dataclass
@@ -194,6 +195,7 @@ class ToolResultEvent(AGUIEvent):
     result: Any | None = None
     error: str | None = None
     duration_ms: int | None = None
+    metadata: dict[str, Any] | None = None
 
 
 @dataclass
@@ -291,12 +293,14 @@ class AGUIEventEmitter:
         output: str | None = None,
         duration_ms: int | None = None,
         token_usage: dict | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> RunFinishedEvent:
         return self._base_event(
             RunFinishedEvent,
             output=output,
             duration_ms=duration_ms,
             token_usage=token_usage,
+            metadata=metadata,
         )
 
     def run_error(
@@ -385,6 +389,7 @@ class AGUIEventEmitter:
         result: Any = None,
         error: str | None = None,
         duration_ms: int | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> ToolResultEvent:
         return self._base_event(
             ToolResultEvent,
@@ -393,6 +398,7 @@ class AGUIEventEmitter:
             result=result,
             error=error,
             duration_ms=duration_ms,
+            metadata=metadata,
         )
 
     # State events

@@ -22,7 +22,7 @@ same change row is not re-processed.
 
 Reference:
   - ``ducklake.select/docs/stable/duckdb/usage/changes``
-  - ``dlt_sources.destinations.ducklake.ducklake_cianfhoghlaim_table_changes``
+  - ``dlt_sources.common.destinations.ducklake.ducklake_cianfhoghlaim_table_changes``
   - Wave 4 §4.4 of the 2026-08-24 master refactor plan.
 """
 
@@ -63,7 +63,7 @@ def _monitored_change_feed_tables() -> tuple[str, ...]:
     # Fallback: read the canonical sets from the ducklake module.
     # Done lazily to avoid heavy module imports at sensor-tick time.
     try:
-        from dlt_sources.destinations.ducklake import (
+        from dlt_sources.common.destinations.ducklake import (
             JURISDICTION_SORTED_BY_TABLES,
             SORTED_BY_TABLES,
         )
@@ -85,7 +85,7 @@ def _ducklake_namespace() -> str:
     )
 
 
-# The DuckLake catalog URI (per ``dlt_sources.destinations.ducklake``).
+# The DuckLake catalog URI (per ``dlt_sources.common.destinations.ducklake``).
 def _ducklake_catalog_uri() -> str:
     return os.getenv(
         "CIANFHOGHLAIM_DUCKLAKE_POSTGRES",

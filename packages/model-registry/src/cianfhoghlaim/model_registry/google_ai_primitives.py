@@ -5,7 +5,7 @@ Implements the four Google DeepMind / Gemini API capabilities documented in
   1. `InteractionsDeepResearchClient` — Stateful Interactions API + asynchronous
      Deep Research managed agent (`client.interactions.create(..., background=True)`).
   2. `GeminiDecisionsClassifier` — Calibrated closed-set multi-choice scoring
-     (`gemini-decision-1` with local Unsloth Gemma 4 non-thinking fallback).
+     (`gemini-decision-2` via `v1beta` `client.decisions.create` with local fallback).
   3. `GeminiCorpusContextCache` — Context caching & Batch API manifest helper for
      cost-reduced bulk PDF/screenshot extraction.
   4. `GroundedSearchVerifier` — Google Search grounding helper for live public
@@ -31,7 +31,7 @@ DEFAULT_DEEP_RESEARCH_AGENT = os.environ.get(
     "GEMINI_DEEP_RESEARCH_AGENT", "deep-research-preview-04-2026"
 )
 DEFAULT_DECISIONS_MODEL = os.environ.get(
-    "GEMINI_DECISIONS_MODEL", "gemini-decision-1"
+    "GEMINI_DECISIONS_MODEL", "gemini-decision-2"
 )
 
 
@@ -207,7 +207,7 @@ class DecisionScore:
 
 
 class GeminiDecisionsClassifier:
-    """Closed-set calibrated multi-choice classifier (`gemini-decision-1` + local fallback).
+    """Closed-set calibrated multi-choice classifier (`gemini-decision-2` + local fallback).
 
     Designed for fast high-fan-out triage across:
     - Project quadrants & research intents
@@ -217,6 +217,91 @@ class GeminiDecisionsClassifier:
 
     def __init__(self, *, model: str = DEFAULT_DECISIONS_MODEL) -> None:
         self.model = model
+
+    def decide(
+        self,
+        *,
+        input_payload: str,
+        questions: dict[str, dict[str, Any]],
+        source_path: Path | str | None = None,
+        allow_cloud: bool = False,
+    ) -> dict[str, Any]:
+        """Call ``POST /v1beta/decisions`` (``client.decisions.create``) for System-1 triage."""
+        use_local = (
+            is_offline_mode(source_path)
+            or not allow_cloud
+            or not os.environ.get("GEMINI_API_KEY")
+        )
+        if not use_local:
+            client = _build_genai_client(api_version="v1beta")
+            res = client.decisions.create(
+                model=self.model,
+                input=input_payload,
+                questions=questions,
+            )
+            answers: dict[str, Any] = {}
+            raw_answers = getattr(res, "answers", {}) or {}
+            for qid, qval in raw_answers.items():
+                if hasattr(qval, "model_dump"):
+                    answers[qid] = qval.model_dump()
+                elif isinstance(qval, dict):
+                    answers[qid] = qval
+                else:
+                    answers[qid] = {"value": qval}
+            return {
+                "model": getattr(res, "model", self.model),
+                "backend": "gemini_decisions_v2",
+                "answers": answers,
+            }
+
+        # Offline / zero-egress deterministic fallback matching the /v1/systemone shape.
+        answers = {}
+        lowered = input_payload.lower()
+        for qid, qspec in questions.items():
+            qtype = str(qspec.get("type", "choice"))
+            if qtype == "noul":
+                answers[qid] = {"noul": 0.5}
+            elif qtype == "choice":
+                crit = qspec.get("criteria") or {}
+                opts = list(crit.keys()) if isinstance(crit, dict) else list(crit)
+                if not opts:
+                    opts = ["other"]
+                counts = {}
+                for opt in opts:
+                    tokens = [t for t in str(opt).lower().replace("_", " ").split() if len(t) > 2]
+                    counts[str(opt)] = sum(lowered.count(tok) for tok in tokens) + 1e-3
+                total = sum(counts.values())
+                probs = {k: round(v / total, 4) for k, v in counts.items()}
+                best = max(probs, key=probs.get)
+                answers[qid] = {"choice": best, "probabilities": probs}
+            else:
+                answers[qid] = {"score": 0.0, "confidence": 0.0, "probabilities": {}}
+        return {
+            "model": "deterministic_heuristic",
+            "backend": "deterministic_heuristic",
+            "answers": answers,
+        }
+
+    def classify(
+        self,
+        text: str,
+        *,
+        labels: list[str],
+        question: str = "Classify the text into the best fitting label.",
+        source_path: Path | str | None = None,
+        allow_cloud: bool = False,
+    ) -> DecisionScore:
+        """Convenience wrapper returning the top calibrated :class:`DecisionScore`."""
+        scores = self.score_options(
+            context_text=text,
+            question=question,
+            options=labels,
+            source_path=source_path,
+            allow_cloud=allow_cloud,
+        )
+        if not scores:
+            return DecisionScore(label="", score=0.0, backend="deterministic_heuristic")
+        return scores[0]
 
     def score_options(
         self,
@@ -234,19 +319,22 @@ class GeminiDecisionsClassifier:
         use_local = is_offline_mode(source_path) or not allow_cloud or not os.environ.get("GEMINI_API_KEY")
         if not use_local:
             try:
-                client = _build_genai_client(api_version="v1beta")
-                prompt = (
-                    f"Question: {question}\n"
-                    f"Options: {json.dumps(options)}\n"
-                    f"Return a JSON object mapping each exact option to a probability in [0, 1].\n\n"
-                    f"Context:\n{context_text[:12000]}"
+                res = self.decide(
+                    input_payload=context_text[:12000],
+                    questions={
+                        "q": {
+                            "type": "choice",
+                            "instructions": question,
+                            "criteria": {opt: opt.replace("_", " ") for opt in options},
+                        }
+                    },
+                    source_path=source_path,
+                    allow_cloud=True,
                 )
-                resp = client.models.generate_content(
-                    model=self.model,
-                    contents=prompt,
-                )
-                parsed = _parse_scores_json(getattr(resp, "text", ""), options)
-                if parsed:
+                ans = res.get("answers", {}).get("q", {})
+                probs = ans.get("probabilities") or {}
+                if isinstance(probs, dict) and probs:
+                    parsed = {opt: float(probs.get(opt, 0.0)) for opt in options}
                     return sorted(
                         [
                             DecisionScore(label=k, score=v, backend="gemini_decisions_api")

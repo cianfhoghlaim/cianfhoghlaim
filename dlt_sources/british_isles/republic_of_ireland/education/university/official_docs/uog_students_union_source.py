@@ -23,7 +23,7 @@ from typing import Any, Literal
 import dlt
 import structlog
 
-from dlt_sources.lakehouse.destinations import get_destination
+from dlt_sources.common.destinations.destinations import get_destination
 
 logger = structlog.get_logger(__name__)
 

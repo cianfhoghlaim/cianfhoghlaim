@@ -77,7 +77,7 @@ async def cognify_apple_photos_rows(
     ----------
     rows
         A list of dicts. The expected shape is the BAML-extracted
-        row produced by `dlt_sources.media_personal.library_export` +
+        row produced by `dlt_sources.local.library_export` +
         the 2 routing assets (`document_scans`, `vehicles`). For
         GPS-gated cognification, the row has `latitude` +
         `longitude` populated; otherwise they're `None`.

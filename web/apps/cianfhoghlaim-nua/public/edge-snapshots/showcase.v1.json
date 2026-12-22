@@ -1,0 +1,2234 @@
+{
+  "schema_version": "showcase.v1",
+  "generated_at": "2026-12-18T20:31:48.643Z",
+  "zone": "cloudflare_public_edge",
+  "public_readonly_mode": true,
+  "zero_vault_egress_verified": true,
+  "repo_metrics": {
+    "bonneagar_stacks": 118,
+    "dlt_source_groups": 42,
+    "baml_src_dirs": 20,
+    "cocoindex_flow_dirs": 23,
+    "sruth_verticals": 6,
+    "lakehouse_containers_arm1": 11,
+    "postgres_databases_arm1": 17,
+    "stedding_corpus_gb": 21.31,
+    "stedding_corpus_files": 170202,
+    "british_isles_pdfs": 5194,
+    "github_actions_passing": "8/8",
+    "pangolin_core_upstreams": "16/16 OK_UPSTREAM (0 HTTP 502s)",
+    "komodo_servers": "arm1-oci=Ok · bunchloch=Ok (v2.4.0 PQ-PKI)",
+    "infisical_secrets_hydrated": 90
+  },
+  "two_node": {
+    "tunnel_active": true,
+    "tunnel_ports": {
+      "LAKEHOUSE_POSTGRES_PORT": 15432,
+      "LAKEHOUSE_GARAGE_S3_PORT": 13900,
+      "LAKEHOUSE_GARAGE_ADMIN_PORT": 13904,
+      "LAKEHOUSE_LAKEKEEPER_PORT": 18181,
+      "LAKEHOUSE_FALKORDB_PORT": 16379,
+      "LAKEHOUSE_MEMGRAPH_PORT": 17687,
+      "KOMODO_CORE_PORT": 9120
+    },
+    "nodes": {
+      "arm1_oci": {
+        "name": "arm1-oci (Oracle Cloud Free Tier · aarch64)",
+        "role": "24/7 Control Plane + 11-Service ClickHouse-Free Lakehouse + Staging API",
+        "cpu": "4 OCPU Ampere ARM64",
+        "ram_used_gb": 7,
+        "ram_total_gb": 23.4,
+        "disk_used_gb": 141,
+        "disk_total_gb": 194,
+        "komodo_state": "Ok (v2.4.0 PQ-PKI)",
+        "pangolin_gate": "16/16 OK_UPSTREAM (0 HTTP 502s)",
+        "lakehouse_containers": 11,
+        "stedding_synced_gb": 21.31
+      },
+      "bunchloch": {
+        "name": "bunchloch (MacBook M4 Max · Apple Silicon)",
+        "role": "Apple Silicon GPU/LLM Compute (Unsloth :8888, LiteLLM :4000) + Air-Gapped Zone-B Vaults",
+        "cpu": "16-Core Apple Silicon",
+        "komodo_state": "Ok (v2.4.0 Outbound PQ-PKI)",
+        "clickhouse_reclaimed_gb": 18.5,
+        "latest_offcloud_backup": "2026-12-18 (179 MB, mode 0600)"
+      },
+      "cloudflare_edge": {
+        "name": "Cloudflare Free-Tier Edge Workers",
+        "url": "https://cianfhoghlaim-nua.cianmacliathain.workers.dev",
+        "static_assets": 436,
+        "worker_size_kb": 6,
+        "zero_vault_egress": true
+      }
+    },
+    "transfers": [
+      {
+        "id": "pg-17dbs",
+        "label": "PostgreSQL 17 Databases (pg_dumpall)",
+        "direction": "bunchloch → arm1-oci",
+        "size": "17 DBs",
+        "status": "completed"
+      },
+      {
+        "id": "volumes",
+        "label": "Garage S3 + FalkorDB + Memgraph (RocksDB Clean)",
+        "direction": "bunchloch → arm1-oci",
+        "size": "All 4 volumes",
+        "status": "completed"
+      },
+      {
+        "id": "stedding-corpus",
+        "label": "Category-2 Approved stedding/ Corpus (Vaults Excluded)",
+        "direction": "bunchloch → arm1-oci:/srv/stedding",
+        "size": "21.31 GB (170,202 files)",
+        "status": "completed"
+      },
+      {
+        "id": "offcloud-backup",
+        "label": "Off-Cloud Disaster Recovery Archive (0600)",
+        "direction": "arm1-oci → stedding/backups/oci/",
+        "size": "179 MB",
+        "status": "completed"
+      },
+      {
+        "id": "clickhouse-retire",
+        "label": "Retired Local ClickHouse & Legacy komodo-core",
+        "direction": "bunchloch cleanup",
+        "size": "-18.5 GB disk / -2.8 GiB RAM",
+        "status": "completed"
+      }
+    ],
+    "bottlenecks": [
+      {
+        "id": "cf-ci-token",
+        "severity": "medium",
+        "title": "Cloudflare .env CI API Token Expired (Wrangler OAuth Active Locally)",
+        "detail": "Local edge deploys succeed via Wrangler OAuth; rotate CLOUDFLARE_API_TOKEN for GitHub Actions CI & Pulumi WAF apply.",
+        "remediation": "Paste fresh CLOUDFLARE_API_TOKEN in .env && mise run devops:infisical:init-vault"
+      },
+      {
+        "id": "cf-free-tier-bindings",
+        "severity": "low",
+        "title": "Cloudflare Free-Tier D1 / R2 / KV Bindings Ready for Hydration",
+        "detail": "Public Worker currently serves bundled showcase.v1.json; binding D1/R2/KV adds byte-range PDF streaming & live edge SQL.",
+        "remediation": "mise run data:cloudflare:sync-edge"
+      },
+      {
+        "id": "local-gemma4-wake",
+        "severity": "info",
+        "title": "MacBook Tier-3 Unsloth Gemma 4 (:8888) On-Demand Wake",
+        "detail": "Wake local Apple Silicon Gemma 4 on bunchloch before running Zone-B vault OCR or private case chronology analysis.",
+        "remediation": "unsloth studio -p 8888"
+      }
+    ]
+  },
+  "bonneagar_services": {
+    "total": 18,
+    "up_count": 12,
+    "services": [
+      {
+        "id": "pangolin",
+        "name": "Pangolin Control Plane",
+        "node": "arm1-oci",
+        "category": "ops",
+        "description": "WireGuard reverse proxy, Newt 1.22.2 sites & Zero-502 upstream gate (14/14 OK)",
+        "localUrl": "https://pangolin.cianfhoghlaim.ie",
+        "publicUrl": "https://pangolin.cianfhoghlaim.ie",
+        "healthUrl": "https://pangolin.cianfhoghlaim.ie",
+        "accessTier": "admin",
+        "stackDir": "bonneagar/pangolin",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "komodo",
+        "name": "Komodo Core v2.4 GitOps",
+        "node": "arm1-oci",
+        "category": "ops",
+        "description": "Authoritative Docker GitOps orchestrator (Ed25519+ML-DSA-65 PQ PKI: arm1-oci=Ok, bunchloch=Ok)",
+        "localUrl": "https://komodo.cianfhoghlaim.ie",
+        "publicUrl": "https://komodo.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:9120",
+        "accessTier": "admin",
+        "stackDir": "bonneagar/stacks/komodo",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "infisical",
+        "name": "Infisical Secrets Vault",
+        "node": "arm1-oci",
+        "category": "ops",
+        "description": "Canonical Universal Auth secrets manager + Locket tmpfs sidecars (90 secrets hydrated)",
+        "localUrl": "http://127.0.0.1:8081",
+        "publicUrl": "https://infisical.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:8081/api/status",
+        "accessTier": "admin",
+        "stackDir": "bonneagar/stacks/infisical",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "forgejo",
+        "name": "Forgejo Git Mirror",
+        "node": "arm1-oci",
+        "category": "ops",
+        "description": "Self-hosted Git mirror & CI backup on arm1-oci",
+        "localUrl": "https://git.cianfhoghlaim.ie",
+        "publicUrl": "https://git.cianfhoghlaim.ie",
+        "healthUrl": "https://git.cianfhoghlaim.ie",
+        "accessTier": "admin",
+        "stackDir": "bonneagar/stacks/forgejo",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "paseo",
+        "name": "Paseo Agent Workspace",
+        "node": "arm1-oci",
+        "category": "agents",
+        "description": "24/7 arm1-oci orchestrator driving Google Antigravity CLI (agy acp) with Git worktrees",
+        "localUrl": "http://127.0.0.1:6767",
+        "publicUrl": "https://paseo.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:6767",
+        "accessTier": "admin",
+        "stackDir": "bonneagar/stacks/paseo",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "lakekeeper",
+        "name": "Lakekeeper Iceberg REST",
+        "node": "arm1-oci",
+        "category": "data",
+        "description": "Rust Apache Iceberg REST catalog on arm1-oci (bridged via :18181)",
+        "localUrl": "http://127.0.0.1:18181",
+        "publicUrl": "https://lakekeeper.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:18181/health",
+        "accessTier": "vpn-only",
+        "stackDir": "bonneagar/stacks/lakehouse",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "lancedb-viewer",
+        "name": "LanceDB Vector Viewer",
+        "node": "arm1-oci",
+        "category": "data",
+        "description": "Multimodal LanceDB vector & EmbeddingGemma-2 / BGE-M3 table inspector",
+        "localUrl": "https://lance-viewer.cianfhoghlaim.ie",
+        "publicUrl": "https://lance-viewer.cianfhoghlaim.ie",
+        "healthUrl": "https://lance-viewer.cianfhoghlaim.ie",
+        "accessTier": "vpn-only",
+        "stackDir": "bonneagar/stacks/lakehouse",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "garage-s3",
+        "name": "Garage S3 Object Store",
+        "node": "arm1-oci",
+        "category": "data",
+        "description": "Self-hosted S3-compatible DuckLake/Iceberg object storage on arm1-oci (:13900)",
+        "localUrl": "http://127.0.0.1:13900",
+        "publicUrl": "https://s3.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:13904/health",
+        "accessTier": "vpn-only",
+        "stackDir": "bonneagar/stacks/lakehouse",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "falkordb",
+        "name": "FalkorDB Vector+Graph UI",
+        "node": "arm1-oci",
+        "category": "data",
+        "description": "Hybrid vector + Cypher graph powering Graphiti bi-temporal memory (:16379)",
+        "localUrl": "https://falkordb.cianfhoghlaim.ie",
+        "publicUrl": "https://falkordb.cianfhoghlaim.ie",
+        "healthUrl": "https://falkordb.cianfhoghlaim.ie",
+        "accessTier": "vpn-only",
+        "stackDir": "bonneagar/stacks/lakehouse",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "memgraph-lab",
+        "name": "Memgraph Lab Cypher UI",
+        "node": "arm1-oci",
+        "category": "data",
+        "description": "Production Cypher graph explorer on arm1-oci (:17687)",
+        "localUrl": "https://memgraph.cianfhoghlaim.ie",
+        "publicUrl": "https://memgraph.cianfhoghlaim.ie",
+        "healthUrl": "https://memgraph.cianfhoghlaim.ie",
+        "accessTier": "vpn-only",
+        "stackDir": "bonneagar/stacks/lakehouse",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "adk-web",
+        "name": "ADK Web Studio",
+        "node": "arm1-oci",
+        "category": "agents",
+        "description": "Google ADK workflow debugger & 12-agent fleet trace inspector",
+        "localUrl": "http://127.0.0.1:8020",
+        "publicUrl": "https://adk.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:8020",
+        "accessTier": "vpn-only",
+        "stackDir": "bonneagar/stacks/adk-web",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "cloudflare-edge",
+        "name": "Cloudflare Edge Worker",
+        "node": "cloudflare-edge",
+        "category": "ops",
+        "description": "$0 Free-Tier public showcase SPA + read-only JSON snapshot router",
+        "localUrl": "https://cianfhoghlaim-nua.cianmacliathain.workers.dev",
+        "publicUrl": "https://cianfhoghlaim-nua.cianmacliathain.workers.dev",
+        "healthUrl": "https://cianfhoghlaim-nua.cianmacliathain.workers.dev/api/edge/health",
+        "accessTier": "public",
+        "stackDir": "web/apps/cianfhoghlaim-nua",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "local-gemma4",
+        "name": "Local Unsloth Gemma 4",
+        "node": "bunchloch",
+        "category": "agents",
+        "description": "Tier-3 Zero-Egress Apple Silicon Metal LLM & Vision server (26B-A4B / E4B)",
+        "localUrl": "http://127.0.0.1:8888",
+        "healthUrl": "http://127.0.0.1:8888/v1/models",
+        "accessTier": "local-only",
+        "status": "unknown",
+        "latencyMs": null
+      },
+      {
+        "id": "dagster",
+        "name": "Dagster Orchestration",
+        "node": "bunchloch",
+        "category": "data",
+        "description": "BIEP, Códeolas, Cianchosaint & Bonneagar drift asset graph",
+        "localUrl": "http://127.0.0.1:3335",
+        "publicUrl": "https://dagster.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:3335/server_info",
+        "accessTier": "vpn-only",
+        "stackDir": "bonneagar/stacks/dagster",
+        "status": "unknown",
+        "latencyMs": null
+      },
+      {
+        "id": "marimo",
+        "name": "Marimo Control Panel",
+        "node": "bunchloch",
+        "category": "data",
+        "description": "Reactive Python analytics (`notebooks/00_control_panel.py`) & DuckLake dashboards",
+        "localUrl": "http://127.0.0.1:2718",
+        "healthUrl": "http://127.0.0.1:2718",
+        "accessTier": "local-only",
+        "stackDir": "bonneagar/stacks/marimo",
+        "status": "unknown",
+        "latencyMs": null
+      },
+      {
+        "id": "webdav-ipad",
+        "name": "iPad WebDAV (Copyparty)",
+        "node": "bunchloch",
+        "category": "documents",
+        "description": "iPad exam PDF staging & annotated artefact sync",
+        "localUrl": "http://127.0.0.1:3923",
+        "publicUrl": "https://files.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:3923",
+        "accessTier": "member",
+        "stackDir": "bonneagar/stacks/webdav-ipad",
+        "status": "unknown",
+        "latencyMs": null
+      },
+      {
+        "id": "docuseal",
+        "name": "DocuSeal Fillable Forms",
+        "node": "bunchloch",
+        "category": "documents",
+        "description": "Fillable statutory, FOI/SAR & education forms with zero-egress vault writeback",
+        "localUrl": "http://127.0.0.1:3030",
+        "publicUrl": "https://forms.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:3030",
+        "accessTier": "admin",
+        "stackDir": "bonneagar/stacks/docuseal",
+        "status": "unknown",
+        "latencyMs": null
+      },
+      {
+        "id": "tuatha-api",
+        "name": "Túatha Rust API & SpacetimeDB",
+        "node": "bunchloch",
+        "category": "sruth",
+        "description": "British Isles Formative Assessment MMO backend & realm state",
+        "localUrl": "http://127.0.0.1:8088",
+        "publicUrl": "https://tuath-api.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:8088/health",
+        "accessTier": "public",
+        "stackDir": "bonneagar/stacks/tuatha",
+        "status": "unknown",
+        "latencyMs": null
+      }
+    ]
+  },
+  "british_isles_education": {
+    "ok": true,
+    "scope": "entire_british_isles",
+    "subnation_count": 8,
+    "total_hydrated_pdfs": 5194,
+    "ncce_equivalency_pairs": 48,
+    "ni_roi_equivalency_pairs": 26,
+    "subnations": [
+      {
+        "code": "IE",
+        "name": "Republic of Ireland",
+        "authorities": "NCCA · SEC · Dept. of Education · Oide · QQI",
+        "stages": [
+          "Aistear (Early Years)",
+          "Primary (Junior–6th)",
+          "Junior Cycle (JC)",
+          "Transition Year (TY)",
+          "Leaving Certificate (LC)",
+          "QQI / Higher Ed"
+        ],
+        "flagship_qualifications": "Junior Cycle · Leaving Cert (H1–H8 / O1–O8 · CAO Points)",
+        "vernacular_medium": "Gaeilge (Gaelscoileanna & Gaeltacht) + English",
+        "hydrated_pdfs": 5006,
+        "highlight": "19,167 ROI corpus files, Phase 1 Study Plans, Phase 6 Dialect Oral Player, Phase 7 7-Stage NCCA Certificates & iPad Bilingual Exam Studio"
+      },
+      {
+        "code": "NIR",
+        "name": "Northern Ireland",
+        "authorities": "CCEA · DENI · Education Authority (EA)",
+        "stages": [
+          "Foundation / KS1–2",
+          "Key Stage 3",
+          "CCEA GCSE",
+          "CCEA GCE AS / A-Level"
+        ],
+        "flagship_qualifications": "CCEA GCSE (A*–G) · GCE A-Level (A*–E · UCAS Tariff)",
+        "vernacular_medium": "English + Irish-Medium Education (IME) + Ulster-Scots heritage",
+        "hydrated_pdfs": 56,
+        "highlight": "26 direct NI↔ROI syllabus equivalency pairs + live CCEA English Language/Literature deep dive"
+      },
+      {
+        "code": "ENG",
+        "name": "England",
+        "authorities": "DfE · Ofqual · NCCE · Oak · AQA / OCR / Pearson Edexcel",
+        "stages": [
+          "EYFS",
+          "KS1–KS2 Primary",
+          "KS3",
+          "KS4 GCSE (9–1)",
+          "KS5 A-Level & T-Levels"
+        ],
+        "flagship_qualifications": "Ofqual GCSE (9–1) · GCE A-Level (A*–E) · T-Levels",
+        "vernacular_medium": "English + Kernewek (Cornwall heritage elective)",
+        "hydrated_pdfs": 125,
+        "highlight": "Phase 4: 5 NCCE PDFs, 6 per-subject learning-graph BAML extractors & 48 cell-level NCCE↔NCCA equivalencies"
+      },
+      {
+        "code": "SCT",
+        "name": "Scotland",
+        "authorities": "Education Scotland · SQA (Qualifications Scotland)",
+        "stages": [
+          "CfE Early–Fourth Level (BGE)",
+          "National 4 / National 5",
+          "SQA Higher",
+          "SQA Advanced Higher"
+        ],
+        "flagship_qualifications": "National 5 (A–D) · Higher (A–D) · Advanced Higher (A–D)",
+        "vernacular_medium": "English + Gaelic-Medium Education (GME · Gàidhlig) + Scots",
+        "hydrated_pdfs": 3,
+        "highlight": "4-year Scottish Honours entry crosswalk mapping SQA Highers & Advanced Highers to LC H1–H4 and GCE A-Levels"
+      },
+      {
+        "code": "WLS",
+        "name": "Wales",
+        "authorities": "Curriculum for Wales (6 AoLEs) · Qualifications Wales · WJEC",
+        "stages": [
+          "Progression Steps 1–3",
+          "Progression Step 4",
+          "Made-for-Wales GCSE",
+          "WJEC AS / A-Level"
+        ],
+        "flagship_qualifications": "WJEC GCSE (A*–G) · WJEC A-Level · Welsh Baccalaureate",
+        "vernacular_medium": "Statutory Bilingual Cymraeg & English continuum",
+        "hydrated_pdfs": 4,
+        "highlight": "6 Areas of Learning & Experience (AoLEs) mapped to NCCA Key Competencies & CCEA Skills"
+      },
+      {
+        "code": "IMN",
+        "name": "Isle of Man",
+        "authorities": "Dept. of Education, Sport & Culture (DESC)",
+        "stages": [
+          "Manx 6Es Foundation/Primary",
+          "KS3",
+          "GCSE / IGCSE",
+          "A-Level / UCM"
+        ],
+        "flagship_qualifications": "Cambridge IGCSE / UK GCSE · GCE A-Level",
+        "vernacular_medium": "English + Bunscoill Ghaelgagh (Manx Gaelic immersion)",
+        "hydrated_pdfs": 0,
+        "highlight": "Convex `isle_of_man.ts` jurisdiction schema + hybrid UK/IGCSE & Manx Gaelic immersion pathway"
+      },
+      {
+        "code": "JEY",
+        "name": "Jersey",
+        "authorities": "Children, Young People, Education & Skills (CYPES)",
+        "stages": [
+          "EYFS",
+          "Jersey Curriculum KS1–3",
+          "GCSE (9–1)",
+          "A-Level / Highlands College"
+        ],
+        "flagship_qualifications": "Ofqual GCSE (9–1) · GCE A-Level · BTEC",
+        "vernacular_medium": "English + L'Office du Jèrriais heritage track",
+        "hydrated_pdfs": 0,
+        "highlight": "Jersey statutory adaptation of England KS1–4 with Channel Islands civic & Jèrriais modules"
+      },
+      {
+        "code": "GGY",
+        "name": "Guernsey",
+        "authorities": "States of Guernsey Committee for Education, Sport & Culture",
+        "stages": [
+          "Bailiwick Curriculum Early–KS3",
+          "GCSE (9–1)",
+          "A-Level / IB Diploma"
+        ],
+        "flagship_qualifications": "GCSE (9–1) · GCE A-Level · International Baccalaureate (IB)",
+        "vernacular_medium": "English + Guernésiais heritage option",
+        "hydrated_pdfs": 0,
+        "highlight": "Dual GCE A-Level & IB Diploma upper-secondary crosswalk into UK & Irish HE"
+      }
+    ],
+    "equivalency_matrix": [
+      {
+        "band": "Top Distinction (EQF 4+ / SCQF 7)",
+        "roi_lc": "H1 (90–100% · 100 CAO pts)",
+        "ni_eng_alevel": "GCE A-Level A* (56 UCAS pts)",
+        "scotland_sqa": "Advanced Higher A (56 UCAS pts)",
+        "wales_crown": "WJEC A* / Guernsey IB HL 7"
+      },
+      {
+        "band": "High Honours (EQF 4)",
+        "roi_lc": "H2–H3 (70–89% · 77–88 CAO pts)",
+        "ni_eng_alevel": "GCE A-Level A – B (40–48 UCAS pts)",
+        "scotland_sqa": "Adv Higher B–C / Higher A (33–48 pts)",
+        "wales_crown": "WJEC A–B / IB HL 6"
+      },
+      {
+        "band": "Standard Honours / Matriculation",
+        "roi_lc": "H4–H5 (50–69% · 56–66 CAO pts)",
+        "ni_eng_alevel": "GCE A-Level C – D (24–32 UCAS pts)",
+        "scotland_sqa": "Higher B – C (24–27 UCAS pts)",
+        "wales_crown": "WJEC C–D / IB HL 5"
+      },
+      {
+        "band": "Age-16 Gateway (EQF 3 / SCQF 5)",
+        "roi_lc": "Junior Cycle Distinction / Higher Merit",
+        "ni_eng_alevel": "ENG GCSE 9–7 · NI CCEA GCSE A*–A",
+        "scotland_sqa": "SQA National 5 A – B",
+        "wales_crown": "Made-for-Wales GCSE A*–A / IoM IGCSE"
+      }
+    ],
+    "gemini_decisions_rubric_preview": {
+      "model": "gemini-decision-1",
+      "capability": "Single-pass calibrated probability scoring across up to 1,000 closed-set rubric criteria over multimodal exam & syllabus inputs."
+    }
+  },
+  "ni_roi_summary": {
+    "status": "ok",
+    "lakehouse": "arm1-oci staging snapshot",
+    "cohortsByJurStage": [
+      {
+        "jurisdiction": "ireland",
+        "stage": "leaving_cert",
+        "cohort_count": 42
+      },
+      {
+        "jurisdiction": "ireland",
+        "stage": "junior_cycle",
+        "cohort_count": 28
+      },
+      {
+        "jurisdiction": "northern_ireland",
+        "stage": "gce_a_level",
+        "cohort_count": 26
+      },
+      {
+        "jurisdiction": "northern_ireland",
+        "stage": "gcse",
+        "cohort_count": 30
+      }
+    ],
+    "niDocumentBreakdown": [
+      {
+        "stage": "gcse",
+        "doc_kind": "specification",
+        "doc_count": 24
+      },
+      {
+        "stage": "gce_a_level",
+        "doc_kind": "past_paper",
+        "doc_count": 32
+      }
+    ],
+    "equivalency": {
+      "total_pairs": 74,
+      "ni_roi_pairs": 26
+    },
+    "totalSearchableChunks": 14820,
+    "roiCorpusFilesIndexed": 19167
+  },
+  "ciancheiltis": {
+    "ok": true,
+    "scope": "entire_british_isles_and_celtic_continuum",
+    "vernacular_count": 8,
+    "live_counts": {
+      "duchas_htr_images": 12,
+      "hitl_heritage_approvals": 3,
+      "tuatha_historical_polities": 17,
+      "tuatha_primary_sources": 22
+    },
+    "vernaculars": [
+      {
+        "code": "ga",
+        "name": "Gaeilge (Irish)",
+        "branch": "Goidelic",
+        "regions": "ROI & NI (Munster · Connacht · Ulster)",
+        "dlt_sources": [
+          "gaois.py",
+          "duchas.py",
+          "duchas_images.py",
+          "logainm.py",
+          "tearma.py",
+          "ainm.py",
+          "canuint.py",
+          "ud_parse.py"
+        ],
+        "tts_asr": [
+          "mms-tts-gle",
+          "aba-tts",
+          "Chatterbox",
+          "wav2vec2-irish"
+        ],
+        "toponym_cognates": {
+          "settlement": "Baile",
+          "fort": "Dún",
+          "church": "Cill",
+          "hill": "Cnoc / Sliabh"
+        }
+      },
+      {
+        "code": "gd",
+        "name": "Gàidhlig (Scottish Gaelic)",
+        "branch": "Goidelic",
+        "regions": "Scotland (Highlands, Islands & GME)",
+        "dlt_sources": [
+          "clarin.py",
+          "gaelic_corpus_search.py",
+          "universal_dependencies.py"
+        ],
+        "tts_asr": [
+          "Gaelic TTS",
+          "Gemini Live"
+        ],
+        "toponym_cognates": {
+          "settlement": "Baile",
+          "fort": "Dùn",
+          "church": "Cille",
+          "hill": "Cnoc / Beinn"
+        }
+      },
+      {
+        "code": "cy",
+        "name": "Cymraeg (Welsh)",
+        "branch": "Brittonic",
+        "regions": "Wales (Y Fro Gymraeg & AoLEs)",
+        "dlt_sources": [
+          "clarin.py",
+          "universal_dependencies.py",
+          "wikipedia_teanga.py"
+        ],
+        "tts_asr": [
+          "Welsh Neural TTS",
+          "Gemini Live"
+        ],
+        "toponym_cognates": {
+          "settlement": "Tre(f)",
+          "fort": "Din(as) / Caer",
+          "church": "Llan",
+          "hill": "Bryn / Mynydd"
+        }
+      },
+      {
+        "code": "gv",
+        "name": "Gaelg (Manx)",
+        "branch": "Goidelic",
+        "regions": "Isle of Man (Bunscoill Ghaelgagh)",
+        "dlt_sources": [
+          "wikipedia_teanga.py",
+          "universal_dependencies.py"
+        ],
+        "tts_asr": [
+          "Manx Acoustic Bridge"
+        ],
+        "toponym_cognates": {
+          "settlement": "Balley",
+          "fort": "Doon",
+          "church": "Keeill",
+          "hill": "Cronk / Slieau"
+        }
+      },
+      {
+        "code": "kw",
+        "name": "Kernewek (Cornish)",
+        "branch": "Brittonic",
+        "regions": "Cornwall / SW England (SWF)",
+        "dlt_sources": [
+          "wikipedia_teanga.py",
+          "celtic_mythology.py"
+        ],
+        "tts_asr": [
+          "Brittonic Phoneme Bridge"
+        ],
+        "toponym_cognates": {
+          "settlement": "Tre",
+          "fort": "Dinas / Ker",
+          "church": "Lann / Eglos",
+          "hill": "Bre / Menydh"
+        }
+      },
+      {
+        "code": "sco",
+        "name": "Ulster-Scots & Scots",
+        "branch": "Insular Germanic",
+        "regions": "NI, East Donegal & Lowland Scotland",
+        "dlt_sources": [
+          "clarin.py",
+          "heritage.py",
+          "hidden_heritages.py"
+        ],
+        "tts_asr": [
+          "Insular Scots Prosody"
+        ],
+        "toponym_cognates": {
+          "settlement": "Toon / Bally-",
+          "fort": "Peel / Dun",
+          "church": "Kirk",
+          "hill": "Brae / Ben"
+        }
+      },
+      {
+        "code": "nrf",
+        "name": "Jèrriais & Guernésiais",
+        "branch": "Insular Norman",
+        "regions": "Jersey & Guernsey (Channel Islands)",
+        "dlt_sources": [
+          "heritage.py",
+          "wikipedia_teanga.py"
+        ],
+        "tts_asr": [
+          "Norman-French Phonetics"
+        ],
+        "toponym_cognates": {
+          "settlement": "Ville",
+          "fort": "Chastel",
+          "church": "Églyise",
+          "hill": "Mont / Hougue"
+        }
+      },
+      {
+        "code": "br",
+        "name": "Brezhoneg (Breton)",
+        "branch": "Brittonic Continuum",
+        "regions": "Brittany (Cross-Channel Anchor)",
+        "dlt_sources": [
+          "clarin.py",
+          "universal_dependencies.py"
+        ],
+        "tts_asr": [
+          "Brittonic Cross-Walk"
+        ],
+        "toponym_cognates": {
+          "settlement": "Kêr / Tre",
+          "fort": "Din / Ker",
+          "church": "Lan",
+          "hill": "Menez / Bre"
+        }
+      }
+    ],
+    "htr_samples": [
+      {
+        "id": "duchas-cbes-001",
+        "collection": "Dúchas Schools' Collection (1937–39)",
+        "county": "Corcaigh / Uí Liatháin",
+        "dialect": "Munster",
+        "diplomatic_seanchlo": "Ḃí fear fadó ina ċónaí láimh le Baile Áṫa Cliaṫ ⁊ ġluais sé soir cois farraige.",
+        "caighdean": "Bhí fear fadó ina chónaí láimh le Baile Átha Cliath agus ghluais sé soir cois farraige.",
+        "english_gloss": "Long ago a man lived near Dublin and travelled east along the sea.",
+        "atu_motif": "ATU 300 / Seanchas",
+        "cer_status": "pending_track2"
+      },
+      {
+        "id": "duchas-cbes-002",
+        "collection": "Dúchas Schools' Collection (1937–39)",
+        "county": "Dún na nGall",
+        "dialect": "Ulster",
+        "diplomatic_seanchlo": "D'ḟág siad an t-oileán roimh ḃreacaḋ an lae ⁊ ṫáinig siad i dtír ag an ċalaḋ.",
+        "caighdean": "D'fhág siad an t-oileán roimh bhreacadh an lae agus tháinig siad i dtír ag an chaladh.",
+        "english_gloss": "They left the island before daybreak and came ashore at the landing-place.",
+        "atu_motif": "ATU 675 / Maritime Lore",
+        "cer_status": "pending_track2"
+      }
+    ]
+  },
+  "cianchosaint_hmgcc": {
+    "ok": true,
+    "clearance_scope": "PUBLIC",
+    "title": "HMGCC Co-Creation Challenge — Counterfeit Phone Hardware Anomaly Detection",
+    "source_pipeline": "Google Docs Deep Research (Infisical OAuth) → BAML Typed Extraction → DLT → arm1-oci DuckLake + LanceDB → Google ADK Specialist",
+    "jurisdiction_focus": "England / UK (HMGCC) with ROI & NI cross-border supply-chain applicability",
+    "modalities": [
+      {
+        "id": "usb-pd",
+        "name": "USB-PD & Current-Draw Fingerprinting",
+        "signal": "Boot-sequence transient current profile, PMIC negotiation timing & charge-IC ripple signatures",
+        "model": "1D-CNN / Time-Series Anomaly + BAML Report"
+      },
+      {
+        "id": "rf-baseband",
+        "name": "RF Baseband, IMEI & Cellular Telemetry",
+        "signal": "PA harmonic spurs, oscillator drift, TAC/IMEI mismatch vs certified RF envelope",
+        "model": "Gemini 4 Neon + RF Feature Classifier"
+      },
+      {
+        "id": "vision-bom",
+        "name": "Optical, Thermal & X-Ray BOM Diffing",
+        "signal": "Die-package geometry, solder-mask micro-texture, thermal hotspot delta vs golden reference PCB",
+        "model": "Gemini 4 Vision / Local Gemma 4 E4B (:8888)"
+      },
+      {
+        "id": "graph-provenance",
+        "name": "Supply-Chain & Component Provenance Graph",
+        "signal": "Distributor lot lineage, grey-market batch correlation & counterfeit cluster detection in FalkorDB/Memgraph",
+        "model": "Cognee 1.2.2 + Graphiti Bi-Temporal Graph"
+      }
+    ],
+    "lakehouse_links": {
+      "duckdb": "arm1-oci:/srv/stedding/lakehouse/cianfhoghlaim_research.duckdb",
+      "sruth_module": "sruth/cianchosaint/hmgcc/",
+      "research_docs": 13,
+      "citations": 634,
+      "graph_edges": 525
+    }
+  },
+  "ciandlithe_statutes": {
+    "ok": true,
+    "clearance_scope": "PUBLIC",
+    "jurisdictions": [
+      "ROI",
+      "NI",
+      "ENG"
+    ],
+    "research_graph_counts": {
+      "documents": 13,
+      "sections": 112,
+      "citations": 634,
+      "graph_edges": 525,
+      "two_zone_catalog": 253
+    },
+    "domains": [
+      {
+        "id": "tdm_ai",
+        "name": "AI, Copyright & Text-and-Data Mining (TDM)",
+        "roi": "CRRA 2000 & S.I. No. 567/2021 (EU DSM Art. 3 & 4 lawful-access TDM).",
+        "ni": "UK CDPA 1988 s.29A + Windsor Framework dual-market IP interface.",
+        "eng": "UK CDPA 1988 s.29A (enforces shippable=false zero-pixel media rule).",
+        "escalation": [
+          "1. Automated Licence & Opt-Out Check",
+          "2. Description-Only BAML Schema Gate",
+          "3. DuckLake Provenance Ledger"
+        ],
+        "docuseal_template": "TDM Lawful-Access & Research Compliance Record"
+      },
+      {
+        "id": "higher_ed",
+        "name": "Higher Education, Procedural Fairness & Disability Rights",
+        "roi": "Universities Act 1997 · Equal Status Acts 2000–2018 · QA611 · Office of the Ombudsman.",
+        "ni": "Disability Discrimination Act 1995 / SENDO · NIPSO.",
+        "eng": "Higher Education and Research Act 2017 · Equality Act 2010 (s.20) · OIA.",
+        "escalation": [
+          "1. Formal Written Request / Art. 15 SAR",
+          "2. Internal Institutional Appeal",
+          "3. Ombudsman / NIPSO / OIA Referral"
+        ],
+        "docuseal_template": "Reasonable Accommodation & Procedural Fairness Review"
+      },
+      {
+        "id": "constitutional_cta",
+        "name": "Constitutional, Good Friday Agreement, Windsor Framework & CTA",
+        "roi": "Bunreacht na hÉireann · ECHR Act 2003 · Common Travel Area (CTA).",
+        "ni": "Northern Ireland Act 1998 (GFA) · Windsor Framework Art. 2 (NIHRC/ECNI).",
+        "eng": "Human Rights Act 1998 · Ireland Act 1949 & CTA Instruments.",
+        "escalation": [
+          "1. Cross-Border Rights Impact Check",
+          "2. IHREC / NIHRC / ECNI Guidance",
+          "3. Judicial Review Pre-Action Protocol"
+        ],
+        "docuseal_template": "Cross-Border CTA / Art. 2 Rights Inquiry Checklist"
+      },
+      {
+        "id": "disability_clinical",
+        "name": "Disability Welfare, Neurological Injury & Clinical Redress",
+        "roi": "Disability Act 2005 · DSP Disability Allowance · HSE Inquiries · UNCRPD.",
+        "ni": "HSC Trust Duties · DfC PIP · NI Appeals Service.",
+        "eng": "Care Act 2014 · DWP PIP · NICE Clinical Guidance · Cumberlege/Valproate.",
+        "escalation": [
+          "1. Clinical Evidence Collation (Local :8888)",
+          "2. Mandatory Reconsideration",
+          "3. Independent Appeals Tribunal"
+        ],
+        "docuseal_template": "Medical Chronology & Functional Impact Schedule"
+      },
+      {
+        "id": "dp_foi",
+        "name": "Data Protection, Subject Access (SAR) & FOI",
+        "roi": "Data Protection Act 2018 (EU GDPR Art. 15 · DPC) · FOI Act 2014 (OIC).",
+        "ni": "UK GDPR & DPA 2018 (ICO) · FOIA 2000.",
+        "eng": "UK GDPR & DPA 2018 (ICO) · FOIA 2000 · First-Tier Tribunal.",
+        "escalation": [
+          "1. Targeted SAR / FOI Request (DocuSeal)",
+          "2. 30-Day Statutory Clock Tracker",
+          "3. Internal Review → DPC / ICO / OIC"
+        ],
+        "docuseal_template": "GDPR Art. 15 Subject Access & FOI Request"
+      },
+      {
+        "id": "housing",
+        "name": "Housing, Tenancy & Municipal Accountability",
+        "roi": "Residential Tenancies Acts 2004–2024 · RTB Determination Orders.",
+        "ni": "Private Tenancies Act (NI) 2022 · Council Environmental Health · NIPSO.",
+        "eng": "Housing Act / Renters' Rights · Housing Ombudsman Service.",
+        "escalation": [
+          "1. Written Notice & Evidence Log",
+          "2. Mediation / Formal Dispute",
+          "3. RTB / Housing Ombudsman Determination"
+        ],
+        "docuseal_template": "Tenancy Dispute & Maintenance Chronology"
+      }
+    ]
+  },
+  "track1_education": {
+    "schema_version": "track1.v1",
+    "generated_at": "2026-12-18T20:29:52.232312+00:00",
+    "pilot": {
+      "limit_per_group": 10,
+      "note": "Pilot sample: up to 10 documents per group, not the full corpus."
+    },
+    "model": {
+      "name": "google/embeddinggemma-2",
+      "dim": 768,
+      "runtime_verified": {
+        "google/embeddinggemma-2": 192
+      },
+      "offline_only": true
+    },
+    "counts": {
+      "documents": 52,
+      "chunks": 192,
+      "public_documents": 34,
+      "public_chunks": 71,
+      "fixture_documents": 6,
+      "private_academic_documents": 18,
+      "private_academic_chunks": 121,
+      "marking_schemes": 11,
+      "marking_schemes_extraction_mode": [
+        "local_offline_baml_compatible"
+      ],
+      "kg_nodes": 88,
+      "kg_edges": 94,
+      "corpus_indexed_pdfs": 5194
+    },
+    "mix": {
+      "ocr_backends": {
+        "docling-serve": 28,
+        "dlt-local-fixture": 6
+      },
+      "capabilities": {
+        "tables+latex": 12,
+        "doctags": 8,
+        "forms": 2,
+        "gaelic": 12
+      },
+      "by_subnation": {
+        "ie": 10,
+        "eng": 5,
+        "ni": 6,
+        "sct": 3,
+        "wls": 4,
+        "im": 2,
+        "je": 2,
+        "gg": 2
+      },
+      "by_subject": {
+        "geography": 5,
+        "general": 8,
+        "mathematics": 4,
+        "computer_science": 5,
+        "gaeilge": 3,
+        "chemistry": 3,
+        "cross_curricular": 3,
+        "gaelg": 1,
+        "jerriais": 1,
+        "guernesiais": 1
+      }
+    },
+    "coverage": [
+      {
+        "subnation": "ie",
+        "pdfs_available_locally": 5330,
+        "docs_extracted": 10,
+        "fixture_docs": 0,
+        "status": "real_extraction"
+      },
+      {
+        "subnation": "eng",
+        "pdfs_available_locally": 125,
+        "docs_extracted": 5,
+        "fixture_docs": 0,
+        "status": "real_extraction"
+      },
+      {
+        "subnation": "ni",
+        "pdfs_available_locally": 56,
+        "docs_extracted": 6,
+        "fixture_docs": 0,
+        "status": "real_extraction"
+      },
+      {
+        "subnation": "sct",
+        "pdfs_available_locally": 3,
+        "docs_extracted": 3,
+        "fixture_docs": 0,
+        "status": "real_extraction"
+      },
+      {
+        "subnation": "wls",
+        "pdfs_available_locally": 4,
+        "docs_extracted": 4,
+        "fixture_docs": 0,
+        "status": "real_extraction"
+      },
+      {
+        "subnation": "im",
+        "pdfs_available_locally": 0,
+        "docs_extracted": 0,
+        "fixture_docs": 2,
+        "status": "illustrative_fixture"
+      },
+      {
+        "subnation": "je",
+        "pdfs_available_locally": 0,
+        "docs_extracted": 0,
+        "fixture_docs": 2,
+        "status": "illustrative_fixture"
+      },
+      {
+        "subnation": "gg",
+        "pdfs_available_locally": 0,
+        "docs_extracted": 0,
+        "fixture_docs": 2,
+        "status": "illustrative_fixture"
+      }
+    ],
+    "samples": [
+      {
+        "subnation": "eng",
+        "subject": "computer_science",
+        "doc_kind": "exam_paper",
+        "language": "en",
+        "title": "38662-UKS2-Assessment and techniques",
+        "excerpt": "Upper Key Stage 2 Assessment techniques and key questions Assessment and recording progress Use the Rapid Router Scoreboard to keep track of the childrens' progress through the levels. This should supplement your observations and…",
+        "ocr_backend": "docling-serve",
+        "capability": "forms",
+        "source": "official_public"
+      },
+      {
+        "subnation": "eng",
+        "subject": "computing",
+        "doc_kind": "syllabus",
+        "language": "en",
+        "title": "38656-UKS2-S7-Python Variables Level 106 activity sheet",
+        "excerpt": "Python Variables: Level 106 At this level, we are looking at a spiral path R U K S 2 - 7 Describe the shape of this spiral: Explain how this program works, using the word variable :",
+        "ocr_backend": "docling-serve",
+        "capability": "tables+latex",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ie",
+        "subject": "geography",
+        "doc_kind": "marking_scheme",
+        "language": "en",
+        "title": "Official curriculum document",
+        "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission LEAVING CERTIFICATE GEOGRAPHY MARKING INDICATORS January 2006 IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is designed specifically to ensure uniform and…",
+        "ocr_backend": "docling-serve",
+        "capability": "tables+latex",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ie",
+        "subject": "history",
+        "doc_kind": "marking_scheme",
+        "language": "en",
+        "title": "Official curriculum document",
+        "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission LEAVING CERTIFICATE HISTORY MARKING INDICATORS IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is designed specifically to ensure uniform and just marking…",
+        "ocr_backend": "docling-serve",
+        "capability": "tables+latex",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ie",
+        "subject": "mathematics",
+        "doc_kind": "syllabus",
+        "language": "en",
+        "title": "numerationandcounting directo",
+        "excerpt": "Primary Mathematics Toolkit Support Materials: Numeration and counting Click on a support material below to access information, ideas and suggestions for this Strand Unit.",
+        "ocr_backend": "docling-serve",
+        "capability": "doctags",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ie",
+        "subject": "science",
+        "doc_kind": "marking_scheme",
+        "language": "en",
+        "title": "Official curriculum document",
+        "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission JUNIOR CERTIFICATE SCIENCE MARKING INDICATORS IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is designed specifically to ensure uniform and just marking of…",
+        "ocr_backend": "docling-serve",
+        "capability": "tables+latex",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ni",
+        "subject": "biology",
+        "doc_kind": "syllabus",
+        "language": "ga",
+        "title": "Official curriculum document",
+        "excerpt": "GCE Sonraíocht GCE CCEA Bitheolaíocht Le teagasc den chéaduair ó Mheán Fómhair 2016 Le bronnadh ar leibhéal AS den chéaduair Samhradh 2017 Le bronnadh ar leibhéal A den chéaduair Samhradh 2018 Cód Ábhair: 1010 Is é atá sa doiciméad seo,…",
+        "ocr_backend": "docling-serve",
+        "capability": "gaelic",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ni",
+        "subject": "chemistry",
+        "doc_kind": "syllabus",
+        "language": "ga",
+        "title": "Official curriculum document",
+        "excerpt": "GCE Sonraíocht GCE CCEA Ceimic Le teagasc den chéaduair ó Mheán Fómhair 2016 Le bronnadh ar leibhéal AS den chéaduair Samhradh 2017 Le bronnadh ar leibhéal A den chéaduair Samhradh 2018 Cód Ábhair: 1110 Is é atá sa doiciméad seo,…",
+        "ocr_backend": "docling-serve",
+        "capability": "gaelic",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ni",
+        "subject": "gaeilge",
+        "doc_kind": "syllabus",
+        "language": "ga",
+        "title": "Official curriculum document",
+        "excerpt": "GCE Sonraíocht GCE CCEA Teicneolaíocht Dhigiteach Le teagasc den chéaduair ó Mheán Fómhair 2016 Le bronnadh ar leibhéal AS den chéaduair Samhradh 2017 Le bronnadh ar leibhéal A den chéaduair Samhradh 2018 Cód Ábhair: 2650 Is é atá sa…",
+        "ocr_backend": "docling-serve",
+        "capability": "gaelic",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ni",
+        "subject": "general",
+        "doc_kind": "syllabus",
+        "language": "en",
+        "title": "GCE 20History 282019 -specification-Standard",
+        "excerpt": "72 Summary of Changes since First Issue Summary of Changes since First Issue 73 Subject Code QAN AS Level QAN A Level 4010 601/8551/X 601/8552/1 A CCEA Publication © 2016 This specification is available online at www.ccea.org.uk",
+        "ocr_backend": "docling-serve",
+        "capability": "forms",
+        "source": "official_public"
+      },
+      {
+        "subnation": "ni",
+        "subject": "mathematics",
+        "doc_kind": "syllabus",
+        "language": "ga",
+        "title": "Official curriculum document",
+        "excerpt": "GCE Sonraíocht GCE CCEA i Matamaitic - Le teagasc den chéad uair ó Mheán Fómhair 201 8 Le bronnadh ar leibhéal AS den chéad uair Samhradh 201 Le bronnadh ar A- leibhéal den chéad uair Samhradh 201 Cód Ábhair: 22 10 Is é atá sa doiciméad…",
+        "ocr_backend": "docling-serve",
+        "capability": "gaelic",
+        "source": "official_public"
+      },
+      {
+        "subnation": "sct",
+        "subject": "chemistry",
+        "doc_kind": "syllabus",
+        "language": "en",
+        "title": "h-course-spec-chemistry",
+        "excerpt": "Progression Entry to this course is at the discretion of the centre.  Advanced Higher Chemistry  other qualifications in chemistry or related areas Candidates should have achieved the National 5 Chemistry course or equivalent…",
+        "ocr_backend": "docling-serve",
+        "capability": "tables+latex",
+        "source": "official_public"
+      }
+    ],
+    "searches": [
+      {
+        "id": "marking-scheme",
+        "query": "How are marks allocated in a marking scheme?",
+        "hits": [
+          {
+            "subnation": "ie",
+            "subject": "geography",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission JUNIOR CERTIFICATE SCIENCE MARKING INDICATORS IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is designed…",
+            "score": 0.5988,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "general",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission LEAVING CERTIFICATE HISTORY MARKING INDICATORS IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is designed…",
+            "score": 0.5796,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "general",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission LEAVING CERTIFICATE HISTORY MARKING INDICATORS IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is designed…",
+            "score": 0.5796,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "geography",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission LEAVING CERTIFICATE GEOGRAPHY MARKING INDICATORS January 2006 IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is…",
+            "score": 0.5675,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "geography",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "Coimisiún na Scrúduithe Stáit State Examinations Commission LEAVING CERTIFICATE GEOGRAPHY MARKING INDICATORS January 2006 IMPORTANT - PLEASE NOTE Each marking scheme for the State Examinations is…",
+            "score": 0.5675,
+            "is_fixture": false
+          }
+        ]
+      },
+      {
+        "id": "maths-lc",
+        "query": "Leaving Certificate Mathematics assessment",
+        "hits": [
+          {
+            "subnation": "sct",
+            "subject": "mathematics",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "lect and apply mathematical techniques in a variety of mathematical and real-life situations -  develop confidence in the subject and a positive attitude towards further study in mathematics - …",
+            "score": 0.4607,
+            "is_fixture": false
+          },
+          {
+            "subnation": "im",
+            "subject": "gaelg",
+            "doc_kind": "syllabus",
+            "title": "Isle of Man Manx Gaelic (Gaelg) Secondary & Teisht Chadjin Ghaelgach Specification",
+            "excerpt": "Teisht Chadjin Ghaelgach (TCG) — Manx Gaelic Assessment Specification Assesses spoken oral fluency ( Loayrt ), listening comprehension ( Eaishtagh ), reading ( Lhaih ), and written composition (…",
+            "score": 0.4406,
+            "is_fixture": true
+          },
+          {
+            "subnation": "sct",
+            "subject": "mathematics",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "sonalisation and choice. Every course provides opportunities for candidates to develop breadth, challenge and application. The focus and balance of assessment is tailored to each subject area.…",
+            "score": 0.4377,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "geography",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "ng of sample papers has already taken place in relation to Leaving Certificate Geography and to Leaving Certificate History and additional assessment information issued also on these. The schools…",
+            "score": 0.408,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ni",
+            "subject": "mathematics",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "GCE Sonraíocht GCE CCEA i Matamaitic - Le teagasc den chéad uair ó Mheán Fómhair 201 8 Le bronnadh ar leibhéal AS den chéad uair Samhradh 201 Le bronnadh ar A- leibhéal den chéad uair Samhradh 201…",
+            "score": 0.4039,
+            "is_fixture": false
+          }
+        ]
+      },
+      {
+        "id": "gaeilge-oral",
+        "query": "Irish language oral assessment",
+        "hits": [
+          {
+            "subnation": "im",
+            "subject": "gaelg",
+            "doc_kind": "syllabus",
+            "title": "Isle of Man Manx Gaelic (Gaelg) Secondary & Teisht Chadjin Ghaelgach Specification",
+            "excerpt": "Teisht Chadjin Ghaelgach (TCG) — Manx Gaelic Assessment Specification Assesses spoken oral fluency ( Loayrt ), listening comprehension ( Eaishtagh ), reading ( Lhaih ), and written composition (…",
+            "score": 0.5735,
+            "is_fixture": true
+          },
+          {
+            "subnation": "je",
+            "subject": "jerriais",
+            "doc_kind": "marking_scheme",
+            "title": "L'Office du Jèrriais — Primary & Secondary Jèrriais Progression & Assessment",
+            "excerpt": "Jèrriais Oral & Orthographic Marking Guidelines Criteria evaluate Norman-French phonology, island parish lexical variants, and bilingual French/English cognate transfer. Total marks: 100 (Oral 40,…",
+            "score": 0.5658,
+            "is_fixture": true
+          },
+          {
+            "subnation": "gg",
+            "subject": "guernesiais",
+            "doc_kind": "marking_scheme",
+            "title": "Guernsey Language Commission — Guernésiais Vernacular Assessment Rubric",
+            "excerpt": "Guernésiais Assessment & Marking Scheme Guidelines Evaluates conversational comprehension, traditional island maritime/agricultural terminology, and phonetic transcription fidelity. Total marks: 100…",
+            "score": 0.5358,
+            "is_fixture": true
+          },
+          {
+            "subnation": "ni",
+            "subject": "mathematics",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "GCE Sonraíocht GCE CCEA i Matamaitic - Le teagasc den chéad uair ó Mheán Fómhair 201 8 Le bronnadh ar leibhéal AS den chéad uair Samhradh 201 Le bronnadh ar A- leibhéal den chéad uair Samhradh 201…",
+            "score": 0.4062,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ni",
+            "subject": "gaeilge",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "GCE Sonraíocht GCE CCEA Bitheolaíocht Le teagasc den chéaduair ó Mheán Fómhair 2016 Le bronnadh ar leibhéal AS den chéaduair Samhradh 2017 Le bronnadh ar leibhéal A den chéaduair Samhradh 2018 Cód…",
+            "score": 0.3869,
+            "is_fixture": false
+          }
+        ]
+      },
+      {
+        "id": "early-years",
+        "query": "Early childhood learning framework",
+        "hits": [
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "rners to build connections across their learning and combine different experiences, knowledge and skills. Progression through the 3 to 16 learning continuum is a fundamental principle underpinning…",
+            "score": 0.4631,
+            "is_fixture": false
+          },
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "esult of co-construction. It has been developed in Wales, by practitioners for practitioners, bringing together educational expertise and wider research and evidence. It has been published primarily…",
+            "score": 0.3936,
+            "is_fixture": false
+          },
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "ng overarching and area of learning and experience (Area) specific principles of progression. - 2. The Curriculum for Wales guidance, and the other guidance published alongside it, is the result of…",
+            "score": 0.383,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "000e2ea41cdb ncca fs",
+            "excerpt": "l assessment by an educational psychologist which will have placed them in the low-mild to high-moderate categories of learning disability and they will have had a personalised learning plan while in…",
+            "score": 0.3717,
+            "is_fixture": false
+          },
+          {
+            "subnation": "je",
+            "subject": "cross_curricular",
+            "doc_kind": "syllabus",
+            "title": "States of Jersey (CYPES) — Jersey Curriculum Key Stages 1–5 & Jèrriais",
+            "excerpt": "Jersey Curriculum (Children, Young People, Education and Skills — CYPES) Adapts the English National Curriculum for Key Stages 1–4 alongside GCSE/A-Level/IB pathways at Hautlieu, Jersey College,…",
+            "score": 0.3574,
+            "is_fixture": true
+          }
+        ]
+      },
+      {
+        "id": "computing-ks3",
+        "query": "Computing and programming at key stage 3",
+        "hits": [
+          {
+            "subnation": "eng",
+            "subject": "computer_science",
+            "doc_kind": "syllabus",
+            "title": "38661-UKS2-Activity Set Summary",
+            "excerpt": "benefit more from similar work using Scratch to reinforce the sequence, repetition and selection concepts. Remember, there is not a specific expectation in the National Curriculum to use a text-based…",
+            "score": 0.524,
+            "is_fixture": false
+          },
+          {
+            "subnation": "eng",
+            "subject": "computer_science",
+            "doc_kind": "syllabus",
+            "title": "38663-UKS2-Teacher Record Sheet",
+            "excerpt": "Upper Key Stage 2 Teacher Record Sheet Success criteria Names of pupils All - · Demonstrate confidence in writing basic programs in a visual language using repetition and selection - · Use procedures…",
+            "score": 0.4928,
+            "is_fixture": false
+          },
+          {
+            "subnation": "eng",
+            "subject": "computer_science",
+            "doc_kind": "exam_paper",
+            "title": "38662-UKS2-Assessment and techniques",
+            "excerpt": "olutions (1 and 2) on the Interactive Whiteboard (IWB) and getting all the children to write the number of the solution they think is correct on their whiteboard (e.g. for selecting which sequence of…",
+            "score": 0.4319,
+            "is_fixture": false
+          },
+          {
+            "subnation": "eng",
+            "subject": "computer_science",
+            "doc_kind": "syllabus",
+            "title": "38661-UKS2-Activity Set Summary",
+            "excerpt": "unts for yourself and the children in Rapid Router (www.codeforlife.eduction) This way, the children can save their created challenges and you can track their progress. If you have not used the LKS2…",
+            "score": 0.4304,
+            "is_fixture": false
+          },
+          {
+            "subnation": "eng",
+            "subject": "computer_science",
+            "doc_kind": "syllabus",
+            "title": "38661-UKS2-Activity Set Summary",
+            "excerpt": "Upper Key Stage 2 Activity Set Summary U K S Activity set summary In this set, children will revise their skills in the Blockly visual programming language and learn the basics of the text-based…",
+            "score": 0.4144,
+            "is_fixture": false
+          }
+        ]
+      },
+      {
+        "id": "welsh-medium",
+        "query": "Welsh-medium curriculum and assessment",
+        "hits": [
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "can be found at Draft progression code GOV.WALES The Curriculum for Wales Framework guidance can be found at: Curriculum for Wales - Hwb (gov.wales) Contents Curriculum for Wales 2…",
+            "score": 0.6199,
+            "is_fixture": false
+          },
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "Related documents The consultation documentation can be found at Statements of what matters code GOV.WALES The Curriculum for Wales Framework guidance can be found at: Curriculum for Wales - Hwb…",
+            "score": 0.5849,
+            "is_fixture": false
+          },
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "h Sign Language. The draft guidance has been developed by practitioners through a process of co-construction that has been supported by other experts. The feedback phase forms part of the…",
+            "score": 0.5771,
+            "is_fixture": false
+          },
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "Number: WG42770 Welsh Government Consultation Document Curriculum for Wales Draft Progression Code Date of issue: 21 May 2021 Action required: Responses by 16 July 2021 Mae'r ddogfen yma hefyd ar…",
+            "score": 0.5745,
+            "is_fixture": false
+          },
+          {
+            "subnation": "wls",
+            "subject": "general",
+            "doc_kind": "syllabus",
+            "title": "Official curriculum document",
+            "excerpt": "Number: WG42772 Welsh Government Consultation Document Curriculum for Wales Draft Statements of What Matters Code Date of issue: 21 May 2021 Action required: Responses by 16 July 2021 Mae'r ddogfen…",
+            "score": 0.5581,
+            "is_fixture": false
+          }
+        ]
+      },
+      {
+        "id": "chemistry",
+        "query": "Chemistry practical and syllabus content",
+        "hits": [
+          {
+            "subnation": "sct",
+            "subject": "chemistry",
+            "doc_kind": "syllabus",
+            "title": "h-course-spec-chemistry",
+            "excerpt": "pts of chemistry. Chemists play a vital role in the production of everyday commodities. Chemistry research and development are essential for the introduction of new products. The study of chemistry…",
+            "score": 0.496,
+            "is_fixture": false
+          },
+          {
+            "subnation": "sct",
+            "subject": "chemistry",
+            "doc_kind": "syllabus",
+            "title": "h-course-spec-chemistry",
+            "excerpt": "candidates to think analytically, creatively and independently, and to make reasoned evaluations. It allows flexibility and personalisation by offering candidates the choice of topic for their…",
+            "score": 0.4888,
+            "is_fixture": false
+          },
+          {
+            "subnation": "sct",
+            "subject": "chemistry",
+            "doc_kind": "syllabus",
+            "title": "h-course-spec-chemistry",
+            "excerpt": "Progression Entry to this course is at the discretion of the centre.  Advanced Higher Chemistry  other qualifications in chemistry or related areas Candidates should have achieved the National 5…",
+            "score": 0.4753,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "geography",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "evel - Marking Indicators and Observations 23 3.5 General Observations arising from the trialling of the Higher Level Sample Paper 32 4 Exemplar Material 33 4.1 Ordinary Level 33 4.2 Higher Level 44…",
+            "score": 0.3377,
+            "is_fixture": false
+          },
+          {
+            "subnation": "ie",
+            "subject": "geography",
+            "doc_kind": "marking_scheme",
+            "title": "Official curriculum document",
+            "excerpt": "he areas of scientific method and investigative process. This exemplar material includes samples of students' answers as presented by them in the trialling process. It is accompanied by commentary…",
+            "score": 0.3235,
+            "is_fixture": false
+          }
+        ]
+      },
+      {
+        "id": "vernacular",
+        "query": "Manx, Jèrriais or Guernésiais heritage language",
+        "hits": [
+          {
+            "subnation": "gg",
+            "subject": "cross_curricular",
+            "doc_kind": "syllabus",
+            "title": "Bailiwick of Guernsey Big Picture Curriculum — Four Capacities & Guernésiais",
+            "excerpt": "Bailiwick of Guernsey Curriculum (Committee for Education, Sport & Culture) Structured around Four Core Purposes (Successful Learners, Confident Individuals, Responsible Citizens, Effective…",
+            "score": 0.4434,
+            "is_fixture": true
+          },
+          {
+            "subnation": "je",
+            "subject": "jerriais",
+            "doc_kind": "marking_scheme",
+            "title": "L'Office du Jèrriais — Primary & Secondary Jèrriais Progression & Assessment",
+            "excerpt": "Jèrriais Oral & Orthographic Marking Guidelines Criteria evaluate Norman-French phonology, island parish lexical variants, and bilingual French/English cognate transfer. Total marks: 100 (Oral 40,…",
+            "score": 0.4353,
+            "is_fixture": true
+          },
+          {
+            "subnation": "im",
+            "subject": "gaelg",
+            "doc_kind": "syllabus",
+            "title": "Isle of Man Manx Gaelic (Gaelg) Secondary & Teisht Chadjin Ghaelgach Specification",
+            "excerpt": "Teisht Chadjin Ghaelgach (TCG) — Manx Gaelic Assessment Specification Assesses spoken oral fluency ( Loayrt ), listening comprehension ( Eaishtagh ), reading ( Lhaih ), and written composition (…",
+            "score": 0.4237,
+            "is_fixture": true
+          },
+          {
+            "subnation": "gg",
+            "subject": "guernesiais",
+            "doc_kind": "marking_scheme",
+            "title": "Guernsey Language Commission — Guernésiais Vernacular Assessment Rubric",
+            "excerpt": "Guernésiais Assessment & Marking Scheme Guidelines Evaluates conversational comprehension, traditional island maritime/agricultural terminology, and phonetic transcription fidelity. Total marks: 100…",
+            "score": 0.4203,
+            "is_fixture": true
+          },
+          {
+            "subnation": "im",
+            "subject": "cross_curricular",
+            "doc_kind": "syllabus",
+            "title": "Isle of Man DESC — Essentials for Learning (6R Curriculum Framework)",
+            "excerpt": "Isle of Man Department of Education, Sport and Culture (DESC) Essentials for Learning (E4L) & 6R Dispositions The Isle of Man curriculum combines English National Curriculum Key Stages 1–4 and…",
+            "score": 0.3898,
+            "is_fixture": true
+          }
+        ]
+      }
+    ],
+    "map": {
+      "method": "PCA-2D over public-origin 768-d vectors",
+      "points": [
+        {
+          "x": 0.581,
+          "y": -0.732,
+          "s": "ie",
+          "k": "science",
+          "f": false
+        },
+        {
+          "x": 0.42,
+          "y": -0.571,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.191,
+          "y": -0.456,
+          "s": "ie",
+          "k": "history",
+          "f": false
+        },
+        {
+          "x": 0.329,
+          "y": -0.506,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.741,
+          "y": -0.783,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.741,
+          "y": -0.783,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.488,
+          "y": -0.325,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.185,
+          "y": -0.352,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.488,
+          "y": -0.325,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.185,
+          "y": -0.352,
+          "s": "ie",
+          "k": "geography",
+          "f": false
+        },
+        {
+          "x": 0.746,
+          "y": -0.775,
+          "s": "ie",
+          "k": "history",
+          "f": false
+        },
+        {
+          "x": 0.643,
+          "y": -0.599,
+          "s": "ie",
+          "k": "history",
+          "f": false
+        },
+        {
+          "x": 0.305,
+          "y": -0.369,
+          "s": "ie",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": 0.746,
+          "y": -0.775,
+          "s": "ie",
+          "k": "history",
+          "f": false
+        },
+        {
+          "x": 0.643,
+          "y": -0.599,
+          "s": "ie",
+          "k": "history",
+          "f": false
+        },
+        {
+          "x": 0.305,
+          "y": -0.369,
+          "s": "ie",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": -0.388,
+          "y": -0.094,
+          "s": "ie",
+          "k": "science",
+          "f": false
+        },
+        {
+          "x": -0.652,
+          "y": -0.027,
+          "s": "ie",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": -0.709,
+          "y": 0.055,
+          "s": "ie",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": -0.254,
+          "y": 0.042,
+          "s": "ie",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": -0.641,
+          "y": 0.088,
+          "s": "ie",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": -0.671,
+          "y": 0.073,
+          "s": "ie",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": -0.666,
+          "y": 0.034,
+          "s": "ie",
+          "k": "science",
+          "f": false
+        },
+        {
+          "x": -0.489,
+          "y": -0.156,
+          "s": "ie",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": -0.607,
+          "y": -0.058,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": -0.616,
+          "y": -0.062,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": -1,
+          "y": -0.09,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": -0.947,
+          "y": -0.105,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": -0.815,
+          "y": -0.017,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": -1,
+          "y": -0.119,
+          "s": "eng",
+          "k": "computer_science",
+          "f": false
+        },
+        {
+          "x": -0.696,
+          "y": -0.184,
+          "s": "eng",
+          "k": "computer_science",
+          "f": false
+        },
+        {
+          "x": -0.597,
+          "y": -0.151,
+          "s": "eng",
+          "k": "computer_science",
+          "f": false
+        },
+        {
+          "x": -0.677,
+          "y": -0.122,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": -0.789,
+          "y": -0.1,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": -0.669,
+          "y": -0.072,
+          "s": "eng",
+          "k": "computing",
+          "f": false
+        },
+        {
+          "x": 0.48,
+          "y": -0.175,
+          "s": "ni",
+          "k": "biology",
+          "f": false
+        },
+        {
+          "x": 0.503,
+          "y": -0.176,
+          "s": "ni",
+          "k": "chemistry",
+          "f": false
+        },
+        {
+          "x": 0.477,
+          "y": -0.159,
+          "s": "ni",
+          "k": "gaeilge",
+          "f": false
+        },
+        {
+          "x": 0.508,
+          "y": -0.167,
+          "s": "ni",
+          "k": "gaeilge",
+          "f": false
+        },
+        {
+          "x": 0.256,
+          "y": -0.065,
+          "s": "ni",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": 0.417,
+          "y": -0.197,
+          "s": "ni",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": -0.21,
+          "y": -0.119,
+          "s": "sct",
+          "k": "chemistry",
+          "f": false
+        },
+        {
+          "x": -0.523,
+          "y": -0.121,
+          "s": "sct",
+          "k": "chemistry",
+          "f": false
+        },
+        {
+          "x": -0.553,
+          "y": -0.169,
+          "s": "sct",
+          "k": "chemistry",
+          "f": false
+        },
+        {
+          "x": -0.09,
+          "y": -0.36,
+          "s": "sct",
+          "k": "chemistry",
+          "f": false
+        },
+        {
+          "x": -0.14,
+          "y": -0.056,
+          "s": "sct",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": -0.569,
+          "y": 0.002,
+          "s": "sct",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": -0.526,
+          "y": -0.21,
+          "s": "sct",
+          "k": "mathematics",
+          "f": false
+        },
+        {
+          "x": 0.292,
+          "y": 0.747,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.222,
+          "y": 0.737,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.468,
+          "y": 0.902,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.526,
+          "y": 0.96,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.451,
+          "y": 0.738,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.45,
+          "y": 0.774,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.297,
+          "y": 0.604,
+          "s": "wls",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": -0.023,
+          "y": 0.509,
+          "s": "wls",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": -0.323,
+          "y": 0.257,
+          "s": "wls",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": 0.32,
+          "y": 0.719,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.185,
+          "y": 0.646,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.507,
+          "y": 0.86,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.534,
+          "y": 0.941,
+          "s": "wls",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": 0.471,
+          "y": 0.75,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.454,
+          "y": 0.727,
+          "s": "wls",
+          "k": "irish",
+          "f": false
+        },
+        {
+          "x": 0.29,
+          "y": 0.663,
+          "s": "wls",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": -0.105,
+          "y": 0.506,
+          "s": "wls",
+          "k": "general",
+          "f": false
+        },
+        {
+          "x": -0.108,
+          "y": 0.176,
+          "s": "im",
+          "k": "irish",
+          "f": true
+        },
+        {
+          "x": 0.214,
+          "y": -0.256,
+          "s": "im",
+          "k": "irish",
+          "f": true
+        },
+        {
+          "x": -0.157,
+          "y": 0.123,
+          "s": "je",
+          "k": "history",
+          "f": true
+        },
+        {
+          "x": 0.189,
+          "y": -0.209,
+          "s": "je",
+          "k": "irish",
+          "f": true
+        },
+        {
+          "x": -0.116,
+          "y": 0.179,
+          "s": "gg",
+          "k": "irish",
+          "f": true
+        },
+        {
+          "x": 0.08,
+          "y": -0.349,
+          "s": "gg",
+          "k": "irish",
+          "f": true
+        }
+      ],
+      "private_aggregate_points": 121
+    },
+    "marking_schemes_public": [
+      {
+        "subnation": "ie",
+        "subject": "geography",
+        "total_marks": 100,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "ie",
+        "subject": "geography",
+        "total_marks": 320,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "ie",
+        "subject": "geography",
+        "total_marks": 320,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "ie",
+        "subject": "geography",
+        "total_marks": 320,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "ie",
+        "subject": "geography",
+        "total_marks": 320,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "ie",
+        "subject": "general",
+        "total_marks": 400,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "ie",
+        "subject": "general",
+        "total_marks": 400,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "sct",
+        "subject": "chemistry",
+        "total_marks": 20,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "im",
+        "subject": "gaelg",
+        "total_marks": 100,
+        "extraction_mode": "local_offline_baml_compatible"
+      },
+      {
+        "subnation": "je",
+        "subject": "jerriais",
+        "total_marks": 100,
+        "extraction_mode": "local_offline_baml_compatible"
+      }
+    ],
+    "mlflow_experiment": "track1-british-isles-education-768d"
+  },
+  "track2_preview": {
+    "status": "preview_not_yet_run",
+    "headline": "Track 2 — Irish Handwritten Text Recognition (Seanchló → Caighdeán)",
+    "note": "Nothing on this card has been executed. All metrics are pending; the sample below is synthetic.",
+    "stages": [
+      {
+        "id": "segment",
+        "title": "Line & ink segmentation",
+        "detail": "Dúchas IIIF page lines and Apple Pencil exam ink regions are cropped into line images."
+      },
+      {
+        "id": "normalise",
+        "title": "Diplomatic ↔ Caighdeán",
+        "detail": "Dotted-consonant Seanchló and Tironian ⁊ are preserved verbatim, then mapped deterministically to modern standard spelling."
+      },
+      {
+        "id": "export",
+        "title": "Tri-format dataset",
+        "detail": "Unsloth vision JSONL, PyLaia line-HTR and HuggingFace Parquet + Croissant, with leakage-free group splits."
+      },
+      {
+        "id": "evaluate",
+        "title": "Local fine-tune & evaluation",
+        "detail": "Gemma 4 vision QLoRA on Apple Silicon; CER, WER and diacritic (fada) recall logged to MLflow."
+      },
+      {
+        "id": "hitl",
+        "title": "Human-in-the-loop queue",
+        "detail": "Low-confidence lines are queued for review before anything is treated as gold."
+      }
+    ],
+    "synthetic_sample": {
+      "label": "SYNTHETIC — illustrative only, not a real manuscript",
+      "diplomatic_seanchlo": "Ḃí fear fadó ina ċónaí láimh le Baile Áṫa Cliaṫ ⁊ ġluais sé soir.",
+      "caighdean": "Bhí fear fadó ina chónaí láimh le Baile Átha Cliath agus ghluais sé soir."
+    },
+    "metrics": {
+      "cer": "pending",
+      "wer": "pending",
+      "diacritic_fada_recall": "pending"
+    },
+    "next_week_plan": {
+      "title": "Next week: refreshed Google AI Ultra credits",
+      "items": [
+        "Gemini 4 Carbon to cross-check gold transcriptions of public Dúchas pages (public, Zone-A material only).",
+        "Gemini Deep Research on HTR and Irish orthography literature to inform evaluation design.",
+        "Personal iPad exam ink and vault material stay local on Apple Silicon (Gemma 4, zero egress)."
+      ]
+    }
+  },
+  "public_deep_research": {
+    "ok": true,
+    "clearance_scope": "PUBLIC",
+    "public_count": 13,
+    "total_public_count": 13,
+    "items": []
+  },
+  "public_politics": {
+    "clearance_scope": "PUBLIC",
+    "db_exists": true,
+    "leabharlann_politics_files": 45,
+    "counts": {
+      "electoral_atlas_units": 49,
+      "official_jurisdiction_portals": 13,
+      "political_parties_master": 14,
+      "political_people_roles": 32,
+      "political_social_media_timeline": 45
+    },
+    "parties": [],
+    "people": []
+  }
+}

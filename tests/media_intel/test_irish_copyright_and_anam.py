@@ -39,12 +39,12 @@ from cocoindex_flows.media import (  # noqa: E402
     media_power_embedding,
     retro_design_embedding,
 )
-from dlt_sources.media_comics.comics.dc_absolute_superman import (  # noqa: E402
+from dlt_sources.tuatha.comic.dc_absolute_superman import (  # noqa: E402
     SOL_ANAM_COUNTERPARTS,
     absolute_superman_anam_particles,
     absolute_superman_sol_formations,
 )
-from dlt_sources.media_comics.comics.hickman_marvel.scrape import (  # noqa: E402
+from dlt_sources.tuatha.comic.hickman_marvel.scrape import (  # noqa: E402
     marvel_hickman_panel_descriptors,
 )
 from dlt_sources.media_games.games.hades_wow_golden_sun_pokemon.capture import (  # noqa: E402

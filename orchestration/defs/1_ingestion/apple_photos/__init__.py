@@ -112,7 +112,7 @@ def apple_photos_library_export(
     )
     return dg.MaterializeResult(
         metadata={
-            "source": "dlt_sources.media_personal.library_export",
+            "source": "dlt_sources.local.library_export",
             "resource": "apple_photos",
             "privacy_gate": "on" if PRIVACY_GATE else "off",
             "run_at": datetime.now(UTC).isoformat(),
@@ -143,7 +143,7 @@ def apple_photos_documents_route(
     )
     return dg.MaterializeResult(
         metadata={
-            "source": "dlt_sources.media_personal.document_scans",
+            "source": "dlt_sources.local.document_scans",
             "resource": "apple_photos_documents_routed",
             "privacy_gate": "on" if PRIVACY_GATE else "off",
             "paperless_url": os.getenv("PAPERLESS_URL", "http://paperless-ngx:8000"),
@@ -175,7 +175,7 @@ def apple_photos_vehicles_route(
     )
     return dg.MaterializeResult(
         metadata={
-            "source": "dlt_sources.media_personal.vehicles",
+            "source": "dlt_sources.local.vehicles",
             "resource": "vehicle_observations",
             "privacy_gate": "on" if PRIVACY_GATE else "off",
             "paddleocr_url": os.getenv("PADDLEOCR_URL", "http://paddleocr:8000"),

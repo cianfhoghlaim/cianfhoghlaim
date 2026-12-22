@@ -13,8 +13,8 @@ from dagster import (
     SensorEvaluationContext,
 )
 
-from dlt_sources.destinations.gdrive_rclone import RcloneBlobConfig, RcloneBlobDestination
-from dlt_sources.raw_files.external_drives import (
+from dlt_sources.common.destinations.gdrive_rclone import RcloneBlobConfig, RcloneBlobDestination
+from dlt_sources.local.external_drives import (
     create_external_drives_pipeline,
     external_drives_source,
     load_external_drives_config,

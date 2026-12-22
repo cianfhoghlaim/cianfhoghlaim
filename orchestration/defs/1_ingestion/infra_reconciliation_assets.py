@@ -6,7 +6,7 @@ into the DuckLake Lakehouse (`cianfhoghlaim.infra.*`).
 # runtime context annotations on `@dg.asset`.
 import dagster as dg
 
-from dlt_sources.infrastructure.infra_catalog import (
+from dlt_sources.bonneagar.infra_catalog import (
     DEFAULT_DUCKDB_PATH,
     collect_infra_stacks,
     collect_pangolin_live_state,

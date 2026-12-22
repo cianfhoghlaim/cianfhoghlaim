@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import dlt
 
-from dlt_sources.lakehouse.destinations import DestinationChoice, get_destination
+from dlt_sources.common.destinations.destinations import DestinationChoice, get_destination
 
 from ._university_deep_factory import (
     UniversityDeepExtractionConfig,

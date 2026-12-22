@@ -58,13 +58,13 @@ from cianfhoghlaim.dlt_common.official_corpus import (  # noqa: E402
     deterministic_url_sha256,
     extract_pdf_page_metadata,
 )
-from dlt_sources.media_comics.comics.dc_absolute_superman.absolute_superman_ingest import (  # noqa: E402
+from dlt_sources.tuatha.comic.dc_absolute_superman.absolute_superman_ingest import (  # noqa: E402
     CANONICAL_BASIS,
     CANONICAL_LICENCE,
     absolute_superman_anam_particles,
     absolute_superman_sol_formations,
 )
-from dlt_sources.media_comics.comics.hickman_marvel.scrape import (  # noqa: E402
+from dlt_sources.tuatha.comic.hickman_marvel.scrape import (  # noqa: E402
     marvel_hickman_panel_descriptors,
 )
 from dlt_sources.media_games.games.hades_wow_golden_sun_pokemon.capture import (  # noqa: E402

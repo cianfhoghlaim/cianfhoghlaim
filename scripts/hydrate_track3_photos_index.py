@@ -46,8 +46,30 @@ VEHICLE_KEYWORDS = (
 )
 
 
-def _predict_route(item: dict[str, Any]) -> tuple[str, str]:
-    """Heuristic offline-only route classification from metadata labels/keywords."""
+DEFAULT_LOCAL_SYSTEM1_URL = os.getenv(
+    "LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone"
+)
+
+
+def _predict_route(
+    item: dict[str, Any],
+    *,
+    system1_route_fn: Any = None,
+    system1_endpoint: str = DEFAULT_LOCAL_SYSTEM1_URL,
+) -> tuple[str, str]:
+    """Offline-only route classification with optional local-only ``:8892`` System-1 hook."""
+    if system1_route_fn is not None:
+        from urllib.parse import urlparse
+
+        host = (urlparse(system1_endpoint).hostname or "").strip().lower()
+        if host not in {"localhost", "127.0.0.1", "::1"}:
+            raise PermissionError(
+                f"ZERO-EGRESS VIOLATION: Track 3 Photos System-1 hook requires loopback endpoint, got {system1_endpoint!r}"
+            )
+        s1 = system1_route_fn(item, endpoint=system1_endpoint, trust_env=False)
+        if isinstance(s1, dict) and s1.get("route") in {"document_scan", "vehicle", "personal_other"}:
+            return str(s1["route"]), str(s1.get("reason") or "local_system1_zone_b")
+
     haystack_parts = [
         str(item.get("original_filename") or ""),
         " ".join(str(k) for k in (item.get("keywords") or [])),

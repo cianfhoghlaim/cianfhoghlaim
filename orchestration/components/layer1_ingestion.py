@@ -209,7 +209,7 @@ class CelticIngestionComponent(Component, Resolvable):
             tags={t: "" for t in self.tags},
         )
         def _dlt_asset(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
-            from dlt_sources.destinations.ducklake import get_ducklake_destination
+            from dlt_sources.common.destinations.ducklake import get_ducklake_destination
 
             os.environ.setdefault("USE_LOCAL_SCRAPES", "true")
             resolved = self._resolve_dlt_source_callable()

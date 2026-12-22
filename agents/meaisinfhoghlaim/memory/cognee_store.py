@@ -11,10 +11,65 @@ knowledge graph (Neo4j-backed) for the 7-cluster corpus.
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass
 from typing import Any
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_LOCAL_SYSTEM1_URL = os.environ.get(
+    "LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone"
+)
+
+
+def evaluate_cognee_admission_gate(
+    content: str,
+    *,
+    dataset: str = "firecrawl_corpus",
+    admission_gate_fn: Any = None,
+    noul_no_max: float = 0.30,
+    noul_yes_min: float = 0.70,
+) -> dict[str, Any]:
+    """Optional tri-band ``noul`` admission gate ahead of Cognee graph ingest.
+
+    Routes ``stedding/`` or private vault datasets strictly to Zone-B local
+    ``:8892`` with ``trust_env=False``.
+    """
+    is_private = any(
+        m in dataset.lower()
+        for m in ("stedding", "private", "vault", "dlithe_vault", "chosaint_vault", "identity")
+    )
+    if admission_gate_fn is None:
+        return {
+            "admit_to_cognee": True,
+            "tri_band": "unscreened",
+            "admission_prob": None,
+            "zone_b_enforced": is_private,
+            "endpoint": DEFAULT_LOCAL_SYSTEM1_URL if is_private else "zone_a_default",
+            "escalated_to_system2": False,
+        }
+    gate_raw = admission_gate_fn(
+        content,
+        question_id="contains_durable_fact_or_entity_relation",
+        zone_b=is_private,
+        local_system1_url=DEFAULT_LOCAL_SYSTEM1_URL if is_private else None,
+        trust_env=False if is_private else None,
+    )
+    p_admit = float(gate_raw.get("noul", 1.0)) if isinstance(gate_raw, dict) else float(gate_raw)
+    if p_admit <= noul_no_max:
+        band, admit, esc = "auto_no", False, False
+    elif p_admit >= noul_yes_min:
+        band, admit, esc = "auto_yes", True, False
+    else:
+        band, admit, esc = "escalate", True, True
+    return {
+        "admit_to_cognee": admit,
+        "tri_band": band,
+        "admission_prob": round(p_admit, 4),
+        "zone_b_enforced": is_private,
+        "endpoint": DEFAULT_LOCAL_SYSTEM1_URL if is_private else "zone_a_default",
+        "escalated_to_system2": esc,
+    }
 
 
 @dataclass(frozen=True)
@@ -78,4 +133,4 @@ class CogneeMemoryStore:
             return []
 
 
-__all__ = ["CogneeHit", "CogneeMemoryStore"]
+__all__ = ["CogneeHit", "CogneeMemoryStore", "evaluate_cognee_admission_gate"]

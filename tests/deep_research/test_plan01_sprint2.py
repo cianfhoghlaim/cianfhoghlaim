@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from dlt_sources.raw_files.gemini_deep_research import (
+from dlt_sources.local.gemini_deep_research import (
     _load_gdrive_manifest_index,
     _lookup_manifest_entry,
 )
