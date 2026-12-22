@@ -1,22 +1,11 @@
-"""Legacy re-export shim for `cocoindex_flows.media.tuatha.hades_boons`.
-
-Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.media.tuatha.hades_boons`.
-"""
+"""Thin backwards-compatibility re-export shim -> `cocoindex_flows.tuatha.ingestors.hades_boons`."""
 # not-a-flow: legacy re-export shim
 
 from __future__ import annotations
 
-__canonical_module__ = "cocoindex_flows.media.tuatha.hades_boons"
+import importlib as _importlib
 
-from cocoindex_flows._shared._lifespan import (  # noqa: F401
-    EMBEDDER,
-    LANCE_DB,
-    shared_lifespan,
-)
-from cocoindex_flows.media.tuatha.hades_boons import *  # noqa: F403
+__canonical_module__ = "cocoindex_flows.tuatha.ingestors.hades_boons"
 
-if __name__ == "__main__":  # pragma: no cover
-    import asyncio
-
-    if hades_boons_app is not None:  # noqa: F405
-        asyncio.run(hades_boons_app.update())  # noqa: F405
+_target_mod = _importlib.import_module("cocoindex_flows.tuatha.ingestors.hades_boons")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

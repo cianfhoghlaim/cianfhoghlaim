@@ -1,4 +1,3 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 """03 — Instagram + Mastodon post trends (official-media-marimo spec, R1).
 
 Renders a 3-panel timeline of the official-media posts harvested from the
@@ -22,6 +21,8 @@ Reference: ``openspec/specs/official-media-marimo/spec.md`` — Requirement
 timeline section of the mission control).
 """
 from __future__ import annotations
+
+from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 
 import marimo
 

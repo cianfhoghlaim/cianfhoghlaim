@@ -1,13 +1,11 @@
-"""Legacy re-export package for `cocoindex_flows.media`."""
-# not-a-flow: legacy re-export package
+"""Thin backwards-compatibility re-export shim -> `cocoindex_flows.tuatha`."""
+# not-a-flow: legacy re-export shim
 
 from __future__ import annotations
 
-from cocoindex_flows.media import (
-    cross_medium_compare,
-)
-from cocoindex_flows.media import (
-    descriptors as media_descriptors,
-)
+import importlib as _importlib
 
-__all__ = ["cross_medium_compare", "media_descriptors"]
+__canonical_module__ = "cocoindex_flows.tuatha"
+
+_target_mod = _importlib.import_module("cocoindex_flows.tuatha")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

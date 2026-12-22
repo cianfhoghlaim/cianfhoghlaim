@@ -1,4 +1,3 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 """05 — Fediverse instance coverage (official-media-marimo spec, R3).
 
 Renders a 3-panel view of the fediverse instance coverage for the
@@ -26,6 +25,8 @@ Requirement "OfficialMediaCogneeDataset" (R3) and the 4-edge-type
 topology.
 """
 from __future__ import annotations
+
+from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 
 import marimo
 

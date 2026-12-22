@@ -1,4 +1,3 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 """06 — Official-media → BLPIPA / NCCA cross-archive
 (official-media-marimo spec, R4).
 
@@ -27,6 +26,8 @@ Requirement "Marimo on Cloudflare deployment (KCG)" (R4) and the
 official-media → BLPIPA / NCCA cross-archive sub-requirement.
 """
 from __future__ import annotations
+
+from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 
 import marimo
 

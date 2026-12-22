@@ -1,26 +1,11 @@
-"""Legacy re-export package for `cocoindex_flows.media.tuatha`."""
-# not-a-flow: legacy re-export package
+"""Thin backwards-compatibility re-export shim -> `cocoindex_flows.tuatha.ingestors`."""
+# not-a-flow: legacy re-export shim
 
 from __future__ import annotations
 
-from cocoindex_flows.media.tuatha import (
-    anam_particles,
-    anam_particles_app,
-    comic_particles,
-    comic_particles_app,
-    gba_magic,
-    gba_magic_app,
-    hades_boons,
-    hades_boons_app,
-)
+import importlib as _importlib
 
-__all__ = [
-    "anam_particles",
-    "anam_particles_app",
-    "comic_particles",
-    "comic_particles_app",
-    "gba_magic",
-    "gba_magic_app",
-    "hades_boons",
-    "hades_boons_app",
-]
+__canonical_module__ = "cocoindex_flows.tuatha.ingestors"
+
+_target_mod = _importlib.import_module("cocoindex_flows.tuatha.ingestors")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

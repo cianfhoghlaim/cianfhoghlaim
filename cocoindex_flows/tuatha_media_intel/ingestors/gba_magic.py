@@ -1,22 +1,11 @@
-"""Legacy re-export shim for `cocoindex_flows.media.tuatha.gba_magic`.
-
-Delegates `@coco.fn(memo=True)` and `coco.App(...)` execution to `cocoindex_flows.media.tuatha.gba_magic`.
-"""
+"""Thin backwards-compatibility re-export shim -> `cocoindex_flows.tuatha.ingestors.gba_magic`."""
 # not-a-flow: legacy re-export shim
 
 from __future__ import annotations
 
-__canonical_module__ = "cocoindex_flows.media.tuatha.gba_magic"
+import importlib as _importlib
 
-from cocoindex_flows._shared._lifespan import (  # noqa: F401
-    EMBEDDER,
-    LANCE_DB,
-    shared_lifespan,
-)
-from cocoindex_flows.media.tuatha.gba_magic import *  # noqa: F403
+__canonical_module__ = "cocoindex_flows.tuatha.ingestors.gba_magic"
 
-if __name__ == "__main__":  # pragma: no cover
-    import asyncio
-
-    if gba_magic_app is not None:  # noqa: F405
-        asyncio.run(gba_magic_app.update())  # noqa: F405
+_target_mod = _importlib.import_module("cocoindex_flows.tuatha.ingestors.gba_magic")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

@@ -1,4 +1,3 @@
-from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 """04 — Cross-platform mention network (official-media-marimo spec, R2).
 
 Renders a 3-panel cross-platform mention network for the British Isles
@@ -24,6 +23,8 @@ Requirement "OfficialMediaTanStackRoute" (R2) and the cross-platform
 mention network sub-requirement.
 """
 from __future__ import annotations
+
+from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES  # canonical PEP 723 template (per the 2026-11-25-mega-3c-marimo-and-integration-v1 change)
 
 import marimo
 

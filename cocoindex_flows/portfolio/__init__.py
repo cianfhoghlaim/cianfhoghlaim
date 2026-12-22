@@ -1,23 +1,11 @@
-"""Canonical `cocoindex_flows.portfolio` domain package (CV, credentials, artwork, academic history)."""
+"""Thin backwards-compatibility re-export shim -> `cocoindex_flows.local.portfolio`."""
+# not-a-flow: legacy re-export shim
 
 from __future__ import annotations
 
-from . import academic_history, artwork, credentials, cv_segments
-from .artwork import ArtworkChunk
-from .artwork import app as artwork_embedding_app
-from .credentials import CvCredentialChunk, cv_credentials_app
-from .cv_segments import CVChunk
-from .cv_segments import app as cv_embedding_app
+import importlib as _importlib
 
-__all__ = [
-    "ArtworkChunk",
-    "CVChunk",
-    "CvCredentialChunk",
-    "academic_history",
-    "artwork",
-    "artwork_embedding_app",
-    "credentials",
-    "cv_credentials_app",
-    "cv_embedding_app",
-    "cv_segments",
-]
+__canonical_module__ = "cocoindex_flows.local.portfolio"
+
+_target_mod = _importlib.import_module("cocoindex_flows.local.portfolio")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})

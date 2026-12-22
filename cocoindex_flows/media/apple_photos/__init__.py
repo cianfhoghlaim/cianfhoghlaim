@@ -1,26 +1,11 @@
-"""Apple Photos OCR chunks, metadata, and GeoParquet CocoIndex 1.4 flows."""
+"""Thin backwards-compatibility re-export shim -> `cocoindex_flows.local.apple_photos` (Zone-B Track 3)."""
+# not-a-flow: legacy re-export shim
 
 from __future__ import annotations
 
-from .chunks import ApplePhotoChunkRecord, apple_photos_chunks_app
-from .geospatial import (
-    ApplePhotoGeoRecord,
-    VehicleObservationGeoRecord,
-    apple_photos_geospatial_app,
-)
-from .metadata import (
-    ApplePhotoMetadataRecord,
-    apple_photos_metadata_app,
-    search_apple_photos,
-)
+import importlib as _importlib
 
-__all__ = [
-    "ApplePhotoChunkRecord",
-    "ApplePhotoGeoRecord",
-    "ApplePhotoMetadataRecord",
-    "VehicleObservationGeoRecord",
-    "apple_photos_chunks_app",
-    "apple_photos_geospatial_app",
-    "apple_photos_metadata_app",
-    "search_apple_photos",
-]
+__canonical_module__ = "cocoindex_flows.local.apple_photos"
+
+_target_mod = _importlib.import_module("cocoindex_flows.local.apple_photos")
+globals().update({k: v for k, v in vars(_target_mod).items() if not k.startswith("__")})
