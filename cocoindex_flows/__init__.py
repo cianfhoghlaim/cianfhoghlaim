@@ -34,15 +34,14 @@ __all__ = [
 
 CANONICAL_DOMAINS: tuple[str, ...] = (
     "_shared",
-    "_factory",
+    "bonneagar",
+    "british_isles",
+    "ciancheiltis",
+    "crypteolas",
     "curriculum",
-    "languages",
-    "cultural_heritage",
-    "corpus",
-    "media",
-    "portfolio",
-    "knowledge_graph",
-    "infrastructure",
+    "geospatial",
+    "local",
+    "tuatha",
 )
 
 

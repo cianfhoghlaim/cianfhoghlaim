@@ -11,14 +11,13 @@ from typing import Annotated, Any
 
 import numpy as np
 import structlog
-from numpy.typing import NDArray
-
 from dlt_sources.portfolio.cv.split_credentials import (
     DEFAULT_CORPUS_DIR_NAME,
     PrivacyZone,
     _zone_a_titles,
     is_zone_a_public,
 )
+from numpy.typing import NDArray
 
 from ..._shared._lifespan import (
     COCOINDEX_AVAILABLE as _SHARED_COCO_AVAILABLE,

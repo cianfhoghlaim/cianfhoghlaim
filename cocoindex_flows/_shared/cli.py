@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         return proc.returncode
 
     if args.cmd == "conformance":
-        from ..infrastructure.cocoindex_v1_conformance import run_conformance_check_sync
+        from ..local.cocoindex_v1_conformance import run_conformance_check_sync
 
         summary = run_conformance_check_sync()
         print(summary.summary())
@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         from cocoindex_flows import V1_APPS as discovered_apps
 
         from .._shared._lifespan import EMBED_DIM, EMBED_MODEL, LANCEDB_URI
-        from ..infrastructure.cocoindex_v1_conformance import run_conformance_check_sync
+        from ..local.cocoindex_v1_conformance import run_conformance_check_sync
 
         summary = run_conformance_check_sync()
         payload = {
