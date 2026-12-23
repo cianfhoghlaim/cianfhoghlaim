@@ -41,7 +41,7 @@ SCOTTISH_GAELIC_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_scottish_gaelic_
 )
 def scottish_gaelic_vernacular_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of Scottish Gaelic vernacular artefacts."""
-    from dlt_sources.british_isles.scotland.education.scottish_gaelic_vernacular import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scottish_gaelic_vernacular import (
         scottish_gaelic_vernacular_source,
     )
     pages_resource, specs_resource = scottish_gaelic_vernacular_source(max_pages=50)

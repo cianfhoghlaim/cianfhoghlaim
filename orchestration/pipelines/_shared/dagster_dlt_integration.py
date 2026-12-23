@@ -130,7 +130,7 @@ def _classify_pipeline(source_module_path: str) -> dict[str, str]:
         dlt_sources.british_isles.republic_of_ireland.education.university.exam_papers
         → {domain: education, nation: ie, subject: uog, kind: exam_papers}
 
-        dlt_sources.british_isles.england.education.education
+        dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.education
         → {domain: education, nation: gb_eng, kind: pipeline}
 
         dlt_sources.tuatha
@@ -433,11 +433,11 @@ def high_churn_source_modules() -> tuple[str, ...]:
         "dlt_sources.british_isles.republic_of_ireland.education.examinations_marking_schemes",
         "dlt_sources.british_isles.republic_of_ireland.education.sec_aural_transcripts",
         # CCEA — Northern Ireland Council for the Curriculum, Examinations and Assessment
-        "dlt_sources.british_isles.northern_ireland.education.education",
+        "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.education",
         # SQA — Scottish Qualifications Authority
-        "dlt_sources.british_isles.scotland.education.education",
+        "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.education",
         # WJEC — Welsh Joint Education Committee (Welsh-medium + bilingual)
-        "dlt_sources.british_isles.wales.education.education",
+        "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.wales.education.education",
     )
 
 

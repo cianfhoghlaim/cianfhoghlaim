@@ -31,7 +31,7 @@ except ImportError:
     b = None
 
 try:
-    from cocoindex_flows.corpus import root_pdfs as root_pdfs_embedding
+    from cocoindex_flows.local import root_pdfs as root_pdfs_embedding
     from cocoindex_flows.curriculum import cross_subject as cross_subject_competency_embedding
     COCOINDEX_AVAILABLE = True
 except Exception:

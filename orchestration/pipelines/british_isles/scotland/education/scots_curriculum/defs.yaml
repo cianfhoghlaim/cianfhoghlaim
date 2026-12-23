@@ -1,6 +1,6 @@
 type: orchestration.components.CelticDltLoadCollectionComponent
 attributes:
   loads:
-    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.british_isles.scotland.education.scots_curriculum.scots_curriculum_source
-      source: dlt_sources.british_isles.scotland.education.scots_curriculum.scots_curriculum_source
+    - pipeline: orchestration.pipelines._shared.dagster_dlt_integration:build_dlt_pipeline|dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scots_curriculum.scots_curriculum_source
+      source: dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scots_curriculum.scots_curriculum_source
       translation: orchestration.pipelines._shared.dagster_dlt_integration.kcg_default_translation

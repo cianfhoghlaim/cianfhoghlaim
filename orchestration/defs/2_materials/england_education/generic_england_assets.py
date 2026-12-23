@@ -105,7 +105,7 @@ ENGLAND_LEVELS: tuple[str, ...] = ("a_level", "gcse")
 )
 def england_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all England cohorts (276 rows)."""
-    from dlt_sources.british_isles.england.education.england_jurisdiction_pipeline import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.england_jurisdiction_pipeline import (
         england_jurisdiction_pipeline,
     )
 

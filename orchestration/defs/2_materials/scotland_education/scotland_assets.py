@@ -109,7 +109,7 @@ SCOTLAND_SUBJECTS: tuple[str, ...] = (
 )
 def scotland_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of all Scotland cohorts (150 rows)."""
-    from dlt_sources.british_isles.scotland.education.scotland_jurisdiction_pipeline import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scotland_jurisdiction_pipeline import (
         scotland_jurisdiction_pipeline,
     )
 

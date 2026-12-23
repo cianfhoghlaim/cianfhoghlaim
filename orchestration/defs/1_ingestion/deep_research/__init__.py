@@ -17,7 +17,7 @@ from agents.meaisinfhoghlaim.memory.deep_research_graph_sync import (
     sync_deep_research_graph_and_temporal,
 )
 from cianfhoghlaim.dlt_common.plan_compiler import compile_plans_from_duckdb
-from cocoindex_flows.corpus.deep_research import index_deep_research_from_duckdb
+from cocoindex_flows.local.deep_research import index_deep_research_from_duckdb
 from dlt_sources.local.gemini_deep_research import (
     DEFAULT_DEEP_RESEARCH_DUCKDB,
     DEFAULT_STEDDING_DEEP_RESEARCH_PATH,

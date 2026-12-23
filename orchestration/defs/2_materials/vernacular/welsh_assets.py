@@ -54,7 +54,7 @@ WELSH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_welsh_embeddings"
 )
 def welsh_vernacular_documents_ingested(context) -> dict[str, Any]:
     """Layer 1 — DLT ingestion of Welsh vernacular artefacts."""
-    from dlt_sources.british_isles.wales.education.welsh_vernacular import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.wales.education.welsh_vernacular import (
         welsh_vernacular_source,
     )
 

@@ -36,7 +36,7 @@ CORNISH_EMBEDDING_GROUP = "3_model_lifecycle_vernacular_cornish_embeddings"
     automation_condition=make_yearly_education_automation(),
 )
 def cornish_vernacular_documents_ingested(context) -> dict[str, Any]:
-    from dlt_sources.british_isles.england.education.cornish_vernacular import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.cornish_vernacular import (
         cornish_vernacular_source,
     )
     pages_resource, specs_resource = cornish_vernacular_source(max_pages=50)
