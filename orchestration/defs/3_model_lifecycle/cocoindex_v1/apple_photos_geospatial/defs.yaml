@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: ApplePhotosGeospatial
-  module: cocoindex_flows.media.apple_photos.geospatial
+  module: cocoindex_flows.local.apple_photos.geospatial
   embedding_model: null
   hnsw_index: false
   conformance_required: true

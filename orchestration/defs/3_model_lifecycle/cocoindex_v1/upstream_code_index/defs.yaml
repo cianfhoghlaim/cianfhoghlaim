@@ -6,7 +6,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: UpstreamCodeIndex
-  module: cocoindex_flows.infrastructure.codeolas_docs_index
+  module: cocoindex_flows.local.codeolas_docs_index
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

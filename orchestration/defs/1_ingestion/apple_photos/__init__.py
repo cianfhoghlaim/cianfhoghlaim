@@ -59,21 +59,21 @@ from dlt_sources.media_personal import (
 # imported even when CocoIndex is not installed locally (the v1
 # Apps degrade gracefully when CocoIndex is unavailable).
 try:
-    from cocoindex_flows.media.apple_photos.metadata import (
+    from cocoindex_flows.local.apple_photos.metadata import (
         search_apple_photos as _search_metadata,
     )
 except ImportError:
     _search_metadata = None  # type: ignore[assignment]
 
 try:
-    from cocoindex_flows.media.apple_photos.chunks import (
+    from cocoindex_flows.local.apple_photos.chunks import (
         ApplePhotoChunkRecord as _ApplePhotoChunkRecord,
     )
 except ImportError:
     _ApplePhotoChunkRecord = None  # type: ignore[assignment]
 
 try:
-    from cocoindex_flows.media.apple_photos.geospatial import (
+    from cocoindex_flows.local.apple_photos.geospatial import (
         PRIVACY_GATE as _GEOSPATIAL_PRIVACY_GATE,
     )
 except ImportError:

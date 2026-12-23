@@ -1181,7 +1181,7 @@ def get_hitl_queue(
 
     if domain == "heritage_htr":
         from dlt_sources.cultural_heritage.duchas_images_htr import duchas_images_htr_source
-        from dlt_sources.cultural_heritage.hidden_heritages import hidden_heritages_source
+        from dlt_sources.ciancheiltis.hidden_heritages import hidden_heritages_source
 
         items = []
         d_src = duchas_images_htr_source(collection="cbes", max_pages=4, use_local_scrapes=True)

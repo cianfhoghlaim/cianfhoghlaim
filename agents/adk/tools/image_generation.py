@@ -627,7 +627,7 @@ async def cocoindex_register(
     CocoIndex so the BIEP embeddings search includes them.
     """
     try:
-        from cocoindex_flows.media.image_generation_flow import (
+        from cocoindex_flows.tuatha.image_generation import (
             register_generated_asset,
         )
     except ImportError:
@@ -639,7 +639,7 @@ async def cocoindex_register(
             "indexed_at": datetime.now(UTC).isoformat(),
             "record_id": _record_id_from_url(asset_url),
             "error": (
-                "cocoindex_flows.media.image_generation_flow not yet "
+                "cocoindex_flows.tuatha.image_generation not yet "
                 "implemented (placeholder until PR 5 ships the "
                 "per-subject CocoIndex flows)"
             ),

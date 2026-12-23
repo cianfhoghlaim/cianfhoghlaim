@@ -152,7 +152,7 @@ async def search_curriculum(
 
     # 1. Primary: Domain 4 LanceDB `cianfhoghlaim_extracted_chunks` (768-d EmbeddingGemma 2)
     try:
-        from cocoindex_flows.corpus.ducklake_extracted_indexer import search_extracted_chunks
+        from cocoindex_flows.local.ducklake_extracted import search_extracted_chunks
 
         hits = search_extracted_chunks(
             query,

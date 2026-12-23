@@ -44,7 +44,7 @@ from dagster import asset
 # Optional DLT source imports — degrade gracefully when the package is
 # absent (mirrors the LC5 asset pattern).
 try:
-    from dlt_sources.api_sources.tg4_player_shows import (
+    from dlt_sources.tg4_player_shows import (
         tg4_player_shows_source as _tg4_player_shows,
     )
     DLT_PLAYER_AVAILABLE = True
@@ -53,7 +53,7 @@ except ImportError:
     _tg4_player_shows = None  # type: ignore[assignment]
 
 try:
-    from dlt_sources.api_sources.foghlaim_lessons import (
+    from dlt_sources.foghlaim_lessons import (
         foghlaim_lessons_source as _foghlaim_lessons,
     )
     DLT_FOGHLAIM_AVAILABLE = True
@@ -282,7 +282,7 @@ def tg4_v1_embedding(context) -> dict[str, Any]:
     counts.
     """
     try:
-        from cocoindex_flows.languages.tg4_foghlaim import (  # type: ignore[import-not-found]
+        from cocoindex_flows.ciancheiltis.tg4_foghlaim import (  # type: ignore[import-not-found]
             LANCEDB_TABLE_FRAME_CAPTIONS,
             LANCEDB_TABLE_QUALITY_AUDITS,
             LANCEDB_TABLE_SEGMENTS,

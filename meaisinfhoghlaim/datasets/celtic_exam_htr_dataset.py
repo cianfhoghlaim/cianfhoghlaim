@@ -9,7 +9,7 @@ Merges three handwritten corpora into one leakage-free multimodal HTR dataset un
      (`duchas_images_htr_source` + `CaighdeanTransform`).
   3. `hidden_heritages` (`gd` + `ga`): Scottish Gaelic (`SA`/`SSS`, preserving grave
      accents `àèìòùÀÈÌÒÙ` and GOC orthography) & Irish (`CBE`) manuscript lines from
-     `dlt_sources.cultural_heritage.hidden_heritages`.
+     `dlt_sources.ciancheiltis.hidden_heritages`.
 
 Exports all 3 training formats in one pass:
   - Unsloth `FastVisionModel` Multimodal JSONL (`unsloth/{train,val,test}.jsonl`)
@@ -285,7 +285,8 @@ class UnifiedCelticHTRDatasetBuilder:
         from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
             render_synthetic_manuscript_png,
         )
-        from dlt_sources.cultural_heritage.hidden_heritages import hidden_heritages_source
+
+        from dlt_sources.ciancheiltis.hidden_heritages import hidden_heritages_source
 
         before = len(self.samples)
         for lang in languages:

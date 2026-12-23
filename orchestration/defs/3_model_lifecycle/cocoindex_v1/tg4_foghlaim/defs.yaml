@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: Tg4FoghlaimEmbedding
-  module: cocoindex_flows.languages.tg4_foghlaim
+  module: cocoindex_flows.ciancheiltis.tg4_foghlaim
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

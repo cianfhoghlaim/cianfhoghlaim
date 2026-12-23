@@ -9,7 +9,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: AcademicHistoryFlow
-  module: cocoindex_flows.portfolio.academic_history
+  module: cocoindex_flows.local.academic_history_flow
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

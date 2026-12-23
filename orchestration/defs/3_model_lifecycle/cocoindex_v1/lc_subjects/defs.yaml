@@ -25,7 +25,7 @@ attributes:
       module: cocoindex_flows.curriculum.ireland.lc_subjects
     - name: gaeilge
       app_name: GaeilgeEmbedding
-      module: cocoindex_flows.languages.gaeilge
+      module: cocoindex_flows.ciancheiltis.gaeilge
       language: ga  # Gaeilge is Irish-only per BIEP v1 spec
     - name: english
       app_name: EnglishEmbedding

@@ -7,7 +7,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: CodebaseIndex
-  module: cocoindex_flows.infrastructure.codebase_indexing
+  module: cocoindex_flows.local.codebase_indexing
   embedding_model: google/embeddinggemma-2
   hnsw_index: true
   conformance_required: true

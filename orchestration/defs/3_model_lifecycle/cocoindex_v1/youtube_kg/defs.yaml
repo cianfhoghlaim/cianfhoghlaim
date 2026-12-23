@@ -8,7 +8,7 @@
 type: orchestration.components.CelticModelLifecycleComponent
 attributes:
   app_name: YoutubeKgEmbedding
-  module: cocoindex_flows.knowledge_graph.youtube_kg
+  module: cocoindex_flows.youtube_kg
   embedding_model: BAAI/bge-large-en-v1.5
   hnsw_index: true
   conformance_required: true
