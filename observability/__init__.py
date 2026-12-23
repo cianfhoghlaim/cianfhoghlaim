@@ -440,3 +440,51 @@ except ImportError:
     log_warning = lambda *a, **kw: None  # type: ignore[assignment]
     logfire_span = lambda *a, **kw: None  # type: ignore[assignment]
     shutdown_logfire = lambda: None  # type: ignore[assignment]
+
+# ---------------------------------------------------------------------------
+# Bridge packages/observability/src/cianfhoghlaim/observability/ submodules
+# (dataset_provenance, mlflow_logged_model, langfuse_multimodal) so that both
+# `cianfhoghlaim.observability.*` and `observability.*` resolve them without
+# duplicating code or breaking the root-package editable-install mapping.
+# ---------------------------------------------------------------------------
+from pathlib import Path as _Path  # noqa: E402
+
+_PKG_OBS_DIR = (
+    _Path(__file__).resolve().parent.parent
+    / "packages"
+    / "observability"
+    / "src"
+    / "cianfhoghlaim"
+    / "observability"
+)
+if _PKG_OBS_DIR.is_dir():
+    _pkg_obs_str = str(_PKG_OBS_DIR)
+    if _pkg_obs_str not in __path__:
+        __path__.append(_pkg_obs_str)
+
+    from .dataset_provenance import (  # noqa: F401
+        VAULT_PATH_MARKERS,
+        DatasetVersionSpec,
+        SensitivityTier,
+        assert_cloud_eval_allowed,
+        build_dataset_eval_tags,
+        compute_field_provenance_hash,
+        is_vault_uri,
+    )
+    from .langfuse_multimodal import (  # noqa: F401
+        LangfuseMediaRef,
+        build_experiment_config,
+        build_langfuse_media_token,
+        verify_in_memory_experiment_summary,
+    )
+    from .mlflow_logged_model import (  # noqa: F401
+        FORBIDDEN_SERIALIZATION_FORMATS,
+        PICKLE_FREE_FORMATS,
+        LoggedModelSpec,
+        build_logged_model_uri,
+        build_presigned_s3_env,
+        score_asymmetric_counterfeit_f1,
+        score_bundle_completeness,
+        score_cer_wer,
+        validate_pickle_free_format,
+    )
