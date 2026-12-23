@@ -19,7 +19,7 @@ import pytest
 # AttributeError. We import defensively: skip the YouTube-KG-specific
 # tests if cocoindex is broken in the dev environment.
 try:
-    from cocoindex_flows.knowledge_graph import youtube_kg_embedding as _yt
+    from cocoindex_flows import youtube_kg_embedding as _yt
 
     _COCOINDEX_OK = True
 except (ImportError, AttributeError) as _e:
@@ -38,7 +38,6 @@ from pathlib import Path as _Path
 _youtube_videos_path = (
     _Path(__file__).resolve().parents[2]
     / "dlt_sources"
-    / "api_sources"
     / "youtube_videos.py"
 )
 _spec = _importlib_util.spec_from_file_location(
@@ -151,7 +150,7 @@ def test_youtube_kg_embedding_data_model_has_embedding_columns() -> None:
         pytest.skip(
             f"cocoindex import failed (pre-existing dev-env issue): {_COCOINDEX_ERROR}"
         )
-    from cocoindex_flows.knowledge_graph.youtube_kg_embedding import (
+    from cocoindex_flows.youtube_kg_embedding import (
         VideoFrameCaptionRecord,
         VideoSegmentRecord,
         VideoTripleRecord,

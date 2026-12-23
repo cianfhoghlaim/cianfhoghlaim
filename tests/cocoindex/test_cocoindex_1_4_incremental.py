@@ -35,8 +35,8 @@ def test_repo_wide_cocoindex_api_scan_zero_findings() -> None:
 
 
 def test_double_import_alias_returns_same_module() -> None:
-    import cianfhoghlaim.cocoindex_flows.infrastructure.codebase_indexing as a
-    import cocoindex_flows.infrastructure.codebase_indexing as b
+    import cianfhoghlaim.cocoindex_flows.local.codebase_indexing as a
+    import cocoindex_flows.local.codebase_indexing as b
 
     assert a is b
     assert (a.DEFAULT_REPO_ROOT / "pyproject.toml").is_file()

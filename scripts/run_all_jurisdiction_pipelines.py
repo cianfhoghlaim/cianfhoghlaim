@@ -23,7 +23,7 @@ import dlt
 from dlt_sources.british_isles.crown_dependencies.education.crown_dependencies_jurisdiction_pipeline import (
     CrownDependenciesJurisdictionPipeline,
 )
-from dlt_sources.british_isles.england.education.england_jurisdiction_pipeline import (
+from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.england_jurisdiction_pipeline import (
     EnglandJurisdictionPipeline,
 )
 

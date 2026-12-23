@@ -94,14 +94,14 @@ BAML_FUNCTIONS = (
 # Convex table file, Hono route module path, Dagster assets module).
 PIPELINE_MAP: dict[str, dict[str, str]] = {
     "welsh": {
-        "dlt": "dlt_sources.british_isles.wales.education.welsh_vernacular",
+        "dlt": "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.wales.education.welsh_vernacular",
         "cocoindex_app": "vernacular_welsh_embedding",
         "convex_file": "web/packages/db/convex/vernacular/welsh.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/welsh.ts",
         "dagster_assets": "orchestration.defs.2_materials.vernacular.welsh_assets",
     },
     "scottish_gaelic": {
-        "dlt": "dlt_sources.british_isles.scotland.education.scottish_gaelic_vernacular",
+        "dlt": "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scottish_gaelic_vernacular",
         "cocoindex_app": "vernacular_scottish_gaelic_embedding",
         "convex_file": "web/packages/db/convex/vernacular/scottish_gaelic.ts",
         "hono_route": "web/hono-api/src/routes/copilotkit/vernacular/scottish_gaelic.ts",
@@ -162,12 +162,12 @@ def test_phase14_baml_extraction_functions_reachable():
 
 
 def test_phase14_welsh_dlt_source_importable():
-    from dlt_sources.british_isles.wales.education.welsh_vernacular import welsh_vernacular_source
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.wales.education.welsh_vernacular import welsh_vernacular_source
     assert welsh_vernacular_source.name == "welsh_vernacular"
 
 
 def test_phase14_scottish_gaelic_dlt_source_importable():
-    from dlt_sources.british_isles.scotland.education.scottish_gaelic_vernacular import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scottish_gaelic_vernacular import (
         scottish_gaelic_vernacular_source,
     )
     assert scottish_gaelic_vernacular_source.name == "scottish_gaelic_vernacular"
@@ -212,11 +212,11 @@ def test_phase14_guernsey_french_dlt_source_importable():
 
 
 def test_phase14_cocoindex_factory_has_7_apps():
-    """The cocoindex_flows.vernacular.vernacular_factory module
+    """The cocoindex_flows.ciancheiltis.vernacular_factory module
     ships the 9 British Isles vernacular Apps + a 9-row VERNACULAR_CONFIG.
     """
     factory_mod = __import__(
-        "cocoindex_flows.vernacular.vernacular_factory",
+        "cocoindex_flows.ciancheiltis.vernacular_factory",
         fromlist=[""],
     )
     assert len(factory_mod.VERNACULAR_CONFIG) == 9
@@ -231,7 +231,7 @@ def test_phase14_cocoindex_factory_has_7_apps():
 def test_phase14_cocoindex_factory_canonical_baml_functions():
     """Each VERNACULAR_CONFIG row points at the correct baml function."""
     factory_mod = __import__(
-        "cocoindex_flows.vernacular.vernacular_factory",
+        "cocoindex_flows.ciancheiltis.vernacular_factory",
         fromlist=[""],
     )
     baml_fn_slugs = {

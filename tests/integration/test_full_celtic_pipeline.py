@@ -339,7 +339,7 @@ class TestCelticBaselineSurfaces:
 
     def test_phase14_vernacular_pipeline_importable(self):
         sys.path.insert(0, str(REPO_ROOT))
-        from cocoindex_flows.vernacular.vernacular_factory import (
+        from cocoindex_flows.ciancheiltis.vernacular_factory import (
             VERNACULAR_CONFIG,
         )
         assert len(VERNACULAR_CONFIG) >= 7

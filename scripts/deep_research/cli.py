@@ -29,10 +29,10 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     from agents.meaisinfhoghlaim.firecrawl_mcp.memory.deep_research_graph_sync import (
         sync_deep_research_graph_and_temporal,
     )
-    from cocoindex_flows.corpus.deep_research_flow import (
+    from cocoindex_flows.local.deep_research import (
         index_deep_research_from_duckdb,
     )
-    from dlt_sources.api_sources.google_ai_ecosystem_docs import (
+    from dlt_sources.google_ai_ecosystem_docs import (
         google_ai_ecosystem_docs_source,
     )
     from dlt_sources.local.gemini_deep_research import (
@@ -136,10 +136,10 @@ def _cmd_hydrate_case_studies(args: argparse.Namespace) -> int:
     import dlt
     import duckdb
 
-    from dlt_sources.api_sources.music_screenshot_isrc_pipeline import (
+    from dlt_sources.music_screenshot_isrc_pipeline import (
         music_screenshot_isrc_source,
     )
-    from dlt_sources.british_isles.northern_ireland.education.ni_full_lifecycle_sources import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.ni_full_lifecycle_sources import (
         ni_full_lifecycle_education_source,
     )
     from dlt_sources.tuatha.curriculum_media_bridge import (

@@ -753,7 +753,7 @@ For the full changelog, see <https://cocoindex.io/blogs/changelog-101-107/>.
 ### 2026-06-25 update (CocoIndex v1.0.7 + the `upstream-package-monitoring` skill)
 
 - **`cocoindex_v1_conformance` App** — the 14th v1 App in the Cianfhoghlaim
-  oideachais tree (`cocoindex_flows/infrastructure/cocoindex_v1_conformance.py`).
+  oideachais tree (`cocoindex_flows/local/cocoindex_v1_conformance.py` (89/89 passing, R1=0, R2=0, R3=0, R4=0)).
   It's a static AST linter that checks every other v1 App against
   the 4-rule conformance contract:
   - **R1** — `from ._lifespan import shared_lifespan` (delegates to

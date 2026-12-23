@@ -24,7 +24,7 @@ from __future__ import annotations
 import dlt
 
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination
-from dlt_sources.lexicographic.tearma import tearma_source
+from dlt_sources.ciancheiltis.tearma import tearma_source
 
 # gaois_combined_source() has a real dlt resource-reuse bug beyond what was
 # fixed in this pass (missing imports + a wrong max_terms kwarg, both

@@ -14,7 +14,7 @@ from pathlib import Path
 # Each tuple: (app_name, source_module, slug).
 V1_APPS = [
     ("ApiIndex", "cianfhoghlaim.cocoindex.api_indexing", "api_index"),
-    ("CocoIndexV1Conformance", "cianfhoghlaim.cocoindex.cocoindex_v1_conformance", "cocoindex_v1_conformance"),
+    ("CocoIndexV1Conformance", "cocoindex_flows.local.cocoindex_v1_conformance", "cocoindex_v1_conformance"),
     ("CodebaseGraph", "cianfhoghlaim.cocoindex.codebase_indexing", "codebase_graph"),
     ("CodebaseIndex", "cianfhoghlaim.cocoindex.codebase_indexing", "codebase_index"),
     ("ConfigIndex", "cianfhoghlaim.cocoindex.config_indexing", "config_index"),

@@ -13,6 +13,6 @@ echo "==> [sync:tg4-all] running Foghlaim lessons DLT ingestion"
 mise run sync:tg4-foghlaim
 
 echo "==> [sync:tg4-all] refreshing Tg4FoghlaimEmbedding v1 App"
-mise run cocoindex:update -- cianfhoghlaim.cocoindex_flows.media.tg4_foghlaim_embedding:Tg4FoghlaimEmbedding || true
+mise run cocoindex:update -- cocoindex_flows.ciancheiltis.tg4_foghlaim || true
 
 echo "==> [sync:tg4-all] complete"

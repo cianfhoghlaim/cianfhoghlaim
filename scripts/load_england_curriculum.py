@@ -25,10 +25,10 @@ from __future__ import annotations
 
 import dlt
 
-from dlt_sources.british_isles.england.education.all_exam_boards import (
+from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.all_exam_boards import (
     all_exam_boards_source,
 )
-from dlt_sources.british_isles.england.education.national_curriculum import (
+from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.national_curriculum import (
     national_curriculum_source,
 )
 from dlt_sources.common.destinations_cianfhoghlaim import get_dlt_destination

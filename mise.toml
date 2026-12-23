@@ -1798,7 +1798,7 @@ alias = [
   "cocoindex:conformance",
 ]
 depends = ["sync"]
-run = ".venv/bin/python3 -c 'import asyncio; from cocoindex_flows.infrastructure.cocoindex_v1_conformance import run_conformance_check; report = asyncio.run(run_conformance_check()); print(report.summary())'"
+run = ".venv/bin/python3 -c 'import asyncio; from cocoindex_flows.local.cocoindex_v1_conformance import run_conformance_check; report = asyncio.run(run_conformance_check()); print(report.summary())'"
 
 
 # =============================================================================
@@ -2076,6 +2076,58 @@ run = "bun run build && ./node_modules/.bin/wrangler deploy --dry-run"
 [tasks."devops:verify:local"]
 description = "INFRA domain verification prioritizing bunchloch laptop dev + Pangolin remote tunnel"
 run = "bash scripts/verify/infra_local_pangolin.sh"
+
+[tasks."verify:sites:404"]
+description = "Read-only HTTP/soft-404 probe across public sites (pass flags after --, e.g. --browser, --pangolin-api, --fail-on-404)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+exec python3 scripts/verify/check_site_404s.py "$@"
+"""
+
+[tasks."secrets:sync:github"]
+description = "Sync allowlisted CI secrets from Infisical to GitHub Actions (default dry-run; pass -- --apply to push via gh stdin)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+exec python3 scripts/secrets/sync_infisical_to_github.py "$@"
+"""
+
+[tasks."pulumi:login:local"]
+description = "Log Pulumi into local gitignored file:// backend (stedding/pulumi-state; no Pulumi Cloud)"
+run = "bash scripts/iac/pulumi-backend.sh login local"
+
+[tasks."pulumi:login:garage"]
+description = "Log Pulumi into shared self-hosted Garage S3 backend (s3://pulumi-state)"
+run = "bash scripts/iac/pulumi-backend.sh login garage"
+
+[tasks."pulumi:state:backup:gdrive"]
+description = "Mirror encrypted Pulumi state snapshots to Google Drive Plane 3 via rclone (pass -- --dry-run)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+exec bash scripts/iac/pulumi-backend.sh backup-gdrive "$@"
+"""
+
+[tasks."pulumi:state:status"]
+description = "Show active self-hosted Pulumi backend URI (redacted) and local/Garage/rclone readiness"
+run = "bash scripts/iac/pulumi-backend.sh status"
+
+[tasks."pulumi:preview"]
+description = "Run self-hosted pulumi preview for a stack (usage: mise run pulumi:preview -- <cloudflare|oci|hetzner|gcp>)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+exec bash scripts/iac/pulumi-backend.sh preview "$@"
+"""
+
+[tasks."cloudflare:token:mint"]
+description = "Mint a scoped Cloudflare API token for Pulumi IaC (default --dry-run; pass -- --apply --write-env .env)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+exec python3 scripts/iac/cloudflare-mint-token.py "$@"
+"""
 
 [tasks."core:verify"]
 description = "Omnibus reproducible verification across Indexing, Data Engineering, Web (Bombadil), and Infrastructure (Pangolin)"

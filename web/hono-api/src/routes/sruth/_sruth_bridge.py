@@ -347,7 +347,7 @@ def main() -> int:
         )
         return 0
     if args.command == "deep-research-public":
-        from dlt_sources.raw_files.gemini_deep_research import build_two_zone_deep_research_catalog
+        from dlt_sources.local.gemini_deep_research import build_two_zone_deep_research_catalog
 
         params = json.loads(args.params_json or "{}")
         domain = str(params.get("domain") or "all")

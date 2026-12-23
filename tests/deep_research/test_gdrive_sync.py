@@ -9,7 +9,7 @@ from agents.adk.workflows.deep_research_workflow import (
     get_a2a_agent_card,
     tool_sync_gdrive_deep_research,
 )
-from cocoindex_flows.corpus.deep_research_flow import (
+from cocoindex_flows.local.deep_research import (
     _read_research_file_with_meta,
     _strip_yaml_frontmatter,
 )

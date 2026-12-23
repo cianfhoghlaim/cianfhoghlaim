@@ -645,7 +645,7 @@ def run_ni_roi_deployment(
     skip_cocoindex: bool = False,
     cached_ni: bool = False,
 ) -> dict[str, Any]:
-    from dlt_sources.british_isles.northern_ireland.education.ccea_secondary_downloader import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.ccea_secondary_downloader import (
         download_and_extract_ni_secondary_corpus,
     )
     from meaisinfhoghlaim.alignment.cross_qualification_subject_map import (

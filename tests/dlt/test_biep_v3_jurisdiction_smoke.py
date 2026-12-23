@@ -34,11 +34,11 @@ import pytest
 JURISDICTION_PIPELINE_MODULES: tuple[str, ...] = (
     # The 4 large English-speaking BIEP v3 jurisdictions
     "dlt_sources.british_isles.republic_of_ireland.education.ireland_jurisdiction_pipeline",
-    "dlt_sources.british_isles.england.education.england_jurisdiction_pipeline",
-    "dlt_sources.british_isles.wales.education.wales_jurisdiction_pipeline",
-    "dlt_sources.british_isles.northern_ireland.education.northern_ireland_jurisdiction_pipeline",
+    "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.england_jurisdiction_pipeline",
+    "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.wales.education.wales_jurisdiction_pipeline",
+    "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.northern_ireland_jurisdiction_pipeline",
     # The 4 smaller crown dependencies + Isle of Man
-    "dlt_sources.british_isles.scotland.education.scotland_jurisdiction_pipeline",
+    "dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scotland_jurisdiction_pipeline",
     "dlt_sources.british_isles.sct_wls_ni.education.sct_wls_ni_jurisdiction_pipeline",
     "dlt_sources.british_isles.crown_dependencies.education.crown_dependencies_jurisdiction_pipeline",
     "dlt_sources.british_isles.jersey.education.jersey_jurisdiction_pipeline",

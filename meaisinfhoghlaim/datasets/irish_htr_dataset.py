@@ -505,7 +505,7 @@ class IrishHTRDatasetGenerator:
         """
         from PIL import Image
 
-        from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
+        from dlt_sources.ciancheiltis._duchas_corpus_helpers import (
             render_synthetic_manuscript_png,
         )
 

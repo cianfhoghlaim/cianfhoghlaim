@@ -145,22 +145,22 @@ def test_modernized_data_engineering_packages_dlt_cocoindex_and_dagster() -> Non
     assert STANDARD_BI_SCHEMA_CONTRACT["data_type"] == "freeze"
 
     # Verify @dlt.source decorated Tier-1 Primary/Secondary/Vernacular DLT sources
-    from dlt_sources.british_isles.england.education.national_curriculum import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.national_curriculum import (
         national_curriculum_source,
     )
-    from dlt_sources.british_isles.england.education.ncce_learning_graphs import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.england.education.ncce_learning_graphs import (
         ncce_learning_graphs_source,
     )
-    from dlt_sources.british_isles.northern_ireland.education.ni_curriculum import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.ni_curriculum import (
         ni_curriculum_source,
     )
-    from dlt_sources.british_isles.northern_ireland.education.ulster_scots_ni import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.ulster_scots_ni import (
         ulster_scots_ni_source,
     )
-    from dlt_sources.british_isles.scotland.education.curriculum_for_excellence import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.curriculum_for_excellence import (
         curriculum_for_excellence_source,
     )
-    from dlt_sources.british_isles.scotland.education.scots_curriculum import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.scotland.education.scots_curriculum import (
         scots_curriculum_source,
     )
 
@@ -185,7 +185,7 @@ def test_modernized_data_engineering_packages_dlt_cocoindex_and_dagster() -> Non
     from cocoindex_flows.british_isles.scotland.education.scots_language_embedding import (
         app as sct_sco_app,
     )
-    from cocoindex_flows.vernacular.vernacular_factory import VERNACULAR_CONFIG
+    from cocoindex_flows.ciancheiltis.vernacular_factory import VERNACULAR_CONFIG
 
     assert eng_primary_app is not None
     assert ni_uls_app is not None

@@ -27,7 +27,7 @@ def test_ni_and_roi_registry_loaders_preserve_distinct_secondary_stages() -> Non
         load_northern_ireland_subjects,
         load_republic_of_ireland_subjects,
     )
-    from dlt_sources.british_isles.northern_ireland.education.northern_ireland_jurisdiction_pipeline import (
+    from dlt_sources.british_isles.united_kingdom_of_great_britain_and_northern_ireland.northern_ireland.education.northern_ireland_jurisdiction_pipeline import (
         NorthernIrelandJurisdictionPipeline,
     )
 

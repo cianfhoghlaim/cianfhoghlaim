@@ -236,10 +236,10 @@ class UnifiedCelticHTRDatasetBuilder:
 
     def ingest_duchas_irish(self, *, max_pages: int = 24, use_local_scrapes: bool = True) -> int:
         """Ingest Irish (`ga`) handwritten manuscript pages from Dúchas CBES."""
-        from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
+        from dlt_sources.ciancheiltis._duchas_corpus_helpers import (
             render_synthetic_manuscript_png,
         )
-        from dlt_sources.cultural_heritage.duchas_images_htr import duchas_images_htr_source
+        from dlt_sources.ciancheiltis.duchas_images_htr import duchas_images_htr_source
 
         before = len(self.samples)
         src = duchas_images_htr_source(
@@ -282,7 +282,7 @@ class UnifiedCelticHTRDatasetBuilder:
         use_local_scrapes: bool = True,
     ) -> int:
         """Ingest Scottish Gaelic (`gd` SA/SSS) & Irish (`ga` CBE) manuscript lines from Hidden Heritages."""
-        from dlt_sources.cultural_heritage._duchas_corpus_helpers import (
+        from dlt_sources.ciancheiltis._duchas_corpus_helpers import (
             render_synthetic_manuscript_png,
         )
 

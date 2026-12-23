@@ -1180,7 +1180,7 @@ def get_hitl_queue(
         return {"domain": "ipad_exams", "items": items, "approved_counts": store.summary_counts(), "hitl_counts": store.summary_counts()}
 
     if domain == "heritage_htr":
-        from dlt_sources.cultural_heritage.duchas_images_htr import duchas_images_htr_source
+        from dlt_sources.ciancheiltis.duchas_images_htr import duchas_images_htr_source
         from dlt_sources.ciancheiltis.hidden_heritages import hidden_heritages_source
 
         items = []

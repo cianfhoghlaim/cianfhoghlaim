@@ -92,7 +92,7 @@ def test_domain3_extracted_documents_and_vault_routing() -> None:
 
 
 def test_domain4_lancedb_search_and_cocoindex_coimport() -> None:
-    from cocoindex_flows.corpus.ducklake_extracted_indexer import search_extracted_chunks
+    from cocoindex_flows.local.ducklake_extracted_indexer import search_extracted_chunks
 
     # Co-importing bi_factory with per-jurisdiction modules must not collide
     importlib.import_module("cocoindex_flows.biep_parity.bi_factory")

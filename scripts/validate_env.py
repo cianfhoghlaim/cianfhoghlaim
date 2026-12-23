@@ -73,7 +73,7 @@ EXPECTED_VARS: dict[str, dict[str, Any]] = {
 # tree, not assumed:
 #   cianfhoghlaim.cocoindex._lifespan            -> cocoindex_flows._shared._lifespan
 #   cianfhoghlaim.dlt.common.destinations_oideachais -> dlt_sources.common.destinations_cianfhoghlaim
-#   cianfhoghlaim.cocoindex.file_graph           -> cocoindex_flows.knowledge_graph.file_graph
+#   cianfhoghlaim.cocoindex.file_graph           -> cocoindex_flows.file_graph
 MODULES_TO_VERIFY: list[str] = [
     "observability.env_config",
     "observability.langfuse_config",
@@ -83,7 +83,7 @@ MODULES_TO_VERIFY: list[str] = [
     "cocoindex_flows._shared._lifespan",
     "dlt_sources.common.destinations_cianfhoghlaim",
     "meaisinfhoghlaim.config.base",
-    "cocoindex_flows.knowledge_graph.file_graph",
+    "cocoindex_flows.file_graph",
     # NOTE: storage.lightrag_curriculum is intentionally
     # omitted — it has a pre-existing missing-import bug
     # (`from .config import X`) that is out-of-scope for the pick-7

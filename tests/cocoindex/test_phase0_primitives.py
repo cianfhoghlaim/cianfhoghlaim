@@ -33,7 +33,7 @@ from cocoindex_flows._shared.reranker import (
     RerankConfig,
     query_reranker,
 )
-from cocoindex_flows.infrastructure.arch_doc_cache import (
+from cocoindex_flows.local.arch_doc_cache import (
     ArchDoc,
     ArchSection,
     CacheConfig,
@@ -42,7 +42,7 @@ from cocoindex_flows.infrastructure.arch_doc_cache import (
     arch_doc_cache_invalidate,
     arch_doc_cache_set,
 )
-from cocoindex_flows.knowledge_graph.multihop_search import (
+from cocoindex_flows.multihop_search import (
     MultihopSource,
     clear_multihop_sources,
     list_multihop_sources,
@@ -292,7 +292,7 @@ async def test_arch_doc_cache_cleanup_expired(temp_cache_dir: Path) -> None:
 def _restore_test_source() -> None:
     """Ensure the in-process test source is re-registered after each test that clears it."""
     yield
-    from cocoindex_flows.knowledge_graph import multihop_search as _ms
+    from cocoindex_flows import multihop_search as _ms
 
     if not any(s.table_name == "_multihop_test" for s in list_multihop_sources()):
         _ms._register_test_source_if_needed()  # type: ignore[attr-defined]

@@ -189,12 +189,12 @@ def test_baml_dlt_ducklake_cocoindex_dagster_chain(monkeypatch) -> None:
         CANONICAL_APP_TABLE_MAP,
         get_search,
     )
-    from cocoindex_flows.corpus.ducklake_extracted import search_extracted_chunks
-    from cocoindex_flows.infrastructure.cocoindex_v1_conformance import check_module
+    from cocoindex_flows.local.ducklake_extracted import search_extracted_chunks
+    from cocoindex_flows.local.cocoindex_v1_conformance import check_module
 
     assert len(CANONICAL_APP_TABLE_MAP) >= 50
     assert callable(get_search("codebase_indexing", top_k=3))
-    conformance_res = check_module("cocoindex_flows.languages.tg4_foghlaim")
+    conformance_res = check_module("cocoindex_flows.ciancheiltis.tg4_foghlaim")
     assert getattr(conformance_res, "passed", True) is True
 
     lance_db = open_lance_store()

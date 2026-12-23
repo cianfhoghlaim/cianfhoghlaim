@@ -568,7 +568,7 @@ def ingest_hidden_heritages_command(
     if use_local_scrapes:
         os.environ["USE_LOCAL_SCRAPES"] = "true"
     from dlt_sources.ciancheiltis.hidden_heritages import hidden_heritages_source
-    from dlt_sources.cultural_heritage.hidden_heritages_extended import (
+    from dlt_sources.ciancheiltis.hidden_heritages_extended import (
         hidden_heritages_extended_source,
     )
 
