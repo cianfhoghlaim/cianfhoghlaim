@@ -595,8 +595,16 @@ export function ShowcasePage(): React.ReactElement {
           <h3 className="text-lg font-bold text-slate-900">
             Public marimo WASM Notebooks ({notebooks.length} Exported)
           </h3>
-          <span className="text-xs text-slate-500">
-            Served statically from <code>/notebooks/manifest.json</code> (client-side WASM)
+          <span className="text-xs text-amber-700">
+            Legacy WASM bundles currently hit <code>No module named &apos;notebooks&apos;</code> in
+            browser Pyodide pending self-contained CI re-export; use the{" "}
+            <a
+              href="/notebooks/deep-research-ducklake.html"
+              className="font-semibold underline hover:text-indigo-700"
+            >
+              Deep Research DuckLake HTML view
+            </a>{" "}
+            above for a working preview.
           </span>
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">

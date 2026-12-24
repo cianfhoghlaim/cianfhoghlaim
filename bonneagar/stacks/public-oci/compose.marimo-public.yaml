@@ -38,15 +38,17 @@ services:
     command:
       - sh
       - -c
-      - "uvx --with duckdb --with altair --with pyarrow marimo run --host 0.0.0.0 --port 2718 --headless ${MARIMO_TARGET:-/notebooks}"
+      - "uvx --with duckdb --with altair --with pyarrow --with pandas marimo run --host 0.0.0.0 --port 2718 --headless --allow-origins https://notebooks.cianfhoghlaim.ie --allow-origins https://demo.cianfhoghlaim.ie ${MARIMO_TARGET:-/notebooks}"
     environment:
       PUBLIC_READONLY_MODE: "true"
       CIANFHOGHLAIM_STEDDING_ROOT: /data
+      PYTHONPATH: /opt/repo
       UV_CACHE_DIR: /root/.cache/uv
     volumes:
       - ${PUBLIC_EXPORT_DIR:-./public_oci_export}:/data/public_oci_export:ro
       - ${NOTEBOOKS_DIR:-../../../notebooks}/43_tuatha_historical_and_syllabus_atlas.py:/notebooks/43_tuatha_historical_and_syllabus_atlas.py:ro
       - ${NOTEBOOKS_DIR:-../../../notebooks}/44_cianchosaint_elections_and_census_atlas.py:/notebooks/44_cianchosaint_elections_and_census_atlas.py:ro
+      - ${REPO_ROOT:-../../..}/sruth:/opt/repo/sruth:ro
       - marimo-uv-cache:/root/.cache/uv
     ports:
       # Loopback-only; expose exclusively via cloudflared or Pangolin/Traefik.
