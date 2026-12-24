@@ -380,6 +380,53 @@ export function ShowcasePage(): React.ReactElement {
           </a>
         </div>
 
+        {/* Embedded Live Notebook Views */}
+        <div className="grid grid-cols-1 gap-4 pt-2 xl:grid-cols-2">
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2 text-xs">
+              <span className="font-semibold text-slate-800">
+                Embedded · Zone-A Deep Research DuckLake Report
+              </span>
+              <a
+                href="/notebooks/deep-research-ducklake.html"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-emerald-700 hover:underline"
+              >
+                Open full page ↗
+              </a>
+            </div>
+            <iframe
+              src="/notebooks/deep-research-ducklake.html"
+              title="Deep Research E2E DuckLake Pipeline (Zone-A Public Export)"
+              className="h-[520px] w-full border-0 bg-white"
+              loading="lazy"
+            />
+          </div>
+
+          <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2 text-xs">
+              <span className="font-semibold text-slate-800">
+                Embedded · Public OCI Marimo (notebooks.cianfhoghlaim.ie)
+              </span>
+              <a
+                href="https://notebooks.cianfhoghlaim.ie"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-indigo-700 hover:underline"
+              >
+                Open full page ↗
+              </a>
+            </div>
+            <iframe
+              src="https://notebooks.cianfhoghlaim.ie"
+              title="Public OCI Marimo Notebooks (notebooks.cianfhoghlaim.ie)"
+              className="h-[520px] w-full border-0 bg-white"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
         <div className="space-y-1.5 border-t border-slate-100 pt-3">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             Medallion Layers &amp; Core Pipeline Surfaces
