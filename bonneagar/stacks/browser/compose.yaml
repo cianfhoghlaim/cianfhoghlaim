@@ -195,7 +195,7 @@ services:
   # CRAWL4AI - Gatherer Agent (High-throughput extraction)
   # ===========================================================================
   crawl4ai:
-    image: unclecode/crawl4ai:latest  # TODO: pin to 0.9.6 (canonical standalone stack is bonneagar/stacks/crawl4ai/)
+    image: unclecode/crawl4ai:${CRAWL4AI_TAG:-0.9.6}  # matches bonneagar/stacks/crawl4ai/compose.yaml
     profiles: ["full-browser"]
     container_name: browser-crawl4ai
     restart: unless-stopped

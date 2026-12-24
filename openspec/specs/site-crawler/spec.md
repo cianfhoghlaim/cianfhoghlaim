@@ -28,45 +28,47 @@ from cianfhoghlaim.dlt.common.site_crawler import (
 )
 ```
 
-The 3 backend tiers MUST resolve in the following priority order, with
+The backend tiers MUST resolve in the following priority order, with
 the first available backend winning:
 
-1. **`BrowserClient`** (self-hosted, `$0` cost) — when the
-   `BROWSER_API_URL` env var is set
-2. **`FirecrawlApp`** (paid API fallback) — when the `FIRECRAWL_API_KEY`
-   env var is set
-3. **Local scrape cache** (`stedding/ingest_queue/<source_key>/`) — when
-   `USE_LOCAL_SCRAPES=true` (the AGENTS.md "Respect the Ingestion Cache"
-   rule)
+1. **Local scrape cache** (`stedding/ingest_queue/<source_key>/` / `stedding/site_scrape_samples/`) — when
+   `USE_LOCAL_SCRAPES=true` (the AGENTS.md "Respect the Ingestion Cache" rule; overrides all remote backends)
+2. **`sruth-browser` / Crawl4AI `0.9.6` via `OssBrowserRouter`** (self-hosted, `$0` cost) — `BrowserClient` when
+   `BROWSER_API_URL` is set, otherwise `cianfhoghlaim.oss_browser.OssBrowserRouter` (Crawl4AI `0.9.6` REST `:11235` → cache-first `httpx`)
+3. **Playwright CDP / Patchright stealth Chromium** (`browser-grid` `:9222`, `$0` cost) — for JS-heavy, interactive form/dropdown, or WAF/anti-bot-protected targets
+4. **FirecrawlApp** (opt-in paid API fallback) — strictly gated behind **both** `USE_FIRECRAWL_FALLBACK=1` **and** `FIRECRAWL_API_KEY`
 
-#### Scenario: BrowserClient is selected when `BROWSER_API_URL` is set
+See `docs/SCRAPING-AND-BROWSER-MIGRATION.md` for the canonical routing ladder and migration matrix.
 
-- **GIVEN** the `BROWSER_API_URL=http://browser.cianfhoghlaim.ie` env var
-  is set in the deployment
-- **WHEN** a DLT source calls `crawl_site("https://example.gov.ie")`
-- **THEN** the primitive uses the BrowserClient for both `discover_site`
-  + `batch_scrape`
-- **AND** the returned `CrawledPage` rows have `backend="browser"`
-- **AND** the implementation NEVER falls back to Firecrawl when the
-  BrowserClient raises an exception (it instead raises the exception
-  to the caller)
-
-#### Scenario: Firecrawl is the fallback when only the API key is set
-
-- **GIVEN** `BROWSER_API_URL` is unset and `FIRECRAWL_API_KEY` is set
-- **WHEN** a DLT source calls `crawl_site("https://example.gov.ie")`
-- **THEN** the primitive uses `FirecrawlApp.crawl_url` for the crawl
-- **AND** the returned `CrawledPage` rows have `backend="firecrawl"`
-
-#### Scenario: Local scrape cache is the offline fallback
+#### Scenario: Local scrape cache is selected first when `USE_LOCAL_SCRAPES=true`
 
 - **GIVEN** `USE_LOCAL_SCRAPES=true` is set in the dev environment
 - **WHEN** a DLT source calls `crawl_site("https://example.gov.ie")`
 - **THEN** the primitive reads from
-  `stedding/ingest_queue/example.gov.ie/<path>.json` and yields one
+  `stedding/ingest_queue/example.gov.ie/<path>.json` (or `stedding/site_scrape_samples/`) and yields one
   `CrawledPage` per cached file
 - **AND** the rows have `backend="local_cache"`
 - **AND** no network calls are made
+
+#### Scenario: `sruth-browser` or Crawl4AI `0.9.6` (`OssBrowserRouter`) is the primary live backend
+
+- **GIVEN** `USE_LOCAL_SCRAPES` is unset/false
+- **WHEN** a DLT source calls `crawl_site("https://example.gov.ie")`
+- **THEN** the primitive uses `BrowserClient` if `BROWSER_API_URL` is set (`backend="browser"`), otherwise `OssBrowserRouter` backed by self-hosted Crawl4AI `0.9.6` (`backend="crawl4ai"` or `"oss_browser"`)
+- **AND** the implementation NEVER falls back to paid Firecrawl unless `USE_FIRECRAWL_FALLBACK=1` is explicitly enabled
+
+#### Scenario: Playwright CDP / Patchright stealth handles JS or WAF targets
+
+- **GIVEN** a target requires interactive form/dropdown automation or WAF/anti-bot evasion beyond Crawl4AI REST/MCP
+- **WHEN** the crawler escalates to the browser grid tier
+- **THEN** it routes through Playwright CDP / Patchright stealth Chromium (`:9222`) at `$0` cost
+
+#### Scenario: Firecrawl is strictly an opt-in gated fallback
+
+- **GIVEN** `USE_FIRECRAWL_FALLBACK=1` **and** `FIRECRAWL_API_KEY` are both explicitly set
+- **WHEN** OSS backends are bypassed or explicitly escalated for fallback
+- **THEN** the primitive may use `FirecrawlApp`
+- **AND** the returned `CrawledPage` rows have `backend="firecrawl"`
 
 ### Requirement: The 3 pre-existing crawler helpers MUST emit a `DeprecationWarning` and re-export from `site_crawler.py`
 

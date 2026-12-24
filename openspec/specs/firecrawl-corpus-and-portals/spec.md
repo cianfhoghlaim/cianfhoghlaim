@@ -1,5 +1,7 @@
 # firecrawl-corpus-and-portals Specification
 
+> **Status (legacy / optional fallback posture):** Firecrawl-specific scrape logging (`firecrawl_meta.scrapes`), `firecrawl_corpus` ingestion assumptions, and credit-budget enforcement (`lint:firecrawl-budget`) now apply **only** to the optional paid Firecrawl fallback (`USE_FIRECRAWL_FALLBACK=1` + `FIRECRAWL_API_KEY`). Default scraping, crawling, and URL mapping across Cianfhoghlaim are superseded by the `$0` Crawl4AI `0.9.6` + `packages/oss-browser/` (`OssBrowserRouter`) + Patchright (`:9222`) stack. See `docs/SCRAPING-AND-BROWSER-MIGRATION.md`.
+
 ## Purpose
 The Firecrawl observability surface covers every scrape call made via the Firecrawl MCP server (or SDK) across the Cianfhoghlaim monorepo. It defines 6 invariants: every firecrawl_* call MUST write 1 row to cianfhoghlaim.firecrawl_meta.scrapes (the canonical observability table), the dual-search CCC integration pattern (per the 2026-08-14-firecrawl-corpus-and-examinations-ie-v1 change), the 14 concept guide validation step, the 5M monthly budget allocation per pipeline (with 150% lint gate), the examinations.ie portal-specific bypass (uses state-exams-ie credentials from Infisical), and the per-jurisdiction portal URL whitelist.
 

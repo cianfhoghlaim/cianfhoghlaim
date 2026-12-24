@@ -605,8 +605,15 @@ class DuckLakeResource(ConfigurableResource):
                 f"ENDPOINT '{endpoint}', USE_SSL false, URL_STYLE 'path')"
             )
 
-        pg_host = os.environ.get("DUCKLAKE_POSTGRES_HOST", "localhost")
-        pg_port = os.environ.get("DUCKLAKE_POSTGRES_PORT", "5433")
+        in_docker = os.environ.get("IN_DOCKER") == "1" or Path("/.dockerenv").exists()
+        pg_host = os.environ.get(
+            "DUCKLAKE_POSTGRES_HOST",
+            "lakehouse-postgres" if in_docker else "localhost",
+        )
+        pg_port = os.environ.get(
+            "DUCKLAKE_POSTGRES_PORT",
+            "5432" if in_docker else "5433",
+        )
         default_pg_db = (
             self.namespace
             if self.namespace.startswith("ducklake_")
@@ -641,17 +648,27 @@ class DuckLakeResource(ConfigurableResource):
 
 
 class FirecrawlResource(ConfigurableResource):
-    """Firecrawl for web scraping curriculum sites."""
+    """Web scraping resource — defaults to `$0` `FirecrawlCompatClient` (Crawl4AI `0.9.6`).
 
-    api_key: str = ""  # Set via FIRECRAWL_API_KEY env var or config
+    Instantiates the commercial `FirecrawlApp` SDK only when
+    `USE_FIRECRAWL_FALLBACK=1` is explicitly set alongside `FIRECRAWL_API_KEY`.
+    """
+
+    api_key: str = ""  # Set via FIRECRAWL_API_KEY env var or config (optional fallback only)
 
     def get_client(self):
         import os
-        key = self.api_key or os.getenv("FIRECRAWL_API_KEY", "")
-        if not key:
-            raise ValueError("FIRECRAWL_API_KEY not configured")
-        from firecrawl import FirecrawlApp
-        return FirecrawlApp(api_key=key)
+
+        if os.getenv("USE_FIRECRAWL_FALLBACK", "").strip() == "1":
+            key = self.api_key or os.getenv("FIRECRAWL_API_KEY", "")
+            if not key:
+                raise ValueError("FIRECRAWL_API_KEY not configured for USE_FIRECRAWL_FALLBACK=1")
+            from firecrawl import FirecrawlApp
+
+            return FirecrawlApp(api_key=key)
+        from cianfhoghlaim.oss_browser.compat import FirecrawlCompatClient
+
+        return FirecrawlCompatClient()
 
 
 class BrowserbaseResource(ConfigurableResource):
@@ -682,7 +699,11 @@ class BrowserbaseResource(ConfigurableResource):
 
 
 class AgenticCrawlerResource(ConfigurableResource):
-    """Agentic crawler combining Firecrawl + Browserbase + LLM navigation."""
+    """Legacy agentic crawler combining Firecrawl + Browserbase + LLM navigation.
+
+    Note: Browserbase was removed 2026-06-29. Prefer self-hosted Crawl4AI `0.9.6`
+    (`OssBrowserRouter`) and Patchright stealth Chromium (`browser-grid` `:9222`).
+    """
 
     firecrawl_api_key: str = ""  # Set via env var or config
     browserbase_api_key: str = ""  # Set via env var or config

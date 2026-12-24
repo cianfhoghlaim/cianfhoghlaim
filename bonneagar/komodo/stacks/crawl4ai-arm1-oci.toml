@@ -2,7 +2,7 @@
 # CRAWL4AI-ARM1-OCI — Komodo Stack (Oracle Cloud Free Tier ARM64 Ampere A1)
 # =============================================================================
 # Runs a single lean Crawl4AI v0.9.6 container (`newt_default`, 127.0.0.1:11235,
-# 2560M RAM limit, MAX_CONCURRENT_TASKS=2) routed privately via Pangolin as
+# 2048M RAM limit, MAX_CONCURRENT_TASKS=2) routed privately via Pangolin as
 # `crawl4ai-mcp.cianfhoghlaim.ie`.
 # =============================================================================
 

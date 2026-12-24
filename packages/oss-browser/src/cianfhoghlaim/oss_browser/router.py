@@ -23,6 +23,7 @@ from bs4 import BeautifulSoup
 from pydantic import BaseModel, Field
 
 DEFAULT_CRAWL4AI_URL = os.getenv("CRAWL4AI_URL", "http://127.0.0.1:11235")
+# Reserved for the Patchright/Playwright CDP tier (`browser-grid` :9222); not yet wired into `scrape()`.
 DEFAULT_PLAYWRIGHT_CDP_URL = os.getenv("PLAYWRIGHT_CDP_URL", "http://127.0.0.1:9222")
 LOCAL_SYSTEM1_URL = os.getenv("LOCAL_SYSTEM1_URL", "http://127.0.0.1:8892/v1/systemone")
 USER_AGENT = "cianfhoghlaim-oss-browser/0.4 (+https://github.com/cianfhoghlaim/cianfhoghlaim)"

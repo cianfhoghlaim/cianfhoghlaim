@@ -100,36 +100,41 @@ MYTHOLOGY_SOURCES = {
 }
 
 
+def _get_scraper_client() -> Any | None:
+    """Return FirecrawlCompatClient (Crawl4AI-first) or gated FirecrawlApp fallback."""
+    if os.getenv("USE_FIRECRAWL_FALLBACK") == "1":
+        api_key = os.getenv("FIRECRAWL_API_KEY")
+        if api_key:
+            try:
+                from firecrawl import FirecrawlApp
+
+                return FirecrawlApp(api_key=api_key)
+            except ImportError:
+                pass
+    try:
+        from cianfhoghlaim.oss_browser.compat import FirecrawlCompatClient
+
+        return FirecrawlCompatClient()
+    except ImportError:
+        return None
+
+
 def _crawl_wikipedia_mythology(
     tradition: str = "irish",
     category: str | None = None,
     max_pages: int = 50,
 ) -> Iterator[dict[str, Any]]:
     """Crawl Wikipedia for Celtic mythology articles."""
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
+    app = _get_scraper_client()
+    if app is None:
         yield {
             "url": "https://en.wikipedia.org",
-            "status": "firecrawl_not_installed",
+            "status": "scraper_not_installed",
             "tradition": tradition,
             "source": "wikipedia",
             "crawled_at": datetime.now(timezone.utc).isoformat(),
         }
         return
-
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        yield {
-            "url": "https://en.wikipedia.org",
-            "status": "no_api_key",
-            "tradition": tradition,
-            "source": "wikipedia",
-            "crawled_at": datetime.now(timezone.utc).isoformat(),
-        }
-        return
-
-    app = FirecrawlApp(api_key=api_key)
 
     # Get articles for this tradition
     tradition_sources = MYTHOLOGY_SOURCES.get(tradition, {})
@@ -183,16 +188,9 @@ def _crawl_wikipedia_mythology(
 
 def _crawl_celt_corpus(max_pages: int = 50) -> Iterator[dict[str, Any]]:
     """Crawl CELT (Corpus of Electronic Texts) for Irish mythology."""
-    try:
-        from firecrawl import FirecrawlApp
-    except ImportError:
+    app = _get_scraper_client()
+    if app is None:
         return
-
-    api_key = os.getenv("FIRECRAWL_API_KEY")
-    if not api_key:
-        return
-
-    app = FirecrawlApp(api_key=api_key)
 
     # CELT mythology sections
     celt_sections = [
@@ -217,7 +215,7 @@ def _crawl_celt_corpus(max_pages: int = 50) -> Iterator[dict[str, Any]]:
         for page in result.get("data", []):
             metadata = page.get("metadata", {})
             yield {
-                "url": metadata.get("sourceURL"),
+                "url": page.get("url") or metadata.get("sourceURL"),
                 "title": metadata.get("title"),
                 "markdown": page.get("markdown"),
                 "tradition": "irish",

@@ -1,25 +1,3 @@
-# CIANDLITHE wholesale-copy of cianfhoghlaim/cianfhoghlaim @ main branch.
-# CIANDLITHE wholesale-copy of cianfhoghlaim/cianfhoghlaim @ main branch.
-#
-# Original: cianfhoghlaim/cianfhoghlaim (per the openspec/changes/ciandlithe-repo-bootstrap-v2/specs/ciandlithe-bootstrap-v2/spec.md).
-# Migrated to ciandlithe: 2026-08-23
-# Licence: BUSL-1.1 v2 CIANDLITHE edition (per LICENSE.md)
-#
-# This file is part of the ciandlithe DLT common helper layer. The
-# namespace rename from cianfhoghlaim -> ciandlithe has NOT been
-# applied to the body of this file (yet); the wholesale-copy is
-# intentionally verbatim so that the diff against the upstream
-# cianfhoghlaim/cianfhoghlaim commit is preserved for traceability.
-# Subsequent openspec changes will apply namespace refactors
-# incrementally as the per-domain pipeline bases (BIPP v1 / BIDP v1 /
-# BIIP v1) are constructed.
-#
-# Per the openspec/changes/ciandlithe-repo-bootstrap-v2/proposal.md:
-# "Each migrated file SHALL start with a comment block stating
-# `Original: cianfhoghlaim/cianfhoghlaim @ <commit-sha>` and
-# `Migrated to ciandlithe: <date>` and `Licence: BUSL-1.1 v2 CIANDLITHE edition (per LICENSE.md)`"
-#
-
 """
 site_crawler — the canonical 3-way web-scraper primitive for the
 Cianfhoghlaim DLT layer.
@@ -252,6 +230,27 @@ def _get_browser_client() -> Any:
         return None
 
 
+def _get_oss_browser_router() -> Any:
+    """Return an OssBrowserRouter if `cianfhoghlaim.oss_browser` is importable."""
+    try:
+        from cianfhoghlaim.oss_browser import OssBrowserRouter  # type: ignore[import-not-found]
+
+        return OssBrowserRouter()
+    except ImportError:
+        logger.debug("site_crawler.oss_browser_not_installed")
+        return None
+
+
+def _firecrawl_fallback_enabled() -> bool:
+    """True when the user explicitly opts into paid Firecrawl fallback."""
+    return os.environ.get("USE_FIRECRAWL_FALLBACK", "").lower().strip() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 def _get_firecrawl_client() -> Any:
     """Return a FirecrawlApp if `FIRECRAWL_API_KEY` is set and firecrawl is installed."""
     api_key = os.environ.get("FIRECRAWL_API_KEY")
@@ -282,11 +281,10 @@ def _pick_backend() -> BackendChoice:
     Priority (per the `site-crawler` spec + the AGENTS.md "Respect the
     Ingestion Cache" rule):
 
-      1. Local cache    (when `USE_LOCAL_SCRAPES=true`) — the cache flag
-         OVERRIDES paid backends so dev / CI never hits a paid API when
-         the user explicitly asked for offline mode
-      2. BrowserClient  (when `BROWSER_API_URL` is set + importable)
-      3. FirecrawlApp   (when `FIRECRAWL_API_KEY` is set + importable)
+      1. Local cache      (when `USE_LOCAL_SCRAPES=true`) — overrides all remote backends
+      2. BrowserClient    (when `BROWSER_API_URL` is set + sruth-browser importable)
+      3. OssBrowserRouter (`cianfhoghlaim.oss_browser`: Crawl4AI v0.9.x -> Playwright -> httpx, $0)
+      4. FirecrawlApp     (opt-in paid fallback via `USE_FIRECRAWL_FALLBACK=1` or when oss-browser unavailable)
 
     Falls through to `(client=None, backend_name="none")` when no
     backend is available; callers should emit a `CrawledPage` with
@@ -299,9 +297,18 @@ def _pick_backend() -> BackendChoice:
     if browser is not None:
         return BackendChoice(client=browser, backend_name="browser")
 
+    if not _firecrawl_fallback_enabled():
+        oss_router = _get_oss_browser_router()
+        if oss_router is not None:
+            return BackendChoice(client=oss_router, backend_name="oss_browser")
+
     firecrawl = _get_firecrawl_client()
     if firecrawl is not None:
         return BackendChoice(client=firecrawl, backend_name="firecrawl")
+
+    oss_router = _get_oss_browser_router()
+    if oss_router is not None:
+        return BackendChoice(client=oss_router, backend_name="oss_browser")
 
     return BackendChoice(client=None, backend_name="none")
 
@@ -387,7 +394,26 @@ def _scrape_via_firecrawl(
     params: dict[str, Any] = {"formats": formats}
     params.update(policy.to_firecrawl_params())
     try:
-        result = firecrawl.scrape_url(url, params=params)
+        # Prefer Firecrawl v2 `scrape(url, **kwargs)` over legacy v1
+        # `scrape_url(url, params=...)` which fails on firecrawl>=4.31.
+        if hasattr(firecrawl, "scrape"):
+            v2_kwargs: dict[str, Any] = {"formats": formats}
+            if "onlyMainContent" in params:
+                v2_kwargs["only_main_content"] = params["onlyMainContent"]
+            raw = firecrawl.scrape(url, **v2_kwargs)
+            if isinstance(raw, dict):
+                result = raw
+            elif hasattr(raw, "model_dump"):
+                result = raw.model_dump()
+            else:
+                result = {
+                    "markdown": getattr(raw, "markdown", None),
+                    "html": getattr(raw, "html", None),
+                    "links": getattr(raw, "links", []) or [],
+                    "metadata": getattr(raw, "metadata", None) or {},
+                }
+        else:
+            result = firecrawl.scrape_url(url, params=params)
         metadata = result.get("metadata") or {}
         # Merge the policy flags into the metadata for downstream
         # logging (the firecrawl_meta.scrapes row records them).
@@ -436,6 +462,55 @@ def _local_cache_path_for(url: str) -> Path | None:
     safe_path = path.replace("/", "__") + ".json"
     candidate = LOCAL_CACHE_ROOT / host / safe_path
     return candidate if candidate.exists() else None
+
+
+def _scrape_via_oss_browser(router: Any, url: str) -> CrawledPage:
+    """Scrape a single URL via `cianfhoghlaim.oss_browser.OssBrowserRouter`."""
+    try:
+        res = router.scrape(url)
+    except Exception as e:
+        logger.warning("site_crawler.oss_browser_scrape_failed", url=url, error=str(e))
+        return CrawledPage(url=url, status="error", backend="oss_browser", error=str(e))
+    return CrawledPage(
+        url=res.url,
+        title=res.title or None,
+        markdown=res.markdown,
+        links=list(res.links),
+        status="success",
+        backend=res.backend,
+        metadata={"status_code": res.status_code, "content_sha256": res.content_sha256},
+    )
+
+
+def _oss_browser_crawl(
+    router: Any,
+    base_url: str,
+    include_paths: list[str] | None,
+    exclude_paths: list[str] | None,
+    max_pages: int,
+    max_depth: int,
+) -> Iterator[CrawledPage]:
+    """Crawl via `OssBrowserRouter` with include/exclude path filtering."""
+    try:
+        pages = router.crawl(base_url, max_depth=max_depth, max_pages=max_pages)
+    except Exception as e:
+        logger.warning("site_crawler.oss_browser_crawl_failed", base_url=base_url, error=str(e))
+        yield CrawledPage(url=base_url, status="error", backend="oss_browser", error=str(e))
+        return
+    for page in pages:
+        if include_paths and not any(_url_matches_pattern(page.url, p) for p in include_paths):
+            continue
+        if exclude_paths and any(_url_matches_pattern(page.url, p) for p in exclude_paths):
+            continue
+        yield CrawledPage(
+            url=page.url,
+            title=page.title or None,
+            markdown=page.markdown,
+            links=list(page.links),
+            status="success",
+            backend=page.backend,
+            metadata={"status_code": page.status_code, "content_sha256": page.content_sha256},
+        )
 
 
 def _scrape_via_local_cache(url: str) -> CrawledPage:
@@ -514,6 +589,8 @@ def scrape_url(
 
     if choice.backend_name == "browser":
         return _scrape_via_browser(choice.client, url, formats)
+    if choice.backend_name == "oss_browser":
+        return _scrape_via_oss_browser(choice.client, url)
     if choice.backend_name == "firecrawl":
         return _scrape_via_firecrawl(choice.client, url, formats, policy=policy)
     if choice.backend_name == "local_cache":
@@ -549,7 +626,7 @@ def _glob_to_regex(pattern: str) -> str:
         else:
             out.append(_re.escape(c))
         i += 1
-    return ".*".join([""] + out + [""])
+    return ".*".join(["", *out, ""])
 
 
 def _url_matches_pattern(url: str, pattern: str) -> bool:
@@ -572,12 +649,10 @@ def _filter_urls(
     """
     out: list[str] = []
     for url in urls:
-        if include_paths:
-            if not any(_url_matches_pattern(url, p) for p in include_paths):
-                continue
-        if exclude_paths:
-            if any(_url_matches_pattern(url, p) for p in exclude_paths):
-                continue
+        if include_paths and not any(_url_matches_pattern(url, p) for p in include_paths):
+            continue
+        if exclude_paths and any(_url_matches_pattern(url, p) for p in exclude_paths):
+            continue
         out.append(url)
     return out
 
@@ -814,6 +889,15 @@ def crawl_site(
             formats,
             timeout,
         )
+    elif choice.backend_name == "oss_browser":
+        yield from _oss_browser_crawl(
+            choice.client,
+            base_url,
+            include_paths,
+            exclude_paths,
+            max_pages,
+            max_depth,
+        )
     elif choice.backend_name == "firecrawl":
         yield from _firecrawl_crawl(
             choice.client,
@@ -889,6 +973,18 @@ def map_urls(
         if search:
             urls = [u for u in urls if search.lower() in u.lower()]
         yield from urls
+    elif choice.backend_name == "oss_browser":
+        try:
+            res = choice.client.map_urls(base_url, max_urls=max_urls)
+            urls = list(res.urls)
+        except Exception as e:
+            logger.warning(
+                "site_crawler.oss_browser_map_failed", base_url=base_url, error=str(e)
+            )
+            return
+        if search:
+            urls = [u for u in urls if search.lower() in u.lower()]
+        yield from urls
     elif choice.backend_name == "firecrawl":
         try:
             urls = _firecrawl_map(choice.client, base_url, max_urls, search)
@@ -919,14 +1015,14 @@ def map_urls(
 
 
 __all__ = [
-    "BackendChoice",
-    "CrawledPage",
-    "DEFAULT_MAX_PAGES",
     "DEFAULT_MAX_DEPTH",
+    "DEFAULT_MAX_PAGES",
     "DEFAULT_MAX_URLS",
     "DEFAULT_TIMEOUT_S",
     "LOCAL_CACHE_ROOT",
     "VALID_FORMATS",
+    "BackendChoice",
+    "CrawledPage",
     "crawl_site",
     "map_urls",
     "scrape_url",

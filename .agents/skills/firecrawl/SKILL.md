@@ -9,14 +9,16 @@ metadata:
   source: https://github.com/firecrawl/skills
 inputs:
   - name: FIRECRAWL_API_KEY
-    description: Firecrawl API key for cloud usage. Store in `.env` or the runtime environment before making Firecrawl API calls.
-    required: true
+    description: Optional Firecrawl API key for fallback cloud usage (only when USE_FIRECRAWL_FALLBACK=1). Store in `.env` or Infisical (`dev-baile/firecrawl/api_key`).
+    required: false
   - name: FIRECRAWL_API_URL
     description: Optional base URL for self-hosted Firecrawl deployments. Only set this when the project is not using the hosted `api.firecrawl.dev`.
     required: false
 ---
 
-# Firecrawl (meta-skill)
+# Firecrawl (meta-skill — OPTIONAL / LEGACY FALLBACK)
+
+> **Status (2026-12-24): Optional / legacy paid fallback.** Cianfhoghlaim is **self-hosted Crawl4AI `0.9.6`-first** via `packages/oss-browser/` (`OssBrowserRouter` / `FirecrawlCompatClient`), **Patchright** (`browser-grid` `:9222`) for stealth/anti-bot, and **Playwright CDP** for interactive/forms (Lightpanda planned for ARM64 Tier-0 eval). Use Firecrawl only when explicitly enabled with `USE_FIRECRAWL_FALLBACK=1` and `FIRECRAWL_API_KEY`. See [`docs/SCRAPING-AND-BROWSER-MIGRATION.md`](../../../docs/SCRAPING-AND-BROWSER-MIGRATION.md).
 
 Use this skill when the task is "use Firecrawl" in any form — either integrating it into application code, or as a one-off research tool. The skill picks the right sub-skill for the job.
 

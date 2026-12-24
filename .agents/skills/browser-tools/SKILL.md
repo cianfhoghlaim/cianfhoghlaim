@@ -15,9 +15,9 @@ Cianfhoghlaim is **self-hosted Crawl4AI-first**: Python pipelines route through 
 | **Crawl4AI MCP** (self-hosted, `0.9.6` native) | ✅ PRIMARY | $0 | 11235 | Native MCP server (`/mcp/sse`, `/mcp/ws`, `/mcp/schema`). Bearer-authed (`CRAWL4AI_API_TOKEN`). Best for MCP-native agents. |
 | **Chrome DevTools MCP** (`chrome-devtools-mcp`) | ✅ ON | $0 | n/a | Local Chrome debugging — deployment verification, CWV profiling, a11y snapshots, screenshots. |
 | **Playwright CDP** (self-hosted) | ✅ ON | $0 | 9222 | Drive a real Chromium browser locally for fine-grained interactions. |
-| **Lightpanda** (ARM64 option) | ⚙️ Eval / Tier-0 | $0 | CDP | Zig/Rust CDP-compatible headless browser — ultra-low-RAM DOM/text extraction on ARM64 nodes before spinning up Chromium. |
-| **Patchright** (anti-bot option) | ⚙️ Eval / Stealth | $0 | CDP | Drop-in Playwright fork patching Chromium automation fingerprints (`navigator.webdriver`); OSS anti-bot step before any paid fallback. |
-| **Firecrawl MCP / CLI** (paid) | ⚙️ OPTIONAL/LEGACY | $0.005-0.05/page | MCP | Retired from default paths; optional fallback only when `FIRECRAWL_API_KEY` is explicitly enabled. |
+| **Patchright** (stealth Chromium, `browser-grid`) | ✅ ON | $0 | 9222 | Self-hosted Patchright stealth Chromium (`bonneagar/stacks/browser/browser-grid/`, CDP `:9222`) — OSS anti-bot/WAF step before any paid fallback. |
+| **Lightpanda** (ARM64 option) | ⚙️ Planned / Eval | $0 | CDP | Zig/Rust CDP-compatible headless browser — planned ultra-low-RAM Tier-0 DOM/text extraction on ARM64 nodes (**not yet deployed in `bonneagar/`**). |
+| **Firecrawl MCP / CLI** (paid) | ⚙️ OPTIONAL/LEGACY | $0.005-0.05/page | MCP | Retired from default paths; optional fallback **only** when `USE_FIRECRAWL_FALLBACK=1` and `FIRECRAWL_API_KEY` are explicitly set. |
 | **Skyvern** (opt-in) | ⚙️ `BROWSER_ENABLE_SKYVERN=1` | $0 | 8000 | Vision-based semantic navigation for complex multi-step forms/portals. |
 | **Stagehand** (opt-in) | ⚙️ `BROWSER_ENABLE_STAGEHAND=1` | $0 | 3100 | AI-powered UI interactions (`act`/`extract`/`observe`) + agent mode. |
 
@@ -34,8 +34,8 @@ Cianfhoghlaim is **self-hosted Crawl4AI-first**: Python pipelines route through 
 | Bulk extraction from a single URL into markdown/JSON (Python pipeline) | **Crawl4AI REST** | `crawl4ai` |
 | Bulk extraction from many URLs (deep crawl) | **Crawl4AI REST** (BFS/DFS) | `crawl4ai` |
 | MCP-native bulk extraction (MCP client / Google Antigravity (agy) agent) | **Crawl4AI MCP** (v0.9.x) | n/a — `mcp:smoke:crawl4ai` |
-| Agent-driven research + structured extraction | **Firecrawl** (MCP) or **CLI** | `firecrawl` / `firecrawl-cli` |
-| Cloud-based anti-bot + JS-rendered scraping | **Firecrawl** (MCP) | `firecrawl` |
+| Agent-driven research + structured extraction | **Crawl4AI `0.9.6`** (`oss-browser`) / **Crawl4AI MCP** (optional Firecrawl fallback if `USE_FIRECRAWL_FALLBACK=1`) | `crawl4ai` |
+| Anti-bot / JS-rendered scraping | **Patchright** (`browser-grid` `:9222`) / **Crawl4AI `0.9.6`** (optional Firecrawl fallback only if `USE_FIRECRAWL_FALLBACK=1`) | `browser-tools` |
 | Local Chromium / Firefox via Playwright | **Playwright** (via the `browser` stack) | `browser` |
 | Vision-based semantic navigation | **Skyvern** (opt-in) | n/a — set BROWSER_ENABLE_SKYVERN=1 |
 | AI-powered UI interactions + agent mode | **Stagehand** (opt-in) | n/a — set BROWSER_ENABLE_STAGEHAND=1 |
@@ -47,14 +47,14 @@ Need to scrape a single static page (Python pipeline)?  → Crawl4AI REST (use c
 Need MCP-native bulk extraction (agent runtime)?        → Crawl4AI MCP (v0.9.x native)
 Need to extract structured data with a schema?        → Crawl4AI (use LLM strategy)
 Need to deep-crawl a docs site?                        → Crawl4AI (BFS/DFS strategy)
-Need to click / login / fill a form?                   → Firecrawl MCP interact (or Playwright if local)
+Need to click / login / fill a form?                   → Playwright CDP / chrome-devtools-mcp (or Patchright :9222 for stealth; Skyvern/Stagehand opt-in; Firecrawl interact only if USE_FIRECRAWL_FALLBACK=1)
 Need vision-based navigation?                          → Skyvern (opt-in)
 Need an autonomous agent that can plan?                 → Stagehand agent mode (opt-in)
 Need a self-hosted scraper with no LLM cost?            → Crawl4AI (use css strategy — free)
-Need full Playwright control locally?                   → browser (Playwright stack)
-Need to monitor a page for changes?                     → Firecrawl MCP monitor
-Need to interact with a page (login + click)?           → Firecrawl MCP interact
-Need to scrape many URLs in batch?                      → Crawl4AI batch or Firecrawl batch
+Need full Playwright control locally?                   → browser (Playwright / Patchright browser-grid :9222)
+Need to monitor a page for changes?                     → ChangeDetection.io / codeolas (Firecrawl monitor optional/legacy)
+Need to interact with a page (login + click)?           → Playwright CDP / chrome-devtools-mcp (Firecrawl interact optional/legacy)
+Need to scrape many URLs in batch?                      → Crawl4AI batch / OssBrowserRouter (Firecrawl batch optional/legacy)
 Need to verify a deployed site renders correctly?     → Chrome DevTools MCP (chrome_navigate_page + chrome_take_snapshot + chrome_list_console_messages)
 Need to capture Core Web Vitals (LCP/INP/CLS)?        → Chrome DevTools MCP (chrome_performance_start_trace)
 Need to take a full-page screenshot for review?       → Chrome DevTools MCP (chrome_take_screenshot)
@@ -70,7 +70,7 @@ client = BrowserClient()
 # 1. Crawl4AI (default, self-hosted, port 11235)
 result = client.search(backend=BackendType.CRAWL4AI_LOCAL, query="...")
 
-# 2. Firecrawl (default, paid MCP)
+# 2. Firecrawl (OPTIONAL/LEGACY paid fallback — requires USE_FIRECRAWL_FALLBACK=1)
 result = client.search(backend=BackendType.FIRECRAWL_MCP, query="...")
 
 # 3. Playwright CDP (default, self-hosted, port 9222)
@@ -99,9 +99,9 @@ result = client.search(backend=BackendType.STAGEHAND_LOCAL, query="...")
 ## Cianfhoghlaim safety rules
 
 1. **No unscraped authentication flows** — any login / OAuth / MFA
-   interaction MUST go through Firecrawl interact (which can
-   use a persistent context) or a manually-set cookie. Never
-   inline credentials into a script.
+   interaction MUST use Playwright CDP / Patchright with a persistent
+   context or a manually-set cookie (or optional Firecrawl interact if
+   `USE_FIRECRAWL_FALLBACK=1`). Never inline credentials into a script.
 2. **Domain allowlist for autonomous agents** — any agent
    that browses without human supervision must use the new
    opt-in Stagehand (with an explicit allowlist) or the
@@ -119,9 +119,9 @@ result = client.search(backend=BackendType.STAGEHAND_LOCAL, query="...")
 
 ## When to use Firecrawl MCP vs CLI
 
-Use **MCP** (`firecrawl/SKILL.md`) when the agent runtime has the
-Firecrawl MCP server configured (the Cianfhoghlaim default; the
-MCP tools are visible in the agent's tool palette).
+Use **MCP** (`firecrawl/SKILL.md`) only when Firecrawl is explicitly enabled
+(`USE_FIRECRAWL_FALLBACK=1` + `FIRECRAWL_API_KEY`) as an optional paid fallback
+after Crawl4AI `0.9.6` / `oss-browser` / Patchright.
 
 Use **CLI** (`firecrawl-cli/SKILL.md`) when:
 
@@ -152,7 +152,8 @@ are registered (per the `defs/browser/auth_assets.py` pattern).
 
 ## Cross-references
 
-- The canonical Python module: `cianfhoghlaim.core.browser`
+- Canonical migration guide: [`docs/SCRAPING-AND-BROWSER-MIGRATION.md`](../../../docs/SCRAPING-AND-BROWSER-MIGRATION.md)
+- The canonical Python module: `packages/oss-browser/` (`OssBrowserRouter` / `FirecrawlCompatClient`) and `cianfhoghlaim.core.browser`
   (formerly `sruth_browser`; renamed 2026-06-29 per
   openspec/changes/2026-06-29-browser-stack-crawl4ai-refactor)
 - The browser stack YAML files: `bonneagar/stacks/browser/`
@@ -167,11 +168,12 @@ are registered (per the `defs/browser/auth_assets.py` pattern).
 
 ## History
 
-- 2026-08-14: Firecrawl MCP promoted to the canonical **external search surface** of the agent stack (per the `2026-08-14-firecrawl-mcp-ccc-dual-search-v1` change). The `FirecrawlMCPClient` wrapper at `agents/meaisinfhoghlaim/firecrawl_mcp/client.py` exposes all 12 MCP tools with Pydantic + Langfuse `@observe`. The complete routing table (ccc vs cognee vs firecrawl_mcp) lives at `AGENTS.md` §"Triple-search architecture" and the [`dual-search-architecture`](../openspec/specs/dual-search-architecture/spec.md) spec.
+- 2026-12-24: Consolidated on self-hosted **Crawl4AI `0.9.6`** + `packages/oss-browser/` primary, Patchright (`bonneagar/stacks/browser/browser-grid/`, `:9222`) for stealth/anti-bot, Playwright CDP for interactive/forms, Lightpanda as planned ARM64 Tier-0 eval, and Firecrawl gated as optional fallback (`USE_FIRECRAWL_FALLBACK=1`). See [`docs/SCRAPING-AND-BROWSER-MIGRATION.md`](../../../docs/SCRAPING-AND-BROWSER-MIGRATION.md).
+- 2026-08-14: Firecrawl MCP was previously promoted to external search surface (`2026-08-14-firecrawl-mcp-ccc-dual-search-v1`); later superseded by Crawl4AI `0.9.6` MCP + `OssBrowserMCPClient` (`agents/meaisinfhoghlaim/oss_browser_mcp/client.py`).
 - 2026-06-28: v4 consolidation (5 quadrants → 1 cianfhoghlaim package)
 - 2026-06-29: Browser stack + Crawl4AI refactor
   - Phase A: DAG integration (new `defs/browser/` Component)
   - Phase B: killed browserbase (no credits)
   - Phase D: cut to 3 backends, added Skyvern + Stagehand back as opt-in
-  - Phase E: new Crawl4AI 0.7.4 features (CSS+LLM, auth, deep crawl)
+  - Phase E: Crawl4AI upgrade path (originally 0.7.4; now pinned to `0.9.6`)
   - Phase F: renamed `sruth_browser` → `browser` (v4 cleanup)

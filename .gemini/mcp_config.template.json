@@ -26,7 +26,10 @@
       "url": "https://mcp.firecrawl.dev/v2/mcp"
     },
     "crawl4ai": {
-      "url": "http://127.0.0.1:11235/mcp"
+      "url": "http://127.0.0.1:11235/mcp",
+      "headers": {
+        "Authorization": "Bearer ${CRAWL4AI_API_TOKEN}"
+      }
     },
     "infisical": {
       "command": "bunx",

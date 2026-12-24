@@ -232,23 +232,16 @@ class OssBrowserMCPClient:
         )
 
     def _try_firecrawl_fallback(self, tool: str, params: dict[str, Any]) -> dict[str, Any] | None:
-        if not self.allow_firecrawl_fallback:
+        if not self.allow_firecrawl_fallback or not self.api_key:
             return None
-        try:
-            from firecrawl_mcp import _runtime_call  # type: ignore[import-not-found]
-
-            return dict(
-                _runtime_call(
-                    mcp_url=self.mcp_url,
-                    tool=tool,
-                    params=params,
-                    api_key=self.api_key,
-                    timeout=self.timeout_seconds,
-                )
-            )
-        except Exception as exc:
-            logger.debug("Optional Firecrawl fallback unavailable (%s): %s", tool, exc)
-            return None
+        logger.debug(
+            "Optional Firecrawl MCP fallback requested for %s (url=%s), "
+            "but no in-process MCP runtime transport is configured; "
+            "use the `firecrawl` MCP server or Firecrawl Python SDK directly.",
+            tool,
+            self.mcp_url,
+        )
+        return None
 
     @observe(name="oss_browser_scrape")
     def scrape(self, url: str, **kwargs: Any) -> BrowserScrapeResponse:

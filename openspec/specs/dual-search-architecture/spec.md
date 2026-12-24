@@ -1,5 +1,7 @@
 # dual-search-architecture Specification
 
+> **Status (superseded default — optional fallback):** Self-hosted **Crawl4AI `0.9.6` MCP** (`:11235/mcp`) and `agents.meaisinfhoghlaim.oss_browser_mcp.OssBrowserMCPClient` (backed by `cianfhoghlaim.oss_browser.OssBrowserRouter`) supersede `FirecrawlMCPClient` as the default external web-search/scraping surface across the monorepo. `agents.meaisinfhoghlaim.firecrawl_mcp.FirecrawlMCPClient` is retained only as a backwards-compatible shim aliasing `OssBrowserMCPClient`, and paid Firecrawl calls are strictly opt-in behind `USE_FIRECRAWL_FALLBACK=1` + `FIRECRAWL_API_KEY`. See `docs/SCRAPING-AND-BROWSER-MIGRATION.md`.
+
 ## Purpose
 The dual-search workflow surface covers the CCC + Cognee + Firecrawl search orchestration across the Cianfhoghlaim monorepo. It defines 5 invariants: the CCC semantic code search, the Cognee knowledge graph search, the Firecrawl MCP web search, the merge step (CC + Cognee local first, Firecrawl as fallback), and the Langfuse trace tag for every search session.
 

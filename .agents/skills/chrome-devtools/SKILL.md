@@ -33,8 +33,9 @@ Protocol directly, so:
 | Tool | When to prefer chrome-devtools-mcp instead |
 |:--|:--|
 | **Playwright / CDP** (`browser-tools` skill) | When the agent needs fine-grained control over cookies, multi-context isolation, or a self-hosted Chromium. |
-| **Firecrawl MCP** | When the task is "scrape this URL to markdown/JSON" — Firecrawl is one-shot, chrome-devtools-mcp is interactive. |
-| **Firecrawl `/interact`** | When the flow is short (single page, simple click sequence). For multi-step flows with rich feedback (a11y snapshots between steps, console inspection), chrome-devtools-mcp wins. |
+| **Crawl4AI `0.9.6` / `oss-browser`** | When the task is "scrape this URL to markdown/JSON" or JS-rendered batch scraping — Crawl4AI `0.9.6` (`:11235`) is the primary $0 extractor; chrome-devtools-mcp is for interactive debugging. |
+| **Patchright (`browser-grid` `:9222`)** | When facing bot detection/WAF 403s on Chromium — use self-hosted Patchright before any optional paid fallback. |
+| **Firecrawl MCP / `/interact`** | Optional/legacy paid fallback (`USE_FIRECRAWL_FALLBACK=1` only). For multi-step flows with rich feedback (a11y snapshots between steps, console inspection), chrome-devtools-mcp wins. |
 | **Crawl4AI** | When the task is batch scraping across many URLs. chrome-devtools-mcp is for one browser session at a time. |
 | **Crawl4AI MCP** | When the agent is inside an MCP runtime but the page is purely static — Crawl4AI is faster (no JS round-trip). |
 
@@ -196,13 +197,12 @@ backend slots in as a **7th** — the one to reach for when:
 
 **When NOT to prefer it** (use the other browser-tools backends):
 
-- Batch scraping 10k URLs → **Crawl4AI REST**.
-- Multi-page research synthesis with `web search + scrape` →
-  **Firecrawl MCP**.
+- Batch scraping 10k URLs → **Crawl4AI `0.9.6` REST / `OssBrowserRouter`**.
+- Multi-page research synthesis with web scraping →
+  **Crawl4AI `0.9.6` MCP** (`OssBrowserMCPClient`; Firecrawl MCP optional fallback when `USE_FIRECRAWL_FALLBACK=1`).
 - Authenticated flows with persistent cookies across many
   isolated profiles → **Playwright CDP** (more flexible).
-- Anti-bot / JS-heavy one-shot scrape → **Firecrawl** (managed
-  proxy pool).
+- Anti-bot / JS-heavy scrape → **Crawl4AI `0.9.6` JS rendering** or **Patchright** (`browser-grid` `:9222`; Firecrawl optional fallback only when `USE_FIRECRAWL_FALLBACK=1`).
 
 Pair this skill with:
 

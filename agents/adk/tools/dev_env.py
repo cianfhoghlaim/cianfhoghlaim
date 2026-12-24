@@ -607,8 +607,8 @@ async def firecrawl_refactor_discover(
             if "/" in package
             else f"https://pypi.org/project/{package}/#history"
         )
-        scraped = await router.scrape(release_url)
-        md = str(scraped.get("markdown") or "")
+        scraped = await asyncio.to_thread(router.scrape, release_url)
+        md = str(scraped.markdown or "")
         breaking_changes: list[dict[str, Any]] = []
         for match in re.finditer(
             r"^#{1,3}\s*(?:BREAKING|Migration|v?\d+\.\d+\.\d+).*$",

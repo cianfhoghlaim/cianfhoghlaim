@@ -1,6 +1,6 @@
 ---
 name: per-jurisdiction-education-pdf-ingestion
-description: "The 5-step pattern for ingesting official education system documentation for each of the 8 British Isles subnations (IE + EN + WL + NI + IM + JE + GG + SC) and 7 vernacular languages (Welsh + Scottish Gaelic + Breton + Cornish + Manx + Channel Islands French × 2 + Ulster Scots). Use when extending the BIEP pattern to a new jurisdiction, adding a new subject's PDF extraction, or wiring a new BAML extractor + DLT source + CocoIndex embedding + Convex table. The 5 steps are: (1) raw PDF source via Firecrawl MCP, (2) DLT source with @dlt.resource, (3) BAML extractor with client Primary, (4) CocoIndex embedding factory with BGE-M3 embedder, (5) Convex table + A2UI surface. Always bilingual EN + GA per operator direction. Triggers: 'per-jurisdiction', '5-step pattern', 'NCCE pattern', 'subject extraction', 'British Isles education', 'BAML extractor', 'DLT source', 'CocoIndex factory', 'Convex table'."
+description: "The 5-step pattern for ingesting official education system documentation for each of the 8 British Isles subnations (IE + EN + WL + NI + IM + JE + GG + SC) and 7 vernacular languages (Welsh + Scottish Gaelic + Breton + Cornish + Manx + Channel Islands French × 2 + Ulster Scots). Use when extending the BIEP pattern to a new jurisdiction, adding a new subject's PDF extraction, or wiring a new BAML extractor + DLT source + CocoIndex embedding + Convex table. The 5 steps are: (1) raw PDF source via USE_LOCAL_SCRAPES=true cache / Crawl4AI 0.9.6 / OssBrowserRouter (Firecrawl MCP optional fallback only if USE_FIRECRAWL_FALLBACK=1), (2) DLT source with @dlt.resource, (3) BAML extractor with client Primary, (4) CocoIndex embedding factory with BGE-M3 embedder, (5) Convex table + A2UI surface. Always bilingual EN + GA per operator direction. Triggers: 'per-jurisdiction', '5-step pattern', 'NCCE pattern', 'subject extraction', 'British Isles education', 'BAML extractor', 'DLT source', 'CocoIndex factory', 'Convex table'."
 ---
 
 # Per-Jurisdiction Education PDF Ingestion — The 5-Step Pattern
@@ -15,10 +15,11 @@ applied to all 8 jurisdictions + 7 vernaculars.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│ 1. RAW PDF (via Firecrawl MCP)                                       │
-│    Use FirecrawlMCPClient.search() to discover the canonical PDF     │
-│    URLs for the jurisdiction. Record in                              │
-│    data/bi_ep/syllabi_raw/<jurisdiction>/README.md                  │
+│ 1. RAW PDF (USE_LOCAL_SCRAPES=true → Crawl4AI 0.9.6 / OssBrowserRouter)│
+│    Use `dlt_sources.common.site_crawler` / `OssBrowserRouter`        │
+│    (Firecrawl MCP optional fallback only if USE_FIRECRAWL_FALLBACK=1)│
+│    to discover and cache canonical PDF URLs. Record in               │
+│    data/bi_ep/syllabi_raw/<jurisdiction>/README.md                   │
 └──────────────────────┬──────────────────────────────────────────────┘
                        ▼
 ┌─────────────────────────────────────────────────────────────────────┐

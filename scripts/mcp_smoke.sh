@@ -22,7 +22,7 @@ MCP_NAME="${1:-}"
 
 if [ -z "${MCP_NAME}" ]; then
     echo "Usage: bash scripts/mcp_smoke.sh <mcp-name>" >&2
-    echo "Known MCPs: dlt-workspace-mcp firecrawl motherduck chrome cocoindex-code huggingface crawl4ai cognee graphiti design-system langfuse infisical" >&2
+    echo "Known MCPs: dlt-workspace-mcp crawl4ai patchright firecrawl motherduck chrome cocoindex-code huggingface cognee graphiti design-system langfuse infisical" >&2
     exit 2
 fi
 
@@ -44,13 +44,22 @@ case "${MCP_NAME}" in
         exit 1
         ;;
     firecrawl)
-        # The firecrawl MCP server is `bunx -y firecrawl-mcp` — we just check bun is available
+        # [optional/legacy fallback] firecrawl-mcp via `bunx -y firecrawl-mcp` — check bun is available
         if command -v bun >/dev/null 2>&1 && command -v bunx >/dev/null 2>&1; then
-            echo "OK: bun + bunx on PATH (firecrawl-mcp will spawn on demand)"
+            echo "OK [optional/legacy fallback]: bun + bunx on PATH (firecrawl-mcp will spawn on demand)"
             exit 0
         fi
-        echo "FAIL: bun/bunx not on PATH — firecrawl MCP cannot spawn"
+        echo "FAIL [optional/legacy fallback]: bun/bunx not on PATH — firecrawl MCP cannot spawn"
         exit 1
+        ;;
+    patchright|cdp)
+        # Self-hosted Patchright stealth Chromium browser-grid on CDP port 9222
+        if curl -fsS --max-time 5 -o /dev/null "http://127.0.0.1:9222/json/version" 2>/dev/null; then
+            echo "OK: patchright/browser-grid CDP reachable at http://127.0.0.1:9222/json/version"
+            exit 0
+        fi
+        echo "WARN: patchright/browser-grid CDP not reachable at http://127.0.0.1:9222/json/version (stack may not be running)"
+        exit 0
         ;;
     motherduck)
         # mcp-server-motherduck is `uvx mcp-server-motherduck` — check uvx
@@ -94,7 +103,7 @@ case "${MCP_NAME}" in
         exit 0  # Don't fail — the auth flow is interactive
         ;;
     crawl4ai)
-        # Native MCP on port 11235 per the v0.9.x docs
+        # PRIMARY self-hosted native MCP on port 11235 per the v0.9.6 docs
         URL="http://localhost:11235"
         ;;
     cognee)

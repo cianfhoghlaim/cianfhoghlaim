@@ -5,6 +5,8 @@ description: "How the Cianfhoghlaim platform detects upstream changes for `dlt_s
 
 # Change Detection
 
+> **Layer 4 status (2026-12-24):** Firecrawl monitor is **optional / legacy paid fallback** (`USE_FIRECRAWL_FALLBACK=1` + `FIRECRAWL_API_KEY`). Prefer Layers 1–3 (`DLT incremental` cursor, Dagster sitemap-hash sensor, self-hosted **ChangeDetection.io** on `arm1-oci`) and **`codeolas`** for upstream source tracking. See [`docs/SCRAPING-AND-BROWSER-MIGRATION.md`](../../../docs/SCRAPING-AND-BROWSER-MIGRATION.md).
+
 ## When to use this skill
 
 Use when you need to:
@@ -39,9 +41,9 @@ each one is appropriate for a different class of source.
 └─────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────┐
-│  Layer 4: Firecrawl monitor (NEW 2026-06)                     │
-│  → for blog / changelog / docs surfaces without sitemaps,     │
-│    using the Firecrawl LLM-judge to filter meaningful change  │
+│  Layer 4: Firecrawl monitor (OPTIONAL/LEGACY fallback)        │
+│  → optional paid LLM-judge monitor for blog/changelog pages   │
+│    without sitemaps; prefer ChangeDetection.io / codeolas.    │
 │    → powers dlt/domains/cross/                  │
 │      upstream/blog_post.py + the 3 v1 CocoIndex Apps          │
 │      (upstream_blog_monitor, upstream_api_surface,            │
@@ -50,12 +52,14 @@ each one is appropriate for a different class of source.
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Layer 4 — Firecrawl monitor (NEW 2026-06)
+## Layer 4 — Firecrawl monitor (OPTIONAL / LEGACY)
 
 Added by `openspec/changes/upstream-package-monitoring` for blog /
 changelog / docs surfaces that don't publish a `sitemap.xml` and
 where ChangeDetection.io's HTML diff is too noisy (lots of marketing
-copy edits that don't matter). The Firecrawl monitor uses an LLM
+copy edits that don't matter). Treated as **optional/legacy** — only run
+when `USE_FIRECRAWL_FALLBACK=1` and `FIRECRAWL_API_KEY` are explicitly set;
+otherwise use ChangeDetection.io + `codeolas`. The Firecrawl monitor uses an LLM
 judge (`--goal`) to filter meaningful change from noise.
 
 ### Canonical recipe

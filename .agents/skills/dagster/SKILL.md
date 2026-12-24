@@ -259,29 +259,22 @@ ownership:
    TanStack Start pages. Triggered by changes in the upstream
    layers.
 
-### DLT + Firecrawl integration patterns
+### DLT + Crawl4AI / `oss-browser` integration patterns
 
-The Cianfhoghlaim DLT sources use the `firecrawl-mcp` + Cianfhoghlaim browser
-+ `Firecrawl API` fallback ladder (see
-`.agents/skills/dlt/SKILL.md` for the full pattern):
+The Cianfhoghlaim DLT sources are **Crawl4AI-first**: they route through
+`dlt_sources.common.site_crawler` / `packages/oss-browser/` (`OssBrowserRouter`
+backed by self-hosted Crawl4AI `0.9.6` on `:11235`), with local cache
+(`USE_LOCAL_SCRAPES=true`), Playwright CDP / Patchright (`:9222`) for JS/stealth,
+and optional Firecrawl fallback **only** when `USE_FIRECRAWL_FALLBACK=1` +
+`FIRECRAWL_API_KEY` are explicitly set (see `docs/SCRAPING-AND-BROWSER-MIGRATION.md`
+and `.agents/skills/dlt/SKILL.md`):
 
 ```python
-# dlt REST API source with Firecrawl fallback
-@dlt.source
-def firecrawl_source():
-    config = {
-        "client": {"base_url": os.environ["FIRECRAWL_BASE_URL"]},
-        "resources": [{
-            "name": "scraped_pages",
-            "endpoint": {
-                "path": "scrape",
-                "params": {
-                    "url": {"type": "resolve", "resource": "urls"},
-                },
-            },
-        }],
-    }
-    return rest_api_source(config)
+# dlt source backed by OssBrowserRouter / FirecrawlCompatClient (Crawl4AI 0.9.6)
+from cianfhoghlaim.oss_browser import FirecrawlCompatClient
+
+client = FirecrawlCompatClient()  # routes local cache -> Crawl4AI :11235 -> httpx+BS4
+result = client.scrape_url(url)
 ```
 
 When a Dagster asset is materialised:

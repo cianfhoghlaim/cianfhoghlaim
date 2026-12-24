@@ -127,7 +127,6 @@ coder: missing-doc
 cognee: missing-doc
 control-plane: missing-doc
 convex: missing-doc
-crawl4ai: missing-doc
 croilar: missing-doc
 dagster: missing-doc
 docling-serve: missing-doc

@@ -1,25 +1,3 @@
-# CIANDLITHE wholesale-copy of cianfhoghlaim/cianfhoghlaim @ main branch.
-# CIANDLITHE wholesale-copy of cianfhoghlaim/cianfhoghlaim @ main branch.
-#
-# Original: cianfhoghlaim/cianfhoghlaim (per the openspec/changes/ciandlithe-repo-bootstrap-v2/specs/ciandlithe-bootstrap-v2/spec.md).
-# Migrated to ciandlithe: 2026-08-23
-# Licence: BUSL-1.1 v2 CIANDLITHE edition (per LICENSE.md)
-#
-# This file is part of the ciandlithe DLT common helper layer. The
-# namespace rename from cianfhoghlaim -> ciandlithe has NOT been
-# applied to the body of this file (yet); the wholesale-copy is
-# intentionally verbatim so that the diff against the upstream
-# cianfhoghlaim/cianfhoghlaim commit is preserved for traceability.
-# Subsequent openspec changes will apply namespace refactors
-# incrementally as the per-domain pipeline bases (BIPP v1 / BIDP v1 /
-# BIIP v1) are constructed.
-#
-# Per the openspec/changes/ciandlithe-repo-bootstrap-v2/proposal.md:
-# "Each migrated file SHALL start with a comment block stating
-# `Original: cianfhoghlaim/cianfhoghlaim @ <commit-sha>` and
-# `Migrated to ciandlithe: <date>` and `Licence: BUSL-1.1 v2 CIANDLITHE edition (per LICENSE.md)`"
-#
-
 """Canonical endpoint-recovery helper for the Cianfhoghlaim DLT layer.
 
 Every British Isles + EU institutional + EU nations + Commonwealth +
@@ -54,7 +32,7 @@ import hashlib
 import os
 import time
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 import structlog
@@ -62,7 +40,7 @@ import structlog
 logger = structlog.get_logger(__name__)
 
 
-class EndpointRecoveryStrategy(str, Enum):
+class EndpointRecoveryStrategy(StrEnum):
     """The recovery strategies the helper tries in order."""
 
     AUTO = "auto"
@@ -70,14 +48,80 @@ class EndpointRecoveryStrategy(str, Enum):
     WAYBACK = "wayback"
 
 
-class BackendUsed(str, Enum):
+class BackendUsed(StrEnum):
     """Which backend actually served the response."""
 
     DIRECT = "direct"
+    PATCHRIGHT_CDP = "patchright_cdp"
     FIRECRAWL_STEALTH = "firecrawl_stealth"
     FIRECRAWL_AUTO = "firecrawl_auto"
     WAYBACK = "wayback"
     NONE = "none"
+
+
+def _firecrawl_fallback_enabled() -> bool:
+    """True only when paid Firecrawl fallback is explicitly opted in."""
+    return os.getenv("USE_FIRECRAWL_FALLBACK", "").strip() == "1"
+
+
+async def _fetch_patchright_cdp(url: str, *, wait_for: float = 8.0) -> RecoveredPage:
+    """Strategy 2a: Self-hosted Patchright/Playwright CDP stealth fetch (`:9222`)."""
+    cdp_url = (
+        os.environ.get("BROWSER_CDP_URL")
+        or os.environ.get("PLAYWRIGHT_CDP_URL")
+        or "http://127.0.0.1:9222"
+    )
+    start = time.monotonic()
+    async_playwright: Any = None
+    try:
+        from patchright.async_api import async_playwright as _pw  # type: ignore[import-not-found]
+
+        async_playwright = _pw
+    except ImportError:
+        try:
+            from playwright.async_api import async_playwright as _pw  # type: ignore[import-not-found]
+
+            async_playwright = _pw
+        except ImportError:
+            return RecoveredPage(
+                url=url,
+                status=0,
+                backend_used=BackendUsed.PATCHRIGHT_CDP,
+                error="Neither patchright nor playwright is installed",
+            )
+
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.connect_over_cdp(cdp_url)
+            try:
+                context = browser.contexts[0] if browser.contexts else await browser.new_context()
+                page = await context.new_page()
+                try:
+                    resp = await page.goto(url, wait_until="domcontentloaded", timeout=int(wait_for * 1000))
+                    status = resp.status if resp is not None else 200
+                    content = await page.content()
+                finally:
+                    await page.close()
+            finally:
+                await browser.close()
+        elapsed_ms = int((time.monotonic() - start) * 1000)
+        return RecoveredPage(
+            url=url,
+            status=status,
+            backend_used=BackendUsed.PATCHRIGHT_CDP,
+            content=content or None,
+            content_hash=_hash_content(content) if content else "",
+            response_time_ms=elapsed_ms,
+        )
+    except Exception as exc:
+        elapsed_ms = int((time.monotonic() - start) * 1000)
+        return RecoveredPage(
+            url=url,
+            status=0,
+            backend_used=BackendUsed.PATCHRIGHT_CDP,
+            response_time_ms=elapsed_ms,
+            error=f"patchright_cdp_failed ({cdp_url}): {exc}",
+        )
 
 
 # The 39 canonical British Isles endpoints. Mirrors
@@ -229,13 +273,49 @@ async def _fetch_firecrawl(
     content = ""
     metadata: dict[str, Any] = {}
 
+    if not _firecrawl_fallback_enabled():
+        return RecoveredPage(
+            url=url,
+            status=0,
+            backend_used=backend,
+            error="Paid Firecrawl fallback disabled (set USE_FIRECRAWL_FALLBACK=1 to enable)",
+        )
+
+    api_key = os.environ.get("FIRECRAWL_API_KEY")
+    if not api_key:
+        return RecoveredPage(
+            url=url,
+            status=0,
+            backend_used=backend,
+            error="FIRECRAWL_API_KEY not set",
+        )
+
     try:
         # Try the Firecrawl Python SDK first (deterministic, testable).
         from firecrawl import FirecrawlApp  # type: ignore[import-not-found]
 
-        api_key = os.environ.get("FIRECRAWL_API_KEY")
-        if api_key:
-            app = FirecrawlApp(api_key=api_key)
+        app = FirecrawlApp(api_key=api_key)
+        # Prefer Firecrawl v2 `scrape(url, ...)` over legacy v1 `scrape_url(...)`
+        # which fails on firecrawl>=4.31.
+        if hasattr(app, "scrape"):
+            raw = app.scrape(
+                url,
+                formats=["markdown", "links"],
+                wait_for=int(wait_for * 1000),
+                proxy=proxy,
+                only_main_content=True,
+            )
+            if isinstance(raw, dict):
+                result = raw
+            elif hasattr(raw, "model_dump"):
+                result = raw.model_dump()
+            else:
+                result = {
+                    "markdown": getattr(raw, "markdown", "") or "",
+                    "html": getattr(raw, "html", "") or "",
+                    "metadata": getattr(raw, "metadata", None) or {},
+                }
+        else:
             result = app.scrape_url(
                 url,
                 params={
@@ -245,21 +325,16 @@ async def _fetch_firecrawl(
                     "onlyMainContent": True,
                 },
             )
-            if isinstance(result, dict):
-                content = (result.get("markdown") or "") + (result.get("html") or "")
-                metadata = result.get("metadata") or {}
-        else:
-            return RecoveredPage(
-                url=url,
-                status=0,
-                backend_used=backend,
-                error="FIRECRAWL_API_KEY not set",
-            )
+        if isinstance(result, dict):
+            content = (result.get("markdown") or "") + (result.get("html") or "")
+            metadata = result.get("metadata") or {}
     except ImportError:
         # Firecrawl SDK unavailable — defer to the MCP via the structured
         # FirecrawlMCPClient pattern documented in the firecrawl skill.
         try:
-            from firecrawl_mcp import FirecrawlMCPClient  # type: ignore[import-not-found]
+            from agents.meaisinfhoghlaim.firecrawl_mcp import (  # type: ignore[import-not-found]
+                FirecrawlMCPClient,
+            )
 
             async with FirecrawlMCPClient() as client:
                 result = await client.scrape(
@@ -370,9 +445,11 @@ async def fetch(
         if strat == EndpointRecoveryStrategy.AUTO:
             last = await _fetch_direct(url)
         elif strat == EndpointRecoveryStrategy.STEALTH:
-            last = await _fetch_firecrawl(
-                url, strategy=EndpointRecoveryStrategy.STEALTH, wait_for=wait_for
-            )
+            last = await _fetch_patchright_cdp(url, wait_for=wait_for)
+            if not last.ok and _firecrawl_fallback_enabled():
+                last = await _fetch_firecrawl(
+                    url, strategy=EndpointRecoveryStrategy.STEALTH, wait_for=wait_for
+                )
         else:
             last = await _fetch_wayback(url)
         logger.info(
@@ -422,9 +499,9 @@ def declare_asset_check(source_id: str, url: str) -> dict[str, Any]:
 
 
 __all__ = [
+    "PROBE_LIST",
     "BackendUsed",
     "EndpointRecoveryStrategy",
-    "PROBE_LIST",
     "RecoveredPage",
     "declare_asset_check",
     "fetch",

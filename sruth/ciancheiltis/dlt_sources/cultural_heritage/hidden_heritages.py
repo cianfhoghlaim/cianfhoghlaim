@@ -112,12 +112,12 @@ def hidden_heritages_source(
             yield from _seed_tales_for(norm_lang, collection, max_tales)
             return
 
-        api_key = os.getenv("FIRECRAWL_API_KEY")
-        if api_key:
+        use_firecrawl = os.getenv("USE_FIRECRAWL_FALLBACK") == "1" and bool(os.getenv("FIRECRAWL_API_KEY"))
+        if use_firecrawl:
             try:
                 from firecrawl import FirecrawlApp
 
-                app = FirecrawlApp(api_key=api_key)
+                app = FirecrawlApp(api_key=os.getenv("FIRECRAWL_API_KEY"))
                 result = app.agent(
                     prompt=(
                         f"Find tales from the {collection.upper()} collection "

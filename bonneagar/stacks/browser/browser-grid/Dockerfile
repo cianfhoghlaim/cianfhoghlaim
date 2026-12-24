@@ -31,6 +31,7 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
+# TODO: pin verified patchright version once audited
 RUN npm install patchright node-fetch@2
 
 RUN npx patchright install chromium

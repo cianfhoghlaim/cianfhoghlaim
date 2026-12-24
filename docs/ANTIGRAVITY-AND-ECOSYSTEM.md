@@ -358,7 +358,7 @@ Antigravity discovers workspace customizations automatically from `.agents/` and
 | **Skills** | [`.agents/skills/`](../.agents/skills/) (110 skills) | Progressive-disclosure procedures loaded on demand (e.g., [`antigravity-workflows`](../.agents/skills/antigravity-workflows/SKILL.md), [`antigravity-sdk`](../.agents/skills/antigravity-sdk/SKILL.md), [`paseo`](../.agents/skills/paseo/SKILL.md), [`google-adk`](../.agents/skills/google-adk/SKILL.md)) | `mise run core:lint:skills` |
 | **Custom Subagents** | `.agents/agents/<name>.md` | `baml-schema-reviewer`, `benchmark-proxy-designer`, `data-pipeline-troubleshooter`, `deep-research-architect`, `infra-pangolin-verifier`, `sruth-boundary-auditor`, `web-ui-verifier` | `python3 scripts/_antigravity_validate.py` |
 | **Lifecycle Hooks** | [`.agents/hooks.json`](../.agents/hooks.json) + [`../scripts/hooks/antigravity_guard.py`](../scripts/hooks/antigravity_guard.py) | Deterministic `PreToolUse` guards (blocks `leabharlann/` writes, `.env` direct edits, `stedding/` cloud egress, retired configs, destructive `pulumi destroy`/`docker system prune`) | `python3 scripts/_antigravity_validate.py` + `uv run pytest tests/test_antigravity_guard.py -v` |
-| **MCP Config** | [`.gemini/mcp_config.template.json`](../.gemini/mcp_config.template.json) | Streamable HTTP (`/mcp`) & stdio MCP servers (`cognee`, `motherduck`, `firecrawl`, `chrome`, `infisical`) | `mise run sync:mcp-config` + `mise run mcp:doctor` |
+| **MCP Config** | [`.gemini/mcp_config.template.json`](../.gemini/mcp_config.template.json) | Streamable HTTP (`/mcp`) & stdio MCP servers (`cognee`, `motherduck`, `crawl4ai` primary, `chrome`, `infisical`; `firecrawl` optional/legacy) | `mise run sync:mcp-config` + `mise run mcp:doctor` |
 
 ### Continuous Improvement with `/learn`
 
@@ -448,7 +448,7 @@ mise run research:ingest --embed
 | Unified CLI | [`../scripts/deep_research/cli.py`](../scripts/deep_research/cli.py) | `auth-doctor`, `sync-gdrive`, `ingest` (`--rebuild-lance`, `--live-graphiti`, `--live-cognee`), `compile-plan`, `search`, `ground-context`, `run-api` |
 | CocoIndex 1.4 App | [`../cocoindex_flows/local/deep_research.py`](../cocoindex_flows/local/deep_research.py) | Unified `DeepResearchChunk/v2` schema (`embedding`, `gdrive_doc_id`), `live_walk()`, `merge_insert` upsert |
 | DLT 4-table source | [`../dlt_sources/local/gemini_deep_research.py`](../dlt_sources/local/gemini_deep_research.py) | Parses YAML frontmatter & backfills `.docx`-fallback provenance from `.gdrive_manifest.json` |
-| Graphiti / Cognee sync | [`../agents/meaisinfhoghlaim/firecrawl_mcp/memory/deep_research_graph_sync.py`](../agents/meaisinfhoghlaim/firecrawl_mcp/memory/deep_research_graph_sync.py) | SQL `deep_research_graph_edges` + async Graphiti `add_episode()` (`FALKORDB_URI`, zero-egress guard) + Cognee `cognify()` |
+| Graphiti / Cognee sync | [`../agents/meaisinfhoghlaim/firecrawl_mcp/memory/deep_research_graph_sync.py`](../agents/meaisinfhoghlaim/firecrawl_mcp/memory/deep_research_graph_sync.py) | SQL `deep_research_graph_edges` + async Graphiti `add_episode()` (`FALKORDB_URI`, zero-egress guard) + Cognee `cognify()` *(Crawl4AI-first scraping; legacy package path)* |
 | Dagster Layer 1 component | [`../orchestration/defs/1_ingestion/deep_research/__init__.py`](../orchestration/defs/1_ingestion/deep_research/__init__.py) | 4 chained assets, `deep_research_manifest_sensor`, `deep_research_daily_sync_schedule` (`STOPPED` by default) |
 | Google ADK 2.16+ workflow | [`../agents/adk/workflows/deep_research_workflow.py`](../agents/adk/workflows/deep_research_workflow.py) | `tool_sync_gdrive_deep_research` FunctionTool & `sync_gdrive_deep_research` A2A skill |
 | `mise` tasks & tests | [`../mise.toml`](../mise.toml) · [`../tests/deep_research/`](../tests/deep_research/) | `research:sync-gdrive`, `research:sync-and-index`, `research:ingest-doc`, `research:auth-doctor`; 18 unit/integration tests |
@@ -647,7 +647,7 @@ Always prefer official machine-readable Markdown mirrors (`.md`) and JSON indexe
 
 | Activity | Use `gemini.google.com` | Use `antigravity.google` |
 | :--- | :--- | :--- |
-| Broad literature / policy synthesis across 50+ live web pages | **Yes — Deep Research** (sync via `mise run research:sync-and-index` or promote to `docs/research/`) | Use `/browser` or Crawl4AI/Firecrawl MCP when extracting directly into repo files |
+| Broad literature / policy synthesis across 50+ live web pages | **Yes — Deep Research** (sync via `mise run research:sync-and-index` or promote to `docs/research/`) | Use `/browser` or self-hosted **Crawl4AI `0.9.6` MCP** (`oss-browser`; Firecrawl optional/legacy) when extracting directly into repo files |
 | Quick throwaway interactive quiz / UI mockup from a PDF | **Yes — Canvas** | Port validated design into `web/apps/cianfhoghlaim-nua/` with TanStack Start + CopilotKit + AG-UI |
 | Reusable non-coding persona on phone/browser | **Yes — Gems** | Use `.agents/agents/*.md` **Custom Subagents** + `.agents/skills/` for repo-aware execution |
 | Writing, refactoring, testing, or optimizing code in `cianfhoghlaim` | No | **Yes** — Direct Chat, `/plan /grill-me`, `/boost`, `/run-workflow`, `/swarm`, `/teamwork` |

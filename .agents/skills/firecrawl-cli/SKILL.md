@@ -3,7 +3,9 @@ name: firecrawl-cli
 description: "The Bash CLI variant of the Firecrawl skill. Use when running Firecrawl from a terminal, CI pipeline, or scheduled job (no agent runtime). Covers the `firecrawl` CLI binary + the 12 subcommands (scrape, crawl, search, extract, map, agent, deep-research, browser-sandbox, monitor, batch, download, feedback). Triggers: 'firecrawl CLI', 'firecrawl batch', 'firecrawl monitor', 'firecrawl browser-sandbox', 'firecrawl from terminal', 'firecrawl in CI'."
 ---
 
-# Firecrawl CLI — Bash Variant
+# Firecrawl CLI — Bash Variant (OPTIONAL / LEGACY FALLBACK)
+
+> **Status (2026-12-24): Optional / legacy paid fallback.** Cianfhoghlaim is **self-hosted Crawl4AI `0.9.6`-first** (`packages/oss-browser/` / `:11235`), with **Patchright** (`:9222`) for stealth/anti-bot and **Playwright CDP** for interactive/forms. Use Firecrawl CLI only when explicitly enabled (`USE_FIRECRAWL_FALLBACK=1` + `FIRECRAWL_API_KEY`). See [`docs/SCRAPING-AND-BROWSER-MIGRATION.md`](../../../docs/SCRAPING-AND-BROWSER-MIGRATION.md).
 
 This skill is the **Bash CLI variant** of the Firecrawl skill.
 The other variant is the **MCP variant** (see `firecrawl/SKILL.md`),

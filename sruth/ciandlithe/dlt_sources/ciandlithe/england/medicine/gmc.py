@@ -34,9 +34,10 @@ import dlt_sources
 from dlt_sources.common.site_crawler import crawl_site
 
 GMC_RECOVERY_STRATEGY = "stealth"
-"""Phase 1 fix: gmc-uk.org returns 403 to plain HTTP. Routes via the
-Firecrawl stealth proxy with a 10s wait_for; falls back to the
-Wayback Machine if stealth also 403s.
+"""Phase 1 fix: gmc-uk.org returns 403 to plain HTTP. Routes via self-hosted
+Patchright stealth Chromium CDP (`browser-grid` `:9222`) first, then optional
+gated Firecrawl stealth fallback (`USE_FIRECRAWL_FALLBACK=1` + `FIRECRAWL_API_KEY`),
+and finally falls back to the Wayback Machine if stealth also 403s.
 
 The ``fetch`` / ``crawl_site`` calls already pick up this strategy
 via the new :mod:`cianfhoghlaim.dlt_sources.common.endpoint_recovery`

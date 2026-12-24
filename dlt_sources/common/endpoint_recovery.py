@@ -52,10 +52,76 @@ class BackendUsed(StrEnum):
     """Which backend actually served the response."""
 
     DIRECT = "direct"
+    PATCHRIGHT_CDP = "patchright_cdp"
     FIRECRAWL_STEALTH = "firecrawl_stealth"
     FIRECRAWL_AUTO = "firecrawl_auto"
     WAYBACK = "wayback"
     NONE = "none"
+
+
+def _firecrawl_fallback_enabled() -> bool:
+    """True only when paid Firecrawl fallback is explicitly opted in."""
+    return os.getenv("USE_FIRECRAWL_FALLBACK", "").strip() == "1"
+
+
+async def _fetch_patchright_cdp(url: str, *, wait_for: float = 8.0) -> RecoveredPage:
+    """Strategy 2a: Self-hosted Patchright/Playwright CDP stealth fetch (`:9222`)."""
+    cdp_url = (
+        os.environ.get("BROWSER_CDP_URL")
+        or os.environ.get("PLAYWRIGHT_CDP_URL")
+        or "http://127.0.0.1:9222"
+    )
+    start = time.monotonic()
+    async_playwright: Any = None
+    try:
+        from patchright.async_api import async_playwright as _pw  # type: ignore[import-not-found]
+
+        async_playwright = _pw
+    except ImportError:
+        try:
+            from playwright.async_api import async_playwright as _pw  # type: ignore[import-not-found]
+
+            async_playwright = _pw
+        except ImportError:
+            return RecoveredPage(
+                url=url,
+                status=0,
+                backend_used=BackendUsed.PATCHRIGHT_CDP,
+                error="Neither patchright nor playwright is installed",
+            )
+
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.connect_over_cdp(cdp_url)
+            try:
+                context = browser.contexts[0] if browser.contexts else await browser.new_context()
+                page = await context.new_page()
+                try:
+                    resp = await page.goto(url, wait_until="domcontentloaded", timeout=int(wait_for * 1000))
+                    status = resp.status if resp is not None else 200
+                    content = await page.content()
+                finally:
+                    await page.close()
+            finally:
+                await browser.close()
+        elapsed_ms = int((time.monotonic() - start) * 1000)
+        return RecoveredPage(
+            url=url,
+            status=status,
+            backend_used=BackendUsed.PATCHRIGHT_CDP,
+            content=content or None,
+            content_hash=_hash_content(content) if content else "",
+            response_time_ms=elapsed_ms,
+        )
+    except Exception as exc:
+        elapsed_ms = int((time.monotonic() - start) * 1000)
+        return RecoveredPage(
+            url=url,
+            status=0,
+            backend_used=BackendUsed.PATCHRIGHT_CDP,
+            response_time_ms=elapsed_ms,
+            error=f"patchright_cdp_failed ({cdp_url}): {exc}",
+        )
 
 
 # The 39 canonical British Isles endpoints. Mirrors
@@ -206,6 +272,14 @@ async def _fetch_firecrawl(
     start = time.monotonic()
     content = ""
     metadata: dict[str, Any] = {}
+
+    if not _firecrawl_fallback_enabled():
+        return RecoveredPage(
+            url=url,
+            status=0,
+            backend_used=backend,
+            error="Paid Firecrawl fallback disabled (set USE_FIRECRAWL_FALLBACK=1 to enable)",
+        )
 
     api_key = os.environ.get("FIRECRAWL_API_KEY")
     if not api_key:
@@ -371,9 +445,11 @@ async def fetch(
         if strat == EndpointRecoveryStrategy.AUTO:
             last = await _fetch_direct(url)
         elif strat == EndpointRecoveryStrategy.STEALTH:
-            last = await _fetch_firecrawl(
-                url, strategy=EndpointRecoveryStrategy.STEALTH, wait_for=wait_for
-            )
+            last = await _fetch_patchright_cdp(url, wait_for=wait_for)
+            if not last.ok and _firecrawl_fallback_enabled():
+                last = await _fetch_firecrawl(
+                    url, strategy=EndpointRecoveryStrategy.STEALTH, wait_for=wait_for
+                )
         else:
             last = await _fetch_wayback(url)
         logger.info(

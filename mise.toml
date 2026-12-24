@@ -861,7 +861,7 @@ depends = ["sync"]
 run = "uv run python scripts/rebaseline_drift_docs.py"
 
 [tasks."lint:firecrawl-budget"]
-description = "Firecrawl budget linter — exit 1 if any pipeline exceeds 150% of its monthly allocation"
+description = "[optional/legacy fallback] Firecrawl budget linter — exit 1 if any pipeline exceeds 150% of its monthly allocation"
 depends = ["sync"]
 run = "uv run python scripts/lint_firecrawl_budget.py"
 
@@ -930,7 +930,7 @@ description = "Smoke test: dlt-workspace-mcp (uv/dlthub on PATH)"
 run = "bash scripts/mcp_smoke.sh dlt-workspace-mcp"
 
 [tasks."mcp:smoke:firecrawl"]
-description = "Smoke test: firecrawl MCP (bun + bunx on PATH)"
+description = "[optional/legacy fallback] Smoke test: firecrawl MCP (bun + bunx on PATH)"
 run = "bash scripts/mcp_smoke.sh firecrawl"
 
 [tasks."mcp:smoke:motherduck"]
@@ -1806,22 +1806,22 @@ run = ".venv/bin/python3 -c 'import asyncio; from cocoindex_flows.local.cocoinde
 # Per the 2026-08-23-tuatha-media-intel-gameplay-capture-research-v1
 # change. The 5-class source registry (comics / prose /
 # animation / games / official) + the 7-axis MediaDescriptor
-# pipeline. Plan A keyless Firecrawl default. Local-capture
-# only for Class D (Hades + WoW + Golden Sun + Pokémon).
+# pipeline. Crawl4AI 0.9.6 / oss-browser default (Firecrawl optional fallback).
+# Local-capture only for Class D (Hades + WoW + Golden Sun + Pokémon).
 # =============================================================================
 
 [tasks."data:media-intel:comics-hickman"]
-description = "Class A — Ingest the Jonathan Hickman Marvel run (FF 570-611 → Krakoa crossovers) via the marvel_hickman_panel_descriptors DLT resource. Plan A keyless Firecrawl (Wikipedia + Marvel wiki transcripts). Routes through ExtractComicDescriptor BAML (qwen3-vl-8b default via MODEL_REGISTRY)."
+description = "Class A — Ingest the Jonathan Hickman Marvel run (FF 570-611 → Krakoa crossovers) via the marvel_hickman_panel_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikipedia + Marvel wiki transcripts; Firecrawl optional fallback). Routes through ExtractComicDescriptor BAML (qwen3-vl-8b default via MODEL_REGISTRY)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.tuatha.comic.hickman_marvel.scrape import marvel_hickman_panel_descriptors; rows = list(marvel_hickman_panel_descriptors()); print(f\"marvel_hickman_panel_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:prose-wot"]
-description = "Class B — Ingest The Wheel of Time passages (the 0-pixel control group) via the wheel_of_time_passage_descriptors DLT resource. Plan A keyless Firecrawl (Wikisource + Wikipedia). Routes through ExtractProseDescriptor BAML (qwen3.6-27b-mtp default via MODEL_REGISTRY). vfx_vocabulary.particle_class defaults to 'ink' for prose-as-medium."
+description = "Class B — Ingest The Wheel of Time passages (the 0-pixel control group) via the wheel_of_time_passage_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikisource + Wikipedia; Firecrawl optional fallback). Routes through ExtractProseDescriptor BAML (qwen3.6-27b-mtp default via MODEL_REGISTRY). vfx_vocabulary.particle_class defaults to 'ink' for prose-as-medium."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.prose.wheel_of_time.scrape import wheel_of_time_passage_descriptors; rows = list(wheel_of_time_passage_descriptors()); print(f\"wheel_of_time_passage_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:animation-atla"]
-description = "Class C — Ingest Avatar: The Last Airbender + The Legend of Korra + the Aang-film continuity frames via the avatar_frame_descriptors DLT resource. Plan A keyless Firecrawl (Wikipedia + Avatar wiki concept-art thumbs). Routes through ExtractAnimationDescriptor BAML (molmo2-8b default via MODEL_REGISTRY). The 4+1 element vocabulary (air / water / fire / earth / spirit) is captured via the power_event.element field."
+description = "Class C — Ingest Avatar: The Last Airbender + The Legend of Korra + the Aang-film continuity frames via the avatar_frame_descriptors DLT resource. Crawl4AI 0.9.6 / oss-browser (Wikipedia + Avatar wiki concept-art thumbs; Firecrawl optional fallback). Routes through ExtractAnimationDescriptor BAML (molmo2-8b default via MODEL_REGISTRY). The 4+1 element vocabulary (air / water / fire / earth / spirit) is captured via the power_event.element field."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.animation.atla_korra_aang_film.scrape import avatar_frame_descriptors; rows = list(avatar_frame_descriptors()); print(f\"avatar_frame_descriptors: {len(rows)} rows\")'"
 
@@ -1831,47 +1831,47 @@ depends = ["sync"]
 run = ".venv/bin/python3 -c 'from dlt_sources.media_games.games.hades_wow_golden_sun_pokemon.capture import gameplay_capture_descriptors; rows = list(gameplay_capture_descriptors()); print(f\"gameplay_capture_descriptors: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:educational-bodies"]
-description = "Class E (educational body sub-bucket) — Ingest the 2 NCCA research PDFs (leaving_certificate/the-potential-of-online-learning-environments_en.pdf + leaving_certificate/key-competencies-in-senior-cycle_en.pdf) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity) via the ncca_sec_dfe_sqa_wjec_desc_source DLT resource. Plan A keyless Firecrawl (firecrawl_parse). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 2 user-named NCCA research PDFs at the root of leaving_certificate/ are the canonical sources for what NCCA says about certificates and online learning. The 12 Wikipedia entries were MOVED to dlt_sources/media_text/celtic_history_research/ (gated for the downstream theming change)."
+description = "Class E (educational body sub-bucket) — Ingest the 2 NCCA research PDFs (leaving_certificate/the-potential-of-online-learning-environments_en.pdf + leaving_certificate/key-competencies-in-senior-cycle_en.pdf) + the 12 NCCA Leaving Certificate syllabus PDFs (en + ga parity) via the ncca_sec_dfe_sqa_wjec_desc_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 2 user-named NCCA research PDFs at the root of leaving_certificate/ are the canonical sources for what NCCA says about certificates and online learning. The 12 Wikipedia entries were MOVED to dlt_sources/media_text/celtic_history_research/ (gated for the downstream theming change)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.ncca_sec_celt_duchas_wikipedia.scrape import ncca_sec_dfe_sqa_wjec_desc_source; src = ncca_sec_dfe_sqa_wjec_desc_source(); rows = [r for s in src for r in s]; print(f\"ncca_sec_dfe_sqa_wjec_desc: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:uk-government"]
-description = "Class E (UK government sub-bucket) — Ingest the UK police (Met + BTP + PSNI) + UK defence (MoD + British Army + Royal Navy + RAF) + UK Home Office + FCDO + MoJ + DoH + 7 UK Acts + Treaties via the uk_government_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape + firecrawl_parse). OGL v3.0. Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 18 records emit across 3 @dlt.resource (uk_police_defence_army_pages + uk_departments_pages + uk_acts_treaties_pages)."
+description = "Class E (UK government sub-bucket) — Ingest the UK police (Met + BTP + PSNI) + UK defence (MoD + British Army + Royal Navy + RAF) + UK Home Office + FCDO + MoJ + DoH + 7 UK Acts + Treaties via the uk_government_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL v3.0. Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 18 records emit across 3 @dlt.resource (uk_police_defence_army_pages + uk_departments_pages + uk_acts_treaties_pages)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.uk.scrape import uk_government_source; src = uk_government_source(); rows = [r for s in src for r in s]; print(f\"uk_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:ie-government"]
-description = "Class E (Éire government sub-bucket) — Ingest An Garda Síochána + Irish Defence Forces + Naval + Air Corps + DoD + DoJ + DFA + Oireachtas + Office of the President + 6 Acts + Treaties via the ie_government_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape + firecrawl_parse). PSI (or OGL-3.0 for the Acts). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 15 records emit across 3 @dlt.resource (ie_police_defence_pages + ie_departments_pages + ie_acts_treaties_pages)."
+description = "Class E (Éire government sub-bucket) — Ingest An Garda Síochána + Irish Defence Forces + Naval + Air Corps + DoD + DoJ + DFA + Oireachtas + Office of the President + 6 Acts + Treaties via the ie_government_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). PSI (or OGL-3.0 for the Acts). Routes through ExtractOfficialDocumentDescriptor BAML (olmocr-2-7b default via MODEL_REGISTRY). The 15 records emit across 3 @dlt.resource (ie_police_defence_pages + ie_departments_pages + ie_acts_treaties_pages)."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.government.ie.scrape import ie_government_source; src = ie_government_source(); rows = [r for s in src for r in s]; print(f\"ie_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:crown-deps-government"]
-description = "Class E (Crown Dependencies government sub-bucket) — Ingest Isle of Man Government + IoM Constabulary + Tynwald + IoM Courts + States of Jersey + States of Jersey Police + States of Guernsey + Guernsey Police via the crown_dependencies_government_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The 3 British Crown Dependencies (IoM + Jersey + Guernsey) are self-governing Crown Dependencies of the UK Crown."
+description = "Class E (Crown Dependencies government sub-bucket) — Ingest Isle of Man Government + IoM Constabulary + Tynwald + IoM Courts + States of Jersey + States of Jersey Police + States of Guernsey + Guernsey Police via the crown_dependencies_government_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL-3.0. The 3 British Crown Dependencies (IoM + Jersey + Guernsey) are self-governing Crown Dependencies of the UK Crown."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.british_isles.crown_dependencies.scrape import crown_dependencies_government_source; src = crown_dependencies_government_source(); rows = [r for s in src for r in s]; print(f\"crown_dependencies_government: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:uk-departments"]
-description = "Class E (UK departments sub-bucket) — Ingest NHS England + DWP + Transport + Education + DEFRA via the uk_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The non-police / non-defence departmental surface; the police + defence + MoD + Home Office + FCDO + MoJ + DoH surface lives at data:media-intel:uk-government."
+description = "Class E (UK departments sub-bucket) — Ingest NHS England + DWP + Transport + Education + DEFRA via the uk_departments_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL-3.0. The non-police / non-defence departmental surface; the police + defence + MoD + Home Office + FCDO + MoJ + DoH surface lives at data:media-intel:uk-government."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.uk.scrape import uk_departments_source; src = uk_departments_source(); rows = [r for s in src for r in s]; print(f\"uk_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:ie-departments"]
-description = "Class E (Éire departments sub-bucket) — Ingest DoH (IE) + DoEdu (IE) + HSE via the ie_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). PSI. The non-police / non-defence departmental surface; the Garda + Defence + DoD + DoJ + DFA + Oireachtas + President surface lives at data:media-intel:ie-government."
+description = "Class E (Éire departments sub-bucket) — Ingest DoH (IE) + DoEdu (IE) + HSE via the ie_departments_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). PSI. The non-police / non-defence departmental surface; the Garda + Defence + DoD + DoJ + DFA + Oireachtas + President surface lives at data:media-intel:ie-government."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.ie.scrape import ie_departments_source; src = ie_departments_source(); rows = [r for s in src for r in s]; print(f\"ie_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:sct-departments"]
-description = "Class E (Scotland departments sub-bucket) — Ingest NHS Scotland + Education Scotland + Scottish Government via the sct_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The devolved Scottish departmental surface."
+description = "Class E (Scotland departments sub-bucket) — Ingest NHS Scotland + Education Scotland + Scottish Government via the sct_departments_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL-3.0. The devolved Scottish departmental surface."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.sct.scrape import sct_departments_source; src = sct_departments_source(); rows = [r for s in src for r in s]; print(f\"sct_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:wls-departments"]
-description = "Class E (Wales departments sub-bucket) — Ingest NHS Wales + HEIW + Welsh Government via the wls_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The devolved Welsh departmental surface."
+description = "Class E (Wales departments sub-bucket) — Ingest NHS Wales + HEIW + Welsh Government via the wls_departments_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL-3.0. The devolved Welsh departmental surface."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.wls.scrape import wls_departments_source; src = wls_departments_source(); rows = [r for s in src for r in s]; print(f\"wls_departments: {len(rows)} rows\")'"
 
 [tasks."data:media-intel:ni-departments"]
-description = "Class E (Northern Ireland departments sub-bucket) — Ingest DoH (NI) + DE (NI) + DfE (NI) + nidirect via the ni_departments_source DLT resource. Plan A keyless Firecrawl (firecrawl_scrape). OGL-3.0. The devolved NI departmental surface."
+description = "Class E (Northern Ireland departments sub-bucket) — Ingest DoH (NI) + DE (NI) + DfE (NI) + nidirect via the ni_departments_source DLT resource. Crawl4AI 0.9.6 / oss-browser (Firecrawl optional fallback). OGL-3.0. The devolved NI departmental surface."
 depends = ["sync"]
 run = "USE_LOCAL_SCRAPES=true .venv/bin/python3 -c 'from dlt_sources.media_text.official.departments.ni.scrape import ni_departments_source; src = ni_departments_source(); rows = [r for s in src for r in s]; print(f\"ni_departments: {len(rows)} rows\")'"
 
@@ -2534,6 +2534,22 @@ run = 'uv run python3 scripts/deep_research/jev_blog_deep_research_case_study.py
 [tasks."research:case-study:jev:verify"]
 description = "RESEARCH case-study:jev:verify — Verify an exported Deep Research report against Jev/gemini-decision-2 guardrails and stale-model checks"
 run = 'uv run python3 scripts/deep_research/jev_blog_deep_research_case_study.py --verify-file "${@:-}"'
+
+[tasks."research:prompts:verify"]
+description = "RESEARCH prompts:verify — Fail-closed Zone-B egress and frontmatter check for all Deep Research IaC prompts"
+run = 'uv run --no-sync python scripts/deep_research/iac_queue.py verify-prompts "$@"'
+
+[tasks."research:prompts:status"]
+description = "RESEARCH prompts:status — Show READY vs DEDUP_SKIP Deep Research IaC prompt queue and tier budget summary"
+run = 'uv run --no-sync python scripts/deep_research/iac_queue.py status "$@"'
+
+[tasks."research:prompts:record"]
+description = "RESEARCH prompts:record — Record a Tier-0/1/2 Deep Research dispatch event into the local DuckDB registry"
+run = 'uv run --no-sync python scripts/deep_research/iac_queue.py record "$@"'
+
+[tasks."research:prompts:budget"]
+description = "RESEARCH prompts:budget — Print rolling 24h/30d Deep Research tier budget summary as JSON"
+run = 'uv run --no-sync python scripts/deep_research/iac_queue.py budget "$@"'
 
 [tasks."devops:arm1:bootstrap"]
 description = "DEVOPS arm1:bootstrap — Converge Oracle Cloud Free Tier (arm1-oci) repos, Forgejo (:3030), Paseo (:6767), and toolchains"

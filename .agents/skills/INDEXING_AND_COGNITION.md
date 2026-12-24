@@ -1,6 +1,6 @@
 ---
 name: indexing-and-cognition
-description: Consolidated setup + MCP reference for the three agent knowledge surfaces — ccc (CocoIndex Code, semantic code search), cognee (knowledge graph over docs), and firecrawl_mcp (live web via the 12 Firecrawl MCP tools). Use when an agent or team member asks "how do I set up ccc?", "how do I start cognee?", "what MCP tools are available for code search?", "what MCP tools are available for doc cognition?", "where is the dual-search workflow documented?", "when should I use firecrawl_search vs ccc:search?", or "why isn't ccc finding X?". Single source of truth for the indexing + cognition half of the agent stack. Lives at .agents/skills/INDEXING_AND_COGNITION.md (this file).
+description: Consolidated setup + MCP reference for the agent knowledge surfaces — ccc (CocoIndex Code, semantic code search), cognee (knowledge graph over docs), and Crawl4AI 0.9.6 MCP (self-hosted primary live web scraping/crawling; Firecrawl MCP optional/legacy fallback when USE_FIRECRAWL_FALLBACK=1). Use when an agent or team member asks "how do I set up ccc?", "how do I start cognee?", "what MCP tools are available for code search?", "what MCP tools are available for doc cognition?", "where is the dual-search workflow documented?", or "why isn't ccc finding X?". Single source of truth for the indexing + cognition half of the agent stack. Lives at .agents/skills/INDEXING_AND_COGNITION.md (this file).
 ---
 
 # Indexing & Cognition — Setup + MCP Reference
@@ -13,16 +13,17 @@ that every agent consumes via MCP:
 | **CCC** (CocoIndex Code) | 8,845 source files / 257,957 chunks | SQLite + BGE-M3 embeddings | `cocoindex-code` (`ccc mcp`) | "Where is BAML extraction implemented?" "What calls `run_conformance_check`?" |
 | **Cognee** | Docs (1,743 `.md` files, ~2,242 docs across 7 typed clusters) | Neo4j graph + LanceDB vectors + gemini-4-carbon-aistudio | `cognee` (`cognee-mcp`) | "What is the architecture pattern for the agent fleet?" "How does the cognify pipeline differ across stages?" |
 | **Pangolin** (2026-09-25) | 1 self-hosted Pangolin EE instance (fosrl/pangolin:ee-1.21.1) on arm1-oci + ~50 private resources + 1 AI Gateway (`ai.cianfhoghlaim.ie`) with 1 Custom provider (`unsloth-local`) + 2 overlapping resources (private + public) | The self-hosted Pangolin control plane + WireGuard tunnel to bunchloch | n/a (no MCP yet — use `scripts/pangolin/provision_ai_gateway.py` + `curl https://pangolin.cianfhoghlaim.ie/api/v1/...`) | "What private resources are reachable from this device?" "What's the model catalogue at `ai.cianfhoghlaim.ie`?" "What are the per-role + global budgets on the AI Gateway?" |
-| **Firecrawl MCP** | Live web (search / scrape / crawl / map / agent / interact / batch / parse / research / developer) | Firecrawl SaaS + 12 MCP tools + 43M-paper Research Index | `firecrawl` (the platform-level MCP) | "What does upstream say about X right now?" "Find the GitHub issue about this bug" "Find papers on BAML / OCR / curriculum" |
+| **Crawl4AI MCP** (`0.9.6`, primary) | Live web (md / html / screenshot / pdf / execute_js / crawl / ask) | Self-hosted `unclecode/crawl4ai:0.9.6` (`:11235/mcp`) + `packages/oss-browser/` (`OssBrowserRouter`); optional Firecrawl MCP fallback when `USE_FIRECRAWL_FALLBACK=1` | `crawl4ai` (self-hosted primary; `firecrawl` optional/legacy) | "Scrape/crawl this URL to markdown/JSON" "Fetch current upstream docs/changelog" |
 
-**The triple-search insight (post-2026-08-14):** CCC returns code;
-Cognee returns docs; Firecrawl MCP returns live upstream state. An
+**The triple-search insight (Crawl4AI-first):** CCC returns code;
+Cognee returns docs; Crawl4AI `0.9.6` MCP (`OssBrowserMCPClient`, with Firecrawl
+optional fallback via `USE_FIRECRAWL_FALLBACK=1`) returns live upstream state. An
 agent asking "find how BAML extraction is implemented, and does the
 upstream BAML still require the same patterns?" gets the code file
 from CCC, the architecture explanation from Cognee, AND the current
-upstream state from Firecrawl — then merges. The
-[`dual-search-architecture`](../openspec/specs/dual-search-architecture/spec.md)
-spec formalises the contract.
+upstream state from the web surface — then merges. See
+[`docs/SCRAPING-AND-BROWSER-MIGRATION.md`](../../docs/SCRAPING-AND-BROWSER-MIGRATION.md)
+and the [`dual-search-architecture`](../../openspec/specs/dual-search-architecture/spec.md) spec.
 
 ---
 
@@ -285,8 +286,8 @@ exposes the following tools to every agent:
 | **cognee** | Knowledge graph over docs via `cognee-mcp` | 10 | ✅ Yes (always on) |
 | **graphiti** | Temporal knowledge graph (bi-temporal memory) | 6 | ✅ Yes (always on) |
 | **langfuse** | LLM observability (traces, costs, prompt mgmt) | 8 | ✅ Yes (always on) |
-| **firecrawl** | Web scraping / crawling / monitoring | 6 | ✅ Yes (always on) |
-| **browserbase** | Cloud browser automation (Stagehand) | 12 | ✅ Yes (always on) |
+| **crawl4ai** | Self-hosted web scraping / crawling (`unclecode/crawl4ai:0.9.6`, `:11235/mcp`) | 7 | ✅ Yes (primary) |
+| **firecrawl** | Web scraping / crawling / monitoring (paid fallback, `USE_FIRECRAWL_FALLBACK=1`) | 6 | Optional/legacy |
 | **chrome** | Local Chrome DevTools MCP (for debugging web apps) | 6 | Optional |
 | **motherduck** | DuckDB / MotherDuck analytics | 8 | ✅ Yes (always on) |
 | **infisical** | Secrets management | 10 | ✅ Yes (always on) |
@@ -406,7 +407,7 @@ top-level registries wired into Google Antigravity (`GEMINI.md` + `.gemini/mcp_c
 | Role | Type | Core Skills | Subagent? | Specialises in |
 |:--|:--|:--|:--|:--|
 | `coordinator` | Primary (`agy`) | All skills in `.agents/skills/` | No | Default Antigravity coordinator / Paseo `agy acp` session owner |
-| `research` | Read-only subagent | ccc, cognee, firecrawl, agent-observability, change-detection | Yes | Sandboxed codebase & documentation research |
+| `research` | Read-only subagent | ccc, cognee, crawl4ai, browser-tools, agent-observability, change-detection | Yes | Sandboxed codebase & documentation research |
 | `browser` | Chrome DevTools subagent | chrome-devtools, browser-tools, ag-ui | Yes | Live web UI testing and Chrome DevTools automation |
 | `data-platform` | `self` subagent | dlt, dagster, baml, cognee, ccc, motherduck, lancedb, cocoindex, duckdb, ducklake, dlthub, ibis, marimo | Yes | Celtic education data platform (DLT + BAML + Dagster + CocoIndex + MotherDuck) |
 | `infrastructure` | `self` subagent | komodo, pangolin, pangolin-cli, pangolin-ai-gateway, secrets-management, paseo, cloudflare | Yes | Infrastructure mesh (Komodo + Pangolin + Locket + Infisical + Paseo) |
@@ -458,9 +459,9 @@ See §3 for the full inventory:
 2. `cognee` (knowledge graph over docs, 10 tools)
 3. `graphiti` (temporal knowledge graph, 6 tools)
 4. `langfuse` (LLM observability, 8 tools)
-5. `firecrawl` (web scraping, 6 tools)
-6. `browserbase` (cloud browser automation, 12 tools)
-7. `chrome` (local Chrome DevTools, 6 tools, optional)
+5. `crawl4ai` (self-hosted Crawl4AI `0.9.6` MCP, 7 tools — primary)
+6. `firecrawl` (optional/legacy paid fallback, `USE_FIRECRAWL_FALLBACK=1`)
+7. `chrome` / `chrome-cdp` (local Chrome DevTools / CDP `:9222`, optional)
 8. `motherduck` (DuckDB / MotherDuck analytics, 8 tools)
 9. `infisical` (secrets management, 10 tools)
 
@@ -582,7 +583,7 @@ subagent domains + 1 research subagent** under `GEMINI.md` / Antigravity (`agy`)
 | `infrastructure` | `infrastructure` | 15 | `bonneagar/stacks/*/`, komodo, pangolin, locket |
 | `meaisinfhoghlaim` | `agent-platform` | 23 | `agents/`, `agents/meaisinfhoghlaim/`, BAML, OCR, LLM routing, Langfuse, MLflow, RAGAS |
 | `croilar` + `tuatha` | `frontend-apps` | 20 | `web/`, Convex, Babylon.js, Hono |
-| (new) | `research` | 11 | BrowserBase, Firecrawl, CCC, Cognee, change-detection |
+| (new) | `research` | 11 | Crawl4AI `0.9.6`, Patchright/Playwright CDP, CCC, Cognee, change-detection (Firecrawl optional fallback) |
 
 **Skill name migration notes (2026-06-29, `skill_filter` audit pass):**
 
