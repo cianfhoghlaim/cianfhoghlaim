@@ -595,6 +595,22 @@ private-resources:
     roles: []
     machines: []
 
+  crawl4ai:
+    name: Crawl4AI MCP Server (arm1-oci)
+    mode: http
+    scheme: http
+    ssl: true
+    sites:
+      - ${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}
+    destination: crawl4ai
+    destination-port: 11235
+    full-domain: crawl4ai-mcp.cianfhoghlaim.ie
+    enabled: true
+    users:
+      - ${ADMIN_EMAIL:-admin@example.com}
+    roles: []
+    machines: []
+
   docling:
     name: Docling-Serve PDF OCR API
     mode: http

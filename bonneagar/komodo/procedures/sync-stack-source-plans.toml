@@ -1,0 +1,37 @@
+# =============================================================================
+# SYNC STACK SOURCE PLANS PROCEDURE (arm1-oci)
+# =============================================================================
+# Verifies self-hosted Crawl4AI `0.9.6` health on `arm1-oci`, summarizes
+# stack-to-Códeolas source plans (read-only), and validates all canonical
+# MLflow 3.18.0 Prompt-as-IaC templates (dry-run).
+
+server_id = "arm1-oci"
+
+[tasks.crawl4ai_health]
+description = "Verify self-hosted Crawl4AI 0.9.6 /health on :11235 (read-only)"
+run = '''
+CRAWL4AI_URL="${CRAWL4AI_BASE_URL:-http://127.0.0.1:11235}"
+curl -sf "${CRAWL4AI_URL%/}/health" >/dev/null \
+  && echo "Crawl4AI healthy: ${CRAWL4AI_URL} (MCP: ${CRAWL4AI_URL%/}/mcp)" \
+  || echo "WARN: Crawl4AI not yet running on ${CRAWL4AI_URL} (deploy bonneagar/stacks/crawl4ai/compose.oci.yaml when approved)"
+'''
+
+[tasks.stack_source_plans]
+description = "Summarize bonneagar stack source plans cross-referenced with codeolas"
+run = '''
+if [ -x .venv/bin/python ]; then
+  .venv/bin/python dlt_sources/bonneagar/stack_source_plans.py
+else
+  python3 dlt_sources/bonneagar/stack_source_plans.py
+fi
+'''
+
+[tasks.prompts_dry_run]
+description = "Validate canonical MLflow 3.18.0 Prompt-as-IaC templates (dry-run)"
+run = '''
+if [ -x .venv/bin/python ]; then
+  .venv/bin/python bonneagar/scripts/register_iac_prompts.py --dry-run
+else
+  python3 bonneagar/scripts/register_iac_prompts.py --dry-run
+fi
+'''

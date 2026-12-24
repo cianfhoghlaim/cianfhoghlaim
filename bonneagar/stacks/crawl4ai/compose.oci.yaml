@@ -6,13 +6,17 @@
 #
 # Memory/CPU tuned for arm1-oci (4 OCPU ARM64, 24 GB RAM, 0B swap, 200 GB SSD):
 #   - MAX_CONCURRENT_TASKS=2 (prevents Chromium OOM spikes)
-#   - limits.memory=2.5G, reservations.memory=768M, shm_size=1gb
+#   - limits.memory=2G, reservations.memory=768M, shm_size=1gb
 #   - Reuse existing `lakehouse-garage` & `rclone` (`archive-raw:`) for artifacts
+#   - Native MCP: Streamable HTTP `/mcp`, SSE `/mcp/sse`, WS `/mcp/ws`
 # =============================================================================
 
 services:
   crawl4ai:
     image: ${IMAGE:-unclecode/crawl4ai:${TAG:-0.9.6}}
+    env_file:
+      - path: /etc/komodo/lakehouse.env
+        required: false
     ports: !override
       - "127.0.0.1:11235:11235"
     environment:
@@ -32,12 +36,15 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2560M
+          memory: 2048M
         reservations:
           memory: 768M
     networks:
+      - lakehouse_lakehouse
       - newt_default
 
 networks:
+  lakehouse_lakehouse:
+    external: true
   newt_default:
     external: true
