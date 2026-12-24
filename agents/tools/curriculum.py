@@ -354,18 +354,25 @@ async def search_curriculum(
             with lakehouse_connection(
                 attach_lance=False, attach_lake=True, read_only=True
             ) as con:
+                cols = {
+                    str(r[0]).lower()
+                    for r in con.execute("DESCRIBE lake.education.subjects").fetchall()
+                }
+                nation_col = "subnation_slug" if "subnation_slug" in cols else "jurisdiction"
+                phase_col = "education_phase" if "education_phase" in cols else "stage"
+                board_col = "exam_board" if "exam_board" in cols else "board"
                 q_norm = query.strip().lower().replace(" ", "_")
                 q_like = f"%{q_norm}%"
                 q_raw_like = f"%{query.strip()}%"
                 conds = [
-                    "(LOWER(subject_slug) LIKE LOWER(?) OR LOWER(subject_slug) LIKE LOWER(?)"
-                    " OR LOWER(subnation_slug) LIKE LOWER(?) OR LOWER(education_phase) LIKE LOWER(?)"
-                    " OR LOWER(COALESCE(exam_board, '')) LIKE LOWER(?))"
+                    f"(LOWER(subject_slug) LIKE LOWER(?) OR LOWER(subject_slug) LIKE LOWER(?)"
+                    f" OR LOWER({nation_col}) LIKE LOWER(?) OR LOWER({phase_col}) LIKE LOWER(?)"
+                    f" OR LOWER(COALESCE({board_col}, '')) LIKE LOWER(?))"
                 ]
                 params: list[Any] = [q_like, q_raw_like, q_raw_like, q_raw_like, q_raw_like]
                 if iso_slugs:
                     placeholders = ", ".join("?" for _ in iso_slugs)
-                    conds.append(f"LOWER(subnation_slug) IN ({placeholders})")
+                    conds.append(f"LOWER({nation_col}) IN ({placeholders})")
                     params.extend(sorted(iso_slugs))
                 if subject_filters:
                     subj_clauses = []
@@ -376,7 +383,7 @@ async def search_curriculum(
                 params.append(remaining)
                 rows = con.execute(
                     f"""
-                    SELECT subnation_slug, subject_slug, education_phase, language, exam_board
+                    SELECT {nation_col}, subject_slug, {phase_col}, language, {board_col}
                     FROM lake.education.subjects
                     WHERE {' AND '.join(conds)}
                     LIMIT ?
@@ -523,15 +530,31 @@ async def get_curriculum_subjects(
         from cianfhoghlaim.dlt_common import lakehouse_connection
 
         iso = _NATION_TO_ISO.get(nation.lower().strip(), nation.lower().strip())
+        nation_candidates = sorted(
+            {
+                nation.lower().strip(),
+                iso,
+                *(_ISO_TO_NATION_SLUGS.get(iso, ()) if "_ISO_TO_NATION_SLUGS" in globals() else ()),
+                *(("republic_of_ireland",) if iso == "ie" else ()),
+            }
+        )
         with lakehouse_connection(attach_lance=False, attach_lake=True, read_only=True) as con:
+            cols = {
+                str(r[0]).lower()
+                for r in con.execute("DESCRIBE lake.education.subjects").fetchall()
+            }
+            nation_col = "subnation_slug" if "subnation_slug" in cols else "jurisdiction"
+            phase_col = "education_phase" if "education_phase" in cols else "stage"
+            board_col = "exam_board" if "exam_board" in cols else "board"
+            placeholders = ", ".join("?" for _ in nation_candidates)
             rows = con.execute(
-                """
-                SELECT DISTINCT subject_slug, education_phase, exam_board, language
+                f"""
+                SELECT DISTINCT subject_slug, {phase_col}, {board_col}, language
                 FROM lake.education.subjects
-                WHERE LOWER(subnation_slug) IN (?, ?)
+                WHERE LOWER({nation_col}) IN ({placeholders})
                 ORDER BY subject_slug
                 """,
-                [nation.lower().strip(), iso],
+                nation_candidates,
             ).fetchall()
             if rows:
                 target_phases = phase_aliases.get(level.lower().strip(), (level.lower().strip(),))

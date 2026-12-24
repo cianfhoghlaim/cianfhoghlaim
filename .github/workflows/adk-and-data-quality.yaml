@@ -1,0 +1,110 @@
+name: ADK, Data Quality & GitOps Procedures Validate
+
+on:
+  pull_request:
+    paths:
+      - "agents/adk/**"
+      - "agents/tools/curriculum.py"
+      - "observability/**"
+      - "dlt_sources/bonneagar/**"
+      - "bonneagar/komodo/procedures/**"
+      - "meaisinfhoghlaim/media/**"
+      - "packages/codeolas/**"
+      - ".github/workflows/adk-and-data-quality.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "agents/adk/**"
+      - "agents/tools/curriculum.py"
+      - "observability/**"
+      - "dlt_sources/bonneagar/**"
+      - "bonneagar/komodo/procedures/**"
+      - "meaisinfhoghlaim/media/**"
+      - "packages/codeolas/**"
+      - ".github/workflows/adk-and-data-quality.yaml"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-adk-and-data:
+    name: Validate ADK Apps, Tools, Procedures & Dry-Run CLIs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML & dlt (for catalog/blueprint & stack_source_plans checks)
+        run: pip install pyyaml dlt
+
+      - name: Byte-compile all 14 ADK apps, new tools, DLT sources & scripts
+        run: |
+          python3 -m py_compile \
+            agents/adk/apps/*/agent.py \
+            agents/adk/tools/mcp_toolsets.py \
+            agents/adk/tools/repo_research_tools.py \
+            agents/adk/tools/codeolas_tools.py \
+            agents/adk/operator/infra_orchestrator_agent.py \
+            agents/tools/curriculum.py \
+            dlt_sources/bonneagar/stack_source_plans.py \
+            dlt_sources/bonneagar/browser_sessions.py \
+            dlt_sources/bonneagar/game_captures.py \
+            dlt_sources/youtube_videos.py \
+            meaisinfhoghlaim/media/video_pipeline.py \
+            bonneagar/scripts/register_iac_prompts.py \
+            bonneagar/scripts/sync_browser_sessions.py \
+            bonneagar/scripts/tuatha_record_toggle.py \
+            packages/codeolas/src/cianfhoghlaim/codeolas/fetchers/youtube.py
+
+      - name: Parse Komodo procedures (TOML)
+        run: |
+          python3 -c "
+          import tomllib
+          for p in [
+              'bonneagar/komodo/procedures/reconcile-pangolin-private.toml',
+              'bonneagar/komodo/procedures/sync-browser-sessions.toml',
+              'bonneagar/komodo/procedures/sync-stack-source-plans.toml',
+          ]:
+              data = tomllib.load(open(p, 'rb'))
+              assert data.get('server_id') and data.get('tasks'), p
+              print('TOML OK:', p, data['server_id'], list(data['tasks'].keys()))
+          "
+
+      - name: Parse YAML catalogs & Pangolin blueprint
+        run: |
+          python3 -c "
+          import yaml
+          for p in [
+              'packages/codeolas/catalog/software_stack.yaml',
+              'bonneagar/pangolin/private-resources.blueprint.yaml',
+              'agents/api/agent_os/config.yaml',
+          ]:
+              data = yaml.safe_load(open(p))
+              assert isinstance(data, dict) and data, p
+              print('YAML OK:', p)
+          "
+
+      - name: Run zero-egress dry-run CLIs
+        run: |
+          mkdir -p /tmp/empty_brain_ci
+          python3 bonneagar/scripts/register_iac_prompts.py --dry-run >/dev/null
+          python3 bonneagar/scripts/sync_browser_sessions.py --dry-run --brain-root /tmp/empty_brain_ci --manifest-path /tmp/ci_m.json >/dev/null
+          rm -f /tmp/ci_m.json
+          python3 bonneagar/scripts/tuatha_record_toggle.py --dry-run >/dev/null
+          python3 meaisinfhoghlaim/media/video_pipeline.py --dry-run >/dev/null
+          python3 dlt_sources/bonneagar/stack_source_plans.py >/dev/null
+          echo "ALL DRY-RUN CLIS OK"
+
+      - name: Validate Antigravity rules, MCPs, subagents & hooks
+        run: python3 scripts/_antigravity_validate.py
+
+      - name: Lint MCP runtime coverage
+        run: bash scripts/lint_mcp_runtime.sh
