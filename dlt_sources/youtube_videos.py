@@ -42,7 +42,7 @@ DEFAULT_WATCHLIST_PATH = Path(
     os.getenv(
         "YOUTUBE_CURATED_PATH",
         str(
-            Path(__file__).resolve().parents[4]
+            Path(__file__).resolve().parents[1]
             / "stedding"
             / "youtube_curated.yaml"
         ),
@@ -55,7 +55,7 @@ DEFAULT_STAGING_DIR = Path(
     os.getenv(
         "YOUTUBE_STAGING_DIR",
         str(
-            Path(__file__).resolve().parents[4]
+            Path(__file__).resolve().parents[1]
             / "stedding"
             / "ingest_queue"
             / "youtube"

@@ -71,3 +71,14 @@
 - {id: blog.unsloth, kind: blog_feed, domain: software_stack, sruth_vertical: meaisinfhoghlaim, title: Unsloth AI Fine-Tuning & Gemma Blog, locator: "https://unsloth.ai/blog", url_prefix: "/blog/", max_posts: 12, tags: [training, gemma4, unsloth, blog]}
 - {id: docs.unsloth.llms, kind: docs_site, domain: software_stack, sruth_vertical: meaisinfhoghlaim, title: Unsloth Docs llms.txt, locator: "https://docs.unsloth.ai/llms.txt", tags: [training, gemma4, unsloth]}
 - {id: blog.deepmind, kind: blog_feed, domain: software_stack, sruth_vertical: cianfhoghlaim, title: Google DeepMind Official Blog, locator: "https://deepmind.google/blog/rss.xml", max_posts: 12, tags: [agents, gemini, deepmind, google-ai, blog]}
+
+# --- Verified Data & AI Engineering YouTube Channels (youtube_channel) ------
+# Zero MP4 download; Atom 1.0 feed discovery + optional yt-dlp VTT transcripts
+# (set CODEOLAS_YOUTUBE_TRANSCRIPTS=true). Channel IDs verified in stedding/youtube_curated.yaml.
+- {id: youtube.huggingface, kind: youtube_channel, domain: software_stack, sruth_vertical: meaisinfhoghlaim, title: Hugging Face YouTube, locator: "UCHlNU7kIZhRgSbhHvFoy72w", max_posts: 10, tags: [youtube, ml, agents, training]}
+- {id: youtube.google-cloud-tech, kind: youtube_channel, domain: software_stack, sruth_vertical: cianfhoghlaim, title: Google Cloud Tech YouTube, locator: "UCJS9pqu9BzkAMNTmzNMNhvg", max_posts: 10, tags: [youtube, agents, adk, cloud]}
+- {id: youtube.3blue1brown, kind: youtube_channel, domain: software_stack, sruth_vertical: cianfhoghlaim, title: 3Blue1Brown YouTube, locator: "UCYO_jab_esuFRV4b17AJtAw", max_posts: 5, tags: [youtube, math, ml]}
+- {id: youtube.khan-academy, kind: youtube_channel, domain: software_stack, sruth_vertical: cianfhoghlaim, title: Khan Academy YouTube, locator: "UC4a-Gbdw7vOaccHmFo40b9g", max_posts: 5, tags: [youtube, education, math]}
+# To add more data-engineering channels (MotherDuck, DuckDB, Dagster, dltHub, etc.),
+# verify the channel's UC... ID via YouTube /about before uncommenting:
+# - {id: youtube.<slug>, kind: youtube_channel, domain: software_stack, title: "<Channel>", locator: "UC...", max_posts: 10, tags: [youtube, data-engineering]}

@@ -23,7 +23,9 @@ Domain = Literal[
     "government_politics",
 ]
 
-NETWORK_KINDS: frozenset[str] = frozenset({"github_repo", "docs_site", "blog_feed", "wikipedia_page"})
+NETWORK_KINDS: frozenset[str] = frozenset(
+    {"github_repo", "docs_site", "blog_feed", "wikipedia_page", "youtube_channel"}
+)
 LOCAL_KINDS: frozenset[str] = frozenset({"local_path", "media_dir"})
 
 
@@ -32,6 +34,7 @@ class SourceKind(StrEnum):
     DOCS_SITE = "docs_site"
     BLOG_FEED = "blog_feed"
     WIKIPEDIA_PAGE = "wikipedia_page"
+    YOUTUBE_CHANNEL = "youtube_channel"
     LOCAL_PATH = "local_path"
     MEDIA_DIR = "media_dir"
 
@@ -81,6 +84,10 @@ class Source(BaseModel):
             raise ValueError(f"{self.id}: wikipedia locator must be 'lang:Title'")
         if self.kind in {SourceKind.DOCS_SITE, SourceKind.BLOG_FEED} and not self.locator.startswith("https://"):
             raise ValueError(f"{self.id}: {self.kind.value} locator must be an https URL")
+        if self.kind == SourceKind.YOUTUBE_CHANNEL and not (
+            self.locator.startswith("UC") or self.locator.startswith("https://")
+        ):
+            raise ValueError(f"{self.id}: youtube_channel locator must be a 'UC...' channel ID or https URL")
         if self.private and self.kind.value in NETWORK_KINDS:
             raise ValueError(f"{self.id}: private=true is only valid for local_path/media_dir")
         if self.clipping is not None and self.kind != SourceKind.WIKIPEDIA_PAGE:

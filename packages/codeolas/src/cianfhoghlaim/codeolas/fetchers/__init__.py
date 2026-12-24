@@ -25,13 +25,14 @@ def make_client(timeout: float = 30.0) -> httpx.Client:
 
 
 def fetch(source: Source, client: httpx.Client) -> Snapshot:
-    from . import blog, docs, github, local, media, wikipedia
+    from . import blog, docs, github, local, media, wikipedia, youtube
 
     table: dict[SourceKind, Callable[[Source, httpx.Client], Snapshot]] = {
         SourceKind.GITHUB_REPO: github.fetch,
         SourceKind.DOCS_SITE: docs.fetch,
         SourceKind.BLOG_FEED: blog.fetch,
         SourceKind.WIKIPEDIA_PAGE: wikipedia.fetch,
+        SourceKind.YOUTUBE_CHANNEL: youtube.fetch,
         SourceKind.LOCAL_PATH: local.fetch,
         SourceKind.MEDIA_DIR: media.fetch,
     }

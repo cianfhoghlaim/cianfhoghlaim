@@ -2594,6 +2594,18 @@ run = '.venv/bin/python bonneagar/scripts/sync_browser_sessions.py --apply "$@"'
 description = "BROWSER prompts register — Preview (default --dry-run) or register (--apply) bonneagar Prompt-as-IaC templates in MLflow 3.18.0"
 run = '.venv/bin/python bonneagar/scripts/register_iac_prompts.py "$@"'
 
+[tasks."tuatha:record:toggle"]
+description = "TUATHA record toggle — Send (with --apply) or preview (default --dry-run) RetroArch netcommand UDP RECORDING_TOGGLE/SAVE_STATE/LOAD_STATE"
+run = '.venv/bin/python bonneagar/scripts/tuatha_record_toggle.py "$@"'
+
+[tasks."tuatha:captures:compress"]
+description = "TUATHA captures compress — Compress local captures via hardware-aware ffmpeg and offload to Google Drive (default --dry-run)"
+run = '.venv/bin/python meaisinfhoghlaim/media/video_pipeline.py "$@"'
+
+[tasks."codeolas:youtube:check"]
+description = "CODEOLAS youtube check — Verify YouTube Atom/transcript fetcher import and software_stack.yaml catalog validity"
+run = '.venv/bin/python -c "import yaml; from cianfhoghlaim.codeolas.models import SourceKind; from cianfhoghlaim.codeolas.fetchers.youtube import fetch_youtube_channel; d=yaml.safe_load(open(\"packages/codeolas/catalog/software_stack.yaml\")); print(\"OK\", SourceKind.YOUTUBE_CHANNEL, len(d.get(\"sources\", [])))"'
+
 # =============================================================================
 # CENTRALIZED SELF-HOSTED DEV CONTROL PLANE (ADK WEB STUDIO + OPERATOR HUB)
 # =============================================================================
