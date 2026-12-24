@@ -9,6 +9,7 @@ private-resources:
   qbittorrent-gluetun:
     name: "qBittorrent (VPN)"
     mode: "http"
+    destination: "qbittorrent-gluetun"
     destination-port: 8080
     full-domain: "qbittorrent.cianfhoghlaim.ie"
     protocol: "http"

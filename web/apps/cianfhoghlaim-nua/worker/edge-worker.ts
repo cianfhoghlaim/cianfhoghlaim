@@ -103,10 +103,29 @@ const FORBIDDEN_EDGE_KEY_MARKERS = [
   ".strokes.json",
 ];
 
+const EDGE_CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "https://demo.cianfhoghlaim.ie",
+  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+  "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length, ETag",
+};
+
+function withEdgeCors(headers: HeadersInit = {}): Headers {
+  const out = new Headers(headers);
+  for (const [k, v] of Object.entries(EDGE_CORS_HEADERS)) {
+    out.set(k, v);
+  }
+  return out;
+}
+
 export default {
   async fetch(request: Request, env: EdgeEnv): Promise<Response> {
     const url = new URL(request.url);
     const pathname = url.pathname;
+
+    // 0. CORS preflight for public edge endpoints & byte-range PDF streaming
+    if (request.method === "OPTIONS" && (pathname.startsWith("/api/edge/") || pathname.startsWith("/edge-docs/"))) {
+      return new Response(null, { status: 204, headers: withEdgeCors() });
+    }
 
     // 1. Edge Health & Free-Tier Posture
     if (pathname === "/api/edge/health") {
@@ -129,7 +148,7 @@ export default {
           private_writeback_note:
             "Connect the Pangolin/Olm client on iPad or macOS to reach private bunchloch Apple Pencil writeback (100.96.x.x).",
         },
-        { headers: { "Cache-Control": "no-store" } },
+        { headers: withEdgeCors({ "Cache-Control": "no-store" }) },
       );
     }
 
@@ -154,7 +173,7 @@ export default {
         recordTelemetry(env, "/api/edge/blank-exams", 200, "d1_hit", results.length);
         return Response.json(
           { source: "cloudflare_d1", count: results.length, items: results },
-          { headers: { "Cache-Control": "public, max-age=300" } },
+          { headers: withEdgeCors({ "Cache-Control": "public, max-age=300" }) },
         );
       }
 
@@ -162,17 +181,20 @@ export default {
         const cached = await env.SNAPSHOT_KV.get("public_blank_exams_v1", "json");
         if (cached) {
           recordTelemetry(env, "/api/edge/blank-exams", 200, "kv_hit");
-          return Response.json(cached, { headers: { "Cache-Control": "public, max-age=300" } });
+          return Response.json(cached, { headers: withEdgeCors({ "Cache-Control": "public, max-age=300" }) });
         }
       }
 
       recordTelemetry(env, "/api/edge/blank-exams", 200, "unconfigured");
-      return Response.json({
-        source: "edge_fallback",
-        count: 0,
-        items: [],
-        note: "Provision D1/KV bindings via `mise run data:cloudflare:sync-edge` to serve public blank SEC booklets from the edge.",
-      });
+      return Response.json(
+        {
+          source: "edge_fallback",
+          count: 0,
+          items: [],
+          note: "Provision D1/KV bindings via `mise run data:cloudflare:sync-edge` to serve public blank SEC booklets from the edge.",
+        },
+        { headers: withEdgeCors({ "Cache-Control": "no-store" }) },
+      );
     }
 
     // 2.5. Sanitized Edge Showcase Snapshot & Read-Only Public API Router (Zero HTML Fallthrough)
@@ -218,7 +240,7 @@ export default {
 
       const snap = await loadShowcase();
       if (snap) {
-        if (pathname === "/api/edge/showcase") return Response.json(snap, { headers: jsonHeaders });
+        if (pathname === "/api/edge/showcase") return Response.json(snap, { headers: withEdgeCors(jsonHeaders) });
         if (pathname === "/api/bonneagar/two-node" || pathname === "/api/ops/transfers") {
           return Response.json(snap.two_node ?? {}, { headers: jsonHeaders });
         }
@@ -298,7 +320,7 @@ export default {
           : undefined;
         const obj = await env.HOT_EXAMS_R2.get(key, r2Range ? { range: r2Range } : undefined);
         if (obj) {
-          const headers = new Headers();
+          const headers = withEdgeCors();
           headers.set("Content-Type", obj.httpMetadata?.contentType ?? "application/pdf");
           headers.set("Cache-Control", obj.httpMetadata?.cacheControl ?? "public, max-age=31536000, immutable");
           headers.set("Accept-Ranges", "bytes");
@@ -322,7 +344,8 @@ export default {
       // Overflow public PDFs (>8.5 GB) fall back seamlessly to OCI Garage S3 via Cloudflare CDN
       const fallbackOrigin = (env.PUBLIC_DOCS_FALLBACK_ORIGIN ?? "https://docs.cianfhoghlaim.ie").replace(/\/+$/, "");
       recordTelemetry(env, "/edge-docs", 302, "oci_garage_fallback");
-      return Response.redirect(`${fallbackOrigin}/${key}`, 302);
+      const redirectHeaders = withEdgeCors({ Location: `${fallbackOrigin}/${key}` });
+      return new Response(null, { status: 302, headers: redirectHeaders });
     }
 
     // 4. Default: Workers Static Assets SPA

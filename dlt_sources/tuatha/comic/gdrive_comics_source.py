@@ -20,6 +20,9 @@ import argparse
 import hashlib
 import json
 import os
+from fnmatch import fnmatch
+
+from dlt_sources.common.destinations.gdrive_rclone import DEFAULT_VAULT_EXCLUDES
 import subprocess
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -62,6 +65,9 @@ def collect_gdrive_comics(root_dir: Path = DEFAULT_GDRIVE_COMICS_DIR) -> list[di
             continue
 
         rel = path.relative_to(root_dir)
+        rel_posix = rel.as_posix()
+        if any(fnmatch(rel_posix, pat) or fnmatch(f"/{rel_posix}", pat) for pat in DEFAULT_VAULT_EXCLUDES):
+            continue
         series_folder = rel.parts[0] if len(rel.parts) > 1 else "(root)"
         stat = path.stat()
         key = (path.stem.replace("(1)", "").strip().lower(), stat.st_size)

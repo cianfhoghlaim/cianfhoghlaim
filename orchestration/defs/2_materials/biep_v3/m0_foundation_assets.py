@@ -57,8 +57,14 @@ M0_FOUNDATION_GROUP = "5_agent_ops_biep_v3_m0_foundation"
 # Each tuple is (service_name, health_url). The smoke test asserts every
 # URL returns 200 OK within a 5-second timeout.
 
+_GARAGE_S3_ENDPOINT = (
+    os.getenv("GARAGE_S3_ENDPOINT")
+    or os.getenv("AWS_ENDPOINT_URL")
+    or "http://127.0.0.1:3900"
+).rstrip("/")
+
 LAKEHOUSE_SERVICES = (
-    ("garage-s3", "http://localhost:3900"),
+    ("garage-s3", _GARAGE_S3_ENDPOINT),
     ("garage-admin", "http://localhost:3903"),
     ("postgres", "http://localhost:5433"),  # TCP; uses httpx ping
     ("lakekeeper", "http://localhost:8181/health"),
@@ -70,7 +76,7 @@ LAKEHOUSE_SERVICES = (
     ("nimtable", "http://localhost:3018"),
     ("olake", "http://localhost:8080"),
     ("lancedb-viewer", "http://localhost:8081"),
-    ("garage-init", "http://localhost:3900"),
+    ("garage-init", _GARAGE_S3_ENDPOINT),
 )
 
 

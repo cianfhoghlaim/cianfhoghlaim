@@ -27,7 +27,7 @@ jobs.
 - dagster (per `.agents/skills/dagster/SKILL.md`) — the 5-layer
   group_name convention is used.
 - snake_case file naming contract (per the BIEP v3 spec) — every PDF
-  lands at the canonical s3://garage/cianfhoghlaim/<jurisdiction>/
+  lands at the canonical s3://<GARAGE_BUCKET>/<jurisdiction>/
   <stage>/<subject>/<language>/<year>/<file>.pdf path.
 
 Reference: openspec/changes/2026-07-28-biep-v3-ireland-full-coverage-v1/ +

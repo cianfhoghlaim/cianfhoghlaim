@@ -168,7 +168,7 @@ class IcebergCatalogResource(ConfigurableResource):
     catalog_name: str = "cianfhoghlaim"
     catalog_uri: str = "http://lakehouse-lakekeeper:8181"
     warehouse: str = "s3://iceberg/"
-    s3_endpoint: str = "http://localhost:3900"
+    s3_endpoint: str = ""
     s3_access_key_id: str = ""
     s3_secret_access_key: str = ""
 
@@ -176,12 +176,18 @@ class IcebergCatalogResource(ConfigurableResource):
         """Load the PyIceberg REST catalog."""
         from pyiceberg.catalog import load_catalog
 
+        endpoint = (
+            self.s3_endpoint
+            or os.environ.get("GARAGE_S3_ENDPOINT")
+            or os.environ.get("AWS_ENDPOINT_URL")
+            or "http://127.0.0.1:3900"
+        )
         return load_catalog(
             self.catalog_name,
             type="rest",
             uri=self.catalog_uri,
             **{
-                "s3.endpoint": self.s3_endpoint,
+                "s3.endpoint": endpoint,
                 "s3.access-key-id": self.s3_access_key_id
                 or os.environ.get("GARAGE_ACCESS_KEY_ID", ""),
                 "s3.secret-access-key": self.s3_secret_access_key
@@ -213,19 +219,25 @@ class LanceNamespaceResource(ConfigurableResource):
 
     namespace_uri: str = "rest://lakehouse-lance-namespace:8182"
     canonical_namespace: str = "cianfhoghlaim"
-    s3_endpoint: str = "http://localhost:3900"
+    s3_endpoint: str = ""
     s3_access_key_id: str = ""
     s3_secret_access_key: str = ""
 
     def get_namespace(self):
         """Connect to the Lance namespace via the official SDK."""
+        endpoint = (
+            self.s3_endpoint
+            or os.environ.get("GARAGE_S3_ENDPOINT")
+            or os.environ.get("AWS_ENDPOINT_URL")
+            or "http://127.0.0.1:3900"
+        )
         try:
             import lance.namespace
 
             return lance.namespace.connect(
                 "rest",
                 URI=self.namespace_uri,
-                S3_ENDPOINT=self.s3_endpoint,
+                S3_ENDPOINT=endpoint,
                 S3_ACCESS_KEY_ID=self.s3_access_key_id
                 or os.environ.get("GARAGE_ACCESS_KEY_ID", ""),
                 S3_SECRET_ACCESS_KEY=self.s3_secret_access_key
@@ -581,9 +593,11 @@ class DuckLakeResource(ConfigurableResource):
         aws_secret = os.environ.get("AWS_SECRET_ACCESS_KEY") or os.environ.get(
             "GARAGE_SECRET_ACCESS_KEY", ""
         )
-        endpoint = os.environ.get("AWS_ENDPOINT_URL", "http://localhost:3900").replace(
-            "http://", ""
-        )
+        endpoint = (
+            os.environ.get("GARAGE_S3_ENDPOINT")
+            or os.environ.get("AWS_ENDPOINT_URL")
+            or "http://127.0.0.1:3900"
+        ).removeprefix("http://").removeprefix("https://")
         if aws_key and aws_secret:
             con.execute(
                 f"CREATE SECRET ducklake_s3 (TYPE S3, PROVIDER config, "

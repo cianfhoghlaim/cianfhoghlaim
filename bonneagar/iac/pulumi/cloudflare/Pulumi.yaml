@@ -1,0 +1,8 @@
+# Self-hosted state only (local file:// or Garage S3 — no Pulumi Cloud).
+# Helper: scripts/iac/pulumi-backend.sh · Guide: docs/infrastructure/pulumi-state-backends.md
+name: cloudflare-infrastructure
+runtime:
+  name: nodejs
+  options:
+    packagemanager: bun
+description: "Cloudflare Free-Tier DNS, WAF, rate limiting, cache/transform rules, zone hardening, and Zero Trust Tunnel for Cianfhoghlaim"

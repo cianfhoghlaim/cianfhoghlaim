@@ -10,6 +10,19 @@ Public, read-only surface for `arm1-oci` (~220 MB RAM, 0 open HTTP ports) expose
 
 Optional profiles: `notebooks` (marimo-public), `ops` (komodo-periphery), `mmo` (spacetimedb).
 
+For live `arm1-oci` hosts where `lakehouse-garage` (`127.0.0.1:3900-3904`), `komodo-periphery` (`127.0.0.1:8120`), and `hono-api-staging` (`:4010`) are already running, use the standalone collision-free [`compose.marimo-public.yaml`](compose.marimo-public.yaml) instead (binds strictly to `127.0.0.1:${MARIMO_PUBLIC_PORT:-2718}:2718`, zero dependency on `garage-public`/`komodo-periphery`):
+
+```bash
+# Validate standalone marimo-public compose
+docker compose -f compose.marimo-public.yaml config -q
+# Deploy on arm1-oci (after syncing public_oci_export/ + notebooks 43 & 44 to /opt/cianfhoghlaim/)
+PUBLIC_EXPORT_DIR=/opt/cianfhoghlaim/public_oci_export \
+NOTEBOOKS_DIR=/opt/cianfhoghlaim/notebooks \
+docker compose -f compose.marimo-public.yaml up -d
+```
+
+Route `notebooks.cianfhoghlaim.ie -> http://127.0.0.1:2718` via your existing `cloudflared` tunnel or Pangolin private resource.
+
 ```bash
 # Validate
 docker compose -f compose.yaml --env-file .env.example config -q

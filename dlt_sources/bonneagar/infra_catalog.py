@@ -714,9 +714,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.write_duckdb and dlt is not None:
         DEFAULT_DUCKDB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        if os.environ.get("DUCKLAKE_DESTINATION") or os.environ.get("CIANFHOGHLAIM_DUCKDB_PATH"):
+            from dlt_sources.common.destinations.destinations import get_destination
+
+            destination = get_destination()
+        else:
+            destination = dlt.destinations.duckdb(str(DEFAULT_DUCKDB_PATH))
         pipeline = dlt.pipeline(
             pipeline_name="infra_catalog",
-            destination=dlt.destinations.duckdb(str(DEFAULT_DUCKDB_PATH)),
+            destination=destination,
             dataset_name="infra",
         )
         info = pipeline.run(infra_catalog_source(include_live_docker=not args.no_docker))

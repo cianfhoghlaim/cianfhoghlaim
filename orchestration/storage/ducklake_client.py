@@ -103,7 +103,11 @@ class DuckLakeConfig:
             namespace if namespace.startswith("ducklake_") else f"ducklake_{namespace}"
         )
         return cls(
-            s3_endpoint=os.environ.get("GARAGE_S3_ENDPOINT", "http://localhost:3900"),
+            s3_endpoint=(
+                os.environ.get("GARAGE_S3_ENDPOINT")
+                or os.environ.get("AWS_ENDPOINT_URL")
+                or "http://127.0.0.1:3900"
+            ).rstrip("/"),
             s3_bucket=(
                 os.environ.get("CIANFHOGHLAIM_DUCKLAKE_BUCKET")
                 or os.environ.get("DUCKLAKE_BUCKET")

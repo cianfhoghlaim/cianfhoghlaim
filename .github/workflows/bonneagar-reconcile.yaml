@@ -50,7 +50,8 @@ jobs:
         working-directory: bonneagar
         env:
           PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
-          PANGOLIN_ORG_ID: cianfhoghlaim
+          PANGOLIN_INTEGRATION_API_URL: ${{ secrets.PANGOLIN_INTEGRATION_API_URL || secrets.PANGOLIN_INTEGRATIONS_API_URL }}
+          PANGOLIN_ORG_ID: ${{ secrets.PANGOLIN_ORG_ID || 'cianfhoghlaim' }}
         run: |
           bun run iac/cli.ts reconcile --dry-run --skip-docker --emit-md=/tmp/reconcile-report.md
           cat /tmp/reconcile-report.md
@@ -87,7 +88,8 @@ jobs:
         working-directory: bonneagar
         env:
           PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
-          PANGOLIN_ORG_ID: cianfhoghlaim
+          PANGOLIN_INTEGRATION_API_URL: ${{ secrets.PANGOLIN_INTEGRATION_API_URL || secrets.PANGOLIN_INTEGRATIONS_API_URL }}
+          PANGOLIN_ORG_ID: ${{ secrets.PANGOLIN_ORG_ID || 'cianfhoghlaim' }}
         run: |
           FLAGS="--skip-docker --emit-md=/tmp/reconcile-apply.md"
           # Live apply only on an explicit manual dispatch with dry_run=false;

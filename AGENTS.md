@@ -99,3 +99,8 @@ openspec validate <id> --strict   # MUST pass for active epics / changes
 4. **Strict Secret Hydration**: Never hand-craft `.env` files. Add `infisical://dev-baile/...` entries to `.infisical.env`, sync via `bun run secrets:init`, and let `mise` hooks / `locket` sidecars inject at runtime.
 5. **Ingestion Cache First**: Set `USE_LOCAL_SCRAPES=true` when testing `dlt` scrapers so runs read from `stedding/ingest_queue/` before hitting live Crawl4AI `0.9.6` (or optional/legacy Firecrawl if `USE_FIRECRAWL_FALLBACK=1`).
 6. **Relative/Local Data Imports**: Inside `dlt_sources/` and `orchestration/`, import `from dlt_sources...` / `from orchestration...` directly (never legacy `cianfhoghlaim.data_platform...`).
+
+### Pulumi State Policy (Local / Self-Hosted First)
+- **Never assume Pulumi Cloud (`PULUMI_ACCESS_TOKEN`).** Applies across `bonneagar` (`cloudflare`, `oci`, `hetzner`, `gcp`), `web`, and data-engineering — chosen for sovereignty, zero-egress, $0/month cost, offline/air-gapped dev, and Infisical-managed passphrase encryption (`PULUMI_CONFIG_PASSPHRASE`).
+- **4-tier layout**: **Local `file://`** (default dev) → **Garage S3 `s3://pulumi-state`** (shared CI/multi-machine) → **Google Drive Plane 3** (encrypted `rclone` DR archive; not a live backend) → **PlanetScale PostgreSQL** (`pulumi_state_catalog` audit/metadata plane; not a native live state driver).
+- **Canonical guide & commands**: [`docs/infrastructure/pulumi-state-backends.md`](docs/infrastructure/pulumi-state-backends.md) · `scripts/iac/pulumi-backend.sh` · `mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`.

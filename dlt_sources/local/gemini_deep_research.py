@@ -621,8 +621,15 @@ def run_deep_research_ingestion(
     dataset_name: str = "deep_research",
     max_files: int | None = None,
 ) -> dict[str, Any]:
-    """Run the 4-table Deep Research ingestion into DuckDB / DuckLake."""
-    db_path = Path(duckdb_path)
+    """Run the 4-table Deep Research ingestion into DuckDB / DuckLake.
+
+    Intentionally targets a local DuckDB path (read back immediately below with
+    ``duckdb.connect(..., read_only=True)`` and isolated from remote vaults).
+    Override the default path with ``DEEP_RESEARCH_DUCKDB_PATH``.
+    """
+    env_override = os.environ.get("DEEP_RESEARCH_DUCKDB_PATH")
+    resolved_path = env_override if (env_override and Path(duckdb_path) == Path(DEFAULT_DEEP_RESEARCH_DUCKDB)) else duckdb_path
+    db_path = Path(resolved_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     pipeline = dlt.pipeline(
         pipeline_name="cianfhoghlaim_deep_research",

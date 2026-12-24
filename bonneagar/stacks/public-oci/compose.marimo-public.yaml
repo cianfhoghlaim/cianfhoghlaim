@@ -1,0 +1,73 @@
+# =============================================================================
+# Standalone Read-Only Public Marimo Stack for `arm1-oci` (GPU-free, ~450 MB RAM)
+# =============================================================================
+# Safely deploys alongside the live `arm1-oci` stack with ZERO port collisions:
+#   - Does NOT bind :3900-3904 (used by live `lakehouse-garage`)
+#   - Does NOT bind :8120      (used by live `komodo-periphery`)
+#   - Does NOT bind :4010      (used by live `hono-api-staging`)
+#   - Binds strictly to loopback 127.0.0.1:${MARIMO_PUBLIC_PORT:-2718}:2718
+#
+# Served read-only notebooks:
+#   - notebooks/43_tuatha_historical_and_syllabus_atlas.py
+#   - notebooks/44_cianchosaint_elections_and_census_atlas.py
+#
+# Tunnel / Reverse-Proxy Wiring (choose one):
+#   1. Existing Cloudflare Tunnel (`cloudflared`):
+#        notebooks.cianfhoghlaim.ie -> http://127.0.0.1:2718
+#        (or http://oci-marimo-public:2718 if attached to the tunnel network)
+#   2. Existing Pangolin / Traefik private resource (VPN-only):
+#        pangolin.private-resources.marimo-public.full-domain=notebooks.cianfhoghlaim.ie
+#        pangolin.private-resources.marimo-public.destination-port=2718
+#
+# Deployment on `arm1-oci` (after copying this file, notebooks 43 & 44, and
+# the zero-leak `public_oci_export/` snapshot into /opt/cianfhoghlaim/):
+#   PUBLIC_EXPORT_DIR=/opt/cianfhoghlaim/public_oci_export \
+#   NOTEBOOKS_DIR=/opt/cianfhoghlaim/notebooks \
+#   docker compose -f compose.marimo-public.yaml up -d
+# =============================================================================
+
+name: marimo-public
+
+services:
+  marimo-public:
+    image: ${MARIMO_PUBLIC_IMAGE:-ghcr.io/astral-sh/uv:python3.13-bookworm-slim}
+    container_name: oci-marimo-public
+    restart: unless-stopped
+    working_dir: /notebooks
+    command:
+      - sh
+      - -c
+      - "uvx --with duckdb --with altair --with pyarrow marimo run --host 0.0.0.0 --port 2718 --headless ${MARIMO_TARGET:-/notebooks}"
+    environment:
+      PUBLIC_READONLY_MODE: "true"
+      CIANFHOGHLAIM_STEDDING_ROOT: /data
+      UV_CACHE_DIR: /root/.cache/uv
+    volumes:
+      - ${PUBLIC_EXPORT_DIR:-./public_oci_export}:/data/public_oci_export:ro
+      - ${NOTEBOOKS_DIR:-../../../notebooks}/43_tuatha_historical_and_syllabus_atlas.py:/notebooks/43_tuatha_historical_and_syllabus_atlas.py:ro
+      - ${NOTEBOOKS_DIR:-../../../notebooks}/44_cianchosaint_elections_and_census_atlas.py:/notebooks/44_cianchosaint_elections_and_census_atlas.py:ro
+      - marimo-uv-cache:/root/.cache/uv
+    ports:
+      # Loopback-only; expose exclusively via cloudflared or Pangolin/Traefik.
+      - "127.0.0.1:${MARIMO_PUBLIC_PORT:-2718}:2718"
+    tmpfs:
+      - /tmp:size=64m,nosuid
+    mem_limit: 768m
+    cpus: "1.0"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python3 -c "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:2718/', timeout=3).status < 500 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - marimo-public-net
+
+volumes:
+  marimo-uv-cache:
+
+networks:
+  marimo-public-net:
+    driver: bridge

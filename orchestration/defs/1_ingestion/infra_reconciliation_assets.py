@@ -20,12 +20,19 @@ from dlt_sources.bonneagar.infra_catalog import (
     description="4-plane Bonneagar infrastructure, Pangolin live state, and deployment drift catalog in DuckLake.",
 )
 def bonneagar_infra_lakehouse_catalog(context: dg.AssetExecutionContext) -> dict:
+    import os
     import dlt
 
     DEFAULT_DUCKDB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("DUCKLAKE_DESTINATION") or os.environ.get("CIANFHOGHLAIM_DUCKDB_PATH"):
+        from dlt_sources.common.destinations.destinations import get_destination
+
+        destination = get_destination()
+    else:
+        destination = dlt.destinations.duckdb(str(DEFAULT_DUCKDB_PATH))
     pipeline = dlt.pipeline(
         pipeline_name="infra_catalog",
-        destination=dlt.destinations.duckdb(str(DEFAULT_DUCKDB_PATH)),
+        destination=destination,
         dataset_name="infra",
     )
     info = pipeline.run(infra_catalog_source(include_live_docker=True, include_live_pangolin=True))

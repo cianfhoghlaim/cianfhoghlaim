@@ -19,6 +19,7 @@ import os
 import re
 import sys
 from datetime import UTC, datetime
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -28,8 +29,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from dlt_sources.common.destinations.gdrive_rclone import DEFAULT_VAULT_EXCLUDES  # noqa: E402
 from observability.run_lineage import resolve_stedding_root  # noqa: E402
 from observability.storage_inventory_service import SUBNATION_META, downloads_root  # noqa: E402
+
+
+def _resolve_bucket(explicit: str | None = None) -> str:
+    raw = (explicit or os.getenv("GARAGE_BUCKET") or "cianfhoghlaim").strip()
+    return raw.removeprefix("s3://").strip("/") or "cianfhoghlaim"
+
+
+def _is_vault_excluded(rel_path: str) -> bool:
+    return any(fnmatch(rel_path, pat) or fnmatch(f"/{rel_path}", pat) for pat in DEFAULT_VAULT_EXCLUDES)
 
 CODE_TO_DIR = {m["code"]: m["dir_name"] for m in SUBNATION_META}
 DIR_TO_CODE = {m["dir_name"]: m["code"] for m in SUBNATION_META}
@@ -167,6 +178,8 @@ def scan_corpus_records(
             if not pdf.is_file():
                 continue
             rel = pdf.relative_to(sdir)
+            if _is_vault_excluded(rel.as_posix()):
+                continue
             qual, subject, doc_kind = _classify_pdf(code, rel.parts, pdf.name)
             try:
                 size_bytes = pdf.stat().st_size
@@ -174,6 +187,7 @@ def scan_corpus_records(
                 size_bytes = 0
             sha = _sha256_prefix(pdf) if compute_hash else hashlib.sha256(str(rel).encode()).hexdigest()[:12]
             s3_key = f"{dir_name}/{qual}/{subject}/{sha}_{pdf.name}"
+            active_bucket = _resolve_bucket()
             records.append(
                 {
                     "subnation": code,
@@ -185,7 +199,7 @@ def scan_corpus_records(
                     "relative_path": str(rel),
                     "size_bytes": size_bytes,
                     "sha256_12": sha,
-                    "s3_uri": f"s3://cianfhoghlaim/{s3_key}",
+                    "s3_uri": f"s3://{active_bucket}/{s3_key}",
                 }
             )
     return records
@@ -248,13 +262,18 @@ def upload_records_to_garage_s3(
     *,
     root: Path | None = None,
     limit: int = 50,
-    bucket: str = "cianfhoghlaim",
+    bucket: str | None = None,
 ) -> dict[str, Any]:
     """Idempotently mirror PDFs to Garage S3 (:3900) skipping already-uploaded SHA keys."""
     import boto3
     from botocore.exceptions import ClientError
 
-    endpoint = os.getenv("GARAGE_S3_ENDPOINT", os.getenv("AWS_ENDPOINT_URL", "http://127.0.0.1:3900"))
+    target_bucket = _resolve_bucket(bucket)
+    endpoint = (
+        os.getenv("GARAGE_S3_ENDPOINT")
+        or os.getenv("AWS_ENDPOINT_URL")
+        or "http://127.0.0.1:3900"
+    ).rstrip("/")
     access_key = os.getenv("GARAGE_ACCESS_KEY_ID", os.getenv("AWS_ACCESS_KEY_ID", ""))
     secret_key = os.getenv("GARAGE_SECRET_ACCESS_KEY", os.getenv("AWS_SECRET_ACCESS_KEY", ""))
     if not access_key or not secret_key:
@@ -281,22 +300,25 @@ def upload_records_to_garage_s3(
     skipped = 0
     errors = 0
     for r in records[:limit]:
-        key = r["s3_uri"].replace(f"s3://{bucket}/", "", 1)
+        if _is_vault_excluded(r["relative_path"]):
+            skipped += 1
+            continue
+        key = r["s3_uri"].replace(f"s3://{target_bucket}/", "", 1)
         local_path = base / r["subnation_dir"] / r["relative_path"]
         if not local_path.exists():
             continue
         try:
-            s3.head_object(Bucket=bucket, Key=key)
+            s3.head_object(Bucket=target_bucket, Key=key)
             skipped += 1
             continue
         except ClientError:
             pass
         try:
-            s3.upload_file(str(local_path), bucket, key, ExtraArgs={"ContentType": "application/pdf"})
+            s3.upload_file(str(local_path), target_bucket, key, ExtraArgs={"ContentType": "application/pdf"})
             uploaded += 1
         except Exception:
             errors += 1
-    return {"uploaded": uploaded, "skipped": skipped, "errors": errors, "bucket": bucket}
+    return {"uploaded": uploaded, "skipped": skipped, "errors": errors, "bucket": target_bucket}
 
 
 def main() -> int:

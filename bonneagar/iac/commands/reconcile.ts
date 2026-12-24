@@ -225,7 +225,8 @@ export async function reconcile() {
           const res = await pangolin.applyBlueprint(bpDoc);
           if (res.success && !(res.message ?? "").toLowerCase().includes("with errors")) {
             row.pangolinAction = "applied";
-            logOk(`  reconciled Pangolin blueprint for '${stack}' -> https://${row.pangolinDomain}`);
+            const target = row.pangolinDomain ? `-> https://${row.pangolinDomain}` : "(no public domain)";
+            logOk(`  reconciled Pangolin blueprint for '${stack}' ${target}`);
           } else {
             row.pangolinAction = "failed";
             row.note = res.message ?? "blueprint applied with errors";

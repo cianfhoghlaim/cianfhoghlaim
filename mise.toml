@@ -2129,6 +2129,47 @@ set -euo pipefail
 exec python3 scripts/iac/cloudflare-mint-token.py "$@"
 """
 
+[tasks."storage:status"]
+description = "Print non-secret blob storage backend config (CIANFHOGHLAIM_BLOB_BACKEND, Garage endpoint/bucket, rclone remotes)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+echo "CIANFHOGHLAIM_BLOB_BACKEND=${CIANFHOGHLAIM_BLOB_BACKEND:-local}"
+echo "GARAGE_S3_ENDPOINT=${GARAGE_S3_ENDPOINT:-http://127.0.0.1:3900}"
+echo "GARAGE_BUCKET=${GARAGE_BUCKET:-public-pdfs}"
+if command -v rclone >/dev/null 2>&1; then
+  echo "rclone remotes:"
+  rclone listremotes 2>/dev/null | sed 's/^/  /' || true
+else
+  echo "rclone remotes: (rclone not installed)"
+fi
+"""
+
+[tasks."storage:sync:public-pdfs"]
+description = "Sync ONLY public *.pdf files to Garage S3 via rclone (safe --dry-run by default; pass -- --apply to upload)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+SRC="${1:-../stedding/downloads/british_isles/}"
+shift || true
+DRY_RUN="--dry-run"
+EXTRA_ARGS=()
+for arg in "$@"; do
+  if [[ "$arg" == "--apply" ]]; then
+    DRY_RUN=""
+  else
+    EXTRA_ARGS+=("$arg")
+  fi
+done
+ENDPOINT="${GARAGE_S3_ENDPOINT:-http://127.0.0.1:3900}"
+BUCKET="${GARAGE_BUCKET:-public-pdfs}"
+RCLONE_FLAGS=(--include "*.pdf" --s3-provider Other --s3-endpoint "$ENDPOINT" --s3-env-auth=false)
+if [[ -n "$DRY_RUN" ]]; then RCLONE_FLAGS+=("$DRY_RUN"); fi
+if [[ -n "${GARAGE_PUBLIC_PDFS_KEY_ID:-}" ]]; then RCLONE_FLAGS+=(--s3-access-key-id "$GARAGE_PUBLIC_PDFS_KEY_ID"); fi
+if [[ -n "${GARAGE_PUBLIC_PDFS_SECRET:-}" ]]; then RCLONE_FLAGS+=(--s3-secret-access-key "$GARAGE_PUBLIC_PDFS_SECRET"); fi
+exec rclone copy "$SRC" ":s3:${BUCKET}/british_isles/" "${RCLONE_FLAGS[@]}" "${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}"
+"""
+
 [tasks."core:verify"]
 description = "Omnibus reproducible verification across Indexing, Data Engineering, Web (Bombadil), and Infrastructure (Pangolin)"
 depends = [

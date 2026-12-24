@@ -157,7 +157,7 @@ SQL
 \-- Note the 'mysql' protocol and explicit SSL requirement  
 ATTACH 'ducklake:mysql:host=aws.connect.psdb.cloud user=... password=... database=ducklake\_db ssl\_mode=required'   
 AS my\_ducklake   
-(DATA\_PATH 's3://garage-data-bucket/ducklake/');
+(DATA\_PATH 's3://<GARAGE_BUCKET>/ducklake/');
 
 ### **5\. Operational Workflows and Concurrency**
 
@@ -200,7 +200,7 @@ SELECT
     l.embedding\_vector  
 FROM sales\_data s  
 JOIN user\_meta u ON s.user\_id \= u.user\_id  
-JOIN lance\_scan('s3://garage-data-bucket/lance/vectors.lance') l   
+JOIN lance\_scan('s3://<GARAGE_BUCKET>/lance/vectors.lance') l   
   ON l.user\_id \= s.user\_id;
 
 This query demonstrates the true concurrency of the system: a single engine execution plan joining data from three different formats residing on two different storage backends, managed by two different catalogs.

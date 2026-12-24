@@ -4,7 +4,9 @@ private-resources:
   audiobookshelf:
     name: "Audiobookshelf"
     mode: "http"
-    destination-port: 8080
+    sites:
+      - "${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}"
+    destination-port: 80
     full-domain: "audiobookshelf.cianfhoghlaim.ie"
     protocol: "http"
     roles:

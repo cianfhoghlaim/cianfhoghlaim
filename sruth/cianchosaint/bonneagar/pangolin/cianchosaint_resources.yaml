@@ -48,12 +48,13 @@ resources:
     auth: pocketid
     labels: {constituency: psni, app: ciafagent-psni-internal, persona: internal, role: web, jurisdiction: ni, environment: prod}
 
-  - name: reform-uk-pilot.cianchosaint.ie
-    type: web
-    target: ciafagent-reform-uk-pilot:7777
-    visibility: private
-    auth: pocketid
-    labels: {app: ciafagent-reform-uk-pilot, persona: pilot, role: web, jurisdiction: uk, environment: prod, constituency: uk_hoc}
+  # Disabled: `ciafagent-reform-uk-pilot` is not present in `sruth/cianchosaint/web/apps/`.
+  # - name: reform-uk-pilot.cianchosaint.ie
+  #   type: web
+  #   target: ciafagent-reform-uk-pilot:7777
+  #   visibility: private
+  #   auth: pocketid
+  #   labels: {app: ciafagent-reform-uk-pilot, persona: pilot, role: web, jurisdiction: uk, environment: prod, constituency: uk_hoc}
 
   - name: self-host.cianchosaint.ie
     type: web

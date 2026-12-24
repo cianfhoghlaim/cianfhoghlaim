@@ -9,7 +9,7 @@
 | **`ciancheiltis`** | [`ciancheiltis/README.md`](ciancheiltis/README.md) | [`ciancheiltis/GEMINI.md`](ciancheiltis/GEMINI.md) | 7 Celtic & insular vernaculars (`ga`, `gd`, `cy`, `gv`, `kw`, `br`, `uls`), TG4 Foghlaim, CLARIN, Gaois/Crúbadán NLP |
 | **`cianchosaint`** | [`cianchosaint/README.md`](cianchosaint/README.md) | [`cianchosaint/GEMINI.md`](cianchosaint/GEMINI.md) | Clearance-scoped OSINT (`ClearanceScope`), HMGCC/CyberChef, road-safety triage, BIPP v2 political accountability |
 | **`ciandlithe`** | [`ciandlithe/README.md`](ciandlithe/README.md) | [`ciandlithe/GEMINI.md`](ciandlithe/GEMINI.md) | British Isles Law Intelligence Graph (BLIG v1), statutory & tribunal OSINT, RAGAS legal evals |
-| **`crypteolas`** | — | [`crypteolas/GEMINI.md`](crypteolas/GEMINI.md) | Cryptography & security research vertical |
+| **`crypteolas`** | [`crypteolas/README.md`](crypteolas/README.md) | [`crypteolas/GEMINI.md`](crypteolas/GEMINI.md) | Cryptography & security research vertical |
 | **`gemini_hackathon`** | [`gemini_hackathon/README.md`](gemini_hackathon/README.md) | [`gemini_hackathon/GEMINI.md`](gemini_hackathon/GEMINI.md) | Public NCCE & cross-jurisdiction equivalency Gradio/HF Spaces showcases |
 | **`tuatha`** | [`tuatha/README.md`](tuatha/README.md) | [`tuatha/GEMINI.md`](tuatha/GEMINI.md) | British Isles Formative Assessment MMO (PixiJS 2.5D + Babylon.js 3D + SpacetimeDB/`wgpu` Rust crates + `ANAM` media-intel) |
 

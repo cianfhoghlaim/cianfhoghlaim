@@ -13,11 +13,18 @@ import * as pulumi from "@pulumi/pulumi";
  *       3. AI Crawl Control (blocks unlicensed AI training bots on docs.* & api.*)
  *       4. Scanner / Dotfile / Blueprint API probe block
  *       5. Managed Challenge on anomalous non-browser POST bursts to public simulators
- *   - Rate Limiting (1/1 free rule): 60 req/min per IP on api.*/api/*
+ *   - Rate Limiting (1/1 free rule): 60 req/min per IP on api.* /api/ paths
  *   - Cache Rules (2/10 free rules): Immutable HTTP 206 byte-range PDF/Parquet CDN + dynamic API bypass
  *   - Response Header Transform (1/10 free rules): CORS + Byte-Range expose headers on docs.*
  *   - Zone Hardening & Speed: Full (Strict) TLS, Always HTTPS, TLS 1.3 0-RTT, HTTP/3, Brotli, Speed Brain
  *   - Zero Trust Free Tier (<=50 seats): Declarative `cloudflared` tunnel ingress for `arm1-oci`
+ *
+ * Ownership & follow-up notes:
+ *   - `demo.cianfhoghlaim.ie` is managed as a Workers Static Assets `custom_domain` in
+ *     `web/apps/cianfhoghlaim-nua/wrangler.toml` (intentionally not duplicated as an A record here).
+ *   - Follow-up: deduplicate overlapping `@`/`app`/`api`/`docs`/`wg` DNS records currently also
+ *     declared in `bonneagar/iac/pulumi/oci/index.ts` (consume `oci`'s `publicIp` via StackReference)
+ *     and switch tunneled hostnames from origin `A` records to proxied `CNAME <tunnel-id>.cfargotunnel.com`.
  */
 
 export const FREE_TIER_LIMITS = {
@@ -33,9 +40,80 @@ export const FREE_TIER_LIMITS = {
 } as const;
 
 const config = new pulumi.Config();
-const zoneId = config.requireSecret("cloudflareZoneId");
-const accountId = config.get("cloudflareAccountId");
 const domain = config.get("cloudflareDomain") ?? "cianfhoghlaim.ie";
+const accountId = config.get("cloudflareAccountId") ?? process.env.CLOUDFLARE_ACCOUNT_ID;
+
+// Auth precedence: scoped API token (preferred) -> Global API key + email fallback
+// Set `CLOUDFLARE_USE_API_KEY=true` (or Pulumi config `useApiKeyFallback: true`)
+// to force the fallback when an expired CLOUDFLARE_API_TOKEN is still in env.
+const useApiKeyFallback =
+  config.getBoolean("useApiKeyFallback") ?? process.env.CLOUDFLARE_USE_API_KEY === "true";
+if (useApiKeyFallback) {
+  // Prevent Bun/mise-hydrated CLOUDFLARE_API_TOKEN from leaking into the Go provider subprocess.
+  delete process.env.CLOUDFLARE_API_TOKEN;
+}
+const apiToken = !useApiKeyFallback
+  ? config.getSecret("cloudflareApiToken") ??
+    (process.env.CLOUDFLARE_API_TOKEN ? pulumi.secret(process.env.CLOUDFLARE_API_TOKEN) : undefined)
+  : undefined;
+const apiKey =
+  config.getSecret("cloudflareApiKey") ??
+  (process.env.CLOUDFLARE_API_KEY ? pulumi.secret(process.env.CLOUDFLARE_API_KEY) : undefined);
+const email = config.get("cloudflareEmail") ?? process.env.CLOUDFLARE_EMAIL;
+
+const cfProvider = new cloudflare.Provider(
+  "cloudflare-provider",
+  apiToken
+    ? { apiToken }
+    : apiKey && email
+      ? { apiKey, email }
+      : apiKey
+        ? (() => {
+            throw new Error(
+              "CLOUDFLARE_API_KEY fallback requires CLOUDFLARE_EMAIL (or Pulumi config cloudflareEmail).",
+            );
+          })()
+        : {},
+);
+const providerOpts = { provider: cfProvider };
+
+const resolveZoneIdViaApiKey = async (): Promise<string> => {
+  const qs = new URLSearchParams({ name: domain });
+  if (accountId) qs.set("account.id", accountId);
+  const res = await fetch(`https://api.cloudflare.com/client/v4/zones?${qs.toString()}`, {
+    headers: {
+      "X-Auth-Email": email!,
+      "X-Auth-Key": process.env.CLOUDFLARE_API_KEY ?? "",
+    },
+  });
+  const body = (await res.json()) as {
+    success?: boolean;
+    result?: Array<{ id: string }>;
+    errors?: Array<{ message?: string }>;
+  };
+  if (!body.success || !body.result?.length) {
+    throw new Error(
+      `Failed to resolve Cloudflare zone '${domain}': ${JSON.stringify(body.errors ?? body)}`,
+    );
+  }
+  return body.result[0].id;
+};
+
+const zoneId =
+  config.getSecret("cloudflareZoneId") ??
+  (process.env.CLOUDFLARE_ZONE_ID
+    ? pulumi.secret(process.env.CLOUDFLARE_ZONE_ID)
+    : !apiToken && apiKey && email && !config.getSecret("cloudflareApiKey")
+      ? pulumi.secret(resolveZoneIdViaApiKey())
+      : cloudflare.getZoneOutput(
+          {
+            filter: {
+              name: domain,
+              ...(accountId ? { account: { id: accountId } } : {}),
+            },
+          },
+          providerOpts,
+        ).id);
 const ociPublicIp = config.get("ociPublicIp");
 const enableZeroTrustTunnel = config.getBoolean("enableZeroTrustTunnel") ?? Boolean(accountId);
 const tunnelSecret = config.getSecret("cloudflareTunnelSecret");
@@ -108,7 +186,7 @@ const splitHorizonDns = ociPublicIp
         content: ociPublicIp,
         ttl: 300,
         proxied: false, // Grey-cloud required for Gerbil/Newt/Olm WireGuard UDP :51820/:21820
-      }),
+      }, providerOpts),
       apex: new cloudflare.Record("cf-apex-dns", {
         zoneId,
         name: "@",
@@ -116,7 +194,7 @@ const splitHorizonDns = ociPublicIp
         content: ociPublicIp,
         ttl: 1,
         proxied: true,
-      }),
+      }, providerOpts),
       app: new cloudflare.Record("cf-app-dns", {
         zoneId,
         name: "app",
@@ -124,7 +202,7 @@ const splitHorizonDns = ociPublicIp
         content: ociPublicIp,
         ttl: 1,
         proxied: true,
-      }),
+      }, providerOpts),
       api: new cloudflare.Record("cf-api-dns", {
         zoneId,
         name: "api",
@@ -132,7 +210,7 @@ const splitHorizonDns = ociPublicIp
         content: ociPublicIp,
         ttl: 1,
         proxied: true,
-      }),
+      }, providerOpts),
       docs: new cloudflare.Record("cf-docs-dns", {
         zoneId,
         name: "docs",
@@ -140,7 +218,15 @@ const splitHorizonDns = ociPublicIp
         content: ociPublicIp,
         ttl: 1,
         proxied: true,
-      }),
+      }, providerOpts),
+      notebooks: new cloudflare.Record("cf-notebooks-dns", {
+        zoneId,
+        name: "notebooks",
+        type: "A",
+        content: ociPublicIp,
+        ttl: 1,
+        proxied: true,
+      }, providerOpts),
     }
   : undefined;
 
@@ -195,7 +281,7 @@ const customWafRuleset = new cloudflare.Ruleset("cianfhoghlaim-waf-custom", {
   phase: "http_request_firewall_custom",
   zoneId,
   rules: customWafRules,
-});
+}, providerOpts);
 
 // ---------------------------------------------------------------------------
 // 3. Free-Tier Rate Limiting Ruleset (1/1 Free Slot)
@@ -209,18 +295,18 @@ const apiRateLimitRuleset = new cloudflare.Ruleset("cianfhoghlaim-api-ratelimit"
   rules: [
     {
       action: "block",
-      description: "Slot 1/1: 60 req / 60s per IP on public API endpoints",
+      description: "Slot 1/1: 10 req / 10s per IP on public API endpoints (60 req/min eq., Free Tier)",
       expression: `http.host eq "api.${domain}" and starts_with(http.request.uri.path, "/api/")`,
       ratelimit: {
         characteristics: ["cf.colo.id", "ip.src"],
-        period: 60,
-        requestsPerPeriod: 60,
-        mitigationTimeout: 60,
+        period: 10,
+        requestsPerPeriod: 10,
+        mitigationTimeout: 10,
       },
       enabled: true,
     },
   ],
-});
+}, providerOpts);
 
 // ---------------------------------------------------------------------------
 // 4. Free-Tier Cache Rules (2/10 Free Slots) — HTTP 206 Byte-Range PDFs + API Bypass
@@ -259,7 +345,7 @@ const cacheRuleset = new cloudflare.Ruleset("cianfhoghlaim-cache-rules", {
       enabled: true,
     },
   ],
-});
+}, providerOpts);
 
 // ---------------------------------------------------------------------------
 // 5. Free-Tier Response Header Transform Rule (1/10 Free Slots) — PDF.js CORS
@@ -276,55 +362,62 @@ const docsCorsTransformRuleset = new cloudflare.Ruleset("cianfhoghlaim-docs-cors
       description: "Inject CORS + Accept-Ranges expose headers for public blank PDFs on docs.*",
       expression: `http.host eq "docs.${domain}"`,
       actionParameters: {
-        headers: [
-          {
-            name: "Access-Control-Allow-Origin",
+        headers: {
+          "Access-Control-Allow-Origin": {
             operation: "set",
-            value: `https://app.${domain}`,
+            value: `https://demo.${domain}`,
           },
-          {
-            name: "Access-Control-Allow-Methods",
+          "Access-Control-Allow-Methods": {
             operation: "set",
             value: "GET, HEAD, OPTIONS",
           },
-          {
-            name: "Access-Control-Expose-Headers",
+          "Access-Control-Expose-Headers": {
             operation: "set",
             value: "Accept-Ranges, Content-Range, Content-Length, ETag",
           },
-          {
-            name: "X-Content-Type-Options",
+          "X-Content-Type-Options": {
             operation: "set",
             value: "nosniff",
           },
-        ],
+        },
       },
       enabled: true,
     },
   ],
-});
+}, providerOpts);
 
 // ---------------------------------------------------------------------------
 // 6. Free-Tier Zone TLS, HTTP/3, Brotli & Speed Brain Hardening
+//    (@pulumi/cloudflare v6 replaced ZoneSettingsOverride with ZoneSetting)
 // ---------------------------------------------------------------------------
-const zoneSettings = new cloudflare.ZoneSettingsOverride("cianfhoghlaim-zone-hardening", {
-  zoneId,
-  settings: {
-    ssl: "strict",
-    alwaysUseHttps: "on",
-    minTlsVersion: "1.2",
-    tls13: "zrt",
-    http3: "on",
-    brotli: "on",
-    automaticHttpsRewrites: "on",
-    securityHeader: {
+const zoneSettingSpecs: Record<string, unknown> = {
+  ssl: "strict",
+  always_use_https: "on",
+  min_tls_version: "1.2",
+  tls_1_3: "zrt",
+  http3: "on",
+  brotli: "on",
+  automatic_https_rewrites: "on",
+  security_header: {
+    strict_transport_security: {
       enabled: true,
-      maxAge: 31536000,
-      includeSubdomains: true,
+      max_age: 31536000,
+      include_subdomains: true,
       nosniff: true,
     },
   },
-});
+};
+
+const zoneSettings = Object.fromEntries(
+  Object.entries(zoneSettingSpecs).map(([settingId, value]) => [
+    settingId,
+    new cloudflare.ZoneSetting(`cianfhoghlaim-zone-setting-${settingId}`, {
+      zoneId,
+      settingId,
+      value,
+    }, providerOpts),
+  ]),
+);
 
 // ---------------------------------------------------------------------------
 // 7. Zero Trust Free Tier (<= 50 seats) — Declarative `cloudflared` Tunnel for `arm1-oci`
@@ -335,15 +428,15 @@ const publicOciTunnel =
         const tunnel = new cloudflare.ZeroTrustTunnelCloudflared("cianfhoghlaim-oci-public-tunnel", {
           accountId,
           name: "cianfhoghlaim-oci-public",
-          secret: tunnelSecret,
+          tunnelSecret,
           configSrc: "cloudflare",
-        });
+        }, providerOpts);
 
         const tunnelConfig = new cloudflare.ZeroTrustTunnelCloudflaredConfig("cianfhoghlaim-oci-public-tunnel-cfg", {
           accountId,
           tunnelId: tunnel.id,
           config: {
-            ingressRules: [
+            ingresses: [
               {
                 hostname: `api.${domain}`,
                 service: "http://hono-api:4010",
@@ -356,11 +449,15 @@ const publicOciTunnel =
                 },
               },
               {
+                hostname: `notebooks.${domain}`,
+                service: "http://127.0.0.1:2718",
+              },
+              {
                 service: "http_status:404",
               },
             ],
           },
-        });
+        }, providerOpts);
 
         return { tunnelId: tunnel.id, tunnelConfigId: tunnelConfig.id };
       })()
@@ -370,6 +467,9 @@ export const wafRuleId = customWafRuleset.id;
 export const rateLimitRulesetId = apiRateLimitRuleset.id;
 export const cacheRulesetId = cacheRuleset.id;
 export const docsCorsRulesetId = docsCorsTransformRuleset.id;
-export const zoneSettingsId = zoneSettings.id;
+export const zoneSettingsId = zoneSettings.ssl.id;
+export const zoneSettingIds = Object.fromEntries(
+  Object.entries(zoneSettings).map(([key, resource]) => [key, resource.id]),
+);
 export const splitHorizonDnsConfigured = Boolean(splitHorizonDns);
 export const publicOciTunnelId = publicOciTunnel?.tunnelId;

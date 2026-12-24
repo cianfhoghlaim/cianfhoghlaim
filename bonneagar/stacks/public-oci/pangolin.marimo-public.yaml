@@ -1,0 +1,17 @@
+# =============================================================================
+# MARIMO-PUBLIC — Pangolin Private-Resource Discovery Labels (arm1-oci)
+# =============================================================================
+# Companion override for VPN/Pangolin-gated access to `oci-marimo-public`
+# (`127.0.0.1:2718`). For public Cloudflare Tunnel access, see the declarative
+# `notebooks.${domain}` ingress rule in `bonneagar/iac/pulumi/cloudflare/index.ts`.
+# =============================================================================
+
+services:
+  marimo-public:
+    labels:
+      - "pangolin.private-resources.marimo-public.name=Public Marimo Notebooks (43 & 44)"
+      - "pangolin.private-resources.marimo-public.mode=http"
+      - "pangolin.private-resources.marimo-public.full-domain=notebooks.cianfhoghlaim.ie"
+      - "pangolin.private-resources.marimo-public.destination-port=2718"
+      - "pangolin.private-resources.marimo-public.protocol=http"
+      - "pangolin.private-resources.marimo-public.roles[0]=Member"

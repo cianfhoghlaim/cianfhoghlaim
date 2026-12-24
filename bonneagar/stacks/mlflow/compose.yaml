@@ -39,7 +39,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.mlflow
-    image: ghcr.io/mlflow/mlflow:v3.15.1
+    image: ghcr.io/mlflow/mlflow:v3.18.0
     container_name: mlflow
     restart: unless-stopped
     ports:
@@ -60,7 +60,7 @@ services:
       MLFLOW_S3_IGNORE_TLS: "true"
       # v3.5.0+ security middleware (mandatory when binding 0.0.0.0)
       MLFLOW_ALLOWED_HOSTS: "localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow.cianfhoghlaim.ie"
-      MLFLOW_CORS_ALLOWED_ORIGINS: "https://cianfhoghlaim.cianfhoghlaim.ie,http://localhost:3335"
+      MLFLOW_CORS_ALLOWED_ORIGINS: "https://demo.cianfhoghlaim.ie,https://nua.cianfhoghlaim.ie"
       # mlflow 3.13+ requires this for legacy mlruns/ SQLite fallback support
       # (per the 2026-08-21-mlflow-3.12-to-3.15.1-v1 openspec change)
       MLFLOW_ALLOW_FILE_STORE: "true"
@@ -72,7 +72,7 @@ services:
       # Langfuse SDK-side traces (cost + prompt metadata for tracking URLs
       # served by mlflow). The mlflow UI shows "Trace in Langfuse" links that
       # require LANGFUSE_HOST + PUBLIC_KEY + SECRET_KEY to resolve.
-      LANGFUSE_HOST: ${LANGFUSE_HOST:-http://langfuse:3000}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-http://langfuse-web:3000}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       # ADDED 2026-08-22 (lakehouse-observability-stacks-modernization-v1):
@@ -80,7 +80,7 @@ services:
       # (supersedes the --allowed-hosts / --cors-allowed-origins CLI flags).
       # When bound to 0.0.0.0, the server locks to these hostnames + origins.
       MLFLOW_SERVER_ALLOWED_HOSTS: ${MLFLOW_SERVER_ALLOWED_HOSTS:-localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow.cianfhoghlaim.ie}
-      MLFLOW_SERVER_CORS_ALLOWED_ORIGINS: ${MLFLOW_SERVER_CORS_ALLOWED_ORIGINS:-https://cianfhoghlaim.cianfhoghlaim.ie,http://localhost:3335}
+      MLFLOW_SERVER_CORS_ALLOWED_ORIGINS: ${MLFLOW_SERVER_CORS_ALLOWED_ORIGINS:-https://demo.cianfhoghlaim.ie,https://nua.cianfhoghlaim.ie}
       MLFLOW_SERVER_X_FRAME_OPTIONS: ${MLFLOW_SERVER_X_FRAME_OPTIONS:-SAMEORIGIN}
       # MLFLOW_SERVER_DISABLE_SECURITY_MIDDLEWARE must NEVER be true in prod
       # (we default to false explicitly so operators can audit).
@@ -88,7 +88,7 @@ services:
       # Native OTLP /v1/traces endpoint — MLflow 3.15.1 exposes this for fan-in
       # from OTel-instrumented services (Java/Go/Rust/etc). Also used as the
       # MLFLOW tracing backend for the mlflow.tracing module.
-      MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://otel-collector:4317/v1/traces}
+      MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${MLFLOW_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://lakehouse-otel-collector:4318/v1/traces}
       # Tracing tunables (per MLflow 3.15+ docs)
       MLFLOW_TRACE_SAMPLING_RATIO: ${MLFLOW_TRACE_SAMPLING_RATIO:-1.0}
       MLFLOW_ENABLE_ASYNC_TRACE_LOGGING: ${MLFLOW_ENABLE_ASYNC_TRACE_LOGGING:-true}

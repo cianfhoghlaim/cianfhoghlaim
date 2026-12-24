@@ -1,6 +1,6 @@
 # `web/` — Unified Agentic Frontend & Hono API Gateway (Dec 2026)
 
-The Cianfhoghlaim web monorepo — one unified TanStack Start 1.0+ application (`web/apps/cianfhoghlaim-nua/`), six shared workspace packages (`web/packages/*`), and one canonical Hono API gateway (`web/hono-api/`).
+The Cianfhoghlaim web monorepo — one unified TanStack Start 1.0+ application (`web/apps/cianfhoghlaim-nua/`), seven shared workspace packages (`web/packages/*`), and one canonical Hono API gateway (`web/hono-api/`).
 
 ## Architecture
 
@@ -30,6 +30,7 @@ Single backend gateway for BetterAuth (`^1.7`), oRPC OpenAPI + MCP tool schemas,
 | `packages/contracts/` | `@cianfhoghlaim/contracts` | Contract-first Zod v4 schemas & TypeScript domain types |
 | `packages/db/` | `@cianfhoghlaim/db` | Canonical Convex schema & database helpers (`convex` `^1.40.0`) |
 | `packages/ui-kit/` | `@cianfhoghlaim/ui-kit` | Consolidated UI primitives, analytics, i18n (`@cianfhoghlaim/i18n`), config, hooks |
+| `packages/x402/` | `@cianfhoghlaim/x402` | x402 payment-challenge middleware (`x402Paywall`) & SIWE message helpers (no current runtime imports in `web/`) |
 
 ## Quick start
 

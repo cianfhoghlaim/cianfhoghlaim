@@ -191,7 +191,7 @@ def foghlaim_lessons_catalog(context) -> dict[str, Any]:
 )
 def tg4_video_downloads(context) -> dict[str, Any]:
     """Download the MP4 + VTT for every TG4 episode from the Brightcove
-    CDN to the Garage S3 bucket `s3://garage/cianfhoghlaim/media/tg4/`.
+    CDN to the Garage S3 bucket `s3://<GARAGE_BUCKET>/media/tg4/`.
 
     Safety-by-default: this asset is a no-op unless `TG4_DOWNLOAD_MEDIA=full`
     is set. The default `skip` setting respects TG4's T&Cs.

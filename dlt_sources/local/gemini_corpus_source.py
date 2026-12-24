@@ -216,11 +216,25 @@ def gemini_corpus_source(
 
 def main() -> int:
     """CLI entry — runs the pipeline against the local duckdb destination."""
+    import os
     import duckdb
-    con = duckdb.connect("gemini_ingest.duckdb")
+
+    from dlt_sources.common.destinations.destinations import get_destination
+
+    db_path = (
+        os.environ.get("GEMINI_CORPUS_DUCKDB_PATH")
+        or os.environ.get("CIANFHOGHLAIM_DUCKDB_PATH")
+        or "gemini_ingest.duckdb"
+    )
+    con = duckdb.connect(db_path)
+    destination = (
+        get_destination("local")
+        if os.environ.get("CIANFHOGHLAIM_DUCKDB_PATH") and not os.environ.get("GEMINI_CORPUS_DUCKDB_PATH")
+        else dlt.destinations.duckdb(db_path)
+    )
     pipeline = dlt.pipeline(
         pipeline_name="gemini_6_corpus",
-        destination=dlt.destinations.duckdb("gemini_ingest.duckdb"),
+        destination=destination,
         dataset_name="gemini_research",
     )
     load_info = pipeline.run(gemini_documents())

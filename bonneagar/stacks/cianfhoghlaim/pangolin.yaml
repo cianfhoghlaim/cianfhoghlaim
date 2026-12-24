@@ -77,7 +77,7 @@ http:
     cianfhoghlaim-web:
       loadBalancer:
         servers:
-          - url: "http://cianfhoghlaim-cianfhoghlaim-frontend:3000"
+          - url: "http://cianfhoghlaim-cianfhoghlaim-frontend:3087"
 
     cianfhoghlaim-api:
       loadBalancer:

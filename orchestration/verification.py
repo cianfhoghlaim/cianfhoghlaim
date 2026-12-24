@@ -62,9 +62,11 @@ def _connect() -> Any | None:
                 con.execute("INSTALL httpfs; LOAD httpfs;")
                 key = os.environ.get("AWS_ACCESS_KEY_ID", "")
                 secret = os.environ.get("AWS_SECRET_ACCESS_KEY", "")
-                endpoint = os.environ.get(
-                    "AWS_ENDPOINT_URL", "http://localhost:3900"
-                ).replace("http://", "").replace("https://", "")
+                endpoint = (
+                    os.environ.get("GARAGE_S3_ENDPOINT")
+                    or os.environ.get("AWS_ENDPOINT_URL")
+                    or "http://127.0.0.1:3900"
+                ).removeprefix("http://").removeprefix("https://")
                 con.execute(
                     f"CREATE SECRET verify_s3 (TYPE S3, PROVIDER config, "
                     f"KEY_ID '{key}', SECRET '{secret}', REGION 'garage', "

@@ -7,6 +7,7 @@ private-resources:
     name: "Paseo Agent Workspace"
     full-domain: "paseo.cianfhoghlaim.ie"
     mode: http
+    destination: paseo
     destination-port: 6767
     protocol: http
     sites:

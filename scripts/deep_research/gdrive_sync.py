@@ -28,8 +28,10 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
@@ -38,6 +40,12 @@ import structlog
 logger = structlog.get_logger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from dlt_sources.common.destinations.gdrive_rclone import DEFAULT_VAULT_EXCLUDES  # noqa: E402
+
+DEFAULT_GDRIVE_REMOTE = os.environ.get("CIANFHOGHLAIM_GDRIVE_REMOTE", "gdrive")
 DEFAULT_OUTPUT_DIR = Path(
     os.environ.get(
         "CIANFHOGHLAIM_GDRIVE_EXPORTS_PATH",
@@ -231,6 +239,9 @@ def discover_local_gdoc_stubs(
     for directory in search_dirs:
         for stub in sorted(directory.glob("*.gdoc")):
             if not stub.is_file():
+                continue
+            stub_posix = stub.as_posix()
+            if any(fnmatch(stub_posix, pat) or fnmatch(f"/{stub_posix}", pat) for pat in DEFAULT_VAULT_EXCLUDES):
                 continue
             try:
                 payload = json.loads(stub.read_text(encoding="utf-8"))

@@ -7,6 +7,7 @@ private-resources:
     name: "Hono Staging Lakehouse API"
     full-domain: "api.cianfhoghlaim.ie"
     mode: http
+    destination: hono-api-staging
     destination-port: 4010
     protocol: http
     sites:

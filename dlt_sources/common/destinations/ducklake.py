@@ -114,6 +114,15 @@ def _resolve_default_postgres_catalog() -> str:
     return f"postgres://{auth}@{pg_host}:{pg_port}/{pg_db}"
 
 
+def _resolve_garage_s3_endpoint() -> str:
+    """Resolve Garage S3 endpoint honoring ``GARAGE_S3_ENDPOINT`` (local, Docker, or tunnel)."""
+    env_endpoint = os.getenv("GARAGE_S3_ENDPOINT") or os.getenv("AWS_ENDPOINT_URL")
+    if env_endpoint:
+        return env_endpoint.rstrip("/")
+    in_docker = Path("/.dockerenv").exists() or os.getenv("IN_DOCKER") == "1"
+    return "http://garage:3900" if in_docker else "http://127.0.0.1:3900"
+
+
 def _resolve_default_garage_s3_storage() -> str:
     """Resolve the canonical Garage S3 storage path (`s3://ducklake/`)."""
     explicit = os.getenv("CIANFHOGHLAIM_DUCKLAKE_S3")
@@ -122,9 +131,10 @@ def _resolve_default_garage_s3_storage() -> str:
     bucket = (
         os.getenv("CIANFHOGHLAIM_DUCKLAKE_BUCKET")
         or os.getenv("DUCKLAKE_BUCKET")
+        or os.getenv("GARAGE_BUCKET")
         or "ducklake"
     )
-    return f"s3://{bucket}/"
+    return f"s3://{bucket.removeprefix('s3://').strip('/')}/"
 
 
 DEFAULT_POSTGRES_CATALOG: str = _resolve_default_postgres_catalog()
@@ -325,13 +335,7 @@ def get_ducklake_destination(
         from dlt.common.configuration.specs import AwsCredentials
         from dlt.common.storages.configuration import FilesystemConfiguration
 
-        in_docker = Path("/.dockerenv").exists() or os.getenv("IN_DOCKER") == "1"
-        default_s3_endpoint = "http://garage:3900" if in_docker else "http://localhost:3900"
-        s3_endpoint = (
-            os.getenv("GARAGE_S3_ENDPOINT")
-            or os.getenv("AWS_ENDPOINT_URL")
-            or default_s3_endpoint
-        )
+        s3_endpoint = _resolve_garage_s3_endpoint()
         s3_region = os.getenv("GARAGE_REGION") or os.getenv("AWS_REGION") or "garage"
         s3_key = os.getenv("GARAGE_ACCESS_KEY_ID") or os.getenv("AWS_ACCESS_KEY_ID")
         s3_secret = os.getenv("GARAGE_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_ACCESS_KEY")

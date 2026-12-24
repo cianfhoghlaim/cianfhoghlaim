@@ -9,7 +9,7 @@
 # =============================================================================
 set -euo pipefail
 
-REPO="${GITHUB_REPOSITORY:-cianfhoghlaim/cianfhoghlaim}"
+REPO="${GH_REPO:-${GITHUB_REPOSITORY:-cianfhoghlaim/cianfhoghlaim}}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${ENV_FILE:-$ROOT/.env}"
 DRY_RUN=0
@@ -18,6 +18,9 @@ DRY_RUN=0
 # Secrets consumed by .github/workflows/* (keep in sync with gitops:verify).
 SECRET_ALLOWLIST=(
   PANGOLIN_API_KEY
+  PANGOLIN_ORG_ID
+  PANGOLIN_INTEGRATION_API_URL
+  PANGOLIN_INTEGRATIONS_API_URL
   KOMODO_API_KEY
   KOMODO_API_SECRET
   KOMODO_SIGNING_PRIVATE_KEY
@@ -29,7 +32,6 @@ SECRET_ALLOWLIST=(
 # Non-secret configuration exposed as Actions variables.
 VARIABLE_ALLOWLIST=(
   KOMODO_URL
-  PANGOLIN_ORG_ID
   CLOUDFLARE_ACCOUNT_ID
 )
 

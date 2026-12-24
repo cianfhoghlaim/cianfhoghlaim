@@ -4,7 +4,7 @@
 // bulk-import surface.
 // Extends the v0 PangolinRpc with 8 NEW methods (5 per-resource + 3 blueprint).
 
-import { CONFIG } from "../config.ts";
+import { CONFIG, normalizePangolinApiBase } from "../config.ts";
 import type {
   PangolinOrg,
   PangolinSite,
@@ -21,7 +21,9 @@ export class PangolinClient {
     private base: string = CONFIG.pangolinApiBase,
     private apiKey: string = CONFIG.pangolinApiKey,
     private orgId: string = CONFIG.pangolinOrgId,
-  ) {}
+  ) {
+    this.base = normalizePangolinApiBase(this.base);
+  }
 
   // -----------------------------------------------------------------------
   // Core

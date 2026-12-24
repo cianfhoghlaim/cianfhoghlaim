@@ -11,5 +11,5 @@ schedule:
   enabled: false
 metadata:
   category: engineering
-  ports: [3335, 8000, 3080, 7777, 7778]
+  ports: [3335, 8000, 4010, 3087, 7777, 7778]
   depends_on: [lakehouse, litellm, langfuse]

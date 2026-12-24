@@ -45,7 +45,8 @@ Non-British-Isles international scrapers (`american_nations/`, `commonwealth/`, 
 
 ### Canonical Active Sub-trees
 
-- **`destinations/`** — Canonical layer-grouped destination factories (`named_destinations()`, `DESTINATIONS`):
+- **`common/destinations/`** — Canonical layer-grouped destination factories (`named_destinations()`, `DESTINATIONS`, `get_blob_destination()`):
+  - `blob_router.py` (`CIANFHOGHLAIM_BLOB_BACKEND={local,gdrive,garage}` unified blob router enforcing `DEFAULT_VAULT_EXCLUDES`)
   - `ducklake.py` (`ducklake_cianfhoghlaim` Postgres catalog + Garage S3 + per-quadrant metadata schemas)
   - `motherduck.py` (`md:cianfhoghlaim` managed cloud DuckLake)
   - `lancedb.py` (`get_lancedb_destination` local/S3 LanceDB vector tables)
@@ -110,7 +111,7 @@ To preserve backwards compatibility for external callers and historical tests wh
 | Add a folklore / monument heritage source | [`cultural_heritage/`](cultural_heritage/) |
 | Add a treebank / NLP training corpus | [`language_models/`](language_models/) |
 | Add a local PDF / archive / removable-drive source | [`raw_files/`](raw_files/) (`external_drives.py`, `local_archive/`) |
-| Configure DuckLake / MotherDuck / LanceDB / rclone destinations | [`destinations/`](destinations/) & [`lakehouse/destinations.py`](lakehouse/destinations.py) |
+| Configure DuckLake / MotherDuck / LanceDB / rclone / Garage destinations | [`common/destinations/`](common/destinations/) (`blob_router.py`, `ducklake.py`, `gdrive_rclone.py`) |
 | Register a curated CLI pipeline | [`common/cli.py`](common/cli.py) (`DLT_SOURCE_REGISTRY`) |
 
 ## Cross-References

@@ -1,0 +1,49 @@
+name: Verify Site 404s & Soft-404s
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Gentle daily read-only probe at 06:17 UTC
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check-404s:
+    name: Read-Only HTTP & Soft-404 Probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run check_site_404s.py
+        # Steady state: sync PANGOLIN_* via Infisical Native GitHub Secret Sync
+        # (or bootstrap via `mise run secrets:sync:github -- --apply`).
+        # Optional future machine-identity CI auth: INFISICAL_CLIENT_ID,
+        # INFISICAL_CLIENT_SECRET, and INFISICAL_PROJECT_ID (never commit values).
+        env:
+          PANGOLIN_INTEGRATION_API_URL: ${{ secrets.PANGOLIN_INTEGRATION_API_URL || secrets.PANGOLIN_INTEGRATIONS_API_URL }}
+          PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
+          PANGOLIN_ORG_ID: ${{ secrets.PANGOLIN_ORG_ID }}
+        run: |
+          ARGS=(--json site-404-report.json)
+          if [[ -n "${PANGOLIN_INTEGRATION_API_URL:-}" && -n "${PANGOLIN_API_KEY:-}" && -n "${PANGOLIN_ORG_ID:-}" ]]; then
+            echo "Pangolin Integration API secrets configured; enabling --pangolin-api discovery."
+            ARGS+=(--pangolin-api)
+          else
+            echo "::notice::PANGOLIN_INTEGRATION(S)_API_URL / PANGOLIN_API_KEY / PANGOLIN_ORG_ID not all set; skipping --pangolin-api discovery."
+          fi
+          python3 scripts/verify/check_site_404s.py "${ARGS[@]}"
+
+      - name: Upload 404 report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-404-report
+          path: site-404-report.json
+          if-no-files-found: warn

@@ -646,6 +646,11 @@ function MmoPortalPage(): React.ReactElement {
   const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
   const tuathaUrl = (env.VITE_TUATHA_URL ?? "http://localhost:3080").replace(/\/$/, "");
   const biepUrl = (env.VITE_BIEP_URL ?? "http://localhost:3005").replace(/\/$/, "");
+  const isRemoteHost =
+    typeof window !== "undefined" &&
+    !["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const tuathaIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(tuathaUrl);
+  const showIframeFallback = isRemoteHost && tuathaIsLocal;
 
   return (
     <div className="space-y-4">
@@ -662,19 +667,34 @@ function MmoPortalPage(): React.ReactElement {
           <Link to="/tuatha-atlas" className="rounded-lg bg-teal-600 px-3.5 py-2 font-bold text-white hover:bg-teal-500">
             Open Dual-World Historical Éire &amp; Syllabus Atlas →
           </Link>
-          <a href={`${tuathaUrl}/realm/english`} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3.5 py-2 font-semibold text-white">
-            Open English Realm ↗
-          </a>
+          {!showIframeFallback && (
+            <a href={`${tuathaUrl}/realm/english`} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3.5 py-2 font-semibold text-white">
+              Open English Realm ↗
+            </a>
+          )}
           <a href={`${biepUrl}/archipelago`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-700">
             British Isles Archipelago Map ↗
           </a>
         </div>
       </div>
-      <iframe
-        title="Tuatha Formative Assessment MMO"
-        src={tuathaUrl}
-        className="h-[560px] w-full rounded-xl border border-slate-200 bg-slate-950"
-      />
+      {showIframeFallback ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950 space-y-2">
+          <div className="font-bold">Live MMO client unavailable on this public edge host</div>
+          <p className="text-xs text-amber-900">
+            The interactive Túatha client defaults to <code>{tuathaUrl}</code> (local dev / Pangolin VPN).
+            Explore the dual-world atlas below right here, or set <code>VITE_TUATHA_URL</code> to a live public host.
+          </p>
+          <Link to="/tuatha-atlas" className="inline-block rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-500">
+            Open Dual-World Historical Éire &amp; Syllabus Atlas →
+          </Link>
+        </div>
+      ) : (
+        <iframe
+          title="Tuatha Formative Assessment MMO"
+          src={tuathaUrl}
+          className="h-[560px] w-full rounded-xl border border-slate-200 bg-slate-950"
+        />
+      )}
     </div>
   );
 }
@@ -688,7 +708,7 @@ function AdminControlPanelPage(): React.ReactElement {
 
   const honoUrl = (env.VITE_HONO_API_URL ?? "http://localhost:4010").replace(/\/$/, "");
   const endpoints = [
-    { name: "cianfhoghlaim-nua Flagship UI", url: env.VITE_APP_URL ?? "http://localhost:3087", domain: "https://app.cianfhoghlaim.ie" },
+    { name: "cianfhoghlaim-nua Flagship UI", url: env.VITE_APP_URL ?? "http://localhost:3087", domain: "https://demo.cianfhoghlaim.ie" },
     { name: "Root Hono API (DuckLake Gateway)", url: `${honoUrl}/api/health`, domain: "https://api.cianfhoghlaim.ie" },
     { name: "Túatha 2.5D MMO Client", url: env.VITE_TUATHA_URL ?? "http://localhost:3080", domain: "https://tuatha.cianfhoghlaim.ie" },
     { name: "Gemini Hackathon 8-Subnation SPA", url: env.VITE_BIEP_URL ?? "http://localhost:3005", domain: "https://biep.cianfhoghlaim.ie" },

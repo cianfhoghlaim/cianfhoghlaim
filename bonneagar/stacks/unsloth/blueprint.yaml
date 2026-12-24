@@ -14,6 +14,8 @@ private-resources:
   unsloth:
     name: "Unsloth Studio UI"
     mode: "http"
+    sites:
+      - "${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}"
     destination-port: 8888
     full-domain: "unsloth.cianfhoghlaim.ie"
     protocol: "http"
@@ -24,6 +26,8 @@ private-resources:
   unsloth-api:
     name: "Unsloth Studio API (OpenAI/Anthropic-compatible)"
     mode: "http"
+    sites:
+      - "${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}"
     destination-port: 8888
     full-domain: "unsloth-api.cianfhoghlaim.ie"
     protocol: "http"

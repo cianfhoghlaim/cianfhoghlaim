@@ -16,6 +16,26 @@ function envRequired(key: string): string {
 
 const IS_LOCAL_DEV = (process.env.DEV_LOCAL ?? "1") !== "0";
 
+export function normalizePangolinApiBase(raw: string): string {
+  let base = raw.trim().replace(/\/+$/, "");
+  if (base.endsWith("/v1/docs")) {
+    base = base.slice(0, -"/docs".length);
+  } else if (base.endsWith("/docs")) {
+    base = base.slice(0, -"/docs".length);
+  }
+  base = base.replace(/\/+$/, "");
+  if (!base.endsWith("/v1")) {
+    base = `${base}/v1`;
+  }
+  return base;
+}
+
+const RAW_PANGOLIN_API_BASE =
+  process.env.PANGOLIN_API_BASE ||
+  process.env.PANGOLIN_INTEGRATION_API_URL ||
+  process.env.PANGOLIN_INTEGRATIONS_API_URL ||
+  "https://pangolin.cianfhoghlaim.ie/v1";
+
 export const CONFIG = {
   // Komodo Core (defaults to local dev :9120 on bunchloch)
   komodoUrl: envOr("KOMODO_URL", "http://127.0.0.1:9120"),
@@ -24,7 +44,7 @@ export const CONFIG = {
 
   // Pangolin (Enterprise Edition — Integrations API at /v1/...)
   pangolinUrl: envOr("PANGOLIN_URL", "https://pangolin.cianfhoghlaim.ie"),
-  pangolinApiBase: envOr("PANGOLIN_API_BASE", "https://pangolin.cianfhoghlaim.ie/v1"),
+  pangolinApiBase: normalizePangolinApiBase(RAW_PANGOLIN_API_BASE),
   pangolinApiKey: envOr("PANGOLIN_API_KEY", ""),
   pangolinOrgId: envOr("PANGOLIN_ORG_ID", "cianfhoghlaim"),
   pangolinLicence: envOr("PANGOLIN_LICENCE", ""),

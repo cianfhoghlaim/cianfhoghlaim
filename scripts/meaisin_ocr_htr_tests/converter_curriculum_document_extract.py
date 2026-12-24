@@ -11,6 +11,7 @@ Usage:
 """
 
 from __future__ import annotations
+import os
 
 import logging
 import subprocess
@@ -30,7 +31,7 @@ def _run_converter() -> bool:
         if converter is None:
             logger.warning("curriculum_document not available; skipping")
             return True
-        result = converter.convert("s3://garage/cianfhoghlaim/sample.pdf")
+        result = converter.convert(os.getenv("GARAGE_SAMPLE_PDF_URL", f"s3://garage/{os.getenv('GARAGE_BUCKET', 'cianfhoghlaim')}/sample.pdf"))
         logger.info("Converter result: %s", result)
         return True
     except Exception as exc:

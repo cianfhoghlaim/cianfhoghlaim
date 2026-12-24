@@ -1,0 +1,11 @@
+# Non-secret defaults for the Cloudflare Free-Tier edge perimeter stack.
+# Supply secrets & environment-specific values via Infisical / Pulumi config:
+#   pulumi config set --secret cloudflareZoneId <zone-id>
+#   pulumi config set cloudflareAccountId <account-id>
+#   pulumi config set ociPublicIp <arm1-oci-public-ip>
+#   pulumi config set --secret cloudflareTunnelSecret <base64-32-byte-secret>
+# (Never commit raw secrets, tokens, or personal zone IDs here.)
+config:
+  cloudflare-infrastructure:cloudflareDomain: cianfhoghlaim.ie
+  cloudflare-infrastructure:enableZeroTrustTunnel: "true"
+encryptionsalt: v1:rAqWlfuNTnE=:v1:Q/qCqUqa5TdusIxl:kMRPXC9YiL31P0h566tS+1pjEP3cow==

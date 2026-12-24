@@ -1,0 +1,19 @@
+{
+  "name": "@cianfhoghlaim/cloudflare-infrastructure",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "preview": "pulumi preview"
+  },
+  "dependencies": {
+    "@pulumi/cloudflare": "^6.11.0",
+    "@pulumi/pulumi": "^3.160.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -31,7 +31,7 @@ services:
       PUBLIC_READONLY_MODE: "true"
       PUBLIC_OCI_SNAPSHOT_JSON: /data/public_oci_export/public_provenance_bundle.json
       PUBLIC_DOCS_BASE_URL: ${PUBLIC_DOCS_BASE_URL:-https://docs.cianfhoghlaim.ie}
-      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-https://app.cianfhoghlaim.ie}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-https://demo.cianfhoghlaim.ie}
       PUBLIC_AUTH_URL: ${PUBLIC_AUTH_URL:-https://api.cianfhoghlaim.ie}
     volumes:
       - ./public_oci_export:/data/public_oci_export:ro
@@ -76,12 +76,12 @@ services:
     networks:
       - public-oci-net
 
-  # Optional Tier-B Profile: Read-Only Public Marimo Notebook Server (~450 MB RAM)
-  # Route via Cloudflare Tunnel: notebooks.cianfhoghlaim.ie -> http://marimo-public:2718
+  # Optional Tier-B Profile (LEGACY — use `compose.marimo-public.yaml` as canonical):
+  # Route via Cloudflare Tunnel: notebooks.cianfhoghlaim.ie -> http://127.0.0.1:2718
   marimo-public:
     profiles: ["notebooks"]
     image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
-    container_name: oci-marimo-public
+    container_name: oci-marimo-public-legacy
     restart: unless-stopped
     working_dir: /notebooks
     command:

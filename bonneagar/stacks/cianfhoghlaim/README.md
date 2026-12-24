@@ -13,7 +13,8 @@ and the LLM observability sink (Langfuse).
 bunchloch (MacBook M4 Max)
 ├── dagster      :3335 → :3000   Dagster webserver + daemon
 ├── api          :8000            FastAPI AG-UI streaming backend
-├── frontend     :3080 → :3000   TanStack Start dev server
+├── frontend     :3087            cianfhoghlaim-nua (Vite / TanStack Start)
+├── hono-api     :4010            Unified Hono API gateway
 ├── agent_os     :7777            Agno AgentOS (multi-agent runtime)
 ├── adk_agents   :7778            Google ADK (ADK agents)
 └── locket       (sidecar)       Infisical → secrets.env injector
@@ -23,7 +24,8 @@ bunchloch (MacBook M4 Max)
 |---|--:|--:|--:|---|
 | `dagster` | `cianfhoghlaim-cianfhoghlaim-dagster` | 3335 | 3000 | `/server_info` |
 | `api` | `cianfhoghlaim-cianfhoghlaim-api` | 8000 | 8000 | `/health` |
-| `frontend` | `cianfhoghlaim-cianfhoghlaim-frontend` | **3080** | 3000 | `/` |
+| `frontend` | `cianfhoghlaim-cianfhoghlaim-frontend` | **3087** | 3087 | `/` |
+| `hono-api` | `cianfhoghlaim-hono-api` | **4010** | 4010 | `/api/health` |
 | `agent_os` | `cianfhoghlaim-cianfhoghlaim-agent-os` | 7777 | 7777 | `/health` |
 | `adk_agents` | `cianfhoghlaim-cianfhoghlaim-adk-agents` | 7778 | 7778 | `/health` |
 | `locket` | `cianfhoghlaim-cianfhoghlaim-locket` | (no host port) | (no container port) | `/run/secrets/locket/secrets.env` |
@@ -82,7 +84,7 @@ docker compose -f compose.yaml -f compose.dev.yaml up -d
 
 # 3. Open Dagster at http://localhost:3335
 # 4. Open the FastAPI at http://localhost:8000/health
-# 5. Open the TanStack Start at http://localhost:3080
+# 5. Open the frontend at http://localhost:3087 (Hono API at http://localhost:4010/api/health)
 ```
 
 ### Production (via Komodo)
@@ -105,7 +107,8 @@ curl -X POST https://komodo.cianfhoghlaim.ie/api/procedure/run \
 | Port | Range category | Reserved? |
 |---|---:|:--:|
 | 3000 | User apps | **YES** (Forgejo + langfuse) |
-| 3080 | User apps | NO — used by `frontend` |
+| 3087 | User apps | NO — used by `frontend` (`cianfhoghlaim-nua`) |
+| 4010 | API | NO — used by `hono-api` |
 | 3335 | Dagster | NO — used by `dagster` |
 | 7777 | AI/ML | NO — used by `agent_os` (Agno AgentOS) |
 | 7778 | AI/ML | NO — used by `adk_agents` (Google ADK) |
@@ -129,8 +132,11 @@ curl -s http://localhost:3335/server_info | jq
 # FastAPI
 curl -s http://localhost:8000/health | jq
 
-# Frontend (TanStack Start)
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3080
+# Frontend (cianfhoghlaim-nua)
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3087
+
+# Hono API
+curl -s http://localhost:4010/api/health | jq
 
 # Agno AgentOS
 curl -s http://localhost:7777/health | jq

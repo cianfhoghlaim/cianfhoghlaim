@@ -22,9 +22,11 @@ Usage:
     from dlt_sources.british_isles.scotland.education.sqa.syllabus_source import (
         sqa_syllabus_source,
     )
+    from dlt_sources.common.destinations.destinations import get_destination
+
     pipeline = dlt.pipeline(
         pipeline_name="biep_sqa_smoke",
-        destination=dlt.destinations.duckdb("data/sqa.duckdb"),
+        destination=get_destination(),  # local default; honours DUCKLAKE_DESTINATION / CIANFHOGHLAIM_DUCKDB_PATH
     )
     pipeline.run(sqa_syllabus_source())
 """

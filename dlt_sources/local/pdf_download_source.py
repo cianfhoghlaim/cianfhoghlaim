@@ -54,7 +54,21 @@ logger = get_logger(__name__)
 # ============================================================================
 LC6_LANGUAGES: list[str] = ["en", "ga"]
 LC6_YEAR_RANGE: tuple[int, int] = (1990, 2026)
-GARAGE_BUCKET = "s3://garage/cianfhoghlaim"
+def _resolve_garage_bucket() -> str:
+    raw = os.environ.get("GARAGE_BUCKET") or "s3://garage/cianfhoghlaim"
+    raw = raw.rstrip("/")
+    return raw if raw.startswith("s3://") else f"s3://{raw}"
+
+
+def _resolve_garage_endpoint() -> str:
+    return (
+        os.environ.get("GARAGE_S3_ENDPOINT")
+        or os.environ.get("AWS_ENDPOINT_URL")
+        or "http://127.0.0.1:3900"
+    )
+
+
+GARAGE_BUCKET = _resolve_garage_bucket()
 """The canonical Garage S3 bucket + namespace for the BIEP v1 PDF lake."""
 
 GARAGE_PDF_PREFIX = "leaving_cert"
@@ -89,7 +103,7 @@ def _s3_path(subject: str, language: str, year: int, filename: str) -> str:
 
     Format: s3://garage/cianfhoghlaim/leaving_cert/<subject>/<lang>/<year>/<filename>
     """
-    return f"{GARAGE_BUCKET}/{GARAGE_PDF_PREFIX}/{subject}/{language}/{year}/{filename}"
+    return f"{_resolve_garage_bucket()}/{GARAGE_PDF_PREFIX}/{subject}/{language}/{year}/{filename}"
 
 
 def _local_path(subject: str, language: str, filename: str) -> Path:
@@ -131,7 +145,7 @@ def _upload_to_s3(local_path: Path, s3_url: str) -> bool:
 
         access_key = os.environ.get("GARAGE_ACCESS_KEY_ID") or os.environ.get("AWS_ACCESS_KEY_ID")
         secret_key = os.environ.get("GARAGE_SECRET_ACCESS_KEY") or os.environ.get("AWS_SECRET_ACCESS_KEY")
-        endpoint = os.environ.get("AWS_ENDPOINT_URL", "http://localhost:3900")
+        endpoint = _resolve_garage_endpoint()
         if not access_key or not secret_key:
             logger.warning(
                 "garage_credentials_missing_skipping_upload",

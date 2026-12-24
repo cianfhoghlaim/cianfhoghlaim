@@ -1,13 +1,20 @@
-# Pangolin private-resource blueprint (generated from pangolin.yaml label form)
+# Pangolin private-resource blueprint — aligned with bonneagar/pangolin/private-resources.blueprint.yaml
+# Gated as a private resource behind Pangolin + Pocket ID OIDC SSO (https://auth.cianfhoghlaim.ie).
 # See: https://docs.pangolin.net/manage/blueprints
 private-resources:
   mlflow:
-    name: "MLflow"
+    name: "MLflow Experiment & Model Registry (arm1-oci)"
     mode: "http"
+    scheme: "http"
+    ssl: true
+    sites:
+      - "${PANGOLIN_OCI_SITE_NICE_ID:-your-oci-site-nice-id}"
+    destination: "mlflow"
     destination-port: 5000
     full-domain: "mlflow.cianfhoghlaim.ie"
-    protocol: "http"
-    roles:
-      - "Member"
-    destination: "mlflow"
+    enabled: true
+    users:
+      - "${ADMIN_EMAIL:-admin@example.com}"
+    roles: []
+    machines: []
 

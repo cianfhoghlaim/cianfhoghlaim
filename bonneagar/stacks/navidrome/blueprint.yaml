@@ -7,6 +7,7 @@ private-resources:
     name: "Navidrome Sovereign Music"
     full-domain: "music.cianfhoghlaim.ie"
     mode: http
+    destination: navidrome-server
     destination-port: 4533
     protocol: http
     sites:

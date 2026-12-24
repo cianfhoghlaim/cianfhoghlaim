@@ -8,6 +8,8 @@ and writes description-only ANAM particle rows (`shippable=false`) to
 
 from __future__ import annotations
 
+import os
+
 import json
 from dataclasses import dataclass
 from typing import Annotated, Any
@@ -135,9 +137,10 @@ def _load_federated_sources() -> list[dict[str, Any]]:
             for src in SOURCE_TABLES:
                 short = ".".join(src.split(".")[-2:])
                 view_name = f"src_{src.split('.')[-2]}_{src.split('.')[-1]}"
+                lance_bucket = (os.getenv("GARAGE_LANCE_BUCKET") or "s3://garage/lance").rstrip("/")
                 con.execute(
                     f"CREATE OR REPLACE VIEW {view_name} "
-                    f"AS SELECT * FROM lance_scan('s3://garage/lance/{src}')"
+                    f"AS SELECT * FROM lance_scan('{lance_bucket}/{src}')"
                 )
                 rows = con.execute(f"SELECT * FROM {view_name} LIMIT 1000").fetchall()
                 cols = [d[0] for d in (con.description or [])]

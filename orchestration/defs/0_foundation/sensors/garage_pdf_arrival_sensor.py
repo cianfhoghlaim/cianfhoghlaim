@@ -5,6 +5,8 @@ arrivals in the per-jurisdiction per-stage per-subject prefixes.
 """
 from __future__ import annotations
 
+import os
+
 import json
 import logging
 from typing import Any
@@ -20,7 +22,8 @@ from dagster import (
 logger = logging.getLogger(__name__)
 
 
-GARAGE_BUCKET_URL = "s3://garage/cianfhoghlaim"
+_raw_bucket = (os.getenv("GARAGE_BUCKET") or "s3://garage/cianfhoghlaim").rstrip("/")
+GARAGE_BUCKET_URL = _raw_bucket if _raw_bucket.startswith("s3://") else f"s3://{_raw_bucket}"
 
 # Per the 2026-08-08-lakehouse-extensive-hydration-v1 change: this sensor
 # declared `job_name="garage_pdf_arrival_job"` with no matching job defined

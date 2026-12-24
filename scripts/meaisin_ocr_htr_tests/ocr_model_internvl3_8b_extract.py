@@ -19,6 +19,7 @@ Reference: openspec/changes/2026-07-22-biep-v2-ocr-vlm-pipeline-convergence-v1/
 """
 
 from __future__ import annotations
+import os
 
 import logging
 import subprocess
@@ -42,7 +43,7 @@ def _run_4_path_ensemble() -> bool:
 
         extractor = EnsembledExtractor()
         result = extractor.extract(
-            pdf_path="s3://garage/cianfhoghlaim/sample.pdf",
+            pdf_path=os.getenv("GARAGE_SAMPLE_PDF_URL", f"s3://garage/{os.getenv('GARAGE_BUCKET', 'cianfhoghlaim')}/sample.pdf"),
             baml_function="b.ExtractPrimaryLearningOutcomes",
             jurisdiction="ireland",
             scope="education",

@@ -10,12 +10,11 @@ private-resources:
     name: Langfuse
     mode: http
     sites:
-      - bunchloch
-    destination: langfuse
+      - "${PANGOLIN_SITE_NICE_ID:-your-site-nice-id}"
+    destination: langfuse-web
     destination-port: 3000
     full-domain: langfuse.cianfhoghlaim.ie
-    ssl: true
-    scheme: https
+    protocol: "http"
     enabled: true
     roles:
       - Member

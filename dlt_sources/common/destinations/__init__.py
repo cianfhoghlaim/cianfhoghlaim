@@ -45,6 +45,7 @@ from typing import Any
 from cianfhoghlaim.dlt_common.destinations import get_duckdb_destination
 
 from . import _common as _common_mod
+from . import blob_router as _blob_router_mod
 from . import ducklake as _ducklake_mod
 from . import filesystem as _filesystem_mod
 from . import gdrive_rclone as _gdrive_rclone_mod
@@ -162,10 +163,15 @@ __all__ = [
     "QUADRANT_METADATA_SCHEMAS",
     "QUADRANT_TO_DUCKLAKE_KEY",
     "REQUIRED_ENV_VARS",
+    "BlobBackend",
+    "BlobRouterConfig",
     "DestinationChoice",
+    "GarageS3BlobDestination",
+    "LocalBlobDestination",
     "RcloneBlobConfig",
     "RcloneBlobDestination",
     # Direct destination factory exports
+    "get_blob_destination",
     "get_duckdb_destination",
     "get_ducklake_destination",
     "get_filesystem_destination",
@@ -174,9 +180,21 @@ __all__ = [
     "get_lancedb_destination",
     "get_motherduck_destination",
     "named_destinations",
+    "resolve_blob_backend",
     "resolve_ducklake_destination_switch",
+    "resolve_garage_bucket",
+    "resolve_garage_s3_endpoint",
     "validate_credentials",
 ]
+
+BlobBackend = _blob_router_mod.BlobBackend
+BlobRouterConfig = _blob_router_mod.BlobRouterConfig
+GarageS3BlobDestination = _blob_router_mod.GarageS3BlobDestination
+LocalBlobDestination = _blob_router_mod.LocalBlobDestination
+get_blob_destination = _blob_router_mod.get_blob_destination
+resolve_blob_backend = _blob_router_mod.resolve_blob_backend
+resolve_garage_bucket = _blob_router_mod.resolve_garage_bucket
+resolve_garage_s3_endpoint = _blob_router_mod.resolve_garage_s3_endpoint
 
 get_ducklake_destination = _ducklake_mod.get_ducklake_destination
 get_motherduck_destination = _motherduck_mod.get_motherduck_destination

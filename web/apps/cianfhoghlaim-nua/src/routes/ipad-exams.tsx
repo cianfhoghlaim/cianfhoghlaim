@@ -57,6 +57,8 @@ export function IpadExamsStudioPage(): React.ReactElement {
   const [strokes, setStrokes] = React.useState<CapturedStroke[]>([]);
   const [showPartner, setShowPartner] = React.useState<boolean>(false);
   const [banner, setBanner] = React.useState<string>("");
+  const [edgeFallback, setEdgeFallback] = React.useState<boolean>(false);
+  const [edgeNote, setEdgeNote] = React.useState<string>("");
 
   const zoneQ = useQuery<ZoneResponse | null>({
     queryKey: ["ipad-exams", "connection-zone"],
@@ -76,7 +78,48 @@ export function IpadExamsStudioPage(): React.ReactElement {
       const res = await fetch(`${apiBase}/api/ipad-exams/catalog?${p.toString()}`, {
         credentials: "include",
       });
+      if (res.status === 403) {
+        const edgeRes = await fetch(`/api/edge/blank-exams?${p.toString()}`);
+        if (!edgeRes.ok) throw new Error(`HTTP ${res.status}`);
+        const edgeData = (await edgeRes.json()) as {
+          items?: Array<Record<string, unknown>>;
+          note?: string;
+        };
+        setEdgeFallback(true);
+        setEdgeNote(
+          edgeData.note ??
+            "Read-only public edge catalog. Connect Pangolin VPN for Apple Pencil writeback.",
+        );
+        const mapped: BlankBooklet[] = (edgeData.items ?? []).map((item) => {
+          const r2Key = typeof item.r2_key === "string" ? item.r2_key.replace(/^\/+/, "") : "";
+          const docsUrl = typeof item.oci_docs_url === "string" ? item.oci_docs_url : "";
+          return {
+            booklet_id: String(item.booklet_id ?? ""),
+            subject_slug: String(item.subject_slug ?? ""),
+            exam_year: Number(item.exam_year ?? 0),
+            level: String(item.level ?? ""),
+            paper_part: String(item.paper_part ?? ""),
+            language_code: String(item.language_code ?? ""),
+            sec_code: String(item.sec_code ?? ""),
+            bilingual_pair_id: String(item.bilingual_pair_id ?? ""),
+            page_count: Number(item.page_count ?? 1),
+            clean_filename: String(item.clean_filename ?? ""),
+            staged_path: "",
+            webdav_url: r2Key ? `/edge-docs/${r2Key}` : docsUrl,
+            partner_booklet: null,
+          };
+        });
+        return {
+          ok: true,
+          blank_count: mapped.length,
+          completed_count: 0,
+          blank_booklets: mapped,
+          completed_artefacts: [],
+        };
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setEdgeFallback(false);
+      setEdgeNote("");
       return (await res.json()) as CatalogResponse;
     },
   });
@@ -237,6 +280,25 @@ export function IpadExamsStudioPage(): React.ReactElement {
       {banner && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-950">
           {banner}
+        </div>
+      )}
+
+      {edgeFallback && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            <strong>Read-Only Edge Mode:</strong> Showing public blank SEC booklets from{" "}
+            <code>/api/edge/blank-exams</code>. {edgeNote}
+          </span>
+          {activeBooklet?.webdav_url && (
+            <a
+              href={activeBooklet.webdav_url}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg bg-amber-700 px-2.5 py-1 font-semibold text-white hover:bg-amber-800"
+            >
+              Open Public PDF ↗
+            </a>
+          )}
         </div>
       )}
 

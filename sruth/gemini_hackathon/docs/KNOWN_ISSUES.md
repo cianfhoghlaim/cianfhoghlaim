@@ -34,7 +34,7 @@ The 7 known failures listed below were addressed per the table.
 | Bug | Status |
 |---|---|
 | Two parallel component trees: `web/components/` (tracked, 6 files) and `web/src/components/` (newer, partial). | **[RESOLVED]** (Phase 6): unused `web/components/` tree documented in `KNOWN_ISSUES.md` (deliberately kept on disk for backward compat). |
-| Unpinned `ruff` / `mypy` / `baml-cli` in `mise.toml`. | **[RESOLVED]** (Phase 0): `mise.toml` deleted; replaced by `Makefile` per `2026-08-31-replace-mise-with-make-v1`. |
+| Unpinned `ruff` / `mypy` / `baml-cli` in `mise.toml`. | **[RESOLVED]** (Phase 0 / monorepo integration): Standalone `mise.toml` was originally replaced by `Makefile` per `2026-08-31-replace-mise-with-make-v1`; a thin `sruth/gemini_hackathon/mise.toml` now exists on disk and inherits `[tools]` from the root monorepo `mise.toml` (exposing `test`, `lint`, and `dev` tasks). |
 | Untracked `.agents/`. | **[RESOLVED]** (Phase 0): `.agents/` added to `.gitignore`. |
 | `baml_client/` + `web/baml_client/` committed but already in `.gitignore`. | **[OPEN: ongoing]** — these are re-emitted on every `baml-cli generate`. The `.gitignore` regex correctly excludes them. |
 

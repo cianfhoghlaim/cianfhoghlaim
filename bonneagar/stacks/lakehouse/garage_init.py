@@ -63,6 +63,7 @@ LAKEHOUSE_BUCKETS = [
     "oideachais",                         # Legacy compatibility alias for education corpus
     "backrest",                           # Backrest / Restic deduplicated volume backups
     "archive",                            # Provider-agnostic s3_garage archive/cold tier
+    "public-pdfs",                        # Public PDFs served via s3_web :3903 -> docs.cianfhoghlaim.ie (run: garage bucket website --allow public-pdfs; ZERO stedding/ vaults!)
 ]
 
 MAX_RETRIES = 60
