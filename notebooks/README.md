@@ -308,6 +308,17 @@ uv run marimo run  notebooks/46_deep_research_e2e_pipeline_ducklake.py
   - **Domain flows**: `cianfhoghlaim_education` (BIEP), `tuatha` (`sruth/tuatha/`), `ciandlithe` (`sruth/ciandlithe/` + `stedding/dlithe_vault/`), `cianchosaint` (`sruth/cianchosaint/` + `stedding/chosaint_vault/`), `codeolas_sources` (`packages/codeolas/`), `tech_ai_platform`, `personal_private`, and `other`.
 - **Public edge surface (`demo.cianfhoghlaim.ie`)**: The Cloudflare deployment at `https://demo.cianfhoghlaim.ie` serves **Zone A (`PUBLIC`) architecture documentation and sanitized aggregate statistics only** — never Zone-B `PRIVATE_VAULT` document titles, body text, or `stedding/` data.
 
+### `github.com/cianfhoghlaim/leabharlann` Read-Only Corpus (`2,419` files · ~`3.48 GB`)
+
+| Directory | Files / Size | Subdirectories | Role |
+|:--|:--|:--|:--|
+| `ollscoil_na_gaillimhe/` | `1,885` / `2.2G` | `education/` · `irish/` · `mata/` · `past/` · `software_development/` | University of Galway archive feeding the Tertiary-Level Personal Archive Pipeline |
+| `gemini_deep_research/` | `251` / `88M` | `culture/` · `law/` · `medical/` (`cptsd/`, `da/`, `medical_records/`) · `politics/` · `technology/` | Two-zone deep research reports indexed by `46_deep_research_e2e_pipeline_ducklake.py` |
+| `zotero/` | `167` / `381M` | `oideachas/` | Curated Zotero education & research bibliography |
+| `gaeilge/` | `78` / `621M` | `previews/` | Irish-language reference works and previews |
+| `aigne/` | `21` / `46M` | `neurogenesis/` | Mind, cognition, and neuroscience references |
+| `mata/` | `17` / `146M` | *(top-level)* | Mathematics textbooks and study references |
+
 ## The CLI wrapper (`notebooks/cli.py`)
 
 ```bash

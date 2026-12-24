@@ -428,6 +428,27 @@ export default {
         }
       }
 
+      // Static edge snapshot for Túatha Dual-World Geospatial Atlas (all 4 historical eras)
+      if (pathname === "/api/sruth/tuatha/historical-atlas") {
+        const assetUrl = new URL("/edge-snapshots/tuatha-atlas.v1.json", request.url);
+        const assetRes = await env.ASSETS.fetch(new Request(assetUrl.toString()));
+        if (assetRes.ok) {
+          const atlas = (await assetRes.json()) as {
+            default_era: string;
+            eras: Record<string, Record<string, unknown>>;
+          };
+          const reqEra = url.searchParams.get("era") || atlas.default_era;
+          const worldMode = url.searchParams.get("world_mode") || "dual";
+          const bundle = atlas.eras[reqEra] ?? atlas.eras[atlas.default_era];
+          if (bundle) {
+            return Response.json(
+              { ...bundle, world_mode: worldMode, mode: "edge-snapshot" },
+              { headers: withEdgeCors(jsonHeaders) },
+            );
+          }
+        }
+      }
+
       // Never fall through to SPA index.html for unknown /api/* paths
       recordTelemetry(env, pathname, 404, "api_not_found_edge");
       return Response.json(

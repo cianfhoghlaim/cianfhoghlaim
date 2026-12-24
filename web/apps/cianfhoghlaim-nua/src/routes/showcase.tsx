@@ -436,6 +436,75 @@ export function ShowcasePage(): React.ReactElement {
           </a>
         </div>
 
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="text-xs font-bold uppercase tracking-wide text-slate-700">
+              <code>github.com/cianfhoghlaim/leabharlann</code> — Read-Only Corpus &amp; Subdirectories
+              (2,419 files · ~3.48 GB)
+            </div>
+            <a
+              href="https://github.com/cianfhoghlaim/leabharlann"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-medium text-indigo-700 hover:underline"
+            >
+              github.com/cianfhoghlaim/leabharlann ↗
+            </a>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+            {[
+              {
+                dir: "ollscoil_na_gaillimhe/",
+                stats: "1,885 files · 2.2G",
+                sub: "education/ · irish/ · mata/ · past/ · software_development/",
+                desc: "UoG archive (BA Maths & Education, HDip Software Design, Diploma sa Ghaeilge C1) feeding the Tertiary-Level Personal Archive Pipeline.",
+              },
+              {
+                dir: "gemini_deep_research/",
+                stats: "251 files · 88M",
+                sub: "culture/ · law/ · medical/ (cptsd/, da/, medical_records/) · politics/ · technology/",
+                desc: "Two-zone AI research corpus indexed in notebook 46 (fail-closed Zone-A PUBLIC vs Zone-B PRIVATE_VAULT zero-egress).",
+              },
+              {
+                dir: "zotero/",
+                stats: "167 files · 381M",
+                sub: "oideachas/",
+                desc: "Curated Zotero research bibliography and education literature archive.",
+              },
+              {
+                dir: "gaeilge/",
+                stats: "78 files · 621M",
+                sub: "previews/",
+                desc: "Irish-language reference works, grammars, literature, and preview extracts.",
+              },
+              {
+                dir: "aigne/",
+                stats: "21 files · 46M",
+                sub: "neurogenesis/",
+                desc: "Mind, cognition, psychology, and neuroscience reference materials.",
+              },
+              {
+                dir: "mata/",
+                stats: "17 files · 146M",
+                sub: "(top-level mathematics library)",
+                desc: "Pure & applied mathematics textbooks and study references.",
+              },
+            ].map((entry) => (
+              <div
+                key={entry.dir}
+                className="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <code className="font-bold text-slate-900">{entry.dir}</code>
+                  <span className="font-mono text-[10px] text-slate-500">{entry.stats}</span>
+                </div>
+                <div className="font-mono text-[10px] text-indigo-700">{entry.sub}</div>
+                <p className="text-[11px] leading-snug text-slate-600">{entry.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
           {PIPELINE_STAGES.map((st) => (
             <a

@@ -61,14 +61,25 @@ export function TuathaAtlasPage(): React.ReactElement {
       style: {
         version: 8,
         sources: {
-          carto_dark: {
+          osm_base: {
             type: "raster",
-            tiles: ["https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"],
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
             tileSize: 256,
-            attribution: "&copy; OpenStreetMap contributors &copy; CARTO · CC-BY-SA-4.0 Wikipedia",
+            attribution: "&copy; OpenStreetMap contributors · CC-BY-SA-4.0 Wikipedia",
           },
         },
-        layers: [{ id: "base", type: "raster", source: "carto_dark" }],
+        layers: [
+          {
+            id: "base",
+            type: "raster",
+            source: "osm_base",
+            paint: {
+              "raster-brightness-max": 0.48,
+              "raster-saturation": -0.75,
+              "raster-contrast": 0.15,
+            },
+          },
+        ],
       },
       center: [-7.65, 53.45],
       zoom: 6.2,
