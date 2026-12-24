@@ -1,13 +1,16 @@
 /**
- * Unified Command Center & Multi-Sruth Platform Showcase (`/`).
+ * Unified Root Showcase & Consolidated Pathway (`/` — `demo.cianfhoghlaim.ie`).
  *
- * Presents:
- *   1. Generalized Interactive Platform Infra, Two-Node & Agentic Visualiser
- *   2. Direct capability cards into all 4 Regional/Domain Pillars:
- *      - Cianfhoghlaim (Entire British Isles: all 8 subnations)
- *      - Cianchosaint (ROI + NI + England: OSINT, Policing, 2027 Elections & HMGCC)
- *      - Ciancheiltis (Entire British Isles: 8 vernaculars, Seanchló HTR & TTS)
- *      - Ciandlithe (ROI + NI + England: BLIG v1 Statutes, Deep Research & DocuSeal)
+ * Mirrors the Cianfhoghlaim GitHub README structure:
+ *   1. Prominent Rough-UI Notice Border & GitHub Link
+ *   2. README-Aligned Hero Header & Key Monorepo Metrics
+ *   3. Consolidated "Reuse What Fits Your Specialty" Entrypoints (Demo Route + GitHub Dir)
+ *   4. Pillar 3: Four Bounded Domain Verticals + Consolidated Platform Tools Directory
+ *   5. Pillar 2: 5-Stage Data/ML Core, Working Deep Research Preview, Instagram Official-Media
+ *      Case Study & Dagster + OCI GitOps Card
+ *   6. Pillar 4: 3-Tier Model Routing & Hard Privacy Boundaries
+ *   7. Compact Marimo Notebooks Directory (GitHub .py sources; honest Pyodide export note)
+ *   8. Live Sanitized Edge Snapshots (Track 1, Track 2 & Interactive Platform Explorer)
  */
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
@@ -16,20 +19,90 @@ import { InteractivePlatformExplorer } from "../components/architecture/Interact
 import { Track1Sample } from "../components/education/Track1Sample";
 import { Track2Preview } from "../components/education/Track2Preview";
 
-const DOMAIN_PILLARS = [
+const GITHUB_REPO = "https://github.com/cianfhoghlaim/cianfhoghlaim";
+
+const MONOREPO_METRICS = [
+  { value: "115", label: "Bonneagar Stacks", sub: "112 with compose.yaml" },
+  { value: "240", label: "BAML Schemas", sub: "Python + TS codegen" },
+  { value: "1,159", label: "Dagster Assets", sub: "145 defs.yaml components" },
+  { value: "110", label: "Agent Skills", sub: "SKILL.md playbooks" },
+  { value: "8", label: "Subnations", sub: "British Isles coverage" },
+] as const;
+
+const SPECIALTY_ENTRYPOINTS = [
+  {
+    specialty: "Zero-Trust DevOps & GitOps",
+    demoTo: "/ops",
+    demoLabel: "Open Ops",
+    githubHref: `${GITHUB_REPO}/tree/main/bonneagar`,
+    githubLabel: "bonneagar/",
+    borrow:
+      "6-file GOLD_STANDARD compose stacks, Pangolin EE 1.28.3, Komodo v2.4 Ed25519 GitOps, Infisical + RAM-only Locket sidecars, and self-hosted Pulumi.",
+  },
+  {
+    specialty: "Local-First Lakehouse & DLT",
+    demoTo: "/researcher",
+    demoLabel: "Lakehouse Search",
+    githubHref: `${GITHUB_REPO}/tree/main/dlt_sources`,
+    githubLabel: "dlt_sources/",
+    borrow:
+      "ClickHouse-free ARM64 Lakehouse (DuckLake, Garage S3, Lakekeeper Iceberg, LanceDB EmbeddingGemma-2, FalkorDB/Memgraph), CocoIndex 1.4 & Códeolas.",
+  },
+  {
+    specialty: "Multimodal PDF/OCR & BAML",
+    demoTo: "/author",
+    demoLabel: "Author Studio",
+    githubHref: `${GITHUB_REPO}/tree/main/baml_src`,
+    githubLabel: "baml_src/",
+    borrow:
+      "LazyPDFFactory (Docling + VLM ensemble), 240 typed .baml schemas generating Python Pydantic + TypeScript Zod clients, and RAGAS @asset_check gates.",
+  },
+  {
+    specialty: "Agentic UI & Bombadil Fuzzing",
+    demoTo: "/hitl",
+    demoLabel: "HITL Studio",
+    githubHref: `${GITHUB_REPO}/tree/main/web/apps/cianfhoghlaim-nua`,
+    githubLabel: "cianfhoghlaim-nua/",
+    borrow:
+      "React 19 + TanStack Start + Hono/oRPC + CopilotKit + AG-UI 1.0 + A2UI catalogs, Cloudflare Free-Tier Edge Workers & Antithesis Bombadil LTL testing.",
+  },
+  {
+    specialty: "Antigravity, Gemini 4 & Gemma 4",
+    demoTo: "/admin",
+    demoLabel: "Model Fleet",
+    githubHref: `${GITHUB_REPO}/blob/main/docs/ANTIGRAVITY-AND-ECOSYSTEM.md`,
+    githubLabel: "docs/ANTIGRAVITY",
+    borrow:
+      "110 progressive-disclosure skills, /run-workflow scripts, Paseo (agy acp) worktrees & strict 3-tier routing (Gemini 4 → Vertex → local Gemma 4 :8888).",
+  },
+  {
+    specialty: "Celtic NLP, Law, OSINT & MMO",
+    demoTo: "/ciancheiltis",
+    demoLabel: "Ciancheiltis",
+    githubHref: `${GITHUB_REPO}/tree/main/sruth`,
+    githubLabel: "sruth/*",
+    borrow:
+      "8 British Isles vernaculars & HTR, ROI/NI/ENG comparative statutory matrix, Two-Zone OSINT & PR-STV/FPTP atlas, plus Rust SpacetimeDB + PixiJS MMO.",
+  },
+] as const;
+
+const VERTICAL_GROUPS = [
   {
     id: "cianfhoghlaim",
-    badge: "ENTIRE BRITISH ISLES · 8 SUBNATIONS",
+    badge: "ROOT · ALL 8 BRITISH ISLES SUBNATIONS",
     badgeClass: "bg-emerald-100 text-emerald-900",
-    title: "Cianfhoghlaim · Oideachais & Túatha",
+    title: "Cianfhoghlaim · Education & Túatha",
     summary:
-      "All 8 British Isles jurisdictions (IE, NIR, ENG, SCT, WLS, IMN, JEY, GGY) across Early Years to Higher Ed, backed by 5,194 hydrated PDFs, 48 Phase-4 NCCE equivalencies, 26 NI↔ROI crosswalks, Gemini Decisions rubric scoring & Túatha 2.5D/3D realms.",
-    primaryTo: "/education",
-    primaryLabel: "Open 8-Subnation Education Hub →",
-    secondaryLinks: [
-      { to: "/student", label: "NI+ROI Subject Explorer" },
-      { to: "/provenance", label: "Syllabus Provenance" },
+      "IE, NIR, ENG, SCT, WLS, IMN, JEY & GGY across Early Years to Higher Ed — 5,194 hydrated PDFs, 48 NCCE equivalencies, 26 NI↔ROI crosswalks & Túatha 2.5D/3D realms.",
+    githubHref: `${GITHUB_REPO}/tree/main/sruth/tuatha`,
+    links: [
+      { to: "/education", label: "Education Hub" },
+      { to: "/student", label: "NI+ROI Student" },
+      { to: "/educator", label: "Educator Parity" },
+      { to: "/provenance", label: "Provenance" },
+      { to: "/ipad-exams", label: "iPad Exams" },
       { to: "/tuatha-atlas", label: "Túatha Atlas" },
+      { to: "/mmo", label: "Túatha MMO" },
     ],
   },
   {
@@ -38,142 +111,118 @@ const DOMAIN_PILLARS = [
     badgeClass: "bg-amber-100 text-amber-900",
     title: "Cianchosaint · OSINT, Policing & HMGCC",
     summary:
-      "Zone-A staging Lakehouse across Oireachtas/Garda (ROI), Stormont/PSNI/NIPB (NI), and Westminster/NPCC/HMGCC Counterfeit Phone Hardware Anomaly Deep Research (ENG), plus 2027–2029 STV/FPTP Elections Atlas & Zone-B Zero-Egress Ulster Vault (:8888).",
-    primaryTo: "/cianchosaint",
-    primaryLabel: "Open Tri-Jurisdiction OSINT Hub →",
-    secondaryLinks: [
-      { to: "/cianchosaint-elections", label: "2027–2029 Elections Atlas" },
-      { to: "/cianchosaint-workbench?tab=ulster_map", label: "H3 Road-Risk & HITL (Air-Gap)" },
-      { to: "/cianchosaint-workbench", label: "Zone-B Photo Studio" },
+      "Zone-A public OSINT across Oireachtas/Garda, Stormont/PSNI & Westminster/HMGCC Counterfeit Phone Deep Research, 2027–2029 Elections Atlas & Zone-B Vault (:8888).",
+    githubHref: `${GITHUB_REPO}/tree/main/sruth/cianchosaint`,
+    links: [
+      { to: "/cianchosaint", label: "OSINT Hub" },
+      { to: "/cianchosaint-elections", label: "2027 Elections" },
+      { to: "/cianchosaint-workbench", label: "Zone-B Workbench" },
     ],
   },
   {
     id: "ciancheiltis",
-    badge: "ENTIRE BRITISH ISLES · 8 VERNACULARS",
+    badge: "ALL 8 INSULAR VERNACULARS",
     badgeClass: "bg-teal-100 text-teal-900",
-    title: "Ciancheiltis · Languages, HTR & Folklore",
+    title: "Ciancheiltis · Languages, HTR & Speech",
     summary:
-      "Gaeilge (3 dialects), Gàidhlig, Cymraeg, Gaelg, Kernewek, Ulster-Scots/Scots, Jèrriais/Guernésiais & Brezhoneg across Gaois, Dúchas Seanchló HTR, CLARIN-UK, Logainm cognates, HiddenHeritages ATU & Pipecat dialect TTS.",
-    primaryTo: "/ciancheiltis",
-    primaryLabel: "Open 8-Vernacular Workbench →",
-    secondaryLinks: [
-      { to: "/mmo", label: "Túatha 1.5× ANAM Bonus" },
-      { to: "/researcher", label: "Lakehouse & DLT Flows" },
+      "Gaeilge (3 dialects), Gàidhlig, Cymraeg, Gaelg, Kernewek, Ulster-Scots/Scots, Jèrriais/Guernésiais & Brezhoneg via Gaois, Dúchas Seanchló HTR & CLARIN-UK.",
+    githubHref: `${GITHUB_REPO}/tree/main/sruth/ciancheiltis`,
+    links: [
+      { to: "/ciancheiltis", label: "8-Vernacular Workbench" },
+      { to: "/researcher", label: "Hybrid Search" },
+      { to: "/mmo", label: "1.5× ANAM Bonus" },
     ],
   },
   {
     id: "ciandlithe",
-    badge: "ROI · NI · ENGLAND · TWO-ZONE BLIG v1",
+    badge: "ROI · NI · ENGLAND · BLIG v1",
     badgeClass: "bg-indigo-100 text-indigo-900",
     title: "Ciandlithe · Statutory & Jurisprudence",
     summary:
-      "Tri-Jurisdiction statutory cross-walk across 6 domains (AI/Copyright TDM CRRA vs CDPA s.29A, Higher-Ed/Ombudsman/NIPSO/OIA, Windsor Framework/GFA/CTA, Disability, GDPR/FOI, Housing), 634-citation Deep Research graph, DocuSeal templates & Zone-B Vault.",
-    primaryTo: "/ciandlithe",
-    primaryLabel: "Open Tri-Jurisdiction Law Hub →",
-    secondaryLinks: [
-      { to: "/ciandlithe-workbench", label: "Zone-B Case Vault (:8888)" },
+      "Comparative statutory cross-walk across 6 domains (AI/Copyright TDM, Higher Ed/Ombudsman, Windsor Framework/GFA, Disability, GDPR/FOI, Housing) & 634-citation graph.",
+    githubHref: `${GITHUB_REPO}/tree/main/sruth/ciandlithe`,
+    links: [
+      { to: "/ciandlithe", label: "Law Hub" },
+      { to: "/ciandlithe-workbench", label: "Zone-B Case Vault" },
     ],
   },
 ] as const;
 
-interface NotebookManifestEntry {
-  name: string;
-  marimo_version: string;
-  real_export: boolean;
-  bundle_size_kb: number;
-}
+const PLATFORM_TOOLS = [
+  { to: "/ops", label: "Two-Node Ops", desc: "arm1-oci ↔ bunchloch, Bonneagar stacks & storage map" },
+  { to: "/admin", label: "Admin Fleet", desc: "Self-hosted UIs, endpoints & MODEL_REGISTRY" },
+  { to: "/researcher", label: "Lakehouse & Flows", desc: "DuckLake/LanceDB search & DLT/CocoIndex status" },
+  { to: "/author", label: "Author Studio", desc: "Docling/PyMuPDF extraction & Gradio fleet" },
+  { to: "/media", label: "Media Studio", desc: "Visual tagging & curation pipeline" },
+  { to: "/hitl", label: "HITL Studio", desc: "Human-in-the-loop review workbench" },
+] as const;
 
-const LIVE_DEMO_ROUTES = [
-  { to: "/", label: "Showcase", description: "Centralised platform overview, previews & architecture" },
-  { to: "/education", label: "Education Hub", description: "All 8 British Isles subnations & curriculum crosswalks" },
-  { to: "/student", label: "Student Explorer", description: "NI (CCEA) & ROI (NCCA/SEC) secondary subjects" },
-  { to: "/educator", label: "Educator Parity", description: "Cross-border equivalency graph & assessment notes" },
-  { to: "/researcher", label: "Researcher Search", description: "DuckLake & LanceDB hybrid corpus retrieval" },
-  { to: "/cianchosaint", label: "Cianchosaint OSINT", description: "Tri-jurisdiction policing, HMGCC & public-body hub" },
-  { to: "/cianchosaint-elections", label: "Elections Atlas", description: "2027–2029 STV/FPTP election mapping" },
-  { to: "/cianchosaint-workbench", label: "OSINT Workbench", description: "Zone-B photo & H3 road-risk studio" },
-  { to: "/ciancheiltis", label: "Ciancheiltis", description: "8 Celtic vernaculars, HTR & dialect TTS" },
-  { to: "/ciandlithe", label: "Ciandlithe Law", description: "BLIG v1 statutory cross-walk & Deep Research" },
-  { to: "/ciandlithe-workbench", label: "Law Vault", description: "Zone-B case workbench (:8888)" },
-  { to: "/tuatha-atlas", label: "Túatha Atlas", description: "Dual-world historical Éire & syllabus atlas" },
-  { to: "/mmo", label: "Túatha MMO", description: "2.5D formative assessment realms" },
-  { to: "/author", label: "Author Studio", description: "Docling/PyMuPDF extraction & Gradio fleet" },
-  { to: "/media", label: "Media Studio", description: "Media tagging & visual curation studio" },
-  { to: "/provenance", label: "Provenance", description: "Syllabus source lineage & verification" },
-  { to: "/hitl", label: "HITL Studio", description: "Human-in-the-loop review workbench" },
-  { to: "/ipad-exams", label: "iPad Exams", description: "Handwritten exam review studio" },
-  { to: "/ops", label: "Platform Ops", description: "Service health, runtime status & control panel" },
-  { to: "/admin", label: "Admin Fleet", description: "Endpoints & canonical MODEL_REGISTRY" },
+const PIPELINE_STAGES = [
+  { stage: "1. Ingest", pkg: "dlt 1.33+", path: "dlt_sources/", detail: "Cache-first portals, APIs & filesystem" },
+  { stage: "2. Extract", pkg: "BAML 0.226", path: "baml_src/", detail: "LazyPDFFactory + 240 typed schemas" },
+  { stage: "3. Index", pkg: "CocoIndex 1.4", path: "cocoindex_flows/", detail: "embeddinggemma-2 (768-d) incremental" },
+  { stage: "4. Store", pkg: "DuckLake 1.0+", path: "bonneagar/stacks/lakehouse/", detail: "DuckDB + Garage S3 + LanceDB + Graph" },
+  { stage: "5. Serve", pkg: "Dagster 1.13+", path: "orchestration/", detail: "Marimo, ADK 2.16+ & TanStack Start" },
 ] as const;
 
 const INSTAGRAM_CASE_STUDY_ACCOUNTS = [
   {
     handle: "@thesnp",
     entity: "Scottish National Party",
-    kind: "Political Party (Scotland · Holyrood)",
+    kind: "Political Party · Scotland (Holyrood)",
     followers: "95.1k",
     postsObserved: 6,
-    note: "Verified official party handle in allowlist_parties.yaml (updated 2026-12-24).",
+    note: "Verified handle in allowlist_parties.yaml (corrected 2026-12-24).",
   },
   {
     handle: "@plaidcymruwales",
     entity: "Plaid Cymru — Party of Wales",
-    kind: "Political Party (Wales · Senedd)",
+    kind: "Political Party · Wales (Senedd)",
     followers: "73.4k",
     postsObserved: 6,
-    note: "Verified party handle linked from plaid.cymru; distinct from Welsh Government and Welsh Labour.",
+    note: "Verified handle linked from plaid.cymru (corrected 2026-12-24).",
   },
   {
     handle: "@welshgovernment",
     entity: "Welsh Government",
-    kind: "Devolved Executive (Civil Service)",
+    kind: "Executive / Civil Service · Wales (distinct from Plaid Cymru & Welsh Labour)",
     followers: "21.2k",
     postsObserved: 6,
-    note: "Official government executive communications account; separate from Plaid Cymru and Welsh Labour.",
+    note: "Public-service & bilingual cultural communications.",
   },
 ] as const;
 
-const FALLBACK_NOTEBOOKS: NotebookManifestEntry[] = [
-  { name: "19_ireland_pipeline_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23012 },
-  { name: "20_england_pipeline_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23008 },
-  { name: "21_sct_wls_ni_pipeline_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
-  { name: "22_crown_dependencies_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23005 },
-  { name: "23_8_jurisdiction_overview", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23009 },
-  { name: "24_deployment_control_panel", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23023 },
-  { name: "26_aistear_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
-  { name: "27_primary_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
-  { name: "40_leaving_cert_subject_panel", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23013 },
-  { name: "meaisin_ops_console", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
-  { name: "celtic_languages", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
-  { name: "corpus_overview", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
-  { name: "speedrun_mmo", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
-  { name: "academic_history", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
-  { name: "irish_law", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
-  { name: "sync_health", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
-];
+const MODEL_TIERS = [
+  { tier: "Tier 1A", name: "Gemini 4 Carbon", role: "Architecture, OpenSpec v2.3, legal/security reasoning" },
+  { tier: "Tier 1B", name: "Gemini 4 Neon", role: "Default multimodal, Vision/OCR & BAML extraction" },
+  { tier: "Tier 1C", name: "Gemini 4 Hydrogen", role: "High-fan-out sweeps, YAML migrations & link checks" },
+  { tier: "Tier 2", name: "Vertex AI Gemini", role: "Enterprise cloud fallback via ADC" },
+  { tier: "Tier 3", name: "Local Gemma 4 (:8888)", role: "Zero-egress private stedding/ vaults & offline OCR" },
+] as const;
+
+const NOTEBOOK_SOURCES = [
+  "19_ireland_pipeline_dashboard",
+  "20_england_pipeline_dashboard",
+  "21_sct_wls_ni_pipeline_dashboard",
+  "22_crown_dependencies_dashboard",
+  "23_8_jurisdiction_overview",
+  "24_deployment_control_panel",
+  "26_aistear_dashboard",
+  "27_primary_dashboard",
+  "40_leaving_cert_subject_panel",
+  "43_tuatha_historical_and_syllabus_atlas",
+  "44_cianchosaint_elections_and_census_atlas",
+  "46_deep_research_e2e_pipeline_ducklake",
+  "celtic_languages",
+  "corpus_overview",
+  "irish_law",
+  "sync_health",
+] as const;
 
 export function ShowcasePage(): React.ReactElement {
-  const [notebooks, setNotebooks] = React.useState<NotebookManifestEntry[]>(FALLBACK_NOTEBOOKS);
-
-  React.useEffect(() => {
-    let active = true;
-    fetch("/notebooks/manifest.json")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { notebooks?: NotebookManifestEntry[] } | null) => {
-        if (active && data?.notebooks && data.notebooks.length > 0) {
-          setNotebooks(data.notebooks);
-        }
-      })
-      .catch(() => {
-        // Keep static fallback list if manifest fetch is unavailable.
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
   return (
     <div className="space-y-8">
-      {/* Prominent Top Notice Border — Rough UI Disclaimer & GitHub Link */}
+      {/* 1. Prominent Top Notice Border — Rough UI Disclaimer & GitHub Link */}
       <aside
         aria-label="Project notice and GitHub repository"
         className="flex flex-col gap-3 rounded-xl border-2 border-amber-500 bg-amber-50 px-5 py-4 text-slate-900 shadow-sm sm:flex-row sm:items-center sm:justify-between"
@@ -189,475 +238,414 @@ export function ShowcasePage(): React.ReactElement {
           </p>
         </div>
         <a
-          href="https://github.com/cianfhoghlaim/cianfhoghlaim"
+          href={GITHUB_REPO}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-slate-900 bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 hover:border-indigo-700"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-slate-900 bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:border-indigo-700 hover:bg-indigo-700"
         >
           github.com/cianfhoghlaim/cianfhoghlaim ↗
         </a>
       </aside>
 
-      {/* Hero Banner */}
-      <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 text-white shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-200 ring-1 ring-emerald-400/30">
-            GitHub Deployments · Cloudflare Edge
-          </span>
-          <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-cyan-200 ring-1 ring-cyan-400/30">
-            Pangolin · Komodo v2.4 · Forgejo Mirror
-          </span>
-          <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-indigo-200 ring-1 ring-indigo-400/30">
-            arm1-oci Lakehouse ↔ bunchloch M4 Max (:8888)
-          </span>
-          <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-amber-200 ring-1 ring-amber-400/30">
-            A2UI v1.0 · AG-UI 1.0 · Bombadil LTL
-          </span>
-        </div>
-        <h2 className="text-2xl font-bold tracking-tight">
-          Cianfhoghlaim Unified Architecture, Staging Lakehouse &amp; Multi-Sruth Command Center
-        </h2>
-        <p className="max-w-4xl text-sm text-slate-300">
-          Interactive visualization of our two-node sovereign platform — uniting 24/7 Oracle Cloud
-          ARM64 GitOps &amp; ClickHouse-free DuckLake/LanceDB/Graph storage, Apple Silicon zero-egress
-          Gemma 4 compute, Gemini 4 Deep Research pipelines, and four full-stack British Isles &amp;
-          tri-jurisdiction <code>sruth/*</code> verticals.
-        </p>
-      </header>
-
-      {/* Honest Living Research Workbench (WIP) & Pick-Your-Specialty Callout */}
-      <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs text-slate-800 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-bold text-amber-950">
-            Living Research Monorepo (Active WIP through 2027) — Expect Frequent Change, Borrow Any Specialty
+      {/* 2. README-Aligned Hero Header & Monorepo Metrics */}
+      <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-6 text-white shadow-sm space-y-5">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-200 ring-1 ring-emerald-400/30">
+              Living Research Monorepo · Active WIP through 2027
+            </span>
+            <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-cyan-200 ring-1 ring-cyan-400/30">
+              arm1-oci (24/7) ↔ bunchloch M4 Max (:8888)
+            </span>
+            <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-indigo-200 ring-1 ring-indigo-400/30">
+              Zero-Vault Public Edge Snapshot
+            </span>
           </div>
-          <a
-            href="https://github.com/cianfhoghlaim/cianfhoghlaim"
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700"
-          >
-            View Source &amp; Deployments on GitHub ↗
-          </a>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Cianfhoghlaim
+          </h1>
+          <p className="max-w-4xl text-sm leading-relaxed text-slate-300">
+            Polyglot monorepo (<code>bun</code> + <code>uv</code> + <code>turbo</code> +{" "}
+            <code>mise</code>) for self-hosted zero-trust infrastructure, domain-transferable
+            AI/data engineering, and bounded British Isles verticals—serving sanitized read-only
+            snapshots at <code>demo.cianfhoghlaim.ie</code>.
+          </p>
         </div>
-        <p className="leading-relaxed text-slate-700">
-          This demo and repository evolve continuously and will not remain static or &ldquo;finished&rdquo; for
-          quite some time. Individual subsystems, however, are modular and reusable for your own
-          specialty or tangent:
-        </p>
-        <div className="flex flex-wrap gap-1.5">
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {MONOREPO_METRICS.map((m) => (
+            <div
+              key={m.label}
+              className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5"
+            >
+              <div className="text-xl font-bold tracking-tight text-white">{m.value}</div>
+              <div className="text-[11px] font-semibold text-slate-200">{m.label}</div>
+              <div className="text-[10px] text-slate-400">{m.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap gap-2 text-xs">
           {[
-            ["bonneagar/ (DevOps · Pangolin · Komodo · Infisical)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/bonneagar"],
-            ["dlt_sources/ & cocoindex_flows/ (Lakehouse)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/dlt_sources"],
-            ["baml_src/ & meaisinfhoghlaim/ (OCR & BAML)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/baml_src"],
-            ["docs/ANTIGRAVITY-AND-ECOSYSTEM.md & .agents/skills/ (110 Skills)", "https://github.com/cianfhoghlaim/cianfhoghlaim/blob/main/docs/ANTIGRAVITY-AND-ECOSYSTEM.md"],
-            ["tests/bombadil/ (LTL Browser Fuzzing)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/web/apps/cianfhoghlaim-nua/tests/bombadil"],
-            ["sruth/ (Celtic · Law · OSINT · MMO)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/sruth"],
+            ["Documentation Hub", `${GITHUB_REPO}/blob/main/docs/README.md`],
+            ["Infrastructure & Deployment", `${GITHUB_REPO}/blob/main/docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`],
+            ["Monorepo & sruth/*", `${GITHUB_REPO}/blob/main/docs/MONOREPO-AND-SRUTH.md`],
+            ["Antigravity Playbook", `${GITHUB_REPO}/blob/main/docs/ANTIGRAVITY-AND-ECOSYSTEM.md`],
+            ["OpenSpec Roadmap", `${GITHUB_REPO}/blob/main/openspec/ACTIVE_ROADMAP.md`],
           ].map(([label, href]) => (
             <a
               key={href}
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="rounded-md border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-800 hover:border-indigo-400 hover:text-indigo-700"
+              className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 font-medium text-slate-100 transition hover:border-indigo-300 hover:bg-white/20"
             >
               {label} ↗
             </a>
           ))}
         </div>
-      </section>
+      </header>
 
-      {/* 4 Domain Pillar Cards */}
+      {/* 3. Reuse What Fits Your Specialty (Consolidated Demo + GitHub Entrypoints) */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-lg font-bold text-slate-900">
-            Four Regional &amp; Jurisdictional <code>sruth/*</code> Workbenches
-          </h3>
+          <h2 className="text-lg font-bold text-slate-900">
+            Reuse What Fits Your Specialty or Tangent
+          </h2>
           <span className="text-xs text-slate-500">
-            Backed by arm1-oci:/srv/stedding/lakehouse/ (21.31 GB) + Cloudflare Edge Snapshots
+            Each card pairs a live demo route with its standalone GitHub directory
           </span>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {DOMAIN_PILLARS.map((pillar) => (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {SPECIALTY_ENTRYPOINTS.map((item) => (
             <div
-              key={pillar.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+              key={item.specialty}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3"
             >
-              <div className="space-y-2">
-                <span
-                  className={
-                    "inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide " +
-                    pillar.badgeClass
-                  }
-                >
-                  {pillar.badge}
-                </span>
-                <h4 className="text-base font-bold text-slate-900">{pillar.title}</h4>
-                <p className="text-xs leading-relaxed text-slate-600">{pillar.summary}</p>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-slate-900">{item.specialty}</h3>
+                <p className="text-xs leading-relaxed text-slate-600">{item.borrow}</p>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Link
-                  to={pillar.primaryTo as never}
-                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  to={item.demoTo as never}
+                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
                 >
-                  {pillar.primaryLabel}
+                  {item.demoLabel} →
                 </Link>
-                <div className="flex flex-wrap gap-2">
-                  {pillar.secondaryLinks.map((lnk) => (
-                    <Link
-                      key={lnk.to}
-                      to={lnk.to as never}
-                      className="text-xs font-medium text-indigo-700 hover:underline"
-                    >
-                      {lnk.label}
-                    </Link>
-                  ))}
-                </div>
+                <a
+                  href={item.githubHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[10px] font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                >
+                  {item.githubLabel} ↗
+                </a>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* E2E Deep Research DuckLake Pipeline & Key Repository Pipelines */}
-      <section className="rounded-xl border border-emerald-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold tracking-wide">
-              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900">
-                DUCKDB 1.5.5 · NATIVE DUCKLAKE
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
-                ZONE-A SAFE AGGREGATES · 0 PRIVATE TITLES
-              </span>
-              <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-indigo-900">
-                5/5 QUALITY CHECKS PASS
-              </span>
-            </div>
-            <h3 className="text-base font-bold text-slate-900">
-              E2E Deep Research DuckLake Medallion Pipeline
-            </h3>
-          </div>
-          <div className="font-mono text-[11px] text-slate-600">
-            <code>notebooks/46_deep_research_e2e_pipeline_ducklake.py</code>
-            {" · "}
-            <code>notebooks/_shared/deep_research_lakehouse.py</code>
-          </div>
-        </div>
-
-        <p className="text-xs leading-relaxed text-slate-600">
-          Dual-mode interactive walkthrough and programmatic pipeline unifying ingestion, BAML
-          extraction, fail-closed Zone-A/Zone-B classification, DuckLake medallion tables (
-          <code>bronze</code> / <code>silver</code> / <code>gold</code> / <code>graph</code> /{" "}
-          <code>audit</code>), and quality checks. Only Zone-A <code>PUBLIC</code> aggregate counts
-          are exposed at the edge; all <code>PRIVATE_VAULT</code> rows remain air-gapped locally.
-        </p>
-
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Total Indexed</div>
-            <div className="mt-0.5 text-lg font-bold text-slate-900">887</div>
-          </div>
-          <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Leabharlann</div>
-            <div className="mt-0.5 text-lg font-bold text-slate-900">255</div>
-          </div>
-          <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Google Drive</div>
-            <div className="mt-0.5 text-lg font-bold text-slate-900">632</div>
-          </div>
-          <div className="rounded-lg border border-emerald-100 bg-emerald-50/70 p-3">
-            <div className="text-[11px] font-medium text-emerald-800">PUBLIC (Zone-A)</div>
-            <div className="mt-0.5 text-lg font-bold text-emerald-950">24</div>
-          </div>
-          <div className="rounded-lg border border-amber-100 bg-amber-50/70 p-3">
-            <div className="text-[11px] font-medium text-amber-800">PRIVATE_VAULT (Air-Gapped)</div>
-            <div className="mt-0.5 text-lg font-bold text-amber-950">863</div>
-          </div>
-          <div className="rounded-lg border border-indigo-100 bg-indigo-50/70 p-3">
-            <div className="text-[11px] font-medium text-indigo-800">Quality Checks</div>
-            <div className="mt-0.5 text-lg font-bold text-indigo-950">5/5 PASS</div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2 pt-1">
-          <a
-            href="/notebooks/deep-research-ducklake.html"
-            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-          >
-            Open Zone-A Static Report (Cloudflare Edge) →
-          </a>
-          <a
-            href="https://notebooks.cianfhoghlaim.ie"
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-indigo-400 hover:text-indigo-700"
-          >
-            notebooks.cianfhoghlaim.ie (Public OCI Marimo · 43/44/46-ZoneA) ↗
-          </a>
-          <a
-            href="https://marimo.cianfhoghlaim.ie"
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
-          >
-            marimo.cianfhoghlaim.ie (Pangolin + OIDC Full Two-Zone) ↗
-          </a>
-        </div>
-
-        {/* Embedded Live Notebook Views */}
-        <div className="grid grid-cols-1 gap-4 pt-2 xl:grid-cols-2">
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2 text-xs">
-              <span className="font-semibold text-slate-800">
-                Embedded · Zone-A Deep Research DuckLake Report
-              </span>
-              <a
-                href="/notebooks/deep-research-ducklake.html"
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-emerald-700 hover:underline"
-              >
-                Open full page ↗
-              </a>
-            </div>
-            <iframe
-              src="/notebooks/deep-research-ducklake.html"
-              title="Deep Research E2E DuckLake Pipeline (Zone-A Public Export)"
-              className="h-[520px] w-full border-0 bg-white"
-              loading="lazy"
-            />
-          </div>
-
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2 text-xs">
-              <span className="font-semibold text-slate-800">
-                Embedded · Public OCI Marimo (notebooks.cianfhoghlaim.ie)
-              </span>
-              <a
-                href="https://notebooks.cianfhoghlaim.ie"
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-indigo-700 hover:underline"
-              >
-                Open full page ↗
-              </a>
-            </div>
-            <iframe
-              src="https://notebooks.cianfhoghlaim.ie"
-              title="Public OCI Marimo Notebooks (notebooks.cianfhoghlaim.ie)"
-              className="h-[520px] w-full border-0 bg-white"
-              loading="lazy"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-1.5 border-t border-slate-100 pt-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            Medallion Layers &amp; Core Pipeline Surfaces
-          </div>
-          <div className="flex flex-wrap gap-1.5 text-[11px]">
-            {[
-              "bronze / silver / gold / graph / audit",
-              "cianfhoghlaim (education/BIEP)",
-              "tuatha",
-              "ciandlithe",
-              "cianchosaint",
-              "codeolas",
-              "dlt_sources",
-              "baml_src",
-              "orchestration",
-              "cocoindex_flows",
-              "graphiti · falkordb · memgraph · cognee",
-            ].map((item) => (
-              <span
-                key={item}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-slate-700"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Instagram Official-Media Case Study & Dagster + OCI GitOps Cards */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold tracking-wide">
-              <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-sky-900">
-                OFFICIAL-MEDIA CASE STUDY · 2026-12-24
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
-                3 Verified Accounts · 18 Observed Posts
-              </span>
-            </div>
-            <h3 className="text-base font-bold text-slate-900">
-              Instagram Official-Media Case Study (Source-Attributed)
-            </h3>
-            <p className="text-xs leading-relaxed text-slate-600">
-              Neutral, source-attributed <code>discourse_records</code> schema grounded strictly in
-              observable attributes (<code>source_url</code>, <code>policy_topic</code>,{" "}
-              <code>constitutional_claim_type</code>, <code>language</code>,{" "}
-              <code>attribution_note</code>). Welsh Government is tracked separately from Plaid
-              Cymru and Welsh Labour. No personal accounts or subjective ratings are included.
-            </p>
-            <div className="space-y-2 pt-1">
-              {INSTAGRAM_CASE_STUDY_ACCOUNTS.map((acct) => (
-                <div
-                  key={acct.handle}
-                  className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-slate-900">
-                      {acct.handle} · {acct.entity}
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-600">
-                      {acct.followers} followers · {acct.postsObserved} posts
-                    </span>
-                  </div>
-                  <div className="mt-0.5 text-[11px] font-medium text-indigo-700">{acct.kind}</div>
-                  <div className="mt-1 text-[11px] text-slate-600">{acct.note}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-            Schema: <code>profiles</code> · <code>posts</code> · <code>media_items</code> ·{" "}
-            <code>ingestion_runs</code> · <code>discourse_records</code> (DLT merge, offline-first)
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold tracking-wide">
-              <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-indigo-900">
-                DAGSTER 1.13 + OCI GITOPS
-              </span>
-              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900">
-                AUTO-DISCOVERED · STOPPED BY DEFAULT
-              </span>
-            </div>
-            <h3 className="text-base font-bold text-slate-900">
-              Instagram Case-Study Lakehouse Pipeline
-            </h3>
-            <p className="text-xs leading-relaxed text-slate-600">
-              Auto-discovered via <code>dg.load_from_defs_folder</code> at{" "}
-              <code>orchestration/defs/1_ingestion/instagram_case_study/</code>. On{" "}
-              <code>arm1-oci</code>, read-only manifests from <code>/srv/stedding:ro</code> merge
-              idempotently into writable <code>/opt/dagster/storage/instagram_case_study.duckdb</code>.
-            </p>
-            <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-                <dt className="font-semibold text-slate-700">Assets</dt>
-                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
-                  instagram_party_allowlist · instagram_profile_manifests · instagram_case_study_duckdb
-                </dd>
-              </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-                <dt className="font-semibold text-slate-700">Quality Check</dt>
-                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
-                  instagram_discourse_attribution_check (non-empty source_url &amp; attribution_note)
-                </dd>
-              </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-                <dt className="font-semibold text-slate-700">Automation (STOPPED)</dt>
-                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
-                  instagram_manifest_sensor · weekly Mon 06:00 Europe/Dublin
-                </dd>
-              </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-                <dt className="font-semibold text-slate-700">OCI Storage Contract</dt>
-                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
-                  OIDEACHAIS_IG_MEDIA_DIR (/srv/stedding:ro) → OIDEACHAIS_IG_DUCKDB_PATH (/opt/dagster/storage)
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-            <span className="text-[11px] text-slate-500">
-              Source: <code>dlt_sources/british_isles/fixtures/allowlist_parties.yaml</code>
-            </span>
-            <Link
-              to={"/ops" as never}
-              className="text-xs font-semibold text-indigo-700 hover:underline"
-            >
-              Open Platform Ops →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Public marimo WASM Notebooks Grid */}
+      {/* 4. Pillar 3 — Four Bounded Domain Verticals + Platform Tools */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-lg font-bold text-slate-900">
-            Public marimo WASM Notebooks ({notebooks.length} Exported)
-          </h3>
-          <span className="text-xs text-amber-700">
-            Legacy WASM bundles currently hit <code>No module named &apos;notebooks&apos;</code> in
-            browser Pyodide pending self-contained CI re-export; use the{" "}
-            <a
-              href="/notebooks/deep-research-ducklake.html"
-              className="font-semibold underline hover:text-indigo-700"
-            >
-              Deep Research DuckLake HTML view
-            </a>{" "}
-            above for a working preview.
+          <h2 className="text-lg font-bold text-slate-900">
+            Bounded Domain Verticals (<code>sruth/*</code>) &amp; Consolidated Pages
+          </h2>
+          <span className="text-xs text-slate-500">
+            Zero cross-imports between verticals · All demo routes grouped by domain
           </span>
         </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {notebooks.map((nb) => (
-            <a
-              key={nb.name}
-              href={`/notebooks/${nb.name}/wasm/`}
-              className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-indigo-400"
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {VERTICAL_GROUPS.map((v) => (
+            <div
+              key={v.id}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
             >
-              <div className="font-mono text-xs font-semibold text-slate-900 break-all">
-                {nb.name}
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className={
+                      "inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide " +
+                      v.badgeClass
+                    }
+                  >
+                    {v.badge}
+                  </span>
+                  <a
+                    href={v.githubHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[11px] font-semibold text-slate-500 hover:text-indigo-700"
+                  >
+                    Source ↗
+                  </a>
+                </div>
+                <h3 className="text-base font-bold text-slate-900">{v.title}</h3>
+                <p className="text-xs leading-relaxed text-slate-600">{v.summary}</p>
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
-                <span>marimo {nb.marimo_version}</span>
-                <span>{(nb.bundle_size_kb / 1024).toFixed(1)} MB</span>
+              <div className="flex flex-wrap gap-1.5">
+                {v.links.map((lnk, idx) => (
+                  <Link
+                    key={lnk.to + lnk.label}
+                    to={lnk.to as never}
+                    className={
+                      idx === 0
+                        ? "rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                        : "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                    }
+                  >
+                    {lnk.label}
+                    {idx === 0 ? " →" : ""}
+                  </Link>
+                ))}
               </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Consolidated Platform & Data Tools Strip */}
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6">
+          {PLATFORM_TOOLS.map((tool) => (
+            <Link
+              key={tool.to}
+              to={tool.to as never}
+              className="rounded-xl border border-slate-200 bg-white p-3 transition hover:border-indigo-300 hover:bg-indigo-50/30"
+            >
+              <div className="text-xs font-bold text-slate-900">{tool.label} →</div>
+              <div className="mt-0.5 text-[10px] leading-snug text-slate-500">{tool.desc}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. Pillar 2 — 5-Stage Data Pipeline & Working Previews */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold text-slate-900">
+            5-Stage Data Engineering, Lakehouse &amp; Case Studies
+          </h2>
+          <a
+            href="/notebooks/deep-research-ducklake.html"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs font-semibold text-indigo-700 hover:underline"
+          >
+            Open Working Deep Research DuckLake View ↗
+          </a>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
+          {PIPELINE_STAGES.map((st) => (
+            <a
+              key={st.stage}
+              href={`${GITHUB_REPO}/tree/main/${st.path}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl border border-slate-200 bg-white p-3 transition hover:border-indigo-300"
+            >
+              <div className="text-[11px] font-bold text-indigo-700">{st.stage}</div>
+              <div className="text-xs font-bold text-slate-900">{st.pkg}</div>
+              <div className="mt-0.5 text-[10px] text-slate-500">{st.detail}</div>
+            </a>
+          ))}
+        </div>
+
+        {/* Instagram Official-Media Case Study + Dagster/OCI GitOps */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-block rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-sky-900">
+                  PUBLIC SNAPSHOT · 2026-12-24
+                </span>
+                <span className="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                  3 Verified Accounts · 18 Observed Posts
+                </span>
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                Instagram Official-Media Case Study
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600">
+                Source-attributed, neutral <code>discourse_records</code> schema grounded in
+                verbatim captions and timestamps—distinguishing the{" "}
+                <strong>Welsh Government</strong> executive account from{" "}
+                <strong>Plaid Cymru</strong> and Welsh Labour. No subjective scores or private
+                vault data.
+              </p>
+              <div className="space-y-2 pt-1">
+                {INSTAGRAM_CASE_STUDY_ACCOUNTS.map((acct) => (
+                  <div
+                    key={acct.handle}
+                    className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-bold text-slate-900">
+                        {acct.handle}{" "}
+                        <span className="font-normal text-slate-600">· {acct.entity}</span>
+                      </span>
+                      <span className="font-mono text-[10px] font-semibold text-slate-500">
+                        {acct.followers} followers · {acct.postsObserved} posts
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-600">{acct.kind}</div>
+                    <div className="text-[10px] text-slate-500">{acct.note}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`${GITHUB_REPO}/blob/main/dlt_sources/instagram_profile_case_study.py`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                DLT Source Code ↗
+              </a>
+              <a
+                href={`${GITHUB_REPO}/blob/main/dlt_sources/british_isles/fixtures/allowlist_parties.yaml`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+              >
+                allowlist_parties.yaml ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-block rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-violet-900">
+                  DAGSTER 1.13 · ORACLE CLOUD GITOPS
+                </span>
+                <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-900">
+                  Auto-Discovered Layer 1
+                </span>
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                Dagster + OCI GitOps Lakehouse Pipeline
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600">
+                <code>instagram_case_study</code> integrates with{" "}
+                <code>orchestration/definitions.py</code> via{" "}
+                <code>dg.load_from_defs_folder</code> and runs offline-first against read-only{" "}
+                <code>/srv/stedding</code> mounts on <code>arm1-oci</code>.
+              </p>
+              <dl className="grid grid-cols-1 gap-2 pt-1 text-xs sm:grid-cols-2">
+                <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Assets &amp; Check
+                  </dt>
+                  <dd className="mt-0.5 font-mono text-[11px] text-slate-800">
+                    allowlist · manifests · duckdb · attribution_check
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    Sensor &amp; Schedule
+                  </dt>
+                  <dd className="mt-0.5 text-[11px] text-slate-800">
+                    STOPPED by default · Mon 06:00 Europe/Dublin
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5 sm:col-span-2">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    OCI Mount Topology
+                  </dt>
+                  <dd className="mt-0.5 font-mono text-[11px] text-slate-800">
+                    /srv/stedding:ro → /opt/dagster/storage/instagram_case_study.duckdb
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={"/ops" as never}
+                className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Open Platform Ops →
+              </Link>
+              <a
+                href={`${GITHUB_REPO}/blob/main/bonneagar/stacks/dagster/compose.oci.yaml`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+              >
+                compose.oci.yaml ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Pillar 4 — 3-Tier AI Routing & Hard Boundaries */}
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-bold text-slate-900">
+            Pillar 4 · 3-Tier Model Routing &amp; Hard Privacy Boundaries
+          </h2>
+          <span className="text-[11px] text-slate-500">
+            <code>leabharlann/</code> read-only · <code>stedding/</code> zero cloud egress
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {MODEL_TIERS.map((t) => (
+            <div
+              key={t.tier}
+              className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+            >
+              <div className="text-[10px] font-bold uppercase tracking-wide text-indigo-700">
+                {t.tier}
+              </div>
+              <div className="font-bold text-slate-900">{t.name}</div>
+              <div className="mt-0.5 text-[10px] leading-snug text-slate-600">{t.role}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. Compact Marimo Notebooks Source Directory (No Broken WASM Toast Trap) */}
+      <section className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Marimo Reactive Notebooks (<code>notebooks/</code>)
+            </h2>
+            <p className="text-xs text-slate-600">
+              Links open the Python source on GitHub. Static browser WASM exports are being
+              rebuilt in CI to remove repo-local imports (<code>No module named &apos;notebooks&apos;</code>).
+            </p>
+          </div>
+          <a
+            href="/notebooks/deep-research-ducklake.html"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            Open Working HTML Preview ↗
+          </a>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {NOTEBOOK_SOURCES.map((name) => (
+            <a
+              key={name}
+              href={`${GITHUB_REPO}/blob/main/notebooks/${name}.py`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-mono text-[10px] font-medium text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+            >
+              {name}.py ↗
             </a>
           ))}
         </div>
       </section>
 
-      {/* Live Demo Routes Directory */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-lg font-bold text-slate-900">
-            Live Demo Routes Directory ({LIVE_DEMO_ROUTES.length} Views)
-          </h3>
-          <span className="text-xs text-slate-500">
-            Single-page pathway across every <code>demo.cianfhoghlaim.ie</code> workbench
-          </span>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {LIVE_DEMO_ROUTES.map((route) => (
-            <Link
-              key={route.to}
-              to={route.to as never}
-              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs transition hover:border-indigo-400"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-900">{route.label}</span>
-                <span className="font-mono text-[10px] text-indigo-700">{route.to}</span>
-              </div>
-              <div className="mt-0.5 text-[11px] text-slate-600">{route.description}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Track 1 sample (real, sanitized) and Track 2 preview (clearly labelled, not yet run) */}
+      {/* 8. Live Sanitized Edge Snapshots */}
       <Track1Sample />
       <Track2Preview />
-
-      {/* Interactive Platform Infra, Two-Node & Agentic Explorer */}
       <InteractivePlatformExplorer />
     </div>
   );
