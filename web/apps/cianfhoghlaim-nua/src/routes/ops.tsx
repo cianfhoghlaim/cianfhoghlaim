@@ -58,12 +58,14 @@ interface ArchitecturePlane {
 }
 
 interface ArchitectureResponse {
+  mode?: string;
   planes: ArchitecturePlane[];
   edges: Array<{ from: string; to: string; label: string }>;
   checked_at: string;
 }
 
 interface StacksResponse {
+  mode?: string;
   lakehouse_services: Array<{ name: string; port: number; up: boolean }>;
   stack_count: number;
   stacks: Array<{
@@ -185,6 +187,9 @@ export function PlatformOpsPage(): React.ReactElement {
     },
   });
 
+  const isEdgeSnapshot =
+    archQ.data?.mode === "edge-snapshot" || stacksQ.data?.mode === "edge-snapshot";
+
   const planes = archQ.data?.planes ?? [];
   const activePlane = planes.find((p) => p.id === selectedPlaneId) ?? planes[0] ?? null;
 
@@ -194,6 +199,15 @@ export function PlatformOpsPage(): React.ReactElement {
 
   return (
     <div className="space-y-6">
+      {isEdgeSnapshot ? (
+        <div className="rounded-xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs text-amber-950">
+          <strong>Read-Only Public Edge Snapshot:</strong> Control-plane mutations (
+          <code>POST /api/control-panel/stacks</code>, <code>POST /api/ops/action</code>) are
+          disabled on <code>demo.cianfhoghlaim.ie</code> and available only over Pangolin VPN /
+          local dev.
+        </div>
+      ) : null}
+
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">
@@ -209,6 +223,8 @@ export function PlatformOpsPage(): React.ReactElement {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            disabled={isEdgeSnapshot}
+            title={isEdgeSnapshot ? "Disabled on read-only edge snapshot" : undefined}
             onClick={() =>
               previewActionMutation.mutate({
                 actionKind: "stack_up",
@@ -216,12 +232,14 @@ export function PlatformOpsPage(): React.ReactElement {
                 dryRun: true,
               })
             }
-            className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Preview Lakehouse Up
           </button>
           <button
             type="button"
+            disabled={isEdgeSnapshot}
+            title={isEdgeSnapshot ? "Disabled on read-only edge snapshot" : undefined}
             onClick={() =>
               previewActionMutation.mutate({
                 actionKind: "stack_stop",
@@ -229,7 +247,7 @@ export function PlatformOpsPage(): React.ReactElement {
                 dryRun: true,
               })
             }
-            className="rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            className="rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Preview Safe Stop (--keep-volumes)
           </button>
@@ -543,6 +561,7 @@ export function PlatformOpsPage(): React.ReactElement {
                         <input
                           type="checkbox"
                           checked={st.enabled}
+                          disabled={isEdgeSnapshot}
                           onChange={(e) =>
                             toggleStackMutation.mutate({
                               name: st.stack_name,
@@ -554,6 +573,7 @@ export function PlatformOpsPage(): React.ReactElement {
                       <td className="p-2 space-x-2">
                         <button
                           type="button"
+                          disabled={isEdgeSnapshot}
                           onClick={() =>
                             previewActionMutation.mutate({
                               actionKind: "stack_up",
@@ -561,12 +581,13 @@ export function PlatformOpsPage(): React.ReactElement {
                               dryRun: true,
                             })
                           }
-                          className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                          className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           Start
                         </button>
                         <button
                           type="button"
+                          disabled={isEdgeSnapshot}
                           onClick={() =>
                             previewActionMutation.mutate({
                               actionKind: "stack_stop",
@@ -574,7 +595,7 @@ export function PlatformOpsPage(): React.ReactElement {
                               dryRun: true,
                             })
                           }
-                          className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+                          className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           Safe Stop
                         </button>
@@ -600,6 +621,7 @@ export function PlatformOpsPage(): React.ReactElement {
                 </div>
                 <button
                   type="button"
+                  disabled={isEdgeSnapshot}
                   onClick={() =>
                     previewActionMutation.mutate({
                       actionKind: "pipeline_run",
@@ -607,7 +629,7 @@ export function PlatformOpsPage(): React.ReactElement {
                       dryRun: true,
                     })
                   }
-                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Dry-Run
                 </button>

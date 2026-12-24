@@ -6,7 +6,7 @@ GitHub issue #54 — Marimo WASM delta export + manifest publishing + theme).
 
 Exports each BIEP v3 jurisdiction dashboard notebook to a WebAssembly
 bundle + a JSON manifest. The bundles are published to
-web/apps/cianfhoghlaim-web/public/notebooks/ as static assets.
+web/apps/cianfhoghlaim-nua/public/notebooks/ as static assets.
 
 Usage:
     uv run python scripts/marimo_wasm_export.py
@@ -17,12 +17,40 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+_PEP723_IMPORT_RE = re.compile(
+    r"^(?P<indent>[ \t]*)from notebooks\._shared\._pep723_template import CANONICAL_DEPENDENCIES\b(?P<comment>[^\n]*)$",
+    re.MULTILINE,
+)
+
+
+def sanitize_notebook_for_wasm(source: str) -> str:
+    """Guard top-level ``CANONICAL_DEPENDENCIES`` imports for Pyodide WASM.
+
+    Standalone Pyodide bundles do not include the ``notebooks`` package, so an
+    unguarded ``from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES``
+    crashes at startup with ``ModuleNotFoundError: No module named 'notebooks'``.
+    """
+
+    def _replace(match: re.Match[str]) -> str:
+        indent = match.group("indent")
+        comment = match.group("comment")
+        return (
+            f"{indent}try:\n"
+            f"{indent}    from notebooks._shared._pep723_template import CANONICAL_DEPENDENCIES{comment}\n"
+            f"{indent}except ImportError:\n"
+            f"{indent}    CANONICAL_DEPENDENCIES = []"
+        )
+
+    return _PEP723_IMPORT_RE.sub(_replace, source)
 
 # The 16 BIEP v3 jurisdiction + grouped dashboards to export
 # (per the 2026-08-10-marimo-v14-cascading-effects-verification-v1 change)
@@ -81,20 +109,27 @@ def export_notebook_to_wasm(notebook_path: Path, output_root: Path) -> dict[str,
     used_real_export = False
     if shutil.which("marimo"):
         # Run marimo export html-wasm (the `wasm` subcommand was renamed in marimo 0.13+)
-        result = subprocess.run(
-            [
-                "marimo",
-                "export",
-                "html-wasm",
-                str(notebook_path),
-                "--output",
-                str(output_dir / "wasm"),
-                "--mode",
-                "run",
-            ],
-            capture_output=True,
-            text=True,
+        # against a sanitized temp copy so Pyodide doesn't crash on `notebooks` imports.
+        sanitized_source = sanitize_notebook_for_wasm(
+            notebook_path.read_text(encoding="utf-8")
         )
+        with tempfile.TemporaryDirectory(prefix="marimo_wasm_") as tmp_dir:
+            sanitized_path = Path(tmp_dir) / notebook_path.name
+            sanitized_path.write_text(sanitized_source, encoding="utf-8")
+            result = subprocess.run(
+                [
+                    "marimo",
+                    "export",
+                    "html-wasm",
+                    str(sanitized_path),
+                    "--output",
+                    str(output_dir / "wasm"),
+                    "--mode",
+                    "run",
+                ],
+                capture_output=True,
+                text=True,
+            )
         if result.returncode != 0:
             print(f"WARN: marimo export failed for {notebook_path.name}: {result.stderr[:200]}")
         else:

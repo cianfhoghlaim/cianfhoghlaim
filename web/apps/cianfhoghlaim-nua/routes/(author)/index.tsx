@@ -6,7 +6,7 @@ import { useForm } from "@tanstack/react-form";
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
 
-export const Route = createFileRoute("/author/")({
+export const Route = createFileRoute("/author/" as never)({
   component: AuthorLandingPage,
 });
 

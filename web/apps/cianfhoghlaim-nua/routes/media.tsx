@@ -12,7 +12,7 @@ import * as React from "react";
 import { useWorkbenchState } from "../src/copilot/CopilotKitProvider";
 import { getApiBaseUrl } from "../src/copilot/agui-bridge";
 
-export const Route = createFileRoute("/media")({
+export const Route = createFileRoute("/media" as never)({
   component: MediaTaggingStudioPage,
 });
 

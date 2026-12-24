@@ -70,6 +70,76 @@ function loadTrack1Bundle(): Record<string, unknown> | null {
   return null;
 }
 
+function loadPublicPartyAllowlistSummary(): {
+  allowlistPartyCount: number;
+  verifiedHandles: Record<string, { name: string; verifiedAt: string }>;
+} {
+  const fixturePath = resolve(REPO_ROOT, "dlt_sources/british_isles/fixtures/allowlist_parties.yaml");
+  if (!existsSync(fixturePath)) {
+    return { allowlistPartyCount: 0, verifiedHandles: {} };
+  }
+  const text = readFileSync(fixturePath, "utf8");
+  const blocks = text.split(/\n\s*-\s+ig_username:\s*/).slice(1);
+  const verifiedHandles: Record<string, { name: string; verifiedAt: string }> = {};
+  for (const block of blocks) {
+    const username = block.split("\n")[0]?.trim();
+    if (!username) continue;
+    const nameMatch = /^\s*name:\s*"?([^"\n]+)"?/m.exec(block);
+    const verifiedMatch = /^\s*verified_at:\s*"?([^"\n]+)"?/m.exec(block);
+    verifiedHandles[username] = {
+      name: nameMatch?.[1]?.trim() ?? username,
+      verifiedAt: verifiedMatch?.[1]?.trim() ?? "",
+    };
+  }
+  return { allowlistPartyCount: blocks.length, verifiedHandles };
+}
+
+const partyAllowlist = loadPublicPartyAllowlistSummary();
+
+const instagramCaseStudyAccounts = [
+  {
+    handle: "@thesnp",
+    entity: partyAllowlist.verifiedHandles.thesnp?.name ?? "Scottish National Party",
+    kind: "Political Party · Scotland (Holyrood)",
+    followers: "95.1k",
+    posts_observed: 6,
+    verified_at: partyAllowlist.verifiedHandles.thesnp?.verifiedAt || "2026-12-24",
+    note: "Verified handle in allowlist_parties.yaml (corrected 2026-12-24).",
+  },
+  {
+    handle: "@plaidcymruwales",
+    entity: partyAllowlist.verifiedHandles.plaidcymruwales?.name ?? "Plaid Cymru — Party of Wales",
+    kind: "Political Party · Wales (Senedd)",
+    followers: "73.4k",
+    posts_observed: 6,
+    verified_at: partyAllowlist.verifiedHandles.plaidcymruwales?.verifiedAt || "2026-12-24",
+    note: "Verified handle linked from plaid.cymru (corrected 2026-12-24).",
+  },
+  {
+    handle: "@welshgovernment",
+    entity: "Welsh Government",
+    kind: "Executive / Civil Service · Wales (distinct from Plaid Cymru & Welsh Labour)",
+    followers: "21.2k",
+    posts_observed: 6,
+    verified_at: "2026-12-24",
+    note: "Public-service & bilingual cultural communications.",
+  },
+];
+
+const instagramCaseStudy = {
+  ok: true,
+  clearance_scope: "PUBLIC",
+  snapshot_date: "2026-12-24",
+  source_fixture: "dlt_sources/british_isles/fixtures/allowlist_parties.yaml",
+  allowlist_party_count: partyAllowlist.allowlistPartyCount,
+  verified_accounts: instagramCaseStudyAccounts.length,
+  observed_posts: instagramCaseStudyAccounts.reduce((sum, a) => sum + a.posts_observed, 0),
+  handles: instagramCaseStudyAccounts.map((a) => a.handle),
+  note: `${instagramCaseStudyAccounts.length} verified accounts (${instagramCaseStudyAccounts.map((a) => a.handle).join(", ")}) · ${partyAllowlist.allowlistPartyCount} parties in allowlist_parties.yaml`,
+  pipeline_status: "STOPPED (manual/sensor opt-in)",
+  accounts: instagramCaseStudyAccounts,
+};
+
 const track1 = loadTrack1Bundle();
 
 // Track 2 is a PREVIEW. No metrics are reported because nothing has been run.
@@ -325,6 +395,7 @@ const snapshot = {
       "graphiti / falkordb / memgraph / cognee",
     ],
   },
+  instagram_case_study: instagramCaseStudy,
   public_politics: (publicOci?.cianchosaint_politics as Record<string, unknown> | undefined) ?? {
     clearance_scope: "PUBLIC",
     db_exists: true,

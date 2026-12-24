@@ -11,7 +11,7 @@ import * as React from "react";
 
 import { useStudyPlan } from "../../../../src/hooks/useStudyPlan";
 
-export const Route = createFileRoute("/lc/mathematics/study-plan")({
+export const Route = createFileRoute("/lc/mathematics/study-plan" as never)({
   component: MathematicsStudyplanPage,
 });
 

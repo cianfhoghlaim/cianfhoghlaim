@@ -409,15 +409,25 @@ export default {
         if (pathname === "/api/control-panel/datasets") {
           const bie = (snap.british_isles_education ?? {}) as { total_hydrated_pdfs?: number; subnation_count?: number };
           const dr = (snap.deep_research_e2e_ducklake ?? {}) as { counts?: Record<string, number> };
+          const ig = (snap.instagram_case_study ?? {}) as {
+            observed_posts?: number;
+            verified_accounts?: number;
+            handles?: string[];
+            note?: string;
+            pipeline_status?: string;
+          };
+          const igNote =
+            ig.note ??
+            `${ig.verified_accounts ?? 0} verified accounts${ig.handles?.length ? ` (${ig.handles.join(", ")})` : ""}`;
           return Response.json(
             {
               datasets: [
                 { name: "british_isles_education", rows: bie.total_hydrated_pdfs ?? 0, note: `${bie.subnation_count ?? 8} subnations (edge snapshot)` },
                 { name: "deep_research_e2e_ducklake", rows: dr.counts?.documents ?? 0, note: "DuckLake medallion summary" },
-                { name: "instagram_profile_case_study", rows: 18, note: "3 verified accounts (@thesnp, @plaidcymruwales, @welshgovernment)" },
+                { name: "instagram_profile_case_study", rows: ig.observed_posts ?? 0, note: igNote },
               ],
               pipelines: [
-                { name: "instagram_case_study", status: "STOPPED (manual/sensor opt-in)", source: "dlt_sources/instagram_profile_case_study.py" },
+                { name: "instagram_case_study", status: ig.pipeline_status ?? "STOPPED (manual/sensor opt-in)", source: "dlt_sources/instagram_profile_case_study.py" },
                 { name: "british_isles_education", status: "hydrated", source: "dlt_sources/british_isles/" },
                 { name: "deep_research_e2e", status: "active", source: "orchestration/defs/1_ingestion/deep_research/" },
               ],

@@ -4,7 +4,7 @@ import { SubjectCardGrid, type SubjectCardData } from "@cianfhoghlaim/a2ui";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/" as never)({
   component: StudentLandingPage,
 });
 

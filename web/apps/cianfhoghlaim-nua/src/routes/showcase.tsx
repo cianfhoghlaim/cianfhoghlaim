@@ -18,6 +18,7 @@ import * as React from "react";
 import { InteractivePlatformExplorer } from "../components/architecture/InteractivePlatformExplorer";
 import { Track1Sample } from "../components/education/Track1Sample";
 import { Track2Preview } from "../components/education/Track2Preview";
+import { LeabharlannCatalogExplorer } from "../components/showcase/LeabharlannCatalogExplorer";
 
 const GITHUB_REPO = "https://github.com/cianfhoghlaim/cianfhoghlaim";
 
@@ -165,32 +166,53 @@ const PIPELINE_STAGES = [
   { stage: "5. Serve", pkg: "Dagster 1.13+", path: "orchestration/", detail: "Marimo, ADK 2.16+ & TanStack Start" },
 ] as const;
 
-const INSTAGRAM_CASE_STUDY_ACCOUNTS = [
-  {
-    handle: "@thesnp",
-    entity: "Scottish National Party",
-    kind: "Political Party · Scotland (Holyrood)",
-    followers: "95.1k",
-    postsObserved: 6,
-    note: "Verified handle in allowlist_parties.yaml (corrected 2026-12-24).",
-  },
-  {
-    handle: "@plaidcymruwales",
-    entity: "Plaid Cymru — Party of Wales",
-    kind: "Political Party · Wales (Senedd)",
-    followers: "73.4k",
-    postsObserved: 6,
-    note: "Verified handle linked from plaid.cymru (corrected 2026-12-24).",
-  },
-  {
-    handle: "@welshgovernment",
-    entity: "Welsh Government",
-    kind: "Executive / Civil Service · Wales (distinct from Plaid Cymru & Welsh Labour)",
-    followers: "21.2k",
-    postsObserved: 6,
-    note: "Public-service & bilingual cultural communications.",
-  },
-] as const;
+interface InstagramCaseStudyAccount {
+  handle: string;
+  entity: string;
+  kind: string;
+  followers: string;
+  postsObserved: number;
+  note: string;
+}
+
+interface InstagramCaseStudySnapshot {
+  snapshotDate: string;
+  verifiedAccounts: number;
+  observedPosts: number;
+  accounts: InstagramCaseStudyAccount[];
+}
+
+const DEFAULT_INSTAGRAM_CASE_STUDY: InstagramCaseStudySnapshot = {
+  snapshotDate: "2026-12-24",
+  verifiedAccounts: 3,
+  observedPosts: 18,
+  accounts: [
+    {
+      handle: "@thesnp",
+      entity: "Scottish National Party",
+      kind: "Political Party · Scotland (Holyrood)",
+      followers: "95.1k",
+      postsObserved: 6,
+      note: "Verified handle in allowlist_parties.yaml (corrected 2026-12-24).",
+    },
+    {
+      handle: "@plaidcymruwales",
+      entity: "Plaid Cymru — Party of Wales",
+      kind: "Political Party · Wales (Senedd)",
+      followers: "73.4k",
+      postsObserved: 6,
+      note: "Verified handle linked from plaid.cymru (corrected 2026-12-24).",
+    },
+    {
+      handle: "@welshgovernment",
+      entity: "Welsh Government",
+      kind: "Executive / Civil Service · Wales (distinct from Plaid Cymru & Welsh Labour)",
+      followers: "21.2k",
+      postsObserved: 6,
+      note: "Public-service & bilingual cultural communications.",
+    },
+  ],
+};
 
 const MODEL_TIERS = [
   { tier: "Tier 1A", name: "Gemini 4 Carbon", role: "Architecture, OpenSpec v2.3, legal/security reasoning" },
@@ -220,6 +242,57 @@ const NOTEBOOK_SOURCES = [
 ] as const;
 
 export function ShowcasePage(): React.ReactElement {
+  const [igCaseStudy, setIgCaseStudy] = React.useState<InstagramCaseStudySnapshot>(
+    DEFAULT_INSTAGRAM_CASE_STUDY,
+  );
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    fetch("/edge-snapshots/showcase.v1.json", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            instagram_case_study?: {
+              snapshot_date?: string;
+              verified_accounts?: number;
+              observed_posts?: number;
+              accounts?: Array<{
+                handle?: string;
+                entity?: string;
+                kind?: string;
+                followers?: string;
+                posts_observed?: number;
+                note?: string;
+              }>;
+            };
+          } | null,
+        ) => {
+          const ig = data?.instagram_case_study;
+          if (!ig || !Array.isArray(ig.accounts) || ig.accounts.length === 0) return;
+          setIgCaseStudy({
+            snapshotDate: ig.snapshot_date ?? DEFAULT_INSTAGRAM_CASE_STUDY.snapshotDate,
+            verifiedAccounts: ig.verified_accounts ?? ig.accounts.length,
+            observedPosts:
+              ig.observed_posts ??
+              ig.accounts.reduce((sum, a) => sum + (a.posts_observed ?? 0), 0),
+            accounts: ig.accounts.map((a) => ({
+              handle: a.handle ?? "",
+              entity: a.entity ?? "",
+              kind: a.kind ?? "",
+              followers: a.followers ?? "",
+              postsObserved: a.posts_observed ?? 0,
+              note: a.note ?? "",
+            })),
+          });
+        },
+      )
+      .catch(() => {
+        // Keep static SSR/fallback values when snapshot fetch is unavailable
+      });
+    return () => controller.abort();
+  }, []);
+
   return (
     <div className="space-y-8">
       {/* 1. Prominent Top Notice Border — Rough UI Disclaimer & GitHub Link */}
@@ -455,55 +528,67 @@ export function ShowcasePage(): React.ReactElement {
             {[
               {
                 dir: "ollscoil_na_gaillimhe/",
+                href: "https://github.com/cianfhoghlaim/leabharlann/tree/main/ollscoil_na_gaillimhe",
                 stats: "1,885 files · 2.2G",
                 sub: "education/ · irish/ · mata/ · past/ · software_development/",
                 desc: "UoG archive (BA Maths & Education, HDip Software Design, Diploma sa Ghaeilge C1) feeding the Tertiary-Level Personal Archive Pipeline.",
               },
               {
                 dir: "gemini_deep_research/",
-                stats: "251 files · 88M",
-                sub: "culture/ · law/ · medical/ (cptsd/, da/, medical_records/) · politics/ · technology/",
-                desc: "Two-zone AI research corpus indexed in notebook 46 (fail-closed Zone-A PUBLIC vs Zone-B PRIVATE_VAULT zero-egress).",
+                href: "https://github.com/cianfhoghlaim/leabharlann/tree/main/gemini_deep_research",
+                stats: "235 files · 81M",
+                sub: "culture/ · law/ · medical/ · politics/ · technology/",
+                desc: "Two-zone AI research corpus indexed in notebook 46 — browse every subdirectory & file summary below.",
               },
               {
                 dir: "zotero/",
+                href: "https://github.com/cianfhoghlaim/leabharlann/tree/main/zotero",
                 stats: "167 files · 381M",
                 sub: "oideachas/",
                 desc: "Curated Zotero research bibliography and education literature archive.",
               },
               {
                 dir: "gaeilge/",
+                href: "https://github.com/cianfhoghlaim/leabharlann/tree/main/gaeilge",
                 stats: "78 files · 621M",
                 sub: "previews/",
                 desc: "Irish-language reference works, grammars, literature, and preview extracts.",
               },
               {
                 dir: "aigne/",
+                href: "https://github.com/cianfhoghlaim/leabharlann/tree/main/aigne",
                 stats: "21 files · 46M",
                 sub: "neurogenesis/",
                 desc: "Mind, cognition, psychology, and neuroscience reference materials.",
               },
               {
                 dir: "mata/",
+                href: "https://github.com/cianfhoghlaim/leabharlann/tree/main/mata",
                 stats: "17 files · 146M",
                 sub: "(top-level mathematics library)",
                 desc: "Pure & applied mathematics textbooks and study references.",
               },
             ].map((entry) => (
-              <div
+              <a
                 key={entry.dir}
-                className="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1"
+                href={entry.href}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1 transition hover:border-indigo-300 hover:bg-indigo-50/30"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <code className="font-bold text-slate-900">{entry.dir}</code>
+                  <code className="font-bold text-slate-900">{entry.dir} ↗</code>
                   <span className="font-mono text-[10px] text-slate-500">{entry.stats}</span>
                 </div>
                 <div className="font-mono text-[10px] text-indigo-700">{entry.sub}</div>
                 <p className="text-[11px] leading-snug text-slate-600">{entry.desc}</p>
-              </div>
+              </a>
             ))}
           </div>
         </div>
+
+        {/* Complete Subdirectory & File Summaries Catalog for gemini_deep_research & ollscoil_na_gaillimhe */}
+        <LeabharlannCatalogExplorer />
 
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
           {PIPELINE_STAGES.map((st) => (
@@ -527,10 +612,11 @@ export function ShowcasePage(): React.ReactElement {
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-block rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-sky-900">
-                  PUBLIC SNAPSHOT · 2026-12-24
+                  PUBLIC SNAPSHOT · {igCaseStudy.snapshotDate}
                 </span>
                 <span className="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                  3 Verified Accounts · 18 Observed Posts
+                  {igCaseStudy.verifiedAccounts} Verified Accounts · {igCaseStudy.observedPosts}{" "}
+                  Observed Posts
                 </span>
               </div>
               <h3 className="text-base font-bold text-slate-900">
@@ -544,7 +630,7 @@ export function ShowcasePage(): React.ReactElement {
                 vault data.
               </p>
               <div className="space-y-2 pt-1">
-                {INSTAGRAM_CASE_STUDY_ACCOUNTS.map((acct) => (
+                {igCaseStudy.accounts.map((acct) => (
                   <div
                     key={acct.handle}
                     className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"

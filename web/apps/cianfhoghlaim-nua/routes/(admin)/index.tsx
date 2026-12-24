@@ -12,7 +12,7 @@ import * as React from "react";
 import { useWorkbenchState } from "../../src/copilot/CopilotKitProvider";
 import { getApiBaseUrl } from "../../src/copilot/agui-bridge";
 
-export const Route = createFileRoute("/admin/")({
+export const Route = createFileRoute("/admin/" as never)({
   component: AdminLandingPage,
 });
 

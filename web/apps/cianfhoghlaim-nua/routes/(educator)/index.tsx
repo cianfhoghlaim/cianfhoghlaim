@@ -8,7 +8,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
 
-export const Route = createFileRoute("/educator/")({
+export const Route = createFileRoute("/educator/" as never)({
   component: EducatorLandingPage,
 });
 

@@ -10,7 +10,7 @@ import * as React from "react";
 
 import { getApiBaseUrl } from "../../src/copilot/agui-bridge";
 
-export const Route = createFileRoute("/researcher/")({
+export const Route = createFileRoute("/researcher/" as never)({
   component: ResearcherLandingPage,
 });
 

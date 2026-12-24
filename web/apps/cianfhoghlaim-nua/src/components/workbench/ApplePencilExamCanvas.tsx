@@ -72,10 +72,14 @@ export function ApplePencilExamCanvas({
       ctx.globalAlpha = s.tool === "highlighter" ? 0.32 : 1.0;
       const baseW = s.tool === "highlighter" ? 16 : Math.max(2, s.width_pt * 1.4);
       ctx.beginPath();
-      const [x0, y0] = s.points[0];
+      const firstPt = s.points[0];
+      if (!firstPt) continue;
+      const [x0, y0] = firstPt;
       ctx.moveTo(x0 * canvas.width, y0 * canvas.height);
       for (let i = 1; i < s.points.length; i++) {
-        const [x, y, pr] = s.points[i];
+        const pt = s.points[i];
+        if (!pt) continue;
+        const [x, y, pr] = pt;
         ctx.lineWidth = s.tool === "highlighter" ? baseW : baseW * (0.65 + 0.7 * Math.min(1, Math.max(0.2, pr)));
         ctx.lineTo(x * canvas.width, y * canvas.height);
       }
@@ -148,6 +152,7 @@ export function ApplePencilExamCanvas({
     if (idx === -1) return;
     const realIdx = strokes.length - 1 - idx;
     const removed = strokes[realIdx];
+    if (!removed) return;
     setRedoStack((r) => [removed, ...r]);
     onStrokesChange(strokes.filter((_, i) => i !== realIdx));
   }
@@ -155,6 +160,7 @@ export function ApplePencilExamCanvas({
   function handleRedo() {
     if (redoStack.length === 0) return;
     const [head, ...rest] = redoStack;
+    if (!head) return;
     setRedoStack(rest);
     onStrokesChange([...strokes, head]);
   }

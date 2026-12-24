@@ -1,6 +1,6 @@
 {
   "schema_version": "showcase.v1",
-  "generated_at": "2026-12-24T15:59:12.149Z",
+  "generated_at": "2026-12-24T23:19:23.052Z",
   "zone": "cloudflare_public_edge",
   "public_readonly_mode": true,
   "zero_vault_egress_verified": true,
@@ -123,8 +123,8 @@
     ]
   },
   "bonneagar_services": {
-    "total": 18,
-    "up_count": 12,
+    "total": 21,
+    "up_count": 14,
     "services": [
       {
         "id": "pangolin",
@@ -137,6 +137,20 @@
         "healthUrl": "https://pangolin.cianfhoghlaim.ie",
         "accessTier": "admin",
         "stackDir": "bonneagar/pangolin",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "glance",
+        "name": "Glance Dashboard Hub",
+        "node": "arm1-oci",
+        "category": "ops",
+        "description": "Single-pane self-hosted status overview with PocketID SSO",
+        "localUrl": "http://127.0.0.1:8086",
+        "publicUrl": "https://glance.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:8086",
+        "accessTier": "member",
+        "stackDir": "bonneagar/stacks/glance",
         "status": "up",
         "latencyMs": 18
       },
@@ -265,6 +279,33 @@
         "stackDir": "bonneagar/stacks/lakehouse",
         "status": "up",
         "latencyMs": 18
+      },
+      {
+        "id": "crawl4ai",
+        "name": "Crawl4AI 0.9.6 MCP",
+        "node": "arm1-oci",
+        "category": "data",
+        "description": "Primary self-hosted scraping REST + native MCP server (/mcp/sse; replaces Firecrawl default)",
+        "localUrl": "http://127.0.0.1:11235",
+        "publicUrl": "https://crawl4ai-mcp.cianfhoghlaim.ie",
+        "healthUrl": "http://127.0.0.1:11235/health",
+        "accessTier": "member",
+        "stackDir": "bonneagar/stacks/crawl4ai",
+        "status": "up",
+        "latencyMs": 18
+      },
+      {
+        "id": "browser-grid",
+        "name": "Patchright Browser Grid",
+        "node": "bunchloch",
+        "category": "data",
+        "description": "Stealth Chromium CDP endpoint (:9222) for anti-bot, Turnstile & interactive form flows",
+        "localUrl": "http://127.0.0.1:9222",
+        "healthUrl": "http://127.0.0.1:9222/json/version",
+        "accessTier": "local-only",
+        "stackDir": "bonneagar/stacks/browser",
+        "status": "unknown",
+        "latencyMs": null
       },
       {
         "id": "adk-web",
@@ -2250,6 +2291,51 @@
       "orchestration",
       "cocoindex_flows",
       "graphiti / falkordb / memgraph / cognee"
+    ]
+  },
+  "instagram_case_study": {
+    "ok": true,
+    "clearance_scope": "PUBLIC",
+    "snapshot_date": "2026-12-24",
+    "source_fixture": "dlt_sources/british_isles/fixtures/allowlist_parties.yaml",
+    "allowlist_party_count": 24,
+    "verified_accounts": 3,
+    "observed_posts": 18,
+    "handles": [
+      "@thesnp",
+      "@plaidcymruwales",
+      "@welshgovernment"
+    ],
+    "note": "3 verified accounts (@thesnp, @plaidcymruwales, @welshgovernment) · 24 parties in allowlist_parties.yaml",
+    "pipeline_status": "STOPPED (manual/sensor opt-in)",
+    "accounts": [
+      {
+        "handle": "@thesnp",
+        "entity": "Scottish National Party",
+        "kind": "Political Party · Scotland (Holyrood)",
+        "followers": "95.1k",
+        "posts_observed": 6,
+        "verified_at": "2026-12-24",
+        "note": "Verified handle in allowlist_parties.yaml (corrected 2026-12-24)."
+      },
+      {
+        "handle": "@plaidcymruwales",
+        "entity": "Plaid Cymru — Party of Wales",
+        "kind": "Political Party · Wales (Senedd)",
+        "followers": "73.4k",
+        "posts_observed": 6,
+        "verified_at": "2026-12-24",
+        "note": "Verified handle linked from plaid.cymru (corrected 2026-12-24)."
+      },
+      {
+        "handle": "@welshgovernment",
+        "entity": "Welsh Government",
+        "kind": "Executive / Civil Service · Wales (distinct from Plaid Cymru & Welsh Labour)",
+        "followers": "21.2k",
+        "posts_observed": 6,
+        "verified_at": "2026-12-24",
+        "note": "Public-service & bilingual cultural communications."
+      }
     ]
   },
   "public_politics": {

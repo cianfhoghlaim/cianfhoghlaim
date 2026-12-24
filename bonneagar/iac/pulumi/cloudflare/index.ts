@@ -463,6 +463,88 @@ const publicOciTunnel =
       })()
     : undefined;
 
+// ---------------------------------------------------------------------------
+// 8. Free-Tier Dynamic Redirect Rules (`http_request_dynamic_redirect`)
+//    Codifies the 3 live Cloudflare 301 redirect rules pointing apex + `www`
+//    variants to `https://demo.cianfhoghlaim.ie` with query strings preserved.
+// ---------------------------------------------------------------------------
+const DEMO_REDIRECT_TARGET = `https://demo.${domain}`;
+
+const redirectTargets = [
+  {
+    key: "cianfhoghlaim-ie",
+    host: domain,
+    zoneId,
+    description: `Redirect ${domain} and www.${domain} to ${DEMO_REDIRECT_TARGET} (301)`,
+  },
+  {
+    key: "cianlyons-co-uk",
+    host: "cianlyons.co.uk",
+    zoneId:
+      config.getSecret("cianlyonsZoneId") ??
+      cloudflare.getZoneOutput(
+        {
+          filter: {
+            name: "cianlyons.co.uk",
+            ...(accountId ? { account: { id: accountId } } : {}),
+          },
+        },
+        providerOpts,
+      ).id,
+    description: `Redirect cianlyons.co.uk and www.cianlyons.co.uk to ${DEMO_REDIRECT_TARGET} (301)`,
+  },
+  {
+    key: "ciandeacy-co-uk",
+    host: "ciandeacy.co.uk",
+    zoneId:
+      config.getSecret("ciandeacyZoneId") ??
+      cloudflare.getZoneOutput(
+        {
+          filter: {
+            name: "ciandeacy.co.uk",
+            ...(accountId ? { account: { id: accountId } } : {}),
+          },
+        },
+        providerOpts,
+      ).id,
+    description: `Redirect ciandeacy.co.uk and www.ciandeacy.co.uk to ${DEMO_REDIRECT_TARGET} (301)`,
+  },
+] as const;
+
+const dynamicRedirectRulesets = Object.fromEntries(
+  redirectTargets.map(({ key, host, zoneId: targetZoneId, description }) => [
+    key,
+    new cloudflare.Ruleset(
+      `cianfhoghlaim-redirect-${key}`,
+      {
+        kind: "zone",
+        name: `301 Demo Redirect (${host})`,
+        description,
+        phase: "http_request_dynamic_redirect",
+        zoneId: targetZoneId,
+        rules: [
+          {
+            action: "redirect",
+            description,
+            expression: `(http.host eq "${host}" or http.host eq "www.${host}")`,
+            actionParameters: {
+              fromValue: {
+                targetUrl: {
+                  value: DEMO_REDIRECT_TARGET,
+                },
+                statusCode: 301,
+                preserveQueryString: true,
+              },
+            },
+            enabled: true,
+          },
+        ],
+      },
+      providerOpts,
+    ),
+  ]),
+);
+
 export const wafRuleId = customWafRuleset.id;
 export const rateLimitRulesetId = apiRateLimitRuleset.id;
 export const cacheRulesetId = cacheRuleset.id;
@@ -470,6 +552,9 @@ export const docsCorsRulesetId = docsCorsTransformRuleset.id;
 export const zoneSettingsId = zoneSettings.ssl.id;
 export const zoneSettingIds = Object.fromEntries(
   Object.entries(zoneSettings).map(([key, resource]) => [key, resource.id]),
+);
+export const dynamicRedirectRulesetIds = Object.fromEntries(
+  Object.entries(dynamicRedirectRulesets).map(([key, resource]) => [key, resource.id]),
 );
 export const splitHorizonDnsConfigured = Boolean(splitHorizonDns);
 export const publicOciTunnelId = publicOciTunnel?.tunnelId;

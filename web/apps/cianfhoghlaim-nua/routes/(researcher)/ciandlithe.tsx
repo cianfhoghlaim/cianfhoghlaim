@@ -9,7 +9,7 @@ import * as React from "react";
 
 import { getApiBaseUrl } from "../../src/copilot/agui-bridge";
 
-export const Route = createFileRoute("/ciandlithe")({
+export const Route = createFileRoute("/ciandlithe" as never)({
   component: CiandlitheHubPage,
 });
 
