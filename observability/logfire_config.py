@@ -108,11 +108,12 @@ def init_logfire(
         if not LOGFIRE_TOKEN:
             # No Logfire SaaS token — fall back to local OTel
             # collector mode (the canonical path for dev).
-            logger.warning(
-                "LOGFIRE_TOKEN not set — falling back to local OTel "
-                "collector (OTEL_EXPORTER_OTLP_ENDPOINT=%s)",
-                os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://logfire:4317"),
-            )
+            if not globals().get("_logfire_local_otlp_warned", False):
+                logger.warning(
+                    "LOGFIRE_TOKEN not set — falling back to local OTel "
+                    "collector (OTEL_EXPORTER_OTLP_ENDPOINT=%s)",
+                    os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://logfire:4317"),
+                )
             return logfire_instrument_local_otlp_only(
                 project_name=LOGFIRE_PROJECT_NAME,
                 service_name=LOGFIRE_SERVICE_NAME,
@@ -210,7 +211,11 @@ def logfire_instrument_local_otlp_only(
         return True
 
     except Exception as e:
-        logger.error(f"Failed to initialize Logfire (local OTLP): {e}")
+        if not globals().get("_logfire_local_otlp_warned", False):
+            globals()["_logfire_local_otlp_warned"] = True
+            logger.warning(
+                f"Failed to initialize Logfire (local OTLP; suppressing repeats): {e}"
+            )
         return False
 
 

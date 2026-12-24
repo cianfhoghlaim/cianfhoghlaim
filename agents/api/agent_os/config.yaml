@@ -36,7 +36,7 @@ quick_prompts:
 agents:
   web-researcher:
     enabled: true
-    model: gemini-3.5-flash-aistudio
+    model: gemini-4-neon-aistudio
     fallback_model: gemma-4-26b-a4b
     description: "Performs comprehensive web research with citations"
 
@@ -48,7 +48,7 @@ agents:
 
   integrator:
     enabled: true
-    model: gemini-3.5-flash-aistudio
+    model: gemini-4-hydrogen-aistudio
     fallback_model: gemma-4-e4b
     description: "Integrates data from other flows via A2A"
 
@@ -56,7 +56,7 @@ agents:
 teams:
   research-team:
     enabled: true
-    model: gemini-3.5-flash-aistudio
+    model: gemini-4-neon-aistudio
     fallback_model: gemma-4-26b-a4b
     share_member_interactions: true
     description: "Coordinated research with cross-flow integration"

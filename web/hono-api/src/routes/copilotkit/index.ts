@@ -25,6 +25,11 @@ const COPILOTKIT_INFO = {
       description:
         "Bonneagar 4-plane Pangolin/Komodo/GitHub reconciler, infra_catalog.duckdb & iPad/DocuSeal workflow agent",
     },
+    infra_research: {
+      name: "infra_research",
+      description:
+        "Read-only repo & infra research agent across stack_source_plans (114 stacks), Códeolas, browser_sessions, game_captures, semantic code search & MLflow Prompt Registry",
+    },
     media_tagger: {
       name: "media_tagger",
       description:

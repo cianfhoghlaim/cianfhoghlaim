@@ -7,6 +7,7 @@ from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 from ..litellm_agent import litellm_model
 from ..tools.infra_and_document_tools import INFRA_AND_DOCUMENT_TOOLS
+from ..tools.repo_research_tools import REPO_RESEARCH_TOOLS
 
 
 def _default_infra_model() -> str:
@@ -34,10 +35,13 @@ try:
             "Use `stage_education_paper_for_ipad` for LC/JC/A-Level/GCSE blank exam PDFs, "
             "`launch_fillable_form` for one-button DocuSeal court/policy forms, and "
             "`ingest_annotated_artefact` for Apple Pencil writeback. "
+            "Use `query_stack_source_plans`, `query_browser_sessions`, `query_game_captures`, "
+            "`search_code_semantic`, `query_lakehouse_catalog`, and `get_iac_prompt` for read-only "
+            "repo, source-plan, lakehouse, and Prompt-as-IaC research. "
             "CRITICAL: Never route `zero_egress_vault` (dlithe_vault, chosaint_vault, identity) "
             "artefacts to any external cloud LLM — always enforce Tier-3 Local Gemma 4 (:8888)."
         ),
-        tools=INFRA_AND_DOCUMENT_TOOLS,
+        tools=[*INFRA_AND_DOCUMENT_TOOLS, *REPO_RESEARCH_TOOLS],
     )
 except Exception:  # pragma: no cover
     infra_orchestrator_agent = None  # type: ignore[assignment]

@@ -11,12 +11,38 @@ from typing import Any
 
 from cianfhoghlaim.codeolas.mcp_server import (
     codeolas_clipping_freshness,
+    codeolas_context_brief,
+    codeolas_recent_articles,
     codeolas_search,
     codeolas_sync,
     codeolas_whats_new,
     leabharlann_brief,
     leabharlann_search,
 )
+
+
+def get_recent_codeolas_articles(
+    days: float = 14.0,
+    domain: str | None = None,
+    limit: int = 12,
+) -> list[dict[str, Any]]:
+    """Return recent articles, blog posts, or YouTube feed entries tracked by Códeolas."""
+    try:
+        return codeolas_recent_articles(days=days, domain=domain, limit=limit)
+    except Exception:
+        return []
+
+
+def get_codeolas_context_brief(
+    topic: str,
+    domain: str | None = None,
+    limit: int = 6,
+) -> str:
+    """Return a concise grounded context brief from Códeolas docs, feeds, and YouTube sources."""
+    try:
+        return codeolas_context_brief(topic=topic, domain=domain, limit=limit)
+    except Exception:
+        return ""
 
 
 def search_upstream_and_heritage(
@@ -55,6 +81,8 @@ CODEOLAS_ADK_TOOLS = [
     get_upstream_whats_new,
     check_lineage_clippings,
     sync_codeolas_domain,
+    get_recent_codeolas_articles,
+    get_codeolas_context_brief,
     leabharlann_search,
     leabharlann_brief,
 ]
@@ -62,6 +90,8 @@ CODEOLAS_ADK_TOOLS = [
 __all__ = [
     "CODEOLAS_ADK_TOOLS",
     "check_lineage_clippings",
+    "get_codeolas_context_brief",
+    "get_recent_codeolas_articles",
     "get_upstream_whats_new",
     "search_upstream_and_heritage",
     "sync_codeolas_domain",

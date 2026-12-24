@@ -2619,6 +2619,10 @@ description = "DEVOPS adk local — Run Google ADK Web Studio natively on macOS 
 alias = ["adk:web"]
 run = 'uv run adk web agents/adk/apps --host 127.0.0.1 --port "${ADK_WEB_PORT:-8020}"'
 
+[tasks."devops:adk-web:local"]
+description = "DEVOPS adk-web local — Launch ADK Web UI using .venv/bin/adk on 127.0.0.1:8020"
+run = '.venv/bin/adk web agents/adk/apps --host 127.0.0.1 --port "${ADK_WEB_PORT:-8020}"'
+
 [tasks."devops:adk:up"]
 description = "DEVOPS adk up — Start the self-hosted ADK Web Studio Docker stack (bonneagar/stacks/adk-web on :8020)"
 run = '''
