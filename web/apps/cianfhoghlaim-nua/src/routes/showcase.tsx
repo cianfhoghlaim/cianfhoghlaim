@@ -355,6 +355,31 @@ export function ShowcasePage(): React.ReactElement {
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-2 pt-1">
+          <a
+            href="/notebooks/deep-research-ducklake.html"
+            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+          >
+            Open Zone-A Static Report (Cloudflare Edge) →
+          </a>
+          <a
+            href="https://notebooks.cianfhoghlaim.ie"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-indigo-400 hover:text-indigo-700"
+          >
+            notebooks.cianfhoghlaim.ie (Public OCI Marimo · 43/44/46-ZoneA) ↗
+          </a>
+          <a
+            href="https://marimo.cianfhoghlaim.ie"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+          >
+            marimo.cianfhoghlaim.ie (Pangolin + OIDC Full Two-Zone) ↗
+          </a>
+        </div>
+
         <div className="space-y-1.5 border-t border-slate-100 pt-3">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             Medallion Layers &amp; Core Pipeline Surfaces

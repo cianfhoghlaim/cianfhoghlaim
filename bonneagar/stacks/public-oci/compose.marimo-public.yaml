@@ -10,6 +10,7 @@
 # Served read-only notebooks:
 #   - notebooks/43_tuatha_historical_and_syllabus_atlas.py
 #   - notebooks/44_cianchosaint_elections_and_census_atlas.py
+#   - notebooks/46_deep_research_e2e_pipeline_ducklake.py (Zone-A PUBLIC only; no private stedding/ vault mounts)
 #
 # Tunnel / Reverse-Proxy Wiring (choose one):
 #   1. Existing Cloudflare Tunnel (`cloudflared`):

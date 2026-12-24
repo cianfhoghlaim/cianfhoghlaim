@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Deep Research E2E DuckLake Pipeline (Zone-A Public Export)</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#475569; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 20px 64px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.03em; margin-right:6px; }
+  .b-green { background:#d1fae5; color:#065f46; }
+  .b-indigo { background:#e0e7ff; color:#3730a3; }
+  .b-amber { background:#fef3c7; color:#92400e; }
+  h1 { font-size:26px; margin:10px 0 6px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 18px; }
+  .nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .nav a { text-decoration:none; font-size:12px; font-weight:600; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); }
+  .nav a.primary { background:#0f172a; color:#fff; border-color:#0f172a; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+  .kpi .lbl { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; }
+  .kpi .val { font-size:24px; font-weight:800; margin-top:4px; }
+  .kpi .note { font-size:11px; color:var(--muted); margin-top:2px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:18px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid #f1f5f9; }
+  th { font-size:11px; text-transform:uppercase; color:var(--muted); background:#f8fafc; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; background:#f1f5f9; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <span class="badge b-green">ZONE-A PUBLIC EXPORT</span>
+    <span class="badge b-indigo">DUCKDB 1.5.5 · DUCKLAKE MEDALLION</span>
+    <span class="badge b-amber">0 PRIVATE_VAULT TITLES</span>
+  </div>
+  <h1>Deep Research E2E Pipeline &amp; DuckLake Walkthrough</h1>
+  <p class="sub">Static public-edge view generated from <code>notebooks/46_deep_research_e2e_pipeline_ducklake.py</code> and <code>notebooks/_shared/deep_research_lakehouse.py</code>. All <code>PRIVATE_VAULT</code> rows remain strictly air-gapped locally.</p>
+
+  <div class="nav">
+    <a class="primary" href="/">← demo.cianfhoghlaim.ie Main Page</a>
+    <a href="https://notebooks.cianfhoghlaim.ie" target="_blank" rel="noreferrer">notebooks.cianfhoghlaim.ie (Public OCI Marimo) ↗</a>
+    <a href="https://marimo.cianfhoghlaim.ie" target="_blank" rel="noreferrer">marimo.cianfhoghlaim.ie (OIDC Full Marimo) ↗</a>
+  </div>
+
+  <div class="grid">
+    <div class="kpi"><div class="lbl">Total Indexed</div><div class="val">887</div><div class="note">255 Leabharlann · 632 Drive</div></div>
+    <div class="kpi"><div class="lbl">Unique Dedup Groups</div><div class="val">582</div><div class="note">34.4% dedup rate</div></div>
+    <div class="kpi"><div class="lbl">Zone A (PUBLIC)</div><div class="val">24</div><div class="note">Shown below</div></div>
+    <div class="kpi"><div class="lbl">Zone B (PRIVATE_VAULT)</div><div class="val">863</div><div class="note">Excluded / air-gapped</div></div>
+    <div class="kpi"><div class="lbl">Metadata Chunks</div><div class="val">3181</div><div class="note">11 medallion tables</div></div>
+    <div class="kpi"><div class="lbl">Quality Checks</div><div class="val">5/5</div><div class="note">0 leaks detected</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Repository Flow Breakdown (<code>gold.flow_summary</code>)</h2>
+    <table>
+      <thead><tr><th>repo_flow</th><th>zone</th><th>doc_count</th><th>unique_dedup_groups</th><th>total_size_bytes</th><th>total_word_estimate</th><th>total_chunks</th><th>source_origins_json</th><th>computed_at</th></tr></thead>
+      <tbody><tr><td>personal_private</td><td>PRIVATE_VAULT</td><td>632</td><td>374</td><td>128778320</td><td>10943430</td><td>1972</td><td>[&quot;leabharlann&quot;,&quot;gdrive&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PRIVATE_VAULT</td><td>178</td><td>155</td><td>54169914</td><td>4093502</td><td>840</td><td>[&quot;leabharlann&quot;,&quot;gdrive&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>ciandlithe</td><td>PRIVATE_VAULT</td><td>53</td><td>48</td><td>18643215</td><td>1389619</td><td>253</td><td>[&quot;leabharlann&quot;,&quot;gdrive&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>tuatha</td><td>PUBLIC</td><td>6</td><td>6</td><td>2101638</td><td>116756</td><td>30</td><td>[&quot;leabharlann&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianfhoghlaim_education</td><td>PUBLIC</td><td>6</td><td>5</td><td>1980983</td><td>110052</td><td>30</td><td>[&quot;leabharlann&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>tech_ai_platform</td><td>PUBLIC</td><td>5</td><td>5</td><td>1883290</td><td>104625</td><td>25</td><td>[&quot;leabharlann&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>5</td><td>5</td><td>1718189</td><td>95452</td><td>25</td><td>[&quot;leabharlann&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>ciandlithe</td><td>PUBLIC</td><td>1</td><td>1</td><td>356956</td><td>19830</td><td>5</td><td>[&quot;leabharlann&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>codeolas_sources</td><td>PUBLIC</td><td>1</td><td>1</td><td>2137</td><td>356</td><td>1</td><td>[&quot;leabharlann&quot;]</td><td>2026-12-24T16:04:06+00:00</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Top 20 Zone-A TF-IDF Keywords (<code>gold.nlp_topic_keywords</code>)</h2>
+    <table>
+      <thead><tr><th>repo_flow</th><th>zone</th><th>keyword</th><th>doc_frequency</th><th>tfidf_score</th><th>rank_in_flow</th><th>computed_at</th></tr></thead>
+      <tbody><tr><td>cianchosaint</td><td>PUBLIC</td><td>regulation</td><td>2</td><td>1.2927</td><td>1</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>politics</td><td>3</td><td>1.1411</td><td>2</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>economics</td><td>2</td><td>1.0891</td><td>3</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>policy</td><td>2</td><td>1.0264</td><td>4</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>info</td><td>2</td><td>0.9525</td><td>5</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>ops</td><td>2</td><td>0.9525</td><td>6</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>governance</td><td>2</td><td>0.9383</td><td>7</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>networks</td><td>1</td><td>0.8828</td><td>8</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>messaging</td><td>1</td><td>0.7884</td><td>9</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>monetary</td><td>1</td><td>0.7884</td><td>10</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>sovereignty</td><td>1</td><td>0.7884</td><td>11</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>disinformation</td><td>1</td><td>0.7434</td><td>12</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>opposition</td><td>1</td><td>0.7434</td><td>13</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>reclaiming</td><td>1</td><td>0.7434</td><td>14</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>political</td><td>1</td><td>0.6847</td><td>15</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>accountability</td><td>1</td><td>0.6473</td><td>16</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>centrist</td><td>1</td><td>0.6451</td><td>17</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>modeling</td><td>1</td><td>0.6451</td><td>18</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>stv</td><td>1</td><td>0.6451</td><td>19</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>cianchosaint</td><td>PUBLIC</td><td>victory</td><td>1</td><td>0.6451</td><td>20</td><td>2026-12-24T16:04:06+00:00</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Zone-A <code>PUBLIC</code> Documents (24 rows — Cloud-Eligible)</h2>
+    <table>
+      <thead><tr><th>doc_id</th><th>normalized_title</th><th>domain_topic</th><th>repo_flow</th><th>lang</th><th>word_estimate</th><th>chunk_count</th></tr></thead>
+      <tbody><tr><td>lea_5fd9741326cc5bc4</td><td>reclaiming irish monetary sovereignty</td><td>politics/policy_economics_governance</td><td>cianchosaint</td><td>en</td><td>17530</td><td>5</td></tr><tr><td>lea_87d64e27fa00876d</td><td>stv election modeling centrist victory path</td><td>politics/policy_economics_governance</td><td>cianchosaint</td><td>en</td><td>15680</td><td>5</td></tr><tr><td>lea_5459fdecb5dca20a</td><td>uk ireland social media regulation child safety</td><td>politics/tech_regulation_info_ops</td><td>cianchosaint</td><td>en</td><td>21441</td><td>5</td></tr><tr><td>lea_697277a33110993d</td><td>uk opposition messaging and disinformation research</td><td>politics/tech_regulation_info_ops</td><td>cianchosaint</td><td>en</td><td>18839</td><td>5</td></tr><tr><td>lea_4d97315d066d8f67</td><td>uk political networks and accountability analysis</td><td>politics/governance_misc</td><td>cianchosaint</td><td>en</td><td>21962</td><td>5</td></tr><tr><td>lea_1e5f402799380210</td><td>uk vs ireland surrogacy and ivf</td><td>politics/governance_misc</td><td>ciandlithe</td><td>en</td><td>19830</td><td>5</td></tr><tr><td>lea_cf851747d07bc0fc</td><td>ai for exam paper analysis</td><td>technology/edtech_ai</td><td>cianfhoghlaim_education</td><td>en</td><td>19381</td><td>5</td></tr><tr><td>lea_c7c7203eee363f0e</td><td>apple education and ai goals</td><td>technology/edtech_ai</td><td>cianfhoghlaim_education</td><td>en</td><td>19527</td><td>5</td></tr><tr><td>lea_3d8c3c2ec3e8e429</td><td>apple education and ai goals</td><td>technology/edtech_ai</td><td>cianfhoghlaim_education</td><td>en</td><td>19527</td><td>5</td></tr><tr><td>lea_24632a66b7f6dc71</td><td>british isles cianfhoghlaim</td><td>culture/education_culture</td><td>cianfhoghlaim_education</td><td>en</td><td>18863</td><td>5</td></tr><tr><td>lea_6a804eda1c104838</td><td>irish language copyright and education 2</td><td>culture/celtic_language_heritage</td><td>cianfhoghlaim_education</td><td>en</td><td>16107</td><td>5</td></tr><tr><td>lea_c06a7dc4ac94119e</td><td>irish study aid market research</td><td>technology/edtech_ai</td><td>cianfhoghlaim_education</td><td>en</td><td>16647</td><td>5</td></tr><tr><td>lea_002331b86f742520</td><td>readme</td><td>_root/root_metadata</td><td>codeolas_sources</td><td>en</td><td>356</td><td>1</td></tr><tr><td>lea_c6fc016b1819fc79</td><td>ai company analysis financial technical corporate</td><td>technology/ai_industry_career</td><td>tech_ai_platform</td><td>en</td><td>22556</td><td>5</td></tr><tr><td>lea_74ba8ae443edbc42</td><td>regulating big tech in british isles</td><td>politics/tech_regulation_info_ops</td><td>tech_ai_platform</td><td>en</td><td>23549</td><td>5</td></tr><tr><td>lea_2c9985f025ec0eed</td><td>roo code indexing for project optimization</td><td>technology/dev_tools_platforms</td><td>tech_ai_platform</td><td>en</td><td>16430</td><td>5</td></tr><tr><td>lea_5296e02a9f591740</td><td>russia us cyber influence comparison</td><td>politics/tech_regulation_info_ops</td><td>tech_ai_platform</td><td>en</td><td>19464</td><td>5</td></tr><tr><td>lea_31b108cb7d18fc34</td><td>us tech infiltration and uk ireland defense</td><td>politics/tech_regulation_info_ops</td><td>tech_ai_platform</td><td>en</td><td>22626</td><td>5</td></tr><tr><td>lea_c7823ce50132684c</td><td>bridging divides through shared culture</td><td>culture/cultural_unity_identity</td><td>tuatha</td><td>en</td><td>18668</td><td>5</td></tr><tr><td>lea_363595e39a283555</td><td>celtic language digital revitalization strategy</td><td>culture/celtic_language_heritage</td><td>tuatha</td><td>en</td><td>18929</td><td>5</td></tr><tr><td>lea_941064457701f79d</td><td>celtic language learning for gaeilgeoir</td><td>culture/celtic_language_heritage</td><td>tuatha</td><td>en</td><td>19537</td><td>5</td></tr><tr><td>lea_2b7a23bc10ac2abd</td><td>celtic naming and language parallels</td><td>culture/celtic_language_heritage</td><td>tuatha</td><td>en</td><td>21579</td><td>5</td></tr><tr><td>lea_60fedb4fdac5bf94</td><td>cultural unity for british isles</td><td>culture/cultural_unity_identity</td><td>tuatha</td><td>en</td><td>19945</td><td>5</td></tr><tr><td>lea_b24919da10229f92</td><td>digital resources for celtic languages</td><td>culture/celtic_language_heritage</td><td>tuatha</td><td>en</td><td>18098</td><td>5</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Audit &amp; Quality Checks (<code>audit.quality_checks</code>)</h2>
+    <table>
+      <thead><tr><th>check_id</th><th>snapshot_id</th><th>check_name</th><th>severity</th><th>status</th><th>failing_count</th><th>details</th><th>checked_at</th></tr></thead>
+      <tbody><tr><td>chk_1c83670c0eb5</td><td>snap_20261224T160406Z_70dedd</td><td>non_empty_bronze</td><td>WARNING</td><td>PASS</td><td>0</td><td>Bronze layer row count = 887.</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>chk_8cdf65c7ea4a</td><td>snap_20261224T160406Z_70dedd</td><td>zero_orphan_graph_edges</td><td>WARNING</td><td>PASS</td><td>0</td><td>Checks that every temporal edge resolves both source and target entities.</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>chk_1fa62ed4cd27</td><td>snap_20261224T160406Z_70dedd</td><td>zero_private_chunk_preview_leak</td><td>CRITICAL</td><td>PASS</td><td>0</td><td>Asserts text_preview_safe is NULL for all PRIVATE_VAULT chunks.</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>chk_8d2a686a4918</td><td>snap_20261224T160406Z_70dedd</td><td>zero_private_cloud_eligible</td><td>CRITICAL</td><td>PASS</td><td>0</td><td>Asserts zero Zone B (PRIVATE_VAULT) documents have cloud_eligible=TRUE.</td><td>2026-12-24T16:04:06+00:00</td></tr><tr><td>chk_2d42e897fabb</td><td>snap_20261224T160406Z_70dedd</td><td>zone_classification_complete</td><td>CRITICAL</td><td>PASS</td><td>0</td><td>All silver documents must be classified into PUBLIC or PRIVATE_VAULT.</td><td>2026-12-24T16:04:06+00:00</td></tr></tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
