@@ -20,16 +20,17 @@
 # Build:
 #   docker build -t mlflow-local:v3.12.0 -f Dockerfile.mlflow .
 #
-# The compose.yaml uses `image: ghcr.io/mlflow/mlflow:v3.12.0` with
+# The compose.yaml uses `image: ghcr.io/mlflow/mlflow:v3.18.0` with
 # `build: .` so the local build re-tags the public image with the
 # pre-baked deps (no need to use a private org image).
 # =============================================================================
 
-FROM --platform=$BUILDPLATFORM ghcr.io/mlflow/mlflow:v3.12.0
+FROM --platform=$BUILDPLATFORM ghcr.io/mlflow/mlflow:v3.18.0
 
 # Pre-bake the Postgres + S3 client libraries needed for the
 # centralise-data-plane architecture. Reduces cold start by ~30s.
 RUN pip install --no-cache-dir \
+      'psycopg[binary]' \
       psycopg2-binary \
       boto3
 

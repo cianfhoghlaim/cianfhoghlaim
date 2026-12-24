@@ -477,14 +477,17 @@ def log_model_to_registry(
             # Register model via MLflow 3 LoggedModel (`models:/{model_id}`)
             from .mlflow_logged_model import build_logged_model_uri
 
-            model_uri = f"runs:/{mlflow.active_run().info.run_id}/model"
-            if hasattr(mlflow, "create_external_model"):
-                logged = mlflow.create_external_model(
-                    name=model_name,
-                    source_run_id=mlflow.active_run().info.run_id,
-                    model_type="artifact",
+            if not hasattr(mlflow, "create_external_model"):
+                raise RuntimeError(
+                    "MLflow >= 3.18.0 with create_external_model (LoggedModel) is required; "
+                    "legacy runs:/ URIs are disallowed."
                 )
-                model_uri = build_logged_model_uri(logged.model_id)
+            logged = mlflow.create_external_model(
+                name=model_name,
+                source_run_id=mlflow.active_run().info.run_id,
+                model_type="artifact",
+            )
+            model_uri = build_logged_model_uri(logged.model_id)
             result = mlflow.register_model(model_uri, model_name)
 
             if description:

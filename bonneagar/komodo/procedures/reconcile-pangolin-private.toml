@@ -1,0 +1,33 @@
+# =============================================================================
+# RECONCILE PANGOLIN PRIVATE RESOURCES PROCEDURE (arm1-oci)
+# =============================================================================
+# Runs directly on `arm1-oci` where Pangolin's Integrations API is reachable
+# without the GitHub-hosted runner SSO barrier. Reconciles
+# `bonneagar/pangolin/private-resources.blueprint.yaml` idempotently using
+# Infisical/Locket-injected PANGOLIN_API_KEY (never hardcode secrets here).
+
+server_id = "arm1-oci"
+
+[tasks.preflight]
+description = "Verify blueprint, preflight script, and PANGOLIN_API_KEY presence"
+run = '''
+test -f bonneagar/pangolin/private-resources.blueprint.yaml || exit 1
+test -x bonneagar/pangolin/apply-blueprint.sh || exit 1
+test -n "${PANGOLIN_API_KEY:-}" || { echo "ERROR: PANGOLIN_API_KEY unset (inject via Infisical/Locket)"; exit 1; }
+'''
+
+[tasks.reconcile]
+description = "Apply bonneagar/pangolin/private-resources.blueprint.yaml to live Pangolin org"
+run = '''
+bash bonneagar/pangolin/apply-blueprint.sh bonneagar/pangolin/private-resources.blueprint.yaml
+'''
+
+[tasks.verify]
+description = "Verify private resource upstreams (non-destructive check)"
+run = '''
+if command -v bun >/dev/null 2>&1; then
+  cd bonneagar && bun run iac/cli.ts pangolin:verify-upstreams --core-only || exit 1
+else
+  echo "WARN: bun not installed; skipping pangolin:verify-upstreams"
+fi
+'''

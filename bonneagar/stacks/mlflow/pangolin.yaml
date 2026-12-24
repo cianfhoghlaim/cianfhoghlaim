@@ -1,6 +1,8 @@
 # MLflow — Pangolin private-resource route
 # Routes mlflow.cianfhoghlaim.ie → mlflow container at port 5000.
-# TinyAuth protects the route; MLflow has no built-in auth.
+# Private resource gated by Pangolin + Pocket ID OIDC SSO (https://auth.cianfhoghlaim.ie)
+# via TinyAuth forward-auth; MLflow has no built-in auth.
+# Canonical blueprint: bonneagar/pangolin/private-resources.blueprint.yaml (mlflow entry).
 pangolin:
   private-resources:
     mlflow:

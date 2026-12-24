@@ -26,7 +26,7 @@
       "url": "https://mcp.firecrawl.dev/v2/mcp"
     },
     "crawl4ai": {
-      "url": "https://crawl4ai-mcp.cianfhoghlaim.ie/mcp"
+      "url": "http://127.0.0.1:11235/mcp"
     },
     "infisical": {
       "command": "bunx",
@@ -59,6 +59,14 @@
       "args": [
         "-y",
         "chrome-devtools-mcp"
+      ]
+    },
+    "chrome-cdp": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp",
+        "--browserUrl=http://127.0.0.1:9222"
       ]
     },
     "cocoindex-code": {

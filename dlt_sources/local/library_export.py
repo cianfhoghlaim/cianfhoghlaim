@@ -41,13 +41,31 @@ import structlog
 
 logger = structlog.get_logger(__name__)
 
-# Default source root: the leabharlann/photos/ directory
+# Default source root: the leabharlann/photos/ directory (sibling worktree)
 DEFAULT_PHOTOS_ROOT = pathlib.Path(
     os.getenv(
         "LEABHARLANN_PHOTOS_ROOT",
-        str(pathlib.Path(__file__).resolve().parents[2] / "leabharlann" / "photos"),
+        str(pathlib.Path(__file__).resolve().parents[3] / "leabharlann" / "photos"),
     )
 )
+
+# Remote Google Drive reference (Computers -> My Mac -> iphone)
+# Zero-local-copy access for arm1-oci and rclone without duplicating 41.277 GiB.
+DEFAULT_PHOTOS_GDRIVE_FOLDER_ID = os.getenv(
+    "LEABHARLANN_PHOTOS_GDRIVE_FOLDER_ID",
+    "1-1cUtOvd34j6NneOMN2rNatmsyILHujw",
+)
+DEFAULT_PHOTOS_RCLONE_REMOTE = os.getenv("LEABHARLANN_PHOTOS_RCLONE_REMOTE", "gdrive")
+
+
+def get_photos_rclone_spec(
+    folder_id: str | None = None,
+    remote: str | None = None,
+) -> str:
+    """Return the rclone backend spec pointing directly at the Drive `iphone` folder."""
+    resolved_remote = (remote or DEFAULT_PHOTOS_RCLONE_REMOTE).rstrip(":")
+    resolved_id = (folder_id or DEFAULT_PHOTOS_GDRIVE_FOLDER_ID).strip()
+    return f"{resolved_remote},root_folder_id={resolved_id}:"
 
 # Privacy gate — defaults to false (GPS off)
 PRIVACY_GATE = os.getenv("LEABHARLANN_PHOTOS_INCLUDE_GPS", "false").lower() == "true"
@@ -416,6 +434,8 @@ def _apple_photos_generator(
 
 
 __all__ = [
+    "DEFAULT_PHOTOS_GDRIVE_FOLDER_ID",
+    "DEFAULT_PHOTOS_RCLONE_REMOTE",
     "DEFAULT_PHOTOS_ROOT",
     "IMAGE_EXTENSIONS",
     "PRIVACY_GATE",
@@ -424,4 +444,5 @@ __all__ = [
     "_is_screenshot",
     "_read_exif",
     "apple_photos_source",
+    "get_photos_rclone_spec",
 ]

@@ -49,7 +49,9 @@ def get_latest_scores(metric: str, lookback: int = 10) -> list[float]:
     import mlflow
     from mlflow.tracking import MlflowClient
 
-    mlflow.set_tracking_uri("http://mlflow.cianfhoghlaim.ie")
+    import os
+
+    mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "https://mlflow.cianfhoghlaim.ie"))
     client = MlflowClient()
     exp = client.get_experiment_by_name(EXPERIMENT_NAME)
     if exp is None:

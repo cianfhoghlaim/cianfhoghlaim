@@ -110,6 +110,7 @@ export async function gitopsVerify() {
   }
 
   // 2. Verify Pangolin private-resources.blueprint.yaml has no nested ${A:-${B}} placeholders
+  //    and validate every private resource declares sites, enabled, and binding keys.
   if (!existsSync(BLUEPRINT_PATH)) {
     logError(`Missing ${BLUEPRINT_PATH}`);
     failures++;
@@ -120,6 +121,72 @@ export async function gitopsVerify() {
       failures++;
     } else {
       logOk("private-resources.blueprint.yaml placeholder grammar clean");
+    }
+
+    // Lightweight binding schema check (pure TS, non-breaking on empty lists)
+    const lines = bp.split(/\r?\n/);
+    let inPrivate = false;
+    let currentName: string | null = null;
+    let currentBlock: string[] = [];
+    const resources: Array<{ name: string; block: string }> = [];
+    const flush = () => {
+      if (currentName) {
+        resources.push({ name: currentName, block: currentBlock.join("\n") });
+      }
+      currentName = null;
+      currentBlock = [];
+    };
+    for (const line of lines) {
+      if (/^private-resources:\s*$/.test(line)) {
+        inPrivate = true;
+        continue;
+      }
+      if (!inPrivate) continue;
+      if (/^[a-zA-Z]/.test(line)) {
+        flush();
+        inPrivate = false;
+        continue;
+      }
+      const resMatch = /^  ([a-zA-Z0-9._-]+):\s*$/.exec(line);
+      if (resMatch) {
+        flush();
+        currentName = resMatch[1];
+      } else if (currentName) {
+        currentBlock.push(line);
+      }
+    }
+    flush();
+
+    let missingSchema = 0;
+    let emptyBindings = 0;
+    for (const { name, block } of resources) {
+      const hasSites = /^\s{4}sites:/m.test(block);
+      const hasEnabled = /^\s{4}enabled:/m.test(block);
+      const hasBindingKey = /^\s{4}(users|roles|machines):/m.test(block);
+      if (!hasSites || !hasEnabled || !hasBindingKey) {
+        logWarn(
+          `private-resources.${name}: missing field(s) [${[!hasSites && "sites", !hasEnabled && "enabled", !hasBindingKey && "users|roles|machines"].filter(Boolean).join(", ")}]`,
+        );
+        missingSchema++;
+      } else {
+        const hasInlineUsers = /^\s{4}users:\s*\[\s*[^\s\]]/m.test(block) || /^\s{4}users:\s*\n\s{6}-/m.test(block);
+        const hasInlineRoles = /^\s{4}roles:\s*\[\s*[^\s\]]/m.test(block) || /^\s{4}roles:\s*\n\s{6}-/m.test(block);
+        const hasInlineMachines = /^\s{4}machines:\s*\[\s*[^\s\]]/m.test(block) || /^\s{4}machines:\s*\n\s{6}-/m.test(block);
+        if (!hasInlineUsers && !hasInlineRoles && !hasInlineMachines) {
+          emptyBindings++;
+        }
+      }
+    }
+    if (resources.length === 0) {
+      logWarn("private-resources.blueprint.yaml: 0 private resources parsed");
+    } else if (missingSchema === 0) {
+      logOk(
+        `private-resources.blueprint.yaml: ${resources.length} resource(s) declare sites/enabled/binding keys${emptyBindings > 0 ? ` (${emptyBindings} with empty bindings)` : ""}`,
+      );
+    } else {
+      logWarn(
+        `private-resources.blueprint.yaml: ${missingSchema}/${resources.length} resource(s) missing sites/enabled/binding keys`,
+      );
     }
   }
 

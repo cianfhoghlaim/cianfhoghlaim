@@ -147,7 +147,11 @@ def _run_dots_ocr(file_path: str) -> dict[str, Any]:
         }
 
 
-def _derive_camera_id(file_path: str, latitude: float | None) -> str:
+def _derive_camera_id(
+    file_path: str,
+    latitude: float | None,
+    longitude: float | None = None,
+) -> str:
     """Derive a coarse `camera_id` from the file path or GPS.
 
     When GPS is enabled, the camera_id is the lat/lon rounded to
@@ -156,9 +160,11 @@ def _derive_camera_id(file_path: str, latitude: float | None) -> str:
     parent directory name (e.g. `galway` for
     `leabharlann/photos/2024-galway/`).
     """
-    if latitude is not None:
+    if latitude is not None and longitude is not None:
         # Round to 2 decimal places (≈1km)
-        return f"gps_{round(latitude, 2)}_{round(latitude, 2)}"
+        return f"gps_{round(latitude, 2)}_{round(longitude, 2)}"
+    if latitude is not None:
+        return f"gps_{round(latitude, 2)}"
     # Fallback: use the parent directory name
     parent = os.path.basename(os.path.dirname(file_path))
     return parent or CAMERA_ID_FALLBACK
@@ -266,7 +272,7 @@ def _vehicles_observer(include_gps: bool) -> Iterator[dict[str, Any]]:
         vlm_meta = _run_dots_ocr(file_path)
 
         # Derive camera_id (used by the cross-frame velocity heuristic)
-        camera_id = _derive_camera_id(file_path, latitude)
+        camera_id = _derive_camera_id(file_path, latitude, longitude)
 
         # Stable observation_id: photo_id + plate_text (when present)
         # so re-runs are idempotent.

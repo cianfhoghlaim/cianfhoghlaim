@@ -48,11 +48,9 @@ import dagster as dg
 from dagster import AssetCheckExecutionContext
 
 # DLT sources — the 3 sources we wrap as L1 ingestion assets.
-from dlt_sources.media_personal import (
-    apple_photos_documents_source,
-    apple_photos_source,
-    apple_photos_vehicles_source,
-)
+from dlt_sources.local.document_scans import apple_photos_documents_source
+from dlt_sources.local.library_export import apple_photos_source
+from dlt_sources.local.vehicles import apple_photos_vehicles_source
 
 # CocoIndex v1 Apps — the 3 Apps we wrap as L2 materials assets.
 # These imports are wrapped in try/except so the assets can be

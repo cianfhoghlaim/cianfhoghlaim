@@ -2567,6 +2567,21 @@ run = 'uv run python3 scripts/ai_provider_migration.py assist-gemini-import "${@
 description = "AI EXPORT erase-dry-run — Run verification gate, generate GDPR Art. 17 DSAR erasure packet, and preview API/UI deletions (no live deletes)"
 run = 'uv run python3 scripts/ai_provider_migration.py erase "${@:-}"'
 
+[tasks."browser:admin-sso:up"]
+description = "BROWSER admin-sso up — Launch dedicated loopback-only HITL Chrome CDP (:9222) profile for Pangolin / Pocket ID / MLflow / Komodo UI troubleshooting"
+run = '''
+PROFILE_DIR="${MISE_PROJECT_ROOT:-.}/stedding/browser-profiles/admin-sso"
+mkdir -p "$PROFILE_DIR"
+echo "Launching HITL Chrome CDP on 127.0.0.1:9222 (profile: $PROFILE_DIR)"
+echo "Sign in manually to Pocket ID / Pangolin / Komodo / MLflow (no credentials stored in scripts)."
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --remote-debugging-address=127.0.0.1 \
+  --remote-debugging-port=9222 \
+  --user-data-dir="$PROFILE_DIR" \
+  --no-first-run \
+  --no-default-browser-check &
+'''
+
 # =============================================================================
 # CENTRALIZED SELF-HOSTED DEV CONTROL PLANE (ADK WEB STUDIO + OPERATOR HUB)
 # =============================================================================

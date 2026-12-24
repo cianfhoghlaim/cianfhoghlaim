@@ -92,7 +92,7 @@ volumes:
 
 networks:
   lakehouse:
-    name: lakehouse
+    name: lakehouse_lakehouse
     external: true
   newt_default:
     external: true

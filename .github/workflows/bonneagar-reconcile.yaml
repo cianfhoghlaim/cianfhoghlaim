@@ -103,3 +103,32 @@ jobs:
           fi
           bun run iac/cli.ts reconcile $FLAGS
           cat /tmp/reconcile-apply.md
+
+  apply-private-blueprint:
+    name: Apply Pangolin Private Resources Blueprint (opt-in)
+    needs: reconcile-pangolin
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up Python (for preflight-blueprint.py)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Apply private-resources.blueprint.yaml
+        env:
+          PANGOLIN_API_KEY: ${{ secrets.PANGOLIN_API_KEY }}
+          PANGOLIN_INTEGRATION_API_URL: ${{ secrets.PANGOLIN_INTEGRATION_API_URL || secrets.PANGOLIN_INTEGRATIONS_API_URL }}
+          PANGOLIN_ORG_ID: ${{ secrets.PANGOLIN_ORG_ID || 'cianfhoghlaim' }}
+          ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+          PANGOLIN_OCI_SITE_NICE_ID: ${{ vars.PANGOLIN_OCI_SITE_NICE_ID }}
+          PANGOLIN_SITE_NICE_ID: ${{ vars.PANGOLIN_SITE_NICE_ID }}
+        run: |
+          if [[ -z "${PANGOLIN_API_KEY:-}" ]]; then
+            echo "::warning::PANGOLIN_API_KEY unset; skipping live apply of private-resources.blueprint.yaml."
+            exit 0
+          fi
+          bash bonneagar/pangolin/apply-blueprint.sh bonneagar/pangolin/private-resources.blueprint.yaml
