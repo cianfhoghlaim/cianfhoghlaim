@@ -321,6 +321,41 @@ The maintainer's verified credentials live in [`cian_mac_an_déisigh_uí_liathá
 
 ---
 
+## Live Browser Case Study — Google AI Multi-Surface Architecture & British Isles Significance
+
+> **Source:** [`instagram.com/p/DhN5YaOCGsh`](https://www.instagram.com/p/DhN5YaOCGsh/?img_index=1) (`@whistlingmilk`, December 21, 2026 · 3-slide carousel) · **Caption link:** [`share.gemini.google/IrBH0q62uAT8`](https://share.gemini.google/IrBH0q62uAT8)  
+> **Pipeline:** Ingested via live Chrome CDP browser inspection → gitignored local lakehouse scratch (`stedding/lakehouse/instagram_media/DhN5YaOCGsh/slide_{1..3}.jpg`, zero login/CAPTCHA bypass) → transcribed visually via multimodal `read_file`, aligned with [`dlt_sources/instagram_adfree_collector.py`](dlt_sources/instagram_adfree_collector.py) (`collector_tier="browser_use_cdp"`, `media_format="carousel_explainer"`) and [`dlt_sources/instagram_export.py`](dlt_sources/instagram_export.py).
+
+Google's subscription architecture consolidates conversational reasoning, local agentic filesystem execution, remote GPU virtual machines, and multi-terabyte cloud persistence into a single billing tier—allocating compute across four distinct execution environments simultaneously.
+
+### 1. Tier Specifications & UK Student Economics
+
+| Resource / Environment | Google AI Plus | Google AI Pro | Google AI Ultra (5× / 20×) |
+|:--|:--|:--|:--|
+| **UK Standard Price** | £4.49 / mo | £18.99 / mo | £79.99 / mo (5×) or £189.99 / mo (20×) |
+| **UK Student Offer** | **£0 / mo for 12 months** (promotional window through 31 Dec 2026 via SheerID) | **Up to 70% off** (up to 4 yrs, incl. YouTube Premium bundle options) | Standard retail rate (no student discount) |
+| **Gemini Web & Context** | 2× Free limits; 128k context; Gemini Helium | 4× Free limits; **1M-token context** (~1,500 pages / 30k lines of code); Gemini Neon | **5×–20× Pro limits**; 1M+ context; **Gemini Carbon** & priority Deep Think |
+| **Google Antigravity** | Base access | Expanded agentic rate limits | **5× or 20× Pro quotas**; remote agents & third-party Vertex AI Model Garden access |
+| **Google Colab Compute** | 50 CCUs / mo | 200 CCUs / mo; higher-tier GPUs & longer runtimes | **1,000–2,000 CCUs / mo**; background VM execution & L4/A100/H100 GPUs |
+| **Cloud Storage & Extras** | 400 GB Drive/Gmail/Photos | **5 TB** storage; YouTube Premium Lite; Google Home Premium (Standard) | **20–30 TB** storage; YouTube Premium Family; Google Home Premium (Advanced); monthly GCP credits |
+
+### 2. Multi-Surface Compute Architecture (One Subscription, Four Environments)
+- **`gemini.google.com`, Long-Context Reasoning & Deep Research:** 1,000,000-token context window for full-repo or 1,500-page corpus ingestion, autonomous Deep Research fan-out, expanded NotebookLM limits (up to 600 sources on Ultra), and native Docs/Sheets/Gmail/Drive execution.
+- **Google Antigravity (Local Filesystem Automation Beyond CS):** Direct filesystem, terminal, and browser-verification tooling—equally useful for researchers, educators, legal analysts, and archivists auditing folders, enforcing naming conventions, deduplicating files, and extracting tabular PDF metadata.
+- **Google Colab as a Headless Remote GPU Computer:** Unused CCUs roll over up to 90 days; at late-2026 metering rates, 200 CCUs on AI Pro yield roughly ~187 hrs on T4, ~130 hrs on L4, ~38 hrs on 40 GB A100, or ~11 hrs on H100. Via `google-colab-cli` + `colab-mcp`, Colab runs as an on-demand remote Linux/GPU VM (with background execution on Ultra after closing the laptop lid).
+- **Persistent Multi-Terabyte Cloud Backing (Google Drive):** 5 TB (Pro) / 20–30 TB (Ultra) turns Google Drive into persistent object/checkpoint storage for model checkpoints, Parquet/DuckDB datasets, and media archives across ephemeral GPU sessions (shareable with up to five household accounts).
+
+### 3. Hardware–Software Convergence: Apple Silicon & Gemini-Powered Siri
+- Following the **January 2026 Apple–Google partnership**, Apple selected Gemini to power its rebuilt Siri architecture and next-generation Apple Intelligence foundation models.
+- Three architectural layers: (1) **Private Cloud Compute & weights isolation** on stateless Apple Silicon server clusters with cryptographic attestation and zero persistent request logging; (2) **Google custom TPU/fibre infrastructure scale**; and (3) **client–cloud division of labour** (local unified memory, voice dictation & UNIX terminal compatibility on Apple Silicon; CUDA training, batch inference, and TB-scale persistence offloaded to Colab + Google Drive).
+
+### 4. Strategic & National Security Significance in the British Isles
+- **Google DeepMind & UK National Cyber Resilience:** Under the **December 2025 MoU** between UK DSIT and Google DeepMind (aligned with the US–UK Tech Prosperity Deal), DeepMind collaborates with the **UK AI Security Institute (AISI)** on frontier safety evaluations, autonomous cyber defence (*Big Sleep* and *CodeMender*), UK Incubator for AI (*Extract*), scientific models (*AlphaFold*, *AlphaGenome*, *AlphaEvolve*), and educational AI trials in **Northern Ireland**.
+- **Apple UK Investment:** Over **£18 billion** over five years, doubling UK engineering headcount (~550,000 jobs supported) with London R&D focused on Apple Intelligence, Siri, and Private Cloud Compute.
+- **All-Island & UK–EU Regulatory Anchoring (Dublin–Cork–Belfast–London):** Google's EMEA HQ in **Dublin** and Apple's 45-year **Cork** campus (6,000+ staff) + Dublin office anchor EU data governance and supply-chain security alongside UK safety research.
+
+---
+
 ## Documentation & Licensing
 
 - **Documentation Hub:** [`docs/README.md`](docs/README.md) · **Onboarding:** [`docs/NEW-USER-ONBOARDING.md`](docs/NEW-USER-ONBOARDING.md) · **60-Second Cheatsheet:** [`docs/CHEATSHEET.md`](docs/CHEATSHEET.md)
