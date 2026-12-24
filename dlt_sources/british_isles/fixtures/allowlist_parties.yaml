@@ -120,10 +120,11 @@ entries:
     source_url: "https://www.tuv.org.uk/contact/"
 
   # --- Scotland (Holyrood) ---
-  - ig_username: snp
+  # Updated 2026-12-24: @snp is unrelated ("ALHARBI YOUSEF"); official SNP handle is @thesnp.
+  - ig_username: thesnp
     name: "Scottish National Party"
     wikipedia_title: "Scottish National Party"
-    verified_at: "2026-06-18"
+    verified_at: "2026-12-24"
     source_url: "https://www.snp.org/contact/"
 
   - ig_username: scottishgreens
@@ -133,10 +134,12 @@ entries:
     source_url: "https://greens.scot/contact/"
 
   # --- Wales (Senedd) ---
-  - ig_username: plaid_cymru
+  # Updated 2026-12-24: official Plaid Cymru handle linked from plaid.cymru is @plaidcymruwales.
+  # Note: the Welsh Government executive account is @welshgovernment (separate from Plaid Cymru and Welsh Labour).
+  - ig_username: plaidcymruwales
     name: "Plaid Cymru — Party of Wales"
     wikipedia_title: "Plaid Cymru"
-    verified_at: "2026-06-18"
+    verified_at: "2026-12-24"
     source_url: "https://www.partyof.wales/contact/"
 
   # --- UK-wide (Westminster) ---

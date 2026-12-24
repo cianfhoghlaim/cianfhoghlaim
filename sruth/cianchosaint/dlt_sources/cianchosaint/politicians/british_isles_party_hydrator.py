@@ -36,7 +36,7 @@ from typing import Any
 import dlt
 import structlog
 
-from dlt_sources.official_media.instagram_adfree_collector import (
+from dlt_sources.instagram_adfree_collector import (
     InstagramAccountTarget,
     fetch_public_rss_bridge_posts,
 )

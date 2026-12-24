@@ -86,7 +86,7 @@ def test_project_taxonomy_and_retired_concept_reconciliation() -> None:
 
 
 def test_five_nation_14_party_hydrator_and_adfree_instagram(tmp_path: Path) -> None:
-    from dlt_sources.official_media.instagram_adfree_collector import (
+    from dlt_sources.instagram_adfree_collector import (
         build_firefox_ubo_launch_config,
         classify_media_format_heuristic,
     )
