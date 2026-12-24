@@ -146,3 +146,5 @@ mise run browser:sessions:sync-gdrive     # Upload recordings + manifest to Goog
 mise run browser:prompts:register         # Preview MLflow 3.18.0 Prompt-as-IaC templates
 mise run browser:prompts:register --apply # Register templates in MLflow Prompt Registry
 ```
+
+**See also — Deep Research → `codeolas` Source Planning:** [`../../docs/architecture/DEEP_RESEARCH_TO_CODEOLAS_SOURCE_PLAN_CASE_STUDY.md`](../../docs/architecture/DEEP_RESEARCH_TO_CODEOLAS_SOURCE_PLAN_CASE_STUDY.md) documents the cheapest-first modality router and the two reusable Prompt-as-IaC templates (`codeolas-deep-research-source-planner`, `codeolas-visual-browser-capture`) in [`../scripts/register_iac_prompts.py`](../scripts/register_iac_prompts.py).

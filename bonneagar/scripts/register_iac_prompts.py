@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Register canonical Bonneagar Prompt-as-IaC templates in MLflow 3.18+ Prompt Registry.
+"""Register canonical Bonneagar & Codeolas Prompt-as-IaC templates in MLflow 3.18+ Prompt Registry.
 
 Usage:
-    # Preview all 4 templates (default, zero network calls):
+    # Preview all 6 templates (default, zero network calls):
     .venv/bin/python bonneagar/scripts/register_iac_prompts.py --dry-run
 
     # Register in MLflow Prompt Registry and promote alias @production:
@@ -153,6 +153,63 @@ CANONICAL_PROMPTS: tuple[IacPromptSpec, ...] = (
             "`*.key`, `*.pem`) remain active in `dlt_sources/common/destinations/gdrive_rclone.py`.\n"
             "5. Report parity delta, sharing status, and whether `dlt_sources.local.library_export.get_photos_rclone_spec()` "
             "resolves cleanly.\n"
+        ),
+    ),
+    IacPromptSpec(
+        name="codeolas-deep-research-source-planner",
+        commit_message="Add generalised Deep Research -> Codeolas/DLT multi-modal source planner prompt.",
+        tags={
+            "domain": "codeolas",
+            "component": "source_planner",
+            "mode": "read_only_first",
+            "tier": "prompt_as_iac",
+            "schema_version": "v1",
+        },
+        template=(
+            "Convert the provided Deep Research report or URL (`{{research_source}}`) for target vertical "
+            "`{{target_vertical}}` (`cianfhoghlaim` | `sruth/ciandlithe` | `sruth/cianchosaint`) into a "
+            "structured multi-modal YAML source plan ready for `packages/codeolas/catalog/*.yaml` and `dlt_sources/`.\n\n"
+            "Rules:\n"
+            "- Prefer cheapest-first deterministic ingestion over heavy browser automation or raw video downloads.\n"
+            "- NEVER fabricate YouTube `UC...` channel IDs, API keys, or URLs; mark unverified IDs as TODO.\n"
+            "- Respect Zone-B air-gap rules for `sruth/cianchosaint` / `sruth/ciandlithe` vault items.\n\n"
+            "Classify every discovered upstream source into one of the 6 canonical modalities:\n"
+            "1. `github_repo`: `owner/repo` (add `clone: true` only when upstream code indexing is needed).\n"
+            "2. `docs_site`: official `https://` URL (prefer `llms.txt` or sitemap XML).\n"
+            "3. `blog_feed` / REST API: RSS 2.0, Atom 1.0, XML sitemap, or documented JSON endpoint (`max_posts`).\n"
+            "4. `youtube_channel`: verified `UC...` channel ID using Atom 1.0 discovery + optional `yt-dlp` VTT transcripts (zero MP4 bloat).\n"
+            "5. `browser_mcp_visual`: JS-rendered diagrams, carousels, or interactive views requiring Tier-1 Chrome CDP / `browser` subagent + multimodal `read_file`.\n"
+            "6. `local_path` / `media_dir`: local PDFs, exports, or screenshots (`private: true` for `stedding/`, `shippable: false` for copyrighted/media captures, offload via `rclone` to Google Drive Plane 3).\n\n"
+            "Output:\n"
+            "- Valid YAML snippet for `packages/codeolas/catalog/<domain>.yaml`.\n"
+            "- Short table listing modality, locator, update cadence, privacy zone (`Zone-A` vs `Zone-B`), and downstream sink (`DuckLake` / `CocoIndex` / `LanceDB`).\n"
+        ),
+    ),
+    IacPromptSpec(
+        name="codeolas-visual-browser-capture",
+        commit_message="Add generalised Tier-1 browser MCP + multimodal visual capture prompt.",
+        tags={
+            "domain": "codeolas",
+            "component": "browser_mcp_visual",
+            "mode": "read_only_first",
+            "tier": "hitl_browser_mcp",
+            "schema_version": "v1",
+        },
+        template=(
+            "Capture and document a visual web resource (`{{target_url}}`) for vertical `{{target_vertical}}` "
+            "(slug: `{{capture_slug}}`) using Tier-1 live Chrome CDP (`127.0.0.1:9222`) or the `browser` subagent "
+            "plus multimodal `read_file`.\n\n"
+            "Security & compliance rules:\n"
+            "- NEVER bypass login walls, MFA, passkeys, paywalls, or CAPTCHAs; pause for human sign-in when gated.\n"
+            "- NEVER extract, log, or store cookies, session tokens, or private account data.\n"
+            "- Treat captured visuals/screenshots as `shippable: false` (description-only in tracked Markdown; raw images stay in gitignored `stedding/`).\n"
+            "- For `Zone-B` vault material, use local Gemma 4 (`:8888`) instead of external cloud VLMs.\n\n"
+            "Steps:\n"
+            "1. Open `{{target_url}}` in read-only mode; capture clean slide/diagram screenshots into `stedding/lakehouse/{{capture_slug}}/`.\n"
+            "2. Inspect each captured image via multimodal `read_file` and transcribe text, architecture boxes, links, and tables verbatim.\n"
+            "3. Record provenance metadata: source URL, capture timestamp (UTC), SHA-256 of each image, `shippable: false`, and any linked reference URLs.\n"
+            "4. Emit a concise Markdown summary ready for `docs/`, `README.md`, or `dlt_sources/` ingestion without committing raw binary images to Git.\n"
+            "5. If archiving long-term, note optional `rclone` offload to Google Drive Plane 3 (MacBook as intermediary scratch).\n"
         ),
     ),
 )
