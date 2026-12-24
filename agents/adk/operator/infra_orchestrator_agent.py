@@ -7,6 +7,7 @@ from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
 from ..litellm_agent import litellm_model
 from ..tools.infra_and_document_tools import INFRA_AND_DOCUMENT_TOOLS
+from ..tools.mcp_toolsets import build_infra_mcp_toolsets
 from ..tools.repo_research_tools import REPO_RESEARCH_TOOLS
 
 
@@ -41,7 +42,7 @@ try:
             "CRITICAL: Never route `zero_egress_vault` (dlithe_vault, chosaint_vault, identity) "
             "artefacts to any external cloud LLM — always enforce Tier-3 Local Gemma 4 (:8888)."
         ),
-        tools=[*INFRA_AND_DOCUMENT_TOOLS, *REPO_RESEARCH_TOOLS],
+        tools=[*INFRA_AND_DOCUMENT_TOOLS, *REPO_RESEARCH_TOOLS, *build_infra_mcp_toolsets()],
     )
 except Exception:  # pragma: no cover
     infra_orchestrator_agent = None  # type: ignore[assignment]

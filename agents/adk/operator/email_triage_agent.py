@@ -24,16 +24,27 @@ logger = logging.getLogger(__name__)
 
 
 def _email_triage_model() -> str:
-    """Resolve the email-triage LLM via `MODEL_REGISTRY`."""
+    """Resolve the email-triage LLM with Zone-B zero-egress default.
+
+    Private/legal/medical email defaults to Tier-3 local Gemma 4 (:8888) unless
+    ``EMAIL_TRIAGE_ALLOW_CLOUD=1`` is explicitly set (or ``EMAIL_TRIAGE_MODEL`` overrides).
+    """
     override = os.environ.get("EMAIL_TRIAGE_MODEL")
     if override:
         return override
-    for role in ("email_triage_strong", "strong", "default"):
+    if os.environ.get("EMAIL_TRIAGE_ALLOW_CLOUD", "").strip() == "1":
+        for role in ("default", "fast"):
+            try:
+                return MODEL_REGISTRY.resolve("text_llm", role)
+            except Exception:
+                continue
+        return "gemini-4-neon-aistudio"
+    for role in ("local", "offline"):
         try:
             return MODEL_REGISTRY.resolve("text_llm", role)
         except Exception:
             continue
-    return MODEL_REGISTRY.resolve("text_llm", "default")
+    return os.environ.get("UNSLOTH_MODEL", "unsloth/gemma-4-26B-A4B-it-GGUF")
 
 
 class EmailClassificationResult(BaseModel):
@@ -486,7 +497,11 @@ email_triage_agent = LlmAgent(
     instruction=(
         "You are the `email_triage` agent on the Cianfhoghlaim stack. Use "
         "`find_loose_threads`, `summarise_thread`, `classify_email_thread`, and "
-        "`link_thread_to_research` (all read-only; traced via Langfuse)."
+        "`link_thread_to_research` (all read-only; traced via Langfuse). "
+        "CRITICAL ZONE-B PRIVACY RULE: Personal, legal, and medical emails are "
+        "zero-egress vault material — NEVER send raw email bodies, sender PII, or "
+        "`stedding/` vault contents to external cloud LLMs; default to Tier-3 local "
+        "Gemma 4 (:8888) and local System-1 (:8892) unless cloud egress is explicitly opted in."
     ),
     tools=[
         classify_email_thread_tool,

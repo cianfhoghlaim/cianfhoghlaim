@@ -17,6 +17,8 @@ from typing import Any
 
 from cianfhoghlaim.model_registry import MODEL_REGISTRY
 
+from agents.adk.litellm_agent import litellm_model
+
 from .tools import (
     compare_cross_jurisdiction_topic,
     get_source_provenance,
@@ -104,7 +106,7 @@ def _build_adk_team() -> Any:
 
     roi_agent = LlmAgent(
         name="RoiPoliticalResearchAgent",
-        model=SPECIALIST_MODEL,
+        model=litellm_model(SPECIALIST_MODEL),
         description="Republic of Ireland (IE) neutral OSINT political & Oireachtas source analyst.",
         instruction=(
             f"{COMMON_NEUTRALITY_INSTRUCTION}\n"
@@ -116,7 +118,7 @@ def _build_adk_team() -> Any:
 
     ni_agent = LlmAgent(
         name="NiPoliticalResearchAgent",
-        model=SPECIALIST_MODEL,
+        model=litellm_model(SPECIALIST_MODEL),
         description="Northern Ireland (NI) neutral OSINT political & Stormont source analyst.",
         instruction=(
             f"{COMMON_NEUTRALITY_INSTRUCTION}\n"
@@ -128,7 +130,7 @@ def _build_adk_team() -> Any:
 
     eng_agent = LlmAgent(
         name="EngUkPoliticalResearchAgent",
-        model=SPECIALIST_MODEL,
+        model=litellm_model(SPECIALIST_MODEL),
         description="England / UK (ENG) neutral OSINT political & Westminster source analyst.",
         instruction=(
             f"{COMMON_NEUTRALITY_INSTRUCTION}\n"
@@ -146,7 +148,7 @@ def _build_adk_team() -> Any:
 
     return LlmAgent(
         name="BritishIslesPoliticalAnalystRoot",
-        model=DEFAULT_MODEL,
+        model=litellm_model(DEFAULT_MODEL),
         description=(
             "Unbiased, source-attributed multi-jurisdiction British Isles political research analyst "
             "(Zone A PUBLIC, read-only DuckDB, zero partisan ranking)."

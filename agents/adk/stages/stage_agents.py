@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from agents.integrations.baml_function_tool import BAMLFunctionTool
+from agents.tools.curriculum import get_learning_outcomes, search_curriculum
 
 from ..litellm_agent import make_litellm_agent
 
@@ -79,8 +80,16 @@ def build_stage_agent(
     )
 
 
-LC_SUBJECT_TOOLS = _build_stage_tools(LC_SUBJECT_FUNCTIONS)
-JC_SUBJECT_TOOLS = _build_stage_tools(JC_SUBJECT_FUNCTIONS)
+LC_SUBJECT_TOOLS = [
+    *_build_stage_tools(LC_SUBJECT_FUNCTIONS),
+    search_curriculum,
+    get_learning_outcomes,
+]
+JC_SUBJECT_TOOLS = [
+    *_build_stage_tools(JC_SUBJECT_FUNCTIONS),
+    search_curriculum,
+    get_learning_outcomes,
+]
 GCSE_TOOLS = _build_stage_tools(GCSE_FUNCTIONS)
 ALEVEL_TOOLS = _build_stage_tools(ALEVEL_FUNCTIONS)
 

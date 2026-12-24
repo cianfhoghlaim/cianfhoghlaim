@@ -401,7 +401,7 @@ async def search_curriculum(
                         )
                     )
         except Exception as exc:
-            logger.debug("DuckLake subject catalog fallback unavailable: %s", exc)
+            logger.warning("DuckLake subject catalog fallback unavailable: %s", exc)
 
     return output[:limit]
 
@@ -555,8 +555,11 @@ async def get_curriculum_subjects(
                     for subj_slug, edu_phase, board, lang in selected
                 ]
     except Exception as exc:
-        logger.debug("DuckLake get_curriculum_subjects fallback: %s", exc)
-    return list(_STATIC_SUBJECTS_BY_LEVEL.get(level.lower(), _STATIC_SUBJECTS_BY_LEVEL["leaving_cert"]))
+        logger.warning("DuckLake get_curriculum_subjects fallback to static catalog: %s", exc)
+    fallback_rows = _STATIC_SUBJECTS_BY_LEVEL.get(
+        level.lower(), _STATIC_SUBJECTS_BY_LEVEL["leaving_cert"]
+    )
+    return [{**row, "source": "static_fallback"} for row in fallback_rows]
 
 
 class CurriculumSearchTools(Toolkit):

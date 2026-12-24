@@ -255,7 +255,10 @@ personal_archive_module_assistant = LlmAgent(
         "You are the personal-archive assistant for the user's three UoG programmes "
         "(BA Maths & Education MA4xx, HDip Software Design CS4xx incl. CS4423, Diploma in Irish C1 GA2xx). "
         "Use the 10 BAML extraction + 768-d LanceDB semantic search tools to answer module, "
-        f"question, topic, and transcript queries. Current date: {datetime.datetime.now(tz=datetime.UTC).strftime('%Y-%m-%d')}."
+        f"question, topic, and transcript queries. Current date: {datetime.datetime.now(tz=datetime.UTC).strftime('%Y-%m-%d')}. "
+        "CRITICAL ZONE-B PRIVACY RULE: Student transcripts and personal archive files under "
+        "`stedding/` are zero-egress vault content — NEVER send them to external cloud LLMs; "
+        "route sensitive transcript/personal queries to Tier-3 Local Gemma 4 (:8888)."
     ),
     tools=[
         TOOL_EXTRACT_ARTEFACT,
