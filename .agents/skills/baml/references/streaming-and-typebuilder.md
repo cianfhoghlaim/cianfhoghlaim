@@ -163,7 +163,7 @@ async function extract(content: string) {
 ## Reference
 
 - The `2025-09-30-dyanmic-schemas` and `extract-anything` examples
-  (deleted with `docs/baml/`) are the canonical references. The same
+  (deleted with `docs/MODELS-BAML-AND-OCR.md`) are the canonical references. The same
   examples are in the upstream
   [BoundaryML/baml-examples](https://github.com/BoundaryML/baml-examples)
   repo.

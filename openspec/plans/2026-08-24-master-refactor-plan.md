@@ -906,7 +906,7 @@ print(c.search('StateBackedComponent defs_state site:docs.dagster.io', categorie
 | **4.8** | Update `orchestration/storage/ducklake_client.py` to a deprecation shim that re-exports from `dlt_sources/destinations/ducklake.py`. | `orchestration/storage/ducklake_client.py` | `python -c "from orchestration.storage.ducklake_client import DuckLakeResource"` | Imports from the new path |
 | **4.9** | Update `orchestration/resources.py:DuckLakeResource` to use `dlt_sources.destinations.ducklake.get_dlt_destination` (already wired per orchestration report §A.6 — confirm). | `orchestration/resources.py` | `dagster dev` | DuckLake resource initialises |
 | **4.10** | Update `orchestration/AGENTS.md` to reflect the single namespace. | `orchestration/AGENTS.md` | `mise run lint:drift-docs` | Counts match |
-| **4.11** | Add a smoke-test: `mise run lakehouse:smoke-test` that runs the canonical 6-service health check from `docs/lakehouse/smoke-test-2026-08-09.md`. | `mise.toml` + `scripts/sync/lakehouse_smoke_test.py` (NEW) | `mise run lakehouse:smoke-test` | All 6 services healthy |
+| **4.11** | Add a smoke-test: `mise run lakehouse:smoke-test` that runs the canonical 6-service health check from `docs/HISTORY-AND-AUDITS.md`. | `mise.toml` + `scripts/sync/lakehouse_smoke_test.py` (NEW) | `mise run lakehouse:smoke-test` | All 6 services healthy |
 | **4.12** | Validate `openspec validate ... --strict`. | `openspec/changes/...` | `mise run openspec:validate` | Exit 0 |
 
 **Effort:** 1 person × 2 weeks (or 2 people × 1.5 weeks). The longest is 4.1 (the namespace consolidation — requires the Postgres migration to be tested against a snapshot first).

@@ -155,7 +155,7 @@ print("TypeBuilder:", tb)
 ## Reference
 
 - The `extract-anything` and `2025-09-30-dyanmic-schemas` example
-  projects (deleted with `docs/baml/`) are the canonical references.
+  projects (deleted with `docs/MODELS-BAML-AND-OCR.md`) are the canonical references.
   The same examples are in the upstream
   [BoundaryML/baml-examples](https://github.com/BoundaryML/baml-examples) repo.
 - The `ai that works: Dynamic Schemas` video: <https://youtu.be/bak7-C--azc>

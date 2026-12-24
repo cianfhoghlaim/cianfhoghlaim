@@ -118,7 +118,7 @@ Per spec delta on `british-isles-education-pipeline-v3`:
 - `openspec/changes/2026-07-31-.../specs/agent-platform-cluster/spec.md` — the OCR routing requirement
 - `openspec/changes/2026-07-31-.../specs/british-isles-education-pipeline-v3/spec.md` — the webhook + sensor requirement
 - `.agents/skills/agent-observability/SKILL.md` — the observability contract
-- `docs/observability/env-var-contract.md` — the canonical 17-var observability reference
+- `docs/OBSERVABILITY.md` — the canonical 17-var observability reference
 
 ## Upstream
 

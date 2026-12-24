@@ -31,4 +31,4 @@ docker compose -f compose.public-oci.yaml up -d
 ```
 
 `compose.yaml` simply `include`s `compose.public-oci.yaml` so stack-doctor and Komodo have a canonical entry point.
-Full guide: [`docs/deployment/OCI_FREE_TIER_AND_CLOUDFLARE_PUBLIC_GUIDE.md`](../../../docs/deployment/OCI_FREE_TIER_AND_CLOUDFLARE_PUBLIC_GUIDE.md).
+Full guide: [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](../../../docs/INFRASTRUCTURE-AND-DEPLOYMENT.md).

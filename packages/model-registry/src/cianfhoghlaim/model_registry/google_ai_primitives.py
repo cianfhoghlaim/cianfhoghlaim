@@ -1,7 +1,7 @@
 """Modern `google-genai` 3.x Primitives integrated with Cianfhoghlaim MODEL_REGISTRY.
 
 Implements the four Google DeepMind / Gemini API capabilities documented in
-`docs/antigravity/ecosystem/deepmind-and-developer-docs-catalog.md`:
+`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`:
   1. `InteractionsDeepResearchClient` — Stateful Interactions API + asynchronous
      Deep Research managed agent (`client.interactions.create(..., background=True)`).
   2. `GeminiDecisionsClassifier` — Calibrated closed-set multi-choice scoring

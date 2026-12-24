@@ -2,7 +2,7 @@
 #
 # github_repo: latest release/tag + recent commits on the default branch.
 # docs_site:   llms.txt / changelog pages, fingerprinted by normalised text.
-# Absorbs the URL sets of docs/firecrawl/monitors/upstream_packages/*.yml
+# Absorbs the URL sets of docs/assets/monitors/*.yml
 # (cocoindex / dlthub / lancedb / motherduck) — Firecrawl remains optional.
 
 # --- Data & orchestration ---------------------------------------------------

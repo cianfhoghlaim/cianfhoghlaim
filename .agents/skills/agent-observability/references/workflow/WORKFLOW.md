@@ -39,7 +39,7 @@ docker ps --filter name=cognee --format "table {{.Names}}\t{{.Status}}"
 # Ingest by dataset (parallel or sequential)
 cd oideachais
 
-for dir in docs/agents docs/bonneagar docs/data_engineering docs/meaisínfhoghlaim docs/web docs/context; do
+for dir in docs/CURRICULUM-AND-BIEP.md docs/bonneagar docs/data_engineering docs/meaisínfhoghlaim docs/web docs/context; do
   dataset=$(echo $dir | sed 's|docs/|docs-|')
   uv run python scripts/cognee_http_ingest.py "../$dir" "$dataset"
 done
@@ -119,7 +119,7 @@ curl -X POST http://localhost:8100/api/v1/search \
 Subagents execute the plan:
 
 ```
-Subagent 1: docs/agents/ + docs/context/
+Subagent 1: docs/CURRICULUM-AND-BIEP.md + docs/context/
 Subagent 2: docs/data_engineering/ + docs/bonneagar/
 Subagent 3: docs/meaisínfhoghlaim/
 Subagent 4: docs/web/

@@ -156,7 +156,7 @@ as 5 land-marks + 8 NCCA subjects as 8 overlay buttons.
 ### Requirement: Celtic UI Design System (R9)
 
 The system SHALL implement the design tokens + 12 reusable `<Ci*>` components
-documented in `docs/ui-inspiration/CIANFHLOGHLAIM_DESIGN_TOKENS.css`.
+documented in `docs/DESIGN-AND-THESES.md`.
 
 #### Scenario: A designer updates the primary colour
 

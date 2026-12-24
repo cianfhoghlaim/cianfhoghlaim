@@ -8,7 +8,7 @@
 Códeolas started as a code-analysis package (`codeolas/` → `sruth/codeolas`, June 2026). Its indexing code was later absorbed into `cocoindex_flows/infrastructure/*` and `cocoindex_flows/knowledge_graph/*`. The other half of the idea, *keeping track of every source the project depends on and noticing when it changes*, was never finished. All that remains of it is scattered:
 
 - `openspec/specs/upstream-package-monitoring/spec.md` lists code files that do not exist (`cocoindex_flows/upstream_blog_monitor.py`, `upstream_api_surface.py`, `baml_src/upstream_monitoring.baml`, `dlt_sources/domains/cross/upstream/blog_post.py`).
-- `docs/firecrawl/monitors/upstream_packages/*.yml` contains 2 dead URLs (dlthub `/docs/changelog`, motherduck `/changelog/`).
+- `docs/assets/monitors/*.yml` contains 2 dead URLs (dlthub `/docs/changelog`, motherduck `/changelog/`).
 - 9 stub manifests in `dlt_sources/media_text/celtic_history_research/` point at Wikipedia pages and at the lineage clippings, but nothing fetches them.
 - In commit `f4bc2cfcc` the maintainer's credential + lineage corpus `cian_mac_an_déisigh_uí_liatháin/` was untracked, which broke the 17 references to it. It is restored by this change, deliberately and in full, by the maintainer's choice.
 

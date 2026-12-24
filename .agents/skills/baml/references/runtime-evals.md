@@ -208,7 +208,7 @@ stats = {
 ## Reference
 
 - The `2025-12-02-multimodal-evals` example project (deleted with
-  `docs/baml/`) is the canonical reference. The same example is in
+  `docs/MODELS-BAML-AND-OCR.md`) is the canonical reference. The same example is in
   the upstream [BoundaryML/baml-examples](https://github.com/BoundaryML/baml-examples)
   repo as `2025-12-02-multimodal-evals/`.
 - The `ai that works: Multimodal Evals` video: <https://www.youtube.com/@BoundaryML>

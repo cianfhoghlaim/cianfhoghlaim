@@ -13,21 +13,21 @@ Use this skill whenever an operator asks **which Antigravity feature to use**, w
 | :--- | :--- | :--- |
 | Clarify ambiguous scope or OpenSpec design | `/plan /grill-me` | [`docs/examples/antigravity/prompts/orchestration-recipes.md`](../../../docs/examples/antigravity/prompts/orchestration-recipes.md) |
 | Focused specialist audit (`sruth/*`, BAML, benchmark proxy) | Custom subagent in `.agents/agents/*.md` | `.agents/agents/{sruth-boundary-auditor,baml-schema-reviewer,benchmark-proxy-designer}.md` |
-| Hard bug, race condition, tricky refactor | `/boost` | [`docs/antigravity/PLAYBOOK.md`](../../../docs/antigravity/PLAYBOOK.md) |
+| Hard bug, race condition, tricky refactor | `/boost` | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](../../../docs/ANTIGRAVITY-AND-ECOSYSTEM.md) |
 | Deterministic fan-out across N files / stacks / `sruth/*` | `/run-workflow` | [`docs/examples/antigravity/workflows/`](../../../docs/examples/antigravity/workflows/) |
 | Broad multi-package work with live steering + `@verifier` | `/swarm` | [`docs/examples/antigravity/prompts/orchestration-recipes.md`](../../../docs/examples/antigravity/prompts/orchestration-recipes.md) |
 | Multi-milestone epic or slow-benchmark codebase optimization | `/teamwork` | [`docs/examples/antigravity/prompts/teamwork-codebase-optimization.md`](../../../docs/examples/antigravity/prompts/teamwork-codebase-optimization.md) |
-| Overnight self-verifying single-agent objective | `/goal` | [`docs/antigravity/PLAYBOOK.md`](../../../docs/antigravity/PLAYBOOK.md) |
-| Capture a session fix into `.agents/rules/` or `.agents/skills/` | `/learn` | [`docs/antigravity/PLAYBOOK.md`](../../../docs/antigravity/PLAYBOOK.md) |
+| Overnight self-verifying single-agent objective | `/goal` | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](../../../docs/ANTIGRAVITY-AND-ECOSYSTEM.md) |
+| Capture a session fix into `.agents/rules/` or `.agents/skills/` | `/learn` | [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](../../../docs/ANTIGRAVITY-AND-ECOSYSTEM.md) |
 | Recurring repo hygiene / upstream docs drift check | `/schedule` or Remote Agents | [`docs/examples/antigravity/prompts/orchestration-recipes.md`](../../../docs/examples/antigravity/prompts/orchestration-recipes.md) |
 
 ## 2. Canonical Documentation Map
 
-- **Operational Playbook**: `docs/antigravity/PLAYBOOK.md`
-- **3-Site Google AI Ecosystem Index**: `docs/antigravity/ecosystem/README.md`
-  - `docs/antigravity/ecosystem/antigravity-platform-catalog.md` (`antigravity.google` + `/docs` + `/blog` + `llms.txt`)
-  - `docs/antigravity/ecosystem/deepmind-and-developer-docs-catalog.md` (`deepmind.google` + `ai.google.dev` + `aistudio.google.com` + ADK + Gemma 4 + Decisions/Interactions/Live APIs)
-  - `docs/antigravity/ecosystem/gemini-app-and-ultra-catalog.md` (`gemini.google.com` + Deep Research + Canvas + Gems + Live + Google AI Ultra)
+- **Operational Playbook**: `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`
+- **3-Site Google AI Ecosystem Index**: `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`
+  - `docs/ANTIGRAVITY-AND-ECOSYSTEM.md` (`antigravity.google` + `/docs` + `/blog` + `llms.txt`)
+  - `docs/ANTIGRAVITY-AND-ECOSYSTEM.md` (`deepmind.google` + `ai.google.dev` + `aistudio.google.com` + ADK + Gemma 4 + Decisions/Interactions/Live APIs)
+  - `docs/ANTIGRAVITY-AND-ECOSYSTEM.md` (`gemini.google.com` + Deep Research + Canvas + Gems + Live + Google AI Ultra)
 - **Copy-Paste Prompt Templates**: `docs/examples/antigravity/prompts/`
 - **Reusable `/run-workflow` Python Scripts**: `docs/examples/antigravity/workflows/`
 

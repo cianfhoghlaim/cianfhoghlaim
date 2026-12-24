@@ -22,7 +22,7 @@ Root and subdirectory `GEMINI.md` and `AGENTS.md` files SHALL remain under `24,0
 
 ### Requirement: Subdirectory `README.md` Coverage and Link Integrity
 
-Core repository directories (`web/apps/cianfhoghlaim-nua/`, `sruth/`, `scripts/verify/`, `docs/antigravity/`, `openspec/`, `tests/`, `docs/examples/`, `scripts/`, `web/`, and root) SHALL each maintain a non-empty `README.md` with zero broken relative file links, verified automatically by `mise run core:lint:readmes`.
+Core repository directories (`web/apps/cianfhoghlaim-nua/`, `sruth/`, `scripts/verify/`, `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`, `openspec/`, `tests/`, `docs/examples/`, `scripts/`, `web/`, and root) SHALL each maintain a non-empty `README.md` with zero broken relative file links, verified automatically by `mise run core:lint:readmes`.
 
 #### Scenario: Broken relative markdown link fails lint
 

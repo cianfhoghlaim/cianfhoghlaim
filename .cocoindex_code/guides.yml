@@ -17,7 +17,7 @@
 # `mise run lint:guides-yml` validation gate enforces this).
 # The pre-v7 `docs/0X-*/` directories were absorbed into per-area
 # AGENTS.md files + per-skill .agents/skills/<skill>/SKILL.md files;
-# see `docs/INTEGRATIONS_INDEX.md` for the full legacy → new mapping.
+# see `docs/HISTORY-AND-AUDITS.md` for the full legacy → new mapping.
 
 - title: "Cognee knowledge graph architecture"
   description: |
@@ -225,16 +225,10 @@
 - title: "Audit & consolidation history"
   description: |
     The 2026-06-28 v4 consolidation + the 2026-07-06 + 2026-08-15
-    drift audits + the retrospective cleanup. The pre-v7
-    docs/02-audit/*.md files were absorbed into docs/audits/ +
-    docs/audit/.
+    drift audits + the Dec 2026 root handbook consolidation. All
+    historical audits and migration plans live in docs/HISTORY-AND-AUDITS.md.
   files:
-    - docs/audits/2026-07-06-drift-audit.md
-    - docs/audit/baml-merger-plan.md
-    - docs/audit/dagster-component-migration-plan.md
-    - docs/audit/ocr-model-audit.md
-    - docs/audit/stacks-deferral-note.md
-    - docs/audit/web-app-consolidation-plan.md
+    - docs/HISTORY-AND-AUDITS.md
     - openspec/changes/archive/2026-06-28-2026-06-28-consolidate-sruth-into-cianfhoghlaim-v4/proposal.md
     - openspec/specs/retrospective-cleanup/spec.md
   tags: [audit, consolidation, retrospective, readiness, drift]
@@ -293,7 +287,7 @@
     - .agents/skills/dagster/erk-skills/dignified-python-312/SKILL.md
     - .agents/skills/dagster/erk-skills/dignified-python-313/SKILL.md
     - .agents/skills/centralized-registry/SKILL.md
-    - docs/INTEGRATIONS_INDEX.md
+    - docs/HISTORY-AND-AUDITS.md
   tags: [standards, conventions, constraints, observability, dignified-python]
   domain: "06-standards"
 
@@ -364,7 +358,8 @@
     - openspec/AGENTS.md
     - openspec/project.md
     - README.md
-    - docs/INTEGRATIONS_INDEX.md
+    - docs/README.md
+    - docs/HISTORY-AND-AUDITS.md
   tags: [core, project-spec, constraints, agents, claude, openspec]
   domain: "00-core"
 

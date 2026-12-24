@@ -121,8 +121,8 @@ will:
 
 1. Promote `gemini_hackathon/` to be the canonical tuatha education surface.
    The `cianfhoghlaim/tuatha/` sub-project becomes the British Isles
-   educational platform; `docs/sruth/tuath/` (the in-tree copy) is
-   archived as `docs/sruth/_tuath_legacy_2026-08-27/`.
+   educational platform; `docs/MONOREPO-AND-SRUTH.md` (the in-tree copy) is
+   archived as `docs/MONOREPO-AND-SRUTH.md`.
 
 2. Re-absorb the dropped features. Re-lift the mythology + game +
    exporters modules into `tuatha/asset_generation/_legacy_mythology/`

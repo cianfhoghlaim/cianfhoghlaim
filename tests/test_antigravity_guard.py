@@ -25,7 +25,7 @@ def _load_guard():
 def test_guard_allows_normal_repo_files() -> None:
     guard = _load_guard()
     for path in (
-        "/Users/cianmacandeisigh/dev/cianfhoghlaim/docs/antigravity/PLAYBOOK.md",
+        "/Users/cianmacandeisigh/dev/cianfhoghlaim/docs/ANTIGRAVITY-AND-ECOSYSTEM.md",
         "/Users/cianmacandeisigh/dev/cianfhoghlaim/.env.example",
         "/Users/cianmacandeisigh/dev/cianfhoghlaim/.infisical.env",
         "sruth/tuatha/README.md",

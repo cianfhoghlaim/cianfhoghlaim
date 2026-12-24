@@ -817,17 +817,17 @@ The system SHALL require:
    remaining `sruth/(cianfhoghlaim|meaisinfhoghlaim|tuatha|croilar|oideachais)/`
    PATH reference (with explicit excludes for the 3 documents that
    intentionally quote legacy paths:
-   `docs/audits/2026-07-06-drift-audit.md`,
-   `docs/p3-skill-mcp-migration-status.md`, and
-   `docs/biep-v3/post-iac-namespace-rename-secrets.md`).
+   `docs/HISTORY-AND-AUDITS.md`,
+   `docs/HISTORY-AND-AUDITS.md`, and
+   `docs/SECURITY-SECRETS-AND-EDGE.md`).
 
 #### Scenario: No sruth/ PATH references in skills or in the un-excluded docs
 
 - **WHEN** the CI gate runs against `grep -rE "sruth/(cianfhoghlaim|meaisinfhoghlaim|tuatha|croilar|oideachais)/" .agents/skills/ docs/`
 - **THEN** zero matches SHALL be present in `.agents/skills/` or in any un-excluded `docs/` file
-- **AND** the 3 excluded docs (`docs/audits/2026-07-06-drift-audit.md`,
-  `docs/p3-skill-mcp-migration-status.md`,
-  `docs/biep-v3/post-iac-namespace-rename-secrets.md`) MAY contain
+- **AND** the 3 excluded docs (`docs/HISTORY-AND-AUDITS.md`,
+  `docs/HISTORY-AND-AUDITS.md`,
+  `docs/SECURITY-SECRETS-AND-EDGE.md`) MAY contain
   intentional `sruth/` mentions that document the migration itself
 
 #### Scenario: croilar-devtools lives at the canonical path

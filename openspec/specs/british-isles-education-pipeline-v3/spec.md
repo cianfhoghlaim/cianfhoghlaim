@@ -709,10 +709,10 @@ Per the openspec change `2026-08-23-uog-personal-archive-tertiary-modules-v1/`.
 - `openspec/changes/2026-07-30-biep-v3-sct-wls-ni-v1/` — Scotland + Wales + NI
 - `openspec/changes/2026-07-31-biep-v3-crown-dependencies-v1/` — Jersey + Guernsey + IoM
 - `openspec/changes/2026-08-13-biep-v3-filesystem-and-language-pipelines-v1/` — filesystem + language
-- `docs/agents/biep-v3-systematic-download.md` — the canonical newcomer guide
-- `docs/agents/biep-v3-quickstart.md` — the "first 30 minutes" guide
-- `docs/agents/biep-v3-faq.md` — the canonical FAQ
-- `docs/agents/biep-v3-baml-client.md` — how to invoke the 6 new Extract* functions from Python
-- `docs/agents/biep-v3-storage-layout.md` — the DuckLake + Lance + MotherDuck layout
-- `docs/agents/biep-v3-cron-schedule.md` — the 4-cadence scheduling policy in detail
-- `docs/agents/biep-v3-bie-8-jurisdictions.md` — the 8-jurisdiction rollout + the 2 scanner domains
+- `docs/CURRICULUM-AND-BIEP.md` — the canonical newcomer guide
+- `docs/CURRICULUM-AND-BIEP.md` — the "first 30 minutes" guide
+- `docs/CURRICULUM-AND-BIEP.md` — the canonical FAQ
+- `docs/MODELS-BAML-AND-OCR.md` — how to invoke the 6 new Extract* functions from Python
+- `docs/CURRICULUM-AND-BIEP.md` — the DuckLake + Lance + MotherDuck layout
+- `docs/CURRICULUM-AND-BIEP.md` — the 4-cadence scheduling policy in detail
+- `docs/CURRICULUM-AND-BIEP.md` — the 8-jurisdiction rollout + the 2 scanner domains

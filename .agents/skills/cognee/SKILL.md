@@ -497,7 +497,7 @@ applications via REST:
 
 ```
 .md documentation  ──────▶  Cognee (port 8100, gemini-4-carbon-aistudio)
-docs/agents/                       │ ingest + KG
+docs/CURRICULUM-AND-BIEP.md                       │ ingest + KG
 docs/bonneagar/                    │
 docs/data_engineering/             ▼
                               Neo4j (KG) + LanceDB (vectors)

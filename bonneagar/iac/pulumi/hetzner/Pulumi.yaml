@@ -1,5 +1,5 @@
 # Self-hosted state only (local file:// or Garage S3 — no Pulumi Cloud).
-# Helper: scripts/iac/pulumi-backend.sh · Guide: docs/infrastructure/pulumi-state-backends.md
+# Helper: scripts/iac/pulumi-backend.sh · Guide: docs/INFRASTRUCTURE-AND-DEPLOYMENT.md
 name: hetzner-infrastructure
 runtime: nodejs
 description: Hetzner CAX41 ARM server for storage stack workloads

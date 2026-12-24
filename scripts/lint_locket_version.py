@@ -130,7 +130,7 @@ def main() -> int:
         print(
             "\nFIX: upgrade to >= v0.18.0 OR substitute the shim image:\n"
             "  image: ${LOCKET_IMAGE:-ghcr.io/cianfhoghlaim/locket-shim:infisical-0.2.2}\n"
-            "See docs/PANGOLIN_OIDC_CONFIG.md and\n"
+            "See docs/SECURITY-SECRETS-AND-EDGE.md and\n"
             "  openspec/specs/infrastructure-stacks/spec.md\n"
             "for the camelCase Infisical v0.161+ context.",
             file=sys.stderr,

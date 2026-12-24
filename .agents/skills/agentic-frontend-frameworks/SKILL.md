@@ -414,7 +414,7 @@ the 12 superseded sources, and the 9 entity types.
 The canonical 4-file index for agent-related
 documentation in the Cianfhoghlaim monorepo, after
 rounds 1-9 consolidated 36 source files from the legacy
-`docs/agents/` subtree into 4 canonical files:
+`docs/CURRICULUM-AND-BIEP.md` subtree into 4 canonical files:
 
 | Canonical file | Covers |
 |:--|:--|
@@ -463,7 +463,7 @@ See `references/agent-frameworks/README.md` for the full
 84-line canonical index: the 4-file table, the entity map
 (4 entities, 17 children), the 8 related-skills routing
 table, and the migration note that all 36 original files
-were archived to `docs/archive/2026-06-06-agents/`.
+were archived to `docs/HISTORY-AND-AUDITS.md`.
 
 ## 2026-06 update: AG-UI + Pydantic AI + DBOS
 

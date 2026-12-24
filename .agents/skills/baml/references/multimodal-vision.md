@@ -149,7 +149,7 @@ pages), consider:
 
 ## Reference
 
-- The `2025-12-02-multimodal-evals` example (deleted with `docs/baml/`)
+- The `2025-12-02-multimodal-evals` example (deleted with `docs/MODELS-BAML-AND-OCR.md`)
   is the canonical reference. The full code is in the upstream
   [BoundaryML/baml-examples](https://github.com/BoundaryML/baml-examples)
   repo.

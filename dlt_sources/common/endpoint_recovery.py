@@ -59,7 +59,7 @@ class BackendUsed(StrEnum):
 
 
 # The 39 canonical British Isles endpoints. Mirrors
-# `docs/agents/british_isles_endpoint_health_audit.md`.
+# `docs/CURRICULUM-AND-BIEP.md`.
 PROBE_LIST: tuple[tuple[str, str], ...] = (
     # Ireland — education
     ("dlt.british_isles.ireland.education.ncca", "https://ncca.ie/en/"),

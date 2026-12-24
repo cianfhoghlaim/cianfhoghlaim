@@ -76,6 +76,6 @@ Use to configure a recurring cron automation in an isolated Git worktree:
 ```prompt
 /schedule Every Monday at 07:00, run a read-only drift and hygiene report in an isolated worktree:
 1. Run `python3 scripts/_antigravity_validate.py`, `mise run core:lint:skills`, `mise run openspec:validate-all`, and `mise run devops:validate-stacks`.
-2. Fetch `https://antigravity.google/api/learning-index.json` (`contentHash` and doc count) and `https://antigravity.google/api/releases.json` (latest CLI/App/SDK versions), and compare against `docs/antigravity/ecosystem/antigravity-platform-catalog.md`.
+2. Fetch `https://antigravity.google/api/learning-index.json` (`contentHash` and doc count) and `https://antigravity.google/api/releases.json` (latest CLI/App/SDK versions), and compare against `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`.
 3. Summarize any failing checks or newly published Antigravity features/blog posts that `cianfhoghlaim` should adopt.
 ```

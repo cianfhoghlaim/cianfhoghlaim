@@ -512,7 +512,7 @@ The system MUST follow the sub-state BAML class naming convention:
   instance of this contract
 - `european-nations-ukraine-pipeline` — the EU nations + Ukraine
   instance of this contract
-- `docs/agents/cross-nation-content-audit.md` — the BIEP v2 audit
+- `docs/CURRICULUM-AND-BIEP.md` — the BIEP v2 audit
   template
 - `.agents/skills/dlt/SKILL.md` — DLT conventions
 - `.agents/skills/cocoindex/SKILL.md` — the R1–R4 conformance contract

@@ -4,7 +4,7 @@ domain: agents
 status: stable
 description: "Consolidated canonical index of all agent-related documentation: frameworks, browser automation, BAML extraction, and MCP servers."
 supersedes:
-  - docs/agents/INDEX.md
+  - docs/CURRICULUM-AND-BIEP.md
 entities:
   - AgentFramework
   - BrowserAutomation
@@ -32,7 +32,7 @@ truth: partial
 
 # Agent Documentation — Canonical Index
 
-This directory contains the consolidated canonical documentation for all agent-related patterns, frameworks, protocols, and tooling used across the Cianfhoghlaim monorepo. 36 source files from `docs/agents/` have been merged into 4 canonical files + this index.
+This directory contains the consolidated canonical documentation for all agent-related patterns, frameworks, protocols, and tooling used across the Cianfhoghlaim monorepo. 36 source files from `docs/CURRICULUM-AND-BIEP.md` have been merged into 4 canonical files + this index.
 
 ## Canonical Files
 
@@ -81,4 +81,4 @@ MCPServer ──┬── Protocol (JSON-RPC 2.0, transports, auth)
 
 ## Migration Notes
 
-All original files have been moved to `docs/archive/2026-06-06-agents/`. The `supersedes` field in each canonical file's frontmatter maps back to the original source files.
+All original files have been moved to `docs/HISTORY-AND-AUDITS.md`. The `supersedes` field in each canonical file's frontmatter maps back to the original source files.

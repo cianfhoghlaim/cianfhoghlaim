@@ -336,6 +336,5 @@ If you move a notebook outside `14_dev_env_tools_*`, update that reference too.
 - [`../motherduck/README.md`](../motherduck/README.md) — the MotherDuck Dives + Flights (consumed by `10_biep_pipeline_lakehouse_03_dlt_pipeline_overview.py`)
 - [`../orchestration/README.md`](../orchestration/README.md) — the Dagster orchestration layer (consumed by `10_biep_pipeline_lakehouse_09_pipeline_e2e_test.py`)
 - [`./colab/README.md`](./colab/README.md) — the 9-notebook Google Colab suite (`00`–`08`, including [`08_jurisdiction_vlm_vs_ocr_comparison.ipynb`](./colab/08_jurisdiction_vlm_vs_ocr_comparison.ipynb))
-- [`../docs/local-models/UNSLOTH_GEMMA4_MACBOOK_M4_MAX_GUIDE.md`](../docs/local-models/UNSLOTH_GEMMA4_MACBOOK_M4_MAX_GUIDE.md) — local Unsloth Studio Gemma 4 (`:8888`) guide for MacBook M4 Max
-- [`../docs/local-models/PDF_CORPUS_AND_VLM_WORKBENCH.md`](../docs/local-models/PDF_CORPUS_AND_VLM_WORKBENCH.md) — PDF corpus inventory and VLM-vs-OCR workbench guide
+- [`../docs/MODELS-BAML-AND-OCR.md`](../docs/MODELS-BAML-AND-OCR.md) — local Unsloth Studio Gemma 4 (`:8888`) guide for MacBook M4 Max, PDF corpus inventory & VLM-vs-OCR workbench
 - [`../scripts/pdf_corpus_stocktake.py`](../scripts/pdf_corpus_stocktake.py) — CLI stocktake script for the PDF corpus

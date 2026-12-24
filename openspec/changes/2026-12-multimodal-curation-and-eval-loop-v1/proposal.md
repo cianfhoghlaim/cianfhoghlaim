@@ -2,7 +2,7 @@
 
 - **Change ID:** `2026-12-multimodal-curation-and-eval-loop-v1`
 - **Status:** Phase 0 Proposal (Audit-Backed)
-- **Master Plan:** [`docs/architecture/LAKEHOUSE_POST_PRUNE_MASTER_PLAN.md`](../../../docs/architecture/LAKEHOUSE_POST_PRUNE_MASTER_PLAN.md)
+- **Master Plan:** [`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../../../docs/DATA-LAKEHOUSE-AND-PIPELINES.md)
 
 ## Why
 

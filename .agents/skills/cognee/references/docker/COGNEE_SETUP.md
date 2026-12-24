@@ -90,7 +90,7 @@ done
 ```bash
 # Using our custom ingestion script
 cd oideachais
-uv run python scripts/cognee_http_ingest.py ../docs/agents docs-agents
+uv run python scripts/cognee_http_ingest.py ../docs/CURRICULUM-AND-BIEP.md docs-agents
 uv run python scripts/cognee_http_ingest.py ../docs/bonneagar docs-bonneagar
 ```
 

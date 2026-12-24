@@ -100,7 +100,7 @@ with a YAML frontmatter block containing all of the following fields:
 
 ### Requirement: Archive of Merged Originals
 
-The system SHALL preserve the originals in `docs/archive/` with a
+The system SHALL preserve the originals in `docs/HISTORY-AND-AUDITS.md` with a
 clear provenance trail when a contributor merges multiple source files
 into a single canonical document.
 
@@ -109,7 +109,7 @@ into a single canonical document.
 - **GIVEN** multiple source files are being merged into a canonical
 - **WHEN** the merge is complete
 - **THEN** the originals are moved (not copied) to
-  `docs/archive/YYYY-MM-DD-<source-subtree>/`
+  `docs/HISTORY-AND-AUDITS.md<source-subtree>/`
 - **AND** the canonical's `supersedes:` field lists the original paths
   so the provenance is traceable from the canonical
 - **AND** the original file content is unchanged in the archive
@@ -172,7 +172,7 @@ documents are produced through heavy merge of overlapping source files.
 - **THEN** the canonical MUST contain the union of all unique content
   from the three source files
 - **AND** the original three files MUST be preserved in
-  `docs/archive/YYYY-MM-DD-<subtree>/` with their content unchanged
+  `docs/HISTORY-AND-AUDITS.md<subtree>/` with their content unchanged
 - **AND** the canonical's `supersedes:` field MUST list the three
   original paths
 

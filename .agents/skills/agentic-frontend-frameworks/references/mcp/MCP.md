@@ -7,8 +7,8 @@ read_when:
   - looking for documentation on this topic
 updated: 2026-06-13
 supersedes:
-  - docs/agents/MCP_COMPREHENSIVE_RESEARCH.md
-  - docs/agents/MCP_RESEARCH.md
+  - docs/CURRICULUM-AND-BIEP.md
+  - docs/CURRICULUM-AND-BIEP.md
 truth: sole
 ccc_query_hints:
   - model context protocol (mcp) - comprehen

@@ -332,7 +332,7 @@ openspec validate dagger-monorepo-integration --strict
 - [`infrastructure/AGENTS.md`](../AGENTS.md) — infra-agent protocols (Gold-Standard stack pattern)
 - [`infrastructure/stacks/GOLD_STANDARD.md`](../stacks/GOLD_STANDARD.md) — 5-file stack pattern
 - [`ts_submodules/bonneagar/README.md`](ts_submodules/bonneagar/README.md) — the preserved TS submodule
-- [`docs/bonneagar/dagger/dagger.md`](../../docs/bonneagar/dagger/dagger.md) — the original v0.18 design doc
+- [`docs/HISTORY-AND-AUDITS.md`](../../docs/HISTORY-AND-AUDITS.md) — consolidated historical infrastructure & design docs
 - [`mise.toml`](../../mise.toml) — the 5 `dagger:*` task aliases
 
 ## License

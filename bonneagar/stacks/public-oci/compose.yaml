@@ -1,5 +1,5 @@
 # Entry point for stack-doctor / Komodo: the public OCI stack lives in
 # compose.public-oci.yaml (referenced by scripts/deploy_public_oci.sh and
-# docs/deployment/OCI_FREE_TIER_AND_CLOUDFLARE_PUBLIC_GUIDE.md).
+# docs/INFRASTRUCTURE-AND-DEPLOYMENT.md).
 include:
   - path: compose.public-oci.yaml

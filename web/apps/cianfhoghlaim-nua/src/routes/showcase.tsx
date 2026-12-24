@@ -131,7 +131,7 @@ export function ShowcasePage(): React.ReactElement {
             ["bonneagar/ (DevOps · Pangolin · Komodo · Infisical)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/bonneagar"],
             ["dlt_sources/ & cocoindex_flows/ (Lakehouse)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/dlt_sources"],
             ["baml_src/ & meaisinfhoghlaim/ (OCR & BAML)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/baml_src"],
-            ["docs/antigravity/ & .agents/skills/ (109 Skills)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/docs/antigravity"],
+            ["docs/ANTIGRAVITY-AND-ECOSYSTEM.md & .agents/skills/ (110 Skills)", "https://github.com/cianfhoghlaim/cianfhoghlaim/blob/main/docs/ANTIGRAVITY-AND-ECOSYSTEM.md"],
             ["tests/bombadil/ (LTL Browser Fuzzing)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/web/apps/cianfhoghlaim-nua/tests/bombadil"],
             ["sruth/ (Celtic · Law · OSINT · MMO)", "https://github.com/cianfhoghlaim/cianfhoghlaim/tree/main/sruth"],
           ].map(([label, href]) => (

@@ -18,7 +18,7 @@
 #   --dry-run                    Print planned action without mutating state or remotes
 #
 # Never prints PULUMI_CONFIG_PASSPHRASE, AWS_SECRET_ACCESS_KEY, or tokens.
-# Full guide: docs/infrastructure/pulumi-state-backends.md
+# Full guide: docs/INFRASTRUCTURE-AND-DEPLOYMENT.md
 # =============================================================================
 set -euo pipefail
 

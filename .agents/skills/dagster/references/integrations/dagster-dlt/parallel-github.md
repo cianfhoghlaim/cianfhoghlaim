@@ -1,6 +1,6 @@
 # DLT + Dagster: Parallel GitHub Reference
 
-The `docs/dagster/integrations/dlt_github/` example (deleted with
+The `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` example (deleted with
 the `sync-skills-from-docs` change) is the closest analogue to
 Cianfhoghlaim's `ireland/curriculum/` ingestion pattern: 5 parallel REST
 endpoints, each as its own Dagster asset, with incremental loading
@@ -97,7 +97,7 @@ def github_daily(context: ScheduleEvaluationContext):
 
 - The full `dlt_github/` example (multiple files, the canonical
   DLT + Dagster reference) was in
-  `docs/dagster/integrations/dlt_github/` (deleted with the
+  `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (deleted with the
   `sync-skills-from-docs` change)
 - The `dlt` skill's `references/dagster-dlt-assets.md` for the
   full `@dlt_assets` pattern

@@ -52,7 +52,7 @@ consumed three ways:
 - `cianfhoghlaim/agents/adk/tools/dev_env.py`
 - `cianfhoghlaim/agents/adk/dev_env_demo_agent.py`
 - `cianfhoghlaim/notebooks/meaisinfhoghlaim/dev_env/`
-- `docs/agents/dev-env-demo-transcript.md`
+- `docs/ONBOARDING-AND-CHEATSHEET.md`
 - `opencode.json` (the `agent.dev-env-demo` block)
 ## Requirements
 ### Requirement: Drift Detection Tool

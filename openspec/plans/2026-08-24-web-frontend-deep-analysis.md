@@ -114,7 +114,7 @@ The web surface has **5 inconsistent naming conventions** co-existing:
 
 1. **`cianfhoghlaim-web`** vs **`oideachais-dashboard`**: both are large TanStack Start apps with their own `app.config.ts`, both reference `oideachais` in route paths, both have their own Convex schemas. The first is the "old" web app, the second is the "new" operator dashboard. **Same problem domain, two competing implementations.**
 
-2. **`cianfhoghlaim-leaving-cert`** vs **`oideachais`**: both are Leaving-Cert content apps. The first has the full TanStack Start stack + BAML + ADK agents + CopilotKit. The second is a routes-only stub. **They appear to be 90% overlapping in scope.** Per the audit at `docs/audit/web-app-consolidation-plan.md`, the consolidation plan was to merge all web apps into a single `cio-web/`. That hasn't happened.
+2. **`cianfhoghlaim-leaving-cert`** vs **`oideachais`**: both are Leaving-Cert content apps. The first has the full TanStack Start stack + BAML + ADK agents + CopilotKit. The second is a routes-only stub. **They appear to be 90% overlapping in scope.** Per the audit at `docs/HISTORY-AND-AUDITS.md`, the consolidation plan was to merge all web apps into a single `cio-web/`. That hasn't happened.
 
 3. **`cianfhoghlaim`** (homepage) vs **`cianfhoghlaim-web`**: the first is a thin homepage (15 tsx, 4 ts). The second is the full web app (56 tsx, 39 ts). Confusingly, **`cianfhoghlaim-web`** is **not** the implementation of the **cianfhoghlaim** homepage — it's a separate app.
 
@@ -236,7 +236,7 @@ For **67% of the apps**, this hand-off is **broken or duplicated**. Specifically
 ### D.4 — Drift summary
 
 - **Root packages are aspirational.** The sub-monorepos inside `cianfhoghlaim-leaving-cert/` and `cianfhoghlaim-web/` are **what the apps actually use**.
-- The audit at `docs/audit/web-app-consolidation-plan.md` proposed merging all apps into a single `cio-web/`. That plan never landed, so the drift compounded.
+- The audit at `docs/HISTORY-AND-AUDITS.md` proposed merging all apps into a single `cio-web/`. That plan never landed, so the drift compounded.
 - The current `web/AGENTS.md` says "Never create a per-app `apps/<app>/apps/api/src/` directory" — but `cianfhoghlaim-web/apps/api/src/` and `cianfhoghlaim-leaving-cert/apps/api/src/` both exist and are non-trivial.
 
 ---
@@ -571,7 +571,7 @@ quick-routing table and the cross-references. **Update to `web/apps/croilar-web/
 - `web/apps/_oideachais_apps/web/src/routes/{chat,index,translation}.tsx`
 - `web/hono-api/{README.md,package.json,src/{index,auth,middleware,migrate}.ts}`
 - `web/packages/{auth,db,ui-kit}/package.json`
-- `docs/audit/web-app-consolidation-plan.md` (the prior failed consolidation plan from 2026-05)
+- `docs/HISTORY-AND-AUDITS.md` (the prior failed consolidation plan from 2026-05)
 - `package.json` (root)
 - `opencode.json`
 - `turbo.json` (root)

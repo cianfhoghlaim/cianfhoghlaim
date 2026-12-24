@@ -194,4 +194,4 @@ contract (LITELLM / MLX / TRANSFORMERS / LLAMASWAP) MUST be preserved.
 - `meaisinfhoghlaim/models/registry.py` — the 24-model v4 registry (canonical home)
 - `scripts/meaisin_ocr_htr_tests/ocr_model_<key>_extract.py` — the 24 per-model entrypoint scripts
 - `motherduck/dives/meaisin_ocr_registry_dive.py` — the canonical registry Dive
-- `docs/agents/meaisin-v3-systematic-download.md` — the canonical newcomer guide
+- `docs/MODELS-BAML-AND-OCR.md` — the canonical newcomer guide

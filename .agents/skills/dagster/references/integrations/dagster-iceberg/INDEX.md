@@ -39,9 +39,9 @@ transparently — the consumer sees the new schema on the next read.
 
 ## Reference
 
-- The `docs/dagster/integrations/dagster-iceberg/` example
+- The `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` example
   (28-line README + 49-line `docs/features.md`) was in
-  `docs/dagster/integrations/` (deleted with the
+  `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (deleted with the
   `sync-skills-from-docs` change). The same content is in the
   upstream [dagster-iceberg](https://github.com/dagster-io/dagster/tree/master/python_modules/libraries/dagster-iceberg)
   package and the PyIceberg docs at <https://py.iceberg.apache.org/>

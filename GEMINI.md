@@ -47,4 +47,4 @@ Never reintroduce `opencode.json`, `.opencode/`, `openchamber`, `openclaw`, `her
   2. **Garage S3 `s3://pulumi-state`** — shared self-hosted lockable backend for CI and multi-machine (`arm1-oci` + `bunchloch`).
   3. **Google Drive (Plane 3)** — encrypted `rclone` DR archive mirror (not a live lockable backend).
   4. **PlanetScale PostgreSQL (`pulumi_state_catalog`)** — audit/metadata catalog plane only (Pulumi has no native Postgres live state driver).
-- **Docs & entrypoints**: [`docs/infrastructure/pulumi-state-backends.md`](docs/infrastructure/pulumi-state-backends.md), `scripts/iac/pulumi-backend.sh`, and `mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`.
+- **Docs & entrypoints**: [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md), `scripts/iac/pulumi-backend.sh`, and `mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`.

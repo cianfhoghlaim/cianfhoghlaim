@@ -32,5 +32,5 @@ uv run python scripts/lakehouse/verify_bridge.py  # Verify LanceDB -> DuckLake -
 ## Related Docs
 
 - [Agent Operational Guide](../AGENTS.md)
-- [Antigravity Playbook](../docs/antigravity/README.md)
+- [Antigravity Playbook](../docs/ANTIGRAVITY-AND-ECOSYSTEM.md)
 - [Verification & Test Suite](../tests/README.md)

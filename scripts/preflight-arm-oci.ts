@@ -230,7 +230,7 @@ function printResults(checks: CheckResult[], dryRun: boolean): boolean {
 
 async function emitReport(checks: CheckResult[], dryRun: boolean, ts: string): Promise<string> {
   const allOk = checks.every((c) => c.ok);
-  const path = `docs/agents/preflight-report-${ts}.md`;
+  const path = `stedding/reports/preflight-report-${ts}.md`;
   const md = `# Preflight report — ${ts}\n\n${dryRun ? "_DRY-RUN MODE_\n\n" : ""}${checks.map((c) => `- **${c.ok ? "✅" : "❌"} ${c.name}** (${c.durationMs}ms)\n  ${c.message}`).join("\n")}\n\n**Result**: ${allOk ? "PASS" : "FAIL"}\n`;
   await Bun.write(path, md);
   return path;

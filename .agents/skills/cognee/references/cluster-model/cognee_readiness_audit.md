@@ -111,7 +111,7 @@ results = await cognee.recall("query", dataset_name="docs-agents")
 | **C** | 5-10 entities/100w | Edges absent | Mostly prose | Flat or no sections |
 | **D** | <5 entities/100w | None | Pure prose or stubs | Unstructured |
 
-### 4.1 `docs/agents/` (40 files)
+### 4.1 `docs/CURRICULUM-AND-BIEP.md` (40 files)
 
 | Sample File | Size | Entities | Rel. Clarity | A:C Ratio | Sections | Score |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -440,7 +440,7 @@ class DataPlatformGraph(KnowledgeGraph):
 **Phase 1 — Per-cluster ingestion:**
 ```python
 CLUSTERS = [
-    {"dir": "docs/agents", "dataset": "docs-agents", "model": "agents_graph.py"},
+    {"dir": "docs/CURRICULUM-AND-BIEP.md", "dataset": "docs-agents", "model": "agents_graph.py"},
     {"dir": "docs/bonneagar", "dataset": "docs-bonneagar", "model": "infrastructure_graph.py"},
     {"dir": "docs/data_engineering", "dataset": "docs-data-eng", "model": "data_platform_graph.py"},
     {"dir": "docs/meaisínfhoghlaim", "dataset": "docs-ml", "model": "ml_graph.py"},

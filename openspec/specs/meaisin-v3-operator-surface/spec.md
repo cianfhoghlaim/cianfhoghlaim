@@ -106,13 +106,13 @@ The system SHALL provide 12 MotherDuck Dives:
 
 The system SHALL provide 7 canonical newcomer docs:
 
-- `docs/agents/meaisin-v3-systematic-download.md` — the 7-phase plan
-- `docs/agents/meaisin-v3-quickstart.md` — the "first 30 minutes" guide
-- `docs/agents/meaisin-v3-faq.md` — the canonical FAQ
-- `docs/agents/meaisin-v3-ocr-vlm-client.md` — how to invoke the 24 OCR/VLM models
-- `docs/agents/meaisin-v3-storage-layout.md` — the canonical meaisinfhoghlaim storage layout
-- `docs/agents/meaisin-v3-cron-schedule.md` — the 4-cadence meaisinfhoghlaim schedule
-- `docs/agents/meaisin-v3-mieaisin-7-packages.md` — the 11 sub-packages overview
+- `docs/MODELS-BAML-AND-OCR.md` — the 7-phase plan
+- `docs/MODELS-BAML-AND-OCR.md` — the "first 30 minutes" guide
+- `docs/MODELS-BAML-AND-OCR.md` — the canonical FAQ
+- `docs/MODELS-BAML-AND-OCR.md` — how to invoke the 24 OCR/VLM models
+- `docs/MODELS-BAML-AND-OCR.md` — the canonical meaisinfhoghlaim storage layout
+- `docs/MODELS-BAML-AND-OCR.md` — the 4-cadence meaisinfhoghlaim schedule
+- `docs/MODELS-BAML-AND-OCR.md` — the 11 sub-packages overview
 
 #### Scenario: 7 canonical docs
 

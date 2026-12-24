@@ -59,7 +59,7 @@ class CurriculumSQLMeshTranslator(SQLMeshDagsterTranslator):
 
 - The full `dagster-sqlmesh` reference (149 lines, with the central
   translator pattern) was in
-  `docs/dagster/integrations/dagster-sqlmesh/README.md` (deleted
+  `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (deleted
   with the `sync-skills-from-docs` change). The same content is in
   the upstream [dagster-sqlmesh](https://github.com/dagster-io/dagster/tree/master/python_modules/libraries/dagster-sqlmesh)
   package

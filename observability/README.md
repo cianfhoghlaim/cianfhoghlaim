@@ -17,6 +17,6 @@
 | `langfuse_multimodal.py` *(bridged)* | `LangfuseMediaRef` (`@@@langfuseMedia:…@@@` tokens, zero direct `langfuse` imports), `build_experiment_config()`, and `verify_in_memory_experiment_summary()`. |
 
 ## Documentation & Architecture
-- [MULTIMODAL_OBSERVABILITY_AND_DATASET_INTEGRATION.md](../docs/architecture/MULTIMODAL_OBSERVABILITY_AND_DATASET_INTEGRATION.md)
-- [LAKEHOUSE_POST_PRUNE_MASTER_PLAN.md](../docs/architecture/LAKEHOUSE_POST_PRUNE_MASTER_PLAN.md)
-- [ROOT_VS_SRUTH_REFACTOR_ADR.md](../docs/architecture/ROOT_VS_SRUTH_REFACTOR_ADR.md)
+- [`docs/OBSERVABILITY.md`](../docs/OBSERVABILITY.md) — Langfuse v4, MLflow 3.18, Logfire OTLP fan-out & multimodal dataset evaluation
+- [`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../docs/DATA-LAKEHOUSE-AND-PIPELINES.md) — Lakehouse post-prune master plan & storage map
+- [`docs/MONOREPO-AND-SRUTH.md`](../docs/MONOREPO-AND-SRUTH.md) — Root vs. `sruth` v7 refactor ADR

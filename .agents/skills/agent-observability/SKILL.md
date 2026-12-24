@@ -492,7 +492,7 @@ content vs directory name". `SUMMARIES` gives a top-level
 topic overview.
 
 **Phase 6** fans out the merges to subagents: subagent 1
-handles `docs/agents/` + `docs/context/`; subagent 2
+handles `docs/CURRICULUM-AND-BIEP.md` + `docs/context/`; subagent 2
 handles `docs/data_engineering/` + `docs/bonneagar/`;
 subagent 3 handles `docs/meaisínfhoghlaim/`; subagent 4
 handles `docs/web/`. Each reads its section of the plan,

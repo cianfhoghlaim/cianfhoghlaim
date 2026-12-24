@@ -193,7 +193,7 @@ def _actions() -> None:
           4. **Verify with a smoke test**: `docker run --rm hello-world`
 
           The full runbook is at
-          `docs/lakehouse/orbstack-docker-recovery.md` (added in this change).
+          `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (added in this change).
 
         - **Bridge verifier FAIL** but docker is up: run the bring-up
           `mise run core:lakehouse:up` (operator-side; brings up the 12

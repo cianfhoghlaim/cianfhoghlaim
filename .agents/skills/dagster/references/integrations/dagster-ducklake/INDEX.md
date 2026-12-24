@@ -74,7 +74,7 @@ load_info = pipeline.run(site_analysis_source(), dataset_name="cianfhoghlaim.sit
 
 - The full `dagster-ducklake` reference (66 lines, with the canonical
   `DuckLakeResource` config) was in
-  `docs/dagster/integrations/dagster-ducklake/README.md` (deleted
+  `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (deleted
   with the `sync-skills-from-docs` change). The same content is in
   the upstream [dagster-ducklake](https://github.com/dagster-io/dagster/tree/master/python_modules/libraries/dagster-ducklake)
   package

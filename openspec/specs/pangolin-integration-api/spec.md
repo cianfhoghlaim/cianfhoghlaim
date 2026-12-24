@@ -19,7 +19,7 @@ and `https://pocket-id.org/docs/client-examples/pangolin`:
    10 `*.cianfhoghlaim.ie` hostnames
 
 This configuration SHALL be documented in
-`docs/PANGOLIN_OIDC_CONFIG.md` (added by the
+`docs/SECURITY-SECRETS-AND-EDGE.md` (added by the
 `2026-08-17-hygiene-drift-cleanup-v1` change).
 
 #### Scenario: Operator adds a new PocketID OIDC client

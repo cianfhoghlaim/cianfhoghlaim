@@ -2,9 +2,9 @@
 """Batch-ingest .md files into Cognee via HTTP API.
 
 Usage:
-    uv run python oideachais/scripts/cognee_http_ingest.py <directory> <dataset_name>
+    uv run python scripts/cognee_http_ingest.py <directory> <dataset_name>
 Example:
-    uv run python oideachais/scripts/cognee_http_ingest.py ../docs/agents docs-agents
+    uv run python scripts/cognee_http_ingest.py docs docs
 """
 
 import asyncio

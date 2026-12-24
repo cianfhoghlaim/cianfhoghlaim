@@ -65,4 +65,4 @@ mise run core:validate-env
 
 - [Root `README.md`](../README.md) · [Documentation Hub](../docs/README.md)
 - [`meaisinfhoghlaim/README.md`](../meaisinfhoghlaim/README.md) · [`dlt_sources/README.md`](../dlt_sources/README.md) · [`agents/README.md`](../agents/README.md)
-- [`docs/CHOP_AND_CHANGE_GUIDE.md`](../docs/CHOP_AND_CHANGE_GUIDE.md) · [`docs/operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md`](../docs/operations/AI_ULTRA_ORCHESTRATION_PLAYBOOK.md)
+- [`docs/MONOREPO-AND-SRUTH.md`](../docs/MONOREPO-AND-SRUTH.md) · [`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`](../docs/ANTIGRAVITY-AND-ECOSYSTEM.md)

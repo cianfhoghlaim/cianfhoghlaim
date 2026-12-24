@@ -234,7 +234,7 @@ organised by quadrant; each spec is a thin capability pointer while the
 | `scheduling` | team | cal-diy team + per-member booking pages |
 | `chunkhound-code-search` | tooling | Semantic code search with MVCC |
 | `documentation` | tooling | Canonical docs/ structure (8 numbered domains), frontmatter schema |
-| `dev-env-demo-tools` | shared | 8 `FunctionTool`-wrapped dev-env capabilities (`ccc_search`, `ccc_index`, `drift_detect`, `firecrawl_refactor_discover`, `hf_best_model`, `openspec_list_specs`, `openspec_validate`, `mise_lint_skills`) + `dev_env_demo_agent` + 6 marimo notebooks + recorded transcript at `docs/agents/dev-env-demo-transcript.md` |
+| `dev-env-demo-tools` | shared | 8 `FunctionTool`-wrapped dev-env capabilities (`ccc_search`, `ccc_index`, `drift_detect`, `firecrawl_refactor_discover`, `hf_best_model`, `openspec_list_specs`, `openspec_validate`, `mise_lint_skills`) + `dev_env_demo_agent` + 6 marimo notebooks + recorded transcript at `docs/ONBOARDING-AND-CHEATSHEET.md` |
 
 ### Quadrant map (post-v7 — single flattened package)
 
@@ -283,7 +283,7 @@ When a change introduces a new capability (not a MODIFIED of an existing one), f
 ## Cross-references
 
 - [`project.md`](./project.md) — project conventions, capability list
-- [`../docs/openspec/README.md`](../docs/openspec/README.md) — historical research material index
+- [`../docs/research/README.md`](../docs/research/README.md) — historical research material index
 - [`../.agents/skills/stack-ops/SKILL.md`](../.agents/skills/stack-ops/SKILL.md) — operational skill for adding/fixing stacks
 - [`../.agents/skills/chunkhound/SKILL.md`](../.agents/skills/chunkhound/SKILL.md) — semantic code search
 - [`../AGENTS.md`](../AGENTS.md) — root agent instructions

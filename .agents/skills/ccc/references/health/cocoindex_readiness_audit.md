@@ -70,7 +70,7 @@ All 7 queries returned `docs/` files with strong relevance. Docs results frequen
 | #3 | `docs/old/...-Backend Strategy...` | 0.761 | docs/old |
 | #4 | `docs/teanga/Backend Strategy...` | 0.761 | docs |
 | #5 | `docs/context/.../baml.md` | 0.756 | docs |
-| #6 | `docs/agents/BAML_COMPREHENSIVE_GUIDE.md` | 0.755 | docs |
+| #6 | `docs/CURRICULUM-AND-BIEP.md` | 0.755 | docs |
 
 **Assessment**: Excellent. All top hits are docs/specs. The comprehensive guide appears alongside older duplicative copies — consolidation will help.
 
@@ -104,7 +104,7 @@ All 7 queries returned `docs/` files with strong relevance. Docs results frequen
 | #1 | `docs/old/...firecrawl-openapi-research.md` | 0.688 | docs/old |
 | #2 | `docs/bonneagar/firecrawl-openapi-research.md` | 0.688 | docs (dup) |
 | #3 | `docs/legacy/tuatha/Multimodal Video Knowledge...` | 0.683 | docs |
-| #4 | `docs/agents/ai-sdk-tools.md` | 0.679 | docs |
+| #4 | `docs/CURRICULUM-AND-BIEP.md` | 0.679 | docs |
 | #5 | `docs/bonneagar/firecrawl-openapi-research.md` | 0.678 | docs |
 
 **Assessment**: Good. Duplication between `docs/old/`, `docs/bonneagar/`, and `docs/legacy/tuatha/` is visible. Consolidation will deduplicate.
@@ -114,7 +114,7 @@ All 7 queries returned `docs/` files with strong relevance. Docs results frequen
 | Rank | File | Score | Type |
 |------|------|-------|------|
 | #1 | `docs/context/.../google-adk.md` | 0.721 | docs |
-| #2 | `docs/agents/GOOGLE_ADK_COMPREHENSIVE_REFERENCE.md` | 0.700 | docs |
+| #2 | `docs/CURRICULUM-AND-BIEP.md` | 0.700 | docs |
 | #3 | `openspec/plans/machine_learning_deep_dive.md` | 0.687 | spec |
 | #4 | `docs/context/.../google-adk.md` | 0.684 | docs |
 | #5 | `web/apps/croilar-web/_shared/agents/__init__.py` | 0.682 | **code** |
@@ -174,7 +174,7 @@ All 7 queries returned `docs/` files with strong relevance. Docs results frequen
 |------|----------------------|--------|
 | `docs/INDEX.md` | No | Bare `# Docs Index` header |
 | `docs/web/convex-core-features-architecture.md` | No | Bare `# Convex: Core Features...` header |
-| `docs/agents/BAML_COMPREHENSIVE_GUIDE.md` | No | Bare `# BAML Comprehensive Guide...` header |
+| `docs/CURRICULUM-AND-BIEP.md` | No | Bare `# BAML Comprehensive Guide...` header |
 | `docs/context/package-ecosystem/ai-frameworks/google-adk.md` | No | Bare `# Google ADK...` header |
 | `docs/data_engineering/dagster-comprehensive.md` | No | Bare `# Dagster Comprehensive Guide` header |
 | `docs/legacy/tuatha/celtic_mmo.md` | No | Bare `# Building an "Anam"...` header |

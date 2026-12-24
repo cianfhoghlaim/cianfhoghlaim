@@ -14,9 +14,9 @@ BI tool (think "dbt + Observable HQ" for SQL-driven analytics).
 
 ## Reference
 
-- The `docs/dagster/integrations/dagster-evidence/` example
+- The `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` example
   (15-line README + `dagster_evidence/resource.py`) was in
-  `docs/dagster/integrations/` (deleted with the
+  `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (deleted with the
   `sync-skills-from-docs` change). The same content is in the
   upstream [dagster-evidence](https://github.com/dagster-io/dagster/tree/master/python_modules/libraries/dagster-evidence)
   package

@@ -157,7 +157,7 @@ the secret store, then referenced as
 - `.agents/skills/motherduck/` + `.agents/skills/iceberg-lakekeeper/SKILL.md` —
   for the DuckLake / MotherDuck / Lakekeeper read-only mental model
 
-See [`docs/teanga/motherduck_mcp.md`](../../../docs/teanga/motherduck_mcp.md)
+See [`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../../../docs/DATA-LAKEHOUSE-AND-PIPELINES.md)
 for the full 457-line reference including all transport
 modes, the SaaS-mode security model, and the
 data-sharing semantics.
@@ -337,7 +337,7 @@ Namespace + Nimtable + Olake + Cognee + Graphiti + FalkorDB + Memgraph
 daemon socket is missing. The 3 `scripts/lakehouse/` bring-up scripts
 are ready to run as soon as Docker is reachable.
 
-Operator-side recovery runbook: `docs/lakehouse/orbstack-docker-recovery.md`.
+Operator-side recovery runbook: `docs/DATA-LAKEHOUSE-AND-PIPELINES.md`.
 
 Bring-up (once OrbStack is healthy):
 ```bash

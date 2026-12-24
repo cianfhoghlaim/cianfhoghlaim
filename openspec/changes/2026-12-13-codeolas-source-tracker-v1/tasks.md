@@ -29,4 +29,4 @@
 - [ ] 5.1 Dagster asset + daily schedule + release sensor → `package-version-drift`
 - [ ] 5.2 CocoIndex v1 App embedding changed docs / Wikipedia extracts into LanceDB `codeolas_chunks`
 - [ ] 5.3 Cognee ingestion of `lineage` + `tuatha_history`
-- [ ] 5.4 Retire `docs/firecrawl/monitors/upstream_packages/*.yml` or regenerate them from the catalog
+- [ ] 5.4 Retire `docs/assets/monitors/*.yml` or regenerate them from the catalog

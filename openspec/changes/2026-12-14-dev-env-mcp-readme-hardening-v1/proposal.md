@@ -9,7 +9,7 @@ Following `2026-12-14-antigravity-domain-verification-and-bombadil-v1`, an audit
 - `mise run lint:mcp-runtime` fails on a duplicate legacy `crawl4ai-mcp` SSE entry (`http://127.0.0.1:11235/mcp/sse`), and `codeolas mcp` is missing from `.gemini/mcp_config.template.json`.
 - `mise run lint:drift-docs:dry-run` fails with 4 `AGENTS.md` count-drift violations (`AGENTS.md`, `openspec/AGENTS.md`, `notebooks/AGENTS.md`).
 - `GEMINI.md`, `AGENTS.md`, and root `README.md` lag behind live versions (`Pangolin EE 1.28.3`, `Gerbil 1.6.1`, `CocoIndex 1.4`) and omit the new Bombadil PBT and domain verification commands.
-- Six core subdirectories (`web/apps/cianfhoghlaim-nua/`, `sruth/`, `scripts/verify/`, `docs/antigravity/`, `openspec/`, `tests/`) lack a `README.md`, while `scripts/README.md` contains broken legacy links (`../../.skills/`, `../visualization/README.md`).
+- Six core subdirectories (`web/apps/cianfhoghlaim-nua/`, `sruth/`, `scripts/verify/`, `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`, `openspec/`, `tests/`) lack a `README.md`, while `scripts/README.md` contains broken legacy links (`../../.skills/`, `../visualization/README.md`).
 - Local `.wrangler/` build caches are not gitignored, and there is no single `core:dev:bootstrap` or `core:lint:readmes` gate.
 
 ## What Changes
@@ -19,4 +19,4 @@ Following `2026-12-14-antigravity-domain-verification-and-bombadil-v1`, an audit
 - **MODIFIED** `scripts/lint_skills.sh`: aggregate optional `location:` warnings into a single summary line in default mode (preserving `--strict`).
 - **NEW** `scripts/lint_readmes.py` + `scripts/verify/dev_bootstrap.sh` + `mise` tasks `core:lint:readmes` and `core:dev:bootstrap`.
 - **MODIFIED** `.gitignore` (`**/.wrangler/`, `**/.turbo/`) and `.githooks/pre-push` (add fast `_antigravity_validate.py` + `lint_mcp_runtime.sh` checks).
-- **NEW** 6 subdirectory `README.md` files (`web/apps/cianfhoghlaim-nua/`, `sruth/`, `scripts/verify/`, `docs/antigravity/`, `openspec/`, `tests/`) and **MODIFIED** 4 existing `README.md` files (root `README.md`, `docs/examples/README.md`, `scripts/README.md`, `web/README.md`).
+- **NEW** 6 subdirectory `README.md` files (`web/apps/cianfhoghlaim-nua/`, `sruth/`, `scripts/verify/`, `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`, `openspec/`, `tests/`) and **MODIFIED** 4 existing `README.md` files (root `README.md`, `docs/examples/README.md`, `scripts/README.md`, `web/README.md`).

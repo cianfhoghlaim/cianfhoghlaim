@@ -241,10 +241,10 @@ subject.
 - `motherduck/flights/<jurisdiction>_daily_sync_flight.py` — the per-jurisdiction MotherDuck Flights
 - `scripts/m{5,6,7,8,9,10}_*.py` — the per-jurisdiction entrypoint scripts
 - `orchestration/automation/biep_scheduling.py` — the canonical 4-cadence scheduling policy
-- `docs/agents/biep-v3-systematic-download.md` — the canonical newcomer guide
-- `docs/agents/biep-v3-quickstart.md` — the "first 30 minutes" guide
-- `docs/agents/biep-v3-faq.md` — the canonical FAQ
-- `docs/agents/biep-v3-baml-client.md` — how to invoke the 6 new Extract* functions from Python
-- `docs/agents/biep-v3-storage-layout.md` — the DuckLake + Lance + MotherDuck layout
-- `docs/agents/biep-v3-cron-schedule.md` — the 4-cadence scheduling policy in detail
-- `docs/agents/biep-v3-bie-8-jurisdictions.md` — the 8-jurisdiction rollout + the 2 scanner domains
+- `docs/CURRICULUM-AND-BIEP.md` — the canonical newcomer guide
+- `docs/CURRICULUM-AND-BIEP.md` — the "first 30 minutes" guide
+- `docs/CURRICULUM-AND-BIEP.md` — the canonical FAQ
+- `docs/MODELS-BAML-AND-OCR.md` — how to invoke the 6 new Extract* functions from Python
+- `docs/CURRICULUM-AND-BIEP.md` — the DuckLake + Lance + MotherDuck layout
+- `docs/CURRICULUM-AND-BIEP.md` — the 4-cadence scheduling policy in detail
+- `docs/CURRICULUM-AND-BIEP.md` — the 8-jurisdiction rollout + the 2 scanner domains

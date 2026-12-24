@@ -31,7 +31,7 @@ Each step is one marimo notebook. Editing a cell causes dependent cells to re-ru
 
 - `openspec/changes/2026-07-08-five-tangent-modernization/` (the change record)
 - `cianfhoghlaim/dlthub-ai-workbench/external/llm-zoomcamp-dlt-workshop/` (the reference workshop)
-- `docs/agents/five-tangent-modernization.md` (the 5-tangent companion doc)
+- `docs/CURRICULUM-AND-BIEP.md` (the 5-tangent companion doc)
 - `openspec/specs/cianfhoghlaim-marimo-dashboards/spec.md` (the older notebook-spec this composes with)
 - `openspec/specs/dlthub-platform-integration/spec.md` (the dlthub wire-up exercised in step 7)
 ## Requirements
@@ -83,7 +83,7 @@ The system SHALL provide a `notebooks/reference/fastmcp_servers.py` marimo noteb
 
 ### Requirement: Companion documentation
 
-The system SHALL provide a `docs/agents/five-tangent-modernization.md` companion doc with the 5 tangents at a glance (1-paragraph summary per tangent + a "what to read next" cross-link to the relevant spec).
+The system SHALL provide a `docs/CURRICULUM-AND-BIEP.md` companion doc with the 5 tangents at a glance (1-paragraph summary per tangent + a "what to read next" cross-link to the relevant spec).
 
 #### Scenario: Doc discoverable
 

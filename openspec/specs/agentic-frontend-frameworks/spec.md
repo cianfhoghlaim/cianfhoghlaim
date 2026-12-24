@@ -207,12 +207,12 @@ deferred to BIEP-v2 per `2026-07-09-remove-brown-ajah-theming-v1`).
 
 The system SHALL implement the design tokens + 12 reusable `<Ci*>`
 components documented in
-`docs/ui-inspiration/CIANFHLOGHLAIM_DESIGN_TOKENS.css`, drawing on
+`docs/DESIGN-AND-THESES.md`, drawing on
 the 4 product UIs (MotherDuck 3-panel + PostHog Lemon UI + Duolingo
 streak flame + Khan Academy mastery) and the 4 game UIs (Hades
 diegetic + Clair Obscur material library + WoW semantic icons +
 BitCraft Empire Panel) from
-`docs/ui-inspiration/UI_INSPIRATION_GUIDE.md`, with the 8 Celtic
+`docs/DESIGN-AND-THESES.md`, with the 8 Celtic
 adaptations (Belle Époque Ironwork → Insular Art Knotwork; Oil Painting
 → Ink-Wash & Gold Leaf; Obsidian/Marble → Slate & Ogham Stone; Cinzel
 → Uncial/Insular Script; Hades diegetic UI → window chrome; WoW

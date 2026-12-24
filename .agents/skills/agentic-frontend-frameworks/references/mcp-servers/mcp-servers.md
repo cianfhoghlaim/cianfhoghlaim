@@ -4,18 +4,18 @@ domain: agents
 status: stable
 description: "Consolidated reference for the Model Context Protocol (MCP): specification, Python/TypeScript SDKs, server implementations, Claude Code integration, authentication (OAuth, x402, SIWE), MCP-UI, and security best practices."
 supersedes:
-  - docs/agents/MCP_COMPREHENSIVE_RESEARCH.md
-  - docs/agents/MCP Toolbox.md
-  - docs/agents/MCP-UI.md
-  - docs/agents/MCP_RESEARCH.md
-  - docs/agents/MCP _ Better Auth.md
-  - docs/agents/MCP Server with x402.md
-  - docs/agents/MCP Server.md
-  - docs/agents/mcp-ui-gradio-evidence-integration-analysis.md
-  - docs/agents/mcp-research-report.md
-  - docs/agents/Agent _ Firecrawl.md
-  - docs/agents/Sign In With Ethereum (SIWE) _ Better Auth.md
-  - docs/agents/x402_examples_typescript_servers_hono at main · coinbase_x402.md
+  - docs/CURRICULUM-AND-BIEP.md
+  - docs/CURRICULUM-AND-BIEP.md Toolbox.md
+  - docs/CURRICULUM-AND-BIEP.md
+  - docs/CURRICULUM-AND-BIEP.md
+  - docs/CURRICULUM-AND-BIEP.md _ Better Auth.md
+  - docs/CURRICULUM-AND-BIEP.md Server with x402.md
+  - docs/CURRICULUM-AND-BIEP.md Server.md
+  - docs/CURRICULUM-AND-BIEP.md
+  - docs/CURRICULUM-AND-BIEP.md
+  - docs/CURRICULUM-AND-BIEP.md _ Firecrawl.md
+  - docs/CURRICULUM-AND-BIEP.md In With Ethereum (SIWE) _ Better Auth.md
+  - docs/CURRICULUM-AND-BIEP.md at main · coinbase_x402.md
 entities:
   - MCPHost
   - MCPClient

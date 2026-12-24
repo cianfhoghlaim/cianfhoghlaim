@@ -8,7 +8,7 @@ otherwise. Honours ``USE_LOCAL_SCRAPES=true`` to skip any future
 live network calls.
 
 This is the proof-of-concept scaffold for the cross-nation extension
-documented in ``docs/agents/cross-nation-content-audit.md`` and the
+documented in ``docs/CURRICULUM-AND-BIEP.md`` and the
 ADDED Requirements in
 ``openspec/changes/2026-07-09-cross-nation-content-audit-v1/``.
 

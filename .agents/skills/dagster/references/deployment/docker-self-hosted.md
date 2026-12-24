@@ -2,7 +2,7 @@
 
 The Cianfhoghlaim stack uses **self-hosted Docker** for the production Dagster
 deploy (not Dagster+ Hybrid). The pattern is from the official
-`docs/dagster/integrations/deploy/` example (deleted with the
+`docs/DATA-LAKEHOUSE-AND-PIPELINES.md` example (deleted with the
 `sync-skills-from-docs` change).
 
 ## 4-service topology
@@ -167,7 +167,7 @@ The `dagster.yaml` example above uses the **legacy** module paths
 - The full `deploy/` example (multiple files: `Dockerfile_dagster`,
   `Dockerfile_user_code`, `docker-compose.yml`, `dagster.yaml`,
   `workspace.yaml`, `definitions.py`, `from_source/`, `tests/`,
-  `tox.ini`) was in `docs/dagster/integrations/deploy/` (deleted
+  `tox.ini`) was in `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (deleted
   with the `sync-skills-from-docs` change). The same content is in
   the upstream Dagster docs at
   <https://docs.dagster.io/deployment/guides/docker>

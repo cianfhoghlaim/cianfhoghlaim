@@ -1,7 +1,7 @@
 # Antigravity Examples & Reusable Workflows for `cianfhoghlaim`
 
 > Copy-pasteable prompts and runnable `/run-workflow` Python orchestration scripts tailored to `cianfhoghlaim`.
-> Full decision guide: [`../../antigravity/PLAYBOOK.md`](../../antigravity/PLAYBOOK.md) · Ecosystem reference: [`../../antigravity/ecosystem/README.md`](../../antigravity/ecosystem/README.md)
+> Full decision guide & ecosystem reference: [`../../ANTIGRAVITY-AND-ECOSYSTEM.md`](../../ANTIGRAVITY-AND-ECOSYSTEM.md)
 
 ## Directory Layout
 

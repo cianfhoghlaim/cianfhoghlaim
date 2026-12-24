@@ -160,7 +160,7 @@ dotted‑triple.
 ### Requirement: Dagster DuckLake resource (canonical KCG lakehouse sink)
 
 The system SHALL use the upstream `dagster-ducklake` integration
-(`DuckLakeResource` from `docs/dagster/integrations/dagster-ducklake/`)
+(`DuckLakeResource` from `docs/DATA-LAKEHOUSE-AND-PIPELINES.md`)
 as the canonical KCG lakehouse sink, with the resource config:
 
 - **Postgres catalog** at `cianfhoghlaim/core/storage/clients/ducklake.py`
@@ -181,7 +181,7 @@ as the canonical KCG lakehouse sink, with the resource config:
 ### Requirement: Self-hosted Docker Dagster deploy (canonical KCG pattern)
 
 The system SHALL use the upstream self-hosted Docker pattern
-(`docs/dagster/integrations/deploy/`) as the canonical Dagster
+(`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`) as the canonical Dagster
 deploy topology, with 4 services:
 
 1. `dagster-postgres` — `PostgresRunStorage` + `PostgresScheduleStorage` +
@@ -205,7 +205,7 @@ The compose file uses healthchecks, a named network, and
 ### Requirement: DLT parallel-asset factory (DLT + Dagster integration)
 
 The system SHALL use the upstream `dlt_github` reference
-(`docs/dagster/integrations/dlt_github/`) as the template for
+(`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`) as the template for
 DLT → Dagster parallel-asset factories, with:
 
 - A `make_resource_asset(resource_fn, endpoint_name)` factory that
@@ -230,7 +230,7 @@ DLT → Dagster parallel-asset factories, with:
 ### Requirement: SQLMesh ↔ Dagster translator pattern
 
 The system SHALL use the upstream `dagster-sqlmesh` reference
-(`docs/dagster/integrations/dagster-sqlmesh/`) as the template for
+(`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`) as the template for
 `@sqlmesh_assets`, `SQLMeshResource`, and a central
 `SQLMeshDagsterTranslator` shared between the resource and the
 assets to prevent key drift.

@@ -12,7 +12,7 @@ Design principles:
 - **Parameterized by ``jurisdiction``** (default ``"ie"``, cleanly extensible to
   ``"ni"``, ``"eng"``, ``"sct"``, ``"wls"``, ``"im"``, ``"je"``, ``"gg"``).
 - **Model IDs aligned with ``MODEL_REGISTRY``** and
-  ``docs/local-models/UNSLOTH_GEMMA4_MACBOOK_M4_MAX_GUIDE.md``.
+  ``docs/MODELS-BAML-AND-OCR.md``.
 """
 
 from __future__ import annotations

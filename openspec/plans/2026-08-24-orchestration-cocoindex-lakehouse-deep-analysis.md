@@ -225,7 +225,7 @@ The `_lifespan.py` supports v1 (`detect_change=True` on the embedder ContextKey 
 | `observability/unified_tracer.py` | 465 | **The umbrella** — `TracingBackend` ABC with `start_span` / `end_span` / `log_event`. Concrete: `DatadogBackend`, plus fallbacks for Langfuse + Logfire. |
 | `observability/dashboards/personal_archive.json` | 102 | Grafana dashboard for UoG personal archive. |
 
-### C.2 Env-var contract (canonical at `docs/observability/env-var-contract.md`)
+### C.2 Env-var contract (canonical at `docs/OBSERVABILITY.md`)
 
 62 canonical vars across 11 groups. The 4 observability groups are the most-critical:
 
@@ -238,7 +238,7 @@ The other 7 groups cover data ingestion (5 vars + DuckLake 9 vars + MotherDuck 6
 
 ### C.3 OTel fan-out architecture (post-2026-08-25)
 
-`docs/observability/lakehouse-otel-fanout.md` documents the architecture:
+`docs/OBSERVABILITY.md` documents the architecture:
 
 ```
 [cognee + graphiti + falkordb + memgraph + lance-namespace + nimtable + olake + memgraph + lakekeeper]
@@ -307,7 +307,7 @@ The catalog DB can be any SQL-92 compliant database (the platform uses Postgres 
 
 ### D.2 The platform's DuckLake deployment
 
-Per `docs/lakehouse/deployment-status-2026-07-19.md`:
+Per `docs/HISTORY-AND-AUDITS.md`:
 - ✅ 6/11 services healthy on `bunchloch`
 - ✅ 1,990 BIEP v3 subjects seeded
 - ✅ 4 jurisdiction pipelines × 8 jurisdictions = 1,990 cohort rows in 5.4 s
@@ -346,7 +346,7 @@ The LanceDB table naming pattern (from `cocoindex_flows/AGENTS.md:131`):
 
 ### D.5 Migration from DuckDB → DuckLake
 
-The DuckLake docs ship a migration guide at `ducklake.select/docs/stable/duckdb/migrations/duckdb_to_ducklake`. The platform has **5 active namespaces** per `docs/observability/env-var-contract.md`:
+The DuckLake docs ship a migration guide at `ducklake.select/docs/stable/duckdb/migrations/duckdb_to_ducklake`. The platform has **5 active namespaces** per `docs/OBSERVABILITY.md`:
 - `ducklake_oideachais` (legacy v4)
 - `ducklake_crypteolas` (legacy v4)
 - `ducklake_croilar` (legacy v4)
@@ -374,7 +374,7 @@ The 6 legacy namespaces are scheduled for consolidation into `ducklake_cianfhogh
    - BI tertiary: `group_name="bitertiary"` (abbreviation inconsistency with `british_isles_tertiary.py`).
    - Media_intel: `group_name="media_intel_l1_ingestion"` (5 separate groups, no shared prefix).
 
-   **Verdict:** the convention documented at `docs/dagster/group-name-underscore-migration.md` is `{layer}_<domain>_<nation>_<...>` (e.g. `1_ingestion_education_ireland_documents`), but the post-2026-08-22 modules use bare names. **Action:** enforce the convention via `dg check yaml` lint.
+   **Verdict:** the convention documented at `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` is `{layer}_<domain>_<nation>_<...>` (e.g. `1_ingestion_education_ireland_documents`), but the post-2026-08-22 modules use bare names. **Action:** enforce the convention via `dg check yaml` lint.
 
 3. **Pydantic module paths**: 88 L3 defs.yaml files use `cianfhoghlaim.cocoindex.<app>` (the pre-v7 flat layout) — the actual module path is `cocoindex_flows.<subpkg>.<app>`. Documented at `layer3_model_lifecycle.py:295-303` as Wave 0 in the Cianfhoghlaim refactor roadmap. **The Components emit `dg.Failure` with "88 of the 95 L3 defs.yaml files still use the pre-refactor flat layout" — these Apps are broken at execute time.**
 
@@ -500,7 +500,7 @@ When DLT sources change (e.g. a new jurisdiction factory is added or a source's 
 3. **Changing the DuckLake namespace**:
    - Update `orchestration/storage/ducklake_client.py` defaults (no-op if env vars take precedence).
    - The dlt-side `dlt_sources.common.destinations_cianfhoghlaim` is the canonical DuckLake bridge — update its `DuckLakeCredentials` config there.
-   - Run the lakehouse smoke-test (`docs/lakehouse/smoke-test-2026-08-09.md`) to verify all 5 services healthy.
+   - Run the lakehouse smoke-test (`docs/HISTORY-AND-AUDITS.md`) to verify all 5 services healthy.
 
 4. **Adding a new opencode agent or MCP server**:
    - Append to `opencode.json` `agent` and `mcp` sections.
@@ -778,11 +778,11 @@ The **biggest gaps** are:
 - `.agents/skills/lancedb/SKILL.md` — LanceDB HNSW vector store
 - `.agents/skills/centralized-registry/SKILL.md` — model + schema registries
 - `openspec/changes/2026-08-25-lakehouse-observability-and-cross-stack-integration-v1/` — the OTel fan-out change
-- `docs/observability/env-var-contract.md` — the 62 env-var contract
-- `docs/observability/lakehouse-otel-fanout.md` — the OTel fan-out architecture
-- `docs/lakehouse/deployment-status-2026-07-19.md` — the 1,990-row BIEP v3 deployment
-- `docs/lakehouse/smoke-test-2026-08-09.md` — the lakehouse smoke-test
-- `docs/dagster/group-name-underscore-migration.md` — the slash-to-underscore migration
+- `docs/OBSERVABILITY.md` — the 62 env-var contract
+- `docs/OBSERVABILITY.md` — the OTel fan-out architecture
+- `docs/HISTORY-AND-AUDITS.md` — the 1,990-row BIEP v3 deployment
+- `docs/HISTORY-AND-AUDITS.md` — the lakehouse smoke-test
+- `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` — the slash-to-underscore migration
 
 ---
 

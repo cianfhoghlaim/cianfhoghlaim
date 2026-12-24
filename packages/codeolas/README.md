@@ -67,5 +67,5 @@ Spec: [`openspec/changes/2026-12-13-codeolas-source-tracker-v1/`](../../openspec
 ## Deep Research → Multi-Modal Source Plan
 
 To turn Deep Research outputs into structured `codeolas` + `dlt` + Browser-MCP source plans across `cianfhoghlaim`, `sruth/ciandlithe`, and `sruth/cianchosaint`, see:
-- **Case Study & Modality Router:** [`docs/architecture/DEEP_RESEARCH_TO_CODEOLAS_SOURCE_PLAN_CASE_STUDY.md`](../../docs/architecture/DEEP_RESEARCH_TO_CODEOLAS_SOURCE_PLAN_CASE_STUDY.md)
+- **Case Study & Modality Router:** [`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../../docs/DATA-LAKEHOUSE-AND-PIPELINES.md)
 - **MLflow Prompt-as-IaC templates:** [`bonneagar/scripts/register_iac_prompts.py`](../../bonneagar/scripts/register_iac_prompts.py) (`codeolas-deep-research-source-planner`, `codeolas-visual-browser-capture`)

@@ -19,7 +19,7 @@
 - [x] Create `web/apps/cianfhoghlaim-nua/README.md`
 - [x] Create `sruth/README.md`
 - [x] Create `scripts/verify/README.md`
-- [x] Create `docs/antigravity/README.md`
+- [x] Create `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`
 - [x] Create `openspec/README.md`
 - [x] Create `tests/README.md`
 - [x] Modernize root `README.md`, `docs/examples/README.md`, `scripts/README.md`, and `web/README.md`

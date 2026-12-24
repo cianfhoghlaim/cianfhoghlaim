@@ -100,7 +100,7 @@ The earlier 5-app Wave 5/6 topology (`cianfhoghlaim`, `oideachais`, `oideachais-
 
 - **`edf3a8abb`** (2026-09-01) — Phase 3 web consolidation completion: archived the 5 pre-v6 apps under `web/apps/_archive/*-pre-v6/` and removed `cianfhoghlaim-mmo`, `croilar-portal`, `game_showcase`, `tuatha-demo`.
 - **`b3c3c9d21`** (2026-12-08) — Removed `web/apps/_archive/{croilar-web,oideachais,tuatha}-pre-v6`, `web/apps/biiep-agent`, `web/apps/cianfhoghlaim-leaving-cert`, and `web/apps/cianfhoghlaim-web`.
-- **`24b116b3b`** (`origin/hackathon/biiep-google-cloud-2026-08`) — Original `web/apps/biiep-agent/README.md` (snapshot preserved at [`../docs/archive/biiep-agent-README.md`](../docs/archive/biiep-agent-README.md)).
+- **`24b116b3b`** (`origin/hackathon/biiep-google-cloud-2026-08`) — Original `web/apps/biiep-agent/README.md` (snapshot preserved at [`../docs/HISTORY-AND-AUDITS.md`](../docs/HISTORY-AND-AUDITS.md)).
 - **`sruth-history/*` branches** — Preserve pre-consolidation `ciafagent-*` (9 apps) and `ciandlithe-*` (7 apps) web prototypes.
 
 ## Adjacent specs
@@ -140,7 +140,7 @@ mise run lint:web-stack
 - **Never** create a separate per-app `convex/` deployment — canonical schema lives at `web/packages/db/convex/schema.ts` (merge remaining local extensions in `web/apps/cianfhoghlaim-nua/convex/` back there)
 - **Never** create a per-app `tailwind.config.ts` — extend from `web/packages/ui-kit/theme/tailwind.config.ts`
 - **Never** resurrect removed Wave 5/6 apps directly into `web/apps/` — consolidate new features into `web/apps/cianfhoghlaim-nua/`
-- **Pulumi state**: Never assume Pulumi Cloud (`PULUMI_ACCESS_TOKEN`); use local `file://` or self-hosted Garage S3 `s3://pulumi-state` per [`docs/infrastructure/pulumi-state-backends.md`](../docs/infrastructure/pulumi-state-backends.md) (`mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`).
+- **Pulumi state**: Never assume Pulumi Cloud (`PULUMI_ACCESS_TOKEN`); use local `file://` or self-hosted Garage S3 `s3://pulumi-state` per [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](../docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) (`mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`).
 
 ## Skill pointers
 

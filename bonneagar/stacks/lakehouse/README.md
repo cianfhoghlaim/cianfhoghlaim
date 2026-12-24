@@ -193,7 +193,7 @@ Two modes:
 1. **Local mode** (`docker compose --profile otel up -d`) — uses the in-stack `otel-collector` service for fan-out
 2. **Cross-stack mode** (production) — uses the existing `logfire-bunchloch` stack's `logfire-otel` collector
 
-See `docs/observability/lakehouse-otel-fanout.md` for the full architecture.
+See `docs/OBSERVABILITY.md` for the full architecture.
 
 The `lakehouse:stack-doctor` script enforces that every application service sets `OTEL_EXPORTER_OTLP_ENDPOINT` (storage infra + read-only web UIs are exempt).
 

@@ -18,7 +18,7 @@ This spec defines the **5 contracts** that hold the integration together:
 3. A deployment manifest at `cianfhoghlaim/__deployment__.py` that
    registers `@run.pipeline` decorated batch jobs under `__all__`
 4. The `dlthub run` vs `dlthub serve` hygiene rule (batch ≠ interactive)
-5. A runbook at `docs/agents/dlthub-run-vs-serve.md` that captures the 5
+5. A runbook at `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` that captures the 5
    most common error messages and their recovery
 
 The canonical error this spec eliminates is:
@@ -55,7 +55,7 @@ Use the `serve` command instead.
 - `openspec/changes/2026-07-06-british-isles-education-pipeline-v1/` (the BIEP change that consumes this integration)
 - `cianfhoghlaim/dlthub-ai-workbench/workbench/dlthub-platform/skills/{setup-runtime,prepare-deployment,deploy-workspace,debug-deployment}/SKILL.md`
 - `cianfhoghlaim/__deployment__.py` (the live manifest)
-- `docs/agents/dlthub-run-vs-serve.md` (the runbook)
+- `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (the runbook)
 - `.agents/skills/dlthub/SKILL.md` (KCG-side skill frontmatter)
 - `.claude/skills/dlt-workbench-init/SKILL.md` (the workbench's own `init` plugin — installed by `dlthub ai init`)
 
@@ -129,10 +129,10 @@ The system SHALL distinguish batch jobs (`@run.pipeline` / `@run.job`) from inte
 
 ### Requirement: Runbook for Diagnosing dlthub CLI Errors
 
-The system SHALL provide a runbook at `docs/agents/dlthub-run-vs-serve.md` documenting the `run`/`serve` split, the 5 most common error messages and their recovery, the 5-step `dlthub ai status` health check, and the canonical happy-path workflow.
+The system SHALL provide a runbook at `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` documenting the `run`/`serve` split, the 5 most common error messages and their recovery, the 5-step `dlthub ai status` health check, and the canonical happy-path workflow.
 
 #### Scenario: Runbook references all 5 canonical error messages
 
-- **WHEN** the operator greps `docs/agents/dlthub-run-vs-serve.md` for the 5 known error message fragments
+- **WHEN** the operator greps `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` for the 5 known error message fragments
 - **THEN** the file SHALL contain all 5 fragments and the corresponding recovery steps
 - **AND** the file SHALL link to the `dlthub-platform` skill for the canonical 5-step health-check procedure

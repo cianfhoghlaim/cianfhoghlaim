@@ -11,7 +11,7 @@
 #   --profile ops       : komodo-periphery (~80 MB RAM, GitOps agent over WireGuard)
 #   --profile mmo       : spacetimedb (~300 MB RAM, CPU-only Rust state for /mmo)
 #
-# Full step-by-step guide: docs/deployment/OCI_FREE_TIER_AND_CLOUDFLARE_PUBLIC_GUIDE.md
+# Full step-by-step guide: docs/INFRASTRUCTURE-AND-DEPLOYMENT.md
 # =============================================================================
 
 services:

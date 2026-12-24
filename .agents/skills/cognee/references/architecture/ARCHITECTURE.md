@@ -7,7 +7,7 @@ The cognition pipeline transforms scattered `.md` documentation into a queryable
 ```
                               ┌──────────────────────────────────┐
                               │        .md Documentation         │
-                              │   docs/agents/ docs/bonneagar/    │
+                              │   docs/CURRICULUM-AND-BIEP.md docs/bonneagar/    │
                               │   docs/data_engineering/ ...      │
                               └──────────────┬───────────────────┘
                                              │

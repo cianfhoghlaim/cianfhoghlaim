@@ -104,7 +104,7 @@ The script reads `scripts/audit/audit_package_versions.py:PACKAGE_TABLE` (the ca
 
 - [`bonneagar/stacks/PACKAGE-VERSIONS.md`](../../../../bonneagar/stacks/PACKAGE-VERSIONS.md) — the canonical version pinning table
 - [`scripts/audit/audit_package_versions.py`](../../../../scripts/audit/audit_package_versions.py) — the runtime audit script
-- [`docs/VERSION-DRIFT-POLICY.md`](../../../../docs/VERSION-DRIFT-POLICY.md) — the canonical policy doc (NEW in Stage 7)
+- [`docs/HISTORY-AND-AUDITS.md`](../../../docs/HISTORY-AND-AUDITS.md) — consolidated drift audits & policy history
 - [`openspec/changes/2026-09-26-package-version-drift-audit-v1/specs/package-version-drift/spec.md`](../../../../openspec/changes/2026-09-26-package-version-drift-audit-v1/specs/package-version-drift/spec.md) — the canonical spec
 - [`openspec/AGENTS.md`](../../../../openspec/AGENTS.md) — the openspec workflow
 - `.agents/skills/_template/SKILL.md` — the canonical skill template
@@ -120,7 +120,7 @@ The script reads `scripts/audit/audit_package_versions.py:PACKAGE_TABLE` (the ca
 
 ## Version policy
 
-Per [`docs/SKILL-VERSION-HEADER-POLICY.md`](../../../../docs/SKILL-VERSION-HEADER-POLICY.md) (the canonical refresh policy):
+Per [`docs/HISTORY-AND-AUDITS.md`](../../../docs/HISTORY-AND-AUDITS.md) (the canonical refresh policy):
 
 - The canonical refresh cadence is weekly (Stage 7 GH workflow) + on-demand (per openspec change)
 - The canonical command is `python3 scripts/audit/refresh_skill_versions.py`

@@ -8,7 +8,7 @@ description: Cianfhoghlaim-side routing skill for the dltHub Platform CLI (`dlth
 This skill is the **Cianfhoghlaim-side frontmatter + router** for the dltHub Platform
 CLI (`dlthub 1.28+`). The long-form runbook (5-section diagnostic tree,
 canonical happy-path workflow, cross-link map) lives at
-[`docs/agents/dlthub-run-vs-serve.md`](../../../docs/agents/dlthub-run-vs-serve.md).
+[`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../../../docs/DATA-LAKEHOUSE-AND-PIPELINES.md).
 The 4 workbench skills below are installed into `.claude/skills/` by
 `dlthub ai toolkit install dlthub-platform`.
 
@@ -73,7 +73,7 @@ inside the workspace root).
 
 ## Cross-references
 
-- `docs/agents/dlthub-run-vs-serve.md` — the full diagnostic runbook (5
+- `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` — the full diagnostic runbook (5
   sections, 5 error recipes, 5-step health check, canonical happy-path)
 - `openspec/specs/dlthub-platform-integration/spec.md` — the contract
 - `openspec/changes/2026-07-06-wire-dlthub-platform-toolkits-and-deployment/`

@@ -187,7 +187,7 @@ For large documentation corpora (2,000+ files), use incremental batch processing
 
 ```python
 BATCHES = [
-    {"dir": "docs/agents", "dataset": "docs-agents"},
+    {"dir": "docs/CURRICULUM-AND-BIEP.md", "dataset": "docs-agents"},
     {"dir": "docs/bonneagar", "dataset": "docs-bonneagar"},
     {"dir": "docs/data_engineering", "dataset": "docs-data-eng"},
     {"dir": "docs/meaisínfhoghlaim", "dataset": "docs-ml"},

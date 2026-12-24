@@ -4,10 +4,10 @@ Ingests machine-readable primary documentation from the three Google AI ecosyste
 surfaces into the Cianfhoghlaim Lakehouse:
   1. `antigravity.google` (`llms.txt`, `llms-full.txt`, `api/learning-index.json`, `api/releases.json`)
   2. `ai.google.dev` / `aistudio.google.com` (`llms.txt`, `interactions.md`, `deep-research.md`, Gemma docs)
-  3. `deepmind.google` (`models/` catalog + in-tree curated mirrors at `docs/antigravity/ecosystem/`)
+  3. `deepmind.google` (`models/` catalog + in-tree curated mirror at `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`)
 
 Respects `USE_LOCAL_SCRAPES=true` (offline-first default): reads cached copies from
-`stedding/ingest_queue/google_ai_docs/` plus in-tree `docs/antigravity/ecosystem/*.md`
+`stedding/ingest_queue/google_ai_docs/` plus in-tree `docs/ANTIGRAVITY-AND-ECOSYSTEM.md`
 before issuing live HTTP requests.
 """
 from __future__ import annotations
@@ -25,9 +25,10 @@ import structlog
 
 logger = structlog.get_logger(__name__)
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CACHE_DIR = REPO_ROOT / "stedding" / "ingest_queue" / "google_ai_docs"
-IN_TREE_ECOSYSTEM_DIR = REPO_ROOT / "docs" / "antigravity" / "ecosystem"
+IN_TREE_ECOSYSTEM_HANDBOOK = REPO_ROOT / "docs" / "ANTIGRAVITY-AND-ECOSYSTEM.md"
+IN_TREE_ECOSYSTEM_DIR = IN_TREE_ECOSYSTEM_HANDBOOK
 
 
 @dataclass(frozen=True)
@@ -178,23 +179,22 @@ def google_ai_ecosystem_docs_source(
     def primary_docs() -> Iterator[dict[str, Any]]:
         now = datetime.now(UTC).isoformat()
 
-        # 1. Always yield in-tree curated canonical catalogs first (always available offline).
-        if IN_TREE_ECOSYSTEM_DIR.exists():
-            for md_file in sorted(IN_TREE_ECOSYSTEM_DIR.glob("*.md")):
-                text = md_file.read_text(encoding="utf-8", errors="replace")
-                doc_id = f"in_tree_{md_file.stem.replace('-', '_')}"
-                yield {
-                    "doc_id": doc_id,
-                    "surface": "in_tree_catalog",
-                    "title": md_file.stem.replace("-", " ").title(),
-                    "url": f"file://{md_file}",
-                    "content_kind": "markdown",
-                    "fetch_source": "in_tree_repo",
-                    "content_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-                    "char_count": len(text),
-                    "content_text": text,
-                    "fetched_at": now,
-                }
+        # 1. Always yield in-tree curated canonical catalog first (always available offline).
+        if IN_TREE_ECOSYSTEM_HANDBOOK.is_file():
+            text = IN_TREE_ECOSYSTEM_HANDBOOK.read_text(encoding="utf-8", errors="replace")
+            doc_id = f"in_tree_{IN_TREE_ECOSYSTEM_HANDBOOK.stem.lower().replace('-', '_')}"
+            yield {
+                "doc_id": doc_id,
+                "surface": "in_tree_catalog",
+                "title": "Antigravity and Google AI Ecosystem Handbook",
+                "url": f"file://{IN_TREE_ECOSYSTEM_HANDBOOK}",
+                "content_kind": "markdown",
+                "fetch_source": "in_tree_repo",
+                "content_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                "char_count": len(text),
+                "content_text": text,
+                "fetched_at": now,
+            }
 
         # 2. Yield primary remote endpoints (cached or live).
         for ep in PRIMARY_GOOGLE_AI_ENDPOINTS:

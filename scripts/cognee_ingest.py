@@ -2,9 +2,9 @@
 """Ingest markdown files into Cognee from a directory tree.
 
 Usage:
-    uv run python oideachais/scripts/cognee_ingest.py <directory> <dataset_name>
+    uv run python scripts/cognee_ingest.py <directory> <dataset_name>
 Example:
-    uv run python oideachais/scripts/cognee_ingest.py docs/agents docs-agents
+    uv run python scripts/cognee_ingest.py docs docs
 """
 
 import asyncio

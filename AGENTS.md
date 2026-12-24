@@ -9,7 +9,7 @@
 | [`centralized-registry`](.agents/skills/centralized-registry/SKILL.md) | **Single source of truth for models + schemas** — `MODEL_REGISTRY` + `baml_src/` + `deployment-choice.yaml` |
 | [`paseo`](.agents/skills/paseo/SKILL.md) | Self-hosted Paseo (`paseo.sh`, `:6767`, `paseo.cianfhoghlaim.ie`) orchestrating Antigravity CLI worktrees via `agy acp` |
 | [`antigravity-sdk`](.agents/skills/antigravity-sdk/SKILL.md) | Google Antigravity (`agy`, `google-antigravity` SDK), Google DeepMind `google-genai` 3.7+ (Gemini 4), and `google-adk` 2.16+ |
-| [`antigravity-workflows`](.agents/skills/antigravity-workflows/SKILL.md) | Antigravity feature playbook (`/teamwork`, `/swarm`, `/run-workflow`, `/boost`, `/learn`, hooks, subagents) & 3-site Google AI ecosystem catalogs (`docs/antigravity/`) |
+| [`antigravity-workflows`](.agents/skills/antigravity-workflows/SKILL.md) | Antigravity feature playbook (`/teamwork`, `/swarm`, `/run-workflow`, `/boost`, `/learn`, hooks, subagents) & 3-site Google AI ecosystem catalogs (`docs/ANTIGRAVITY-AND-ECOSYSTEM.md`) |
 | [`bombadil-ui-testing`](.agents/skills/bombadil-ui-testing/SKILL.md) | Property-based UI testing with Antithesis Bombadil (LTL invariants, autonomous Chromium exploration, binary trace replay) |
 | [`codeolas`](.agents/skills/codeolas/SKILL.md) | Source tracker catalog (`packages/codeolas/catalog/*.yaml`) + clipping freshness + `codeolas mcp` |
 | [`ccc`](.agents/skills/ccc/SKILL.md) | **Semantic code search** — run `bun run ccc:search` before `grep` / `find` |
@@ -103,4 +103,4 @@ openspec validate <id> --strict   # MUST pass for active epics / changes
 ### Pulumi State Policy (Local / Self-Hosted First)
 - **Never assume Pulumi Cloud (`PULUMI_ACCESS_TOKEN`).** Applies across `bonneagar` (`cloudflare`, `oci`, `hetzner`, `gcp`), `web`, and data-engineering — chosen for sovereignty, zero-egress, $0/month cost, offline/air-gapped dev, and Infisical-managed passphrase encryption (`PULUMI_CONFIG_PASSPHRASE`).
 - **4-tier layout**: **Local `file://`** (default dev) → **Garage S3 `s3://pulumi-state`** (shared CI/multi-machine) → **Google Drive Plane 3** (encrypted `rclone` DR archive; not a live backend) → **PlanetScale PostgreSQL** (`pulumi_state_catalog` audit/metadata plane; not a native live state driver).
-- **Canonical guide & commands**: [`docs/infrastructure/pulumi-state-backends.md`](docs/infrastructure/pulumi-state-backends.md) · `scripts/iac/pulumi-backend.sh` · `mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`.
+- **Canonical guide & commands**: [`docs/INFRASTRUCTURE-AND-DEPLOYMENT.md`](docs/INFRASTRUCTURE-AND-DEPLOYMENT.md) · `scripts/iac/pulumi-backend.sh` · `mise run pulumi:{login:local,login:garage,state:backup:gdrive,state:status,preview}`.

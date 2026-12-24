@@ -10,9 +10,9 @@ raw_pdf → extracted_markdown → semantic_chunks → vector_embeddings → kno
 with **`DynamicPartitionsDefinition`** per file and a sensor-driven
 `add_dynamic_partitions(...)` flow.
 
-This reference is a synthesis of `docs/dagster/dagster-orchestration.md`
+This reference is a synthesis of `docs/DATA-LAKEHOUSE-AND-PIPELINES.md`
 (526 lines, the longer / more recent draft) and
-`docs/dagster/Dagster Orchestration for Cocoindex, Graphiti.md`
+`docs/DATA-LAKEHOUSE-AND-PIPELINES.md Orchestration for Cocoindex, Graphiti.md`
 (399 lines, an older draft). The longer one is the source of truth;
 the older one is deprecated.
 
@@ -139,9 +139,9 @@ def vector_embeddings_check(context: AssetCheckEvaluationContext, vector_embeddi
 
 ## Reference
 
-- The full `docs/dagster/dagster-orchestration.md` (526 lines) and
+- The full `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (526 lines) and
   the older `Dagster Orchestration for Cocoindex, Graphiti.md` (399
-  lines) were in `docs/dagster/` (deleted with the
+  lines) were in `docs/DATA-LAKEHOUSE-AND-PIPELINES.md` (deleted with the
   `sync-skills-from-docs` change)
 - The `cianfhoghlaim-pipeline` openspec spec for the partition scheme
   + asset graph

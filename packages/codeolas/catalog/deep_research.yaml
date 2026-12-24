@@ -21,7 +21,7 @@
   kind: local_path
   domain: deep_research
   title: Canonical Antigravity / DeepMind / Gemini Ecosystem Catalogs
-  locator: docs/antigravity/ecosystem
+  locator: docs/ANTIGRAVITY-AND-ECOSYSTEM.md
   private: false
   tags: [antigravity, deepmind, gemini, primary-source]
   notes: >-

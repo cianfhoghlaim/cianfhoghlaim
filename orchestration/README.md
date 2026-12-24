@@ -112,7 +112,7 @@ uv run python -m orchestration.cli materialise-leabharlann
 cleanest piece to lift: point `pipeline_factory` at your own dlt
 pipeline and you get an `AssetsDefinition` with the right group name
 and partitioning for free. See
-[`docs/CHOP_AND_CHANGE_GUIDE.md`](../docs/CHOP_AND_CHANGE_GUIDE.md)
+[`docs/MONOREPO-AND-SRUTH.md`](../docs/MONOREPO-AND-SRUTH.md)
 for the fuller per-area breakdown.
 
 ## Known gaps
