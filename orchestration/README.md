@@ -19,7 +19,7 @@ numbered stage directories under `orchestration/defs/`:
 
 ```
 0_foundation/       canonical partitions (`partitions.py`) + 18 change-detection & registry sensors (`sensors/`)
-1_ingestion/        DLT sources → DuckLake raw (including tertiary & media_intel L1)
+1_ingestion/        DLT sources → DuckLake raw (incl. tertiary, media_intel L1 & instagram_case_study)
 2_materials/        BAML/Docling extraction → typed structures (including tertiary & media_intel L2)
 3_model_lifecycle/  CocoIndex 1.4 embedding + Cognee cognify + `sync_health` (`sync_assets.py`)
 4_asset_generation/ marimo dashboards + thesis figures + TanStack pages + oRPC routes
@@ -91,6 +91,7 @@ that bug.
 | `orchestration/defs/<stage>/` | Per-stage YAML `defs.yaml` + Python assets |
 | `orchestration/resources.py` | Shared Dagster resources (DuckLake, LanceDB, secrets) |
 | `orchestration/defs/0_foundation/sensors/` | Consolidated registry, DuckLake change-feed, Garage PDF, and health sensors |
+| `orchestration/defs/1_ingestion/instagram_case_study/` | Auto-discovered `instagram_profile_case_study` assets, attribution `@asset_check`, `STOPPED` sensor & Mon 06:00 schedule (OCI: `OIDEACHAIS_IG_MEDIA_DIR=/srv/stedding/lakehouse/instagram_media`, `OIDEACHAIS_IG_DUCKDB_PATH=/opt/dagster/storage/instagram_case_study.duckdb`) |
 | `orchestration/cli.py` | The real dev CLI: `dev`, `list-assets`, `materialise-leabharlann` |
 
 ## Run it

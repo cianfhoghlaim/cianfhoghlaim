@@ -36,6 +36,7 @@ jobs:
                    notebooks/21_sct_wls_ni_pipeline_dashboard.py \
                    notebooks/22_crown_dependencies_dashboard.py \
                    notebooks/23_8_jurisdiction_overview.py \
+                   notebooks/24_deployment_control_panel.py \
                    notebooks/26_aistear_dashboard.py \
                    notebooks/27_primary_dashboard.py \
                    notebooks/40_leaving_cert_subject_panel.py \
@@ -46,7 +47,7 @@ jobs:
                    notebooks/academic_history.py \
                    notebooks/irish_law.py \
                    notebooks/sync_health.py; do
-            python -m marimo check "$nb" 2>&1 | tail -3 || echo "WARN: marimo check failed for $nb"
+            python -m marimo check "$nb" 2>&1 | tail -3
           done
 
       - name: Export BIEP v3 notebooks to WASM
@@ -64,4 +65,4 @@ jobs:
         run: |
           find web/apps/cianfhoghlaim-nua/public/notebooks/ -name "*.html" | head
           echo "---"
-          cat web/apps/cianfhoghlaim-web/public/notebooks/manifest.json | head -30
+          cat web/apps/cianfhoghlaim-nua/public/notebooks/manifest.json | head -30

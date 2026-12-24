@@ -142,6 +142,7 @@ jobs:
                    notebooks/21_sct_wls_ni_pipeline_dashboard.py \
                    notebooks/22_crown_dependencies_dashboard.py \
                    notebooks/23_8_jurisdiction_overview.py \
+                   notebooks/24_deployment_control_panel.py \
                    notebooks/26_aistear_dashboard.py \
                    notebooks/27_primary_dashboard.py \
                    notebooks/40_leaving_cert_subject_panel.py \
@@ -153,7 +154,7 @@ jobs:
                    notebooks/irish_law.py \
                    notebooks/sync_health.py; do
             echo "=== Checking $nb ==="
-            uv tool run marimo check "$nb" || echo "FAIL: $nb"
+            uv tool run marimo check "$nb"
           done
       - name: Run the BIEP v3 lint gate (no raw duckdb.connect() in BIEP v3 paths)
         run: |
@@ -162,3 +163,7 @@ jobs:
           else
             echo "::notice::biep:v3:lint task not defined; skipping"
           fi
+      - name: Run offline Instagram case-study DLT & Dagster tests
+        run: |
+          uv run pytest tests/dlt_sources/test_instagram_profile_case_study.py tests/orchestration/test_instagram_case_study_defs.py -v
+          uv run ruff check dlt_sources/instagram_profile_case_study.py orchestration/defs/1_ingestion/instagram_case_study/__init__.py tests/dlt_sources/test_instagram_profile_case_study.py tests/orchestration/test_instagram_case_study_defs.py

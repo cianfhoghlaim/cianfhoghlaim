@@ -1,6 +1,6 @@
 # `dlt_sources/` — DLT Ingestion Layer
 
-> **Canonical Python package for DLT 1.30+ sources, DuckLake / MotherDuck / LanceDB / Iceberg / rclone destinations, the BIEP v3 cross-jurisdiction registry, and offline-first ingestion helpers.**
+> **Canonical Python package for DLT 1.33+ sources, DuckLake / MotherDuck / LanceDB / Iceberg / rclone destinations, the BIEP v3 cross-jurisdiction registry, and offline-first ingestion helpers.**
 
 ## Scope & `_dormant_international/` Quarantine
 
@@ -29,14 +29,14 @@ uv run python -c "from dlt_sources.british_isles.republic_of_ireland.education.i
 | Sub-tree | Purpose |
 |:--|:--|
 | `british_isles/` | BIEP v3 8 subnations (`republic_of_ireland`, `england`, `scotland`, `wales`, `northern_ireland`, `isle_of_man`, `jersey`, `guernsey`), `sct_wls_ni/`, `crown_dependencies/`, `university/`, and `_cross/` (`JurisdictionPipelineBase`, `registry_loader.py`, `biep_4_path_ensemble_runner.py`) |
-| `destinations/` & `lakehouse/` | Canonical DuckLake (`ducklake_cianfhoghlaim`), MotherDuck (`md:cianfhoghlaim`), LanceDB (`lancedb`), Iceberg (`iceberg_rest`), local/S3 filesystem, and streaming `gdrive_rclone` (`raw_blob_gdrive`) destinations |
+| `common/destinations/` & `lakehouse/` | Canonical DuckLake (`ducklake_cianfhoghlaim`), MotherDuck (`md:cianfhoghlaim`), LanceDB (`lancedb`), Iceberg (`iceberg_rest`), local/S3 filesystem, and streaming `gdrive_rclone` (`raw_blob_gdrive`) destinations |
 | `common/` | Shared HTTP client factories, self-hosted Crawl4AI `0.9.6` primary `site_crawler.py`, incremental/dedup helpers, and `cli.py` (paired with `packages/dlt-common`) |
 | `lexicographic/`, `cultural_heritage/`, `language_models/` | Logainm, Téarma, Ainm, Gaois, Dúchas, Canúint, bilingual alignment, `vernaculars/` (`breton_vernacular`, `cornish_vernacular`, `clarin_uk`), folklore/monuments, and Universal Dependencies treebanks |
 | `raw_files/` | Leaving Cert PDFs, removable hard drives (`external_drives.py`), `local_archive/`, UoG personal archive, Gemini corpus, Google Takeout, Email mbox, Zotero, and read-only `leabharlann_books.py` |
 | `api_sources/` | Consolidated `spotify.py`, `soundcloud.py`, `youtube_videos.py`, `tg4_player_shows.py`, `foghlaim_lessons.py`, `github.py`, `linkedin.py`, `researchgate.py`, `upstream_blog.py`, `leabharlann_education_notes.py`, and `crypteolas/{chain,defi,docs}/` |
 | `portfolio/` | Consolidated Croílar portfolio (`portfolio/cv/`, `portfolio/artwork/`, `portfolio/labels/`, `source.py`, `teaching.py`) |
 | `media_intel/`, `media_text/`, `media_comics/`, `media_games/`, `media_personal/` | Cross-media & curriculum-media descriptors (`shippable = false`), prose (`wheel_of_time`), 9 factory-backed `celtic_history_research/` sources, and Apple Photos (`osxphotos`) |
-| `official_media/`, `geospatial/`, `infrastructure/` | Public-body feeds (`british_crown/`, `channel_islands/`, `companies/`, `fediverse/`, `hmgcc/`), H3/NISRA/CSO geospatial boundaries, and `infra_catalog.py` |
+| `instagram_*.py`, `geospatial/`, `infrastructure/` | Top-level Instagram pipelines (`instagram_export.py`, `instagram_adfree_collector.py`, `instagram_profile_case_study.py` — legacy `official_media/` moved here), H3/NISRA/CSO geospatial boundaries, and `infra_catalog.py` |
 
 ## Domain-Transferable Pattern (`JurisdictionPipelineBase` + `DocumentSource`)
 

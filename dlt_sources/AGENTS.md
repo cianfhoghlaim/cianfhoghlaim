@@ -79,7 +79,7 @@ Non-British-Isles international scrapers (`american_nations/`, `commonwealth/`, 
 - **`portfolio/`** — Consolidated Croílar portfolio package (`portfolio/cv/`, `portfolio/artwork/`, `portfolio/labels/`, `portfolio/source.py`, `portfolio/teaching.py`).
 - **`media_intel/`** — Unified cross-media & Tuatha curriculum-media bridge (`cross_media_source.py`, `curriculum_media_bridge.py`, `comic/`, `gba/`, `hades/` — strictly `shippable = false` metadata descriptors).
 - **`media_text/`**, **`media_comics/`**, **`media_games/`**, **`media_personal/`** — Structured prose (`wheel_of_time`), 9 factory-backed `celtic_history_research/` pipelines (`_factory.py`), official departmental text, comic descriptors, game descriptors, and Apple Photos (`osxphotos` / Paperless-ngx / vehicle OCR).
-- **`official_media/`** — Official public-body & registry feeds (`british_crown/`, `channel_islands/`, `companies/`, `fediverse/`, `hmgcc/`, `instagram_export.py`).
+- **Top-level Instagram modules** — `instagram_export.py`, `instagram_adfree_collector.py`, and `instagram_profile_case_study.py` (moved here from legacy `official_media/`; neutral source-attributed `discourse_records` schema over `british_isles/fixtures/allowlist_parties.yaml`).
 - **`geospatial/`** & **`infrastructure/`** — Optional-dependency-guarded CSO/NISRA/OSi/Tailte Éireann H3 boundaries (`nisra_soa_boundaries_source`) and self-hosted stack/Pangolin catalog (`infra_catalog.py`).
 
 ### Thin Re-export Shims (Zero Broken Downstream Imports)

@@ -16,14 +16,14 @@ Infisical (dev-baile vault)  ──►  the secrets source of truth
 Komodo v2 Core  ◄── GitOps pull every 60s ──  komodo/ (TOML resource definitions)
         │  deploys via Komodo Periphery on each host
         ▼
-108 active stacks  ──►  fronted by Pangolin EE, in one of two ways:
+115 active stacks  ──►  fronted by Pangolin EE, in one of two ways:
                          • PUBLIC  proxy resources — Traefik + Tinyauth
                            (ForwardAuth) + Pocket ID (OIDC)
                          • PRIVATE client resources — WireGuard to an
                            enrolled device; never publicly served
 ```
 
-The two Pangolin paths are distinct mechanisms that share a dashboard and domain — see [`docs/private-resources-architecture.md`](docs/private-resources-architecture.md). For the live active stack count (`108` active stacks, excluding `_archived/`), verify with:
+The two Pangolin paths are distinct mechanisms that share a dashboard and domain — see [`docs/private-resources-architecture.md`](docs/private-resources-architecture.md). For the live active stack count (`115` stack dirs, `112` with `compose.yaml`, excluding `_archived/`), verify with:
 
 ```bash
 ls -d bonneagar/stacks/*/ | grep -v '_archived' | wc -l
@@ -50,7 +50,7 @@ ls -d bonneagar/stacks/*/ | grep -v '_archived' | wc -l
 | 4 | Reconcile Pangolin private resources + verify zero `502 Bad Gateway`s in-Newt | `mise run devops:pangolin:reconcile-private && mise run devops:pangolin:verify-upstreams -- --core-only` |
 | 5 | Bridge 24/7 `arm1-oci` Lakehouse to MacBook localhost (auto port-conflict fallback) | `mise run data:lakehouse:connect start` |
 | 6 | Off-cloud backup (`arm1-oci` Postgres + Garage S3 → MacBook `stedding/backups/oci/`) | `mise run data:lakehouse:backup-to-mac` |
-| 7 | Validate all 108 active stacks against the 6-file `GOLD_STANDARD` | `mise run devops:validate-stacks` |
+| 7 | Validate all 115 active stacks against the 6-file `GOLD_STANDARD` | `mise run devops:validate-stacks` |
 | 8 | Mandatory `arm1-oci` safety preflight (Universal Auth + Komodo + Pangolin) | `mise run devops:preflight:arm-oci` |
 
 ---
@@ -88,7 +88,7 @@ mise run devops:plan     # alias: bun run iac:plan
 
 ---
 
-## 3. Validate all 108 active stacks
+## 3. Validate all 115 active stacks
 
 From repo root:
 
@@ -97,7 +97,7 @@ mise run devops:validate-stacks          # runs bash scripts/stack-doctor.sh
 mise run devops:validate-stacks:strict   # runs bash scripts/stack-doctor.sh --strict --check-grammar
 ```
 
-`scripts/stack-doctor.sh` audits `bonneagar/stacks/*/compose.yaml` across all **108 active stacks** (`_archived/` holds 5 consolidated lakehouse services):
+`scripts/stack-doctor.sh` audits `bonneagar/stacks/*/compose.yaml` across all **115 stack dirs** (`112` with `compose.yaml`; `_archived/` holds consolidated lakehouse services):
 - **CRITICAL**: missing `compose.yaml` or failing `docker compose config --quiet`
 - **WARNING**: missing one of the 6 `GOLD_STANDARD` files (`sidecar.yaml`, `secrets.env`, `pangolin.yaml`, `blueprint.yaml`, `.env.example`)
 - **INFO**: passes all checks
@@ -137,7 +137,7 @@ mise run browser:admin-sso:up                                         # Launch l
 
 ---
 
-## 5. Control-Plane Interactions: Pangolin 1.28.3, Pocket ID v3.0.0 & Infisical v0.167.8
+## 6. Control-Plane Interactions: Pangolin 1.28.3, Pocket ID v3.0.0 & Infisical v0.167.8
 
 `bonneagar/` separates **secret storage**, **identity**, **encrypted tunneling**, and **declarative routing** across three cooperating control-plane systems:
 

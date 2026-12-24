@@ -41,9 +41,10 @@ echo "=== [web:deploy:edge] 2/4 Cloudflare Free-Tier Perimeter Audit ==="
 
 echo "=== [web:deploy:edge] 2.5/4 Generate Sanitized Edge Showcase Snapshot (Zero-Vault) ==="
 (cd "$REPO_ROOT" && bun run scripts/generate-edge-showcase-snapshot.ts)
+(cd "$REPO_ROOT" && uv run python scripts/generate_leabharlann_edge_catalog.py)
 
 echo "=== [web:deploy:edge] 3/4 Build cianfhoghlaim-nua ==="
-(cd "$APP_DIR" && bun run build)
+(cd "$APP_DIR" && bunx biome check --formatter-enabled=false --diagnostic-level=error src/routes/showcase.tsx worker/edge-worker.ts && bun run build)
 
 echo "=== [web:deploy:edge] 4/4 Wrangler Edge Worker Deploy (dry_run=$DRY_RUN) ==="
 if [[ "$DRY_RUN" == "true" ]]; then
@@ -77,4 +78,13 @@ else
   else
     echo "  ℹ gh CLI not authenticated; skipped GitHub Deployment status update"
   fi
+
+  echo "=== [web:deploy:edge] Post-deploy smoke check ==="
+  for smoke_url in "https://demo.cianfhoghlaim.ie/" "https://demo.cianfhoghlaim.ie/notebooks/manifest.json"; do
+    code="$(curl -sS -o /dev/null -w "%{http_code}" --max-time 10 "$smoke_url" || echo "000")"
+    echo "  $smoke_url -> HTTP $code"
+    if [[ "$code" -lt 200 || "$code" -ge 400 ]]; then
+      echo "  ⚠ Smoke check warning for $smoke_url (HTTP $code)" >&2
+    fi
+  done
 fi
