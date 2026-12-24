@@ -120,6 +120,23 @@ For full 10-phase orchestration, `mise run devops:deploy:full` runs `scripts/dep
 
 ---
 
+## 5. Browser-MCP Troubleshooting & Prompt-as-IaC
+
+A primary `bonneagar/` operator workflow for diagnosing **Pangolin EE / Pocket ID / MLflow / Komodo** UIs safely without bypassing SSO/MFA/CAPTCHAs or leaking credentials:
+
+- **Playbook:** [`docs/BROWSER_MCP_TROUBLESHOOTING.md`](docs/BROWSER_MCP_TROUBLESHOOTING.md) — 3-tier architecture (Tier 1: built-in `browser` subagent / `chrome` & `chrome-cdp` `:9222` HITL profile; Tier 2: local Crawl4AI `0.9.6` on `http://127.0.0.1:11235/mcp/sse`; Tier 3: Bombadil + read-only API probes), verified fixes (`DevToolsActivePort` stale-lock, Pangolin private placeholder/org/split-DNS checks, MLflow `arm1-oci` Postgres/network checks), and security guardrails.
+- **MCP wiring:** [`../.gemini/mcp_config.template.json`](../.gemini/mcp_config.template.json) exposes `chrome`, `chrome-cdp` (`--browserUrl=http://127.0.0.1:9222`), and local `crawl4ai`.
+- **HITL Chrome launcher:** `mise run browser:admin-sso:up` starts a loopback-only Chrome CDP session backed by the gitignored `stedding/browser-profiles/admin-sso` profile (sign in once manually; zero credentials stored).
+- **Komodo private-resource reconciliation:** [`komodo/procedures/reconcile-pangolin-private.toml`](komodo/procedures/reconcile-pangolin-private.toml) runs `apply-blueprint.sh` directly on `arm1-oci`.
+- **Prompt-as-IaC (MLflow `3.18.0` Prompt Registry):** [`scripts/register_iac_prompts.py`](scripts/register_iac_prompts.py) defines 4 versioned diagnostic prompts (`bonneagar-pangolin-private-diag`, `bonneagar-chrome-cdp-preflight`, `bonneagar-mlflow-stack-diag`, `bonneagar-gdrive-rclone-parity`) with safe `--dry-run` default:
+
+```bash
+mise run browser:admin-sso:up                                         # Launch loopback-only HITL Chrome CDP (:9222)
+.venv/bin/python bonneagar/scripts/register_iac_prompts.py --dry-run  # Preview MLflow Prompt-as-IaC templates
+```
+
+---
+
 ## 5. Control-Plane Interactions: Pangolin 1.28.3, Pocket ID v3.0.0 & Infisical v0.167.8
 
 `bonneagar/` separates **secret storage**, **identity**, **encrypted tunneling**, and **declarative routing** across three cooperating control-plane systems:

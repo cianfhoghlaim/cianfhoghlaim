@@ -69,12 +69,14 @@
 |:--|:--|:--|
 | **Data & Knowledge Plane** | `lakehouse` (Garage S3, Postgres, Lakekeeper, Lance Namespace, Cognee, Graphiti, FalkorDB, Memgraph) | Unified storage, vector & graph backbone |
 | **LLM & Agent Workbench** | `litellm` (`:4000`), `paseo` (`:6767`), `adk-web` (`:8020`), `langfuse` (`:3000`) | Model gateway, `agy acp` worktrees, ADK Studio & OTLP traces |
+| **Browser-MCP & Prompt-as-IaC** | `crawl4ai` (`:11235`), `chrome-cdp` (`:9222`), `mlflow` Prompt Registry, `reconcile-pangolin-private.toml` | HITL SSO UI troubleshooting & versioned IaC diagnostic prompts |
 | **Document & Scholarship** | `paperless-ngx`, `mylar3` (`issuarr`), `codex`, `clu` | OCR document archive & comic-scholarship automation |
 
 Operational hygiene rules:
 - Run `mise run devops:preflight:arm-oci` before any `arm1-oci` mutation (`iac:deploy`, `iac:bootstrap`, or control-plane stack updates).
 - Run `dig +short <host>.cianfhoghlaim.ie` before debugging services: `100.96.x.x` terminates privately on `bunchloch`, whereas `140.238.x.x` routes via `arm1-oci`.
 - Use `mise run iac:plan` (dry-run drift report) and `mise run devops:health` (6-way control-plane check) after stack edits.
+- **Browser-MCP Troubleshooting & Prompt-as-IaC:** Launch a loopback-only HITL Chrome CDP profile with `mise run browser:admin-sso:up` (wired to `chrome-cdp` and local `crawl4ai` in [`.gemini/mcp_config.template.json`](.gemini/mcp_config.template.json)), preview versioned MLflow `3.18.0` diagnostic prompts with `.venv/bin/python bonneagar/scripts/register_iac_prompts.py --dry-run`, and reconcile private resources via [`bonneagar/komodo/procedures/reconcile-pangolin-private.toml`](bonneagar/komodo/procedures/reconcile-pangolin-private.toml). Full playbook & roadmap: [`bonneagar/docs/BROWSER_MCP_TROUBLESHOOTING.md`](bonneagar/docs/BROWSER_MCP_TROUBLESHOOTING.md).
 
 See [`bonneagar/README.md`](bonneagar/README.md) and [`bonneagar/stacks/GOLD_STANDARD.md`](bonneagar/stacks/GOLD_STANDARD.md).
 
