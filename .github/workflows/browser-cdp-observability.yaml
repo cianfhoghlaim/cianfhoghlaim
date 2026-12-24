@@ -1,0 +1,53 @@
+name: Browser CDP Observability & Prompt-as-IaC Validate
+
+on:
+  pull_request:
+    paths:
+      - "bonneagar/scripts/**"
+      - "bonneagar/komodo/**"
+      - "bonneagar/docs/**"
+      - "dlt_sources/bonneagar/browser_sessions.py"
+      - ".gemini/mcp_config.template.json"
+      - ".github/workflows/browser-cdp-observability.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "bonneagar/scripts/**"
+      - "bonneagar/komodo/**"
+      - "bonneagar/docs/**"
+      - "dlt_sources/bonneagar/browser_sessions.py"
+      - ".gemini/mcp_config.template.json"
+      - ".github/workflows/browser-cdp-observability.yaml"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-browser-observability:
+    name: Validate Browser-MCP, Session Sync & Prompt-as-IaC
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate sync_browser_sessions.py (graceful 0-file dry-run)
+        run: |
+          mkdir -p /tmp/empty_brain_ci
+          python3 bonneagar/scripts/sync_browser_sessions.py --dry-run --brain-root /tmp/empty_brain_ci
+
+      - name: Validate register_iac_prompts.py (dry-run)
+        run: python3 bonneagar/scripts/register_iac_prompts.py --dry-run
+
+      - name: Validate Antigravity rules, MCPs, subagents & hooks
+        run: python3 scripts/_antigravity_validate.py
+
+      - name: Lint MCP runtime coverage
+        run: bash scripts/lint_mcp_runtime.sh

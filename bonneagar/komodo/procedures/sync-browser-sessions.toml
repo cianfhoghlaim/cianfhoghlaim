@@ -1,0 +1,37 @@
+# =============================================================================
+# SYNC BROWSER SESSIONS & PROMPT-AS-IAC AUDIT PROCEDURE (arm1-oci)
+# =============================================================================
+# Verifies MLflow 3.18.0 health/version, Prompt-as-IaC template integrity, and
+# `bonneagar_browser_sessions` metadata experiment availability on `arm1-oci`.
+# Zero raw `.mp4` recordings are ever copied onto `arm1-oci` disk or Garage S3;
+# raw videos live solely in Plane-3 Google Drive via `sync_browser_sessions.py`.
+
+server_id = "arm1-oci"
+
+[tasks.mlflow_health]
+description = "Verify MLflow 3.18.0 /health and /version on arm1-oci"
+run = '''
+MLFLOW_URL="${MLFLOW_TRACKING_URI:-http://127.0.0.1:5000}"
+curl -sf "${MLFLOW_URL%/}/health" >/dev/null || { echo "ERROR: MLflow /health failed at ${MLFLOW_URL}"; exit 1; }
+VERSION="$(curl -sf "${MLFLOW_URL%/}/version" || true)"
+echo "MLflow healthy: ${MLFLOW_URL} (version=${VERSION:-unknown})"
+'''
+
+[tasks.prompts_dry_run]
+description = "Validate canonical Prompt-as-IaC templates (dry-run, zero mutation)"
+run = '''
+if [ -x .venv/bin/python ]; then
+  .venv/bin/python bonneagar/scripts/register_iac_prompts.py --dry-run
+else
+  python3 bonneagar/scripts/register_iac_prompts.py --dry-run
+fi
+'''
+
+[tasks.experiment_check]
+description = "Check bonneagar_browser_sessions metadata experiment availability (read-only)"
+run = '''
+MLFLOW_URL="${MLFLOW_TRACKING_URI:-http://127.0.0.1:5000}"
+curl -sf "${MLFLOW_URL%/}/api/2.0/mlflow/experiments/get-by-name?experiment_name=bonneagar_browser_sessions" \
+  && echo "bonneagar_browser_sessions experiment present (metadata-only; no raw .mp4 stored on arm1-oci)" \
+  || echo "INFO: bonneagar_browser_sessions experiment not yet created (created on first --apply --log-mlflow run)"
+'''

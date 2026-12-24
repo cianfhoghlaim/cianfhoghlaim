@@ -126,3 +126,23 @@ Troubleshooting and remediation prompts are treated as **versioned, reviewable i
 4. **Read-only first:** Agents inspect UI state, console errors, and HTTP status codes first; avoid response-body dumps on pages displaying tokens/secrets. Require explicit operator approval before mutating Pangolin, Pocket ID, Komodo, or Infisical.
 5. **Never bypass auth, MFA, passkeys, or CAPTCHAs:** Human operators complete interactive sign-in, MFA, passkey prompts, and any anti-bot challenges manually.
 6. **Zone-B / private data isolation:** Never send `stedding/` vault assets or personal `iphone` photo bytes to external cloud LLM or observability endpoints; use local Tier-3 Gemma 4 (`:8888`).
+
+---
+
+## 5. Recording Backup, Lineage & CI Automation
+
+Every HITL Chrome CDP troubleshooting recording (`~/.gemini/antigravity/brain/*/recording*.mp4`) can be catalogued with its prompt slug, commit SHA, commands, and MLflow prompt URI without storing raw video bytes on `arm1-oci` or leaking session secrets:
+
+| Layer | File / Task | Purpose |
+| :--- | :--- | :--- |
+| **Manifest & GDrive Sync** | [`../scripts/sync_browser_sessions.py`](../scripts/sync_browser_sessions.py) | Computes SHA-256 + metadata into `stedding/browser_sessions/manifest.json` (`--dry-run` default); `--apply` runs `rclone copy` to `gdrive:cianfhoghlaim_raw/observability/browser_sessions/<conv_id>/` (strictly excluding cookies/profiles/`.env`/vaults); optional `--log-mlflow` logs metadata only. |
+| **DLT / Lakehouse Source** | [`../../dlt_sources/bonneagar/browser_sessions.py`](../../dlt_sources/bonneagar/browser_sessions.py) | `@dlt.source("bonneagar_browser_sessions")` → `browser_session_recordings` (`primary_key="recording_sha256"`, `write_disposition="merge"`), gracefully empty if manifest is absent. |
+| **Komodo Procedure (`arm1-oci`)** | [`../komodo/procedures/sync-browser-sessions.toml`](../komodo/procedures/sync-browser-sessions.toml) | Checks MLflow `3.18.0` `/health` + `/version`, previews `register_iac_prompts.py --dry-run`, and verifies `bonneagar_browser_sessions` availability (zero raw `.mp4` on `arm1-oci`). |
+| **GitHub Actions CI** | [`../../.github/workflows/browser-cdp-observability.yaml`](../../.github/workflows/browser-cdp-observability.yaml) | Weekly (`cron: '0 6 * * 1'`) + PR/push gate running `sync_browser_sessions.py --dry-run`, `register_iac_prompts.py --dry-run`, `_antigravity_validate.py`, and `lint:mcp-runtime`. |
+
+```bash
+mise run browser:sessions:manifest        # Build local sanitized manifest (dry-run)
+mise run browser:sessions:sync-gdrive     # Upload recordings + manifest to Google Drive
+mise run browser:prompts:register         # Preview MLflow 3.18.0 Prompt-as-IaC templates
+mise run browser:prompts:register --apply # Register templates in MLflow Prompt Registry
+```

@@ -2582,6 +2582,18 @@ echo "Sign in manually to Pocket ID / Pangolin / Komodo / MLflow (no credentials
   --no-default-browser-check &
 '''
 
+[tasks."browser:sessions:manifest"]
+description = "BROWSER sessions manifest — Build sanitized SHA-256 recording manifest in stedding/browser_sessions/manifest.json (dry-run, zero uploads)"
+run = '.venv/bin/python bonneagar/scripts/sync_browser_sessions.py --dry-run "$@"'
+
+[tasks."browser:sessions:sync-gdrive"]
+description = "BROWSER sessions sync-gdrive — Upload sanitized CDP recordings + manifest to Google Drive (excludes cookies/profiles/.env/vault)"
+run = '.venv/bin/python bonneagar/scripts/sync_browser_sessions.py --apply "$@"'
+
+[tasks."browser:prompts:register"]
+description = "BROWSER prompts register — Preview (default --dry-run) or register (--apply) bonneagar Prompt-as-IaC templates in MLflow 3.18.0"
+run = '.venv/bin/python bonneagar/scripts/register_iac_prompts.py "$@"'
+
 # =============================================================================
 # CENTRALIZED SELF-HOSTED DEV CONTROL PLANE (ADK WEB STUDIO + OPERATOR HUB)
 # =============================================================================
