@@ -603,7 +603,7 @@ export function ShowcasePage(): React.ReactElement {
           {notebooks.map((nb) => (
             <a
               key={nb.name}
-              href={`/notebooks/${nb.name}/index.html`}
+              href={`/notebooks/${nb.name}/wasm/`}
               className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-indigo-400"
             >
               <div className="font-mono text-xs font-semibold text-slate-900 break-all">

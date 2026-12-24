@@ -962,6 +962,16 @@ export function CianchosaintWorkbenchPage(): React.ReactElement {
                 </div>
               </div>
             </>
+          ) : geoQ.isError ? (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-6 text-center text-sm text-amber-200 space-y-2">
+              <div className="font-bold">Live Spatial API Unavailable on Public Edge</div>
+              <p className="text-xs text-slate-300">
+                The 9-County Ulster DuckDB Spatial GeoJSON layer is served only inside the
+                zero-egress local/Pangolin environment (<code>https://nua.cianfhoghlaim.ie</code>{" "}
+                or local <code>mise run web:dev:full</code>). No Zone-B geospatial or plate data is
+                exposed on <code>demo.cianfhoghlaim.ie</code>.
+              </p>
+            </div>
           ) : (
             <div className="p-8 text-center text-sm text-slate-400">Loading DuckDB Spatial 9-County Ulster GeoJSON layers...</div>
           )}

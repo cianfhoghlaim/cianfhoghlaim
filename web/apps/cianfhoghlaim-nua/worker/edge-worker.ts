@@ -285,6 +285,147 @@ export default {
         if (pathname === "/api/sruth/deep-research/public") {
           return Response.json(snap.public_deep_research ?? { ok: true, public_count: 0, items: [] }, { headers: jsonHeaders });
         }
+        if (pathname === "/api/ops/stacks" || pathname === "/api/control-panel/stacks") {
+          const bs = (snap.bonneagar_services ?? {}) as { total?: number; services?: Array<Record<string, unknown>> };
+          const services = (bs.services ?? []).map((s) => ({
+            stack_name: String(s.name ?? s.id ?? "service"),
+            enabled: true,
+            gold_standard: true,
+            port: s.port ?? null,
+            category: String(s.category ?? "platform"),
+            docker_status: s.up ? "up (edge snapshot)" : "private / Pangolin-only",
+          }));
+          return Response.json(
+            {
+              lakehouse_services: (bs.services ?? []).map((s) => ({
+                name: String(s.name ?? s.id ?? "service"),
+                port: Number(s.port ?? 0),
+                up: Boolean(s.up),
+              })),
+              stack_count: Number(bs.total ?? services.length),
+              stacks: services,
+              mode: "edge-snapshot",
+            },
+            { headers: jsonHeaders },
+          );
+        }
+        if (pathname === "/api/ops/architecture") {
+          const rm = (snap.repo_metrics ?? {}) as Record<string, number>;
+          const bs = (snap.bonneagar_services ?? {}) as { services?: Array<Record<string, unknown>> };
+          const probes = (bs.services ?? []).slice(0, 8).map((s) => ({
+            name: String(s.name ?? s.id ?? "service"),
+            port: Number(s.port ?? 0),
+            up: Boolean(s.up),
+          }));
+          return Response.json(
+            {
+              checked_at: snap.generated_at ?? new Date().toISOString(),
+              mode: "edge-snapshot",
+              planes: [
+                {
+                  id: "iac",
+                  title: "Bonneagar GitOps & Zero-Trust Edge",
+                  summary: `${rm.bonneagar_stacks ?? 0} Docker Compose stacks deployed via Komodo & Pangolin.`,
+                  paths: ["bonneagar/stacks/", "bonneagar/iac/pulumi/cloudflare/"],
+                  cli: "bun run iac/cli.ts sync:cloudflare --dry-run",
+                  probes,
+                },
+                {
+                  id: "lakehouse",
+                  title: "DuckLake / LanceDB / Graph Lakehouse",
+                  summary: `${rm.dlt_source_groups ?? 0} DLT groups, ${rm.cocoindex_flow_dirs ?? 0} CocoIndex flow dirs, ${rm.british_isles_pdfs ?? 0} hydrated PDFs.`,
+                  paths: ["dlt_sources/", "cocoindex_flows/", "orchestration/"],
+                  cli: "dagster dev -f orchestration/definitions.py",
+                  probes: [],
+                },
+                {
+                  id: "sruth",
+                  title: "Domain Verticals (sruth/*)",
+                  summary: `${rm.sruth_verticals ?? 0} bounded verticals across education, OSINT, Celtic languages, and law.`,
+                  paths: ["sruth/", "web/apps/cianfhoghlaim-nua/"],
+                  cli: "bash scripts/deploy-web-edge.sh --live",
+                  probes: [],
+                },
+              ],
+              edges: [
+                { from: "iac", to: "lakehouse", label: "Komodo + Infisical" },
+                { from: "lakehouse", to: "sruth", label: "Sanitized Edge Snapshot" },
+              ],
+            },
+            { headers: jsonHeaders },
+          );
+        }
+        if (pathname === "/api/ops/storage-map") {
+          const rm = (snap.repo_metrics ?? {}) as Record<string, number>;
+          const bie = (snap.british_isles_education ?? {}) as { subnations?: Array<Record<string, unknown>> };
+          const subnations = (bie.subnations ?? []).map((s) => ({
+            code: String(s.code ?? ""),
+            name: String(s.name ?? s.code ?? ""),
+            tier: String(s.tier ?? "public"),
+            authorities: String(s.authority ?? s.authorities ?? ""),
+            pdf_count: Number(s.pdf_count ?? 0),
+            total_files: Number(s.total_files ?? s.pdf_count ?? 0),
+            size_mb: Number(s.size_mb ?? 0),
+            path: "(redacted on public edge)",
+            qualification_dirs: {},
+          }));
+          return Response.json(
+            {
+              checked_at: snap.generated_at ?? new Date().toISOString(),
+              downloads_root: "arm1-oci:/srv/stedding (read-only snapshot)",
+              totals: {
+                pdf_count: Number(rm.british_isles_pdfs ?? 0),
+                total_files: Number(rm.stedding_corpus_files ?? 0),
+                size_mb: Math.round(Number(rm.stedding_corpus_gb ?? 0) * 1024),
+                size_gb: Number(rm.stedding_corpus_gb ?? 0),
+                garage_objects: Number(rm.lakehouse_containers_arm1 ?? 0),
+                ducklake_table_count: Number(rm.postgres_databases_arm1 ?? 0),
+              },
+              subnations,
+              garage_buckets: [],
+              ducklake_tables: [],
+              sync_gap_note: "Public edge snapshot mode — live Garage/DuckLake probes run only inside Pangolin VPN.",
+              sync_command: "uv run python scripts/sync_british_isles_corpus_to_lakehouse.py --subnation all --dry-run",
+            },
+            { headers: jsonHeaders },
+          );
+        }
+        if (pathname === "/api/ops/observability") {
+          return Response.json(
+            {
+              hitl_counts: {},
+              observability_runs: {
+                file_processing_runs: [],
+                media_capture_runs: [],
+                asset_generation_runs: [],
+                evaluation_runs: [],
+              },
+              duckdb_files: [],
+              mode: "edge-snapshot",
+            },
+            { headers: jsonHeaders },
+          );
+        }
+        if (pathname === "/api/control-panel/datasets") {
+          const bie = (snap.british_isles_education ?? {}) as { total_hydrated_pdfs?: number; subnation_count?: number };
+          const dr = (snap.deep_research_e2e_ducklake ?? {}) as { counts?: Record<string, number> };
+          return Response.json(
+            {
+              datasets: [
+                { name: "british_isles_education", rows: bie.total_hydrated_pdfs ?? 0, note: `${bie.subnation_count ?? 8} subnations (edge snapshot)` },
+                { name: "deep_research_e2e_ducklake", rows: dr.counts?.documents ?? 0, note: "DuckLake medallion summary" },
+                { name: "instagram_profile_case_study", rows: 18, note: "3 verified accounts (@thesnp, @plaidcymruwales, @welshgovernment)" },
+              ],
+              pipelines: [
+                { name: "instagram_case_study", status: "STOPPED (manual/sensor opt-in)", source: "dlt_sources/instagram_profile_case_study.py" },
+                { name: "british_isles_education", status: "hydrated", source: "dlt_sources/british_isles/" },
+                { name: "deep_research_e2e", status: "active", source: "orchestration/defs/1_ingestion/deep_research/" },
+              ],
+              mode: "edge-snapshot",
+            },
+            { headers: jsonHeaders },
+          );
+        }
       }
 
       // Never fall through to SPA index.html for unknown /api/* paths
