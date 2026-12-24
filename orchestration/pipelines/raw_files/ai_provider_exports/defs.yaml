@@ -1,7 +1,21 @@
 # orchestration/pipelines/raw_files/ai_provider_exports/defs.yaml
 #
-# Mirrors `dlt_sources.local.ai_provider_exports` (local-first OpenAI &
-# Anthropic export ingestion into `stedding/lakehouse/ai_provider_exports.duckdb`).
+# Mirrors `dlt_sources.local.ai_provider_exports` (zero-egress, local-first
+# multi-provider AI chat export ingestion into Plane A local DuckDB:
+# `stedding/lakehouse/ai_provider_vault.duckdb`).
+#
+# Privacy & secrets contract:
+#   - Default privacy tier: `zero_egress_stedding` (fail-closed; never routed
+#     to MotherDuck, cloud BAML, or external APIs).
+#   - Secrets (if any Phase 2 connectors are enabled): Infisical-only via
+#     `infisical://dev-baile/cianfhoghlaim/...` (no hardcoded credentials).
+#
+# Supported surfaces:
+#   - openai:      ChatGPT `.zip` exports (incl. sharded `conversations-*.json`)
+#   - anthropic:   Claude.ai `.zip` exports
+#   - gemini:      Google Takeout `MyActivity.json` + Drive Docs exports
+#   - codex:       Local `~/.codex/sessions/**/rollout-*.jsonl(.zst)` + `history.jsonl`
+#   - claude_code: Local `~/.claude/projects/<cwd>/<session-id>.jsonl`
 #
 # Pipeline kind: pipeline
 # Group name: 1_ingestion_raw_files_cross_pipeline

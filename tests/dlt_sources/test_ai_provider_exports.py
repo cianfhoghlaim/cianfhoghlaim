@@ -10,7 +10,7 @@ import duckdb
 import httpx
 import pytest
 
-from dlt_sources.raw_files import (
+from dlt_sources.local import (
     ai_provider_exports_source,
     create_ai_provider_exports_pipeline,
     parse_anthropic_export,

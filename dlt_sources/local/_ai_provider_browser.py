@@ -15,9 +15,11 @@ Safety rules (per `.agents/skills/browser-tools/SKILL.md`):
 
 from __future__ import annotations
 
+import json
 import os
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -32,6 +34,19 @@ logger = structlog.get_logger(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CDP_URL = os.environ.get("AI_MIGRATION_CDP_URL", "http://127.0.0.1:9222")
 DEFAULT_BROWSER_PROFILE = REPO_ROOT / "stedding" / "browser_profiles" / "ai_migration"
+DEFAULT_PRIVACY_TIER = "zero_egress_stedding"
+
+VALID_SOURCE_PROVIDERS: frozenset[str] = frozenset({"openai", "anthropic", "gemini"})
+VALID_SOURCE_SURFACES: frozenset[str] = frozenset(
+    {
+        "web_export",
+        "cli_local",
+        "takeout_activity",
+        "drive_doc",
+        "compliance_api",
+        "vault_api",
+    }
+)
 
 ALLOWED_DOMAINS: frozenset[str] = frozenset(
     {
@@ -229,3 +244,119 @@ def assist_consumer_deletion(
         archive_sha256=receipt.archive_sha256,
         detail=f"Operator confirmed HITL deletion at {app_url} and privacy portal {privacy_url}.",
     )
+
+
+# ---------------------------------------------------------------------------
+# Multi-account export manifest helpers
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ExportManifestEntry:
+    """One verified export artifact recorded by a HITL browser or Drive run."""
+
+    source_provider: str
+    source_surface: str
+    source_account_id: str
+    exported_at: str
+    conversation_url: str | None = None
+    doc_id: str | None = None
+    doc_created_time: str | None = None
+    sha256: str = ""
+    privacy_tier: str = DEFAULT_PRIVACY_TIER
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to a JSON-friendly dictionary."""
+        return {
+            "source_provider": self.source_provider,
+            "source_surface": self.source_surface,
+            "source_account_id": self.source_account_id,
+            "exported_at": self.exported_at,
+            "conversation_url": self.conversation_url,
+            "doc_id": self.doc_id,
+            "doc_created_time": self.doc_created_time,
+            "sha256": self.sha256,
+            "privacy_tier": self.privacy_tier,
+        }
+
+
+def validate_export_manifest_entry(
+    entry: ExportManifestEntry | dict[str, Any],
+) -> ExportManifestEntry:
+    """Validate and normalize a manifest entry (fail-closed privacy default)."""
+    raw = entry.to_dict() if isinstance(entry, ExportManifestEntry) else dict(entry)
+
+    provider = str(raw.get("source_provider") or "").strip().lower()
+    if provider not in VALID_SOURCE_PROVIDERS:
+        raise ValueError(
+            f"Invalid source_provider {provider!r}; expected one of {sorted(VALID_SOURCE_PROVIDERS)}."
+        )
+
+    surface = str(raw.get("source_surface") or "").strip().lower()
+    if surface not in VALID_SOURCE_SURFACES:
+        raise ValueError(
+            f"Invalid source_surface {surface!r}; expected one of {sorted(VALID_SOURCE_SURFACES)}."
+        )
+
+    account_id = str(raw.get("source_account_id") or "").strip()
+    if not account_id:
+        raise ValueError("source_account_id must be a non-empty string.")
+
+    exported_at = str(raw.get("exported_at") or "").strip()
+    if not exported_at:
+        raise ValueError("exported_at must be a non-empty ISO-8601 timestamp string.")
+
+    conversation_url = raw.get("conversation_url")
+    if conversation_url is not None:
+        conversation_url = str(conversation_url).strip() or None
+        if conversation_url is not None:
+            assert_allowed_url(conversation_url)
+
+    doc_id = str(raw["doc_id"]).strip() if raw.get("doc_id") else None
+    doc_created_time = str(raw["doc_created_time"]).strip() if raw.get("doc_created_time") else None
+    sha256 = str(raw.get("sha256") or "").strip().lower()
+
+    privacy_tier = str(raw.get("privacy_tier") or "").strip() or DEFAULT_PRIVACY_TIER
+
+    return ExportManifestEntry(
+        source_provider=provider,
+        source_surface=surface,
+        source_account_id=account_id,
+        exported_at=exported_at,
+        conversation_url=conversation_url,
+        doc_id=doc_id,
+        doc_created_time=doc_created_time,
+        sha256=sha256,
+        privacy_tier=privacy_tier,
+    )
+
+
+def write_export_manifest(
+    manifest_path: Path,
+    entries: Sequence[ExportManifestEntry | dict[str, Any]],
+) -> Path:
+    """Validate all entries and write a formatted JSON export manifest."""
+    validated = [validate_export_manifest_entry(item).to_dict() for item in entries]
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema_version": 1,
+        "privacy_tier": DEFAULT_PRIVACY_TIER,
+        "entry_count": len(validated),
+        "entries": validated,
+    }
+    manifest_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    logger.info(
+        "ai_migration.export_manifest_written",
+        path=str(manifest_path),
+        entry_count=len(validated),
+    )
+    return manifest_path
+
+
+def read_export_manifest(manifest_path: Path) -> list[ExportManifestEntry]:
+    """Read and validate all entries from a JSON export manifest."""
+    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    raw_entries = payload.get("entries", []) if isinstance(payload, dict) else payload
+    if not isinstance(raw_entries, list):
+        raise ValueError(f"Expected list of entries in manifest {manifest_path!r}.")
+    return [validate_export_manifest_entry(item) for item in raw_entries]
