@@ -173,6 +173,31 @@ export function ShowcasePage(): React.ReactElement {
   }, []);
   return (
     <div className="space-y-8">
+      {/* Prominent Top Notice Border — Rough UI Disclaimer & GitHub Link */}
+      <aside
+        aria-label="Project notice and GitHub repository"
+        className="flex flex-col gap-3 rounded-xl border-2 border-amber-500 bg-amber-50 px-5 py-4 text-slate-900 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="space-y-1">
+          <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
+            Rough Preview UI — Not an Indication of Future UI
+          </p>
+          <p className="text-sm leading-snug text-slate-800">
+            This demo is a <strong>rough working interface</strong> shared to give useful
+            information about the project, architecture, and data pipelines—it does not represent
+            the final design or future UI.
+          </p>
+        </div>
+        <a
+          href="https://github.com/cianfhoghlaim/cianfhoghlaim"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 border-slate-900 bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 hover:border-indigo-700"
+        >
+          github.com/cianfhoghlaim/cianfhoghlaim ↗
+        </a>
+      </aside>
+
       {/* Hero Banner */}
       <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 text-white shadow-sm space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
