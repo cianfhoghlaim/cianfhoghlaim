@@ -74,6 +74,95 @@ interface ServicesPayload {
   }>;
 }
 
+const FALLBACK_SERVICES: ServicesPayload["services"] = [
+  {
+    id: "crawl4ai",
+    name: "Crawl4AI 0.9.6 MCP",
+    node: "arm1-oci",
+    category: "data",
+    description: "Primary self-hosted scraping REST + native MCP server (/mcp/sse)",
+    localUrl: "http://127.0.0.1:11235",
+    publicUrl: "https://crawl4ai-mcp.cianfhoghlaim.ie",
+    accessTier: "member",
+    status: "unknown",
+  },
+  {
+    id: "browser-grid",
+    name: "Patchright Browser Grid",
+    node: "bunchloch",
+    category: "data",
+    description: "Stealth Chromium CDP endpoint (:9222) for anti-bot & interactive scraping",
+    localUrl: "http://127.0.0.1:9222",
+    accessTier: "local-only",
+    status: "unknown",
+  },
+  {
+    id: "pangolin",
+    name: "Pangolin Control Plane",
+    node: "arm1-oci",
+    category: "ops",
+    description: "WireGuard reverse proxy, Newt 1.22.2 sites & Zero-502 upstream gate",
+    localUrl: "https://pangolin.cianfhoghlaim.ie",
+    publicUrl: "https://pangolin.cianfhoghlaim.ie",
+    accessTier: "admin",
+    status: "unknown",
+  },
+  {
+    id: "komodo",
+    name: "Komodo Core v2.4 GitOps",
+    node: "arm1-oci",
+    category: "ops",
+    description: "Authoritative Docker GitOps orchestrator (arm1-oci & bunchloch PQ-PKI)",
+    localUrl: "http://127.0.0.1:9120",
+    publicUrl: "https://komodo.cianfhoghlaim.ie",
+    accessTier: "admin",
+    status: "unknown",
+  },
+  {
+    id: "infisical",
+    name: "Infisical Secrets Vault",
+    node: "arm1-oci",
+    category: "ops",
+    description: "Canonical Universal Auth secrets manager + Locket tmpfs sidecars",
+    localUrl: "http://127.0.0.1:8081",
+    publicUrl: "https://infisical.cianfhoghlaim.ie",
+    accessTier: "admin",
+    status: "unknown",
+  },
+  {
+    id: "paseo",
+    name: "Paseo Agent Workspace",
+    node: "arm1-oci",
+    category: "agents",
+    description: "24/7 arm1-oci orchestrator driving Google Antigravity CLI (agy acp)",
+    localUrl: "http://127.0.0.1:6767",
+    publicUrl: "https://paseo.cianfhoghlaim.ie",
+    accessTier: "admin",
+    status: "unknown",
+  },
+  {
+    id: "local-gemma4",
+    name: "Local Unsloth Gemma 4",
+    node: "bunchloch",
+    category: "agents",
+    description: "Tier-3 Zero-Egress Apple Silicon Metal LLM & Vision server (:8888)",
+    localUrl: "http://127.0.0.1:8888",
+    accessTier: "local-only",
+    status: "unknown",
+  },
+  {
+    id: "cloudflare-edge",
+    name: "Cloudflare Edge Worker",
+    node: "cloudflare-edge",
+    category: "ops",
+    description: "$0 Free-Tier public showcase SPA + read-only JSON snapshot router",
+    localUrl: "https://cianfhoghlaim-nua.cianmacliathain.workers.dev",
+    publicUrl: "https://cianfhoghlaim-nua.cianmacliathain.workers.dev",
+    accessTier: "public",
+    status: "unknown",
+  },
+];
+
 const INTERACTIVE_TRACES = [
   {
     id: "jev-research",
@@ -81,11 +170,11 @@ const INTERACTIVE_TRACES = [
     badge: "Data Engineering & Context Loop",
     steps: [
       {
-        title: "Códeolas + Firecrawl MCP (15 Feeds)",
+        title: "Códeolas + Crawl4AI 0.9.6 MCP (15 Feeds)",
         node: "GitHub Actions / arm1-oci",
         summary:
-          "Fetches upstream technical blogs & gov circulars (MotherDuck Jev System-1, DLT, LanceDB, DuckDB, CocoIndex, Unsloth, DeepMind, CLARIN-UK, Gaois, HMGCC, PSNI, Garda, gov.ie/gov.uk).",
-        surface: "packages/codeolas/ · .github/workflows/codeolas-hydrate.yml",
+          "Fetches upstream technical blogs & gov circulars (MotherDuck Jev System-1, DLT, LanceDB, DuckDB, CocoIndex, Unsloth, DeepMind, CLARIN-UK, Gaois, HMGCC, PSNI, Garda, gov.ie/gov.uk) via Crawl4AI 0.9.6 & oss-browser (Firecrawl optional fallback).",
+        surface: "packages/codeolas/ · packages/oss-browser/ · .github/workflows/codeolas-upstream-hydrate.yaml",
       },
       {
         title: "Gemini 4 Carbon Deep Research",
@@ -246,7 +335,12 @@ export function InteractivePlatformExplorer(): React.ReactElement {
   const mac = twoNodeQ.data?.nodes?.bunchloch;
   const transfers = twoNodeQ.data?.transfers ?? [];
   const bottlenecks = twoNodeQ.data?.bottlenecks ?? [];
-  const services = (servicesQ.data?.services ?? []).filter(
+  const rawServices =
+    servicesQ.data?.services && servicesQ.data.services.length > 0
+      ? servicesQ.data.services
+      : FALLBACK_SERVICES;
+  const usingFallbackServices = !servicesQ.data?.services?.length;
+  const services = rawServices.filter(
     (s) => nodeFilter === "all" || s.node === nodeFilter,
   );
 
@@ -422,7 +516,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-bold text-slate-900">
-              Two-Node Migration &amp; Backup Ledger (`arm1-oci` ↔ `bunchloch`)
+              Two-Node Migration &amp; Backup Ledger (<code>arm1-oci</code> ↔ <code>bunchloch</code>)
             </h3>
             <Link
               to="/ops"
@@ -480,6 +574,12 @@ export function InteractivePlatformExplorer(): React.ReactElement {
             ))}
           </div>
         </div>
+
+        {usingFallbackServices && (
+          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+            Showing canonical service directory snapshot (live <code>/api/bonneagar/services</code> probe unavailable or empty).
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {services.slice(0, 12).map((svc) => (
