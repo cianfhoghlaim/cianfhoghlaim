@@ -76,7 +76,101 @@ const DOMAIN_PILLARS = [
   },
 ] as const;
 
+interface NotebookManifestEntry {
+  name: string;
+  marimo_version: string;
+  real_export: boolean;
+  bundle_size_kb: number;
+}
+
+const LIVE_DEMO_ROUTES = [
+  { to: "/", label: "Showcase", description: "Centralised platform overview, previews & architecture" },
+  { to: "/education", label: "Education Hub", description: "All 8 British Isles subnations & curriculum crosswalks" },
+  { to: "/student", label: "Student Explorer", description: "NI (CCEA) & ROI (NCCA/SEC) secondary subjects" },
+  { to: "/educator", label: "Educator Parity", description: "Cross-border equivalency graph & assessment notes" },
+  { to: "/researcher", label: "Researcher Search", description: "DuckLake & LanceDB hybrid corpus retrieval" },
+  { to: "/cianchosaint", label: "Cianchosaint OSINT", description: "Tri-jurisdiction policing, HMGCC & public-body hub" },
+  { to: "/cianchosaint-elections", label: "Elections Atlas", description: "2027–2029 STV/FPTP election mapping" },
+  { to: "/cianchosaint-workbench", label: "OSINT Workbench", description: "Zone-B photo & H3 road-risk studio" },
+  { to: "/ciancheiltis", label: "Ciancheiltis", description: "8 Celtic vernaculars, HTR & dialect TTS" },
+  { to: "/ciandlithe", label: "Ciandlithe Law", description: "BLIG v1 statutory cross-walk & Deep Research" },
+  { to: "/ciandlithe-workbench", label: "Law Vault", description: "Zone-B case workbench (:8888)" },
+  { to: "/tuatha-atlas", label: "Túatha Atlas", description: "Dual-world historical Éire & syllabus atlas" },
+  { to: "/mmo", label: "Túatha MMO", description: "2.5D formative assessment realms" },
+  { to: "/author", label: "Author Studio", description: "Docling/PyMuPDF extraction & Gradio fleet" },
+  { to: "/media", label: "Media Studio", description: "Media tagging & visual curation studio" },
+  { to: "/provenance", label: "Provenance", description: "Syllabus source lineage & verification" },
+  { to: "/hitl", label: "HITL Studio", description: "Human-in-the-loop review workbench" },
+  { to: "/ipad-exams", label: "iPad Exams", description: "Handwritten exam review studio" },
+  { to: "/ops", label: "Platform Ops", description: "Service health, runtime status & control panel" },
+  { to: "/admin", label: "Admin Fleet", description: "Endpoints & canonical MODEL_REGISTRY" },
+] as const;
+
+const INSTAGRAM_CASE_STUDY_ACCOUNTS = [
+  {
+    handle: "@thesnp",
+    entity: "Scottish National Party",
+    kind: "Political Party (Scotland · Holyrood)",
+    followers: "95.1k",
+    postsObserved: 6,
+    note: "Verified official party handle in allowlist_parties.yaml (updated 2026-12-24).",
+  },
+  {
+    handle: "@plaidcymruwales",
+    entity: "Plaid Cymru — Party of Wales",
+    kind: "Political Party (Wales · Senedd)",
+    followers: "73.4k",
+    postsObserved: 6,
+    note: "Verified party handle linked from plaid.cymru; distinct from Welsh Government and Welsh Labour.",
+  },
+  {
+    handle: "@welshgovernment",
+    entity: "Welsh Government",
+    kind: "Devolved Executive (Civil Service)",
+    followers: "21.2k",
+    postsObserved: 6,
+    note: "Official government executive communications account; separate from Plaid Cymru and Welsh Labour.",
+  },
+] as const;
+
+const FALLBACK_NOTEBOOKS: NotebookManifestEntry[] = [
+  { name: "19_ireland_pipeline_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23012 },
+  { name: "20_england_pipeline_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23008 },
+  { name: "21_sct_wls_ni_pipeline_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
+  { name: "22_crown_dependencies_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23005 },
+  { name: "23_8_jurisdiction_overview", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23009 },
+  { name: "24_deployment_control_panel", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23023 },
+  { name: "26_aistear_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
+  { name: "27_primary_dashboard", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
+  { name: "40_leaving_cert_subject_panel", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23013 },
+  { name: "meaisin_ops_console", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
+  { name: "celtic_languages", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
+  { name: "corpus_overview", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
+  { name: "speedrun_mmo", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
+  { name: "academic_history", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
+  { name: "irish_law", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23006 },
+  { name: "sync_health", marimo_version: "0.13+", real_export: true, bundle_size_kb: 23007 },
+];
+
 export function ShowcasePage(): React.ReactElement {
+  const [notebooks, setNotebooks] = React.useState<NotebookManifestEntry[]>(FALLBACK_NOTEBOOKS);
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/notebooks/manifest.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { notebooks?: NotebookManifestEntry[] } | null) => {
+        if (active && data?.notebooks && data.notebooks.length > 0) {
+          setNotebooks(data.notebooks);
+        }
+      })
+      .catch(() => {
+        // Keep static fallback list if manifest fetch is unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <div className="space-y-8">
       {/* Hero Banner */}
@@ -196,6 +290,170 @@ export function ShowcasePage(): React.ReactElement {
                 </div>
               </div>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Instagram Official-Media Case Study & Dagster + OCI GitOps Cards */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold tracking-wide">
+              <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-sky-900">
+                OFFICIAL-MEDIA CASE STUDY · 2026-12-24
+              </span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+                3 Verified Accounts · 18 Observed Posts
+              </span>
+            </div>
+            <h3 className="text-base font-bold text-slate-900">
+              Instagram Official-Media Case Study (Source-Attributed)
+            </h3>
+            <p className="text-xs leading-relaxed text-slate-600">
+              Neutral, source-attributed <code>discourse_records</code> schema grounded strictly in
+              observable attributes (<code>source_url</code>, <code>policy_topic</code>,{" "}
+              <code>constitutional_claim_type</code>, <code>language</code>,{" "}
+              <code>attribution_note</code>). Welsh Government is tracked separately from Plaid
+              Cymru and Welsh Labour. No personal accounts or subjective ratings are included.
+            </p>
+            <div className="space-y-2 pt-1">
+              {INSTAGRAM_CASE_STUDY_ACCOUNTS.map((acct) => (
+                <div
+                  key={acct.handle}
+                  className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">
+                      {acct.handle} · {acct.entity}
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-600">
+                      {acct.followers} followers · {acct.postsObserved} posts
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[11px] font-medium text-indigo-700">{acct.kind}</div>
+                  <div className="mt-1 text-[11px] text-slate-600">{acct.note}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+            Schema: <code>profiles</code> · <code>posts</code> · <code>media_items</code> ·{" "}
+            <code>ingestion_runs</code> · <code>discourse_records</code> (DLT merge, offline-first)
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold tracking-wide">
+              <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-indigo-900">
+                DAGSTER 1.13 + OCI GITOPS
+              </span>
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900">
+                AUTO-DISCOVERED · STOPPED BY DEFAULT
+              </span>
+            </div>
+            <h3 className="text-base font-bold text-slate-900">
+              Instagram Case-Study Lakehouse Pipeline
+            </h3>
+            <p className="text-xs leading-relaxed text-slate-600">
+              Auto-discovered via <code>dg.load_from_defs_folder</code> at{" "}
+              <code>orchestration/defs/1_ingestion/instagram_case_study/</code>. On{" "}
+              <code>arm1-oci</code>, read-only manifests from <code>/srv/stedding:ro</code> merge
+              idempotently into writable <code>/opt/dagster/storage/instagram_case_study.duckdb</code>.
+            </p>
+            <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <dt className="font-semibold text-slate-700">Assets</dt>
+                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
+                  instagram_party_allowlist · instagram_profile_manifests · instagram_case_study_duckdb
+                </dd>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <dt className="font-semibold text-slate-700">Quality Check</dt>
+                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
+                  instagram_discourse_attribution_check (non-empty source_url &amp; attribution_note)
+                </dd>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <dt className="font-semibold text-slate-700">Automation (STOPPED)</dt>
+                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
+                  instagram_manifest_sensor · weekly Mon 06:00 Europe/Dublin
+                </dd>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <dt className="font-semibold text-slate-700">OCI Storage Contract</dt>
+                <dd className="mt-0.5 font-mono text-[11px] text-slate-600">
+                  OIDEACHAIS_IG_MEDIA_DIR (/srv/stedding:ro) → OIDEACHAIS_IG_DUCKDB_PATH (/opt/dagster/storage)
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <span className="text-[11px] text-slate-500">
+              Source: <code>dlt_sources/british_isles/fixtures/allowlist_parties.yaml</code>
+            </span>
+            <Link
+              to={"/ops" as never}
+              className="text-xs font-semibold text-indigo-700 hover:underline"
+            >
+              Open Platform Ops →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Public marimo WASM Notebooks Grid */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-lg font-bold text-slate-900">
+            Public marimo WASM Notebooks ({notebooks.length} Exported)
+          </h3>
+          <span className="text-xs text-slate-500">
+            Served statically from <code>/notebooks/manifest.json</code> (client-side WASM)
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {notebooks.map((nb) => (
+            <a
+              key={nb.name}
+              href={`/notebooks/${nb.name}/index.html`}
+              className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-indigo-400"
+            >
+              <div className="font-mono text-xs font-semibold text-slate-900 break-all">
+                {nb.name}
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                <span>marimo {nb.marimo_version}</span>
+                <span>{(nb.bundle_size_kb / 1024).toFixed(1)} MB</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Live Demo Routes Directory */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-lg font-bold text-slate-900">
+            Live Demo Routes Directory ({LIVE_DEMO_ROUTES.length} Views)
+          </h3>
+          <span className="text-xs text-slate-500">
+            Single-page pathway across every <code>demo.cianfhoghlaim.ie</code> workbench
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {LIVE_DEMO_ROUTES.map((route) => (
+            <Link
+              key={route.to}
+              to={route.to as never}
+              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs transition hover:border-indigo-400"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-900">{route.label}</span>
+                <span className="font-mono text-[10px] text-indigo-700">{route.to}</span>
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-600">{route.description}</div>
+            </Link>
           ))}
         </div>
       </section>

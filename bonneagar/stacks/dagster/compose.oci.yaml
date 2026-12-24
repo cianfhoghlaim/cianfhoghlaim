@@ -33,6 +33,8 @@ services:
       LANCEDB_URI: rest://lakehouse-lance-namespace:8182
       MLFLOW_TRACKING_URI: http://mlflow:5000
       STEDDING_DIR: /srv/stedding
+      OIDEACHAIS_IG_MEDIA_DIR: /srv/stedding/lakehouse/instagram_media
+      OIDEACHAIS_IG_DUCKDB_PATH: /opt/dagster/storage/instagram_case_study.duckdb
     volumes:
       - dagster-storage:/opt/dagster/storage
       - dagster-home:/opt/dagster/home
@@ -70,6 +72,8 @@ services:
       LANCEDB_URI: rest://lakehouse-lance-namespace:8182
       MLFLOW_TRACKING_URI: http://mlflow:5000
       STEDDING_DIR: /srv/stedding
+      OIDEACHAIS_IG_MEDIA_DIR: /srv/stedding/lakehouse/instagram_media
+      OIDEACHAIS_IG_DUCKDB_PATH: /opt/dagster/storage/instagram_case_study.duckdb
     volumes:
       - dagster-storage:/opt/dagster/storage
       - dagster-home:/opt/dagster/home

@@ -641,7 +641,15 @@ def _load_manifests(
         directory = Path(manifest_dir)
         if not directory.exists():
             raise FileNotFoundError(f"Manifest directory not found: {directory}")
-        for json_path in sorted(directory.glob("*.json")):
+        discovered: dict[Path, Path] = {}
+        for json_path in (
+            *directory.glob("*.json"),
+            *directory.glob("*/manifest.json"),
+        ):
+            resolved = json_path.resolve()
+            if resolved not in discovered and json_path.is_file():
+                discovered[resolved] = json_path
+        for json_path in sorted(discovered.values(), key=lambda p: str(p)):
             with json_path.open(encoding="utf-8") as fh:
                 loaded.append(json.load(fh))
     return loaded
@@ -711,6 +719,10 @@ def instagram_profile_case_study_source(
         name="media_items",
         write_disposition="merge",
         primary_key=["media_id"],
+        columns={
+            "local_path": {"data_type": "text", "nullable": True},
+            "sha256_hash": {"data_type": "text", "nullable": True},
+        },
     )
     def media_items() -> Iterator[dict[str, Any]]:
         yield from media_rows
