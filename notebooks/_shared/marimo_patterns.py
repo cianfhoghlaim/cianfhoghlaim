@@ -84,8 +84,8 @@ LITELLM_BASE_URL = os.environ.get(
 )
 """The canonical LiteLLM OpenAI-compatible base URL.
 
-Honours `CIANFHOGHLAIM_LITELLM_BASE_URL`; defaults to
-`http://litellm.cianfhoghlaim.ie/v1` (the production litellm endpoint).
+Honours `CIANFHOGHLAIM_LITELLM_BASE_URL`, then `UNSLOTH_BASE_URL`;
+defaults to `http://localhost:8888/v1` (local Unsloth Studio / LiteLLM).
 """
 
 

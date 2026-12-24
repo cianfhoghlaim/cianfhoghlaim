@@ -35,6 +35,7 @@ notebooks/
 │   ├── db.py                    # ibis-first lakehouse connection helpers
 │   ├── schema.py                # 5 lakehouse introspection helpers (NEW 2026-08-15)
 │   ├── deployment_choice.py     # atomic read/write of deployment-choice.yaml (NEW)
+│   ├── deep_research_lakehouse.py # DuckLake medallion (bronze/silver/gold/graph/audit) helper (NEW)
 │   ├── area_shims/              # Per-area shims (leaving_cert.py for BIEP v3 dashboards)
 │   └── ...
 ├── analysis_plan/               # 5 markdown files (aistear / primary / junior_cycle / senior_cycle / tertiary)
@@ -131,6 +132,7 @@ notebooks/
 ├── 23_8_jurisdiction_overview.py                                    # 1 — BIEP v3 8-jurisdiction overview
 │
 ├── 40_leaving_cert_subject_panel.py                                 # 1 — The canonical 6-subject LC panel
+├── 46_deep_research_e2e_pipeline_ducklake.py                        # 1 — 9-tab E2E Deep Research DuckLake walkthrough (NEW)
 │
 └── ie_law_explorer.py                                               # 1 — Irish Law standalone explorer (pre-numbering)
 ```
@@ -163,6 +165,7 @@ notebooks/
 | `22_` | BIEP v3 Crown Dependencies dashboard | 1 |
 | `23_` | BIEP v3 8-jurisdiction overview | 1 |
 | `40_` | LC subject panel (the canonical 6-subject dashboard) | 1 |
+| `46_` | **E2E Deep Research DuckLake walkthrough** (9-tab interactive dashboard + CLI `--verify`/`--summary`/`--flow`/`--json`) | 1 |
 | `ie_law_explorer.py` | Pre-numbering legacy (Irish Law standalone) | 1 |
 
 **Total**: 107 active notebooks.
@@ -277,6 +280,33 @@ The control panel reads from `MODEL_REGISTRY` (52 entries / 7 families) + `noteb
 | `21_sct_wls_ni_pipeline_dashboard.py` | BIEP v3 Scotland + Wales + Northern Ireland |
 | `22_crown_dependencies_dashboard.py` | BIEP v3 Crown Dependencies (Jersey + Guernsey + IoM) |
 | `23_8_jurisdiction_overview.py` | BIEP v3 8-jurisdiction overview |
+
+## Deep Research E2E DuckLake Walkthrough (`46_deep_research_e2e_pipeline_ducklake.py`)
+
+A 9-tab dual-mode marimo notebook walking start-to-finish through every package of the Cianfhoghlaim data engineering pipeline over the read-only `leabharlann/gemini_deep_research` corpus (**255** files) and linked Google Drive exports (**632** items), backed by native DuckDB `1.5.5` + DuckLake `1.0+`.
+
+```bash
+# Interactive 9-tab dashboard
+uv run marimo edit notebooks/46_deep_research_e2e_pipeline_ducklake.py
+uv run marimo run  notebooks/46_deep_research_e2e_pipeline_ducklake.py
+
+# Headless CLI modes
+.venv/bin/python notebooks/46_deep_research_e2e_pipeline_ducklake.py --verify
+.venv/bin/python notebooks/46_deep_research_e2e_pipeline_ducklake.py --summary
+.venv/bin/python notebooks/46_deep_research_e2e_pipeline_ducklake.py --flow cianfhoghlaim_education
+.venv/bin/python notebooks/46_deep_research_e2e_pipeline_ducklake.py --json
+```
+
+- **9 interactive tabs**: `Overview`, `1. Ingestion`, `2. Dedup & Zones`, `3. BAML & Routing`, `4. Dagster & Audit`, `5. NLP & Safe Search`, `6. Temporal KG`, `7. DuckLake Center`, `8. Repo Flows`.
+- **Shared helper (`notebooks/_shared/deep_research_lakehouse.py`)**: manages the 5-schema DuckLake medallion (`bronze`, `silver`, `gold`, `graph`, `audit`), `query_snapshot_history()`, `query_table_as_of()` time-travel, `inspect_lakehouse_schema()`, `search_chunks_safe()` (strictly Zone-A only with automatic `sql_ilike_fallback` when the DuckDB `fts` extension is absent), and `export_zone_a_parquet()` (refuses non-`PUBLIC` rows).
+- **Two-zone fail-closed privacy model**:
+  - **Zone A (`PUBLIC`)**: Cleared thematic/official documents eligible for cloud LLM extraction, embeddings, safe preview, and Parquet export (`24` docs in DuckLake build).
+  - **Zone B (`PRIVATE_VAULT`)**: Air-gapped zero-egress zone (`863` docs — all `632` un-prefixed Drive items + conservative `leabharlann` matches). `cloud_eligible = FALSE`, chunk previews are `NULL`, and `gold.nlp_topic_keywords` excludes Zone B entirely. Local Tier-3 `UnslothGemma4*` (`:8888`) only.
+  - **`leabharlann/`** is strictly read-only. Local manifests and DuckLake storage live under gitignored **`stedding/deep_research_e2e_ducklake/manifests/`** and `stedding/deep_research_e2e_ducklake/` (never committed).
+- **Key repo pipelines & paths covered**:
+  - **Layers**: `dlt_sources/` (`local/gemini_deep_research.py`, `common/destinations/ducklake.py`), `packages/codeolas/`, `packages/oss-browser/`, `baml_src/` (`clients.baml`, `processing/research_corpus/deep_research_intelligence.baml`), `orchestration/` (`definitions.py`, `defs/1_ingestion/deep_research/`, `defs/2_materials/lakehouse_maintenance.py`), `cocoindex_flows/` (`_shared/_lifespan.py`, `google/embeddinggemma-2` 768-d vs `BAAI/bge-m3` 1024-d drift note), `meaisinfhoghlaim/alignment/`, and `agents/meaisinfhoghlaim/memory/` (`graphiti` on `falkor://localhost:6379`, `falkordb`, `memgraph`, `cognee`, `deep_research_graph_sync.py`).
+  - **Domain flows**: `cianfhoghlaim_education` (BIEP), `tuatha` (`sruth/tuatha/`), `ciandlithe` (`sruth/ciandlithe/` + `stedding/dlithe_vault/`), `cianchosaint` (`sruth/cianchosaint/` + `stedding/chosaint_vault/`), `codeolas_sources` (`packages/codeolas/`), `tech_ai_platform`, `personal_private`, and `other`.
+- **Public edge surface (`demo.cianfhoghlaim.ie`)**: The Cloudflare deployment at `https://demo.cianfhoghlaim.ie` serves **Zone A (`PUBLIC`) architecture documentation and sanitized aggregate statistics only** — never Zone-B `PRIVATE_VAULT` document titles, body text, or `stedding/` data.
 
 ## The CLI wrapper (`notebooks/cli.py`)
 

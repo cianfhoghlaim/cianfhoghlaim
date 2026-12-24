@@ -313,10 +313,10 @@ def _lance_introspect() -> list[dict[str, Any]]:
             "schema_name": schema,
             "table_name": tbl,
             "column_name": "embedding (vector)",
-            "column_type": "vector<float32, 1024>",
+            "column_type": "vector<float32, 768>",
             "source": "lance",
             "is_nullable": False,
-            "notes": f"LanceDB mount ({kind})",
+            "notes": f"LanceDB mount ({kind}; default google/embeddinggemma-2 768-d MRL, legacy BAAI/bge-m3 1024-d fallback)",
         })
     return rows
 
@@ -503,12 +503,14 @@ def list_cocoindex_apps() -> list[dict[str, Any]]:
                 ):
                     lance_mount = str(node.args[1].value)
 
-        # Detect embedder from "BAAI/bge-m3" / "EMBED_MODEL"
-        if "BAAI/bge-m3" in text:
+        # Detect embedder (canonical google/embeddinggemma-2 768-d MRL; legacy fallbacks)
+        if "google/embeddinggemma-2" in text or "EmbeddingGemma2Embedder" in text:
+            embedder = "google/embeddinggemma-2"
+        elif "BAAI/bge-m3" in text:
             embedder = "BAAI/bge-m3"
-        if "BAAI/bge-large-en-v1.5" in text:
+        elif "BAAI/bge-large-en-v1.5" in text:
             embedder = "BAAI/bge-large-en-v1.5"
-        if "all-MiniLM-L6-v2" in text:
+        elif "all-MiniLM-L6-v2" in text:
             embedder = "all-MiniLM-L6-v2"
 
         # Factory pattern: function named "build_*_app"

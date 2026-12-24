@@ -37,7 +37,7 @@ lakehouse sink with this topology:
             ▼
    ┌──────────────────────┐
    │  Lance Namespace    │  ← bridges SQL tables with
-   │  sidecar (port 9000)│    LanceDB vector indexes
+   │  sidecar (port 8182)│    LanceDB vector indexes
    └──────────────────────┘
 ```
 
@@ -47,7 +47,7 @@ lakehouse sink with this topology:
   (e.g. `cianfhoghlaim.education.ie`, `cianfhoghlaim.medicine.ni`)
 - **Lakekeeper Iceberg metadata** at port 8181 (for PyIceberg /
   Spark / Trino access; auto-created by DuckLake)
-- **Lance Namespace sidecar** at port 9000 (for LanceDB
+- **Lance Namespace sidecar** at port 8182 (`rest://lakehouse-lance-namespace:8182`, for LanceDB
   `companion-table` access — the same data is queryable as
   both DuckLake and Iceberg)
 - **Marimo + Dagster** read/write the canonical DuckLake tables

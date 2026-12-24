@@ -294,6 +294,96 @@ export function ShowcasePage(): React.ReactElement {
         </div>
       </section>
 
+      {/* E2E Deep Research DuckLake Pipeline & Key Repository Pipelines */}
+      <section className="rounded-xl border border-emerald-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold tracking-wide">
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900">
+                DUCKDB 1.5.5 · NATIVE DUCKLAKE
+              </span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+                ZONE-A SAFE AGGREGATES · 0 PRIVATE TITLES
+              </span>
+              <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-indigo-900">
+                5/5 QUALITY CHECKS PASS
+              </span>
+            </div>
+            <h3 className="text-base font-bold text-slate-900">
+              E2E Deep Research DuckLake Medallion Pipeline
+            </h3>
+          </div>
+          <div className="font-mono text-[11px] text-slate-600">
+            <code>notebooks/46_deep_research_e2e_pipeline_ducklake.py</code>
+            {" · "}
+            <code>notebooks/_shared/deep_research_lakehouse.py</code>
+          </div>
+        </div>
+
+        <p className="text-xs leading-relaxed text-slate-600">
+          Dual-mode interactive walkthrough and programmatic pipeline unifying ingestion, BAML
+          extraction, fail-closed Zone-A/Zone-B classification, DuckLake medallion tables (
+          <code>bronze</code> / <code>silver</code> / <code>gold</code> / <code>graph</code> /{" "}
+          <code>audit</code>), and quality checks. Only Zone-A <code>PUBLIC</code> aggregate counts
+          are exposed at the edge; all <code>PRIVATE_VAULT</code> rows remain air-gapped locally.
+        </p>
+
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+            <div className="text-[11px] font-medium text-slate-500">Total Indexed</div>
+            <div className="mt-0.5 text-lg font-bold text-slate-900">887</div>
+          </div>
+          <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+            <div className="text-[11px] font-medium text-slate-500">Leabharlann</div>
+            <div className="mt-0.5 text-lg font-bold text-slate-900">255</div>
+          </div>
+          <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+            <div className="text-[11px] font-medium text-slate-500">Google Drive</div>
+            <div className="mt-0.5 text-lg font-bold text-slate-900">632</div>
+          </div>
+          <div className="rounded-lg border border-emerald-100 bg-emerald-50/70 p-3">
+            <div className="text-[11px] font-medium text-emerald-800">PUBLIC (Zone-A)</div>
+            <div className="mt-0.5 text-lg font-bold text-emerald-950">24</div>
+          </div>
+          <div className="rounded-lg border border-amber-100 bg-amber-50/70 p-3">
+            <div className="text-[11px] font-medium text-amber-800">PRIVATE_VAULT (Air-Gapped)</div>
+            <div className="mt-0.5 text-lg font-bold text-amber-950">863</div>
+          </div>
+          <div className="rounded-lg border border-indigo-100 bg-indigo-50/70 p-3">
+            <div className="text-[11px] font-medium text-indigo-800">Quality Checks</div>
+            <div className="mt-0.5 text-lg font-bold text-indigo-950">5/5 PASS</div>
+          </div>
+        </div>
+
+        <div className="space-y-1.5 border-t border-slate-100 pt-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            Medallion Layers &amp; Core Pipeline Surfaces
+          </div>
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            {[
+              "bronze / silver / gold / graph / audit",
+              "cianfhoghlaim (education/BIEP)",
+              "tuatha",
+              "ciandlithe",
+              "cianchosaint",
+              "codeolas",
+              "dlt_sources",
+              "baml_src",
+              "orchestration",
+              "cocoindex_flows",
+              "graphiti · falkordb · memgraph · cognee",
+            ].map((item) => (
+              <span
+                key={item}
+                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-slate-700"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Instagram Official-Media Case Study & Dagster + OCI GitOps Cards */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
