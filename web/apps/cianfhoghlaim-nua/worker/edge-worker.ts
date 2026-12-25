@@ -520,6 +520,14 @@ export default {
       return new Response(null, { status: 302, headers: redirectHeaders });
     }
 
+    // 3.5. Redirect legacy /notebooks/<slug>/index.html (or bare dir) to /notebooks/<slug>/wasm/
+    const nbIndexMatch = /^\/notebooks\/([^/]+)\/(?:index\.html)?$/.exec(pathname);
+    if (nbIndexMatch && nbIndexMatch[1] && !nbIndexMatch[1].endsWith(".json") && !nbIndexMatch[1].endsWith(".html")) {
+      const target = new URL(`/notebooks/${nbIndexMatch[1]}/wasm/`, url.origin);
+      recordTelemetry(env, pathname, 301, "notebook_wasm_redirect");
+      return Response.redirect(target.toString(), 301);
+    }
+
     // 4. Default: Workers Static Assets SPA
     return env.ASSETS.fetch(request);
   },
