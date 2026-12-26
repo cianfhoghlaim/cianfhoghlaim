@@ -1,9 +1,9 @@
 {
   "name": "meaisin_ops_console",
-  "path": "/Users/cianmacandeisigh/dev/cianfhoghlaim/notebooks/meaisin_ops_console.py",
-  "bundle_dir": "/Users/cianmacandeisigh/dev/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/meaisin_ops_console",
-  "exported_at": "2026-12-25T02:43:03.230028+00:00",
+  "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/meaisin_ops_console.py",
+  "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/meaisin_ops_console",
+  "exported_at": "2026-12-26T14:56:58.128139+00:00",
   "marimo_version": "0.13+",
   "real_export": true,
-  "bundle_size_kb": 22990.6982421875
+  "bundle_size_kb": 23007.0419921875
 }

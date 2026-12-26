@@ -1,9 +1,9 @@
 {
   "name": "speedrun_mmo",
-  "path": "/Users/cianmacandeisigh/dev/cianfhoghlaim/notebooks/speedrun_mmo.py",
-  "bundle_dir": "/Users/cianmacandeisigh/dev/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/speedrun_mmo",
-  "exported_at": "2026-12-25T02:43:06.199121+00:00",
+  "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/speedrun_mmo.py",
+  "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/speedrun_mmo",
+  "exported_at": "2026-12-26T14:57:01.451259+00:00",
   "marimo_version": "0.13+",
   "real_export": true,
-  "bundle_size_kb": 22989.978515625
+  "bundle_size_kb": 23006.322265625
 }

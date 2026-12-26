@@ -1,9 +1,9 @@
 {
   "name": "19_ireland_pipeline_dashboard",
-  "path": "/Users/cianmacandeisigh/dev/cianfhoghlaim/notebooks/19_ireland_pipeline_dashboard.py",
-  "bundle_dir": "/Users/cianmacandeisigh/dev/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/19_ireland_pipeline_dashboard",
-  "exported_at": "2026-12-25T02:42:54.231090+00:00",
+  "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/19_ireland_pipeline_dashboard.py",
+  "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/19_ireland_pipeline_dashboard",
+  "exported_at": "2026-12-26T14:56:47.413998+00:00",
   "marimo_version": "0.13+",
   "real_export": true,
-  "bundle_size_kb": 22995.98828125
+  "bundle_size_kb": 23012.33203125
 }

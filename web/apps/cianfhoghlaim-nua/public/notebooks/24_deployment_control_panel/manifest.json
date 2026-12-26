@@ -1,9 +1,9 @@
 {
   "name": "24_deployment_control_panel",
-  "path": "/Users/cianmacandeisigh/dev/cianfhoghlaim/notebooks/24_deployment_control_panel.py",
-  "bundle_dir": "/Users/cianmacandeisigh/dev/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/24_deployment_control_panel",
-  "exported_at": "2026-12-25T02:42:59.313008+00:00",
+  "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/24_deployment_control_panel.py",
+  "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/24_deployment_control_panel",
+  "exported_at": "2026-12-26T14:56:53.481575+00:00",
   "marimo_version": "0.13+",
   "real_export": true,
-  "bundle_size_kb": 23006.2392578125
+  "bundle_size_kb": 23022.5830078125
 }

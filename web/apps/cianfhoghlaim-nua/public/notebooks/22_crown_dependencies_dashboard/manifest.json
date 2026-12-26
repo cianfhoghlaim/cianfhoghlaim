@@ -1,9 +1,9 @@
 {
   "name": "22_crown_dependencies_dashboard",
-  "path": "/Users/cianmacandeisigh/dev/cianfhoghlaim/notebooks/22_crown_dependencies_dashboard.py",
-  "bundle_dir": "/Users/cianmacandeisigh/dev/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/22_crown_dependencies_dashboard",
-  "exported_at": "2026-12-25T02:42:57.342819+00:00",
+  "path": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/notebooks/22_crown_dependencies_dashboard.py",
+  "bundle_dir": "/home/runner/work/cianfhoghlaim/cianfhoghlaim/web/apps/cianfhoghlaim-nua/public/notebooks/22_crown_dependencies_dashboard",
+  "exported_at": "2026-12-26T14:56:51.209361+00:00",
   "marimo_version": "0.13+",
   "real_export": true,
-  "bundle_size_kb": 22989.0595703125
+  "bundle_size_kb": 23005.4033203125
 }
