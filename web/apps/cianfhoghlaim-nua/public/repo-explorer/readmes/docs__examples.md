@@ -1,5 +1,7 @@
 # `docs/examples/` — Antigravity Workflows, Prompt Recipes & Upstream Reference Examples
 
+> **Consolidated digest:** [`EXAMPLES-AND-WORKFLOWS.md`](../EXAMPLES-AND-WORKFLOWS.md)
+
 > Ready-to-run Google Antigravity orchestration recipes alongside local/vendored upstream framework reference examples.
 > Back to master index: [`../README.md`](../README.md) · Antigravity & ecosystem handbook: [`../ANTIGRAVITY-AND-ECOSYSTEM.md`](../ANTIGRAVITY-AND-ECOSYSTEM.md).
 

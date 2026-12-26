@@ -26,6 +26,21 @@ All authored prose guides in `docs/` are consolidated into **12 root handbooks**
 
 ---
 
+## The 6 Consolidated Research, Examples & Stacks Digests
+
+Generated reproducibly by [`../scripts/consolidate_docs_subdirs.py`](../scripts/consolidate_docs_subdirs.py) (694 Markdown sources indexed into 274 KB without deleting any CI/script-referenced directories):
+
+| # | Digest Handbook | Sources | Scope |
+|:-:|:--|:-:|:--|
+| 13 | [`RESEARCH-LAKEHOUSE-AND-STORAGE.md`](RESEARCH-LAKEHOUSE-AND-STORAGE.md) | 50 | `lakefs/`, `lance/`, `ducklake/`, and loose DuckDB/MotherDuck/Iceberg/Olake/RisingWave/Ibis/Feast/Postgres notes |
+| 14 | [`RESEARCH-AGENTS-AND-EXTRACTION.md`](RESEARCH-AGENTS-AND-EXTRACTION.md) | 192 | `agents/`, `all-things-agentic/`, `baml/`, `crawl4ai/`, `cocoindex/`, `dlt/`, `dagster/`, and loose Pydantic/Graphiti/Cognee/Memgraph notes |
+| 15 | [`RESEARCH-WEB-AND-GAME.md`](RESEARCH-WEB-AND-GAME.md) | 137 | `game/`, `marimo/`, `web/` (excl. `ui-inspiration/`), and loose Gradio/Evidence/TanStack/Rust notes |
+| 16 | [`RESEARCH-CELTIC-AND-EDUCATION.md`](RESEARCH-CELTIC-AND-EDUCATION.md) | 211 | `machine_learning/`, `infrastructure/`, `geospatial/`, and `leabharlann_briefs/` |
+| 17 | [`EXAMPLES-AND-WORKFLOWS.md`](EXAMPLES-AND-WORKFLOWS.md) | 9 | `docs/examples/antigravity/` and `docs/examples/cocoindex/` (notes vendored `google_examples/` mirror) |
+| 18 | [`STACKS-CATALOG.md`](STACKS-CATALOG.md) | 95 | Thematic index of all 95 per-stack docs in `docs/stacks/` linked to `bonneagar/README.md` |
+
+---
+
 ## Retained `docs/` Subdirectories
 
 | Subdirectory | Index | Purpose |

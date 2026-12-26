@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T20:11:07.565Z",
-  "commit": "ffbd227c7",
+  "generated_at": "2026-12-26T20:35:07.548Z",
+  "commit": "ea50e1ec9",
   "root": {
     "path": "",
     "name": "cianfhoghlaim",
     "kind": "dir",
-    "fileCount": 54804,
-    "sizeKb": 1686452.5,
+    "fileCount": 54812,
+    "sizeKb": 1686763.1,
     "languages": {
-      "Python": 11283,
+      "Python": 11284,
       "BAML": 484,
-      "Markdown": 8227,
+      "Markdown": 8233,
       "YAML": 2335,
       "JSON": 2101,
       "Shell": 440,
@@ -7982,8 +7982,8 @@
         "path": "bonneagar",
         "name": "bonneagar",
         "kind": "dir",
-        "fileCount": 1330,
-        "sizeKb": 7389.8,
+        "fileCount": 1331,
+        "sizeKb": 7397.9,
         "languages": {
           "Python": 101,
           "Markdown": 169,
@@ -8605,8 +8605,8 @@
             "path": "bonneagar/stacks",
             "name": "stacks",
             "kind": "dir",
-            "fileCount": 909,
-            "sizeKb": 4949.3,
+            "fileCount": 910,
+            "sizeKb": 4957.4,
             "languages": {
               "YAML": 576,
               "Markdown": 139,
@@ -8831,8 +8831,8 @@
                 "path": "bonneagar/stacks/audiobookshelf",
                 "name": "audiobookshelf",
                 "kind": "dir",
-                "fileCount": 26,
-                "sizeKb": 1743.4,
+                "fileCount": 27,
+                "sizeKb": 1751.5,
                 "languages": {
                   "YAML": 4,
                   "JavaScript": 15,
@@ -8862,8 +8862,8 @@
                     "path": "bonneagar/stacks/audiobookshelf/metadata",
                     "name": "metadata",
                     "kind": "dir",
-                    "fileCount": 5,
-                    "sizeKb": 1297.3,
+                    "fileCount": 6,
+                    "sizeKb": 1305.4,
                     "languages": {}
                   },
                   {
@@ -13852,10 +13852,10 @@
         "path": "docs",
         "name": "docs",
         "kind": "dir",
-        "fileCount": 30706,
-        "sizeKb": 1034553.1,
+        "fileCount": 30712,
+        "sizeKb": 1034829.3,
         "languages": {
-          "Markdown": 3093,
+          "Markdown": 3099,
           "YAML": 743,
           "Python": 5619,
           "JSON": 1770,
@@ -13927,7 +13927,7 @@
             "name": "examples",
             "kind": "dir",
             "fileCount": 3924,
-            "sizeKb": 121146.2,
+            "sizeKb": 121146.3,
             "languages": {
               "Markdown": 207,
               "Python": 2174,
@@ -14047,7 +14047,7 @@
                 "name": "README.md",
                 "kind": "file",
                 "fileCount": 1,
-                "sizeKb": 3,
+                "sizeKb": 3.1,
                 "languages": {
                   "Markdown": 1
                 }
@@ -14059,7 +14059,7 @@
             "name": "research",
             "kind": "dir",
             "fileCount": 26658,
-            "sizeKb": 881390.3,
+            "sizeKb": 881390.6,
             "languages": {
               "Markdown": 2776,
               "BAML": 20,
@@ -17039,7 +17039,7 @@
                 "name": "README.md",
                 "kind": "file",
                 "fileCount": 1,
-                "sizeKb": 9,
+                "sizeKb": 9.4,
                 "languages": {
                   "Markdown": 1
                 }
@@ -17062,7 +17062,7 @@
                 "name": "README.md",
                 "kind": "file",
                 "fileCount": 1,
-                "sizeKb": 14.3,
+                "sizeKb": 14.4,
                 "languages": {
                   "Markdown": 1
                 }
@@ -17105,6 +17105,16 @@
             "kind": "file",
             "fileCount": 1,
             "sizeKb": 11.2,
+            "languages": {
+              "Markdown": 1
+            }
+          },
+          {
+            "path": "docs/EXAMPLES-AND-WORKFLOWS.md",
+            "name": "EXAMPLES-AND-WORKFLOWS.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 5.6,
             "languages": {
               "Markdown": 1
             }
@@ -17174,7 +17184,47 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 8.6,
+            "sizeKb": 10,
+            "languages": {
+              "Markdown": 1
+            }
+          },
+          {
+            "path": "docs/RESEARCH-AGENTS-AND-EXTRACTION.md",
+            "name": "RESEARCH-AGENTS-AND-EXTRACTION.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 68.7,
+            "languages": {
+              "Markdown": 1
+            }
+          },
+          {
+            "path": "docs/RESEARCH-CELTIC-AND-EDUCATION.md",
+            "name": "RESEARCH-CELTIC-AND-EDUCATION.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 95.4,
+            "languages": {
+              "Markdown": 1
+            }
+          },
+          {
+            "path": "docs/RESEARCH-LAKEHOUSE-AND-STORAGE.md",
+            "name": "RESEARCH-LAKEHOUSE-AND-STORAGE.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 20.7,
+            "languages": {
+              "Markdown": 1
+            }
+          },
+          {
+            "path": "docs/RESEARCH-WEB-AND-GAME.md",
+            "name": "RESEARCH-WEB-AND-GAME.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 52,
             "languages": {
               "Markdown": 1
             }
@@ -17195,6 +17245,16 @@
             "kind": "file",
             "fileCount": 1,
             "sizeKb": 36.2,
+            "languages": {
+              "Markdown": 1
+            }
+          },
+          {
+            "path": "docs/STACKS-CATALOG.md",
+            "name": "STACKS-CATALOG.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 32,
             "languages": {
               "Markdown": 1
             }
@@ -30244,10 +30304,10 @@
         "path": "scripts",
         "name": "scripts",
         "kind": "dir",
-        "fileCount": 494,
-        "sizeKb": 3192.2,
+        "fileCount": 495,
+        "sizeKb": 3211.1,
         "languages": {
-          "Python": 326,
+          "Python": 327,
           "TypeScript": 47,
           "Shell": 112,
           "SQL": 1,
@@ -31213,6 +31273,16 @@
             "kind": "file",
             "fileCount": 1,
             "sizeKb": 12.4,
+            "languages": {
+              "Python": 1
+            }
+          },
+          {
+            "path": "scripts/consolidate_docs_subdirs.py",
+            "name": "consolidate_docs_subdirs.py",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 18.9,
             "languages": {
               "Python": 1
             }
@@ -37447,7 +37517,7 @@
         "name": "web",
         "kind": "dir",
         "fileCount": 8564,
-        "sizeKb": 372702.2,
+        "sizeKb": 372709.6,
         "languages": {
           "Markdown": 26,
           "TypeScript": 181,
@@ -37477,7 +37547,7 @@
             "name": "apps",
             "kind": "dir",
             "fileCount": 8307,
-            "sizeKb": 371329.6,
+            "sizeKb": 371337,
             "languages": {
               "TypeScript": 45,
               "JSON": 40,
@@ -37494,7 +37564,7 @@
                 "name": "cianfhoghlaim-nua",
                 "kind": "dir",
                 "fileCount": 8307,
-                "sizeKb": 371329.6,
+                "sizeKb": 371337,
                 "languages": {
                   "TypeScript": 45,
                   "JSON": 40,
@@ -37544,7 +37614,7 @@
                     "name": "src",
                     "kind": "dir",
                     "fileCount": 73,
-                    "sizeKb": 935.5,
+                    "sizeKb": 942.9,
                     "languages": {
                       "TSX": 56,
                       "TypeScript": 15,

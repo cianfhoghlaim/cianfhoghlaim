@@ -1,5 +1,7 @@
 # Infrastructure Stack Documentation (`docs/stacks/`)
 
+> **Consolidated digest:** [`STACKS-CATALOG.md`](../STACKS-CATALOG.md)
+
 Per-stack documentation for the Cianfhoghlaim self-hosted infrastructure catalog at [`../../bonneagar/stacks/`](../../bonneagar/stacks/). Back to master docs index: [`../README.md`](../README.md).
 
 ## Live Catalog Snapshot

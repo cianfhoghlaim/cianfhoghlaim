@@ -1,5 +1,7 @@
 # Research Index (`docs/research/`)
 
+> **Consolidated digests:** [`RESEARCH-LAKEHOUSE-AND-STORAGE.md`](../RESEARCH-LAKEHOUSE-AND-STORAGE.md) · [`RESEARCH-AGENTS-AND-EXTRACTION.md`](../RESEARCH-AGENTS-AND-EXTRACTION.md) · [`RESEARCH-WEB-AND-GAME.md`](../RESEARCH-WEB-AND-GAME.md) · [`RESEARCH-CELTIC-AND-EDUCATION.md`](../RESEARCH-CELTIC-AND-EDUCATION.md)
+
 Reference library, scraped upstream documentation, authored synthesis briefs, and cloned third-party repositories supporting the Cianfhoghlaim monorepo.
 
 ← Back to [`docs/README.md`](../README.md)
