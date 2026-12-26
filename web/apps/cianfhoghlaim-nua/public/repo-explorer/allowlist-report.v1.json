@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T19:57:14.098Z",
-  "commit": "6d001c4ac",
+  "generated_at": "2026-12-26T20:11:07.565Z",
+  "commit": "ffbd227c7",
   "readme_count": 309,
   "truncated_readmes": [],
-  "skipped_dir_count": 730,
-  "skipped_file_count": 844,
+  "skipped_dir_count": 740,
+  "skipped_file_count": 845,
   "skipped_dirs": [
     {
       "path": "__pycache__",
@@ -373,6 +373,10 @@
     },
     {
       "path": "bonneagar/.ruff_cache",
+      "reason": "excluded_rule"
+    },
+    {
+      "path": "bonneagar/dagger/cianfhoghlaim_dagger/__pycache__",
       "reason": "excluded_rule"
     },
     {
@@ -1252,6 +1256,10 @@
       "reason": "excluded_rule"
     },
     {
+      "path": "orchestration/defs/1_ingestion/law/ni/__pycache__",
+      "reason": "excluded_rule"
+    },
+    {
       "path": "orchestration/defs/1_ingestion/media_intel/__pycache__",
       "reason": "excluded_rule"
     },
@@ -1997,14 +2005,6 @@
     },
     {
       "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/ggy/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/hmgcc/__pycache__",
-      "reason": "excluded_rule"
-    },
-    {
-      "path": "sruth/cianchosaint/dlt_sources/official_media_cianchosaint/iom/__pycache__",
       "reason": "excluded_rule"
     }
   ]

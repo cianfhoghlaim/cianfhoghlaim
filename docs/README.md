@@ -3,11 +3,11 @@
 > **Consolidated master index of `/docs/` (Dec 2026).**
 > Monorepo overview: [`../README.md`](../README.md) · Agent instructions: [`../AGENTS.md`](../AGENTS.md) · Workspace rules: [`../GEMINI.md`](../GEMINI.md) · Skills catalog (110 skills): [`.agents/skills/`](../.agents/skills/INDEXING_AND_COGNITION.md)
 
-All authored prose guides in `docs/` are consolidated into **11 root handbooks**, backed by **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
+All authored prose guides in `docs/` are consolidated into **12 root handbooks**, backed by **4 specialized subdirectories** (`assets/`, `examples/`, `research/`, `stacks/`).
 
 ---
 
-## The 11 Canonical Root Handbooks
+## The 12 Canonical Root Handbooks
 
 | # | Handbook | Audience | Scope & Consolidated Topics |
 |:-:|:--|:--|:--|
@@ -22,6 +22,7 @@ All authored prose guides in `docs/` are consolidated into **11 root handbooks**
 | 9 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Platform & ML observability devs | Langfuse v4 + MLflow `3.18.0` + Logfire OpenTelemetry fan-out, 62-variable runtime env-var contract, fail-closed Zone-B air-gap telemetry guard, and multimodal dataset provenance/RAGAS evaluation |
 | 10 | [`DESIGN-AND-THESES.md`](DESIGN-AND-THESES.md) | Product, UI/UX & game designers | Product & Tuatha MMO UI/game-design inspiration catalogue (referencing [`assets/ui-inspiration/`](assets/README.md)), AI-assisted UI/UX & IaC paper, and long-form architectural theses (`deplatforming_thesis`) |
 | 11 | [`HISTORY-AND-AUDITS.md`](HISTORY-AND-AUDITS.md) | Maintainers & auditors | Chronological infrastructure & lakehouse milestones (June–Dec 2026), completed consolidation plans (BAML, Dagster components, OCR audit, `cianfhoghlaim-nua`), and legacy path/archive mapping tables |
+| 12 | [`SCRAPING-AND-BROWSER-MIGRATION.md`](SCRAPING-AND-BROWSER-MIGRATION.md) | Scraping & browser-automation devs | Migration notes to self-hosted Crawl4AI `0.9.6` primary, OssBrowserRouter, Patchright/CDP patterns, and upstream change monitors |
 
 ---
 
@@ -42,12 +43,12 @@ Keep edits inside **authored** documentation and never treat vendored snapshots 
 
 | Path | Status | Policy |
 |:--|:--|:--|
-| `docs/*.md` (11 handbooks + `README.md`), `docs/assets/`, `docs/stacks/`, `docs/examples/antigravity/` | **Authored (tracked)** | Edit directly; verify zero broken relative links via `python3 scripts/lint_readmes.py` |
-| `docs/BitCraftPublic/` | **Vendored (untracked)** | Upstream reference snapshot — do not edit or link as authored spec |
+| `docs/*.md` (12 handbooks + `README.md`), `docs/assets/`, `docs/stacks/`, `docs/examples/antigravity/` | **Authored (tracked)** | Edit directly; verify zero broken relative links via `python3 scripts/lint_readmes.py` |
+| `docs/examples/google_examples/` | **Vendored upstream mirror** | Read-only ADK recipe collection (3,971 files / 452 MB) — hydrate new mirrors into gitignored `stedding/reference_examples/` |
 | `docs/research/clones/` | **Cloned upstream repos (gitignored)** | Local third-party clones — read-only reference, never commit |
 | `docs/research/{cocoindex,marimo,web,dagster,lakefs,lance,...}/` | **Vendored / scraped snapshots** | Reference snapshots — do not edit upstream READMEs (index lives at [`research/README.md`](research/README.md)) |
-| `/Users/cianmacandeisigh/dev/leabharlann` | **Separate read-only repo** | External digital library & research corpus — **NEVER mutate or delete** |
-| `./stedding` (`-> /Users/cianmacandeisigh/dev/stedding`) | **Gitignored local state** | GGUF weights, DuckLake/Lance caches, reports & private vaults (`dlithe_vault`, `chosaint_vault`, `identity`) — **NEVER commit or send to cloud APIs** |
+| `../leabharlann` | **Separate read-only repo** | External digital library & research corpus — **NEVER mutate or delete** |
+| `./stedding` | **Gitignored local state** | GGUF weights, DuckLake/Lance caches, reports & private vaults (`dlithe_vault`, `chosaint_vault`, `identity`) — **NEVER commit or send to cloud APIs** |
 
 ---
 
@@ -65,5 +66,8 @@ Keep edits inside **authored** documentation and never treat vendored snapshots 
 | Bounded Verticals (`sruth/*`) | [`../sruth/README.md`](../sruth/README.md) · [`ciancheiltis`](../sruth/ciancheiltis/README.md) · [`cianchosaint`](../sruth/cianchosaint/README.md) · [`ciandlithe`](../sruth/ciandlithe/README.md) · [`crypteolas`](../sruth/crypteolas/README.md) · [`tuatha`](../sruth/tuatha/README.md) · [`gemini_hackathon`](../sruth/gemini_hackathon/README.md) |
 | OpenSpec v2.3 (specs & active roadmap) | [`../openspec/README.md`](../openspec/README.md) · [`../openspec/ACTIVE_ROADMAP.md`](../openspec/ACTIVE_ROADMAP.md) · [`../openspec/AGENTS.md`](../openspec/AGENTS.md) |
 | Verification & Maintenance Scripts | [`../scripts/README.md`](../scripts/README.md) · [`../tests/README.md`](../tests/README.md) |
+| Observability & Telemetry | [`../observability/README.md`](../observability/README.md) |
+| Agent Skills (110+ `SKILL.md` playbooks) | [`.agents/skills/`](../.agents/skills/INDEXING_AND_COGNITION.md) |
+| Personal Workspace / Bridge | [`../cian_mac_an_déisigh_uí_liatháin/README.md`](../cian_mac_an_déisigh_uí_liatháin/README.md) |
 | Quarantined international trees | [`../_dormant_international/README.md`](../_dormant_international/README.md) |
 | License | [`../LICENSE.md`](../LICENSE.md) |

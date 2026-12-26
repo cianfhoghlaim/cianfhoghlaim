@@ -1,8 +1,8 @@
 /**
  * `/` — Repository Overview HomePage.
- * Prioritises visualising the repository design: hero stats, clickable top-level
- * directory map (linking to `/repo?path=<dir>` and `/demo#<section>`), and the
- * embedded root `README.md`.
+ * Prioritises visualising the repository design: editorial hero with astrolabe motif,
+ * clickable top-level directory map (linking to `/repo?path=<dir>` and `/demo#<section>`),
+ * and the embedded root `README.md`.
  */
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
@@ -33,77 +33,111 @@ export function HomePage(): React.ReactElement {
   const dirCount = React.useMemo(() => (root ? countDirs(root) : 0), [root]);
 
   return (
-    <div className="min-w-0 max-w-full space-y-8">
-      {/* Hero */}
-      <section className="rounded-2xl border border-[var(--cf-border)] bg-gradient-to-br from-[#0b1520] via-[#12212f] to-[#0f3a3c] p-6 text-white shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span className="rounded-full bg-teal-400/20 px-2.5 py-0.5 text-teal-200 ring-1 ring-teal-300/30">
-            Repository Explorer
-          </span>
-          <span className="rounded-full bg-amber-300/20 px-2.5 py-0.5 text-amber-100 ring-1 ring-amber-200/30">
-            Public Snapshot · Zero Vault Data
-          </span>
-          {snapQ.data?.snapshot.commit ? (
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-slate-200">
-              {snapQ.data.snapshot.commit.slice(0, 9)}
+    <div className="min-w-0 max-w-full space-y-10">
+      {/* Editorial Hero with subtle astrolabe / compass motif */}
+      <section className="cf-hero-motif rounded-2xl border border-[#233344] p-6 text-[#edf1f2] shadow-md sm:p-10">
+        <div className="cf-hero-rings" aria-hidden="true" />
+        <div className="relative z-10">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span className="rounded-full bg-[#0c5d56]/55 px-2.5 py-0.5 text-[#99f6e4] ring-1 ring-[#5eead4]/35">
+              Repository Explorer
             </span>
+            <span className="rounded-full bg-[#9a6b16]/35 px-2.5 py-0.5 text-[#f2cf66] ring-1 ring-[#f2cf66]/35">
+              Public Snapshot · Zero Vault Data
+            </span>
+            {snapQ.data?.snapshot.commit ? (
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-slate-200 ring-1 ring-white/15">
+                {snapQ.data.snapshot.commit.slice(0, 9)}
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="cf-display mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            Cianfhoghlaim
+          </h1>
+          <div
+            aria-hidden="true"
+            className="mt-3 h-0.5 w-16 rounded-full"
+            style={{ background: "linear-gradient(90deg, #f2cf66 0%, #2dd4bf 100%)" }}
+          />
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#cfd8dc] sm:text-base">
+            {root?.description ??
+              "Polyglot monorepo uniting self-hosted zero-trust infrastructure, domain-transferable data and AI engineering pipelines, and bounded British Isles verticals."}
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <Link
+              to={"/repo" as never}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2dd4bf] px-4 py-2 text-xs font-bold text-[#081214] transition hover:bg-[#5eead4]"
+            >
+              Browse Repo Explorer →
+            </Link>
+            <Link
+              to={"/demo" as never}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#f2cf66]/45 bg-[#9a6b16]/25 px-4 py-2 text-xs font-semibold text-[#f8e3a1] transition hover:bg-[#9a6b16]/40"
+            >
+              Open Interactive Demo →
+            </Link>
+            <a
+              href={GITHUB_REPO}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/15"
+            >
+              View on GitHub ↗
+            </a>
+          </div>
+
+          {root ? (
+            <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-white/10 pt-5 sm:grid-cols-4">
+              <div>
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#90a4ab]">
+                  Files indexed
+                </dt>
+                <dd className="cf-display mt-1 text-2xl font-bold text-white">
+                  {formatCount(root.fileCount)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#90a4ab]">
+                  Directories
+                </dt>
+                <dd className="cf-display mt-1 text-2xl font-bold text-white">
+                  {formatCount(dirCount)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#90a4ab]">
+                  Snapshot size
+                </dt>
+                <dd className="cf-display mt-1 text-2xl font-bold text-white">
+                  {formatSize(root.sizeKb)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#90a4ab]">
+                  Top languages
+                </dt>
+                <dd className="mt-1.5 truncate font-mono text-xs font-semibold text-[#f2cf66]">
+                  {topLanguages(root, 3)
+                    .map(([lang]) => lang)
+                    .join(" · ") || "—"}
+                </dd>
+              </div>
+            </dl>
           ) : null}
         </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Cianfhoghlaim
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-200">
-          {root?.description ??
-            "Polyglot monorepo uniting self-hosted zero-trust infrastructure, domain-transferable data and AI engineering pipelines, and bounded British Isles verticals."}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2.5">
-          <Link to={"/repo" as never} className="cf-btn bg-teal-600 text-white hover:bg-teal-500">
-            Browse Repo Explorer →
-          </Link>
-          <Link
-            to={"/demo" as never}
-            className="cf-btn border border-white/25 bg-white/10 text-white hover:bg-white/20"
-          >
-            Open Interactive Demo →
-          </Link>
-          <a
-            href={GITHUB_REPO}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cf-btn border border-white/25 bg-transparent text-slate-100 hover:bg-white/10"
-          >
-            View on GitHub ↗
-          </a>
-        </div>
-
-        {root ? (
-          <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5 sm:grid-cols-4">
-            <div>
-              <dt className="text-[11px] uppercase tracking-wider text-slate-300">Files indexed</dt>
-              <dd className="mt-0.5 text-xl font-bold">{formatCount(root.fileCount)}</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-wider text-slate-300">Directories</dt>
-              <dd className="mt-0.5 text-xl font-bold">{formatCount(dirCount)}</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-wider text-slate-300">Snapshot size</dt>
-              <dd className="mt-0.5 text-xl font-bold">{formatSize(root.sizeKb)}</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-wider text-slate-300">Top languages</dt>
-              <dd className="mt-0.5 truncate text-sm font-semibold text-teal-200">
-                {topLanguages(root, 3)
-                  .map(([lang]) => lang)
-                  .join(" · ") || "—"}
-              </dd>
-            </div>
-          </dl>
-        ) : null}
       </section>
 
       {snapQ.data?.source === "fixture" ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+        <div
+          className="rounded-lg border px-4 py-2 text-xs"
+          style={{
+            borderColor: "var(--cf-gold-border)",
+            background: "var(--cf-gold-bg)",
+            color: "var(--cf-gold)",
+          }}
+        >
           Showing development fixture because <code>/repo-explorer/tree.v1.json</code> was not
           found. Run <code>bun run repo:snapshot</code> to generate the live snapshot.
         </div>
@@ -115,25 +149,32 @@ export function HomePage(): React.ReactElement {
         </div>
       ) : snapQ.isError || !root ? (
         <div
-          className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950"
+          className="rounded-xl border p-5 text-sm"
+          style={{
+            borderColor: "var(--cf-rowan)",
+            background: "var(--cf-rowan-bg)",
+            color: "var(--cf-text)",
+          }}
           role="alert"
         >
           <strong>Repository snapshot unavailable.</strong>{" "}
           {snapQ.error?.message ?? "Missing tree.v1.json."}{" "}
-          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" className="underline">
+          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" className="cf-link">
             Browse the repository on GitHub ↗
           </a>
         </div>
       ) : (
         <>
           {/* Clickable top-level treemap + directory cards */}
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <section className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--cf-border)] pb-3">
               <div>
                 <div className="cf-eyebrow">Architecture Map</div>
-                <h2 className="text-xl font-bold">Top-level directories</h2>
+                <h2 className="cf-display mt-0.5 text-2xl font-bold sm:text-3xl">
+                  Top-level directories
+                </h2>
               </div>
-              <Link to={"/repo" as never} className="cf-link text-xs font-medium">
+              <Link to={"/repo" as never} className="cf-link text-xs font-semibold">
                 Open full tree explorer →
               </Link>
             </div>
@@ -142,14 +183,14 @@ export function HomePage(): React.ReactElement {
               <RepoTreemap node={root} />
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {topDirs.map((dir) => {
                 const target = normalizePath(dir.path);
                 const feeds = dir.feeds ?? [];
                 return (
                   <article
                     key={dir.path}
-                    className="cf-card flex min-w-0 flex-col justify-between gap-3 p-4 transition hover:border-[var(--cf-accent)]"
+                    className="cf-card cf-card-interactive flex min-w-0 flex-col justify-between gap-3 p-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
@@ -160,7 +201,7 @@ export function HomePage(): React.ReactElement {
                         >
                           {dir.name}/
                         </Link>
-                        <span className="shrink-0 text-[11px] cf-muted">
+                        <span className="shrink-0 font-mono text-[10px] cf-muted">
                           {formatCount(dir.fileCount)} · {formatSize(dir.sizeKb)}
                         </span>
                       </div>
@@ -172,12 +213,12 @@ export function HomePage(): React.ReactElement {
                       <Link
                         to={"/repo" as never}
                         search={(target ? { path: target } : {}) as never}
-                        className="cf-chip"
+                        className={dir.readme ? "cf-chip cf-chip-accent" : "cf-chip"}
                       >
                         {dir.readme ? "Read README" : "Explore"}
                       </Link>
                       {feeds.map((sec) => (
-                        <a key={sec} href={`/demo#${sec}`} className="cf-chip">
+                        <a key={sec} href={`/demo#${sec}`} className="cf-chip cf-chip-gold">
                           Demo: {DEMO_SECTION_LABELS[sec] ?? sec}
                         </a>
                       ))}

@@ -963,13 +963,13 @@
     "path": "docs/examples/README.md",
     "slug": "docs__examples",
     "title": "`docs/examples/` — Antigravity Workflows, Prompt Recipes & Upstream Reference Examples",
-    "bytes": 3038
+    "bytes": 3040
   },
   {
     "path": "docs/README.md",
     "slug": "docs",
     "title": "Cianfhoghlaim Documentation Hub (`docs/`)",
-    "bytes": 8184
+    "bytes": 8825
   },
   {
     "path": "docs/research/baml/2025-09-09-generative-uis/README.md",

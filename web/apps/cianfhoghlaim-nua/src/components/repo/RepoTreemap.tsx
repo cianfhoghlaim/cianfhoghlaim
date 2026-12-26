@@ -1,6 +1,6 @@
 /**
  * Pure-SVG proportional treemap for directory children (zero extra deps).
- * Uses a simple recursive binary slice-and-dice layout sized by `fileCount`.
+ * Uses a cohesive 8-stop Atlantic-to-Gold palette matching the editorial design system.
  */
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
@@ -9,10 +9,29 @@ import {
   dirChildren,
   formatCount,
   formatSize,
-  hueFor,
   normalizePath,
   type RepoNode,
 } from "./model";
+
+/** Cohesive 8-stop Atlantic slate-teal -> sea-blue -> muted sage -> burnished gold palette. */
+const ATLANTIC_TO_GOLD: ReadonlyArray<{ fill: string; text: string; sub: string }> = [
+  { fill: "#0c5d56", text: "#f4fbfa", sub: "#b8e2dc" }, // deep Atlantic teal
+  { fill: "#145369", text: "#f2f8fb", sub: "#b8d6e2" }, // sea-fjord blue
+  { fill: "#1d455e", text: "#f2f6fa", sub: "#b8cde0" }, // slate-ink blue
+  { fill: "#285f5d", text: "#f3faf9", sub: "#bfe0dc" }, // sea-moss teal
+  { fill: "#3c5a52", text: "#f4f8f6", sub: "#c7dad3" }, // peat-sage
+  { fill: "#5a6345", text: "#f7f8f3", sub: "#d4dbc3" }, // coastal lichen
+  { fill: "#7d6428", text: "#fcfaf2", sub: "#e7d8b0" }, // antique brass
+  { fill: "#9a6b16", text: "#fffaf0", sub: "#f2dfaf" }, // burnished manuscript gold
+];
+
+function paletteFor(name: string): { fill: string; text: string; sub: string } {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return ATLANTIC_TO_GOLD[hash % ATLANTIC_TO_GOLD.length] ?? ATLANTIC_TO_GOLD[0]!;
+}
 
 interface TreemapRect {
   node: RepoNode;
@@ -85,18 +104,19 @@ export function RepoTreemap({ node }: { node: RepoNode }): React.ReactElement {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={`Proportional treemap of subdirectories inside ${node.name}`}
-        className="w-full rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)]"
+        className="w-full rounded-xl border border-[var(--cf-border)] bg-[#0b1117]"
       >
         {rects.map(({ node: item, x, y, w, h }) => {
           const pad = 2;
           const rw = Math.max(0, w - pad * 2);
           const rh = Math.max(0, h - pad * 2);
-          const hue = hueFor(item.name);
+          const swatch = paletteFor(item.name);
+          const isHover = hovered?.path === item.path;
           const showLabel = rw >= 68 && rh >= 28;
           const showMeta = rw >= 96 && rh >= 46;
           const targetPath = normalizePath(item.path);
@@ -131,28 +151,28 @@ export function RepoTreemap({ node }: { node: RepoNode }): React.ReactElement {
                 width={rw}
                 height={rh}
                 rx={6}
-                fill={`hsl(${hue} 52% 28%)`}
-                fillOpacity={hovered?.path === item.path ? 0.98 : 0.86}
-                stroke={hovered?.path === item.path ? "#f3d98b" : "#0b1520"}
-                strokeWidth={hovered?.path === item.path ? 2 : 1}
+                fill={swatch.fill}
+                fillOpacity={isHover ? 1 : 0.9}
+                stroke={isHover ? "#f2cf66" : "#0b1117"}
+                strokeWidth={isHover ? 2 : 1.25}
               />
               {showLabel ? (
                 <text
-                  x={x + pad + 8}
-                  y={y + pad + 18}
-                  fill="#ffffff"
+                  x={x + pad + 9}
+                  y={y + pad + 19}
+                  fill={swatch.text}
                   fontSize={12}
                   fontWeight={700}
                   fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                 >
-                  {item.name.slice(0, Math.max(4, Math.floor((rw - 14) / 7.5)))}
+                  {item.name.slice(0, Math.max(4, Math.floor((rw - 16) / 7.5)))}
                 </text>
               ) : null}
               {showMeta ? (
                 <text
-                  x={x + pad + 8}
+                  x={x + pad + 9}
                   y={y + pad + 35}
-                  fill="#e2e8f0"
+                  fill={swatch.sub}
                   fontSize={10}
                   fontFamily="ui-sans-serif, system-ui, sans-serif"
                 >

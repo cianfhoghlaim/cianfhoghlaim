@@ -114,11 +114,11 @@ export function PipelineSection({ state }: { state: ShowcaseState }): React.Reac
     >
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-5">
         {PIPELINE_STAGES.map((s) => (
-          <li key={s.stage} className="rounded-xl border border-slate-200 bg-white p-3">
-            <div className="text-xs font-bold text-indigo-700">{s.stage}</div>
-            <div className="text-sm font-semibold text-slate-900">{s.pkg}</div>
-            <p className="mt-1 text-xs text-slate-600">{s.detail}</p>
-            <a href={repoHref(s.path)} className="mt-2 inline-block font-mono text-[11px] text-indigo-700 hover:underline">
+          <li key={s.stage} className="cf-card p-3.5">
+            <div className="cf-eyebrow text-[11px] text-[var(--cf-accent)]">{s.stage}</div>
+            <div className="mt-0.5 text-sm font-semibold text-[var(--cf-text)]">{s.pkg}</div>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--cf-text-muted)]">{s.detail}</p>
+            <a href={repoHref(s.path)} className="cf-link mt-2 inline-block font-mono text-[11px] hover:underline">
               {s.path}
             </a>
           </li>
@@ -137,15 +137,15 @@ export function PipelineSection({ state }: { state: ShowcaseState }): React.Reac
       <Card title="Three-tier model routing">
         <ul className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-5">
           {MODEL_TIERS.map((t) => (
-            <li key={t.tier} className="rounded-lg bg-slate-50 p-2">
-              <div className="font-semibold text-slate-900">
-                Tier {t.tier} · {t.name}
+            <li key={t.tier} className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-2.5">
+              <div className="font-semibold text-[var(--cf-text)]">
+                <span className="text-[var(--cf-gold)]">Tier {t.tier}</span> · {t.name}
               </div>
-              <div className="text-slate-600">{t.role}</div>
+              <div className="mt-0.5 text-[var(--cf-text-muted)]">{t.role}</div>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-[var(--cf-text-muted)]">
           Private material never leaves the local machine; only public sources are sent to cloud models.
         </p>
       </Card>

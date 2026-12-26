@@ -177,7 +177,9 @@ export function CianfhoghlaimOS({
 
   const linkClass = (active: boolean): string =>
     "inline-block rounded-md px-3 py-1.5 text-sm transition " +
-    (active ? "bg-white font-bold text-slate-900" : "text-slate-200 hover:bg-white/10 hover:text-white");
+    (active
+      ? "bg-[#143536] font-semibold text-[#99f6e4] ring-1 ring-[#2dd4bf]/45"
+      : "text-slate-200 hover:bg-white/10 hover:text-white");
 
   return (
     <div className="flex min-h-screen flex-col" style={{ background: "var(--cf-bg)", color: "var(--cf-text)" }}>
@@ -186,12 +188,36 @@ export function CianfhoghlaimOS({
       </a>
 
       <header
-        className="sticky top-0 z-40 border-b px-4 py-2 text-white sm:px-6"
-        style={{ background: "var(--color-ink-900)", borderColor: "var(--color-ink-700)" }}
+        className="sticky top-0 z-40 border-b px-4 py-2.5 text-white shadow-sm sm:px-6"
+        style={{
+          background: "linear-gradient(180deg, #0b1117 0%, #0e161f 100%)",
+          borderColor: "rgb(200 150 28 / 0.28)",
+        }}
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <Link to="/" className="cf-display text-lg font-bold tracking-tight text-white">
-            cianfhoghlaim<span style={{ color: "var(--color-gold-300)" }}>·nua</span>
+          <Link to="/" className="group flex items-center gap-2.5">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 28 28"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <circle cx="14" cy="14" r="12" stroke="#f2cf66" strokeWidth="1.25" strokeOpacity="0.85" />
+              <circle cx="14" cy="14" r="7.5" stroke="#5eead4" strokeWidth="1" strokeDasharray="2 2.2" strokeOpacity="0.8" />
+              <path
+                d="M14 3.5L16.2 11.8L24.5 14L16.2 16.2L14 24.5L11.8 16.2L3.5 14L11.8 11.8L14 3.5Z"
+                fill="#5eead4"
+                fillOpacity="0.2"
+                stroke="#f2cf66"
+                strokeWidth="1"
+              />
+              <circle cx="14" cy="14" r="1.8" fill="#f2cf66" />
+            </svg>
+            <span className="cf-display text-lg font-bold tracking-tight text-white">
+              cianfhoghlaim<span style={{ color: "var(--color-gold-300)" }}>·nua</span>
+            </span>
           </Link>
 
           <nav aria-label="Primary" className="flex flex-wrap items-center gap-1">

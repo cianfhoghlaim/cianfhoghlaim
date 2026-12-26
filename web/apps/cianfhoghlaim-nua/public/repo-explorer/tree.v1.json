@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T19:57:14.098Z",
-  "commit": "6d001c4ac",
+  "generated_at": "2026-12-26T20:11:07.565Z",
+  "commit": "ffbd227c7",
   "root": {
     "path": "",
     "name": "cianfhoghlaim",
     "kind": "dir",
-    "fileCount": 54781,
-    "sizeKb": 1686266.7,
+    "fileCount": 54804,
+    "sizeKb": 1686452.5,
     "languages": {
-      "Python": 11270,
+      "Python": 11283,
       "BAML": 484,
-      "Markdown": 8226,
+      "Markdown": 8227,
       "YAML": 2335,
       "JSON": 2101,
       "Shell": 440,
       "HTML": 110,
       "TypeScript": 4296,
       "TOML": 817,
-      "TSX": 2493,
+      "TSX": 2502,
       "SQL": 195,
       "JavaScript": 7065,
       "CSS": 555,
@@ -3306,10 +3306,10 @@
         "path": ".agents",
         "name": ".agents",
         "kind": "dir",
-        "fileCount": 1404,
-        "sizeKb": 13798.1,
+        "fileCount": 1405,
+        "sizeKb": 13800.1,
         "languages": {
-          "Markdown": 1251,
+          "Markdown": 1252,
           "JSON": 4,
           "Shell": 11,
           "HTML": 1,
@@ -3357,10 +3357,10 @@
             "path": ".agents/skills",
             "name": "skills",
             "kind": "dir",
-            "fileCount": 1385,
-            "sizeKb": 13750.4,
+            "fileCount": 1386,
+            "sizeKb": 13752.4,
             "languages": {
-              "Markdown": 1233,
+              "Markdown": 1234,
               "Shell": 11,
               "JSON": 3,
               "HTML": 1,
@@ -5094,6 +5094,16 @@
                 }
               },
               {
+                "path": ".agents/skills/mcp-stack",
+                "name": "mcp-stack",
+                "kind": "dir",
+                "fileCount": 1,
+                "sizeKb": 2,
+                "languages": {
+                  "Markdown": 1
+                }
+              },
+              {
                 "path": ".agents/skills/media-intel",
                 "name": "media-intel",
                 "kind": "dir",
@@ -5912,7 +5922,7 @@
             "name": "mcp_config.template.json",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 3.3,
+            "sizeKb": 3.4,
             "languages": {
               "JSON": 1
             }
@@ -7973,7 +7983,7 @@
         "name": "bonneagar",
         "kind": "dir",
         "fileCount": 1330,
-        "sizeKb": 7389.9,
+        "sizeKb": 7389.8,
         "languages": {
           "Python": 101,
           "Markdown": 169,
@@ -8073,7 +8083,7 @@
             "name": "dagger",
             "kind": "dir",
             "fileCount": 55,
-            "sizeKb": 498,
+            "sizeKb": 497.9,
             "languages": {
               "YAML": 2,
               "Python": 1,
@@ -8111,7 +8121,7 @@
                 "name": "cianfhoghlaim_dagger",
                 "kind": "dir",
                 "fileCount": 1,
-                "sizeKb": 45.9,
+                "sizeKb": 45.8,
                 "languages": {
                   "Python": 1
                 }
@@ -12937,7 +12947,7 @@
         "name": "dlt_sources",
         "kind": "dir",
         "fileCount": 547,
-        "sizeKb": 3171.3,
+        "sizeKb": 3173.2,
         "languages": {
           "Python": 493,
           "Markdown": 8,
@@ -13324,7 +13334,7 @@
             "name": "local",
             "kind": "dir",
             "fileCount": 39,
-            "sizeKb": 531.3,
+            "sizeKb": 533.2,
             "languages": {
               "Python": 35,
               "YAML": 3,
@@ -13843,7 +13853,7 @@
         "name": "docs",
         "kind": "dir",
         "fileCount": 30706,
-        "sizeKb": 1034552.6,
+        "sizeKb": 1034553.1,
         "languages": {
           "Markdown": 3093,
           "YAML": 743,
@@ -13977,14 +13987,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "path": "docs/examples/baml",
-                "name": "baml",
-                "kind": "dir",
-                "fileCount": 0,
-                "sizeKb": 0,
-                "languages": {}
               },
               {
                 "path": "docs/examples/cocoindex",
@@ -17172,7 +17174,7 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 8,
+            "sizeKb": 8.6,
             "languages": {
               "Markdown": 1
             }
@@ -17730,7 +17732,7 @@
         "name": "motherduck",
         "kind": "dir",
         "fileCount": 76,
-        "sizeKb": 271.6,
+        "sizeKb": 271.5,
         "languages": {
           "Python": 62,
           "Markdown": 2,
@@ -17760,7 +17762,7 @@
             "name": "flights",
             "kind": "dir",
             "fileCount": 20,
-            "sizeKb": 52.8,
+            "sizeKb": 52.7,
             "languages": {
               "Python": 13,
               "YAML": 1,
@@ -28145,10 +28147,10 @@
         "path": "orchestration",
         "name": "orchestration",
         "kind": "dir",
-        "fileCount": 525,
-        "sizeKb": 1471.7,
+        "fileCount": 527,
+        "sizeKb": 1476.4,
         "languages": {
-          "Python": 207,
+          "Python": 209,
           "Markdown": 4,
           "YAML": 314
         },
@@ -28207,10 +28209,10 @@
             "path": "orchestration/defs",
             "name": "defs",
             "kind": "dir",
-            "fileCount": 300,
-            "sizeKb": 908.4,
+            "fileCount": 302,
+            "sizeKb": 913.1,
             "languages": {
-              "Python": 151,
+              "Python": 153,
               "YAML": 148,
               "Markdown": 1
             },
@@ -28241,11 +28243,11 @@
                 "path": "orchestration/defs/1_ingestion",
                 "name": "1_ingestion",
                 "kind": "dir",
-                "fileCount": 39,
-                "sizeKb": 112.4,
+                "fileCount": 41,
+                "sizeKb": 116.4,
                 "languages": {
                   "YAML": 19,
-                  "Python": 20
+                  "Python": 22
                 },
                 "children": [
                   {
@@ -28346,10 +28348,11 @@
                     "path": "orchestration/defs/1_ingestion/law",
                     "name": "law",
                     "kind": "dir",
-                    "fileCount": 7,
-                    "sizeKb": 3.3,
+                    "fileCount": 9,
+                    "sizeKb": 7.3,
                     "languages": {
-                      "YAML": 7
+                      "YAML": 7,
+                      "Python": 2
                     }
                   },
                   {
@@ -28987,7 +28990,7 @@
                 "name": "4_budget",
                 "kind": "dir",
                 "fileCount": 1,
-                "sizeKb": 7.6,
+                "sizeKb": 8,
                 "languages": {
                   "Python": 1
                 }
@@ -28997,7 +29000,7 @@
                 "name": "4_memory",
                 "kind": "dir",
                 "fileCount": 1,
-                "sizeKb": 4.4,
+                "sizeKb": 4.7,
                 "languages": {
                   "Python": 1
                 }
@@ -30242,7 +30245,7 @@
         "name": "scripts",
         "kind": "dir",
         "fileCount": 494,
-        "sizeKb": 3183.1,
+        "sizeKb": 3192.2,
         "languages": {
           "Python": 326,
           "TypeScript": 47,
@@ -30464,7 +30467,7 @@
             "name": "schema-codegen",
             "kind": "dir",
             "fileCount": 7,
-            "sizeKb": 64.3,
+            "sizeKb": 73.2,
             "languages": {
               "TypeScript": 6,
               "Python": 1
@@ -32169,7 +32172,7 @@
             "name": "mcp_smoke.sh",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 6.1,
+            "sizeKb": 6.3,
             "languages": {
               "Shell": 1
             }
@@ -33320,10 +33323,10 @@
         "path": "sruth",
         "name": "sruth",
         "kind": "dir",
-        "fileCount": 3510,
-        "sizeKb": 63433.7,
+        "fileCount": 3521,
+        "sizeKb": 63546.9,
         "languages": {
-          "Python": 1396,
+          "Python": 1407,
           "Markdown": 413,
           "TOML": 61,
           "YAML": 46,
@@ -34323,11 +34326,11 @@
             "path": "sruth/ciandlithe",
             "name": "ciandlithe",
             "kind": "dir",
-            "fileCount": 241,
-            "sizeKb": 1267.5,
+            "fileCount": 252,
+            "sizeKb": 1380.7,
             "languages": {
               "YAML": 4,
-              "Python": 183,
+              "Python": 194,
               "Markdown": 48,
               "TOML": 2,
               "JSON": 2
@@ -34420,10 +34423,10 @@
                 "path": "sruth/ciandlithe/case_studies",
                 "name": "case_studies",
                 "kind": "dir",
-                "fileCount": 3,
-                "sizeKb": 85,
+                "fileCount": 4,
+                "sizeKb": 114.6,
                 "languages": {
-                  "Python": 3
+                  "Python": 4
                 }
               },
               {
@@ -34603,10 +34606,11 @@
                 "path": "sruth/ciandlithe/notebooks",
                 "name": "notebooks",
                 "kind": "dir",
-                "fileCount": 1,
-                "sizeKb": 6,
+                "fileCount": 3,
+                "sizeKb": 26.8,
                 "languages": {
-                  "JSON": 1
+                  "JSON": 1,
+                  "Python": 2
                 },
                 "children": [
                   {
@@ -34625,20 +34629,20 @@
                 "path": "sruth/ciandlithe/orchestration",
                 "name": "orchestration",
                 "kind": "dir",
-                "fileCount": 6,
-                "sizeKb": 0.8,
+                "fileCount": 12,
+                "sizeKb": 38.3,
                 "languages": {
-                  "Python": 6
+                  "Python": 12
                 },
                 "children": [
                   {
                     "path": "sruth/ciandlithe/orchestration/defs",
                     "name": "defs",
                     "kind": "dir",
-                    "fileCount": 6,
-                    "sizeKb": 0.8,
+                    "fileCount": 12,
+                    "sizeKb": 38.3,
                     "languages": {
-                      "Python": 6
+                      "Python": 12
                     }
                   }
                 ]
@@ -34657,10 +34661,10 @@
                 "path": "sruth/ciandlithe/tests",
                 "name": "tests",
                 "kind": "dir",
-                "fileCount": 11,
-                "sizeKb": 81.3,
+                "fileCount": 13,
+                "sizeKb": 105.3,
                 "languages": {
-                  "Python": 11
+                  "Python": 13
                 },
                 "children": [
                   {
@@ -37442,8 +37446,8 @@
         "path": "web",
         "name": "web",
         "kind": "dir",
-        "fileCount": 8555,
-        "sizeKb": 372648.2,
+        "fileCount": 8564,
+        "sizeKb": 372702.2,
         "languages": {
           "Markdown": 26,
           "TypeScript": 181,
@@ -37451,7 +37455,7 @@
           "HTML": 18,
           "JavaScript": 6577,
           "CSS": 289,
-          "TSX": 116,
+          "TSX": 125,
           "TOML": 1,
           "Python": 7
         },
@@ -37472,8 +37476,8 @@
             "path": "web/apps",
             "name": "apps",
             "kind": "dir",
-            "fileCount": 8298,
-            "sizeKb": 371289.1,
+            "fileCount": 8307,
+            "sizeKb": 371329.6,
             "languages": {
               "TypeScript": 45,
               "JSON": 40,
@@ -37481,7 +37485,7 @@
               "JavaScript": 6577,
               "Markdown": 17,
               "CSS": 289,
-              "TSX": 47,
+              "TSX": 56,
               "TOML": 1
             },
             "children": [
@@ -37489,8 +37493,8 @@
                 "path": "web/apps/cianfhoghlaim-nua",
                 "name": "cianfhoghlaim-nua",
                 "kind": "dir",
-                "fileCount": 8298,
-                "sizeKb": 371289.1,
+                "fileCount": 8307,
+                "sizeKb": 371329.6,
                 "languages": {
                   "TypeScript": 45,
                   "JSON": 40,
@@ -37498,7 +37502,7 @@
                   "JavaScript": 6577,
                   "Markdown": 17,
                   "CSS": 289,
-                  "TSX": 47,
+                  "TSX": 56,
                   "TOML": 1
                 },
                 "readme": "/repo-explorer/readmes/web__apps__cianfhoghlaim-nua.md",
@@ -37539,10 +37543,10 @@
                     "path": "web/apps/cianfhoghlaim-nua/src",
                     "name": "src",
                     "kind": "dir",
-                    "fileCount": 64,
-                    "sizeKb": 895,
+                    "fileCount": 73,
+                    "sizeKb": 935.5,
                     "languages": {
-                      "TSX": 47,
+                      "TSX": 56,
                       "TypeScript": 15,
                       "JSON": 1,
                       "CSS": 1
@@ -37587,7 +37591,7 @@
             "name": "hono-api",
             "kind": "dir",
             "fileCount": 113,
-            "sizeKb": 577.1,
+            "sizeKb": 580.8,
             "languages": {
               "Python": 7,
               "TypeScript": 102,
@@ -37612,7 +37616,7 @@
                 "name": "src",
                 "kind": "dir",
                 "fileCount": 106,
-                "sizeKb": 553.2,
+                "sizeKb": 556.9,
                 "languages": {
                   "TypeScript": 100,
                   "Python": 6
@@ -37643,7 +37647,7 @@
                     "name": "routes",
                     "kind": "dir",
                     "fileCount": 94,
-                    "sizeKb": 508.2,
+                    "sizeKb": 511.9,
                     "languages": {
                       "TypeScript": 88,
                       "Python": 6
@@ -37678,7 +37682,7 @@
             "name": "packages",
             "kind": "dir",
             "fileCount": 136,
-            "sizeKb": 370.8,
+            "sizeKb": 380.6,
             "languages": {
               "JSON": 27,
               "TSX": 69,
@@ -37691,7 +37695,7 @@
                 "name": "a2ui",
                 "kind": "dir",
                 "fileCount": 29,
-                "sizeKb": 113.7,
+                "sizeKb": 121.8,
                 "languages": {
                   "JSON": 2,
                   "TSX": 22,
@@ -37704,7 +37708,7 @@
                     "name": "src",
                     "kind": "dir",
                     "fileCount": 27,
-                    "sizeKb": 112.5,
+                    "sizeKb": 120.6,
                     "languages": {
                       "TSX": 22,
                       "TypeScript": 4,
@@ -37824,7 +37828,7 @@
                 "name": "db",
                 "kind": "dir",
                 "fileCount": 15,
-                "sizeKb": 29.2,
+                "sizeKb": 30.9,
                 "languages": {
                   "TypeScript": 12,
                   "JSON": 2,
@@ -37837,7 +37841,7 @@
                     "name": "convex",
                     "kind": "dir",
                     "fileCount": 10,
-                    "sizeKb": 25,
+                    "sizeKb": 26.7,
                     "languages": {
                       "TypeScript": 10
                     }
@@ -38207,7 +38211,7 @@
         "name": "mise.toml",
         "kind": "file",
         "fileCount": 1,
-        "sizeKb": 141.4,
+        "sizeKb": 141.9,
         "languages": {
           "TOML": 1
         }

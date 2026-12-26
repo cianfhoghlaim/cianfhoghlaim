@@ -49,18 +49,18 @@ export function DemoSection({
 }): React.ReactElement {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 space-y-4">
-      <header className="space-y-1.5 border-b border-slate-200 pb-3">
-        <h2 id={`${id}-title`} className="text-xl font-bold text-slate-900">
+      <header className="space-y-1.5 border-b border-[var(--cf-border)] pb-3">
+        <h2 id={`${id}-title`} className="cf-display text-2xl font-bold tracking-tight text-[var(--cf-text)]">
           {title}
         </h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-slate-600">{lead}</p>
-        <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-          <span className="font-semibold uppercase tracking-wide">Produced by</span>
+        <p className="max-w-3xl text-sm leading-relaxed text-[var(--cf-text-muted)]">{lead}</p>
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--cf-text-muted)]">
+          <span className="cf-eyebrow">Produced by</span>
           {repoPaths.map((p) => (
             <a
               key={p}
               href={repoHref(p)}
-              className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] text-indigo-700 hover:border-indigo-300"
+              className="cf-chip font-mono text-[11px] text-[var(--cf-accent)] transition hover:border-[var(--cf-accent)]"
             >
               {p}
             </a>
@@ -82,8 +82,8 @@ export function Card({
   className?: string;
 }): React.ReactElement {
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white p-4 shadow-xs ${className}`}>
-      {title ? <h3 className="mb-2 text-sm font-bold text-slate-900">{title}</h3> : null}
+    <div className={`cf-card p-4 ${className}`}>
+      {title ? <h3 className="mb-2 text-sm font-bold text-[var(--cf-text)]">{title}</h3> : null}
       {children}
     </div>
   );
@@ -91,17 +91,17 @@ export function Card({
 
 export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }): React.ReactElement {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-      <div className="text-lg font-bold text-slate-900">{value}</div>
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-      {sub ? <div className="text-[11px] text-slate-500">{sub}</div> : null}
+    <div className="rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] px-3 py-2.5">
+      <div className="cf-display text-xl font-bold text-[var(--cf-text)]">{value}</div>
+      <div className="cf-eyebrow mt-0.5 text-[10px]">{label}</div>
+      {sub ? <div className="text-[11px] text-[var(--cf-text-muted)]">{sub}</div> : null}
     </div>
   );
 }
 
 export function Unavailable({ what }: { what: string }): React.ReactElement {
   return (
-    <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-xs text-slate-600">
+    <p className="rounded-lg border border-dashed border-[var(--cf-border)] bg-[var(--cf-surface-2)] px-3 py-4 text-xs text-[var(--cf-text-muted)]">
       {what} is not available in this build. It is generated at deploy time from the repository
       (see the directories listed above).
     </p>

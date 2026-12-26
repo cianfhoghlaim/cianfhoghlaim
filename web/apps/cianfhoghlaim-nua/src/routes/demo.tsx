@@ -70,23 +70,27 @@ export function InteractiveDemoPage(): React.ReactElement {
   }, []);
 
   return (
-    <div className="min-w-0 max-w-full space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold text-slate-900">Interactive demo</h1>
-        <p className="max-w-3xl text-sm text-slate-600">
+    <div className="min-w-0 max-w-full space-y-10">
+      <header className="space-y-2.5 border-b border-[var(--cf-border)] pb-5">
+        <div className="cf-eyebrow">Live Snapshot · Read-Only</div>
+        <h1 className="cf-display text-3xl font-bold tracking-tight text-[var(--cf-text)]">
+          Interactive demo
+        </h1>
+        <p className="max-w-3xl text-sm leading-relaxed text-[var(--cf-text-muted)]">
           Key parts of the platform and its data on a single page. This is a read-only snapshot built from the
           repository at deploy time{state.data?.generated_at ? ` (${state.data.generated_at.slice(0, 10)})` : ""}. Each
           section names the directories that produce it and links to them in the{" "}
-          <a href="/repo" className="font-semibold text-indigo-700 hover:underline">repository explorer</a>.
+          <a href="/repo" className="cf-link font-semibold hover:underline">repository explorer</a>.
         </p>
-        <p className="max-w-3xl rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          Rough preview: this interface is a working sketch shared to explain the project, not a final design.
+        <p className="max-w-3xl rounded-lg border border-[var(--cf-gold)]/40 bg-[var(--cf-surface-2)] px-3 py-2 text-xs text-[var(--cf-text)]">
+          <span className="font-semibold text-[var(--cf-gold)]">Rough preview:</span>{" "}
+          this interface is a working sketch shared to explain the project, not a final design.
         </p>
       </header>
 
       <nav
         aria-label="Demo sections"
-        className="sticky top-0 z-20 max-w-full min-w-0 overflow-x-auto border-b border-slate-200 bg-white/90 py-2 backdrop-blur"
+        className="sticky top-0 z-20 min-w-0 max-w-full overflow-x-auto border-b border-[var(--cf-border)] bg-[var(--cf-surface)]/95 py-2 backdrop-blur"
       >
         <ul className="flex w-max flex-nowrap gap-1.5 px-1">
           {DEMO_SECTIONS.map((s) => (
@@ -94,8 +98,10 @@ export function InteractiveDemoPage(): React.ReactElement {
               <a
                 href={`#${s.id}`}
                 aria-current={active === s.id ? "true" : undefined}
-                className={`block rounded-full px-3 py-1 text-xs font-semibold ${
-                  active === s.id ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"
+                className={`block rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  active === s.id
+                    ? "bg-[var(--cf-accent)] text-white"
+                    : "text-[var(--cf-text-muted)] hover:bg-[var(--cf-surface-2)] hover:text-[var(--cf-text)]"
                 }`}
               >
                 {s.label}

@@ -10,9 +10,8 @@
 | Path | Kind | Contents |
 |:--|:--|:--|
 | [`antigravity/`](antigravity/README.md) | Authored | Copy-paste prompt recipes (`prompts/`) and 6 `/run-workflow` Python scripts (`workflows/`) |
-| `baml/` | Empty placeholder | Reserved for upstream BAML examples mirror (hydrate into `stedding/reference_examples/` instead) |
 | [`cocoindex/AGENTS.md`](cocoindex/AGENTS.md) | Upstream mirror | CocoIndex v1 examples guide (live monorepo pin: `cocoindex>=1.4.0,<2.0.0`; see [`.agents/skills/cocoindex/SKILL.md`](../../.agents/skills/cocoindex/SKILL.md)) |
-| `google_examples/adk-examples/adk-recipes/` | Upstream mirror | Google ADK (`google-adk>=2.16.0,<3`) recipe collection |
+| `google_examples/adk-examples/adk-recipes/` | Upstream mirror (read-only) | Vendored Google ADK (`google-adk>=2.16.0,<3`) recipe collection (3,971 files / 452 MB); hydrate future upstream examples into gitignored `stedding/reference_examples/` instead |
 
 ---
 

@@ -450,7 +450,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
               How Infrastructure, Data Engineering &amp; 12-Agent Orchestration Connect
             </h3>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <select
               aria-label="Select architecture flow trace"
               value={traceIdx}
@@ -458,7 +458,7 @@ export function InteractivePlatformExplorer(): React.ReactElement {
                 setTraceIdx(Number(e.target.value));
                 setStepIdx(0);
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+              className="w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 sm:w-auto"
             >
               {INTERACTIVE_TRACES.map((t, idx) => (
                 <option key={t.id} value={idx}>

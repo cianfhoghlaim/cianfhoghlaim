@@ -282,14 +282,34 @@ function renderBlocks(lines: string[], ctx: MarkdownContext, keyPrefix: string):
       }
       i += 1;
       out.push(
-        <pre
+        <div
           key={nextKey()}
-          className="my-3 max-w-full overflow-x-auto rounded-lg border border-[var(--cf-border)] bg-[var(--cf-surface-2)] p-3 text-[0.8rem] leading-relaxed"
+          className="relative my-4 max-w-full overflow-hidden rounded-xl border"
+          style={{
+            background: "var(--cf-code-bg)",
+            borderColor: "var(--cf-code-border)",
+          }}
         >
-          <code data-lang={lang || undefined} className="font-mono">
-            {body.join("\n")}
-          </code>
-        </pre>,
+          {lang ? (
+            <span
+              className="absolute right-2.5 top-2 rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider"
+              style={{
+                background: "rgb(255 255 255 / 0.08)",
+                color: "#90a4ab",
+              }}
+            >
+              {lang}
+            </span>
+          ) : null}
+          <pre
+            className="max-w-full overflow-x-auto p-4 text-[0.8rem] leading-relaxed"
+            style={{ color: "var(--cf-code-text)" }}
+          >
+            <code data-lang={lang || undefined} className="font-mono">
+              {body.join("\n")}
+            </code>
+          </pre>
+        </div>,
       );
       continue;
     }
@@ -302,10 +322,10 @@ function renderBlocks(lines: string[], ctx: MarkdownContext, keyPrefix: string):
       const id = slugify(raw);
       const cls =
         level === 1
-          ? "mt-6 mb-3 text-2xl font-bold"
+          ? "cf-display mt-8 mb-3 text-2xl font-bold tracking-tight"
           : level === 2
-            ? "mt-6 mb-2 border-b border-[var(--cf-border)] pb-1 text-xl font-bold"
-            : "mt-4 mb-2 text-base font-semibold";
+            ? "cf-display mt-7 mb-2.5 border-b border-[var(--cf-border)] pb-1.5 text-xl font-bold"
+            : "mt-5 mb-2 text-base font-semibold text-[var(--cf-text)]";
       const children = renderInline(raw, ctx, nextKey());
       const props = { key: nextKey(), id, className: cls };
       out.push(
@@ -385,7 +405,11 @@ function renderBlocks(lines: string[], ctx: MarkdownContext, keyPrefix: string):
       out.push(
         <blockquote
           key={nextKey()}
-          className="my-3 border-l-4 border-[var(--cf-accent)] pl-3 text-[var(--cf-text-muted)]"
+          className="my-4 rounded-r-lg border-l-[3px] px-4 py-2.5 text-[var(--cf-text-muted)]"
+          style={{
+            borderLeftColor: "var(--cf-gold)",
+            background: "var(--cf-surface-2)",
+          }}
         >
           {renderBlocks(quoted, ctx, nextKey())}
         </blockquote>,
