@@ -106,12 +106,12 @@ The earlier 5-app Wave 5/6 topology (`cianfhoghlaim`, `oideachais`, `oideachais-
 ## Adjacent specs
 
 - [`agentic-frontend-frameworks`](../openspec/specs/agentic-frontend-frameworks/spec.md) — TanStack Start + CopilotKit + AG-UI + Hono + Convex
-- [`web-monorepo-consolidation`](../openspec/specs/web-monorepo-consolidation/spec.md) — consolidation target architecture
-- [`central-cianfhoghlaim-homepage`](../openspec/specs/central-cianfhoghlaim-homepage/spec.md) — the central homepage
-- [`per-subject-coverage`](../openspec/specs/per-subject-coverage/spec.md) — the 60-subject coverage matrix
-- [`per-subject-agents`](../openspec/specs/per-subject-agents/spec.md) — the 60 per-subject agents
-- [`tanstack-ai-agui-integration`](../openspec/specs/tanstack-ai-agui-integration/spec.md) — TanStack AI + AG-UI compliance
-- [`schema-driven-codegen`](../openspec/specs/schema-driven-codegen/spec.md) — BAML → Zod → Convex → CopilotKit pipeline
+- `web-monorepo-consolidation` *(archived/moved)* — consolidation target architecture
+- `central-cianfhoghlaim-homepage` *(archived/moved)* — the central homepage
+- `per-subject-coverage` *(archived/moved)* — the 60-subject coverage matrix
+- `per-subject-agents` *(archived/moved)* — the 60 per-subject agents
+- `tanstack-ai-agui-integration` *(archived/moved)* — TanStack AI + AG-UI compliance
+- `schema-driven-codegen` *(archived/moved)* — BAML → Zod → Convex → CopilotKit pipeline
 - [`deployment-control-panel`](../openspec/specs/deployment-control-panel/spec.md) — the web UI for `deployment-choice.yaml`
 - [`british-isles-education-pipeline-v3`](../openspec/specs/british-isles-education-pipeline-v3/spec.md) — the BIEP v3 web UI consumer
 
@@ -147,7 +147,7 @@ mise run lint:web-stack
 | Skill | When to load |
 |:--|:--|
 | [`tanstack-start`](../.agents/skills/tanstack-start/SKILL.md) | React framework (file-based routing, server functions, RSC v1.94+) |
-| [`copilotkit-develop`](../.agents/skills/copilotkit-develop/SKILL.md) | CopilotKit v2 (chat interfaces, frontend tools, runtime wiring) |
+| [`copilotkit`](../.agents/skills/copilotkit/SKILL.md) | CopilotKit v2 (chat interfaces, frontend tools, runtime wiring) |
 | [`ag-ui`](../.agents/skills/ag-ui/SKILL.md) | The AG-UI SSE protocol (agent↔UI streaming) |
 | [`hono`](../.agents/skills/hono/SKILL.md) | The Hono API gateway pattern |
 | [`cloudflare`](../.agents/skills/cloudflare/SKILL.md) | Workers + Pages + R2 + D1 + Vectorize |

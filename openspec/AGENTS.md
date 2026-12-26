@@ -15,11 +15,11 @@ file is the capability catalogue and workflow reference.
 | [`centralized-schema-registry`](specs/centralized-schema-registry/spec.md) | shared | **NEW 2026-08-15**: BAML is the single source of truth — Pydantic + Zod are codegen; 96 hand-written Pydantic duplicates removed |
 | [`deployment-control-panel`](specs/deployment-control-panel/spec.md) | shared | **NEW 2026-08-15**: The 5-tab marimo control panel + web UI + CLI for picking models/pipelines/datasets/stacks; writes to `deployment-choice.yaml` |
 | [`british-isles-education-pipeline`](specs/british-isles-education-pipeline/spec.md) | cianfhoghlaim | The flagship — 6 Irish LC priority subjects (Mathematics, Chemistry, Geography, Gaeilge, English, Computer Science) + gov.ie circulars — NCCA + SEC + DLT + BAML + 7 v1 CocoIndex flows + 42 Dagster assets + 6 marimo notebooks + 4 MotherDuck Dives + daily Flight |
-| [`cianfhoghlaim-educational-mmo`](specs/cianfhoghlaim-educational-mmo/spec.md) | cianfhoghlaim | 8 NCCA LC subjects × per-subject quest packs × 8 ADK agents × hybrid x402 credential × TanStack Start 2D client |
+| `cianfhoghlaim-educational-mmo` *(archived/moved)* | cianfhoghlaim | 8 NCCA LC subjects × per-subject quest packs × 8 ADK agents × hybrid x402 credential × TanStack Start 2D client |
 | [`dagster-5-layer-component-architecture`](specs/dagster-5-layer-component-architecture/spec.md) | shared | 5 Cianfhoghlaim Components (Ingestion / Materials / Model Lifecycle / Asset Generation / Agent Operations) + Dagster 1.13+ Declarative Automation + Virtual Assets + State-Backed Components + R1–R4 conformance at scaffold time |
 | [`oideachais-pipeline`](specs/oideachais-pipeline/spec.md) | oideachais | Celtic education curriculum pipeline (Dagster + DLT + DuckLake + LanceDB + BAML) |
 | [`oideachais-university-deep-extraction`](specs/oideachais-university-deep-extraction/spec.md) | oideachais | Per-university website deep extraction (BAML + DLT + Dagster + CocoIndex v1 + marimo + Cognee cross-archive) — the reusable template for any British Isles university |
-| [`cianfhoghlaim-personal-archive-typed-modules`](specs/cianfhoghlaim-personal-archive-typed-modules/spec.md) | cianfhoghlaim | **NEW 2026-08-23**: F-granularity (per-question) typed pipeline that lifts `leabharlann/<university>/` to leaving-cycle feature parity — transferable to any user |
+| `cianfhoghlaim-personal-archive-typed-modules` *(archived/moved)* | cianfhoghlaim | **NEW 2026-08-23**: F-granularity (per-question) typed pipeline that lifts `leabharlann/<university>/` to leaving-cycle feature parity — transferable to any user |
 | [`infrastructure-stacks`](specs/infrastructure-stacks/spec.md) | shared | 109 Docker Compose stacks at `bonneagar/stacks/` + stack-doctor + Pangolin + Infisical + Locket + Komodo resource-syncs |
 | [`agent-memory-systems`](specs/agent-memory-systems/spec.md) | shared | Cognee + Graphiti + LanceDB + FalkorDB + Memgraph agent memory |
 | [`indexing-and-cognition`](specs/indexing-and-cognition/spec.md) | shared | CCC v1 code search + Cognee knowledge graph + Antigravity skill/rule/MCP registry |
@@ -28,10 +28,10 @@ file is the capability catalogue and workflow reference.
 | [`dagger-pipelines`](specs/dagger-pipelines/spec.md) | shared | Polyglot CI/CD via Dagger (Python + TS) — 8-step GitOps |
 | [`dev-tooling-surfaces`](specs/dev-tooling-surfaces/spec.md) | shared | Canonical 3-tool developer surface — Antigravity + Paseo (`agy acp`) + `mise` (6 domain task namespaces) + `openspec` v2.3. |
 | [`v5-model-priority`](specs/centralized-model-registry/spec.md) | shared | Google AI Ultra (Gemini 4 Carbon / Neon / Flash) -> Vertex AI -> Local Unsloth Studio Gemma 4 (`26B-A4B` & `E4B`) via `Primary` BAML alias |
-| [`baml-primary-alias-fallback`](openspec/changes/2026-08-31-baml-primary-alias-and-fallback-v1/) | shared | **NEW 2026-08-31**: BAML switching strategy — 3-layer stack (env-driven Primary + per-function override + per-function fallback chain) + `baml:switch-primary` + `baml:list-models` mise tasks |
-| [`gcp-mirror-stacks`](openspec/changes/2026-08-31-gcp-mirror-stacks-v1/) | shared | **NEW 2026-08-31**: 6 new `bonneagar/stacks/gcp-*/` mirror stacks (opt-in via `deployment-choice.yaml`) — Vertex AI + Unsloth Studio + BigQuery + Cloud Storage + Secret Manager + Cloud Run |
-| [`sister-repo-gemini-lesson-transfer`](openspec/changes/2026-08-31-sister-repo-gemini-lesson-transfer-v1/) | shared | **NEW 2026-08-31**: Deep per-sister-repo transfer of the gemini_hackathon Gemma + Gemini + GCP + ADK 2 + AG-UI/A2UI/CopilotKit lessons to bonneagar + tuatha + ciancheiltis + ciandlithe + cianchosaint |
-| [`meaisinfhoghlaim-unsloth-priority`](openspec/changes/2026-08-31-meaisinfhoghlaim-unsloth-priority-v1/) | shared | **NEW 2026-08-31**: meaisinfhoghlaim Unsloth-prioritised refactor — Gemma 4 26B-A4B-vision for OCR ensemble + gemma-4-e4b-vision for Irish-language datasets + irish-gemma-4 base for training + Gemma 4 alignment methods + Document AI + Docling-serve fallback |
+| `baml-primary-alias-fallback` *(archived)* | shared | **NEW 2026-08-31**: BAML switching strategy — 3-layer stack (env-driven Primary + per-function override + per-function fallback chain) + `baml:switch-primary` + `baml:list-models` mise tasks |
+| `gcp-mirror-stacks` *(archived)* | shared | **NEW 2026-08-31**: 6 new `bonneagar/stacks/gcp-*/` mirror stacks (opt-in via `deployment-choice.yaml`) — Vertex AI + Unsloth Studio + BigQuery + Cloud Storage + Secret Manager + Cloud Run |
+| `sister-repo-gemini-lesson-transfer` *(archived)* | shared | **NEW 2026-08-31**: Deep per-sister-repo transfer of the gemini_hackathon Gemma + Gemini + GCP + ADK 2 + AG-UI/A2UI/CopilotKit lessons to bonneagar + tuatha + ciancheiltis + ciandlithe + cianchosaint |
+| `meaisinfhoghlaim-unsloth-priority` *(archived)* | shared | **NEW 2026-08-31**: meaisinfhoghlaim Unsloth-prioritised refactor — Gemma 4 26B-A4B-vision for OCR ensemble + gemma-4-e4b-vision for Irish-language datasets + irish-gemma-4 base for training + Gemma 4 alignment methods + Document AI + Docling-serve fallback |
 
 > **Note:** `tuatha-platform` has been **retired** (2026-07-06 by the
 > `2026-07-06-drift-cleanup-and-v4-alignment` change). Its content has
@@ -65,11 +65,11 @@ openspec archive <change-id> --yes        # after deploy
 | Skill | When to load |
 |:--|:--|
 | [`openspec`](../.agents/skills/openspec/SKILL.md) | **NEW**: The 8 standard subcommands + spec delta format + legacy-vs-OPSX note |
-| [`data-engineering-pipeline-documentation`](../.agents/skills/data-engineering-pipeline-documentation/SKILL.md) | Router for STATUS.md + REFACTORING.md + per-area READMEs |
-| [`dagger-pipelines`](../.agents/skills/dagger-pipelines/SKILL.md) | The 8 callable Dagger functions + the 4 build pipelines |
-| [`infrastructure-stacks`](../.agents/skills/infrastructure-stacks/SKILL.md) | The 6-file GOLD_STANDARD pattern for Docker Compose stacks |
+| [`docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../docs/DATA-LAKEHOUSE-AND-PIPELINES.md) | Consolidated lakehouse, DLT, Dagster & pipeline handbook |
+| `dagger-pipelines` *(retired skill)* | Historical Dagger build pipelines reference |
+| [`stacks-sync`](../.agents/skills/stacks-sync/SKILL.md) | The 6-file GOLD_STANDARD pattern for Docker Compose stacks |
 | [`agent-memory-systems`](../.agents/skills/agent-memory-systems/SKILL.md) | The 5 memory backends (Cognee + Graphiti + LanceDB + FalkorDB + Memgraph) |
-| [`oideachais-cocoindex-v1`](../.agents/skills/oideachais-cocoindex-v1/SKILL.md) | CocoIndex v1 App canonical pattern + 4-rule conformance contract + `_lifespan.py` shared home (REFACTORING.md item 12 enforcement precondition) |
+| [`cocoindex`](../.agents/skills/cocoindex/SKILL.md) | CocoIndex v1.4 App canonical pattern + `_lifespan.py` shared home |
 | [`indexing-and-cognition`](../.agents/skills/INDEXING_AND_COGNITION.md) | CCC code search + Cognee knowledge graph + Antigravity skill/rule/MCP registry |
 | [`mise`](../.agents/skills/mise/SKILL.md) | `mise-en-place` task authoring (TOML tasks + monorepo mode) |
 | [`paseo`](../.agents/skills/paseo/SKILL.md) | Self-hosted Paseo (`paseo.sh`, `:6767`) orchestrating Antigravity CLI worktrees via `agy acp` |
@@ -284,13 +284,13 @@ When a change introduces a new capability (not a MODIFIED of an existing one), f
 
 - [`project.md`](./project.md) — project conventions, capability list
 - [`../docs/research/README.md`](../docs/research/README.md) — historical research material index
-- [`../.agents/skills/stack-ops/SKILL.md`](../.agents/skills/stack-ops/SKILL.md) — operational skill for adding/fixing stacks
-- [`../.agents/skills/chunkhound/SKILL.md`](../.agents/skills/chunkhound/SKILL.md) — semantic code search
+- [`../.agents/skills/stacks-sync/SKILL.md`](../.agents/skills/stacks-sync/SKILL.md) — operational skill for validating/syncing stacks
+- [`../.agents/skills/ccc/SKILL.md`](../.agents/skills/ccc/SKILL.md) — semantic code search (`ccc` / CocoIndex Code)
 - [`../AGENTS.md`](../AGENTS.md) — root agent instructions
-- [`../web/apps/_oideachais_apps/AGENTS.md`](../web/apps/_oideachais_apps/AGENTS.md) — oideachais quadrant
+- `web/apps/cianfhoghlaim-nua/` — consolidated web app (`_oideachais_apps` retired)
 - [`../agents/meaisinfhoghlaim/AGENTS.md`](../agents/meaisinfhoghlaim/AGENTS.md) — meaisinfhoghlaim quadrant *(if missing, see Cianfhoghlaim root AGENTS.md)*
 - [`../agents/tuatha/AGENTS.md`](../agents/tuatha/AGENTS.md) — tuatha quadrant
-- [`../web/apps/_croilar_apps/AGENTS.md`](../web/apps/_croilar_apps/AGENTS.md) — croilar quadrant
+- `web/apps/cianfhoghlaim-nua/` — consolidated web app (`_croilar_apps` retired)
 
 ## Cross-repo sync convention
 
