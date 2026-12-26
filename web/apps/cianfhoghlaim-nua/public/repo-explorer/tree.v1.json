@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T20:36:49.033Z",
-  "commit": "8538fdf29",
+  "generated_at": "2026-12-26T20:45:56.671Z",
+  "commit": "296e077e8",
   "root": {
     "path": "",
     "name": "cianfhoghlaim",
     "kind": "dir",
-    "fileCount": 27700,
-    "sizeKb": 899585.8,
+    "fileCount": 27695,
+    "sizeKb": 890585.3,
     "languages": {
-      "Python": 6102,
+      "Python": 6090,
       "BAML": 480,
-      "Markdown": 6378,
+      "Markdown": 6384,
       "YAML": 1668,
-      "JSON": 508,
+      "JSON": 509,
       "Shell": 178,
       "HTML": 40,
       "TypeScript": 957,
@@ -6080,11 +6080,33 @@
         ]
       },
       {
+        "path": ".system_generated",
+        "name": ".system_generated",
+        "kind": "dir",
+        "fileCount": 1,
+        "sizeKb": 1,
+        "languages": {
+          "JSON": 1
+        },
+        "children": [
+          {
+            "path": ".system_generated/swarm",
+            "name": "swarm",
+            "kind": "dir",
+            "fileCount": 1,
+            "sizeKb": 1,
+            "languages": {
+              "JSON": 1
+            }
+          }
+        ]
+      },
+      {
         "path": "agents",
         "name": "agents",
         "kind": "dir",
         "fileCount": 315,
-        "sizeKb": 1562.3,
+        "sizeKb": 1562.1,
         "languages": {
           "Python": 294,
           "Markdown": 18,
@@ -6738,7 +6760,7 @@
             "name": "AGENTS.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 6.8,
+            "sizeKb": 6.7,
             "languages": {
               "Markdown": 1
             }
@@ -6878,7 +6900,7 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 3.8,
+            "sizeKb": 3.7,
             "languages": {
               "Markdown": 1
             }
@@ -6960,7 +6982,7 @@
         "name": "baml_client",
         "kind": "dir",
         "fileCount": 28,
-        "sizeKb": 18874.2,
+        "sizeKb": 19133,
         "languages": {
           "Python": 28
         },
@@ -6970,7 +6992,7 @@
             "name": "baml_client",
             "kind": "dir",
             "fileCount": 14,
-            "sizeKb": 9437.1,
+            "sizeKb": 9566.5,
             "languages": {
               "Python": 14
             }
@@ -6990,7 +7012,7 @@
             "name": "async_client.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 1403.6,
+            "sizeKb": 1414.6,
             "languages": {
               "Python": 1
             }
@@ -7020,7 +7042,7 @@
             "name": "inlinedbaml.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 1323.7,
+            "sizeKb": 1344,
             "languages": {
               "Python": 1
             }
@@ -7030,7 +7052,7 @@
             "name": "parser.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 394.8,
+            "sizeKb": 397.8,
             "languages": {
               "Python": 1
             }
@@ -7050,7 +7072,7 @@
             "name": "stream_types.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 639.2,
+            "sizeKb": 654.3,
             "languages": {
               "Python": 1
             }
@@ -7060,7 +7082,7 @@
             "name": "sync_client.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 1350.6,
+            "sizeKb": 1361.2,
             "languages": {
               "Python": 1
             }
@@ -7080,7 +7102,7 @@
             "name": "type_builder.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 3516.8,
+            "sizeKb": 3569.4,
             "languages": {
               "Python": 1
             }
@@ -7090,7 +7112,7 @@
             "name": "type_map.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 137.2,
+            "sizeKb": 139.2,
             "languages": {
               "Python": 1
             }
@@ -7100,7 +7122,7 @@
             "name": "types.py",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 651.5,
+            "sizeKb": 666.1,
             "languages": {
               "Python": 1
             }
@@ -7122,7 +7144,7 @@
         "name": "baml_client_ts",
         "kind": "dir",
         "fileCount": 14,
-        "sizeKb": 10058.6,
+        "sizeKb": 10159,
         "languages": {
           "TypeScript": 14
         },
@@ -7132,161 +7154,9 @@
             "name": "baml_client",
             "kind": "dir",
             "fileCount": 14,
-            "sizeKb": 10058.6,
+            "sizeKb": 10159,
             "languages": {
               "TypeScript": 14
-            }
-          }
-        ]
-      },
-      {
-        "path": "baml_client.tmp",
-        "name": "baml_client.tmp",
-        "kind": "dir",
-        "fileCount": 14,
-        "sizeKb": 9566.5,
-        "languages": {
-          "Python": 14
-        },
-        "children": [
-          {
-            "path": "baml_client.tmp/__init__.py",
-            "name": "__init__.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 1.5,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/async_client.py",
-            "name": "async_client.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 1414.6,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/config.py",
-            "name": "config.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 2.8,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/globals.py",
-            "name": "globals.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 1.1,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/inlinedbaml.py",
-            "name": "inlinedbaml.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 1344,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/parser.py",
-            "name": "parser.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 397.8,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/runtime.py",
-            "name": "runtime.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 12,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/stream_types.py",
-            "name": "stream_types.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 654.3,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/sync_client.py",
-            "name": "sync_client.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 1361.2,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/tracing.py",
-            "name": "tracing.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 0.9,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/type_builder.py",
-            "name": "type_builder.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 3569.4,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/type_map.py",
-            "name": "type_map.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 139.2,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/types.py",
-            "name": "types.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 666.1,
-            "languages": {
-              "Python": 1
-            }
-          },
-          {
-            "path": "baml_client.tmp/watchers.py",
-            "name": "watchers.py",
-            "kind": "file",
-            "fileCount": 1,
-            "sizeKb": 1.5,
-            "languages": {
-              "Python": 1
             }
           }
         ]
@@ -7296,7 +7166,7 @@
         "name": "baml_src",
         "kind": "dir",
         "fileCount": 266,
-        "sizeKb": 1373.7,
+        "sizeKb": 1373.5,
         "languages": {
           "Python": 16,
           "BAML": 241,
@@ -7901,7 +7771,7 @@
             "name": "AGENTS.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 5.6,
+            "sizeKb": 5.5,
             "languages": {
               "Markdown": 1
             }
@@ -7983,7 +7853,7 @@
         "name": "bonneagar",
         "kind": "dir",
         "fileCount": 1331,
-        "sizeKb": 7398.3,
+        "sizeKb": 7400.5,
         "languages": {
           "Python": 101,
           "Markdown": 169,
@@ -8606,7 +8476,7 @@
             "name": "stacks",
             "kind": "dir",
             "fileCount": 910,
-            "sizeKb": 4957.8,
+            "sizeKb": 4960,
             "languages": {
               "YAML": 576,
               "Markdown": 139,
@@ -8832,7 +8702,7 @@
                 "name": "audiobookshelf",
                 "kind": "dir",
                 "fileCount": 27,
-                "sizeKb": 1751.9,
+                "sizeKb": 1754.1,
                 "languages": {
                   "YAML": 4,
                   "JavaScript": 15,
@@ -8863,7 +8733,7 @@
                     "name": "metadata",
                     "kind": "dir",
                     "fileCount": 6,
-                    "sizeKb": 1305.8,
+                    "sizeKb": 1308,
                     "languages": {}
                   },
                   {
@@ -12658,12 +12528,13 @@
         "path": "data",
         "name": "data",
         "kind": "dir",
-        "fileCount": 50,
-        "sizeKb": 25828.6,
+        "fileCount": 51,
+        "sizeKb": 25829.5,
         "languages": {
           "JSON": 14,
-          "Markdown": 2
+          "Markdown": 3
         },
+        "readme": "/repo-explorer/readmes/data.md",
         "children": [
           {
             "path": "data/biep",
@@ -12939,6 +12810,16 @@
             "fileCount": 1,
             "sizeKb": 15628,
             "languages": {}
+          },
+          {
+            "path": "data/README.md",
+            "name": "README.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 1,
+            "languages": {
+              "Markdown": 1
+            }
           }
         ]
       },
@@ -12946,10 +12827,10 @@
         "path": "dlt_sources",
         "name": "dlt_sources",
         "kind": "dir",
-        "fileCount": 547,
-        "sizeKb": 3173.2,
+        "fileCount": 548,
+        "sizeKb": 3187.6,
         "languages": {
-          "Python": 493,
+          "Python": 494,
           "Markdown": 8,
           "YAML": 33,
           "JSON": 11,
@@ -13333,10 +13214,10 @@
             "path": "dlt_sources/local",
             "name": "local",
             "kind": "dir",
-            "fileCount": 39,
-            "sizeKb": 533.2,
+            "fileCount": 40,
+            "sizeKb": 547.8,
             "languages": {
-              "Python": 35,
+              "Python": 36,
               "YAML": 3,
               "Markdown": 1
             }
@@ -13571,7 +13452,7 @@
             "name": "AGENTS.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 12,
+            "sizeKb": 11.7,
             "languages": {
               "Markdown": 1
             }
@@ -13852,10 +13733,10 @@
         "path": "docs",
         "name": "docs",
         "kind": "dir",
-        "fileCount": 3600,
-        "sizeKb": 247651.6,
+        "fileCount": 3604,
+        "sizeKb": 247837.6,
         "languages": {
-          "Markdown": 1244,
+          "Markdown": 1248,
           "YAML": 76,
           "Python": 437,
           "BAML": 16,
@@ -14004,10 +13885,10 @@
             "path": "docs/research",
             "name": "research",
             "kind": "dir",
-            "fileCount": 3454,
-            "sizeKb": 215303.5,
+            "fileCount": 3457,
+            "sizeKb": 215486.4,
             "languages": {
-              "Markdown": 1118,
+              "Markdown": 1121,
               "BAML": 16,
               "TypeScript": 284,
               "JSON": 177,
@@ -16702,7 +16583,7 @@
                 "name": "README.md",
                 "kind": "file",
                 "fileCount": 1,
-                "sizeKb": 9.5,
+                "sizeKb": 9.8,
                 "languages": {
                   "Markdown": 1
                 }
@@ -16731,6 +16612,16 @@
                 }
               }
             ]
+          },
+          {
+            "path": "docs/AGENTS.md",
+            "name": "AGENTS.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 2.2,
+            "languages": {
+              "Markdown": 1
+            }
           },
           {
             "path": "docs/ANTIGRAVITY-AND-ECOSYSTEM.md",
@@ -16847,7 +16738,7 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 10.1,
+            "sizeKb": 11,
             "languages": {
               "Markdown": 1
             }
@@ -17396,9 +17287,12 @@
         "path": "mise-tasks",
         "name": "mise-tasks",
         "kind": "dir",
-        "fileCount": 14,
-        "sizeKb": 10,
-        "languages": {},
+        "fileCount": 15,
+        "sizeKb": 10.9,
+        "languages": {
+          "Markdown": 1
+        },
+        "readme": "/repo-explorer/readmes/mise-tasks.md",
         "children": [
           {
             "path": "mise-tasks/bonneagar",
@@ -17447,6 +17341,16 @@
             "fileCount": 1,
             "sizeKb": 0.3,
             "languages": {}
+          },
+          {
+            "path": "mise-tasks/README.md",
+            "name": "README.md",
+            "kind": "file",
+            "fileCount": 1,
+            "sizeKb": 0.9,
+            "languages": {
+              "Markdown": 1
+            }
           }
         ]
       },
@@ -17455,7 +17359,7 @@
         "name": "motherduck",
         "kind": "dir",
         "fileCount": 76,
-        "sizeKb": 271.5,
+        "sizeKb": 271,
         "languages": {
           "Python": 62,
           "Markdown": 2,
@@ -17507,7 +17411,7 @@
             "name": "AGENTS.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 10.4,
+            "sizeKb": 10.1,
             "languages": {
               "Markdown": 1
             }
@@ -17517,7 +17421,7 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 6.7,
+            "sizeKb": 6.5,
             "languages": {
               "Markdown": 1
             }
@@ -17529,7 +17433,7 @@
         "name": "notebooks",
         "kind": "dir",
         "fileCount": 282,
-        "sizeKb": 3220.8,
+        "sizeKb": 3221,
         "languages": {
           "Python": 252,
           "JSON": 9,
@@ -18757,7 +18661,7 @@
             "name": "README.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 22.2,
+            "sizeKb": 22.3,
             "languages": {
               "Markdown": 1
             }
@@ -19024,7 +18928,7 @@
         "name": "openspec",
         "kind": "dir",
         "fileCount": 3230,
-        "sizeKb": 17328.4,
+        "sizeKb": 17327.9,
         "languages": {
           "Markdown": 3188,
           "Python": 18,
@@ -27829,7 +27733,7 @@
             "name": "AGENTS.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 25.2,
+            "sizeKb": 24.7,
             "languages": {
               "Markdown": 1
             }
@@ -27871,7 +27775,7 @@
         "name": "orchestration",
         "kind": "dir",
         "fileCount": 527,
-        "sizeKb": 1476.4,
+        "sizeKb": 1477,
         "languages": {
           "Python": 209,
           "Markdown": 4,
@@ -29409,7 +29313,7 @@
             "name": "AGENTS.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 17.5,
+            "sizeKb": 18.1,
             "languages": {
               "Markdown": 1
             }
@@ -36250,10 +36154,10 @@
         "path": "tests",
         "name": "tests",
         "kind": "dir",
-        "fileCount": 140,
-        "sizeKb": 876.2,
+        "fileCount": 141,
+        "sizeKb": 878.8,
         "languages": {
-          "Python": 135,
+          "Python": 136,
           "TypeScript": 2,
           "Markdown": 1,
           "Shell": 2
@@ -36399,10 +36303,10 @@
             "path": "tests/dlt_sources",
             "name": "dlt_sources",
             "kind": "dir",
-            "fileCount": 9,
-            "sizeKb": 91.4,
+            "fileCount": 10,
+            "sizeKb": 94,
             "languages": {
-              "Python": 9
+              "Python": 10
             }
           },
           {
@@ -37180,7 +37084,7 @@
         "name": "web",
         "kind": "dir",
         "fileCount": 8564,
-        "sizeKb": 372709.6,
+        "sizeKb": 372709.4,
         "languages": {
           "Markdown": 26,
           "TypeScript": 181,
@@ -37738,7 +37642,7 @@
             "name": "AGENTS.md",
             "kind": "file",
             "fileCount": 1,
-            "sizeKb": 10.3,
+            "sizeKb": 10.1,
             "languages": {
               "Markdown": 1
             }
@@ -37974,7 +37878,7 @@
         "name": "README.md",
         "kind": "file",
         "fileCount": 1,
-        "sizeKb": 38.6,
+        "sizeKb": 38.2,
         "languages": {
           "Markdown": 1
         },

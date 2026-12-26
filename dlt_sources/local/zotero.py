@@ -52,6 +52,7 @@ from ._scanner import (
     extract_content,
     scan_directory,
 )
+from .leabharlann_mirror import to_leabharlann_mirror_url
 
 logger = structlog.get_logger(__name__)
 
@@ -150,6 +151,7 @@ def _iter_zotero_documents(
         row["sha256"] = (
             entry.sha256 if entry and entry.sha256 else str(row.get("file_hash") or "")
         )
+        row["mirror_url"] = to_leabharlann_mirror_url(str(row.get("file_path") or file_name))
 
         yield row
         yielded += 1

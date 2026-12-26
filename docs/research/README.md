@@ -1,6 +1,7 @@
 # Research Index (`docs/research/`)
 
 > **Consolidated digests:** [`RESEARCH-LAKEHOUSE-AND-STORAGE.md`](../RESEARCH-LAKEHOUSE-AND-STORAGE.md) · [`RESEARCH-AGENTS-AND-EXTRACTION.md`](../RESEARCH-AGENTS-AND-EXTRACTION.md) · [`RESEARCH-WEB-AND-GAME.md`](../RESEARCH-WEB-AND-GAME.md) · [`RESEARCH-CELTIC-AND-EDUCATION.md`](../RESEARCH-CELTIC-AND-EDUCATION.md)
+> **Read-only `leabharlann` mirrors (`leabharlann-main`):** [`LEABHARLANN-LAKEHOUSE-AND-AGENTIC-WIRING.md`](LEABHARLANN-LAKEHOUSE-AND-AGENTIC-WIRING.md) · [`LEABHARLANN-ZOTERO-MIRROR.md`](LEABHARLANN-ZOTERO-MIRROR.md) · [`LEABHARLANN-UOG-MATA-MIRROR.md`](LEABHARLANN-UOG-MATA-MIRROR.md)
 
 Reference library, scraped upstream documentation, authored synthesis briefs, and cloned third-party repositories supporting the Cianfhoghlaim monorepo.
 

@@ -75,7 +75,7 @@
     "path": "agents/README.md",
     "slug": "agents",
     "title": "Agents (`agents/`)",
-    "bytes": 3910
+    "bytes": 3792
   },
   {
     "path": "baml_src/_shared/templates/README.md",
@@ -141,7 +141,7 @@
     "path": "bonneagar/README.md",
     "slug": "bonneagar",
     "title": "`bonneagar/` — Infrastructure as Code (IaC)",
-    "bytes": 22083
+    "bytes": 22073
   },
   {
     "path": "bonneagar/stacks/_archived/cognee/README.md",
@@ -936,6 +936,12 @@
     "bytes": 1177
   },
   {
+    "path": "data/README.md",
+    "slug": "data",
+    "title": "`data/` — Local Working Analytical Databases",
+    "bytes": 978
+  },
+  {
     "path": "dlt_sources/common/README.md",
     "slug": "dlt_sources__common",
     "title": "`dlt_sources/common/` — Shared DLT Ingestion Helpers",
@@ -945,7 +951,7 @@
     "path": "dlt_sources/README.md",
     "slug": "dlt_sources",
     "title": "`dlt_sources/` — DLT Ingestion Layer",
-    "bytes": 6238
+    "bytes": 6275
   },
   {
     "path": "docs/assets/README.md",
@@ -969,7 +975,7 @@
     "path": "docs/README.md",
     "slug": "docs",
     "title": "Cianfhoghlaim Documentation Hub (`docs/`)",
-    "bytes": 10330
+    "bytes": 11284
   },
   {
     "path": "docs/research/baml/2025-09-09-generative-uis/README.md",
@@ -1485,7 +1491,7 @@
     "path": "docs/research/README.md",
     "slug": "docs__research",
     "title": "Research Index (`docs/research/`)",
-    "bytes": 9721
+    "bytes": 10010
   },
   {
     "path": "docs/stacks/README.md",
@@ -1548,10 +1554,16 @@
     "bytes": 449
   },
   {
+    "path": "mise-tasks/README.md",
+    "slug": "mise-tasks",
+    "title": "`mise-tasks/` — File-Based `mise` Tasks",
+    "bytes": 907
+  },
+  {
     "path": "motherduck/README.md",
     "slug": "motherduck",
     "title": "`motherduck/` — MotherDuck Dives + Flights",
-    "bytes": 6821
+    "bytes": 6684
   },
   {
     "path": "notebooks/colab/README.md",
@@ -1563,7 +1575,7 @@
     "path": "notebooks/README.md",
     "slug": "notebooks",
     "title": "`notebooks/` — Marimo dashboards for the BIEP lakehouse",
-    "bytes": 22688
+    "bytes": 22884
   },
   {
     "path": "observability/README.md",
@@ -1635,7 +1647,7 @@
     "path": "README.md",
     "slug": "ROOT",
     "title": "Cianfhoghlaim",
-    "bytes": 39513
+    "bytes": 39095
   },
   {
     "path": "scripts/graph_storage/README.md",

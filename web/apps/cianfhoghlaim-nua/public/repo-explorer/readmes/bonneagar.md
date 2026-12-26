@@ -224,7 +224,7 @@ The comic stack pattern above is generalised across **Education** (`cianfhoghlai
 
 | Layer | Canonical Module / Stack | Purpose & Privacy Tier |
 |:--|:--|:--|
-| **Lakehouse Infra Catalog** | [`../dlt_sources/infrastructure/infra_catalog.py`](../dlt_sources/infrastructure/infra_catalog.py) | DLT source → DuckLake `infra.{infra_stacks,infra_sources,infra_document_workflows}` tracking deployed / planned / documented / archived stacks & `packages/codeolas` sources |
+| **Lakehouse Infra Catalog** | [`../dlt_sources/bonneagar/infra_catalog.py`](../dlt_sources/bonneagar/infra_catalog.py) | DLT source → DuckLake `infra.{infra_stacks,infra_sources,infra_document_workflows}` tracking deployed / planned / documented / archived stacks & `packages/codeolas` sources |
 | **Google ADK Orchestrator** | [`../agents/adk/infra_orchestrator_agent.py`](../agents/adk/infra_orchestrator_agent.py) + [`infra_and_document_tools.py`](../agents/adk/tools/infra_and_document_tools.py) | Registered in `AGENT_REGISTRY` (ADK Web Studio `:8020`); exposes 5 typed tools + `enforce_zero_egress_llm_route()` |
 | **iPad Apple Pencil WebDAV** | [`stacks/webdav-ipad/`](stacks/webdav-ipad/) (`copyparty/ac:1.19.16`, `:3923` → `https://files.cianfhoghlaim.ie`) | Two-way sync for native iPadOS **Files.app** & **GoodNotes** (`stedding/education` & `stedding/artifacts`; Pocket ID v3 team groups) |
 | **Bilingual Document Archive** | [`stacks/paperless-ngx/`](stacks/paperless-ngx/) (`2.18.4`, `:8000` → `https://paperless.cianfhoghlaim.ie`) | `eng+gle` OCR archive with Pocket ID v3 OIDC team SSO |

@@ -63,6 +63,7 @@ import structlog
 from dlt_sources.common.destinations.destinations import DestinationChoice, get_destination
 
 from ._scanner import compute_file_hash
+from .leabharlann_mirror import to_leabharlann_mirror_url
 
 logger = structlog.get_logger(__name__)
 
@@ -453,6 +454,7 @@ def uog_personal_archive_source(
                 "academic_year": None,
                 "semester": None,
                 "file_path": str(f.file_path),
+                "mirror_url": to_leabharlann_mirror_url(str(f.file_path)),
                 "file_hash": f.file_hash,
                 "bytes": f.bytes,
                 "file_extension": f.file_extension,

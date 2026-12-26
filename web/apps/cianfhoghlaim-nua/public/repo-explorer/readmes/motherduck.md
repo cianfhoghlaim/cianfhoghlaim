@@ -116,10 +116,9 @@ serialised dict via `DiveSpec.to_dict()`.
 
 - [`AGENTS.md`](AGENTS.md) — the canonical quadrant overview (the agent-facing entry point)
 - [`../.agents/skills/motherduck/SKILL.md`](../.agents/skills/motherduck/SKILL.md) — MotherDuck master skill
-- [`../.agents/skills/motherduck-create-dive/SKILL.md`](../.agents/skills/motherduck-create-dive/SKILL.md) — Dive authoring recipe
-- [`../.agents/skills/motherduck-create-flight/SKILL.md`](../.agents/skills/motherduck-create-flight/SKILL.md) — Flight authoring recipe
 - [`../dlt_sources/AGENTS.md`](../dlt_sources/AGENTS.md) — the DLT ingestion layer
-- [`../cocoindex/AGENTS.md`](../cocoindex/AGENTS.md) — the CocoIndex embedding layer
+- [`../cocoindex_flows/AGENTS.md`](../cocoindex_flows/AGENTS.md) — the CocoIndex embedding layer
+- [`../docs/DATA-LAKEHOUSE-AND-PIPELINES.md`](../docs/DATA-LAKEHOUSE-AND-PIPELINES.md) — consolidated lakehouse handbook
 - [`../orchestration/README.md`](../orchestration/README.md) — the Dagster orchestration layer
 - [`../bonneagar/stacks/motherduck/`](../bonneagar/stacks/motherduck/) — the IaC stack provider
 - [`../openspec/specs/british-isles-education-pipeline-v3/spec.md`](../openspec/specs/british-isles-education-pipeline-v3/spec.md) — BIEP v3 spec

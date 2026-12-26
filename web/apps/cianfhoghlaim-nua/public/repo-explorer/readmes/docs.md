@@ -39,6 +39,14 @@ Generated reproducibly by [`../scripts/consolidate_docs_subdirs.py`](../scripts/
 | 17 | [`EXAMPLES-AND-WORKFLOWS.md`](EXAMPLES-AND-WORKFLOWS.md) | 9 | `docs/examples/antigravity/` and `docs/examples/cocoindex/` (notes vendored `google_examples/` mirror) |
 | 18 | [`STACKS-CATALOG.md`](STACKS-CATALOG.md) | 95 | Thematic index of all 95 per-stack docs in `docs/stacks/` linked to `bonneagar/README.md` |
 
+### Read-Only `leabharlann` Mirrors (`https://github.com/cianfhoghlaim/leabharlann` · `leabharlann-main`)
+
+Zero PDFs are copied into `cianfhoghlaim`. Generated read-only via `uv run python -m dlt_sources.local.leabharlann_mirror --write-docs`:
+
+- [`research/LEABHARLANN-LAKEHOUSE-AND-AGENTIC-WIRING.md`](research/LEABHARLANN-LAKEHOUSE-AND-AGENTIC-WIRING.md) — end-to-end map: `leabharlann/` → DLT (`leabharlann_mirror.py`, `zotero.py`, `uog_personal_archive.py`) → CocoIndex → Dagster L1–L3 → DuckLake/LanceDB → ADK (`personal_archive_module_assistant.py`, `cross_archive_graph.py`)
+- [`research/LEABHARLANN-ZOTERO-MIRROR.md`](research/LEABHARLANN-ZOTERO-MIRROR.md) — 167 entries linked to `blob/leabharlann-main/zotero/...`
+- [`research/LEABHARLANN-UOG-MATA-MIRROR.md`](research/LEABHARLANN-UOG-MATA-MIRROR.md) — 523 `ollscoil_na_gaillimhe/mata/` module entries + 17 top-level `mata/` textbooks linked to `blob/leabharlann-main/...`
+
 ---
 
 ## Retained `docs/` Subdirectories

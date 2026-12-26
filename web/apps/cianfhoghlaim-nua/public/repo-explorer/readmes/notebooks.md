@@ -1,5 +1,7 @@
 # `notebooks/` — Marimo dashboards for the BIEP lakehouse
 
+> **Consolidated Handbooks**: See [`docs/CURRICULUM-AND-BIEP.md`](../docs/CURRICULUM-AND-BIEP.md) and [`docs/EXAMPLES-AND-WORKFLOWS.md`](../docs/EXAMPLES-AND-WORKFLOWS.md) before reading below.
+>
 > **The 107 active marimo notebooks for the British-Isles Education Pipeline (BIEP). Each notebook is a reactive dashboard AND a standalone CLI script (dual-mode).**
 >
 > Post-v7 flattening (2026-07-17) the canonical layout is **flat-numbered** — `notebooks/<NN>_<topic>_<NN>_<slug>.py` files at the repo root, not the 11-group subdirectory layout that older docs describe.
