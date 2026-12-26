@@ -25,10 +25,10 @@ import {
 } from "@tanstack/react-router";
 import * as React from "react";
 
-import { AuthorLandingPage } from "../routes/(author)/index";
-import { CianchosaintHubPage } from "../routes/(researcher)/cianchosaint";
-import { CiandlitheHubPage } from "../routes/(researcher)/ciandlithe";
-import { ResearcherLandingPage } from "../routes/(researcher)/index";
+import { AuthorLandingPage } from "./routes/(author)/index";
+import { CianchosaintHubPage } from "./routes/(researcher)/cianchosaint";
+import { CiandlitheHubPage } from "./routes/(researcher)/ciandlithe";
+import { ResearcherLandingPage } from "./routes/(researcher)/index";
 import { CianfhoghlaimOS } from "./components/CianfhoghlaimOS";
 import { CopilotKitProvider } from "./copilot/CopilotKitProvider";
 import { useStudyPlan } from "./hooks/useStudyPlan";
@@ -52,10 +52,16 @@ const lazyPage = (loader: () => Promise<{ default: React.ComponentType<Record<st
 };
 
 const AdminLandingPage = lazyPage(() =>
-  import("../routes/(admin)/index").then((m) => ({ default: m.AdminLandingPage })),
+  import("./routes/(admin)/index").then((m) => ({ default: m.AdminLandingPage })),
+);
+const CrypteolasHubPage = lazyPage(() =>
+  import("./routes/(researcher)/crypteolas").then((m) => ({ default: m.CrypteolasHubPage })),
+);
+const CroilarPortfolioHubPage = lazyPage(() =>
+  import("./routes/portfolio/index").then((m) => ({ default: m.CroilarPortfolioHubPage })),
 );
 const MediaTaggingStudioPage = lazyPage(() =>
-  import("../routes/media").then((m) => ({ default: m.MediaTaggingStudioPage })),
+  import("./routes/media").then((m) => ({ default: m.MediaTaggingStudioPage })),
 );
 const BritishIslesEducationPage = lazyPage(() =>
   import("./routes/education").then((m) => ({ default: m.BritishIslesEducationPage })),
@@ -465,6 +471,9 @@ function EducatorEquivalencyPage(): React.ReactElement {
 }
 
 function ResearcherLakehousePage(): React.ReactElement {
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
+  const marimoUrl = (env.VITE_MARIMO_URL ?? "http://localhost:2718").replace(/\/$/, "");
+  const lanceViewerUrl = (env.VITE_LANCE_VIEWER_URL ?? "http://localhost:8088").replace(/\/$/, "");
   const [query, setQuery] = React.useState("Shakespeare poetry comparative assessment");
   const [submitted, setSubmitted] = React.useState("Shakespeare poetry comparative assessment");
   const [jur, setJur] = React.useState("");
@@ -517,7 +526,7 @@ function ResearcherLakehousePage(): React.ReactElement {
             Cianchosaint OSINT (/cianchosaint)
           </Link>
           <a
-            href="http://localhost:2718"
+            href={marimoUrl}
             target="_blank"
             rel="noreferrer"
             className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 font-semibold text-indigo-700 hover:bg-indigo-100"
@@ -525,7 +534,7 @@ function ResearcherLakehousePage(): React.ReactElement {
             Open Marimo Notebooks (:2718) ↗
           </a>
           <a
-            href="http://localhost:8088"
+            href={lanceViewerUrl}
             target="_blank"
             rel="noreferrer"
             className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
@@ -590,6 +599,11 @@ function ResearcherLakehousePage(): React.ReactElement {
 }
 
 function AuthorStudioPage(): React.ReactElement {
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
+  const gradioUrl = (env.VITE_GRADIO_URL ?? "http://localhost:7860").replace(/\/$/, "");
+  const learningGraphUrl = (env.VITE_GRADIO_LEARNING_GRAPH_URL ?? "http://localhost:7861").replace(/\/$/, "");
+  const pdfReviewUrl = (env.VITE_GRADIO_PDF_REVIEW_URL ?? "http://localhost:7862").replace(/\/$/, "");
+  const graderUrl = (env.VITE_GRADER_URL ?? "http://localhost:5055").replace(/\/$/, "");
   const niDocsQ = useQuery<{ count: number; documents: Array<Record<string, string | number>> }>({
     queryKey: ["ni-docs-list"],
     queryFn: async () => (await fetch("/api/curriculum/ni-roi/ni-documents")).json(),
@@ -607,16 +621,16 @@ function AuthorStudioPage(): React.ReactElement {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
-          <a href="http://localhost:7860" target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white">
+          <a href={gradioUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white">
             Mission Control (:7860) ↗
           </a>
-          <a href="http://localhost:7861" target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700">
+          <a href={learningGraphUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700">
             Learning Graph Studio (:7861) ↗
           </a>
-          <a href="http://localhost:7862" target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700">
+          <a href={pdfReviewUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700">
             PDF Extraction Review (:7862) ↗
           </a>
-          <a href="http://localhost:5055" target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">
+          <a href={graderUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">
             NI/ROI Adaptive Grader (:5055) ↗
           </a>
         </div>
@@ -786,6 +800,8 @@ const ciandlitheWorkbenchRoute = createRoute({
   component: CiandlitheWorkbenchPage,
 });
 const cianchosaintRoute = createRoute({ getParentRoute: () => rootRoute, path: "/cianchosaint", component: CianchosaintHubPage });
+const crypteolasRoute = createRoute({ getParentRoute: () => rootRoute, path: "/crypteolas", component: CrypteolasHubPage });
+const portfolioRoute = createRoute({ getParentRoute: () => rootRoute, path: "/portfolio", component: CroilarPortfolioHubPage });
 const cianchosaintWorkbenchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/cianchosaint-workbench",
@@ -824,6 +840,8 @@ const routeTree = rootRoute.addChildren([
   ciandlitheRoute,
   ciandlitheWorkbenchRoute,
   cianchosaintRoute,
+  crypteolasRoute,
+  portfolioRoute,
   cianchosaintWorkbenchRoute,
   cianchosaintElectionsRoute,
   tuathaAtlasRoute,

@@ -17,6 +17,7 @@ import * as React from "react";
 
 import { MultiSourceResearchGuide } from "../../components/cianchosaint/MultiSourceResearchGuide";
 import { useWorkbenchState } from "../../copilot/CopilotKitProvider";
+import { LineageStrip } from "../../components/lineage";
 import { getApiBaseUrl } from "../../copilot/agui-bridge";
 
 export const Route = createFileRoute("/cianchosaint" as never)({
@@ -272,6 +273,8 @@ export function CianchosaintHubPage(): React.ReactElement {
           </button>
         </div>
       </header>
+
+      <LineageStrip routeId="cianchosaint" />
 
       {zone === "zone_a_public" ? (
         <div className="space-y-5">

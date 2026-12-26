@@ -5,6 +5,7 @@ import { CurriculumCard, LearningOutcome } from "@cianfhoghlaim/a2ui";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
+import { LineageStrip } from "../../components/lineage";
 
 export const Route = createFileRoute("/author/" as never)({
   component: AuthorLandingPage,
@@ -69,6 +70,8 @@ export function AuthorLandingPage(): React.ReactElement {
           the Convex <code>quest_packs</code> table.
         </p>
       </header>
+      <p className="cf-muted text-xs">Build: author bilingual quest packs that compile from BAML schemas.</p>
+      <LineageStrip routeId="author" />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <form

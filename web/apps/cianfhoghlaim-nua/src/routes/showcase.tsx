@@ -18,6 +18,7 @@ import * as React from "react";
 import { InteractivePlatformExplorer } from "../components/architecture/InteractivePlatformExplorer";
 import { Track1Sample } from "../components/education/Track1Sample";
 import { Track2Preview } from "../components/education/Track2Preview";
+import { LineageStrip } from "../components/lineage";
 import { LeabharlannCatalogExplorer } from "../components/showcase/LeabharlannCatalogExplorer";
 
 const GITHUB_REPO = "https://github.com/cianfhoghlaim/cianfhoghlaim";
@@ -241,6 +242,77 @@ const NOTEBOOK_SOURCES = [
   "sync_health",
 ] as const;
 
+type TourLayer = "repo" | "data" | "infra" | "web" | "model";
+
+const RECURSIVE_TOUR: ReadonlyArray<{
+  layer: TourLayer;
+  title: string;
+  what: string;
+  paths: ReadonlyArray<{ label: string; path: string }>;
+  pages: ReadonlyArray<{ to: string; label: string }>;
+}> = [
+  {
+    layer: "repo",
+    title: "1 · The monorepo is the source of truth",
+    what: "One polyglot repo (bun + uv + turbo + mise) holds code, schemas, infra and 110 agent skills. Every page in this demo names the files that produced it.",
+    paths: [
+      { label: "README.md", path: "README.md" },
+      { label: "docs/DESIGN-AND-THESES.md", path: "docs/DESIGN-AND-THESES.md" },
+      { label: "openspec/", path: "openspec" },
+    ],
+    pages: [{ to: "/provenance", label: "Provenance" }],
+  },
+  {
+    layer: "data",
+    title: "2 · Pipelines turn documents into typed data",
+    what: "dlt ingests, BAML extracts typed records, CocoIndex embeds, DuckLake + LanceDB store, Dagster schedules. The results are what the education and research pages read.",
+    paths: [
+      { label: "dlt_sources/", path: "dlt_sources" },
+      { label: "baml_src/", path: "baml_src" },
+      { label: "cocoindex_flows/", path: "cocoindex_flows" },
+      { label: "orchestration/", path: "orchestration" },
+    ],
+    pages: [
+      { to: "/researcher", label: "Lakehouse & Flows" },
+      { to: "/education", label: "Education" },
+      { to: "/cianchosaint", label: "Public research" },
+    ],
+  },
+  {
+    layer: "infra",
+    title: "3 · Infrastructure runs it, declaratively",
+    what: "Compose stacks with GitOps (Komodo), zero-trust access (Pangolin) and secrets (Infisical + Locket) on a 24/7 ARM node, paired with a local GPU workstation.",
+    paths: [
+      { label: "bonneagar/stacks/", path: "bonneagar/stacks" },
+      { label: "bonneagar/iac/", path: "bonneagar/iac" },
+    ],
+    pages: [
+      { to: "/ops", label: "Two-Node Ops" },
+      { to: "/admin", label: "Self-Hosted UIs" },
+    ],
+  },
+  {
+    layer: "web",
+    title: "4 · The web layer renders sanitized snapshots",
+    what: "TanStack Start + React 19 with CopilotKit/AG-UI. The public edge serves a read-only JSON snapshot; private vault data never leaves the local node.",
+    paths: [
+      { label: "web/apps/cianfhoghlaim-nua/", path: "web/apps/cianfhoghlaim-nua" },
+      { label: "showcase.v1.json", path: "web/apps/cianfhoghlaim-nua/public/edge-snapshots/showcase.v1.json" },
+    ],
+    pages: [
+      { to: "/author", label: "Author Studio" },
+      { to: "/hitl", label: "HITL Studio" },
+    ],
+  },
+  {
+    layer: "model",
+    title: "5 · Models are routed in tiers",
+    what: "Gemini 4 Carbon / Neon / Hydrogen for cloud work, Vertex as fallback, and local Gemma 4 on :8888 for anything that must stay on the machine.",
+    paths: [{ label: "docs/ANTIGRAVITY-AND-ECOSYSTEM.md", path: "docs/ANTIGRAVITY-AND-ECOSYSTEM.md" }],
+    pages: [{ to: "/admin", label: "Model Fleet" }],
+  },
+];
+
 export function ShowcasePage(): React.ReactElement {
   const [igCaseStudy, setIgCaseStudy] = React.useState<InstagramCaseStudySnapshot>(
     DEFAULT_INSTAGRAM_CASE_STUDY,
@@ -378,6 +450,55 @@ export function ShowcasePage(): React.ReactElement {
           ))}
         </div>
       </header>
+
+      {/* 0. Purpose + Guided Recursive Tour */}
+      <section aria-labelledby="tour-heading" className="space-y-4">
+        <div className="space-y-1">
+          <p className="cf-eyebrow">Guided tour · demo → repo → pipeline → demo</p>
+          <h2 id="tour-heading" className="cf-display text-2xl font-bold">
+            Every page here shows how it was built
+          </h2>
+          <p className="cf-muted max-w-3xl text-sm">
+            Follow the five layers below. Each links to the exact repo paths and to the pages that
+            visualise that layer; every page also carries a “How this page is built” panel.
+          </p>
+        </div>
+        <ol className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {RECURSIVE_TOUR.map((step) => (
+            <li key={step.layer} className="cf-card space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold">{step.title}</h3>
+                <span className={`cf-layer-${step.layer}`}>{step.layer}</span>
+              </div>
+              <p className="cf-muted text-xs leading-relaxed">{step.what}</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {step.paths.map((p) => (
+                  <li key={p.path}>
+                    <a
+                      href={`${GITHUB_REPO}/blob/main/${p.path}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="cf-chip font-mono hover:underline"
+                    >
+                      {p.label} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-1.5 border-t pt-2.5" style={{ borderColor: "var(--cf-border)" }}>
+                <span className="cf-muted self-center text-[11px] font-semibold">See it in the demo:</span>
+                {step.pages.map((pg) => (
+                  <Link key={pg.to} to={pg.to as never} className="cf-btn">
+                    {pg.label} →
+                  </Link>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <LineageStrip routeId="showcase" />
 
       {/* 3. Reuse What Fits Your Specialty (Consolidated Demo + GitHub Entrypoints) */}
       <section className="space-y-3">

@@ -52,25 +52,54 @@ const IS_PUBLIC_DEMO_MODE =
 
 const LOCAL_ONLY_GROUPS = new Set<AudienceGroup>(["hitl", "media"]);
 
+type NavSection = "learn" | "build" | "operate" | "research";
+
+const NAV_SECTIONS: ReadonlyArray<{ id: NavSection; label: string; hint: string }> = [
+  { id: "learn", label: "Learn", hint: "Education verticals & the Túatha MMO" },
+  { id: "build", label: "Build", hint: "Guided tour, lakehouse & provenance" },
+  { id: "operate", label: "Operate", hint: "Two-node ops, fleet & review tools" },
+  { id: "research", label: "Research", hint: "Public OSINT, law & languages" },
+];
+
 const WORKBENCH_TABS: ReadonlyArray<{
   group: AudienceGroup;
   label: string;
   to: string;
-  section: "platform" | "education";
+  section: NavSection;
 }> = [
-  { group: "showcase", label: "Command Center", to: "/", section: "platform" },
-  { group: "ops", label: "Two-Node Ops", to: "/ops", section: "platform" },
-  { group: "admin", label: "Self-Hosted UIs", to: "/admin", section: "platform" },
-  { group: "researcher", label: "Lakehouse & Flows", to: "/researcher", section: "platform" },
-  { group: "education", label: "Cianfhoghlaim (8 Isles)", to: "/education", section: "education" },
-  { group: "cianchosaint", label: "Cianchosaint (ROI·NI·ENG)", to: "/cianchosaint", section: "education" },
-  { group: "ciancheiltis", label: "Ciancheiltis (8 Langs)", to: "/ciancheiltis", section: "education" },
-  { group: "ciandlithe", label: "Ciandlithe (ROI·NI·ENG)", to: "/ciandlithe", section: "education" },
-  { group: "mmo", label: "Túatha MMO", to: "/mmo", section: "education" },
-  { group: "student", label: "NI+ROI Student", to: "/student", section: "education" },
-  { group: "provenance", label: "Provenance", to: "/provenance", section: "platform" },
-  { group: "ipad_exams", label: "iPad Exams", to: "/ipad-exams", section: "platform" },
+  { group: "showcase", label: "Guided Tour", to: "/", section: "build" },
+  { group: "researcher", label: "Lakehouse & Flows", to: "/researcher", section: "build" },
+  { group: "provenance", label: "Provenance", to: "/provenance", section: "build" },
+  { group: "education", label: "Education (8 Isles)", to: "/education", section: "learn" },
+  { group: "student", label: "NI+ROI Student", to: "/student", section: "learn" },
+  { group: "ipad_exams", label: "iPad Exams", to: "/ipad-exams", section: "learn" },
+  { group: "mmo", label: "Túatha MMO", to: "/mmo", section: "learn" },
+  { group: "ops", label: "Two-Node Ops", to: "/ops", section: "operate" },
+  { group: "admin", label: "Self-Hosted UIs", to: "/admin", section: "operate" },
+  { group: "hitl", label: "HITL Studio", to: "/hitl", section: "operate" },
+  { group: "media", label: "Media Studio", to: "/media", section: "operate" },
+  { group: "cianchosaint", label: "Cianchosaint (OSINT)", to: "/cianchosaint", section: "research" },
+  { group: "ciandlithe", label: "Ciandlithe (Law)", to: "/ciandlithe", section: "research" },
+  { group: "ciancheiltis", label: "Ciancheiltis (Languages)", to: "/ciancheiltis", section: "research" },
 ];
+
+const GITHUB_REPO_URL = "https://github.com/cianfhoghlaim/cianfhoghlaim";
+
+const CHAIN: ReadonlyArray<{ layer: "repo" | "data" | "infra" | "web"; label: string }> = [
+  { layer: "repo", label: "Repo" },
+  { layer: "data", label: "Data" },
+  { layer: "infra", label: "Infra" },
+  { layer: "web", label: "Web" },
+];
+
+/** Open and scroll to the current page's LineageStrip (if the route mounted one). */
+function revealLineage(): void {
+  const el = document.querySelector<HTMLElement>("[data-lineage-route]");
+  if (!el) return;
+  const toggle = el.querySelector<HTMLButtonElement>("button[aria-expanded]");
+  if (toggle && toggle.getAttribute("aria-expanded") === "false") toggle.click();
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 function inferAudienceFromPathname(pathname: string): AudienceGroup {
   if (pathname === "/") return "showcase";
@@ -164,147 +193,137 @@ export function CianfhoghlaimOS({
     );
   }
 
-  const platformTabs = WORKBENCH_TABS.filter((t) => t.section === "platform");
-  const educationTabs = WORKBENCH_TABS.filter((t) => t.section === "education");
+  const visibleTabs = WORKBENCH_TABS.filter(
+    (t) => !(IS_PUBLIC_DEMO_MODE && LOCAL_ONLY_GROUPS.has(t.group)),
+  );
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="border-b border-slate-200 bg-slate-900 px-6 py-3 text-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-lg font-bold tracking-tight text-white">
-              cianfhoghlaim-nua
-            </h1>
+    <div className="flex min-h-screen flex-col" style={{ background: "var(--cf-bg)", color: "var(--cf-text)" }}>
+      <a href="#main-content" className="cf-skip-link">
+        Skip to content
+      </a>
+
+      <header
+        className="sticky top-0 z-40 border-b px-4 py-2.5 text-white shadow-sm sm:px-6"
+        style={{ background: "var(--color-ink-900)", borderColor: "var(--color-ink-700)" }}
+      >
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex items-center gap-3">
+            <Link to="/" className="cf-display text-lg font-bold tracking-tight text-white">
+              cianfhoghlaim<span style={{ color: "var(--color-gold-300)" }}>·nua</span>
+            </Link>
             <span
-              className={
-                IS_PUBLIC_DEMO_MODE
-                  ? "rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-200 ring-1 ring-emerald-400/30"
-                  : "rounded bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-200 ring-1 ring-indigo-400/30"
-              }
+              className="hidden rounded px-2 py-0.5 text-[11px] font-semibold sm:inline"
+              style={{ background: "rgb(20 184 166 / 0.18)", color: "var(--color-turquoise-300)" }}
             >
-              {IS_PUBLIC_DEMO_MODE
-                ? "Public Demo · OCI + Cloudflare"
-                : "Self-Hosted Workbench"}
+              {IS_PUBLIC_DEMO_MODE ? "Public demo · sanitized snapshots" : "Self-hosted workbench"}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             {pulse ? (
               <Link
                 to="/admin"
-                className="flex items-center gap-1.5 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] text-slate-200 hover:bg-slate-700"
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] text-slate-200 hover:bg-white/10"
+                style={{ background: "var(--color-ink-800)" }}
               >
                 <span
-                  className={
-                    "h-2 w-2 rounded-full " +
-                    (pulse.up_count > 0 ? "bg-emerald-400" : "bg-amber-400")
-                  }
+                  aria-hidden="true"
+                  className={"h-2 w-2 rounded-full " + (pulse.up_count > 0 ? "bg-emerald-400" : "bg-amber-400")}
                 />
                 <span>
-                  Bonneagar: {pulse.up_count}/{pulse.total} services up
+                  Bonneagar {pulse.up_count}/{pulse.total} up
                 </span>
               </Link>
             ) : null}
-            <span className="hidden text-slate-400 sm:inline">
-              AG-UI 1.0 · {catalog.components.length} A2UI surfaces
-            </span>
+            <button
+              type="button"
+              onClick={revealLineage}
+              className="rounded-md border border-white/25 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/10"
+            >
+              How this page is built
+            </button>
             <button
               type="button"
               onClick={toggleDock}
-              className="rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-500"
+              className="rounded-md px-2.5 py-1 text-xs font-bold"
+              style={{ background: "var(--color-gold-300)", color: "var(--color-ink-950)" }}
             >
-              Copilot Dock (⌘K)
+              Copilot (⌘K)
             </button>
           </div>
         </div>
+
+        <nav aria-label="Primary" className="mx-auto mt-2 max-w-7xl">
+          <ul className="flex flex-wrap items-start gap-x-6 gap-y-2">
+            {NAV_SECTIONS.map((section) => {
+              const tabs = visibleTabs.filter((t) => t.section === section.id);
+              if (tabs.length === 0) return null;
+              return (
+                <li key={section.id} className="min-w-0">
+                  <div
+                    className="text-[10px] font-bold uppercase tracking-widest"
+                    style={{ color: "var(--color-turquoise-300)" }}
+                    title={section.hint}
+                  >
+                    {section.label}
+                  </div>
+                  <ul className="mt-0.5 flex flex-wrap gap-1">
+                    {tabs.map((tab) => {
+                      const isActive = tab.group === resolvedActive;
+                      return (
+                        <li key={tab.group}>
+                          <Link
+                            to={tab.to as never}
+                            onClick={onSelectRouteGroup ? () => onSelectRouteGroup(tab.group) : undefined}
+                            aria-current={isActive ? "page" : undefined}
+                            className={
+                              "inline-block rounded-md px-2.5 py-1 text-xs transition " +
+                              (isActive
+                                ? "bg-white font-bold text-slate-900"
+                                : "text-slate-200 hover:bg-white/10 hover:text-white")
+                            }
+                          >
+                            {tab.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </header>
 
-      <nav
-        className="border-b border-slate-200 bg-white px-6 py-2"
-        aria-label="Workbench navigation"
-      >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-600 uppercase">
-              Platform
+      <div className="border-b px-4 py-1.5 sm:px-6" style={{ background: "var(--cf-surface-2)", borderColor: "var(--cf-border)" }}>
+        <ol
+          aria-label="Lineage breadcrumb"
+          className="mx-auto flex max-w-7xl flex-wrap items-center gap-1.5 text-[11px]"
+        >
+          {CHAIN.map((c, i) => (
+            <li key={c.layer} className="flex items-center gap-1.5">
+              {i > 0 ? (
+                <span aria-hidden="true" className="cf-muted">
+                  →
+                </span>
+              ) : null}
+              <span className={`cf-layer-${c.layer}`}>{c.label}</span>
             </li>
-            {platformTabs
-              .filter((tab) => !(IS_PUBLIC_DEMO_MODE && LOCAL_ONLY_GROUPS.has(tab.group)))
-              .map((tab) => {
-              const isActive = tab.group === resolvedActive;
-              return (
-                <li key={tab.group}>
-                  <Link
-                    to={tab.to as never}
-                    onClick={
-                      onSelectRouteGroup
-                        ? () => onSelectRouteGroup(tab.group)
-                        : undefined
-                    }
-                    aria-current={isActive ? "page" : undefined}
-                    className={
-                      "inline-block rounded-md border px-3 py-1.5 text-xs font-medium transition " +
-                      (isActive
-                        ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50")
-                    }
-                  >
-                    {tab.label}
-                  </Link>
-                </li>
-              );
-            })}
-            <li>
-              <Link
-                to={"/tuatha-atlas" as never}
-                className="inline-block rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 transition hover:bg-teal-100"
-              >
-                Túatha Atlas ↗
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={"/cianchosaint-elections" as never}
-                className="inline-block rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 transition hover:bg-amber-100"
-              >
-                2027 Elections ↗
-              </Link>
-            </li>
-          </ol>
+          ))}
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="cf-muted">
+              →
+            </span>
+            <span className="cf-chip" aria-current="page">
+              Demo · {pathname === "/" ? "tour" : pathname.replace(/^\//, "")}
+            </span>
+          </li>
+        </ol>
+      </div>
 
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li className="mr-1 text-[10px] font-semibold tracking-wider text-slate-600 uppercase">
-              Education
-            </li>
-            {educationTabs.map((tab) => {
-              const isActive = tab.group === resolvedActive;
-              return (
-                <li key={tab.group}>
-                  <Link
-                    to={tab.to as never}
-                    onClick={
-                      onSelectRouteGroup
-                        ? () => onSelectRouteGroup(tab.group)
-                        : undefined
-                    }
-                    aria-current={isActive ? "page" : undefined}
-                    className={
-                      "inline-block rounded-md border px-2.5 py-1.5 text-xs transition " +
-                      (isActive
-                        ? "border-indigo-500 bg-indigo-50 font-medium text-indigo-700"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50")
-                    }
-                  >
-                    {tab.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </nav>
-
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         {showEducationStageBar ? (
           <div className="mb-6">
             <StageOverview
@@ -317,13 +336,19 @@ export function CianfhoghlaimOS({
         {children}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white px-6 py-3 text-xs text-slate-500">
+      <footer
+        className="border-t px-4 py-4 text-xs sm:px-6"
+        style={{ background: "var(--cf-surface)", borderColor: "var(--cf-border)", color: "var(--cf-text-muted)" }}
+      >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          <span>
-            Cianfhoghlaim v6 · Self-Hosted Workbench · A2UI v{catalog.version}
-          </span>
-          <span>
-            Bonneagar · Meaisínfhoghlaim · DuckLake · Cianchosaint (Zero-Egress) · Túatha
+          <span>Cianfhoghlaim v6 · A2UI v{catalog.version} · sanitized, read-only public snapshots</span>
+          <span className="flex flex-wrap items-center gap-3">
+            <a href={`${GITHUB_REPO_URL}#readme`} target="_blank" rel="noreferrer" className="cf-link font-semibold">
+              README on GitHub ↗
+            </a>
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer" className="cf-link">
+              Source ↗
+            </a>
           </span>
         </div>
       </footer>

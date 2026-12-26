@@ -5,6 +5,7 @@ import * as React from "react";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 import { DocumentWorkbenchCanvas } from "../components/workbench/DocumentWorkbenchCanvas";
 import { MultiModelDiffPane } from "../components/workbench/MultiModelDiffPane";
+import { LineageStrip } from "../components/lineage";
 
 type HitlDomain =
   | "syllabus_provenance"
@@ -337,6 +338,8 @@ export function HitlStudioPage(): React.ReactElement {
           </button>
         </div>
       </header>
+      <p className="cf-muted text-xs">Build: human-in-the-loop verification of extracted syllabus content before it is trusted.</p>
+      <LineageStrip routeId="hitl" />
 
       {queueQ.isError ? (
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-900">

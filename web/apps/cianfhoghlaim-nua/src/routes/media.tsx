@@ -9,8 +9,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
 
-import { useWorkbenchState } from "../src/copilot/CopilotKitProvider";
-import { getApiBaseUrl } from "../src/copilot/agui-bridge";
+import { useWorkbenchState } from "../copilot/CopilotKitProvider";
+import { getApiBaseUrl } from "../copilot/agui-bridge";
+import { LineageStrip } from "../components/lineage";
 
 export const Route = createFileRoute("/media" as never)({
   component: MediaTaggingStudioPage,
@@ -286,6 +287,8 @@ export function MediaTaggingStudioPage(): React.ReactElement {
           </a>
         </div>
       </header>
+      <p className="cf-muted text-xs">Build: tagging studio that feeds the media-intel descriptor pipeline.</p>
+      <LineageStrip routeId="media" />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">

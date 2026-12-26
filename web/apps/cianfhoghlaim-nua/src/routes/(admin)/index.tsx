@@ -9,8 +9,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
 
-import { useWorkbenchState } from "../../src/copilot/CopilotKitProvider";
-import { getApiBaseUrl } from "../../src/copilot/agui-bridge";
+import { useWorkbenchState } from "../../copilot/CopilotKitProvider";
+import { getApiBaseUrl } from "../../copilot/agui-bridge";
+import { LineageStrip } from "../../components/lineage";
 
 export const Route = createFileRoute("/admin/" as never)({
   component: AdminLandingPage,
@@ -236,6 +237,8 @@ export function AdminLandingPage(): React.ReactElement {
           </button>
         </div>
       </header>
+      <p className="cf-muted text-xs">Operate: self-hosted control plane overview (Bonneagar stacks, Pangolin, Komodo).</p>
+      <LineageStrip routeId="admin" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <StatusCard

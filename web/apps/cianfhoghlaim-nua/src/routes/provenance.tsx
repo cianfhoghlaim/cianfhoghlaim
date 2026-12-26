@@ -13,6 +13,7 @@ import * as React from "react";
 
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 import { DocumentWorkbenchCanvas } from "../components/workbench/DocumentWorkbenchCanvas";
+import { LineageStrip } from "../components/lineage";
 
 interface CatalogSubject {
   subject: string;
@@ -391,6 +392,8 @@ export function SyllabusProvenancePage(): React.ReactElement {
           </div>
         </div>
       </header>
+      <p className="cf-muted text-xs">Learn: trace each syllabus claim back to its source PDF, extraction run and verification state.</p>
+      <LineageStrip routeId="provenance" />
 
       {provQ.isLoading || !data ? (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">

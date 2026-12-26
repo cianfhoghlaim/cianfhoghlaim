@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { LineageStrip } from "../components/lineage";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 
 interface CaseSummary {
@@ -256,6 +257,10 @@ export function CiandlitheWorkbenchPage(): React.ReactElement {
           </button>
         </div>
       </header>
+
+      <div className="px-4 pt-3">
+        <LineageStrip routeId="ciandlithe-workbench" />
+      </div>
 
       {statusBanner ? (
         <div className="border-b border-indigo-800 bg-indigo-950/80 px-4 py-1.5 text-xs text-indigo-200">

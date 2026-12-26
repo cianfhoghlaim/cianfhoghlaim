@@ -87,6 +87,7 @@ function resolveInitialTab(): "triage" | "ulster_map" | "pdfs" {
   return "triage";
 }
 import { DocumentWorkbenchCanvas, type WorkbenchRegion } from "../components/workbench/DocumentWorkbenchCanvas";
+import { LineageStrip } from "../components/lineage";
 import { getApiBaseUrl } from "../copilot/agui-bridge";
 
 interface PhotoItem {
@@ -430,6 +431,10 @@ export function CianchosaintWorkbenchPage(): React.ReactElement {
           </span>
         </div>
       </header>
+
+      <div className="px-4 pt-3">
+        <LineageStrip routeId="cianchosaint-workbench" />
+      </div>
 
       {banner && (
         <div className="flex items-center justify-between border-b border-cyan-800/60 bg-cyan-950/60 px-4 py-1.5 text-xs text-cyan-200">
